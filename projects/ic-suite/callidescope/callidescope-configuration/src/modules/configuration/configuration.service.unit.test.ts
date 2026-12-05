@@ -261,7 +261,11 @@ describe(ConfigurationService, () => {
         ask: (subject) =>
           subject.touchesFiles({
             checksBreadth: false,
+            checksComponentBreadth: false,
+            checksComponentDepth: false,
             checksDepth: false,
+            checksDomBreadth: false,
+            checksDomDepth: false,
             checksReports: true,
             writes: false,
           }),

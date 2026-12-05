@@ -15,6 +15,8 @@ export interface ClassificationPassArguments extends EntryPointPassArguments {
 
 /** The roots a run will measure depth from. */
 export interface EntryPointCollection {
+  /** Callable IDs resolved from configured address entries, including ones an earlier rule already rooted. */
+  readonly addressCallableIds: readonly CallableId[];
   readonly entryPoints: readonly EntryPoint[];
   /** Declared addresses naming no callable, or more than one. Returned, not skipped: a silently dropped root loosens the gate. */
   readonly unresolvedAddresses: readonly UnresolvedEntryPointAddress[];
@@ -22,6 +24,8 @@ export interface EntryPointCollection {
 
 /** Run arguments, plus the roots and claims passes accumulate. */
 export interface EntryPointPassArguments {
+  /** Every address that resolved, whether or not another rule already claimed it. */
+  readonly addressCallableIds: Set<CallableId>;
   /** Callables some pass has already rooted, so no later one roots them twice. */
   readonly claimed: Set<CallableId>;
   readonly entryPoints: EntryPoint[];

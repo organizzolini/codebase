@@ -15,6 +15,7 @@ import type {
   CallGraphSummary,
   DeepStackFinding,
   ProjectReport,
+  RenderFinding,
   WideCallableFinding,
 } from "@callidescope/core";
 
@@ -28,6 +29,7 @@ const REPORTS = [createMock<ProjectReport>({ projectName: "packages/alpha" })];
 function resultOf(callableCount: number): CallGraphResult {
   return createMock<CallGraphResult>({
     projects: REPORTS,
+    renderFindings: [],
     summary: createMock<CallGraphSummary>({ callableCount }),
   });
 }
@@ -80,15 +82,21 @@ describe(VerdictService, () => {
     });
 
     it("asks only for what the judged projects own, by the limits they resolved", () => {
+      const renderFindings = [createMock<RenderFinding>()];
+
       service.judge({
         judgedProjectNames: JUDGED,
         projectLimits: LIMITS,
-        result: resultOf(143),
+        result: {
+          ...resultOf(143),
+          renderFindings,
+        },
       });
 
       expect(projectReportsService.findOwnedFindings).toHaveBeenCalledWith({
         limits: LIMITS,
         projectNames: JUDGED,
+        renderFindings,
         reports: REPORTS,
       });
     });
@@ -105,6 +113,22 @@ describe(VerdictService, () => {
         wideCallables: counts.wideCallables.map(() =>
           createMock<WideCallableFinding>(),
         ),
+      });
+
+      expect(
+        service.judge({
+          judgedProjectNames: JUDGED,
+          projectLimits: LIMITS,
+          result: resultOf(143),
+        }).ok,
+      ).toBe(false);
+    });
+
+    it("fails a verdict on a render finding owned by the judged project", () => {
+      projectReportsService.findOwnedFindings.mockReturnValue({
+        deepStacks: [],
+        renderFindings: [createMock<RenderFinding>()],
+        wideCallables: [],
       });
 
       expect(

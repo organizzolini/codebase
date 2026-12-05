@@ -35,6 +35,7 @@ export interface FindOwnedFindingsArguments {
   readonly limits: ProjectLimitsLookup;
   /** The projects entitled to fail on what they own. */
   readonly projectNames: readonly string[];
+  readonly renderFindings?: readonly RenderFinding[];
   readonly reports: readonly ProjectReport[];
 }
 

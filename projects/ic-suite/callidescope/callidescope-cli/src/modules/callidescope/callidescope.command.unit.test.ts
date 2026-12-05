@@ -439,7 +439,11 @@ describe(CallidescopeCommand, () => {
     ["parseJson", "output/report.json"],
     ["parseMarkdown", "REPORT.md"],
     ["parseMaximumBreadth", "12"],
+    ["parseMaximumComponentBreadth", "8"],
+    ["parseMaximumComponentDepth", "7"],
     ["parseMaximumDepth", "9"],
+    ["parseMaximumDomBreadth", "6"],
+    ["parseMaximumDomDepth", "5"],
     ["parseMermaid", "DIAGRAM.md"],
   ] as const)("passes %s through unchanged", (method, value) => {
     expect(command[method](value)).toBe(value);
@@ -472,6 +476,42 @@ describe(CallidescopeCommand, () => {
 
     expect(callidescopeService.trace).toHaveBeenCalledWith(
       expect.objectContaining({ limitOverrides: {} }),
+    );
+  });
+
+  it("hands the trace configured render-limit overrides", async () => {
+    stubConfiguration(
+      buildConfiguration({
+        render: {
+          limits: {
+            maximumComponentBreadth: 8,
+            maximumComponentDepth: 7,
+            maximumDomBreadth: 6,
+            maximumDomDepth: 5,
+          },
+        },
+      }),
+    );
+
+    await command.run([], {
+      config: CONFIGURATION_PATH,
+      maximumComponentBreadth: "4",
+      maximumComponentDepth: "3",
+      maximumDomBreadth: "2",
+      maximumDomDepth: "1",
+    });
+
+    expect(callidescopeService.trace).toHaveBeenCalledWith(
+      expect.objectContaining({
+        limitOverrides: {
+          render: {
+            maximumComponentBreadth: 4,
+            maximumComponentDepth: 3,
+            maximumDomBreadth: 2,
+            maximumDomDepth: 1,
+          },
+        },
+      }),
     );
   });
 
@@ -1271,7 +1311,7 @@ describe(CallidescopeCommand, () => {
       undefined,
       {
         reasons: [
-          `--check does not accept "limits". It takes a comma-separated set drawn from "breadth" and "depth" and "reports", as in "--check breadth,depth,reports".`,
+          `--check does not accept "limits". It takes a comma-separated set drawn from "breadth" and "depth" and "component-depth" and "component-breadth" and "dom-depth" and "dom-breadth" and "reports", as in "--check breadth,depth,component-depth,component-breadth,dom-depth,dom-breadth,reports".`,
         ],
       },
     );

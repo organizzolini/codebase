@@ -62,6 +62,39 @@ function readableProjectFiles(name: string): Record<string, string> {
   };
 }
 
+/** A project with an explicitly addressed component tree and render-depth gate. */
+function renderProjectFiles(
+  name: string,
+  maximumComponentDepth: number,
+): Record<string, string> {
+  const root = path.join("packages", name);
+
+  return {
+    [path.join(root, "callidescope.config.js")]: `export default {
+      entryPoints: {
+        addresses: ["packages/${name}/src/index.tsx#Root"],
+        decorators: [],
+        includeExportedFunctions: false,
+        includeOrphans: false,
+        includeTests: false,
+      },
+      exclude: [],
+      limits: { maximumBreadth: undefined, maximumDepth: 6 },
+      render: { limits: { maximumComponentDepth: ${String(maximumComponentDepth)} } },
+      write: { markdown: undefined, mermaid: undefined },
+    };\n`,
+    [path.join(root, "src", "index.tsx")]: `
+      export function Root() { return <Child />; }
+      function Child() { return <Grandchild />; }
+      function Grandchild() { return <div />; }
+    `,
+    [path.join(root, "tsconfig.json")]: JSON.stringify({
+      compilerOptions: { jsx: "preserve", noLib: true, target: "es2022" },
+      include: ["src/**/*.tsx"],
+    }),
+  };
+}
+
 /**
  * Spawns a real process: nest-commander writes a thrown error to stderr and leaves the
  * exit code at zero, which in-process tests cannot see.
@@ -200,6 +233,38 @@ describe("main end-to-end suite", () => {
         // measured through a workspace that was missing one.
         expect(status).toBe(1);
         expect(output).toContain("Rejected a project it could not read");
+      });
+
+      it("fails an explicitly addressed component tree over its render-depth limit", async () => {
+        expect.hasAssertions();
+
+        const workspaceRoot = writeWorkspace([renderProjectFiles("render", 1)]);
+        const { output, status } = await runCallidescope(workspaceRoot, [
+          "callidescope",
+          "--config",
+          path.join(workspaceRoot, "callidescope.config.json"),
+          "--check",
+          "component-depth",
+        ]);
+
+        expect(status).toBe(1);
+        expect(output).toContain("component-depth");
+        expect(output).toContain("4 > 1");
+      });
+
+      it("passes an explicitly addressed component tree at its render-depth limit", async () => {
+        expect.hasAssertions();
+
+        const workspaceRoot = writeWorkspace([renderProjectFiles("render", 5)]);
+        const { status } = await runCallidescope(workspaceRoot, [
+          "callidescope",
+          "--config",
+          path.join(workspaceRoot, "callidescope.config.json"),
+          "--check",
+          "component-depth",
+        ]);
+
+        expect(status).toBe(0);
       });
     },
     SPAWNED_RUN_TIMEOUT,

@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 
 import type { ReportFindingsArguments } from "./report-findings.types";
+import type { RenderMetric } from "@callidescope/core";
 
 /**
  * Weighs every finding a run produces, failing on the ones it gates.
@@ -59,6 +60,34 @@ export class ReportFindingsService {
     return true;
   }
 
+  /** Reports render findings and fails only on the metrics the run selected. */
+  private reportRenderFindings(args: ReportFindingsArguments): boolean {
+    const { renderFindings } = args.result;
+
+    if (renderFindings.length === 0) {
+      return false;
+    }
+
+    this.logger.error("🔬 Found render trees past their limits", undefined, {
+      count: renderFindings.length,
+      findings: renderFindings.map((finding) => ({
+        limit: finding.limit,
+        metric: finding.metric,
+        rootId: finding.rootId,
+        value: finding.value,
+      })),
+    });
+
+    const checks: Record<RenderMetric, boolean> = {
+      "component-breadth": args.mode.checksComponentBreadth,
+      "component-depth": args.mode.checksComponentDepth,
+      "dom-breadth": args.mode.checksDomBreadth,
+      "dom-depth": args.mode.checksDomDepth,
+    };
+
+    return renderFindings.some((finding) => checks[finding.metric]);
+  }
+
   /** Names the destinations that no longer hold what a fresh run would write. */
   private reportStaleness(args: ReportFindingsArguments): boolean {
     if (args.stalePaths.length === 0) {
@@ -105,10 +134,11 @@ export class ReportFindingsService {
   public reportFindings(args: ReportFindingsArguments): void {
     const stale = this.reportStaleness(args);
     const deep = this.reportDeepStacks(args);
+    const render = this.reportRenderFindings(args);
     const wide = this.reportWideCallables(args);
     const empty = this.reportEmptyTrace(args);
 
-    if (deep || empty || stale || wide) {
+    if (deep || empty || render || stale || wide) {
       process.exitCode = 1;
     }
   }

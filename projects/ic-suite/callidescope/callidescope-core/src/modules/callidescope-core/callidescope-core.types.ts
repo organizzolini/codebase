@@ -168,10 +168,10 @@ export interface RenderFrame {
 
 /** Shared render limits; an unset limit is absent, so it reads as `undefined`. */
 export interface RenderLimits {
-  readonly maximumComponentBreadth?: number;
-  readonly maximumComponentDepth?: number;
-  readonly maximumDomBreadth?: number;
-  readonly maximumDomDepth?: number;
+  readonly maximumComponentBreadth?: number | undefined;
+  readonly maximumComponentDepth?: number | undefined;
+  readonly maximumDomBreadth?: number | undefined;
+  readonly maximumDomDepth?: number | undefined;
 }
 
 /** The four quantities a render limit can bound. */

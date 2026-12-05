@@ -107,7 +107,11 @@ export type {
 } from "./modules/program/program.types";
 export { RenderMeasurementModule } from "./modules/render-measurement/render-measurement.module";
 export { RenderMeasurementService } from "./modules/render-measurement/render-measurement.service";
-export type { MeasureRenderArguments } from "./modules/render-measurement/render-measurement.types";
+export type {
+  MeasureRenderArguments,
+  MeasureRenderCollectionArguments,
+  RenderMeasurementGroup,
+} from "./modules/render-measurement/render-measurement.types";
 export { RenderSitesModule } from "./modules/render-sites/render-sites.module";
 export { RenderSitesService } from "./modules/render-sites/render-sites.service";
 export type { CollectTemplateArguments } from "./modules/render-sites/render-sites.types";

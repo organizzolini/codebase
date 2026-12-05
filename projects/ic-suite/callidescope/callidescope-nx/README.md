@@ -2,9 +2,9 @@
 
 [![npm](https://img.shields.io/npm/v/@callidescope/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/nx)
 
-**An Nx plugin that traces call stacks per project, following the Nx dependency graph.**
+**An Nx plugin that traces call stacks and render trees per project, following the Nx dependency graph.**
 
-Canonical documentation for call-stack tracing, configuration, depth and breadth analysis, and report formats is in the
+Canonical documentation for tracing, configuration, call-stack and render metrics, and report formats is in the
 [`@callidescope/cli` README](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-cli#readme).
 `@callidescope/cli` is Nx-free on purpose: it takes `--directories`, each one a path holding a tsconfig at the configured `projectTsconfigPath`, so it
 works in any TypeScript workspace whether or not Nx is anywhere near it. This
@@ -117,11 +117,14 @@ it. `trace` narrows its verdict the same way, so the two targets on one project
 can never disagree about whose regression it was; its report still shows the
 whole closure, since only the verdict narrows.
 
-**Depth is gated always, breadth wherever a limit exists.** Not two modes to be
-selected between: `maximumDepth` has a default, so every project has a number
-and is judged by it, while `maximumBreadth` has none at any level — so a project
-that declared no breadth limit is judged against `Infinity` and can produce no
-breadth finding at all.
+**Depth is gated always, breadth and render metrics wherever a limit exists.**
+Not two modes to be selected between: `maximumDepth` has a default, so every
+project has a number and is judged by it, while `maximumBreadth` has none at any
+level — so a project that declared no breadth limit is judged against
+`Infinity` and can produce no breadth finding at all. Component and DOM depth
+and breadth remain separate metrics; each configured `render.limits` threshold
+is enforced by the same gate target, and no render finding is produced for an
+unset threshold.
 
 **A gate that opened none of the judged project's own files fails.** A project
 reporting zero files of its own is not a clean project — it is a project

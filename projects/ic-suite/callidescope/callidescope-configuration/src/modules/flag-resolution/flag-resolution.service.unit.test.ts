@@ -270,6 +270,43 @@ describe(FlagResolutionService, () => {
     expectation(resolve({ flags }));
   });
 
+  it("resolves all four render-limit flags as project-wide overrides", () => {
+    const configuration = configurationService.resolveConfiguration({
+      render: {
+        limits: {
+          maximumComponentBreadth: 8,
+          maximumComponentDepth: 7,
+          maximumDomBreadth: 6,
+          maximumDomDepth: 5,
+        },
+      },
+    });
+
+    const resolved = resolve({
+      configuration,
+      flags: {
+        maximumComponentBreadth: "4",
+        maximumComponentDepth: "3",
+        maximumDomBreadth: "2",
+        maximumDomDepth: "1",
+      },
+    });
+
+    expect(resolved.errors).toStrictEqual([]);
+    expect(resolved.limitOverrides.render).toStrictEqual({
+      maximumComponentBreadth: 4,
+      maximumComponentDepth: 3,
+      maximumDomBreadth: 2,
+      maximumDomDepth: 1,
+    });
+    expect(resolved.configuration.render.limits).toStrictEqual({
+      maximumComponentBreadth: 4,
+      maximumComponentDepth: 3,
+      maximumDomBreadth: 2,
+      maximumDomDepth: 1,
+    });
+  });
+
   // 🐛 The four defects
 
   it("treats an empty directories value as absent rather than as an empty list", () => {

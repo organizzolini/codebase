@@ -2,11 +2,13 @@
 
 [![npm](https://img.shields.io/npm/v/@callidescope/cli?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/cli)
 
-**Traces call stacks across a TypeScript monorepo and flags the ones that got too deep.**
+**Traces call stacks and static JSX render trees across a TypeScript monorepo.**
 
 Callidescope builds one call graph for the whole workspace, measures how deep a
 stack can get below each entry point, and reports the paths that exceed a limit
-you set — with every frame's file and line, so the next step is opening one.
+you set — with every frame's file and line, so the next step is opening one. It
+also measures component and DOM depth and breadth beneath explicitly addressed
+render roots.
 
 It follows calls through **NestJS injected dependencies**. When a command calls
 `this.someService.load()`, the hop into `SomeService.load` is the whole point:
@@ -60,10 +62,10 @@ npx callidescope --config configuration/ic-suite/callidescope.config.ts --check 
 ```
 
 `callidescope callidescope --config configuration/ic-suite/callidescope.config.ts --check depth` is the same run written out, which is
-what a task runner that always names a command spells. `depth`, `breadth`, and
-`limits` are matched by name before anything falls through to the default, so
-they are unaffected — and a word that names none of them is refused rather than
-quietly traced.
+what a task runner that always names a command spells. `depth`, `breadth`,
+`limits`, and `reports` are matched by name before anything falls through to
+the default, so they are unaffected — and a word that names none of them is
+refused rather than quietly traced.
 
 | Flag                           | Meaning                                                                                                                                                                                                                            |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,9 +83,21 @@ quietly traced.
 | `-m, --markdown`               | Where the markdown block goes. Overrides the path of a declared `write.markdown`, and nothing else about it. Needs `--write` or `--check reports`                                                                                  |
 | `--maximum-breadth`            | A number, overriding `limits.maximumBreadth` wherever a project declared one. Refused against a configuration declaring none, because breadth has no default to override                                                           |
 | `--maximum-depth`              | A number, overriding `limits.maximumDepth` wherever a project declared one                                                                                                                                                         |
+| `--maximum-component-breadth`  | A number, overriding `render.limits.maximumComponentBreadth`                                                                                                                                                                       |
+| `--maximum-component-depth`    | A number, overriding `render.limits.maximumComponentDepth`                                                                                                                                                                         |
+| `--maximum-dom-breadth`        | A number, overriding `render.limits.maximumDomBreadth`                                                                                                                                                                             |
+| `--maximum-dom-depth`          | A number, overriding `render.limits.maximumDomDepth`                                                                                                                                                                               |
 | `--mermaid`                    | Where the diagram goes. Overrides the path of a declared `write.mermaid`, and nothing else about it. Needs `--write` or `--check reports`                                                                                          |
-| `--check`                      | Fail on a comma-separated set drawn from `breadth`, `depth`, and `reports`                                                                                                                                                         |
+| `--check`                      | Fail on a comma-separated set drawn from `breadth`, `depth`, `component-breadth`, `component-depth`, `dom-breadth`, `dom-depth`, and `reports`                                                                                     |
 | `--write`                      | Write every configured destination                                                                                                                                                                                                 |
+
+`callidescope limits` lists the workspace defaults and every project's
+call-stack and render thresholds, including which configuration file declared
+each value:
+
+```bash
+callidescope limits --config configuration/ic-suite/callidescope.config.ts
+```
 
 Every flag but `--check`, `--write`, `--format`, and `--config` (which is
 required) is an
@@ -94,19 +108,24 @@ files a run _reads_, which is what the run is rather than a value it judges by.
 A list flag written empty reads as absent, so a configured list cannot be
 cleared from the command line.
 
-### Three findings, named separately
+### Findings, named separately
 
 A stack that runs deeper than the configured limit, a callable that calls more
-others directly than its project allows, and a report that no longer matches the
-code are separate findings, and `--check` names them separately. `depth` is
-callidescope's own word for the magnitude it measures — `limit` belongs to
-codometer, and blurring the two makes the messages unreadable.
+others directly than its project allows, and a rendered component or DOM tree
+past one of its configured thresholds are separate findings, and `--check`
+names them separately. `depth` is callidescope's own word for the magnitude it
+measures — `limit` belongs to codometer, and blurring the two makes the
+messages unreadable.
 
-| `--check` value | What fails the run                                                      |
-| --------------- | ----------------------------------------------------------------------- |
-| `breadth`       | A callable calling more callables directly than `limits.maximumBreadth` |
-| `depth`         | A call stack deeper than `limits.maximumDepth`                          |
-| `reports`       | A configured destination no longer holding what a fresh run would write |
+| `--check value`        | What fails the run                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| `breadth`              | A callable calling more callables directly than `limits.maximumBreadth`                                 |
+| `depth`                | A call stack deeper than `limits.maximumDepth`                                                          |
+| `component-depth`      | A component render tree deeper than `render.limits.maximumComponentDepth`                               |
+| `component-breadth`    | A component rendering more components directly than `render.limits.maximumComponentBreadth`             |
+| `dom-depth`            | A DOM render tree deeper than `render.limits.maximumDomDepth`                                           |
+| `dom-breadth`          | A component rendering more DOM nodes directly than `render.limits.maximumDomBreadth`                    |
+| `reports`              | A configured destination no longer holding what a fresh run would write                                 |
 
 `--check` refuses a value it does not recognize, and refuses a flag carrying no
 value at all. A set with nothing in it looks exactly like the flag having been
@@ -117,13 +136,13 @@ breadth` against — there is no project left to leave it undeclared, and so
 nothing left for `--check breadth` to be refused over.
 
 `depth` and `reports` are separate because they belong on opposite sides of a
-pull request. Depth is the gate — a stack got longer in this change, and this
-change is what fixes it. In this workspace neither flag is invoked directly
-for that: the callidescope Nx plugin infers a `gate` target onto every project
-it does not exclude, judging depth always and breadth wherever a project
-declares `limits.maximumBreadth` — the same rules `--check depth` and
-`--check breadth` apply, reached through the plugin's own executor rather than
-a subprocess — scoped to just the projects a change touched:
+pull request. Depth is always gated; breadth and each render metric are gated
+when configured. In this workspace neither flag is invoked directly for that:
+the callidescope Nx plugin infers a `gate` target onto every project it does not
+exclude, judging depth always and breadth or render metrics wherever a project
+declares their limits — the same rules the corresponding `--check` values
+apply, reached through the plugin's own executor rather than a subprocess —
+scoped to just the projects a change touched:
 
 ```bash
 nx affected --target=gate
@@ -325,10 +344,10 @@ resolving an address still means tracing the workspace first:
 `--format`.
 Each means exactly what it means above.
 
-Neither takes `--check`, `--write`, `--json`, `--markdown`, `--mermaid`,
-`--maximum-breadth`, or `--maximum-depth`: a lookup gates nothing and writes
-nothing, so a limit or a destination has no value here to override. It only
-ever prints, to whichever format `--format` names.
+Neither takes `--check`, `--write`, `--json`, `--markdown`, `--mermaid`, or
+any `--maximum-*` flag: a lookup gates nothing and writes nothing, so a limit
+or a destination has no value here to override. It only ever prints, to
+whichever format `--format` names.
 
 Under `--format json` both print **an array**, whatever the address count, so
 one run is one document `JSON.parse` accepts without first counting how many

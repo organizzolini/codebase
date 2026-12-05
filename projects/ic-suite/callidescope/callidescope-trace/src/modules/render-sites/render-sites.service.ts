@@ -49,44 +49,6 @@ export class RenderSitesService {
     }
   }
 
-  /** Collects the render nodes and children slot from the callable body. */
-  private collectRenderTree(args: {
-    readonly body: ts.Block | ts.Expression;
-    readonly callable: DiscoveredCallable;
-    readonly collection: CallableCollection;
-  }): {
-    readonly childrenSlot: "root" | RenderNode | undefined;
-    readonly roots: RenderNode[];
-  } {
-    const roots: RenderNode[] = [];
-    const childrenSlot: { value: "root" | RenderNode | undefined } = {
-      value: undefined,
-    };
-    const pending: RenderWalkFrame[] = [
-      { children: roots, node: args.body, parent: undefined },
-    ];
-
-    let frame: RenderWalkFrame | undefined;
-
-    while ((frame = pending.pop()) !== undefined) {
-      const context = this.readRenderFrame({
-        callable: args.callable,
-        childrenSlot,
-        collection: args.collection,
-        frame,
-      });
-
-      this.appendChildren({
-        children: context.children,
-        frame,
-        parent: context.parent,
-        pending,
-      });
-    }
-
-    return { childrenSlot: childrenSlot.value, roots };
-  }
-
   /** Recognizes the two supported ways a component renders its children. */
   private isChildrenExpression(node: ts.Node): boolean {
     let expression = node;
@@ -428,16 +390,36 @@ export class RenderSitesService {
       return undefined;
     }
 
-    const { childrenSlot, roots } = this.collectRenderTree({
-      body,
-      callable,
-      collection,
-    });
+    const roots: RenderNode[] = [];
+    const childrenSlot: { value: "root" | RenderNode | undefined } = {
+      value: undefined,
+    };
+    const pending: RenderWalkFrame[] = [
+      { children: roots, node: body, parent: undefined },
+    ];
+
+    let frame: RenderWalkFrame | undefined;
+
+    while ((frame = pending.pop()) !== undefined) {
+      const context = this.readRenderFrame({
+        callable,
+        childrenSlot,
+        collection,
+        frame,
+      });
+
+      this.appendChildren({
+        children: context.children,
+        frame,
+        parent: context.parent,
+        pending,
+      });
+    }
 
     return roots.length === 0
       ? undefined
       : {
-          childrenSlot,
+          childrenSlot: childrenSlot.value,
           componentId: callable.node.id,
           roots,
         };

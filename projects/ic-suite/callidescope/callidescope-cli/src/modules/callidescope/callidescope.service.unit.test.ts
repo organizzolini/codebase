@@ -13,6 +13,7 @@ import {
   GraphDepthService,
   GraphService,
   PathsService,
+  RenderMeasurementService,
   SignaturesService,
 } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
@@ -34,6 +35,7 @@ import type { FixtureServices } from "../../../testing/programs";
 import type {
   CallidescopeLimits,
   LoadedProjectConfiguration,
+  ProjectLimits,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/configuration";
@@ -43,6 +45,7 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 
 /** The real configuration facade, resolved once by `beforeAll` below. */
 let configurationService: ConfigurationService;
+let renderMeasurementService: RenderMeasurementService;
 
 /** Analyzes in-memory files end to end, short of reading the disk. */
 function analyze(args: {
@@ -60,6 +63,7 @@ function analyze(args: {
 
   return buildSubject({ fixture }).analyze({
     callablesById: collection.byId,
+    collection,
     configuration,
     entryPointsByProject: new Map(),
     fileCount: collection.fileCount,
@@ -111,13 +115,15 @@ function buildConfiguration(
 
 /** Wires a `CallidescopeService` to fixture collaborators. */
 function buildSubject(args: {
+  entryPointsService?: EntriesService;
   fixture: FixtureServices;
   logger?: DeepMocked<LoggerService>;
 }): CallidescopeService {
   return new CallidescopeService(
     args.fixture.callables,
     args.fixture.hierarchy,
-    new EntriesService(new AddressService(), createMock<LoggerService>()),
+    args.entryPointsService ??
+      new EntriesService(new AddressService(), createMock<LoggerService>()),
     args.fixture.external,
     args.fixture.fileFilter,
     new GraphAssemblyService(
@@ -135,6 +141,7 @@ function buildSubject(args: {
     ),
     args.fixture.workspace,
     args.logger ?? createMock<LoggerService>(),
+    renderMeasurementService,
   );
 }
 
@@ -165,6 +172,9 @@ describe(CallidescopeService, () => {
     // The real facade, wired by its own module, so `resolveLimits` below runs
     // the tool's own resolver rather than a second copy of its rules.
     configurationService = await built.module.resolve(ConfigurationService);
+    renderMeasurementService = await built.module.resolve(
+      RenderMeasurementService,
+    );
   });
 
   it("resolves with its dependencies", async () => {
@@ -189,6 +199,7 @@ describe(CallidescopeService, () => {
 
     buildSubject({ fixture, logger }).analyze({
       callablesById: collection.byId,
+      collection,
       configuration: buildConfiguration(),
       entryPointsByProject: new Map(),
       fileCount: collection.fileCount,
@@ -230,6 +241,7 @@ describe(CallidescopeService, () => {
 
     buildSubject({ fixture, logger }).analyze({
       callablesById: collection.byId,
+      collection,
       configuration: buildConfiguration(),
       entryPointsByProject: new Map(),
       fileCount: collection.fileCount,
@@ -441,6 +453,7 @@ describe(CallidescopeService, () => {
 
     const { result } = buildSubject({ fixture }).analyze({
       callablesById: collection.byId,
+      collection,
       configuration: buildConfiguration({
         entryPoints: {
           addresses: [
@@ -479,6 +492,7 @@ describe(CallidescopeService, () => {
 
     const { unresolvedAddresses } = buildSubject({ fixture }).analyze({
       callablesById: collection.byId,
+      collection,
       configuration: buildConfiguration({
         entryPoints: {
           addresses: ["packages/example/src/modules/a/a.service.ts#Gone.away"],
@@ -504,5 +518,70 @@ describe(CallidescopeService, () => {
         resolution: { kind: "not-found" },
       },
     ]);
+  });
+
+  it("skips address roots missing from the collected callable set", () => {
+    const projectProgram = buildFixtureProgram({
+      "packages/example/src/index.tsx": `
+        export function Root() { return <Child />; }
+        function Child() { return <div />; }
+      `,
+    });
+    const fixture = buildFixtureServices({ projectProgram });
+    const collection = collectFixtureCallables({
+      projectProgram,
+      services: fixture,
+    });
+    const entryPointsService = createMock<EntriesService>();
+    const emptyLimits: ProjectLimits = {
+      maximumBreadth: undefined,
+      maximumDepth: 2,
+      path: undefined,
+      render: undefined,
+    };
+
+    entryPointsService.resolve.mockReturnValue({
+      addressCallableIds: [
+        ...collection.byId.keys(),
+        "packages/example/src/missing.ts#0",
+      ],
+      entryPoints: [],
+      unresolvedAddresses: [],
+    });
+
+    const result = buildSubject({
+      entryPointsService,
+      fixture,
+    }).analyze({
+      callablesById: collection.byId,
+      collection,
+      configuration: buildConfiguration(),
+      entryPointsByProject: new Map(),
+      fileCount: collection.fileCount,
+      fileCountByProject: collection.fileCountByProject,
+      projectCount: 1,
+      projectLimits: {
+        byProject: new Map([
+          ["example", emptyLimits],
+          [
+            "other",
+            {
+              ...emptyLimits,
+              render: {
+                maximumComponentBreadth: undefined,
+                maximumComponentDepth: 1,
+                maximumDomBreadth: undefined,
+                maximumDomDepth: undefined,
+              },
+            },
+          ],
+        ]),
+        workspace: emptyLimits,
+      },
+      projectNames: ["example"],
+      workspaceRoot: FIXTURE_ROOT,
+    }).result;
+
+    expect(result.renderFindings).toStrictEqual([]);
   });
 });

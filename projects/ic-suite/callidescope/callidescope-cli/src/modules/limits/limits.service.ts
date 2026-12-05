@@ -6,6 +6,8 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { RENDER_LIMIT_NAMES } from "./limits.constants";
+
 import type {
   LimitName,
   LimitsCommandOptions,
@@ -70,7 +72,7 @@ export class LimitsService {
       .map((project) => project.name);
   }
 
-  /** Builds the two rows one project resolves to, depth first. */
+  /** Builds the call and render limit rows for one project. */
   private toProjectRows(args: {
     limits: ProjectLimits;
     project: string;
@@ -79,6 +81,7 @@ export class LimitsService {
     return [
       this.toRow({ ...args, limit: "maximumDepth" }),
       this.toRow({ ...args, limit: "maximumBreadth" }),
+      ...RENDER_LIMIT_NAMES.map((limit) => this.toRow({ ...args, limit })),
     ];
   }
 
@@ -91,7 +94,10 @@ export class LimitsService {
     project: string | undefined;
     workspaceRoot: string;
   }): ProjectLimitRow {
-    const value = args.limits[args.limit];
+    const value =
+      args.limit === "maximumBreadth" || args.limit === "maximumDepth"
+        ? args.limits[args.limit]
+        : args.limits.render?.[args.limit];
 
     return {
       limit: args.limit,
@@ -104,7 +110,7 @@ export class LimitsService {
     };
   }
 
-  /** Builds the two rows for the defaults every project's file spreads. */
+  /** Builds the workspace's call and render limit rows. */
   private toWorkspaceRows(args: {
     limits: ProjectLimits;
     workspaceRoot: string;
@@ -112,6 +118,9 @@ export class LimitsService {
     return [
       this.toRow({ ...args, limit: "maximumDepth", project: undefined }),
       this.toRow({ ...args, limit: "maximumBreadth", project: undefined }),
+      ...RENDER_LIMIT_NAMES.map((limit) =>
+        this.toRow({ ...args, limit, project: undefined }),
+      ),
     ];
   }
 

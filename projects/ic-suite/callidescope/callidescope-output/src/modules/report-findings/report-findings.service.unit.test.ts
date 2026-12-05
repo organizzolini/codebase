@@ -16,7 +16,11 @@ import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 /** A run mode with every gate off; tests opt into one gate. */
 const CLEAN_MODE: ReportFindingsArguments["mode"] = {
   checksBreadth: false,
+  checksComponentBreadth: false,
+  checksComponentDepth: false,
   checksDepth: false,
+  checksDomBreadth: false,
+  checksDomDepth: false,
   checksReports: false,
   writes: false,
 };
@@ -169,6 +173,131 @@ describe(ReportFindingsService, () => {
       "🔬 Found callables calling too much directly",
       undefined,
       { callables: ["Example.run"], count: 1, widest: 5 },
+    );
+  });
+
+  it("fails and names an addressed render finding when its metric is checked", () => {
+    service.reportFindings({
+      mode: { ...CLEAN_MODE, checksComponentDepth: true },
+      result: buildTracedCallGraphResult({
+        renderFindings: [
+          {
+            frames: [
+              {
+                kind: "component",
+                location: {
+                  column: 1,
+                  filePath: "packages/example/src/root.tsx",
+                  line: 4,
+                },
+                tagName: "Child",
+              },
+            ],
+            isLowerBound: false,
+            limit: 1,
+            metric: "component-depth",
+            rootId: "packages/example/src/root.tsx#0",
+            value: 2,
+          },
+        ],
+      }),
+      stalePaths: [],
+    });
+
+    expect(exitCode()).toBe(1);
+    expect(logger.error).toHaveBeenCalledWith(
+      "🔬 Found render trees past their limits",
+      undefined,
+      {
+        count: 1,
+        findings: [
+          {
+            limit: 1,
+            metric: "component-depth",
+            rootId: "packages/example/src/root.tsx#0",
+            value: 2,
+          },
+        ],
+      },
+    );
+  });
+
+  it.each([
+    ["component-breadth", "checksComponentBreadth"],
+    ["dom-breadth", "checksDomBreadth"],
+    ["dom-depth", "checksDomDepth"],
+  ] as const)(
+    "fails on an addressed %s finding when that metric is checked",
+    (metric, check) => {
+      service.reportFindings({
+        mode: { ...CLEAN_MODE, [check]: true },
+        result: buildTracedCallGraphResult({
+          renderFindings: [
+            {
+              frames: [],
+              isLowerBound: false,
+              limit: 1,
+              metric,
+              rootId: "packages/example/src/root.tsx#0",
+              value: 2,
+            },
+          ],
+        }),
+        stalePaths: [],
+      });
+
+      expect(exitCode()).toBe(1);
+      expect(logger.error).toHaveBeenCalledWith(
+        "🔬 Found render trees past their limits",
+        undefined,
+        {
+          count: 1,
+          findings: [
+            {
+              limit: 1,
+              metric,
+              rootId: "packages/example/src/root.tsx#0",
+              value: 2,
+            },
+          ],
+        },
+      );
+    },
+  );
+
+  it("reports an addressed render finding without failing when its metric is unchecked", () => {
+    service.reportFindings({
+      mode: CLEAN_MODE,
+      result: buildTracedCallGraphResult({
+        renderFindings: [
+          {
+            frames: [],
+            isLowerBound: false,
+            limit: 1,
+            metric: "component-depth",
+            rootId: "packages/example/src/root.tsx#0",
+            value: 2,
+          },
+        ],
+      }),
+      stalePaths: [],
+    });
+
+    expect(exitCode()).toBeUndefined();
+    expect(logger.error).toHaveBeenCalledWith(
+      "🔬 Found render trees past their limits",
+      undefined,
+      {
+        count: 1,
+        findings: [
+          {
+            limit: 1,
+            metric: "component-depth",
+            rootId: "packages/example/src/root.tsx#0",
+            value: 2,
+          },
+        ],
+      },
     );
   });
 

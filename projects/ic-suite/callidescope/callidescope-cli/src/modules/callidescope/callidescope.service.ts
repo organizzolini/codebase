@@ -8,6 +8,7 @@ import {
   FileFilterService,
   GraphAssemblyService,
   ProgramService,
+  RenderMeasurementService,
   WorkspaceService,
 } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
@@ -33,10 +34,12 @@ import type {
 } from "@callidescope/configuration";
 import type { CallableId, CallGraphSummary } from "@callidescope/core";
 import type {
+  CallableCollection,
   DepthMeasurement,
   DiscoveredCallable,
   FileFilter,
   ProgramSet,
+  RenderMeasurementGroup,
   WorkspaceProject,
 } from "@callidescope/trace";
 
@@ -59,6 +62,7 @@ export class CallidescopeService {
     private readonly projectReportsService: ProjectReportsService,
     private readonly workspaceService: WorkspaceService,
     private readonly logger: LoggerService,
+    private readonly renderMeasurementService: RenderMeasurementService,
   ) {
     this.logger.setContext(CallidescopeService.name);
   }
@@ -68,6 +72,55 @@ export class CallidescopeService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Measures only roots explicitly resolved from the configured address lists. */
+  private buildRenderGroups(args: {
+    addressCallableIds: readonly CallableId[];
+    collection: CallableCollection;
+    projectLimits: ProjectLimitsLookup;
+  }): RenderMeasurementGroup[] {
+    const projectLimits = [
+      args.projectLimits.workspace,
+      ...args.projectLimits.byProject.values(),
+    ];
+    const hasLimits = projectLimits.some(
+      (limits) =>
+        limits.render !== undefined &&
+        Object.values(limits.render).some(
+          (limit: number | undefined) => limit !== undefined,
+        ),
+    );
+
+    if (!hasLimits) {
+      return [];
+    }
+
+    const rootsByProject = new Map<string, CallableId[]>();
+
+    for (const rootId of args.addressCallableIds) {
+      const projectName = args.collection.byId.get(rootId)?.node.projectName;
+
+      if (projectName === undefined) {
+        continue;
+      }
+
+      const roots = rootsByProject.get(projectName) ?? [];
+      roots.push(rootId);
+      rootsByProject.set(projectName, roots);
+    }
+
+    const groups: RenderMeasurementGroup[] = [...rootsByProject].flatMap(
+      ([projectName, roots]) => {
+        const limits =
+          args.projectLimits.byProject.get(projectName)?.render ??
+          args.projectLimits.workspace.render;
+
+        return limits === undefined ? [] : [{ limits, roots }];
+      },
+    );
+
+    return groups;
+  }
 
   /**
    * Collects every callable, before analysis. Both `trace` and `locate` read the same
@@ -218,11 +271,11 @@ export class CallidescopeService {
         loaded
           .filter(
             (projectConfiguration) =>
-              (projectConfiguration.authored.exclude ?? []).length > 0,
+              projectConfiguration.configuration.exclude.length > 0,
           )
           .map((projectConfiguration) => [
             projectConfiguration.project,
-            projectConfiguration.authored.exclude ?? [],
+            projectConfiguration.configuration.exclude,
           ]),
       ),
       projectLimits: this.configurationService.resolveLimits({
@@ -261,6 +314,7 @@ export class CallidescopeService {
   /** Derives every finding from the collected callables. */
   public analyze(args: {
     callablesById: ReadonlyMap<CallableId, DiscoveredCallable>;
+    collection: CallableCollection;
     configuration: ResolvedCallidescopeConfiguration;
     /** Entry-point rules a project declared for itself, keyed by project name. */
     entryPointsByProject: ReadonlyMap<string, ResolvedCallidescopeEntryPoints>;
@@ -286,6 +340,18 @@ export class CallidescopeService {
       graph,
       workspaceRoot: args.workspaceRoot,
     });
+    const renderGroups = this.buildRenderGroups({
+      addressCallableIds: entryPoints.addressCallableIds,
+      collection: args.collection,
+      projectLimits: args.projectLimits,
+    });
+    const renderFindings =
+      renderGroups.length === 0
+        ? []
+        : this.renderMeasurementService.measureCollection({
+            collection: args.collection,
+            groups: renderGroups,
+          });
     const projects = this.projectReportsService.build({
       breadthMeasurement,
       callablesById: args.callablesById,
@@ -295,6 +361,7 @@ export class CallidescopeService {
       graph,
       measurement,
       projectNames: args.projectNames,
+      renderFindings,
     });
 
     const summary: CallGraphSummary = {
@@ -328,7 +395,7 @@ export class CallidescopeService {
           reports: projects,
         }),
         projects,
-        renderFindings: [],
+        renderFindings,
         summary,
         wideCallables: this.projectReportsService.findWideCallables({
           limits: args.projectLimits,
@@ -371,6 +438,7 @@ export class CallidescopeService {
     } = await this.discoverCallables(args);
     const analyzed = this.analyze({
       callablesById: collection.byId,
+      collection,
       configuration: args.configuration,
       entryPointsByProject,
       fileCount: collection.fileCount,

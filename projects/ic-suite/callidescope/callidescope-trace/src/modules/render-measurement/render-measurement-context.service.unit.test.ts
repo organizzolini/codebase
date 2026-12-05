@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { GraphModule } from "../graph/graph.module";
 import { GraphDepthService } from "../graph/modules/measurement/graph-depth.service";
 import { ComponentsService } from "../graph/modules/traversal/components.service";
+import { RenderSitesModule } from "../render-sites/render-sites.module";
 
 import { RenderMeasurementTreeModule } from "./modules/render-measurement-tree/render-measurement-tree.module";
 import { RenderMeasurementContextService } from "./render-measurement-context.service";
@@ -76,7 +77,7 @@ describe(RenderMeasurementContextService, () => {
   describe(RenderMeasurementService, () => {
     let service: RenderMeasurementService;
     const moduleOptions = {
-      imports: [GraphModule, RenderMeasurementTreeModule],
+      imports: [GraphModule, RenderMeasurementTreeModule, RenderSitesModule],
       providers: [RenderMeasurementContextService],
     };
 
@@ -362,7 +363,7 @@ describe(RenderMeasurementContextService, () => {
       expect.hasAssertions();
 
       const built = await buildTestingModule(RenderMeasurementService, {
-        imports: [RenderMeasurementTreeModule],
+        imports: [RenderMeasurementTreeModule, RenderSitesModule],
         mocks: [ComponentsService, GraphDepthService],
         providers: [RenderMeasurementContextService],
       });
@@ -423,7 +424,7 @@ describe(RenderMeasurementContextService, () => {
       expect.hasAssertions();
 
       const built = await buildTestingModule(RenderMeasurementService, {
-        imports: [RenderMeasurementTreeModule],
+        imports: [RenderMeasurementTreeModule, RenderSitesModule],
         mocks: [ComponentsService, GraphDepthService],
         providers: [RenderMeasurementContextService],
       });
@@ -470,7 +471,7 @@ describe(RenderMeasurementContextService, () => {
       expect.hasAssertions();
 
       const built = await buildTestingModule(RenderMeasurementService, {
-        imports: [RenderMeasurementTreeModule],
+        imports: [RenderMeasurementTreeModule, RenderSitesModule],
         mocks: [ComponentsService, GraphDepthService],
         providers: [RenderMeasurementContextService],
       });

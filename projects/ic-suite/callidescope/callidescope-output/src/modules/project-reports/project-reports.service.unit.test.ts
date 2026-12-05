@@ -50,6 +50,7 @@ function buildArguments(depth: number): BuildProjectReportsArguments {
       ],
     },
     entryPoints: {
+      addressCallableIds: [],
       entryPoints: [
         { callableId: chainIds[0] ?? "", kind: "decorated-method" },
         { callableId: betaId, kind: "exported-function" },
@@ -552,6 +553,30 @@ describe(ProjectReportsService, () => {
     ).toStrictEqual(["beta0"]);
   });
 
+  it("returns render findings only to the project owning their root", () => {
+    const reports = service.build(buildArguments(3)).map((report) => ({
+      ...report,
+      projectName: `packages/${report.projectName}`,
+    }));
+    const renderFindings = [
+      buildRenderFinding({
+        rootId: "packages/alpha/src/index.ts#0",
+      }),
+      buildRenderFinding({
+        rootId: "packages/beta/src/index.ts#0",
+      }),
+    ];
+
+    expect(
+      service.findOwnedFindings({
+        limits: buildLookup({ workspace: buildLimits({ depth: 1 }) }),
+        projectNames: ["packages/alpha"],
+        renderFindings,
+        reports,
+      }).renderFindings,
+    ).toStrictEqual([renderFindings[0]]);
+  });
+
   it("contributes nothing for a named project holding no report", () => {
     expect(
       service.findOwnedFindings({
@@ -630,6 +655,7 @@ describe(ProjectReportsService, () => {
     const reports = service.build({
       ...base,
       entryPoints: {
+        addressCallableIds: [],
         entryPoints: [
           ...base.entryPoints.entryPoints,
           { callableId: "nowhere.ts#0", kind: "orphan-root" },

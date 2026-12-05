@@ -32,6 +32,7 @@ import type {
   CallGraphSummary,
   DeepStackFinding,
   ProjectReport,
+  RenderFinding,
   WideCallableFinding,
 } from "@callidescope/core";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
@@ -153,6 +154,7 @@ describe(PluginService, () => {
   function stubOutcome(args: {
     callableCount: number;
     deepStacks: DeepStackFinding[];
+    renderFindings?: RenderFinding[];
     wideCallables: WideCallableFinding[];
   }): void {
     projectReportsService.findUnreadProjects.mockReturnValue([]);
@@ -162,6 +164,7 @@ describe(PluginService, () => {
         result: createMock<CallGraphResult>({
           deepStacks: args.deepStacks,
           projects: REPORTS,
+          renderFindings: args.renderFindings ?? [],
           summary: createMock<CallGraphSummary>({
             callableCount: args.callableCount,
           }),
@@ -171,6 +174,9 @@ describe(PluginService, () => {
     );
     projectReportsService.findOwnedFindings.mockReturnValue({
       deepStacks: args.deepStacks,
+      ...(args.renderFindings === undefined
+        ? {}
+        : { renderFindings: args.renderFindings }),
       wideCallables: args.wideCallables,
     });
   }
@@ -833,12 +839,16 @@ describe(PluginService, () => {
       args: {
         callableCount?: number;
         deepStacks?: DeepStackFinding[];
+        renderFindings?: RenderFinding[];
         wideCallables?: WideCallableFinding[];
       } = {},
     ): void {
       stubOutcome({
         callableCount: args.callableCount ?? 143,
         deepStacks: args.deepStacks ?? [],
+        ...(args.renderFindings === undefined
+          ? {}
+          : { renderFindings: args.renderFindings }),
         wideCallables: args.wideCallables ?? [],
       });
       markdownReportService.renderFindings.mockReturnValue("## Findings");
@@ -890,6 +900,28 @@ describe(PluginService, () => {
           workspaceRoot: "/workspace",
         }),
       ).resolves.toMatchObject({ ok: false });
+    });
+
+    it("renders a render finding through the owned gate output", async () => {
+      expect.hasAssertions();
+
+      const renderFinding = createMock<RenderFinding>({
+        metric: "component-depth",
+        rootId: "packages/alpha/src/index.ts#0",
+      });
+      stubGate({ renderFindings: [renderFinding] });
+
+      const result = await service.runGate({
+        configurationPath: CONFIGURATION_PATH,
+        directories: ["packages/alpha"],
+        judgedProjectNames: ["packages/alpha"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(result.ok).toBe(false);
+      expect(markdownReportService.renderFindings).toHaveBeenCalledWith(
+        expect.objectContaining({ renderFindings: [renderFinding] }),
+      );
     });
 
     it("fails a gate whose run read no code at all", async () => {
@@ -1021,6 +1053,7 @@ describe(PluginService, () => {
       expect(projectReportsService.findOwnedFindings).toHaveBeenCalledWith({
         limits: LIMITS,
         projectNames: ["packages/alpha"],
+        renderFindings: [],
         reports: REPORTS,
       });
     });

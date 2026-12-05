@@ -457,6 +457,22 @@ describe(EntriesService, () => {
     ]);
   });
 
+  it("keeps a resolved address root even when an entry-point rule claimed it first", () => {
+    const { collection } = resolveEntries({
+      entryPoints: {
+        addresses: ["packages/example/src/index.ts#publicApi"],
+        includeOrphans: false,
+      },
+      files: {
+        "packages/example/src/index.ts": "export function publicApi(): void {}",
+      },
+    });
+
+    expect(collection.addressCallableIds).toStrictEqual([
+      collection.entryPoints[0]?.callableId,
+    ]);
+  });
+
   it("does not promote a declared root as an orphan as well", () => {
     const entryPoints = resolveEntryPoints({
       entryPoints: {

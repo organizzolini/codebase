@@ -207,6 +207,22 @@ export class ProjectReportsService {
       .map((breadth) => ({ ...breadth, limit: args.limit }));
   }
 
+  /** Resolves a render root to the deepest project root containing its source file. */
+  private findRenderFindingOwner(args: {
+    finding: RenderFinding;
+    projectNames: readonly string[];
+  }): string | undefined {
+    const rootOwner = args.projectNames
+      .filter(
+        (projectName) =>
+          projectName !== "" &&
+          args.finding.rootId.startsWith(`${projectName}/`),
+      )
+      .toSorted((first, second) => second.length - first.length)[0];
+
+    return rootOwner ?? (args.projectNames.includes("") ? "" : undefined);
+  }
+
   /** Reads the depth measured for one callable, or nothing if unmeasured. */
   private readDepth(args: {
     callableId: string;
@@ -306,9 +322,18 @@ export class ProjectReportsService {
     const reports = args.reports.filter((report) =>
       args.projectNames.includes(report.projectName),
     );
+    const renderFindings = (args.renderFindings ?? []).filter((finding) => {
+      const owner = this.findRenderFindingOwner({
+        finding,
+        projectNames: args.reports.map((report) => report.projectName),
+      });
+
+      return owner !== undefined && args.projectNames.includes(owner);
+    });
 
     return {
       deepStacks: this.findDeepStacks({ limits: args.limits, reports }),
+      ...(renderFindings.length === 0 ? {} : { renderFindings }),
       wideCallables: this.findWideCallables({ limits: args.limits, reports }),
     };
   }

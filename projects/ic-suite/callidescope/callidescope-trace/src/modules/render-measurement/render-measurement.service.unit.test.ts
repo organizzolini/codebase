@@ -1,13 +1,20 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GraphModule } from "../graph/graph.module";
+import { RenderSitesModule } from "../render-sites/render-sites.module";
+import { RenderSitesService } from "../render-sites/render-sites.service";
 
 import { RenderMeasurementTreeModule } from "./modules/render-measurement-tree/render-measurement-tree.module";
 import { RenderMeasurementContextService } from "./render-measurement-context.service";
 import { RenderMeasurementService } from "./render-measurement.service";
 
+import type {
+  CallableCollection,
+  DiscoveredCallable,
+} from "../callables/callables.types";
 import type {
   RenderFinding,
   RenderNode,
@@ -61,7 +68,7 @@ function template(args: {
 describe(RenderMeasurementService, () => {
   let service: RenderMeasurementService;
   const moduleOptions = {
-    imports: [GraphModule, RenderMeasurementTreeModule],
+    imports: [GraphModule, RenderMeasurementTreeModule, RenderSitesModule],
     providers: [RenderMeasurementContextService],
   };
 
@@ -79,6 +86,59 @@ describe(RenderMeasurementService, () => {
     );
 
     expect(instance).toBeInstanceOf(RenderMeasurementService);
+  });
+
+  it("measures callable collections through their collected render templates", async () => {
+    const callable = createMock<DiscoveredCallable>();
+    const callableWithoutTemplate = createMock<DiscoveredCallable>();
+    const rootTemplate = template({
+      componentId: "Root",
+      roots: [
+        node({
+          kind: "component",
+          line: 2,
+          tagName: "Child",
+          targetId: "Child",
+        }),
+      ],
+    });
+    const renderSitesService = createMock<RenderSitesService>();
+    renderSitesService.collectTemplate.mockImplementation(
+      ({ callable: candidate }) =>
+        candidate === callable ? rootTemplate : undefined,
+    );
+    const built = await buildTestingModule(RenderMeasurementService, {
+      imports: [GraphModule, RenderMeasurementTreeModule],
+      providers: [
+        RenderMeasurementContextService,
+        { provide: RenderSitesService, useValue: renderSitesService },
+      ],
+    });
+    const collection: CallableCollection = {
+      byId: new Map([
+        ["Root", callable],
+        ["Unused", callableWithoutTemplate],
+      ]),
+      fileCount: 1,
+      fileCountByProject: new Map([["example", 1]]),
+    };
+
+    const findings = built.instance.measureCollection({
+      collection,
+      groups: [
+        { limits: { maximumComponentDepth: 0 }, roots: ["Root"] },
+        { limits: { maximumComponentDepth: 2 }, roots: ["Root"] },
+      ],
+    });
+
+    expect(findings).toStrictEqual([
+      expect.objectContaining({
+        limit: 0,
+        metric: "component-depth",
+        rootId: "Root",
+        value: 2,
+      }),
+    ]);
   });
 
   it("measures the spec's Home, Layout, and Page example", () => {

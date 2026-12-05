@@ -20,6 +20,7 @@ import type {
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
   ResolvedCallidescopeLimits,
+  ResolvedCallidescopeRenderLimits,
   ResolvedCallidescopeWriteConfiguration,
 } from "../configuration/configuration.types";
 import type {
@@ -196,6 +197,7 @@ export class FlagResolutionService {
    */
   private resolveLimitOverrides(args: {
     configured: ResolvedCallidescopeLimits;
+    configuredRender: ResolvedCallidescopeRenderLimits;
     errors: string[];
     flags: CallidescopeRunFlags;
   }): CallidescopeLimitOverrides {
@@ -215,6 +217,36 @@ export class FlagResolutionService {
       flag: "--maximum-depth",
       flagged: flags.maximumDepth,
     });
+    const render = {
+      maximumComponentBreadth: this.resolveCount({
+        configured: args.configuredRender.maximumComponentBreadth,
+        errors,
+        field: "render.limits.maximumComponentBreadth",
+        flag: "--maximum-component-breadth",
+        flagged: flags.maximumComponentBreadth,
+      }),
+      maximumComponentDepth: this.resolveCount({
+        configured: args.configuredRender.maximumComponentDepth,
+        errors,
+        field: "render.limits.maximumComponentDepth",
+        flag: "--maximum-component-depth",
+        flagged: flags.maximumComponentDepth,
+      }),
+      maximumDomBreadth: this.resolveCount({
+        configured: args.configuredRender.maximumDomBreadth,
+        errors,
+        field: "render.limits.maximumDomBreadth",
+        flag: "--maximum-dom-breadth",
+        flagged: flags.maximumDomBreadth,
+      }),
+      maximumDomDepth: this.resolveCount({
+        configured: args.configuredRender.maximumDomDepth,
+        errors,
+        field: "render.limits.maximumDomDepth",
+        flag: "--maximum-dom-depth",
+        flagged: flags.maximumDomDepth,
+      }),
+    };
 
     if (maximumBreadth !== undefined) {
       overrides.maximumBreadth = maximumBreadth;
@@ -222,6 +254,10 @@ export class FlagResolutionService {
 
     if (maximumDepth !== undefined) {
       overrides.maximumDepth = maximumDepth;
+    }
+
+    if (Object.values(render).some((value) => value !== undefined)) {
+      overrides.render = render;
     }
 
     return overrides;
@@ -256,6 +292,25 @@ export class FlagResolutionService {
     return args.flagged === undefined || args.flagged.length === 0
       ? args.configured
       : [...args.flagged];
+  }
+
+  /** Applies configured render overrides without changing unset metrics. */
+  private resolveRenderLimits(args: {
+    configured: ResolvedCallidescopeRenderLimits;
+    overrides: CallidescopeLimitOverrides["render"];
+  }): ResolvedCallidescopeRenderLimits {
+    return {
+      maximumComponentBreadth:
+        args.overrides?.maximumComponentBreadth ??
+        args.configured.maximumComponentBreadth,
+      maximumComponentDepth:
+        args.overrides?.maximumComponentDepth ??
+        args.configured.maximumComponentDepth,
+      maximumDomBreadth:
+        args.overrides?.maximumDomBreadth ?? args.configured.maximumDomBreadth,
+      maximumDomDepth:
+        args.overrides?.maximumDomDepth ?? args.configured.maximumDomDepth,
+    };
   }
 
   /**
@@ -337,6 +392,7 @@ export class FlagResolutionService {
     const format = this.resolveFormat({ errors, flagged: flags.format });
     const limitOverrides = this.resolveLimitOverrides({
       configured: configuration.limits,
+      configuredRender: configuration.render.limits,
       errors,
       flags,
     });
@@ -365,6 +421,13 @@ export class FlagResolutionService {
           configured: configuration.limits,
           overrides: limitOverrides,
         }),
+        render: {
+          ...configuration.render,
+          limits: this.resolveRenderLimits({
+            configured: configuration.render.limits,
+            overrides: limitOverrides.render,
+          }),
+        },
         write: this.resolveWrite({
           configured: configuration.write,
           errors,

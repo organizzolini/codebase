@@ -1,5 +1,6 @@
 // 🏷️ Types
 
+import type { CallableCollection } from "../callables/callables.types";
 import type {
   CallableId,
   RenderFrame,
@@ -14,6 +15,12 @@ export interface MeasureRenderArguments {
   readonly limits: RenderLimits;
   readonly roots: readonly CallableId[];
   readonly templates: ReadonlyMap<CallableId, RenderTemplate>;
+}
+
+/** Arguments for collecting render templates and measuring grouped roots. */
+export interface MeasureRenderCollectionArguments {
+  readonly collection: CallableCollection;
+  readonly groups: readonly RenderMeasurementGroup[];
 }
 
 /** Component members already expanded on the current recursive path. */
@@ -31,6 +38,12 @@ export interface RenderMeasurementContext {
     WeakMap<readonly RenderNode[], Map<string, RenderNodeSummary>>
   >;
   readonly templates: ReadonlyMap<CallableId, RenderTemplate>;
+}
+
+/** Limits and roots to measure against one callable collection. */
+export interface RenderMeasurementGroup {
+  readonly limits: RenderLimits;
+  readonly roots: readonly CallableId[];
 }
 
 /** One measured value and the render path that establishes it. */

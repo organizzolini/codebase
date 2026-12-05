@@ -1,7 +1,13 @@
 // 🏷️ Types
 
 /** Which of the two gated limits a row resolves. */
-export type LimitName = "maximumBreadth" | "maximumDepth";
+export type LimitName =
+  | "maximumBreadth"
+  | "maximumComponentBreadth"
+  | "maximumComponentDepth"
+  | "maximumDepth"
+  | "maximumDomBreadth"
+  | "maximumDomDepth";
 
 /** Options the `limits` command accepts. */
 export interface LimitsCommandOptions {

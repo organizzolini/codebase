@@ -419,6 +419,63 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     expect(result.deepStacks[0]?.isLowerBound).toBe(false);
   });
 
+  it("measures a component tree only from its addressed project root", async () => {
+    const workspaceRoot = makeWorkspaceRoot("callidescope-render");
+    const projectRoot = path.join(workspaceRoot, "packages", "render");
+
+    writeFileTree(projectRoot, {
+      "callidescope.config.js": `export default {
+        entryPoints: {
+          addresses: [
+            "packages/render/src/index.tsx#Root",
+            "packages/render/src/index.tsx#plain",
+          ],
+          decorators: [],
+          includeExportedFunctions: false,
+          includeOrphans: false,
+          includeTests: false,
+        },
+        exclude: ["src/ignored/**"],
+        exclude: [],
+        limits: { maximumBreadth: undefined, maximumDepth: 6 },
+        render: { limits: { maximumComponentDepth: 1 } },
+        write: { markdown: undefined, mermaid: undefined },
+      };\n`,
+      "package.json": "{}",
+      "src/index.tsx": `
+        export function Root() { return <Child />; }
+        function Child() { return <Grandchild />; }
+        function Grandchild() { return <div />; }
+        export function plain(): void {}
+      `,
+      "tsconfig.json": JSON.stringify({
+        compilerOptions: { jsx: "preserve", noLib: true, target: "es2022" },
+        include: ["src/**/*.tsx"],
+      }),
+    });
+
+    const outcome = await service.trace({
+      configuration: buildConfiguration(),
+      configurationPath: WORKSPACE_CONFIGURATION_PATH,
+      directories: [],
+      workspaceRoot,
+    });
+
+    expect(outcome.result.renderFindings).toHaveLength(1);
+    expect(outcome.result.renderFindings[0]).toMatchObject({
+      limit: 1,
+      metric: "component-depth",
+    });
+    expect(outcome.result.renderFindings[0]?.rootId).toContain(
+      "packages/render/src/index.tsx#",
+    );
+    expect(
+      outcome.result.projects.find(
+        (project) => project.projectName === path.join("packages", "render"),
+      )?.renderFindingCount,
+    ).toBe(1);
+  });
+
   it("finds no recursion in a workspace that has none", () => {
     expect(result.summary.cyclicComponentCount).toBe(0);
   });

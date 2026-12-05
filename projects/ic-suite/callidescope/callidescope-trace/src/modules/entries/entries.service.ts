@@ -227,6 +227,8 @@ export class EntriesService {
       };
     }
 
+    args.addressCallableIds.add(resolution.id);
+
     if (!args.claimed.has(resolution.id)) {
       args.entryPoints.push({ callableId: resolution.id, kind: "declared" });
       args.claimed.add(resolution.id);
@@ -280,7 +282,13 @@ export class EntriesService {
   public resolve(args: ResolveEntriesArguments): EntryPointCollection {
     const entryPoints: EntryPoint[] = [];
     const claimed = new Set<CallableId>();
-    const pass = { claimed, entryPoints, resolveArguments: args };
+    const addressCallableIds = new Set<CallableId>();
+    const pass = {
+      addressCallableIds,
+      claimed,
+      entryPoints,
+      resolveArguments: args,
+    };
     const classification = {
       ...pass,
       defaultRules: this.toRules(args.entryPoints),
@@ -302,6 +310,10 @@ export class EntriesService {
       total: entryPoints.length,
     });
 
-    return { entryPoints, unresolvedAddresses };
+    return {
+      addressCallableIds: [...addressCallableIds],
+      entryPoints,
+      unresolvedAddresses,
+    };
   }
 }

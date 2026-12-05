@@ -384,12 +384,52 @@ export class CallidescopeCommand extends CommandRunner {
     return this.configurationService.parseOptionalOption(value);
   }
 
+  /** Parses `--maximum-component-breadth`, overriding its configured render limit. */
+  @Option({
+    description: "Override render.limits.maximumComponentBreadth",
+    flags: "--maximum-component-breadth <maximumComponentBreadth>",
+  })
+  public parseMaximumComponentBreadth(
+    value: string | undefined,
+  ): string | undefined {
+    return this.configurationService.parseOptionalOption(value);
+  }
+
+  /** Parses `--maximum-component-depth`, overriding its configured render limit. */
+  @Option({
+    description: "Override render.limits.maximumComponentDepth",
+    flags: "--maximum-component-depth <maximumComponentDepth>",
+  })
+  public parseMaximumComponentDepth(
+    value: string | undefined,
+  ): string | undefined {
+    return this.configurationService.parseOptionalOption(value);
+  }
+
   /** Parses `--maximum-depth`, overriding `limits.maximumDepth`. */
   @Option({
     description: "Override the configured limits.maximumDepth",
     flags: "--maximum-depth <maximumDepth>",
   })
   public parseMaximumDepth(value: string | undefined): string | undefined {
+    return this.configurationService.parseOptionalOption(value);
+  }
+
+  /** Parses `--maximum-dom-breadth`, overriding its configured render limit. */
+  @Option({
+    description: "Override render.limits.maximumDomBreadth",
+    flags: "--maximum-dom-breadth <maximumDomBreadth>",
+  })
+  public parseMaximumDomBreadth(value: string | undefined): string | undefined {
+    return this.configurationService.parseOptionalOption(value);
+  }
+
+  /** Parses `--maximum-dom-depth`, overriding its configured render limit. */
+  @Option({
+    description: "Override render.limits.maximumDomDepth",
+    flags: "--maximum-dom-depth <maximumDomDepth>",
+  })
+  public parseMaximumDomDepth(value: string | undefined): string | undefined {
     return this.configurationService.parseOptionalOption(value);
   }
 

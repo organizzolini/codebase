@@ -34,8 +34,16 @@ export interface CallidescopeRunFlags {
   readonly markdown?: string | undefined;
   /** Judgement. `--maximum-breadth`, exactly as it was typed. */
   readonly maximumBreadth?: string | undefined;
+  /** Judgement. `--maximum-component-breadth`, exactly as typed. */
+  readonly maximumComponentBreadth?: string | undefined;
+  /** Judgement. `--maximum-component-depth`, exactly as typed. */
+  readonly maximumComponentDepth?: string | undefined;
   /** Judgement. `--maximum-depth`, exactly as it was typed. */
   readonly maximumDepth?: string | undefined;
+  /** Judgement. `--maximum-dom-breadth`, exactly as typed. */
+  readonly maximumDomBreadth?: string | undefined;
+  /** Judgement. `--maximum-dom-depth`, exactly as typed. */
+  readonly maximumDomDepth?: string | undefined;
   /** Destination. `--mermaid`, a path and nothing else. */
   readonly mermaid?: string | undefined;
   /** Mode. `--write`. */
