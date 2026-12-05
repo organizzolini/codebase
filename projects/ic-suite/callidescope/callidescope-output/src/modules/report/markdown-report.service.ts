@@ -25,8 +25,10 @@ import type {
 import type { ProjectLimits } from "@callidescope/configuration";
 import type {
   CallableBreadthReport,
+  CallGraphResult,
   CallGraphSummary,
   CallStack,
+  RenderFinding,
   WideCallableFinding,
 } from "@callidescope/core";
 
@@ -107,6 +109,79 @@ export class MarkdownReportService {
         (name) => `| \`${name}\` | ${this.renderLimitCell(limits[name])} |`,
       ),
     ].join("\n");
+  }
+
+  /** Renders a render finding's metric and the limit it broke. */
+  private renderRenderFindingLabel(args: {
+    finding: RenderFinding;
+    index: number;
+  }): string {
+    const { finding } = args;
+    const value = finding.isLowerBound
+      ? `≥ ${String(finding.value)}`
+      : String(finding.value);
+
+    return `**${String(args.index + 1)}. \`${finding.metric}\` — ${value} > ${String(finding.limit)}**`;
+  }
+
+  /** Renders render findings with the tree or diagram style requested by the destination. */
+  private renderRenderFindings(args: {
+    findings: readonly RenderFinding[];
+    rendering: StackRendering;
+  }): string {
+    const labels = args.findings.map((finding, index) =>
+      this.renderRenderFindingLabel({ finding, index }),
+    );
+
+    if (args.rendering === "diagram") {
+      return [
+        labels.join("\n\n"),
+        "",
+        this.mermaidReportService.renderFindings({
+          findings: args.findings,
+        }),
+      ].join("\n");
+    }
+
+    return args.findings
+      .map((finding, index) =>
+        [
+          this.renderRenderFindingLabel({ finding, index }),
+          "",
+          "```text",
+          this.reportService.renderRenderStackTree(finding.frames),
+          "```",
+        ].join("\n"),
+      )
+      .join("\n\n");
+  }
+
+  /** Renders the run's breadth section and any render findings below it. */
+  private renderRunBreadthAndFindings(args: {
+    previewCount: number;
+    rendering: StackRendering;
+    result: CallGraphResult;
+    subsection: string;
+  }): string[] {
+    return [
+      `${args.subsection} ${MARKDOWN_WIDE_CALLABLES_HEADING} (${String(args.result.wideCallables.length)})`,
+      "",
+      this.renderCallableBreadths({
+        previewCount: args.previewCount,
+        reports: args.result.wideCallables,
+      }),
+      ...(args.result.renderFindings.length === 0
+        ? []
+        : [
+            "",
+            `${args.subsection} Render findings (${String(args.result.renderFindings.length)})`,
+            "",
+            this.renderRenderFindings({
+              findings: args.result.renderFindings,
+              rendering: args.rendering,
+            }),
+          ]),
+    ];
   }
 
   /** Renders one stack: a labelled heading line and its tree in a fence. */
@@ -199,6 +274,7 @@ export class MarkdownReportService {
    */
   public renderFindings(args: RenderFindingsArguments): string {
     const { deepStacks, wideCallables } = args;
+    const renderFindings = args.renderFindings ?? [];
 
     return [
       `## ${MARKDOWN_DEEP_STACKS_HEADING} (${String(deepStacks.length)})`,
@@ -211,6 +287,17 @@ export class MarkdownReportService {
       `## ${MARKDOWN_WIDE_CALLABLES_HEADING} (${String(wideCallables.length)})`,
       "",
       this.renderWideCallableLines(wideCallables),
+      ...(renderFindings.length === 0
+        ? []
+        : [
+            "",
+            `## Render findings (${String(renderFindings.length)})`,
+            "",
+            this.renderRenderFindings({
+              findings: renderFindings,
+              rendering: "tree",
+            }),
+          ]),
     ].join("\n");
   }
 
@@ -290,11 +377,11 @@ export class MarkdownReportService {
         stacks: result.deepStacks,
       }),
       "",
-      `${subsection} ${MARKDOWN_WIDE_CALLABLES_HEADING} (${String(result.wideCallables.length)})`,
-      "",
-      this.renderCallableBreadths({
+      ...this.renderRunBreadthAndFindings({
         previewCount: args.previewCount,
-        reports: result.wideCallables,
+        rendering: args.rendering,
+        result,
+        subsection,
       }),
       "",
     ].join("\n");

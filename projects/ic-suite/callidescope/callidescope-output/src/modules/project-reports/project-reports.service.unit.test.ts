@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { buildRenderFinding } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
 
 import { ProjectReportsService } from "./project-reports.service";
@@ -151,6 +152,32 @@ describe(ProjectReportsService, () => {
     expect(
       service.build(buildArguments(3)).map((report) => report.projectName),
     ).toStrictEqual(["alpha", "beta"]);
+  });
+
+  it("counts render findings by the project that owns their root", () => {
+    const base = buildArguments(3);
+    const callableIds = [...base.callablesById.keys()];
+    const alphaId = callableIds[0] ?? "";
+    const betaId = callableIds.at(-1) ?? "";
+    const reports = service.build({
+      ...base,
+      renderFindings: [
+        buildRenderFinding({ rootId: alphaId }),
+        buildRenderFinding({ metric: "dom-depth", rootId: alphaId }),
+        buildRenderFinding({ rootId: betaId }),
+        buildRenderFinding({ rootId: "unknown.ts#0" }),
+      ],
+    });
+
+    expect(
+      reports.map((project) => [
+        project.projectName,
+        project.renderFindingCount ?? 0,
+      ]),
+    ).toStrictEqual([
+      ["alpha", 2],
+      ["beta", 1],
+    ]);
   });
 
   it("puts a stack in the project its entry point belongs to", () => {

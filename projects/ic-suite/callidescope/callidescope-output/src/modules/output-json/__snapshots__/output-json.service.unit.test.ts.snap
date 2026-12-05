@@ -1,0 +1,67 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`OutputJsonService > includes render findings in the JSON report 1`] = `
+"{
+  "deepStacks": [],
+  "projects": [],
+  "renderFindings": [
+    {
+      "frames": [
+        {
+          "kind": "component",
+          "location": {
+            "column": 1,
+            "filePath": "src/example.tsx",
+            "line": 12
+          },
+          "tagName": "Example"
+        }
+      ],
+      "isLowerBound": false,
+      "limit": 1,
+      "metric": "component-depth",
+      "rootId": "src/example.tsx#0",
+      "value": 2
+    },
+    {
+      "frames": [
+        {
+          "kind": "vendored-component",
+          "location": {
+            "column": 1,
+            "filePath": "src/app.tsx",
+            "line": 7
+          },
+          "tagName": "LegacyPanel"
+        },
+        {
+          "kind": "dom-element",
+          "location": {
+            "column": 1,
+            "filePath": "src/app.tsx",
+            "line": 8
+          },
+          "tagName": "main"
+        }
+      ],
+      "isLowerBound": true,
+      "limit": 2,
+      "metric": "dom-depth",
+      "rootId": "src/app.tsx#0",
+      "value": 3
+    }
+  ],
+  "summary": {
+    "callableCount": 0,
+    "cyclicComponentCount": 0,
+    "edgeCount": 0,
+    "entryPointCount": 0,
+    "fileCount": 0,
+    "maximumDepth": 0,
+    "projectCount": 0,
+    "unresolvedCallCount": 0
+  },
+  "wideCallables": []
+}
+"
+`;

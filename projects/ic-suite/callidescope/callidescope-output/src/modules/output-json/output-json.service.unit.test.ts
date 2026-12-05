@@ -7,7 +7,10 @@ import { describe, expect, it } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { buildEmptyCallGraphResult } from "../../../testing/mocks";
+import {
+  buildEmptyCallGraphResult,
+  buildRenderFinding,
+} from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
 
 import { OutputJsonService } from "./output-json.service";
@@ -38,8 +41,51 @@ describe(OutputJsonService, () => {
 
   it("renders the findings as indented JSON", () => {
     const report = subject.buildReport({ destination, result });
+    const { renderFindings, ...previousShape } = result;
 
-    expect(JSON.parse(report)).toStrictEqual(result);
+    expect(renderFindings).toStrictEqual([]);
+    expect(report).toBe(`${JSON.stringify(previousShape, null, 2)}\n`);
+  });
+
+  it("includes render findings in the JSON report", () => {
+    const renderFindings = [
+      buildRenderFinding(),
+      buildRenderFinding({
+        frames: [
+          {
+            kind: "vendored-component",
+            location: {
+              column: 1,
+              filePath: "src/app.tsx",
+              line: 7,
+            },
+            tagName: "LegacyPanel",
+          },
+          {
+            kind: "dom-element",
+            location: {
+              column: 1,
+              filePath: "src/app.tsx",
+              line: 8,
+            },
+            tagName: "main",
+          },
+        ],
+        isLowerBound: true,
+        limit: 2,
+        metric: "dom-depth",
+        rootId: "src/app.tsx#0",
+        value: 3,
+      }),
+    ];
+    const reportResult = buildEmptyCallGraphResult({ renderFindings });
+    const report = subject.buildReport({
+      destination,
+      result: reportResult,
+    });
+
+    expect(report).toMatchSnapshot();
+    expect(JSON.parse(report) as unknown).toStrictEqual(reportResult);
   });
 
   it("ends the report with a newline", () => {
@@ -66,8 +112,11 @@ describe(OutputJsonService, () => {
       result,
     });
 
+    const { renderFindings, ...previousShape } = result;
+
+    expect(renderFindings).toStrictEqual([]);
     expect(JSON.parse(await readFile(reportPath, "utf8"))).toStrictEqual(
-      result,
+      previousShape,
     );
     expect(subjectLogger.info).toHaveBeenCalledWith(
       "🔬 Wrote a report",

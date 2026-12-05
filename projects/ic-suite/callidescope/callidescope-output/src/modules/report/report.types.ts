@@ -28,6 +28,7 @@ export interface ProjectIndexRow {
   readonly headroom: number;
   readonly limit: number;
   readonly projectName: string;
+  readonly renderFindingCount: number;
   readonly widest: number;
 }
 

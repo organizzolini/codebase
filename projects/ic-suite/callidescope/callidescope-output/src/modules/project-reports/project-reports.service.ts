@@ -18,6 +18,7 @@ import type {
   CallStack,
   DeepStackFinding,
   ProjectReport,
+  RenderFinding,
   WideCallableFinding,
 } from "@callidescope/core";
 
@@ -164,6 +165,28 @@ export class ProjectReportsService {
     };
   }
 
+  /** Counts render findings by the declaring project of their root component. */
+  private countRenderFindingsByProject(args: {
+    callablesById: BuildProjectReportsArguments["callablesById"];
+    renderFindings: readonly RenderFinding[];
+  }): Map<string, number> {
+    const counts = new Map<string, number>();
+
+    for (const finding of args.renderFindings) {
+      const callable = args.callablesById.get(finding.rootId);
+
+      if (callable === undefined) {
+        continue;
+      }
+
+      const projectName = callable.node.projectName;
+
+      counts.set(projectName, (counts.get(projectName) ?? 0) + 1);
+    }
+
+    return counts;
+  }
+
   /** Picks the stacks one project's own depth limit fails on. */
   private findProjectDeepStacks(args: {
     limit: number;
@@ -225,16 +248,22 @@ export class ProjectReportsService {
   public build(args: BuildProjectReportsArguments): ProjectReport[] {
     const stacksByProject = this.buildStacks(args);
     const callableBreadthsByProject = this.buildCallableBreadths(args);
+    const renderFindingCounts = this.countRenderFindingsByProject({
+      callablesById: args.callablesById,
+      renderFindings: args.renderFindings ?? [],
+    });
 
     return args.projectNames.map((projectName) => {
       const stacks = (stacksByProject.get(projectName) ?? []).toSorted(
         (first, second) => second.depth - first.depth,
       );
+      const renderFindingCount = renderFindingCounts.get(projectName);
 
       return {
         callableBreadths: (
           callableBreadthsByProject.get(projectName) ?? []
         ).toSorted((first, second) => second.breadth - first.breadth),
+        ...(renderFindingCount === undefined ? {} : { renderFindingCount }),
         projectName,
         stacks,
         summary: this.buildSummary({

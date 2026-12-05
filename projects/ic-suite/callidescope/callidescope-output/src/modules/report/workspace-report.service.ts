@@ -10,6 +10,7 @@ import {
   HEADROOM_BUCKET_UNMEASURED,
   MARKDOWN_HEADROOM_HEADER,
   MARKDOWN_PROJECT_INDEX_HEADER,
+  MARKDOWN_PROJECT_INDEX_RENDER_HEADER,
   ROOT_PROJECT_LABEL,
 } from "./report.constants";
 
@@ -95,6 +96,7 @@ export class WorkspaceReportService {
         headroom: limits.maximumDepth - deepest,
         limit: limits.maximumDepth,
         projectName: report.projectName,
+        renderFindingCount: report.renderFindingCount ?? 0,
         widest: this.widestBreadth(report),
       };
     });
@@ -149,12 +151,27 @@ export class WorkspaceReportService {
       return "None.";
     }
 
+    const hasRenderFindings = rows.some((row) => row.renderFindingCount > 0);
+
     return [
-      MARKDOWN_PROJECT_INDEX_HEADER,
-      ...rows.map(
-        (row) =>
-          `| \`${row.projectName === "" ? ROOT_PROJECT_LABEL : row.projectName}\` | ${String(row.deepest)} | ${String(row.limit)} | ${String(row.headroom)} | ${String(row.widest)} |`,
-      ),
+      hasRenderFindings
+        ? MARKDOWN_PROJECT_INDEX_RENDER_HEADER
+        : MARKDOWN_PROJECT_INDEX_HEADER,
+      ...rows.map((row) => {
+        const columns = [
+          `\`${row.projectName === "" ? ROOT_PROJECT_LABEL : row.projectName}\``,
+          String(row.deepest),
+          String(row.limit),
+          String(row.headroom),
+          String(row.widest),
+        ];
+
+        if (hasRenderFindings) {
+          columns.push(String(row.renderFindingCount));
+        }
+
+        return `| ${columns.join(" | ")} |`;
+      }),
     ].join("\n");
   }
 }

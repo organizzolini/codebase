@@ -64,6 +64,10 @@ export const ROOT_PROJECT_LABEL = ".";
 export const MARKDOWN_PROJECT_INDEX_HEADER =
   "| Project | Deepest | Limit | Headroom | Widest |\n| --- | --- | --- | --- | --- |";
 
+/** Header of the workspace index when render findings were measured. */
+export const MARKDOWN_PROJECT_INDEX_RENDER_HEADER =
+  "| Project | Deepest | Limit | Headroom | Widest | Render findings |\n| --- | --- | --- | --- | --- | --- |";
+
 /** Header of the depth-headroom scoreboard. */
 export const MARKDOWN_HEADROOM_HEADER =
   "| Headroom | Projects |\n| --- | --- |";

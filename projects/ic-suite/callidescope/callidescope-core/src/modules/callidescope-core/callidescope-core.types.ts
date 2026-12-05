@@ -141,6 +141,8 @@ export interface ProjectReport {
   /** Every callable with at least one direct callee. */
   readonly callableBreadths: readonly CallableBreadthReport[];
   readonly projectName: string;
+  /** Findings rooted in this project's components, omitted when none were found. */
+  readonly renderFindingCount?: number;
   /** Every stack that makes at least one call, deepest first. */
   readonly stacks: readonly CallStack[];
   readonly summary: CallGraphSummary;

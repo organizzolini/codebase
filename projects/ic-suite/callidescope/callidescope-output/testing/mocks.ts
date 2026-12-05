@@ -5,7 +5,11 @@ import type {
   ProjectLimits,
   ProjectLimitsLookup,
 } from "@callidescope/configuration";
-import type { CallGraphResult, StackFrame } from "@callidescope/core";
+import type {
+  CallGraphResult,
+  RenderFinding,
+  StackFrame,
+} from "@callidescope/core";
 
 /**
  * Default test date used across time-sensitive tests.
@@ -67,6 +71,30 @@ export function buildProjectLimitsLookup(
       maximumDepth: workspaceDepth,
       path: "configuration/callidescope.config.ts",
     },
+  };
+}
+
+/** Builds one render finding, with the path that led to it. */
+export function buildRenderFinding(
+  overrides: Partial<RenderFinding> = {},
+): RenderFinding {
+  return {
+    frames: [
+      {
+        kind: "component",
+        location: buildSourceLocation({
+          filePath: "src/example.tsx",
+          line: 12,
+        }),
+        tagName: "Example",
+      },
+    ],
+    isLowerBound: false,
+    limit: 1,
+    metric: "component-depth",
+    rootId: "src/example.tsx#0",
+    value: 2,
+    ...overrides,
   };
 }
 

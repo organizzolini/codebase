@@ -88,6 +88,21 @@ describe(WorkspaceReportService, () => {
     });
 
     expect(rendered).toContain("| `packages/thing` | 7 | 10 | 3 | 4 |");
+    expect(rendered).not.toContain("Render findings");
+  });
+
+  it("adds each project's render finding count to the workspace index", () => {
+    const rendered = service.renderProjectIndex({
+      limits: buildProjectLimitsLookup({ maximumDepth: 10 }),
+      projects: [
+        { ...report({ name: "packages/alpha" }), renderFindingCount: 2 },
+        { ...report({ name: "packages/beta" }), renderFindingCount: 0 },
+      ],
+    });
+
+    expect(rendered).toContain("Render findings");
+    expect(rendered).toContain("| `packages/alpha` | 0 | 10 | 10 | 0 | 2 |");
+    expect(rendered).toContain("| `packages/beta` | 0 | 10 | 10 | 0 | 0 |");
   });
 
   it("orders the tightest project first, whatever its name", () => {

@@ -6,6 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   buildEmptyCallGraphResult,
   buildProjectLimitsLookup,
+  buildRenderFinding,
   buildStackFrame,
 } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
@@ -420,6 +421,195 @@ describe(MarkdownReportService, () => {
     });
 
     expect(rendered).toContain("**1. `Resolver.read`** — depth 2");
+  });
+
+  it("prints a render finding's metric, limit, and frames", () => {
+    const rendered = service.renderFindings({
+      deepStacks: [],
+      previewCount: 3,
+      renderFindings: [
+        buildRenderFinding({
+          frames: [
+            {
+              kind: "component",
+              location: buildSourceLocation({
+                filePath: "src/app.tsx",
+                line: 4,
+              }),
+              tagName: "App",
+            },
+            {
+              kind: "component",
+              location: buildSourceLocation({
+                filePath: "src/card.tsx",
+                line: 9,
+              }),
+              tagName: "Card",
+            },
+          ],
+        }),
+        buildRenderFinding({
+          frames: [
+            {
+              kind: "vendored-component",
+              location: buildSourceLocation({
+                filePath: "src/app.tsx",
+                line: 7,
+              }),
+              tagName: "LegacyPanel",
+            },
+            {
+              kind: "dom-element",
+              location: buildSourceLocation({
+                filePath: "src/app.tsx",
+                line: 8,
+              }),
+              tagName: "main",
+            },
+          ],
+          isLowerBound: true,
+          limit: 2,
+          metric: "dom-depth",
+          value: 3,
+        }),
+      ],
+      wideCallables: [],
+    });
+
+    expect(rendered).toMatchSnapshot();
+    expect(rendered).toContain("component-depth");
+    expect(rendered).toContain("2 > 1");
+    expect(rendered).toContain("component <App> [src/app.tsx:4]");
+    expect(rendered).toContain("component <Card> [src/card.tsx:9]");
+    expect(rendered).toContain("dom-depth");
+    expect(rendered).toContain("≥ 3 > 2");
+    expect(rendered).toContain("vendored-component <LegacyPanel>");
+  });
+
+  it("marks a lower-bound render finding as a floor", () => {
+    const rendered = service.renderFindings({
+      deepStacks: [],
+      previewCount: 3,
+      renderFindings: [
+        buildRenderFinding({
+          isLowerBound: true,
+          metric: "dom-depth",
+          value: 3,
+        }),
+      ],
+      wideCallables: [],
+    });
+
+    expect(rendered).toContain("dom-depth");
+    expect(rendered).toContain("≥ 3 > 1");
+  });
+
+  it("leaves whole-run output unchanged when there are no render findings", () => {
+    const args = {
+      description: undefined,
+      heading: "# 🔬 Callidescope",
+      limits: buildProjectLimitsLookup(),
+      previewCount: 3,
+      rendering: "tree" as const,
+      result: buildEmptyCallGraphResult(),
+    };
+
+    expect(service.renderRun(args)).toBe(
+      [
+        "# 🔬 Callidescope",
+        "",
+        "| Measure | Value |",
+        "| --- | --- |",
+        "| Callables | 0 |",
+        "| Files | 0 |",
+        "| Calls traced | 0 |",
+        "| Call stacks | 0 |",
+        "| Deepest stack | 0 |",
+        "| Stacks through recursion | 0 |",
+        "| Unfollowable calls | 0 |",
+        "",
+        "## Projects",
+        "",
+        "None.",
+        "",
+        "## Depth headroom",
+        "",
+        "| Headroom | Projects |",
+        "| --- | --- |",
+        "| over limit | 0 |",
+        "| 0 — at limit | 0 |",
+        "| 1 | 0 |",
+        "| 2–3 | 0 |",
+        "| 4+ | 0 |",
+        "| no stacks | 0 |",
+        "",
+        "## Call stacks over the depth limit (0)",
+        "",
+        "None.",
+        "",
+        "## Callables over the breadth limit (0)",
+        "",
+        "None.",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("includes render findings in a whole-run diagram", () => {
+    const rendered = service.renderRun({
+      description: undefined,
+      heading: "# 🔬 Callidescope",
+      limits: buildProjectLimitsLookup(),
+      previewCount: 3,
+      rendering: "diagram",
+      result: buildEmptyCallGraphResult({
+        renderFindings: [
+          buildRenderFinding({
+            frames: [
+              {
+                kind: "component",
+                location: buildSourceLocation({
+                  filePath: "src/app.tsx",
+                  line: 4,
+                }),
+                tagName: "App",
+              },
+            ],
+          }),
+          buildRenderFinding({
+            frames: [
+              {
+                kind: "vendored-component",
+                location: buildSourceLocation({
+                  filePath: "src/legacy.tsx",
+                  line: 8,
+                }),
+                tagName: "LegacyPanel",
+              },
+              {
+                kind: "dom-element",
+                location: buildSourceLocation({
+                  filePath: "src/legacy.tsx",
+                  line: 9,
+                }),
+                tagName: "main",
+              },
+            ],
+            isLowerBound: true,
+            limit: 2,
+            metric: "dom-depth",
+            value: 3,
+          }),
+        ],
+      }),
+    });
+
+    expect(rendered).toMatchSnapshot();
+    expect(rendered).toContain("Render findings (2)");
+    expect(rendered).toContain("flowchart LR");
+    expect(rendered).toContain("component #lt;App#gt;");
+    expect(rendered).toContain("dom-depth");
+    expect(rendered).toContain("≥ 3 > 2");
   });
 
   // 🔬 A project's own limits

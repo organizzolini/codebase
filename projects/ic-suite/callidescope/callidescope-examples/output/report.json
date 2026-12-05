@@ -3442,6 +3442,1420 @@
     {
       "callableBreadths": [
         {
+          "breadth": 12,
+          "callees": [
+            {
+              "displayName": "ExecutionService.openOutput",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#2572"
+            },
+            {
+              "displayName": "resolveEnvironment",
+              "id": "projects/common/processes/src/modules/execution/execution.utilities.ts#2800"
+            },
+            {
+              "displayName": "resolveStdio",
+              "id": "projects/common/processes/src/modules/execution/execution.utilities.ts#3090"
+            },
+            {
+              "displayName": "ExecutionService.on(…)",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#7177"
+            },
+            {
+              "displayName": "ExecutionService.setTimeout(…)",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#7286"
+            },
+            {
+              "displayName": "ExecutionService.drain",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#1360"
+            },
+            {
+              "displayName": "ExecutionService.feed",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#2133"
+            },
+            {
+              "displayName": "buildResult",
+              "id": "projects/common/processes/src/modules/execution/execution.utilities.ts#328"
+            },
+            {
+              "displayName": "describeSignal",
+              "id": "projects/common/processes/src/modules/execution/execution.utilities.ts#1292"
+            },
+            {
+              "displayName": "ExecutionService.settle",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#2882"
+            },
+            {
+              "displayName": "describeThrown",
+              "id": "projects/common/processes/src/modules/execution/execution.utilities.ts#1606"
+            },
+            {
+              "displayName": "ExecutionService.closeOutput",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#1144"
+            }
+          ],
+          "displayName": "ExecutionService.executeAsync",
+          "id": "projects/common/processes/src/modules/execution/execution.service.ts#6354",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+            "line": 229
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "command",
+                "type": "Command"
+              },
+              {
+                "isOptional": true,
+                "isRest": false,
+                "name": "options",
+                "type": "ExecutionOptions"
+              }
+            ],
+            "returnType": "Promise<ExecutionResult>",
+            "text": "(command: Command, options?: ExecutionOptions): Promise<ExecutionResult>"
+          }
+        },
+        {
+          "breadth": 3,
+          "callees": [
+            {
+              "displayName": "ExecutionService.execute",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453"
+            },
+            {
+              "displayName": "requireSuccess",
+              "id": "projects/common/processes/src/modules/execution/execution.utilities.ts#2051"
+            },
+            {
+              "displayName": "commandLine",
+              "id": "projects/common/processes/src/modules/execution/execution.utilities.ts#891"
+            }
+          ],
+          "displayName": "ExecutionService.executeOrThrow",
+          "id": "projects/common/processes/src/modules/execution/execution.service.ts#8290",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+            "line": 293
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "command",
+                "type": "Command"
+              },
+              {
+                "isOptional": true,
+                "isRest": false,
+                "name": "options",
+                "type": "ExecutionOptions"
+              }
+            ],
+            "returnType": "ExecutionResult",
+            "text": "(command: Command, options?: ExecutionOptions): ExecutionResult"
+          }
+        },
+        {
+          "breadth": 2,
+          "callees": [
+            {
+              "displayName": "requireSuccess",
+              "id": "projects/common/processes/src/modules/execution/execution.utilities.ts#2051"
+            },
+            {
+              "displayName": "ExecutionService.execute",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453"
+            }
+          ],
+          "displayName": "NxService.graph",
+          "id": "projects/common/processes/src/modules/nx/nx.service.ts#629",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/nx.service.ts",
+            "line": 27
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "file",
+                "type": "string"
+              }
+            ],
+            "returnType": "void",
+            "text": "(file: string): void"
+          }
+        },
+        {
+          "breadth": 2,
+          "callees": [
+            {
+              "displayName": "requireSuccess",
+              "id": "projects/common/processes/src/modules/execution/execution.utilities.ts#2051"
+            },
+            {
+              "displayName": "ExecutionService.execute",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453"
+            }
+          ],
+          "displayName": "NxService.showProjects",
+          "id": "projects/common/processes/src/modules/nx/nx.service.ts#1127",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/nx.service.ts",
+            "line": 43
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "patterns",
+                "type": "string"
+              }
+            ],
+            "returnType": "string[]",
+            "text": "(patterns: string): string[]"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ExecutionService.on(…)",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#8897"
+            }
+          ],
+          "displayName": "ExecutionService.startDetached",
+          "id": "projects/common/processes/src/modules/execution/execution.service.ts#8666",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+            "line": 308
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "command",
+                "type": "Command"
+              }
+            ],
+            "returnType": "void",
+            "text": "(command: Command): void"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ExecutionService.execute",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453"
+            }
+          ],
+          "displayName": "GitService.getConfig",
+          "id": "projects/common/processes/src/modules/git/git.service.ts#497",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/git/git.service.ts",
+            "line": 24
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "isOptional": true,
+                "isRest": false,
+                "name": "options",
+                "type": "{ global?: boolean; }"
+              }
+            ],
+            "returnType": "string | undefined",
+            "text": "(name: string, options?: { global?: boolean; }): string | undefined"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ExecutionService.executeOrThrow",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#8290"
+            }
+          ],
+          "displayName": "GitService.setGlobalConfig",
+          "id": "projects/common/processes/src/modules/git/git.service.ts#919",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/git/git.service.ts",
+            "line": 39
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "value",
+                "type": "string"
+              }
+            ],
+            "returnType": "void",
+            "text": "(name: string, value: string): void"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ExecutionService.execute",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453"
+            }
+          ],
+          "displayName": "GithubService.downloadRunArtifact",
+          "id": "projects/common/processes/src/modules/github/github.service.ts#553",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/github/github.service.ts",
+            "line": 23
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "runId",
+                "type": "string"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "directory",
+                "type": "string"
+              }
+            ],
+            "returnType": "ExecutionResult",
+            "text": "(runId: string, name: string, directory: string): ExecutionResult"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ExecutionService.execute",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453"
+            }
+          ],
+          "displayName": "HelmService.lint",
+          "id": "projects/common/processes/src/modules/helm/helm.service.ts#532",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/helm/helm.service.ts",
+            "line": 23
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "chartArguments",
+                "type": "readonly string[]"
+              }
+            ],
+            "returnType": "ExecutionResult",
+            "text": "(chartArguments: readonly string[]): ExecutionResult"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ExecutionService.execute",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453"
+            }
+          ],
+          "displayName": "HelmService.template",
+          "id": "projects/common/processes/src/modules/helm/helm.service.ts#788",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/helm/helm.service.ts",
+            "line": 33
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "release",
+                "type": "string"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "chartArguments",
+                "type": "readonly string[]"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "file",
+                "type": "string"
+              }
+            ],
+            "returnType": "ExecutionResult",
+            "text": "(release: string, chartArguments: readonly string[], file: string): ExecutionResult"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ExecutionService.execute",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453"
+            }
+          ],
+          "displayName": "NxService.run",
+          "id": "projects/common/processes/src/modules/nx/nx.service.ts#878",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/nx.service.ts",
+            "line": 35
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "args",
+                "type": "readonly string[]"
+              },
+              {
+                "isOptional": true,
+                "isRest": false,
+                "name": "options",
+                "type": "ExecutionOptions | undefined"
+              }
+            ],
+            "returnType": "ExecutionResult",
+            "text": "(args: readonly string[], options?: ExecutionOptions): ExecutionResult"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ExecutionService.startDetached",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#8666"
+            }
+          ],
+          "displayName": "SupervisorService.detach",
+          "id": "projects/common/processes/src/modules/supervisor/supervisor.service.ts#813",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/supervisor/supervisor.service.ts",
+            "line": 33
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "command",
+                "type": "Command"
+              }
+            ],
+            "returnType": "void",
+            "text": "(command: Command): void"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ExecutionService.execute",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453"
+            }
+          ],
+          "displayName": "SupervisorService.sequence",
+          "id": "projects/common/processes/src/modules/supervisor/supervisor.service.ts#1058",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/supervisor/supervisor.service.ts",
+            "line": 41
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "commands",
+                "type": "readonly Command[]"
+              },
+              {
+                "isOptional": true,
+                "isRest": false,
+                "name": "options",
+                "type": "ExecutionOptions"
+              }
+            ],
+            "returnType": "ExecutionResult",
+            "text": "(commands: readonly Command[], options?: ExecutionOptions): ExecutionResult"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "SupervisorService.anonymous",
+              "id": "projects/common/processes/src/modules/supervisor/supervisor.service.ts#1883"
+            }
+          ],
+          "displayName": "SupervisorService.wait",
+          "id": "projects/common/processes/src/modules/supervisor/supervisor.service.ts#1803",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/supervisor/supervisor.service.ts",
+            "line": 72
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "seconds",
+                "type": "number"
+              }
+            ],
+            "returnType": "Promise<void>",
+            "text": "(seconds: number): Promise<void>"
+          }
+        }
+      ],
+      "projectName": "projects/common/processes",
+      "stacks": [
+        {
+          "depth": 3,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "GitService.setGlobalConfig",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Sets a global Git setting, streaming what Git prints, and throws when it fails.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/git/git.service.ts#919",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/git/git.service.ts",
+                "line": 39
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "name",
+                    "type": "string"
+                  },
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "value",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "void",
+                "text": "(name: string, value: string): void"
+              }
+            },
+            {
+              "displayName": "ExecutionService.executeOrThrow",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Runs a command and throws unless it exits 0, as `set -e` would.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#8290",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 293
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "command",
+                    "type": "Command"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(command: Command, options?: ExecutionOptions): ExecutionResult"
+              }
+            },
+            {
+              "displayName": "ExecutionService.execute",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Runs a command to completion, returning its output and exit code. Never throws. Calls no helper, as its callers sit deep.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 134
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "command",
+                    "type": "Command"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(command: Command, options?: ExecutionOptions): ExecutionResult"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 3,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "SupervisorService.detach",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Starts a command that keeps running after this process, and returns without waiting for it.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/supervisor/supervisor.service.ts#813",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/supervisor/supervisor.service.ts",
+                "line": 33
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "command",
+                    "type": "Command"
+                  }
+                ],
+                "returnType": "void",
+                "text": "(command: Command): void"
+              }
+            },
+            {
+              "displayName": "ExecutionService.startDetached",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Starts a command that outlives this process, without waiting. Never throws: a command that never starts goes unreported.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#8666",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 308
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "command",
+                    "type": "Command"
+                  }
+                ],
+                "returnType": "void",
+                "text": "(command: Command): void"
+              }
+            },
+            {
+              "displayName": "ExecutionService.on(…)",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#8897",
+              "isCycle": false,
+              "location": {
+                "column": 25,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 317
+              },
+              "signature": {
+                "parameters": [],
+                "returnType": "void",
+                "text": "(): void"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 2,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "ExecutionService.executeAsync",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Runs a command to completion without blocking. Never rejects.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#6354",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 229
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "command",
+                    "type": "Command"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions"
+                  }
+                ],
+                "returnType": "Promise<ExecutionResult>",
+                "text": "(command: Command, options?: ExecutionOptions): Promise<ExecutionResult>"
+              }
+            },
+            {
+              "displayName": "ExecutionService.openOutput",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Opens the file a `{ file }` output writes to, or returns nothing for the other modes.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#2572",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 101
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions"
+                  }
+                ],
+                "returnType": "number | undefined",
+                "text": "(options: ExecutionOptions): number | undefined"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 2,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "GitService.getConfig",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Reads one Git setting.",
+                "tags": [
+                  "returns"
+                ]
+              },
+              "id": "projects/common/processes/src/modules/git/git.service.ts#497",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/git/git.service.ts",
+                "line": 24
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "name",
+                    "type": "string"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "{ global?: boolean; }"
+                  }
+                ],
+                "returnType": "string | undefined",
+                "text": "(name: string, options?: { global?: boolean; }): string | undefined"
+              }
+            },
+            {
+              "displayName": "ExecutionService.execute",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Runs a command to completion, returning its output and exit code. Never throws. Calls no helper, as its callers sit deep.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 134
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "command",
+                    "type": "Command"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(command: Command, options?: ExecutionOptions): ExecutionResult"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 2,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "GithubService.downloadRunArtifact",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Downloads the named artifact of a workflow run into `directory`.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/github/github.service.ts#553",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/github/github.service.ts",
+                "line": 23
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "runId",
+                    "type": "string"
+                  },
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "name",
+                    "type": "string"
+                  },
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "directory",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(runId: string, name: string, directory: string): ExecutionResult"
+              }
+            },
+            {
+              "displayName": "ExecutionService.execute",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Runs a command to completion, returning its output and exit code. Never throws. Calls no helper, as its callers sit deep.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 134
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "command",
+                    "type": "Command"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(command: Command, options?: ExecutionOptions): ExecutionResult"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 2,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "HelmService.lint",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Lints a chart strictly, streaming what Helm prints.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/helm/helm.service.ts#532",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/helm/helm.service.ts",
+                "line": 23
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "chartArguments",
+                    "type": "readonly string[]"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(chartArguments: readonly string[]): ExecutionResult"
+              }
+            },
+            {
+              "displayName": "ExecutionService.execute",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Runs a command to completion, returning its output and exit code. Never throws. Calls no helper, as its callers sit deep.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 134
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "command",
+                    "type": "Command"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(command: Command, options?: ExecutionOptions): ExecutionResult"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 2,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "HelmService.template",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Templates a release into `file`.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/helm/helm.service.ts#788",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/helm/helm.service.ts",
+                "line": 33
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "release",
+                    "type": "string"
+                  },
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "chartArguments",
+                    "type": "readonly string[]"
+                  },
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "file",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(release: string, chartArguments: readonly string[], file: string): ExecutionResult"
+              }
+            },
+            {
+              "displayName": "ExecutionService.execute",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Runs a command to completion, returning its output and exit code. Never throws. Calls no helper, as its callers sit deep.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 134
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "command",
+                    "type": "Command"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(command: Command, options?: ExecutionOptions): ExecutionResult"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 2,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "NxService.graph",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Writes the project graph to `file`.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/nx.service.ts#629",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/nx.service.ts",
+                "line": 27
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "file",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "void",
+                "text": "(file: string): void"
+              }
+            },
+            {
+              "displayName": "requireSuccess",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Returns a finished process's stdout, or throws naming the failed command, as `set -e` did in the shell scripts these commands replace.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.utilities.ts#2051",
+              "isCycle": false,
+              "location": {
+                "column": 1,
+                "filePath": "projects/common/processes/src/modules/execution/execution.utilities.ts",
+                "line": 69
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "result",
+                    "type": "ExecutionResult"
+                  },
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "line",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string",
+                "text": "(result: ExecutionResult, line: string): string"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 2,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "NxService.run",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Runs `nx` through `pnpm exec`, with the arguments after `nx`.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/nx.service.ts#878",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/nx.service.ts",
+                "line": 35
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "args",
+                    "type": "readonly string[]"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions | undefined"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(args: readonly string[], options?: ExecutionOptions): ExecutionResult"
+              }
+            },
+            {
+              "displayName": "ExecutionService.execute",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Runs a command to completion, returning its output and exit code. Never throws. Calls no helper, as its callers sit deep.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 134
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "command",
+                    "type": "Command"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(command: Command, options?: ExecutionOptions): ExecutionResult"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 2,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "NxService.showProjects",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Names the projects matching a comma-separated pattern list.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/nx.service.ts#1127",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/nx.service.ts",
+                "line": 43
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "patterns",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string[]",
+                "text": "(patterns: string): string[]"
+              }
+            },
+            {
+              "displayName": "requireSuccess",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Returns a finished process's stdout, or throws naming the failed command, as `set -e` did in the shell scripts these commands replace.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.utilities.ts#2051",
+              "isCycle": false,
+              "location": {
+                "column": 1,
+                "filePath": "projects/common/processes/src/modules/execution/execution.utilities.ts",
+                "line": 69
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "result",
+                    "type": "ExecutionResult"
+                  },
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "line",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string",
+                "text": "(result: ExecutionResult, line: string): string"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 2,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "SupervisorService.sequence",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Runs commands in order, stopping at the first that fails. Returns their output concatenated, and the status of the last command run.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/supervisor/supervisor.service.ts#1058",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/supervisor/supervisor.service.ts",
+                "line": 41
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "commands",
+                    "type": "readonly Command[]"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(commands: readonly Command[], options?: ExecutionOptions): ExecutionResult"
+              }
+            },
+            {
+              "displayName": "ExecutionService.execute",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Runs a command to completion, returning its output and exit code. Never throws. Calls no helper, as its callers sit deep.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#3453",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 134
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "command",
+                    "type": "Command"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "options",
+                    "type": "ExecutionOptions"
+                  }
+                ],
+                "returnType": "ExecutionResult",
+                "text": "(command: Command, options?: ExecutionOptions): ExecutionResult"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 2,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "SupervisorService.wait",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Waits the given number of seconds.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/supervisor/supervisor.service.ts#1803",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/supervisor/supervisor.service.ts",
+                "line": 72
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "seconds",
+                    "type": "number"
+                  }
+                ],
+                "returnType": "Promise<void>",
+                "text": "(seconds: number): Promise<void>"
+              }
+            },
+            {
+              "displayName": "SupervisorService.anonymous",
+              "id": "projects/common/processes/src/modules/supervisor/supervisor.service.ts#1883",
+              "isCycle": false,
+              "location": {
+                "column": 29,
+                "filePath": "projects/common/processes/src/modules/supervisor/supervisor.service.ts",
+                "line": 73
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "resolve",
+                    "type": "(value: void | PromiseLike<void>) => void"
+                  }
+                ],
+                "returnType": "void",
+                "text": "(resolve: (value: void | PromiseLike<void>) => void): void"
+              }
+            }
+          ],
+          "isLowerBound": false
+        }
+      ],
+      "summary": {
+        "callableCount": 43,
+        "cyclicComponentCount": 0,
+        "edgeCount": 31,
+        "entryPointCount": 12,
+        "fileCount": 38,
+        "maximumDepth": 3,
+        "projectCount": 1,
+        "unresolvedCallCount": 0
+      }
+    },
+    {
+      "callableBreadths": [
+        {
           "breadth": 7,
           "callees": [
             {
@@ -3494,35 +4908,39 @@
           }
         },
         {
-          "breadth": 5,
+          "breadth": 6,
           "callees": [
             {
               "displayName": "ConfigurationFileService.resolveEntryPoints",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#3241"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#3319"
             },
             {
               "displayName": "ConfigurationFileService.resolveExclude",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#3849"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#3927"
             },
             {
               "displayName": "ConfigurationFileService.resolveLimits",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#4457"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#4535"
+            },
+            {
+              "displayName": "ConfigurationFileService.resolveRender",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#5868"
             },
             {
               "displayName": "ConfigurationFileService.resolveJsonOutput",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#4071"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#4149"
             },
             {
               "displayName": "ConfigurationFileService.resolveMarkdownDestination",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#4861"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#4939"
             }
           ],
           "displayName": "ConfigurationFileService.resolveConfiguration",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7280",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7885",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-            "line": 229
+            "line": 247
           },
           "signature": {
             "parameters": [
@@ -3542,31 +4960,31 @@
           "callees": [
             {
               "displayName": "ProjectConfigurationPathMissingError.constructor",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#10641"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#11297"
             },
             {
               "displayName": "ProjectConfigurationMissingError.constructor",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#10059"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#10715"
             },
             {
               "displayName": "ProjectConfigurationService.loadProjectConfiguration",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#6652"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#8932"
             },
             {
               "displayName": "ProjectConfigurationService.assertNoForbiddenFields",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#1830"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#1866"
             },
             {
               "displayName": "ProjectConfigurationService.assertComplete",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#1379"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#1415"
             }
           ],
           "displayName": "ProjectConfigurationService.loadProjectConfigurations",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#8315",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#10662",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-            "line": 276
+            "line": 331
           },
           "signature": {
             "parameters": [
@@ -3718,27 +5136,27 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.resolveConfigurationPath",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#2849"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#2927"
             },
             {
               "displayName": "UnknownConfigurationFileTypeError.constructor",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#5119"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#5329"
             },
             {
               "displayName": "ConfigurationFileService.loadConfigurationModule",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#1658"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#1736"
             },
             {
               "displayName": "ConfigurationFileService.resolveConfiguration",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7280"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7885"
             }
           ],
           "displayName": "ConfigurationFileService.loadConfigurationFile",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#6433",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7038",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-            "line": 201
+            "line": 219
           },
           "signature": {
             "parameters": [
@@ -3794,23 +5212,23 @@
           "callees": [
             {
               "displayName": "ProjectConfigurationService.buildWorkspaceLimits",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#3040"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#4611"
             },
             {
               "displayName": "ProjectConfigurationService.map(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#9964"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#12311"
             },
             {
               "displayName": "ProjectConfigurationService.map(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#10233"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#12631"
             }
           ],
           "displayName": "ProjectConfigurationService.resolveLimits",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#9745",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#12092",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-            "line": 327
+            "line": 382
           },
           "signature": {
             "parameters": [
@@ -3830,19 +5248,19 @@
           "callees": [
             {
               "displayName": "map(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2879"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2914"
             },
             {
               "displayName": "filter(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2830"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2865"
             }
           ],
           "displayName": "readPermittedNames",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2540",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2575",
           "location": {
             "column": 28,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts",
-            "line": 96
+            "line": 97
           },
           "signature": {
             "parameters": [
@@ -4212,19 +5630,19 @@
           "callees": [
             {
               "displayName": "ProjectConfigurationService.findMissingField",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#5653"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#7564"
             },
             {
               "displayName": "ProjectConfigurationIncompleteError.constructor",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#9502"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#10158"
             }
           ],
           "displayName": "ProjectConfigurationService.assertComplete",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#1379",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#1415",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-            "line": 47
+            "line": 48
           },
           "signature": {
             "parameters": [
@@ -4244,19 +5662,19 @@
           "callees": [
             {
               "displayName": "ProjectConfigurationService.findForbiddenField",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#3882"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#5793"
             },
             {
               "displayName": "ProjectConfigurationFieldNotPermittedError.constructor",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#8875"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#9531"
             }
           ],
           "displayName": "ProjectConfigurationService.assertNoForbiddenFields",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#1830",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#1866",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-            "line": 66
+            "line": 67
           },
           "signature": {
             "parameters": [
@@ -4275,20 +5693,84 @@
           "breadth": 2,
           "callees": [
             {
-              "displayName": "ProjectConfigurationService.findForbiddenMember",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#4726"
+              "displayName": "ProjectConfigurationService.overrideLimit",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#9968"
             },
             {
-              "displayName": "ProjectConfigurationService.readForbiddenField",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#8001"
+              "displayName": "ProjectConfigurationService.buildRenderLimits",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#3363"
             }
           ],
-          "displayName": "ProjectConfigurationService.findForbiddenField",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#3882",
+          "displayName": "ProjectConfigurationService.buildProjectLimits",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#2310",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-            "line": 130
+            "line": 83
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "args",
+                "type": "{ overrides: CallidescopeLimitOverrides | undefined; projectConfiguration: LoadedProjectConfiguration; workspaceRenderLimits: ResolvedCallidescopeRenderLimits; }"
+              }
+            ],
+            "returnType": "ProjectLimits",
+            "text": "(args: { overrides: CallidescopeLimitOverrides | undefined; projectConfiguration: LoadedProjectConfiguration; workspaceRenderLimits: ResolvedCallidescopeRenderLimits; }): ProjectLimits"
+          }
+        },
+        {
+          "breadth": 2,
+          "callees": [
+            {
+              "displayName": "ProjectConfigurationService.hasRenderLimits",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#8481"
+            },
+            {
+              "displayName": "ProjectConfigurationService.buildRenderLimits",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#3363"
+            }
+          ],
+          "displayName": "ProjectConfigurationService.buildWorkspaceLimits",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#4611",
+          "location": {
+            "column": 3,
+            "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
+            "line": 145
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "args",
+                "type": "ResolveProjectLimitsArguments"
+              }
+            ],
+            "returnType": "ProjectLimits & { render: ResolvedCallidescopeRenderLimits; }",
+            "text": "(args: ResolveProjectLimitsArguments): ProjectLimits & { render: ResolvedCallidescopeRenderLimits; }"
+          }
+        },
+        {
+          "breadth": 2,
+          "callees": [
+            {
+              "displayName": "ProjectConfigurationService.findForbiddenMember",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#6637"
+            },
+            {
+              "displayName": "ProjectConfigurationService.readForbiddenField",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#10348"
+            }
+          ],
+          "displayName": "ProjectConfigurationService.findForbiddenField",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#5793",
+          "location": {
+            "column": 3,
+            "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
+            "line": 174
           },
           "signature": {
             "parameters": [
@@ -4340,15 +5822,15 @@
           "callees": [
             {
               "displayName": "readPermittedNames",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2540"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2575"
             }
           ],
           "displayName": "flatMap(…)",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#4031",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#4175",
           "location": {
             "column": 5,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts",
-            "line": 140
+            "line": 143
           },
           "signature": {
             "parameters": [
@@ -4356,11 +5838,11 @@
                 "isOptional": false,
                 "isRest": false,
                 "name": "__0",
-                "type": "[string, \"forbidden\" | \"permitted\" | { readonly json: \"forbidden\"; readonly markdown: \"permitted\"; readonly mermaid: \"permitted\"; }]"
+                "type": "[string, \"forbidden\" | \"permitted\" | { readonly limits: \"permitted\"; } | { readonly json: \"forbidden\"; readonly markdown: \"permitted\"; readonly mermaid: \"permitted\"; }]"
               }
             ],
             "returnType": "string[]",
-            "text": "(this: undefined, [field, permission]: [string, \"forbidden\" | \"permitted\" | { readonly json: \"forbidden\"; readonly markdown: \"permitted\"; readonly mermaid: \"permitted\"; }]): string[]"
+            "text": "(this: undefined, [field, permission]: [string, \"forbidden\" | \"permitted\" | { readonly limits: \"permitted\"; } | { readonly json: \"forbidden\"; readonly markdown: \"permitted\"; readonly mermaid: \"permitted\"; }]): string[]"
           }
         },
         {
@@ -4368,15 +5850,15 @@
           "callees": [
             {
               "displayName": "custom(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#5430"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#5640"
             }
           ],
           "displayName": "callbackSchema",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#5369",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#5579",
           "location": {
             "column": 24,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts",
-            "line": 180
+            "line": 186
           },
           "signature": {
             "parameters": [],
@@ -4731,15 +6213,15 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.loadJsonConfiguration",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#2427"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#2505"
             }
           ],
           "displayName": "ConfigurationFileService.loadConfigurationModule",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#1658",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#1736",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-            "line": 58
+            "line": 60
           },
           "signature": {
             "parameters": [
@@ -4759,15 +6241,15 @@
           "callees": [
             {
               "displayName": "ConfigurationFileNotFoundError.constructor",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#7704"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#8360"
             }
           ],
           "displayName": "ConfigurationFileService.resolveConfigurationPath",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#2849",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#2927",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-            "line": 95
+            "line": 97
           },
           "signature": {
             "parameters": [
@@ -4787,15 +6269,15 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.loadConfigurationFile",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#6433"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7038"
             }
           ],
           "displayName": "ConfigurationFileService.loadConfiguration",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#6059",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#6664",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-            "line": 189
+            "line": 207
           },
           "signature": {
             "parameters": [
@@ -4815,15 +6297,15 @@
           "callees": [
             {
               "displayName": "ProjectConfigurationService.overrideLimit",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#7688"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#9968"
             }
           ],
-          "displayName": "ProjectConfigurationService.buildProjectLimits",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#2303",
+          "displayName": "ProjectConfigurationService.buildRenderLimits",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#3363",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-            "line": 84
+            "line": 113
           },
           "signature": {
             "parameters": [
@@ -4831,11 +6313,11 @@
                 "isOptional": false,
                 "isRest": false,
                 "name": "args",
-                "type": "{ overrides: CallidescopeLimitOverrides | undefined; projectConfiguration: LoadedProjectConfiguration; }"
+                "type": "{ declared: ResolvedCallidescopeRenderLimits; overrides: CallidescopeRenderLimits | undefined; workspace: ResolvedCallidescopeRenderLimits; }"
               }
             ],
-            "returnType": "ProjectLimits",
-            "text": "(args: { overrides: CallidescopeLimitOverrides | undefined; projectConfiguration: LoadedProjectConfiguration; }): ProjectLimits"
+            "returnType": "ResolvedCallidescopeRenderLimits",
+            "text": "(args: { declared: ResolvedCallidescopeRenderLimits; overrides: CallidescopeLimitOverrides[\"render\"]; workspace: ResolvedCallidescopeRenderLimits; }): ResolvedCallidescopeRenderLimits"
           }
         },
         {
@@ -4843,15 +6325,15 @@
           "callees": [
             {
               "displayName": "ProjectConfigurationService.find(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#6351"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#8262"
             }
           ],
           "displayName": "ProjectConfigurationService.findMissingField",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#5653",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#7564",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-            "line": 187
+            "line": 231
           },
           "signature": {
             "parameters": [
@@ -4871,15 +6353,15 @@
           "callees": [
             {
               "displayName": "ProjectConfigurationError.constructor",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#8116"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#8772"
             }
           ],
           "displayName": "ProjectConfigurationService.loadProjectConfiguration",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#6652",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#8932",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-            "line": 224
+            "line": 278
           },
           "signature": {
             "parameters": [
@@ -4899,15 +6381,15 @@
           "callees": [
             {
               "displayName": "ProjectConfigurationService.buildProjectLimits",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#2303"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#2310"
             }
           ],
           "displayName": "ProjectConfigurationService.map(…)",
-          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#9964",
+          "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#12311",
           "location": {
             "column": 38,
             "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-            "line": 332
+            "line": 387
           },
           "signature": {
             "parameters": [
@@ -4927,7 +6409,7 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.configurationFileExists",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#5812"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#6417"
             }
           ],
           "displayName": "ConfigurationService.configurationFileExists",
@@ -4955,7 +6437,7 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.loadConfigurationFile",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#6433"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7038"
             }
           ],
           "displayName": "ConfigurationService.loadConfigurationFile",
@@ -4983,7 +6465,7 @@
           "callees": [
             {
               "displayName": "ProjectConfigurationService.loadProjectConfigurations",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#8315"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#10662"
             }
           ],
           "displayName": "ConfigurationService.loadProjectConfigurations",
@@ -5281,7 +6763,7 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.resolveConfiguration",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7280"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7885"
             }
           ],
           "displayName": "ConfigurationService.resolveConfiguration",
@@ -5309,7 +6791,7 @@
           "callees": [
             {
               "displayName": "ProjectConfigurationService.resolveLimits",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#9745"
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#12092"
             }
           ],
           "displayName": "ConfigurationService.resolveLimits",
@@ -5907,6 +7389,170 @@
           "isLowerBound": true
         },
         {
+          "depth": 6,
+          "entryPointKind": "orphan-root",
+          "frames": [
+            {
+              "displayName": "ConfigurationService.resolveLimits",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Resolves the limits every traced project is judged against.",
+                "tags": []
+              },
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts#5799",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts",
+                "line": 174
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "args",
+                    "type": "ResolveProjectLimitsArguments"
+                  }
+                ],
+                "returnType": "ProjectLimitsLookup",
+                "text": "(args: ResolveProjectLimitsArguments): ProjectLimitsLookup"
+              }
+            },
+            {
+              "displayName": "ProjectConfigurationService.resolveLimits",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Resolves each traced project's depth and breadth limits. One resolver, so a gate and a listing cannot disagree.",
+                "tags": []
+              },
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#12092",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
+                "line": 382
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "args",
+                    "type": "ResolveProjectLimitsArguments"
+                  }
+                ],
+                "returnType": "ProjectLimitsLookup",
+                "text": "(args: ResolveProjectLimitsArguments): ProjectLimitsLookup"
+              }
+            },
+            {
+              "displayName": "ProjectConfigurationService.map(…)",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#12311",
+              "isCycle": false,
+              "location": {
+                "column": 38,
+                "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
+                "line": 387
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "projectConfiguration",
+                    "type": "LoadedProjectConfiguration"
+                  }
+                ],
+                "returnType": "[string, ProjectLimits]",
+                "text": "(projectConfiguration: LoadedProjectConfiguration): [string, ProjectLimits]"
+              }
+            },
+            {
+              "displayName": "ProjectConfigurationService.buildProjectLimits",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Resolves a project's stack limits and render limits against workspace defaults.",
+                "tags": []
+              },
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#2310",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
+                "line": 83
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "args",
+                    "type": "{ overrides: CallidescopeLimitOverrides | undefined; projectConfiguration: LoadedProjectConfiguration; workspaceRenderLimits: ResolvedCallidescopeRenderLimits; }"
+                  }
+                ],
+                "returnType": "ProjectLimits",
+                "text": "(args: { overrides: CallidescopeLimitOverrides | undefined; projectConfiguration: LoadedProjectConfiguration; workspaceRenderLimits: ResolvedCallidescopeRenderLimits; }): ProjectLimits"
+              }
+            },
+            {
+              "displayName": "ProjectConfigurationService.buildRenderLimits",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Resolves each render metric independently: project declarations override workspace defaults, and flags override a configured value only.",
+                "tags": []
+              },
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#3363",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
+                "line": 113
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "args",
+                    "type": "{ declared: ResolvedCallidescopeRenderLimits; overrides: CallidescopeRenderLimits | undefined; workspace: ResolvedCallidescopeRenderLimits; }"
+                  }
+                ],
+                "returnType": "ResolvedCallidescopeRenderLimits",
+                "text": "(args: { declared: ResolvedCallidescopeRenderLimits; overrides: CallidescopeLimitOverrides[\"render\"]; workspace: ResolvedCallidescopeRenderLimits; }): ResolvedCallidescopeRenderLimits"
+              }
+            },
+            {
+              "displayName": "ProjectConfigurationService.overrideLimit",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Applies one command-line limit override to one project's declared limit. A flag overrides a declared limit but never supplies one.",
+                "tags": []
+              },
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#9968",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
+                "line": 309
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "args",
+                    "type": "{ declared: number | undefined; fallback?: number | undefined; override: number | undefined; }"
+                  }
+                ],
+                "returnType": "number | undefined",
+                "text": "(args: { declared: number | undefined; fallback?: number | undefined; override: number | undefined; }): number | undefined"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
           "depth": 5,
           "entryPointKind": "orphan-root",
           "frames": [
@@ -5944,12 +7590,12 @@
                 "summary": "Loads each traced project's own file, which must exist and be complete. The run's own file is skipped.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#8315",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#10662",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-                "line": 276
+                "line": 331
               },
               "signature": {
                 "parameters": [
@@ -5977,12 +7623,12 @@
                 "summary": "Refuses a project configuration that sets a field only the workspace configuration may set.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#1830",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#1866",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-                "line": 66
+                "line": 67
               },
               "signature": {
                 "parameters": [
@@ -6004,12 +7650,12 @@
                 "summary": "Finds the first field a project sets that only the workspace may set. Fails closed: an unclassified field is refused by name.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#3882",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#5793",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-                "line": 130
+                "line": 174
               },
               "signature": {
                 "parameters": [
@@ -6031,12 +7677,12 @@
                 "summary": "Finds the first member a project sets inside a field classified one member at a time, named as `write.json`.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#4726",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#6637",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-                "line": 157
+                "line": 201
               },
               "signature": {
                 "parameters": [
@@ -6192,143 +7838,6 @@
           "isLowerBound": true
         },
         {
-          "depth": 5,
-          "entryPointKind": "orphan-root",
-          "frames": [
-            {
-              "displayName": "ConfigurationService.resolveLimits",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Resolves the limits every traced project is judged against.",
-                "tags": []
-              },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts#5799",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts",
-                "line": 174
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "args",
-                    "type": "ResolveProjectLimitsArguments"
-                  }
-                ],
-                "returnType": "ProjectLimitsLookup",
-                "text": "(args: ResolveProjectLimitsArguments): ProjectLimitsLookup"
-              }
-            },
-            {
-              "displayName": "ProjectConfigurationService.resolveLimits",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Resolves each traced project's depth and breadth limits. One resolver, so a gate and a listing cannot disagree.",
-                "tags": []
-              },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#9745",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-                "line": 327
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "args",
-                    "type": "ResolveProjectLimitsArguments"
-                  }
-                ],
-                "returnType": "ProjectLimitsLookup",
-                "text": "(args: ResolveProjectLimitsArguments): ProjectLimitsLookup"
-              }
-            },
-            {
-              "displayName": "ProjectConfigurationService.map(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#9964",
-              "isCycle": false,
-              "location": {
-                "column": 38,
-                "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-                "line": 332
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "projectConfiguration",
-                    "type": "LoadedProjectConfiguration"
-                  }
-                ],
-                "returnType": "[string, ProjectLimits]",
-                "text": "(projectConfiguration: LoadedProjectConfiguration): [string, ProjectLimits]"
-              }
-            },
-            {
-              "displayName": "ProjectConfigurationService.buildProjectLimits",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Reads a project's own declared limits, with overrides applied. Both numbers come from that one file.",
-                "tags": []
-              },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#2303",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-                "line": 84
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "args",
-                    "type": "{ overrides: CallidescopeLimitOverrides | undefined; projectConfiguration: LoadedProjectConfiguration; }"
-                  }
-                ],
-                "returnType": "ProjectLimits",
-                "text": "(args: { overrides: CallidescopeLimitOverrides | undefined; projectConfiguration: LoadedProjectConfiguration; }): ProjectLimits"
-              }
-            },
-            {
-              "displayName": "ProjectConfigurationService.overrideLimit",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Applies one command-line limit override to one project's declared limit. A flag overrides a declared limit but never supplies one.",
-                "tags": []
-              },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts#7688",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts",
-                "line": 255
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "args",
-                    "type": "{ declared: number | undefined; override: number | undefined; }"
-                  }
-                ],
-                "returnType": "number | undefined",
-                "text": "(args: { declared: number | undefined; override: number | undefined; }): number | undefined"
-              }
-            }
-          ],
-          "isLowerBound": false
-        },
-        {
           "depth": 4,
           "entryPointKind": "orphan-root",
           "frames": [
@@ -6339,12 +7848,12 @@
                 "summary": "Loads and validates a configuration file. The path is required and must exist, so a typo fails rather than tracing with defaults.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#6059",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#6664",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-                "line": 189
+                "line": 207
               },
               "signature": {
                 "parameters": [
@@ -6366,12 +7875,12 @@
                 "summary": "Loads a configuration, returning the authored object and the file it came from. Its path lets a caller skip the run's own file.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#6433",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7038",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-                "line": 201
+                "line": 219
               },
               "signature": {
                 "parameters": [
@@ -6393,12 +7902,12 @@
                 "summary": "Resolves a configuration path against the working directory, and nothing else.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#2849",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#2927",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-                "line": 95
+                "line": 97
               },
               "signature": {
                 "parameters": [
@@ -6415,12 +7924,12 @@
             },
             {
               "displayName": "ConfigurationFileNotFoundError.constructor",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#7704",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#8360",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts",
-                "line": 251
+                "line": 273
               },
               "signature": {
                 "parameters": [
@@ -6476,12 +7985,12 @@
                 "summary": "Loads a configuration, returning the authored object and the file it came from. Its path lets a caller skip the run's own file.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#6433",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7038",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-                "line": 201
+                "line": 219
               },
               "signature": {
                 "parameters": [
@@ -6503,12 +8012,12 @@
                 "summary": "Resolves a configuration path against the working directory, and nothing else.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#2849",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#2927",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-                "line": 95
+                "line": 97
               },
               "signature": {
                 "parameters": [
@@ -6525,12 +8034,12 @@
             },
             {
               "displayName": "ConfigurationFileNotFoundError.constructor",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#7704",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#8360",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts",
-                "line": 251
+                "line": 273
               },
               "signature": {
                 "parameters": [
@@ -6554,12 +8063,12 @@
           "frames": [
             {
               "displayName": "flatMap(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#4031",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#4175",
               "isCycle": false,
               "location": {
                 "column": 5,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts",
-                "line": 140
+                "line": 143
               },
               "signature": {
                 "parameters": [
@@ -6567,11 +8076,11 @@
                     "isOptional": false,
                     "isRest": false,
                     "name": "__0",
-                    "type": "[string, \"forbidden\" | \"permitted\" | { readonly json: \"forbidden\"; readonly markdown: \"permitted\"; readonly mermaid: \"permitted\"; }]"
+                    "type": "[string, \"forbidden\" | \"permitted\" | { readonly limits: \"permitted\"; } | { readonly json: \"forbidden\"; readonly markdown: \"permitted\"; readonly mermaid: \"permitted\"; }]"
                   }
                 ],
                 "returnType": "string[]",
-                "text": "(this: undefined, [field, permission]: [string, \"forbidden\" | \"permitted\" | { readonly json: \"forbidden\"; readonly markdown: \"permitted\"; readonly mermaid: \"permitted\"; }]): string[]"
+                "text": "(this: undefined, [field, permission]: [string, \"forbidden\" | \"permitted\" | { readonly limits: \"permitted\"; } | { readonly json: \"forbidden\"; readonly markdown: \"permitted\"; readonly mermaid: \"permitted\"; }]): string[]"
               }
             },
             {
@@ -6581,12 +8090,12 @@
                 "summary": "Names a field adds; member fields are dotted, as `write.markdown`.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2540",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2575",
               "isCycle": false,
               "location": {
                 "column": 28,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts",
-                "line": 96
+                "line": 97
               },
               "signature": {
                 "parameters": [
@@ -6603,12 +8112,12 @@
             },
             {
               "displayName": "map(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2879",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#2914",
               "isCycle": false,
               "location": {
                 "column": 10,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts",
-                "line": 106
+                "line": 107
               },
               "signature": {
                 "parameters": [
@@ -7098,12 +8607,12 @@
                 "summary": "Any function: Zod cannot describe callbacks, and parsing wraps them.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#5369",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#5579",
               "isCycle": false,
               "location": {
                 "column": 24,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts",
-                "line": 180
+                "line": 186
               },
               "signature": {
                 "parameters": [],
@@ -7113,12 +8622,12 @@
             },
             {
               "displayName": "custom(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#5430",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts#5640",
               "isCycle": false,
               "location": {
                 "column": 23,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts",
-                "line": 181
+                "line": 187
               },
               "signature": {
                 "parameters": [
@@ -7174,12 +8683,12 @@
                 "summary": "Whether a file exists at exactly this path. Nothing is searched for.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#5812",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#6417",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-                "line": 182
+                "line": 200
               },
               "signature": {
                 "parameters": [
@@ -7321,9 +8830,9 @@
         }
       ],
       "summary": {
-        "callableCount": 119,
+        "callableCount": 122,
         "cyclicComponentCount": 0,
-        "edgeCount": 116,
+        "edgeCount": 124,
         "entryPointCount": 18,
         "fileCount": 28,
         "maximumDepth": 7,
@@ -9963,12 +11472,12 @@
                 "summary": "Fills in every field a configuration may leave out. Also used by hosts that assemble a configuration object themselves.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7280",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#7885",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-                "line": 229
+                "line": 247
               },
               "signature": {
                 "parameters": [
@@ -9990,12 +11499,12 @@
                 "summary": "Applies defaults to the entry-point rules. Defaulting the authored object once keeps one branch per option.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#3241",
+              "id": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts#3319",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts",
-                "line": 108
+                "line": 110
               },
               "signature": {
                 "parameters": [
@@ -18919,13 +20428,13 @@
     }
   ],
   "summary": {
-    "callableCount": 438,
+    "callableCount": 484,
     "cyclicComponentCount": 1,
-    "edgeCount": 363,
-    "entryPointCount": 151,
-    "fileCount": 238,
+    "edgeCount": 402,
+    "entryPointCount": 175,
+    "fileCount": 276,
     "maximumDepth": 9,
-    "projectCount": 12,
+    "projectCount": 13,
     "unresolvedCallCount": 36
   },
   "wideCallables": [
