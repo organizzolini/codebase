@@ -56,7 +56,8 @@ echo "✅ node-gyp installed: $(node-gyp --version)"
 
 # The workspace forces tar@8, whose extract no longer returns a stream, so node-gyp
 # fails unpacking the headers it downloads. The installed Node ships them.
-export npm_config_nodedir="$(dirname "$(dirname "$(command -v node)")")"
+node_prefix="$(dirname "$(dirname "$(command -v node)")")"
+export npm_config_nodedir="${node_prefix}"
 
 echo "📦 Installing dependencies with pnpm..."
 pnpm install --frozen-lockfile

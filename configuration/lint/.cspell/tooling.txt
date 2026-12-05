@@ -143,6 +143,7 @@ nbstripout
 networkidle
 nextjs
 nindent
+nodedir
 nohup
 nonconstructor
 nonf
