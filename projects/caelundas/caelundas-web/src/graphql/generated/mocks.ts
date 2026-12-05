@@ -30,7 +30,7 @@ export type EventFilterRuleInput = {
 export type EventGroupLevelInput = {
   /** For a tag root with no tags picked, how many levels beneath the root to group by: 1 for the root's children. A tag that ends above the depth stands for itself. Defaults to 1. */
   depth?: number | null | undefined;
-  /** What to group by: tag:<root tag id> for a tag root, or year, quarter, month, week, day, weekday or hour from each event's start, the same with an end- prefix (end-month) from its end, or duration, in the zone it was observed in. */
+  /** What to group by: tag:<root tag id> for a tag root, or year, month, week, day, weekday or hour from each event's start, the same with an end- prefix (end-month) from its end, or duration, in the zone it was observed in. */
   field: string;
   /** For a tag root, the id of the tag whose children to make a group of each, the root's own when absent. A tag beneath no event is no group, and an event with none of the children is in no group. */
   parent?: string | null | undefined;
@@ -41,7 +41,7 @@ export type EventGroupLevelInput = {
 export type EventGroupingInput = {
   /** One more level, read like a grouping level and returned after them, for the field the events are colored by; it does not count toward the three levels. */
   colorBy?: EventGroupLevelInput | null | undefined;
-  /** Up to three levels, outermost first, by tag root or by year, quarter, month, week, day, weekday, hour or duration. */
+  /** Up to three levels, outermost first, by tag root or by year, month, week, day, weekday, hour or duration. */
   levels?: Array<EventGroupLevelInput> | null | undefined;
 };
 

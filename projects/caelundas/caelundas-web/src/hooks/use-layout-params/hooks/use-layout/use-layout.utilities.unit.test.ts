@@ -18,9 +18,10 @@ describe("use-layout utilities", () => {
   });
 
   describe(toDayOpenChange, () => {
-    it("names the layout and day, dropping the range end and the page", () => {
+    it("names the layout and day, dropping the all-day state, the range end and the page", () => {
       expect(toDayOpenChange("week", "2026-03-12")).toStrictEqual({
         layout: "week",
+        "layout.ad": undefined,
         "layout.date": "2026-03-12",
         "layout.end": undefined,
         page: undefined,
@@ -29,9 +30,10 @@ describe("use-layout utilities", () => {
   });
 
   describe(toLayoutChange, () => {
-    it("names the layout, dropping the range end and the page", () => {
+    it("names the layout, dropping the all-day state, the range end and the page", () => {
       expect(toLayoutChange("table")).toStrictEqual({
         layout: "table",
+        "layout.ad": undefined,
         "layout.end": undefined,
         page: undefined,
       });

@@ -13,6 +13,7 @@ import { useSelecting } from "../../../../../hooks/use-query-params/hooks/use-se
 import { FilterChipRow } from "../../../../controls/chip/components/filter-field-chip/filter-chip-row";
 import { FilterFieldChip } from "../../../../controls/chip/components/filter-field-chip/filter-field-chip";
 import { FilterCascader } from "../../../../controls/query-cascader/components/filter-cascader/filter-cascader";
+import { FACET_POPOVER_CLASS_NAME } from "../../../../controls/query-cascader/query-cascader.constants";
 import { OpenDatePickerContext } from "../../../../page/calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationSlot } from "../../../../page/calendar-navigation-group/calendar-navigation-slot.constants";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
@@ -134,7 +135,7 @@ export function FilterStrip(
           <PopoverContent
             align="start"
             aria-label={TITLE}
-            className="w-80 max-w-[90vw] p-0"
+            className={FACET_POPOVER_CLASS_NAME}
             sideOffset={8}
           >
             <FilterCascader

@@ -1,12 +1,10 @@
 import {
-  MINUTES_PER_DAY,
-  MINUTES_PER_HOUR,
+  COUNT_FORMAT,
+  DURATION_UNITS,
   MINUTES_PER_YEAR,
-  UNIT_FORMATS,
 } from "./calendar-format.constants";
 
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
-import type { DurationUnit } from "./calendar-format.types";
 
 /**
  * Spells out an event's tag paths and its duration, for the screen readers
@@ -46,23 +44,29 @@ export function formatDayHeading(day: Date, timeZone: string): string {
 }
 
 /**
- * Names a duration in days, hours and minutes, skipping zero units; "Instant" for no duration.
+ * Names a duration in centuries down to minutes, skipping zero units; "Instant" for no duration.
  */
 export function formatDuration(minutes: number): string {
   if (minutes === 0) {
     return "Instant";
   }
 
-  const counts: [number, DurationUnit][] = [
-    [Math.floor(minutes / MINUTES_PER_DAY), "day"],
-    [Math.floor((minutes % MINUTES_PER_DAY) / MINUTES_PER_HOUR), "hour"],
-    [minutes % MINUTES_PER_HOUR, "minute"],
-  ];
+  const parts: string[] = [];
+  let left = minutes;
 
-  return counts
-    .filter(([count]) => count > 0)
-    .map(([count, unit]) => UNIT_FORMATS[unit].format(count))
-    .join(", ");
+  for (const { minutes: size, unit } of DURATION_UNITS) {
+    const count = Math.floor(left / size);
+
+    left -= count * size;
+
+    if (count > 0) {
+      parts.push(
+        `${COUNT_FORMAT.format(count)} ${unit}${count === 1 ? "" : "s"}`,
+      );
+    }
+  }
+
+  return parts.join(", ");
 }
 
 /**

@@ -52,7 +52,7 @@ describe(SessionWorktreeNameCommand, () => {
     args: readonly string[],
   ): GitResult => {
     if (checkout.missing === true) {
-      return { available: false, status: null, stdout: "" };
+      return { available: false, status: 1, stdout: "" };
     }
     if (args.includes("check-ignore")) {
       return {

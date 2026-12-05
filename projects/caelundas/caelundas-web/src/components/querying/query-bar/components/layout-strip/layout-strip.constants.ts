@@ -3,7 +3,6 @@ import {
   CalendarRange,
   ChartColumn,
   ChartGantt,
-  Grid2x2,
   Orbit,
   Sigma,
   Square,
@@ -32,7 +31,6 @@ export const LAYOUT_TREE_CLASS_NAME = [
 export const SCALE_DESCRIPTIONS: Readonly<Record<TimelineScale, string>> = {
   day: "Fifteen-minute columns across a day.",
   month: "Days across a month.",
-  quarter: "Weeks across a quarter.",
   week: "Days across a week.",
   year: "Months across a year.",
 };
@@ -56,7 +54,6 @@ export const VIEW_DESCRIPTIONS: Readonly<Record<LayoutName, string>> = {
 export const SCALE_ICONS: Readonly<Record<TimelineScale, LucideIcon>> = {
   day: Sun,
   month: CalendarDays,
-  quarter: Grid2x2,
   week: CalendarRange,
   year: Orbit,
 };

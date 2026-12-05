@@ -35,6 +35,7 @@ import {
 } from "./timeline.utilities";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type { TimelineScale } from "../../../hooks/use-layout-params/layout-names.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
@@ -43,7 +44,6 @@ import type { CalendarNavigation } from "../../page/calendar-navigation-group/ca
 import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.types";
 import type { TimelineBar } from "./timeline.types";
-import type { GanttScale } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -88,7 +88,7 @@ export interface TimelineProperties {
    * The span the timeline shows at once, from a day in columns of minutes
    * to a year in months; a month when absent.
    */
-  scale?: GanttScale;
+  scale?: TimelineScale;
   timeZone: string;
 }
 

@@ -7,23 +7,19 @@ export const MINUTES_PER_DAY = 1440;
 /** Minutes in a 365-day year; a longer range names its years. */
 export const MINUTES_PER_YEAR = 525_600;
 
-/**
- * One formatter per unit, naming counts like "1 day".
- */
-export const UNIT_FORMATS: Readonly<Record<DurationUnit, Intl.NumberFormat>> = {
-  day: new Intl.NumberFormat("en-US", {
-    style: "unit",
-    unit: "day",
-    unitDisplay: "long",
-  }),
-  hour: new Intl.NumberFormat("en-US", {
-    style: "unit",
-    unit: "hour",
-    unitDisplay: "long",
-  }),
-  minute: new Intl.NumberFormat("en-US", {
-    style: "unit",
-    unit: "minute",
-    unitDisplay: "long",
-  }),
-};
+/** The units a duration is spelled in, longest first. */
+export const DURATION_UNITS: readonly {
+  minutes: number;
+  unit: DurationUnit;
+}[] = [
+  { minutes: MINUTES_PER_YEAR * 100, unit: "century" },
+  { minutes: MINUTES_PER_YEAR * 10, unit: "decade" },
+  { minutes: MINUTES_PER_YEAR, unit: "year" },
+  { minutes: MINUTES_PER_DAY * 30, unit: "month" },
+  { minutes: MINUTES_PER_DAY, unit: "day" },
+  { minutes: MINUTES_PER_HOUR, unit: "hour" },
+  { minutes: 1, unit: "minute" },
+];
+
+/** Groups a count's thousands, as in "2,678 days". */
+export const COUNT_FORMAT = new Intl.NumberFormat("en-US");

@@ -31,8 +31,6 @@ export const PERIOD_FORMATTERS: Readonly<
       month: "long",
       timeZone: "UTC",
     })} ${day.slice(0, "YYYY".length)}`,
-  quarter: (day) =>
-    `Q${String(Math.ceil(Number(day.slice("YYYY-".length, "YYYY-MM".length)) / 3))} ${day.slice(0, "YYYY".length)}`,
   week: (day) =>
     `Week of ${formatShortDay(addCalendarDays(day, -new Date(`${day}T12:00:00.000Z`).getUTCDay()))}`,
   weekday: (day) =>

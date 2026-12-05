@@ -51,13 +51,7 @@ export const METRIC_LAYOUTS = ["charts", "totals"] as const;
 /**
  * Timeline spans, finest to coarsest.
  */
-export const TIMELINE_SCALES = [
-  "day",
-  "week",
-  "month",
-  "quarter",
-  "year",
-] as const;
+export const TIMELINE_SCALES = ["day", "week", "month", "year"] as const;
 
 /**
  * What the toolbar calls each of the timeline's scales.
@@ -67,7 +61,6 @@ export const TIMELINE_SCALE_LABELS: Readonly<
 > = {
   day: "Day",
   month: "Month",
-  quarter: "Quarter",
   week: "Week",
   year: "Year",
 };

@@ -1,90 +1,94 @@
-import { spawnSync } from "node:child_process";
+import { beforeEach, describe, expect, it } from "vitest";
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  buildProcessesTestingModule,
+  type createProcessesFake,
+} from "@codebase/processes/testing";
 
-import { buildTestingModule } from "@codebase/testing/nestjs";
-
+import { COMMITLINT_ARGUMENTS } from "./pull-request-title.constants";
 import { PullRequestTitleService } from "./pull-request-title.service";
 
-import type * as Testing from "@codebase/testing";
-import type { SpawnSyncReturns } from "node:child_process";
+import type { Command, ExecutionResult } from "@codebase/processes";
 
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockChildProcess } =
-    await vi.importActual<typeof Testing>("@codebase/testing");
+type ProcessesFake = ReturnType<typeof createProcessesFake>;
 
-  return mockChildProcess(await importOriginal());
-});
-
-function completion(
-  overrides: Partial<SpawnSyncReturns<string>>,
-): SpawnSyncReturns<string> {
-  return {
-    output: [],
-    pid: 1,
-    signal: null,
-    status: 0,
-    stderr: "",
-    stdout: "",
-    ...overrides,
-  };
-}
+const COMMITLINT: Command = ["npx", ...COMMITLINT_ARGUMENTS];
 
 describe(PullRequestTitleService, () => {
+  let fake: ProcessesFake;
   let service: PullRequestTitleService;
 
-  beforeAll(async () => {
-    const built = await buildTestingModule(PullRequestTitleService);
+  /** Makes commitlint complete like this. */
+  const completeWith = (result: Partial<ExecutionResult>): void => {
+    fake.script(COMMITLINT, result);
+  };
 
+  beforeEach(async () => {
+    const built = await buildProcessesTestingModule(PullRequestTitleService);
+
+    fake = built.fake;
     service = built.instance;
   });
 
-  beforeEach(() => {
-    vi.mocked(spawnSync).mockReset();
-  });
-
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PullRequestTitleService);
+    const { instance } = await buildProcessesTestingModule(
+      PullRequestTitleService,
+    );
 
     expect(instance).toBeInstanceOf(PullRequestTitleService);
   });
 
+  it("runs commitlint with the repository config", () => {
+    service.check("feat: add");
+
+    expect(fake.commands).toStrictEqual([
+      "npx commitlint --config configuration/repository/commitlint.config.ts",
+    ]);
+  });
+
+  it("hands the title to commitlint as its standard input", () => {
+    service.check("feat(scope): add");
+
+    expect(fake.calls).toStrictEqual([
+      { command: COMMITLINT, options: { input: "feat(scope): add" } },
+    ]);
+  });
+
   it("passes a title commitlint accepts", () => {
-    vi.mocked(spawnSync).mockReturnValue(completion({ status: 0 }));
+    completeWith({ status: 0 });
 
     expect(service.check("feat: add")).toStrictEqual([]);
   });
 
   it("reports commitlint being unable to run", () => {
-    vi.mocked(spawnSync).mockReturnValue(
-      completion({ error: new Error("missing") }),
-    );
+    completeWith({
+      failure: { code: "ENOENT", message: "missing" },
+      status: 1,
+    });
 
     expect(service.check("feat: add")[0]).toContain("missing");
   });
 
   it("returns each non-empty commitlint line", () => {
-    vi.mocked(spawnSync).mockReturnValue(
-      completion({ status: 1, stderr: " second \n", stdout: "first\n\n" }),
-    );
+    completeWith({ status: 1, stderr: " second \n", stdout: "first\n\n" });
 
     expect(service.check("bad")).toStrictEqual(["first", "second"]);
   });
 
   it("falls back to a generic failure when commitlint says nothing", () => {
-    vi.mocked(spawnSync).mockReturnValue(completion({ status: 1 }));
+    completeWith({ status: 1 });
 
     expect(service.check("bad")[0]).toContain("Conventional Commits");
   });
 
   it("passes a title that names three scopes", () => {
-    vi.mocked(spawnSync).mockReturnValue(completion({ status: 0 }));
+    completeWith({ status: 0 });
 
     expect(service.check("feat(a,b,c): ✨ add")).toStrictEqual([]);
   });
 
   it("fails a title that names four scopes, even when commitlint passes", () => {
-    vi.mocked(spawnSync).mockReturnValue(completion({ status: 0 }));
+    completeWith({ status: 0 });
 
     const [message] = service.check("feat(a,b,c,d): ✨ add");
 
@@ -92,22 +96,30 @@ describe(PullRequestTitleService, () => {
   });
 
   it("counts a breaking-change title's scopes too", () => {
-    vi.mocked(spawnSync).mockReturnValue(completion({ status: 0 }));
+    completeWith({ status: 0 });
 
     expect(service.check("feat(a,b,c,d)!: ✨ add")).toHaveLength(1);
   });
 
   it("reports commitlint and the scope count together", () => {
-    vi.mocked(spawnSync).mockReturnValue(
-      completion({ status: 1, stdout: "too long" }),
-    );
+    completeWith({ status: 1, stdout: "too long" });
 
     expect(service.check("feat(a,b,c,d): ✨ add")).toHaveLength(2);
   });
 
   it("does not count a title with no scope", () => {
-    vi.mocked(spawnSync).mockReturnValue(completion({ status: 0 }));
+    completeWith({ status: 0 });
 
     expect(service.check("feat: ✨ add")).toStrictEqual([]);
+  });
+
+  it("reads a signal death as commitlint output, not a missing binary", () => {
+    completeWith({
+      failure: { message: "terminated by signal SIGTERM" },
+      status: 1,
+      stdout: "partial",
+    });
+
+    expect(service.check("bad")).toStrictEqual(["partial"]);
   });
 });

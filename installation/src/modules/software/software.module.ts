@@ -1,10 +1,9 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 import { ReleaseArchivesModule } from "../release-archives/release-archives.module";
-import { ReporterModule } from "../reporter/reporter.module";
 import { SshSigningModule } from "../ssh-signing/ssh-signing.module";
 
 import { SoftwareBrewService } from "./modules/platform/software-brew.service";
@@ -27,9 +26,8 @@ import { SoftwareService } from "./software.service";
   exports: [SoftwareCommand, SoftwareService],
   imports: [
     LoggerModule,
-    ProcessRunnerModule,
+    ProcessesModule,
     ReleaseArchivesModule,
-    ReporterModule,
     SshSigningModule,
   ],
   providers: [

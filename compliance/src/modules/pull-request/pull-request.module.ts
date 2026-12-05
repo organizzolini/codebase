@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
 import { IssueModule } from "../issue/issue.module";
 
@@ -24,7 +25,7 @@ import { PullRequestCommand } from "./pull-request.command";
 @Module({
   controllers: [],
   exports: [PullRequestCommand, PullRequestGithubService],
-  imports: [IssueModule, LoggerModule],
+  imports: [IssueModule, LoggerModule, ProcessesModule],
   providers: [
     PullRequestBodyService,
     PullRequestCommand,

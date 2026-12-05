@@ -1,4 +1,3 @@
-import { execFile } from "node:child_process";
 import path from "node:path";
 
 import { DataSource } from "typeorm";
@@ -14,6 +13,7 @@ import {
 } from "vitest";
 
 import { startPostgresContainer } from "@codebase/persistence/testing";
+import { ExecutionService } from "@codebase/processes";
 import { useTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../../testing/command-line-runner";
@@ -26,16 +26,9 @@ import {
 
 import type { FixtureDatabase } from "../../../testing/fixture-persistence";
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
-import type * as Testing from "@codebase/testing";
 
-// 🎯 The real execFile, wrapped so a test can read the arguments and
-// environment every client tool was started with.
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockChildProcess } =
-    await vi.importActual<typeof Testing>("@codebase/testing");
-
-  return mockChildProcess(await importOriginal());
-});
+/** Every client tool the commands start, still run for real. */
+const executions = vi.spyOn(ExecutionService.prototype, "executeAsync");
 
 /** Nothing listens on port 1, so any connection attempt would fail loudly. */
 const UNREACHABLE_TARGET_URI =
@@ -140,7 +133,7 @@ describe("postgresql-import", () => {
   }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
-    vi.mocked(execFile).mockClear();
+    executions.mockClear();
     await target.query("TRUNCATE widgets, parts CASCADE");
     await emptyDataSource.query(
       "DROP SCHEMA fixture CASCADE; CREATE SCHEMA fixture; DROP SCHEMA IF EXISTS archive CASCADE; CREATE SCHEMA archive",
@@ -401,9 +394,8 @@ describe("postgresql-import", () => {
         expect(result.stderr).toContain(`${dump(name)} ${message}`);
         expect(result.stderr).not.toContain("connect");
         expect(
-          vi
-            .mocked(execFile)
-            .mock.calls.map(([, args]) => args?.[0])
+          executions.mock.calls
+            .map(([[, argument]]) => argument)
             .filter((argument) => argument !== "--version"),
         ).toStrictEqual(["--list"]);
       },
@@ -428,12 +420,10 @@ describe("postgresql-import", () => {
         dump("data"),
       ]);
 
-      const [tool, args, options] =
-        vi
-          .mocked(execFile)
-          .mock.calls.find(([, toolArguments]) =>
-            toolArguments?.includes("--single-transaction"),
-          ) ?? [];
+      const [[tool, ...args] = [], options] =
+        executions.mock.calls.find(([command]) =>
+          command.includes("--single-transaction"),
+        ) ?? [];
 
       expect(result.exitCode).toBe(0);
       expect(tool).toBe("pg_restore");

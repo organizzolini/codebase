@@ -56,7 +56,7 @@ export abstract class CatalogEntity extends FacetEntity {
 /**
  * One row of `dimensions`: a way events are sliced, such as a name, a day or a tag.
  *
- * Seeded. Time dimensions form a graph in `dimension_edges`, the coarser the parent: year over quarter, month over day. `name` and `tag` are flat.
+ * Seeded. Time dimensions form a graph in `dimension_edges`, the coarser the parent: year over month, month over day. `name` and `tag` are flat.
  */
 @Entity()
 @Graph({ directed: true, edge: "DimensionEdge", nodes: () => Dimension })

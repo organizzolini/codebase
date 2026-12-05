@@ -5,13 +5,10 @@ import {
 
 import { LABELLED_REACH } from "./calendar-timeline-lanes.constants";
 
+import type { TimelineScale } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { TimelineBar, TimelineRows } from "../../timeline.types";
 import type { TimelineLayout } from "./calendar-timeline-lanes.types";
-import type {
-  GanttEvent,
-  GanttResource,
-  GanttScale,
-} from "@codebase/presentation";
+import type { GanttEvent, GanttResource } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -20,7 +17,7 @@ import type {
  */
 export function createTimelineLayout(
   rows: TimelineRows,
-  view: Readonly<{ scale: GanttScale; zoom: number }>,
+  view: Readonly<{ scale: TimelineScale; zoom: number }>,
 ): TimelineLayout {
   const span = getClusterSpan(view.scale, view.zoom);
 

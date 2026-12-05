@@ -56,6 +56,9 @@
       "path": "./projects/common/presentation/configuration/tsconfig.json"
     },
     {
+      "path": "./projects/common/processes/configuration/tsconfig.json"
+    },
+    {
       "path": "./projects/common/testing/configuration/tsconfig.json"
     },
     {

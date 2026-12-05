@@ -7,20 +7,12 @@ export const FACTS_DAY_GROUP = "day";
 export const FACTS_PRESENCE_MEASURE = "events";
 
 /** The calendar fields the facts group by, each a local day rolled up. */
-export const FACTS_FIELDS = [
-  "day",
-  "month",
-  "quarter",
-  "week",
-  "year",
-] as const;
+export const FACTS_FIELDS = ["day", "month", "week", "year"] as const;
 
 /** SQL over a day `p.day` writing the key of each calendar field a group reads. */
 export const FACTS_KEYS: Record<(typeof FACTS_FIELDS)[number], string> = {
   day: "cast(p.day as text)",
   month: "left(cast(p.day as text), 7)",
-  quarter:
-    "format('%s-Q%s', extract(year from p.day), extract(quarter from p.day))",
   week: "cast(p.day - cast(extract(dow from p.day) as integer) as text)",
   year: "left(cast(p.day as text), 4)",
 };

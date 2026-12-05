@@ -134,11 +134,10 @@ describe(DatabaseModule, () => {
     const children = await dimensions.getChildren(month);
     const above = await dimensions.findAncestors(month);
 
-    expect(parents.map(({ slug }) => slug)).toStrictEqual(["quarter"]);
+    expect(parents.map(({ slug }) => slug)).toStrictEqual(["year"]);
     expect(children.map(({ slug }) => slug)).toStrictEqual(["day"]);
     expect(above.map(({ slug }) => slug).toSorted()).toStrictEqual([
       "month",
-      "quarter",
       "year",
     ]);
   });

@@ -116,7 +116,7 @@ function renderTree(
 }
 
 describe(QueryCascader, () => {
-  it("grays a row that cannot be ticked, with no box, and draws no split button", () => {
+  it("keeps a row that cannot be ticked in full color, with no box, and draws no split button", () => {
     render(
       <QueryCascader
         defaultExpanded={["name"]}
@@ -133,11 +133,7 @@ describe(QueryCascader, () => {
 
     const [name] = screen.getAllByRole("treeitem");
 
-    expect(
-      name
-        ?.querySelector("[data-slot=unselectable-label]")
-        ?.getAttribute("aria-disabled"),
-    ).toBe("true");
+    expect(name?.querySelector("[data-slot=unselectable-label]")).toBeNull();
     expect(
       name?.querySelector("[data-slot=cascader-item-checkbox]"),
     ).toBeNull();
@@ -401,11 +397,7 @@ describe(QueryCascader, () => {
       });
 
       expect(onValueChange).not.toHaveBeenCalled();
-      expect(
-        screen
-          .getByRole("checkbox", { name: "Pick Lunar" })
-          .getAttribute("tabindex"),
-      ).toBe("-1");
+      expect(screen.queryByRole("checkbox", { name: "Pick Lunar" })).toBeNull();
     });
 
     it("makes the box of a parent that is a pick focusable, and its Enter and Space keys picks", () => {
@@ -417,33 +409,18 @@ describe(QueryCascader, () => {
       expect(box.getAttribute("aria-disabled")).toBeNull();
     });
 
-    it("grays the box of a parent that is no pick, and ignores a press on it", () => {
-      const onValueChange = vi.fn<(value: string[]) => void>();
+    it("draws no box on a parent that is no pick", () => {
+      renderTree([]);
 
-      renderTree([], onValueChange);
-
-      const box = screen.getByRole("checkbox", { name: "Pick Lunar" });
-
-      expect(box.getAttribute("aria-disabled")).toBe("true");
-      expect(box.className).toContain("opacity-50");
-
-      fireEvent.click(box);
-
-      expect(onValueChange).not.toHaveBeenCalled();
-      expect(screen.queryByText("Apogee")).not.toBeNull();
+      expect(screen.queryByRole("checkbox", { name: "Pick Lunar" })).toBeNull();
+      expect(
+        screen.queryByRole("checkbox", { name: "Pick Phase" }),
+      ).not.toBeNull();
     });
 
-    it("keeps the grayed box empty whatever is picked beneath, and shows it on the count", () => {
+    it("keeps a parent's box empty whatever is picked beneath, and shows it on the count", () => {
       renderTree(["new"]);
 
-      expect(
-        screen.getByRole("checkbox", { name: "Pick Lunar" }).dataset["state"],
-      ).toBe("empty");
-      expect(
-        screen
-          .getByRole("checkbox", { name: "Pick Lunar" })
-          .getAttribute("aria-checked"),
-      ).toBe("false");
       expect(
         screen.getByRole("checkbox", { name: "Pick Phase" }).dataset["state"],
       ).toBe("empty");
@@ -459,9 +436,6 @@ describe(QueryCascader, () => {
     it("counts every descendant once all are picked, with the boxes still empty", () => {
       renderTree(["new", "full", "apogee", "phase"]);
 
-      expect(
-        screen.getByRole("checkbox", { name: "Pick Lunar" }).dataset["state"],
-      ).toBe("empty");
       expect(screen.getByText("4/4")).not.toBeNull();
       expect(screen.getByText("2/2")).not.toBeNull();
     });
@@ -478,9 +452,6 @@ describe(QueryCascader, () => {
       expect(
         screen.getByRole("checkbox", { name: "Pick Phase" }).dataset["state"],
       ).toBe("checked");
-      expect(
-        screen.getByRole("checkbox", { name: "Pick Lunar" }).dataset["state"],
-      ).toBe("empty");
     });
 
     it("keeps a parent's own pick when a leaf is picked", () => {
@@ -503,11 +474,11 @@ describe(QueryCascader, () => {
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["apogee"]);
     });
 
-    it("leaves a box that is no pick without a press", () => {
+    it("leaves the picks alone when a parent that is no pick is pressed", () => {
       const onValueChange = vi.fn<(value: string[]) => void>();
 
       renderTree([], onValueChange);
-      fireEvent.click(screen.getByRole("checkbox", { name: "Pick Lunar" }));
+      fireEvent.click(screen.getByText("Lunar"));
 
       expect(onValueChange).not.toHaveBeenCalled();
     });
@@ -525,12 +496,14 @@ describe(QueryCascader, () => {
       pressLikeBrowser(
         screen.getByRole("button", { name: "Group by tags beneath Lunar" }),
       );
-      pressLikeBrowser(await screen.findByRole("menuitem", { name: label }));
+      pressLikeBrowser(
+        await screen.findByRole("menuitemcheckbox", { name: label }),
+      );
 
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith(picked);
     });
 
-    it("grays the items that would change nothing", async () => {
+    it("checks every item whose tags are all picked", async () => {
       renderMenuTree(["phase", "new", "full", "apogee"], () => {});
       pressLikeBrowser(
         screen.getByRole("button", { name: "Group by tags beneath Lunar" }),
@@ -541,33 +514,51 @@ describe(QueryCascader, () => {
         "Group by descendants",
         "Group by leaves",
       ]) {
-        const item = await screen.findByRole("menuitem", { name: label });
+        const item = await screen.findByRole("menuitemcheckbox", {
+          name: label,
+        });
 
-        expect(item.getAttribute("aria-disabled")).toBe("true");
+        expect(item.getAttribute("aria-checked")).toBe("true");
       }
     });
 
-    it("grays only the item whose tags are all picked", async () => {
+    it("dashes an item with some of its tags picked, and checks one with all", async () => {
       renderMenuTree(["phase", "apogee"], () => {});
       pressLikeBrowser(
         screen.getByRole("button", { name: "Group by tags beneath Lunar" }),
       );
 
-      const children = await screen.findByRole("menuitem", {
+      const children = await screen.findByRole("menuitemcheckbox", {
         name: "Group by children",
       });
 
-      expect(children.getAttribute("aria-disabled")).toBe("true");
+      expect(children.getAttribute("aria-checked")).toBe("true");
       expect(
         screen
-          .getByRole("menuitem", { name: "Group by descendants" })
-          .getAttribute("aria-disabled"),
-      ).toBeNull();
+          .getByRole("menuitemcheckbox", { name: "Group by descendants" })
+          .getAttribute("aria-checked"),
+      ).toBe("mixed");
       expect(
         screen
-          .getByRole("menuitem", { name: "Group by leaves" })
-          .getAttribute("aria-disabled"),
-      ).toBeNull();
+          .getByRole("menuitemcheckbox", { name: "Group by leaves" })
+          .getAttribute("aria-checked"),
+      ).toBe("mixed");
+    });
+
+    it("clears the tags of a checked item when it is pressed", async () => {
+      const onValueChange = vi.fn<(value: string[]) => void>();
+
+      renderMenuTree(["phase", "apogee"], onValueChange);
+      pressLikeBrowser(
+        screen.getByRole("button", { name: "Group by tags beneath Lunar" }),
+      );
+      pressLikeBrowser(
+        await screen.findByRole("menuitemcheckbox", {
+          name: "Group by children",
+        }),
+      );
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith([]);
     });
 
     it("does not open or pick the row beneath it", async () => {
@@ -578,7 +569,9 @@ describe(QueryCascader, () => {
         screen.getByRole("button", { name: "Group by tags beneath Phase" }),
       );
       pressLikeBrowser(
-        await screen.findByRole("menuitem", { name: "Group by children" }),
+        await screen.findByRole("menuitemcheckbox", {
+          name: "Group by children",
+        }),
       );
 
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["new", "full"]);

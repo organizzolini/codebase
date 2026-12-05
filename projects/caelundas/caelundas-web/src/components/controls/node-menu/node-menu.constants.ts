@@ -1,18 +1,19 @@
-import { CornerDownRight, Leaf, ListTree } from "lucide-react";
+import { CornerDownRight, Leaf, Network } from "lucide-react";
 
 import type { NodeRelation } from "./node-menu.types";
 import type { LucideIcon } from "lucide-react";
 
 // ♟️ Constants
 
-/** The tags a node menu takes: children, descendants or leaves. */
+/** The tags a node menu takes: descendants, then children and leaves nested. */
 export const NODE_RELATIONS: readonly {
   Icon: LucideIcon;
+  indented: boolean;
   relation: NodeRelation;
 }[] = [
-  { Icon: CornerDownRight, relation: "children" },
-  { Icon: ListTree, relation: "descendants" },
-  { Icon: Leaf, relation: "leaves" },
+  { Icon: Network, indented: false, relation: "descendants" },
+  { Icon: CornerDownRight, indented: true, relation: "children" },
+  { Icon: Leaf, indented: true, relation: "leaves" },
 ];
 
 /** The small, muted chip counting the tags picked beneath a parent. */

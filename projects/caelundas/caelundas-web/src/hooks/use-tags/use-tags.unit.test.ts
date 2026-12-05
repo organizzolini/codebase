@@ -57,14 +57,24 @@ describe(useTags, () => {
       result.current.handleRelation("aspect", "leaves");
     });
 
+    // The only tag beneath Aspect, so picking it picks Aspect in full.
     expect(properties.onValueChange).toHaveBeenCalledExactlyOnceWith([
-      "other",
-      "trine",
+      "aspect",
     ]);
-    expect(properties.commit).toHaveBeenCalledExactlyOnceWith(
-      ["other", "trine"],
-      { close: false },
-    );
+    expect(properties.commit).toHaveBeenCalledExactlyOnceWith(["aspect"], {
+      close: false,
+    });
+  });
+
+  it("clears the tags beneath a tag when a parent that covers them is what the rule holds", () => {
+    const properties = createProperties(["aspect"]);
+    const { result } = renderHook(() => useTags(properties));
+
+    act(() => {
+      result.current.handleRelation("aspect", "leaves");
+    });
+
+    expect(properties.onValueChange).toHaveBeenCalledExactlyOnceWith([]);
   });
 
   it("opens a tag to list the tags beneath it", () => {

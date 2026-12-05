@@ -3,9 +3,9 @@ import fs from "node:fs";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
+import { ExecutionService, requireSuccess } from "@codebase/processes";
+
 import { MainTipService } from "../main-tip/main-tip.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { requireSuccess } from "../process-runner/process-runner.utilities";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 
 import {
@@ -39,7 +39,7 @@ export class TagPackagesService {
   constructor(
     private readonly configService: ConfigService<Environment>,
     private readonly mainTipService: MainTipService,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
     private readonly releaseGroupService: ReleaseGroupService,
   ) {}
 
@@ -57,8 +57,8 @@ export class TagPackagesService {
     this.mustStream("git", ["add", "--", ...this.versionedFiles()]);
 
     if (
-      this.processRunner.capture("git", ["diff", "--cached", "--quiet"])
-        .status === 0
+      this.execution.execute(["git", "diff", "--cached", "--quiet"]).status ===
+      0
     ) {
       return "continue";
     }
@@ -74,13 +74,10 @@ export class TagPackagesService {
     ]);
 
     if (
-      this.processRunner.stream("env", [
-        "HUSKY=0",
-        "git",
-        "push",
-        "origin",
-        "HEAD:refs/heads/main",
-      ]) === 0
+      this.execution.execute(
+        ["env", "HUSKY=0", "git", "push", "origin", "HEAD:refs/heads/main"],
+        { output: "inherit" },
+      ).status === 0
     ) {
       return "continue";
     }
@@ -104,7 +101,9 @@ export class TagPackagesService {
       "--message",
       tag,
     ];
-    const status = this.processRunner.stream("git", args);
+    const { status } = this.execution.execute(["git", ...args], {
+      output: "inherit",
+    });
 
     if (status !== 0) {
       throw new Error(`❌ git ${args.join(" ")} exited ${String(status)}`);
@@ -113,7 +112,9 @@ export class TagPackagesService {
 
   /** Streams a command, failing the step when it fails. */
   private mustStream(executable: string, args: readonly string[]): void {
-    const status = this.processRunner.stream(executable, args);
+    const { status } = this.execution.execute([executable, ...args], {
+      output: "inherit",
+    });
 
     if (status !== 0) {
       throw new Error(
@@ -125,7 +126,8 @@ export class TagPackagesService {
   /** Finds the commit before the one that added a package's manifest. */
   private parentOfAddition(member: ReleaseGroupMember): string {
     const added = requireSuccess(
-      this.processRunner.capture("git", [
+      this.execution.execute([
+        "git",
         "log",
         "--diff-filter=A",
         "--format=%H",
@@ -139,7 +141,8 @@ export class TagPackagesService {
     const parent =
       added === undefined
         ? undefined
-        : this.processRunner.capture("git", [
+        : this.execution.execute([
+            "git",
             "rev-parse",
             "--verify",
             "--quiet",
@@ -161,8 +164,9 @@ export class TagPackagesService {
 
     for (let attempt = 1; attempt < PUSH_ATTEMPTS; attempt += 1) {
       if (
-        this.processRunner.stream("git", ["push", "origin", ...references]) ===
-        0
+        this.execution.execute(["git", "push", "origin", ...references], {
+          output: "inherit",
+        }).status === 0
       ) {
         return 0;
       }
@@ -173,7 +177,9 @@ export class TagPackagesService {
       });
     }
 
-    return this.processRunner.stream("git", ["push", "origin", ...references]);
+    return this.execution.execute(["git", "push", "origin", ...references], {
+      output: "inherit",
+    }).status;
   }
 
   /** Seconds between push attempts, which tests can shorten. */
@@ -197,11 +203,7 @@ export class TagPackagesService {
     for (const member of group) {
       const { version } = this.releaseGroupService.readManifest(member.root);
       const existing = requireSuccess(
-        this.processRunner.capture("git", [
-          "tag",
-          "--list",
-          `${member.project}@*`,
-        ]),
+        this.execution.execute(["git", "tag", "--list", `${member.project}@*`]),
         "git tag --list",
       );
 
@@ -230,7 +232,8 @@ export class TagPackagesService {
 
       if (
         version === UNRELEASED_VERSION ||
-        this.processRunner.capture("git", [
+        this.execution.execute([
+          "git",
           "rev-parse",
           "--quiet",
           "--verify",

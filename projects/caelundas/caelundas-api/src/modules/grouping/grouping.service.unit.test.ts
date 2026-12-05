@@ -106,9 +106,6 @@ describe(GroupingService, () => {
       await expect(keysOf(subject, level("year"))).resolves.toStrictEqual([
         "2026",
       ]);
-      await expect(keysOf(subject, level("quarter"))).resolves.toStrictEqual([
-        "2026-Q1",
-      ]);
       await expect(keysOf(subject, level("month"))).resolves.toStrictEqual([
         "2026-03",
       ]);
@@ -130,9 +127,6 @@ describe(GroupingService, () => {
       await expect(keysOf(subject, level("end-hour"))).resolves.toStrictEqual([
         "07",
       ]);
-      await expect(
-        keysOf(subject, level("end-quarter")),
-      ).resolves.toStrictEqual(["2026-Q2"]);
     });
 
     it("writes the Sunday a week starts on and the duration bucket", async () => {

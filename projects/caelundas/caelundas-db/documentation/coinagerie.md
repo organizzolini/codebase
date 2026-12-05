@@ -25,6 +25,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **magnitude**: A star's apparent visual brightness, where a lower number is brighter, stored on the `Star` entity.
 - **plpgsql**:
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
+- **progressive**:
+- **quarter**:
 - **skyfield**: The tables of the real stars and constellations the backdrop draws.
 - **smallint**:
 - **star**: A star of the HYG catalog, the `Star` entity, keyed by its Hipparcos number.

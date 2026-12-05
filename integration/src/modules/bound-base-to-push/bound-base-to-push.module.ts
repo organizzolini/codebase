@@ -1,8 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
+import { ProcessesModule } from "@codebase/processes";
 
 import { BoundBaseToPushCommand } from "./bound-base-to-push.command";
 import { BoundBaseToPushService } from "./bound-base-to-push.service";
@@ -11,7 +10,7 @@ import { BoundBaseToPushService } from "./bound-base-to-push.service";
 @Module({
   controllers: [],
   exports: [BoundBaseToPushCommand, BoundBaseToPushService],
-  imports: [LoggerModule, ProcessRunnerModule],
+  imports: [LoggerModule, ProcessesModule],
   providers: [BoundBaseToPushCommand, BoundBaseToPushService],
 })
 export class BoundBaseToPushModule {}

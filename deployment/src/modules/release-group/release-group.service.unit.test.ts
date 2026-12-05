@@ -3,23 +3,22 @@ import fs from "node:fs";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService, NxService } from "@codebase/processes";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
-  FakeProcessRunner,
   succeeded,
   writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
 
 import { ReleaseGroupService } from "./release-group.service";
 
-import type { CapturedProcess } from "../process-runner/process-runner.types";
+import type { ProcessesFake, ScriptedCommand } from "../../../testing/mocks";
 import type { ParallelOutcome } from "./release-group.types";
-import type { ScriptedAnswer } from "@codebase/testing";
 
 const SHOW =
   "pnpm exec nx show projects --projects projects/ic-suite/*/*,!codometer-examples --json";
@@ -41,26 +40,32 @@ describe(ReleaseGroupService, () => {
   let reportLines: string[];
   let workspace: string;
 
-  /** Builds the service over a scripted process runner. */
+  /** Builds the service over the scripted processes fake. */
   const createService = async (
-    script: Record<string, ScriptedAnswer<CapturedProcess>>,
+    script: Record<string, ScriptedCommand>,
     graph = graphOf({ "codometer-cli": "projects/ic-suite/codometer/cli" }),
-  ): Promise<{ runner: FakeProcessRunner; service: ReleaseGroupService }> => {
-    const runner = new FakeProcessRunner({
-      "pnpm exec nx graph *": succeeded(),
-      ...script,
-    });
-    runner.effects["pnpm exec nx graph *"] = (args): void => {
-      fs.writeFileSync(String(args.at(-1)).replace("--file=", ""), graph);
-    };
-    const { module } = await buildTestingModule(ReleaseGroupService, {
-      providers: [
-        { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
-    });
+  ): Promise<{ fake: ProcessesFake; service: ReleaseGroupService }> => {
+    const { fake, module } = await buildProcessesTestingModule(
+      ReleaseGroupService,
+      {
+        providers: [{ provide: ConfigService, useValue: new ConfigService() }],
+      },
+    );
 
-    return { runner, service: await module.resolve(ReleaseGroupService) };
+    scriptCommands(
+      fake,
+      { "pnpm exec nx graph *": succeeded(), ...script },
+      {
+        "pnpm exec nx graph *": (command): void => {
+          fs.writeFileSync(
+            String(command.at(-1)).replace("--file=", ""),
+            graph,
+          );
+        },
+      },
+    );
+
+    return { fake, service: await module.resolve(ReleaseGroupService) };
   };
 
   beforeEach(() => {
@@ -85,10 +90,8 @@ describe(ReleaseGroupService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(ReleaseGroupService, {
-      providers: [
-        { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: new FakeProcessRunner({}) },
-      ],
+      mocks: [ExecutionService, NxService],
+      providers: [{ provide: ConfigService, useValue: new ConfigService() }],
     });
 
     expect(instance).toBeInstanceOf(ReleaseGroupService);
@@ -98,7 +101,7 @@ describe(ReleaseGroupService, () => {
     it("lists each project with its directory, in two Nx calls", async () => {
       expect.hasAssertions();
 
-      const { runner, service: subject } = await createService(
+      const { fake, service: subject } = await createService(
         { [SHOW]: succeeded('["codometer-cli","codometer-core"]\n') },
         graphOf({
           "codometer-cli": "projects/ic-suite/codometer/cli",
@@ -110,7 +113,7 @@ describe(ReleaseGroupService, () => {
         { project: "codometer-cli", root: "projects/ic-suite/codometer/cli" },
         { project: "codometer-core", root: "projects/ic-suite/codometer/core" },
       ]);
-      expect(runner.lines).toHaveLength(2);
+      expect(fake.commands).toHaveLength(2);
     });
 
     it("fails when Nx cannot write the graph", async () => {
@@ -206,13 +209,13 @@ describe(ReleaseGroupService, () => {
       expect.hasAssertions();
 
       vi.stubEnv("NPM_REGISTRY", undefined);
-      const { runner, service: subject } = await createService({
+      const { fake, service: subject } = await createService({
         "npm view a@1.0.0 version --registry https://registry.npmjs.org":
           succeeded("1.0.0\n"),
       });
 
       await expect(subject.isOnNpm("a@1.0.0")).resolves.toBe(true);
-      expect(runner.captured).toHaveLength(1);
+      expect(fake.commands).toHaveLength(1);
     });
 
     it("asks the configured registry, without its trailing slash", async () => {

@@ -56,6 +56,7 @@ describe(useLayout, () => {
       replace: false,
       search: {
         layout: "week",
+        "layout.ad": undefined,
         "layout.date": "2026-03-12",
         "layout.end": undefined,
         page: undefined,
@@ -70,7 +71,12 @@ describe(useLayout, () => {
 
     expect(readWritten({ "layout.end": "2026-03-31" })).toStrictEqual({
       replace: false,
-      search: { layout: "timeline", "layout.end": undefined, page: undefined },
+      search: {
+        layout: "timeline",
+        "layout.ad": undefined,
+        "layout.end": undefined,
+        page: undefined,
+      },
     });
   });
 

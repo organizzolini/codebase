@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
+import { ProcessesModule } from "@codebase/processes";
 
 import { MainTipService } from "./main-tip.service";
 
@@ -8,7 +8,7 @@ import { MainTipService } from "./main-tip.service";
 @Module({
   controllers: [],
   exports: [MainTipService],
-  imports: [ProcessRunnerModule],
+  imports: [ProcessesModule],
   providers: [MainTipService],
 })
 export class MainTipModule {}

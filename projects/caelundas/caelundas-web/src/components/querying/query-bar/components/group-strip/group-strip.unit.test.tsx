@@ -201,16 +201,15 @@ describe(GroupStrip, () => {
     });
   });
 
-  it("grays a tag root out with no box, and pressing its name only opens it", async () => {
+  it("draws a tag root in full color with no box, and pressing its name only opens it", async () => {
     const { getSearch } = await renderStrip();
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
 
     const name = await screen.findByText("Type");
-    const label = name.closest("[data-slot=unselectable-label]");
-    const row = label?.closest("[role=treeitem]");
+    const row = name.closest("[role=treeitem]");
 
-    expect(label?.getAttribute("aria-disabled")).toBe("true");
+    expect(name.closest("[data-slot=unselectable-label]")).toBeNull();
     expect(row?.querySelector("[data-slot=cascader-item-checkbox]")).toBeNull();
 
     fireEvent.click(screen.getByText("Type"));
@@ -228,7 +227,7 @@ describe(GroupStrip, () => {
       }),
     );
     fireEvent.click(
-      await screen.findByRole("menuitem", { name: "Group by leaves" }),
+      await screen.findByRole("menuitemcheckbox", { name: "Group by leaves" }),
     );
 
     await waitFor(() => {

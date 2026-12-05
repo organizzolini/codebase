@@ -194,10 +194,10 @@ describe("tag tree", () => {
 
       expect(aspect?.totalBelow).toBe(4);
       expect(aspect?.selectedBelow).toBe(4);
-      expect(aspect?.spent).toStrictEqual({
-        children: true,
-        descendants: true,
-        leaves: true,
+      expect(aspect?.nodeStates).toStrictEqual({
+        children: "checked",
+        descendants: "checked",
+        leaves: "checked",
       });
 
       const partial = toTagTreeRows(ITEMS, {
@@ -208,10 +208,10 @@ describe("tag tree", () => {
       }).find((row) => row.item.value === "aspect");
 
       expect(partial?.selectedBelow).toBe(1);
-      expect(partial?.spent).toStrictEqual({
-        children: false,
-        descendants: false,
-        leaves: false,
+      expect(partial?.nodeStates).toStrictEqual({
+        children: "indeterminate",
+        descendants: "indeterminate",
+        leaves: "indeterminate",
       });
     });
 

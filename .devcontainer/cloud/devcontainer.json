@@ -200,13 +200,6 @@
       "nvmVersion": "latest",
       "version": "26"
     },
-    "ghcr.io/devcontainers/features/python:1": {
-      "enableShared": true,
-      "installJupyterlab": true,
-      "installTools": true,
-      "optimize": true,
-      "version": "3.14"
-    },
     "ghcr.io/devcontainers/features/terraform:1": {
       "installTerraformLS": false,
       "installTFsec": false,

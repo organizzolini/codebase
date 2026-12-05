@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
-import { ProcessRunnerModule } from "../../../process-runner/process-runner.module";
 import { UpdateReuiSkillModule } from "../installed-skills/modules/update-reui-skill/update-reui-skill.module";
 
 import { UpgradeNodeModule } from "./modules/upgrade-node/upgrade-node.module";
@@ -17,7 +17,7 @@ import { UpgradeDependenciesService } from "./upgrade-dependencies.service";
   exports: [UpgradeDependenciesCommand, UpgradeDependenciesService],
   imports: [
     LoggerModule,
-    ProcessRunnerModule,
+    ProcessesModule,
     UpdateReuiSkillModule,
     UpgradeNodeModule,
     UpgradePnpmModule,

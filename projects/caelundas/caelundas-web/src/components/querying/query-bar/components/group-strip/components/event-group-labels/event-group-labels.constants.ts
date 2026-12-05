@@ -25,11 +25,6 @@ const DERIVED_KEY_FORMATS: Readonly<
       timeZone: "UTC",
       year: "numeric",
     }),
-  quarter: (key) => {
-    const [year = "", quarter = ""] = key.split("-");
-
-    return `${quarter} ${year}`;
-  },
   week: (key) => `Week of ${formatCalendarDay(key).replace(/^\w+, /u, "")}`,
   weekday: (key) => WEEKDAY_LABELS[Number(key)] ?? key,
   year: (key) => key,

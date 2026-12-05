@@ -5,13 +5,7 @@ import type { TimelineScale } from "../../../hooks/use-layout-params/layout-name
 /**
  * How a click picks: a day, or a whole week to year.
  */
-export type DatePickerMode =
-  | "day"
-  | "half-year"
-  | "month"
-  | "quarter"
-  | "week"
-  | "year";
+export type DatePickerMode = "day" | "half-year" | "month" | "week" | "year";
 
 /**
  * A span of calendar days, both ends included, as `YYYY-MM-DD`.
@@ -36,7 +30,7 @@ export interface DateSearch {
 export type GridMode = Exclude<DatePickerMode, "day" | "week">;
 
 /**
- * One cell of the month, quarter, half-year or year grid.
+ * One cell of the month, half-year or year grid.
  */
 export interface PeriodCell {
   label: string;

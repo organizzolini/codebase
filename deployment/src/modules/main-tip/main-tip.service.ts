@@ -3,11 +3,12 @@ import fs from "node:fs";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import {
+  ExecutionService,
   requireSuccess,
   requireVariable,
-} from "../process-runner/process-runner.utilities";
+  stderrOf,
+} from "@codebase/processes";
 
 import { superseded, SUPERSEDED_LINE } from "./main-tip.constants";
 
@@ -26,7 +27,7 @@ export class MainTipService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
   ) {}
 
   // 🔐 Private Fields
@@ -43,7 +44,8 @@ export class MainTipService {
    * A failed fetch is not fatal: the comparison against `FETCH_HEAD` decides.
    */
   public hasMovedFrom(base: string): boolean {
-    const fetched = this.processRunner.capture("git", [
+    const fetched = this.execution.execute([
+      "git",
       "fetch",
       "--quiet",
       "origin",
@@ -51,10 +53,10 @@ export class MainTipService {
     ]);
 
     if (fetched.status !== 0) {
-      console.error(fetched.stderr.trim());
+      console.error(stderrOf(fetched).trim());
     }
 
-    const tip = this.processRunner.capture("git", ["rev-parse", "FETCH_HEAD"]);
+    const tip = this.execution.execute(["git", "rev-parse", "FETCH_HEAD"]);
 
     return tip.stdout.trim() !== base;
   }
@@ -66,7 +68,7 @@ export class MainTipService {
    */
   public head(): string {
     return requireSuccess(
-      this.processRunner.capture("git", ["rev-parse", "HEAD"]),
+      this.execution.execute(["git", "rev-parse", "HEAD"]),
       "git rev-parse HEAD",
     ).trim();
   }
@@ -83,12 +85,9 @@ export class MainTipService {
     );
 
     fs.appendFileSync(environmentFile, SUPERSEDED_LINE);
-    const from = this.processRunner.capture("git", [
-      "rev-parse",
-      "--short",
-      base,
-    ]);
-    const to = this.processRunner.capture("git", [
+    const from = this.execution.execute(["git", "rev-parse", "--short", base]);
+    const to = this.execution.execute([
+      "git",
       "rev-parse",
       "--short",
       "FETCH_HEAD",

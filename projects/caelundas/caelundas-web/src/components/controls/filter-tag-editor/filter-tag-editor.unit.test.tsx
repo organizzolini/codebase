@@ -165,11 +165,10 @@ describe(FilterTagEditor, () => {
     render(<FilterTagEditor {...createProperties(["compound"], "", items)} />);
 
     const [aspect] = screen.getAllByRole("option");
-    const box = aspect?.querySelector('[data-slot="checkbox"]');
+    const box = aspect?.querySelector<HTMLElement>('[data-slot="state-box"]');
 
     expect(aspect?.getAttribute("aria-selected")).toBe("false");
-    expect(box?.getAttributeNames()).toContain("data-indeterminate");
-    expect(box?.getAttributeNames()).not.toContain("data-checked");
+    expect(box?.dataset["state"]).toBe("indeterminate");
   });
 
   it("ticks everything beneath a tag with it, and clears it all together", () => {

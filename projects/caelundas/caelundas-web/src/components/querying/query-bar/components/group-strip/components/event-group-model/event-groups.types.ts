@@ -40,7 +40,6 @@ export type DerivedPeriodId =
   | "day"
   | "hour"
   | "month"
-  | "quarter"
   | "week"
   | "weekday"
   | "year";

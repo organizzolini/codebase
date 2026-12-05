@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -13,10 +12,10 @@ import {
   vi,
 } from "vitest";
 
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
 import { UpdateReuiSkillService } from "../installed-skills/modules/update-reui-skill/update-reui-skill.service";
 
 import { UpgradeNodeService } from "./modules/upgrade-node/upgrade-node.service";
@@ -25,8 +24,8 @@ import { UpgradePythonService } from "./modules/upgrade-python/upgrade-python.se
 import { REUI_SUMMARY } from "./upgrade-dependencies.constants";
 import { UpgradeDependenciesService } from "./upgrade-dependencies.service";
 
-import type { Command } from "../../../process-runner/process-runner.types";
 import type { UpgradeStep } from "./upgrade-dependencies.types";
+import type { Command } from "@codebase/processes";
 
 /** A command running JavaScript, which writes a test file. */
 const node = (code: string): Command => ["node", "-e", code];
@@ -52,7 +51,8 @@ describe(UpgradeDependenciesService, () => {
   const moduleOptions = {
     mocks: [
       ConfigService,
-      ProcessRunnerService,
+      ExecutionService,
+      SupervisorService,
       UpdateReuiSkillService,
       UpgradeNodeService,
       UpgradePnpmService,
@@ -68,7 +68,9 @@ describe(UpgradeDependenciesService, () => {
 
   /** Runs git in the scratch repository. */
   const git = (...args: string[]): string =>
-    execFileSync("git", args, { cwd: repository, encoding: "utf8" });
+    new ExecutionService().executeOrThrow(["git", ...args], {
+      cwd: repository,
+    }).stdout;
 
   /** Reads a file of the scratch repository. */
   const read = (name: string): string =>
@@ -109,7 +111,8 @@ describe(UpgradeDependenciesService, () => {
         UpgradePythonService,
       ],
       providers: [
-        ProcessRunnerService,
+        ExecutionService,
+        SupervisorService,
         { provide: ConfigService, useValue: new ConfigService() },
       ],
     });

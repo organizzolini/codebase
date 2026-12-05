@@ -1,6 +1,6 @@
 import { TAG_ALSO_UNDER, TAG_FOLDER } from "./filter-tag-editor.constants";
 
-import type { NodeRelation } from "../node-menu/node-menu.types";
+import type { NodeRelation, NodeState } from "../node-menu/node-menu.types";
 import type {
   TagCheckState,
   TagOptionData,
@@ -197,10 +197,10 @@ function countBelow(
     ).length;
 
   row.selectedBelow = picked(below.descendants);
-  row.spent = {
-    children: picked(below.children) === below.children.length,
-    descendants: picked(below.descendants) === below.descendants.length,
-    leaves: picked(below.leaves) === below.leaves.length,
+  row.nodeStates = {
+    children: toState(picked(below.children), below.children.length),
+    descendants: toState(picked(below.descendants), below.descendants.length),
+    leaves: toState(picked(below.leaves), below.leaves.length),
   };
   row.totalBelow = below.descendants.length;
 }
@@ -461,6 +461,17 @@ function setLeavesById(
 }
 
 /**
+ * The state of a number picked out of a total: all, some or none.
+ */
+function toState(picked: number, total: number): NodeState {
+  if (picked === 0) {
+    return "unchecked";
+  }
+
+  return picked === total ? "checked" : "indeterminate";
+}
+
+/**
  * One tag's row: whether it has a handle and is open, how many picks lie
  * beneath it, and whether it is checked.
  */
@@ -482,8 +493,12 @@ function toTagTreeRow(
     isFolder: readFolder(item),
     item,
     name: readName(item),
+    nodeStates: {
+      children: "unchecked",
+      descendants: "unchecked",
+      leaves: "unchecked",
+    },
     selectedBelow: 0,
-    spent: { children: true, descendants: true, leaves: true },
     state:
       states?.get(item.value) ??
       (selected.includes(item.value) ? "checked" : "unchecked"),

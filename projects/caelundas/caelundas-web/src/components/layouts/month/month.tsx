@@ -66,6 +66,7 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
   const [barModes, setBarModes] = useState<ReadonlyMap<string, AllDayMode>>(
     new Map(),
   );
+  const [allMode, setAllMode] = useState<AllDayMode | undefined>();
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
@@ -79,7 +80,11 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
 
   // 💪 Handlers
   const getBarMode = (barKey: string): AllDayMode =>
-    barModes.get(barKey) ?? mode;
+    barModes.get(barKey) ?? allMode ?? mode;
+  const setAll = (next: AllDayMode): void => {
+    setAllMode(next);
+    setBarModes(new Map());
+  };
   const setBarMode =
     (barKey: string) =>
     (next: AllDayMode): void => {
@@ -108,6 +113,7 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
         label={monthName}
         mode={getBarMode("month")}
         onModeChange={setBarMode("month")}
+        onSetAll={setAll}
         timeZone={timeZone}
       />
       {grid.weeks.map((week) => {
@@ -128,6 +134,7 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
               label={`Week ${String(getWeekNumber(sunday))}`}
               mode={getBarMode(sunday)}
               onModeChange={setBarMode(sunday)}
+              onSetAll={setAll}
               timeZone={timeZone}
             />
             <div

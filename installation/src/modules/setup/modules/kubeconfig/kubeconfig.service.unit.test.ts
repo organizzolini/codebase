@@ -3,18 +3,17 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../../../testing/environment";
-import { createFakeProcessRunner } from "../../../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { captureReport } from "../../../../../testing/report";
 import { createTemporaryWorkspace } from "../../../../../testing/temporary-workspace";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
 
 import { KubeconfigService } from "./kubeconfig.service";
 
-import type { FakeMachine } from "../../../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../../../testing/temporary-workspace";
 
 const LIST_LINE = "linode-cli lke clusters-list --json";
@@ -34,7 +33,7 @@ const VIEW_RESPONSE = JSON.stringify([
 describe(KubeconfigService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(KubeconfigService, {
-      mocks: [ProcessRunnerService, ReporterService],
+      mocks: [LocatorService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(KubeconfigService);
@@ -49,12 +48,9 @@ describe(KubeconfigService, () => {
     const build = async (
       machine: FakeMachine,
     ): Promise<{ commands: string[]; subject: KubeconfigService }> => {
-      const { commands, runner } = createFakeProcessRunner(machine);
+      const { commands, providers } = createFakeMachine(machine);
       const { module } = await buildTestingModule(KubeconfigService, {
-        providers: [
-          { provide: ProcessRunnerService, useValue: runner },
-          ReporterService,
-        ],
+        providers: [...providers],
       });
 
       return { commands, subject: await module.resolve(KubeconfigService) };
@@ -116,7 +112,7 @@ describe(KubeconfigService, () => {
     it("skips when linode-cli cannot list clusters", async () => {
       const { subject } = await build({
         installed: ["linode-cli"],
-        responses: { [LIST_LINE]: { output: "Not authorized", status: 1 } },
+        responses: { [LIST_LINE]: { status: 1, stderr: "Not authorized" } },
       });
 
       subject.downloadKubeconfig();

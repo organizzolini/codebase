@@ -1,5 +1,5 @@
 import { EllipsisVertical } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef as useReference, useState } from "react";
 
 import {
   Button,
@@ -9,10 +9,16 @@ import {
   DropdownMenuTrigger,
 } from "@codebase/presentation";
 
-import { NODE_RELATIONS } from "./node-menu.constants";
-import { keepPress, toNodeMenuLabel } from "./node-menu.utilities";
+import { StateBox } from "../state-box/state-box";
 
-import type { NodeRelation } from "./node-menu.types";
+import { NODE_RELATIONS } from "./node-menu.constants";
+import {
+  keepPress,
+  toAriaChecked,
+  toNodeMenuLabel,
+} from "./node-menu.utilities";
+
+import type { NodeRelation, NodeState } from "./node-menu.types";
 import type { MouseEvent, ReactNode } from "react";
 
 // 🔖 Type
@@ -20,10 +26,6 @@ import type { MouseEvent, ReactNode } from "react";
 /** The tag, and what the menu does with the tags it takes. */
 export interface NodeMenuProperties {
   className?: string;
-  /**
-   * The items that would change nothing, grayed and pressing none; all enabled when absent.
-   */
-  disabled?: Readonly<Record<NodeRelation, boolean>> | undefined;
   /**
    * Draws nothing, for a tag with none beneath it.
    */
@@ -33,6 +35,10 @@ export interface NodeMenuProperties {
    */
   name: string;
   onSelect: (relation: NodeRelation) => void;
+  /**
+   * How many of each item's tags are picked, drawn as its box; all unchecked when absent.
+   */
+  states?: Readonly<Record<NodeRelation, NodeState>> | undefined;
   /**
    * What the menu does with the tags it takes: Group, Sort or Filter.
    */
@@ -47,16 +53,16 @@ export interface NodeMenuProperties {
 export function NodeMenu(properties: Readonly<NodeMenuProperties>): ReactNode {
   const {
     className = "contents",
-    disabled,
     hidden = false,
     name,
     onSelect,
+    states,
     verb,
   } = properties;
 
   // 🪝 Hooks
   const [open, setOpen] = useState(false);
-  const sawMouseDown = useRef(false);
+  const sawMouseDown = useReference(false);
 
   // 🏗 Setup
 
@@ -120,18 +126,25 @@ export function NodeMenu(properties: Readonly<NodeMenuProperties>): ReactNode {
           onPointerDown={keepPress}
           onPointerUp={keepPress}
         >
-          {NODE_RELATIONS.map(({ Icon, relation }) => (
-            <DropdownMenuItem
-              key={relation}
-              disabled={disabled?.[relation] === true}
-              onClick={() => {
-                onSelect(relation);
-              }}
-            >
-              <Icon aria-hidden="true" />
-              {toNodeMenuLabel(verb, relation)}
-            </DropdownMenuItem>
-          ))}
+          {NODE_RELATIONS.map(({ Icon, indented, relation }) => {
+            const state = states?.[relation] ?? "unchecked";
+
+            return (
+              <DropdownMenuItem
+                key={relation}
+                aria-checked={toAriaChecked(state)}
+                className={indented ? "ms-6" : ""}
+                onClick={() => {
+                  onSelect(relation);
+                }}
+                role="menuitemcheckbox"
+              >
+                <StateBox state={state} />
+                <Icon aria-hidden="true" />
+                {toNodeMenuLabel(verb, relation)}
+              </DropdownMenuItem>
+            );
+          })}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

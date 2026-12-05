@@ -357,7 +357,7 @@ describe("index", () => {
     await expect(screen.findByTestId("filter-cascader")).resolves.toBeDefined();
     expect(screen.getByPlaceholderText("Filter by...")).toBeDefined();
     await expect(
-      screen.findByRole("treeitem", { name: /^Pick Body/u }),
+      screen.findByRole("treeitem", { name: /^Body/u }),
     ).resolves.toBeDefined();
   });
 
@@ -374,7 +374,7 @@ describe("index", () => {
       // A parent's row opens from any press but its box, which ticks every value beneath it.
       const body = await screen.findByRole(
         "treeitem",
-        { name: /^Pick Body/u },
+        { name: /^Body/u },
         BUILDER_WAIT,
       );
 
@@ -607,11 +607,13 @@ describe("index", () => {
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
         layout: "day",
-        "layout.ad": "c",
         "layout.date": "2026-03-12",
         "layout.symbols": "emojis",
       });
     });
+
+    // The all-day state belongs to the layout it was set in, so the day opens in Name.
+    expect(router.state.location.search).not.toHaveProperty("layout.ad");
 
     fireEvent.contextMenu(
       await screen.findByRole("button", { name: "Open 2026-03-12" }),

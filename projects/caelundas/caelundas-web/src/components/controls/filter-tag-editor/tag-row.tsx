@@ -1,16 +1,11 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { Checkbox } from "@codebase/presentation";
-
 import { NodeMenu } from "../node-menu/node-menu";
 import { toCountBadge } from "../node-menu/node-menu.utilities";
+import { StateBox } from "../state-box/state-box";
 
-import {
-  INDENT_REM,
-  INDETERMINATE_CLASS_NAME,
-  TAG_NOTE,
-} from "./filter-tag-editor.constants";
-import { describeHandle } from "./filter-tag-editor.utilities";
+import { INDENT_REM, TAG_NOTE } from "./filter-tag-editor.constants";
+import { describeHandle, toBoxState } from "./filter-tag-editor.utilities";
 import { TagRowDetail } from "./tag-row-detail";
 
 import type { NodeRelation } from "../node-menu/node-menu.types";
@@ -107,15 +102,7 @@ export function TagRow(properties: Readonly<TagRowProperties>): ReactNode {
             className="size-5 shrink-0"
           />
         )}
-        {row.isFolder ? null : (
-          <Checkbox
-            aria-hidden="true"
-            checked={checked}
-            className={INDETERMINATE_CLASS_NAME}
-            indeterminate={row.state === "partial"}
-            tabIndex={-1}
-          />
-        )}
+        {row.isFolder ? null : <StateBox state={toBoxState(row.state)} />}
         {item.icon === undefined ? null : (
           <span className="text-muted-foreground flex shrink-0 items-center">
             {item.icon}
@@ -135,12 +122,12 @@ export function TagRow(properties: Readonly<TagRowProperties>): ReactNode {
         )}
         {toCountBadge(row.selectedBelow, row.totalBelow)}
         <NodeMenu
-          disabled={row.spent}
           hidden={!row.hasChildren}
           name={row.name}
           onSelect={(relation) => {
             onRelation(item.value, relation);
           }}
+          states={row.nodeStates}
           verb="Filter"
         />
       </div>

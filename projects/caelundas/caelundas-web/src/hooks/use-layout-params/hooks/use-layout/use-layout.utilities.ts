@@ -16,6 +16,7 @@ export function toCompareChange(enabled: boolean): LayoutChange {
 export function toDayOpenChange(layout: LayoutName, day: string): LayoutChange {
   return {
     layout,
+    "layout.ad": undefined,
     "layout.date": day,
     "layout.end": undefined,
     page: undefined,
@@ -26,7 +27,12 @@ export function toDayOpenChange(layout: LayoutName, day: string): LayoutChange {
  * The link change for a layout: the range's end stays behind with it.
  */
 export function toLayoutChange(layout: LayoutName): LayoutChange {
-  return { layout, "layout.end": undefined, page: undefined };
+  return {
+    layout,
+    "layout.ad": undefined,
+    "layout.end": undefined,
+    page: undefined,
+  };
 }
 
 /**

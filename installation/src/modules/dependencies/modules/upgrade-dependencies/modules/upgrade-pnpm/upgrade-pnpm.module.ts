@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { ProcessRunnerModule } from "../../../../../process-runner/process-runner.module";
+import { ProcessesModule } from "@codebase/processes";
+
 import { PackageManifestModule } from "../package-manifest/package-manifest.module";
 
 import { UpgradePnpmService } from "./upgrade-pnpm.service";
@@ -9,7 +10,7 @@ import { UpgradePnpmService } from "./upgrade-pnpm.service";
 @Module({
   controllers: [],
   exports: [UpgradePnpmService],
-  imports: [PackageManifestModule, ProcessRunnerModule],
+  imports: [PackageManifestModule, ProcessesModule],
   providers: [UpgradePnpmService],
 })
 export class UpgradePnpmModule {}

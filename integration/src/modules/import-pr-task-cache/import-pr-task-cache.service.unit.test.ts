@@ -1,16 +1,16 @@
 import { ConfigService } from "@nestjs/config";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { TaskDatabaseService } from "../task-database/task-database.service";
 
 import { ImportPrTaskCacheService } from "./import-pr-task-cache.service";
 
 describe(ImportPrTaskCacheService, () => {
   const moduleOptions = {
-    mocks: [ConfigService, ProcessRunnerService, TaskDatabaseService],
+    mocks: [ConfigService, ExecutionService, TaskDatabaseService],
   };
   let service: ImportPrTaskCacheService;
 

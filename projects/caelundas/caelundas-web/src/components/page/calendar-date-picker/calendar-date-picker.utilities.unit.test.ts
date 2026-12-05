@@ -23,7 +23,7 @@ import {
   toLocalDay,
 } from "./calendar-date-picker.utilities";
 
-// A Tuesday, so weeks, months and quarters all start before it.
+// A Tuesday, so weeks, months and half-years all start before it.
 const TODAY = "2026-11-24";
 const ANCHOR = new Date(Date.UTC(2026, 10, 24, 12));
 
@@ -37,10 +37,6 @@ describe("calendar date picker utilities", () => {
       expect(getPeriod("month", "2026-02-10")).toStrictEqual({
         from: "2026-02-01",
         to: "2026-02-28",
-      });
-      expect(getPeriod("quarter", "2026-05-05")).toStrictEqual({
-        from: "2026-04-01",
-        to: "2026-06-30",
       });
       expect(getPeriod("half-year", "2026-05-05")).toStrictEqual({
         from: "2026-01-01",
@@ -57,13 +53,13 @@ describe("calendar date picker utilities", () => {
         from: "2027-01-01",
         to: "2027-01-31",
       });
-      expect(getPeriod("quarter", "2026-02-15", -1)).toStrictEqual({
-        from: "2025-10-01",
+      expect(getPeriod("half-year", "2026-02-15", -1)).toStrictEqual({
+        from: "2025-07-01",
         to: "2025-12-31",
       });
     });
 
-    it("lists twelve months, four quarters, two half-years or twelve years", () => {
+    it("lists twelve months, two half-years or twelve years", () => {
       const months = listPeriodCells("month", 2026);
 
       expect(months).toHaveLength(12);
@@ -72,8 +68,8 @@ describe("calendar date picker utilities", () => {
         range: { from: "2026-02-01", to: "2026-02-28" },
       });
       expect(
-        listPeriodCells("quarter", 2026).map((cell) => cell.label),
-      ).toStrictEqual(["Q1", "Q2", "Q3", "Q4"]);
+        listPeriodCells("half-year", 2026).map((cell) => cell.label),
+      ).toStrictEqual(["H1", "H2"]);
       expect(listPeriodCells("half-year", 2026)[1]?.range).toStrictEqual({
         from: "2026-07-01",
         to: "2026-12-31",
@@ -196,7 +192,7 @@ describe("calendar date picker utilities", () => {
         toDateSearch("timeline", { from: "2026-10-01", to: "2026-12-31" })[
           "layout.scale"
         ],
-      ).toBe("quarter");
+      ).toBe("year");
       expect(
         toDateSearch("timeline", { from: "2026-01-01", to: "2026-06-30" })[
           "layout.scale"
@@ -219,7 +215,7 @@ describe("calendar date picker utilities", () => {
 
   describe("layout rule", () => {
     it("offers every mode to the day, table and timeline layouts", () => {
-      const all = ["day", "week", "month", "quarter", "half-year", "year"];
+      const all = ["day", "week", "month", "half-year", "year"];
 
       expect(listOfferedModes("day")).toStrictEqual(all);
       expect(listOfferedModes("table")).toStrictEqual(all);
@@ -232,13 +228,11 @@ describe("calendar date picker utilities", () => {
       expect(listOfferedModes("week")).toStrictEqual([
         "week",
         "month",
-        "quarter",
         "half-year",
         "year",
       ]);
       expect(listOfferedModes("month")).toStrictEqual([
         "month",
-        "quarter",
         "half-year",
         "year",
       ]);
@@ -247,12 +241,12 @@ describe("calendar date picker utilities", () => {
     it("falls back to the smallest offered mode", () => {
       expect(resolveMode("day", "month")).toBe("month");
       expect(resolveMode("day", "week")).toBe("week");
-      expect(resolveMode("quarter", "month")).toBe("quarter");
+      expect(resolveMode("half-year", "month")).toBe("half-year");
       expect(resolveMode("day", "table")).toBe("day");
     });
 
     it("says a layout shows the unit of the start of a longer span", () => {
-      expect(getLayoutHint("month", "quarter")).toBe(
+      expect(getLayoutHint("month", "half-year")).toBe(
         "The month view shows the month of the start.",
       );
       expect(getLayoutHint("week", "month")).toBe(

@@ -176,7 +176,6 @@ describe("calendar timeline", () => {
     { first: "2026-03-03", last: "2026-03-05", scale: "day" },
     { first: "2026-02-28", last: "2026-03-08", scale: "week" },
     { first: "2026-02-28", last: "2026-04-01", scale: "month" },
-    { first: "2025-12-27", last: "2026-04-05", scale: "quarter" },
     { first: "2025-12-31", last: "2027-01-01", scale: "year" },
   ])("reads only the days the $scale scale shows", async (expected) => {
     await renderCalendarRoute(
@@ -192,7 +191,6 @@ describe("calendar timeline", () => {
   it.each([
     { scale: "Week", title: "March 1 - 7, 2026" },
     { scale: "Month", title: "March 2026" },
-    { scale: "Quarter", title: "Q1 2026" },
     { scale: "Year", title: "2026" },
   ])("zooms out from a day to the $scale", async ({ scale, title }) => {
     await renderCalendarRoute(

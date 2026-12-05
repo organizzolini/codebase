@@ -1,9 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
 import {
   OLLAMA_DEFAULT_MODEL,
   OLLAMA_READINESS_ATTEMPTS,
@@ -23,8 +22,8 @@ export class SoftwareOllamaService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly execution: ExecutionService,
+    private readonly supervisor: SupervisorService,
     private readonly softwareBrewService: SoftwareBrewService,
     private readonly logger: LoggerService,
   ) {
@@ -40,37 +39,36 @@ export class SoftwareOllamaService {
   /** Whether the daemon answers on its port. */
   private isRunning(): boolean {
     return (
-      this.processRunner.run("curl", ["-sf", OLLAMA_VERSION_ENDPOINT], {
-        capture: true,
-      }).status === 0
+      this.execution.execute(["curl", "-sf", OLLAMA_VERSION_ENDPOINT])
+        .status === 0
     );
   }
 
   /** Starts the daemon, as a Homebrew service when it is one. */
   private start(): void {
-    this.reporter.print("🚀 Starting Ollama...");
+    console.info("🚀 Starting Ollama...");
 
-    const services = this.processRunner.run("brew", ["services", "list"], {
-      capture: true,
-    });
+    const services = this.execution.execute(["brew", "services", "list"]);
 
     if (services.stdout.includes("ollama")) {
-      this.processRunner.runOrThrow("brew", ["services", "start", "ollama"]);
+      this.execution.executeOrThrow(["brew", "services", "start", "ollama"], {
+        output: "inherit",
+      });
     } else {
-      this.processRunner.startDetached("ollama", ["serve"]);
+      this.supervisor.detach(["ollama", "serve"]);
     }
   }
 
   /** Waits for the daemon to answer, for up to the readiness attempts. */
   private async waitUntilReady(): Promise<void> {
-    this.reporter.print("⏳ Waiting for Ollama to be ready...");
+    console.info("⏳ Waiting for Ollama to be ready...");
 
     for (let attempt = 0; attempt < OLLAMA_READINESS_ATTEMPTS; attempt += 1) {
       if (this.isRunning()) {
         return;
       }
 
-      await this.processRunner.sleep(1);
+      await this.supervisor.wait(1);
     }
   }
 
@@ -80,17 +78,17 @@ export class SoftwareOllamaService {
   public async installOllama(): Promise<void> {
     this.softwareBrewService.installOrCheck("ollama");
 
-    this.reporter.print("🦙 Ensuring Ollama is running...");
+    console.info("🦙 Ensuring Ollama is running...");
 
     if (!this.isRunning()) {
       this.start();
       await this.waitUntilReady();
     }
 
-    this.reporter.print("✅ Ollama is running");
-    this.reporter.print(
-      `🦙 Pulling default model (${OLLAMA_DEFAULT_MODEL})...`,
-    );
-    this.processRunner.runOrThrow("ollama", ["pull", OLLAMA_DEFAULT_MODEL]);
+    console.info("✅ Ollama is running");
+    console.info(`🦙 Pulling default model (${OLLAMA_DEFAULT_MODEL})...`);
+    this.execution.executeOrThrow(["ollama", "pull", OLLAMA_DEFAULT_MODEL], {
+      output: "inherit",
+    });
   }
 }

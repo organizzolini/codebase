@@ -1,5 +1,3 @@
-import { createElement } from "react";
-
 import {
   toParentItems,
   withNodeMenus,
@@ -8,7 +6,6 @@ import {
   FACET_LIST_MAX_HEIGHT,
   LABELS,
   NOTHING,
-  UNSELECTABLE_CLASS_NAME,
 } from "./query-cascader.constants";
 import {
   createPickModel,
@@ -20,7 +17,6 @@ import {
 
 import type { PickModel } from "./query-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
-import type { ReactNode } from "react";
 
 // 🌎 Public Functions
 
@@ -153,41 +149,6 @@ export function toRowItems(
       : rows;
 
   return withNodeMenus(picked, items, { ...context, model });
-}
-
-/**
- * The label of each disabled row, grayed and `aria-disabled`; other rows keep the list's label.
- */
-export function toRowLabel(
-  model: PickModel,
-): (node: CascaderNode) => ReactNode {
-  return (node) =>
-    model.isOffered(node)
-      ? undefined
-      : createElement(
-          "span",
-          {
-            "aria-disabled": true,
-            className: `${UNSELECTABLE_CLASS_NAME} flex w-full min-w-0 flex-col items-start gap-0.5`,
-            "data-slot": "unselectable-label",
-          },
-          createElement(
-            "span",
-            { className: "w-full truncate text-start" },
-            node.label,
-          ),
-          node.description === undefined
-            ? null
-            : createElement(
-                "span",
-                {
-                  className:
-                    "text-muted-foreground w-full truncate text-start text-xs",
-                  "data-slot": "cascader-item-description",
-                },
-                node.description,
-              ),
-        );
 }
 
 /**

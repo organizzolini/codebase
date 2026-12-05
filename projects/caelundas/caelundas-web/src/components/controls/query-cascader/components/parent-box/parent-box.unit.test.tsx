@@ -27,7 +27,7 @@ describe(ParentBox, () => {
     );
 
     expect(
-      screen.getByRole("checkbox").querySelector("[data-slot=parent-box-tick]"),
+      screen.getByRole("checkbox").querySelector("svg.lucide-check"),
     ).not.toBeNull();
     expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe(
       "true",
@@ -44,7 +44,7 @@ describe(ParentBox, () => {
     expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe(
       "false",
     );
-    expect(screen.getByRole("checkbox").children).toHaveLength(0);
+    expect(screen.getByRole("checkbox").querySelector("svg")).toBeNull();
   });
 
   it("toggles on a press and keeps it from the row beneath", () => {
@@ -99,7 +99,7 @@ describe(ParentBox, () => {
       />,
     );
 
-    const checked = screen.getByRole("checkbox").className.split(" ");
+    const checked = screen.getByTestId("state-box-mark").className.split(" ");
 
     expect(checked).toContain("bg-primary");
     expect(checked).toContain("hover:bg-primary");
@@ -112,11 +112,26 @@ describe(ParentBox, () => {
       />,
     );
 
-    const empty = screen.getByRole("checkbox").className.split(" ");
+    const empty = screen.getByTestId("state-box-mark").className.split(" ");
 
     expect(empty).toContain("bg-transparent");
     expect(empty).toContain("hover:bg-transparent");
     expect(empty).not.toContain("bg-primary");
+  });
+
+  it("pins a ticked box's tick color so a highlighted row cannot hide it", () => {
+    render(
+      <ParentBox
+        name="Lunar"
+        onToggle={() => {}}
+        state="checked"
+      />,
+    );
+
+    const checked = screen.getByTestId("state-box-mark").className.split(" ");
+
+    expect(checked).toContain("text-primary-foreground!");
+    expect(checked).toContain("**:text-primary-foreground!");
   });
 
   it("keeps a disabled box empty, unfilled and not clickable-looking", () => {
@@ -131,7 +146,9 @@ describe(ParentBox, () => {
 
     const { className } = screen.getByRole("checkbox");
 
-    expect(className).toContain("hover:bg-transparent");
+    expect(screen.getByTestId("state-box-mark").className).toContain(
+      "hover:bg-transparent",
+    );
     expect(className).toContain("cursor-default");
     expect(className).not.toContain("cursor-pointer");
   });
@@ -174,6 +191,8 @@ describe(ParentBox, () => {
       />,
     );
 
-    expect(screen.getByRole("checkbox").className).toContain("rounded-full");
+    expect(screen.getByTestId("state-box-mark").className).toContain(
+      "rounded-full",
+    );
   });
 });

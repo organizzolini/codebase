@@ -533,10 +533,15 @@ const MODULE_BOUNDARIES = {
       sourceTag: "name:conformetry-examples",
     },
     // The testing package reaches only `observability`, for the logger token
-    // its Nest module builder mocks; the cycle that closes with observability's
-    // own testing entry is allowed below and nowhere else.
+    // its Nest module builder mocks, and `processes`, which runs its commands;
+    // the cycle that closes with observability's own testing entry is allowed
+    // below and nowhere else.
     {
-      onlyDependOnLibsWithTags: ["name:configuration", "name:observability"],
+      onlyDependOnLibsWithTags: [
+        "name:configuration",
+        "name:observability",
+        "name:processes",
+      ],
       sourceTag: "name:testing",
     },
     // Infrastructure is `type:infrastructure`, not a package, so it is
@@ -560,10 +565,14 @@ const MODULE_BOUNDARIES = {
   ],
   enforceBuildableLibDependency: true,
   // `@codebase/observability/testing` builds its logger-context assertion on
-  // the testing package's module builder, which mocks observability's logger.
-  // `observability`'s `implicitDependencies: ["!testing"]` keeps the edge out
-  // of the task graph, so the cycle never orders a build.
-  ignoredCircularDependencies: [["observability", "testing"]],
+  // the testing package's module builder, which mocks observability's logger,
+  // and `processes`' tests use the same builder while `testing` runs commands
+  // through `processes`. Each carries `implicitDependencies: ["!testing"]`,
+  // which keeps the edge out of the task graph, so no cycle orders a build.
+  ignoredCircularDependencies: [
+    ["observability", "testing"],
+    ["processes", "testing"],
+  ],
 };
 
 export default [

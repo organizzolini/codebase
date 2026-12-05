@@ -97,7 +97,6 @@ describe(CalendarDisplayMenu, () => {
     expect(screen.queryByText("Crowded days")).toBeNull();
 
     expect(screen.queryByText("Layout")).toBeNull();
-    expect(screen.queryByText("Quarter")).toBeNull();
 
     expect(screen.queryByText("Skyfield settings…")).toBeNull();
   });

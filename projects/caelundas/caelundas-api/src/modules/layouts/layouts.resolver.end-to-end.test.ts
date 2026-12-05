@@ -46,7 +46,6 @@ describe("layouts end-to-end suite", { timeout: 60_000 }, () => {
     await expect(columnOf("TIMELINE", "DAY")).resolves.toBe(15);
     await expect(columnOf("TIMELINE", "WEEK")).resolves.toBe(1440);
     await expect(columnOf("TIMELINE", "MONTH")).resolves.toBe(1440);
-    await expect(columnOf("TIMELINE", "QUARTER")).resolves.toBe(10_080);
     await expect(columnOf("TIMELINE", "YEAR")).resolves.toBeCloseTo(
       43_829.1,
       1,

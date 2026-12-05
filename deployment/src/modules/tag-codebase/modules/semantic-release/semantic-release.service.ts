@@ -4,7 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import semanticRelease from "semantic-release";
 
-import { describeError } from "../../../process-runner/process-runner.utilities";
+import { describeError } from "@codebase/processes";
 
 import {
   aggregateFailureSchema,

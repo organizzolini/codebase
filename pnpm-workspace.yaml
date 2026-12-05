@@ -35,10 +35,10 @@ allowBuilds:
   sweph: true
   unrs-resolver: true
 minimumReleaseAge: 10080
-# Versions inside the window that fix an advisory, so remove each once it is a week old: cross-spawn@7.1.0
-# fixes GHSA-ghv9-86vm-4v8m, and tar@8.0.2 fixes GHSA-25mm-r35j-6hgm and GHSA-7c32-79xj-j3jp.
+# Versions inside the window that fix an advisory, so remove each once it is a week old: cross-spawn@7.1.1
+# fixes GHSA-w3gc-668g-rf8f, and tar@8.0.2 fixes GHSA-25mm-r35j-6hgm and GHSA-7c32-79xj-j3jp.
 minimumReleaseAgeExclude:
-  - cross-spawn@7.1.0
+  - cross-spawn@7.1.1
   - tar@8.0.2
 catalogMode: strict
 cleanupUnusedCatalogs: true
@@ -46,7 +46,7 @@ overrides:
   axios@>=1.15.2 <1.18.0: ^1.18.0
   brace-expansion@>=3.0.0 <5.0.7: ^5.0.7
   conventional-changelog-conventionalcommits: ^9.3.1
-  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
   fast-uri@>=3.0.0 <3.1.9: ^3.1.9
   fast-uri@>=4.0.0 <4.2.3: ^4.2.3
   "@graphql-tools/utils@<=12.0.1": ^12.0.2
@@ -159,7 +159,6 @@ catalog:
   eslint-plugin-tsdoc: ^0.5.2
   eslint-plugin-unicorn: ^64.0.0
   eslint-plugin-yml: ^3.3.2
-  execa: ^10.2.1
   fallow: ^3.24.1
   graphql: ^17.1.0
   husky: ^9.1.7

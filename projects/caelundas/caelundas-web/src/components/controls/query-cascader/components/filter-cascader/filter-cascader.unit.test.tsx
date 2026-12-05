@@ -175,11 +175,7 @@ describe(FilterCascader, () => {
     fireEvent.click(screen.getByText("Type"));
 
     expect(onQueryChange).not.toHaveBeenCalled();
-    expect(
-      screen
-        .getByRole("checkbox", { name: "Pick Type" })
-        .getAttribute("aria-disabled"),
-    ).toBe("true");
+    expect(screen.queryByRole("checkbox", { name: "Pick Type" })).toBeNull();
     expect(
       document.querySelector("[data-slot=branch-split-button]"),
     ).toBeNull();

@@ -1,9 +1,8 @@
-import { Check } from "lucide-react";
-
 import {
   keepPress,
   swallowPress,
 } from "../../../node-menu/node-menu.utilities";
+import { StateBox } from "../../../state-box/state-box";
 
 import {
   keepKey,
@@ -83,7 +82,7 @@ export function ParentBox(
         {...toBoxDisabled(off)}
         aria-checked={state === "checked"}
         aria-label={toBoxLabel(name)}
-        className={toBoxClassName(state, {
+        className={toBoxClassName({
           disabled: off,
           radio: radio === true,
         })}
@@ -98,13 +97,10 @@ export function ParentBox(
         role="checkbox"
         type="button"
       >
-        {state === "checked" ? (
-          <Check
-            aria-hidden="true"
-            className="size-3"
-            data-slot="parent-box-tick"
-          />
-        ) : null}
+        <StateBox
+          radio={radio === true}
+          state={state === "checked" ? "checked" : "unchecked"}
+        />
       </button>
     </div>
   );

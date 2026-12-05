@@ -15,15 +15,6 @@ import { PostgresqlUtilitiesService } from "../postgresql-utilities/postgresql-u
 import { PostgresqlImportCommand } from "./postgresql-import.command";
 
 import type { SpawnedProcess } from "../../../testing/mocks";
-import type * as PostgresMocks from "../../../testing/mocks";
-
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockPostgresChildProcess } = await vi.importActual<
-    typeof PostgresMocks
-  >("../../../testing/mocks");
-
-  return mockPostgresChildProcess(await importOriginal());
-});
 
 const PASSWORD = "hunter2-secret";
 const TARGET_URI = `postgresql://fixture_username:${PASSWORD}@database.example.com:6543/fixture_development`;

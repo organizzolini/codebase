@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatDuration,
   formatEventRange,
   formatEventSpan,
   formatEventStamp,
@@ -67,6 +68,22 @@ describe("calendar-format utilities", () => {
           "UTC",
         ),
       ).toBe("Jan 26, 2026, 10:00 AM – May 8, 2029, 10:00 AM");
+    });
+  });
+
+  describe(formatDuration, () => {
+    it("names days, hours and minutes, skipping zeros", () => {
+      expect(formatDuration(0)).toBe("Instant");
+      expect(formatDuration(1500)).toBe("1 day, 1 hour");
+    });
+
+    it("names the centuries, decades, years and months of a very long event", () => {
+      expect(formatDuration(2678 * 1440 + 12 * 60 + 11)).toBe(
+        "7 years, 4 months, 3 days, 12 hours, 11 minutes",
+      );
+      expect(formatDuration((36_500 + 3650 + 365 + 30) * 1440)).toBe(
+        "1 century, 1 decade, 1 year, 1 month",
+      );
     });
   });
 

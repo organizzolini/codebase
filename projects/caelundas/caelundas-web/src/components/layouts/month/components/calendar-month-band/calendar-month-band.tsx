@@ -36,6 +36,10 @@ export interface CalendarMonthBandProperties {
    */
   mode: AllDayMode;
   onModeChange: (mode: AllDayMode) => void;
+  /**
+   * Sets every bar of the month to a state, from the button's menu.
+   */
+  onSetAll?: ((mode: AllDayMode) => void) | undefined;
   timeZone: string;
 }
 
@@ -57,6 +61,7 @@ export function CalendarMonthBand(
     label,
     mode,
     onModeChange,
+    onSetAll,
     timeZone,
   } = properties;
 
@@ -99,6 +104,7 @@ export function CalendarMonthBand(
         label={label}
         mode={mode}
         onModeChange={onModeChange}
+        onSetAll={onSetAll}
       />
       <div className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto">
         {mode === "contracted" ? (

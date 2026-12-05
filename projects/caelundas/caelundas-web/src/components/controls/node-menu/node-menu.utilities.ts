@@ -2,22 +2,12 @@ import { createElement } from "react";
 
 import { COUNT_BADGE_CLASS_NAME } from "./node-menu.constants";
 
-import type { NodeRelation } from "./node-menu.types";
+import type { NodeRelation, NodeState } from "./node-menu.types";
 import type { MouseEvent, ReactNode, SyntheticEvent } from "react";
 
 // 🔏 Private Functions
 
 // 🌎 Public Functions
-
-/**
- * The values already in a list with those a menu item adds, each once.
- */
-export function addNodeValues(
-  value: readonly string[],
-  added: readonly string[],
-): string[] {
-  return [...new Set([...value, ...added])];
-}
 
 /**
  * How many of some tags are in the picks.
@@ -27,22 +17,6 @@ export function countPicked(
   value: readonly string[],
 ): number {
   return tags.filter((tag) => value.includes(tag)).length;
-}
-
-/**
- * Whether a menu item would change nothing: every tag it adds is already in the list, or it adds none.
- */
-export function isNodeRelationSpent(
-  value: readonly string[],
-  added: readonly string[],
-): boolean {
-  for (const tag of added) {
-    if (!value.includes(tag)) {
-      return false;
-    }
-  }
-
-  return true;
 }
 
 /**
@@ -58,6 +32,13 @@ export function keepPress(event: SyntheticEvent): void {
 export function swallowPress(event: MouseEvent): void {
   event.stopPropagation();
   event.preventDefault();
+}
+
+/**
+ * A state as the `aria-checked` of its menu item: `mixed` for some.
+ */
+export function toAriaChecked(state: NodeState): "mixed" | boolean {
+  return state === "indeterminate" ? "mixed" : state === "checked";
 }
 
 /**
@@ -87,6 +68,18 @@ export function toCountText(picked: number, total: number): string | undefined {
 }
 
 /**
+ * The picks after a menu item is pressed: its tags all cleared when all were picked, else all added.
+ */
+export function toggleNodeValues(
+  value: readonly string[],
+  tags: readonly string[],
+): string[] {
+  return toNodeState(value, tags) === "checked"
+    ? value.filter((entry) => !tags.includes(entry))
+    : [...new Set([...value, ...tags])];
+}
+
+/**
  * The words of a menu item: its verb, then the tags it takes.
  */
 export function toNodeMenuLabel(verb: string, relation: NodeRelation): string {
@@ -94,15 +87,37 @@ export function toNodeMenuLabel(verb: string, relation: NodeRelation): string {
 }
 
 /**
- * Which menu items would change nothing, from the tags each would add and the picks.
+ * How many of a menu item's tags are picked: all, some or none.
  */
-export function toSpentRelations(
+export function toNodeState(
+  value: readonly string[],
+  tags: readonly string[],
+): NodeState {
+  let picked = 0;
+
+  for (const tag of tags) {
+    if (value.includes(tag)) {
+      picked += 1;
+    }
+  }
+
+  if (picked === 0) {
+    return "unchecked";
+  }
+
+  return picked === tags.length ? "checked" : "indeterminate";
+}
+
+/**
+ * The state of each menu item, from the tags each takes and the picks.
+ */
+export function toNodeStates(
   value: readonly string[],
   relations: Readonly<Record<NodeRelation, readonly string[]>>,
-): Record<NodeRelation, boolean> {
+): Record<NodeRelation, NodeState> {
   return {
-    children: isNodeRelationSpent(value, relations.children),
-    descendants: isNodeRelationSpent(value, relations.descendants),
-    leaves: isNodeRelationSpent(value, relations.leaves),
+    children: toNodeState(value, relations.children),
+    descendants: toNodeState(value, relations.descendants),
+    leaves: toNodeState(value, relations.leaves),
   };
 }

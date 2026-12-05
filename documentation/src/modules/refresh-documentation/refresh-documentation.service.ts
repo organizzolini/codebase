@@ -1,5 +1,3 @@
-import { spawn, spawnSync } from "node:child_process";
-import { once } from "node:events";
 import {
   appendFileSync,
   lstatSync,
@@ -11,6 +9,8 @@ import {
 import { setTimeout } from "node:timers/promises";
 
 import { Injectable } from "@nestjs/common";
+
+import { ExecutionService } from "@codebase/processes";
 
 import {
   OPENWIKI_ARGUMENTS,
@@ -50,7 +50,7 @@ import type {
 export class RefreshDocumentationService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly execution: ExecutionService) {}
 
   // 🔐 Private Fields
 
@@ -77,17 +77,14 @@ export class RefreshDocumentationService {
 
   /** Whether the run changed the wiki's pages, only its bookkeeping, or nothing. */
   private classifyWikiChanges(): WikiChange {
-    const status = spawnSync(
+    const status = this.execution.execute([
       "git",
-      [
-        "status",
-        "--porcelain",
-        "--untracked-files=all",
-        "--",
-        ...OPENWIKI_COMMITTED_PATHS,
-      ],
-      { encoding: "utf8" },
-    );
+      "status",
+      "--porcelain",
+      "--untracked-files=all",
+      "--",
+      ...OPENWIKI_COMMITTED_PATHS,
+    ]);
 
     // A status that cannot be read is treated as a change, so a pull request opens.
     return status.status === 0
@@ -141,25 +138,14 @@ export class RefreshDocumentationService {
 
   /** Runs OpenWiki once, relaying its output as it prints and reading it afterward. */
   private async run(): Promise<OpenWikiAttempt> {
-    const child = spawn(OPENWIKI_EXECUTABLE, [...OPENWIKI_ARGUMENTS], {
-      cwd: process.cwd(),
-      stdio: ["inherit", "pipe", "pipe"],
-    });
-    let printed = "";
-    const relay =
-      (destination: NodeJS.WriteStream) =>
-      (chunk: Buffer): void => {
-        destination.write(chunk);
-        printed += chunk.toString();
-      };
+    const { failure, status, stderr, stdout } =
+      await this.execution.executeAsync(
+        [OPENWIKI_EXECUTABLE, ...OPENWIKI_ARGUMENTS],
+        { output: "tee" },
+      );
 
-    child.stdout.on("data", relay(process.stdout));
-    child.stderr.on("data", relay(process.stderr));
-
-    try {
-      await once(child, "close");
-    } catch (error: unknown) {
-      process.stderr.write(`${String(error)}\n`);
+    if (failure?.code !== undefined) {
+      process.stderr.write(`Error: ${failure.message}\n`);
 
       return {
         pages: 0,
@@ -170,7 +156,7 @@ export class RefreshDocumentationService {
       };
     }
 
-    return { ...scanOutput(printed), succeeded: child.exitCode === 0 };
+    return { ...scanOutput(stdout + stderr), succeeded: status === 0 };
   }
 
   /** Runs OpenWiki until no page is skipped or the attempts run out; a retry resumes skipped pages. */

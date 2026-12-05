@@ -40,16 +40,16 @@ describe("layout menu", () => {
     await renderCalendarRoute("/?layout.date=2026-03-01&layout=table");
     await findLayoutOption("Table");
 
-    expect(screen.queryByRole("treeitem", { name: /^Quarter/u })).toBeNull();
+    expect(screen.queryByRole("treeitem", { name: /^Year/u })).toBeNull();
 
     fireEvent.click(await findLayoutOption("Timeline"));
 
-    await expect(findLayoutOption("Quarter")).resolves.toBeTruthy();
+    await expect(findLayoutOption("Year")).resolves.toBeTruthy();
 
     fireEvent.click(await findLayoutOption("Table"));
 
     await waitFor(() => {
-      expect(screen.queryByRole("treeitem", { name: /^Quarter/u })).toBeNull();
+      expect(screen.queryByRole("treeitem", { name: /^Year/u })).toBeNull();
     });
   });
 
@@ -63,10 +63,10 @@ describe("layout menu", () => {
 
     await expect(readCalendarLayout()).resolves.toBe("Timeline");
 
-    await pickTimelineScale("Quarter");
+    await pickTimelineScale("Year");
 
     await waitFor(() => {
-      expect(readSearch()).toMatchObject({ "layout.scale": "quarter" });
+      expect(readSearch()).toMatchObject({ "layout.scale": "year" });
     });
   });
 });

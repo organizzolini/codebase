@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 import {
   expectModuleImports,
   expectModuleProvides,
 } from "@codebase/testing/nestjs";
-
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 
 import { RunAffectedCommand } from "./run-affected.command";
 import { RunAffectedModule } from "./run-affected.module";
@@ -16,7 +15,7 @@ describe(RunAffectedModule, () => {
   it("registers expected imports and providers", () => {
     expect.hasAssertions();
 
-    expectModuleImports(RunAffectedModule, LoggerModule, ProcessRunnerModule);
+    expectModuleImports(RunAffectedModule, LoggerModule, ProcessesModule);
     expectModuleProvides(
       RunAffectedModule,
       RunAffectedCommand,

@@ -39,9 +39,9 @@ import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icon
 import { useCalendarPages } from "../hooks/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages";
 import { LAYOUT_PERIODS } from "../hooks/use-layout-params/layout-names.constants";
 import { getDefaultLayout } from "../hooks/use-layout-params/layout-names.utilities";
-import { useLayoutParams } from "../hooks/use-layout-params/use-layout-params";
+import { useLayoutParams as useLayoutParameters } from "../hooks/use-layout-params/use-layout-params";
 import { dropUnofferedTags } from "../hooks/use-query-params/query-params-flags.utilities";
-import { useQueryParams } from "../hooks/use-query-params/use-query-params";
+import { useQueryParams as useQueryParameters } from "../hooks/use-query-params/use-query-params";
 
 import type { PageData } from "../components/calendar/events-calendar/components/events-api/events-api.types";
 import type { EventFilterQuery } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
@@ -136,8 +136,8 @@ function IndexPage(): ReactNode {
   // 🪝 Hooks
   const loaded = useCalendarPages(Route.useLoaderData());
   const timeZone = readTimeZone(loaded.dataset);
-  const layoutHandlers = useLayoutParams(timeZone);
-  const queryHandlers = useQueryParams(loaded.facets, {
+  const layoutHandlers = useLayoutParameters(timeZone);
+  const queryHandlers = useQueryParameters(loaded.facets, {
     effectiveFilter: loaded.filter,
     unoffered: loaded.unoffered,
   });

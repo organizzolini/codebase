@@ -22,12 +22,12 @@ describe(buildGroupSections, () => {
       "Major",
       "Conjunct",
     ]);
-    expect(timings).toHaveLength(14);
+    expect(timings).toHaveLength(12);
     expect(timings[0]).toMatchObject({
       detail: "2026",
       label: "Start · Year",
     });
-    expect(timings[13]).toMatchObject({ detail: "3 PM", label: "End · Hour" });
+    expect(timings[11]).toMatchObject({ detail: "3 PM", label: "End · Hour" });
   });
 
   it("enables every tag, as a grouping holds explicit tag sets", () => {
