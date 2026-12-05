@@ -105,6 +105,9 @@ export type {
   ProgramSet,
   ProjectProgram,
 } from "./modules/program/program.types";
+export { RenderSitesModule } from "./modules/render-sites/render-sites.module";
+export { RenderSitesService } from "./modules/render-sites/render-sites.service";
+export type { CollectTemplateArguments } from "./modules/render-sites/render-sites.types";
 export { SIGNATURE_FORMAT_FLAGS } from "./modules/signatures/signatures.constants";
 export { SignaturesModule } from "./modules/signatures/signatures.module";
 export { SignaturesService } from "./modules/signatures/signatures.service";
