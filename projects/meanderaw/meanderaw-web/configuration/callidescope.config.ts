@@ -6,10 +6,6 @@ import { projectDefaults } from "@codebase/configuration/callidescope.config";
  */
 export default {
   ...projectDefaults,
-  /**
-   * The generated route tree describes a code generator's output rather than
-   * anything a person structured, so a depth finding there is not actionable.
-   */
   entryPoints: {
     ...projectDefaults.entryPoints,
     addresses: [
@@ -18,6 +14,10 @@ export default {
       "projects/meanderaw/meanderaw-web/src/routes/index.tsx#IndexPage",
     ],
   },
+  /**
+   * The generated route tree describes a code generator's output rather than
+   * anything a person structured, so a depth finding there is not actionable.
+   */
   exclude: ["src/routeTree.gen.ts"],
   limits: {
     maximumBreadth: 8,
