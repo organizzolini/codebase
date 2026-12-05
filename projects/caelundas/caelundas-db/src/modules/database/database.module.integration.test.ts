@@ -1,6 +1,7 @@
 import moment from "moment-timezone";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { createGraphRepository } from "@codebase/persistence";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import {
@@ -9,7 +10,8 @@ import {
 } from "./data-source.constants";
 import { DatabaseModule } from "./database.module";
 import { DatabaseService } from "./database.service";
-import { CalendarEvent } from "./modules/calendar-events/calendar-event.entity";
+import { CalendarEvent } from "./modules/calendar-events/calendar-events.entities";
+import { Dimension } from "./modules/facets/facets.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Repository } from "typeorm";
@@ -120,6 +122,23 @@ describe(DatabaseModule, () => {
       "constellation_edges_constellation_id_not_null",
       "constellation_edges_source_node_not_null",
       "constellation_edges_target_node_not_null",
+    ]);
+  });
+
+  it("walks the dimensions as a graph repository: the coarser is the parent, the finer the child", async () => {
+    expect.hasAssertions();
+
+    const dimensions = createGraphRepository(database.dataSource, Dimension);
+    const month = await dimensions.findOneByOrFail({ slug: "month" });
+    const parents = await dimensions.getParents(month);
+    const children = await dimensions.getChildren(month);
+    const above = await dimensions.findAncestors(month);
+
+    expect(parents.map(({ slug }) => slug)).toStrictEqual(["year"]);
+    expect(children.map(({ slug }) => slug)).toStrictEqual(["day"]);
+    expect(above.map(({ slug }) => slug).toSorted()).toStrictEqual([
+      "month",
+      "year",
     ]);
   });
 

@@ -8,7 +8,7 @@ export default mergeConfig(
     test: {
       coverage: {
         exclude: [
-          "src/**/*.entity.ts",
+          "src/**/*.entities.ts",
           "src/**/testing/**/*.ts",
           "src/**/*.constants.ts",
           "src/**/*.types.ts",

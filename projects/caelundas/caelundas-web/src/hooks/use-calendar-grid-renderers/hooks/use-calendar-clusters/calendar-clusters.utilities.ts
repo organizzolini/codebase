@@ -1,4 +1,4 @@
-import { formatCalendarDate } from "../../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import { formatCalendarDate } from "../../../../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
 
 import {
   CLUSTER_ID_PREFIX,
@@ -7,8 +7,8 @@ import {
   NO_GROUP,
 } from "./calendar-clusters.constants";
 
-import type { CalendarGroupReference } from "../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarGroupReference } from "../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   ClusteredEvents,
   ClusterOptions,
@@ -136,7 +136,7 @@ function createStandIn(
 }
 
 /**
- * The day an event inside one day of the view falls on, else null.
+ * The day an event inside one day of the layout falls on, else null.
  */
 function getRunDay(
   startDay: string,

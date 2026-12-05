@@ -1,7 +1,7 @@
-import type { CalendarGroupReference } from "../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { CalendarViewName } from "../../../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
-import type { EventGrouping } from "../../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { CalendarGroupReference } from "../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGrouping } from "../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { LayoutName } from "../../../use-layout-params/layout-names.types";
 import type {
   CalendarEvent,
   EventCalendarOccurrence,
@@ -10,12 +10,12 @@ import type {
 // 🏷️ Types
 
 /**
- * The events a view draws, and how it merges them.
+ * The events a layout draws, and how it merges them.
  */
 export interface UseCalendarClustersProperties {
   anchor: Date;
   /**
-   * Whether the view is one narrow column, which merges as a week does.
+   * Whether the layout is one narrow column, which merges as a week does.
    */
   compact?: boolean | undefined;
   events: readonly CalendarEventRecord[];
@@ -27,16 +27,16 @@ export interface UseCalendarClustersProperties {
    * The grouping whose first level names the groups clusters are of.
    */
   grouping: EventGrouping;
+  layout: LayoutName;
   /**
    * The names of the roots that group by default; every root when absent.
    */
   roots?: ReadonlyMap<string, number> | undefined;
   timeZone: string;
-  view: CalendarViewName;
 }
 
 /**
- * What the hour views draw, and what stands behind each cluster.
+ * What the hour layouts draw, and what stands behind each cluster.
  */
 export interface UseCalendarClustersResult {
   /**

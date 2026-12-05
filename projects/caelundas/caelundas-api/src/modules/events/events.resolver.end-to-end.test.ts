@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  refreshTagViews,
   seedEvents,
   startEventsApplication,
 } from "../../../testing/events-application";
@@ -243,9 +244,7 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
       await application.database.dataSource
         .getRepository("TagEdge")
         .insert({ sourceNode: benefic.id, targetNode: mars.id });
-      await application.database.dataSource.query(
-        "refresh materialized view tag_trees",
-      );
+      await refreshTagViews(application.database);
 
       const { facets } = (await query(`
         { facets { name values { id name path depth count alsoUnder } } }

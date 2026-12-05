@@ -17,12 +17,12 @@ const TREE_ENTITIES = path.join(
   import.meta.dirname,
   "../../../../../testing/fixtures/trees",
 );
-const CLOSURE_GLOB = path.join(TREE_ENTITIES, "closure-tag.entity.ts");
-const PATH_GLOB = path.join(TREE_ENTITIES, "path-tag.entity.ts");
-const SET_GLOB = path.join(TREE_ENTITIES, "set-tag.entity.ts");
-const LIST_GLOB = path.join(TREE_ENTITIES, "list-tag.entity.ts");
-const ALL_GLOB = path.join(TREE_ENTITIES, "*.entity.ts");
-const KEYED_GLOB = path.join(TREE_ENTITIES, "keyed", "*.entity.ts");
+const CLOSURE_GLOB = path.join(TREE_ENTITIES, "closure-tag.entities.ts");
+const PATH_GLOB = path.join(TREE_ENTITIES, "path-tag.entities.ts");
+const SET_GLOB = path.join(TREE_ENTITIES, "set-tag.entities.ts");
+const LIST_GLOB = path.join(TREE_ENTITIES, "list-tag.entities.ts");
+const ALL_GLOB = path.join(TREE_ENTITIES, "*.entities.ts");
+const KEYED_GLOB = path.join(TREE_ENTITIES, "keyed", "*.entities.ts");
 
 /** The tables the four storage fixtures read, created and seeded per test. */
 const TREE_DDL = [
@@ -212,7 +212,7 @@ describe("render-tree-data", () => {
     async () => {
       const result = await runRender([
         "--entities",
-        path.join(TREE_ENTITIES, "missing-*.entity.ts"),
+        path.join(TREE_ENTITIES, "missing-*.entities.ts"),
       ]);
 
       expect(result.exitCode).toBe(1);
@@ -280,7 +280,7 @@ describe("render-tree-data", () => {
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toBe("");
       expect(result.logs.join("\n")).toContain("nothing was connected to");
-      expect(result.logs.join("\n")).toContain("closure-tag.entity.ts");
+      expect(result.logs.join("\n")).toContain("closure-tag.entities.ts");
       expect(result.logs.join("\n")).not.toContain(secret);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,

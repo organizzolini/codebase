@@ -9,7 +9,7 @@ import type {
   SubjectReference,
   SubjectType,
 } from "./modules/subject/subject-type.types";
-import type { Subject } from "./modules/subject/subject.entity";
+import type { Subject } from "./modules/subject/subject.entities";
 import type { DataSource } from "typeorm";
 
 /** Throws, naming the repeats, when two seeds of one table share a name or a slug. */

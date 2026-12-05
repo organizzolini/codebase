@@ -70,10 +70,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal event in the Yearly cycle tags.
 - **eris**: Dwarf planet Eris, a body whose aspects the CLI's triple-aspect tests tag; the web app never names it.
 - **expandable**:
+- **face**:
 - **few**:
 - **filterable**:
 - **fire**: A value of the Element filter that marks a sign as belonging to the fire element.
-- **flow**:
 - **forget**:
 - **fov**: The vertical angle in degrees the night sky shows, set by the skyfield.vFov link key read from the page link.
 - **funnel**:
@@ -136,6 +136,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **observer**: The viewer position on Earth, from which local times, horizons and eclipses are measured.
 - **octile**: An aspect at 45 degrees, the eighth harmonic, mapped to its own PNG icon.
 - **octuple**: Stellium label for a cluster of eight bodies, mapped to a symbol in the stellium constants.
+- **older**: Names a shared link written before a rename, whose rule the Group facet still reads and rewrites on the next grouping change.
 - **ophicus**: Constellation name for a body or sign outside the twelve zodiac signs, unused by any code here.
 - **opposition**: The 180-degree aspect, harmonic 2, mapped to its own PNG icon in the glyph set.
 - **orcus**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
@@ -209,7 +210,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **under**:
 - **unmeasured**: Stand-in size used before a virtual list is measured, a 720 by 640 default height and width.
 - **unoffered**:
-- **unselectable**:
 - **uranus**: Ice giant body whose glyph maps to its own SVG icon in the glyph set.
 - **venusian**: Marker tag of Venus's synodic cycle, drawn with the Venus glyph.
 - **verb**: The word a Start or End row's description uses for its event time, starts or ends.

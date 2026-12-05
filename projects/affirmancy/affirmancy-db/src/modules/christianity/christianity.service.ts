@@ -4,13 +4,13 @@ import { SubjectService } from "../subject/subject.service";
 import { requireRow } from "../subject/subject.utilities";
 
 import { ANGELIC_CHOIR_SPHERE_SEEDS } from "./christianity.constants";
-import { AngelicChoirSphere } from "./modules/angelic-choir-sphere/angelic-choir-sphere.entity";
+import { AngelicChoirSphere } from "./modules/angelic-choir-sphere/angelic-choir-sphere.entities";
 import { ANGELIC_CHOIR_SEEDS } from "./modules/angelic-choir/angelic-choir.constants";
-import { AngelicChoir } from "./modules/angelic-choir/angelic-choir.entity";
+import { AngelicChoir } from "./modules/angelic-choir/angelic-choir.entities";
 import { SIN_SEEDS } from "./modules/sin/sin.constants";
-import { Sin } from "./modules/sin/sin.entity";
+import { Sin } from "./modules/sin/sin.entities";
 import { VIRTUE_SEEDS } from "./modules/virtue/virtue.constants";
-import { Virtue } from "./modules/virtue/virtue.entity";
+import { Virtue } from "./modules/virtue/virtue.entities";
 
 import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";

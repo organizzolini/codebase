@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from "react";
 
-import { toCalendarEvents } from "../../../../components/calendar-display/events-calendar/components/calendar-grid/calendar-grid.utilities";
-import { addEdgeBlocks } from "../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-edges/calendar-edges.utilities";
-import { getOpenBlockMinutes } from "../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-group-block/calendar-group-block.utilities";
 import {
   createGroupOf,
   isDefaultGrouping,
-} from "../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
-import { getViewWindows } from "../../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+} from "../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { getLayoutWindows } from "../../../../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+import { addEdgeBlocks } from "../../../../components/layouts/week/components/calendar-edges/calendar-edges.utilities";
+import { getOpenBlockMinutes } from "../../../../components/layouts/week/components/calendar-group-block/calendar-group-block.utilities";
+import { toCalendarEvents } from "../../../../components/layouts/week/week.utilities";
 
 import { CLUSTER_ID_PREFIX } from "./calendar-clusters.constants";
 import { clusterEvents } from "./calendar-clusters.utilities";
@@ -16,7 +16,7 @@ import {
   CLUSTERED_VIEWS,
 } from "./use-calendar-clusters.constants";
 
-import type { CalendarEventRecord } from "../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   UseCalendarClustersProperties,
   UseCalendarClustersResult,
@@ -37,9 +37,9 @@ export function useCalendarClusters(
     events,
     groupColors,
     grouping,
+    layout,
     roots,
     timeZone,
-    view,
   } = properties;
 
   // 🪝 Hooks
@@ -50,9 +50,9 @@ export function useCalendarClusters(
   );
   const clustered = useMemo(() => {
     // The days are UTC midnights standing for calendar days, so their ISO
-    // dates are the days the view shows.
-    const { visible } = getViewWindows(view, anchor);
-    const enabled = CLUSTERED_VIEWS.has(view);
+    // dates are the days the layout shows.
+    const { visible } = getLayoutWindows(layout, anchor);
+    const enabled = CLUSTERED_VIEWS.has(layout);
     const firstDay = visible.start.toISOString().slice(0, 10);
     const lastDay = new Date(visible.end.getTime() - 1)
       .toISOString()
@@ -61,8 +61,8 @@ export function useCalendarClusters(
       ? addEdgeBlocks(events, { firstDay, lastDay, timeZone })
       : { blocks: [], origins: new Map<string, CalendarEventRecord>() };
     const tuning =
-      view === "day" || view === "week"
-        ? CLUSTER_TUNING[compact ? "week" : view]
+      layout === "day" || layout === "week"
+        ? CLUSTER_TUNING[compact ? "week" : layout]
         : CLUSTER_TUNING.week;
 
     return {
@@ -77,7 +77,7 @@ export function useCalendarClusters(
       }),
       origins: edges.origins,
     };
-  }, [anchor, compact, events, groupColors, groupOf, timeZone, view]);
+  }, [anchor, compact, events, groupColors, groupOf, timeZone, layout]);
 
   // 🏗 Setup
   // An open block grows downward, by the least that makes its cards legible, never past its day.
@@ -109,10 +109,10 @@ export function useCalendarClusters(
   const calendarEvents = useMemo(
     () =>
       toCalendarEvents(shown, {
-        isMonth: view === "month",
+        isMonth: layout === "month",
         origins: clustered.origins,
       }),
-    [clustered.origins, shown, view],
+    [clustered.origins, shown, layout],
   );
 
   // 💪 Handlers

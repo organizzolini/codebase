@@ -1,0 +1,23 @@
+query Skyfield($input: SkyfieldInput!) {
+  skyfield(input: $input) {
+    svg
+    measurements {
+      ...SkyfieldMeasurementsFields
+    }
+  }
+}
+
+fragment SkyfieldMeasurementsFields on SkyfieldMeasurements {
+  bottomAltitudeDegrees
+  fieldOfViewClamped
+  fieldOfViewLimitDegrees
+  periodSeconds
+  poleDistanceAboveScreen
+  realTimeMultiple
+  segmentsDrawn
+  starsDrawn
+  starsInCatalog
+  svgLength
+  topAltitudeDegrees
+  verticalFieldOfViewDegrees
+}

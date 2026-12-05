@@ -3,10 +3,10 @@ import { DataSource } from "typeorm";
 
 import { subjectEntityOf } from "../../../subject/subject.utilities";
 
-import { Affirmation } from "./modules/affirmation/affirmation.entity";
+import { Affirmation } from "./modules/affirmation/affirmation.entities";
 
 import type { SubjectReference } from "../../../subject/modules/subject/subject-type.types";
-import type { Subject } from "../../../subject/modules/subject/subject.entity";
+import type { Subject } from "../../../subject/modules/subject/subject.entities";
 import type { AddAffirmationsInput } from "./generation.types";
 
 /**

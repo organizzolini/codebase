@@ -10,7 +10,7 @@ import { meanderRecord } from "../../../../../testing/meanders";
 import { MEANDERAW_DATABASE_MIGRATIONS } from "../../data-source.constants";
 import { DatabaseModule } from "../../database.module";
 import { DatabaseService } from "../../database.service";
-import { Meander } from "../meander/meander.entity";
+import { Meander } from "../meander/meander.entities";
 
 import { MeanderawDatabaseAggregatesService } from "./meanderaw-database-aggregates.service";
 

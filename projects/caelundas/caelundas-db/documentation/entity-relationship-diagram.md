@@ -13,6 +13,8 @@ erDiagram
   CalendarEventFact }o--|| Measure : measure
   CalendarEventTag }o--|| CalendarEvent : calendarEvent
   CalendarEventTag }o--|| Tag : tag
+  Dimension ||--o{ DimensionEdge : childEdges
+  Dimension ||--o{ DimensionEdge : parentEdges
   DimensionEdge }o--|| Dimension : source
   DimensionEdge }o--|| Dimension : target
   Filter }o--|| Group : group
@@ -64,13 +66,14 @@ erDiagram
     string icon "not nullable"
     string name "not nullable"
     string note "not nullable"
+    int rank "not nullable"
     string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
   DimensionEdge {
-    string sourceNode PK "not nullable"
-    string targetNode PK "not nullable"
+    string source_node PK "not nullable"
+    string target_node PK "not nullable"
   }
   Filter {
     string id PK "not nullable"
@@ -95,6 +98,7 @@ erDiagram
     string icon "not nullable"
     string name "not nullable"
     string note "not nullable"
+    int rank "not nullable"
     string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -105,11 +109,15 @@ erDiagram
   }
   Measure {
     string id PK "not nullable"
+    string aggregate "nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
+    string expression "nullable"
     string icon "not nullable"
     string name "not nullable"
     string note "not nullable"
+    string predicate "nullable"
+    int rank "not nullable"
     string slug "not nullable"
     string unit "not nullable"
     date updatedAt "not nullable"
@@ -123,6 +131,7 @@ erDiagram
     string icon "not nullable"
     string name "not nullable"
     string note "not nullable"
+    int rank "not nullable"
     string slug "not nullable"
     string unit "not nullable"
     date updatedAt "not nullable"

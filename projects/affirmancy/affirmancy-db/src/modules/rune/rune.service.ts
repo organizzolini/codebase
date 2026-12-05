@@ -3,9 +3,9 @@ import { Injectable } from "@nestjs/common";
 import { SubjectService } from "../subject/subject.service";
 import { requireRow } from "../subject/subject.utilities";
 
-import { RuneAett } from "./modules/rune-aett/rune-aett.entity";
+import { RuneAett } from "./modules/rune-aett/rune-aett.entities";
 import { RUNE_SEEDS } from "./modules/rune/rune.constants";
-import { Rune } from "./modules/rune/rune.entity";
+import { Rune } from "./modules/rune/rune.entities";
 import { RUNE_AETT_SEEDS } from "./rune.constants";
 
 import type { SeedingService } from "../database/database.types";

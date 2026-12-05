@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AspectsService } from "../aspects/aspects.service";
+import { BoundarySearchService } from "../ephemeris/modules/boundary-search/boundary-search.service";
 import { AnnualSolarCycleService } from "../perfective/modules/annual-solar-cycle/annual-solar-cycle.service";
 import { DailyCyclesService } from "../perfective/modules/daily-cycles/daily-cycles.service";
 import { EclipsesService } from "../perfective/modules/eclipses/eclipses.service";
@@ -67,6 +68,7 @@ describe(ProgressiveService, () => {
     providers: [
       { provide: AnnualSolarCycleService, useValue: annualSolarCycleMock },
       { provide: AspectsService, useValue: aspectsMock },
+      BoundarySearchService,
       { provide: DailyCyclesService, useValue: dailyCyclesMock },
       { provide: EclipsesService, useValue: eclipsesMock },
       { provide: IngressesService, useValue: ingressesMock },

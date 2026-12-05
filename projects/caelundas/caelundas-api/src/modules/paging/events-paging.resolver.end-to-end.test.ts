@@ -1,0 +1,117 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import {
+  DATABASE_TIMEOUT_MILLISECONDS,
+  seedEvents,
+  startEventsApplication,
+} from "../../../testing/events-application";
+
+import type { EventsApplication } from "../../../testing/events-application";
+
+/** The page the eventPage query answers, as the tests read it. */
+interface PageAnswer {
+  events: { name: string }[];
+  groups: { count: number; key: null | string }[];
+  page: { count: number; number: number; size: number };
+  total: number;
+}
+
+const PERIOD = {
+  end: "2026-04-01T00:00:00.000Z",
+  start: "2026-03-01T00:00:00.000Z",
+};
+
+/**
+ * Sends the eventPage query over HTTP to the events module on a Postgres
+ * built by the real migration, reading that a page counts top-level rows and
+ * follows the sort.
+ */
+describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
+  let application: EventsApplication;
+
+  /** One page of the seeded events under the variables. */
+  async function read(variables: Record<string, unknown>): Promise<PageAnswer> {
+    const body = await application.query(
+      `query EventPage(
+        $period: PeriodInput!
+        $grouping: EventGroupingInput
+        $sort: [EventSortLevelInput!]
+        $page: EventPageInput
+      ) {
+        eventPage(period: $period, grouping: $grouping, sort: $sort, page: $page) {
+          total
+          page { count number size }
+          groups { count key }
+          events { name }
+        }
+      }`,
+      { period: PERIOD, ...variables },
+    );
+
+    expect(body.errors).toBeUndefined();
+
+    return ((body.data ?? {}) as { eventPage: PageAnswer }).eventPage;
+  }
+
+  beforeAll(async () => {
+    application = await startEventsApplication();
+    await seedEvents(application.database);
+  }, DATABASE_TIMEOUT_MILLISECONDS);
+
+  afterAll(async () => {
+    await application.stop();
+  }, DATABASE_TIMEOUT_MILLISECONDS);
+
+  it("pages the events one by one when ungrouped", async () => {
+    expect.hasAssertions();
+
+    const page = await read({ page: { number: 2, size: 3 } });
+
+    expect(page.total).toBe(4);
+    expect(page.page).toStrictEqual({ count: 2, number: 2, size: 3 });
+    expect(page.groups).toStrictEqual([]);
+    expect(page.events.map((event) => event.name)).toStrictEqual([
+      "Equinox Watch",
+    ]);
+  });
+
+  it("pages the groups, and lets the sort decide which fall on a page", async () => {
+    expect.hasAssertions();
+
+    const grouping = { levels: [{ field: "day" }] };
+    const sort = [{ direction: "desc", key: "start" }];
+    const first = await read({ grouping, page: { number: 1, size: 2 }, sort });
+    const second = await read({
+      grouping,
+      page: { number: 2, size: 2 },
+      sort,
+    });
+
+    expect(first.total).toBe(3);
+    expect(first.groups.map((group) => group.key)).toStrictEqual([
+      "2026-03-20",
+      "2026-03-10",
+    ]);
+    expect(first.groups.map((group) => group.count)).toStrictEqual([2, 1]);
+    expect(first.events).toHaveLength(3);
+    expect(second.groups.map((group) => group.key)).toStrictEqual([
+      "2026-03-04",
+    ]);
+    expect(second.events.map((event) => event.name)).toStrictEqual([
+      "Mars Retrograde",
+    ]);
+  });
+
+  it("rejects a page out of range", async () => {
+    expect.hasAssertions();
+
+    const body = await application.query(
+      `query EventPage($period: PeriodInput!, $page: EventPageInput) {
+        eventPage(period: $period, page: $page) { total }
+      }`,
+      { page: { number: 0, size: 10 }, period: PERIOD },
+    );
+
+    expect(body.errors?.[0]?.message).toMatch(/page starts at 1/u);
+  });
+});

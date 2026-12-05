@@ -18,7 +18,7 @@ import type { GraphEdgesOptions } from "./render-edges.types";
 /** The task edge entity, which reads the `task_links` table. */
 const TASK_GLOB = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/graphs/task-link.entity.ts",
+  "../../../../../testing/fixtures/graphs/task-link.entities.ts",
 );
 
 /** The edge table, with label and weight, created per test. */

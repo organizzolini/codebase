@@ -3,9 +3,9 @@ import { useMemo } from "react";
 import {
   measureTreePanel,
   toTreePaneStyle,
-} from "../../components/calendar-display/calendar-timeline/components/timeline-tree-width/timeline-tree-width.utilities";
+} from "../../components/layouts/timeline/components/timeline-tree-width/timeline-tree-width.utilities";
 
-import type { TreePanelBase } from "../../components/calendar-display/calendar-timeline/components/timeline-tree-width/timeline-tree-width.types";
+import type { TreePanelBase } from "../../components/layouts/timeline/components/timeline-tree-width/timeline-tree-width.types";
 import type { UseTimelineTreeResult } from "./use-timeline-tree.types";
 import type { GanttResource } from "@codebase/presentation";
 

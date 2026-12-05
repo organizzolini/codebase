@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useTimelineGroups } from "./use-timeline-groups";
 
-import type { TimelineRows } from "../../../../components/calendar-display/calendar-timeline/calendar-timeline.types";
+import type { TimelineRows } from "../../../../components/layouts/timeline/timeline.types";
 
 const ROWS: TimelineRows = {
   counts: new Map(),

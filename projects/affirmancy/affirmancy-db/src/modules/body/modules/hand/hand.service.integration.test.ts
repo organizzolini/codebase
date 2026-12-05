@@ -5,16 +5,16 @@ import {
   startAffirmancyDatabase,
 } from "../../../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../../../astrology/astrology.service";
-import { AstrologyPlanet } from "../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
-import { AstrologySign } from "../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
+import { AstrologyPlanet } from "../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
+import { AstrologySign } from "../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
 import { ElementService } from "../../../element/element.service";
 import { KabbalahWorldService } from "../../../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 
 import { HandService } from "./hand.service";
-import { HandFinger } from "./modules/hand-finger/hand-finger.entity";
-import { HandPhalanx } from "./modules/hand-phalanx/hand-phalanx.entity";
-import { HandRegion } from "./modules/hand-region/hand-region.entity";
-import { PalmLine } from "./modules/palm-line/palm-line.entity";
+import { HandFinger } from "./modules/hand-finger/hand-finger.entities";
+import { HandPhalanx } from "./modules/hand-phalanx/hand-phalanx.entities";
+import { HandRegion } from "./modules/hand-region/hand-region.entities";
+import { PalmLine } from "./modules/palm-line/palm-line.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

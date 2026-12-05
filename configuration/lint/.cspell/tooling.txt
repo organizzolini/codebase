@@ -202,6 +202,7 @@ sarif
 satisfies
 scen
 scol
+scroller
 serializers
 seroval
 setsid

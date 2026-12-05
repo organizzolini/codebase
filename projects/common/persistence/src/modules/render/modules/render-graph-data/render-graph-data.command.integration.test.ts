@@ -28,10 +28,10 @@ const GRAPHS = path.join(
   import.meta.dirname,
   "../../../../../testing/fixtures/graphs",
 );
-const ROUTE_GLOB = path.join(GRAPHS, "route-link.entity.ts");
-const GRAPH_LINK_GLOB = path.join(GRAPHS, "graph-link.entity.ts");
-const TASK_GLOB = path.join(GRAPHS, "task-link.entity.ts");
-const ALL_GLOB = path.join(GRAPHS, "*.entity.ts");
+const ROUTE_GLOB = path.join(GRAPHS, "route-link.entities.ts");
+const GRAPH_LINK_GLOB = path.join(GRAPHS, "graph-link.entities.ts");
+const TASK_GLOB = path.join(GRAPHS, "task-link.entities.ts");
+const ALL_GLOB = path.join(GRAPHS, "*.entities.ts");
 
 /** The tables the edge fixtures read, created per test. */
 const GRAPH_DDL = [
@@ -638,7 +638,7 @@ describe("render-graph-data", () => {
         expect(result.logs.join("\n")).toContain(
           "Planning to draw the one @Graph entity",
         );
-        expect(result.logs.join("\n")).toContain("route-link.entity.ts");
+        expect(result.logs.join("\n")).toContain("route-link.entities.ts");
         expect(result.logs.join("\n")).not.toContain(secret);
       },
       INTEGRATION_TEST_TIMEOUT_MILLISECONDS,

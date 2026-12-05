@@ -6,7 +6,7 @@ import {
   listTimelineGroups,
 } from "./use-timeline-groups.utilities";
 
-import type { TimelineRows } from "../../../../components/calendar-display/calendar-timeline/calendar-timeline.types";
+import type { TimelineRows } from "../../../../components/layouts/timeline/timeline.types";
 
 describe("use-timeline-groups utilities", () => {
   describe(getCollapsedIds, () => {

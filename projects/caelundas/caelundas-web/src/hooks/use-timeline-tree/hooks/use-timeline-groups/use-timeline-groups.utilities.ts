@@ -1,4 +1,4 @@
-import type { TimelineRows } from "../../../../components/calendar-display/calendar-timeline/calendar-timeline.types";
+import type { TimelineRows } from "../../../../components/layouts/timeline/timeline.types";
 import type { TimelineGroupList } from "./use-timeline-groups.types";
 import type { GanttResource } from "@codebase/presentation";
 

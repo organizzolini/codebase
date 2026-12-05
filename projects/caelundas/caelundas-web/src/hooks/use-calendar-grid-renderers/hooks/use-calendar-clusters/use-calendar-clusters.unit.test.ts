@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { useCalendarClusters } from "./use-calendar-clusters";
 
-import type { CalendarEventRecord } from "../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { CalendarViewName } from "../../../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { CalendarEventRecord } from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { LayoutName } from "../../../use-layout-params/layout-names.types";
 
 function event(
   id: string,
@@ -32,7 +32,7 @@ const at = (id: string, minute: number): CalendarEventRecord =>
 const EVENTS = [at("a", 0), at("b", 5), at("c", 10)];
 
 function render(
-  view: CalendarViewName,
+  layout: LayoutName,
   events: readonly CalendarEventRecord[] = EVENTS,
   overrides: { compact?: boolean } = {},
 ): ReturnType<
@@ -43,15 +43,15 @@ function render(
       anchor: new Date(Date.UTC(2026, 2, 4)),
       events,
       grouping: [],
+      layout,
       timeZone: "UTC",
-      view,
       ...overrides,
     }),
   );
 }
 
 function shown(
-  view: CalendarViewName,
+  view: LayoutName,
   overrides: { compact?: boolean } = {},
 ): string[] {
   return render(view, EVENTS, overrides).result.current.events.map(
@@ -66,8 +66,8 @@ describe(useCalendarClusters, () => {
         anchor: new Date(Date.UTC(2026, 2, 4)),
         events: [],
         grouping: [],
+        layout: "week",
         timeZone: "UTC",
-        view: "week",
       }),
     );
 

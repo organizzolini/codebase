@@ -12,7 +12,7 @@ export default mergeConfig(
          * only branches are the `emitDecoratorMetadata` fallbacks the
          * compiler adds, and no test can reach them.
          */
-        exclude: ["src/**/*.entity.ts", "src/**/*.test.ts"],
+        exclude: ["src/**/*.entities.ts", "src/**/*.test.ts"],
         include: ["src/**/*.ts"],
       },
       /**

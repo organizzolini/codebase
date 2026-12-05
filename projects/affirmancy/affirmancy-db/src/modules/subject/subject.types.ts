@@ -1,7 +1,7 @@
 // 🏷️ Types
 
-import type { LookupBase } from "./modules/lookup-base/lookup-base.entity";
-import type { Subject } from "./modules/subject/subject.entity";
+import type { LookupBase } from "./modules/lookup-base/lookup-base.entities";
+import type { Subject } from "./modules/subject/subject.entities";
 
 /** A seeded lookup row, matched by the slug of its name. */
 export interface LookupSeed<

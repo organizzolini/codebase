@@ -16,6 +16,7 @@
     "compression": "catalog:",
     "graphql": "catalog:",
     "lightship": "catalog:",
+    "moment-timezone": "catalog:",
     "reflect-metadata": "catalog:",
     "tslib": "catalog:",
     "typeorm": "catalog:",

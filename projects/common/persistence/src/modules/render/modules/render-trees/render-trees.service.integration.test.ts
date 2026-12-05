@@ -21,10 +21,10 @@ const TREE_ENTITIES = path.join(
   "../../../../../testing/fixtures/trees",
 );
 const STORAGES = [
-  ["closure-table", path.join(TREE_ENTITIES, "closure-tag.entity.ts")],
-  ["materialized-path", path.join(TREE_ENTITIES, "path-tag.entity.ts")],
-  ["nested-set", path.join(TREE_ENTITIES, "set-tag.entity.ts")],
-  ["adjacency-list", path.join(TREE_ENTITIES, "list-tag.entity.ts")],
+  ["closure-table", path.join(TREE_ENTITIES, "closure-tag.entities.ts")],
+  ["materialized-path", path.join(TREE_ENTITIES, "path-tag.entities.ts")],
+  ["nested-set", path.join(TREE_ENTITIES, "set-tag.entities.ts")],
+  ["adjacency-list", path.join(TREE_ENTITIES, "list-tag.entities.ts")],
 ] as const;
 
 /** The tables the four storage fixtures read, created per test. */
@@ -158,7 +158,7 @@ describe("graph tree service, read in batches", () => {
   describe("a tree whose rows carry an icon, a note, and a rank", () => {
     const glob = path.join(
       import.meta.dirname,
-      "../../../../../testing/fixtures/ranked/ranked-tag.entity.ts",
+      "../../../../../testing/fixtures/ranked/ranked-tag.entities.ts",
     );
     const fields = { icon: "icon", note: "note", rank: "rank" };
 

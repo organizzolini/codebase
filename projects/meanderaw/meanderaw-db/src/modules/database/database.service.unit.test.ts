@@ -7,8 +7,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { meanderRecord } from "../../../testing/meanders";
 
 import { DatabaseService } from "./database.service";
-import { Characteristic } from "./modules/characteristic/characteristic.entity";
-import { Meander } from "./modules/meander/meander.entity";
+import { Characteristic } from "./modules/characteristic/characteristic.entities";
+import { Meander } from "./modules/meander/meander.entities";
 
 import type { MeanderRecord } from "./database.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";

@@ -10,7 +10,7 @@
 
 ### Entities and migrations
 
-Keep entity classes under `src/` with one `*.entity.ts` file per entity. Add
+Keep entity classes under `src/` in `<module>.entities.ts` files, several per file. Add
 each entity to `DATABASE_ENTITIES` in
 `src/modules/database/data-source.constants.ts`; the shared
 `createDataSource` helper reads this list for TypeORM's migration commands.
@@ -97,24 +97,24 @@ application's `ConfigModule` must be global, and spreads
 
 ## The schema
 
-| Entity                | Table                                              | Holds                                                                                          |
-| --------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `CalendarEvent`       | `calendar_events`                                  | One detected event for one observer location                                                   |
-| `Tag`                 | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view    |
-| `CalendarEventTag`    | `calendar_event_tags`                              | An event carrying a tag                                                                        |
-| `Star`                | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number (`hipparcos_number`)                  |
-| `Constellation`       | `constellations`                                   | One of the 88 IAU constellations                                                               |
-| `ConstellationEdge`   | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)       |
-| `Measure`             | `measures`                                         | Seeded catalog: a thing measured about a group of events                                       |
-| `Metric`              | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                            |
-| `MetricExpression`    | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                            |
-| `CalendarEventFact`   | `calendar_event_facts`                             | One measure at one filter a row: `filter_id`, `measure_id`, `measurement`                      |
-| `Dimension`           | `dimensions`                                       | Seeded catalog: a way events are sliced (name, day, week, month, quarter, year, tag)           |
-| `DimensionEdge`       | `dimension_edges`                                  | Seeded `@Graph` edges: a time dimension and the coarser one it rolls up into                   |
-| `Group`               | `groups`                                           | Seeded catalog: a set of dimensions (day, tag, day and tag, ...)                               |
-| `GroupDimension`      | `group_dimensions`                                 | The dimensions of a group                                                                      |
-| `Filter`              | `filters`                                          | A group instantiated: a day, or a tag on a day, each pinning its values                        |
-| `CalendarEventTagSet` | `calendar_event_tag_sets`                          | Materialized view: an event's tags as two sorted arrays                                        |
+| Entity                      | Table                                              | Holds                                                                                       |
+| --------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `CalendarEvent`             | `calendar_events`                                  | One detected event for one observer location                                                |
+| `Tag`                       | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view |
+| `CalendarEventTag`          | `calendar_event_tags`                              | An event carrying a tag                                                                     |
+| `Star`                      | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number (`hipparcos_number`)               |
+| `Constellation`             | `constellations`                                   | One of the 88 IAU constellations                                                            |
+| `ConstellationEdge`         | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
+| `Measure`                   | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |
+| `Metric`                    | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
+| `MetricExpression`          | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
+| `CalendarEventFact`         | `calendar_event_facts`                             | One measure at one filter a row: `filter_id`, `measure_id`, `measurement`                   |
+| `Dimension`                 | `dimensions`                                       | Seeded catalog: a way events are sliced (name, day, week, month, year, tag)                 |
+| `DimensionEdge`             | `dimension_edges`                                  | Seeded `@Graph` edges: a time dimension and the coarser one it rolls up into                |
+| `Group`                     | `groups`                                           | Seeded catalog: a set of dimensions (day, tag, day and tag, ...)                            |
+| `GroupDimension`            | `group_dimensions`                                 | The dimensions of a group                                                                   |
+| `Filter`                    | `filters`                                          | A group instantiated: a day, or a tag on a day, each pinning its values                     |
+| `CalendarEventTagSet`       | `calendar_event_tag_sets`                          | Materialized view: an event's tags as two sorted arrays                                     |
 
 Entities are named by class: the shared naming strategy makes the tables
 plural and the columns snake case, so no entity names a table or a schema.
@@ -155,7 +155,7 @@ latitude, longitude)`, so a re-run updates the row it wrote and a second
 
 There are no derived tag tables: a tag's parents are the rows of `tag_edges`, its
 ancestors and descendants the materialized view `tag_trees` (every path of the
-graph walked once, refreshed first by `refreshMetrics`), and an event's tags are
+graph walked once, refreshed first by `refreshViews`), and an event's tags are
 `calendar_event_tags`. A tag with several parents has a depth, a path and a place
 among its siblings for each: the API walks every path from the roots, takes the
 shortest as a tag's depth where one is needed, and lists the tag under each parent
@@ -172,9 +172,9 @@ stored event. A
 tag's filters all beneath the day's. The materialized
 view `calendar_event_tag_sets` holds each event's tags as `tag_ids` (given directly)
 and `ancestor_tag_ids`, so a tag filter matches `tag_ids || ancestor_tag_ids`.
-`CaelundasDatabaseService.refreshMetrics(manager)` refreshes the view concurrently
-and brings the filters and facts up to date, in the caller's transaction when it
-has one: a command line ingest ends with it, and
+`CaelundasDatabaseService.refreshViews(manager)` refreshes the views concurrently, and
+`FactsService.refresh(manager)` of `caelundas-cli` then brings the filters and facts up to
+date, in the caller's transaction when it has one: a command line ingest ends with it, and
 `nx run caelundas-cli:start:refresh-metrics` does so from a shell. The design, the
 sizes, the inline local-time expressions, the measures, metrics and expression trees
 are in [documentation/metrics-facts.md](documentation/metrics-facts.md), and the
@@ -192,9 +192,12 @@ nx run caelundas-db:migration:show               # List applied and pending
 The `migration` target is the shared one from the root `nx.json` target
 defaults, declared here as
 `"migration": { "options": { "module": "src/modules/database" } }`.
-The one migration, `1795725171000`, creates the whole schema and has its `-up.sql` and
-`-down.sql` beside it, linted by `sqlfluff` and checked by `squawk`. Nothing is deployed
-yet, so a schema change regenerates it rather than adding another. It carries hand edits
+Each migration has its `-up.sql` and `-down.sql` beside it, linted by `sqlfluff` and
+checked by `squawk`. `1795725171000` creates the whole schema; `1796200000000` adds a
+`rank` to dimensions, groups, measures and metrics, the source index of `dimension_edges`,
+and flips each dimension edge so the coarser dimension is the parent; `1796300000000` removes the
+quarter dimension and group, with the facts filtered by it, and links a year over its months.
+The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
 the other projects' carry, scoped to the migration's transaction with `SET LOCAL`. It ends by setting the caelundas role's default `search_path` to its schema (`ALTER ROLE ... SET search_path`), which PgBouncer would otherwise drop from the startup parameters, and `down` resets it. The seed (the measures, the metrics, their expression trees with the
@@ -209,7 +212,7 @@ nx run caelundas-db:render-tag-tree --args="--truncate-depth 2 --output-markdown
 ```
 
 The `render-tag-tree` target runs the `persistence` `render-tree-data` command
-over `tag.entity.ts`, a `@Graph` entity whose generated `tag_edges` join its own
+over `Tag` in `facets.entities.ts`, a `@Graph` entity whose generated `tag_edges` join its own
 rows, so a tag with two parents is drawn under each (one node and two edges in the
 flowchart, a listing under each parent in the file tree). `render-tag-graph` runs
 `render-graph-data` over the same entity and draws the edges alone, arrow from parent

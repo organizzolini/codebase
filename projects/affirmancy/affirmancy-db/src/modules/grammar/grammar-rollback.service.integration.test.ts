@@ -8,7 +8,7 @@ import {
 } from "../database/data-source.constants";
 
 import { GrammarService } from "./grammar.service";
-import { GrammaticalMood } from "./modules/verbal-axes/modules/grammatical-mood/grammatical-mood.entity";
+import { GrammaticalMood } from "./modules/verbal-axes/modules/grammatical-mood/grammatical-mood.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

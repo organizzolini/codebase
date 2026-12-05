@@ -5,14 +5,14 @@ nx run caelundas-web:start
 ```
 
 The app holds no data of its own: every event, facet, filter collection,
-calendar window and night-sky star comes from the `caelundas-api` GraphQL
+calendar window and skyfield star comes from the `caelundas-api` GraphQL
 API, which reads the Caelundas Postgres. Bring those up first, then the app:
 
 ```bash
 # 1. Start the local Postgres (docker compose) and create the schema
 nx run caelundas-db:migration:run
 
-# 2. Fill it with events and the night sky, as caelundas-cli's README describes
+# 2. Fill it with events and the skyfield, as caelundas-cli's README describes
 nx run caelundas-cli:download-ephemeris
 cp projects/caelundas/caelundas-cli/.env.default projects/caelundas/caelundas-cli/.env
 nx run caelundas-cli:start
@@ -71,10 +71,18 @@ The image is `ghcr.io/organizzolini/caelundas-web:<IMAGE_TAG>` for `linux/amd64`
 
 Size: 92.3 MB (92,269,231 bytes), on `nginxinc/nginx-unprivileged:1.30.6-alpine3.24`.
 
-## Night sky link parameters
+## Link parameters
+
+The page link holds the query and the layout. One key drives each query strip:
+`layout` (with `layout.date`, `layout.days`, `layout.scale` and the rest of
+`layout.*`), `filter`, `group`, `sort`, `select.columns`, `select.metrics`,
+`page` and `page.size`, and `fold` lists the folded strips. The API sorts,
+selects and pages. There is no agenda layout: the agenda is the table.
+
+## Skyfield link parameters
 
 The backdrop reads these from the page link; a value that does not parse falls
-back to its default. The toolbar's Skyfield menu sets every one of them
+back to its default. The toolbar's Display menu sets every one of them
 but `skyfield.debug`, reading the link and writing it back as a control moves, and
 removes a key set back to its default. Its Default button removes them all
 but `skyfield.debug`. Colors are text of three or six hexadecimal digits,
@@ -128,10 +136,10 @@ and rewritten when a setting next changes.
 
 ## Stars and constellations
 
-The API draws the night sky from its `stars`, `constellations` and
-`constellation_edges` tables, which `caelundas-cli`'s `night-sky` command fills,
-and this app shows the SVG its `nightSky` query returns. The list of all 88
-constellations in the Skyfield menu is a constant in `night-sky.constants.ts`.
+The API draws the skyfield from its `stars`, `constellations` and
+`constellation_edges` tables, which `caelundas-cli`'s `skyfield` command fills,
+and this app shows the SVG its `skyfield` query returns. The list of all 88
+constellations in the Display menu is a constant in `skyfield.constants.ts`.
 
 The stars are the [HYG star database](https://github.com/astronexus/HYG-Database)
 v4.1, stored to magnitude 6.5 at declination -45 degrees or north, plus any

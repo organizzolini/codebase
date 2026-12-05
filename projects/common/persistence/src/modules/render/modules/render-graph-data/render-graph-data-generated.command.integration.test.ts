@@ -16,8 +16,8 @@ const GENERATED = path.join(
   import.meta.dirname,
   "../../../../../testing/fixtures/graphs/generated",
 );
-const NETWORK_GLOB = path.join(GENERATED, "network.entity.ts");
-const ALL_GLOB = path.join(GENERATED, "*.entity.ts");
+const NETWORK_GLOB = path.join(GENERATED, "network.entities.ts");
+const ALL_GLOB = path.join(GENERATED, "*.entities.ts");
 
 /** The tables the entities map to, created per test. */
 const DDL = [
@@ -151,7 +151,7 @@ describe("render-graph-data, over a generated edge entity", () => {
         "--entities",
         NETWORK_GLOB,
         "--entities",
-        path.join(GENERATED, "station.entity.ts"),
+        path.join(GENERATED, "station.entities.ts"),
       ]);
 
       expect(result.exitCode).toBe(0);

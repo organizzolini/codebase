@@ -1,12 +1,12 @@
 import { useEffect, useMemo } from "react";
 
-import { sortMetricGroups } from "../../components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
-import { createTableNavigation } from "../../components/calendar-display/calendar-table/calendar-table.utilities";
-import { AGENDA_DAY_COUNT } from "../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
+import { sortMetricGroups } from "../../components/layouts/metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
+import { createTableNavigation } from "../../components/layouts/table/table.utilities";
+import { AGENDA_DAY_COUNT } from "../use-layout-params/layout-names.constants";
 
-import { useEventMetrics } from "./hooks/use-event-metrics/use-event-metrics";
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
 import { useMetricGroupRows } from "./hooks/use-metric-group-rows/use-metric-group-rows";
+import { useMetrics } from "./hooks/use-metrics/use-metrics";
 import { addSortMetrics, keepShownTotals } from "./use-metric-layout.utilities";
 
 import type {
@@ -37,7 +37,7 @@ export function useMetricLayout(
     () => addSortMetrics(query.metrics, sort),
     [query.metrics, sort],
   );
-  const metrics = useEventMetrics({ ...query, metrics: read });
+  const metrics = useMetrics({ ...query, metrics: read });
   // Every group the API returns, empty ones too: none is ever left out.
   const colorGroups = useMemo(
     () => sortMetricGroups(metrics.data?.groups ?? [], sort),

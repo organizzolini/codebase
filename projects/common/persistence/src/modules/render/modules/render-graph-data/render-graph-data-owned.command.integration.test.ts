@@ -14,7 +14,7 @@ import type { FixtureDatabase } from "../../../../../testing/fixture-persistence
 /** The district, place, and path entity files. */
 const OWNED_GLOB = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/graphs/owned/*.entity.ts",
+  "../../../../../testing/fixtures/graphs/owned/*.entities.ts",
 );
 
 /** The tables the entities map to, created per test. */

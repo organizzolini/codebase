@@ -9,7 +9,7 @@ import { ElementService } from "../../../element/element.service";
 import { KabbalahWorldService } from "../../../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 import { SolfeggioService } from "../../../music/modules/solfeggio/solfeggio.service";
 
-import { Chakra } from "./chakra.entity";
+import { Chakra } from "./chakra.entities";
 import { ChakraService } from "./chakra.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

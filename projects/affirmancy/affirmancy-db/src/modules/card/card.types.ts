@@ -1,20 +1,20 @@
 // 🏷️ Types
 
-import type { AstrologyAsteroid } from "../astrology/modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entity";
-import type { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
-import type { AstrologySignDecan } from "../astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entity";
-import type { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
-import type { Modality } from "../astrology/modules/zodiac/modules/modality/modality.entity";
-import type { Polarity } from "../astrology/modules/zodiac/modules/polarity/polarity.entity";
-import type { Chakra } from "../body/modules/chakra/chakra.entity";
-import type { Element } from "../element/modules/elemental/modules/element/element.entity";
-import type { HebrewLetter } from "../kabbalah/modules/hebrew-letter/hebrew-letter.entity";
-import type { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entity";
+import type { AstrologyAsteroid } from "../astrology/modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entities";
+import type { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
+import type { AstrologySignDecan } from "../astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entities";
+import type { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
+import type { Modality } from "../astrology/modules/zodiac/modules/modality/modality.entities";
+import type { Polarity } from "../astrology/modules/zodiac/modules/polarity/polarity.entities";
+import type { Chakra } from "../body/modules/chakra/chakra.entities";
+import type { Element } from "../element/modules/elemental/modules/element/element.entities";
+import type { HebrewLetter } from "../kabbalah/modules/hebrew-letter/hebrew-letter.entities";
+import type { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entities";
 import type { LookupSeed, SubjectSeed } from "../subject/subject.types";
-import type { CardDeck } from "./modules/card-deck/card-deck.entity";
-import type { CardRank } from "./modules/card-rank/card-rank.entity";
-import type { CardSuit } from "./modules/card-suit/card-suit.entity";
-import type { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
+import type { CardDeck } from "./modules/card-deck/card-deck.entities";
+import type { CardRank } from "./modules/card-rank/card-rank.entities";
+import type { CardSuit } from "./modules/card-suit/card-suit.entities";
+import type { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entities";
 
 /** A deck, as seeded. */
 export interface CardDeckSeed extends LookupSeed {

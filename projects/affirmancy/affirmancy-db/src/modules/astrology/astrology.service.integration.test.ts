@@ -9,16 +9,16 @@ import { ElementService } from "../element/element.service";
 import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 
 import { AstrologyService } from "./astrology.service";
-import { AstrologyAsteroid } from "./modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entity";
-import { AstrologyNode } from "./modules/celestial-body/modules/astrology-node/astrology-node.entity";
-import { AstrologyPlanet } from "./modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
-import { Weekday } from "./modules/celestial-body/modules/weekday/weekday.entity";
-import { AspectClass } from "./modules/chart/modules/aspect-class/aspect-class.entity";
-import { AstrologyAspect } from "./modules/chart/modules/astrology-aspect/astrology-aspect.entity";
-import { AstrologyHouse } from "./modules/chart/modules/astrology-house/astrology-house.entity";
-import { AstrologySign } from "./modules/zodiac/modules/astrology-sign/astrology-sign.entity";
-import { Modality } from "./modules/zodiac/modules/modality/modality.entity";
-import { Polarity } from "./modules/zodiac/modules/polarity/polarity.entity";
+import { AstrologyAsteroid } from "./modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entities";
+import { AstrologyNode } from "./modules/celestial-body/modules/astrology-node/astrology-node.entities";
+import { AstrologyPlanet } from "./modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
+import { Weekday } from "./modules/celestial-body/modules/weekday/weekday.entities";
+import { AspectClass } from "./modules/chart/modules/aspect-class/aspect-class.entities";
+import { AstrologyAspect } from "./modules/chart/modules/astrology-aspect/astrology-aspect.entities";
+import { AstrologyHouse } from "./modules/chart/modules/astrology-house/astrology-house.entities";
+import { AstrologySign } from "./modules/zodiac/modules/astrology-sign/astrology-sign.entities";
+import { Modality } from "./modules/zodiac/modules/modality/modality.entities";
+import { Polarity } from "./modules/zodiac/modules/polarity/polarity.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

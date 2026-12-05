@@ -3,8 +3,8 @@ import { useLayoutEffect, useState } from "react";
 import {
   FIT_GAP,
   FIT_MORE_WIDTH,
-} from "../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.constants";
-import { getFittingCount } from "../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.utilities";
+} from "../../../../components/layouts/week/components/calendar-all-day/calendar-all-day.constants";
+import { getFittingCount } from "../../../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
 
 import type { RefObject as ReferenceObject } from "react";
 

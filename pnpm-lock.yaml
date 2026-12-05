@@ -1672,6 +1672,9 @@ importers:
       lightship:
         specifier: 'catalog:'
         version: 9.0.4
+      moment-timezone:
+        specifier: 'catalog:'
+        version: 0.6.4
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
@@ -2141,6 +2144,9 @@ importers:
       eslint:
         specifier: 'catalog:'
         version: 10.11.0(jiti@2.7.0)(supports-color@8.1.1)
+      typescript-eslint:
+        specifier: 'catalog:'
+        version: 8.70.1(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
 
   projects/common/persistence:
     dependencies:

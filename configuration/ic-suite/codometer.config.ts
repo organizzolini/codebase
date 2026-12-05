@@ -122,7 +122,7 @@ export const customStatistics: CodometerCustomStatistic[] = [
   { label: "Constants Files", patterns: ["**/*.constants.ts"] },
   { label: "Types Files", patterns: ["**/*.types.ts"] },
   { label: "Utilities Files", patterns: ["**/*.utilities.ts"] },
-  { label: "TypeORM Entities", patterns: ["**/*.entity.ts"] },
+  { label: "TypeORM Entities", patterns: ["**/*.entities.ts"] },
   { label: "Unit Tests", patterns: ["**/*.unit.test.ts"] },
   { label: "Integration Tests", patterns: ["**/*.integration.test.ts"] },
   { label: "End To End Tests", patterns: ["**/*.end-to-end.test.ts"] },

@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { SubjectService } from "../../../subject/subject.service";
 
 import { SOLFEGGIO_SEEDS } from "./solfeggio.constants";
-import { Solfeggio } from "./solfeggio.entity";
+import { Solfeggio } from "./solfeggio.entities";
 
 import type { SeedingService } from "../../../database/database.types";
 import type { EntityManager } from "typeorm";
