@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.26.1](https://github.com/organizzolini/codebase/compare/v6.26.0...v6.26.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **dependencies,installation:** 🐛 replace license-checker and fix the devcontainer's native build ([#2872](https://github.com/organizzolini/codebase/issues/2872)) ([01b86fd](https://github.com/organizzolini/codebase/commit/01b86fd9ec03d4a04f7d1fc19bf08f4a5244e569)), closes [#2871](https://github.com/organizzolini/codebase/issues/2871)
+
 ## [6.26.0](https://github.com/organizzolini/codebase/compare/v6.25.2...v6.26.0) (2026-12-04)
 
 ### ✨ Features

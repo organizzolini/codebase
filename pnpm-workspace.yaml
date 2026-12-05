@@ -171,7 +171,7 @@ catalog:
   jscpd: ^5.0.12
   jsonc-parser: ^3.3.1
   knip: ^6.14.2
-  license-checker: ^25.0.1
+  license-checker-rseidelsohn: ^5.0.1
   lightship: ^9.0.4
   lint-staged: ^17.0.5
   lodash: ^4.18.1
