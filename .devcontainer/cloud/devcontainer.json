@@ -198,7 +198,7 @@
     "ghcr.io/devcontainers/features/node:1": {
       "nodeGypDependencies": true,
       "nvmVersion": "latest",
-      "version": "26.13.1"
+      "version": "26"
     },
     "ghcr.io/devcontainers/features/terraform:1": {
       "installTerraformLS": false,
