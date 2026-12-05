@@ -76,7 +76,7 @@ widest. Every traced project now does: see
 
 The **implementation-candidate cap** is deliberately not here. It decides where
 structural interface resolution stops guessing rather than what a run judges, so
-it is a constant in [`@callidescope/graph`](../callidescope-graph/README.md)
+it is a constant in [`@callidescope/trace`](../callidescope-trace/README.md)
 instead.
 
 ## Entry Points

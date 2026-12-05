@@ -268,13 +268,13 @@ const MODULE_BOUNDARIES = {
         "name:observability",
         "name:testing",
       ],
-      sourceTag: "name:callidescope-graph",
+      sourceTag: "name:callidescope-trace",
     },
     {
       onlyDependOnLibsWithTags: [
         "name:callidescope-configuration",
         "name:callidescope-core",
-        "name:callidescope-graph",
+        "name:callidescope-trace",
         "name:observability",
         "name:testing",
       ],
@@ -284,7 +284,7 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: [
         "name:callidescope-configuration",
         "name:callidescope-core",
-        "name:callidescope-graph",
+        "name:callidescope-trace",
         "name:callidescope-output",
         "name:observability",
         "name:testing",
@@ -300,7 +300,7 @@ const MODULE_BOUNDARIES = {
         "name:callidescope-cli",
         "name:callidescope-configuration",
         "name:callidescope-core",
-        "name:callidescope-graph",
+        "name:callidescope-trace",
         "name:callidescope-output",
         "name:observability",
         "name:testing",

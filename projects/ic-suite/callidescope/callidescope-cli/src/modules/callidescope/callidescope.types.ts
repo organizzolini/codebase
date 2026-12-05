@@ -14,7 +14,7 @@ import type {
   CallGraph,
   DiscoveredCallable,
   UnresolvedEntryPointAddress,
-} from "@callidescope/graph";
+} from "@callidescope/trace";
 
 /** What analyzing one run's callables produced. */
 export interface AnalyzeOutcome {

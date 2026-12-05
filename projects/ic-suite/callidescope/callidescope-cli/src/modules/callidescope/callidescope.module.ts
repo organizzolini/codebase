@@ -1,14 +1,5 @@
 import { ConfigurationModule } from "@callidescope/configuration";
 import {
-  CallablesModule,
-  ClassesModule,
-  EdgesModule,
-  EntriesModule,
-  GraphModule,
-  ProgramModule,
-  WorkspaceModule,
-} from "@callidescope/graph";
-import {
   OutputJsonModule,
   OutputMarkdownModule,
   ProjectReportsModule,
@@ -16,6 +7,15 @@ import {
   ReportModule,
   WriteDestinationsModule,
 } from "@callidescope/output";
+import {
+  CallablesModule,
+  ClassesModule,
+  EdgesModule,
+  EntriesModule,
+  GraphModule,
+  ProgramModule,
+  WorkspaceModule,
+} from "@callidescope/trace";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";

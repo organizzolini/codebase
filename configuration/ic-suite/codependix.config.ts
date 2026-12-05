@@ -308,11 +308,11 @@ const codependixConfiguration: CodependixConfiguration = {
         },
       },
       {
-        from: { tags: ["name:callidescope-graph"] },
+        from: { tags: ["name:callidescope-trace"] },
         kind: "allow",
         message:
           "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
-        name: "callidescope-graph-layer",
+        name: "callidescope-trace-layer",
         to: {
           tags: [
             "name:configuration",
@@ -334,7 +334,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:configuration",
             "name:callidescope-configuration",
             "name:callidescope-core",
-            "name:callidescope-graph",
+            "name:callidescope-trace",
             "name:observability",
             "name:testing",
           ],
@@ -351,7 +351,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:configuration",
             "name:callidescope-configuration",
             "name:callidescope-core",
-            "name:callidescope-graph",
+            "name:callidescope-trace",
             "name:callidescope-output",
             "name:observability",
             "name:testing",
@@ -370,7 +370,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:callidescope-cli",
             "name:callidescope-configuration",
             "name:callidescope-core",
-            "name:callidescope-graph",
+            "name:callidescope-trace",
             "name:callidescope-output",
             "name:observability",
             "name:testing",

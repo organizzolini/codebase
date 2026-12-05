@@ -5,7 +5,7 @@ import {
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/configuration";
-import { ProgramConfigurationError } from "@callidescope/graph";
+import { ProgramConfigurationError } from "@callidescope/trace";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";

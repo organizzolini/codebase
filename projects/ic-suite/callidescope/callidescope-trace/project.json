@@ -1,14 +1,14 @@
 {
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "name": "callidescope-graph",
+  "name": "callidescope-trace",
   "projectType": "library",
-  "sourceRoot": "projects/ic-suite/callidescope/callidescope-graph",
+  "sourceRoot": "projects/ic-suite/callidescope/callidescope-trace",
   "tags": [
     "framework:nestjs",
     "generator:nestjs-service-project",
     "language:typescript",
     "layer:analysis",
-    "name:callidescope-graph",
+    "name:callidescope-trace",
     "type:package"
   ],
   "targets": {

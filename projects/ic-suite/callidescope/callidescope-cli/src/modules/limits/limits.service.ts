@@ -1,7 +1,7 @@
 import path from "node:path";
 
 import { ConfigurationService } from "@callidescope/configuration";
-import { FileFilterService, WorkspaceService } from "@callidescope/graph";
+import { FileFilterService, WorkspaceService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";

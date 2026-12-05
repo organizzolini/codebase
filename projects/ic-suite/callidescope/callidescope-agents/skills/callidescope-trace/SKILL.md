@@ -314,7 +314,7 @@ Four consequences worth holding on to:
 - **Structural matching is not optional**, because classes routinely satisfy an
   interface without writing `implements`. It also means a caller list can
   contain a class that never actually calls the callable at runtime — that cap
-  is a fixed constant in `@callidescope/graph` rather than a configured limit,
+  is a fixed constant in `@callidescope/trace` rather than a configured limit,
   so a result that looks implausibly wide is a fan-out to inspect rather than a
   number to raise.
 - **A computed member call resolves to nothing.** A caller reaching the

@@ -15,7 +15,7 @@ graph LR
   callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
-  callidescope_graph["callidescope-graph"]
+  callidescope_trace["callidescope-trace"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
   codependix_agents["codependix-agents"]
@@ -100,7 +100,7 @@ graph LR
   callidescope_agents --> testing
   callidescope_cli --> callidescope_configuration
   callidescope_cli --> callidescope_core
-  callidescope_cli --> callidescope_graph
+  callidescope_cli --> callidescope_trace
   callidescope_cli --> callidescope_output
   callidescope_cli --> configuration
   callidescope_cli --> observability
@@ -115,22 +115,22 @@ graph LR
   callidescope_examples --> callidescope_core
   callidescope_examples --> configuration
   callidescope_examples --> testing
-  callidescope_graph --> callidescope_configuration
-  callidescope_graph --> callidescope_core
-  callidescope_graph --> configuration
-  callidescope_graph --> observability
-  callidescope_graph --> testing
+  callidescope_trace --> callidescope_configuration
+  callidescope_trace --> callidescope_core
+  callidescope_trace --> configuration
+  callidescope_trace --> observability
+  callidescope_trace --> testing
   callidescope_nx --> callidescope_cli
   callidescope_nx --> callidescope_configuration
   callidescope_nx --> callidescope_core
-  callidescope_nx --> callidescope_graph
+  callidescope_nx --> callidescope_trace
   callidescope_nx --> callidescope_output
   callidescope_nx --> configuration
   callidescope_nx --> observability
   callidescope_nx --> testing
   callidescope_output --> callidescope_configuration
   callidescope_output --> callidescope_core
-  callidescope_output --> callidescope_graph
+  callidescope_output --> callidescope_trace
   callidescope_output --> configuration
   callidescope_output --> observability
   callidescope_output --> testing
@@ -471,16 +471,16 @@ graph LR
   module_callidescope_configuration_InputModule["callidescope-configuration/InputModule"]
   module_callidescope_configuration_RunPlanModule["callidescope-configuration/RunPlanModule"]
   module_callidescope_core_CallidescopeCoreModule["callidescope-core/CallidescopeCoreModule"]
-  module_callidescope_graph_CallablesModule["callidescope-graph/CallablesModule"]
-  module_callidescope_graph_ClassesModule["callidescope-graph/ClassesModule"]
-  module_callidescope_graph_DocumentationModule["callidescope-graph/DocumentationModule"]
-  module_callidescope_graph_EdgesModule["callidescope-graph/EdgesModule"]
-  module_callidescope_graph_EntriesModule["callidescope-graph/EntriesModule"]
-  module_callidescope_graph_GraphModule["callidescope-graph/GraphModule"]
-  module_callidescope_graph_LoggerModule["callidescope-graph/LoggerModule"]
-  module_callidescope_graph_ProgramModule["callidescope-graph/ProgramModule"]
-  module_callidescope_graph_SignaturesModule["callidescope-graph/SignaturesModule"]
-  module_callidescope_graph_WorkspaceModule["callidescope-graph/WorkspaceModule"]
+  module_callidescope_trace_CallablesModule["callidescope-trace/CallablesModule"]
+  module_callidescope_trace_ClassesModule["callidescope-trace/ClassesModule"]
+  module_callidescope_trace_DocumentationModule["callidescope-trace/DocumentationModule"]
+  module_callidescope_trace_EdgesModule["callidescope-trace/EdgesModule"]
+  module_callidescope_trace_EntriesModule["callidescope-trace/EntriesModule"]
+  module_callidescope_trace_GraphModule["callidescope-trace/GraphModule"]
+  module_callidescope_trace_LoggerModule["callidescope-trace/LoggerModule"]
+  module_callidescope_trace_ProgramModule["callidescope-trace/ProgramModule"]
+  module_callidescope_trace_SignaturesModule["callidescope-trace/SignaturesModule"]
+  module_callidescope_trace_WorkspaceModule["callidescope-trace/WorkspaceModule"]
   module_callidescope_nx_AddressLookupModule["callidescope-nx/AddressLookupModule"]
   module_callidescope_nx_AddressModule["callidescope-nx/AddressModule"]
   module_callidescope_nx_AddressReportModule["callidescope-nx/AddressReportModule"]
@@ -1276,17 +1276,17 @@ graph LR
   module_callidescope_configuration_ConfigurationModule --> module_callidescope_configuration_InputModule
   module_callidescope_configuration_ConfigurationModule --> module_callidescope_configuration_RunPlanModule
   module_callidescope_configuration_RunPlanModule --> module_callidescope_configuration_FlagResolutionModule
-  module_callidescope_graph_CallablesModule --> module_callidescope_graph_ProgramModule
-  module_callidescope_graph_CallablesModule --> module_callidescope_graph_WorkspaceModule
-  module_callidescope_graph_EdgesModule --> module_callidescope_graph_CallablesModule
-  module_callidescope_graph_EdgesModule --> module_callidescope_graph_ClassesModule
-  module_callidescope_graph_EdgesModule --> module_callidescope_graph_ProgramModule
-  module_callidescope_graph_EdgesModule --> module_callidescope_graph_WorkspaceModule
-  module_callidescope_graph_EntriesModule --> module_callidescope_graph_CallablesModule
-  module_callidescope_graph_GraphModule --> module_callidescope_graph_DocumentationModule
-  module_callidescope_graph_GraphModule --> module_callidescope_graph_EdgesModule
-  module_callidescope_graph_GraphModule --> module_callidescope_graph_SignaturesModule
-  module_callidescope_graph_ProgramModule --> module_callidescope_graph_WorkspaceModule
+  module_callidescope_trace_CallablesModule --> module_callidescope_trace_ProgramModule
+  module_callidescope_trace_CallablesModule --> module_callidescope_trace_WorkspaceModule
+  module_callidescope_trace_EdgesModule --> module_callidescope_trace_CallablesModule
+  module_callidescope_trace_EdgesModule --> module_callidescope_trace_ClassesModule
+  module_callidescope_trace_EdgesModule --> module_callidescope_trace_ProgramModule
+  module_callidescope_trace_EdgesModule --> module_callidescope_trace_WorkspaceModule
+  module_callidescope_trace_EntriesModule --> module_callidescope_trace_CallablesModule
+  module_callidescope_trace_GraphModule --> module_callidescope_trace_DocumentationModule
+  module_callidescope_trace_GraphModule --> module_callidescope_trace_EdgesModule
+  module_callidescope_trace_GraphModule --> module_callidescope_trace_SignaturesModule
+  module_callidescope_trace_ProgramModule --> module_callidescope_trace_WorkspaceModule
   module_callidescope_nx_AddressLookupModule --> module_callidescope_nx_CallablesModule
   module_callidescope_nx_AddressLookupModule --> module_callidescope_nx_CallidescopeModule
   module_callidescope_nx_AddressLookupModule --> module_callidescope_nx_ConfigurationModule
@@ -3786,97 +3786,97 @@ graph LR
   file_callidescope_examples_src_callidescope_examples_main_ts["callidescope-examples/src/callidescope-examples.main.ts"]
   file_callidescope_examples_src_index_ts["callidescope-examples/src/index.ts"]
   file_callidescope_examples_testing_examples_integration_test_ts["callidescope-examples/testing/examples.integration.test.ts"]
-  file_callidescope_graph_configuration_callidescope_config_ts["callidescope-graph/configuration/callidescope.config.ts"]
-  file_callidescope_graph_configuration_codependix_config_ts["callidescope-graph/configuration/codependix.config.ts"]
-  file_callidescope_graph_configuration_codometer_config_ts["callidescope-graph/configuration/codometer.config.ts"]
-  file_callidescope_graph_configuration_coinagerie_config_ts["callidescope-graph/configuration/coinagerie.config.ts"]
-  file_callidescope_graph_configuration_eslint_config_ts["callidescope-graph/configuration/eslint.config.ts"]
-  file_callidescope_graph_configuration_vite_config_ts["callidescope-graph/configuration/vite.config.ts"]
-  file_callidescope_graph_configuration_vitest_config_ts["callidescope-graph/configuration/vitest.config.ts"]
-  file_callidescope_graph_src_index_ts["callidescope-graph/src/index.ts"]
-  file_callidescope_graph_src_modules_callables_address_constants_ts["callidescope-graph/src/modules/callables/address.constants.ts"]
-  file_callidescope_graph_src_modules_callables_address_service_ts["callidescope-graph/src/modules/callables/address.service.ts"]
-  file_callidescope_graph_src_modules_callables_address_service_unit_test_ts["callidescope-graph/src/modules/callables/address.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_callables_address_types_ts["callidescope-graph/src/modules/callables/address.types.ts"]
-  file_callidescope_graph_src_modules_callables_callable_identity_service_ts["callidescope-graph/src/modules/callables/callable-identity.service.ts"]
-  file_callidescope_graph_src_modules_callables_callable_identity_service_unit_test_ts["callidescope-graph/src/modules/callables/callable-identity.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_callables_callables_constants_ts["callidescope-graph/src/modules/callables/callables.constants.ts"]
-  file_callidescope_graph_src_modules_callables_callables_module_ts["callidescope-graph/src/modules/callables/callables.module.ts"]
-  file_callidescope_graph_src_modules_callables_callables_service_ts["callidescope-graph/src/modules/callables/callables.service.ts"]
-  file_callidescope_graph_src_modules_callables_callables_service_unit_test_ts["callidescope-graph/src/modules/callables/callables.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_callables_callables_types_ts["callidescope-graph/src/modules/callables/callables.types.ts"]
-  file_callidescope_graph_src_modules_classes_classes_constants_ts["callidescope-graph/src/modules/classes/classes.constants.ts"]
-  file_callidescope_graph_src_modules_classes_classes_module_ts["callidescope-graph/src/modules/classes/classes.module.ts"]
-  file_callidescope_graph_src_modules_classes_classes_service_ts["callidescope-graph/src/modules/classes/classes.service.ts"]
-  file_callidescope_graph_src_modules_classes_classes_service_unit_test_ts["callidescope-graph/src/modules/classes/classes.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_classes_classes_types_ts["callidescope-graph/src/modules/classes/classes.types.ts"]
-  file_callidescope_graph_src_modules_classes_external_service_ts["callidescope-graph/src/modules/classes/external.service.ts"]
-  file_callidescope_graph_src_modules_classes_external_service_unit_test_ts["callidescope-graph/src/modules/classes/external.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_documentation_documentation_constants_ts["callidescope-graph/src/modules/documentation/documentation.constants.ts"]
-  file_callidescope_graph_src_modules_documentation_documentation_module_ts["callidescope-graph/src/modules/documentation/documentation.module.ts"]
-  file_callidescope_graph_src_modules_documentation_documentation_service_ts["callidescope-graph/src/modules/documentation/documentation.service.ts"]
-  file_callidescope_graph_src_modules_documentation_documentation_service_unit_test_ts["callidescope-graph/src/modules/documentation/documentation.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_documentation_documentation_types_ts["callidescope-graph/src/modules/documentation/documentation.types.ts"]
-  file_callidescope_graph_src_modules_edges_call_sites_service_ts["callidescope-graph/src/modules/edges/call-sites.service.ts"]
-  file_callidescope_graph_src_modules_edges_call_sites_service_unit_test_ts["callidescope-graph/src/modules/edges/call-sites.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_edges_edges_constants_ts["callidescope-graph/src/modules/edges/edges.constants.ts"]
-  file_callidescope_graph_src_modules_edges_edges_module_ts["callidescope-graph/src/modules/edges/edges.module.ts"]
-  file_callidescope_graph_src_modules_edges_edges_service_ts["callidescope-graph/src/modules/edges/edges.service.ts"]
-  file_callidescope_graph_src_modules_edges_edges_service_unit_test_ts["callidescope-graph/src/modules/edges/edges.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_edges_edges_types_ts["callidescope-graph/src/modules/edges/edges.types.ts"]
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_ts["callidescope-graph/src/modules/edges/symbol-resolution.service.ts"]
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_unit_test_ts["callidescope-graph/src/modules/edges/symbol-resolution.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_entries_entries_constants_ts["callidescope-graph/src/modules/entries/entries.constants.ts"]
-  file_callidescope_graph_src_modules_entries_entries_module_ts["callidescope-graph/src/modules/entries/entries.module.ts"]
-  file_callidescope_graph_src_modules_entries_entries_service_ts["callidescope-graph/src/modules/entries/entries.service.ts"]
-  file_callidescope_graph_src_modules_entries_entries_service_unit_test_ts["callidescope-graph/src/modules/entries/entries.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_entries_entries_types_ts["callidescope-graph/src/modules/entries/entries.types.ts"]
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_ts["callidescope-graph/src/modules/graph/graph-assembly.service.ts"]
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_unit_test_ts["callidescope-graph/src/modules/graph/graph-assembly.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_graph_graph_assembly_types_ts["callidescope-graph/src/modules/graph/graph-assembly.types.ts"]
-  file_callidescope_graph_src_modules_graph_graph_constants_ts["callidescope-graph/src/modules/graph/graph.constants.ts"]
-  file_callidescope_graph_src_modules_graph_graph_module_ts["callidescope-graph/src/modules/graph/graph.module.ts"]
-  file_callidescope_graph_src_modules_graph_graph_service_ts["callidescope-graph/src/modules/graph/graph.service.ts"]
-  file_callidescope_graph_src_modules_graph_graph_service_unit_test_ts["callidescope-graph/src/modules/graph/graph.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_graph_graph_types_ts["callidescope-graph/src/modules/graph/graph.types.ts"]
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_constants_ts["callidescope-graph/src/modules/graph/modules/measurement/address-depth.constants.ts"]
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_ts["callidescope-graph/src/modules/graph/modules/measurement/address-depth.service.ts"]
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts["callidescope-graph/src/modules/graph/modules/measurement/address-depth.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_types_ts["callidescope-graph/src/modules/graph/modules/measurement/address-depth.types.ts"]
-  file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_ts["callidescope-graph/src/modules/graph/modules/measurement/breadth.service.ts"]
-  file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_unit_test_ts["callidescope-graph/src/modules/graph/modules/measurement/breadth.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_ts["callidescope-graph/src/modules/graph/modules/measurement/graph-depth.service.ts"]
-  file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts["callidescope-graph/src/modules/graph/modules/measurement/graph-depth.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_graph_modules_traversal_components_constants_ts["callidescope-graph/src/modules/graph/modules/traversal/components.constants.ts"]
-  file_callidescope_graph_src_modules_graph_modules_traversal_components_service_ts["callidescope-graph/src/modules/graph/modules/traversal/components.service.ts"]
-  file_callidescope_graph_src_modules_graph_modules_traversal_components_service_unit_test_ts["callidescope-graph/src/modules/graph/modules/traversal/components.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_graph_modules_traversal_components_types_ts["callidescope-graph/src/modules/graph/modules/traversal/components.types.ts"]
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_ts["callidescope-graph/src/modules/graph/modules/traversal/paths.service.ts"]
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_unit_test_ts["callidescope-graph/src/modules/graph/modules/traversal/paths.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_program_compiler_host_service_ts["callidescope-graph/src/modules/program/compiler-host.service.ts"]
-  file_callidescope_graph_src_modules_program_compiler_host_service_unit_test_ts["callidescope-graph/src/modules/program/compiler-host.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_program_program_constants_ts["callidescope-graph/src/modules/program/program.constants.ts"]
-  file_callidescope_graph_src_modules_program_program_module_ts["callidescope-graph/src/modules/program/program.module.ts"]
-  file_callidescope_graph_src_modules_program_program_service_ts["callidescope-graph/src/modules/program/program.service.ts"]
-  file_callidescope_graph_src_modules_program_program_service_unit_test_ts["callidescope-graph/src/modules/program/program.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_program_program_types_ts["callidescope-graph/src/modules/program/program.types.ts"]
-  file_callidescope_graph_src_modules_signatures_signatures_constants_ts["callidescope-graph/src/modules/signatures/signatures.constants.ts"]
-  file_callidescope_graph_src_modules_signatures_signatures_module_ts["callidescope-graph/src/modules/signatures/signatures.module.ts"]
-  file_callidescope_graph_src_modules_signatures_signatures_service_ts["callidescope-graph/src/modules/signatures/signatures.service.ts"]
-  file_callidescope_graph_src_modules_signatures_signatures_service_unit_test_ts["callidescope-graph/src/modules/signatures/signatures.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_signatures_signatures_types_ts["callidescope-graph/src/modules/signatures/signatures.types.ts"]
-  file_callidescope_graph_src_modules_workspace_file_filter_service_ts["callidescope-graph/src/modules/workspace/file-filter.service.ts"]
-  file_callidescope_graph_src_modules_workspace_file_filter_service_unit_test_ts["callidescope-graph/src/modules/workspace/file-filter.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_workspace_workspace_constants_ts["callidescope-graph/src/modules/workspace/workspace.constants.ts"]
-  file_callidescope_graph_src_modules_workspace_workspace_module_ts["callidescope-graph/src/modules/workspace/workspace.module.ts"]
-  file_callidescope_graph_src_modules_workspace_workspace_service_ts["callidescope-graph/src/modules/workspace/workspace.service.ts"]
-  file_callidescope_graph_src_modules_workspace_workspace_service_unit_test_ts["callidescope-graph/src/modules/workspace/workspace.service.unit.test.ts"]
-  file_callidescope_graph_src_modules_workspace_workspace_types_ts["callidescope-graph/src/modules/workspace/workspace.types.ts"]
-  file_callidescope_graph_testing_discovered_callable_ts["callidescope-graph/testing/discovered-callable.ts"]
-  file_callidescope_graph_testing_index_ts["callidescope-graph/testing/index.ts"]
-  file_callidescope_graph_testing_mocks_ts["callidescope-graph/testing/mocks.ts"]
-  file_callidescope_graph_testing_modules_ts["callidescope-graph/testing/modules.ts"]
-  file_callidescope_graph_testing_programs_ts["callidescope-graph/testing/programs.ts"]
+  file_callidescope_trace_configuration_callidescope_config_ts["callidescope-trace/configuration/callidescope.config.ts"]
+  file_callidescope_trace_configuration_codependix_config_ts["callidescope-trace/configuration/codependix.config.ts"]
+  file_callidescope_trace_configuration_codometer_config_ts["callidescope-trace/configuration/codometer.config.ts"]
+  file_callidescope_trace_configuration_coinagerie_config_ts["callidescope-trace/configuration/coinagerie.config.ts"]
+  file_callidescope_trace_configuration_eslint_config_ts["callidescope-trace/configuration/eslint.config.ts"]
+  file_callidescope_trace_configuration_vite_config_ts["callidescope-trace/configuration/vite.config.ts"]
+  file_callidescope_trace_configuration_vitest_config_ts["callidescope-trace/configuration/vitest.config.ts"]
+  file_callidescope_trace_src_index_ts["callidescope-trace/src/index.ts"]
+  file_callidescope_trace_src_modules_callables_address_constants_ts["callidescope-trace/src/modules/callables/address.constants.ts"]
+  file_callidescope_trace_src_modules_callables_address_service_ts["callidescope-trace/src/modules/callables/address.service.ts"]
+  file_callidescope_trace_src_modules_callables_address_service_unit_test_ts["callidescope-trace/src/modules/callables/address.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_callables_address_types_ts["callidescope-trace/src/modules/callables/address.types.ts"]
+  file_callidescope_trace_src_modules_callables_callable_identity_service_ts["callidescope-trace/src/modules/callables/callable-identity.service.ts"]
+  file_callidescope_trace_src_modules_callables_callable_identity_service_unit_test_ts["callidescope-trace/src/modules/callables/callable-identity.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_callables_callables_constants_ts["callidescope-trace/src/modules/callables/callables.constants.ts"]
+  file_callidescope_trace_src_modules_callables_callables_module_ts["callidescope-trace/src/modules/callables/callables.module.ts"]
+  file_callidescope_trace_src_modules_callables_callables_service_ts["callidescope-trace/src/modules/callables/callables.service.ts"]
+  file_callidescope_trace_src_modules_callables_callables_service_unit_test_ts["callidescope-trace/src/modules/callables/callables.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_callables_callables_types_ts["callidescope-trace/src/modules/callables/callables.types.ts"]
+  file_callidescope_trace_src_modules_classes_classes_constants_ts["callidescope-trace/src/modules/classes/classes.constants.ts"]
+  file_callidescope_trace_src_modules_classes_classes_module_ts["callidescope-trace/src/modules/classes/classes.module.ts"]
+  file_callidescope_trace_src_modules_classes_classes_service_ts["callidescope-trace/src/modules/classes/classes.service.ts"]
+  file_callidescope_trace_src_modules_classes_classes_service_unit_test_ts["callidescope-trace/src/modules/classes/classes.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_classes_classes_types_ts["callidescope-trace/src/modules/classes/classes.types.ts"]
+  file_callidescope_trace_src_modules_classes_external_service_ts["callidescope-trace/src/modules/classes/external.service.ts"]
+  file_callidescope_trace_src_modules_classes_external_service_unit_test_ts["callidescope-trace/src/modules/classes/external.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_documentation_documentation_constants_ts["callidescope-trace/src/modules/documentation/documentation.constants.ts"]
+  file_callidescope_trace_src_modules_documentation_documentation_module_ts["callidescope-trace/src/modules/documentation/documentation.module.ts"]
+  file_callidescope_trace_src_modules_documentation_documentation_service_ts["callidescope-trace/src/modules/documentation/documentation.service.ts"]
+  file_callidescope_trace_src_modules_documentation_documentation_service_unit_test_ts["callidescope-trace/src/modules/documentation/documentation.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_documentation_documentation_types_ts["callidescope-trace/src/modules/documentation/documentation.types.ts"]
+  file_callidescope_trace_src_modules_edges_call_sites_service_ts["callidescope-trace/src/modules/edges/call-sites.service.ts"]
+  file_callidescope_trace_src_modules_edges_call_sites_service_unit_test_ts["callidescope-trace/src/modules/edges/call-sites.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_edges_edges_constants_ts["callidescope-trace/src/modules/edges/edges.constants.ts"]
+  file_callidescope_trace_src_modules_edges_edges_module_ts["callidescope-trace/src/modules/edges/edges.module.ts"]
+  file_callidescope_trace_src_modules_edges_edges_service_ts["callidescope-trace/src/modules/edges/edges.service.ts"]
+  file_callidescope_trace_src_modules_edges_edges_service_unit_test_ts["callidescope-trace/src/modules/edges/edges.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_edges_edges_types_ts["callidescope-trace/src/modules/edges/edges.types.ts"]
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_ts["callidescope-trace/src/modules/edges/symbol-resolution.service.ts"]
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_unit_test_ts["callidescope-trace/src/modules/edges/symbol-resolution.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_entries_entries_constants_ts["callidescope-trace/src/modules/entries/entries.constants.ts"]
+  file_callidescope_trace_src_modules_entries_entries_module_ts["callidescope-trace/src/modules/entries/entries.module.ts"]
+  file_callidescope_trace_src_modules_entries_entries_service_ts["callidescope-trace/src/modules/entries/entries.service.ts"]
+  file_callidescope_trace_src_modules_entries_entries_service_unit_test_ts["callidescope-trace/src/modules/entries/entries.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_entries_entries_types_ts["callidescope-trace/src/modules/entries/entries.types.ts"]
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_ts["callidescope-trace/src/modules/graph/graph-assembly.service.ts"]
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_unit_test_ts["callidescope-trace/src/modules/graph/graph-assembly.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_graph_graph_assembly_types_ts["callidescope-trace/src/modules/graph/graph-assembly.types.ts"]
+  file_callidescope_trace_src_modules_graph_graph_constants_ts["callidescope-trace/src/modules/graph/graph.constants.ts"]
+  file_callidescope_trace_src_modules_graph_graph_module_ts["callidescope-trace/src/modules/graph/graph.module.ts"]
+  file_callidescope_trace_src_modules_graph_graph_service_ts["callidescope-trace/src/modules/graph/graph.service.ts"]
+  file_callidescope_trace_src_modules_graph_graph_service_unit_test_ts["callidescope-trace/src/modules/graph/graph.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_graph_graph_types_ts["callidescope-trace/src/modules/graph/graph.types.ts"]
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_constants_ts["callidescope-trace/src/modules/graph/modules/measurement/address-depth.constants.ts"]
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_ts["callidescope-trace/src/modules/graph/modules/measurement/address-depth.service.ts"]
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts["callidescope-trace/src/modules/graph/modules/measurement/address-depth.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_types_ts["callidescope-trace/src/modules/graph/modules/measurement/address-depth.types.ts"]
+  file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_ts["callidescope-trace/src/modules/graph/modules/measurement/breadth.service.ts"]
+  file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_unit_test_ts["callidescope-trace/src/modules/graph/modules/measurement/breadth.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_ts["callidescope-trace/src/modules/graph/modules/measurement/graph-depth.service.ts"]
+  file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts["callidescope-trace/src/modules/graph/modules/measurement/graph-depth.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_graph_modules_traversal_components_constants_ts["callidescope-trace/src/modules/graph/modules/traversal/components.constants.ts"]
+  file_callidescope_trace_src_modules_graph_modules_traversal_components_service_ts["callidescope-trace/src/modules/graph/modules/traversal/components.service.ts"]
+  file_callidescope_trace_src_modules_graph_modules_traversal_components_service_unit_test_ts["callidescope-trace/src/modules/graph/modules/traversal/components.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_graph_modules_traversal_components_types_ts["callidescope-trace/src/modules/graph/modules/traversal/components.types.ts"]
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_ts["callidescope-trace/src/modules/graph/modules/traversal/paths.service.ts"]
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_unit_test_ts["callidescope-trace/src/modules/graph/modules/traversal/paths.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_program_compiler_host_service_ts["callidescope-trace/src/modules/program/compiler-host.service.ts"]
+  file_callidescope_trace_src_modules_program_compiler_host_service_unit_test_ts["callidescope-trace/src/modules/program/compiler-host.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_program_program_constants_ts["callidescope-trace/src/modules/program/program.constants.ts"]
+  file_callidescope_trace_src_modules_program_program_module_ts["callidescope-trace/src/modules/program/program.module.ts"]
+  file_callidescope_trace_src_modules_program_program_service_ts["callidescope-trace/src/modules/program/program.service.ts"]
+  file_callidescope_trace_src_modules_program_program_service_unit_test_ts["callidescope-trace/src/modules/program/program.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_program_program_types_ts["callidescope-trace/src/modules/program/program.types.ts"]
+  file_callidescope_trace_src_modules_signatures_signatures_constants_ts["callidescope-trace/src/modules/signatures/signatures.constants.ts"]
+  file_callidescope_trace_src_modules_signatures_signatures_module_ts["callidescope-trace/src/modules/signatures/signatures.module.ts"]
+  file_callidescope_trace_src_modules_signatures_signatures_service_ts["callidescope-trace/src/modules/signatures/signatures.service.ts"]
+  file_callidescope_trace_src_modules_signatures_signatures_service_unit_test_ts["callidescope-trace/src/modules/signatures/signatures.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_signatures_signatures_types_ts["callidescope-trace/src/modules/signatures/signatures.types.ts"]
+  file_callidescope_trace_src_modules_workspace_file_filter_service_ts["callidescope-trace/src/modules/workspace/file-filter.service.ts"]
+  file_callidescope_trace_src_modules_workspace_file_filter_service_unit_test_ts["callidescope-trace/src/modules/workspace/file-filter.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_workspace_workspace_constants_ts["callidescope-trace/src/modules/workspace/workspace.constants.ts"]
+  file_callidescope_trace_src_modules_workspace_workspace_module_ts["callidescope-trace/src/modules/workspace/workspace.module.ts"]
+  file_callidescope_trace_src_modules_workspace_workspace_service_ts["callidescope-trace/src/modules/workspace/workspace.service.ts"]
+  file_callidescope_trace_src_modules_workspace_workspace_service_unit_test_ts["callidescope-trace/src/modules/workspace/workspace.service.unit.test.ts"]
+  file_callidescope_trace_src_modules_workspace_workspace_types_ts["callidescope-trace/src/modules/workspace/workspace.types.ts"]
+  file_callidescope_trace_testing_discovered_callable_ts["callidescope-trace/testing/discovered-callable.ts"]
+  file_callidescope_trace_testing_index_ts["callidescope-trace/testing/index.ts"]
+  file_callidescope_trace_testing_mocks_ts["callidescope-trace/testing/mocks.ts"]
+  file_callidescope_trace_testing_modules_ts["callidescope-trace/testing/modules.ts"]
+  file_callidescope_trace_testing_programs_ts["callidescope-trace/testing/programs.ts"]
   file_callidescope_nx_configuration_callidescope_config_ts["callidescope-nx/configuration/callidescope.config.ts"]
   file_callidescope_nx_configuration_codependix_config_ts["callidescope-nx/configuration/codependix.config.ts"]
   file_callidescope_nx_configuration_codometer_config_ts["callidescope-nx/configuration/codometer.config.ts"]
@@ -12590,253 +12590,253 @@ graph LR
   file_callidescope_examples_src_callidescope_examples_main_ts --> file_callidescope_examples_examples_resolution_injected_dependency_orders_ts
   file_callidescope_examples_src_index_ts --> file_callidescope_examples_examples_resolution_plain_call_normalize_label_ts
   file_callidescope_examples_testing_examples_integration_test_ts --> file_callidescope_examples_callidescope_workspace_config_ts
-  file_callidescope_graph_src_modules_callables_address_service_ts --> file_callidescope_graph_src_modules_callables_address_constants_ts
-  file_callidescope_graph_src_modules_callables_address_service_ts --> file_callidescope_graph_src_modules_callables_address_types_ts
-  file_callidescope_graph_src_modules_callables_address_service_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_callables_address_service_unit_test_ts --> file_callidescope_graph_src_modules_callables_address_service_ts
-  file_callidescope_graph_src_modules_callables_address_service_unit_test_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_callables_address_service_unit_test_ts --> file_callidescope_graph_testing_index_ts
-  file_callidescope_graph_src_modules_callables_address_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_callables_address_types_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_callables_callable_identity_service_ts --> file_callidescope_graph_src_modules_callables_callables_constants_ts
-  file_callidescope_graph_src_modules_callables_callable_identity_service_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_callables_callable_identity_service_unit_test_ts --> file_callidescope_graph_src_modules_callables_callable_identity_service_ts
-  file_callidescope_graph_src_modules_callables_callable_identity_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_callables_callable_identity_service_unit_test_ts --> file_callidescope_graph_testing_programs_ts
-  file_callidescope_graph_src_modules_callables_callables_module_ts --> file_callidescope_graph_src_modules_callables_address_service_ts
-  file_callidescope_graph_src_modules_callables_callables_module_ts --> file_callidescope_graph_src_modules_callables_callable_identity_service_ts
-  file_callidescope_graph_src_modules_callables_callables_module_ts --> file_callidescope_graph_src_modules_callables_callables_service_ts
-  file_callidescope_graph_src_modules_callables_callables_module_ts --> file_callidescope_graph_src_modules_program_program_module_ts
-  file_callidescope_graph_src_modules_callables_callables_module_ts --> file_callidescope_graph_src_modules_workspace_workspace_module_ts
-  file_callidescope_graph_src_modules_callables_callables_service_ts --> file_callidescope_graph_src_modules_callables_callable_identity_service_ts
-  file_callidescope_graph_src_modules_callables_callables_service_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_callables_callables_service_ts --> file_callidescope_graph_src_modules_program_program_service_ts
-  file_callidescope_graph_src_modules_callables_callables_service_ts --> file_callidescope_graph_src_modules_program_program_types_ts
-  file_callidescope_graph_src_modules_callables_callables_service_ts --> file_callidescope_graph_src_modules_workspace_workspace_service_ts
-  file_callidescope_graph_src_modules_callables_callables_service_unit_test_ts --> file_callidescope_graph_src_modules_callables_callables_service_ts
-  file_callidescope_graph_src_modules_callables_callables_service_unit_test_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_callables_callables_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_callables_callables_service_unit_test_ts --> file_callidescope_graph_testing_programs_ts
-  file_callidescope_graph_src_modules_callables_callables_types_ts --> file_callidescope_graph_src_modules_program_program_types_ts
-  file_callidescope_graph_src_modules_callables_callables_types_ts --> file_callidescope_graph_src_modules_workspace_workspace_types_ts
-  file_callidescope_graph_src_modules_classes_classes_module_ts --> file_callidescope_graph_src_modules_classes_classes_service_ts
-  file_callidescope_graph_src_modules_classes_classes_module_ts --> file_callidescope_graph_src_modules_classes_external_service_ts
-  file_callidescope_graph_src_modules_classes_classes_service_ts --> file_callidescope_graph_src_modules_classes_classes_constants_ts
-  file_callidescope_graph_src_modules_classes_classes_service_ts --> file_callidescope_graph_src_modules_classes_classes_types_ts
-  file_callidescope_graph_src_modules_classes_classes_service_ts --> file_callidescope_graph_src_modules_classes_external_service_ts
-  file_callidescope_graph_src_modules_classes_classes_service_ts --> file_callidescope_graph_src_modules_program_program_types_ts
-  file_callidescope_graph_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_graph_src_modules_classes_classes_constants_ts
-  file_callidescope_graph_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_graph_src_modules_classes_classes_service_ts
-  file_callidescope_graph_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_graph_src_modules_classes_classes_types_ts
-  file_callidescope_graph_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_graph_src_modules_classes_external_service_ts
-  file_callidescope_graph_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_graph_testing_programs_ts
-  file_callidescope_graph_src_modules_classes_classes_types_ts --> file_callidescope_graph_src_modules_program_program_types_ts
-  file_callidescope_graph_src_modules_classes_external_service_unit_test_ts --> file_callidescope_graph_src_modules_classes_external_service_ts
-  file_callidescope_graph_src_modules_classes_external_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_documentation_documentation_module_ts --> file_callidescope_graph_src_modules_documentation_documentation_service_ts
-  file_callidescope_graph_src_modules_documentation_documentation_service_ts --> file_callidescope_graph_src_modules_documentation_documentation_constants_ts
-  file_callidescope_graph_src_modules_documentation_documentation_service_ts --> file_callidescope_graph_src_modules_documentation_documentation_types_ts
-  file_callidescope_graph_src_modules_documentation_documentation_service_unit_test_ts --> file_callidescope_graph_src_modules_documentation_documentation_service_ts
-  file_callidescope_graph_src_modules_documentation_documentation_service_unit_test_ts --> file_callidescope_graph_src_modules_documentation_documentation_types_ts
-  file_callidescope_graph_src_modules_documentation_documentation_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_documentation_documentation_service_unit_test_ts --> file_callidescope_graph_testing_programs_ts
-  file_callidescope_graph_src_modules_documentation_documentation_types_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_edges_call_sites_service_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_edges_call_sites_service_ts --> file_callidescope_graph_src_modules_edges_edges_types_ts
-  file_callidescope_graph_src_modules_edges_call_sites_service_unit_test_ts --> file_callidescope_graph_src_modules_edges_call_sites_service_ts
-  file_callidescope_graph_src_modules_edges_call_sites_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_edges_call_sites_service_unit_test_ts --> file_callidescope_graph_testing_programs_ts
-  file_callidescope_graph_src_modules_edges_edges_constants_ts --> file_callidescope_graph_src_modules_edges_edges_types_ts
-  file_callidescope_graph_src_modules_edges_edges_module_ts --> file_callidescope_graph_src_modules_callables_callables_module_ts
-  file_callidescope_graph_src_modules_edges_edges_module_ts --> file_callidescope_graph_src_modules_classes_classes_module_ts
-  file_callidescope_graph_src_modules_edges_edges_module_ts --> file_callidescope_graph_src_modules_edges_call_sites_service_ts
-  file_callidescope_graph_src_modules_edges_edges_module_ts --> file_callidescope_graph_src_modules_edges_edges_service_ts
-  file_callidescope_graph_src_modules_edges_edges_module_ts --> file_callidescope_graph_src_modules_edges_symbol_resolution_service_ts
-  file_callidescope_graph_src_modules_edges_edges_module_ts --> file_callidescope_graph_src_modules_program_program_module_ts
-  file_callidescope_graph_src_modules_edges_edges_module_ts --> file_callidescope_graph_src_modules_workspace_workspace_module_ts
-  file_callidescope_graph_src_modules_edges_edges_service_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_edges_edges_service_ts --> file_callidescope_graph_src_modules_classes_external_service_ts
-  file_callidescope_graph_src_modules_edges_edges_service_ts --> file_callidescope_graph_src_modules_edges_call_sites_service_ts
-  file_callidescope_graph_src_modules_edges_edges_service_ts --> file_callidescope_graph_src_modules_edges_edges_types_ts
-  file_callidescope_graph_src_modules_edges_edges_service_ts --> file_callidescope_graph_src_modules_edges_symbol_resolution_service_ts
-  file_callidescope_graph_src_modules_edges_edges_service_ts --> file_callidescope_graph_src_modules_program_program_service_ts
-  file_callidescope_graph_src_modules_edges_edges_service_ts --> file_callidescope_graph_src_modules_workspace_workspace_service_ts
-  file_callidescope_graph_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_graph_src_modules_classes_classes_constants_ts
-  file_callidescope_graph_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_graph_src_modules_edges_call_sites_service_ts
-  file_callidescope_graph_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_graph_src_modules_edges_edges_service_ts
-  file_callidescope_graph_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_graph_src_modules_edges_symbol_resolution_service_ts
-  file_callidescope_graph_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_graph_testing_programs_ts
-  file_callidescope_graph_src_modules_edges_edges_types_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_ts --> file_callidescope_graph_src_modules_classes_classes_service_ts
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_ts --> file_callidescope_graph_src_modules_classes_external_service_ts
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_ts --> file_callidescope_graph_src_modules_edges_edges_constants_ts
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_ts --> file_callidescope_graph_src_modules_edges_edges_types_ts
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_graph_src_modules_classes_classes_service_ts
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_graph_src_modules_classes_external_service_ts
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_graph_src_modules_edges_edges_constants_ts
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_graph_src_modules_edges_edges_types_ts
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_graph_src_modules_edges_symbol_resolution_service_ts
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_graph_testing_programs_ts
-  file_callidescope_graph_src_modules_entries_entries_module_ts --> file_callidescope_graph_src_modules_callables_callables_module_ts
-  file_callidescope_graph_src_modules_entries_entries_module_ts --> file_callidescope_graph_src_modules_entries_entries_service_ts
-  file_callidescope_graph_src_modules_entries_entries_service_ts --> file_callidescope_graph_src_modules_callables_address_service_ts
-  file_callidescope_graph_src_modules_entries_entries_service_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_entries_entries_service_ts --> file_callidescope_graph_src_modules_entries_entries_constants_ts
-  file_callidescope_graph_src_modules_entries_entries_service_ts --> file_callidescope_graph_src_modules_entries_entries_types_ts
-  file_callidescope_graph_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_graph_src_modules_callables_address_service_ts
-  file_callidescope_graph_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_graph_src_modules_entries_entries_service_ts
-  file_callidescope_graph_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_graph_src_modules_entries_entries_types_ts
-  file_callidescope_graph_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_service_ts
-  file_callidescope_graph_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_graph_testing_index_ts
-  file_callidescope_graph_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_graph_testing_programs_ts
-  file_callidescope_graph_src_modules_entries_entries_types_ts --> file_callidescope_graph_src_modules_callables_address_types_ts
-  file_callidescope_graph_src_modules_entries_entries_types_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_entries_entries_types_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_ts --> file_callidescope_graph_src_modules_edges_edges_service_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_ts --> file_callidescope_graph_src_modules_graph_graph_assembly_types_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_ts --> file_callidescope_graph_src_modules_graph_graph_service_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_components_service_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_assembly_service_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_assembly_types_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_service_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_components_service_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_graph_testing_programs_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_types_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_graph_graph_assembly_types_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_graph_graph_module_ts --> file_callidescope_graph_src_modules_documentation_documentation_module_ts
-  file_callidescope_graph_src_modules_graph_graph_module_ts --> file_callidescope_graph_src_modules_edges_edges_module_ts
-  file_callidescope_graph_src_modules_graph_graph_module_ts --> file_callidescope_graph_src_modules_graph_graph_assembly_service_ts
-  file_callidescope_graph_src_modules_graph_graph_module_ts --> file_callidescope_graph_src_modules_graph_graph_service_ts
-  file_callidescope_graph_src_modules_graph_graph_module_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_ts
-  file_callidescope_graph_src_modules_graph_graph_module_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_ts
-  file_callidescope_graph_src_modules_graph_graph_module_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_ts
-  file_callidescope_graph_src_modules_graph_graph_module_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_components_service_ts
-  file_callidescope_graph_src_modules_graph_graph_module_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_ts
-  file_callidescope_graph_src_modules_graph_graph_module_ts --> file_callidescope_graph_src_modules_signatures_signatures_module_ts
-  file_callidescope_graph_src_modules_graph_graph_service_ts --> file_callidescope_graph_src_modules_edges_edges_types_ts
-  file_callidescope_graph_src_modules_graph_graph_service_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_graph_graph_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_service_ts
-  file_callidescope_graph_src_modules_graph_graph_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_constants_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_types_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_graph_src_modules_documentation_documentation_service_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_service_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_graph_src_modules_signatures_signatures_service_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_graph_testing_index_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_types_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_address_depth_types_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_service_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_unit_test_ts --> file_callidescope_graph_testing_index_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_breadth_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_service_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_components_service_ts
-  file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_components_service_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_components_service_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_components_constants_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_components_service_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_components_types_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_components_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_service_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_components_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_components_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_components_service_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_components_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_ts --> file_callidescope_graph_src_modules_documentation_documentation_service_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_ts --> file_callidescope_graph_src_modules_graph_graph_types_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_ts --> file_callidescope_graph_src_modules_signatures_signatures_service_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_graph_src_modules_documentation_documentation_service_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_graph_service_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_measurement_graph_depth_service_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_components_service_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_graph_src_modules_signatures_signatures_service_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_graph_testing_index_ts
-  file_callidescope_graph_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_program_compiler_host_service_unit_test_ts --> file_callidescope_graph_src_modules_program_compiler_host_service_ts
-  file_callidescope_graph_src_modules_program_compiler_host_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_program_program_module_ts --> file_callidescope_graph_src_modules_program_compiler_host_service_ts
-  file_callidescope_graph_src_modules_program_program_module_ts --> file_callidescope_graph_src_modules_program_program_service_ts
-  file_callidescope_graph_src_modules_program_program_module_ts --> file_callidescope_graph_src_modules_workspace_workspace_module_ts
-  file_callidescope_graph_src_modules_program_program_service_ts --> file_callidescope_graph_src_modules_program_compiler_host_service_ts
-  file_callidescope_graph_src_modules_program_program_service_ts --> file_callidescope_graph_src_modules_program_program_constants_ts
-  file_callidescope_graph_src_modules_program_program_service_ts --> file_callidescope_graph_src_modules_program_program_types_ts
-  file_callidescope_graph_src_modules_program_program_service_ts --> file_callidescope_graph_src_modules_workspace_workspace_service_ts
-  file_callidescope_graph_src_modules_program_program_service_ts --> file_callidescope_graph_src_modules_workspace_workspace_types_ts
-  file_callidescope_graph_src_modules_program_program_service_unit_test_ts --> file_callidescope_graph_src_modules_program_compiler_host_service_ts
-  file_callidescope_graph_src_modules_program_program_service_unit_test_ts --> file_callidescope_graph_src_modules_program_program_constants_ts
-  file_callidescope_graph_src_modules_program_program_service_unit_test_ts --> file_callidescope_graph_src_modules_program_program_service_ts
-  file_callidescope_graph_src_modules_program_program_service_unit_test_ts --> file_callidescope_graph_src_modules_workspace_workspace_service_ts
-  file_callidescope_graph_src_modules_program_program_service_unit_test_ts --> file_callidescope_graph_src_modules_workspace_workspace_types_ts
-  file_callidescope_graph_src_modules_program_program_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_program_program_types_ts --> file_callidescope_graph_src_modules_workspace_workspace_types_ts
-  file_callidescope_graph_src_modules_signatures_signatures_module_ts --> file_callidescope_graph_src_modules_signatures_signatures_service_ts
-  file_callidescope_graph_src_modules_signatures_signatures_service_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_signatures_signatures_service_ts --> file_callidescope_graph_src_modules_signatures_signatures_constants_ts
-  file_callidescope_graph_src_modules_signatures_signatures_service_ts --> file_callidescope_graph_src_modules_signatures_signatures_types_ts
-  file_callidescope_graph_src_modules_signatures_signatures_service_unit_test_ts --> file_callidescope_graph_src_modules_signatures_signatures_service_ts
-  file_callidescope_graph_src_modules_signatures_signatures_service_unit_test_ts --> file_callidescope_graph_src_modules_signatures_signatures_types_ts
-  file_callidescope_graph_src_modules_signatures_signatures_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_signatures_signatures_service_unit_test_ts --> file_callidescope_graph_testing_programs_ts
-  file_callidescope_graph_src_modules_signatures_signatures_types_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_src_modules_workspace_file_filter_service_ts --> file_callidescope_graph_src_modules_workspace_workspace_service_ts
-  file_callidescope_graph_src_modules_workspace_file_filter_service_ts --> file_callidescope_graph_src_modules_workspace_workspace_types_ts
-  file_callidescope_graph_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_graph_src_modules_workspace_file_filter_service_ts
-  file_callidescope_graph_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_graph_src_modules_workspace_workspace_service_ts
-  file_callidescope_graph_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_graph_src_modules_workspace_workspace_types_ts
-  file_callidescope_graph_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_src_modules_workspace_workspace_module_ts --> file_callidescope_graph_src_modules_workspace_file_filter_service_ts
-  file_callidescope_graph_src_modules_workspace_workspace_module_ts --> file_callidescope_graph_src_modules_workspace_workspace_service_ts
-  file_callidescope_graph_src_modules_workspace_workspace_service_ts --> file_callidescope_graph_src_modules_program_program_constants_ts
-  file_callidescope_graph_src_modules_workspace_workspace_service_ts --> file_callidescope_graph_src_modules_workspace_workspace_constants_ts
-  file_callidescope_graph_src_modules_workspace_workspace_service_ts --> file_callidescope_graph_src_modules_workspace_workspace_types_ts
-  file_callidescope_graph_src_modules_workspace_workspace_service_unit_test_ts --> file_callidescope_graph_src_modules_program_program_constants_ts
-  file_callidescope_graph_src_modules_workspace_workspace_service_unit_test_ts --> file_callidescope_graph_src_modules_workspace_workspace_service_ts
-  file_callidescope_graph_src_modules_workspace_workspace_service_unit_test_ts --> file_callidescope_graph_src_modules_workspace_workspace_types_ts
-  file_callidescope_graph_src_modules_workspace_workspace_service_unit_test_ts --> file_callidescope_graph_testing_modules_ts
-  file_callidescope_graph_testing_discovered_callable_ts --> file_callidescope_graph_src_modules_callables_callables_types_ts
-  file_callidescope_graph_testing_modules_ts --> file_callidescope_graph_src_modules_callables_callables_module_ts
-  file_callidescope_graph_testing_modules_ts --> file_callidescope_graph_src_modules_classes_classes_module_ts
-  file_callidescope_graph_testing_modules_ts --> file_callidescope_graph_src_modules_documentation_documentation_module_ts
-  file_callidescope_graph_testing_modules_ts --> file_callidescope_graph_src_modules_edges_edges_module_ts
-  file_callidescope_graph_testing_modules_ts --> file_callidescope_graph_src_modules_entries_entries_module_ts
-  file_callidescope_graph_testing_modules_ts --> file_callidescope_graph_src_modules_graph_graph_module_ts
-  file_callidescope_graph_testing_modules_ts --> file_callidescope_graph_src_modules_program_program_module_ts
-  file_callidescope_graph_testing_modules_ts --> file_callidescope_graph_src_modules_signatures_signatures_module_ts
-  file_callidescope_graph_testing_modules_ts --> file_callidescope_graph_src_modules_workspace_workspace_module_ts
-  file_callidescope_graph_testing_programs_ts --> file_callidescope_graph_src_modules_callables_callable_identity_service_ts
-  file_callidescope_graph_testing_programs_ts --> file_callidescope_graph_src_modules_callables_callables_service_ts
-  file_callidescope_graph_testing_programs_ts --> file_callidescope_graph_src_modules_classes_classes_service_ts
-  file_callidescope_graph_testing_programs_ts --> file_callidescope_graph_src_modules_classes_external_service_ts
-  file_callidescope_graph_testing_programs_ts --> file_callidescope_graph_src_modules_edges_call_sites_service_ts
-  file_callidescope_graph_testing_programs_ts --> file_callidescope_graph_src_modules_edges_edges_service_ts
-  file_callidescope_graph_testing_programs_ts --> file_callidescope_graph_src_modules_edges_symbol_resolution_service_ts
-  file_callidescope_graph_testing_programs_ts --> file_callidescope_graph_src_modules_program_compiler_host_service_ts
-  file_callidescope_graph_testing_programs_ts --> file_callidescope_graph_src_modules_program_program_service_ts
-  file_callidescope_graph_testing_programs_ts --> file_callidescope_graph_src_modules_program_program_types_ts
-  file_callidescope_graph_testing_programs_ts --> file_callidescope_graph_src_modules_workspace_workspace_service_ts
+  file_callidescope_trace_src_modules_callables_address_service_ts --> file_callidescope_trace_src_modules_callables_address_constants_ts
+  file_callidescope_trace_src_modules_callables_address_service_ts --> file_callidescope_trace_src_modules_callables_address_types_ts
+  file_callidescope_trace_src_modules_callables_address_service_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_callables_address_service_unit_test_ts --> file_callidescope_trace_src_modules_callables_address_service_ts
+  file_callidescope_trace_src_modules_callables_address_service_unit_test_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_callables_address_service_unit_test_ts --> file_callidescope_trace_testing_index_ts
+  file_callidescope_trace_src_modules_callables_address_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_callables_address_types_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_callables_callable_identity_service_ts --> file_callidescope_trace_src_modules_callables_callables_constants_ts
+  file_callidescope_trace_src_modules_callables_callable_identity_service_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_callables_callable_identity_service_unit_test_ts --> file_callidescope_trace_src_modules_callables_callable_identity_service_ts
+  file_callidescope_trace_src_modules_callables_callable_identity_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_callables_callable_identity_service_unit_test_ts --> file_callidescope_trace_testing_programs_ts
+  file_callidescope_trace_src_modules_callables_callables_module_ts --> file_callidescope_trace_src_modules_callables_address_service_ts
+  file_callidescope_trace_src_modules_callables_callables_module_ts --> file_callidescope_trace_src_modules_callables_callable_identity_service_ts
+  file_callidescope_trace_src_modules_callables_callables_module_ts --> file_callidescope_trace_src_modules_callables_callables_service_ts
+  file_callidescope_trace_src_modules_callables_callables_module_ts --> file_callidescope_trace_src_modules_program_program_module_ts
+  file_callidescope_trace_src_modules_callables_callables_module_ts --> file_callidescope_trace_src_modules_workspace_workspace_module_ts
+  file_callidescope_trace_src_modules_callables_callables_service_ts --> file_callidescope_trace_src_modules_callables_callable_identity_service_ts
+  file_callidescope_trace_src_modules_callables_callables_service_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_callables_callables_service_ts --> file_callidescope_trace_src_modules_program_program_service_ts
+  file_callidescope_trace_src_modules_callables_callables_service_ts --> file_callidescope_trace_src_modules_program_program_types_ts
+  file_callidescope_trace_src_modules_callables_callables_service_ts --> file_callidescope_trace_src_modules_workspace_workspace_service_ts
+  file_callidescope_trace_src_modules_callables_callables_service_unit_test_ts --> file_callidescope_trace_src_modules_callables_callables_service_ts
+  file_callidescope_trace_src_modules_callables_callables_service_unit_test_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_callables_callables_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_callables_callables_service_unit_test_ts --> file_callidescope_trace_testing_programs_ts
+  file_callidescope_trace_src_modules_callables_callables_types_ts --> file_callidescope_trace_src_modules_program_program_types_ts
+  file_callidescope_trace_src_modules_callables_callables_types_ts --> file_callidescope_trace_src_modules_workspace_workspace_types_ts
+  file_callidescope_trace_src_modules_classes_classes_module_ts --> file_callidescope_trace_src_modules_classes_classes_service_ts
+  file_callidescope_trace_src_modules_classes_classes_module_ts --> file_callidescope_trace_src_modules_classes_external_service_ts
+  file_callidescope_trace_src_modules_classes_classes_service_ts --> file_callidescope_trace_src_modules_classes_classes_constants_ts
+  file_callidescope_trace_src_modules_classes_classes_service_ts --> file_callidescope_trace_src_modules_classes_classes_types_ts
+  file_callidescope_trace_src_modules_classes_classes_service_ts --> file_callidescope_trace_src_modules_classes_external_service_ts
+  file_callidescope_trace_src_modules_classes_classes_service_ts --> file_callidescope_trace_src_modules_program_program_types_ts
+  file_callidescope_trace_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_trace_src_modules_classes_classes_constants_ts
+  file_callidescope_trace_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_trace_src_modules_classes_classes_service_ts
+  file_callidescope_trace_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_trace_src_modules_classes_classes_types_ts
+  file_callidescope_trace_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_trace_src_modules_classes_external_service_ts
+  file_callidescope_trace_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_classes_classes_service_unit_test_ts --> file_callidescope_trace_testing_programs_ts
+  file_callidescope_trace_src_modules_classes_classes_types_ts --> file_callidescope_trace_src_modules_program_program_types_ts
+  file_callidescope_trace_src_modules_classes_external_service_unit_test_ts --> file_callidescope_trace_src_modules_classes_external_service_ts
+  file_callidescope_trace_src_modules_classes_external_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_documentation_documentation_module_ts --> file_callidescope_trace_src_modules_documentation_documentation_service_ts
+  file_callidescope_trace_src_modules_documentation_documentation_service_ts --> file_callidescope_trace_src_modules_documentation_documentation_constants_ts
+  file_callidescope_trace_src_modules_documentation_documentation_service_ts --> file_callidescope_trace_src_modules_documentation_documentation_types_ts
+  file_callidescope_trace_src_modules_documentation_documentation_service_unit_test_ts --> file_callidescope_trace_src_modules_documentation_documentation_service_ts
+  file_callidescope_trace_src_modules_documentation_documentation_service_unit_test_ts --> file_callidescope_trace_src_modules_documentation_documentation_types_ts
+  file_callidescope_trace_src_modules_documentation_documentation_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_documentation_documentation_service_unit_test_ts --> file_callidescope_trace_testing_programs_ts
+  file_callidescope_trace_src_modules_documentation_documentation_types_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_edges_call_sites_service_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_edges_call_sites_service_ts --> file_callidescope_trace_src_modules_edges_edges_types_ts
+  file_callidescope_trace_src_modules_edges_call_sites_service_unit_test_ts --> file_callidescope_trace_src_modules_edges_call_sites_service_ts
+  file_callidescope_trace_src_modules_edges_call_sites_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_edges_call_sites_service_unit_test_ts --> file_callidescope_trace_testing_programs_ts
+  file_callidescope_trace_src_modules_edges_edges_constants_ts --> file_callidescope_trace_src_modules_edges_edges_types_ts
+  file_callidescope_trace_src_modules_edges_edges_module_ts --> file_callidescope_trace_src_modules_callables_callables_module_ts
+  file_callidescope_trace_src_modules_edges_edges_module_ts --> file_callidescope_trace_src_modules_classes_classes_module_ts
+  file_callidescope_trace_src_modules_edges_edges_module_ts --> file_callidescope_trace_src_modules_edges_call_sites_service_ts
+  file_callidescope_trace_src_modules_edges_edges_module_ts --> file_callidescope_trace_src_modules_edges_edges_service_ts
+  file_callidescope_trace_src_modules_edges_edges_module_ts --> file_callidescope_trace_src_modules_edges_symbol_resolution_service_ts
+  file_callidescope_trace_src_modules_edges_edges_module_ts --> file_callidescope_trace_src_modules_program_program_module_ts
+  file_callidescope_trace_src_modules_edges_edges_module_ts --> file_callidescope_trace_src_modules_workspace_workspace_module_ts
+  file_callidescope_trace_src_modules_edges_edges_service_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_edges_edges_service_ts --> file_callidescope_trace_src_modules_classes_external_service_ts
+  file_callidescope_trace_src_modules_edges_edges_service_ts --> file_callidescope_trace_src_modules_edges_call_sites_service_ts
+  file_callidescope_trace_src_modules_edges_edges_service_ts --> file_callidescope_trace_src_modules_edges_edges_types_ts
+  file_callidescope_trace_src_modules_edges_edges_service_ts --> file_callidescope_trace_src_modules_edges_symbol_resolution_service_ts
+  file_callidescope_trace_src_modules_edges_edges_service_ts --> file_callidescope_trace_src_modules_program_program_service_ts
+  file_callidescope_trace_src_modules_edges_edges_service_ts --> file_callidescope_trace_src_modules_workspace_workspace_service_ts
+  file_callidescope_trace_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_trace_src_modules_classes_classes_constants_ts
+  file_callidescope_trace_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_trace_src_modules_edges_call_sites_service_ts
+  file_callidescope_trace_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_trace_src_modules_edges_edges_service_ts
+  file_callidescope_trace_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_trace_src_modules_edges_symbol_resolution_service_ts
+  file_callidescope_trace_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_edges_edges_service_unit_test_ts --> file_callidescope_trace_testing_programs_ts
+  file_callidescope_trace_src_modules_edges_edges_types_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_ts --> file_callidescope_trace_src_modules_classes_classes_service_ts
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_ts --> file_callidescope_trace_src_modules_classes_external_service_ts
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_ts --> file_callidescope_trace_src_modules_edges_edges_constants_ts
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_ts --> file_callidescope_trace_src_modules_edges_edges_types_ts
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_trace_src_modules_classes_classes_service_ts
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_trace_src_modules_classes_external_service_ts
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_trace_src_modules_edges_edges_constants_ts
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_trace_src_modules_edges_edges_types_ts
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_trace_src_modules_edges_symbol_resolution_service_ts
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_edges_symbol_resolution_service_unit_test_ts --> file_callidescope_trace_testing_programs_ts
+  file_callidescope_trace_src_modules_entries_entries_module_ts --> file_callidescope_trace_src_modules_callables_callables_module_ts
+  file_callidescope_trace_src_modules_entries_entries_module_ts --> file_callidescope_trace_src_modules_entries_entries_service_ts
+  file_callidescope_trace_src_modules_entries_entries_service_ts --> file_callidescope_trace_src_modules_callables_address_service_ts
+  file_callidescope_trace_src_modules_entries_entries_service_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_entries_entries_service_ts --> file_callidescope_trace_src_modules_entries_entries_constants_ts
+  file_callidescope_trace_src_modules_entries_entries_service_ts --> file_callidescope_trace_src_modules_entries_entries_types_ts
+  file_callidescope_trace_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_trace_src_modules_callables_address_service_ts
+  file_callidescope_trace_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_trace_src_modules_entries_entries_service_ts
+  file_callidescope_trace_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_trace_src_modules_entries_entries_types_ts
+  file_callidescope_trace_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_service_ts
+  file_callidescope_trace_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_trace_testing_index_ts
+  file_callidescope_trace_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_entries_entries_service_unit_test_ts --> file_callidescope_trace_testing_programs_ts
+  file_callidescope_trace_src_modules_entries_entries_types_ts --> file_callidescope_trace_src_modules_callables_address_types_ts
+  file_callidescope_trace_src_modules_entries_entries_types_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_entries_entries_types_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_ts --> file_callidescope_trace_src_modules_edges_edges_service_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_ts --> file_callidescope_trace_src_modules_graph_graph_assembly_types_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_ts --> file_callidescope_trace_src_modules_graph_graph_service_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_components_service_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_assembly_service_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_assembly_types_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_service_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_components_service_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_service_unit_test_ts --> file_callidescope_trace_testing_programs_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_types_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_graph_graph_assembly_types_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_graph_graph_module_ts --> file_callidescope_trace_src_modules_documentation_documentation_module_ts
+  file_callidescope_trace_src_modules_graph_graph_module_ts --> file_callidescope_trace_src_modules_edges_edges_module_ts
+  file_callidescope_trace_src_modules_graph_graph_module_ts --> file_callidescope_trace_src_modules_graph_graph_assembly_service_ts
+  file_callidescope_trace_src_modules_graph_graph_module_ts --> file_callidescope_trace_src_modules_graph_graph_service_ts
+  file_callidescope_trace_src_modules_graph_graph_module_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_ts
+  file_callidescope_trace_src_modules_graph_graph_module_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_ts
+  file_callidescope_trace_src_modules_graph_graph_module_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_ts
+  file_callidescope_trace_src_modules_graph_graph_module_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_components_service_ts
+  file_callidescope_trace_src_modules_graph_graph_module_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_ts
+  file_callidescope_trace_src_modules_graph_graph_module_ts --> file_callidescope_trace_src_modules_signatures_signatures_module_ts
+  file_callidescope_trace_src_modules_graph_graph_service_ts --> file_callidescope_trace_src_modules_edges_edges_types_ts
+  file_callidescope_trace_src_modules_graph_graph_service_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_graph_graph_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_service_ts
+  file_callidescope_trace_src_modules_graph_graph_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_constants_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_types_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_trace_src_modules_documentation_documentation_service_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_service_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_trace_src_modules_signatures_signatures_service_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_trace_testing_index_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_types_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_address_depth_types_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_service_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_unit_test_ts --> file_callidescope_trace_testing_index_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_breadth_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_service_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_components_service_ts
+  file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_components_service_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_components_service_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_components_constants_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_components_service_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_components_types_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_components_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_service_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_components_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_components_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_components_service_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_components_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_ts --> file_callidescope_trace_src_modules_documentation_documentation_service_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_ts --> file_callidescope_trace_src_modules_graph_graph_types_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_ts --> file_callidescope_trace_src_modules_signatures_signatures_service_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_trace_src_modules_documentation_documentation_service_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_graph_service_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_measurement_graph_depth_service_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_components_service_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_trace_src_modules_signatures_signatures_service_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_trace_testing_index_ts
+  file_callidescope_trace_src_modules_graph_modules_traversal_paths_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_program_compiler_host_service_unit_test_ts --> file_callidescope_trace_src_modules_program_compiler_host_service_ts
+  file_callidescope_trace_src_modules_program_compiler_host_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_program_program_module_ts --> file_callidescope_trace_src_modules_program_compiler_host_service_ts
+  file_callidescope_trace_src_modules_program_program_module_ts --> file_callidescope_trace_src_modules_program_program_service_ts
+  file_callidescope_trace_src_modules_program_program_module_ts --> file_callidescope_trace_src_modules_workspace_workspace_module_ts
+  file_callidescope_trace_src_modules_program_program_service_ts --> file_callidescope_trace_src_modules_program_compiler_host_service_ts
+  file_callidescope_trace_src_modules_program_program_service_ts --> file_callidescope_trace_src_modules_program_program_constants_ts
+  file_callidescope_trace_src_modules_program_program_service_ts --> file_callidescope_trace_src_modules_program_program_types_ts
+  file_callidescope_trace_src_modules_program_program_service_ts --> file_callidescope_trace_src_modules_workspace_workspace_service_ts
+  file_callidescope_trace_src_modules_program_program_service_ts --> file_callidescope_trace_src_modules_workspace_workspace_types_ts
+  file_callidescope_trace_src_modules_program_program_service_unit_test_ts --> file_callidescope_trace_src_modules_program_compiler_host_service_ts
+  file_callidescope_trace_src_modules_program_program_service_unit_test_ts --> file_callidescope_trace_src_modules_program_program_constants_ts
+  file_callidescope_trace_src_modules_program_program_service_unit_test_ts --> file_callidescope_trace_src_modules_program_program_service_ts
+  file_callidescope_trace_src_modules_program_program_service_unit_test_ts --> file_callidescope_trace_src_modules_workspace_workspace_service_ts
+  file_callidescope_trace_src_modules_program_program_service_unit_test_ts --> file_callidescope_trace_src_modules_workspace_workspace_types_ts
+  file_callidescope_trace_src_modules_program_program_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_program_program_types_ts --> file_callidescope_trace_src_modules_workspace_workspace_types_ts
+  file_callidescope_trace_src_modules_signatures_signatures_module_ts --> file_callidescope_trace_src_modules_signatures_signatures_service_ts
+  file_callidescope_trace_src_modules_signatures_signatures_service_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_signatures_signatures_service_ts --> file_callidescope_trace_src_modules_signatures_signatures_constants_ts
+  file_callidescope_trace_src_modules_signatures_signatures_service_ts --> file_callidescope_trace_src_modules_signatures_signatures_types_ts
+  file_callidescope_trace_src_modules_signatures_signatures_service_unit_test_ts --> file_callidescope_trace_src_modules_signatures_signatures_service_ts
+  file_callidescope_trace_src_modules_signatures_signatures_service_unit_test_ts --> file_callidescope_trace_src_modules_signatures_signatures_types_ts
+  file_callidescope_trace_src_modules_signatures_signatures_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_signatures_signatures_service_unit_test_ts --> file_callidescope_trace_testing_programs_ts
+  file_callidescope_trace_src_modules_signatures_signatures_types_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_src_modules_workspace_file_filter_service_ts --> file_callidescope_trace_src_modules_workspace_workspace_service_ts
+  file_callidescope_trace_src_modules_workspace_file_filter_service_ts --> file_callidescope_trace_src_modules_workspace_workspace_types_ts
+  file_callidescope_trace_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_trace_src_modules_workspace_file_filter_service_ts
+  file_callidescope_trace_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_trace_src_modules_workspace_workspace_service_ts
+  file_callidescope_trace_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_trace_src_modules_workspace_workspace_types_ts
+  file_callidescope_trace_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_src_modules_workspace_workspace_module_ts --> file_callidescope_trace_src_modules_workspace_file_filter_service_ts
+  file_callidescope_trace_src_modules_workspace_workspace_module_ts --> file_callidescope_trace_src_modules_workspace_workspace_service_ts
+  file_callidescope_trace_src_modules_workspace_workspace_service_ts --> file_callidescope_trace_src_modules_program_program_constants_ts
+  file_callidescope_trace_src_modules_workspace_workspace_service_ts --> file_callidescope_trace_src_modules_workspace_workspace_constants_ts
+  file_callidescope_trace_src_modules_workspace_workspace_service_ts --> file_callidescope_trace_src_modules_workspace_workspace_types_ts
+  file_callidescope_trace_src_modules_workspace_workspace_service_unit_test_ts --> file_callidescope_trace_src_modules_program_program_constants_ts
+  file_callidescope_trace_src_modules_workspace_workspace_service_unit_test_ts --> file_callidescope_trace_src_modules_workspace_workspace_service_ts
+  file_callidescope_trace_src_modules_workspace_workspace_service_unit_test_ts --> file_callidescope_trace_src_modules_workspace_workspace_types_ts
+  file_callidescope_trace_src_modules_workspace_workspace_service_unit_test_ts --> file_callidescope_trace_testing_modules_ts
+  file_callidescope_trace_testing_discovered_callable_ts --> file_callidescope_trace_src_modules_callables_callables_types_ts
+  file_callidescope_trace_testing_modules_ts --> file_callidescope_trace_src_modules_callables_callables_module_ts
+  file_callidescope_trace_testing_modules_ts --> file_callidescope_trace_src_modules_classes_classes_module_ts
+  file_callidescope_trace_testing_modules_ts --> file_callidescope_trace_src_modules_documentation_documentation_module_ts
+  file_callidescope_trace_testing_modules_ts --> file_callidescope_trace_src_modules_edges_edges_module_ts
+  file_callidescope_trace_testing_modules_ts --> file_callidescope_trace_src_modules_entries_entries_module_ts
+  file_callidescope_trace_testing_modules_ts --> file_callidescope_trace_src_modules_graph_graph_module_ts
+  file_callidescope_trace_testing_modules_ts --> file_callidescope_trace_src_modules_program_program_module_ts
+  file_callidescope_trace_testing_modules_ts --> file_callidescope_trace_src_modules_signatures_signatures_module_ts
+  file_callidescope_trace_testing_modules_ts --> file_callidescope_trace_src_modules_workspace_workspace_module_ts
+  file_callidescope_trace_testing_programs_ts --> file_callidescope_trace_src_modules_callables_callable_identity_service_ts
+  file_callidescope_trace_testing_programs_ts --> file_callidescope_trace_src_modules_callables_callables_service_ts
+  file_callidescope_trace_testing_programs_ts --> file_callidescope_trace_src_modules_classes_classes_service_ts
+  file_callidescope_trace_testing_programs_ts --> file_callidescope_trace_src_modules_classes_external_service_ts
+  file_callidescope_trace_testing_programs_ts --> file_callidescope_trace_src_modules_edges_call_sites_service_ts
+  file_callidescope_trace_testing_programs_ts --> file_callidescope_trace_src_modules_edges_edges_service_ts
+  file_callidescope_trace_testing_programs_ts --> file_callidescope_trace_src_modules_edges_symbol_resolution_service_ts
+  file_callidescope_trace_testing_programs_ts --> file_callidescope_trace_src_modules_program_compiler_host_service_ts
+  file_callidescope_trace_testing_programs_ts --> file_callidescope_trace_src_modules_program_program_service_ts
+  file_callidescope_trace_testing_programs_ts --> file_callidescope_trace_src_modules_program_program_types_ts
+  file_callidescope_trace_testing_programs_ts --> file_callidescope_trace_src_modules_workspace_workspace_service_ts
   file_callidescope_nx_src_callidescope_nx_module_ts --> file_callidescope_nx_src_modules_address_address_module_ts
   file_callidescope_nx_src_callidescope_nx_module_ts --> file_callidescope_nx_src_modules_plugin_plugin_module_ts
   file_callidescope_nx_src_executors_breadth_executor_ts --> file_callidescope_nx_src_executors_address_types_ts

@@ -10,7 +10,7 @@ graph LR
   caelundas_api["caelundas-api"]
   caelundas_cli["caelundas-cli"]
   callidescope_cli["callidescope-cli"]
-  callidescope_graph["callidescope-graph"]
+  callidescope_trace["callidescope-trace"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
   codependix_cli["codependix-cli"]
@@ -41,7 +41,7 @@ graph LR
   caelundas_api --> observability
   caelundas_cli --> observability
   callidescope_cli --> observability
-  callidescope_graph --> observability
+  callidescope_trace --> observability
   callidescope_nx --> observability
   callidescope_output --> observability
   codependix_cli --> observability

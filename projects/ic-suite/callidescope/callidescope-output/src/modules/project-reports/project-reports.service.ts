@@ -1,4 +1,4 @@
-import { PathsService, SignaturesService } from "@callidescope/graph";
+import { PathsService, SignaturesService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import { MINIMUM_STACK_FRAMES } from "./project-reports.constants";

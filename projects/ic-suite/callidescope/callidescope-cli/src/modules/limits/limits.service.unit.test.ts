@@ -7,7 +7,7 @@ import {
   ProjectConfigurationMissingError,
   ProjectTsconfigPathRequiredError,
 } from "@callidescope/configuration";
-import { FileFilterService, WorkspaceService } from "@callidescope/graph";
+import { FileFilterService, WorkspaceService } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 

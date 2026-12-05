@@ -26,7 +26,7 @@ picking one would be a guess presented as a fact — and the call is recorded as
 unfollowable, so the run says it happened rather than quietly under-reporting.
 
 The cap is eight, a constant in
-[`@callidescope/graph`](../../../../callidescope-graph) rather than a configuration
+[`@callidescope/trace`](../../../../callidescope-trace) rather than a configuration
 field — it is not a limit a run judges anything against, it is where structural
 resolution stops guessing, and no project has ever had a reason to vary it. Nine
 near-identical sinks is therefore what demonstrating it costs.

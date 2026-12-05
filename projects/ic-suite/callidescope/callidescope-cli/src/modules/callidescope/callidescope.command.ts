@@ -5,13 +5,13 @@ import {
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,
 } from "@callidescope/configuration";
-import { AddressService } from "@callidescope/graph";
 import {
   MarkdownReportService,
   OutputJsonService,
   ReportFindingsService,
   WriteDestinationsService,
 } from "@callidescope/output";
+import { AddressService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -34,7 +34,7 @@ import type {
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/configuration";
 import type { CallGraphResult } from "@callidescope/core";
-import type { UnresolvedEntryPointAddress } from "@callidescope/graph";
+import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
 import type { LogData } from "@codebase/observability";
 
 /**

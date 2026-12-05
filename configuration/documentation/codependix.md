@@ -17,7 +17,7 @@ graph LR
   callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
-  callidescope_graph["callidescope-graph"]
+  callidescope_trace["callidescope-trace"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
   codependix_agents["codependix-agents"]
@@ -88,7 +88,7 @@ graph LR
   callidescope_configuration --> configuration
   callidescope_core --> configuration
   callidescope_examples --> configuration
-  callidescope_graph --> configuration
+  callidescope_trace --> configuration
   callidescope_nx --> configuration
   callidescope_output --> configuration
   codependix_agents --> configuration

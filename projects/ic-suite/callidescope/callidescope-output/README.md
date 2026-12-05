@@ -5,7 +5,7 @@
 **Renders call-graph findings into markdown, mermaid, and JSON output formats.**
 
 This package sits between
-[`@callidescope/graph`](../callidescope-graph/README.md), which it depends on
+[`@callidescope/trace`](../callidescope-trace/README.md), which it depends on
 for the shapes it renders, and
 [`@callidescope/cli`](../callidescope-cli/README.md), which orchestrates a run
 and hands this package the findings.

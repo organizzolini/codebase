@@ -8,7 +8,6 @@ import {
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/configuration";
-import { AddressService, ProgramConfigurationError } from "@callidescope/graph";
 import {
   MarkdownReportService,
   MermaidReportService,
@@ -19,6 +18,7 @@ import {
   WorkspaceReportService,
   WriteDestinationsService,
 } from "@callidescope/output";
+import { AddressService, ProgramConfigurationError } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -42,7 +42,7 @@ import type {
   ResolvedCallidescopeWriteConfiguration,
 } from "@callidescope/configuration";
 import type { CallGraphResult, ProjectReport } from "@callidescope/core";
-import type { UnresolvedEntryPointAddress } from "@callidescope/graph";
+import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
 import type { CapturedOutput } from "@codebase/testing";
 import type {
   BuiltTestingModule,

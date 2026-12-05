@@ -1,6 +1,6 @@
 import { ConfigurationService } from "@callidescope/configuration";
-import { BreadthService } from "@callidescope/graph";
 import { AddressReportService } from "@callidescope/output";
+import { BreadthService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 

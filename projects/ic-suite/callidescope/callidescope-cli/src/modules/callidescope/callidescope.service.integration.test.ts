@@ -4,7 +4,7 @@ import { ProjectTsconfigPathRequiredError } from "@callidescope/configuration";
 import {
   GraphAssemblyService,
   ProgramConfigurationError,
-} from "@callidescope/graph";
+} from "@callidescope/trace";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {

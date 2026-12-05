@@ -1,4 +1,5 @@
 import { ConfigurationService } from "@callidescope/configuration";
+import { ProjectReportsService } from "@callidescope/output";
 import {
   CallablesService,
   ClassesService,
@@ -8,8 +9,7 @@ import {
   GraphAssemblyService,
   ProgramService,
   WorkspaceService,
-} from "@callidescope/graph";
-import { ProjectReportsService } from "@callidescope/output";
+} from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
@@ -38,7 +38,7 @@ import type {
   FileFilter,
   ProgramSet,
   WorkspaceProject,
-} from "@callidescope/graph";
+} from "@callidescope/trace";
 
 /**
  * Runs one trace of a workspace, from each project's tsconfig to findings.

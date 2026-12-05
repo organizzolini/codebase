@@ -36,26 +36,26 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Traces a workspace and returns everything the run found.
       └─> CallidescopeService.analyze(…): AnalyzeOutcome [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:262]
          ↳ Derives every finding from the collected callables.
-        └─> GraphAssemblyService.assemble(args: AssembleGraphArguments): AssembledGraph [projects/ic-suite/callidescope/callidescope-graph/src/modules/graph/graph-assembly.service.ts:43]
+        └─> GraphAssemblyService.assemble(args: AssembleGraphArguments): AssembledGraph [projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/graph-assembly.service.ts:43]
            ↳ Builds the call graph and everything derived from it.
-          └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/edges.service.ts:243]
+          └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/edges.service.ts:243]
              ↳ Builds every edge in the graph, and records the calls it could not.
-            └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/edges.service.ts:58]
+            └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/edges.service.ts:58]
                ↳ Turns one call site into the edges and non-resolutions it produced.
-              └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/edges.service.ts:218]
+              └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/edges.service.ts:218]
                  ↳ Resolves one call site, choosing the right strategy for its shape.
-                └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/symbol-resolution.service.ts:253]
+                └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/symbol-resolution.service.ts:253]
                    ↳ Resolves a call expression to every declaration it can reach.
-                  └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/symbol-resolution.service.ts:154]
+                  └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/symbol-resolution.service.ts:154]
                      ↳ Resolves an already-identified callee symbol to its declarations.
-                    └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/symbol-resolution.service.ts:203]
+                    └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/symbol-resolution.service.ts:203]
                        ↳ Expands an interface or abstract member to its implementations.
-                      └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:190]
+                      └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:190]
                          ↳ Finds the concrete declarations an interface member resolves to.
-                        └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:218]
-                          └─> ClassesService.readMemberDeclarations(…): Declaration[] [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:138]
+                        └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:218]
+                          └─> ClassesService.readMemberDeclarations(…): Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:138]
                              ↳ Reads one member's concrete declarations off a candidate class.
-                            └─> ClassesService.filter(…)(member: ts.PropertyDeclaration | ts.MethodDeclaration): boolean [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:152]
+                            └─> ClassesService.filter(…)(member: ts.PropertyDeclaration | ts.MethodDeclaration): boolean [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:152]
 ```
 
 **2. `BreadthCommand.run`** — depth ≥ 15 · decorated-method
@@ -69,26 +69,26 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Loads the configuration and traces the workspace, matching nothing yet.
       └─> CallidescopeService.locate(args: TraceArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:344]
          ↳ Collects and assembles the graph without the full analysis, for `depth` and `breadth`.
-        └─> GraphAssemblyService.assemble(args: AssembleGraphArguments): AssembledGraph [projects/ic-suite/callidescope/callidescope-graph/src/modules/graph/graph-assembly.service.ts:43]
+        └─> GraphAssemblyService.assemble(args: AssembleGraphArguments): AssembledGraph [projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/graph-assembly.service.ts:43]
            ↳ Builds the call graph and everything derived from it.
-          └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/edges.service.ts:243]
+          └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/edges.service.ts:243]
              ↳ Builds every edge in the graph, and records the calls it could not.
-            └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/edges.service.ts:58]
+            └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/edges.service.ts:58]
                ↳ Turns one call site into the edges and non-resolutions it produced.
-              └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/edges.service.ts:218]
+              └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/edges.service.ts:218]
                  ↳ Resolves one call site, choosing the right strategy for its shape.
-                └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/symbol-resolution.service.ts:253]
+                └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/symbol-resolution.service.ts:253]
                    ↳ Resolves a call expression to every declaration it can reach.
-                  └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/symbol-resolution.service.ts:154]
+                  └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/symbol-resolution.service.ts:154]
                      ↳ Resolves an already-identified callee symbol to its declarations.
-                    └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/symbol-resolution.service.ts:203]
+                    └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/symbol-resolution.service.ts:203]
                        ↳ Expands an interface or abstract member to its implementations.
-                      └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:190]
+                      └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:190]
                          ↳ Finds the concrete declarations an interface member resolves to.
-                        └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:218]
-                          └─> ClassesService.readMemberDeclarations(…): Declaration[] [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:138]
+                        └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:218]
+                          └─> ClassesService.readMemberDeclarations(…): Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:138]
                              ↳ Reads one member's concrete declarations off a candidate class.
-                            └─> ClassesService.filter(…)(member: ts.PropertyDeclaration | ts.MethodDeclaration): boolean [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:152]
+                            └─> ClassesService.filter(…)(member: ts.PropertyDeclaration | ts.MethodDeclaration): boolean [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:152]
 ```
 
 **3. `DepthCommand.run`** — depth ≥ 15 · decorated-method
@@ -102,26 +102,26 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Loads the configuration and traces the workspace, matching nothing yet.
       └─> CallidescopeService.locate(args: TraceArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:344]
          ↳ Collects and assembles the graph without the full analysis, for `depth` and `breadth`.
-        └─> GraphAssemblyService.assemble(args: AssembleGraphArguments): AssembledGraph [projects/ic-suite/callidescope/callidescope-graph/src/modules/graph/graph-assembly.service.ts:43]
+        └─> GraphAssemblyService.assemble(args: AssembleGraphArguments): AssembledGraph [projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/graph-assembly.service.ts:43]
            ↳ Builds the call graph and everything derived from it.
-          └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/edges.service.ts:243]
+          └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/edges.service.ts:243]
              ↳ Builds every edge in the graph, and records the calls it could not.
-            └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/edges.service.ts:58]
+            └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/edges.service.ts:58]
                ↳ Turns one call site into the edges and non-resolutions it produced.
-              └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/edges.service.ts:218]
+              └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/edges.service.ts:218]
                  ↳ Resolves one call site, choosing the right strategy for its shape.
-                └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/symbol-resolution.service.ts:253]
+                └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/symbol-resolution.service.ts:253]
                    ↳ Resolves a call expression to every declaration it can reach.
-                  └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/symbol-resolution.service.ts:154]
+                  └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/symbol-resolution.service.ts:154]
                      ↳ Resolves an already-identified callee symbol to its declarations.
-                    └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-graph/src/modules/edges/symbol-resolution.service.ts:203]
+                    └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-trace/src/modules/edges/symbol-resolution.service.ts:203]
                        ↳ Expands an interface or abstract member to its implementations.
-                      └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:190]
+                      └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:190]
                          ↳ Finds the concrete declarations an interface member resolves to.
-                        └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:218]
-                          └─> ClassesService.readMemberDeclarations(…): Declaration[] [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:138]
+                        └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:218]
+                          └─> ClassesService.readMemberDeclarations(…): Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:138]
                              ↳ Reads one member's concrete declarations off a candidate class.
-                            └─> ClassesService.filter(…)(member: ts.PropertyDeclaration | ts.MethodDeclaration): boolean [projects/ic-suite/callidescope/callidescope-graph/src/modules/classes/classes.service.ts:152]
+                            └─> ClassesService.filter(…)(member: ts.PropertyDeclaration | ts.MethodDeclaration): boolean [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:152]
 ```
 
 <details>
@@ -136,13 +136,13 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Resolves every project's limits, workspace default first.
     └─> LimitsService.discoverProjects(…): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:48]
        ↳ Finds the workspace's projects, using the run's filter rather than any project's.
-      └─> WorkspaceService.discoverProjects(args: DiscoverProjectsArguments): WorkspaceProject[] [projects/ic-suite/callidescope/callidescope-graph/src/modules/workspace/workspace.service.ts:152]
+      └─> WorkspaceService.discoverProjects(args: DiscoverProjectsArguments): WorkspaceProject[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/workspace/workspace.service.ts:152]
          ↳ Resolves the project directories a run will trace.
-        └─> WorkspaceService.findAllProjectDirectories(args: { projectTsconfigPath: string; workspaceRoot: string; }): string[] [projects/ic-suite/callidescope/callidescope-graph/src/modules/workspace/workspace.service.ts:43]
+        └─> WorkspaceService.findAllProjectDirectories(args: { projectTsconfigPath: string; workspaceRoot: string; }): string[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/workspace/workspace.service.ts:43]
            ↳ Walks the whole workspace for every directory holding a file at `projectTsconfigPath`.
-          └─> WorkspaceService.findProjectDirectories(…): void [projects/ic-suite/callidescope/callidescope-graph/src/modules/workspace/workspace.service.ts:64]
+          └─> WorkspaceService.findProjectDirectories(…): void [projects/ic-suite/callidescope/callidescope-trace/src/modules/workspace/workspace.service.ts:64]
              ↳ Walks a directory recursively, collecting every subdirectory holding a file at `projectTsconfigPath`, including nested…
-            └─> WorkspaceService.toWorkspaceRelative(args: { absolutePath: string; workspaceRoot: string; }): string [projects/ic-suite/callidescope/callidescope-graph/src/modules/workspace/workspace.service.ts:250]
+            └─> WorkspaceService.toWorkspaceRelative(args: { absolutePath: string; workspaceRoot: string; }): string [projects/ic-suite/callidescope/callidescope-trace/src/modules/workspace/workspace.service.ts:250]
                ↳ Rewrites an absolute path as workspace-relative with POSIX separators.
 ```
 

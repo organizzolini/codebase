@@ -14,7 +14,7 @@ import type {
   DepthMeasurement,
   DiscoveredCallable,
   EntryPointCollection,
-} from "@callidescope/graph";
+} from "@callidescope/trace";
 
 /** Arguments for scoping a run's findings to each project that produced them. */
 export interface BuildProjectReportsArguments {

@@ -242,7 +242,7 @@ them are gone from the tool entirely: callidescope judges depth and breadth only
 **The implementation-candidate cap is a constant, not a configuration field.**
 It decides where structural interface resolution stops guessing, which is a
 property of the resolution rather than a number any run judges by, so it lives
-in `@callidescope/graph` and is not written anywhere in `callidescope.config.ts`.
+in `@callidescope/trace` and is not written anywhere in `callidescope.config.ts`.
 
 ### `entryPoints`
 

@@ -31,7 +31,7 @@ describe("the packed callidescope command", () => {
       "@callidescope/cli",
       "@callidescope/configuration",
       "@callidescope/core",
-      "@callidescope/graph",
+      "@callidescope/trace",
       "@callidescope/output",
     ],
     workspaceRoot: WORKSPACE_ROOT,

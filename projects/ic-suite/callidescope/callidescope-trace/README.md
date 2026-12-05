@@ -1,6 +1,6 @@
-# 🔬 Callidescope Graph
+# 🔬 Callidescope Trace
 
-[![npm](https://img.shields.io/npm/v/@callidescope/graph?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/graph)
+[![npm](https://img.shields.io/npm/v/@callidescope/trace?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/trace)
 
 **Builds the call graph from traced TypeScript source and measures its depth and breadth.**
 
@@ -11,7 +11,7 @@ and `@codebase/observability`, and nothing here reaches into
 [`@callidescope/output`](../callidescope-output/README.md).
 
 ```bash
-npm install --save-dev @callidescope/graph
+npm install --save-dev @callidescope/trace
 ```
 
 ## What This Package Owns
@@ -29,7 +29,7 @@ npm install --save-dev @callidescope/graph
 ## Test
 
 ```bash
-nx run callidescope-graph:vitest
+nx run callidescope-trace:vitest
 ```
 
 ## 👔 Conformetry

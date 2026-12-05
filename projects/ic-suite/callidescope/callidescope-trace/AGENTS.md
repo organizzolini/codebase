@@ -1,4 +1,4 @@
-# callidescope-graph
+# callidescope-trace
 
 TypeScript AST call-graph builder and call-stack depth and breadth traversal engine for Callidescope. It depends on `@callidescope/configuration`, `@callidescope/core`.
 

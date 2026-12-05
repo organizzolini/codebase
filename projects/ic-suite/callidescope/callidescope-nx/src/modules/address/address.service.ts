@@ -1,7 +1,7 @@
 import { AddressLookupService } from "@callidescope/cli";
 import { DEFAULT_OUTPUT_FORMAT } from "@callidescope/configuration";
-import { AddressDepthService, BreadthService } from "@callidescope/graph";
 import { AddressReportService } from "@callidescope/output";
+import { AddressDepthService, BreadthService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import type { LookupArguments, LookupResult } from "./address.types";

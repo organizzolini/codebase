@@ -10,22 +10,22 @@ graph LR
   callidescope_cli["callidescope-cli"]
   callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
-  callidescope_graph["callidescope-graph"]
+  callidescope_trace["callidescope-trace"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
-  callidescope_cli --> callidescope_graph
-  callidescope_graph --> callidescope_configuration
-  callidescope_graph --> callidescope_core
-  callidescope_graph --> configuration
-  callidescope_graph --> observability
-  callidescope_graph --> testing
-  callidescope_nx --> callidescope_graph
-  callidescope_output --> callidescope_graph
+  callidescope_cli --> callidescope_trace
+  callidescope_trace --> callidescope_configuration
+  callidescope_trace --> callidescope_core
+  callidescope_trace --> configuration
+  callidescope_trace --> observability
+  callidescope_trace --> testing
+  callidescope_nx --> callidescope_trace
+  callidescope_output --> callidescope_trace
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
-  class callidescope_graph subject
+  class callidescope_trace subject
 ```
 <!-- codependix:end name="codependix-nx-projects" -->
 

@@ -4,9 +4,9 @@ import {
   flagResolutionError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/configuration";
-import { BreadthService, ProgramConfigurationError } from "@callidescope/graph";
-import { buildDiscoveredCallable } from "@callidescope/graph/testing";
 import { AddressReportService } from "@callidescope/output";
+import { BreadthService, ProgramConfigurationError } from "@callidescope/trace";
+import { buildDiscoveredCallable } from "@callidescope/trace/testing";
 import { createMock } from "@golevelup/ts-vitest";
 import {
   afterEach,

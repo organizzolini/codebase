@@ -2,11 +2,11 @@ import { existsSync } from "node:fs";
 
 import { CallidescopeService } from "@callidescope/cli";
 import { ConfigurationService } from "@callidescope/configuration";
-import { FileFilterService } from "@callidescope/graph";
 import {
   MarkdownReportService,
   ProjectReportsService,
 } from "@callidescope/output";
+import { FileFilterService } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 

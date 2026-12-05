@@ -10,11 +10,11 @@ import {
   ProgramService,
   SymbolResolutionService,
   WorkspaceService,
-} from "@callidescope/graph";
+} from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import ts from "typescript";
 
-import type { ProjectProgram } from "@callidescope/graph";
+import type { ProjectProgram } from "@callidescope/trace";
 import type { LoggerService } from "@codebase/observability";
 
 /** Root every in-memory fixture file is written under. */

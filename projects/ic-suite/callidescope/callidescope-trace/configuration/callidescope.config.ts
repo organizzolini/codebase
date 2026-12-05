@@ -1,7 +1,7 @@
 import { projectDefaults } from "../../../../../configuration/ic-suite/callidescope.config.js";
 
 /**
- * What callidescope-graph is held to, measured rather than assumed.
+ * What callidescope-trace is held to, measured rather than assumed.
  *
  * Eleven frames to build a call graph and measure it. Nine is
  * `CallablesService.describe`, which reads every part of a declaration to name

@@ -9,7 +9,7 @@ import { ReportService } from "../report/report.service";
 
 import { AddressReportService } from "./address-report.service";
 
-import type { CallAddressTreeResult } from "@callidescope/graph";
+import type { CallAddressTreeResult } from "@callidescope/trace";
 
 describe(AddressReportService, () => {
   let service: AddressReportService;

@@ -4,11 +4,11 @@ import {
   flagResolutionError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/configuration";
+import { AddressReportService } from "@callidescope/output";
 import {
   AddressDepthService,
   ProgramConfigurationError,
-} from "@callidescope/graph";
-import { AddressReportService } from "@callidescope/output";
+} from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import {
   afterEach,

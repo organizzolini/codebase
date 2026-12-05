@@ -10,7 +10,7 @@ graph LR
   callidescope_cli["callidescope-cli"]
   callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
-  callidescope_graph["callidescope-graph"]
+  callidescope_trace["callidescope-trace"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
   configuration["configuration"]
@@ -20,7 +20,7 @@ graph LR
   callidescope_nx --> callidescope_output
   callidescope_output --> callidescope_configuration
   callidescope_output --> callidescope_core
-  callidescope_output --> callidescope_graph
+  callidescope_output --> callidescope_trace
   callidescope_output --> configuration
   callidescope_output --> observability
   callidescope_output --> testing
