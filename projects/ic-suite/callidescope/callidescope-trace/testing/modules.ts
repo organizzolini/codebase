@@ -5,6 +5,7 @@ import { EdgesModule } from "../src/modules/edges/edges.module";
 import { EntriesModule } from "../src/modules/entries/entries.module";
 import { GraphModule } from "../src/modules/graph/graph.module";
 import { ProgramModule } from "../src/modules/program/program.module";
+import { RenderMeasurementModule } from "../src/modules/render-measurement/render-measurement.module";
 import { RenderSitesModule } from "../src/modules/render-sites/render-sites.module";
 import { SignaturesModule } from "../src/modules/signatures/signatures.module";
 import { TagsModule } from "../src/modules/tags/tags.module";
@@ -19,6 +20,7 @@ export const ANALYSIS_MODULES = [
   GraphModule,
   ClassesModule,
   ProgramModule,
+  RenderMeasurementModule,
   RenderSitesModule,
   SignaturesModule,
   TagsModule,
