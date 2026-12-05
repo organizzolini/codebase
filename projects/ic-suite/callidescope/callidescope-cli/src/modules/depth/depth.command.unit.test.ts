@@ -55,6 +55,14 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     limits: {
       maximumDepth: 6,
     },
+    render: {
+      limits: {
+        maximumComponentBreadth: undefined,
+        maximumComponentDepth: undefined,
+        maximumDomBreadth: undefined,
+        maximumDomDepth: undefined,
+      },
+    },
     write: {
       json: undefined,
       markdown: undefined,

@@ -17,6 +17,7 @@ export interface CallidescopeConfiguration {
   projectConfigurationPath?: string | undefined;
   /** Where each traced project keeps its TypeScript configuration, relative to the project root. Required of a workspace configuration, with no default and no search. */
   projectTsconfigPath?: string | undefined;
+  render?: CallidescopeRenderConfiguration | undefined;
   write?: CallidescopeWriteConfiguration | undefined;
 }
 
@@ -44,6 +45,7 @@ export interface CallidescopeJsonOutputConfiguration {
 export interface CallidescopeLimitOverrides {
   maximumBreadth?: number | undefined;
   maximumDepth?: number | undefined;
+  render?: CallidescopeRenderLimits | undefined;
 }
 
 /** Per-project stack depth and callable breadth limits. */
@@ -71,12 +73,13 @@ export interface CallidescopeMarkdownOutputConfiguration {
 /** How a run renders what it found. */
 export type CallidescopeOutputFormat = "json" | "markdown" | "mermaid";
 
-/** A project's own `callidescope.config.ts`, every member required. */
+/** A project's own configuration. Only render settings are optional. */
 export interface CallidescopeProjectConfiguration {
   entryPoints: CallidescopeProjectEntryPoints;
   /** Globs matched against paths relative to this project's own root. */
   exclude: string[];
   limits: CallidescopeProjectLimits;
+  render?: CallidescopeRenderConfiguration | undefined;
   write: CallidescopeProjectWriteConfiguration;
 }
 
@@ -99,6 +102,19 @@ export interface CallidescopeProjectLimits {
 export interface CallidescopeProjectWriteConfiguration {
   markdown: CallidescopeMarkdownOutputConfiguration | undefined;
   mermaid: CallidescopeMarkdownOutputConfiguration | undefined;
+}
+
+/** Limits for component and DOM trees rendered by React components. */
+export interface CallidescopeRenderConfiguration {
+  limits?: CallidescopeRenderLimits | undefined;
+}
+
+/** Four independent render thresholds; omission leaves the metric ungated. */
+export interface CallidescopeRenderLimits {
+  maximumComponentBreadth?: number | undefined;
+  maximumComponentDepth?: number | undefined;
+  maximumDomBreadth?: number | undefined;
+  maximumDomDepth?: number | undefined;
 }
 
 /** Where a run writes its findings. */
@@ -168,6 +184,8 @@ export interface ProjectLimits {
   maximumDepth: number;
   /** The file both numbers were written in. Absent when `maximumDepth` was only defaulted, so no file is named for it. */
   path: string | undefined;
+  /** Render limits after workspace defaults and project overrides are applied. */
+  render?: ResolvedCallidescopeRenderLimits | undefined;
 }
 
 /** Limits judging each traced project and the workspace file. */
@@ -205,6 +223,7 @@ export interface ResolvedCallidescopeConfiguration {
   projectConfigurationPath?: string | undefined;
   /** Where each traced project keeps its TypeScript configuration, as authored. No default, so `undefined` is refused when projects are discovered. */
   projectTsconfigPath?: string | undefined;
+  render: ResolvedCallidescopeRenderConfiguration;
   write: ResolvedCallidescopeWriteConfiguration;
 }
 
@@ -240,6 +259,19 @@ export interface ResolvedCallidescopeMarkdownOutputConfiguration {
   render: RenderMarkdownOutput | undefined;
   startMarker: string;
   writeBlock: undefined | WriteMarkdownOutput;
+}
+
+/** Render limits with every unset metric made explicit. */
+export interface ResolvedCallidescopeRenderConfiguration {
+  limits: ResolvedCallidescopeRenderLimits;
+}
+
+/** Four independent render thresholds; an unset metric gates nothing. */
+export interface ResolvedCallidescopeRenderLimits {
+  maximumComponentBreadth: number | undefined;
+  maximumComponentDepth: number | undefined;
+  maximumDomBreadth: number | undefined;
+  maximumDomDepth: number | undefined;
 }
 
 /** Output destinations, with defaults applied. Unset means nothing is written. */

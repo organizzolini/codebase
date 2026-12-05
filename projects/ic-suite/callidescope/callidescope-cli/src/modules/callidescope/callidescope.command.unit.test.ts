@@ -73,6 +73,14 @@ function buildConfiguration(
     limits: {
       maximumDepth: 6,
     },
+    render: {
+      limits: {
+        maximumComponentBreadth: undefined,
+        maximumComponentDepth: undefined,
+        maximumDomBreadth: undefined,
+        maximumDomDepth: undefined,
+      },
+    },
     write: {
       json: undefined,
       markdown: undefined,
@@ -1020,7 +1028,7 @@ describe(CallidescopeCommand, () => {
       undefined,
       {
         reason:
-          "broken sets write.json, which only the workspace configuration may set. A project configuration may set entryPoints, exclude, limits, write.markdown, and write.mermaid.",
+          "broken sets write.json, which only the workspace configuration may set. A project configuration may set entryPoints, exclude, limits, render.limits, write.markdown, and write.mermaid.",
       },
     );
   });

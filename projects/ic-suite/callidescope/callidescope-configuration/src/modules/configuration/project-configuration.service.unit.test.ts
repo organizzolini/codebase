@@ -691,7 +691,7 @@ describe(ProjectConfigurationService, () => {
     ).rejects.toThrow(
       "packages/broken sets write.json, which only the workspace " +
         "configuration may set. A project configuration may set entryPoints, " +
-        "exclude, limits, write.markdown, and write.mermaid.",
+        "exclude, limits, render.limits, write.markdown, and write.mermaid.",
     );
   });
 
@@ -811,6 +811,12 @@ describe(ProjectConfigurationService, () => {
         "gated",
         CONFIGURATION_FILE_NAME,
       ),
+      render: {
+        maximumComponentBreadth: undefined,
+        maximumComponentDepth: undefined,
+        maximumDomBreadth: undefined,
+        maximumDomDepth: undefined,
+      },
     });
   });
 
@@ -864,6 +870,12 @@ describe(ProjectConfigurationService, () => {
         "gated",
         CONFIGURATION_FILE_NAME,
       ),
+      render: {
+        maximumComponentBreadth: undefined,
+        maximumComponentDepth: undefined,
+        maximumDomBreadth: undefined,
+        maximumDomDepth: undefined,
+      },
     });
   });
 
@@ -883,6 +895,43 @@ describe(ProjectConfigurationService, () => {
     });
 
     expect(limits.byProject.get("packages/deep")?.maximumDepth).toBe(12);
+  });
+
+  it("overrides a workspace render limit only for the project that declares it", async () => {
+    const workspaceRoot = writeWorkspace({
+      ".": {
+        render: {
+          limits: {
+            maximumComponentDepth: 6,
+            maximumDomBreadth: 9,
+          },
+        },
+      },
+      "packages/inherited": completeConfiguration(),
+      "packages/override": completeConfiguration({
+        render: { limits: { maximumComponentDepth: 4 } },
+      }),
+    });
+
+    const limits = await resolveWrittenLimits({
+      configurationService,
+      projects: ["packages/override", "packages/inherited"],
+      service,
+      workspaceRoot,
+    });
+
+    expect(limits.byProject.get("packages/override")?.render).toStrictEqual({
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: 4,
+      maximumDomBreadth: 9,
+      maximumDomDepth: undefined,
+    });
+    expect(limits.byProject.get("packages/inherited")?.render).toStrictEqual({
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: 6,
+      maximumDomBreadth: 9,
+      maximumDomDepth: undefined,
+    });
   });
 
   it("never lets a project take the workspace's breadth limit", async () => {
@@ -926,6 +975,12 @@ describe(ProjectConfigurationService, () => {
       maximumBreadth: undefined,
       maximumDepth: 17,
       path: path.join(workspaceRoot, CONFIGURATION_FILE_NAME),
+      render: {
+        maximumComponentBreadth: undefined,
+        maximumComponentDepth: undefined,
+        maximumDomBreadth: undefined,
+        maximumDomDepth: undefined,
+      },
     });
   });
 
@@ -948,6 +1003,12 @@ describe(ProjectConfigurationService, () => {
       maximumBreadth: undefined,
       maximumDepth: DEFAULT_MAXIMUM_DEPTH,
       path: undefined,
+      render: {
+        maximumComponentBreadth: undefined,
+        maximumComponentDepth: undefined,
+        maximumDomBreadth: undefined,
+        maximumDomDepth: undefined,
+      },
     });
   });
 

@@ -96,6 +96,67 @@ describe(ConfigurationFileService, () => {
     expect(configuration.limits.maximumBreadth).toBe(5);
   });
 
+  it("resolves all authored render limits", () => {
+    const configuration = service.resolveConfiguration({
+      render: {
+        limits: {
+          maximumComponentBreadth: 8,
+          maximumComponentDepth: 5,
+          maximumDomBreadth: 12,
+          maximumDomDepth: 7,
+        },
+      },
+    });
+
+    expect(configuration.render.limits).toStrictEqual({
+      maximumComponentBreadth: 8,
+      maximumComponentDepth: 5,
+      maximumDomBreadth: 12,
+      maximumDomDepth: 7,
+    });
+  });
+
+  it("leaves every render limit unset without a default", () => {
+    const configuration = service.resolveConfiguration({});
+
+    expect(configuration.render.limits).toStrictEqual({
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
+    });
+  });
+
+  it("rejects a negative render limit", async () => {
+    const configurationPath = await writeConfiguration({
+      render: { limits: { maximumComponentDepth: -1 } },
+    });
+
+    await expect(
+      service.loadConfiguration({ configurationPath }),
+    ).rejects.toThrow(ZodError);
+  });
+
+  it("rejects a non-integer render limit", async () => {
+    const configurationPath = await writeConfiguration({
+      render: { limits: { maximumDomDepth: 1.5 } },
+    });
+
+    await expect(
+      service.loadConfiguration({ configurationPath }),
+    ).rejects.toThrow(ZodError);
+  });
+
+  it("rejects an unknown render limit", async () => {
+    const configurationPath = await writeConfiguration({
+      render: { limits: { maximumUnknownDepth: 4 } },
+    });
+
+    await expect(
+      service.loadConfiguration({ configurationPath }),
+    ).rejects.toThrow(ZodError);
+  });
+
   it("rejects a breadth limit that is not a positive integer", async () => {
     const configurationPath = await writeConfiguration({
       limits: { maximumBreadth: 0 },

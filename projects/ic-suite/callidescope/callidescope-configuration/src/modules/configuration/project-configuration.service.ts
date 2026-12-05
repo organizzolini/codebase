@@ -21,6 +21,7 @@ import type {
   LoadProjectConfigurationsArguments,
   ProjectLimits,
   ProjectLimitsLookup,
+  ResolvedCallidescopeRenderLimits,
   ResolveProjectLimitsArguments,
 } from "./configuration.types";
 
@@ -78,12 +79,11 @@ export class ProjectConfigurationService {
     });
   }
 
-  /**
-   * Reads a project's own declared limits, with overrides applied. Both numbers come from that one file.
-   */
+  /** Resolves a project's stack limits and render limits against workspace defaults. */
   private buildProjectLimits(args: {
     overrides: CallidescopeLimitOverrides | undefined;
     projectConfiguration: LoadedProjectConfiguration;
+    workspaceRenderLimits: ResolvedCallidescopeRenderLimits;
   }): ProjectLimits {
     const { limits } = args.projectConfiguration.configuration;
 
@@ -98,6 +98,44 @@ export class ProjectConfigurationService {
           override: args.overrides?.maximumDepth,
         }) ?? limits.maximumDepth,
       path: args.projectConfiguration.path,
+      render: this.buildRenderLimits({
+        declared: args.projectConfiguration.configuration.render.limits,
+        overrides: args.overrides?.render,
+        workspace: args.workspaceRenderLimits,
+      }),
+    };
+  }
+
+  /**
+   * Resolves each render metric independently: project declarations override
+   * workspace defaults, and flags override a configured value only.
+   */
+  private buildRenderLimits(args: {
+    declared: ResolvedCallidescopeRenderLimits;
+    overrides: CallidescopeLimitOverrides["render"];
+    workspace: ResolvedCallidescopeRenderLimits;
+  }): ResolvedCallidescopeRenderLimits {
+    return {
+      maximumComponentBreadth: this.overrideLimit({
+        declared: args.declared.maximumComponentBreadth,
+        fallback: args.workspace.maximumComponentBreadth,
+        override: args.overrides?.maximumComponentBreadth,
+      }),
+      maximumComponentDepth: this.overrideLimit({
+        declared: args.declared.maximumComponentDepth,
+        fallback: args.workspace.maximumComponentDepth,
+        override: args.overrides?.maximumComponentDepth,
+      }),
+      maximumDomBreadth: this.overrideLimit({
+        declared: args.declared.maximumDomBreadth,
+        fallback: args.workspace.maximumDomBreadth,
+        override: args.overrides?.maximumDomBreadth,
+      }),
+      maximumDomDepth: this.overrideLimit({
+        declared: args.declared.maximumDomDepth,
+        fallback: args.workspace.maximumDomDepth,
+        override: args.overrides?.maximumDomDepth,
+      }),
     };
   }
 
@@ -106,7 +144,7 @@ export class ProjectConfigurationService {
    */
   private buildWorkspaceLimits(
     args: ResolveProjectLimitsArguments,
-  ): ProjectLimits {
+  ): ProjectLimits & { render: ResolvedCallidescopeRenderLimits } {
     // Already overridden: the run's own configuration is what the flags were
     // resolved against, so re-applying them here would be the second answer to
     // a number this service exists to give one answer to.
@@ -115,12 +153,18 @@ export class ProjectConfigurationService {
     const authored = args.workspaceAuthoredLimits;
     const wroteALimit =
       authored?.maximumBreadth !== undefined ||
-      authored?.maximumDepth !== undefined;
+      authored?.maximumDepth !== undefined ||
+      this.hasRenderLimits(args.workspaceConfiguration.render.limits);
 
     return {
       maximumBreadth,
       maximumDepth,
       path: wroteALimit ? args.workspaceConfigurationPath : undefined,
+      render: this.buildRenderLimits({
+        declared: args.workspaceConfiguration.render.limits,
+        overrides: args.limitOverrides?.render,
+        workspace: args.workspaceConfiguration.render.limits,
+      }),
     };
   }
 
@@ -218,6 +262,16 @@ export class ProjectConfigurationService {
     return undefined;
   }
 
+  /** Whether any resolved render metric has a configured limit. */
+  private hasRenderLimits(limits: ResolvedCallidescopeRenderLimits): boolean {
+    return (
+      limits.maximumComponentBreadth !== undefined ||
+      limits.maximumComponentDepth !== undefined ||
+      limits.maximumDomBreadth !== undefined ||
+      limits.maximumDomDepth !== undefined
+    );
+  }
+
   /**
    * Reads one project's configuration file. Rethrows any failure naming the project, since a bare parse error does not say which to fix.
    */
@@ -254,11 +308,12 @@ export class ProjectConfigurationService {
    */
   private overrideLimit(args: {
     declared: number | undefined;
+    fallback?: number | undefined;
     override: number | undefined;
   }): number | undefined {
-    return args.declared === undefined
-      ? undefined
-      : (args.override ?? args.declared);
+    const declared = args.declared ?? args.fallback;
+
+    return declared === undefined ? undefined : (args.override ?? declared);
   }
 
   /** The name of a whole field a project may not set, or nothing when it may. */
@@ -334,6 +389,7 @@ export class ProjectConfigurationService {
         this.buildProjectLimits({
           overrides: args.limitOverrides,
           projectConfiguration,
+          workspaceRenderLimits: workspace.render,
         }),
       ]),
     );

@@ -59,9 +59,9 @@ see [Project Configuration](#project-configuration).
 
 ## Limits
 
-There are two, both per project, both gated. A limit the schema does not name is
-refused rather than ignored, so a number nothing reads cannot sit in a file
-looking as though it were in force.
+Call-stack limits are per project; render limits are optional per metric. A
+limit the schema does not name is refused rather than ignored, so a number
+nothing reads cannot sit in a file looking as though it were in force.
 
 | Limit            | Default  | Meaning                                             |
 | ---------------- | -------- | --------------------------------------------------- |
@@ -73,6 +73,18 @@ gated has to declare its own measured number, since a workspace-wide guess
 would either gate nothing or fail on the first callable that happens to be
 widest. Every traced project now does: see
 [Project Configuration](#project-configuration).
+
+Render limits live under `render.limits` and have no defaults. A workspace
+limit applies to projects that leave that metric unset; a project's own value
+overrides it for that project only. With neither value set, that metric is not
+gated.
+
+| Render limit | Default | Meaning |
+| --- | --- | --- |
+| `maximumComponentDepth` | **none** | Component layers in a rendered tree |
+| `maximumComponentBreadth` | **none** | Components rendered as direct siblings |
+| `maximumDomDepth` | **none** | DOM element layers in a rendered tree |
+| `maximumDomBreadth` | **none** | DOM elements rendered as direct siblings |
 
 The **implementation-candidate cap** is deliberately not here. It decides where
 structural interface resolution stops guessing rather than what a run judges, so
@@ -282,14 +294,14 @@ project's root, the directory holding the tsconfig (at `projectTsconfigPath`) th
 makes it a project. That one path is read for every project, with no search and no upward
 walk, and may use any of the supported extensions.
 
-**Every traced project has one, and every one of them is complete.** A traced
+**Every traced project has one, and every required field is present.** A traced
 project with no file at all is refused by name, and so is a file that leaves a
-field out. A project's file is meant to be readable as the whole statement of
-how that project is traced and judged, which a shape with optional fields
-cannot be: an absent field and a field set to the value it would have defaulted
-to look identical in a diff, and only one of them was a decision. Completeness
-costs one line rather than twenty, because a project spreads the workspace's
-`projectDefaults` and overrides what it means to — see
+required field out. The optional `render.limits` is deliberate: each omitted
+metric inherits the workspace value, if any, and otherwise remains ungated.
+The other fields keep the project file readable as the whole statement of how
+that project is traced and judged. Completeness costs one line rather than
+twenty, because a project spreads the workspace's `projectDefaults` and
+overrides what it means to — see
 [Spread the defaults, then override](#spread-the-defaults-then-override).
 
 One file, one role per run: the file a run was pointed at is never also read as
@@ -304,6 +316,7 @@ workspace-only fields it legitimately sets.
 | `entryPoints`           | Which of that project's callables root a stack, `addresses` included |
 | `limits.maximumDepth`   | The depth every stack rooted in that project is judged against       |
 | `limits.maximumBreadth` | The breadth every callable that project declares is judged against   |
+| `render.limits`         | Per-metric render thresholds; set values override workspace defaults |
 | `exclude`               | Globs naming that project's own files to leave untraced              |
 | `write.markdown`        | Where that project's own published section goes                      |
 | `write.mermaid`         | Where that project's own diagram goes, when it wants one             |

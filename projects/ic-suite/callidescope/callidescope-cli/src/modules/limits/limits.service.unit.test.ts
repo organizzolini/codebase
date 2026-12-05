@@ -81,6 +81,14 @@ function buildConfiguration(
     },
     projectConfigurationPath: "callidescope.config.ts",
     projectTsconfigPath: "tsconfig.json",
+    render: {
+      limits: {
+        maximumComponentBreadth: undefined,
+        maximumComponentDepth: undefined,
+        maximumDomBreadth: undefined,
+        maximumDomDepth: undefined,
+      },
+    },
     write: {
       json: undefined,
       markdown: undefined,

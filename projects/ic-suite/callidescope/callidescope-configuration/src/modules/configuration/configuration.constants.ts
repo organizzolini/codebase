@@ -8,6 +8,7 @@ import type {
   CallidescopeProjectEntryPoints,
   CallidescopeProjectLimits,
   CallidescopeProjectWriteConfiguration,
+  CallidescopeRenderConfiguration,
   CallidescopeWriteConfiguration,
   ProjectFieldPermission,
   RenderMarkdownOutput,
@@ -116,6 +117,7 @@ export const PROJECT_CONFIGURATION_FIELD_PERMISSIONS = {
   limits: "permitted",
   projectConfigurationPath: "forbidden",
   projectTsconfigPath: "forbidden",
+  render: { limits: "permitted" },
   write: {
     json: "forbidden",
     markdown: "permitted",
@@ -124,6 +126,7 @@ export const PROJECT_CONFIGURATION_FIELD_PERMISSIONS = {
 } as const satisfies Record<
   keyof CallidescopeConfiguration,
   | ProjectFieldPermission
+  | Record<keyof CallidescopeRenderConfiguration, ProjectFieldPermission>
   | Record<keyof CallidescopeWriteConfiguration, ProjectFieldPermission>
 >;
 
@@ -159,7 +162,10 @@ export const PROJECT_CONFIGURATION_REQUIRED_FIELDS = {
   limits: ["maximumBreadth", "maximumDepth"],
   write: ["markdown", "mermaid"],
 } as const satisfies Record<
-  keyof CallidescopeProjectConfiguration,
+  keyof Pick<
+    CallidescopeProjectConfiguration,
+    "entryPoints" | "exclude" | "limits" | "write"
+  >,
   readonly string[]
 > & {
   entryPoints: readonly (keyof CallidescopeProjectEntryPoints)[];
@@ -187,6 +193,21 @@ const limitsSchema = z
   .strictObject({
     maximumBreadth: z.number().int().positive().optional(),
     maximumDepth: z.number().int().positive().optional(),
+  })
+  .optional();
+
+const renderLimitsSchema = z
+  .strictObject({
+    maximumComponentBreadth: z.number().int().positive().optional(),
+    maximumComponentDepth: z.number().int().positive().optional(),
+    maximumDomBreadth: z.number().int().positive().optional(),
+    maximumDomDepth: z.number().int().positive().optional(),
+  })
+  .optional();
+
+const renderSchema = z
+  .strictObject({
+    limits: renderLimitsSchema,
   })
   .optional();
 
@@ -237,6 +258,7 @@ export const callidescopeConfigurationSchema = z.strictObject({
   /** Renamed to `excludeCallees`. */
   ignoreCallees: z.never().optional(),
   limits: limitsSchema,
+  render: renderSchema,
   /** Renamed to `write`. */
   output: z.never().optional(),
   projectConfigurationPath: z.string().min(1).optional(),

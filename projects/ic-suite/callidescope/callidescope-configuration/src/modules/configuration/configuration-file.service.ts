@@ -27,6 +27,7 @@ import type {
   CallidescopeEntryPoints,
   CallidescopeLimits,
   CallidescopeMarkdownOutputConfiguration,
+  CallidescopeRenderConfiguration,
   CallidescopeWriteConfiguration,
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
@@ -35,6 +36,7 @@ import type {
   ResolvedCallidescopeJsonOutputConfiguration,
   ResolvedCallidescopeLimits,
   ResolvedCallidescopeMarkdownOutputConfiguration,
+  ResolvedCallidescopeRenderConfiguration,
 } from "./configuration.types";
 
 /**
@@ -176,6 +178,22 @@ export class ConfigurationFileService {
     };
   }
 
+  /** Keeps render metrics optional: an unset metric does not gate anything. */
+  private resolveRender(
+    render: CallidescopeRenderConfiguration | undefined,
+  ): ResolvedCallidescopeRenderConfiguration {
+    const limits = render?.limits;
+
+    return {
+      limits: {
+        maximumComponentBreadth: limits?.maximumComponentBreadth,
+        maximumComponentDepth: limits?.maximumComponentDepth,
+        maximumDomBreadth: limits?.maximumDomBreadth,
+        maximumDomDepth: limits?.maximumDomDepth,
+      },
+    };
+  }
+
   // 🌎 Public Methods
 
   /** Whether a file exists at exactly this path. Nothing is searched for. */
@@ -238,6 +256,7 @@ export class ConfigurationFileService {
       limits: this.resolveLimits(configuration.limits),
       projectConfigurationPath: configuration.projectConfigurationPath,
       projectTsconfigPath: configuration.projectTsconfigPath,
+      render: this.resolveRender(configuration.render),
       write: {
         json: this.resolveJsonOutput(configuration.write),
         markdown: this.resolveMarkdownDestination(
