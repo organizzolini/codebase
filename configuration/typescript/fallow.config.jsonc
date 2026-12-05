@@ -186,7 +186,7 @@
     // SWC runtime helpers, required by @swc-node/register for compiled TS.
     "@swc/helpers",
     // Invoked by the Nx target named after it rather than imported.
-    "license-checker",
+    "license-checker-rseidelsohn",
     // Invoked by the documentation project's refresh-documentation command rather than imported.
     "openwiki",
     // Started by the `@nx/js:verdaccio` executor behind the root
