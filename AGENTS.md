@@ -43,10 +43,9 @@ Gemini 3.8 Flash, Microsoft MAI-Code-1.1-Flash or MAI Code 2 Flash) — escalati
 an implementation subagent to a Sonnet/Terra-level model only when really
 necessary (complex multi-file integration, non-trivial architectural judgment,
 or fix-loop escalation). These tier names are shorthand, not provider
-requirements or exact equivalences; model names and availability change, so
-check the current model picker. For current Copilot availability and task
-recommendations, see its [supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models)
-and [model comparison](https://docs.github.com/en/copilot/reference/ai-models/model-comparison).
+requirements or exact equivalences; model names and availability vary by
+provider, client, and plan, so check your current model picker and provider
+catalogs.
 Opus/Sol-level models are reserved for human-selected main sessions; never
 spawn a subagent on the highest-reasoning tier or higher, regardless of
 provider, and always pass the subagent model explicitly so it does not inherit a
