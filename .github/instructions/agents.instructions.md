@@ -25,7 +25,7 @@ Every agent file must include YAML frontmatter with the following fields:
 description: "Brief description of the agent purpose and capabilities"
 name: "Agent Display Name"
 tools: ["read", "edit", "search"]
-model: "<model-name-from-your-available-model-picker>"
+model: "Claude Sonnet 4.5"
 target: "vscode"
 infer: true
 ---
@@ -57,9 +57,9 @@ infer: true
 
 - Specifies which AI model the agent should use
 - Supported in VS Code, JetBrains IDEs, Eclipse, and Xcode
-- Choose an exact model name supported by the current client; see the repository's [cross-provider model examples](../../AGENTS.md#model-tier-examples) for representative Claude, OpenAI, Google Gemini, and Microsoft MAI choices.
+- Example: `'Claude Sonnet 4.5'`, `'Claude Haiku 4.5'`, `'Claude Opus 4.6'`, or OpenAI `'Sol'`, `'Terra'`, `'Luna'` equivalents
 - Match the model tier to the agent's role:
-  - **Planning agents (main session)**: Use an **Opus/Sol-level** model for clarifying requirements, authoring specs, and decomposing tickets (selectable only by humans for main sessions — never spawn a subagent on the highest-reasoning tier or higher, regardless of provider)
+  - **Planning agents (main session)**: Use an **Opus/Sol-level** model for clarifying requirements, authoring specs, and decomposing tickets (selectable only by humans for main sessions — never spawn a subagent on Opus/Sol or higher)
   - **Implementation orchestrators**: Use a **Sonnet/Terra-level** model for coordinating ticket sets, managing worktrees and stacks, and dispatching subagents
   - **Implementation task subagents**: Use a **Haiku/Luna-level** model by default, or a **Sonnet/Terra-level** model only when really necessary (complex multi-file integration or non-trivial architectural judgment)
 

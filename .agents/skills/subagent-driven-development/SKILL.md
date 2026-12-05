@@ -140,9 +140,6 @@ ledger.
 ## Model Selection
 
 Use the least powerful model that can handle each role to conserve cost and increase speed.
-The Haiku/Luna, Sonnet/Terra, and Opus/Sol labels below describe capability
-tiers, not required providers; see the repository's
-[cross-provider model examples](../../../AGENTS.md#model-tier-examples).
 
 **Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
 
@@ -150,10 +147,7 @@ tiers, not required providers; see the repository's
 
 **Architecture and design tasks**: use the most capable available model.
 The final whole-branch review is one of these — dispatch it on the most
-capable available model, not the session default. In this repository, obey
-[AGENTS.md's subagent tier restriction](../../../AGENTS.md#agent-workflow):
-reserve the highest-reasoning tier for human-selected main sessions and use
-the strongest permitted tier for a reviewer.
+capable available model, not the session default.
 
 **Review tasks**: choose the model with the same judgment, scaled to the
 diff's size, complexity, and risk. A small mechanical diff does not need the

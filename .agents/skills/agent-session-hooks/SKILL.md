@@ -34,11 +34,6 @@ Branch names, commit messages, and pull request titles and descriptions must alw
 | `validate-session-hooks-path.sh`        | `core.hooksPath` resolves to a directory holding a pre-commit hook; git runs no hooks, silently, when it does not               |
 | `validate-subagent-model.sh`            | `PreToolUse` check on `Agent`/`task`: blocks Opus/Sol or higher on subagents and requires an explicit model on `Explore`/`Plan` |
 
-The model guard recognizes names containing `Opus`, `Fable`, or `Sol`; it does
-not classify equivalent tiers from other providers. Apply the
-[cross-provider model examples](../../../AGENTS.md#model-tier-examples) when
-choosing a model with a different name.
-
 Each script is registered twice, once per harness, and both registrations point at the same file:
 
 | Harness        | Registration                                                       |
