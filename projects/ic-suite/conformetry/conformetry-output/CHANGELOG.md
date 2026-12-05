@@ -1,3 +1,10 @@
+## 0.0.117 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-languages to 0.0.117
+- Updated conformetry-core to 0.0.116
+
 ## 0.0.116 (2026-12-05)
 
 ### 🧱 Updated Dependencies

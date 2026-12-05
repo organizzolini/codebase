@@ -1,3 +1,9 @@
+## 0.0.20 (2026-12-05)
+
+### 🚀 Features
+
+- **caelundas:** ✨ align on one query strip vocabulary and serve sort, select and paging from the server ([#2840](https://github.com/organizzolini/codebase/pull/2840), [#2758](https://github.com/organizzolini/codebase/issues/2758))
+
 ## 0.0.19 (2026-12-05)
 
 This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.

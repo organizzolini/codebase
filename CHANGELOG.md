@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.27.0](https://github.com/organizzolini/codebase/compare/v6.26.1...v6.27.0) (2026-12-05)
+
+### ✨ Features
+
+* **caelundas:** ✨ align on one query strip vocabulary and serve sort, select and paging from the server ([#2840](https://github.com/organizzolini/codebase/issues/2840)) ([d7e4435](https://github.com/organizzolini/codebase/commit/d7e44352f1cb4531bfc8c36ef7728f801993fac7)), closes [#2848](https://github.com/organizzolini/codebase/issues/2848) [#2758](https://github.com/organizzolini/codebase/issues/2758) [#2755](https://github.com/organizzolini/codebase/issues/2755) [#2848](https://github.com/organizzolini/codebase/issues/2848)
+
+### 📝 Documentation
+
+* **documentation:** 📝 update cross-provider model guidance ([#2875](https://github.com/organizzolini/codebase/issues/2875)) ([93e7171](https://github.com/organizzolini/codebase/commit/93e7171926c0b55f660576df938e7f92a7a4c89c)), closes [#2873](https://github.com/organizzolini/codebase/issues/2873)
+
 ## [6.26.1](https://github.com/organizzolini/codebase/compare/v6.26.0...v6.26.1) (2026-12-05)
 
 ### 🐛 Bug Fixes
