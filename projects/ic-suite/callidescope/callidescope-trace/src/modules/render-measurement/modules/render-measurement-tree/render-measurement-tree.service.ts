@@ -58,6 +58,7 @@ export class RenderMeasurementTreeService {
 
   /** Measures sibling nodes and accumulates their transparent-root counts. */
   private combineNodes(args: {
+    alternatives?: boolean;
     context: RenderMeasurementContext;
     nodes: readonly RenderNode[];
     state: RenderExpansionState;
@@ -78,12 +79,21 @@ export class RenderMeasurementTreeService {
         });
       }
 
-      summary.topComponentCount += child.topComponentCount;
+      summary.topComponentCount =
+        args.alternatives === true
+          ? Math.max(summary.topComponentCount, child.topComponentCount)
+          : summary.topComponentCount + child.topComponentCount;
       summary.topComponentIsLowerBound =
         summary.topComponentIsLowerBound || child.topComponentIsLowerBound;
-      summary.topDomCount += child.topDomCount;
+      summary.topDomCount =
+        args.alternatives === true
+          ? Math.max(summary.topDomCount, child.topDomCount)
+          : summary.topDomCount + child.topDomCount;
       summary.topDomIsLowerBound =
         summary.topDomIsLowerBound || child.topDomIsLowerBound;
+      for (const path of child.unresolved) {
+        summary.unresolved.push(path);
+      }
     }
 
     return summary;
@@ -110,6 +120,7 @@ export class RenderMeasurementTreeService {
         first.topComponentIsLowerBound || second.topComponentIsLowerBound,
       topDomCount: first.topDomCount + second.topDomCount,
       topDomIsLowerBound: first.topDomIsLowerBound || second.topDomIsLowerBound,
+      unresolved: [...first.unresolved, ...second.unresolved],
     };
   }
 
@@ -117,6 +128,7 @@ export class RenderMeasurementTreeService {
   private componentLeaf(args: {
     frame: RenderFrame;
     isLowerBound: boolean;
+    unresolved?: boolean;
     value?: number;
   }): RenderNodeSummary {
     const summary = this.emptySummary();
@@ -134,6 +146,7 @@ export class RenderMeasurementTreeService {
     };
     summary.topComponentCount = 1;
     summary.topDomIsLowerBound = args.isLowerBound;
+    summary.unresolved = args.unresolved === true ? [[args.frame]] : [];
 
     return summary;
   }
@@ -149,6 +162,7 @@ export class RenderMeasurementTreeService {
       topComponentIsLowerBound: false,
       topDomCount: 0,
       topDomIsLowerBound: false,
+      unresolved: [],
     };
   }
 
@@ -191,11 +205,19 @@ export class RenderMeasurementTreeService {
     state: RenderExpansionState;
   }): RenderNodeSummary {
     if (args.node.kind === "vendored-component") {
-      return this.componentLeaf({ frame: args.frame, isLowerBound: true });
+      return this.componentLeaf({
+        frame: args.frame,
+        isLowerBound: true,
+        unresolved: true,
+      });
     }
 
     if (args.node.targetId === undefined) {
-      return this.componentLeaf({ frame: args.frame, isLowerBound: true });
+      return this.componentLeaf({
+        frame: args.frame,
+        isLowerBound: true,
+        unresolved: true,
+      });
     }
 
     const componentIndex =
@@ -319,6 +341,14 @@ export class RenderMeasurementTreeService {
         ...output["component-depth"],
         value: componentDepth,
       },
+      "dom-breadth": this.maximumMetric({
+        candidate: {
+          frames: [],
+          isLowerBound: output.topDomIsLowerBound,
+          value: output.topDomCount,
+        },
+        current: output["dom-breadth"],
+      }),
     };
   }
 
@@ -335,14 +365,15 @@ export class RenderMeasurementTreeService {
     };
 
     if (args.node.kind === "fragment") {
-      return this.prependFrame(
-        this.combineNodes({
-          context: args.context,
-          nodes: args.node.children,
-          state: args.state,
-        }),
-        frame,
-      );
+      const summary = this.combineNodes({
+        alternatives: args.node.alternatives === true,
+        context: args.context,
+        nodes: args.node.children,
+        state: args.state,
+      });
+      return args.node.tagName === ""
+        ? summary
+        : this.prependFrame(summary, frame);
     }
 
     if (args.node.kind === "dom-element") {
@@ -393,6 +424,7 @@ export class RenderMeasurementTreeService {
       };
     }
 
+    result.unresolved = summary.unresolved.map((frames) => [frame, ...frames]);
     return result;
   }
 

@@ -222,6 +222,33 @@ describe(ReportFindingsService, () => {
     );
   });
 
+  it("reports unresolved vendor output without failing a DOM gate", () => {
+    service.reportFindings({
+      mode: { ...CLEAN_MODE, checksDomDepth: true },
+      result: buildTracedCallGraphResult({
+        renderFindings: [
+          {
+            frames: [],
+            isLowerBound: true,
+            isUnresolved: true,
+            limit: 10,
+            metric: "dom-depth",
+            rootId: "src/app.tsx#0",
+            value: 0,
+          },
+        ],
+      }),
+      stalePaths: [],
+    });
+
+    expect(exitCode()).toBeUndefined();
+    expect(logger.error).not.toHaveBeenCalledWith(
+      "🔬 Found render trees past their limits",
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
   it.each([
     ["component-breadth", "checksComponentBreadth"],
     ["dom-breadth", "checksDomBreadth"],

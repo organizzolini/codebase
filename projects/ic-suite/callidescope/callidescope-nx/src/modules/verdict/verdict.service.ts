@@ -75,7 +75,9 @@ export class VerdictService {
       ok:
         findings.deepStacks.length === 0 &&
         findings.wideCallables.length === 0 &&
-        (findings.renderFindings?.length ?? 0) === 0,
+        !(findings.renderFindings ?? []).some(
+          (finding) => finding.isUnresolved !== true,
+        ),
       reason: undefined,
       unreadProjectNames,
     };

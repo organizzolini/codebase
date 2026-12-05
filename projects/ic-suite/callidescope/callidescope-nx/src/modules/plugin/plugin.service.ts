@@ -235,6 +235,11 @@ export class PluginService {
     });
 
     return {
+      ...((verdict.findings.renderFindings ?? []).some(
+        (finding) => finding.isUnresolved === true,
+      )
+        ? { hasUnresolvedRender: true }
+        : {}),
       ok: verdict.ok && verdict.unreadProjectNames.length === 0,
       report:
         this.verdictService.explain(verdict) ??

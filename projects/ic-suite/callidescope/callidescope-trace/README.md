@@ -47,12 +47,12 @@ to these counts.
 | `maximumDomDepth` | DOM element layers on the deepest rendered path |
 | `maximumDomBreadth` | Rendered DOM element siblings at one level |
 
-A finding is emitted only when its configured limit is exceeded. It names the
-metric and limit, then shows the JSX frames and source locations that establish
-the measurement. Vendored components are opaque leaves: the vendored component
-counts as a component, but its implementation is not expanded. A metric path
-that reaches one is a lower bound and prints as `≥ n`, since the actual render
-tree may continue inside it.
+A threshold finding is emitted only when its configured limit is exceeded.
+Mutually exclusive JSX alternatives are examined separately; their breadths
+are not added together. Vendored components are opaque leaves: they count as
+components, but their implementations are not expanded. Their unresolved DOM
+paths are reported even below the configured limit and do not fail a gate on
+their own. A metric path through one is a lower bound, printed as `≥ n`.
 
 ## Test
 

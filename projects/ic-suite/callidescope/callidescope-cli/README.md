@@ -148,6 +148,9 @@ scoped to just the projects a change touched:
 nx affected --target=gate
 ```
 
+Opaque vendor render paths are reported as unresolved DOM output, even below a
+limit. They do not fail a gate unless a measured metric exceeds its limit.
+
 Staleness is not, because a report goes stale whenever the call graph moves
 anywhere, which is nearly every change. The report is published on the default
 branch instead, where nothing else is competing to rewrite the same block:

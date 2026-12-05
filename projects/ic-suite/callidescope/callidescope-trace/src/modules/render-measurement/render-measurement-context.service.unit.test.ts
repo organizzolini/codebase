@@ -289,16 +289,14 @@ describe(RenderMeasurementContextService, () => {
         ]),
       });
 
-      expect(findings).toStrictEqual([
-        {
-          frames: [frame("vendored-component", "VendorWidget", 1)],
-          isLowerBound: true,
-          limit: 1,
-          metric: "component-depth",
-          rootId: "App",
-          value: 2,
-        },
-      ]);
+      expect(findings).toContainEqual({
+        frames: [frame("vendored-component", "VendorWidget", 1)],
+        isLowerBound: true,
+        limit: 1,
+        metric: "component-depth",
+        rootId: "App",
+        value: 2,
+      });
     });
 
     it("measures an unresolved component as a lower-bound leaf", () => {
@@ -315,16 +313,14 @@ describe(RenderMeasurementContextService, () => {
         ]),
       });
 
-      expect(findings).toStrictEqual([
-        {
-          frames: [frame("component", "Unresolved", 2)],
-          isLowerBound: true,
-          limit: 0,
-          metric: "component-depth",
-          rootId: "App",
-          value: 2,
-        },
-      ]);
+      expect(findings).toContainEqual({
+        frames: [frame("component", "Unresolved", 2)],
+        isLowerBound: true,
+        limit: 0,
+        metric: "component-depth",
+        rootId: "App",
+        value: 2,
+      });
     });
 
     it("preserves passed children when a referenced component has no template", () => {

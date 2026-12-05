@@ -148,12 +148,14 @@ export interface ProjectReport {
   readonly summary: CallGraphSummary;
 }
 
-/** A render tree that breaks a limit, with the path to the offending element. */
+/** A render limit breach or unresolved DOM path. */
 export interface RenderFinding {
   readonly frames: readonly RenderFrame[];
   /** True when a vendored component sits on the path, so `value` is a floor. */
   readonly isLowerBound: boolean;
-  readonly limit: number;
+  /** An opaque render path, reported independently of threshold breaches. */
+  readonly isUnresolved?: boolean;
+  readonly limit: number | undefined;
   readonly metric: RenderMetric;
   readonly rootId: CallableId;
   readonly value: number;
@@ -183,6 +185,8 @@ export type RenderMetric =
 
 /** One element in a rendered tree. */
 export interface RenderNode {
+  /** The children represent mutually exclusive render alternatives. */
+  readonly alternatives?: boolean;
   readonly children: readonly RenderNode[];
   readonly kind: RenderNodeKind;
   readonly location: SourceLocation;

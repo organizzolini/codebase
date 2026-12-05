@@ -40,13 +40,61 @@ export class RenderSitesService {
     readonly parent: RenderNode | undefined;
     readonly pending: RenderWalkFrame[];
   }): void {
-    for (const node of args.frame.node.getChildren().toReversed()) {
+    const node = args.frame.node;
+    const branches = ts.isConditionalExpression(node)
+      ? [node.whenTrue, node.whenFalse]
+      : ts.isBinaryExpression(node) && this.isLogicalOperator(node)
+        ? [node.left, node.right]
+        : undefined;
+
+    if (branches?.some((branch) => this.hasJsx(branch)) === true) {
+      const location = args.parent?.location ?? {
+        column: 1,
+        filePath: node.getSourceFile().fileName,
+        line: 1,
+      };
+      const alternatives: RenderNode[] = [];
+      args.children.push({
+        alternatives: true,
+        children: alternatives,
+        kind: "fragment",
+        location,
+        tagName: "",
+        targetId: undefined,
+      });
+
+      for (const branch of branches.toReversed()) {
+        const children: RenderNode[] = [];
+        const branchNode: RenderNode = {
+          children,
+          kind: "fragment",
+          location,
+          tagName: "",
+          targetId: undefined,
+        };
+        alternatives.unshift(branchNode);
+        args.pending.push({ children, node: branch, parent: branchNode });
+      }
+      return;
+    }
+
+    for (const child of args.frame.node.getChildren().toReversed()) {
       args.pending.push({
         children: args.children,
-        node,
+        node: child,
         parent: args.parent,
       });
     }
+  }
+
+  /** Checks whether a branch contains JSX. */
+  private hasJsx(node: ts.Node): boolean {
+    return (
+      this.isJsxNode(node) ||
+      ts.forEachChild(node, (child) =>
+        this.hasJsx(child) ? true : undefined,
+      ) === true
+    );
   }
 
   /** Recognizes the two supported ways a component renders its children. */

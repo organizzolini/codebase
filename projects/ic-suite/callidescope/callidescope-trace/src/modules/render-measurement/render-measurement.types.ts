@@ -62,4 +62,5 @@ export interface RenderNodeSummary extends RenderMetricValues {
   topComponentIsLowerBound: boolean;
   topDomCount: number;
   topDomIsLowerBound: boolean;
+  unresolved: (readonly RenderFrame[])[];
 }

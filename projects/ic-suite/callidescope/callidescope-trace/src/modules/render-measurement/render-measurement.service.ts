@@ -38,7 +38,7 @@ export class RenderMeasurementService {
 
   // 🔏 Private Methods
 
-  /** Emits findings only for configured metrics whose measured value is exceeded. */
+  /** Reports exceeded limits and opaque render paths independently. */
   private toFindings(args: {
     limits: RenderLimits;
     rootId: CallableId;
@@ -61,6 +61,18 @@ export class RenderMeasurementService {
         metric,
         rootId: args.rootId,
         value: measured.value,
+      });
+    }
+
+    for (const frames of args.summary.unresolved) {
+      findings.push({
+        frames,
+        isLowerBound: true,
+        isUnresolved: true,
+        limit: args.limits.maximumDomDepth,
+        metric: "dom-depth",
+        rootId: args.rootId,
+        value: frames.filter((frame) => frame.kind === "dom-element").length,
       });
     }
 

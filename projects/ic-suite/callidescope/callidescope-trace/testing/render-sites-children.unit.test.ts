@@ -92,8 +92,8 @@ describe(RenderSitesService, () => {
       "Example",
     );
 
-    expect(template?.roots[0]?.tagName).toBe("main");
-    expect(template?.childrenSlot).toBe("root");
+    expect(template?.roots[0]?.children[1]?.children[0]?.tagName).toBe("main");
+    expect(template?.childrenSlot).toBe(template?.roots[0]?.children[0]);
   });
 
   it("records children returned directly when callback JSX is present", () => {
@@ -122,8 +122,8 @@ describe(RenderSitesService, () => {
       "Example",
     );
 
-    expect(template?.roots[0]?.tagName).toBe("Page");
-    expect(template?.childrenSlot).toBe("root");
+    expect(template?.roots[0]?.children[1]?.children[0]?.tagName).toBe("Page");
+    expect(template?.childrenSlot).toBe(template?.roots[0]?.children[0]);
   });
 
   it("records children through logical branches in either operand", () => {
@@ -155,11 +155,15 @@ describe(RenderSitesService, () => {
       },
     );
 
-    expect(templates.map((template) => template?.childrenSlot)).toStrictEqual([
-      "root",
-      "root",
-      "root",
-    ]);
+    expect(templates[0]?.childrenSlot).toBe(
+      templates[0]?.roots[0]?.children[0],
+    );
+    expect(templates[1]?.childrenSlot).toBe(
+      templates[1]?.roots[0]?.children[1],
+    );
+    expect(templates[2]?.childrenSlot).toBe(
+      templates[2]?.roots[0]?.children[0],
+    );
   });
 
   it("records children nested under an element through a logical branch", () => {
@@ -173,7 +177,9 @@ describe(RenderSitesService, () => {
       "Example",
     );
 
-    expect(template?.childrenSlot).toBe(template?.roots[0]);
+    expect(template?.childrenSlot).toBe(
+      template?.roots[0]?.children[0]?.children[0],
+    );
   });
 
   it("tracks children through parenthesized conditional branches", () => {
@@ -189,7 +195,7 @@ describe(RenderSitesService, () => {
       "Example",
     );
 
-    expect(template?.childrenSlot).toBe("root");
+    expect(template?.childrenSlot).toBe(template?.roots[0]?.children[0]);
   });
 
   it("tracks children through nested logical and conditional branches", () => {
@@ -205,7 +211,9 @@ describe(RenderSitesService, () => {
       "Example",
     );
 
-    expect(template?.childrenSlot).toBe("root");
+    expect(template?.childrenSlot).toBe(
+      template?.roots[0]?.children[0]?.children[0]?.children[0],
+    );
   });
 
   it("does not treat a children condition as a rendered children slot", () => {

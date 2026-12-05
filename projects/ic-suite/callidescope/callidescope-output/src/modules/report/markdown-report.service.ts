@@ -121,6 +121,10 @@ export class MarkdownReportService {
       ? `≥ ${String(finding.value)}`
       : String(finding.value);
 
+    if (finding.isUnresolved === true) {
+      return `**${String(args.index + 1)}. \`${finding.metric}\` — unresolved DOM output (floor ${value})**`;
+    }
+
     return `**${String(args.index + 1)}. \`${finding.metric}\` — ${value} > ${String(finding.limit)}**`;
   }
 

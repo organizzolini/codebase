@@ -461,10 +461,14 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       workspaceRoot,
     });
 
-    expect(outcome.result.renderFindings).toHaveLength(1);
+    expect(outcome.result.renderFindings).toHaveLength(2);
     expect(outcome.result.renderFindings[0]).toMatchObject({
       limit: 1,
       metric: "component-depth",
+    });
+    expect(outcome.result.renderFindings[1]).toMatchObject({
+      isUnresolved: true,
+      metric: "dom-depth",
     });
     expect(outcome.result.renderFindings[0]?.rootId).toContain(
       "packages/render/src/index.tsx#",
@@ -473,7 +477,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       outcome.result.projects.find(
         (project) => project.projectName === path.join("packages", "render"),
       )?.renderFindingCount,
-    ).toBe(1);
+    ).toBe(2);
   });
 
   it("finds no recursion in a workspace that has none", () => {

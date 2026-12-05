@@ -504,6 +504,26 @@ describe(MarkdownReportService, () => {
     expect(rendered).toContain("≥ 3 > 1");
   });
 
+  it("labels unresolved vendor output without claiming it broke a limit", () => {
+    const rendered = service.renderFindings({
+      deepStacks: [],
+      previewCount: 3,
+      renderFindings: [
+        buildRenderFinding({
+          isLowerBound: true,
+          isUnresolved: true,
+          limit: 10,
+          metric: "dom-depth",
+          value: 0,
+        }),
+      ],
+      wideCallables: [],
+    });
+
+    expect(rendered).toContain("unresolved");
+    expect(rendered).not.toContain("> 10");
+  });
+
   it("leaves whole-run output unchanged when there are no render findings", () => {
     const args = {
       description: undefined,

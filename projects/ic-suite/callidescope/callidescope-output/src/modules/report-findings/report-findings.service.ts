@@ -62,7 +62,22 @@ export class ReportFindingsService {
 
   /** Reports render findings and fails only on the metrics the run selected. */
   private reportRenderFindings(args: ReportFindingsArguments): boolean {
-    const { renderFindings } = args.result;
+    const renderFindings = args.result.renderFindings.filter(
+      (finding) => finding.isUnresolved !== true,
+    );
+    const unresolved = args.result.renderFindings.filter(
+      (finding) => finding.isUnresolved === true,
+    );
+
+    if (unresolved.length > 0) {
+      this.logger.info("🔬 Found unresolved render paths", undefined, {
+        count: unresolved.length,
+        findings: unresolved.map((finding) => ({
+          frames: finding.frames,
+          rootId: finding.rootId,
+        })),
+      });
+    }
 
     if (renderFindings.length === 0) {
       return false;

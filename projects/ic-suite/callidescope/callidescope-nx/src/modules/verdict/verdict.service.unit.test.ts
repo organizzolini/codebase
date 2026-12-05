@@ -140,6 +140,22 @@ describe(VerdictService, () => {
       ).toBe(false);
     });
 
+    it("does not fail on an unresolved render path alone", () => {
+      projectReportsService.findOwnedFindings.mockReturnValue({
+        deepStacks: [],
+        renderFindings: [createMock<RenderFinding>({ isUnresolved: true })],
+        wideCallables: [],
+      });
+
+      expect(
+        service.judge({
+          judgedProjectNames: JUDGED,
+          projectLimits: LIMITS,
+          result: resultOf(143),
+        }).ok,
+      ).toBe(true);
+    });
+
     it("fails a run that read no code, saying why", () => {
       expect(
         service.judge({

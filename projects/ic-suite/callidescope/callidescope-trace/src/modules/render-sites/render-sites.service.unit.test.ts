@@ -203,10 +203,9 @@ describe(RenderSitesService, () => {
       "Example",
     );
 
-    expect(template?.roots.map(({ tagName }) => tagName)).toStrictEqual([
-      "First",
-      "Second",
-    ]);
+    expect(
+      template?.roots[0]?.children.map((branch) => branch.children[0]?.tagName),
+    ).toStrictEqual(["First", "Second"]);
     expect(template?.childrenSlot).toBeUndefined();
   });
 
@@ -231,7 +230,9 @@ describe(RenderSitesService, () => {
     );
 
     expect(
-      template?.roots[0]?.children.map(({ tagName }) => tagName),
+      template?.roots[0]?.children.flatMap((alternative) =>
+        alternative.children.map((branch) => branch.children[0]?.tagName),
+      ),
     ).toStrictEqual(["One", "Two", "Three", "Four", "Five", "Six"]);
   });
 
