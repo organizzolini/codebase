@@ -9,7 +9,10 @@ import {
   BoundarySelectorService,
   RunContextService,
 } from "@codependix/boundaries";
-import { ConfigurationModule, ConfigurationService } from "@codependix/configuration";
+import {
+  ConfigurationModule,
+  ConfigurationService,
+} from "@codependix/configuration";
 import {
   FileImportsWorkspaceGraphService,
   PythonImportGraphService,
@@ -25,8 +28,15 @@ import {
   NestjsModulesWorkspaceGraphService,
   NestjsProjectService,
 } from "@codependix/nestjs-modules";
-import { NeighborhoodService, WorkspaceGraphService } from "@codependix/nx-projects";
-import { AnchorsService, DeliveryService, PathQueryService } from "@codependix/output";
+import {
+  NeighborhoodService,
+  WorkspaceGraphService,
+} from "@codependix/nx-projects";
+import {
+  AnchorsService,
+  DeliveryService,
+  PathQueryService,
+} from "@codependix/output";
 import { NestFactory } from "@nestjs/core";
 
 import { LoggerService } from "@codebase/observability";
@@ -47,7 +57,9 @@ let configurationContextPromise: Promise<INestApplicationContext> | undefined;
 export const neighborhoodService = new NeighborhoodService();
 
 /** Renders the whole-workspace Nx graph. */
-export const workspaceGraphService = new WorkspaceGraphService(neighborhoodService);
+export const workspaceGraphService = new WorkspaceGraphService(
+  neighborhoodService,
+);
 
 /** Explores a NestJS project's container in preview mode. */
 export const nestjsProjectService = new NestjsProjectService(logger);
@@ -69,7 +81,10 @@ export const pythonProjectService = new PythonProjectService();
 
 /** Builds and renders a project's Python file-level import graph. */
 export const pythonService = new PythonService(
-  new PythonImportGraphService(new PythonImportParserService(), pythonProjectService),
+  new PythonImportGraphService(
+    new PythonImportParserService(),
+    pythonProjectService,
+  ),
   pythonProjectService,
 );
 
@@ -89,9 +104,12 @@ export async function closeConfigurationService(): Promise<void> {
  * `ConfigurationModule`, which exposes the package's one public service.
  */
 export async function getConfigurationService(): Promise<ConfigurationService> {
-  configurationContextPromise ??= NestFactory.createApplicationContext(ConfigurationModule, {
-    logger: false,
-  });
+  configurationContextPromise ??= NestFactory.createApplicationContext(
+    ConfigurationModule,
+    {
+      logger: false,
+    },
+  );
 
   const context = await configurationContextPromise;
 
@@ -102,7 +120,10 @@ export async function getConfigurationService(): Promise<ConfigurationService> {
  * Resolves the run context a `--projects` run builds: its selection and dependency closure.
  */
 export async function getRunContextService(): Promise<RunContextService> {
-  return new RunContextService(await getConfigurationService(), neighborhoodService);
+  return new RunContextService(
+    await getConfigurationService(),
+    neighborhoodService,
+  );
 }
 
 /** Reads and rewrites codependix's own named anchor blocks. */
@@ -121,7 +142,9 @@ export const boundariesService = new BoundariesService(
 export const boundaryReportService = new BoundaryReportService();
 
 /** Reports what a boundary pass found, charged to projects and judged. */
-export const boundaryOutcomeReportService = new BoundaryOutcomeReportService(boundaryReportService);
+export const boundaryOutcomeReportService = new BoundaryOutcomeReportService(
+  boundaryReportService,
+);
 
 /** Judges every level against its rules, charging findings to projects. */
 export const boundaryCheckService = new BoundaryCheckService(
@@ -136,10 +159,12 @@ export const boundaryCheckService = new BoundaryCheckService(
 );
 
 /** Combines project-level file imports into a workspace graph. */
-export const fileImportsWorkspaceGraphService = new FileImportsWorkspaceGraphService();
+export const fileImportsWorkspaceGraphService =
+  new FileImportsWorkspaceGraphService();
 
 /** Combines NestJS module graphs into a workspace graph. */
-export const nestjsModulesWorkspaceGraphService = new NestjsModulesWorkspaceGraphService();
+export const nestjsModulesWorkspaceGraphService =
+  new NestjsModulesWorkspaceGraphService();
 
 /** Finds shortest paths across codependix graph levels and renders results. */
 export const pathQueryService = new PathQueryService(

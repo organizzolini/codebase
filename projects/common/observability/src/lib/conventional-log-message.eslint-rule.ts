@@ -12,7 +12,14 @@ import type { ESLint, Rule } from "eslint";
 // 🔐 Private Constants
 
 /** Method names on a logger field this rule inspects. */
-const LOGGER_METHOD_NAMES = new Set(["debug", "error", "info", "log", "verbose", "warn"]);
+const LOGGER_METHOD_NAMES = new Set([
+  "debug",
+  "error",
+  "info",
+  "log",
+  "verbose",
+  "warn",
+]);
 
 // 🏷️ Types
 
@@ -40,7 +47,9 @@ interface ParsedLogMessage {
 // file never names an ESTree node type.
 
 /** Checks a static message's text against the logging convention. */
-function checkConventionalMessage(text: string): ConventionalLogMessageViolation | undefined {
+function checkConventionalMessage(
+  text: string,
+): ConventionalLogMessageViolation | undefined {
   const { emoji, text: remainder } = parseLogMessage(text);
 
   if (emoji === undefined) {
@@ -74,7 +83,9 @@ function checkMessageArgumentConvention(
     messageText = argument.quasis?.[0]?.value.cooked ?? undefined;
   }
 
-  return messageText === undefined ? undefined : checkConventionalMessage(messageText);
+  return messageText === undefined
+    ? undefined
+    : checkConventionalMessage(messageText);
 }
 
 /** Whether a word is a verb in present progressive or past tense. */
@@ -82,7 +93,9 @@ function isConventionalVerb(word: string): boolean {
   const lowercased = word.toLowerCase();
 
   return (
-    lowercased.endsWith("ing") || lowercased.endsWith("ed") || IRREGULAR_PAST_VERBS.has(lowercased)
+    lowercased.endsWith("ing") ||
+    lowercased.endsWith("ed") ||
+    IRREGULAR_PAST_VERBS.has(lowercased)
   );
 }
 
@@ -118,7 +131,8 @@ const conventionalLogMessageMeta: {
       "Require a log call message to start with an emoji naming its subject, then a verb in present progressive or past tense.",
   },
   messages: {
-    missingLeadingEmoji: "Log message must start with an emoji naming its subject, then a verb.",
+    missingLeadingEmoji:
+      "Log message must start with an emoji naming its subject, then a verb.",
     nonConventionalVerb:
       'Log message must begin with a verb in present progressive or past tense, got "{{word}}".',
   },

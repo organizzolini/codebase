@@ -124,13 +124,18 @@ export async function runAccessCheck(
 ): Promise<BoundaryRun> {
   return runScenario({
     ...args,
-    rules: args.kind === "forbid" ? WEB_NEVER_REACHES_THE_DATABASE : API_REACHES_DATABASE_ONLY,
+    rules:
+      args.kind === "forbid"
+        ? WEB_NEVER_REACHES_THE_DATABASE
+        : API_REACHES_DATABASE_ONLY,
     workspace: SHOP_ACCESS,
   });
 }
 
 /** Runs the cross-project cycle workspace. */
-export async function runCycleCheck(args: ScenarioArguments): Promise<BoundaryRun> {
+export async function runCycleCheck(
+  args: ScenarioArguments,
+): Promise<BoundaryRun> {
   return runScenario({
     ...args,
     rules: NO_PROJECT_CYCLES,
@@ -139,7 +144,9 @@ export async function runCycleCheck(args: ScenarioArguments): Promise<BoundaryRu
 }
 
 /** Runs the three-project cycle workspace. */
-export async function runRingCheck(args: ScenarioArguments): Promise<BoundaryRun> {
+export async function runRingCheck(
+  args: ScenarioArguments,
+): Promise<BoundaryRun> {
   return runScenario({
     ...args,
     rules: NO_PROJECT_CYCLES,
@@ -170,13 +177,18 @@ async function buildCycleDocument(): Promise<ExampleDocument> {
         note: "Both projects own a node on the cycle and neither one is more to blame, so the finding is charged to both and fails both. It is listed once under each. `shop-web` owns no node on the cycle and is charged nothing.",
       },
       {
-        body: renderBoundaryRun(await runCycleCheck({ judged: ["shop-pricing"] })),
+        body: renderBoundaryRun(
+          await runCycleCheck({ judged: ["shop-pricing"] }),
+        ),
         heading: "Judging one project on the cycle still finds it",
         note: "`--projects shop-pricing` builds `shop-pricing` and everything it depends on, which is `shop-checkout` — so the other half of the cycle is in the graph and the finding is the same, charged to both. `shop-pricing` is judged, so the run fails.",
       },
       {
-        body: renderBoundaryRun(await runRingCheck({ judged: ["shop-admin", "shop-ledger"] })),
-        heading: "A longer cycle is charged to every project on it, and no other",
+        body: renderBoundaryRun(
+          await runRingCheck({ judged: ["shop-admin", "shop-ledger"] }),
+        ),
+        heading:
+          "A longer cycle is charged to every project on it, and no other",
         note: "`shop-ledger`, `shop-invoices`, and `shop-payments` form a ring. All three are charged, though only `shop-ledger` was named. `shop-admin` was named too and depends on the ring without being part of it, so it is charged nothing.",
       },
       {
@@ -212,7 +224,9 @@ async function buildDependencyNoteDocument(): Promise<ExampleDocument> {
       ].join(" "),
     },
     {
-      body: renderBoundaryRun(await runCycleCheck({ judged: ["shop-pricing", "shop-web"] })),
+      body: renderBoundaryRun(
+        await runCycleCheck({ judged: ["shop-pricing", "shop-web"] }),
+      ),
       heading: "Naming a project on the cycle makes it a failure",
       note: "The same finding with `shop-pricing` named as well. A finding fails the run when any project it is charged to is judged, and this one is charged to `shop-pricing`.",
     },
@@ -226,7 +240,9 @@ async function buildDependencyNoteDocument(): Promise<ExampleDocument> {
       ].join(" "),
     },
     {
-      body: fence(boundaryReportService.renderNotes(noted.outcome.violations).join("\n")),
+      body: fence(
+        boundaryReportService.renderNotes(noted.outcome.violations).join("\n"),
+      ),
       heading: "How a note reads in the log",
       note: "The line is the one the Markdown bullet above carries, with the verdict dropped: `in dependency` names where the finding lives and `not failing` says why the run is still green. A container that cannot boot is worded the same way — see [`boundary-boot-failures`](../boundary-boot-failures/README.md).",
     },
@@ -259,7 +275,9 @@ async function buildForbiddenEdgeDocument(): Promise<ExampleDocument> {
         note: "`shop-web` depends on `shop-api` and, directly, on `shop-database`. `shop-api` depends on `shop-database` and on `shop-pricing`. `shop-e2e` depends on `shop-web`.",
       },
       {
-        body: renderBoundaryRun(await runAccessCheck({ judged: ["shop-web"], kind: "forbid" })),
+        body: renderBoundaryRun(
+          await runAccessCheck({ judged: ["shop-web"], kind: "forbid" }),
+        ),
         heading: "A `forbid` violation is charged to the edge's source",
         note: "`web-never-reaches-the-database` condemns the edge `shop-web → shop-database`. The project that wrote the import is `shop-web`, so it is charged `shop-web` and nothing else.",
       },
@@ -274,12 +292,16 @@ async function buildForbiddenEdgeDocument(): Promise<ExampleDocument> {
         ].join(" "),
       },
       {
-        body: renderBoundaryRun(await runAccessCheck({ judged: ["shop-e2e"], kind: "forbid" })),
+        body: renderBoundaryRun(
+          await runAccessCheck({ judged: ["shop-e2e"], kind: "forbid" }),
+        ),
         heading: "A project depending on the source is noted",
         note: "`shop-e2e` depends on `shop-web`, so the edge is built and charged to `shop-web` — which is not judged. It is reported as a note against the dependency.",
       },
       {
-        body: renderBoundaryRun(await runAccessCheck({ judged: ["shop-api"], kind: "allow" })),
+        body: renderBoundaryRun(
+          await runAccessCheck({ judged: ["shop-api"], kind: "allow" }),
+        ),
         heading: "An edge no `allow` rule covers is charged to its source too",
         note: "`api-reaches-database-only` lists the whole surface `shop-api` may reach, so `shop-api → shop-pricing` is uncovered. It is charged to `shop-api`, whose code reaches out, rather than to `shop-pricing`, which is only reached.",
       },

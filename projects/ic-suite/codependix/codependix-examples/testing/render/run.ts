@@ -8,7 +8,8 @@ import type { ExampleRunMode } from "./types";
 // 🔑 Public Constants
 
 /** Usage message shown when the command line names neither or both modes. */
-export const USAGE_MESSAGE = "💡 Usage: render-examples --check (or render-examples --write)";
+export const USAGE_MESSAGE =
+  "💡 Usage: render-examples --check (or render-examples --write)";
 
 // 🏃 Running
 

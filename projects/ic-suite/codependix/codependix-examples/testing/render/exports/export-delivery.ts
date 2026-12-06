@@ -5,13 +5,20 @@ import path from "node:path";
 import { missingInputError, RUN_MODE_SUBJECT } from "@codependix/configuration";
 import { MARKDOWN_SECTION_INTRO_LINE } from "@codependix/output";
 
-import { anchorsService, deliveryService, getConfigurationService } from "../builders";
+import {
+  anchorsService,
+  deliveryService,
+  getConfigurationService,
+} from "../builders";
 import { fence, fenceJson, table } from "../document";
 import { buildJsonExports } from "../graphs/graph-levels";
 import { buildExampleAnchor } from "../paths";
 
 import type { ExampleDocument, ExampleSection } from "../types";
-import type { CodependixExportTarget, MapCommandOptions } from "@codependix/configuration";
+import type {
+  CodependixExportTarget,
+  MapCommandOptions,
+} from "@codependix/configuration";
 import type { CodependixRunMode, ProjectRunResult } from "@codependix/core";
 
 // 🏷️ Types
@@ -52,7 +59,11 @@ export const SAMPLE_ANCHOR = buildExampleAnchor("nx");
 
 /** Builds every delivery example document. */
 export async function buildDeliveryDocuments(): Promise<ExampleDocument[]> {
-  return [buildTargetsDocument(), await buildModesDocument(), await buildJsonDocument()];
+  return [
+    buildTargetsDocument(),
+    await buildModesDocument(),
+    await buildJsonDocument(),
+  ];
 }
 
 /** Builds one section per export target. */
@@ -61,7 +72,9 @@ export function buildTargetSections(): ExampleSection[] {
     const changed = deliverAtTarget(target);
 
     return {
-      body: fence(changed.length === 0 ? "(nothing written)" : changed.join("\n")),
+      body: fence(
+        changed.length === 0 ? "(nothing written)" : changed.join("\n"),
+      ),
       heading: `\`target: "${target}"\``,
       note: `Files created or changed, against a scratch project that already held a \`README.md\` carrying the \`${SAMPLE_ANCHOR}\` anchor.`,
     };
@@ -72,7 +85,11 @@ export function buildTargetSections(): ExampleSection[] {
 export function createScratchProject(seed?: string): ScratchProject {
   const absoluteRoot = mkdtempSync(path.join(tmpdir(), SCRATCH_PREFIX));
 
-  writeFileSync(path.join(absoluteRoot, "README.md"), seed ?? seedReadme(), "utf8");
+  writeFileSync(
+    path.join(absoluteRoot, "README.md"),
+    seed ?? seedReadme(),
+    "utf8",
+  );
 
   return { absoluteRoot, name: "atlas-service" };
 }
@@ -301,7 +318,10 @@ function deliverTwice(): ProjectRunResult[] {
 /**
  * Lists files a delivery created or changed, by diffing a snapshot. A bare listing would blame the seeded README for a `none` target.
  */
-function listChangedPaths(project: ScratchProject, before: Map<string, string>): string[] {
+function listChangedPaths(
+  project: ScratchProject,
+  before: Map<string, string>,
+): string[] {
   return [...snapshot(project)]
     .filter(([relativePath, content]) => before.get(relativePath) !== content)
     .map(([relativePath]) => relativePath)

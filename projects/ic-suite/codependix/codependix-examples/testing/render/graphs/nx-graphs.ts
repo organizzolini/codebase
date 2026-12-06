@@ -85,7 +85,9 @@ const ATLAS_EXTERNAL: ExampleWorkspace = {
 
 /** A workspace whose subject project touches nothing at all. */
 const ATLAS_UNCONNECTED: ExampleWorkspace = {
-  dependencies: [{ source: "atlas-application", target: "atlas-core", type: "static" }],
+  dependencies: [
+    { source: "atlas-application", target: "atlas-core", type: "static" },
+  ],
   projects: ATLAS_PROJECTS,
 };
 
@@ -135,7 +137,10 @@ export function buildProjectGraph(workspace: ExampleWorkspace): NxProjectGraph {
   const dependencies: NxProjectGraph["dependencies"] = {};
 
   for (const dependency of workspace.dependencies) {
-    dependencies[dependency.source] = [...(dependencies[dependency.source] ?? []), dependency];
+    dependencies[dependency.source] = [
+      ...(dependencies[dependency.source] ?? []),
+      dependency,
+    ];
   }
 
   return {
@@ -157,7 +162,9 @@ export function buildProjectGraph(workspace: ExampleWorkspace): NxProjectGraph {
 }
 
 /** Builds an example workspace's whole-repository Workspace Graph. */
-export function buildWorkspaceGraph(workspace: ExampleWorkspace): WorkspaceGraph {
+export function buildWorkspaceGraph(
+  workspace: ExampleWorkspace,
+): WorkspaceGraph {
   return workspaceGraphService.buildWorkspaceGraph(
     buildProjectGraph(workspace),
     readProjects(workspace),
@@ -166,11 +173,17 @@ export function buildWorkspaceGraph(workspace: ExampleWorkspace): WorkspaceGraph
 
 /** Lists the projects an example workspace's graph reports, root excluded. */
 export function readProjects(workspace: ExampleWorkspace): NxProject[] {
-  return neighborhoodService.readProjects(buildProjectGraph(workspace), WORKSPACE_ROOT);
+  return neighborhoodService.readProjects(
+    buildProjectGraph(workspace),
+    WORKSPACE_ROOT,
+  );
 }
 
 /** Renders one project's Neighborhood from an example workspace. */
-export function renderNeighborhood(workspace: ExampleWorkspace, projectName: string): string {
+export function renderNeighborhood(
+  workspace: ExampleWorkspace,
+  projectName: string,
+): string {
   const neighborhood = buildNeighborhood(workspace, projectName);
 
   /* v8 ignore next -- every example names a project its own graph holds */

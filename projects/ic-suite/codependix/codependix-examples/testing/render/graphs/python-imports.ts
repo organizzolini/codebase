@@ -5,7 +5,10 @@ import { fence, table } from "../document";
 import { resolveExample } from "../paths";
 
 import type { ExampleDocument } from "../types";
-import type { PythonImportGraph, PythonProject } from "@codependix/file-imports";
+import type {
+  PythonImportGraph,
+  PythonProject,
+} from "@codependix/file-imports";
 
 // 🏷️ Types
 
@@ -33,7 +36,8 @@ const SCANNER_CASES: ScannerCase[] = [
     file: "catalog.py",
   },
   {
-    description: "A parenthesized `from ... import (first, second)` over several lines",
+    description:
+      "A parenthesized `from ... import (first, second)` over several lines",
     file: "parenthesized.py",
   },
   { description: "A backslash continuation", file: "continued.py" },
@@ -133,7 +137,9 @@ export function describeProjectAt(
   tags: string[] = [PYTHON_PROJECT_TAG],
 ): PythonProject {
   const name = path.basename(absoluteRoot);
-  const [project] = pythonService.discoverProjects([{ absoluteRoot, name, tags }]);
+  const [project] = pythonService.discoverProjects([
+    { absoluteRoot, name, tags },
+  ]);
 
   if (project === undefined) {
     throw new Error(`No ${PYTHON_PROJECT_TAG} project at ${absoluteRoot}`);
@@ -158,6 +164,9 @@ export function renderProject(name: string): string {
 function renderCases(cases: ScannerCase[]): string {
   return table(
     ["File", "Case"],
-    cases.map((scannerCase) => [`\`${scannerCase.file}\``, scannerCase.description]),
+    cases.map((scannerCase) => [
+      `\`${scannerCase.file}\``,
+      scannerCase.description,
+    ]),
   );
 }

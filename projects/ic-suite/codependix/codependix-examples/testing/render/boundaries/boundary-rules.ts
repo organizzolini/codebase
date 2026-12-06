@@ -48,13 +48,15 @@ const ATLAS_FILES: BoundaryGraph = {
     { source: "src/catalog.types.ts", target: "src/settings.service.ts" },
   ],
   level: "typescript",
-  nodes: ["src/catalog.service.ts", "src/catalog.types.ts", "src/settings.service.ts"].map(
-    (fileName) => ({
-      id: fileName,
-      path: fileName,
-      project: "atlas-service",
-    }),
-  ),
+  nodes: [
+    "src/catalog.service.ts",
+    "src/catalog.types.ts",
+    "src/settings.service.ts",
+  ].map((fileName) => ({
+    id: fileName,
+    path: fileName,
+    project: "atlas-service",
+  })),
   scope: "atlas-service",
 };
 
@@ -66,7 +68,11 @@ export function buildBoundaryDocuments(): ExampleDocument[] {
     {
       id: "boundary-rules",
       jsonExports: [],
-      sections: [...buildKindSections(), buildMessageSection(), buildSelectorSection()],
+      sections: [
+        ...buildKindSections(),
+        buildMessageSection(),
+        buildSelectorSection(),
+      ],
       summary:
         "The three rule kinds `--check boundaries` gates, judged by the real evaluator — and the two properties that decide what a report is allowed to leave out.",
       title: "The three boundary rule kinds",
@@ -115,7 +121,8 @@ function buildKindSections(): ExampleSection[] {
         rules: [
           {
             kind: "acyclic",
-            message: "Two projects that depend on each other cannot be built apart.",
+            message:
+              "Two projects that depend on each other cannot be built apart.",
             name: "no-project-cycles",
           },
         ],
@@ -168,7 +175,10 @@ function buildSelectorSection(): ExampleSection {
 // 📄 Documents
 
 /** Renders whatever a rule reports against a graph, or says it reported nothing. */
-function judge(args: { graph: BoundaryGraph; rules: CodependixBoundaryRule[] }): string {
+function judge(args: {
+  graph: BoundaryGraph;
+  rules: CodependixBoundaryRule[];
+}): string {
   const violations = boundariesService.evaluate(args);
 
   return fence(

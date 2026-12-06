@@ -92,7 +92,9 @@ export async function buildJsonExports(): Promise<ExampleJsonExport[]> {
       fileName: JSON_FILE_NAMES.workspace,
     },
     {
-      content: renderJson(await nestjsGraphs.buildGraphAt(resolveServiceRoot())),
+      content: renderJson(
+        await nestjsGraphs.buildGraphAt(resolveServiceRoot()),
+      ),
       fileName: JSON_FILE_NAMES.module,
     },
     {

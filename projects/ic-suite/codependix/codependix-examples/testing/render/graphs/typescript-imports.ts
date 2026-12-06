@@ -5,7 +5,10 @@ import { fence, table } from "../document";
 import { resolveExample } from "../paths";
 
 import type { ExampleDocument } from "../types";
-import type { TypescriptImportGraph, TypescriptProject } from "@codependix/file-imports";
+import type {
+  TypescriptImportGraph,
+  TypescriptProject,
+} from "@codependix/file-imports";
 
 // 🏷️ Types
 
@@ -142,12 +145,16 @@ export function buildTypescriptDocuments(): ExampleDocument[] {
 
 /** Describes a raised value, whether or not it was an `Error`. */
 export function describeError(error: unknown): string {
-  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  return error instanceof Error
+    ? `${error.name}: ${error.message}`
+    : String(error);
 }
 
 /** Reports an outcome as the one line a run would log for it. */
 export function describeOutcome(outcome: ProgramOutcome): string {
-  return outcome.outcome === "built" ? `built — ${outcome.fileCount} file(s)` : outcome.error;
+  return outcome.outcome === "built"
+    ? `built — ${outcome.fileCount} file(s)`
+    : outcome.error;
 }
 
 /**
@@ -172,7 +179,10 @@ export function describeProjectAt(absoluteRoot: string): TypescriptProject {
  * with an absolute path would fail `examples --check` on every other machine.
  */
 export function redactPath(message: string): string {
-  return message.replaceAll(resolveExample(TYPESCRIPT_SEGMENT), "<examples>/typescript-resolution");
+  return message.replaceAll(
+    resolveExample(TYPESCRIPT_SEGMENT),
+    "<examples>/typescript-resolution",
+  );
 }
 
 /** Renders one project's import graph, given its root on disk. */
