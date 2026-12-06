@@ -25,7 +25,7 @@ const projectConfiguration = (maximumDepth: number): string => `export default {
     includeTests: false,
   },
   exclude: [],
-  limits: { maximumCallableBreadth: undefined, maximumCallDepth: ${maximumDepth} },
+  limits: { maximumCallableBreadth: undefined, maximumCallableDepth: ${maximumDepth} },
   write: { markdown: undefined, mermaid: undefined },
 };
 `;
@@ -107,7 +107,7 @@ describe("the callidescope plugin installed from a registry", () => {
     fs.writeFileSync(
       path.join(workspace.directory, "callidescope.config.json"),
       JSON.stringify({
-        limits: { maximumCallDepth: 6 },
+        limits: { maximumCallableDepth: 6 },
         projectConfigurationPath: "callidescope.config.js",
         projectTsconfigPath: "tsconfig.json",
       }),

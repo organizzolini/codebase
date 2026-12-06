@@ -3,7 +3,7 @@
 /** Which of the two gated limits a row resolves. */
 export type LimitName =
   | "maximumCallableBreadth"
-  | "maximumCallDepth"
+  | "maximumCallableDepth"
   | "maximumComponentBreadth"
   | "maximumComponentDepth"
   | "maximumDomBreadth"

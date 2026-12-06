@@ -165,7 +165,7 @@ function readDeepStackCount(report: string): number {
 function writeProject(args: {
   configuration?:
     | undefined
-    | { exclude?: string[]; limits?: { maximumCallDepth: number } };
+    | { exclude?: string[]; limits?: { maximumCallableDepth: number } };
   projectRoot: string;
   source: string;
   workspaceRoot: string;
@@ -202,7 +202,7 @@ function writeProject(args: {
       exclude: ${JSON.stringify(args.configuration?.exclude ?? [])},
       limits: {
         maximumCallableBreadth: undefined,
-        maximumCallDepth: ${String(args.configuration?.limits?.maximumCallDepth ?? 99)},
+        maximumCallableDepth: ${String(args.configuration?.limits?.maximumCallableDepth ?? 99)},
       },
       write: { markdown: undefined, mermaid: undefined },
     };\n`,
@@ -248,13 +248,13 @@ describe("the gate executor, against a workspace on disk", () => {
     writeFileSync(
       path.join(workspaceRoot, CONFIGURATION_FILE_NAME),
       JSON.stringify({
-        limits: { maximumCallDepth: 99 },
+        limits: { maximumCallableDepth: 99 },
         projectConfigurationPath: PROJECT_CONFIGURATION_FILE_NAME,
         projectTsconfigPath: PROJECT_TSCONFIG_PATH,
       }),
     );
     writeProject({
-      configuration: { limits: { maximumCallDepth: 2 } },
+      configuration: { limits: { maximumCallableDepth: 2 } },
       projectRoot: BREACHING_PROJECT_ROOT,
       source: BREACHING_SOURCE,
       workspaceRoot,

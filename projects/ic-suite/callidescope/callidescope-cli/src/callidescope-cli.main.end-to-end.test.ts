@@ -47,7 +47,7 @@ function projectConfigurationFile(
       exclude: [],
       limits: {
         maximumCallableBreadth: ${maximumCallableBreadth === undefined ? "undefined" : String(maximumCallableBreadth)},
-        maximumCallDepth: 6,
+        maximumCallableDepth: 6,
       },
       write: { markdown: undefined, mermaid: undefined },
     };\n`,
@@ -73,7 +73,7 @@ function reactProjectFiles(
       exclude: [],
       limits: {
         maximumCallableBreadth: undefined,
-        maximumCallDepth: 6,
+        maximumCallableDepth: 6,
         maximumComponentDepth: ${String(maximumComponentDepth)},
       },
       write: { markdown: undefined, mermaid: undefined },
@@ -168,7 +168,7 @@ function writeWorkspace(
     {
       "callidescope.config.json": JSON.stringify({
         limits: {
-          maximumCallDepth: 6,
+          maximumCallableDepth: 6,
           ...(maximumCallableBreadth === undefined
             ? {}
             : { maximumCallableBreadth }),
@@ -205,7 +205,7 @@ describe("main end-to-end suite", () => {
         expect(status).toBe(0);
       });
 
-      it("uses --maximum-call-depth to override the project's configured limit", async () => {
+      it("uses --maximum-callable-depth to override the project's configured limit", async () => {
         expect.hasAssertions();
 
         const workspaceRoot = writeWorkspace([
@@ -217,7 +217,7 @@ describe("main end-to-end suite", () => {
           path.join(workspaceRoot, "callidescope.config.json"),
           "--check",
           "depth",
-          "--maximum-call-depth",
+          "--maximum-callable-depth",
           "1",
         ]);
 

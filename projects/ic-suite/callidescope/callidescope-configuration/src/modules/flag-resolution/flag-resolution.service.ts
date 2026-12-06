@@ -209,12 +209,12 @@ export class FlagResolutionService {
       flag: "--maximum-callable-breadth",
       flagged: flags.maximumCallableBreadth,
     });
-    const maximumCallDepth = this.resolveCount({
-      configured: configured.maximumCallDepth,
+    const maximumCallableDepth = this.resolveCount({
+      configured: configured.maximumCallableDepth,
       errors,
-      field: "limits.maximumCallDepth",
-      flag: "--maximum-call-depth",
-      flagged: flags.maximumCallDepth,
+      field: "limits.maximumCallableDepth",
+      flag: "--maximum-callable-depth",
+      flagged: flags.maximumCallableDepth,
     });
     const react = {
       maximumComponentBreadth: this.resolveCount({
@@ -251,8 +251,8 @@ export class FlagResolutionService {
       overrides.maximumCallableBreadth = maximumCallableBreadth;
     }
 
-    if (maximumCallDepth !== undefined) {
-      overrides.maximumCallDepth = maximumCallDepth;
+    if (maximumCallableDepth !== undefined) {
+      overrides.maximumCallableDepth = maximumCallableDepth;
     }
 
     for (const key of [
@@ -282,8 +282,8 @@ export class FlagResolutionService {
     const { configured, overrides } = args;
     const maximumCallableBreadth =
       overrides.maximumCallableBreadth ?? configured.maximumCallableBreadth;
-    const maximumCallDepth =
-      overrides.maximumCallDepth ?? configured.maximumCallDepth;
+    const maximumCallableDepth =
+      overrides.maximumCallableDepth ?? configured.maximumCallableDepth;
 
     const react = this.resolveReactLimits({
       configured,
@@ -291,8 +291,8 @@ export class FlagResolutionService {
     });
 
     return maximumCallableBreadth === undefined
-      ? { maximumCallDepth, ...react }
-      : { maximumCallableBreadth, maximumCallDepth, ...react };
+      ? { maximumCallableDepth, ...react }
+      : { maximumCallableBreadth, maximumCallableDepth, ...react };
   }
 
   /**

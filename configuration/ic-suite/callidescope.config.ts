@@ -70,7 +70,7 @@ export const workspaceLimits = {
    * Reaching 16 by collapsing one of those would buy the number and cost the
    * code, which is the trade this comment exists to refuse.
    */
-  maximumCallDepth: 17,
+  maximumCallableDepth: 17,
 } satisfies CallidescopeLimits;
 
 /**
@@ -98,7 +98,7 @@ export const projectDefaults = {
      * overrides `limits` wholesale rather than merging into it.
      */
     maximumCallableBreadth: undefined,
-    maximumCallDepth: workspaceLimits.maximumCallDepth,
+    maximumCallableDepth: workspaceLimits.maximumCallableDepth,
   },
   write: {
     /**

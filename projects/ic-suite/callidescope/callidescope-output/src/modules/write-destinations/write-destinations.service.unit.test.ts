@@ -42,7 +42,7 @@ function buildConfiguration(
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumCallDepth: 6,
+      maximumCallableDepth: 6,
       maximumComponentBreadth: undefined,
       maximumComponentDepth: undefined,
       maximumDomBreadth: undefined,
@@ -72,7 +72,7 @@ function buildDestination(
 function buildProjectLimits(): ProjectLimits {
   return {
     maximumCallableBreadth: undefined,
-    maximumCallDepth: 6,
+    maximumCallableDepth: 6,
     maximumComponentBreadth: undefined,
     maximumComponentDepth: undefined,
     maximumDomBreadth: undefined,

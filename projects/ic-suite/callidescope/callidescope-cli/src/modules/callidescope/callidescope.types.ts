@@ -65,7 +65,7 @@ export interface ProjectDeclarations {
 
 /** Arguments for one full trace of a workspace. */
 export interface TraceArguments {
-  /** The limits the workspace file wrote, as authored. Resolution defaults `maximumCallDepth`, so only this names the file for the row. */
+  /** The limits the workspace file wrote, as authored. Resolution defaults `maximumCallableDepth`, so only this names the file for the row. */
   readonly authoredLimits?: CallidescopeLimits | undefined;
   readonly configuration: ResolvedCallidescopeConfiguration;
   /** The file `configuration` was read from. The trace skips it, since one file holds one role per run. */

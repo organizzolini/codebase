@@ -92,11 +92,11 @@ export class ProjectConfigurationService {
         declared: limits.maximumCallableBreadth,
         override: args.overrides?.maximumCallableBreadth,
       }),
-      maximumCallDepth:
+      maximumCallableDepth:
         this.overrideLimit({
-          declared: limits.maximumCallDepth,
-          override: args.overrides?.maximumCallDepth,
-        }) ?? limits.maximumCallDepth,
+          declared: limits.maximumCallableDepth,
+          override: args.overrides?.maximumCallableDepth,
+        }) ?? limits.maximumCallableDepth,
       path: args.projectConfiguration.path,
       ...this.buildReactLimits({
         declared: limits,
@@ -153,12 +153,12 @@ export class ProjectConfigurationService {
     const authored = args.workspaceAuthoredLimits;
     const wroteALimit =
       authored?.maximumCallableBreadth !== undefined ||
-      authored?.maximumCallDepth !== undefined ||
+      authored?.maximumCallableDepth !== undefined ||
       this.hasReactLimits(limits);
 
     return {
       maximumCallableBreadth: limits.maximumCallableBreadth,
-      maximumCallDepth: limits.maximumCallDepth,
+      maximumCallableDepth: limits.maximumCallableDepth,
       path: wroteALimit ? args.workspaceConfigurationPath : undefined,
       ...this.buildReactLimits({
         declared: limits,

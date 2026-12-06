@@ -36,7 +36,7 @@ leaves every committed report exactly as it found it.
 | `--exclude`, `--exclude-callees`                                                                                              | Comma-separated globs and callee patterns, overriding the **authored** field. The tool's own default exclusions are folded back in, exactly as they are under a configured `exclude`    |
 | `-f, --format`                                                                                                                | `markdown`, `mermaid`, or `json`, for what it prints. Markdown by default. Anything else is refused rather than rewritten. Command-line only — no configuration field corresponds to it |
 | `--json`, `-m, --markdown`, `--mermaid`                                                                                       | Where each report goes. Overrides the path of that declared `write` destination, and nothing else about it. Needs `--write` or `--check reports`                                        |
-| `--maximum-call-depth`, `--maximum-callable-breadth`                                                                          | A number, overriding that limit wherever a project declared it. `--maximum-callable-breadth` is refused against a configuration declaring none, breadth having no default to override   |
+| `--maximum-callable-depth`, `--maximum-callable-breadth`                                                                      | A number, overriding that limit wherever a project declared it. `--maximum-callable-breadth` is refused against a configuration declaring none, breadth having no default to override   |
 | `--check`, `--write`                                                                                                          | Fail on `breadth`, `depth`, `component-depth`, `component-breadth`, `dom-depth`, `dom-breadth`, or `reports`; write configured destinations                                             |
 | React-limit overrides                                                                                                         | `--maximum-component-depth`, `--maximum-component-breadth`, `--maximum-dom-depth`, and `--maximum-dom-breadth` override matching `limits`; none supplies an absent limit                |
 
@@ -77,7 +77,7 @@ one, so a command line with two mistakes is two mistakes to fix, not two runs.
 
 | Value     | What fails the run                                                              |
 | --------- | ------------------------------------------------------------------------------- |
-| `depth`   | A call stack deeper than `limits.maximumCallDepth`                              |
+| `depth`   | A call stack deeper than `limits.maximumCallableDepth`                          |
 | `breadth` | A callable calling more callables directly than `limits.maximumCallableBreadth` |
 | `reports` | A configured destination no longer holding what a fresh run would write         |
 
@@ -194,7 +194,7 @@ import { type CallidescopeConfiguration } from "@callidescope/configuration";
 
 const callidescopeConfiguration: CallidescopeConfiguration = {
   excludeFrom: ["configuration/ic-suite/.callidescopeignore"],
-  limits: { maximumCallDepth: 6 },
+  limits: { maximumCallableDepth: 6 },
   projectConfigurationPath: "configuration/callidescope.config.ts",
   projectTsconfigPath: "tsconfig.json",
 };
@@ -213,7 +213,7 @@ There are two call limits and four optional React limits, all per project.
 
 | Limit                    | Default  | Meaning                                             |
 | ------------------------ | -------- | --------------------------------------------------- |
-| `maximumCallDepth`       | `6`      | Frames a call stack may hold, entry point inclusive |
+| `maximumCallableDepth`   | `6`      | Frames a call stack may hold, entry point inclusive |
 | `maximumCallableBreadth` | **none** | Callables one callable may call directly            |
 
 **`maximumCallableBreadth` has no default, on purpose.** Until something picks a
@@ -222,7 +222,7 @@ refused rather than falling back to an unbounded limit that looks exactly like
 passing. It also takes a **project's own** number, never a workspace one alone
 — see [What a project may set](#what-a-project-may-set).
 
-Picking a first `maximumCallDepth`: run once with no gate, read the deepest stacks,
+Picking a first `maximumCallableDepth`: run once with no gate, read the deepest stacks,
 and set the limit at the shape you want rather than at whatever the code
 currently is — a limit set to today's worst number gates nothing.
 
@@ -241,7 +241,7 @@ A retired field —
 `callerMajorityRatio` — is refused rather than silently stripped. Those four
 limits, the two findings they tuned, and the module-identity concept behind
 them are gone from the tool entirely. Render thresholds are flat fields beside
-`maximumCallDepth` and `maximumCallableBreadth`, not nested under `react`.
+`maximumCallableDepth` and `maximumCallableBreadth`, not nested under `react`.
 
 **The implementation-candidate cap is a constant, not a configuration field.**
 It decides where structural interface resolution stops guessing, which is a
@@ -394,7 +394,7 @@ legitimately sets, so a package needing both keeps two files under two names.
 | Field                           | What it does                                                         |
 | ------------------------------- | -------------------------------------------------------------------- |
 | `entryPoints`                   | Which of that project's callables root a stack, `addresses` included |
-| `limits.maximumCallDepth`       | The depth every stack rooted in that project is judged against       |
+| `limits.maximumCallableDepth`   | The depth every stack rooted in that project is judged against       |
 | `limits.maximumCallableBreadth` | The breadth every callable that project declares is judged against   |
 | React fields in `limits`        | Per-metric React thresholds; set values override workspace defaults  |
 | `exclude`                       | Globs naming that project's own files to leave untraced              |
@@ -429,7 +429,7 @@ import { projectDefaults } from "../../configuration/callidescope.config.js";
 
 export default {
   ...projectDefaults,
-  limits: { maximumCallableBreadth: undefined, maximumCallDepth: 10 },
+  limits: { maximumCallableBreadth: undefined, maximumCallableDepth: 10 },
 };
 ```
 
@@ -467,7 +467,7 @@ project's callables, so a project that wants the workspace's decorator list
 alongside its own `addresses` has to carry the decorator list across
 explicitly, via `...projectDefaults.entryPoints`.
 
-**Why the other fields cannot vary per project.** `maximumCallDepth` and
+**Why the other fields cannot vary per project.** `maximumCallableDepth` and
 `maximumCallableBreadth` **judge** a call graph built once, so two projects asking
 different questions of the same edges is coherent. `excludeCallees`,
 `directories`, `excludeFrom`, and `write.json` are different: they name what a

@@ -36,7 +36,7 @@ function buildConfiguration(
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumCallDepth: 6,
+      maximumCallableDepth: 6,
       maximumComponentBreadth: undefined,
       maximumComponentDepth: undefined,
       maximumDomBreadth: undefined,
@@ -332,7 +332,7 @@ describe(RunPlanService, () => {
         json: undefined,
         markdown: undefined,
         maximumCallableBreadth: undefined,
-        maximumCallDepth: undefined,
+        maximumCallableDepth: undefined,
         maximumComponentBreadth: undefined,
         maximumComponentDepth: undefined,
         maximumDomBreadth: undefined,

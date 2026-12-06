@@ -59,8 +59,8 @@ export interface CallidescopeCommandOptions {
   readonly markdown?: string | undefined;
   /** Overrides `limits.maximumCallableBreadth`, exactly as it was typed. */
   readonly maximumCallableBreadth?: string | undefined;
-  /** Overrides `limits.maximumCallDepth`, exactly as it was typed. */
-  readonly maximumCallDepth?: string | undefined;
+  /** Overrides `limits.maximumCallableDepth`, exactly as it was typed. */
+  readonly maximumCallableDepth?: string | undefined;
   /** Overrides `limits.maximumComponentBreadth`, exactly as typed. */
   readonly maximumComponentBreadth?: string | undefined;
   /** Overrides `limits.maximumComponentDepth`, exactly as typed. */

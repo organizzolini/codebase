@@ -34,8 +34,8 @@ export interface CallidescopeRunFlags {
   readonly markdown?: string | undefined;
   /** Judgement. `--maximum-callable-breadth`, exactly as it was typed. */
   readonly maximumCallableBreadth?: string | undefined;
-  /** Judgement. `--maximum-call-depth`, exactly as it was typed. */
-  readonly maximumCallDepth?: string | undefined;
+  /** Judgement. `--maximum-callable-depth`, exactly as it was typed. */
+  readonly maximumCallableDepth?: string | undefined;
   /** Judgement. `--maximum-component-breadth`, exactly as typed. */
   readonly maximumComponentBreadth?: string | undefined;
   /** Judgement. `--maximum-component-depth`, exactly as typed. */

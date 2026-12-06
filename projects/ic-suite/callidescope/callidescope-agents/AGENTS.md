@@ -45,7 +45,7 @@ Content rules worth knowing before editing:
   and as defaults, never as this repository's own numbers, and every command
   is written as the bare CLI rather than as an Nx target.
 - **Never present raising a limit as a fix.** Callidescope's worst outcome is a
-  depth gate answered by moving `maximumCallDepth` up to today's worst stack, which
+  depth gate answered by moving `maximumCallableDepth` up to today's worst stack, which
   makes the gate stop gating and hands every later stack a free pass to the new
   number. Every skill that touches a failure says so.
 - **Never suggest hand-editing inside the report markers.** The next `--write`

@@ -72,7 +72,7 @@ function buildConfiguration(
     excludeFrom: [],
     limits: {
       maximumCallableBreadth: undefined,
-      maximumCallDepth: 6,
+      maximumCallableDepth: 6,
       maximumComponentBreadth: undefined,
       maximumComponentDepth: undefined,
       maximumDomBreadth: undefined,
@@ -132,7 +132,7 @@ function buildProjectLimits(
 ): ProjectLimits {
   return {
     maximumCallableBreadth: undefined,
-    maximumCallDepth: 6,
+    maximumCallableDepth: 6,
     maximumComponentBreadth: undefined,
     maximumComponentDepth: undefined,
     maximumDomBreadth: undefined,
@@ -447,7 +447,7 @@ describe(CallidescopeCommand, () => {
     ["parseMaximumCallableBreadth", "12"],
     ["parseMaximumComponentBreadth", "8"],
     ["parseMaximumComponentDepth", "7"],
-    ["parseMaximumCallDepth", "9"],
+    ["parseMaximumCallableDepth", "9"],
     ["parseMaximumDomBreadth", "6"],
     ["parseMaximumDomDepth", "5"],
     ["parseMermaid", "DIAGRAM.md"],
@@ -466,17 +466,17 @@ describe(CallidescopeCommand, () => {
   });
 
   it("hands the trace the limits the command line overrode", async () => {
-    // The hop the original `--maximum-call-depth` defect lived in. Both ends were
+    // The hop the original `--maximum-callable-depth` defect lived in. Both ends were
     // covered — the resolver reported the override, and `resolveLimits`
     // applied one when handed it — and the flag was still inert against every
     // gate, because nothing carried the one to the other. This is that carry.
     await command.run([], {
       config: CONFIGURATION_PATH,
-      maximumCallDepth: "3",
+      maximumCallableDepth: "3",
     });
 
     expect(callidescopeService.trace).toHaveBeenCalledWith(
-      expect.objectContaining({ limitOverrides: { maximumCallDepth: 3 } }),
+      expect.objectContaining({ limitOverrides: { maximumCallableDepth: 3 } }),
     );
   });
 
@@ -493,7 +493,7 @@ describe(CallidescopeCommand, () => {
       buildConfiguration({
         limits: {
           maximumCallableBreadth: undefined,
-          maximumCallDepth: 6,
+          maximumCallableDepth: 6,
           maximumComponentBreadth: 8,
           maximumComponentDepth: 7,
           maximumDomBreadth: 6,

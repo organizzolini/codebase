@@ -8,7 +8,7 @@ import type { ProjectLimitRow } from "./limits.types";
 
 /** The workspace's own depth row, as the service resolves it. */
 const WORKSPACE_DEPTH_ROW: ProjectLimitRow = {
-  limit: "maximumCallDepth",
+  limit: "maximumCallableDepth",
   path: "configuration/callidescope.config.ts",
   project: undefined,
   value: 17,
@@ -48,14 +48,14 @@ describe(RenderLimitsService, () => {
 
   it("names the workspace row rather than leaving its project blank", () => {
     expect(service.render([WORKSPACE_DEPTH_ROW])).toContain(
-      "| workspace | `maximumCallDepth` | 17 | `configuration/callidescope.config.ts` |",
+      "| workspace | `maximumCallableDepth` | 17 | `configuration/callidescope.config.ts` |",
     );
   });
 
   it("names the project a row belongs to, and the file its number is in", () => {
     const document = service.render([
       {
-        limit: "maximumCallDepth",
+        limit: "maximumCallableDepth",
         path: "packages/logging/callidescope.config.ts",
         project: "packages/logging",
         value: 4,
@@ -63,7 +63,7 @@ describe(RenderLimitsService, () => {
     ]);
 
     expect(document).toContain(
-      "| packages/logging | `maximumCallDepth` | 4 | `packages/logging/callidescope.config.ts` |",
+      "| packages/logging | `maximumCallableDepth` | 4 | `packages/logging/callidescope.config.ts` |",
     );
   });
 
@@ -71,7 +71,7 @@ describe(RenderLimitsService, () => {
     const document = service.render([{ ...WORKSPACE_DEPTH_ROW, project: "" }]);
 
     expect(document).toContain(
-      "| . | `maximumCallDepth` | 17 | `configuration/callidescope.config.ts` |",
+      "| . | `maximumCallableDepth` | 17 | `configuration/callidescope.config.ts` |",
     );
   });
 

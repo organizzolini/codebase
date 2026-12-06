@@ -43,7 +43,7 @@ export interface CallidescopeJsonOutputConfiguration {
 /** Limits a flag overrode; absent members were not supplied. */
 export interface CallidescopeLimitOverrides extends CallidescopeReactLimits {
   maximumCallableBreadth?: number | undefined;
-  maximumCallDepth?: number | undefined;
+  maximumCallableDepth?: number | undefined;
 }
 
 /** Per-project call-stack, callable-breadth, and React-tree limits. */
@@ -51,7 +51,7 @@ export interface CallidescopeLimits extends CallidescopeReactLimits {
   /** Distinct direct callees a callable may have before it is reported. No default: a project must set it for `--check breadth`. */
   maximumCallableBreadth?: number | undefined;
   /** Frames a call stack may hold before it is reported. */
-  maximumCallDepth?: number | undefined;
+  maximumCallableDepth?: number | undefined;
 }
 
 /** Markdown output destination. */
@@ -92,7 +92,7 @@ export interface CallidescopeProjectEntryPoints {
 /** Call-stack limits are required; React metric limits are optional per project. */
 export interface CallidescopeProjectLimits extends CallidescopeReactLimits {
   maximumCallableBreadth: number | undefined;
-  maximumCallDepth: number;
+  maximumCallableDepth: number;
 }
 
 /** Project section and diagram paths, relative to its root. */
@@ -173,8 +173,8 @@ export type ProjectFieldPermission = "forbidden" | "permitted";
 export interface ProjectLimits extends ResolvedCallidescopeReactLimits {
   /** Absent when the project declared no breadth limit, which most do not. */
   maximumCallableBreadth: number | undefined;
-  maximumCallDepth: number;
-  /** The file both numbers were written in. Absent when `maximumCallDepth` was only defaulted. */
+  maximumCallableDepth: number;
+  /** The file both numbers were written in. Absent when `maximumCallableDepth` was only defaulted. */
   path: string | undefined;
 }
 
@@ -235,7 +235,7 @@ export interface ResolvedCallidescopeJsonOutputConfiguration {
 export interface ResolvedCallidescopeLimits extends ResolvedCallidescopeReactLimits {
   /** Distinct direct callees a callable may have before it is reported. Optional even after resolution, since it has no default. */
   maximumCallableBreadth?: number | undefined;
-  maximumCallDepth: number;
+  maximumCallableDepth: number;
 }
 
 /** Markdown destination with defaults applied. Unset `render`/`writeBlock` pick built-ins. */

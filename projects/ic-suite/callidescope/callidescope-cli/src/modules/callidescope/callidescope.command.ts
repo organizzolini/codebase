@@ -386,12 +386,14 @@ export class CallidescopeCommand extends CommandRunner {
     return this.configurationService.parseOptionalOption(value);
   }
 
-  /** Parses `--maximum-call-depth`, overriding `limits.maximumCallDepth`. */
+  /** Parses `--maximum-callable-depth`, overriding `limits.maximumCallableDepth`. */
   @Option({
-    description: "Override the configured limits.maximumCallDepth",
-    flags: "--maximum-call-depth <maximumCallDepth>",
+    description: "Override the configured limits.maximumCallableDepth",
+    flags: "--maximum-callable-depth <maximumCallableDepth>",
   })
-  public parseMaximumCallDepth(value: string | undefined): string | undefined {
+  public parseMaximumCallableDepth(
+    value: string | undefined,
+  ): string | undefined {
     return this.configurationService.parseOptionalOption(value);
   }
 

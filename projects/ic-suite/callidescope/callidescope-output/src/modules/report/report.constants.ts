@@ -85,7 +85,7 @@ export const MARKDOWN_PROJECT_LIMITS_SUMMARY =
 
 /** The two gated limits, in print order: depth, then optional breadth. */
 export const MARKDOWN_PROJECT_LIMIT_NAMES = [
-  "maximumCallDepth",
+  "maximumCallableDepth",
   "maximumCallableBreadth",
 ] as const;
 

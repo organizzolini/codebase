@@ -156,7 +156,7 @@ export const PROJECT_CONFIGURATION_REQUIRED_FIELDS = {
     "includeTests",
   ],
   exclude: [],
-  limits: ["maximumCallableBreadth", "maximumCallDepth"],
+  limits: ["maximumCallableBreadth", "maximumCallableDepth"],
   write: ["markdown", "mermaid"],
 } as const satisfies Record<
   keyof Pick<
@@ -169,7 +169,7 @@ export const PROJECT_CONFIGURATION_REQUIRED_FIELDS = {
   exclude: readonly [];
   limits: readonly (keyof Pick<
     CallidescopeProjectLimits,
-    "maximumCallableBreadth" | "maximumCallDepth"
+    "maximumCallableBreadth" | "maximumCallableDepth"
   >)[];
   write: readonly (keyof CallidescopeProjectWriteConfiguration)[];
 };
@@ -192,7 +192,7 @@ const callbackSchema = <TCallback>(): z.ZodType<TCallback> =>
 const limitsSchema = z
   .strictObject({
     maximumCallableBreadth: z.number().int().positive().optional(),
-    maximumCallDepth: z.number().int().positive().optional(),
+    maximumCallableDepth: z.number().int().positive().optional(),
     maximumComponentBreadth: z.number().int().positive().optional(),
     maximumComponentDepth: z.number().int().positive().optional(),
     maximumDomBreadth: z.number().int().positive().optional(),

@@ -683,7 +683,7 @@ describe(MarkdownReportService, () => {
       heading: "## 🔬 Callidescope",
       limits: limitsLookup({
         maximumCallableBreadth: 7,
-        maximumCallDepth: 4,
+        maximumCallableDepth: 4,
         maximumComponentBreadth: undefined,
         maximumComponentDepth: undefined,
         maximumDomBreadth: undefined,
@@ -697,7 +697,7 @@ describe(MarkdownReportService, () => {
 
     expect(rendered).toContain(`### ${MARKDOWN_PROJECT_LIMITS_HEADING}`);
     expect(rendered).toContain(MARKDOWN_PROJECT_LIMITS_SUMMARY);
-    expect(rendered).toContain("| `maximumCallDepth` | 4 |");
+    expect(rendered).toContain("| `maximumCallableDepth` | 4 |");
     expect(rendered).toContain("| `maximumCallableBreadth` | 7 |");
   });
 
@@ -708,7 +708,7 @@ describe(MarkdownReportService, () => {
       heading: "## 🔬 Callidescope",
       limits: limitsLookup({
         maximumCallableBreadth: undefined,
-        maximumCallDepth: 4,
+        maximumCallableDepth: 4,
         maximumComponentBreadth: undefined,
         maximumComponentDepth: undefined,
         maximumDomBreadth: undefined,
@@ -723,7 +723,7 @@ describe(MarkdownReportService, () => {
     expect(rendered).toContain(
       `| \`maximumCallableBreadth\` | ${NO_LIMIT_LABEL} |`,
     );
-    expect(rendered).toContain("| `maximumCallDepth` | 4 |");
+    expect(rendered).toContain("| `maximumCallableDepth` | 4 |");
   });
 
   it("reads the row for the project the section is about", () => {
@@ -740,7 +740,7 @@ describe(MarkdownReportService, () => {
       report: report([]),
     });
 
-    expect(rendered).toContain("| `maximumCallDepth` | 3 |");
+    expect(rendered).toContain("| `maximumCallableDepth` | 3 |");
   });
 
   // 📊 Finding tables

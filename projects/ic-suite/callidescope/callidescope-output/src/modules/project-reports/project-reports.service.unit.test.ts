@@ -96,7 +96,7 @@ function buildLimits(args: {
 }): ProjectLimits {
   return {
     maximumCallableBreadth: args.breadth,
-    maximumCallDepth: args.depth ?? Infinity,
+    maximumCallableDepth: args.depth ?? Infinity,
     maximumComponentBreadth: undefined,
     maximumComponentDepth: undefined,
     maximumDomBreadth: undefined,

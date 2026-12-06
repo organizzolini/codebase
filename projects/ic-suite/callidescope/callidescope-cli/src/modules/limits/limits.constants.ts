@@ -23,7 +23,7 @@ export const NO_LIMIT_LABEL = "none";
 
 /** Every limit, in the order each project and the workspace list them. */
 export const LIMIT_NAMES = [
-  "maximumCallDepth",
+  "maximumCallableDepth",
   "maximumCallableBreadth",
   "maximumComponentBreadth",
   "maximumComponentDepth",

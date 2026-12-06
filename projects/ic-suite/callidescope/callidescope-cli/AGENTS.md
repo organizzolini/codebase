@@ -11,7 +11,7 @@ Traces call stacks through injected dependencies and flags the ones that are too
 
 Render measurements use only successfully resolved `entryPoints.addresses` as roots; shared components remain templates, not additional roots.
 
-All six limit fields are flat under `limits`: `maximumCallDepth`,
+All six limit fields are flat under `limits`: `maximumCallableDepth`,
 `maximumCallableBreadth`, `maximumComponentDepth`,
 `maximumComponentBreadth`, `maximumDomDepth`, and `maximumDomBreadth`.
 `CallGraphSummary.maximumDepth` remains the measured summary value, not a limit.

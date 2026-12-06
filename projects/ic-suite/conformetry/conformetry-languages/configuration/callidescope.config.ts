@@ -40,6 +40,6 @@ export default {
   ...projectDefaults,
   limits: {
     maximumCallableBreadth: 11,
-    maximumCallDepth: 13,
+    maximumCallableDepth: 13,
   },
 };

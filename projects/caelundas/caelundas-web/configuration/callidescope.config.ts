@@ -22,7 +22,7 @@ export default {
   exclude: ["src/graphql/generated/**", "src/routeTree.gen.ts"],
   limits: {
     maximumCallableBreadth: 8,
-    maximumCallDepth: 6,
+    maximumCallableDepth: 6,
 
     maximumComponentBreadth: 9,
     maximumComponentDepth: 6,

@@ -95,7 +95,7 @@ function buildConfiguration(
     excludeFrom: [],
     limits: {
       maximumCallableBreadth: undefined,
-      maximumCallDepth: 2,
+      maximumCallableDepth: 2,
       maximumComponentBreadth: undefined,
       maximumComponentDepth: undefined,
       maximumDomBreadth: undefined,
@@ -221,7 +221,7 @@ describe(CallidescopeService, () => {
 
   it("names the logged depth for the trace rather than for one project", () => {
     // A scoped run traces its dependency closure, so this number can belong to a
-    // project it was never pointed at. Under a bare `maximumCallDepth` it would read as
+    // project it was never pointed at. Under a bare `maximumCallableDepth` it would read as
     // that project's limit, which would be headroom. The name is the fix.
     const projectProgram = buildFixtureProgram({
       "packages/example/src/index.ts": `
@@ -292,11 +292,11 @@ describe(CallidescopeService, () => {
       projectLimits: resolveLimits({
         projectConfigurations: [
           {
-            authored: { limits: { maximumCallDepth: 3 } },
+            authored: { limits: { maximumCallableDepth: 3 } },
             configuration: buildConfiguration({
               limits: {
                 ...buildConfiguration().limits,
-                maximumCallDepth: 3,
+                maximumCallableDepth: 3,
               },
             }),
             path: "packages/example/callidescope.config.ts",
@@ -321,11 +321,11 @@ describe(CallidescopeService, () => {
       projectLimits: resolveLimits({
         projectConfigurations: [
           {
-            authored: { limits: { maximumCallDepth: 1 } },
+            authored: { limits: { maximumCallableDepth: 1 } },
             configuration: buildConfiguration({
               limits: {
                 ...buildConfiguration().limits,
-                maximumCallDepth: 1,
+                maximumCallableDepth: 1,
               },
             }),
             path: "packages/example/callidescope.config.ts",
@@ -532,7 +532,7 @@ describe(CallidescopeService, () => {
     const entryPointsService = createMock<EntriesService>();
     const emptyLimits: ProjectLimits = {
       maximumCallableBreadth: undefined,
-      maximumCallDepth: 2,
+      maximumCallableDepth: 2,
       maximumComponentBreadth: undefined,
       maximumComponentDepth: undefined,
       maximumDomBreadth: undefined,

@@ -215,7 +215,7 @@ what a project may say about itself:
 | Example | What it declares | What that changed |
 | ------- | ---------------- | ----------------- |
 | [`declared-entry-points`](examples/roots/declared-entry-points) | `entryPoints.addresses`, in [`callidescope.config.ts`](callidescope.config.ts) at this package's root | A callable with a caller heads a stack of its own, under the `declared` kind |
-| [`project-depth-limit`](examples/limits/project-depth-limit) | `limits.maximumCallDepth`, in the same file | A six-frame chain is a finding at five and would pass at the six the run supplies |
+| [`project-depth-limit`](examples/limits/project-depth-limit) | `limits.maximumCallableDepth`, in the same file | A six-frame chain is a finding at five and would pass at the six the run supplies |
 | [`gated-leaf`](examples/limits/gated-leaf) | Both fields, plus `limits.maximumCallableBreadth` and `exclude`, in its own nested project | Four frames and three direct callees become findings that no limit above them would ever have reported, and one generated file goes untraced |
 
 They sit in the reading order above in that order, and one rule does all the
@@ -230,7 +230,7 @@ Which is why a real package's configuration is a spread and an override —
 ```ts
 export default {
   ...projectDefaults,
-  limits: { maximumCallableBreadth: undefined, maximumCallDepth: 5 },
+  limits: { maximumCallableBreadth: undefined, maximumCallableDepth: 5 },
 };
 ```
 
@@ -359,7 +359,7 @@ If a run of frames all say the same thing, they are the forwarding case. If each
 says something different, the layering is real and the finding is about the
 design rather than the code.
 
-The one thing not to do is raise `maximumCallDepth` to make it pass. This
+The one thing not to do is raise `maximumCallableDepth` to make it pass. This
 repository's limit is a ratchet set to today's worst stack, so raising it
 converts a gate into a record of a decision nobody made.
 
@@ -401,7 +401,7 @@ configuration. Its doc comment explains why that matters.
 
 Four decisions are worth making deliberately:
 
-1. **`limits.maximumCallDepth`.** Set it to your deepest stack today, not to the
+1. **`limits.maximumCallableDepth`.** Set it to your deepest stack today, not to the
    number you want. A limit that fails on arrival is a backlog rather than a
    gate. Lower it as the outliers come down.
 2. **`entryPoints.decorators`.** Add whatever your framework calls. Anything you
@@ -526,7 +526,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumCallDepth` | 5 |
+| `maximumCallableDepth` | 5 |
 | `maximumCallableBreadth` | none |
 
 ### Call stacks (depth)
@@ -642,7 +642,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the depth limit the dependency's own defaulting settles on.
     └─> ConfigurationService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:147]
        ↳ Fills in every field a configuration file may leave out.
-      └─> ConfigurationFileService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts:233]
+      └─> ConfigurationFileService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts:234]
          ↳ Fills in every field a configuration may leave out. Also used by hosts that assemble a configuration object themselves.
         └─> ConfigurationFileService.resolveEntryPoints(…): ResolvedCallidescopeEntryPoints [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts:108]
            ↳ Applies defaults to the entry-point rules. Defaulting the authored object once keeps one branch per option.

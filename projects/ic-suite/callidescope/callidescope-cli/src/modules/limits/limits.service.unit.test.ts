@@ -78,7 +78,7 @@ function buildConfiguration(
     excludeFrom: [],
     limits: {
       maximumCallableBreadth: undefined,
-      maximumCallDepth: DEFAULT_MAXIMUM_DEPTH,
+      maximumCallableDepth: DEFAULT_MAXIMUM_DEPTH,
       maximumComponentBreadth: undefined,
       maximumComponentDepth: undefined,
       maximumDomBreadth: undefined,
@@ -214,7 +214,7 @@ describe(LimitsService, () => {
     configurationFileExists.mockImplementation((filePath: string) =>
       EXISTING_CONFIGURATION_PATHS.has(filePath),
     );
-    declareProjectLimits({ maximumCallDepth: 17 });
+    declareProjectLimits({ maximumCallableDepth: 17 });
   });
 
   /**
@@ -223,7 +223,10 @@ describe(LimitsService, () => {
   function declareProjectLimits(limits: CallidescopeLimits): void {
     const byPath = new Map([
       [DECLARING_PROJECT_CONFIGURATION_PATH, { limits }],
-      [QUIET_PROJECT_CONFIGURATION_PATH, { limits: { maximumCallDepth: 17 } }],
+      [
+        QUIET_PROJECT_CONFIGURATION_PATH,
+        { limits: { maximumCallableDepth: 17 } },
+      ],
     ]);
 
     loadConfigurationFile.mockImplementation(
@@ -234,7 +237,7 @@ describe(LimitsService, () => {
 
         return configuration === undefined
           ? buildLoadedFile({
-              authored: { limits: { maximumCallDepth: 17 } },
+              authored: { limits: { maximumCallableDepth: 17 } },
               configurationService,
               path: WORKSPACE_CONFIGURATION_PATH,
             })
@@ -265,11 +268,11 @@ describe(LimitsService, () => {
 
     expect(
       rows.filter((row) =>
-        ["maximumCallableBreadth", "maximumCallDepth"].includes(row.limit),
+        ["maximumCallableBreadth", "maximumCallableDepth"].includes(row.limit),
       ),
     ).toStrictEqual([
       {
-        limit: "maximumCallDepth",
+        limit: "maximumCallableDepth",
         path: "configuration/callidescope.config.ts",
         project: undefined,
         value: 17,
@@ -284,7 +287,7 @@ describe(LimitsService, () => {
   });
 
   // The one case where a path alone would lie: resolution defaults
-  // `maximumCallDepth` for every run, so a path stamped unconditionally would name
+  // `maximumCallableDepth` for every run, so a path stamped unconditionally would name
   // a file for a number that file never wrote.
   it("claims no file for a limit the workspace file never wrote itself", async () => {
     discover([]);
@@ -302,11 +305,11 @@ describe(LimitsService, () => {
 
     expect(
       rows.filter((row) =>
-        ["maximumCallableBreadth", "maximumCallDepth"].includes(row.limit),
+        ["maximumCallableBreadth", "maximumCallableDepth"].includes(row.limit),
       ),
     ).toStrictEqual([
       {
-        limit: "maximumCallDepth",
+        limit: "maximumCallableDepth",
         path: undefined,
         project: undefined,
         value: DEFAULT_MAXIMUM_DEPTH,
@@ -327,11 +330,13 @@ describe(LimitsService, () => {
       rows.filter(
         (row) =>
           row.project === QUIET_PROJECT &&
-          ["maximumCallableBreadth", "maximumCallDepth"].includes(row.limit),
+          ["maximumCallableBreadth", "maximumCallableDepth"].includes(
+            row.limit,
+          ),
       ),
     ).toStrictEqual([
       {
-        limit: "maximumCallDepth",
+        limit: "maximumCallableDepth",
         path: "packages/beta/callidescope.config.ts",
         project: QUIET_PROJECT,
         value: 17,
@@ -359,7 +364,7 @@ describe(LimitsService, () => {
   it("names a project that declared both limits as declaring them, in its own file", async () => {
     declareProjectLimits({
       maximumCallableBreadth: 6,
-      maximumCallDepth: 10,
+      maximumCallableDepth: 10,
     });
 
     const rows = await service.list({ config: CONFIGURATION_PATH });
@@ -368,11 +373,13 @@ describe(LimitsService, () => {
       rows.filter(
         (row) =>
           row.project === DECLARING_PROJECT &&
-          ["maximumCallableBreadth", "maximumCallDepth"].includes(row.limit),
+          ["maximumCallableBreadth", "maximumCallableDepth"].includes(
+            row.limit,
+          ),
       ),
     ).toStrictEqual([
       {
-        limit: "maximumCallDepth",
+        limit: "maximumCallableDepth",
         path: "packages/alpha/callidescope.config.ts",
         project: DECLARING_PROJECT,
         value: 10,
@@ -388,7 +395,7 @@ describe(LimitsService, () => {
 
   it("lists the four resolved React limits and says none for a project that set none", async () => {
     declareProjectLimits({
-      maximumCallDepth: 17,
+      maximumCallableDepth: 17,
       maximumComponentDepth: 3,
     });
 
@@ -483,7 +490,7 @@ describe(LimitsService, () => {
     const rows = await service.list({ config: CONFIGURATION_PATH });
 
     expect(rows.slice(0, 6).map((row) => row.limit)).toStrictEqual([
-      "maximumCallDepth",
+      "maximumCallableDepth",
       "maximumCallableBreadth",
       "maximumComponentBreadth",
       "maximumComponentDepth",
@@ -578,7 +585,7 @@ describe(LimitsService, () => {
   });
 
   it("counts the projects it walked and the ones that declared anything", async () => {
-    declareProjectLimits({ maximumCallDepth: 10 });
+    declareProjectLimits({ maximumCallableDepth: 10 });
 
     await service.list({ config: CONFIGURATION_PATH });
 

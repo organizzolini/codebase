@@ -230,7 +230,7 @@ describe(WorkspaceReportService, () => {
 
     expect(
       service.limitsFor({ limits, projectName: "packages/own" })
-        .maximumCallDepth,
+        .maximumCallableDepth,
     ).toBe(3);
   });
 });

@@ -30,7 +30,7 @@ The `limits` command prints its own read failures under the same
 
 ## A depth gate that failed
 
-A stack ran deeper than `limits.maximumCallDepth`. **The change that made it longer
+A stack ran deeper than `limits.maximumCallableDepth`. **The change that made it longer
 is the change that fixes it** — that is the whole reason depth is the gate and
 staleness is not.
 
@@ -61,7 +61,7 @@ are how you tell the two cases apart:
   tools that would otherwise tell you are the ones reading a file at a time, so
   they see the forwarding and never the depth.
 
-**Raising `maximumCallDepth` is not a fix.** The limit describes the shape the
+**Raising `maximumCallableDepth` is not a fix.** The limit describes the shape the
 repository wants; moving it to fit today's worst stack means the gate stops
 gating, and every later stack gets a free pass to that new number. If the limit
 is genuinely wrong for the project, change it as its own decision, on its own,
@@ -372,7 +372,7 @@ worded for that context and rendered by the same code.
 ### A project configuration that is refused by nothing and does nothing
 
 A misspelled key is not a refusal — the schema names every field it accepts, so
-`limits: { maxDepth: 10 }` alongside a correctly-spelled `maximumCallDepth` fails
+`limits: { maxDepth: 10 }` alongside a correctly-spelled `maximumCallableDepth` fails
 for the unrecognized key rather than silently keeping the typo around. If a
 project's limit still seems not to have taken effect after the schema passed,
 ask what it actually resolved to rather than re-reading the file:

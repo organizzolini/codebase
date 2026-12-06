@@ -67,7 +67,7 @@ const codependixConfiguration: CodependixConfiguration = {
    *
    * Every rule was verified to hold across every project under `projects/`
    * before it was written down. That is deliberate, and the same
-   * reasoning `callidescope.config.ts` sets out for its `maximumCallDepth`: a rule
+   * reasoning `callidescope.config.ts` sets out for its `maximumCallableDepth`: a rule
    * that arrives red is a backlog rather than a gate, and a red pipeline
    * nobody can act on teaches people to ignore it.
    *

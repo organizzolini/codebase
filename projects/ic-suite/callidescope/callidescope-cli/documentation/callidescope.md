@@ -20,7 +20,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumCallDepth` | 15 |
+| `maximumCallableDepth` | 15 |
 | `maximumCallableBreadth` | 11 |
 
 ### Call stacks (depth)
@@ -28,7 +28,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **1. `CallidescopeCommand.run`** — depth ≥ 15 · decorated-method
 
 ```text
-🚀 CallidescopeCommand.run(passedParameters: string[], options: CallidescopeCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:464]
+🚀 CallidescopeCommand.run(passedParameters: string[], options: CallidescopeCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:466]
    ↳ Traces the workspace and reports.
   └─> CallidescopeCommand.traceWorkspace(options: CallidescopeCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:151]
      ↳ Traces the workspace, reports, and sets the exit code.
@@ -480,11 +480,11 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**33. `CallidescopeCommand.parseMaximumCallDepth`** — depth 3 · decorated-method
+**33. `CallidescopeCommand.parseMaximumCallableDepth`** — depth 3 · decorated-method
 
 ```text
-🚀 CallidescopeCommand.parseMaximumCallDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:390]
-   ↳ Parses `--maximum-call-depth`, overriding `limits.maximumCallDepth`.
+🚀 CallidescopeCommand.parseMaximumCallableDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:390]
+   ↳ Parses `--maximum-callable-depth`, overriding `limits.maximumCallableDepth`.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:87]
@@ -494,7 +494,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **34. `CallidescopeCommand.parseMaximumComponentBreadth`** — depth 3 · decorated-method
 
 ```text
-🚀 CallidescopeCommand.parseMaximumComponentBreadth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:399]
+🚀 CallidescopeCommand.parseMaximumComponentBreadth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:401]
    ↳ Parses `--maximum-component-breadth`, overriding its configured React limit.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
      ↳ Reads a flag that may have been written without a value.
@@ -505,7 +505,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **35. `CallidescopeCommand.parseMaximumComponentDepth`** — depth 3 · decorated-method
 
 ```text
-🚀 CallidescopeCommand.parseMaximumComponentDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:410]
+🚀 CallidescopeCommand.parseMaximumComponentDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:412]
    ↳ Parses `--maximum-component-depth`, overriding its configured React limit.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
      ↳ Reads a flag that may have been written without a value.
@@ -516,7 +516,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **36. `CallidescopeCommand.parseMaximumDomBreadth`** — depth 3 · decorated-method
 
 ```text
-🚀 CallidescopeCommand.parseMaximumDomBreadth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:421]
+🚀 CallidescopeCommand.parseMaximumDomBreadth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:423]
    ↳ Parses `--maximum-dom-breadth`, overriding its configured React limit.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
      ↳ Reads a flag that may have been written without a value.
@@ -527,7 +527,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **37. `CallidescopeCommand.parseMaximumDomDepth`** — depth 3 · decorated-method
 
 ```text
-🚀 CallidescopeCommand.parseMaximumDomDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:430]
+🚀 CallidescopeCommand.parseMaximumDomDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:432]
    ↳ Parses `--maximum-dom-depth`, overriding its configured React limit.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
      ↳ Reads a flag that may have been written without a value.
@@ -538,7 +538,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **38. `CallidescopeCommand.parseMermaid`** — depth 3 · decorated-method
 
 ```text
-🚀 CallidescopeCommand.parseMermaid(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:439]
+🚀 CallidescopeCommand.parseMermaid(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:441]
    ↳ Parses `--mermaid`.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
      ↳ Reads a flag that may have been written without a value.
@@ -654,7 +654,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LimitsService.list` | 6 | `ConfigurationService.loadConfigurationFile`, `LimitsService.discoverProjects`, `ConfigurationService.loadProjectConfigurations`, `ConfigurationService.resolveLimits`, `LimitsService.toWorkspaceRows`, `LimitsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:122` |
 | `CallidescopeService.discoverPrograms` | 5 | `FileFilterService.buildFileFilter`, `ConfigurationService.requireProjectTsconfigPath`, `WorkspaceService.discoverProjects`, `ProgramService.buildPrograms`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:186` |
 | `BreadthCommand.printBreadth` | 5 | `ConfigurationService.resolveFormatOption`, `AddressLookupService.locate`, `BreadthCommand.resolveAddresses`, `BreadthCommand.buildReports`, `AddressReportService.renderBreadthReports` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:119` |
-| `CallidescopeCommand.run` | 4 | `CallidescopeCommand.reject`, `buildUnknownCommandMessage`, `CallidescopeCommand.traceWorkspace`, `readRefusalHeadline` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:464` |
+| `CallidescopeCommand.run` | 4 | `CallidescopeCommand.reject`, `buildUnknownCommandMessage`, `CallidescopeCommand.traceWorkspace`, `readRefusalHeadline` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:466` |
 | `LimitsService.discoverProjects` | 4 | `FileFilterService.buildFileFilter`, `LimitsService.map(…)`, `WorkspaceService.discoverProjects`, `ConfigurationService.requireProjectTsconfigPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:50` |
 | `LimitsCommand.run` | 4 | `LimitsService.list`, `RenderLimitsService.render`, `readRefusalHeadline`, `LimitsCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.command.ts:76` |
 | `BreadthCommand.describeAddress` | 3 | `AddressLookupService.resolve`, `AddressLookupService.describeProblem`, `BreadthService.describeDirectCalls` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:83` |
@@ -692,12 +692,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | `CallidescopeCommand.parseJson` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:356` |
 | `CallidescopeCommand.parseMarkdown` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:366` |
 | `CallidescopeCommand.parseMaximumCallableBreadth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:379` |
-| `CallidescopeCommand.parseMaximumCallDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:390` |
-| `CallidescopeCommand.parseMaximumComponentBreadth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:399` |
-| `CallidescopeCommand.parseMaximumComponentDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:410` |
-| `CallidescopeCommand.parseMaximumDomBreadth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:421` |
-| `CallidescopeCommand.parseMaximumDomDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:430` |
-| `CallidescopeCommand.parseMermaid` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:439` |
+| `CallidescopeCommand.parseMaximumCallableDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:390` |
+| `CallidescopeCommand.parseMaximumComponentBreadth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:401` |
+| `CallidescopeCommand.parseMaximumComponentDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:412` |
+| `CallidescopeCommand.parseMaximumDomBreadth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:423` |
+| `CallidescopeCommand.parseMaximumDomDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:432` |
+| `CallidescopeCommand.parseMermaid` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:441` |
 | `AddressLookupService.describeProblem` | 1 | `AddressService.describeCandidates` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/address-lookup/address-lookup.service.ts:44` |
 | `AddressLookupService.listAddresses` | 1 | `AddressService.listAddresses` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/address-lookup/address-lookup.service.ts:71` |
 | `AddressLookupService.resolve` | 1 | `AddressService.resolve` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/address-lookup/address-lookup.service.ts:101` |

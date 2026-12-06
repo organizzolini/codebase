@@ -54,7 +54,7 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     excludeFrom: [],
     limits: {
       maximumCallableBreadth: undefined,
-      maximumCallDepth: 6,
+      maximumCallableDepth: 6,
       maximumComponentBreadth: undefined,
       maximumComponentDepth: undefined,
       maximumDomBreadth: undefined,

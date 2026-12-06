@@ -22,6 +22,6 @@ export default {
   entryPoints: { ...projectDefaults.entryPoints, includeTests: true },
   limits: {
     maximumCallableBreadth: 8,
-    maximumCallDepth: 7,
+    maximumCallableDepth: 7,
   },
 };

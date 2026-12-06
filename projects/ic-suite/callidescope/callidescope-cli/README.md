@@ -82,7 +82,7 @@ refused rather than quietly traced.
 | `--json`                       | Where the machine-readable report goes. Overrides the path of a declared `write.json`, and nothing else about it. Needs `--write` or `--check reports`                                                                             |
 | `-m, --markdown`               | Where the markdown block goes. Overrides the path of a declared `write.markdown`, and nothing else about it. Needs `--write` or `--check reports`                                                                                  |
 | `--maximum-callable-breadth`   | A number, overriding `limits.maximumCallableBreadth` wherever a project declared one. Refused against a configuration declaring none, because callable breadth has no default to override                                          |
-| `--maximum-call-depth`         | A number, overriding `limits.maximumCallDepth` wherever a project declared one                                                                                                                                                     |
+| `--maximum-callable-depth`     | A number, overriding `limits.maximumCallableDepth` wherever a project declared one                                                                                                                                                 |
 | `--maximum-component-breadth`  | A number, overriding `limits.maximumComponentBreadth`                                                                                                                                                                              |
 | `--maximum-component-depth`    | A number, overriding `limits.maximumComponentDepth`                                                                                                                                                                                |
 | `--maximum-dom-breadth`        | A number, overriding `limits.maximumDomBreadth`                                                                                                                                                                                    |
@@ -120,7 +120,7 @@ messages unreadable.
 | `--check value` | What fails the run |
 | --- | --- |
 | `breadth` | A callable calling more callables directly than `limits.maximumCallableBreadth` |
-| `depth` | A call stack deeper than `limits.maximumCallDepth` |
+| `depth` | A call stack deeper than `limits.maximumCallableDepth` |
 | `component-depth` | A component tree deeper than `limits.maximumComponentDepth` |
 | `component-breadth` | A component rendering more components directly than `limits.maximumComponentBreadth` |
 | `dom-depth` | A DOM tree deeper than `limits.maximumDomDepth` |
@@ -477,7 +477,7 @@ did nothing without it.
 ## What it reports
 
 **Deep call stacks.** The single deepest path below each entry point, when it
-exceeds `maximumCallDepth`. Only one path per entry point is ever built — the deepest —
+exceeds `maximumCallableDepth`. Only one path per entry point is ever built — the deepest —
 so a wide graph costs no more than a narrow one.
 
 **Wide callables.** A callable calling more distinct callables directly than

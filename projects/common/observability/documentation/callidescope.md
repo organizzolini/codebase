@@ -20,7 +20,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumCallDepth` | 4 |
+| `maximumCallableDepth` | 4 |
 | `maximumCallableBreadth` | 2 |
 
 ### Call stacks (depth)

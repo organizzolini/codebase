@@ -148,7 +148,8 @@ export class ConfigurationFileService {
 
     return {
       maximumCallableBreadth: authored.maximumCallableBreadth,
-      maximumCallDepth: authored.maximumCallDepth ?? DEFAULT_MAXIMUM_DEPTH,
+      maximumCallableDepth:
+        authored.maximumCallableDepth ?? DEFAULT_MAXIMUM_DEPTH,
       maximumComponentBreadth: authored.maximumComponentBreadth,
       maximumComponentDepth: authored.maximumComponentDepth,
       maximumDomBreadth: authored.maximumDomBreadth,

@@ -20,7 +20,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumCallDepth` | 17 |
+| `maximumCallableDepth` | 17 |
 | `maximumCallableBreadth` | 7 |
 
 ### Call stacks (depth)
@@ -213,7 +213,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Loads the workspace configuration, or `undefined` when it cannot be read.
         └─> ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:64]
            ↳ Loads a configuration, and says what the file itself declared and which file answered.
-          └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts:205]
+          └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts:206]
              ↳ Loads a configuration, returning the authored object and the file it came from.
             └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts:95]
                ↳ Resolves a configuration path against the working directory, and nothing else.

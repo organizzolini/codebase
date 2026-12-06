@@ -24,6 +24,6 @@ export default {
   exclude: ["migrations/**"],
   limits: {
     maximumCallableBreadth: 1,
-    maximumCallDepth: 2,
+    maximumCallableDepth: 2,
   },
 };

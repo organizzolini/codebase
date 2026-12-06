@@ -195,7 +195,7 @@ export class RunPlanService {
           json: options.json,
           markdown: options.markdown,
           maximumCallableBreadth: options.maximumCallableBreadth,
-          maximumCallDepth: options.maximumCallDepth,
+          maximumCallableDepth: options.maximumCallableDepth,
           maximumComponentBreadth: options.maximumComponentBreadth,
           maximumComponentDepth: options.maximumComponentDepth,
           maximumDomBreadth: options.maximumDomBreadth,

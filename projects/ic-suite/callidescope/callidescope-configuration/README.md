@@ -31,7 +31,7 @@ import { type CallidescopeConfiguration } from "@callidescope/configuration";
 
 const callidescopeConfiguration: CallidescopeConfiguration = {
   excludeFrom: ["configuration/ic-suite/.callidescopeignore"],
-  limits: { maximumCallableBreadth: 5, maximumCallDepth: 6 },
+  limits: { maximumCallableBreadth: 5, maximumCallableDepth: 6 },
   projectConfigurationPath: "callidescope.config.ts",
   projectTsconfigPath: "tsconfig.json",
 };
@@ -65,7 +65,7 @@ nothing reads cannot sit in a file looking as though it were in force.
 
 | Limit                    | Default  | Meaning                                             |
 | ------------------------ | -------- | --------------------------------------------------- |
-| `maximumCallDepth`       | `6`      | Frames a call stack may hold, entry point inclusive |
+| `maximumCallableDepth`   | `6`      | Frames a call stack may hold, entry point inclusive |
 | `maximumCallableBreadth` | **none** | Callables one callable may call directly            |
 
 `maximumCallableBreadth` has no default — a project that wants it
@@ -242,7 +242,7 @@ package, in `FlagResolutionService`, under one rule:
 | `--include-exported-functions` | Override     | Replaces `entryPoints.includeExportedFunctions`. Takes `true` or `false`, or the flag alone for `true`                                                                                                               |
 | `--include-orphans`            | Override     | Replaces `entryPoints.includeOrphans`, the same way                                                                                                                                                                  |
 | `--include-tests`              | Override     | Replaces `entryPoints.includeTests`, the same way                                                                                                                                                                    |
-| `--maximum-call-depth`         | Override     | Replaces `limits.maximumCallDepth`, in the run's own configuration and in every project's. A value that is not a positive whole number is refused                                                                    |
+| `--maximum-callable-depth`     | Override     | Replaces `limits.maximumCallableDepth`, in the run's own configuration and in every project's. A value that is not a positive whole number is refused                                                                |
 | `--maximum-callable-breadth`   | Override     | Replaces `limits.maximumCallableBreadth` the same way — and is refused when the run's configuration declares none, there being nothing to override                                                                   |
 | `--json`                       | Override     | Replaces `write.json.path`, and no other property of that destination                                                                                                                                                |
 | `--markdown`                   | Override     | Replaces `write.markdown.path`, and no other property of that destination                                                                                                                                            |
@@ -325,7 +325,7 @@ workspace-only fields it legitimately sets.
 | Field                           | What it does                                                         |
 | ------------------------------- | -------------------------------------------------------------------- |
 | `entryPoints`                   | Which of that project's callables root a stack, `addresses` included |
-| `limits.maximumCallDepth`       | The depth every stack rooted in that project is judged against       |
+| `limits.maximumCallableDepth`   | The depth every stack rooted in that project is judged against       |
 | `limits.maximumCallableBreadth` | The breadth every callable that project declares is judged against   |
 | React fields in `limits`        | Per-metric React thresholds; set values override workspace defaults  |
 | `exclude`                       | Globs naming that project's own files to leave untraced              |
@@ -373,7 +373,7 @@ import { projectDefaults } from "../../configuration/callidescope.config.js";
 
 export default {
   ...projectDefaults,
-  limits: { maximumCallableBreadth: undefined, maximumCallDepth: 10 },
+  limits: { maximumCallableBreadth: undefined, maximumCallableDepth: 10 },
 };
 ```
 
@@ -415,7 +415,7 @@ project that refuses them keeps them out of a run that asked for everyone's.
 
 ### Why the workspace-only fields cannot vary per project
 
-`maximumCallDepth` and `maximumCallableBreadth` **judge** a call graph: the graph is built
+`maximumCallableDepth` and `maximumCallableBreadth` **judge** a call graph: the graph is built
 once, and each project asks a different question of the same edges. Two answers
 are two opinions about one artifact, which is coherent.
 

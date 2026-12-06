@@ -21,6 +21,6 @@ export default {
   exclude: ["src/components/**", "src/hooks/**", "src/lib/**"],
   limits: {
     maximumCallableBreadth: 7,
-    maximumCallDepth: 3,
+    maximumCallableDepth: 3,
   },
 };

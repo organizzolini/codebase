@@ -318,7 +318,7 @@ export class ProjectReportsService {
           limit: this.readProjectLimits({
             limits: args.limits,
             projectName: report.projectName,
-          }).maximumCallDepth,
+          }).maximumCallableDepth,
           report,
         }),
       )

@@ -118,7 +118,7 @@ can never disagree about whose regression it was; its report still shows the
 whole closure, since only the verdict narrows.
 
 **Depth is gated always, breadth and React metrics wherever a limit exists.**
-Not two modes to be selected between: `maximumCallDepth` has a default, so every
+Not two modes to be selected between: `maximumCallableDepth` has a default, so every
 project has a number and is judged by it, while `maximumCallableBreadth` has none at any
 level — so a project that declared no breadth limit is judged against
 `Infinity` and can produce no breadth finding at all. Component and DOM depth

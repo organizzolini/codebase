@@ -55,7 +55,7 @@ export function buildProjectLimitsLookup(
 
   const declared = (value: number): ProjectLimits => ({
     maximumCallableBreadth: undefined,
-    maximumCallDepth: value,
+    maximumCallableDepth: value,
     maximumComponentBreadth: undefined,
     maximumComponentDepth: undefined,
     maximumDomBreadth: undefined,
@@ -72,7 +72,7 @@ export function buildProjectLimitsLookup(
     ),
     workspace: {
       maximumCallableBreadth: undefined,
-      maximumCallDepth: workspaceDepth,
+      maximumCallableDepth: workspaceDepth,
       maximumComponentBreadth: undefined,
       maximumComponentDepth: undefined,
       maximumDomBreadth: undefined,

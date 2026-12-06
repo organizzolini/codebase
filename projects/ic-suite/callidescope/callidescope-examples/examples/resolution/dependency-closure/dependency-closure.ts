@@ -19,7 +19,7 @@ export class DependencyClosureService {
   /** Reads the depth limit the dependency's own defaulting settles on. */
   private readDepthLimit(configuration: CallidescopeConfiguration): number {
     return this.configurationService.resolveConfiguration(configuration).limits
-      .maximumCallDepth;
+      .maximumCallableDepth;
   }
 
   // 🌎 Public Methods

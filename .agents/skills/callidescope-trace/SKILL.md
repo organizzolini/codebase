@@ -34,7 +34,7 @@ reading the result.
 Reports two findings, both per project.
 
 **Deep call stacks.** The single deepest path below each entry point, when it
-exceeds `limits.maximumCallDepth`. Only one path per entry point is ever built, so
+exceeds `limits.maximumCallableDepth`. Only one path per entry point is ever built, so
 a wide graph costs no more than a narrow one.
 
 **Breadth.** How many callables one callable calls directly. Reported always;
@@ -136,7 +136,7 @@ its `### Limits` table is what says which numbers that project is held to:
 ```text
 | Limit | Value |
 | --- | --- |
-| `maximumCallDepth` | 4 |
+| `maximumCallableDepth` | 4 |
 | `maximumCallableBreadth` | none |
 ```
 
@@ -170,7 +170,7 @@ When it cannot tell which one was meant, the run says so and prints every
 candidate's line, so the disambiguated address is a copy away.
 
 Neither command writes anything, compares a destination, or takes `--check`,
-`--write`, `--json`, `--markdown`, `--mermaid`, `--maximum-call-depth`, or
+`--write`, `--json`, `--markdown`, `--mermaid`, `--maximum-callable-depth`, or
 `--maximum-callable-breadth`. A lookup only ever prints. Both do take every flag that
 shapes the graph — `--directories`, the entry-point overrides, and the two
 exclusion lists — plus the required `--config` and `--format`, because resolving an address

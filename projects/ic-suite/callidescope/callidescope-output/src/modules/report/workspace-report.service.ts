@@ -93,8 +93,8 @@ export class WorkspaceReportService {
 
       return {
         deepest,
-        headroom: limits.maximumCallDepth - deepest,
-        limit: limits.maximumCallDepth,
+        headroom: limits.maximumCallableDepth - deepest,
+        limit: limits.maximumCallableDepth,
         projectName: report.projectName,
         reactResultCount: report.reactResultCount ?? 0,
         widest: this.widestBreadth(report),
