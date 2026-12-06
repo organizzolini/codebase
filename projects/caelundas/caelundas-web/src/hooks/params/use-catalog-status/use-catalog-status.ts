@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+
 import {
   CATALOG_CACHE,
   CATALOG_KEY,
@@ -23,12 +25,13 @@ export function useCatalogStatus(): UseCatalogStatusResult {
   // 🏗 Setup
 
   // 💪 Handlers
+  // Stable while the API reader is, so an effect that reads does not run again each render.
   /**
    * Asks the API for the catalog once and keeps the answer; a failed read is forgotten, so the next asks again.
    */
-  async function askMetricCatalog(): Promise<
+  const askMetricCatalog = useCallback(async (): Promise<
     MetricCatalogQuery["metricCatalog"]
-  > {
+  > => {
     const kept = CATALOG_CACHE.get(CATALOG_KEY);
 
     if (kept !== undefined) {
@@ -43,14 +46,16 @@ export function useCatalogStatus(): UseCatalogStatusResult {
     });
 
     return read;
-  }
+  }, [findMetricCatalog]);
 
   /**
    * Reads the catalog, asking the API only the first time.
    */
-  async function readMetricCatalog(): Promise<MetricCatalog> {
-    return buildMetricCatalog(await askMetricCatalog());
-  }
+  const readMetricCatalog = useCallback(
+    async (): Promise<MetricCatalog> =>
+      buildMetricCatalog(await askMetricCatalog()),
+    [askMetricCatalog],
+  );
 
   // ♻️ Lifecycle
 
