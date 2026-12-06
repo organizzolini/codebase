@@ -242,6 +242,25 @@ describe(PostgresqlErdService, () => {
     ]);
   });
 
+  it("marks a materialized view as one", async () => {
+    const { instance } = await buildTestingModule(PostgresqlErdService);
+    const model = await instance.readModel([
+      "testing/fixtures/postgresql-erd/materialized-view.entities.ts",
+    ]);
+
+    expect(model.entities).toStrictEqual([
+      {
+        columns: [
+          { name: "total", nullable: false, primaryKey: false, type: "Number" },
+        ],
+        kind: "materialized-view",
+        name: "ErdMaterializedView",
+        relations: [],
+        tableName: "materialized_view",
+      },
+    ]);
+  });
+
   it("includes columns inherited from the Postgresql identifiable entity", async () => {
     const { instance } = await buildTestingModule(PostgresqlErdService);
     const model = await instance.readModel([

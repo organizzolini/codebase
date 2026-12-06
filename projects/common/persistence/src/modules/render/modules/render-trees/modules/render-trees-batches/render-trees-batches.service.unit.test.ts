@@ -1,3 +1,4 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -9,6 +10,9 @@ import { RenderOptionsSqlService } from "../../../render-options/modules/render-
 import { RenderTreesGraphService } from "../render-trees-graph/render-trees-graph.service";
 
 import { RenderTreesBatchesService } from "./render-trees-batches.service";
+
+import type { GraphTreeSql, GraphTreeTable } from "../../render-trees.types";
+import type { DataSource } from "typeorm";
 
 describe(RenderTreesBatchesService, () => {
   let batchesService: RenderTreesBatchesService;
@@ -47,4 +51,17 @@ describe(RenderTreesBatchesService, () => {
       ["a", "b"],
     ]);
   });
+
+  it.each([0, -1, 1.5, Number.NaN])(
+    "rejects the batch size %s before reading any row",
+    async (batchSize) => {
+      await expect(
+        batchesService.loadTreeRows(
+          createMock<DataSource>(),
+          createMock<GraphTreeTable>(),
+          { batchSize, sql: createMock<GraphTreeSql>() },
+        ),
+      ).rejects.toThrow("batchSize must be a positive integer");
+    },
+  );
 });

@@ -91,6 +91,22 @@ describe(RenderNodesService, () => {
     expect([...labels]).toStrictEqual([["1", "Alpha"]]);
   });
 
+  it("leaves the schema off the label query when the entity names none", async () => {
+    const dataSource = await metadataOf([Network, Station]);
+    const query = vi.spyOn(dataSource, "query").mockResolvedValue([]);
+
+    await new RenderNodesService(new RenderOptionsSqlService()).labels(
+      dataSource,
+      dataSource.getMetadata(Station),
+      ["1"],
+    );
+
+    expect(query).toHaveBeenCalledExactlyOnceWith(
+      'SELECT t."number"::text AS "id", t."title"::text AS "label" FROM "stations" t WHERE t."number"::text = ANY($1::text[])',
+      [["1"]],
+    );
+  });
+
   it("reads no labels for an entity with no label column, and never queries", async () => {
     const dataSource = await metadataOf([Network, Station]);
     const query = vi.spyOn(dataSource, "query");

@@ -374,6 +374,41 @@ describe(TypeormMigrationSqlExtractorService, () => {
     );
   });
 
+  it("extracts only literal query calls and accepts an absolute migration path", async () => {
+    const directory = createTemporaryDirectory("typeorm-sql-extractor");
+    const migrationPath = path.join(directory, "1791255787877-migration.ts");
+    await writeFile(
+      migrationPath,
+      [
+        "export class Migration1791255787877 {",
+        "  public async up(queryRunner: any, sql: string): Promise<void> {",
+        "    await queryRunner.run('ignored');",
+        "    await queryRunner.query();",
+        "    await queryRunner.query(sql);",
+        "    await queryRunner.query('   ');",
+        "    await queryRunner.query(`CREATE TABLE beta (id int)`);",
+        "    await queryRunner.query('DROP TABLE gamma;');",
+        "  }",
+        "  public async down(): Promise<void> {}",
+        "}",
+      ].join("\n"),
+      "utf8",
+    );
+
+    const result = await service.synchronize({
+      logger,
+      mode: "write",
+      options: { directory, migration: migrationPath },
+    });
+    const upSql = await readFile(
+      path.join(directory, "1791255787877-migration-up.sql"),
+      "utf8",
+    );
+
+    expect(result).toBe(true);
+    expect(upSql).toBe("CREATE TABLE beta (id int);\n\nDROP TABLE gamma;\n");
+  });
+
   it("returns false when migration directory has no migration files", async () => {
     const emptyDirectory = createTemporaryDirectory("typeorm-sql-empty");
 
