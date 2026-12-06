@@ -1,13 +1,8 @@
-import { useNavigate } from "@tanstack/react-router";
+import { toAllDaySearch } from "../../../../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
+import { useLayoutWriter } from "../use-layout-writer/use-layout-writer";
 
-import { mergeLayoutSearch } from "../../use-layout-params.utilities";
-
-import {
-  toAllDayChange,
-  toColorsChange,
-  toSymbolsChange,
-} from "./use-displaying.utilities";
-
+import type { CalendarSymbols } from "../../../../../components/events/event-glyphs/calendar-symbols.types";
+import type { AllDayMode } from "../../../../../components/layouts/week/components/calendar-all-day/calendar-all-day.types";
 import type { LayoutChange } from "../../use-layout-params.types";
 import type { UseDisplayingResult } from "./use-displaying.types";
 
@@ -18,27 +13,47 @@ import type { UseDisplayingResult } from "./use-displaying.types";
  */
 export function useDisplaying(): UseDisplayingResult {
   // 🪝 Hooks
-  const navigate = useNavigate({ from: "/" });
+  const { write } = useLayoutWriter();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const write = (change: LayoutChange): void => {
-    void navigate({ replace: true, search: mergeLayoutSearch(change) });
-  };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
     handleAllDayModeChange: (mode) => {
-      write(toAllDayChange(mode));
+      write(toAllDayChange(mode), true);
     },
     handleColorsChange: (enabled) => {
-      write(toColorsChange(enabled));
+      write(toColorsChange(enabled), true);
     },
     handleSymbolsChange: (symbols) => {
-      write(toSymbolsChange(symbols));
+      write(toSymbolsChange(symbols), true);
     },
   };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The link change for the all-day row: the groups stand for none.
+ */
+function toAllDayChange(mode: AllDayMode): LayoutChange {
+  return { "layout.ad": toAllDaySearch(mode) };
+}
+
+/**
+ * The link change for the colors: on is the default, so it leaves the key out.
+ */
+function toColorsChange(enabled: boolean): LayoutChange {
+  return { "layout.colors": enabled ? undefined : false };
+}
+
+/**
+ * The link change for the symbols: the icons stand for none.
+ */
+function toSymbolsChange(symbols: CalendarSymbols): LayoutChange {
+  return { "layout.symbols": symbols === "emojis" ? "emojis" : undefined };
 }

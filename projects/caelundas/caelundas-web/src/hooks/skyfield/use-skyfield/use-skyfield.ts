@@ -10,20 +10,27 @@ import {
 import { queryApi } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import { SkyfieldDocument } from "../../../graphql/generated/operations";
 
+import { useConstellationName } from "./hooks/use-constellation-name/use-constellation-name";
+import { useSkyfieldOverrides } from "./hooks/use-skyfield-overrides/use-skyfield-overrides";
 import { useWindowSize } from "./hooks/use-window-size/use-window-size";
 import {
-  describeSkyfieldProblems,
-  findUnknownConstellationNames,
-  isFieldOfViewCut,
-  isReducedMotion,
-  readSkyfieldOverrides,
-  subscribeToReducedMotion,
-  toSkyfieldDrawing,
-  toSkyfieldInput,
-} from "./use-skyfield.utilities";
+  CONSTELLATION_WORDS,
+  CONSTELLATIONS,
+  POLE_MARGIN_DEGREES,
+  REDUCED_MOTION_QUERY,
+} from "./skyfield.constants";
 
-import type { SkyfieldQuery } from "../../../graphql/generated/operations";
-import type { UseSkyfieldResult } from "./use-skyfield.types";
+import type {
+  SkyfieldInput,
+  SkyfieldMeasurementsFieldsFragment,
+  SkyfieldQuery,
+} from "../../../graphql/generated/operations";
+import type { WindowSize } from "./hooks/use-window-size/use-window-size.types";
+import type {
+  SkyfieldDrawing,
+  SkyfieldOverrides,
+  UseSkyfieldResult,
+} from "./use-skyfield.types";
 
 // 🧩 Hook
 
@@ -36,6 +43,8 @@ export function useSkyfield(): UseSkyfieldResult {
   // mounts the backdrop is rendered outside every match.
   // Without the opacities, which the page applies, so moving one does not
   // ask the API for the same sky again.
+  const { normalizeConstellationName } = useConstellationName();
+  const { readSkyfieldOverrides } = useSkyfieldOverrides();
   const overrides = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };
@@ -104,7 +113,10 @@ export function useSkyfield(): UseSkyfieldResult {
   useEffect(() => {
     for (const message of describeSkyfieldProblems(
       overrides.rejectedKeys,
-      findUnknownConstellationNames(overrides.constellations),
+      findUnknownConstellationNames(
+        overrides.constellations,
+        normalizeConstellationName,
+      ),
     )) {
       if (!warned.current.has(message)) {
         warned.current.add(message);
@@ -115,4 +127,125 @@ export function useSkyfield(): UseSkyfieldResult {
 
   // 🎁 Result
   return { sky: hidden ? undefined : built?.svg };
+}
+
+// 🔏 Private Functions
+
+/**
+ * What to warn of once about a link: each `skyfield.line*` key it ignored, then
+ * each constellation it names that has no figure.
+ */
+function describeSkyfieldProblems(
+  rejectedKeys: readonly string[],
+  unknownNames: readonly string[],
+): string[] {
+  return [
+    ...rejectedKeys.map(
+      (key) => `The skyfield ignored ${key}, whose value does not parse`,
+    ),
+    ...unknownNames.map(
+      (name) => `The skyfield has no constellation named ${name}`,
+    ),
+  ];
+}
+
+/**
+ * The names a link asks for that are neither `all`, `zodiac`, nor the name of
+ * a constellation with a figure.
+ */
+function findUnknownConstellationNames(
+  names: readonly string[],
+  normalizeConstellationName: (name: string) => string,
+): string[] {
+  const known = new Set<string>(CONSTELLATION_WORDS);
+
+  for (const constellation of CONSTELLATIONS) {
+    known.add(normalizeConstellationName(constellation.name));
+  }
+
+  return names.filter((name) => !known.has(name));
+}
+
+/**
+ * Whether the window cut the field of view by more than the pole's margin, which is worth saying.
+ */
+function isFieldOfViewCut(
+  measurements: Readonly<
+    Pick<
+      SkyfieldMeasurementsFieldsFragment,
+      "fieldOfViewClamped" | "fieldOfViewLimitDegrees"
+    >
+  >,
+  requestedDegrees: number,
+): boolean {
+  return (
+    measurements.fieldOfViewClamped &&
+    requestedDegrees - measurements.fieldOfViewLimitDegrees >
+      POLE_MARGIN_DEGREES
+  );
+}
+
+/**
+ * Whether the page asks for reduced motion.
+ */
+function isReducedMotion(): boolean {
+  return globalThis.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+/**
+ * Calls back when the preference changes, in the shape
+ * `useSyncExternalStore` subscribes with, returning how to stop.
+ */
+function subscribeToReducedMotion(onChange: () => void): () => void {
+  const list = globalThis.matchMedia(REDUCED_MOTION_QUERY);
+
+  list.addEventListener("change", onChange);
+
+  return () => {
+    list.removeEventListener("change", onChange);
+  };
+}
+
+/**
+ * The link's settings but its opacities, which the page applies, so an opacity change leaves the sky as it is.
+ */
+function toSkyfieldDrawing(overrides: SkyfieldOverrides): SkyfieldDrawing {
+  const { skyOpacity: _sky, ...drawing } = overrides;
+
+  return drawing;
+}
+
+/**
+ * Writes the backdrop's settings as the API's skyfield input; no figure is `none`, and the moment is left out for now.
+ */
+function toSkyfieldInput(
+  overrides: SkyfieldDrawing,
+  view: Readonly<{ size: WindowSize; still: boolean }>,
+): SkyfieldInput {
+  return {
+    backgroundBottomColor: overrides.backgroundBottomColor,
+    backgroundTopColor: overrides.backgroundTopColor,
+    bottomAltitudeDegrees: overrides.bottomAltitudeDegrees,
+    constellations:
+      overrides.constellations.length === 0
+        ? ["none"]
+        : [...overrides.constellations],
+    debug: overrides.debug,
+    ecliptic: overrides.ecliptic,
+    eclipticColor: overrides.eclipticColor,
+    eclipticOpacity: overrides.eclipticOpacity,
+    eclipticWidth: overrides.eclipticWidth,
+    faintestMagnitude: overrides.faintestMagnitude,
+    height: Math.round(view.size.height),
+    latitudeDegrees: overrides.latitudeDegrees,
+    lineColor: overrides.lineColor,
+    lineOpacity: overrides.lineOpacity,
+    lineWidth: overrides.lineWidth,
+    longitudeDegrees: overrides.longitudeDegrees,
+    pixelsPerSecond: overrides.pixelsPerSecond,
+    starScale: overrides.starScale,
+    still: view.still,
+    verticalFieldOfViewDegrees: overrides.verticalFieldOfViewDegrees,
+    width: Math.round(view.size.width),
+  };
 }

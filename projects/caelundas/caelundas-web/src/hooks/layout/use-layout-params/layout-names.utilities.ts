@@ -5,20 +5,14 @@ import {
 } from "./layout-names.constants";
 
 import type {
-  GridLayoutName,
   LayoutName,
   MetricLayoutName,
   TimelineScale,
 } from "./layout-names.types";
-import type { CalendarView } from "@codebase/presentation";
 
-/**
- * The layout to show when the link names none: the table, which reads at a
- * phone's width, or the whole month on anything wider.
- */
-export function getDefaultLayout(isWide: boolean): LayoutName {
-  return isWide ? "month" : "table";
-}
+// 🔏 Private Functions
+
+// 🌎 Public Functions
 
 /**
  * Whether a layout measures the events, drawing metrics and not the events.
@@ -44,11 +38,4 @@ export function parseLayoutName(value: unknown): LayoutName | undefined {
  */
 export function parseTimelineScale(value: unknown): TimelineScale | undefined {
   return timelineScaleSchema.safeParse(value).data;
-}
-
-/**
- * The calendar's view for one of the app's; the table, timeline and metric layouts have none.
- */
-export function toEventCalendarView(view: GridLayoutName): CalendarView {
-  return view;
 }

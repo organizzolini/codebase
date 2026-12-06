@@ -21,10 +21,8 @@ import {
   toResetKey,
 } from "../../../../../../../components/layouts/table/table-groups.utilities";
 import { toTableRows } from "../../../../../../../components/layouts/table/table.utilities";
-import {
-  buildEventGroups,
-  orderEventGroups,
-} from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
+import { buildEventGroups } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
+import { useEventGroupTree } from "../../../../../../group-strip/use-event-group-tree/use-event-group-tree";
 
 import { ID_SEPARATOR } from "./use-table-rows.constants";
 
@@ -55,6 +53,7 @@ export function useTableRows(
 
   // 🪝 Hooks
   const shared = use(TableGroupsContext);
+  const { orderEventGroups } = useEventGroupTree();
   const seenKey = useReference<null | string>(null);
   const [own, dispatchOwn] = useReducer(
     reduceTableGroups,
@@ -70,7 +69,7 @@ export function useTableRows(
         ),
         groupOrder,
       ),
-    [events, fields, groupOrder, grouping],
+    [events, fields, groupOrder, grouping, orderEventGroups],
   );
   const { idsKey, levelsKey, pathKey, resetKey, tiersKey } = useMemo(() => {
     const ids = listGroupIds(groups).join(ID_SEPARATOR);

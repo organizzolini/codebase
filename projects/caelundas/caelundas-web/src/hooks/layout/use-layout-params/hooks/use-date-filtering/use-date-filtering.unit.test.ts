@@ -53,4 +53,16 @@ describe(useDateFiltering, () => {
       search: { "layout.date": "2026-03-04", page: undefined },
     });
   });
+
+  it("reads the day in the data's zone", () => {
+    const date = new Date(Date.UTC(2026, 2, 4, 2));
+    const { result } = renderHook(() => useDateFiltering("America/New_York"));
+
+    result.current.handleDateChange(date);
+
+    expect(readWritten().search).toStrictEqual({
+      "layout.date": "2026-03-03",
+      page: undefined,
+    });
+  });
 });

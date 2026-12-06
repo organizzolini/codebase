@@ -10,7 +10,7 @@ import { getOpenBlockMinutes } from "../../../../../components/layouts/week/comp
 import { toCalendarEvents } from "../../../../../components/layouts/week/week.utilities";
 
 import { CLUSTER_ID_PREFIX } from "./calendar-clusters.constants";
-import { clusterEvents } from "./calendar-clusters.utilities";
+import { useClusterEvents } from "./hooks/use-cluster-events/use-cluster-events";
 import {
   CLUSTER_TUNING,
   CLUSTERED_VIEWS,
@@ -43,6 +43,7 @@ export function useCalendarClusters(
   } = properties;
 
   // 🪝 Hooks
+  const { clusterEvents } = useClusterEvents();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const groupOf = useMemo(
     () => createGroupOf(grouping, roots),
@@ -77,7 +78,16 @@ export function useCalendarClusters(
       }),
       origins: edges.origins,
     };
-  }, [anchor, compact, events, groupColors, groupOf, timeZone, layout]);
+  }, [
+    anchor,
+    clusterEvents,
+    compact,
+    events,
+    groupColors,
+    groupOf,
+    timeZone,
+    layout,
+  ]);
 
   // 🏗 Setup
   // An open block grows downward, by the least that makes its cards legible, never past its day.

@@ -1,10 +1,10 @@
 import { use } from "react";
 
+import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { getEventOutline } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-group-list/calendar-group-list.utilities";
 import { getSubGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.utilities";
 import { Chip } from "../../../../controls/chip/chip";
-import { getGroupChipProperties } from "../../../../controls/chip/chip.utilities";
 import { NAME_TINT_PERCENT } from "../../../table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../table/components/table-name-cell/table-name-cell.utilities";
 
@@ -51,6 +51,7 @@ export function CalendarBlockSpans(
     properties;
 
   // 🪝 Hooks
+  const { getGroupChipProperties } = useChip();
   const sort = use(CellGroupOrderingContext);
 
   // 🏗 Setup

@@ -1,5 +1,5 @@
+import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
 import { Chip } from "../../../../controls/chip/chip";
-import { getTagChipProperties } from "../../../../controls/chip/chip.utilities";
 import { PILL_CLASS_NAME } from "../../table.constants";
 import { getTagCellEntries } from "../../table.utilities";
 
@@ -26,6 +26,7 @@ export function TableTagCell(
   const { className, prefix, record } = properties;
 
   // 🪝 Hooks
+  const { getTagChipProperties } = useChip();
 
   // 🏗 Setup
   const entries = getTagCellEntries(record, prefix);

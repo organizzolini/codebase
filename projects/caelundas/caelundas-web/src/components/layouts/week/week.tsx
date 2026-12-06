@@ -4,7 +4,7 @@ import { EventCalendar, EventCalendarContent } from "@codebase/presentation";
 
 import { useCalendarClusters } from "../../../hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters";
 import { useCalendarGridRenderers } from "../../../hooks/calendar/use-calendar-grid-renderers/use-calendar-grid-renderers";
-import { toEventCalendarView } from "../../../hooks/layout/use-layout-params/layout-names.utilities";
+import { useLayoutNames } from "../../../hooks/layout/use-layout-names/use-layout-names";
 import { CellGroupOrderingContext } from "../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import {
   getRootOrder,
@@ -112,6 +112,8 @@ export function Week(properties: Readonly<WeekProperties>): ReactNode {
     onOpenDay,
     timeZone,
   });
+
+  const { toEventCalendarView } = useLayoutNames();
 
   // 🏗 Setup
   const calendarView = toEventCalendarView(layout);

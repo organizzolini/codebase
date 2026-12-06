@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
 
 import { useMetrics } from "./use-metrics";
+import { CACHED_METRIC_READS } from "./use-metrics.constants";
 
 import type { UseMetricsOptions } from "./use-metrics.types";
 
@@ -258,5 +259,36 @@ describe(useMetrics, () => {
     });
 
     expect(result.current.status).toBe("loading");
+  });
+
+  it("keeps only the most recent reads, so stepping back past them asks again", async () => {
+    expect.hasAssertions();
+
+    const api = serveCalendarApi();
+    const anchor = new Date("2025-03-01T12:00:00.000Z");
+    const lastDay = (day: number): string =>
+      `2025-03-${String(day).padStart(2, "0")}`;
+    const { rerender } = renderHook(
+      (options: UseMetricsOptions) => useMetrics(options),
+      { initialProps: { ...OPTIONS, anchor, lastDay: lastDay(1) } },
+    );
+
+    for (let day = 2; day <= CACHED_METRIC_READS + 1; day += 1) {
+      rerender({ ...OPTIONS, anchor, lastDay: lastDay(day) });
+    }
+
+    await waitFor(() => {
+      expect(api.requests.metrics).toHaveLength(CACHED_METRIC_READS + 1);
+    });
+
+    rerender({ ...OPTIONS, anchor, lastDay: lastDay(CACHED_METRIC_READS + 1) });
+
+    expect(api.requests.metrics).toHaveLength(CACHED_METRIC_READS + 1);
+
+    rerender({ ...OPTIONS, anchor, lastDay: lastDay(1) });
+
+    await waitFor(() => {
+      expect(api.requests.metrics).toHaveLength(CACHED_METRIC_READS + 2);
+    });
   });
 });

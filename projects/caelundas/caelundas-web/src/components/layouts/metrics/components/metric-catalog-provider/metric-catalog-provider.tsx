@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { toError } from "../../../../../hooks/layout/use-metric-layout/hooks/use-metrics/use-metrics.utilities";
-
 import {
   EMPTY_CATALOG,
   MetricCatalogContext,
@@ -73,7 +71,10 @@ export function MetricCatalogProvider(
       },
       (error_: unknown) => {
         if (isCurrent) {
-          setSettled({ catalog: undefined, error: toError(error_) });
+          setSettled({
+            catalog: undefined,
+            error: error_ instanceof Error ? error_ : new Error(String(error_)),
+          });
         }
       },
     );

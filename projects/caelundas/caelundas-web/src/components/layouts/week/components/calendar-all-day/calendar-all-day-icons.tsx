@@ -7,9 +7,9 @@ import {
 } from "@codebase/presentation";
 
 import { useFittingCount } from "../../../../../hooks/calendar/use-calendar-grid-renderers/hooks/use-fitting-count/use-fitting-count";
+import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
 import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
 import { Chip } from "../../../../controls/chip/chip";
-import { getGroupChipProperties } from "../../../../controls/chip/chip.utilities";
 
 import { partitionGroups } from "./calendar-all-day.utilities";
 
@@ -44,6 +44,7 @@ export function CalendarAllDayIcons(
   const { day, groupColors, grouping, groups, timeZone } = properties;
 
   // 🪝 Hooks
+  const { getGroupChipProperties } = useChip();
   const row = useReference<HTMLDivElement>(null);
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
 

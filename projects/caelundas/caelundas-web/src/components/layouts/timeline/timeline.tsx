@@ -5,6 +5,7 @@ import { Gantt, GanttView } from "@codebase/presentation";
 import { useBarDialog } from "../../../hooks/layout/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog";
 import { useTimelineGroups } from "../../../hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
 import { useTimelineTree } from "../../../hooks/layout/use-timeline-tree/use-timeline-tree";
+import { useTimeline } from "../../../hooks/layout/use-timeline/use-timeline";
 import { VENDORED_SURFACE_CLASS_NAMES } from "../../calendar/events-calendar/calendar-surfaces.constants";
 import { createEventGroupFields } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
@@ -28,11 +29,6 @@ import {
   TREE_PANE_FIT,
   ZOOM,
 } from "./timeline.constants";
-import {
-  toCountColumns,
-  toTimelineRows,
-  watchVisibleRows,
-} from "./timeline.utilities";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type { TimelineScale } from "../../../hooks/layout/use-layout-params/layout-names.types";
@@ -116,24 +112,32 @@ export function Timeline(properties: Readonly<TimelineProperties>): ReactNode {
   // 🪝 Hooks
   // The zoom belongs to the scale it was set at; another starts at rest.
   const [zoomed, setZoomed] = useState({ scale, zoom: 1 });
-  // The rows on screen, which alone are handed their bars, as last measured
-  // for the rows then laid out; `null` until the body is laid out.
+  // The rows on screen, which alone get their bars, as last measured; `null` until laid out.
   const [measured, setMeasured] = useState<{
     layout: null | TimelineLayout;
     visible: null | ReadonlySet<string>;
   }>({ layout: null, visible: null });
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const { dialog, handleEventClick } = useBarDialog(timeZone);
+  const { toCountColumns, toTimelineRows, watchVisibleRows } = useTimeline();
   const zoom = zoomed.scale === scale ? zoomed.zoom : 1;
-  const rows = useMemo(
-    () =>
-      toTimelineRows(events, grouping, {
-        fields: createEventGroupFields(facets),
-        groupOrder,
-        tagColors: groupColors,
-      }),
-    [events, facets, groupColors, groupOrder, grouping],
-  );
+  const { columns, rows } = useMemo(() => {
+    const laid = toTimelineRows(events, grouping, {
+      fields: createEventGroupFields(facets),
+      groupOrder,
+      tagColors: groupColors,
+    });
+
+    return { columns: toCountColumns(laid.counts), rows: laid };
+  }, [
+    events,
+    facets,
+    groupColors,
+    groupOrder,
+    grouping,
+    toCountColumns,
+    toTimelineRows,
+  ]);
   const groups = useTimelineGroups(rows, grouping);
   // Overlapping bars are moved into lanes, so nothing is drawn over anything.
   const layout = useMemo(
@@ -147,7 +151,6 @@ export function Timeline(properties: Readonly<TimelineProperties>): ReactNode {
     () => windowTimelineBars(layout.bars, visibleRows),
     [layout, visibleRows],
   );
-  const columns = useMemo(() => toCountColumns(rows.counts), [rows]);
   // The names column fits the widest row showing, so it follows every open and close.
   const tree = useTimelineTree(
     layout.resources,
@@ -174,7 +177,7 @@ export function Timeline(properties: Readonly<TimelineProperties>): ReactNode {
                 : { layout, visible },
             );
           }),
-    [container, layout],
+    [container, layout, watchVisibleRows],
   );
 
   // 🏁 Early Returns

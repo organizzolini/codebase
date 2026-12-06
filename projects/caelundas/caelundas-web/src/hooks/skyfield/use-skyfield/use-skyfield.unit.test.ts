@@ -252,4 +252,84 @@ describe(useSkyfield, () => {
 
     expect(api.requests.skyfield).toHaveLength(1);
   });
+
+  it("writes every setting of the backdrop, the size of the window and the pose", async () => {
+    const api = serveCalendarApi();
+
+    await renderSky({});
+
+    expect(api.requests.skyfield[0]).toStrictEqual({
+      backgroundBottomColor: "#0d1533",
+      backgroundTopColor: "#04060f",
+      bottomAltitudeDegrees: 0,
+      constellations: ["all"],
+      debug: false,
+      ecliptic: true,
+      eclipticColor: "#ffffff",
+      eclipticOpacity: 0.12,
+      eclipticWidth: 1,
+      faintestMagnitude: 6.5,
+      height: window.innerHeight,
+      latitudeDegrees: 90,
+      lineColor: "#ffffff",
+      lineOpacity: 0.24,
+      lineWidth: 0.8,
+      longitudeDegrees: -74,
+      pixelsPerSecond: 3,
+      starScale: 1,
+      still: false,
+      verticalFieldOfViewDegrees: 90,
+      width: window.innerWidth,
+    });
+  });
+
+  it("names the figures the link asks for, among words and constellations it knows", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const api = serveCalendarApi();
+
+    await renderSky({
+      "skyfield.constellations": "all,zodiac,ursa_major,corona_borealis",
+    });
+
+    expect(api.requests.skyfield[0]?.constellations).toStrictEqual([
+      "all",
+      "zodiac",
+      "ursa_major",
+      "corona_borealis",
+    ]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("says nothing of a field of view cut by no more than the pole's own degree", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    serveGraphqlApi(
+      mockSkyfieldQuery(() =>
+        HttpResponse.json({
+          data: {
+            skyfield: {
+              measurements: {
+                bottomAltitudeDegrees: 0,
+                fieldOfViewClamped: true,
+                fieldOfViewLimitDegrees: 89,
+                periodSeconds: 600,
+                poleDistanceAboveScreen: 0,
+                realTimeMultiple: 1,
+                segmentsDrawn: 0,
+                starsDrawn: 0,
+                starsInCatalog: 0,
+                svgLength: 5,
+                topAltitudeDegrees: 60,
+                verticalFieldOfViewDegrees: 89,
+              },
+              svg: "<svg />",
+            },
+          },
+        }),
+      ),
+    );
+    await renderSky({ "skyfield.vFov": 90 });
+
+    expect(warn).not.toHaveBeenCalled();
+  });
 });

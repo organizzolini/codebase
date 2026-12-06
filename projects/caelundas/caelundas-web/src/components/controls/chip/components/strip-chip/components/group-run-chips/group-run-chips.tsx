@@ -1,31 +1,17 @@
 import { Tags } from "lucide-react";
 import { Fragment, use } from "react";
 
+import { useEventGroupFields } from "../../../../../../../hooks/group-strip/use-event-group-fields/use-event-group-fields";
+import { useGroupStripItems } from "../../../../../../../hooks/group-strip/use-group-strip-items/use-group-strip-items";
+import { useGroupStripReplace } from "../../../../../../../hooks/group-strip/use-group-strip-replace/use-group-strip-replace";
+import { useGroupStripRuns } from "../../../../../../../hooks/group-strip/use-group-strip-runs/use-group-strip-runs";
+import { useQueryStripFacet } from "../../../../../../../hooks/query-strip/use-query-strip-facet/use-query-strip-facet";
 import { TableGroupsContext } from "../../../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
 } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
-import { getRootGrouping } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import {
-  isPickedRow,
-  toRowValues,
-  toTaggedIds,
-} from "../../../../../../querying/query-bar/components/group-strip/components/group-strip-items/group-strip-items.utilities";
-import { replaceGroupRun } from "../../../../../../querying/query-bar/components/group-strip/components/group-strip-replace/group-strip-replace.utilities";
-import {
-  flattenGroupRuns,
-  iconGroupRun,
-  labelGroupRun,
-  pathGroupRun,
-} from "../../../../../../querying/query-bar/components/group-strip/components/group-strip-runs/group-strip-runs.utilities";
 import { GROUP_PLACEHOLDER } from "../../../../../../querying/query-bar/components/group-strip/group-strip.constants";
-import {
-  getCollapseHandlers,
-  toGroupValue,
-} from "../../../../../../querying/query-bar/components/group-strip/group-strip.utilities";
-import { createTagsMenu } from "../../../../../../querying/query-bar/components/query-strip-facet/query-strip-facet.utilities";
-import { moveListItem } from "../../../chip-menu/chip-menu.utilities";
 import { StripChip } from "../../strip-chip";
 
 import { FIRST_CHIP_KEY } from "./group-run-chips.constants";
@@ -83,7 +69,20 @@ export function GroupRunChips(
   } = properties;
 
   // 🪝 Hooks
+  const { createTagsMenu } = useQueryStripFacet();
   const tableGroups = use(TableGroupsContext);
+  const { getRootGrouping } = useEventGroupFields();
+  const { isPickedRow, toRowValues, toTaggedIds } = useGroupStripItems();
+  const { replaceGroupRun } = useGroupStripReplace();
+  const {
+    flattenGroupRuns,
+    getCollapseHandlers,
+    iconGroupRun,
+    labelGroupRun,
+    moveListItem,
+    pathGroupRun,
+    toGroupValue,
+  } = useGroupStripRuns();
 
   // 🏗 Setup
   const grouping = flattenGroupRuns(runs);
@@ -120,22 +119,23 @@ export function GroupRunChips(
     });
 
   // 💪 Handlers
+  const toMove = (index: number, step: -1 | 1) => (): void => {
+    onGroupingChange(flattenGroupRuns(moveListItem(runs, index, step)));
+  };
 
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
   if (isDefaultGrouping) {
     return (
-      <Fragment>
-        <StripChip
-          key={FIRST_CHIP_KEY}
-          icon={<Tags aria-hidden="true" />}
-          label={DEFAULT_GROUP_LABEL}
-          menu={toMenu([...grouping.keys()], defaultValue)}
-          placeholder={GROUP_PLACEHOLDER}
-          {...getCollapseHandlers(layout, tableGroups, defaultLevels)}
-        />
-      </Fragment>
+      <StripChip
+        key={FIRST_CHIP_KEY}
+        icon={<Tags aria-hidden="true" />}
+        label={DEFAULT_GROUP_LABEL}
+        menu={toMenu([...grouping.keys()], defaultValue)}
+        placeholder={GROUP_PLACEHOLDER}
+        {...getCollapseHandlers(layout, tableGroups, defaultLevels)}
+      />
     );
   }
 
@@ -153,24 +153,8 @@ export function GroupRunChips(
           )}
           placeholder={GROUP_PLACEHOLDER}
           {...getCollapseHandlers(layout, tableGroups, runLevels[index] ?? [])}
-          onMoveLeft={
-            index === 0
-              ? undefined
-              : () => {
-                  onGroupingChange(
-                    flattenGroupRuns(moveListItem(runs, index, -1)),
-                  );
-                }
-          }
-          onMoveRight={
-            index === runs.length - 1
-              ? undefined
-              : () => {
-                  onGroupingChange(
-                    flattenGroupRuns(moveListItem(runs, index, 1)),
-                  );
-                }
-          }
+          onMoveLeft={index === 0 ? undefined : toMove(index, -1)}
+          onMoveRight={index === runs.length - 1 ? undefined : toMove(index, 1)}
           onOnly={
             runs.length === 1
               ? undefined

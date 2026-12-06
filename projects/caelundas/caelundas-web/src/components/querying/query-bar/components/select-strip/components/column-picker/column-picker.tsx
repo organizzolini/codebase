@@ -5,10 +5,6 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import {
-  isColumnChoice,
-  toColumnIds,
-} from "../../../../../../../hooks/params/use-query-params/hooks/use-select-strip/use-select-strip.utilities";
 import { QueryCascader } from "../../../../../../controls/query-cascader/query-cascader";
 import { ALL_TAGS_FIELD } from "../../../group-strip/components/event-group-model/event-group-fields.constants";
 import { SelectIcon, TITLE } from "../../select-strip.constants";
@@ -23,8 +19,9 @@ import type { ReactNode } from "react";
  */
 export interface ColumnPickerProperties {
   ids: readonly string[];
+  isColumnChoice: (node: Readonly<CascaderNode>) => boolean;
   items: CascaderNode[];
-  onColumnsChange: (columns: readonly string[] | undefined) => void;
+  onColumnsPick: (next: readonly string[]) => void;
 }
 
 // 🧩 Component
@@ -35,7 +32,7 @@ export interface ColumnPickerProperties {
 export function ColumnPicker(
   properties: Readonly<ColumnPickerProperties>,
 ): ReactNode {
-  const { ids, items, onColumnsChange } = properties;
+  const { ids, isColumnChoice, items, onColumnsPick } = properties;
 
   // 🪝 Hooks
 
@@ -72,7 +69,7 @@ export function ColumnPicker(
           items={items}
           mode="tree"
           onValueChange={(next) => {
-            onColumnsChange(toColumnIds(next, ids));
+            onColumnsPick(next);
           }}
           placeholder="Select columns"
           selectable={isColumnChoice}

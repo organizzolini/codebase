@@ -38,4 +38,25 @@ describe(usePaging, () => {
     });
     expect(result.current).toMatchObject({ page: 2, size: 50 });
   });
+
+  it("leaves the first page to the default", () => {
+    const { result } = renderHook(() => usePaging());
+
+    result.current.handlePageChange(1);
+
+    expect(navigate.mock.lastCall?.[0].search({})).toStrictEqual({
+      page: undefined,
+    });
+  });
+
+  it("starts over at the first page on a new size", () => {
+    const { result } = renderHook(() => usePaging());
+
+    result.current.handlePageSizeChange(500);
+
+    expect(navigate.mock.lastCall?.[0].search({ page: 4 })).toStrictEqual({
+      page: undefined,
+      "page.size": 500,
+    });
+  });
 });

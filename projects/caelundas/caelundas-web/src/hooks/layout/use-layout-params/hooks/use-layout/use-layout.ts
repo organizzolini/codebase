@@ -1,15 +1,7 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useCalendarDatePicker } from "../../../../page/use-calendar-date-picker/use-calendar-date-picker";
+import { useLayoutWriter } from "../use-layout-writer/use-layout-writer";
 
-import { toDateSearch } from "../../../../../components/page/calendar-date-picker/calendar-date-picker.utilities";
-import { mergeLayoutSearch } from "../../use-layout-params.utilities";
-
-import {
-  toCompareChange,
-  toDayOpenChange,
-  toLayoutChange,
-  toScaleChange,
-} from "./use-layout.utilities";
-
+import type { LayoutName, TimelineScale } from "../../layout-names.types";
 import type { LayoutChange } from "../../use-layout-params.types";
 import type { UseLayoutResult } from "./use-layout.types";
 
@@ -20,14 +12,12 @@ import type { UseLayoutResult } from "./use-layout.types";
  */
 export function useLayout(): UseLayoutResult {
   // 🪝 Hooks
-  const navigate = useNavigate({ from: "/" });
+  const { write } = useLayoutWriter();
+  const { toDateSearch } = useCalendarDatePicker();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const write = (change: LayoutChange, replace = false): void => {
-    void navigate({ replace, search: mergeLayoutSearch(change) });
-  };
 
   // ♻️ Lifecycle
 
@@ -50,4 +40,45 @@ export function useLayout(): UseLayoutResult {
       write(toScaleChange(scale));
     },
   };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The link change for the comparison: on is written, off leaves it out.
+ */
+function toCompareChange(enabled: boolean): LayoutChange {
+  return { "layout.compare": enabled ? true : undefined };
+}
+
+/**
+ * The link change for opening the layout below a day: its day, with the range's end and pages left behind.
+ */
+function toDayOpenChange(layout: LayoutName, day: string): LayoutChange {
+  return {
+    layout,
+    "layout.ad": undefined,
+    "layout.date": day,
+    "layout.end": undefined,
+    page: undefined,
+  };
+}
+
+/**
+ * The link change for a layout: the range's end stays behind with it.
+ */
+function toLayoutChange(layout: LayoutName): LayoutChange {
+  return {
+    layout,
+    "layout.ad": undefined,
+    "layout.end": undefined,
+    page: undefined,
+  };
+}
+
+/**
+ * The link change for the timeline's scale.
+ */
+function toScaleChange(scale: TimelineScale): LayoutChange {
+  return { "layout.scale": scale };
 }

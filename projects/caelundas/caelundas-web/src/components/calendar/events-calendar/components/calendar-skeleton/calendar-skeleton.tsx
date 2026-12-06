@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { getDefaultLayout } from "../../../../../hooks/layout/use-layout-params/layout-names.utilities";
+import { useLayoutNames } from "../../../../../hooks/layout/use-layout-names/use-layout-names";
 import {
   isWideViewport,
   subscribeToViewport,
@@ -43,6 +43,8 @@ export function CalendarSkeleton(
     isWideViewport,
     isWideOnServer,
   );
+
+  const { getDefaultLayout } = useLayoutNames();
 
   // 🏗 Setup
   const shown = layout ?? getDefaultLayout(isWide);

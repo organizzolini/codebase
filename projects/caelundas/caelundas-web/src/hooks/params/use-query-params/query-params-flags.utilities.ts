@@ -11,7 +11,7 @@ import type {
 import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { QueryParameters } from "./use-query-params.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The columns without the unoffered ones, none for the defaults; the same list when none was left out.
@@ -120,6 +120,8 @@ export function dropUnofferedTags(
   return Object.keys(change).length === 0 ? undefined : change;
 }
 
+// 🔏 Private Functions
+
 /**
  * Whether two lists hold the same items in the same places.
  */
@@ -146,8 +148,6 @@ function isUnofferedSort(
 ): boolean {
   return sort.key === "tag" && unoffered.has(sort.tag ?? "");
 }
-
-// 🌎 Public Functions
 
 /**
  * A level without the tags the menu leaves out, or nothing when it names only such tags.

@@ -25,3 +25,5 @@ export function compareNatural(left: string, right: string): number {
 
   return left.split(PATH_SEPARATOR).length === rightNames.length ? 0 : -1;
 }
+
+// 🔏 Private Functions

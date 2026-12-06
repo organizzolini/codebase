@@ -1,12 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
   facet,
   facetValue,
 } from "../../../../../../../../testing/calendar/calendar-builders";
+import { useGroupStrip } from "../../../../../../../hooks/group-strip/use-group-strip/use-group-strip";
 import { createEventGroupFields } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { createGroupItems } from "../../../../../../querying/query-bar/components/group-strip/group-strip.utilities";
 
 import { GroupRunChips } from "./group-run-chips";
 
@@ -37,6 +37,7 @@ const FIELDS = createEventGroupFields([
     values: [value("aries", "Aries", 1, "Aries")],
   }),
 ]);
+const { createGroupItems } = renderHook(() => useGroupStrip()).result.current;
 const ITEMS = createGroupItems(FIELDS);
 const BODY: EventGroupLevel = {
   field: "tag:body",

@@ -14,6 +14,8 @@ import type {
   EventFilterValue,
 } from "./event-filters.types";
 
+// 🌎 Public Functions
+
 /**
  * Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers `null`.
  */
@@ -68,6 +70,8 @@ export function withDateRule(
     ? { ...filter, rules: [date, ...(filter.rules ?? [])] }
     : { combinator: "AND", groups: [filter], rules: [date] };
 }
+
+// 🔏 Private Functions
 
 /**
  * Joins written groups and rules under a combinator, leaving out the list

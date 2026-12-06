@@ -12,6 +12,7 @@ import {
 } from "../../../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
 import {
+  listEventTags,
   readLocalHour,
   readLocalWeekday,
 } from "../../../../event-query-menu.utilities";
@@ -40,7 +41,7 @@ export function buildFilterSections(
   const { filter, onFilterChange } = query;
 
   const sections: EventQuerySections = {
-    tags: buildTagItems(event, query.fields, {
+    tags: buildTagItems(listEventTags(event, query.fields), {
       describe: (tag) => {
         const pick = toTagPick(tag);
 

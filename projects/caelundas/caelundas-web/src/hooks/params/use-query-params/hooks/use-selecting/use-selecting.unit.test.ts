@@ -36,4 +36,32 @@ describe(useSelecting, () => {
     });
     expect(result.current.columns).toStrictEqual(["name"]);
   });
+
+  it("drops an empty metrics list for the layout's defaults", () => {
+    const { result } = renderHook(() => useSelecting());
+
+    result.current.handleMetricsChange([]);
+
+    expect(navigate.mock.lastCall?.[0].search({})).toStrictEqual({
+      "select.metrics": undefined,
+    });
+  });
+
+  it("writes the columns, takes the first page back and drops the sorts of a hidden column", () => {
+    const sort = [
+      { direction: "asc", key: "name" },
+      { direction: "desc", key: "duration" },
+    ] as const;
+    const { result } = renderHook(() => useSelecting());
+
+    result.current.handleColumnsChange(["name", "start"]);
+
+    expect(
+      navigate.mock.lastCall?.[0].search({ page: 3, sort: [...sort] }),
+    ).toStrictEqual({
+      page: undefined,
+      "select.columns": ["name", "start"],
+      sort: [sort[0]],
+    });
+  });
 });

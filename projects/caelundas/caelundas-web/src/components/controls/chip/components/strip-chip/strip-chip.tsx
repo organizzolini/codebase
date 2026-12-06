@@ -2,11 +2,10 @@ import { Fragment } from "react";
 
 import { Button, ButtonGroup, ButtonGroupText } from "@codebase/presentation";
 
+import { useStripChip } from "../../../../../hooks/controls/use-strip-chip/use-strip-chip";
 import { QueryStripFacet } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet";
 import { CHIP_CLASS_NAME } from "../../chip.constants";
 import { ChipMenu } from "../chip-menu/chip-menu";
-
-import { describeDirection } from "./strip-chip.utilities";
 
 import type { FacetMenu } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet.types";
 import type { ChipMenuProperties } from "../chip-menu/chip-menu";
@@ -63,9 +62,9 @@ export function StripChip(
   } = properties;
 
   // 🪝 Hooks
+  const sorted = useStripChip(label, direction);
 
   // 🏗 Setup
-  const sorted = describeDirection(label, direction);
   const name = title ?? label;
   const face = (
     <Fragment>

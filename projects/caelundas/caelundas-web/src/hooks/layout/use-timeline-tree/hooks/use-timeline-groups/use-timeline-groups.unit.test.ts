@@ -54,4 +54,45 @@ describe(useTimelineGroups, () => {
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:a"]);
   });
+
+  it("opens the first path down nested groups, closing the rest", () => {
+    const nested: TimelineRows = {
+      counts: new Map(),
+      events: [],
+      groups: new Map([
+        ["/0:a", { fallback: false, key: "a", level: 0 }],
+        ["/0:a/1:x", { fallback: false, key: "x", level: 1 }],
+        ["/0:b", { fallback: false, key: "b", level: 0 }],
+      ]),
+      resources: [
+        {
+          children: [
+            {
+              children: [{ children: [], id: "/0:a/1:x:events", title: "" }],
+              id: "/0:a/1:x",
+              title: "x",
+            },
+          ],
+          id: "/0:a",
+          title: "a",
+        },
+        { children: [], id: "/0:b", title: "b" },
+      ],
+    };
+    const { result } = renderHook(() => useTimelineGroups(nested, []));
+
+    expect(result.current.collapsedGroups).toStrictEqual(["/0:b"]);
+  });
+
+  it("lists nothing to close for a timeline with no groups", () => {
+    const flat: TimelineRows = {
+      counts: new Map(),
+      events: [],
+      groups: new Map(),
+      resources: [{ id: "all", title: "All events" }],
+    };
+    const { result } = renderHook(() => useTimelineGroups(flat, []));
+
+    expect(result.current.collapsedGroups).toStrictEqual([]);
+  });
 });

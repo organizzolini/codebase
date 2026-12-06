@@ -1,21 +1,18 @@
-import { moveListItem } from "../../../../../components/controls/chip/components/chip-menu/chip-menu.utilities";
 import { METRIC_BRANCHES } from "../../../../../components/layouts/metrics/metrics.constants";
 import {
   getMetricOptions,
+  parseMetrics,
   resolveMetrics,
 } from "../../../../../components/layouts/metrics/metrics.utilities";
+import { useChipMenu } from "../../../../controls/use-chip-menu/use-chip-menu";
 import { useMetricCatalog } from "../../../../layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useSelecting } from "../use-selecting/use-selecting";
-
-import {
-  toMetricList,
-  toMetricValue,
-} from "./use-metric-select-strip.utilities";
 
 import type {
   UseMetricSelectStripProperties,
   UseMetricSelectStripResult,
 } from "./use-metric-select-strip.types";
+import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -29,6 +26,7 @@ export function useMetricSelectStrip(
 
   // 🪝 Hooks
   const { catalog } = useMetricCatalog();
+  const { moveListItem } = useChipMenu();
   const { handleMetricsChange, metrics: linked } = useSelecting();
   const metrics = resolveMetrics(catalog, layout, linked);
   const items = getMetricOptions(catalog, layout);
@@ -65,4 +63,44 @@ export function useMetricSelectStrip(
     metrics,
     value,
   };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The metrics after a list click: ticked ones keep their place, newly ticked ones follow; one always stays, so the last cannot be cleared.
+ */
+function toMetricList(
+  next: readonly string[],
+  previous: readonly string[],
+): string[] {
+  const ticked = parseMetrics(next) ?? [];
+  const kept = previous.filter((metric) => ticked.includes(metric));
+  const added = ticked.filter((metric) => !previous.includes(metric));
+  const metrics = [...kept, ...added];
+
+  return metrics.length === 0 ? [...previous] : metrics;
+}
+
+/**
+ * What to tick in the list: the metrics, and each branch whose metrics are all among them, so its box shows ticked.
+ */
+function toMetricValue(
+  metrics: readonly string[],
+  branches: readonly CascaderNode[],
+): string[] {
+  const value = [...metrics];
+
+  for (const branch of branches) {
+    const children = branch.children ?? [];
+
+    if (
+      children.length > 0 &&
+      children.every((child) => metrics.includes(child.value))
+    ) {
+      value.push(branch.value);
+    }
+  }
+
+  return value;
 }

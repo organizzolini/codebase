@@ -1,0 +1,25 @@
+import type { FilterOption } from "@codebase/presentation";
+
+// 🏷️ Types
+
+/**
+ * What a tag option carries beyond its label.
+ */
+export interface UseTagOptionResult {
+  /**
+   * Reads the other parents of a tag, as paths from the root.
+   */
+  readAlsoUnder: (item: FilterOption) => readonly string[];
+  /**
+   * Reads how deep a tag option sits, 0 for one with no depth.
+   */
+  readDepth: (item: FilterOption) => number;
+  /**
+   * Whether a tag option only opens its tags and is not offered to pick.
+   */
+  readFolder: (item: FilterOption) => boolean;
+  /**
+   * Reads the name a tag's row shows: its own, or its label.
+   */
+  readName: (item: FilterOption) => string;
+}

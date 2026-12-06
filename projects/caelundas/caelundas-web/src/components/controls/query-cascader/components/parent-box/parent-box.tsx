@@ -1,15 +1,6 @@
-import {
-  keepPress,
-  swallowPress,
-} from "../../../node-menu/node-menu.utilities";
+import { useParentBox } from "../../../../../hooks/cascader/use-parent-box/use-parent-box";
+import { useNodeMenu } from "../../../../../hooks/controls/use-node-menu/use-node-menu";
 import { StateBox } from "../../../state-box/state-box";
-
-import {
-  keepKey,
-  toBoxClassName,
-  toBoxDisabled,
-  toBoxLabel,
-} from "./parent-box.utilities";
 
 import type { MouseEvent, ReactNode } from "react";
 
@@ -55,6 +46,8 @@ export function ParentBox(
   } = properties;
 
   // 🪝 Hooks
+  const { keepKey, toBoxClassName, toBoxDisabled, toBoxLabel } = useParentBox();
+  const { keepPress, swallowPress } = useNodeMenu();
 
   // 🏗 Setup
   const off = disabled === true;

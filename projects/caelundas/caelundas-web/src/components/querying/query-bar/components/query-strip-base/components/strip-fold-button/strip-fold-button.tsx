@@ -2,7 +2,7 @@ import { UnfoldHorizontal } from "lucide-react";
 
 import { Button } from "@codebase/presentation";
 
-import { formatFoldCount } from "../../query-strip-base.utilities";
+import { useQueryStripBase } from "../../../../../../../hooks/query-strip/use-query-strip-base/use-query-strip-base";
 
 import type { ReactNode } from "react";
 
@@ -35,6 +35,7 @@ export function StripFoldButton(
   const { className, names, onUnfold, title } = properties;
 
   // 🪝 Hooks
+  const { formatFoldCount } = useQueryStripBase();
 
   // 🏗 Setup
   const text = formatFoldCount(names.length);

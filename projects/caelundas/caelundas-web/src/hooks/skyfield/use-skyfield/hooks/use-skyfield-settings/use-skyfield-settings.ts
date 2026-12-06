@@ -2,7 +2,7 @@ import { useRouterState } from "@tanstack/react-router";
 
 import { useSkyfieldParams as useSkyfieldParameters } from "../../../../params/use-skyfield-params/use-skyfield-params";
 import { CONSTELLATIONS } from "../../skyfield.constants";
-import { readSkyfieldOverrides } from "../../use-skyfield.utilities";
+import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 
 import type { UseSkyfieldSettingsResult } from "./use-skyfield-settings.types";
 
@@ -13,6 +13,7 @@ import type { UseSkyfieldSettingsResult } from "./use-skyfield-settings.types";
  */
 export function useSkyfieldSettings(): UseSkyfieldSettingsResult {
   // 🪝 Hooks
+  const { readSkyfieldOverrides } = useSkyfieldOverrides();
   const settings = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };

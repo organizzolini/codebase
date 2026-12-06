@@ -5,11 +5,7 @@ import {
   LAYOUT_NAMES,
   LAYOUT_PERIODS,
 } from "./layout-names.constants";
-import {
-  isMetricLayout,
-  parseLayoutName,
-  toEventCalendarView,
-} from "./layout-names.utilities";
+import { isMetricLayout, parseLayoutName } from "./layout-names.utilities";
 
 describe("layout-names utilities", () => {
   describe(isMetricLayout, () => {
@@ -38,12 +34,6 @@ describe("layout-names utilities", () => {
       expect(LAYOUT_LABELS.totals).toBe("Totals");
       expect(LAYOUT_PERIODS.charts).toBe("in these days");
       expect(LAYOUT_PERIODS.totals).toBe("in these days");
-    });
-  });
-
-  describe(toEventCalendarView, () => {
-    it("names the calendar's own view", () => {
-      expect(toEventCalendarView("week")).toBe("week");
     });
   });
 });

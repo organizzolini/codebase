@@ -18,9 +18,8 @@ import {
   DropdownMenuTrigger,
 } from "@codebase/presentation";
 
+import { useChipMenu } from "../../../../../hooks/controls/use-chip-menu/use-chip-menu";
 import { StripFoldContext } from "../../../../querying/query-bar/components/query-strip-base/query-strip-base.constants";
-
-import { toReverseItem } from "./chip-menu.utilities";
 
 import type { ReactNode } from "react";
 
@@ -64,6 +63,7 @@ export function ChipMenu(properties: Readonly<ChipMenuProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
+  const { toReverseItem } = useChipMenu();
   // The strip's, so every chip's menu folds it.
   const onFold = use(StripFoldContext);
 

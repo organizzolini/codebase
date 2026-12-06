@@ -3,12 +3,9 @@ import { useState } from "react";
 
 import { toEventFilterInput } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import {
-  isSameEventFilter,
-  toLinkedEventFilter,
-} from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.utilities";
-
-import { getDefaultFilter, toFilteringSearch } from "./use-filtering.utilities";
+import { DEFAULT_VIEW_ID } from "../../../../../components/querying/query-bar/components/view-strip/components/views/views.constants";
+import { useEventFilterTree } from "../../../../filter-strip/use-event-filter-tree/use-event-filter-tree";
+import { useSearchChange } from "../use-search-change/use-search-change";
 
 import type { EventFilterQuery } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../../../../../components/querying/query-bar/components/view-strip/components/views/views.types";
@@ -25,6 +22,8 @@ export function useFiltering(
 ): UseFilteringResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
+  const { toFilterSearch } = useSearchChange();
+  const { isSameEventFilter } = useEventFilterTree();
   const filter = useSearch({
     from: "/",
     select: (search) => search.filter,
@@ -38,7 +37,7 @@ export function useFiltering(
   if (!isSameEventFilter(filter, seenFilter)) {
     setSeenFilter(filter);
 
-    if (!isSameEventFilter(filter, toLinkedEventFilter(query))) {
+    if (!isSameEventFilter(filter, query)) {
       setQuery(filter ?? defaultFilter);
     }
   }
@@ -47,7 +46,10 @@ export function useFiltering(
   const handleFilterChange = (next: EventFilterQuery): void => {
     void navigate({
       replace: true,
-      search: (previous) => toFilteringSearch(previous, next, effectiveFilter),
+      search: (previous) => ({
+        ...toFilterSearch(previous, next, effectiveFilter),
+        page: undefined,
+      }),
     });
   };
   const handleQueryChange = (next: EventFilterQuery): void => {
@@ -57,12 +59,12 @@ export function useFiltering(
       JSON.stringify(toEventFilterInput(next)) !==
       JSON.stringify(toEventFilterInput(query))
     ) {
-      handleFilterChange(toLinkedEventFilter(next));
+      handleFilterChange(next);
     }
   };
   const handleTreeViewSelect = (next: EventFilterQuery): void => {
     setQuery(next);
-    handleFilterChange(toLinkedEventFilter(next));
+    handleFilterChange(next);
   };
 
   // ♻️ Lifecycle
@@ -75,4 +77,16 @@ export function useFiltering(
     handleTreeViewSelect,
     query,
   };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The filter of the default view, or none when the data has no such view.
+ */
+function getDefaultFilter(views: readonly ResolvedView[]): EventFilterQuery {
+  return (
+    views.find((view) => view.id === DEFAULT_VIEW_ID)?.filter ??
+    EMPTY_EVENT_FILTER
+  );
 }

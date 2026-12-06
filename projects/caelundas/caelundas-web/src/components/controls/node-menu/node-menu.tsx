@@ -9,14 +9,10 @@ import {
   DropdownMenuTrigger,
 } from "@codebase/presentation";
 
+import { useNodeMenu } from "../../../hooks/controls/use-node-menu/use-node-menu";
 import { StateBox } from "../state-box/state-box";
 
 import { NODE_RELATIONS } from "./node-menu.constants";
-import {
-  keepPress,
-  toAriaChecked,
-  toNodeMenuLabel,
-} from "./node-menu.utilities";
 
 import type { NodeRelation, NodeState } from "./node-menu.types";
 import type { MouseEvent, ReactNode } from "react";
@@ -61,6 +57,7 @@ export function NodeMenu(properties: Readonly<NodeMenuProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
+  const { keepPress, toAriaChecked, toNodeMenuLabel } = useNodeMenu();
   const [open, setOpen] = useState(false);
   const sawMouseDown = useReference(false);
 

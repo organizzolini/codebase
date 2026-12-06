@@ -1,9 +1,8 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
-import { mergeSearch } from "../../use-query-params.utilities";
+import { useSearchChange } from "../use-search-change/use-search-change";
 
-import { toFoldChange } from "./use-folding.utilities";
-
+import type { QueryParameters } from "../../use-query-params.types";
 import type { UseFoldingResult } from "./use-folding.types";
 
 // 🧩 Hook
@@ -14,6 +13,7 @@ import type { UseFoldingResult } from "./use-folding.types";
 export function useFolding(): UseFoldingResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
+  const { mergeSearch } = useSearchChange();
   const fold = useSearch({ from: "/", select: (search) => search.fold });
 
   // 🏗 Setup
@@ -29,4 +29,13 @@ export function useFolding(): UseFoldingResult {
       void navigate({ replace: true, search: mergeSearch(toFoldChange(next)) });
     },
   };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The link change for the folded strips: none folded leaves the key out.
+ */
+function toFoldChange(fold: string | undefined): Partial<QueryParameters> {
+  return { fold: fold === "" ? undefined : fold };
 }

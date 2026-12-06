@@ -1,5 +1,5 @@
+import { useChip } from "../../../../../../../hooks/controls/use-chip/use-chip";
 import { Chip } from "../../../../../../controls/chip/chip";
-import { getGroupChipProperties } from "../../../../../../controls/chip/chip.utilities";
 
 import {
   getCardClassName,
@@ -36,6 +36,7 @@ export function CalendarGroupCard(
   const { children, group, isOpen, nested, onToggle } = properties;
 
   // 🪝 Hooks
+  const { getGroupChipProperties } = useChip();
 
   // 🏗 Setup
 

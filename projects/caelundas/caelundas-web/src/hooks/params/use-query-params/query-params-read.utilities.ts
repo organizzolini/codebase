@@ -18,7 +18,7 @@ import type { EventGrouping } from "../../../components/querying/query-bar/compo
 import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { QueryParameters } from "./use-query-params.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Reads the query strips' parameters; a value that does not parse falls back to its default, so a stale link still opens.
@@ -39,6 +39,8 @@ export function readQueryParameters(
     sort: parseSorts(search["sort"]),
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Reads the table's columns from the link, one value or a list; none when there are none.
@@ -73,8 +75,6 @@ function parsePositiveInteger(value: unknown): number | undefined {
     ? number
     : undefined;
 }
-
-// 🌎 Public Functions
 
 /**
  * Reads the sorts from the link, one object or a list of them, first sort first; none when there are none.

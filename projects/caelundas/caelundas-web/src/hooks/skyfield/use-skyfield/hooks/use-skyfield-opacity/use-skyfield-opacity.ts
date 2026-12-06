@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 
-import { readSkyfieldOverrides } from "../../use-skyfield.utilities";
+import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 
 import type { UseSkyfieldOpacityResult } from "./use-skyfield-opacity.types";
 
@@ -9,6 +9,7 @@ import type { UseSkyfieldOpacityResult } from "./use-skyfield-opacity.types";
 /** The link's skyfield opacity, defaulted when absent; reads only that key, so other sky changes skip a render. */
 export function useSkyfieldOpacity(): UseSkyfieldOpacityResult {
   // 🪝 Hooks
+  const { readSkyfieldOverrides } = useSkyfieldOverrides();
   const skyOpacity = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };

@@ -4,6 +4,8 @@ import type {
   TIMELINE_SCALES,
 } from "./layout-names.constants";
 
+// 🏷️ Types
+
 /**
  * A view the event calendar draws; the rest are the app's.
  */

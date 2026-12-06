@@ -10,7 +10,7 @@ import {
 } from "@codebase/presentation";
 
 import { LAYOUT_LABELS } from "../../../../../hooks/layout/use-layout-params/layout-names.constants";
-import { useLayoutStrip } from "../../../../../hooks/params/use-query-params/hooks/use-layout-strip/use-layout-strip";
+import { useLayoutStrip } from "../../../../../hooks/query-strip/use-layout-strip/use-layout-strip";
 import { CHIP_CLASS_NAME } from "../../../../controls/chip/chip.constants";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 

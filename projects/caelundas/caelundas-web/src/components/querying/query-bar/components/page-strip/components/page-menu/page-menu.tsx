@@ -1,7 +1,7 @@
 import { Button, ButtonGroup } from "@codebase/presentation";
 
+import { usePageStrip } from "../../../../../../../hooks/query-strip/use-page-strip/use-page-strip";
 import { PAGE_SIZES } from "../../page-strip.constants";
-import { getPageRange } from "../../page-strip.utilities";
 
 import type { PageData } from "../../../../../../calendar/events-calendar/components/events-api/events-api.types";
 import type { ReactNode } from "react";
@@ -25,6 +25,7 @@ export function PageMenu(properties: Readonly<PageMenuProperties>): ReactNode {
   const { className, onPageChange, onSizeChange, page } = properties;
 
   // 🪝 Hooks
+  const { getPageRange } = usePageStrip();
 
   // 🏗 Setup
 

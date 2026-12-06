@@ -1,8 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 
-import { omitOldSkyKeys } from "./use-skyfield-params.utilities";
-
 import type {
   SkyfieldParameters,
   UseSkyfieldParamsResult as UseSkyfieldParametersResult,
@@ -34,4 +32,19 @@ export function useSkyfieldParams(): UseSkyfieldParametersResult {
 
   // 🎁 Result
   return { change };
+}
+
+// 🔏 Private Functions
+
+/**
+ * A link without the old `sky` spelling of the skyfield keys, so a write leaves only the new.
+ */
+function omitOldSkyKeys(
+  search: Partial<SkyfieldParameters>,
+): Partial<SkyfieldParameters> {
+  return Object.fromEntries(
+    Object.entries(search).filter(
+      ([key]) => key !== "sky" && !key.startsWith("sky."),
+    ),
+  );
 }

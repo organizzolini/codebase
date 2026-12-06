@@ -57,6 +57,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decuple**: Stellium label for a cluster of ten bodies, as the CLI's symbol map names it.
 - **deepen**:
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
+- **derivation**:
 - **dimension**:
 - **dominant**: The color most of a group's events share, which colors its chip when the color scheme gives its tag none.
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
@@ -105,6 +106,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lack**:
 - **lammas**: The cross-quarter festival of early August, mapped to its PNG icon in the event glyph table.
 - **latitude**: The observer's north-south angle, read from skyfield.lat to place the night sky, and a column of each calendar event.
+- **lay**:
 - **ldml**:
 - **leo**: The zodiac sign of the lion, whose ♌ glyph maps to leo-icon.svg and tags events as Sign / Leo.
 - **libra**: The scales sign of the zodiac, ♎ mapped to libra-icon.svg, and a constellation folder the night-sky picker lists.
@@ -223,6 +225,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
 - **window**: The browser's global object, read for the viewport's width and its media queries.
 - **winter**: Names the December solstice in the Yearly cycle tags, the Sun's southernmost point.
+- **writer**:
 - **yod**: Compound aspect pattern, the Yod, a Compound Aspect variant in the color path tests.
 - **york**: Second word of the `America/New_York` time zone that tests render the calendar in.
 - **yule**: Seasonal festival event at the winter solstice, mapped to its own PNG icon in the glyph set.

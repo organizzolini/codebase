@@ -8,9 +8,11 @@ import {
 import { reduceTableGroups } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.utilities";
 import { NONE_OPEN } from "../../use-metric-layout.constants";
 
-import { toPickedGroup } from "./use-metric-expansion.utilities";
-
-import type { MetricsData } from "../../../../../components/layouts/metrics/metrics.types";
+import type {
+  MetricGroup,
+  MetricsData,
+} from "../../../../../components/layouts/metrics/metrics.types";
+import type { PickedGroup } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
 
 // 🧩 Hook
@@ -64,4 +66,27 @@ export function useMetricExpansion(
 
   // 🎁 Result
   return { expanded: base ?? state.expanded, open, toggle };
+}
+
+// 🔏 Private Functions
+
+/**
+ * A tree's group by id, named for the Group strip in a color; none when absent.
+ */
+function toPickedGroup(
+  groups: readonly MetricGroup[],
+  id: string,
+  color: string | undefined,
+): PickedGroup | undefined {
+  const pending = [...groups];
+
+  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
+    if (node.id === id) {
+      return { color, id, label: node.label };
+    }
+
+    pending.push(...(node.children ?? []));
+  }
+
+  return undefined;
 }

@@ -3,8 +3,7 @@ import { useMemo } from "react";
 
 import { EMPTY_EVENT_FILTER } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { createEventGroupFields } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-
-import { toGroupingSearch } from "./use-grouping.utilities";
+import { useSearchChange } from "../use-search-change/use-search-change";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type {
@@ -24,6 +23,7 @@ export function useGrouping(
   const { effectiveFilter = EMPTY_EVENT_FILTER } = options;
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
+  const { toGroupSearch } = useSearchChange();
   const group = useSearch({
     from: "/",
     select: (search) => search.group,
@@ -43,8 +43,10 @@ export function useGrouping(
     handleGroupingChange: (next) => {
       void navigate({
         replace: false,
-        search: (previous) =>
-          toGroupingSearch(previous, next, { effectiveFilter, fields }),
+        search: (previous) => ({
+          ...toGroupSearch(previous, next, { effectiveFilter, fields }),
+          page: undefined,
+        }),
       });
     },
     isDefault: group === undefined,

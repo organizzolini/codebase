@@ -6,6 +6,7 @@ import {
   filterGroup,
 } from "../../../../../../testing/event-filters";
 import { EMPTY_EVENT_FILTER } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { DEFAULT_VIEW_ID } from "../../../../../components/querying/query-bar/components/view-strip/components/views/views.constants";
 
 import { useFiltering } from "./use-filtering";
 
@@ -91,5 +92,21 @@ describe(useFiltering, () => {
     });
 
     expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens on the default view's filter", () => {
+    const filter = filterGroup("and", fieldRule("hour", "between", [22, 23]));
+    const { result } = renderHook(() =>
+      useFiltering(EMPTY_EVENT_FILTER, [
+        {
+          description: "The events most worth a look.",
+          filter,
+          id: DEFAULT_VIEW_ID,
+          name: "Highlights",
+        },
+      ]),
+    );
+
+    expect(result.current.query).toBe(filter);
   });
 });

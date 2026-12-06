@@ -1,9 +1,7 @@
-import { useNavigate } from "@tanstack/react-router";
+import { formatCalendarDate } from "../../../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
+import { useLayoutWriter } from "../use-layout-writer/use-layout-writer";
 
-import { mergeLayoutSearch } from "../../use-layout-params.utilities";
-
-import { toDateChange } from "./use-date-filtering.utilities";
-
+import type { LayoutChange } from "../../use-layout-params.types";
 import type { UseDateFilteringResult } from "./use-date-filtering.types";
 
 // 🧩 Hook
@@ -13,7 +11,7 @@ import type { UseDateFilteringResult } from "./use-date-filtering.types";
  */
 export function useDateFiltering(timeZone: string): UseDateFilteringResult {
   // 🪝 Hooks
-  const navigate = useNavigate({ from: "/" });
+  const { write } = useLayoutWriter();
 
   // 🏗 Setup
 
@@ -24,10 +22,19 @@ export function useDateFiltering(timeZone: string): UseDateFilteringResult {
   // 🎁 Result
   return {
     handleDateChange: (date) => {
-      void navigate({
-        replace: false,
-        search: mergeLayoutSearch(toDateChange(date, timeZone)),
-      });
+      write(toDateChange(date, timeZone));
     },
+  };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The link change for a new day, read in the data's zone; a new day is a new list, so its pages start over.
+ */
+function toDateChange(date: Date, timeZone: string): LayoutChange {
+  return {
+    "layout.date": formatCalendarDate(date, timeZone),
+    page: undefined,
   };
 }

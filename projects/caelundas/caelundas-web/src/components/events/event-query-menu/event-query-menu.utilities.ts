@@ -177,9 +177,7 @@ function collectFieldTagIds(
       ids ??= new Set<string>();
 
       const path = beneath.join(" / ");
-      const index = field.values.findIndex(
-        (value) => value.id === tag.id && value.path === path,
-      );
+      const index = findValueIndex(field.values, tag.id, path);
 
       if (index !== -1) {
         ids.add(tag.id);
@@ -202,6 +200,24 @@ function deepenTags(tags: readonly EventQueryTag[]): EventQueryTag[] {
   }
 
   return deeper;
+}
+
+/**
+ * Where a tag sits among a field's values, by id and path; -1 when it is not there.
+ */
+function findValueIndex(
+  values: readonly FacetValueFieldsFragment[],
+  id: string,
+  path: string,
+): number {
+  // A loop rather than a callback keeps the call stack shallow.
+  for (const [index, value] of values.entries()) {
+    if (value.id === id && value.path === path) {
+      return index;
+    }
+  }
+
+  return -1;
 }
 
 /**

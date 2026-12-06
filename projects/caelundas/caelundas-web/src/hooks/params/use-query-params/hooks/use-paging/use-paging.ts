@@ -1,9 +1,8 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
-import { mergeSearch } from "../../use-query-params.utilities";
+import { useSearchChange } from "../use-search-change/use-search-change";
 
-import { toPageChange, toPageSizeChange } from "./use-paging.utilities";
-
+import type { QueryParameters } from "../../use-query-params.types";
 import type { UsePagingResult } from "./use-paging.types";
 
 // 🧩 Hook
@@ -14,6 +13,7 @@ import type { UsePagingResult } from "./use-paging.types";
 export function usePaging(): UsePagingResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
+  const { mergeSearch } = useSearchChange();
   const page = useSearch({ from: "/", select: (search) => search.page });
   const size = useSearch({
     from: "/",
@@ -43,4 +43,20 @@ export function usePaging(): UsePagingResult {
     page,
     size,
   };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The link change for a page: the first is the default, so the link leaves it out.
+ */
+function toPageChange(page: number): Partial<QueryParameters> {
+  return { page: page <= 1 ? undefined : page };
+}
+
+/**
+ * The link change for a page size: a new size starts over at the first page.
+ */
+function toPageSizeChange(size: number): Partial<QueryParameters> {
+  return { page: undefined, "page.size": size };
 }

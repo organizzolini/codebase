@@ -8,10 +8,7 @@ import { compareNatural } from "../event-group-order/event-group-order.utilities
 import { NO_GROUP_RANK, PATH_SEPARATOR } from "./event-group-tree.constants";
 
 import type { EventGroupKeyFieldsFragment } from "../../../../../../../graphql/generated/operations";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGroupField,
   EventGrouping,
@@ -26,6 +23,8 @@ import type {
   LevelContext,
   RankedGroupNode,
 } from "./event-group-tree.types";
+
+// 🌎 Public Functions
 
 /**
  * Groups events into a tree, a level each; an event falls in every group it has a key for.
@@ -64,39 +63,7 @@ export function buildEventGroups(
   return roots;
 }
 
-/**
- * Orders each level of a group tree by the API's order, by id; unlisted groups go last.
- */
-export function orderEventGroups(
-  nodes: EventGroupNode[],
-  order: null | readonly GroupOrder[] | undefined,
-): EventGroupNode[] {
-  if (order === undefined || order === null) {
-    return nodes;
-  }
-
-  const places = new Map<string, number>();
-  const queue = [...order];
-
-  // A loop rather than recursion keeps the stack flat however deep it goes.
-  for (let entry = queue.shift(); entry !== undefined; entry = queue.shift()) {
-    places.set(entry.id, places.size);
-    queue.push(...(entry.children ?? []));
-  }
-
-  const compare = (left: EventGroupNode, right: EventGroupNode): number =>
-    (places.get(left.id) ?? Number.MAX_SAFE_INTEGER) -
-    (places.get(right.id) ?? Number.MAX_SAFE_INTEGER);
-  const sorted = nodes.toSorted(compare);
-  const pending = [...sorted];
-
-  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
-    node.children = node.children.toSorted(compare);
-    pending.push(...node.children);
-  }
-
-  return sorted;
-}
+// 🔏 Private Functions
 
 /**
  * Gathers the events of one level into a bucket per key, each event once.
@@ -167,8 +134,23 @@ function describeLevel(
   current: EventGroupLevel,
   fields: readonly EventGroupField[],
 ): LevelContext {
-  const field = fields.find((candidate) => candidate.id === current.field);
-  const parent = field?.nodes.find((node) => node.id === current.parent);
+  let field: EventGroupField | undefined;
+  let parent: EventGroupField["nodes"][number] | undefined;
+
+  // Loops rather than `find` keep the call stack shallow.
+  for (const candidate of fields) {
+    if (candidate.id === current.field) {
+      field = candidate;
+      break;
+    }
+  }
+
+  for (const node of field?.nodes ?? []) {
+    if (node.id === current.parent) {
+      parent = node;
+      break;
+    }
+  }
 
   return {
     field: current.field,

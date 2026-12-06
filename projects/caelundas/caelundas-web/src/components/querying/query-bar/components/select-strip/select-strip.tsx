@@ -32,11 +32,12 @@ export function SelectStrip(
 
   // 🪝 Hooks
   const {
-    handleColumnsChange,
+    handleColumnsPick,
     handleMove,
     handleOnly,
     handleRemove,
     ids,
+    isColumnChoice,
     items,
     shown,
   } = useSelectStrip(facets);
@@ -63,8 +64,9 @@ export function SelectStrip(
       trigger={
         <ColumnPicker
           ids={ids}
+          isColumnChoice={isColumnChoice}
           items={items}
-          onColumnsChange={handleColumnsChange}
+          onColumnsPick={handleColumnsPick}
         />
       }
     >

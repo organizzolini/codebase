@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { Widget } from "../../../../../testing/fixtures/widget.entity";
+import { Widget } from "../../../../../testing/fixtures/widget.entities";
 import { PluralSnakeNamingStrategy } from "../../../postgresql/postgresql.constants";
 import { RenderOptionsColumnsService } from "../render-options/modules/render-options-columns/render-options-columns.service";
 import { RenderOptionsSqlService } from "../render-options/modules/render-options-sql/render-options-sql.service";

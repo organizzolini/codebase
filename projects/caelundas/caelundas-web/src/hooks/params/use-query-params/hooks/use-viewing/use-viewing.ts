@@ -1,9 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 
-import { mergeSearch } from "../../use-query-params.utilities";
+import { useSearchChange } from "../use-search-change/use-search-change";
 
-import { toViewChange } from "./use-viewing.utilities";
-
+import type { ViewSelection } from "../../../../../components/querying/query-bar/components/view-strip/view-strip.types";
+import type { QueryParameters } from "../../use-query-params.types";
 import type { UseViewingResult } from "./use-viewing.types";
 
 // 🧩 Hook
@@ -14,6 +14,7 @@ import type { UseViewingResult } from "./use-viewing.types";
 export function useViewing(): UseViewingResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
+  const { mergeSearch } = useSearchChange();
 
   // 🏗 Setup
 
@@ -30,4 +31,17 @@ export function useViewing(): UseViewingResult {
       });
     },
   };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The link change for a view: its filter, group and sort, from the first page.
+ */
+function toViewChange({
+  filter,
+  group,
+  sort,
+}: Readonly<ViewSelection>): Partial<QueryParameters> {
+  return { filter, group, page: undefined, sort };
 }

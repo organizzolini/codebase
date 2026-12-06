@@ -1,8 +1,10 @@
 import { useMemo } from "react";
 
+import { useCalendarColorSchemes } from "../../../hooks/calendar/use-calendar-color-schemes/use-calendar-color-schemes";
 import { useCalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation";
 import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layout/use-layout-params/layout-names.constants";
 import { isMetricLayout } from "../../../hooks/layout/use-layout-params/layout-names.utilities";
+import { useCalendarDatePicker } from "../../../hooks/page/use-calendar-date-picker/use-calendar-date-picker";
 import { Metrics } from "../../layouts/metrics/metrics";
 import { createGroupColors } from "../../layouts/table/components/table-group-row/table-group-row.utilities";
 import { Table } from "../../layouts/table/table";
@@ -17,7 +19,6 @@ import {
   STICKY_CLASS_NAMES,
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./calendar-surfaces.constants";
-import { createColorScheme } from "./components/calendar-color-schemes/calendar-color-schemes.utilities";
 import { colorEvents } from "./components/calendar-colors/calendar-colors.utilities";
 import { createDatePicker } from "./events-calendar.utilities";
 
@@ -169,15 +170,16 @@ export function EventsCalendar(
   } = properties;
 
   // 🪝 Hooks
+  const dates = useCalendarDatePicker();
+  const { createColorScheme } = useCalendarColorSchemes();
   const { handleNavigationChange, navigation } = useCalendarNavigation({
     ...properties,
     layout,
     scale,
   });
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const scheme = useMemo(
-    () => createColorScheme(grouping, fields),
-    [fields, grouping],
+    () => createColorScheme(grouping, createEventGroupFields(facets)),
+    [createColorScheme, facets, grouping],
   );
   const groupColors = useMemo(
     () => (colors ? createGroupColors(scheme.legend) : undefined),
@@ -221,7 +223,7 @@ export function EventsCalendar(
       >
         <CalendarToolbar
           compact={compact}
-          datePicker={createDatePicker({ ...properties, layout, scale })}
+          datePicker={createDatePicker({ ...properties, dates, layout, scale })}
           filters={filters}
           navigation={navigation}
         />

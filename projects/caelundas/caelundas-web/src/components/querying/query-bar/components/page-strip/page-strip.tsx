@@ -11,10 +11,10 @@ import {
 import { useStripLines } from "../../../../../hooks/params/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/params/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.constants";
 import { usePaging } from "../../../../../hooks/params/use-query-params/hooks/use-paging/use-paging";
+import { usePageStrip } from "../../../../../hooks/query-strip/use-page-strip/use-page-strip";
 
 import { PageMenu } from "./components/page-menu/page-menu";
 import { TITLE } from "./page-strip.constants";
-import { getShownRange } from "./page-strip.utilities";
 
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { PageData } from "../../../../calendar/events-calendar/components/events-api/events-api.types";
@@ -41,6 +41,7 @@ export function PageStrip(
   // 🪝 Hooks
   const { reference } = useStripLines(layout === "table");
   const { handlePageChange, handlePageSizeChange } = usePaging();
+  const { getShownRange } = usePageStrip();
 
   // 🏗 Setup
 

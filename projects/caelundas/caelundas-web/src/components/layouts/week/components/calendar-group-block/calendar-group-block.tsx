@@ -1,10 +1,10 @@
 import { use } from "react";
 
+import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { groupCalendarEvents } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { getSubGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.utilities";
 import { Chip } from "../../../../controls/chip/chip";
-import { getGroupChipProperties } from "../../../../controls/chip/chip.utilities";
 
 import { CalendarBlockSpans } from "./calendar-block-spans";
 
@@ -43,6 +43,7 @@ export function CalendarGroupBlock(
     properties;
 
   // 🪝 Hooks
+  const { getGroupChipProperties } = useChip();
   const sort = use(CellGroupOrderingContext);
   // Read here, not inside a memo callback, which would add a frame to every stack beneath.
   const [whole] = expanded

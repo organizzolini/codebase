@@ -7,7 +7,10 @@ import type { CascaderNode } from "@codebase/presentation";
  * The columns shown, the choices, and the handlers that write the link.
  */
 export interface UseSelectStripResult {
-  handleColumnsChange: (columns: readonly string[] | undefined) => void;
+  /**
+   * Writes the columns a click on the list leaves ticked; none means the defaults.
+   */
+  handleColumnsPick: (next: readonly string[]) => void;
   /**
    * Moves the column at an index one place along the order.
    */
@@ -21,6 +24,10 @@ export interface UseSelectStripResult {
    */
   handleRemove: (index: number) => void;
   ids: readonly string[];
+  /**
+   * Whether a row can be ticked as a column: not the Tag row, nor a folder.
+   */
+  isColumnChoice: (node: Readonly<CascaderNode>) => boolean;
   items: CascaderNode[];
   shown: TableColumn[];
 }

@@ -11,13 +11,14 @@ import {
 import { useMetricCatalog } from "../../../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useSelecting } from "../../../../../hooks/params/use-query-params/hooks/use-selecting/use-selecting";
 import { useSorting } from "../../../../../hooks/params/use-query-params/hooks/use-sorting/use-sorting";
+import { useQueryStripFacet } from "../../../../../hooks/query-strip/use-query-strip-facet/use-query-strip-facet";
+import { useSortLabels } from "../../../../../hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels";
+import { useSortStrip } from "../../../../../hooks/query-strip/use-sort-strip/use-sort-strip";
 import { StripChip } from "../../../../controls/chip/components/strip-chip/strip-chip";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../../../../controls/query-cascader/query-cascader.constants";
-import { keepHiddenValues } from "../../../../controls/query-cascader/query-cascader.utilities";
 import { createEventGroupFields } from "../group-strip/components/event-group-model/event-group-fields.utilities";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
-import { createFacetMenu } from "../query-strip-facet/query-strip-facet.utilities";
 
 import {
   DEFAULT_SORT_LABEL,
@@ -25,18 +26,6 @@ import {
   SORT_EXPANDED,
   TITLE,
 } from "./sort-strip.constants";
-import {
-  createLayoutSortItems,
-  createSortChipActions,
-  getSortChipIcon,
-  isSortChoice,
-  labelSortChip,
-  listSortNames,
-  pathSort,
-  replaceSortAt,
-  toSorts,
-  toSortValue,
-} from "./sort-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
@@ -64,6 +53,17 @@ export function SortStrip(
 
   // 🪝 Hooks
   const { catalog } = useMetricCatalog();
+  const { createFacetMenu, keepHiddenValues } = useQueryStripFacet();
+  const {
+    createLayoutSortItems,
+    createSortChipActions,
+    isSortChoice,
+    replaceSortAt,
+    toSorts,
+    toSortValue,
+  } = useSortStrip();
+  const { getSortChipIcon, labelSortChip, listSortNames, pathSort } =
+    useSortLabels();
   const { handleSortChange, sort } = useSorting();
   const { columns, metrics } = useSelecting(facets);
   const { fields, items } = useMemo(() => {
@@ -77,7 +77,7 @@ export function SortStrip(
         catalog,
       ),
     };
-  }, [catalog, columns, facets, metrics, layout]);
+  }, [catalog, columns, createLayoutSortItems, facets, metrics, layout]);
 
   // 🏗 Setup
   const sorts = sort === undefined || sort.length === 0 ? DEFAULT_SORTS : sort;

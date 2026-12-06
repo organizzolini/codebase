@@ -11,21 +11,6 @@ import type {
 // 🔏 Private Functions
 
 /**
- * A link without the old `sky` spelling of the skyfield keys, so a write leaves only the new.
- */
-export function omitOldSkyKeys(
-  search: Partial<SkyfieldParameters>,
-): Partial<SkyfieldParameters> {
-  return Object.fromEntries(
-    Object.entries(search).filter(
-      ([key]) => key !== "sky" && !key.startsWith("sky."),
-    ),
-  );
-}
-
-// 🌎 Public Functions
-
-/**
  * Reads the backdrop's keys, each falling back to its old `sky` spelling, so a link from before the rename still opens.
  */
 export function readSkyfieldParameters(
@@ -41,6 +26,8 @@ export function readSkyfieldParameters(
 
   return parameters;
 }
+
+// 🌎 Public Functions
 
 /**
  * Keeps a sky key's value when it parses as a number, boolean or text, and forgets anything else.

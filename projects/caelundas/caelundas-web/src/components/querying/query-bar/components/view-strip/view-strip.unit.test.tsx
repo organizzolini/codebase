@@ -1,14 +1,16 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, renderHook, screen, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   facet,
   facetValue,
 } from "../../../../../../testing/calendar/calendar-builders";
-import { renderWithSearch } from "../../../../../../testing/render-with-search";
-import { resolveViews } from "../../../../../hooks/params/use-query-params/hooks/use-view-strip/use-view-strip.utilities";
+import {
+  createSearchWrapper,
+  renderWithSearch,
+} from "../../../../../../testing/render-with-search";
+import { useViewStrip } from "../../../../../hooks/query-strip/use-view-strip/use-view-strip";
 import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { toLinkedEventFilter } from "../filter-strip/components/event-filter-model/event-filter-tree.utilities";
 
 import { ViewStrip } from "./view-strip";
 
@@ -32,7 +34,10 @@ const FACETS = [
   }),
 ];
 
-const [LUNAR] = resolveViews(FACETS);
+const { wrapper: LUNAR_WRAPPER } = await createSearchWrapper({});
+const [LUNAR] = renderHook(() => useViewStrip({ facets: FACETS }), {
+  wrapper: LUNAR_WRAPPER,
+}).result.current.views;
 
 async function renderStrip(
   query: EventFilterQuery,
@@ -111,7 +116,7 @@ describe(ViewStrip, () => {
     });
 
     expect(getSearch().filter).toStrictEqual(
-      toLinkedEventFilter(LUNAR?.filter ?? EMPTY_EVENT_FILTER),
+      LUNAR?.filter ?? EMPTY_EVENT_FILTER,
     );
     expect(getSearch().group).toStrictEqual(LUNAR?.group);
   });
@@ -134,9 +139,7 @@ describe(ViewStrip, () => {
       expect(getSearch().sort).toBeUndefined();
     });
 
-    expect(getSearch().filter).toStrictEqual(
-      toLinkedEventFilter(EMPTY_EVENT_FILTER),
-    );
+    expect(getSearch().filter).toStrictEqual(EMPTY_EVENT_FILTER);
     expect(getSearch().group).toBeUndefined();
   });
 

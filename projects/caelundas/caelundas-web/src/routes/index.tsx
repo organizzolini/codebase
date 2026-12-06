@@ -37,8 +37,8 @@ import { getFirstPosition } from "../components/querying/query-bar/components/pa
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
 import { useCalendarPages } from "../hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages";
+import { useLayoutNames } from "../hooks/layout/use-layout-names/use-layout-names";
 import { LAYOUT_PERIODS } from "../hooks/layout/use-layout-params/layout-names.constants";
-import { getDefaultLayout } from "../hooks/layout/use-layout-params/layout-names.utilities";
 import { useLayoutParams as useLayoutParameters } from "../hooks/layout/use-layout-params/use-layout-params";
 import { dropUnofferedTags } from "../hooks/params/use-query-params/query-params-flags.utilities";
 import { useQueryParams as useQueryParameters } from "../hooks/params/use-query-params/use-query-params";
@@ -156,6 +156,8 @@ function IndexPage(): ReactNode {
     () => createEventGroupFields(loaded.facets),
     [loaded.facets],
   );
+
+  const { getDefaultLayout } = useLayoutNames();
 
   // 🏗 Setup
   const layout = search.layout ?? getDefaultLayout(isWide);

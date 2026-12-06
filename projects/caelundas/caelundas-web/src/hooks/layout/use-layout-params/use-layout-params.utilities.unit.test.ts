@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  mergeLayoutSearch,
-  readLayoutParameters,
-} from "./use-layout-params.utilities";
+import { readLayoutParameters } from "./use-layout-params.utilities";
 
 describe("use-layout-params utilities", () => {
   describe(readLayoutParameters, () => {
@@ -111,22 +108,6 @@ describe("use-layout-params utilities", () => {
 
       expect(readLayoutParameters({ ...read })).toStrictEqual(read);
       expect(read).toMatchObject(search);
-    });
-  });
-
-  describe(mergeLayoutSearch, () => {
-    it("writes the change over the link as it was", () => {
-      expect(
-        mergeLayoutSearch({ layout: "week", page: undefined })({
-          layout: "month",
-          "layout.end": "2026-03-07",
-          page: 3,
-        }),
-      ).toStrictEqual({
-        layout: "week",
-        "layout.end": "2026-03-07",
-        page: undefined,
-      });
     });
   });
 });

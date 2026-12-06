@@ -8,6 +8,11 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useEventGroupFields } from "../../../../../hooks/group-strip/use-event-group-fields/use-event-group-fields";
+import { useGroupStripItems } from "../../../../../hooks/group-strip/use-group-strip-items/use-group-strip-items";
+import { useGroupStripReplace } from "../../../../../hooks/group-strip/use-group-strip-replace/use-group-strip-replace";
+import { useGroupStripRuns } from "../../../../../hooks/group-strip/use-group-strip-runs/use-group-strip-runs";
+import { useGroupStrip } from "../../../../../hooks/group-strip/use-group-strip/use-group-strip";
 import { useGrouping } from "../../../../../hooks/params/use-query-params/hooks/use-grouping/use-grouping";
 import { GroupRunChips } from "../../../../controls/chip/components/strip-chip/components/group-run-chips/group-run-chips";
 import { PickedGroupChips } from "../../../../controls/chip/components/strip-chip/components/picked-group-chips/picked-group-chips";
@@ -20,18 +25,9 @@ import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-field
 import {
   createEventGroupFields,
   getDefaultGrouping,
-  getRootGrouping,
   resolveEventGrouping,
 } from "./components/event-group-model/event-group-fields.utilities";
-import { isPickedRow } from "./components/group-strip-items/group-strip-items.utilities";
-import { createGroupHandlers } from "./components/group-strip-replace/group-strip-replace.utilities";
-import {
-  listGroupChipNames,
-  toGroupRuns,
-  toRunLevels,
-} from "./components/group-strip-runs/group-strip-runs.utilities";
 import { TITLE } from "./group-strip.constants";
-import { createGroupItems, getGroupHint } from "./group-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
@@ -69,6 +65,11 @@ export function GroupStrip(
     handleGroupingChange: onGroupingChange,
     isDefault: isDefaultGrouping,
   } = useGrouping(facets, { effectiveFilter });
+  const { getRootGrouping } = useEventGroupFields();
+  const { isPickedRow } = useGroupStripItems();
+  const { createGroupItems, getGroupHint } = useGroupStrip();
+  const { listGroupChipNames, toGroupRuns, toRunLevels } = useGroupStripRuns();
+  const { createGroupHandlers } = useGroupStripReplace();
   const { defaultLevels, fields, grouping } = useMemo(() => {
     const all = createEventGroupFields(facets);
 
@@ -79,7 +80,7 @@ export function GroupStrip(
         ? getRootGrouping(all)
         : resolveEventGrouping(levels, all),
     };
-  }, [facets, isDefaultGrouping, levels]);
+  }, [facets, getRootGrouping, isDefaultGrouping, levels]);
 
   // 🏗 Setup
   const { items, runLevels, runs } = useMemo(() => {
@@ -90,7 +91,7 @@ export function GroupStrip(
       runLevels: toRunLevels(grouped),
       runs: grouped,
     };
-  }, [fields, grouping]);
+  }, [createGroupItems, fields, grouping, toGroupRuns, toRunLevels]);
   // Read here, not in a memo callback, which would add a frame to every stack beneath.
   const names = listGroupChipNames({
     fields,

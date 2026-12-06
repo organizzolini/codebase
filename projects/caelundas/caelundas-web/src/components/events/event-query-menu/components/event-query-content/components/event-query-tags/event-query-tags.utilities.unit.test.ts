@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -8,10 +9,11 @@ import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../../testing/calendar/calendar-event-query";
+import { useEventQueryGroup } from "../../../../../../../hooks/group-strip/use-event-query-group/use-event-query-group";
+import { useEventQuerySort } from "../../../../../../../hooks/query-strip/use-event-query-sort/use-event-query-sort";
 import { createEventGroupFields } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { listEventTags } from "../../../../event-query-menu.utilities";
 import { buildFilterSections } from "../event-query-filter/event-query-filter.utilities";
-import { buildGroupSections } from "../event-query-group/event-query-group.utilities";
-import { buildSortSections } from "../event-query-sort/event-query-sort.utilities";
 
 import { buildTagItems } from "./event-query-tags.utilities";
 
@@ -20,6 +22,11 @@ import type {
   FacetValueFieldsFragment,
 } from "../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+
+const { buildGroupSections } = renderHook(() => useEventQueryGroup()).result
+  .current;
+const { buildSortSections } = renderHook(() => useEventQuerySort()).result
+  .current;
 
 const value = (
   id: string,
@@ -64,8 +71,7 @@ const SIGN_EVENT: CalendarEventRecord = {
 describe(buildTagItems, () => {
   it("draws Element, Modality and Polarity inside Zodiac after its signs", () => {
     const items = buildTagItems(
-      SIGN_EVENT,
-      createEventGroupFields([SIGN_FACET]),
+      listEventTags(SIGN_EVENT, createEventGroupFields([SIGN_FACET])),
       {
         describe: (tag) => ({
           checked: false,

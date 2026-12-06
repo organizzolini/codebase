@@ -1,5 +1,3 @@
-import { getPickerRange } from "../../page/calendar-date-picker/calendar-date-picker.utilities";
-
 import {
   OVERFLOW_CLASS_NAMES,
   SCROLLING_WEEK_CLASS_NAMES,
@@ -9,6 +7,7 @@ import type {
   LayoutName,
   TimelineScale,
 } from "../../../hooks/layout/use-layout-params/layout-names.types";
+import type { UseCalendarDatePickerResult } from "../../../hooks/page/use-calendar-date-picker/use-calendar-date-picker.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { CalendarToolbarProperties } from "../../page/calendar-toolbar/calendar-toolbar";
 import type { EventsDataset } from "./components/calendar-loader/calendar-records.types";
@@ -23,6 +22,7 @@ import type { EventsDataset } from "./components/calendar-loader/calendar-record
 export function createDatePicker(
   context: Readonly<{
     anchor: Date;
+    dates: Pick<UseCalendarDatePickerResult, "getPickerRange">;
     lastDay?: string | undefined;
     layout: LayoutName;
     onRangeChange?: ((range: DateRangeValue) => void) | undefined;
@@ -30,14 +30,15 @@ export function createDatePicker(
     timeZone: string;
   }>,
 ): CalendarToolbarProperties["datePicker"] {
-  const { anchor, lastDay, layout, onRangeChange, scale, timeZone } = context;
+  const { anchor, dates, lastDay, layout, onRangeChange, scale, timeZone } =
+    context;
 
   return onRangeChange === undefined
     ? undefined
     : {
         layout,
         onApply: onRangeChange,
-        range: getPickerRange(layout, anchor, { lastDay, scale }),
+        range: dates.getPickerRange(layout, anchor, { lastDay, scale }),
         timeZone,
       };
 }

@@ -1,0 +1,60 @@
+import { toEventFilterInput } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
+import { normalizeEventFilter } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.utilities";
+
+import type {
+  EventFilterNode,
+  EventFilterQuery,
+} from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { UseEventFilterTreeResult } from "./use-event-filter-tree.types";
+
+// 🧩 Hook
+
+/**
+ * Gives how a filter tree is read: how many of its rules apply, and whether two trees hold the same content.
+ */
+export function useEventFilterTree(): UseEventFilterTreeResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { countActiveEventFilterRules, isSameEventFilter };
+}
+
+// 🔏 Private Functions
+
+/**
+ * Counts the rules in a tree that are finished, which are the ones the
+ * query applies, however deeply they are nested.
+ */
+function countActiveEventFilterRules(node: EventFilterNode): number {
+  if (node.type === "rule") {
+    return toEventFilterInput(node) === null ? 0 : 1;
+  }
+
+  let count = 0;
+
+  for (const child of node.rules) {
+    count += countActiveEventFilterRules(child);
+  }
+
+  return count;
+}
+
+/**
+ * Whether two filter trees hold the same content in any key order: a link
+ * is parsed into new objects on every navigation.
+ */
+function isSameEventFilter(
+  left: EventFilterQuery | undefined,
+  right: EventFilterQuery | undefined,
+): boolean {
+  return (
+    JSON.stringify(left && normalizeEventFilter(left)) ===
+    JSON.stringify(right && normalizeEventFilter(right))
+  );
+}

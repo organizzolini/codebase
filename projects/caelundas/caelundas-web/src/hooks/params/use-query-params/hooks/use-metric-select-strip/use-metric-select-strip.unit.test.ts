@@ -127,4 +127,51 @@ describe(useMetricSelectStrip, () => {
       expect(getSearch()["select.metrics"]).toStrictEqual(["unique-names"]);
     });
   });
+
+  it("keeps the ticked metrics in their place, and adds the new after them", async () => {
+    const { getSearch, result } = await renderStrip([
+      "events",
+      "progressive-events",
+    ]);
+
+    result.current.handlePick([
+      "progressive-events",
+      "events",
+      "perfective-events",
+    ]);
+
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]).toStrictEqual([
+        "events",
+        "progressive-events",
+        "perfective-events",
+      ]);
+    });
+  });
+
+  it("drops a metric that was cleared", async () => {
+    const { getSearch, result } = await renderStrip([
+      "events",
+      "progressive-events",
+    ]);
+
+    result.current.handlePick(["progressive-events"]);
+
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]).toStrictEqual([
+        "progressive-events",
+      ]);
+    });
+  });
+
+  it("keeps the last metric when it is cleared, and forgets a value that names no metric", async () => {
+    const { getSearch, result } = await renderStrip(["events"]);
+
+    result.current.handlePick([]);
+    result.current.handlePick(["events", "STALE"]);
+
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]).toStrictEqual(["events"]);
+    });
+  });
 });

@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Filters } from "@codebase/presentation";
@@ -11,7 +17,7 @@ import {
   fieldRule,
   filterGroup,
 } from "../../../../../../testing/event-filters";
-import { createEventFilterFields } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
+import { useEventFilterFields } from "../../../../../hooks/filter-strip/use-event-filter-fields/use-event-filter-fields";
 
 import { FilterChipRow } from "./filter-chip-row";
 import { FilterFieldChip } from "./filter-field-chip";
@@ -21,6 +27,9 @@ import type {
   EventFilterValue,
 } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { Mock } from "vitest";
+
+const { createEventFilterFields } = renderHook(() => useEventFilterFields())
+  .result.current;
 
 const FIELDS = createEventFilterFields([
   facet({

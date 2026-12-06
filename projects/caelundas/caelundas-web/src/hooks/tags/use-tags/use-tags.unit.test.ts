@@ -177,4 +177,176 @@ describe(useTags, () => {
 
     expect(added.onValueChange).toHaveBeenLastCalledWith([]);
   });
+
+  describe("the picks a relation toggles", () => {
+    const option = (value: string, depth: number): FilterOption => ({
+      data: { depth, name: value },
+      label: value,
+      value,
+    });
+    const tree = [
+      option("aspect", 0),
+      option("major", 1),
+      option("square", 2),
+      option("trine", 2),
+      option("minor", 1),
+      option("quintile", 2),
+    ];
+    const leaves = ["square", "trine", "quintile"];
+
+    function relate(
+      picks: { cascade?: boolean; value: unknown },
+      relation: "descendants" | "leaves",
+      id = "aspect",
+    ): unknown {
+      const properties = {
+        ...createProperties(picks.value),
+        cascade: picks.cascade ?? true,
+        options: { ...createProperties(picks.value).options, items: tree },
+      };
+      const { result } = renderHook(() => useTags(properties));
+
+      act(() => {
+        result.current.handleRelation(id, relation);
+      });
+
+      return vi.mocked(properties.onValueChange).mock.lastCall?.[0];
+    }
+
+    it("adds every tag of a relation when some are not picked", () => {
+      expect(relate({ value: ["square"] }, "leaves")).toStrictEqual(["aspect"]);
+    });
+
+    it("clears the descendants when a covering parent holds the pick", () => {
+      expect(relate({ value: ["aspect"] }, "descendants")).toStrictEqual([]);
+    });
+
+    it("clears only the leaves a parent covered", () => {
+      expect(relate({ value: ["aspect"] }, "leaves")).toStrictEqual([]);
+    });
+
+    it("toggles the listed picks alone when picks do not cascade", () => {
+      expect(
+        relate({ cascade: false, value: ["major"] }, "leaves"),
+      ).toStrictEqual(["major", ...leaves]);
+      expect(
+        relate({ cascade: false, value: ["major", ...leaves] }, "leaves"),
+      ).toStrictEqual(["major"]);
+    });
+
+    it("clears every leaf when all are picked one by one", () => {
+      expect(relate({ value: leaves }, "leaves")).toStrictEqual([]);
+    });
+
+    it("picks a whole level from nothing", () => {
+      expect(relate({ value: [] }, "leaves")).toStrictEqual(["aspect"]);
+    });
+
+    it("opens the branches that are picked or hold a pick, and no leaf", () => {
+      const properties = createProperties(["square"]);
+      const { result } = renderHook(() =>
+        useTags({
+          ...properties,
+          options: { ...properties.options, items: tree },
+        }),
+      );
+
+      expect(result.current.rows.map((row) => row.item.value)).toStrictEqual([
+        "aspect",
+        "major",
+        "square",
+        "trine",
+        "minor",
+      ]);
+    });
+  });
+
+  describe("the focus a key moves", () => {
+    function createRow(list: HTMLElement, name: string): HTMLElement {
+      const row = document.createElement("div");
+
+      row.setAttribute("role", "option");
+      row.tabIndex = 0;
+      row.textContent = name;
+      list.append(row);
+
+      return row;
+    }
+
+    function pressDown(element: HTMLElement): void {
+      const { result } = renderHook(() => useTags(createProperties([])));
+
+      result.current.handleSearchKeyDown({
+        currentTarget: element,
+        key: "ArrowDown",
+        preventDefault: vi.fn<() => void>(),
+      } as unknown as Parameters<typeof result.current.handleSearchKeyDown>[0]);
+    }
+
+    it("moves from outside the rows to the first row", () => {
+      const list = document.createElement("div");
+
+      list.dataset["testid"] = "filter-tag-editor";
+      document.body.replaceChildren(list);
+
+      const first = createRow(list, "aspect");
+      const search = document.createElement("input");
+
+      createRow(list, "trine");
+      list.append(search);
+      pressDown(search);
+
+      expect(document.activeElement).toBe(first);
+    });
+
+    it("looks among the siblings when the list is not the tag editor", () => {
+      const parent = document.createElement("div");
+      const search = document.createElement("input");
+      const first = createRow(parent, "aspect");
+
+      parent.append(search);
+      document.body.replaceChildren(parent);
+      pressDown(search);
+
+      expect(document.activeElement).toBe(first);
+    });
+
+    it("does nothing for an element with no list", () => {
+      const orphan = document.createElement("div");
+
+      document.body.replaceChildren();
+      pressDown(orphan);
+
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    it("moves focus a number of rows along the list from a row", () => {
+      const { result } = renderHook(() => useTags(createProperties([])));
+      const list = document.createElement("div");
+
+      list.dataset["testid"] = "filter-tag-editor";
+      document.body.replaceChildren(list);
+
+      const first = createRow(list, "aspect");
+      const second = createRow(list, "trine");
+      const [row] = result.current.rows;
+
+      if (row === undefined) {
+        throw new Error("The list has no rows");
+      }
+
+      result.current.handleOptionKeyDown(
+        {
+          currentTarget: first,
+          key: "ArrowDown",
+          preventDefault: vi.fn<() => void>(),
+        } as unknown as Parameters<
+          typeof result.current.handleOptionKeyDown
+        >[0],
+        row,
+      );
+
+      expect(document.activeElement).toBe(second);
+    });
+  });
 });
