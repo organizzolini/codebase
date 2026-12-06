@@ -12,6 +12,7 @@ import { SoftwarePythonService } from "./modules/runtimes/software-python.servic
 import { SoftwareDatabaseService } from "./modules/tooling/software-database.service";
 import { SoftwareGpgService } from "./modules/tooling/software-gpg.service";
 import { SoftwareInfraService } from "./modules/tooling/software-infra.service";
+import { SoftwareNamedService } from "./modules/tooling/software-named.service";
 
 /**
  * Installs developer tools after Node, with a different set on each platform.
@@ -30,6 +31,7 @@ export class SoftwareService {
     private readonly softwareDockerService: SoftwareDockerService,
     private readonly softwareGpgService: SoftwareGpgService,
     private readonly softwareInfraService: SoftwareInfraService,
+    private readonly softwareNamedService: SoftwareNamedService,
     private readonly softwareDatabaseService: SoftwareDatabaseService,
     private readonly softwareLinuxService: SoftwareLinuxService,
     private readonly sshSigningService: SshSigningService,
@@ -52,6 +54,7 @@ export class SoftwareService {
     await this.softwareDockerService.installDocker();
     this.softwareGpgService.installGpgSigning();
     this.softwareInfraService.installInfrastructureTools();
+    this.softwareNamedService.install(["infrastructure"]);
     this.softwareDatabaseService.installDatabaseTools();
   }
 
