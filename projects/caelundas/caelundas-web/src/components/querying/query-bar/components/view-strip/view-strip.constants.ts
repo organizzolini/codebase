@@ -41,7 +41,8 @@ export const VIEWS: readonly ViewDefinition[] = [
     sort: [{ root: "Sign" }, { root: "Body" }],
   },
   {
-    description: "Conjunctions, sextiles, squares, trines and oppositions, by kind.",
+    description:
+      "Conjunctions, sextiles, squares, trines and oppositions, by kind.",
     filter: [{ paths: ["Simple / Major"], root: "Aspect" }],
     group: [{ path: "Simple / Major", root: "Aspect" }],
     icon: "triangle",
@@ -50,7 +51,8 @@ export const VIEWS: readonly ViewDefinition[] = [
     sort: [{ path: "Simple / Major", root: "Aspect" }],
   },
   {
-    description: "Stations retrograde and direct, and the retrograde periods between.",
+    description:
+      "Stations retrograde and direct, and the retrograde periods between.",
     filter: [{ paths: ["Direction"], root: "Planetary" }],
     group: [{ path: "Direction", root: "Planetary" }],
     icon: "undo-2",
@@ -77,7 +79,8 @@ export const VIEWS: readonly ViewDefinition[] = [
     sort: [{ path: "Phase", root: "Lunar" }],
   },
   {
-    description: "The planets' synodic cycles and stages: elongations, brightest, visibility.",
+    description:
+      "The planets' synodic cycles and stages: elongations, brightest, visibility.",
     filter: [{ paths: ["Synodic", "Synodic Stage"], root: "Planetary" }],
     group: [{ root: "Planetary" }],
     icon: "refresh-cw",

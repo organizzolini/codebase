@@ -1,7 +1,3 @@
-// 🔐 Private Constants
-
-// 🔑 Public Constants
-
 /**
  * A day as a rule writes it, `YYYY-MM-DD`.
  */

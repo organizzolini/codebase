@@ -1,12 +1,10 @@
+// 🔐 Private Constants
+
 import type { Aspect, Body, Sign } from "../caelundas/caelundas.types";
 import type { TagElement } from "./tags.types";
 
-// 🔐 Private Constants
-
 const MINUTES_PER_HOUR = 60;
-
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
-
 const MINUTES_PER_YEAR = 365 * MINUTES_PER_DAY;
 
 // 🔑 Public Constants

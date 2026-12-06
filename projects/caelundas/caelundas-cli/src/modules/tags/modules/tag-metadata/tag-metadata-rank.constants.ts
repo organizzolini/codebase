@@ -1,6 +1,6 @@
-import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
-
 // 🔐 Private Constants
+
+import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
 
 // 🔑 Public Constants
 

@@ -1,7 +1,3 @@
-// 🔐 Private Constants
-
-// 🔑 Public Constants
-
 export const DAY_MILLISECONDS = 86_400_000;
 
 // One formatter per zone for the offset, built once for the same reason.

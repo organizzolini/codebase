@@ -3,7 +3,8 @@
 // 🔑 Public Constants
 
 /** Matches the element that scrolls a list's rows. */
-export const SCROLL_VIEWPORT_SELECTOR = '[data-slot="scroll-area-viewport"], [data-scroll-list]';
+export const SCROLL_VIEWPORT_SELECTOR =
+  '[data-slot="scroll-area-viewport"], [data-scroll-list]';
 
 /** Matches the row a branch's handle sits in. */
 export const ROW_SELECTOR = '[role="treeitem"], [role="option"]';

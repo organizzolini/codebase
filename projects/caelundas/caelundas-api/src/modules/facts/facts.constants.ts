@@ -27,6 +27,7 @@ export const FACTS_OPERATORS = {
   greatest: (left: string, right: string) => `greatest(${left}, ${right})`,
   least: (left: string, right: string) => `least(${left}, ${right})`,
   multiply: (left: string, right: string) => `(${left} * ${right})`,
-  percent: (left: string, right: string) => `(100 * ${left} / nullif(${right}, 0))`,
+  percent: (left: string, right: string) =>
+    `(100 * ${left} / nullif(${right}, 0))`,
   subtract: (left: string, right: string) => `(${left} - ${right})`,
 } as const;

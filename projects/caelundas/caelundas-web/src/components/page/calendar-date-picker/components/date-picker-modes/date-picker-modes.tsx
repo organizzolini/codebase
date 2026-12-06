@@ -1,7 +1,7 @@
 import { Button } from "@codebase/presentation";
 
-import { usePickerModes } from "../../../../../hooks/date-picker/use-picker-modes/use-picker-modes";
 import { DATE_PICKER_MODES } from "../../calendar-date-picker.constants";
+import { listOfferedModes } from "../../calendar-date-picker.utilities";
 
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { DatePickerMode } from "../../calendar-date-picker.types";
@@ -33,7 +33,6 @@ export function DatePickerModes(
   const { className, layout = "table", mode, onModeChange } = properties;
 
   // 🪝 Hooks
-  const { listOfferedModes } = usePickerModes();
 
   // 🏗 Setup
   const offered = listOfferedModes(layout);

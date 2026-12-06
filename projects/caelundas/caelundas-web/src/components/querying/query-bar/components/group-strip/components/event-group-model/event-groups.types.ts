@@ -6,8 +6,6 @@ import type {
 import type { FilterOption } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
-// 🏷️ Types
-
 /**
  * The event time a derived field reads.
  */

@@ -11,7 +11,10 @@ import type { MetricCatalog } from "../../metrics.types";
 /**
  * The catalog's answer, kept so it is asked for once.
  */
-export const CATALOG_CACHE = new Map<string, Promise<MetricCatalogQuery["metricCatalog"]>>();
+export const CATALOG_CACHE = new Map<
+  string,
+  Promise<MetricCatalogQuery["metricCatalog"]>
+>();
 
 /**
  * The key the catalog is kept under.

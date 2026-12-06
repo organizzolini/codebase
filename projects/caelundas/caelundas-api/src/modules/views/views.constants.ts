@@ -130,7 +130,8 @@ export const VIEWS: readonly View[] = [
     name: "Aspect patterns",
   },
   {
-    description: "A planet's stay in a sign, in a decan of one, or in half of one.",
+    description:
+      "A planet's stay in a sign, in a decan of one, or in half of one.",
     filter: {
       combinator: EventFilterCombinator.AND,
       rules: [

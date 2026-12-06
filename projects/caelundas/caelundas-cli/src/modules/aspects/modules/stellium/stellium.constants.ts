@@ -1,6 +1,6 @@
-import type { symbolByStellium } from "../../../caelundas/symbol-caelundas.constants";
-
 // 🔐 Private Constants
+
+import type { symbolByStellium } from "../../../caelundas/symbol-caelundas.constants";
 
 // 🔑 Public Constants
 

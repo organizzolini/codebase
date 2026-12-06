@@ -1,6 +1,6 @@
-import type { Body } from "../caelundas/caelundas.types";
-
 // 🔐 Private Constants
+
+import type { Body } from "../caelundas/caelundas.types";
 
 // 🔑 Public Constants
 
@@ -27,10 +27,8 @@ export const SLOW_ASPECT_BODIES: readonly Body[] = [
 ];
 
 export const SIMPLE_ASPECT_DETECTORS_TOKEN = "SIMPLE_ASPECT_DETECTORS_TOKEN";
-
 export const COMPOSITE_ASPECT_DETECTORS_TOKEN =
   "COMPOSITE_ASPECT_DETECTORS_TOKEN";
-
 export const PROGRESSIVE_ASPECT_DETECTORS_TOKEN =
   "PROGRESSIVE_ASPECT_DETECTORS_TOKEN";
 

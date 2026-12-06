@@ -1,6 +1,9 @@
 import { Button } from "@codebase/presentation";
 
-import { usePickerRange } from "../../../../../hooks/date-picker/use-picker-range/use-picker-range";
+import {
+  countRangeDays,
+  formatRange,
+} from "../../calendar-date-picker.utilities";
 
 import type { DateRangeValue } from "../../calendar-date-picker.types";
 import type { ReactNode } from "react";
@@ -31,7 +34,6 @@ export function DatePickerFooter(
   const { className, hint, onToday, range } = properties;
 
   // 🪝 Hooks
-  const { countRangeDays, formatRange } = usePickerRange();
 
   // 🏗 Setup
   const days = countRangeDays(range);

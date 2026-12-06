@@ -4,7 +4,7 @@ import {
   MemoEventRow,
   MemoGroupRow,
   MemoMoreRow,
-} from "./table-body-rows.constants";
+} from "../../table-rows.constants";
 
 import type { TableColumn, TableRowModel } from "../../table.types";
 import type { ReactNode } from "react";

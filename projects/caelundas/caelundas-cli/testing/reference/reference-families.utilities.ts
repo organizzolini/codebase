@@ -3,8 +3,6 @@ import { familyBySummaryPattern } from "./reference-families.constants";
 import type { DetectorFamily } from "../../src/modules/perfective/perfective.types";
 import type { ReferenceFixture } from "./reference-fixtures.types";
 
-// 🌎 Public Functions
-
 /**
  * Detector families a fixture's summaries need, so its sweep can skip the rest, including for absent and counted summaries.
  */
@@ -28,5 +26,3 @@ export function detectorFamiliesFor(
   }
   return families;
 }
-
-// 🔏 Private Functions

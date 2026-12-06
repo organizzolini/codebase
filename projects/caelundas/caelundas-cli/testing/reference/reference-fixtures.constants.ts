@@ -1,8 +1,8 @@
+// 🔐 Private Constants
+
 import path from "node:path";
 
 import { z } from "zod";
-
-// 🔐 Private Constants
 
 const instantSchema = z.iso.datetime({ offset: false });
 

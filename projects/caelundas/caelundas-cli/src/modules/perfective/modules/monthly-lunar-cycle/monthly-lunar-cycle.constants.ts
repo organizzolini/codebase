@@ -1,6 +1,6 @@
-import type { LunarPhase } from "../../../caelundas/caelundas.types";
-
 // 🔐 Private Constants
+
+import type { LunarPhase } from "../../../caelundas/caelundas.types";
 
 // 🔑 Public Constants
 
@@ -8,7 +8,6 @@ import type { LunarPhase } from "../../../caelundas/caelundas.types";
 export const DEGREES_PER_LUNAR_PHASE = 45;
 
 export const LUNAR_APOGEE_TAG = "Apogee";
-
 export const LUNAR_PERIGEE_TAG = "Perigee";
 
 /** Tag of the span the Moon draws nearer, from apogee to perigee. */
@@ -19,12 +18,10 @@ export const LUNAR_RETREATING_TAG = "Retreating";
 
 export const LUNAR_ADVANCING_DESCRIPTION =
   "Lunar Advancing (Apogee to Perigee)";
-
 export const LUNAR_RETREATING_DESCRIPTION =
   "Lunar Retreating (Perigee to Apogee)";
 
 export const LUNAR_ADVANCING_SUMMARY = "🌙🔥 Lunar Advancing";
-
 export const LUNAR_RETREATING_SUMMARY = "🌙❄️ Lunar Retreating";
 
 /** Minutes between apsis search probes, inside the days between apsides. */

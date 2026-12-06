@@ -4,7 +4,11 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-export const skySearchValueSchema = z.union([z.boolean(), z.number(), z.string()]);
+export const skySearchValueSchema = z.union([
+  z.boolean(),
+  z.number(),
+  z.string(),
+]);
 
 /**
  * Skyfield backdrop keys, in the order the link lists them.

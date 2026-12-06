@@ -15,16 +15,13 @@ import {
 // These are copies of the corresponding types in ephemeris.types.ts — update both if the body sets change.
 /** Bodies for which azimuth/elevation ephemerides are generated. */
 type AzimuthElevationEphemerisBody = Extract<Body, "moon" | "sun">;
-
 /** Union of all tracked celestial bodies, derived from the symbol map. */
 type Body = keyof typeof symbolByBody;
-
 /** Bodies for which distance ephemerides are generated. */
 type DistanceEphemerisBody = Extract<
   Body,
   "mars" | "mercury" | "moon" | "sun" | "venus"
 >;
-
 /** Bodies for which illumination ephemerides are generated. */
 type IlluminationEphemerisBody = Extract<
   Body,
@@ -40,18 +37,63 @@ const aspectSymbols = {
 
 /** Union of all supported aspect keys from the merged aspect symbol maps. */
 type Aspect = keyof typeof aspectSymbols;
-
 // Local type aliases derived from constants to avoid circular imports with caelundas.types.ts
 /** Union of major-aspect keys from the major-aspect symbol map. */
 type MajorAspect = keyof typeof symbolByMajorAspect;
-
 /** Union of minor aspect keys derived from the minor-aspect symbol map. */
 type MinorAspect = keyof typeof symbolByMinorAspect;
-
 /** Union of specialty aspect keys derived from the specialty-aspect symbol map. */
 type SpecialtyAspect = keyof typeof symbolBySpecialtyAspect;
 
-// export const aspectSymbols: AspectSymbol[] = Object.values(symbolByAspect);
+// export const symbolByPhase = {
+//   ...symbolByLunarPhase,
+//   ...symbolByVenusianPhase,
+//   ...symbolByMercurianPhase,
+//   ...symbolByMartianPhase,
+// } as const;
+
+// 🏠 Houses
+
+// 🔄 Event Phase Types
+
+// 🔭 Body Arrays
+
+// 🪧 Signs
+
+// 🔟 Decans
+
+// export const decans = Object.keys(symbolByDecan) as Decan[];
+// export const decanSymbols: DecanSymbol[] = Object.values(symbolByDecan);
+
+// 🪐 Planets
+
+// export const planets = Object.keys(symbolByPlanet) as Planet[];
+// export const planetSymbols: PlanetSymbol[] = Object.values(symbolByPlanet);
+
+// 💫 Asteroids
+
+// export const asteroids = Object.keys(symbolByAsteroid) as Asteroid[];
+// export const asteroidSymbols: AsteroidSymbol[] =
+//   Object.values(symbolByAsteroid);
+
+// ☄️ Comets
+
+// export const comets = Object.keys(symbolByComet) as Comet[];
+// export const cometSymbols: CometSymbol[] = Object.values(symbolByComet);
+
+// 🌕 Nodes
+
+// 🔭 Bodies
+
+// 🧭 Aspects
+
+// 📐 Major Aspects
+
+// 🖇️ Minor Aspects
+
+// 🧮 Specialty Aspects
+
+// 📐 Double Aspects
 
 // 🔮 Aspect Orbs
 
@@ -113,214 +155,6 @@ const orbBySpecialtyAspect: Record<SpecialtyAspect, number> = {
   septile: 1,
   tredecile: 1,
   undecile: 1,
-};
-
-// 🔑 Public Constants
-
-// export const symbolByPhase = {
-//   ...symbolByLunarPhase,
-//   ...symbolByVenusianPhase,
-//   ...symbolByMercurianPhase,
-//   ...symbolByMartianPhase,
-// } as const;
-
-// 🏠 Houses
-
-// 🔄 Event Phase Types
-
-/**
- * Aspect lifecycle: forming, perfective at peak, then dissolving.
- */
-export const aspectPhases = ["forming", "perfective", "dissolving"] as const;
-
-/** Eclipse event phases: start, peak, and end. */
-export const eclipsePhases = ["beginning", "maximum", "ending"] as const;
-
-// 🔭 Body Arrays
-
-/** Bodies that retrograde; Lilith, the mean apogee, never stations. */
-export const retrogradeBodies = [
-  "mercury",
-  "venus",
-  "mars",
-  "jupiter",
-  "saturn",
-  "uranus",
-  "neptune",
-  "pluto",
-  "chiron",
-  "ceres",
-  "pallas",
-  "juno",
-  "vesta",
-] as const;
-
-/** Bodies tracked for sign and decan ingress events. */
-export const ingressBodies = [
-  "sun",
-  "moon",
-  "mercury",
-  "venus",
-  "mars",
-  "jupiter",
-  "saturn",
-  "uranus",
-  "neptune",
-  "pluto",
-  "chiron",
-  "lilith",
-  "ceres",
-  "pallas",
-  "juno",
-  "vesta",
-  "north lunar node",
-  "lunar apogee",
-] as const;
-
-/** Bodies used in aspect calculations; matches ingressBodies. */
-export const aspectBodies = [
-  "sun",
-  "moon",
-  "mercury",
-  "venus",
-  "mars",
-  "jupiter",
-  "saturn",
-  "uranus",
-  "neptune",
-  "pluto",
-  "chiron",
-  "lilith",
-  "ceres",
-  "pallas",
-  "juno",
-  "vesta",
-  "north lunar node",
-  "lunar apogee",
-] as const;
-
-// 🪧 Signs
-
-/** Zodiac sign names in tropical order, starting with Aries (0°). */
-export const signs = typedObjectKeys(symbolBySign);
-
-// export const signSymbols: SignSymbol[] = Object.values(symbolBySign);
-
-// 🔟 Decans
-
-// export const decans = Object.keys(symbolByDecan) as Decan[];
-// export const decanSymbols: DecanSymbol[] = Object.values(symbolByDecan);
-
-// 🪐 Planets
-
-// export const planets = Object.keys(symbolByPlanet) as Planet[];
-// export const planetSymbols: PlanetSymbol[] = Object.values(symbolByPlanet);
-
-// 💫 Asteroids
-
-// export const asteroids = Object.keys(symbolByAsteroid) as Asteroid[];
-// export const asteroidSymbols: AsteroidSymbol[] =
-//   Object.values(symbolByAsteroid);
-
-// ☄️ Comets
-
-// export const comets = Object.keys(symbolByComet) as Comet[];
-// export const cometSymbols: CometSymbol[] = Object.values(symbolByComet);
-
-// 🌕 Nodes
-
-/**
- * Array of lunar node names.
- * Includes ascending/descending nodes and apogee/perigee points.
- */
-export const nodes = typedObjectKeys(symbolByNode);
-
-// export const nodeSymbols: NodeSymbol[] = Object.values(symbolByNode);
-
-// 🔭 Bodies
-
-/** All tracked celestial bodies: planets, asteroids, comets, and nodes. */
-export const bodies = typedObjectKeys(symbolByBody);
-
-// export const bodySymbols: BodySymbol[] = Object.values(symbolByBody);
-
-/** Bodies queried for azimuth/elevation, for rise, set, and culmination. */
-export const azimuthElevationBodies: AzimuthElevationEphemerisBody[] = [
-  "sun",
-  "moon",
-];
-
-/** Bodies queried for illumination; Moon phases use elongation instead. */
-export const illuminationBodies: IlluminationEphemerisBody[] = [
-  "mercury",
-  "venus",
-  "mars",
-];
-
-/**
- * Bodies queried for distance ephemeris.
- * Used for apsis, phase and eclipse detection.
- */
-export const distanceBodies: DistanceEphemerisBody[] = [
-  "sun",
-  "moon",
-  "mercury",
-  "venus",
-  "mars",
-];
-
-// 🧭 Aspects
-
-// 📐 Major Aspects
-
-/** Major aspect names: the five Ptolemaic aspects. */
-export const majorAspects = typedObjectKeys(symbolByMajorAspect);
-
-// export const majorAspectSymbols: MajorAspectSymbol[] =
-//   Object.values(symbolByMajorAspect);
-
-// 🖇️ Minor Aspects
-
-/**
- * Array of minor aspect names.
- * Includes semi-sextile, semi-square, sesquiquadrate, quincunx.
- */
-export const minorAspects = typedObjectKeys(symbolByMinorAspect);
-
-// export const minorAspectSymbols: MinorAspectSymbol[] =
-//   Object.values(symbolByMinorAspect);
-
-// 🧮 Specialty Aspects
-
-/** Specialty aspect names, harmonic divisions by 5, 7, 9. */
-export const specialtyAspects = typedObjectKeys(symbolBySpecialtyAspect);
-
-// export const specialtyAspectSymbols: SpecialtyAspectSymbol[] = Object.values(
-//   symbolBySpecialtyAspect,
-// );
-
-// 📐 Double Aspects
-
-/**
- * Array of all aspect names.
- * Combines major, minor, and specialty aspects.
- */
-export const aspects = typedObjectKeys(aspectSymbols);
-
-/**
- * Complete mapping of all aspects to their exact angles in degrees.
- */
-export const angleByAspect: Record<Aspect, number> = {
-  ...angleByMajorAspect,
-  ...angleByMinorAspect,
-  ...angleBySpecialtyAspect,
-};
-
-/** Orb tolerance in degrees for every aspect, used in detection. */
-export const orbByAspect: Record<Aspect, number> = {
-  ...orbByMajorAspect,
-  ...orbByMinorAspect,
-  ...orbBySpecialtyAspect,
 };
 
 // 🔺 Triple Aspects
@@ -398,14 +232,6 @@ export const orbByAspect: Record<Aspect, number> = {
 
 // 🌓 Phases
 
-/**
- * Array of lunar phase names in order through the lunar month.
- */
-export const lunarPhases = typedObjectKeys(symbolByLunarPhase);
-
-// export const lunarPhaseSymbols: LunarPhaseSymbol[] =
-//   Object.values(symbolByLunarPhase);
-
 // ♀️ Venusian Phases
 
 // export const venusianPhases = Object.keys(
@@ -442,12 +268,171 @@ export const lunarPhases = typedObjectKeys(symbolByLunarPhase);
 
 // ⏱️ Ephemeris
 
+// 💾 Storage
+
+// 🔑 Public Constants
+
+/**
+ * Aspect lifecycle: forming, perfective at peak, then dissolving.
+ */
+export const aspectPhases = ["forming", "perfective", "dissolving"] as const;
+/** Eclipse event phases: start, peak, and end. */
+export const eclipsePhases = ["beginning", "maximum", "ending"] as const;
+
+/** Bodies that retrograde; Lilith, the mean apogee, never stations. */
+export const retrogradeBodies = [
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+  "pluto",
+  "chiron",
+  "ceres",
+  "pallas",
+  "juno",
+  "vesta",
+] as const;
+
+/** Bodies tracked for sign and decan ingress events. */
+export const ingressBodies = [
+  "sun",
+  "moon",
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+  "pluto",
+  "chiron",
+  "lilith",
+  "ceres",
+  "pallas",
+  "juno",
+  "vesta",
+  "north lunar node",
+  "lunar apogee",
+] as const;
+
+/** Bodies used in aspect calculations; matches ingressBodies. */
+export const aspectBodies = [
+  "sun",
+  "moon",
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+  "pluto",
+  "chiron",
+  "lilith",
+  "ceres",
+  "pallas",
+  "juno",
+  "vesta",
+  "north lunar node",
+  "lunar apogee",
+] as const;
+
+/** Zodiac sign names in tropical order, starting with Aries (0°). */
+export const signs = typedObjectKeys(symbolBySign);
+// export const signSymbols: SignSymbol[] = Object.values(symbolBySign);
+
+/**
+ * Array of lunar node names.
+ * Includes ascending/descending nodes and apogee/perigee points.
+ */
+export const nodes = typedObjectKeys(symbolByNode);
+// export const nodeSymbols: NodeSymbol[] = Object.values(symbolByNode);
+
+/** All tracked celestial bodies: planets, asteroids, comets, and nodes. */
+export const bodies = typedObjectKeys(symbolByBody);
+// export const bodySymbols: BodySymbol[] = Object.values(symbolByBody);
+
+/** Bodies queried for azimuth/elevation, for rise, set, and culmination. */
+export const azimuthElevationBodies: AzimuthElevationEphemerisBody[] = [
+  "sun",
+  "moon",
+];
+
+/** Bodies queried for illumination; Moon phases use elongation instead. */
+export const illuminationBodies: IlluminationEphemerisBody[] = [
+  "mercury",
+  "venus",
+  "mars",
+];
+
+/**
+ * Bodies queried for distance ephemeris.
+ * Used for apsis, phase and eclipse detection.
+ */
+export const distanceBodies: DistanceEphemerisBody[] = [
+  "sun",
+  "moon",
+  "mercury",
+  "venus",
+  "mars",
+];
+
+/** Major aspect names: the five Ptolemaic aspects. */
+export const majorAspects = typedObjectKeys(symbolByMajorAspect);
+// export const majorAspectSymbols: MajorAspectSymbol[] =
+//   Object.values(symbolByMajorAspect);
+
+/**
+ * Array of minor aspect names.
+ * Includes semi-sextile, semi-square, sesquiquadrate, quincunx.
+ */
+export const minorAspects = typedObjectKeys(symbolByMinorAspect);
+// export const minorAspectSymbols: MinorAspectSymbol[] =
+//   Object.values(symbolByMinorAspect);
+
+/** Specialty aspect names, harmonic divisions by 5, 7, 9. */
+export const specialtyAspects = typedObjectKeys(symbolBySpecialtyAspect);
+// export const specialtyAspectSymbols: SpecialtyAspectSymbol[] = Object.values(
+//   symbolBySpecialtyAspect,
+// );
+
+/**
+ * Array of all aspect names.
+ * Combines major, minor, and specialty aspects.
+ */
+export const aspects = typedObjectKeys(aspectSymbols);
+// export const aspectSymbols: AspectSymbol[] = Object.values(symbolByAspect);
+
+/**
+ * Complete mapping of all aspects to their exact angles in degrees.
+ */
+export const angleByAspect: Record<Aspect, number> = {
+  ...angleByMajorAspect,
+  ...angleByMinorAspect,
+  ...angleBySpecialtyAspect,
+};
+
+/** Orb tolerance in degrees for every aspect, used in detection. */
+export const orbByAspect: Record<Aspect, number> = {
+  ...orbByMajorAspect,
+  ...orbByMinorAspect,
+  ...orbBySpecialtyAspect,
+};
+
+/**
+ * Array of lunar phase names in order through the lunar month.
+ */
+export const lunarPhases = typedObjectKeys(symbolByLunarPhase);
+// export const lunarPhaseSymbols: LunarPhaseSymbol[] =
+//   Object.values(symbolByLunarPhase);
+
 /**
  * Margin in minutes added before/after date ranges for ephemeris queries (30).
  */
 export const MARGIN_MINUTES = 30;
-
-// 💾 Storage
 
 /** Progressive events written per upsert (100). */
 export const PROGRESSIVE_CHUNK_SIZE = 100;

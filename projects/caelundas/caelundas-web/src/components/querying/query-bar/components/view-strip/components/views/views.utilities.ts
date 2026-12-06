@@ -8,8 +8,6 @@ import type {
 } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "./views.types";
 
-// 🌎 Public Functions
-
 /**
  * Reads a view the API answered as the calendar's own ReUI filter tree,
  * each node given an id from the view's.
@@ -22,8 +20,6 @@ export function toView(view: ViewFieldsFragment): ResolvedView {
     name: view.name,
   };
 }
-
-// 🔏 Private Functions
 
 /**
  * Reads an API filter group as a ReUI group: rules first, then nested groups.

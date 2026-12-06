@@ -5,7 +5,7 @@ import { COORDINATE_SCALE } from "./database.constants";
 import type { Moment } from "moment-timezone";
 import type { ValueTransformer } from "typeorm";
 
-// 🌎 Public Functions
+// 🌎 Utilities
 
 /**
  * Carries a `bigint` column as a number. Postgres sends it as text, and every stored value is far below the largest safe integer.
@@ -44,5 +44,3 @@ export function createMomentTransformer(): ValueTransformer {
           : value,
   };
 }
-
-// 🔏 Private Functions

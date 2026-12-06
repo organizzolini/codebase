@@ -9,7 +9,11 @@ import type { CellGroupOrdering } from "./calendar-groups.types";
 /**
  * The sort keys that measure a group, which the cell orders.
  */
-export const AGGREGATE_SORT_KEYS: ReadonlySet<string> = new Set(["count", "first", "order"]);
+export const AGGREGATE_SORT_KEYS: ReadonlySet<string> = new Set([
+  "count",
+  "first",
+  "order",
+]);
 
 /**
  * The sort keys the API orders events by.

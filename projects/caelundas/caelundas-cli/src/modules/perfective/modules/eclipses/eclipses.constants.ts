@@ -1,6 +1,6 @@
-import type { EclipseType } from "./eclipses.types";
-
 // 🔐 Private Constants
+
+import type { EclipseType } from "./eclipses.types";
 
 // 🔑 Public Constants
 

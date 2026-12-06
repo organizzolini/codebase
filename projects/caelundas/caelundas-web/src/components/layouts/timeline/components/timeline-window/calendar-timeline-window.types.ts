@@ -1,5 +1,3 @@
-// 🏷️ Types
-
 /**
  * A timeline row's id and height, in draw order.
  */

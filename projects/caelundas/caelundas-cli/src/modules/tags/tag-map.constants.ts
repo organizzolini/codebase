@@ -1,3 +1,5 @@
+// 🔐 Private Constants
+
 import _ from "lodash";
 
 import { MINIMUM_STELLIUM_BODIES } from "../aspects/modules/stellium/stellium.constants";
@@ -47,8 +49,6 @@ import { TAG_ROOT, UNCLASSIFIED_RAW_TAGS } from "./tags.constants";
 
 import type { TagMap, TagPath } from "./tags.types";
 
-// 🔐 Private Constants
-
 /** Every body's display name, as detectors tag it. */
 const BODY_NAMES = bodies.map((body) => bodyDisplayName(body));
 
@@ -57,7 +57,6 @@ const MAXIMUM_STELLIUM_BODIES =
   MINIMUM_STELLIUM_BODIES + Object.keys(symbolByStellium).length - 1;
 
 const SIMPLE_ASPECT: TagPath = [TAG_ROOT.aspect, "Simple"];
-
 const COMPOUND_ASPECT: TagPath = [TAG_ROOT.aspect, "Compound"];
 
 /** The annual solar cycle's points sit directly beneath the Yearly root. */
@@ -140,6 +139,38 @@ const SIMPLE_ASPECT_TAG_MAP: TagMap = mergeTagMaps(
   ),
 );
 
+/** Each compound class with the pattern names it holds. */
+const COMPOUND_CLASS_ENTRIES = [
+  ["Triple Aspect", Object.keys(symbolByTripleAspect)],
+  ["Quadruple Aspect", Object.keys(symbolByQuadrupleAspect)],
+  ["Quintuple Aspect", Object.keys(symbolByQuintupleAspect)],
+  ["Sextuple Aspect", Object.keys(symbolBySextupleAspect)],
+  [
+    "Stellium",
+    Array.from(
+      { length: MAXIMUM_STELLIUM_BODIES - MINIMUM_STELLIUM_BODIES + 1 },
+      (_value, index) => `${String(index + MINIMUM_STELLIUM_BODIES)}-body`,
+    ),
+  ],
+] as const;
+
+/** Compound aspects by class and name, with phase, nature, harmonic. */
+const COMPOUND_ASPECT_TAG_MAP: TagMap = mergeTagMaps(
+  ASPECT_PHASE_TAG_MAP,
+  {
+    "Compound Aspect": one(COMPOUND_ASPECT),
+    ...mapClasses(COMPOUND_ASPECT, COMPOUND_CLASS_ENTRIES),
+  },
+  Object.fromEntries(
+    Object.entries(NATURE_AND_HARMONIC_BY_PATTERN).map(
+      ([pattern, natureAndHarmonic]): [string, readonly TagPath[]] => [
+        pattern,
+        natureAndHarmonicPaths(natureAndHarmonic),
+      ],
+    ),
+  ),
+);
+
 /** The visibility spans every planet's paired rise and set events make. */
 const VISIBILITY_PHASES = ["evening visibility", "morning visibility"];
 
@@ -188,19 +219,7 @@ const PLANETARY_PHASE_TAG_MAPS: Readonly<Record<string, TagMap>> = {
 // 🔑 Public Constants
 
 /** The class of compound aspect each compound pattern name belongs to. */
-export const COMPOUND_CLASSES = [
-  ["Triple Aspect", Object.keys(symbolByTripleAspect)],
-  ["Quadruple Aspect", Object.keys(symbolByQuadrupleAspect)],
-  ["Quintuple Aspect", Object.keys(symbolByQuintupleAspect)],
-  ["Sextuple Aspect", Object.keys(symbolBySextupleAspect)],
-  [
-    "Stellium",
-    Array.from(
-      { length: MAXIMUM_STELLIUM_BODIES - MINIMUM_STELLIUM_BODIES + 1 },
-      (_value, index) => `${String(index + MINIMUM_STELLIUM_BODIES)}-body`,
-    ),
-  ],
-] as const;
+export const COMPOUND_CLASSES = COMPOUND_CLASS_ENTRIES;
 
 /** The kinds of eclipse, as the eclipse detector tags them. */
 export const ECLIPSE_TYPE_NAMES = Object.values(eclipseTypeLabelByType);
@@ -241,23 +260,6 @@ export const SHARED_TAG_MAP: TagMap = {
   // Which sphere an event is in is its root's job now, not a tag's.
   ...mapNone(["Lunar", "Solar"]),
 };
-
-/** Compound aspects by class and name, with phase, nature, harmonic. */
-export const COMPOUND_ASPECT_TAG_MAP: TagMap = mergeTagMaps(
-  ASPECT_PHASE_TAG_MAP,
-  {
-    "Compound Aspect": one(COMPOUND_ASPECT),
-    ...mapClasses(COMPOUND_ASPECT, COMPOUND_CLASSES),
-  },
-  Object.fromEntries(
-    Object.entries(NATURE_AND_HARMONIC_BY_PATTERN).map(
-      ([pattern, natureAndHarmonic]): [string, readonly TagPath[]] => [
-        pattern,
-        natureAndHarmonicPaths(natureAndHarmonic),
-      ],
-    ),
-  ),
-);
 
 /** Raw tags whose meaning depends on event kind. */
 export const CONTEXT_TAG_MAPS: Readonly<Record<string, TagMap>> = {

@@ -50,19 +50,27 @@ export const EMPTY_VALUES: Readonly<Record<AggregateKind, EmptyValue>> = {
 
 /** What an operator makes of its operands; a none operand or a zero divisor makes none. */
 export const OPERATORS: Readonly<
-  Record<ExpressionOperator, (left: EmptyValue, right: EmptyValue) => EmptyValue>
+  Record<
+    ExpressionOperator,
+    (left: EmptyValue, right: EmptyValue) => EmptyValue
+  >
 > = {
   add: (left, right) => (left === null || right === null ? null : left + right),
   coalesce: (left, right) => left ?? right,
-  divide: (left, right) => (left === null || right === null || right === 0 ? null : left / right),
+  divide: (left, right) =>
+    left === null || right === null || right === 0 ? null : left / right,
   greatest: (left, right) =>
     left === null || right === null ? (left ?? right) : Math.max(left, right),
   least: (left, right) =>
     left === null || right === null ? (left ?? right) : Math.min(left, right),
-  multiply: (left, right) => (left === null || right === null ? null : left * right),
+  multiply: (left, right) =>
+    left === null || right === null ? null : left * right,
   percent: (left, right) =>
-    left === null || right === null || right === 0 ? null : (100 * left) / right,
-  subtract: (left, right) => (left === null || right === null ? null : left - right),
+    left === null || right === null || right === 0
+      ? null
+      : (100 * left) / right,
+  subtract: (left, right) =>
+    left === null || right === null ? null : left - right,
 };
 
 /** How each of the 18 measures is computed from events, by slug. */

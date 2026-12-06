@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { useVirtualWindow } from "../../../hooks/grid/use-virtual-window/use-virtual-window";
-
+import {
+  getRowOffsets,
+  getVirtualWindow,
+} from "./calendar-virtual-window.utilities";
 import {
   OVERSCAN,
   UNMEASURED_HEIGHT,
@@ -60,7 +62,6 @@ export function VirtualList<Row>(
   } = properties;
 
   // 🪝 Hooks
-  const { getRowOffsets, getVirtualWindow } = useVirtualWindow();
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(UNMEASURED_HEIGHT);
@@ -68,7 +69,7 @@ export function VirtualList<Row>(
   const [answered, setAnswered] = useState<(() => void) | undefined>();
   const offsets = useMemo(
     () => getRowOffsets(rows.map((row) => getRowHeight(row, viewportWidth))),
-    [getRowOffsets, getRowHeight, rows, viewportWidth],
+    [getRowHeight, rows, viewportWidth],
   );
 
   // 🏗 Setup

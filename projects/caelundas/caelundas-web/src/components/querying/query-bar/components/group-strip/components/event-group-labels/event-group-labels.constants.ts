@@ -4,8 +4,6 @@ import { DERIVED_GROUPS } from "../event-group-model/event-groups.constants";
 
 import type { DerivedPeriodId } from "../event-group-model/event-groups.types";
 
-// 🔐 Private Constants
-
 const HOURS_PER_HALF_DAY = 12;
 
 /**
@@ -31,8 +29,6 @@ const DERIVED_KEY_FORMATS: Readonly<
   weekday: (key) => WEEKDAY_LABELS[Number(key)] ?? key,
   year: (key) => key,
 };
-
-// 🔑 Public Constants
 
 /**
  * Each derived field's key format, the end's as the start's.

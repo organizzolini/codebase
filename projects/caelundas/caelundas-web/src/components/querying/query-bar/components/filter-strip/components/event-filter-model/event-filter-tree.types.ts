@@ -1,7 +1,5 @@
 import type { EventFilterValue } from "./event-filters.types";
 
-// 🏷️ Types
-
 /**
  * A filter group from a parsed link, possibly holding valueless rules.
  */

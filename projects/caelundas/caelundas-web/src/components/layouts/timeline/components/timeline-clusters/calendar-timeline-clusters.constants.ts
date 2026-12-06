@@ -1,12 +1,8 @@
 import type { TimelineScale } from "../../../../../hooks/use-layout-params/layout-names.types";
 
-// 🔐 Private Constants
+export const MINUTE_MILLISECONDS = 60_000;
 
 const DAY_MINUTES = 1440;
-
-// 🔑 Public Constants
-
-export const MINUTE_MILLISECONDS = 60_000;
 
 /**
  * Marker width in rem, so neighbors do not touch.

@@ -69,7 +69,17 @@ export const filterGroupSchema = z.object({
 
 export const groupSortSchema = z.object({
   direction: z.enum(["asc", "desc"]),
-  key: z.enum(["count", "duration", "end", "first", "metric", "name", "order", "start", "tag"]),
+  key: z.enum([
+    "count",
+    "duration",
+    "end",
+    "first",
+    "metric",
+    "name",
+    "order",
+    "start",
+    "tag",
+  ]),
   // The metric a `metric` sort orders by, an old name read as its slug; anything but a slug is forgotten.
   metric: z
     .unknown()

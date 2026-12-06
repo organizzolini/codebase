@@ -1,6 +1,6 @@
-import type { FamilyEphemerisNeeds } from "../ephemeris/ephemeris.types";
-
 // 🔐 Private Constants
+
+import type { FamilyEphemerisNeeds } from "../ephemeris/ephemeris.types";
 
 // 🔑 Public Constants
 

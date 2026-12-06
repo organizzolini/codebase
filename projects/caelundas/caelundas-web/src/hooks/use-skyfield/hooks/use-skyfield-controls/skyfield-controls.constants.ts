@@ -6,7 +6,11 @@ import {
   OPACITY_RANGE,
 } from "../../skyfield.constants";
 
-import type { SkyColorControl, SkyParameterKey, SkySliderControl } from "./skyfield-controls.types";
+import type {
+  SkyColorControl,
+  SkyParameterKey,
+  SkySliderControl,
+} from "./skyfield-controls.types";
 
 // 🔐 Private Constants
 
@@ -203,7 +207,9 @@ export const SKY_COLORS: readonly SkyColorControl[] = [
 /**
  * Each key's default; the menu removes a key set to it.
  */
-export const SKY_DEFAULTS: Readonly<Partial<Record<SkyParameterKey, number | string>>> = {
+export const SKY_DEFAULTS: Readonly<
+  Partial<Record<SkyParameterKey, number | string>>
+> = {
   "skyfield.altBottom": DEFAULT_OPTIONS.bottomAltitudeDegrees,
   "skyfield.bottom": DEFAULT_OPTIONS.backgroundBottomColor,
   "skyfield.eclipticColor": DEFAULT_OPTIONS.eclipticColor,

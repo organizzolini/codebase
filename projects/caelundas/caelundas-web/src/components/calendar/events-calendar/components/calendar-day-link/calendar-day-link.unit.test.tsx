@@ -1,13 +1,10 @@
-import { fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useDayLevels } from "../../../../../hooks/grid/use-day-levels/use-day-levels";
-
 import { CalendarDayLink } from "./calendar-day-link";
+import { listDayLevelItems } from "./calendar-day-link.utilities";
 
 import type { DayOpener } from "../../../../layouts/month/month.types";
-
-const { listDayLevelItems } = renderHook(() => useDayLevels()).result.current;
 
 function renderLink(
   properties: {

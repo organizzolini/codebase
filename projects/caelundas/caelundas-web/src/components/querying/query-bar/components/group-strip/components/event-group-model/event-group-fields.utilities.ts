@@ -26,8 +26,6 @@ import type {
   ResolvedGroupLevel,
 } from "./event-groups.types";
 
-// 🌎 Public Functions
-
 /**
  * The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each event.
  */
@@ -119,6 +117,24 @@ export function getDefaultGrouping(
 }
 
 /**
+ * Every tag root as a level of its own, in order: what the Group menu ticks while the link names none.
+ */
+export function getRootGrouping(
+  fields: readonly EventGroupField[],
+): EventGrouping {
+  const grouping: EventGroupLevel[] = [];
+
+  // A loop rather than a filter callback keeps the call stacks shallow.
+  for (const field of fields) {
+    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+      grouping.push({ field: field.id });
+    }
+  }
+
+  return grouping;
+}
+
+/**
  * Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
  */
 export function resolveEventGrouping(
@@ -139,7 +155,14 @@ export function resolveEventGrouping(
   return resolved;
 }
 
-// 🔏 Private Functions
+/**
+ * A field's first level: a tag root's children, or the derived value.
+ */
+export function toGroupLevel(field: EventGroupField): EventGroupLevel {
+  return field.levels.length === 0
+    ? { field: field.id }
+    : { depth: 1, field: field.id };
+}
 
 /**
  * Whether a level may follow those kept: not a repeat, and a field used before only straight after itself.

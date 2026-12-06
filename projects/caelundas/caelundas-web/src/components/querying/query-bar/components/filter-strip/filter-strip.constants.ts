@@ -24,9 +24,11 @@ export const TABLET_QUERY = "(min-width: 768px)";
 /**
  * Joins Filter to its chips: square right, raised on focus.
  */
-export const FILTERS_BUTTON_CLASS_NAME = "focus-visible:relative focus-visible:z-10";
+export const FILTERS_BUTTON_CLASS_NAME =
+  "focus-visible:relative focus-visible:z-10";
 
 /**
  * Square right edge for the Filter button when chips follow it.
  */
-export const JOINED_BUTTON_CLASS_NAME = "in-data-[slot=button-group]:rounded-r-none";
+export const JOINED_BUTTON_CLASS_NAME =
+  "in-data-[slot=button-group]:rounded-r-none";

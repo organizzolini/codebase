@@ -77,7 +77,6 @@ describe(ProgressiveService, () => {
       { provide: RetrogradesService, useValue: retrogradesMock },
       { provide: TwilightsService, useValue: twilightsMock },
       { provide: EDGE_EVENTS_FINDERS_TOKEN, useValue: [] },
-      BoundarySearchService,
       ProgressiveUtilitiesService,
     ],
   };

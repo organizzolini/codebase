@@ -1,5 +1,3 @@
-// 🏷️ Types
-
 /**
  * The rows to render: `start` is included and `end` is not.
  */
@@ -14,7 +12,7 @@ export interface VirtualWindow {
 export interface VirtualWindowInput {
   /**
    * Each row's top in pixels, then the list's full height, as
-   * `useVirtualWindow` writes them.
+   * {@link getRowOffsets} writes them.
    */
   offsets: readonly number[];
   /**

@@ -1,7 +1,3 @@
-// 🔐 Private Constants
-
-// 🔑 Public Constants
-
 export const PATH_SEPARATOR = " / ";
 
 /**

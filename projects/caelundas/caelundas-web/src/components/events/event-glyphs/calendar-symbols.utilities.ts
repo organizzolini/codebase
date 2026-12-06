@@ -7,5 +7,3 @@
 export function parseCalendarSymbols(value: unknown): "emojis" | undefined {
   return value === "emojis" ? "emojis" : undefined;
 }
-
-// 🔏 Private Functions

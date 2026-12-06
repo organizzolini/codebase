@@ -168,7 +168,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **radius**:
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own PNG icon via a door emoji.
 - **refetch**:
-- **regroup**:
 - **retrograde**: Apparent backward motion of a planet, a station event with its own icon in the glyph set.
 - **rise**: A planet stage relative to the Sun, such as rising or setting, in the planetary phase filter.
 - **sagittarius**:

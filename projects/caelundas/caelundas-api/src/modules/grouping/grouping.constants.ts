@@ -92,7 +92,9 @@ export const eventGroupLevelSchema: z.ZodType<EventGroupLevel> = z.object({
 
 /** Validates a grouping from GraphQL, with at most the maximum levels. */
 export const eventGroupingSchema = z.object({
-  colorBy: eventGroupLevelSchema.nullish().transform((level) => level ?? undefined),
+  colorBy: eventGroupLevelSchema
+    .nullish()
+    .transform((level) => level ?? undefined),
   levels: eventGroupLevelSchema
     .array()
     .max(MAXIMUM_GROUP_LEVELS)

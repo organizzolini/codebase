@@ -1,3 +1,5 @@
+// 🔐 Private Constants
+
 import path from "node:path";
 
 import { z } from "zod";
@@ -6,10 +8,7 @@ import { aspectBodies } from "../../src/modules/caelundas/caelundas.constants";
 
 import { referenceSourceSchema } from "./reference-fixtures.constants";
 
-// 🔐 Private Constants
-
 const bodySchema = z.enum(aspectBodies);
-
 const minuteSchema = z.iso.datetime({ offset: false });
 
 /** An expected stellium boundary (no `end`) or span. */
