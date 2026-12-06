@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createTags } from "../../../../../testing/tag-index";
+import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 
 import { FilterableService } from "./filterable.service";
 
@@ -17,7 +18,11 @@ async function build(roots: readonly TagSpec[]): Promise<{
 }> {
   const { index, service: tags } = await createTags(roots);
 
-  return { index, service: new FilterableService(tags), tags };
+  return {
+    index,
+    service: new FilterableService(new NaturalOrderService(), tags),
+    tags,
+  };
 }
 
 describe(FilterableService, () => {
