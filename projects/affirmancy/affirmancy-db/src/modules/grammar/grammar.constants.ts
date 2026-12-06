@@ -31,6 +31,10 @@ import type {
   GrammaticalAxisKey,
 } from "./grammar.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The nine axes, in the order the Python `Grammar.specifiers` lists them. */
 export const GRAMMATICAL_AXES = [
   {
