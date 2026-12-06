@@ -1,0 +1,142 @@
+import { MetricUnit } from "../catalog/metric-unit.entities";
+
+import type { AggregateKind, ExpressionOperator } from "../../measures.types";
+import type { EmptyValue, MeasureSpec } from "./measure-registry.types";
+
+// ♟️ Constants
+
+/** The picker's order by metric slug; others follow by slug. */
+export const METRIC_ORDER: readonly string[] = [
+  "events",
+  "unique-names",
+  "unique-tags",
+  "days-with-events",
+  "perfective-events",
+  "progressive-events",
+  "duration",
+  "covered-duration",
+  "average-duration",
+  "median-duration",
+  "longest-duration",
+  "shortest-duration",
+  "covered-percent",
+  "total-time-percent",
+  "progressive-covered-percent",
+  "progressive-total-percent",
+  "first-start",
+  "last-start",
+];
+
+// A count, a sum or a union reads 0 over no events; a least, a greatest or a
+// progressive extreme reads none; the period is never empty, so it reads a positive 1.
+/** What each kind of aggregate reads over no events. */
+export const EMPTY_VALUES: Readonly<Record<AggregateKind, EmptyValue>> = {
+  "clipped-sum": 0,
+  "clipped-union": 0,
+  "count-distinct": 0,
+  "distinct-names": 0,
+  "distinct-tags": 0,
+  maximum: null,
+  minimum: null,
+  period: 1,
+  "progressive-max": null,
+  "progressive-min": null,
+  "progressive-percentile": null,
+  sum: 0,
+  union: 0,
+};
+
+/** What an operator makes of its operands; a none operand or a zero divisor makes none. */
+export const OPERATORS: Readonly<
+  Record<
+    ExpressionOperator,
+    (left: EmptyValue, right: EmptyValue) => EmptyValue
+  >
+> = {
+  add: (left, right) => (left === null || right === null ? null : left + right),
+  coalesce: (left, right) => left ?? right,
+  divide: (left, right) =>
+    left === null || right === null || right === 0 ? null : left / right,
+  greatest: (left, right) =>
+    left === null || right === null ? (left ?? right) : Math.max(left, right),
+  least: (left, right) =>
+    left === null || right === null ? (left ?? right) : Math.min(left, right),
+  multiply: (left, right) =>
+    left === null || right === null ? null : left * right,
+  percent: (left, right) =>
+    left === null || right === null || right === 0
+      ? null
+      : (100 * left) / right,
+  subtract: (left, right) =>
+    left === null || right === null ? null : left - right,
+};
+
+/** How each of the 18 measures is computed from events, by slug. */
+export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
+  "clipped-duration": {
+    aggregate: "clipped-sum",
+    unit: MetricUnit.DURATION,
+  },
+  "covered-clipped-duration": {
+    aggregate: "clipped-union",
+    unit: MetricUnit.DURATION,
+  },
+  "covered-duration": { aggregate: "union", unit: MetricUnit.DURATION },
+  "days-with-events": {
+    aggregate: "count-distinct",
+    read: (event) => event.startLocalDay,
+    unit: MetricUnit.COUNT,
+  },
+  duration: {
+    aggregate: "sum",
+    read: (event) => event.durationMinutes,
+    unit: MetricUnit.DURATION,
+  },
+  events: { aggregate: "sum", read: () => 1, unit: MetricUnit.COUNT },
+  "first-start": {
+    aggregate: "minimum",
+    read: (event) => event.start.getTime(),
+    unit: MetricUnit.INSTANT,
+  },
+  "last-start": {
+    aggregate: "maximum",
+    read: (event) => event.start.getTime(),
+    unit: MetricUnit.INSTANT,
+  },
+  "longest-progressive-duration": {
+    aggregate: "progressive-max",
+    unit: MetricUnit.DURATION,
+  },
+  "median-progressive-duration": {
+    aggregate: "progressive-percentile",
+    argument: 0.5,
+    unit: MetricUnit.DURATION,
+  },
+  "perfective-events": {
+    aggregate: "sum",
+    read: (event) => Number(event.start.getTime() === event.end.getTime()),
+    unit: MetricUnit.COUNT,
+  },
+  "period-length": { aggregate: "period", unit: MetricUnit.DURATION },
+  "progressive-clipped-duration": {
+    aggregate: "clipped-sum",
+    progressiveOnly: true,
+    unit: MetricUnit.DURATION,
+  },
+  "progressive-covered-clipped-duration": {
+    aggregate: "clipped-union",
+    progressiveOnly: true,
+    unit: MetricUnit.DURATION,
+  },
+  "progressive-events": {
+    aggregate: "sum",
+    read: (event) => Number(event.start.getTime() < event.end.getTime()),
+    unit: MetricUnit.COUNT,
+  },
+  "shortest-progressive-duration": {
+    aggregate: "progressive-min",
+    unit: MetricUnit.DURATION,
+  },
+  "unique-names": { aggregate: "distinct-names", unit: MetricUnit.COUNT },
+  "unique-tags": { aggregate: "distinct-tags", unit: MetricUnit.COUNT },
+};

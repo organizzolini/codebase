@@ -3,9 +3,9 @@ import { useCallback, useMemo, useRef as useReference, useState } from "react";
 import {
   formatCalendarDate,
   isDayShown,
-} from "../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+} from "../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 
-import type { CalendarNavigation } from "../../components/calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
+import type { CalendarNavigation } from "../../components/page/calendar-navigation-group/calendar-navigation-group.types";
 import type {
   UseCalendarNavigationProperties,
   UseCalendarNavigationResult,
@@ -14,12 +14,12 @@ import type {
 // 🧩 Hook
 
 /**
- * Holds the toolbar's navigation in one place above every view, so switching views keeps the focus on its view selector.
+ * Holds the toolbar's navigation in one place above every layout, so switching layouts keeps the focus on its layout selector.
  */
 export function useCalendarNavigation(
   properties: Readonly<UseCalendarNavigationProperties>,
 ): UseCalendarNavigationResult {
-  const { agendaDays, anchor, scale, timeZone, view } = properties;
+  const { anchor, lastDay, layout, scale, timeZone } = properties;
 
   // 🪝 Hooks
   const [title, setTitle] = useState("");
@@ -30,8 +30,8 @@ export function useCalendarNavigation(
   // call stack of every render.
   const isToday = isDayShown(formatCalendarDate(new Date(), timeZone), {
     anchor,
-    options: { agendaDays, scale },
-    view,
+    layout,
+    options: { lastDay, scale },
   });
   const navigation = useMemo<CalendarNavigation>(
     () => ({

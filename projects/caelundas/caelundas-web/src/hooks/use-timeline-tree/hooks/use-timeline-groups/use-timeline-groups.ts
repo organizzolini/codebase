@@ -3,10 +3,10 @@ import { use, useEffect, useMemo, useReducer } from "react";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
-import { reduceTableGroups } from "../../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.utilities";
-import { getLevelIcons } from "../../../../components/calendar-display/calendar-table/table-groups.utilities";
-import { createRowLabelRenderer } from "../../../../components/calendar-display/calendar-timeline/calendar-timeline.utilities";
+} from "../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
+import { reduceTableGroups } from "../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.utilities";
+import { getLevelIcons } from "../../../../components/layouts/table/table-groups.utilities";
+import { createRowLabelRenderer } from "../../../../components/layouts/timeline/timeline.utilities";
 
 import { ID_SEPARATOR } from "./use-timeline-groups.constants";
 import {
@@ -15,8 +15,8 @@ import {
   listTimelineGroups,
 } from "./use-timeline-groups.utilities";
 
-import type { TimelineRows } from "../../../../components/calendar-display/calendar-timeline/calendar-timeline.types";
-import type { EventGroupLevel } from "../../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { TimelineRows } from "../../../../components/layouts/timeline/timeline.types";
+import type { EventGroupLevel } from "../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { UseTimelineGroupsResult } from "./use-timeline-groups.types";
 
 // 🧩 Hook

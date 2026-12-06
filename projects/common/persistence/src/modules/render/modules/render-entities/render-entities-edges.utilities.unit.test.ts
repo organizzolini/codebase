@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { Widget } from "../../../../../testing/fixtures/widget.entity";
+import { Widget } from "../../../../../testing/fixtures/widget.entities";
 import { PluralSnakeNamingStrategy } from "../../../postgresql/postgresql.constants";
 
 import {
@@ -64,7 +64,7 @@ class TaskLink {
 }
 
 const NAMING = new PluralSnakeNamingStrategy();
-const GLOBS = ["src/**/*.entity.ts"];
+const GLOBS = ["src/**/*.entities.ts"];
 const ALL = [TaskLink, StepLink, GraphLink];
 
 /** A pick over `entities`, as the directed acyclic graph command makes it. */
@@ -142,7 +142,7 @@ describe("graph entities edge utilities", () => {
 
     it("fails when no edge entity is found", () => {
       expect(() => directedAcyclicGraphPick([Widget])).toThrow(
-        "No @DirectedAcyclicGraph or @Graph entity matched --entities src/**/*.entity.ts",
+        "No @DirectedAcyclicGraph or @Graph entity matched --entities src/**/*.entities.ts",
       );
     });
 

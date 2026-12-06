@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.28.1](https://github.com/organizzolini/codebase/compare/v6.28.0...v6.28.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **installation,infrastructure,dependencies:** 🐛 manage dependency skills ([#2880](https://github.com/organizzolini/codebase/issues/2880)) ([9477b44](https://github.com/organizzolini/codebase/commit/9477b444b2d908fcaae84d1df3b5576c6f1655b3)), closes [#2878](https://github.com/organizzolini/codebase/issues/2878)
+
+## [6.28.0](https://github.com/organizzolini/codebase/compare/v6.27.0...v6.28.0) (2026-12-05)
+
+### ✨ Features
+
+* **caelundas:** ✨ remove the compatibility-only queries, names and day counts ([#2848](https://github.com/organizzolini/codebase/issues/2848)) ([f26d246](https://github.com/organizzolini/codebase/commit/f26d246c677d5e663de305fa001be00ee16c27f7)), closes [#2847](https://github.com/organizzolini/codebase/issues/2847) [#2755](https://github.com/organizzolini/codebase/issues/2755) [#2840](https://github.com/organizzolini/codebase/issues/2840)
+
+## [6.27.0](https://github.com/organizzolini/codebase/compare/v6.26.1...v6.27.0) (2026-12-05)
+
+### ✨ Features
+
+* **caelundas:** ✨ align on one query strip vocabulary and serve sort, select and paging from the server ([#2840](https://github.com/organizzolini/codebase/issues/2840)) ([d7e4435](https://github.com/organizzolini/codebase/commit/d7e44352f1cb4531bfc8c36ef7728f801993fac7)), closes [#2848](https://github.com/organizzolini/codebase/issues/2848) [#2758](https://github.com/organizzolini/codebase/issues/2758) [#2755](https://github.com/organizzolini/codebase/issues/2755) [#2848](https://github.com/organizzolini/codebase/issues/2848)
+
+### 📝 Documentation
+
+* **documentation:** 📝 update cross-provider model guidance ([#2875](https://github.com/organizzolini/codebase/issues/2875)) ([93e7171](https://github.com/organizzolini/codebase/commit/93e7171926c0b55f660576df938e7f92a7a4c89c)), closes [#2873](https://github.com/organizzolini/codebase/issues/2873)
+
+## [6.26.1](https://github.com/organizzolini/codebase/compare/v6.26.0...v6.26.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **dependencies,installation:** 🐛 replace license-checker and fix the devcontainer's native build ([#2872](https://github.com/organizzolini/codebase/issues/2872)) ([01b86fd](https://github.com/organizzolini/codebase/commit/01b86fd9ec03d4a04f7d1fc19bf08f4a5244e569)), closes [#2871](https://github.com/organizzolini/codebase/issues/2871)
+
 ## [6.26.0](https://github.com/organizzolini/codebase/compare/v6.25.2...v6.26.0) (2026-12-04)
 
 ### ✨ Features

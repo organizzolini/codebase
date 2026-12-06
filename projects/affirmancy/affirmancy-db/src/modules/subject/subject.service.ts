@@ -4,9 +4,9 @@ import { slugify } from "../database/database.utilities";
 
 import { assertDistinct, differsFrom } from "./subject.utilities";
 
-import type { LookupBase } from "./modules/lookup-base/lookup-base.entity";
-import type { Subject } from "./modules/subject/subject.entity";
-import type { SymbolicEntity } from "./modules/symbolic/symbolic.entity";
+import type { LookupBase } from "./modules/lookup-base/lookup-base.entities";
+import type { Subject } from "./modules/subject/subject.entities";
+import type { SymbolicEntity } from "./modules/symbolic/symbolic.entities";
 import type {
   LookupSeed,
   SubjectKind,

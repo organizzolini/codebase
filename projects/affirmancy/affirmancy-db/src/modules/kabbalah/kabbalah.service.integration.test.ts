@@ -6,16 +6,16 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
-import { Chakra } from "../body/modules/chakra/chakra.entity";
+import { Chakra } from "../body/modules/chakra/chakra.entities";
 import { ChakraService } from "../body/modules/chakra/chakra.service";
 import { ElementService } from "../element/element.service";
 import { SolfeggioService } from "../music/modules/solfeggio/solfeggio.service";
 
 import { KabbalahService } from "./kabbalah.service";
-import { HebrewLetterClass } from "./modules/hebrew-letter-class/hebrew-letter-class.entity";
-import { HebrewLetter } from "./modules/hebrew-letter/hebrew-letter.entity";
+import { HebrewLetterClass } from "./modules/hebrew-letter-class/hebrew-letter-class.entities";
+import { HebrewLetter } from "./modules/hebrew-letter/hebrew-letter.entities";
 import { KabbalahWorldService } from "./modules/kabbalah-world/kabbalah-world.service";
-import { Sefirah } from "./modules/sefirah/sefirah.entity";
+import { Sefirah } from "./modules/sefirah/sefirah.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

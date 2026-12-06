@@ -6,10 +6,10 @@ import {
 } from "../../../testing/affirmancy-database.fixture";
 
 import { ChristianityService } from "./christianity.service";
-import { AngelicChoirSphere } from "./modules/angelic-choir-sphere/angelic-choir-sphere.entity";
-import { AngelicChoir } from "./modules/angelic-choir/angelic-choir.entity";
-import { Sin } from "./modules/sin/sin.entity";
-import { Virtue } from "./modules/virtue/virtue.entity";
+import { AngelicChoirSphere } from "./modules/angelic-choir-sphere/angelic-choir-sphere.entities";
+import { AngelicChoir } from "./modules/angelic-choir/angelic-choir.entities";
+import { Sin } from "./modules/sin/sin.entities";
+import { Virtue } from "./modules/virtue/virtue.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

@@ -1,7 +1,7 @@
-import type { AllDayMode } from "../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.types";
-import type { CalendarEventRecord } from "../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { DayOpener } from "../../components/calendar-display/events-calendar/components/calendar-month/calendar-month.types";
-import type { EventGrouping } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { DayOpener } from "../../components/layouts/month/month.types";
+import type { AllDayMode } from "../../components/layouts/week/components/calendar-all-day/calendar-all-day.types";
+import type { EventGrouping } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { UseCalendarClustersResult } from "./hooks/use-calendar-clusters/use-calendar-clusters.types";
 import type {
   EventCalendarRenderEventProps,

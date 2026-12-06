@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { SubjectService } from "../../../subject/subject.service";
 
 import { KABBALAH_WORLD_SEEDS } from "./kabbalah-world.constants";
-import { KabbalahWorld } from "./kabbalah-world.entity";
+import { KabbalahWorld } from "./kabbalah-world.entities";
 import { KabbalahWorldService } from "./kabbalah-world.service";
 
 import type { EntityManager } from "typeorm";

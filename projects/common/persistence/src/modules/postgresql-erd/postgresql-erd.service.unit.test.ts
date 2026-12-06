@@ -8,7 +8,7 @@ describe(PostgresqlErdService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PostgresqlErdService);
     const model = await instance.readModel([
-      "testing/fixtures/postgresql-erd/department.entity.ts",
+      "testing/fixtures/postgresql-erd/department.entities.ts",
     ]);
 
     expect(instance).toBeInstanceOf(PostgresqlErdService);

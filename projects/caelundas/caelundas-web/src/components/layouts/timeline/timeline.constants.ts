@@ -1,0 +1,120 @@
+import { createElement } from "react";
+
+import { TimelineBarCard } from "./components/timeline-bar-card/timeline-bar-card";
+import { TimelineBarContent } from "./components/timeline-bar-content/timeline-bar-content";
+import { TimelineBarMenu } from "./components/timeline-bar-menu/timeline-bar-menu";
+import {
+  TIMELINE_DAY_INTERVAL,
+  TIMELINE_UNIT_WIDTHS,
+} from "./components/timeline-clusters/calendar-timeline-clusters.constants";
+
+import type { TimelineBar } from "./timeline.types";
+import type { GanttRenderEventProps } from "@codebase/presentation";
+import type { ReactNode } from "react";
+
+// ♟️ Constants
+
+export const INTERACTIONS = { drag: false, resize: false, selectSlot: false };
+
+// The Gantt draws a day's axis in columns of no fewer than fifteen minutes;
+// zooming in a day as far as fifteen times spreads each minute over the
+// width a column takes at rest, so moments a minute apart read apart.
+export const DAY_ZOOM = { max: 15, min: 0.5, step: 0.5 };
+
+export const ZOOM = { max: 3, min: 0.5, step: 0.25 };
+
+// Beside a marker, titles run into neighbors at any scale coarser than a day,
+// so only a day's titles are drawn there; the lanes of a row read as one.
+export const LANE_ROWS =
+  "[&_[data-slot=gantt-row-group]:has(+[data-gantt-row-id*='#'])]:border-b-transparent";
+
+export const QUIET_LABELS = "[&_[data-slot=gantt-bar-label]]:hidden";
+
+/**
+ * The timeline body's classes at a scale of a day.
+ */
+export const DAY_VIEW_CLASS = "min-h-0 flex-1 border-t";
+
+/**
+ * The timeline body's classes at a coarser scale, with no bar titles.
+ */
+export const QUIET_VIEW_CLASS = `${DAY_VIEW_CLASS} ${QUIET_LABELS}`;
+
+// The column widths the clusters are sized by, handed to the Gantt rather
+// than left to its defaults, so the two always agree.
+// The lanes are taller than the Gantt's own, to give the symbols room.
+export const TIMELINE_METRICS = {
+  laneHeight: 1.75,
+  unitWidths: TIMELINE_UNIT_WIDTHS,
+};
+
+// A phone gives the row names a narrow column and the time the rest.
+export const COMPACT_TREE = { minWidth: 120, nameColumnWidth: 104, width: 168 };
+
+export const TREE = { nameColumnWidth: 176, width: 272 };
+
+/**
+ * The pixels the count column takes.
+ */
+export const COUNT_COLUMN_WIDTH = 88;
+
+/**
+ * The Gantt props that never change: the tree column is named Groups.
+ */
+export const TIMELINE_GANTT_PROPS = {
+  barLabel: "auto",
+  i18n: { labels: { resources: "Groups" } },
+  infiniteScroll: false,
+  initialCenter: "anchor",
+  interactions: INTERACTIONS,
+  interval: TIMELINE_DAY_INTERVAL,
+  metrics: TIMELINE_METRICS,
+  rowCheckboxes: false,
+  scheduleMode: "single",
+  summaryBars: false,
+} as const;
+
+// The tree pane grows past its set width to the one the rows need, which a
+// drag may still widen; the width is a variable on the timeline's wrapper.
+export const TREE_PANE_FIT =
+  "[&_[data-slot=gantt-tree-pane]]:min-w-(--timeline-tree-width)";
+
+export const TIMELINE_VIEWPORT =
+  '[data-slot="gantt-timeline-pane"] [data-slot="scroll-area-viewport"]';
+
+/**
+ * The one row an ungrouped timeline draws every event in.
+ */
+export const ALL_EVENTS_ROW = { id: "all", title: "All events" } as const;
+
+/** A row's event count as a solid pill over the sky. */
+export const COUNT_PILL_CLASS_NAME =
+  "bg-background rounded-md border px-2 py-0.5";
+
+/**
+ * Draws the content of a bar the Gantt hands over.
+ */
+export const renderBar = (
+  properties: GanttRenderEventProps<TimelineBar>,
+): ReactNode =>
+  createElement(TimelineBarContent, { occurrence: properties.occurrence });
+
+/**
+ * Draws the hover card of a bar the Gantt hands over.
+ */
+export const renderBarCard = (
+  properties: GanttRenderEventProps<TimelineBar>,
+): ReactNode =>
+  createElement(TimelineBarCard, { occurrence: properties.occurrence });
+
+/** An event bar's context menu; none for count markers or titles. */
+export const renderBarMenu = (
+  properties: GanttRenderEventProps<TimelineBar>,
+): ReactNode => {
+  const records = properties.occurrence.event.data?.records ?? [];
+  const [record] = records;
+
+  return records.length === 1 && record !== undefined
+    ? createElement(TimelineBarMenu, { event: record })
+    : null;
+};

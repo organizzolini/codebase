@@ -3,8 +3,10 @@
 # ------------------------------------------------------
 
 type CalendarEvent {
-  """Whole minutes from start to end, 0 for an instant."""
-  durationMinutes: Int!
+  """
+  Whole minutes from start to end, 0 for an instant; null when the selection leaves out the duration column.
+  """
+  durationMinutes: Int
 
   """When the event ends, as an instant."""
   end: DateTime!
@@ -15,8 +17,10 @@ type CalendarEvent {
   groups: [[EventGroupKey!]!]!
   id: ID!
 
-  """What the event is, such as Mars Retrograde."""
-  name: String!
+  """
+  What the event is, such as Mars Retrograde; null when the selection leaves out the name column.
+  """
+  name: String
 
   """A sentence or so of detail about it."""
   note: String!
@@ -30,7 +34,9 @@ type CalendarEvent {
   """The hour from 0 to 23 the event starts in in its own zone."""
   startLocalHour: Int!
 
-  """The tags the event was given, in path order."""
+  """
+  The tags the event was given, in path order, those the selection keeps.
+  """
   tags: [CalendarEventTag!]!
 
   """The observer's IANA time zone."""
@@ -50,16 +56,6 @@ type CalendarEventTag {
 
   """The tag's name as a slug, unique among its siblings."""
   slug: String!
-}
-
-"""A view the calendar offers."""
-enum CalendarWindow {
-  AGENDA
-  DAY
-  MONTH
-  THREE_DAY
-  TIMELINE
-  WEEK
 }
 
 """
@@ -109,7 +105,7 @@ type EventFacetValue {
   alsoUnder: [String!]!
 
   """
-  The events that carry the tag or any tag beneath it, among those that overlap the period, or all of them with none.
+  The events that carry the tag or any tag beneath it, among those that touch the days of the date filter, or all of them with none.
   """
   count: Int!
 
@@ -193,7 +189,7 @@ type EventFilterRule {
   negated: Boolean
 
   """
-  The operator, such as is_any_of, has_all_of, is_none_of, between, not_between, contains, not_contains, eq, neq, gt, gte, lt or lte.
+  The operator, such as is_any_of, has_any_of, has_all_of, is_none_of, between, not_between, contains, not_contains, eq, neq, gt, gte, lt or lte.
   """
   operator: String!
 
@@ -213,7 +209,7 @@ input EventFilterRuleInput {
   negated: Boolean
 
   """
-  The operator, such as is_any_of, has_all_of, is_none_of, between, not_between, contains, not_contains, eq, neq, gt, gte, lt or lte.
+  The operator, such as is_any_of, has_any_of, has_all_of, is_none_of, between, not_between, contains, not_contains, eq, neq, gt, gte, lt or lte.
   """
   operator: String!
 
@@ -255,7 +251,7 @@ input EventGroupLevelInput {
   depth: Int
 
   """
-  What to group by: tag:<root tag id> for a tag root, or year, quarter, month, week, day, weekday or hour from each event's start, the same with an end- prefix (end-month) from its end, or duration, in the zone it was observed in.
+  What to group by: tag:<root tag id> for a tag root, or year, month, week, day, weekday or hour from each event's start, the same with an end- prefix (end-month) from its end, or duration, in the zone it was observed in.
   """
   field: String!
 
@@ -270,6 +266,27 @@ input EventGroupLevelInput {
   tags: [String!]
 }
 
+type EventGroupNode {
+  """The groups of the next level inside this one, in order."""
+  children: [EventGroupNode!]!
+
+  """How many distinct events the group holds."""
+  count: Int!
+
+  """
+  Unique in the tree: the ids of the ancestors and the group's own key, which a client's own tree builds the same way.
+  """
+  id: ID!
+
+  """
+  The group's own key: a tag's id or a derived value; null for the events with no value at its level.
+  """
+  key: String
+
+  """The group's name: a tag's own, the key, or No <field>."""
+  label: String!
+}
+
 input EventGroupingInput {
   """
   One more level, read like a grouping level and returned after them, for the field the events are colored by; it does not count toward the three levels.
@@ -277,12 +294,119 @@ input EventGroupingInput {
   colorBy: EventGroupLevelInput
 
   """
-  Up to three levels, outermost first, by tag root or by year, quarter, month, week, day, weekday, hour or duration.
+  Up to three levels, outermost first, by tag root or by year, month, week, day, weekday, hour or duration.
   """
   levels: [EventGroupLevelInput!]
 }
 
-type EventMeasure {
+type EventPage {
+  """
+  The events of the page's rows: the page's own when ungrouped, the ones in the page's groups otherwise; each with what the select argument keeps.
+  """
+  events: [CalendarEvent!]!
+
+  """
+  The page's top-level groups with the groups beneath them, each counting its distinct events; none when ungrouped.
+  """
+  groups: [EventGroupNode!]!
+
+  """Where this page sits among the pages."""
+  page: EventPageInfo!
+
+  """
+  How many top-level rows the whole list holds: groups when grouped, events otherwise.
+  """
+  total: Int!
+}
+
+type EventPageInfo {
+  """How many pages the whole list takes: at least one."""
+  count: Int!
+
+  """The page's place, from 1, kept within the pages there are."""
+  number: Int!
+
+  """How many top-level rows a page holds at most."""
+  size: Int!
+}
+
+input EventPageInput {
+  """
+  Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, answers no group tree, and each event keeps its group keys.
+  """
+  flat: Boolean
+
+  """
+  The page's place among the pages, from 1; one past the last is read as the last.
+  """
+  number: Int!
+
+  """
+  How many top-level rows a page holds, 1 to 1000: groups when grouped, events otherwise.
+  """
+  size: Int!
+}
+
+input EventSelectionInput {
+  """
+  The columns wanted, of name, start, end and duration; an event comes back without the name or duration left out, and always with its start and end. Every column when absent.
+  """
+  columns: [String!]
+
+  """
+  The tags wanted, each a tag id or tag:<root tag id>; an event keeps only the tags beneath them, and none when the list is empty. Tags whose isSelectable flag is off are left out. Every tag when absent.
+  """
+  tags: [ID!]
+}
+
+input EventSortLevelInput {
+  """asc or desc; defaults to asc."""
+  direction: String
+
+  """
+  What to order by: order (tag order), name, count, first, start, end, duration, tag or metric. Events are ordered by name, start, end, duration and tag; groups by every key but metric, which is rejected for now. Group names are the headings the web shows.
+  """
+  key: String!
+
+  """For the metric key, the slug of the metric."""
+  metric: String
+
+  """
+  For the tag key, tag:<root tag id> or the id of the tag whose children's order ranks the events; it must be sortable.
+  """
+  tag: String
+}
+
+type EventsDataset {
+  """How many events the dataset holds."""
+  count: Int!
+
+  """The end of the latest event, as an instant."""
+  end: DateTime!
+
+  """The start of the earliest event, as an instant."""
+  start: DateTime!
+
+  """The IANA zone most events were computed in, for rendering local time."""
+  timezone: String!
+}
+
+"""A layout the calendar offers."""
+enum Layout {
+  DAY
+  MONTH
+  TIMELINE
+  WEEK
+}
+
+type LayoutGrid {
+  """
+  How long one column of the timeline's axis lasts at its scale, in minutes: 15 for a day, a day for a week or a month, an average month for a year. Null for a layout other than the timeline.
+  """
+  columnMinutes: Float
+}
+
+type Measure {
   """Its lucide icon slug."""
   icon: String!
 
@@ -296,10 +420,10 @@ type EventMeasure {
   slug: String!
 
   """What it is measured in."""
-  unit: EventMetricUnit!
+  unit: MetricUnit!
 }
 
-type EventMetric {
+type Metric {
   """
   Whether a group's value is the sum of its subgroups': its expression is one measure that sums.
   """
@@ -321,22 +445,22 @@ type EventMetric {
   slug: String!
 
   """What it is measured in."""
-  unit: EventMetricUnit!
+  unit: MetricUnit!
 }
 
-type EventMetricCatalog {
+type MetricCatalog {
   """Every measure, by slug."""
-  measures: [EventMeasure!]!
+  measures: [Measure!]!
 
   """Every metric, in the picker's order."""
-  metrics: [EventMetric!]!
+  metrics: [Metric!]!
 }
 
-type EventMetricGroup {
+type MetricGroup {
   """
   The subgroups at the next level, in the order of their keys, up to 500; for a tag group the grouping does not split, its child tags the events carry, as previews.
   """
-  children: [EventMetricGroup!]!
+  children: [MetricGroup!]!
 
   """
   Identifies the group in the whole tree, as the table's group id does: its parent's id, then the level and key.
@@ -372,41 +496,43 @@ type EventMetricGroup {
   rank: String
 
   """The metrics asked for, in the order asked."""
-  values: [EventMetricValue!]!
+  values: [MetricValue!]!
 }
 
 """
 What a value is measured in: a COUNT of events, a DURATION in minutes, an INSTANT in epoch milliseconds, or NONE, a ratio such as a percent from 0 to 100.
 """
-enum EventMetricUnit {
+enum MetricUnit {
   COUNT
   DURATION
   INSTANT
   NONE
 }
 
-type EventMetricValue {
+type MetricValue {
   """The slug of the metric this is."""
   metric: String!
 
   """
-  Its value over the previous period; null unless compareToPrevious is set.
+  Its value over the previous days; null unless compareToPrevious is set.
   """
   previous: Float
 
   """
-  Its value over the period; null when undefined, such as the median of nothing.
+  Its value over the days; null when undefined, such as the median of nothing.
   """
   value: Float
 }
 
-input EventMetricsInput {
+input MetricsInput {
   """
-  Also computes every metric over the period of equal length right before this one, to set as each value's previous.
+  Also computes every metric over the days of equal length right before the date rule's, to set as each value's previous.
   """
   compareToPrevious: Boolean = false
 
-  """Keeps only the events that meet this nested AND/OR filter."""
+  """
+  Keeps only the events that meet this nested AND/OR filter, whose top-level date rule names the days measured.
+  """
   filter: EventFilterGroupInput
 
   """
@@ -415,12 +541,9 @@ input EventMetricsInput {
   grouping: [EventGroupLevelInput!]
 
   """
-  The slugs of the metrics to compute for the whole set and each group, as the eventMetricCatalog query lists them, such as duration.
+  The slugs of the metrics to compute for the whole set and each group, as the metricCatalog query lists them, such as duration.
   """
   metrics: [String!]!
-
-  """The events that overlap this period are measured."""
-  period: PeriodInput!
 
   """
   Restricts the unique-tags metric to the tags beneath this tag, which itself is not counted.
@@ -428,44 +551,160 @@ input EventMetricsInput {
   tagRoot: ID
 }
 
-type EventMetricsResult {
+type MetricsResult {
   """
-  The top-level groups with their subgroups nested through every level; a group present only in the previous period comes back with empty values and its previous set.
+  The top-level groups with their subgroups nested through every level; a group present only in the previous days comes back with empty values and its previous set.
   """
-  groups: [EventMetricGroup!]!
+  groups: [MetricGroup!]!
 
   """The zone the dataset's events were computed in."""
   timezone: String!
 
   """The metrics over the whole filtered set."""
-  total: [EventMetricValue!]!
+  total: [MetricValue!]!
 }
 
-type EventsDataset {
-  """How many events the dataset holds."""
-  count: Int!
+type Query {
+  """
+  The span the whole dataset covers and the zone its events were computed in, or null when it is empty.
+  """
+  dataset: EventsDataset
 
-  """The end of the latest event, as an instant."""
-  end: DateTime!
+  """
+  The view the calendar opens on, or null when the data has none of the tags it names.
+  """
+  defaultView: View
 
-  """The start of the earliest event, as an instant."""
-  start: DateTime!
+  """
+  The tree of groups the events that meet the filter fall in, a level each, in the order the sort gives, each counting its distinct events; the events stay in the events query.
+  """
+  eventGroups(
+    """
+    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
+    """
+    filter: EventFilterGroupInput
 
-  """The IANA zone most events were computed in, for rendering local time."""
-  timezone: String!
+    """
+    The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.
+    """
+    grouping: EventGroupingInput
+
+    """
+    The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
+    """
+    select: EventSelectionInput
+
+    """
+    The levels to order by, the first first and later ones breaking ties; none keeps the earliest first. Events come back in this order and groups are ordered by it too, by their own key or an aggregate such as their event count. Events or groups with no tag beneath the sort's tag come last ascending and first descending. A sort by a tag the isSortable flag keeps out, or by metric, is rejected.
+    """
+    sort: [EventSortLevelInput!]
+  ): [EventGroupNode!]!
+
+  """
+  One page of the events that meet the filter, after the sort and grouping: a page counts top-level rows, the groups when grouped and the events otherwise. Answers the total, the page, the page's groups with their counts, and the events in them.
+  """
+  eventPage(
+    """
+    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
+    """
+    filter: EventFilterGroupInput
+
+    """
+    The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.
+    """
+    grouping: EventGroupingInput
+
+    """
+    The page of top-level rows wanted, after the filter, grouping and sort: groups when grouped, events otherwise. The first page of 100 when absent.
+    """
+    page: EventPageInput
+
+    """
+    The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
+    """
+    select: EventSelectionInput
+
+    """
+    The levels to order by, the first first and later ones breaking ties; none keeps the earliest first. Events come back in this order and groups are ordered by it too, by their own key or an aggregate such as their event count. Events or groups with no tag beneath the sort's tag come last ascending and first descending. A sort by a tag the isSortable flag keeps out, or by metric, is rejected.
+    """
+    sort: [EventSortLevelInput!]
+  ): EventPage!
+
+  """
+  The events that meet the filter, earliest first, each with its tags and the group keys it falls in at each grouping level.
+  """
+  events(
+    """
+    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
+    """
+    filter: EventFilterGroupInput
+
+    """
+    The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.
+    """
+    grouping: EventGroupingInput
+
+    """
+    The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
+    """
+    select: EventSelectionInput
+
+    """
+    The levels to order by, the first first and later ones breaking ties; none keeps the earliest first. Events come back in this order and groups are ordered by it too, by their own key or an aggregate such as their event count. Events or groups with no tag beneath the sort's tag come last ascending and first descending. A sort by a tag the isSortable flag keeps out, or by metric, is rejected.
+    """
+    sort: [EventSortLevelInput!]
+  ): [CalendarEvent!]!
+
+  """
+  Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given.
+  """
+  facets(
+    """
+    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
+    """
+    filter: EventFilterGroupInput
+  ): [EventFacet!]!
+
+  """Returns true if the GraphQL API service is running and healthy."""
+  health: Boolean!
+
+  """
+  What a layout draws beyond its days, which the date rule of the filter sets: the length of a timeline column at its scale.
+  """
+  layout(layout: Layout!, scale: TimelineScale): LayoutGrid!
+
+  """
+  The metrics a metrics query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.
+  """
+  metricCatalog: MetricCatalog!
+
+  """
+  Metrics, named by slug, computed over the events that meet a filter, whose date rule names the days, as a whole and for each group of the grouping, nested a level each: every group measures its own distinct events, and an event in two groups of a level counts in both. Durations are in minutes, a start is epoch milliseconds, and a percent runs from 0 to 100. At most 500 subgroups a group are returned.
+  """
+  metrics(input: MetricsInput!): MetricsResult!
+
+  """
+  The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.
+  """
+  skyfield(input: SkyfieldInput!): Skyfield!
+
+  """
+  The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.
+  """
+  views: [View!]!
 }
 
-type NightSky {
+type Skyfield {
   """
   What the build measured. Only the tuning view needs it: ask for it and it is returned, leave it out and it is not.
   """
-  measurements: NightSkyMeasurements!
+  measurements: SkyfieldMeasurements!
 
   """The star field as a standalone, animated SVG document."""
   svg: String!
 }
 
-input NightSkyInput {
+input SkyfieldInput {
   """Hexadecimal color at the bottom of the background."""
   backgroundBottomColor: String
 
@@ -541,7 +780,7 @@ input NightSkyInput {
   width: Int!
 }
 
-type NightSkyMeasurements {
+type SkyfieldMeasurements {
   bottomAltitudeDegrees: Float!
 
   """Whether the field of view was cut to keep the pole off screen."""
@@ -566,145 +805,26 @@ type NightSkyMeasurements {
   verticalFieldOfViewDegrees: Float!
 }
 
-type Period {
-  """The moment the period stops at, which it does not include."""
-  end: DateTime!
-
-  """The first moment the period includes."""
-  start: DateTime!
-}
-
-input PeriodInput {
-  """The moment the period stops at, which it does not include."""
-  end: DateTime!
-
-  """The first moment the period includes."""
-  start: DateTime!
-}
-
-type Preset {
-  """What the preset keeps."""
-  description: String!
-
-  """
-  The preset's conditions by the ids of the tags the data has, ready to be sent back as the filter of an events or facets query.
-  """
-  filter: EventFilterGroup!
-  id: ID!
-
-  """The preset's label."""
-  name: String!
-}
-
-type Query {
-  """
-  The span the whole dataset covers and the zone its events were computed in, or null when it is empty.
-  """
-  dataset: EventsDataset
-
-  """
-  The preset the calendar opens on, or null when the data has none of the tags it names.
-  """
-  defaultPreset: Preset
-
-  """
-  The metrics an eventMetrics query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.
-  """
-  eventMetricCatalog: EventMetricCatalog!
-
-  """
-  Metrics, named by slug, computed in SQL over the events that overlap a period and meet a filter, as a whole and for each group of the grouping, nested a level each: every group measures its own distinct events, and an event in two groups of a level counts in both. Durations are in seconds, a start is epoch milliseconds, and a percent runs from 0 to 100. At most 500 subgroups a group are returned.
-  """
-  eventMetrics(input: EventMetricsInput!): EventMetricsResult!
-
-  """
-  The events that overlap a period and meet the filter, earliest first, each with its tags and the group keys it falls in at each grouping level.
-  """
-  events(
-    """
-    Keeps only the events that meet this nested AND/OR filter; rules that are not finished are left out.
-    """
-    filter: EventFilterGroupInput
-
-    """
-    The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.
-    """
-    grouping: EventGroupingInput
-    period: PeriodInput!
-  ): [CalendarEvent!]!
-
-  """
-  Every tag root and the tags beneath it, each counting the events that overlap the period and meet the filter, or every event when none is given.
-  """
-  facets(
-    """
-    Keeps only the events that meet this nested AND/OR filter; rules that are not finished are left out.
-    """
-    filter: EventFilterGroupInput
-    period: PeriodInput
-  ): [EventFacet!]!
-
-  """Returns true if the GraphQL API service is running and healthy."""
-  health: Boolean!
-
-  """
-  The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.
-  """
-  nightSky(input: NightSkyInput!): NightSky!
-
-  """
-  The named filters the calendar offers, resolved against the tags the data has: a preset naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.
-  """
-  presets: [Preset!]!
-
-  """
-  The days a calendar view or a timeline scale shows around a day, and the period of events to read for them, a day wider either side: pass it to events and facets so only the span the view draws is read.
-  """
-  windows(
-    """
-    How many days the agenda lists from the anchor's day, from 1 to 366; 30 by default. Read for the agenda, or for no view.
-    """
-    agendaDays: Int
-
-    """
-    An instant on the day the view opens on, read as its UTC day; noon UTC falls on that same day in every zone from UTC-11 to UTC+11.
-    """
-    anchor: DateTime!
-
-    """The span the timeline shows; month by default."""
-    scale: TimelineScale
-
-    """
-    The calendar window. With none, the windows hold the month and agenda views both, so a resize needs no reload.
-    """
-    window: CalendarWindow
-  ): Windows!
-}
-
 """
-The span the timeline shows at once: a day in fifteen-minute columns, a week or a month in days, a quarter in weeks, a year in months.
+The span the timeline shows at once: a day in fifteen-minute columns, a week or a month in days, a year in months.
 """
 enum TimelineScale {
   DAY
   MONTH
-  QUARTER
   WEEK
   YEAR
 }
 
-type Windows {
-  """
-  How long one column of the timeline's axis lasts at its scale, in minutes: 15 for a day, a day for a week or a month, a week for a quarter, an average month for a year. Null for a view other than the timeline.
-  """
-  columnMinutes: Float
+type View {
+  """What the view keeps."""
+  description: String!
 
   """
-  The period to read events for: the visible days and a day either side, so every event the observer's zone shows is held.
+  The view's conditions by the ids of the tags the data has, ready to be sent back as the filter of an events or facets query.
   """
-  read: Period!
+  filter: EventFilterGroup!
+  id: ID!
 
-  """
-  The days the view shows, from UTC midnight to UTC midnight, the day a zone's midnight falls on being within a day of it.
-  """
-  visible: Period!
+  """The view's label."""
+  name: String!
 }

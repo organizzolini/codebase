@@ -2,7 +2,7 @@ import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../src/components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+} from "../src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 /**
  * A rule on any field by its id, complete unless a test leaves something
@@ -39,7 +39,7 @@ export function filterGroup(
  * writes a search parameter that holds an object.
  */
 export function filterLink(date: string, filter: unknown): string {
-  return `/?date=${date}&filter=${encodeURIComponent(JSON.stringify(filter))}`;
+  return `/?layout.date=${date}&filter=${encodeURIComponent(JSON.stringify(filter))}`;
 }
 
 /**

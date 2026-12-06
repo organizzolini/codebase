@@ -3,14 +3,15 @@ import { describe, expect, it } from "vitest";
 
 import { useMetricExpansion } from "./use-metric-expansion";
 
-import type { EventMetricsData } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
+import type { MetricsData } from "../../../../components/layouts/metrics/metrics.types";
 
-const DATA: EventMetricsData = {
+const DATA: MetricsData = {
   groups: [
     {
       children: [
         {
           id: "/0:alpha/1:one",
+          isPreview: false,
           key: "one",
           label: "One",
           level: 1,
@@ -20,6 +21,7 @@ const DATA: EventMetricsData = {
         },
       ],
       id: "/0:alpha",
+      isPreview: false,
       key: "alpha",
       label: "Alpha",
       level: 0,

@@ -24,7 +24,7 @@ import type { FixtureDatabase } from "../../../../../testing/fixture-persistence
 /** The adjacency-list entity, which reads the `list_tags` table. */
 const LIST_GLOB = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/trees/list-tag.entity.ts",
+  "../../../../../testing/fixtures/trees/list-tag.entities.ts",
 );
 
 /** The fixture tree as a file tree. */

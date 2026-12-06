@@ -1,3 +1,15 @@
+export { GraphRepositoryError } from "./modules/graph-repository/graph-repository.constants";
+export { GraphRepositoryModule } from "./modules/graph-repository/graph-repository.module";
+export type {
+  GraphAncestorsTree,
+  GraphDescendantsTree,
+  GraphFindOptions,
+  GraphKey,
+  GraphNavigation,
+  GraphNodes,
+  GraphRepository,
+} from "./modules/graph-repository/graph-repository.types";
+export { createGraphRepository } from "./modules/graph-repository/graph-repository.utilities";
 export { POSTGRESQL_ERD_MODEL_SCHEMA } from "./modules/postgresql-erd/postgresql-erd.constants";
 export { PostgresqlErdModule } from "./modules/postgresql-erd/postgresql-erd.module";
 export { PostgresqlErdService } from "./modules/postgresql-erd/postgresql-erd.service";
@@ -12,13 +24,13 @@ export {
   renderPostgresqlErdModel,
   splicePostgresqlErdMarkdown,
 } from "./modules/postgresql-erd/postgresql-erd.utilities";
-export { PostgresqlCreatableEntity } from "./modules/postgresql/modules/base-entities/creatable.entity";
-export { PostgresqlDeletableEntity } from "./modules/postgresql/modules/base-entities/deletable.entity";
-export { PostgresqlIdentifiableEntity } from "./modules/postgresql/modules/base-entities/identifiable.entity";
-export { PostgresqlUpdatableEntity } from "./modules/postgresql/modules/base-entities/updatable.entity";
-export { Describable } from "./modules/postgresql/modules/shared-columns/describable.entity";
-export { Emotable } from "./modules/postgresql/modules/shared-columns/emotable.entity";
-export { Nameable } from "./modules/postgresql/modules/shared-columns/nameable.entity";
+export { PostgresqlCreatableEntity } from "./modules/postgresql/modules/base-entities/creatable.entities";
+export { PostgresqlDeletableEntity } from "./modules/postgresql/modules/base-entities/deletable.entities";
+export { PostgresqlIdentifiableEntity } from "./modules/postgresql/modules/base-entities/identifiable.entities";
+export { PostgresqlUpdatableEntity } from "./modules/postgresql/modules/base-entities/updatable.entities";
+export { Describable } from "./modules/postgresql/modules/shared-columns/describable.entities";
+export { Emotable } from "./modules/postgresql/modules/shared-columns/emotable.entities";
+export { Nameable } from "./modules/postgresql/modules/shared-columns/nameable.entities";
 export {
   EMOJI_CHECK_EXPRESSION,
   EMOJI_CHECK_NAME,
@@ -40,9 +52,9 @@ export type {
   SortableColumns,
   SymbolizableColumns,
 } from "./modules/postgresql/modules/shared-columns/shared-columns.types";
-export { Sluggable } from "./modules/postgresql/modules/shared-columns/sluggable.entity";
-export { Sortable } from "./modules/postgresql/modules/shared-columns/sortable.entity";
-export { Symbolizable } from "./modules/postgresql/modules/shared-columns/symbolizable.entity";
+export { Sluggable } from "./modules/postgresql/modules/shared-columns/sluggable.entities";
+export { Sortable } from "./modules/postgresql/modules/shared-columns/sortable.entities";
+export { Symbolizable } from "./modules/postgresql/modules/shared-columns/symbolizable.entities";
 // 📤 Exports
 export {
   DEFAULT_POSTGRES_HOST,
@@ -81,6 +93,7 @@ export {
   postgresEnvironmentKey,
   postgresEnvironmentKeys,
   postgresEnvironmentSchema,
+  refreshMaterializedViews,
 } from "./modules/postgresql/postgresql.utilities";
 export {
   GraphIncomingEdges,

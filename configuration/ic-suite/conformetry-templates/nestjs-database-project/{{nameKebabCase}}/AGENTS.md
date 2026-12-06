@@ -2,7 +2,7 @@
 
 ## Database source
 
-- Keep one TypeORM entity per `*.entity.ts` file under `src/`.
+- Keep TypeORM entities in `<module>.entities.ts` files under `src/`, several per file.
 - Register entities in `DATABASE_ENTITIES` in
   `src/modules/database/data-source.constants.ts`.
 - Keep project migrations under `migrations/`; the runtime never runs or

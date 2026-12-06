@@ -6,7 +6,7 @@ import {
   startAffirmancyDatabase,
 } from "../../../../../testing/affirmancy-database.fixture";
 
-import { Solfeggio } from "./solfeggio.entity";
+import { Solfeggio } from "./solfeggio.entities";
 import { SolfeggioService } from "./solfeggio.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

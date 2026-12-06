@@ -1,7 +1,7 @@
-import { getSortMetric } from "../../components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
+import { getSortMetric } from "../../components/layouts/metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
 
-import type { EventMetricsData } from "../../components/calendar-display/calendar-metrics/calendar-metrics.types";
-import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+import type { MetricsData } from "../../components/layouts/metrics/metrics.types";
+import type { GroupSort } from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 
 // 🔏 Private Functions
 
@@ -31,9 +31,9 @@ export function addSortMetrics(
  * The totals of the metrics shown only, the others having been read to sort by.
  */
 export function keepShownTotals(
-  data: EventMetricsData,
+  data: MetricsData,
   metrics: readonly string[],
-): EventMetricsData {
+): MetricsData {
   return data.total.every((value) => metrics.includes(value.metric))
     ? data
     : {

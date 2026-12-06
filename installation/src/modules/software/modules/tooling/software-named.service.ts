@@ -22,6 +22,7 @@ import {
   SOFTWARE_GROUPS,
   unknownNamesMessage,
 } from "../../software.constants";
+import { SoftwareBrewService } from "../platform/software-brew.service";
 
 import { SoftwareDatabaseService } from "./software-database.service";
 import { SoftwareGoToolsService } from "./software-go-tools.service";
@@ -43,6 +44,7 @@ export class SoftwareNamedService {
     private readonly configService: ConfigService<SoftwareEnvironment>,
     private readonly releaseArchivesService: ReleaseArchivesService,
     private readonly softwareDatabaseService: SoftwareDatabaseService,
+    private readonly softwareBrewService: SoftwareBrewService,
     private readonly softwareGoToolsService: SoftwareGoToolsService,
     private readonly softwareHelmPluginsService: SoftwareHelmPluginsService,
     private readonly execution: ExecutionService,
@@ -78,6 +80,12 @@ export class SoftwareNamedService {
 
   /** Installs the release archive tool or Go linter of this name; `validate` has made sure one exists. */
   private installTool(name: string): void {
+    if (name === "hadolint" && this.locator.platform() === "darwin") {
+      this.softwareBrewService.installOrCheck(name);
+
+      return;
+    }
+
     for (const tool of RELEASE_ARCHIVE_TOOLS.filter(
       ({ name: known }) => known === name,
     )) {
@@ -104,8 +112,8 @@ export class SoftwareNamedService {
     }
 
     const mac = this.locator.platform() === "darwin";
-    const archive = this.expand(names).find((name) =>
-      ARCHIVE_TOOL_NAMES.has(name),
+    const archive = this.expand(names).find(
+      (name) => ARCHIVE_TOOL_NAMES.has(name) && name !== "hadolint",
     );
 
     if (mac && archive !== undefined) {

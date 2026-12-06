@@ -1,20 +1,21 @@
 // 🏷️ Types
 
-import type { CalendarNavigation } from "../../components/calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
 import type {
-  EventMetricsData,
   MetricGroup,
   MetricNode,
-} from "../../components/calendar-display/calendar-metrics/calendar-metrics.types";
-import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
-import type { UseEventMetricsOptions } from "./hooks/use-event-metrics/use-event-metrics.types";
+  MetricsData,
+} from "../../components/layouts/metrics/metrics.types";
+import type { DateRangeValue } from "../../components/page/calendar-date-picker/calendar-date-picker.types";
+import type { CalendarNavigation } from "../../components/page/calendar-navigation-group/calendar-navigation-group.types";
+import type { GroupSort } from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { UseMetricsOptions } from "./hooks/use-metrics/use-metrics.types";
 
 /**
- * The metrics' options, the sorts, and what the toolbar and date move.
+ * The metrics' options, the sorts, and what the toolbar and range move.
  */
-export interface UseMetricLayoutOptions extends UseEventMetricsOptions {
-  onDateChange: (date: Date) => void;
+export interface UseMetricLayoutOptions extends UseMetricsOptions {
   onNavigationChange: (navigation: CalendarNavigation) => void;
+  onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   /**
    * Shows only the top-level groups until a group is opened or closed.
    */
@@ -33,7 +34,7 @@ export interface UseMetricLayoutResult {
   /**
    * The metrics read, the last answer kept while the next loads; its groups are sorted.
    */
-  data: EventMetricsData | undefined;
+  data: MetricsData | undefined;
   error: Error | undefined;
   /**
    * The ids of the groups that are open, shared with the table.

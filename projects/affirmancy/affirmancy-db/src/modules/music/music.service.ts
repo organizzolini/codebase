@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { HandPhalanx } from "../body/modules/hand/modules/hand-phalanx/hand-phalanx.entity";
+import { HandPhalanx } from "../body/modules/hand/modules/hand-phalanx/hand-phalanx.entities";
 import { SubjectService } from "../subject/subject.service";
 import {
   differsFrom,
@@ -8,14 +8,14 @@ import {
   requireRow,
 } from "../subject/subject.utilities";
 
-import { GuidonianHandPositionSyllable } from "./modules/guidonian-hand-position-syllable/guidonian-hand-position-syllable.entity";
+import { GuidonianHandPositionSyllable } from "./modules/guidonian-hand-position-syllable/guidonian-hand-position-syllable.entities";
 import { GUIDONIAN_HAND_POSITION_SEEDS } from "./modules/guidonian-hand-position/guidonian-hand-position.constants";
-import { GuidonianHandPosition } from "./modules/guidonian-hand-position/guidonian-hand-position.entity";
+import { GuidonianHandPosition } from "./modules/guidonian-hand-position/guidonian-hand-position.entities";
 import { HEXACHORD_SEEDS } from "./modules/hexachord/hexachord.constants";
-import { Hexachord } from "./modules/hexachord/hexachord.entity";
+import { Hexachord } from "./modules/hexachord/hexachord.entities";
 import { PITCH_SEEDS } from "./modules/pitch/pitch.constants";
-import { Pitch } from "./modules/pitch/pitch.entity";
-import { Solfeggio } from "./modules/solfeggio/solfeggio.entity";
+import { Pitch } from "./modules/pitch/pitch.entities";
+import { Solfeggio } from "./modules/solfeggio/solfeggio.entities";
 import { deriveHexachordSyllables } from "./music.utilities";
 
 import type { SeedingService } from "../database/database.types";

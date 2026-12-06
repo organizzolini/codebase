@@ -3,8 +3,8 @@ import { createElement, use } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api";
-import { TableGroupsProvider } from "../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider";
-import { TableGroupsContext } from "../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+import { TableGroupsProvider } from "../../components/layouts/table/components/table-groups-provider/table-groups-provider";
+import { TableGroupsContext } from "../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
 
 import { useMetricLayout } from "./use-metric-layout";
 
@@ -20,7 +20,6 @@ function createOptions(
     filter: undefined,
     grouping: [{ field: "tag:body" }, { field: "tag:zodiac" }],
     metrics: ["events"],
-    onDateChange: vi.fn<(date: Date) => void>(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
@@ -337,7 +336,7 @@ describe(useMetricLayout, () => {
     renderHook(() => useMetricLayout(options), { wrapper });
 
     expect(options.onNavigationChange).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "2026-03-01 – 2026-03-30" }),
+      expect.objectContaining({ title: "2026-03-01 – 2026-03-31" }),
     );
   });
 

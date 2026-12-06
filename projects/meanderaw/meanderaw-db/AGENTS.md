@@ -2,7 +2,7 @@
 
 ## Database source
 
-- Keep one TypeORM entity per `*.entity.ts` file under `src/`.
+- Keep TypeORM entities in `<module>.entities.ts` files under `src/`, several per file.
 - Register entities in `DATABASE_ENTITIES` in
   `src/modules/database/data-source.constants.ts`.
 - Keep project migrations under `migrations/`; the runtime never runs or
@@ -46,7 +46,7 @@ src/
     database.constants.ts                # Project, insert chunk size, bigint transformer
     database.types.ts                    # Record, shape, and count types
     data-source.constants.ts             # Entities, migrations, meanderawDataSource
-    entities/                            # One *.entity.ts per table
+    entities/                            # *.entities.ts per module, several tables each
     migrations/                          # Migrations and their .sql pairs
 testing/
   meanders.ts                            # meanderRecord fixture for the tests

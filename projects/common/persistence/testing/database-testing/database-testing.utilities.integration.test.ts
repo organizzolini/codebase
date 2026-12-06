@@ -9,7 +9,7 @@ import { SAMPLE_GREETING } from "../fixtures/sample-greeting.constants";
 import { SampleGreetingModule } from "../fixtures/sample-greeting.module";
 import { SampleWidgetsModule } from "../fixtures/sample-widgets.module";
 import { SampleWidgetsService } from "../fixtures/sample-widgets.service";
-import { Widget } from "../fixtures/widget.entity";
+import { Widget } from "../fixtures/widget.entities";
 
 import { startDatabaseTestingModule } from "./database-testing.utilities";
 

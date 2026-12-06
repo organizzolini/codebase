@@ -1,20 +1,20 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
-import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
-import { Chakra } from "../body/modules/chakra/chakra.entity";
-import { Element } from "../element/modules/elemental/modules/element/element.entity";
-import { Color } from "../element/modules/material/modules/color/color.entity";
+import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
+import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
+import { Chakra } from "../body/modules/chakra/chakra.entities";
+import { Element } from "../element/modules/elemental/modules/element/element.entities";
+import { Color } from "../element/modules/material/modules/color/color.entities";
 import { SubjectService } from "../subject/subject.service";
 import { linkedRow, requireRow } from "../subject/subject.utilities";
 
 import { HEBREW_LETTER_CLASS_SEEDS } from "./kabbalah.constants";
-import { HebrewLetterClass } from "./modules/hebrew-letter-class/hebrew-letter-class.entity";
+import { HebrewLetterClass } from "./modules/hebrew-letter-class/hebrew-letter-class.entities";
 import { HEBREW_LETTER_SEEDS } from "./modules/hebrew-letter/hebrew-letter.constants";
-import { HebrewLetter } from "./modules/hebrew-letter/hebrew-letter.entity";
-import { KabbalahWorld } from "./modules/kabbalah-world/kabbalah-world.entity";
+import { HebrewLetter } from "./modules/hebrew-letter/hebrew-letter.entities";
+import { KabbalahWorld } from "./modules/kabbalah-world/kabbalah-world.entities";
 import { SEFIRAH_SEEDS } from "./modules/sefirah/sefirah.constants";
-import { Sefirah } from "./modules/sefirah/sefirah.entity";
+import { Sefirah } from "./modules/sefirah/sefirah.entities";
 
 import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";

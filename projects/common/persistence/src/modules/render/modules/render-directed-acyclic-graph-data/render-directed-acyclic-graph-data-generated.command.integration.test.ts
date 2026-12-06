@@ -16,8 +16,8 @@ const GENERATED = path.join(
   import.meta.dirname,
   "../../../../../testing/fixtures/graphs/generated",
 );
-const PIPELINE_GLOB = path.join(GENERATED, "pipeline.entity.ts");
-const ALL_GLOB = path.join(GENERATED, "*.entity.ts");
+const PIPELINE_GLOB = path.join(GENERATED, "pipeline.entities.ts");
+const ALL_GLOB = path.join(GENERATED, "*.entities.ts");
 
 /** The tables the pipeline's generated edge entity maps to, created per test. */
 const DDL = [

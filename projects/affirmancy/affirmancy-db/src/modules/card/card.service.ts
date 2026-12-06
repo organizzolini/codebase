@@ -1,15 +1,15 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologyAsteroid } from "../astrology/modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entity";
-import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
-import { AstrologySignDecan } from "../astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entity";
-import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
-import { Modality } from "../astrology/modules/zodiac/modules/modality/modality.entity";
-import { Polarity } from "../astrology/modules/zodiac/modules/polarity/polarity.entity";
-import { Chakra } from "../body/modules/chakra/chakra.entity";
-import { Element } from "../element/modules/elemental/modules/element/element.entity";
-import { HebrewLetter } from "../kabbalah/modules/hebrew-letter/hebrew-letter.entity";
-import { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entity";
+import { AstrologyAsteroid } from "../astrology/modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entities";
+import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
+import { AstrologySignDecan } from "../astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entities";
+import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
+import { Modality } from "../astrology/modules/zodiac/modules/modality/modality.entities";
+import { Polarity } from "../astrology/modules/zodiac/modules/polarity/polarity.entities";
+import { Chakra } from "../body/modules/chakra/chakra.entities";
+import { Element } from "../element/modules/elemental/modules/element/element.entities";
+import { HebrewLetter } from "../kabbalah/modules/hebrew-letter/hebrew-letter.entities";
+import { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entities";
 import { SubjectService } from "../subject/subject.service";
 import { linkedRow, requireRow } from "../subject/subject.utilities";
 
@@ -19,14 +19,14 @@ import {
   CARD_SUIT_SEEDS,
   PLAYING_CARD_SUIT_SEEDS,
 } from "./card.constants";
-import { CardDeck } from "./modules/card-deck/card-deck.entity";
-import { CardRank } from "./modules/card-rank/card-rank.entity";
-import { CardSuit } from "./modules/card-suit/card-suit.entity";
+import { CardDeck } from "./modules/card-deck/card-deck.entities";
+import { CardRank } from "./modules/card-rank/card-rank.entities";
+import { CardSuit } from "./modules/card-suit/card-suit.entities";
 import { LENORMAND_CARD_SEEDS } from "./modules/lenormand-card/lenormand-card.constants";
-import { LenormandCard } from "./modules/lenormand-card/lenormand-card.entity";
-import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
+import { LenormandCard } from "./modules/lenormand-card/lenormand-card.entities";
+import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entities";
 import { TAROT_CARD_SEEDS } from "./modules/tarot-card/tarot-card.constants";
-import { TarotCard } from "./modules/tarot-card/tarot-card.entity";
+import { TarotCard } from "./modules/tarot-card/tarot-card.entities";
 
 import type { SeedingService } from "../database/database.types";
 import type { CardLinks, CardLookups } from "./card.types";

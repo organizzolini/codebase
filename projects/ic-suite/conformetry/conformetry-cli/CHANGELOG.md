@@ -1,3 +1,43 @@
+## 0.0.120 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.120
+- Updated conformetry-generation to 0.0.120
+- Updated conformetry-validation to 0.0.119
+- Updated conformetry-output to 0.0.119
+- Updated conformetry-core to 0.0.118
+
+## 0.0.119 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.119
+- Updated conformetry-generation to 0.0.119
+- Updated conformetry-validation to 0.0.118
+- Updated conformetry-output to 0.0.118
+- Updated conformetry-core to 0.0.117
+
+## 0.0.118 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.118
+- Updated conformetry-generation to 0.0.118
+- Updated conformetry-validation to 0.0.117
+- Updated conformetry-output to 0.0.117
+- Updated conformetry-core to 0.0.116
+
+## 0.0.117 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.117
+- Updated conformetry-generation to 0.0.117
+- Updated conformetry-validation to 0.0.116
+- Updated conformetry-output to 0.0.116
+- Updated conformetry-core to 0.0.115
+
 ## 0.0.116 (2026-12-04)
 
 ### 🧱 Updated Dependencies

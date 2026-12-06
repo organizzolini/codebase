@@ -1,5 +1,3 @@
-import path from "node:path";
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("sweph", () => ({
   constants: {
@@ -170,20 +168,18 @@ describe("ephemeris.constants", () => {
       vi.clearAllMocks();
     });
 
-    it("calls set_ephe_path with the absolute ephemeris data directory", async () => {
+    it("calls set_ephe_path with the data directory it is given", async () => {
       const { set_ephe_path: setEphemerisPath } = await import("sweph");
 
-      initializeSwissEphemeris();
+      initializeSwissEphemeris("/ephemeris");
 
-      expect(setEphemerisPath).toHaveBeenCalledWith(
-        path.resolve("./data/ephemeris"),
-      );
+      expect(setEphemerisPath).toHaveBeenCalledWith("/ephemeris");
     });
 
     it("calls set_ephe_path exactly once", async () => {
       const { set_ephe_path: setEphemerisPath } = await import("sweph");
 
-      initializeSwissEphemeris();
+      initializeSwissEphemeris("/ephemeris");
 
       expect(setEphemerisPath).toHaveBeenCalledTimes(1);
     });

@@ -1,8 +1,8 @@
-import type { TimelineScale } from "../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
-import type { CalendarSymbols } from "../../components/calendar-events/event-glyphs/calendar-symbols.types";
-import type { CalendarSearch } from "../use-calendar-search/calendar-search.types";
-import type { UseCalendarSearchResult } from "../use-calendar-search/use-calendar-search.types";
-import type { UseNightSkySettingsResult } from "../use-night-sky/hooks/use-night-sky-settings/use-night-sky-settings.types";
+import type { CalendarSymbols } from "../../components/events/event-glyphs/calendar-symbols.types";
+import type { TimelineScale } from "../use-layout-params/layout-names.types";
+import type { UseLayoutParamsResult as UseLayoutParametersResult } from "../use-layout-params/use-layout-params.types";
+import type { SkyfieldParameters } from "../use-skyfield-params/use-skyfield-params.types";
+import type { UseSkyfieldSettingsResult } from "../use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings.types";
 
 // 🏷️ Types
 
@@ -14,24 +14,24 @@ export interface CalendarDisplayState {
   symbols: CalendarSymbols;
 }
 
-/** The look, night sky settings, and handlers writing changes to the link. */
+/** The look, skyfield settings, and handlers writing changes to the link. */
 export interface UseCalendarDisplayResult {
   /**
-   * Writes a change to the night sky's settings to the link.
+   * Writes a change to the skyfield's settings to the link.
    */
-  change: (next: Partial<CalendarSearch>) => void;
+  change: (next: Partial<SkyfieldParameters>) => void;
   /**
    * The constellations the sky can draw, which its figures are picked from.
    */
-  constellations: UseNightSkySettingsResult["constellations"];
+  constellations: UseSkyfieldSettingsResult["constellations"];
   handlers: Pick<
-    UseCalendarSearchResult,
+    UseLayoutParametersResult,
     | "handleColorsChange"
     | "handleCompareChange"
+    | "handleLayoutChange"
     | "handleScaleChange"
     | "handleSymbolsChange"
-    | "handleViewChange"
   >;
-  sky: UseNightSkySettingsResult["settings"];
+  sky: UseSkyfieldSettingsResult["settings"];
   state: CalendarDisplayState;
 }

@@ -1,4 +1,4 @@
-import { Tag } from "../src/modules/database/modules/tags/tag.entity";
+import { Tag } from "../src/modules/database/modules/facets/facets.entities";
 
 import type { DataSource, FindOptionsWhere } from "typeorm";
 

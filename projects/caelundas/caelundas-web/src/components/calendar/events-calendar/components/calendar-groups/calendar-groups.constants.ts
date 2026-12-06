@@ -1,0 +1,49 @@
+import { createContext } from "react";
+
+import type { CellGroupOrdering } from "./calendar-groups.types";
+
+// ♟️ Constants
+
+/**
+ * The sort keys that measure a group, which the cell orders.
+ */
+export const AGGREGATE_SORT_KEYS: ReadonlySet<string> = new Set([
+  "count",
+  "first",
+  "order",
+]);
+
+/**
+ * The sort keys the API orders events by.
+ */
+export const EVENT_SORT_KEYS: ReadonlySet<string> = new Set([
+  "duration",
+  "end",
+  "name",
+  "start",
+  "tag",
+]);
+
+/**
+ * Whether a sort ordered the events, and the roots' order.
+ */
+export const CellGroupOrderingContext = createContext<CellGroupOrdering>({
+  aggregates: [],
+  isSorted: false,
+  roots: undefined,
+});
+
+/**
+ * The id of the group of events with no key.
+ */
+export const NO_GROUP_ID = "none";
+
+/**
+ * The name of the group of events with no key.
+ */
+export const NO_GROUP_LABEL = "Other";
+
+/**
+ * The separator of the names in a tag's path.
+ */
+export const TAG_PATH_SEPARATOR = " / ";

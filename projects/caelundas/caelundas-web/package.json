@@ -49,9 +49,10 @@
       "src/graphql/generated/**",
       "src/router.tsx",
       "src/routeTree.gen.ts",
-      "testing/render-route.tsx"
+      "testing/render-route.tsx",
+      "testing/render-with-search.tsx"
     ],
     "strict": true
   },
-  "version": "0.0.12"
+  "version": "0.0.16"
 }

@@ -7,6 +7,8 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 import { ExecutionService, LocatorService } from "@codebase/processes";
 
+import { SoftwareBrewService } from "../platform/software-brew.service";
+
 import type { GoTool } from "../../software.types";
 
 /**
@@ -22,6 +24,7 @@ export class SoftwareGoToolsService {
   constructor(
     private readonly execution: ExecutionService,
     private readonly locator: LocatorService,
+    private readonly softwareBrewService: SoftwareBrewService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareGoToolsService.name);
@@ -48,6 +51,10 @@ export class SoftwareGoToolsService {
       console.info(`👍 ${tool.name} is already installed`);
 
       return;
+    }
+
+    if (this.locator.platform() === "darwin") {
+      this.softwareBrewService.installOrCheck("go");
     }
 
     console.info(`📦 ${tool.name} not found. Building ${tool.version}...`);

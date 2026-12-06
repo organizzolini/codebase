@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
+import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
 import { SubjectService } from "../subject/subject.service";
 import { requireRow } from "../subject/subject.utilities";
 
 import { BODY_REGION_SEEDS } from "./body-region.constants";
-import { BodyRegion } from "./body-region.entity";
+import { BodyRegion } from "./body-region.entities";
 
 import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";

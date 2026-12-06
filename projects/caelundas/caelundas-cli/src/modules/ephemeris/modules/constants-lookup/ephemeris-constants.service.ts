@@ -1,16 +1,21 @@
 import { Injectable } from "@nestjs/common";
+import { constants } from "sweph";
 
 import {
   azimuthElevationBodies,
   nodes,
 } from "../../../caelundas/caelundas.constants";
 import {
+  EphemerisUnavailableError,
   swissEphemerisConstantByAsteroid,
   swissEphemerisConstantByPlanet,
 } from "../../ephemeris.constants";
 
 import type { Body, Node } from "../../../caelundas/caelundas.types";
-import type { AzimuthElevationEphemerisBody } from "../../ephemeris.types";
+import type {
+  AzimuthElevationEphemerisBody,
+  SwissEphemerisSubject,
+} from "../../ephemeris.types";
 
 /**
  * Body and node constant lookups and classification predicates for Swiss Ephemeris.
@@ -33,6 +38,25 @@ export class EphemerisConstantsService {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
+
+  /**
+   * Throws unless a `calc` or `pheno_ut` result came from the Swiss Ephemeris
+   * files; a built-in fallback throws `EphemerisUnavailableError`.
+   */
+  public assertSwissEphemerisResult(
+    result: { error: string; flag: number },
+    subject: SwissEphemerisSubject,
+  ): void {
+    if (result.flag < 0) {
+      throw new Error(
+        `${subject.tool} failed for ${subject.body}: ${result.error}`,
+      );
+    }
+
+    if ((result.flag & constants.SEFLG_SWIEPH) === 0) {
+      throw new EphemerisUnavailableError(subject, result.error);
+    }
+  }
 
   /**
    * Looks up the Swiss Ephemeris constant for a non-node body; throws when none

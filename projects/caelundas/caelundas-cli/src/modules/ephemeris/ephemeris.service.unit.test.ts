@@ -8,7 +8,7 @@ import { EphemerisService } from "./ephemeris.service";
 import { EphemerisAggregationService } from "./modules/aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/constants-lookup/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "./modules/coordinates/ephemeris-coordinate.service";
-import { assertEphemerisFilesPresent } from "./modules/ephemeris-download/ephemeris-download.utilities";
+import { EphemerisDownloadService } from "./modules/ephemeris-download/ephemeris-download.service";
 import { EphemerisHorizonService } from "./modules/horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "./modules/phenomena/ephemeris-phenomena.service";
 import { EphemerisTimeService } from "./modules/time/ephemeris-time.service";
@@ -25,19 +25,7 @@ import type {
   EphemerisFeatureSets,
   JulianDays,
 } from "./internal-ephemeris.types";
-import type * as EphemerisDownloadUtilities from "./modules/ephemeris-download/ephemeris-download.utilities";
 import type { Moment } from "moment-timezone";
-
-vi.mock(
-  "./modules/ephemeris-download/ephemeris-download.utilities",
-  async (importOriginal) => {
-    const original = await importOriginal<typeof EphemerisDownloadUtilities>();
-    return {
-      ...original,
-      assertEphemerisFilesPresent: vi.fn<() => void>(),
-    };
-  },
-);
 
 vi.mock("./ephemeris.constants", async (importOriginal) => {
   const original = await importOriginal<typeof EphemerisConstantsModule>();
@@ -53,6 +41,11 @@ describe(EphemerisService, () => {
   let ephemerisCoordinateService: DeepMocked<EphemerisCoordinateService>;
   let ephemerisHorizonService: DeepMocked<EphemerisHorizonService>;
   let ephemerisPhenomenaService: DeepMocked<EphemerisPhenomenaService>;
+
+  const downloadMock = {
+    assertEphemerisFilesPresent: vi.fn<() => void>(),
+    resolveEphemerisDirectory: vi.fn<() => string>(() => "/ephemeris"),
+  };
 
   const testingModuleOptions = {
     providers: [
@@ -161,6 +154,7 @@ describe(EphemerisService, () => {
           ),
         }),
       },
+      { provide: EphemerisDownloadService, useValue: downloadMock },
       {
         provide: EphemerisHorizonService,
         useValue: createMock<EphemerisHorizonService>({
@@ -229,6 +223,9 @@ describe(EphemerisService, () => {
             }
             return values;
           }),
+          toEphemerisTimestamp: vi.fn<(minute: Moment) => string>((minute) =>
+            new EphemerisTimeService().toEphemerisTimestamp(minute),
+          ),
         }),
       },
     ],
@@ -415,11 +412,11 @@ describe(EphemerisService, () => {
     it("checks that the data files are present", () => {
       service.verifyFiles();
 
-      expect(assertEphemerisFilesPresent).toHaveBeenCalledWith();
+      expect(downloadMock.assertEphemerisFilesPresent).toHaveBeenCalledWith();
     });
 
     it("lets the error for missing files through", () => {
-      vi.mocked(assertEphemerisFilesPresent).mockImplementationOnce(() => {
+      downloadMock.assertEphemerisFilesPresent.mockImplementationOnce(() => {
         throw new Error("files are missing");
       });
 

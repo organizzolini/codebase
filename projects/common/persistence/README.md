@@ -130,6 +130,34 @@ fills the `*By` columns but the application, so a command-line writer with
 no user identity leaves them empty. No entity names a schema: it comes from
 `<PROJECT>_POSTGRES_SCHEMA`.
 
+### Walking a graph
+
+A `@Graph({ edge, nodes })` node entity gets a repository that walks its generated edge
+table, shaped as TypeORM's `TreeRepository` is. Provide it in place of
+`TypeOrmModule.forFeature` and inject it as usual:
+
+```ts
+GraphRepositoryModule.forFeature([Tag]); // then @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>
+```
+
+Outside Nest, `createGraphRepository(dataSource, Tag)` builds the same. A source is the
+parent and a target the child (`directed: true` only); a walk includes the node it starts
+from, takes a node, a key, or a list of either, and ends on a cycle.
+
+| Method                                                         | Returns                                             |
+| -------------------------------------------------------------- | --------------------------------------------------- |
+| `findRoots`, `findLeaves`                                      | The nodes with no parents, or no children           |
+| `findDescendants`, `findAncestors`                             | Every node beneath or above, the start included     |
+| `findDescendantsTree`, `findAncestorsTree`                     | The node with `children` or `parents` nested        |
+| `countDescendants`, `countAncestors`                           | How many there are                                  |
+| `createDescendantsQueryBuilder`, `createAncestorsQueryBuilder` | A query builder over the walk, to filter or join    |
+| `getParents`, `getChildren`, `getSiblings`                     | One edge up or down, or the parents' other children |
+| `isAncestor`                                                   | Whether one node lies above another                 |
+
+The walk is one recursive common table expression the query builder writes, the only
+raw SQL in the module. `refreshMaterializedViews(manager, [View])` refreshes views
+concurrently, naming each from its entity.
+
 ### Shared columns
 
 Six mixins add one column, and the check that guards it, to any abstract
@@ -321,7 +349,7 @@ Mermaid ER diagram Markdown, or both. Each `--entities` glob is repeatable.
 Relative globs and output paths resolve from the persistence project directory:
 
 ```bash
-pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entity.ts' --output-json erd.json --output-markdown README.md"
+pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entities.ts' --output-json erd.json --output-markdown README.md"
 ```
 
 `--output-json` and `--output-markdown` are optional individually, but at least
@@ -330,7 +358,7 @@ appends one after the document's prose. `--check` writes nothing and exits
 non-zero, naming every stale or missing output:
 
 ```bash
-pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entity.ts' --output-markdown README.md --check"
+pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entities.ts' --output-markdown README.md --check"
 ```
 
 The diagram draws every table TypeORM creates for the entities, not only the
@@ -531,9 +559,9 @@ options. Each reads one kind of entity, marked by a decorator:
 | `render-graph-data`                  | a `@Graph` entity's edge rows                | arrows when directed, plain links when undirected | `LR`      |
 
 ```bash
-pnpm exec nx run persistence:start --args="render-tree-data --source-uri postgresql://user:password@localhost:5432/source --schema tags --entities '../<project>/src/**/tag.entity.ts'"
-pnpm exec nx run persistence:start --args="render-directed-acyclic-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema tasks --entities '../<project>/src/**/task-link.entity.ts'"
-pnpm exec nx run persistence:start --args="render-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema routes --entities '../<project>/src/**/route-link.entity.ts'"
+pnpm exec nx run persistence:start --args="render-tree-data --source-uri postgresql://user:password@localhost:5432/source --schema tags --entities '../<project>/src/**/tag.entities.ts'"
+pnpm exec nx run persistence:start --args="render-directed-acyclic-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema tasks --entities '../<project>/src/**/task-link.entities.ts'"
+pnpm exec nx run persistence:start --args="render-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema routes --entities '../<project>/src/**/route-link.entities.ts'"
 ```
 
 For a real `@Graph`, `nx run caelundas-db:render-constellation-graph` draws the
@@ -904,7 +932,7 @@ the whole drawing in one piece.
 ### Example: the Caelundas tag tree
 
 The `render-tag-tree` target in `caelundas-db` runs `render-tree-data` over the
-`tags` table of `tag.entity.ts`, a closure-table tree, with the connection built
+`tags` table of `tag.entities.ts`, a closure-table tree, with the connection built
 from `CAELUNDAS_POSTGRES_*` in the shell:
 
 ```bash

@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { MetricNode } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
+import type { MetricNode } from "../../../../components/layouts/metrics/metrics.types";
 
 /**
  * The groups the layout shows now, in order.
