@@ -10,7 +10,7 @@ export const MeanderFilterCombinator = {
   OR: "or",
 } as const;
 
-/** The value of a MeanderFilterCombinator member. */
+/** One combinator of {@link MeanderFilterCombinator}. */
 export type MeanderFilterCombinator =
   (typeof MeanderFilterCombinator)[keyof typeof MeanderFilterCombinator];
 

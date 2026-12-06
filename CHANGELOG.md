@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.28.2](https://github.com/organizzolini/codebase/compare/v6.28.1...v6.28.2) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **lexico,meanderaw:** 🐛 replace graphql typescript enums with const objects ([#2887](https://github.com/organizzolini/codebase/issues/2887)) ([16e2b36](https://github.com/organizzolini/codebase/commit/16e2b361f0dc14d0da0fadf0dd53a95c6a894f01)), closes [#2886](https://github.com/organizzolini/codebase/issues/2886) [#2881](https://github.com/organizzolini/codebase/issues/2881)
+
 ## [6.28.1](https://github.com/organizzolini/codebase/compare/v6.28.0...v6.28.1) (2026-12-06)
 
 ### 🐛 Bug Fixes

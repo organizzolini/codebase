@@ -49,4 +49,4 @@ One name per concept, taken from the web's query strips: `layouts`, `views`, `gr
 
 ## Infrastructure
 
-`infrastructure/terraform/namespace` is the Terraform module that creates the `caelundas` namespace every Caelundas workload (api, web, cli, and the database Secret) runs in, since the Argo CD applications do not set `CreateNamespace`. The `organizzolini` root in the `infrastructure` project instantiates it.
+`infrastructure/docker-compose.yml` builds and tags the `caelundas-api` image from `infrastructure/docker/application/api.Dockerfile`, and `infrastructure/helm-values.yaml` layers Caelundas's deployment values over `infrastructure/helm/kubernetes-deployment`. The `caelundas` namespace and its `ghcr-pull` image-pull secret live in `caelundas-db`'s `infrastructure/terraform/database` module, instantiated in `infrastructure/terraform/main.tf`.

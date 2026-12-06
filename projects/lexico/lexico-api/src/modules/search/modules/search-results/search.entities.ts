@@ -26,7 +26,7 @@ export const SearchMatchSource = {
   WORD_EXACT: "WORD_EXACT",
 } as const;
 
-/** The value of a SearchMatchSource member. */
+/** One source of {@link SearchMatchSource}. */
 export type SearchMatchSource =
   (typeof SearchMatchSource)[keyof typeof SearchMatchSource];
 

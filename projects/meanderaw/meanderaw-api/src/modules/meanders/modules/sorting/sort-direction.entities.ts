@@ -6,7 +6,7 @@ export const SortDirection = {
   DESC: "DESC",
 } as const;
 
-/** The value of a SortDirection member. */
+/** One direction of {@link SortDirection}. */
 export type SortDirection = (typeof SortDirection)[keyof typeof SortDirection];
 
 registerEnumType(SortDirection, {

@@ -15,7 +15,7 @@ export const MeanderFilterOperator = {
   NE: "ne",
 } as const;
 
-/** The value of a MeanderFilterOperator member. */
+/** One operator of {@link MeanderFilterOperator}. */
 export type MeanderFilterOperator =
   (typeof MeanderFilterOperator)[keyof typeof MeanderFilterOperator];
 
