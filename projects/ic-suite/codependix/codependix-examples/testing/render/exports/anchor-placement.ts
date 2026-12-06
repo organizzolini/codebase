@@ -14,7 +14,7 @@ import {
   SAMPLE_DIAGRAM,
 } from "./export-delivery";
 
-import type { ExampleDocument, ExampleSection } from "../types";
+import type { ExampleDocument, ExampleSection } from "../render.types";
 
 // 🏷️ Types
 

@@ -4,7 +4,7 @@ import { moduleGraphService, nestjsProjectService } from "../builders";
 import { fence } from "../document";
 import { resolveExample } from "../paths";
 
-import type { ExampleDocument, ExampleSection } from "../types";
+import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
   NestjsModuleGraph,
   NestjsProject,

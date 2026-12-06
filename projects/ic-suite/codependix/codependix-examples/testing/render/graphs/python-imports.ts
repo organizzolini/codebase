@@ -4,7 +4,7 @@ import { pythonService } from "../builders";
 import { fence, table } from "../document";
 import { resolveExample } from "../paths";
 
-import type { ExampleDocument } from "../types";
+import type { ExampleDocument } from "../render.types";
 import type {
   PythonImportGraph,
   PythonProject,

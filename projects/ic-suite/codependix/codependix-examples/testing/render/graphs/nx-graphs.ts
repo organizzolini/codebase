@@ -1,7 +1,7 @@
 import { neighborhoodService, workspaceGraphService } from "../builders";
 import { fence } from "../document";
 
-import type { ExampleDocument, ExampleSection } from "../types";
+import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
   Neighborhood,
   NxProject,

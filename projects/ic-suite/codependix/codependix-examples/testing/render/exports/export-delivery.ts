@@ -14,7 +14,7 @@ import { fence, fenceJson, table } from "../document";
 import { buildJsonExports } from "../graphs/graph-levels";
 import { buildExampleAnchor } from "../paths";
 
-import type { ExampleDocument, ExampleSection } from "../types";
+import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
   CodependixExportTarget,
   MapCommandOptions,

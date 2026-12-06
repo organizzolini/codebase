@@ -3,7 +3,7 @@ import { collectDocuments } from "./catalog";
 import { deliverDocuments } from "./document";
 import { EXAMPLES_DIRECTORY } from "./paths";
 
-import type { ExampleRunMode } from "./types";
+import type { ExampleRunMode } from "./render.types";
 
 // 🔑 Public Constants
 

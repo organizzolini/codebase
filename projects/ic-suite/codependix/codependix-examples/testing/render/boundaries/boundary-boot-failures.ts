@@ -10,7 +10,7 @@ import {
 } from "./boundary-run";
 
 import type { ExampleWorkspace } from "../graphs/nx-graphs";
-import type { ExampleDocument } from "../types";
+import type { ExampleDocument } from "../render.types";
 import type { BoundaryRun } from "./boundary-run";
 import type { CodependixBoundaryRule } from "@codependix/configuration";
 
