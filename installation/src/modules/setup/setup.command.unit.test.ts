@@ -23,6 +23,7 @@ import { SoftwarePythonService } from "../software/modules/runtimes/software-pyt
 import { SoftwareDatabaseService } from "../software/modules/tooling/software-database.service";
 import { SoftwareGpgService } from "../software/modules/tooling/software-gpg.service";
 import { SoftwareInfraService } from "../software/modules/tooling/software-infra.service";
+import { SoftwareNamedService } from "../software/modules/tooling/software-named.service";
 import { SoftwareService } from "../software/software.service";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
@@ -44,6 +45,7 @@ describe(SetupCommand, () => {
   ): Promise<{ command: SetupCommand; commands: string[] }> => {
     const { commands, providers } = createFakeMachine(machine);
     const { module } = await buildTestingModule(DependenciesService, {
+      mocks: [SoftwareNamedService],
       providers: [
         EnvironmentFilesService,
         ReleaseArchivesService,
