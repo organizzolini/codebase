@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.28.3](https://github.com/organizzolini/codebase/compare/v6.28.2...v6.28.3) (2026-12-06)
+
+### ♻️ Code Refactoring
+
+* **infrastructure,caelundas,configuration:** ♻️ centralize terraform provider pins and root modules ([#2881](https://github.com/organizzolini/codebase/issues/2881)) ([91cdb46](https://github.com/organizzolini/codebase/commit/91cdb46510476cab93d9bd32e87552617acde09f)), closes [#2883](https://github.com/organizzolini/codebase/issues/2883) [#2879](https://github.com/organizzolini/codebase/issues/2879) [#2865](https://github.com/organizzolini/codebase/issues/2865) [#2866](https://github.com/organizzolini/codebase/issues/2866) [#2867](https://github.com/organizzolini/codebase/issues/2867) [#2868](https://github.com/organizzolini/codebase/issues/2868) [#2869](https://github.com/organizzolini/codebase/issues/2869) [#2870](https://github.com/organizzolini/codebase/issues/2870)
+
 ## [6.28.2](https://github.com/organizzolini/codebase/compare/v6.28.1...v6.28.2) (2026-12-06)
 
 ### 🐛 Bug Fixes
