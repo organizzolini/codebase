@@ -65,6 +65,14 @@ import { EphemerisCoordinateService } from "./ephemeris-coordinate.service";
 
 describe(EphemerisCoordinateService, () => {
   const constantsService = {
+    assertSwissEphemerisResult: vi.fn<
+      EphemerisConstantsService["assertSwissEphemerisResult"]
+    >((result, subject) => {
+      new EphemerisConstantsService().assertSwissEphemerisResult(
+        result,
+        subject,
+      );
+    }),
     getSwissEphemerisConstantForBody: vi
       .fn<EphemerisConstantsService["getSwissEphemerisConstantForBody"]>()
       .mockReturnValue(0),

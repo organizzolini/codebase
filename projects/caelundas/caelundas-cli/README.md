@@ -22,9 +22,9 @@ nx run caelundas-db:migration:run   # optional: the same, by hand
 # 4. Detect the events and store them
 nx run caelundas-cli:start
 
-# 5. Ingest the stars and constellation figures the web calendar's night sky
-#    draws (see "Night sky" below for the three files it reads)
-nx run caelundas-cli:start:night-sky --stars hygdata_v41.csv \
+# 5. Ingest the stars and constellation figures the web calendar's skyfield
+#    draws (see "Skyfield" below for the three files it reads)
+nx run caelundas-cli:start:skyfield --stars hygdata_v41.csv \
   --constellations constellations.json --lines constellations.lines.json
 ```
 
@@ -99,7 +99,7 @@ an end boundary. It classifies as `Temporality / Progressive`, and an instant as
 `Temporality / Perfective`. A progressive event is filed under one unit tag directly beneath `Progressive`, the
 largest unit its length reaches (see `DURATION_UNITS` in `tags/tag-dimensions.constants.ts`):
 `Minutes` from 1 minute (a shorter span too), `Hours` from 60 minutes, `Days` from 24 hours,
-`Weeks` from 7 days, `Months` from 30 days, `Quarters` from 91 days, `Years` from 365 days,
+`Weeks` from 7 days, `Months` from 30 days, `Years` from 365 days,
 `Decades` from 3,650 days and `Centuries` from 36,500 days; an instant carries none.
 
 | Span                                             | From                                    | To                                 | Window edges |
@@ -355,17 +355,17 @@ the event, not as a node with two parents, so an Aries event carries
 `Sign / Zodiac / Aries`, `Sign / Element / Fire`, `Sign / Modality /
 Cardinal` and `Sign / Polarity / Positive` side by side:
 
-| Root          | Its nodes                                                                                                                                                                                                                                                                                                                                          |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Sign`        | `Transit`, a body moving through a sign (`Full` for the stay in the whole sign, `Decan` or `Half` for a part of it, each stay under exactly one), `Zodiac` (the twelve signs), `Element`, `Modality`, `Polarity`, and a traditional planet's `Dignity` in the sign it enters                                                                       |
-| `Body`        | Every body under its class: `Luminary`, `Planet` (holding `Inner`, which holds `Personal` and `Social`, then `Outer` and `Polarity`, holding `Benefic` and `Malefic`, and each planet directly), `Asteroid` or `Point`                                                                                                                             |
-| `Aspect`      | `Simple` (`Major`, `Minor` and `Specialty`) and `Compound` (`Triple`, `Quadruple`, `Quintuple`, `Sextuple` and `Stellium`) aspects by name, with their `Nature`, `Harmonic` (`Harmonic 1` to `Harmonic 12`) and `Phase` (`Exact`, the only phase stored); a compound pattern's `Focal Body` sits under `Compound`                                  |
-| `Lunar`       | The `Phase`, with the Moon's phases, and its `Apsides`, with `Advancing` and `Retreating`                                                                                                                                                                                                                                                          |
-| `Planetary`   | `Direction` (`Retrograde` and `Prograde`), `Synodic` (`Mercurian`, `Venusian` and `Martian`) and `Synodic Stage`, a node for each of `Mercury`, `Venus` and `Mars` holding that planet's own stages (`Widening`, `Closing` and so on, one tag a planet, so planets share stage names)                                                              |
-| `Daily`       | The `Solar` and `Lunar` cycles of a day, each with its `Rise`, `Set`, `Zenith` and `Nadir` (and the Moon's `Moon Up` and `Moon Down` spans), its `Twilight` events and spans, and its `Daylight` and `Night` (under `Solar`)                                                                                                                       |
-| `Yearly`      | The turning points of the Sun's year (`Quarters`, holding the solstices and equinoxes, the `Eighths`, hexadecans, `Helios`, holding the apsides and their spans, and the sixteen `Interval`s) and its `Season`                                                                                                                                     |
-| `Eclipse`     | `Solar` and `Lunar` by type (`Total`, `Partial`, `Annular`), with their `Frame` (`Geocentric` or `Topocentric`) and `Phase`                                                                                                                                                                                                                        |
-| `Temporality` | `Perfective`, an instant in time, or `Progressive`, progressing over a duration of time, holding `Minutes`, `Hours`, `Days`, `Weeks`, `Months`, `Quarters`, `Years`, `Decades` and `Centuries`: the largest unit a span reaches (1 minute, 60 minutes, 24 hours, 7 days, 30 days, 91 days, 365 days, 3,650 days, 36,500 days), none for an instant |
+| Root          | Its nodes                                                                                                                                                                                                                                                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Sign`        | `Transit`, a body moving through a sign (`Full` for the stay in the whole sign, `Decan` or `Half` for a part of it, each stay under exactly one), `Zodiac` (the twelve signs), `Element`, `Modality`, `Polarity`, and a traditional planet's `Dignity` in the sign it enters                                                  |
+| `Body`        | Every body under its class: `Luminary`, `Planet` (holding `Inner`, which holds `Personal` and `Social`, then `Outer` and `Polarity`, holding `Benefic` and `Malefic`, and each planet directly), `Asteroid` or `Point`                                                                                                        |
+| `Aspect`      | `Simple` (`Major`, `Minor` and `Specialty`) and `Compound` (`Triple`, `Quadruple`, `Quintuple`, `Sextuple` and `Stellium`) aspects by name, with their `Nature`, `Harmonic` (`Harmonic 1` to `Harmonic 12`) and `Phase` (`Exact`, the only phase stored); a compound pattern's `Focal Body` sits under `Compound`             |
+| `Lunar`       | The `Phase`, with the Moon's phases, and its `Apsides`, with `Advancing` and `Retreating`                                                                                                                                                                                                                                     |
+| `Planetary`   | `Direction` (`Retrograde` and `Prograde`), `Synodic` (`Mercurian`, `Venusian` and `Martian`) and `Synodic Stage`, a node for each of `Mercury`, `Venus` and `Mars` holding that planet's own stages (`Widening`, `Closing` and so on, one tag a planet, so planets share stage names)                                         |
+| `Daily`       | The `Solar` and `Lunar` cycles of a day, each with its `Rise`, `Set`, `Zenith` and `Nadir` (and the Moon's `Moon Up` and `Moon Down` spans), its `Twilight` events and spans, and its `Daylight` and `Night` (under `Solar`)                                                                                                  |
+| `Yearly`      | The turning points of the Sun's year (`Quarters`, holding the solstices and equinoxes, the `Eighths`, hexadecans, `Helios`, holding the apsides and their spans, and the sixteen `Interval`s) and its `Season`                                                                                                                |
+| `Eclipse`     | `Solar` and `Lunar` by type (`Total`, `Partial`, `Annular`), with their `Frame` (`Geocentric` or `Topocentric`) and `Phase`                                                                                                                                                                                                   |
+| `Temporality` | `Perfective`, an instant in time, or `Progressive`, progressing over a duration of time, holding `Minutes`, `Hours`, `Days`, `Weeks`, `Months`, `Years`, `Decades` and `Centuries`: the largest unit a span reaches (1 minute, 60 minutes, 24 hours, 7 days, 30 days, 365 days, 3,650 days, 36,500 days), none for an instant |
 
 Mars is full at opposition rather than at a superior conjunction, so its full
 and opposition events take an `Opposition` synodic stage of their own; a phase
@@ -396,7 +396,7 @@ statement. The entities, the one migration, and the read model come from the
 `nx run caelundas-db:migration:run` or let the first run apply it when it starts
 (`migration:generate` creates the next one). Every run ends by refreshing the read model
 (`calendar_event_tag_sets`, then the `filters` and `calendar_event_facts` the
-API queries) with `CaelundasDatabaseService.refreshMetrics`, in the
+API queries) with `CaelundasDatabaseService.refreshViews` and `FactsService.refresh`, in the
 same transaction that wrote the events, so a failed refresh stores nothing and
 there is no separate build step.
 
@@ -426,11 +426,11 @@ Markdown file, with a table of the expressions in infix form. Run it through
 writes
 [`caelundas-db`'s `metric-expressions.md`](../caelundas-db/documentation/metric-expressions.md).
 
-## Night sky
+## Skyfield
 
-The `night-sky` command fills the tables the night sky behind `caelundas-web`
+The `skyfield` command fills the tables the skyfield behind `caelundas-web`
 is drawn from, `stars`, `constellations` and `constellation_edges`, in the same
-database. `caelundas-api` reads them once at startup, so run the command before
+database, which the API reads. `caelundas-api` reads them once at startup, so run the command before
 starting the API, or restart the API after it. Without it the sky has no stars,
 replacing what an earlier run wrote, in one transaction. It reads three files downloaded beforehand, never
 committed:
@@ -439,7 +439,7 @@ committed:
 curl -LO https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv
 curl -LO https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json
 curl -LO https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json
-nx run caelundas-cli:start:night-sky --stars hygdata_v41.csv \
+nx run caelundas-cli:start:skyfield --stars hygdata_v41.csv \
   --constellations constellations.json --lines constellations.lines.json
 ```
 
@@ -487,7 +487,7 @@ src/
     │                        #   twilights/, daily-cycles/, annual-solar-cycle/, monthly-lunar-cycle/
     ├── aspects/             # Aspect detection; child modules per aspect family, plus stellium/
     ├── progressive/         # Spans derived from those moments
-    ├── night-sky/           # Stars and constellation figures for the web's night sky
+    ├── skyfield/            # Stars and constellation figures for the web's skyfield
     ├── calendar-events/     # Upserting stored calendar events
     ├── tags/                # Resolving raw tag strings to nodes of the tag tree
     └── calendar/            # Building the instant events detectors report

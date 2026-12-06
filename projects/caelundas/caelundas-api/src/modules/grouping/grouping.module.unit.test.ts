@@ -1,0 +1,20 @@
+import { describe, it } from "vitest";
+
+import {
+  expectModuleExports,
+  expectModuleProvides,
+} from "@codebase/testing/nestjs";
+
+import { GroupingModule } from "./grouping.module";
+import { GroupingService } from "./grouping.service";
+import { GroupableService } from "./modules/groupable/groupable.service";
+
+describe(GroupingModule, () => {
+  it("provides its services", () => {
+    expectModuleProvides(GroupingModule, GroupingService, GroupableService);
+  });
+
+  it("exports its services", () => {
+    expectModuleExports(GroupingModule, GroupingService, GroupableService);
+  });
+});

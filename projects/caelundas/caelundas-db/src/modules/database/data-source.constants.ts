@@ -5,23 +5,29 @@ import path from "node:path";
 import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
-import { CalendarEventTag } from "./modules/calendar-events/calendar-event-tag.entity";
-import { CalendarEvent } from "./modules/calendar-events/calendar-event.entity";
-import { Measure } from "./modules/metric-catalog/measure.entity";
-import { MetricExpression } from "./modules/metric-catalog/metric-expression.entity";
-import { Metric } from "./modules/metric-catalog/metric.entity";
-import { CalendarEventFact } from "./modules/metrics/calendar-event-fact.entity";
-import { CalendarEventTagSet } from "./modules/metrics/calendar-event-tag-set.entity";
-import { DimensionEdge } from "./modules/metrics/dimension-edge.entity";
-import { Dimension } from "./modules/metrics/dimension.entity";
-import { Filter } from "./modules/metrics/filter.entity";
-import { GroupDimension } from "./modules/metrics/group-dimension.entity";
-import { Group } from "./modules/metrics/group.entity";
-import { ConstellationEdge } from "./modules/night-sky/constellation-edge.entity";
-import { Constellation } from "./modules/night-sky/constellation.entity";
-import { Star } from "./modules/night-sky/star.entity";
-import { TagTree } from "./modules/tags/tag-tree.entity";
-import { Tag } from "./modules/tags/tag.entity";
+import {
+  CalendarEvent,
+  CalendarEventTag,
+} from "./modules/calendar-events/calendar-events.entities";
+import {
+  Dimension,
+  Filter,
+  Group,
+  GroupDimension,
+  Tag,
+  TagTree,
+} from "./modules/facets/facets.entities";
+import {
+  CalendarEventFact,
+  CalendarEventTagSet,
+} from "./modules/facts/facts.entities";
+import { Measure } from "./modules/measures/measures.entities";
+import { Metric, MetricExpression } from "./modules/metrics/metrics.entities";
+import {
+  Constellation,
+  ConstellationEdge,
+  Star,
+} from "./modules/skyfield/skyfield.entities";
 
 // 🔐 Private Constants
 
@@ -34,7 +40,6 @@ export const DATABASE_ENTITIES = [
   CalendarEventTag,
   CalendarEventTagSet,
   Dimension,
-  DimensionEdge,
   Filter,
   Group,
   GroupDimension,
@@ -53,6 +58,14 @@ export const DATABASE_ENTITIES = [
 export const CAELUNDAS_DATABASE_MIGRATIONS = [
   path.join(import.meta.dirname, "../../../migrations/*-migration.{js,ts}"),
 ] as const;
+
+/** The graph entities, whose repositories also walk their graph. */
+export const GRAPH_ENTITIES = [Dimension, Tag] as const;
+
+/** Every other entity, given the plain TypeORM repository. */
+export const PLAIN_ENTITIES = DATABASE_ENTITIES.filter(
+  (entity) => !new Set<unknown>(GRAPH_ENTITIES).has(entity),
+);
 
 // Run from this folder; reads only `CAELUNDAS_POSTGRES_*` and never syncs.
 /** TypeORM CLI data source. */

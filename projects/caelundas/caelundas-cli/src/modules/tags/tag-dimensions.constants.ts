@@ -253,7 +253,6 @@ export const DURATION_UNITS: readonly (readonly [
   ["Days", MINUTES_PER_DAY],
   ["Weeks", 7 * MINUTES_PER_DAY],
   ["Months", 30 * MINUTES_PER_DAY],
-  ["Quarters", 91 * MINUTES_PER_DAY],
   ["Years", MINUTES_PER_YEAR],
   ["Decades", 10 * MINUTES_PER_YEAR],
   ["Centuries", 100 * MINUTES_PER_YEAR],

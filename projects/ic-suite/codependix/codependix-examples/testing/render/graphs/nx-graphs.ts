@@ -34,13 +34,10 @@ interface ExampleProject {
   readonly tags?: string[];
 }
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Root the example workspaces' project roots are resolved against. */
 const WORKSPACE_ROOT = "/atlas";
-
-/** The project every Neighborhood example is centered on. */
-export const SUBJECT_PROJECT_NAME = "atlas-service";
 
 /** The example projects; `readProjects` drops the root, which diagrams omit. */
 const ATLAS_PROJECTS: ExampleProject[] = [
@@ -49,15 +46,6 @@ const ATLAS_PROJECTS: ExampleProject[] = [
   { name: "atlas-service", root: "packages/atlas-service" },
   { name: "atlas-workspace", root: "." },
 ];
-
-/** A three-deep chain: application depends on service depends on core. */
-export const ATLAS_CHAIN: ExampleWorkspace = {
-  dependencies: [
-    { source: "atlas-application", target: "atlas-service", type: "static" },
-    { source: "atlas-service", target: "atlas-core", type: "static" },
-  ],
-  projects: ATLAS_PROJECTS,
-};
 
 /** The same chain, with the application's edge inferred from configuration. */
 const ATLAS_INFERRED: ExampleWorkspace = {
@@ -97,9 +85,7 @@ const ATLAS_EXTERNAL: ExampleWorkspace = {
 
 /** A workspace whose subject project touches nothing at all. */
 const ATLAS_UNCONNECTED: ExampleWorkspace = {
-  dependencies: [
-    { source: "atlas-application", target: "atlas-core", type: "static" },
-  ],
+  dependencies: [{ source: "atlas-application", target: "atlas-core", type: "static" }],
   projects: ATLAS_PROJECTS,
 };
 
@@ -107,6 +93,20 @@ const ATLAS_UNCONNECTED: ExampleWorkspace = {
 const ATLAS_CHAIN_AFTER_DRIFT: ExampleWorkspace = {
   dependencies: [
     { source: "atlas-application", target: "atlas-core", type: "static" },
+    { source: "atlas-application", target: "atlas-service", type: "static" },
+    { source: "atlas-service", target: "atlas-core", type: "static" },
+  ],
+  projects: ATLAS_PROJECTS,
+};
+
+// 🔑 Public Constants
+
+/** The project every Neighborhood example is centered on. */
+export const SUBJECT_PROJECT_NAME = "atlas-service";
+
+/** A three-deep chain: application depends on service depends on core. */
+export const ATLAS_CHAIN: ExampleWorkspace = {
+  dependencies: [
     { source: "atlas-application", target: "atlas-service", type: "static" },
     { source: "atlas-service", target: "atlas-core", type: "static" },
   ],
@@ -135,10 +135,7 @@ export function buildProjectGraph(workspace: ExampleWorkspace): NxProjectGraph {
   const dependencies: NxProjectGraph["dependencies"] = {};
 
   for (const dependency of workspace.dependencies) {
-    dependencies[dependency.source] = [
-      ...(dependencies[dependency.source] ?? []),
-      dependency,
-    ];
+    dependencies[dependency.source] = [...(dependencies[dependency.source] ?? []), dependency];
   }
 
   return {
@@ -160,9 +157,7 @@ export function buildProjectGraph(workspace: ExampleWorkspace): NxProjectGraph {
 }
 
 /** Builds an example workspace's whole-repository Workspace Graph. */
-export function buildWorkspaceGraph(
-  workspace: ExampleWorkspace,
-): WorkspaceGraph {
+export function buildWorkspaceGraph(workspace: ExampleWorkspace): WorkspaceGraph {
   return workspaceGraphService.buildWorkspaceGraph(
     buildProjectGraph(workspace),
     readProjects(workspace),
@@ -171,17 +166,11 @@ export function buildWorkspaceGraph(
 
 /** Lists the projects an example workspace's graph reports, root excluded. */
 export function readProjects(workspace: ExampleWorkspace): NxProject[] {
-  return neighborhoodService.readProjects(
-    buildProjectGraph(workspace),
-    WORKSPACE_ROOT,
-  );
+  return neighborhoodService.readProjects(buildProjectGraph(workspace), WORKSPACE_ROOT);
 }
 
 /** Renders one project's Neighborhood from an example workspace. */
-export function renderNeighborhood(
-  workspace: ExampleWorkspace,
-  projectName: string,
-): string {
+export function renderNeighborhood(workspace: ExampleWorkspace, projectName: string): string {
   const neighborhood = buildNeighborhood(workspace, projectName);
 
   /* v8 ignore next -- every example names a project its own graph holds */

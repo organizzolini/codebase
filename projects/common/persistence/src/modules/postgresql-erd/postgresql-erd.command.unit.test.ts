@@ -49,7 +49,7 @@ describe(PostgresqlErdCommand, () => {
         argv: [
           "postgresql-erd",
           "--entities",
-          "testing/fixtures/postgresql-erd/missing.entity.ts",
+          "testing/fixtures/postgresql-erd/missing.entities.ts",
         ],
       });
 

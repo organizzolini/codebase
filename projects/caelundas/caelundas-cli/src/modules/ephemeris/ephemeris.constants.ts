@@ -12,7 +12,6 @@ import {
   EPHEMERIS_FIRST_YEAR,
   EPHEMERIS_LAST_YEAR,
 } from "./modules/ephemeris-download/ephemeris-download.constants";
-import { resolveEphemerisDirectory } from "./modules/ephemeris-download/ephemeris-download.utilities";
 
 import type { Asteroid, Node, Planet } from "../caelundas/caelundas.types";
 import type {
@@ -132,6 +131,6 @@ export class EphemerisUnavailableError extends Error {
  * Points the Swiss Ephemeris at its data files at startup. It only sets the
  * path; `EphemerisService.verifyFiles` checks the files exist.
  */
-export function initializeSwissEphemeris(): void {
-  set_ephe_path(resolveEphemerisDirectory());
+export function initializeSwissEphemeris(directory: string): void {
+  set_ephe_path(directory);
 }

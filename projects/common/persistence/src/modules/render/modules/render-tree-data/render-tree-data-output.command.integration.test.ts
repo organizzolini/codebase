@@ -34,7 +34,7 @@ const renderer = new RenderMermaidService(
 /** The adjacency-list entity, which reads the `list_tags` table. */
 const LIST_GLOB = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/trees/list-tag.entity.ts",
+  "../../../../../testing/fixtures/trees/list-tag.entities.ts",
 );
 
 /** The fixture tree's diagram, without its final newline. */

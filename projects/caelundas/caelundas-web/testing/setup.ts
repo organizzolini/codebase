@@ -7,13 +7,14 @@ import {
   stopGraphqlMockServer,
 } from "@codebase/interface/testing";
 
-import { CATALOG_CACHE } from "../src/components/calendar-display/calendar-metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
 import {
   CONSTANTS_CACHE,
-  EVENTS_CACHE,
   FACETS_CACHE,
-} from "../src/components/calendar-display/events-calendar/components/calendar-loader/calendar-loader.constants";
-import { METRICS_CACHE } from "../src/hooks/metrics/use-metric-layout/hooks/use-event-metrics/use-event-metrics.constants";
+  GROUPS_CACHE,
+  PAGES_CACHE,
+} from "../src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
+import { CATALOG_CACHE } from "../src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
+import { METRICS_CACHE } from "../src/hooks/use-metric-layout/hooks/use-metrics/use-metrics.constants";
 
 import { installViewport } from "./viewport";
 
@@ -63,8 +64,9 @@ afterEach(() => {
   // The constants files, not the loader's utilities, which would load the
   // whole filter and grouping model into every test file's setup.
   CONSTANTS_CACHE.clear();
-  EVENTS_CACHE.clear();
   FACETS_CACHE.clear();
+  GROUPS_CACHE.clear();
+  PAGES_CACHE.clear();
   METRICS_CACHE.clear();
   CATALOG_CACHE.clear();
   resetGraphqlMockServer();

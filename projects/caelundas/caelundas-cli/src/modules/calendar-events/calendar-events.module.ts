@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
 
+import { FactsModule } from "../facts/facts.module";
 import { TagsModule } from "../tags/tags.module";
 
 import { CalendarEventsService } from "./calendar-events.service";
@@ -13,7 +14,7 @@ import { CalendarEventsService } from "./calendar-events.service";
 @Module({
   controllers: [],
   exports: [CalendarEventsService],
-  imports: [CaelundasDatabaseModule, TagsModule],
+  imports: [CaelundasDatabaseModule, FactsModule, TagsModule],
   providers: [CalendarEventsService],
 })
 export class CalendarEventsModule {}

@@ -1,34 +1,34 @@
 import { Injectable } from "@nestjs/common";
 
-import { Element } from "../element/modules/elemental/modules/element/element.entity";
-import { Metal } from "../element/modules/material/modules/metal/metal.entity";
+import { Element } from "../element/modules/elemental/modules/element/element.entities";
+import { Metal } from "../element/modules/material/modules/metal/metal.entities";
 import { SubjectService } from "../subject/subject.service";
 import { linkedRow, requireRow } from "../subject/subject.utilities";
 
 import { ASPECT_CLASS_SEEDS } from "./astrology.constants";
 import { ASTROLOGY_ASTEROID_SEEDS } from "./modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.constants";
-import { AstrologyAsteroid } from "./modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entity";
+import { AstrologyAsteroid } from "./modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entities";
 import { ASTROLOGY_NODE_SEEDS } from "./modules/celestial-body/modules/astrology-node/astrology-node.constants";
-import { AstrologyNode } from "./modules/celestial-body/modules/astrology-node/astrology-node.entity";
+import { AstrologyNode } from "./modules/celestial-body/modules/astrology-node/astrology-node.entities";
 import { ASTROLOGY_PLANET_SEEDS } from "./modules/celestial-body/modules/astrology-planet/astrology-planet.constants";
-import { AstrologyPlanet } from "./modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
+import { AstrologyPlanet } from "./modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
 import { WEEKDAY_SEEDS } from "./modules/celestial-body/modules/weekday/weekday.constants";
-import { Weekday } from "./modules/celestial-body/modules/weekday/weekday.entity";
-import { AspectClass } from "./modules/chart/modules/aspect-class/aspect-class.entity";
+import { Weekday } from "./modules/celestial-body/modules/weekday/weekday.entities";
+import { AspectClass } from "./modules/chart/modules/aspect-class/aspect-class.entities";
 import { ASTROLOGY_ASPECT_SEEDS } from "./modules/chart/modules/astrology-aspect/astrology-aspect.constants";
-import { AstrologyAspect } from "./modules/chart/modules/astrology-aspect/astrology-aspect.entity";
+import { AstrologyAspect } from "./modules/chart/modules/astrology-aspect/astrology-aspect.entities";
 import { ASTROLOGY_HOUSE_SEEDS } from "./modules/chart/modules/astrology-house/astrology-house.constants";
-import { AstrologyHouse } from "./modules/chart/modules/astrology-house/astrology-house.entity";
+import { AstrologyHouse } from "./modules/chart/modules/astrology-house/astrology-house.entities";
 import { ASTROLOGY_DECAN_SEEDS } from "./modules/zodiac/modules/astrology-decan/astrology-decan.constants";
-import { AstrologyDecan } from "./modules/zodiac/modules/astrology-decan/astrology-decan.entity";
+import { AstrologyDecan } from "./modules/zodiac/modules/astrology-decan/astrology-decan.entities";
 import { ASTROLOGY_SIGN_DECAN_SEEDS } from "./modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.constants";
-import { AstrologySignDecan } from "./modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entity";
+import { AstrologySignDecan } from "./modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entities";
 import { ASTROLOGY_SIGN_SEEDS } from "./modules/zodiac/modules/astrology-sign/astrology-sign.constants";
-import { AstrologySign } from "./modules/zodiac/modules/astrology-sign/astrology-sign.entity";
+import { AstrologySign } from "./modules/zodiac/modules/astrology-sign/astrology-sign.entities";
 import { MODALITY_SEEDS } from "./modules/zodiac/modules/modality/modality.constants";
-import { Modality } from "./modules/zodiac/modules/modality/modality.entity";
+import { Modality } from "./modules/zodiac/modules/modality/modality.entities";
 import { POLARITY_SEEDS } from "./modules/zodiac/modules/polarity/polarity.constants";
-import { Polarity } from "./modules/zodiac/modules/polarity/polarity.entity";
+import { Polarity } from "./modules/zodiac/modules/polarity/polarity.entities";
 
 import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";

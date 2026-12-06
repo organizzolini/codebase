@@ -68,6 +68,7 @@ describe(ProgressiveService, () => {
     providers: [
       { provide: AnnualSolarCycleService, useValue: annualSolarCycleMock },
       { provide: AspectsService, useValue: aspectsMock },
+      BoundarySearchService,
       { provide: DailyCyclesService, useValue: dailyCyclesMock },
       { provide: EclipsesService, useValue: eclipsesMock },
       { provide: IngressesService, useValue: ingressesMock },

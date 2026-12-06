@@ -7,7 +7,7 @@ import type {
   SubjectReference,
   SubjectType,
 } from "./modules/subject/subject-type.types";
-import type { Subject } from "./modules/subject/subject.entity";
+import type { Subject } from "./modules/subject/subject.entities";
 import type { DataSource } from "typeorm";
 
 // 🌎 Public Functions

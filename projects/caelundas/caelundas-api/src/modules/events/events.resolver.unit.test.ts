@@ -2,60 +2,120 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createEventRecord } from "../../../testing/event-record";
+import { createTagIndex } from "../../../testing/tag-index";
+import { FilteringService } from "../filtering/filtering.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
+import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
+import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
+import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
+import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
+import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
+import { GroupingService } from "../grouping/grouping.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
+import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
+import { PagingService } from "../paging/paging.service";
+import { SelectingService } from "../selecting/selecting.service";
+import { SortingService } from "../sorting/sorting.service";
+import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
+import { TagsService } from "../tags/tags.service";
+
 import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
-import { EventFilterService } from "./modules/filtering/event-filter.service";
-import { EventFilterCalendarFieldsService } from "./modules/filtering/modules/query-building/event-filter-calendar-fields.service";
-import { EventFilterParametersService } from "./modules/filtering/modules/query-building/event-filter-parameters.service";
-import { EventFilterCombinator } from "./modules/filtering/modules/rules/event-filter-combinator.entities";
-import { EventFilterNumbersService } from "./modules/filtering/modules/values/event-filter-numbers.service";
-import { EventFilterValuesService } from "./modules/filtering/modules/values/event-filter-values.service";
-import { MAXIMUM_GROUP_LEVELS } from "./modules/grouping/event-grouping.constants";
-import { EventGroupingService } from "./modules/grouping/event-grouping.service";
-import { TagFlagsService } from "./modules/tag-flags/tag-flags.service";
-import { CalendarWindow } from "./modules/windows/calendar-window.entities";
 
+import type { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
+import type { GroupNode } from "../grouping/grouping.types";
+import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+import type { TagIndex } from "../tags/tags.types";
 import type { EventsDatasetEntity } from "./events.entities";
-import type { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
-import type { EventFacetEntity } from "./modules/facets/event-facet.entities";
-import type { ResolvedPreset } from "./modules/presets/presets.types";
+import type { EventRecord } from "./events.types";
 
-const sanitize = vi.fn<(inputs: unknown) => Promise<unknown>>(
-  async (inputs) => {
-    await Promise.resolve();
-
-    return inputs;
-  },
+const sanitizeFilter = vi.fn<(filter: unknown, index: unknown) => unknown>(
+  (filter) => filter,
+);
+const sanitizeGrouping = vi.fn<
+  (index: unknown, levels: unknown, colorBy: unknown) => unknown
+>((_index, levels, colorBy) => ({ colorBy, levels }));
+const sanitizeSort = vi.fn<(levels: unknown, index: unknown) => unknown[]>(
+  () => [],
+);
+const selection = { columns: ["name"], tagPaths: null };
+const sanitizeSelection = vi.fn<(select: unknown, index: unknown) => unknown>(
+  () => selection,
+);
+const applySelection = vi.fn<(events: unknown, chosen: unknown) => unknown>(
+  (events) => events,
 );
 const describeDataset = vi.fn<() => Promise<EventsDatasetEntity | null>>();
-const findPresets = vi.fn<() => Promise<ResolvedPreset[]>>();
 const findFacets =
   vi.fn<(...parameters: unknown[]) => Promise<EventFacetEntity[]>>();
-const findWindows = vi.fn<(...parameters: unknown[]) => unknown>();
+const findGroups =
+  vi.fn<(...parameters: unknown[]) => Promise<EventGroupNodeEntity[]>>();
+const orderEvents = vi.fn<(...parameters: unknown[]) => EventRecord[]>();
 const findEvents =
-  vi.fn<(...parameters: unknown[]) => Promise<CalendarEventEntity[]>>();
+  vi.fn<(...parameters: unknown[]) => Promise<EventRecord[]>>();
+const orderGroups = vi.fn<(...parameters: unknown[]) => GroupNode[]>();
+
+const DATES: [string, string] = ["2026-03-01", "2026-03-02"];
+const DATE_FILTER = {
+  combinator: EventFilterCombinator.AND,
+  rules: [{ operator: "between", path: ["date"], values: DATES }],
+};
+const PARSED_DATE_FILTER = {
+  combinator: "and",
+  groups: [],
+  rules: [
+    { negated: false, operator: "between", path: ["date"], values: DATES },
+  ],
+};
+const RANGE = { dates: DATES };
 
 describe(EventsResolver, () => {
   let resolver: EventsResolver;
+  let index: TagIndex;
 
   beforeAll(async () => {
+    index = await createTagIndex([]);
     ({ instance: resolver } = await buildTestingModule(EventsResolver, {
       providers: [
         EventFilterCalendarFieldsService,
         EventFilterNumbersService,
-        EventFilterParametersService,
-        EventFilterService,
+        FilteringService,
         EventFilterValuesService,
-        EventGroupingService,
-        { provide: TagFlagsService, useValue: { sanitize } },
+        GroupingLabelsService,
+        GroupingTreeService,
+        NaturalOrderService,
+        GroupingService,
+        PagingService,
+        { provide: SortingService, useValue: { sanitize: sanitizeSort } },
+        {
+          provide: SelectingService,
+          useValue: { apply: applySelection, sanitize: sanitizeSelection },
+        },
+        {
+          provide: FilterableService,
+          useValue: { sanitize: sanitizeFilter },
+        },
+        {
+          provide: GroupableService,
+          useValue: { sanitize: sanitizeGrouping },
+        },
+        {
+          provide: TagsService,
+          useValue: {
+            index: vi.fn<() => Promise<TagIndex>>().mockResolvedValue(index),
+          },
+        },
         {
           provide: EventsService,
           useValue: {
             describeDataset,
             findEvents,
             findFacets,
-            findPresets,
-            findWindows,
+            findGroups,
+            orderEvents,
+            orderGroups,
           },
         },
       ],
@@ -63,16 +123,19 @@ describe(EventsResolver, () => {
   });
 
   it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
     const { instance } = await buildTestingModule(EventsResolver, {
       providers: [
-        EventFilterCalendarFieldsService,
-        EventFilterNumbersService,
-        EventFilterParametersService,
-        EventFilterService,
-        EventFilterValuesService,
-        EventGroupingService,
-        { provide: TagFlagsService, useValue: { sanitize } },
         { provide: EventsService, useValue: {} },
+        { provide: FilterableService, useValue: {} },
+        { provide: FilteringService, useValue: {} },
+        { provide: GroupableService, useValue: {} },
+        { provide: GroupingService, useValue: {} },
+        { provide: PagingService, useValue: {} },
+        { provide: SelectingService, useValue: {} },
+        { provide: SortingService, useValue: {} },
+        { provide: TagsService, useValue: {} },
       ],
     });
 
@@ -94,64 +157,99 @@ describe(EventsResolver, () => {
     await expect(resolver.dataset()).resolves.toBe(dataset);
   });
 
-  it("answers the events query with the events in the period", async () => {
+  it("answers the events query with the events of the date filter", async () => {
     expect.hasAssertions();
 
     findEvents.mockResolvedValueOnce([]);
 
     await expect(
-      resolver.events({
-        end: new Date("2026-03-02T00:00:00Z"),
-        start: new Date("2026-03-01T00:00:00Z"),
-      }),
+      resolver.events({ filter: DATE_FILTER }),
     ).resolves.toStrictEqual([]);
-    expect(findEvents).toHaveBeenCalledWith(
-      {
-        end: new Date("2026-03-02T00:00:00Z"),
-        start: new Date("2026-03-01T00:00:00Z"),
+    expect(findEvents).toHaveBeenCalledWith(RANGE, PARSED_DATE_FILTER, {
+      grouping: [],
+      index,
+    });
+  });
+
+  it("asks for a date rule on the queries that list events", async () => {
+    expect.hasAssertions();
+
+    await expect(resolver.events({})).rejects.toThrow(/date filter/u);
+    await expect(resolver.eventGroups({})).rejects.toThrow(/date filter/u);
+    await expect(resolver.eventPage({})).rejects.toThrow(/date filter/u);
+  });
+
+  it("reads the range from the date rule of the filter", async () => {
+    expect.hasAssertions();
+
+    findEvents.mockResolvedValue([]);
+
+    await resolver.events({
+      filter: {
+        combinator: EventFilterCombinator.AND,
+        rules: [
+          {
+            operator: "between",
+            path: ["date"],
+            values: ["2026-03-01", "2026-03-09"],
+          },
+        ],
       },
-      null,
-      { grouping: [] },
-    );
+    });
+
+    expect(findEvents.mock.lastCall?.[0]).toStrictEqual({
+      dates: ["2026-03-01", "2026-03-09"],
+    });
   });
 
   it("validates the filter the events and facets queries take before the service sees it", async () => {
     expect.hasAssertions();
 
-    const period = {
-      end: new Date("2026-03-02T00:00:00Z"),
-      start: new Date("2026-03-01T00:00:00Z"),
-    };
     const filter = {
       combinator: EventFilterCombinator.OR,
       rules: [{ operator: "contains", path: ["text"], values: ["mars"] }],
     };
+    const dated = {
+      combinator: EventFilterCombinator.AND,
+      groups: [filter],
+      rules: [...DATE_FILTER.rules],
+    };
     const parsed = {
-      combinator: "or",
-      groups: [],
-      rules: [
+      combinator: "and",
+      groups: [
         {
-          negated: false,
-          operator: "contains",
-          path: ["text"],
-          values: ["mars"],
+          combinator: "or",
+          groups: [],
+          rules: [
+            {
+              negated: false,
+              operator: "contains",
+              path: ["text"],
+              values: ["mars"],
+            },
+          ],
         },
       ],
+      rules: PARSED_DATE_FILTER.rules,
     };
 
     findEvents.mockResolvedValue([]);
     findFacets.mockResolvedValue([]);
 
-    await resolver.events(period, filter);
-    await resolver.facets(period, filter);
+    await resolver.events({ filter: dated });
+    await resolver.facets(dated);
 
-    expect(findEvents).toHaveBeenLastCalledWith(period, parsed, {
+    expect(findEvents).toHaveBeenLastCalledWith(RANGE, parsed, {
       grouping: [],
+      index,
     });
-    expect(findFacets).toHaveBeenLastCalledWith(period, parsed);
+    expect(findFacets).toHaveBeenLastCalledWith(RANGE, parsed, index);
     await expect(
-      resolver.events(period, {
-        combinator: "xor" as EventFilterCombinator,
+      resolver.events({
+        filter: {
+          combinator: "xor" as EventFilterCombinator,
+          rules: DATE_FILTER.rules,
+        },
       }),
     ).rejects.toThrow(/combinator/u);
   });
@@ -159,93 +257,261 @@ describe(EventsResolver, () => {
   it("validates the grouping the events query takes and puts the color level last", async () => {
     expect.hasAssertions();
 
-    const period = {
-      end: new Date("2026-03-02T00:00:00Z"),
-      start: new Date("2026-03-01T00:00:00Z"),
-    };
-
     findEvents.mockResolvedValue([]);
 
-    await resolver.events(period, null, {
-      colorBy: { field: "hour" },
-      levels: [{ field: "year" }, { depth: 2, field: "tag:root", tags: ["a"] }],
+    await resolver.events({
+      filter: DATE_FILTER,
+      grouping: {
+        colorBy: { field: "hour" },
+        levels: [
+          { field: "year" },
+          { depth: 2, field: "tag:root", tags: ["a"] },
+        ],
+      },
     });
 
-    expect(findEvents).toHaveBeenLastCalledWith(period, null, {
+    expect(findEvents).toHaveBeenLastCalledWith(RANGE, PARSED_DATE_FILTER, {
       grouping: [
         { field: "year", tags: [] },
         { depth: 2, field: "tag:root", tags: ["a"] },
         { field: "hour", tags: [] },
       ],
+      index,
     });
     await expect(
-      resolver.events(period, null, {
-        levels: Array.from({ length: MAXIMUM_GROUP_LEVELS + 1 }, () => ({
-          field: "year",
-        })),
+      resolver.events({
+        filter: DATE_FILTER,
+        grouping: {
+          levels: Array.from({ length: MAXIMUM_GROUP_LEVELS + 1 }, () => ({
+            field: "year",
+          })),
+        },
       }),
     ).rejects.toThrow(/too_big/u);
   });
 
-  it("answers the windows query with the service's windows", () => {
+  it("answers the facets query over the date filter, or over everything without one", async () => {
     expect.hasAssertions();
-
-    const windows = { columnMinutes: null, read: {}, visible: {} };
-
-    findWindows.mockReturnValueOnce(windows);
-
-    expect(
-      resolver.windows({
-        anchor: "2026-10-22T12:00:00.000Z",
-        window: CalendarWindow.WEEK,
-      }),
-    ).toBe(windows);
-    expect(findWindows).toHaveBeenCalledWith({
-      anchor: "2026-10-22T12:00:00.000Z",
-      window: "week",
-    });
-  });
-
-  it("answers the facets query over the period, or over everything without one", async () => {
-    expect.hasAssertions();
-
-    const period = {
-      end: new Date("2026-03-02T00:00:00Z"),
-      start: new Date("2026-03-01T00:00:00Z"),
-    };
 
     findFacets.mockResolvedValue([]);
 
-    await expect(resolver.facets(period)).resolves.toStrictEqual([]);
-    expect(findFacets).toHaveBeenLastCalledWith(period, null);
+    await expect(resolver.facets(DATE_FILTER)).resolves.toStrictEqual([]);
+    expect(findFacets).toHaveBeenLastCalledWith(
+      RANGE,
+      PARSED_DATE_FILTER,
+      index,
+    );
 
     await resolver.facets();
 
-    expect(findFacets).toHaveBeenLastCalledWith(undefined, null);
+    expect(findFacets).toHaveBeenLastCalledWith({ dates: null }, null, index);
   });
 
-  it("serves the presets the service resolved", async () => {
+  it("orders the events by the sort, and leaves them as read without one", async () => {
     expect.hasAssertions();
 
-    const preset: ResolvedPreset = {
-      description: "Everything notable",
-      filter: { combinator: EventFilterCombinator.AND, groups: [], rules: [] },
-      id: "highlights",
-      name: "Highlights",
-    };
-    const other = { ...preset, id: "major-aspects" };
+    const levels = [{ direction: "desc", key: "name" }];
+    const read = [createEventRecord({ id: "read" })];
+    const ordered = [createEventRecord({ id: "ordered" })];
 
-    findPresets.mockResolvedValue([other, preset]);
+    findEvents.mockResolvedValue(read);
+    orderEvents.mockReturnValue(ordered);
 
-    await expect(resolver.presets()).resolves.toStrictEqual([other, preset]);
-    await expect(resolver.defaultPreset()).resolves.toBe(preset);
+    await expect(resolver.events({ filter: DATE_FILTER })).resolves.toBe(read);
+
+    sanitizeSort.mockReturnValueOnce(levels);
+
+    await expect(
+      resolver.events({
+        filter: DATE_FILTER,
+        sort: [{ direction: "desc", key: "name" }],
+      }),
+    ).resolves.toBe(ordered);
+    expect(sanitizeSort).toHaveBeenLastCalledWith(
+      [{ direction: "desc", key: "name" }],
+      index,
+    );
+    expect(orderEvents).toHaveBeenLastCalledWith(read, levels, index);
   });
 
-  it("answers no default preset when the data cannot serve it", async () => {
+  it("answers the eventGroups query with the groups of the grouping, without the color level, in the sort's order", async () => {
     expect.hasAssertions();
 
-    findPresets.mockResolvedValue([]);
+    const levels = [{ direction: "asc", key: "count" }];
+    const groups = [{ id: "g" }] as EventGroupNodeEntity[];
 
-    await expect(resolver.defaultPreset()).resolves.toBeNull();
+    findGroups.mockResolvedValue(groups);
+    sanitizeSort.mockReturnValueOnce(levels);
+
+    await expect(
+      resolver.eventGroups({
+        filter: DATE_FILTER,
+        grouping: {
+          colorBy: { field: "hour" },
+          levels: [{ field: "year" }],
+        },
+        sort: [{ key: "count" }],
+      }),
+    ).resolves.toBe(groups);
+    expect(findGroups).toHaveBeenLastCalledWith(RANGE, PARSED_DATE_FILTER, {
+      grouping: [{ field: "year", tags: [] }],
+      index,
+      sort: levels,
+    });
+
+    await resolver.eventGroups({ filter: DATE_FILTER });
+
+    expect(findGroups).toHaveBeenLastCalledWith(RANGE, PARSED_DATE_FILTER, {
+      grouping: [],
+      index,
+      sort: [],
+    });
+  });
+
+  it("selects of each event what the select argument names, after the order", async () => {
+    expect.hasAssertions();
+
+    const read = [createEventRecord({ id: "read" })];
+    const selected = [createEventRecord({ id: "selected" })];
+
+    findEvents.mockResolvedValue(read);
+    applySelection.mockReturnValueOnce(selected);
+
+    await expect(
+      resolver.events({
+        filter: DATE_FILTER,
+        select: { columns: ["name"], tags: [] },
+      }),
+    ).resolves.toBe(selected);
+    expect(sanitizeSelection).toHaveBeenLastCalledWith(
+      { columns: ["name"], tags: [] },
+      index,
+    );
+    expect(applySelection).toHaveBeenLastCalledWith(read, selection);
+  });
+
+  it("never lets the selection change the groups: eventGroups reads the same with or without it", async () => {
+    expect.hasAssertions();
+
+    const grouping = { levels: [{ field: "year" }] };
+    const groups = [{ id: "g" }] as EventGroupNodeEntity[];
+
+    findGroups.mockResolvedValue(groups);
+    sanitizeSelection.mockClear();
+
+    await resolver.eventGroups({ filter: DATE_FILTER, grouping });
+
+    const without = findGroups.mock.lastCall;
+
+    await resolver.eventGroups({
+      filter: DATE_FILTER,
+      grouping,
+      select: { columns: ["name"], tags: [] },
+    });
+
+    expect(findGroups.mock.lastCall).toStrictEqual(without);
+    expect(sanitizeSelection).not.toHaveBeenCalled();
+  });
+
+  describe("eventPage", () => {
+    const toEvent = (id: string): EventRecord => createEventRecord({ id });
+    const toNode = (id: string, events: EventRecord[]): GroupNode => ({
+      children: [],
+      count: events.length,
+      events,
+      id,
+      key: id,
+      label: id,
+      rank: id,
+    });
+
+    it("pages the events one by one without a grouping, selecting after the page", async () => {
+      expect.hasAssertions();
+
+      findEvents.mockResolvedValueOnce(
+        ["a", "b", "c"].map((id) => toEvent(id)),
+      );
+      orderGroups.mockReturnValueOnce([]);
+      applySelection.mockClear();
+
+      const result = await resolver.eventPage({
+        filter: DATE_FILTER,
+        page: { number: 2, size: 2 },
+      });
+
+      expect(result).toStrictEqual({
+        events: [toEvent("c")],
+        groups: [],
+        page: { count: 2, number: 2, size: 2 },
+        total: 3,
+      });
+      expect(applySelection).toHaveBeenCalledWith([toEvent("c")], selection);
+    });
+
+    it("pages the groups of the sort's order and returns the events in them", async () => {
+      expect.hasAssertions();
+
+      const a = toEvent("a");
+      const b = toEvent("b");
+      const c = toEvent("c");
+      const levels = [{ direction: "desc", key: "name" }];
+
+      sanitizeSort.mockReturnValueOnce(levels);
+      findEvents.mockResolvedValueOnce([a, b, c]);
+      orderEvents.mockReturnValueOnce([c, b, a]);
+      orderGroups.mockReturnValueOnce([toNode("y", [c]), toNode("x", [a, b])]);
+
+      const result = await resolver.eventPage({
+        filter: DATE_FILTER,
+        grouping: { levels: [{ field: "year" }] },
+        page: { number: 1, size: 1 },
+        sort: levels,
+      });
+
+      expect(result.groups.map((group) => group.id)).toStrictEqual(["y"]);
+      expect(result.events).toStrictEqual([c]);
+      expect(result).toMatchObject({
+        page: { count: 2, number: 1, size: 1 },
+        total: 2,
+      });
+      expect(orderGroups).toHaveBeenLastCalledWith([c, b, a], levels, {
+        grouping: [{ field: "year", tags: [] }],
+        index,
+      });
+    });
+
+    it("counts the events of a grouped query when the page is flat, reading no group tree", async () => {
+      expect.hasAssertions();
+
+      orderGroups.mockClear();
+      findEvents.mockResolvedValueOnce(
+        ["a", "b", "c"].map((id) => toEvent(id)),
+      );
+
+      const result = await resolver.eventPage({
+        filter: DATE_FILTER,
+        grouping: { levels: [{ field: "year" }] },
+        page: { flat: true, number: 1, size: 2 },
+      });
+
+      expect(result.groups).toStrictEqual([]);
+      expect(result.events).toStrictEqual([toEvent("a"), toEvent("b")]);
+      expect(result).toMatchObject({ page: { count: 2 }, total: 3 });
+      expect(orderGroups).not.toHaveBeenCalled();
+    });
+
+    it("reads the first page of a hundred when no page is named", async () => {
+      expect.hasAssertions();
+
+      findEvents.mockResolvedValueOnce([]);
+      orderGroups.mockReturnValueOnce([]);
+
+      await expect(
+        resolver.eventPage({ filter: DATE_FILTER }),
+      ).resolves.toMatchObject({
+        page: { count: 1, number: 1, size: 100 },
+        total: 0,
+      });
+    });
   });
 });

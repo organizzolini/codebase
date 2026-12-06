@@ -1,15 +1,9 @@
 import { pathQueryService } from "./builders";
 import { fence } from "./document";
-import {
-  ATLAS_CHAIN,
-  buildProjectGraph,
-  readProjects,
-} from "./graphs/nx-graphs";
+import { ATLAS_CHAIN, buildProjectGraph, readProjects } from "./graphs/nx-graphs";
 
 import type { ExampleDocument, ExampleSection } from "./types";
 import type { GraphRunContext } from "@codependix/boundaries";
-
-// ♟️ Constants
 
 /** Builds the path-queries example document. */
 export async function buildPathQueriesDocuments(): Promise<ExampleDocument[]> {

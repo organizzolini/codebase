@@ -7,12 +7,7 @@ import { anchorsService } from "../builders";
 import { fence } from "../document";
 import { buildExampleAnchor } from "../paths";
 
-import {
-  createScratchProject,
-  deliver,
-  readReadme,
-  SAMPLE_DIAGRAM,
-} from "./export-delivery";
+import { createScratchProject, deliver, readReadme, SAMPLE_DIAGRAM } from "./export-delivery";
 
 import type { ExampleDocument, ExampleSection } from "../types";
 
@@ -38,7 +33,7 @@ interface AnchorPlacementCase {
   readonly subheading: string | undefined;
 }
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Anchor the Nx Neighborhood block in every anchor example carries. */
 const NX_ANCHOR = buildExampleAnchor("nx");
@@ -56,9 +51,7 @@ const NX_SUBHEADING = "Nx Neighborhood";
 const NESTJS_SUBHEADING = "NestJS Module Graph";
 
 /** A file that carries no `## 🕸️ Codependix` section at all. */
-const PLAIN_README = ["# Atlas Service", "", "An example project.", ""].join(
-  "\n",
-);
+const PLAIN_README = ["# Atlas Service", "", "An example project.", ""].join("\n");
 
 /** A file whose `## 🕸️ Codependix` heading a human wrote by hand. */
 const HAND_WRITTEN_SECTION_README = [
@@ -140,9 +133,7 @@ export function buildAnchorDocuments(): ExampleDocument[] {
 
 /** Describes a raised value, whether or not it was an `Error`. */
 export function describeError(error: unknown): string {
-  return error instanceof Error
-    ? `${error.name}: ${error.message}`
-    : String(error);
+  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 }
 
 /** Reports what `--check` says about a `README.md` that carries no anchor. */

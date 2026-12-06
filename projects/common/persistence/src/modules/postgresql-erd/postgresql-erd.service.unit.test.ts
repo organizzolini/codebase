@@ -14,8 +14,8 @@ describe(PostgresqlErdService, () => {
   it("reads exported entities, their columns, and many-to-one relations", async () => {
     const { instance } = await buildTestingModule(PostgresqlErdService);
     const model = await instance.readModel([
-      "testing/fixtures/postgresql-erd/department.entity.ts",
-      "testing/fixtures/postgresql-erd/employee.entity.ts",
+      "testing/fixtures/postgresql-erd/department.entities.ts",
+      "testing/fixtures/postgresql-erd/employee.entities.ts",
     ]);
 
     expect(model).toStrictEqual({
@@ -77,7 +77,7 @@ describe(PostgresqlErdService, () => {
   it("uses reflected property types when view columns omit explicit types", async () => {
     const { instance } = await buildTestingModule(PostgresqlErdService);
     const model = await instance.readModel([
-      "testing/fixtures/postgresql-erd/reflected-view.entity.ts",
+      "testing/fixtures/postgresql-erd/reflected-view.entities.ts",
     ]);
 
     expect(model).toStrictEqual({
@@ -121,7 +121,7 @@ describe(PostgresqlErdService, () => {
   it("adds a name-only relation target without following its relations", async () => {
     const { instance } = await buildTestingModule(PostgresqlErdService);
     const model = await instance.readModel([
-      "testing/fixtures/postgresql-erd/external-owner.entity.ts",
+      "testing/fixtures/postgresql-erd/external-owner.entities.ts",
     ]);
 
     expect(model.entities).toStrictEqual([
@@ -156,7 +156,7 @@ describe(PostgresqlErdService, () => {
   it("includes the edge, node, and graph entities a graph generates, though no file exports them", async () => {
     const { instance } = await buildTestingModule(PostgresqlErdService);
     const model = await instance.readModel([
-      "testing/fixtures/graphs/generated/network.entity.ts",
+      "testing/fixtures/graphs/generated/network.entities.ts",
     ]);
 
     expect(model.entities.map(({ name }) => name).toSorted()).toStrictEqual([
@@ -169,8 +169,8 @@ describe(PostgresqlErdService, () => {
   it("includes the closure table of a tree and the join table of a many-to-many, as TypeORM creates them", async () => {
     const { instance } = await buildTestingModule(PostgresqlErdService);
     const model = await instance.readModel([
-      "testing/fixtures/postgresql-erd/article.entity.ts",
-      "testing/fixtures/postgresql-erd/category.entity.ts",
+      "testing/fixtures/postgresql-erd/article.entities.ts",
+      "testing/fixtures/postgresql-erd/category.entities.ts",
     ]);
     const derived = model.entities.filter(
       (entity) => "kind" in entity && entity.kind !== undefined,
@@ -245,7 +245,7 @@ describe(PostgresqlErdService, () => {
   it("includes columns inherited from the Postgresql identifiable entity", async () => {
     const { instance } = await buildTestingModule(PostgresqlErdService);
     const model = await instance.readModel([
-      "testing/fixtures/postgresql-erd/employee.entity.ts",
+      "testing/fixtures/postgresql-erd/employee.entities.ts",
     ]);
     const employee = model.entities.find(({ name }) => name === "ErdEmployee");
 
@@ -273,10 +273,10 @@ describe(PostgresqlErdService, () => {
 
     await expect(
       instance.readModel([
-        "testing/fixtures/postgresql-erd/missing-*.entity.ts",
+        "testing/fixtures/postgresql-erd/missing-*.entities.ts",
       ]),
     ).rejects.toThrow(
-      'No files matched entity glob "testing/fixtures/postgresql-erd/missing-*.entity.ts".',
+      'No files matched entity glob "testing/fixtures/postgresql-erd/missing-*.entities.ts".',
     );
   });
 

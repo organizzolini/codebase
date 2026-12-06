@@ -1,3 +1,43 @@
+## 0.0.117 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-nestjs-modules to 0.0.115
+- Updated codependix-configuration to 0.0.117
+- Updated codependix-file-imports to 0.0.115
+- Updated codependix-nx-projects to 0.0.116
+- Updated codependix-core to 0.0.115
+
+## 0.0.116 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-nestjs-modules to 0.0.114
+- Updated codependix-configuration to 0.0.116
+- Updated codependix-file-imports to 0.0.114
+- Updated codependix-nx-projects to 0.0.115
+- Updated codependix-core to 0.0.114
+
+## 0.0.115 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-nestjs-modules to 0.0.113
+- Updated codependix-configuration to 0.0.115
+- Updated codependix-file-imports to 0.0.113
+- Updated codependix-nx-projects to 0.0.114
+- Updated codependix-core to 0.0.113
+
+## 0.0.114 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-nestjs-modules to 0.0.112
+- Updated codependix-configuration to 0.0.114
+- Updated codependix-file-imports to 0.0.112
+- Updated codependix-nx-projects to 0.0.113
+- Updated codependix-core to 0.0.112
+
 ## 0.0.113 (2026-12-04)
 
 ### 🧱 Updated Dependencies

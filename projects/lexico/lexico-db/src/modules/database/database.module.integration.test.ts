@@ -9,7 +9,7 @@ const MODULES_DIRECTORY = path.resolve(import.meta.dirname, "..");
 
 const WORKSPACE_ROOT = path.resolve(MODULES_DIRECTORY, "../../../../..");
 
-const ENTITY_FILES = globSync("**/*.entity.ts", {
+const ENTITY_FILES = globSync("**/*.entities.ts", {
   cwd: MODULES_DIRECTORY,
 }).toSorted();
 

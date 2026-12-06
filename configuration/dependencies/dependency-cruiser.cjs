@@ -12,7 +12,7 @@ module.exports = {
         // TypeORM bidirectional entity relations (ManyToMany, OneToMany) require
         // value imports of the related entity class for decorator callbacks.
         // These intra-package cycles are intentional and unavoidable.
-        pathNot: String.raw`\.entity\.ts$`,
+        pathNot: String.raw`\.entities\.ts$`,
       },
       name: "no-circular",
       severity: "error",

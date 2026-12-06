@@ -19,12 +19,12 @@ export type {
   MeanderShape,
   StoredCharacteristicValues,
 } from "./modules/database/database.types";
-export { AggregateMarker } from "./modules/database/modules/aggregate/aggregate-marker.entity";
-export { CharacteristicPairCount } from "./modules/database/modules/aggregate/characteristic-pair-count.entity";
-export { CharacteristicShapeCount } from "./modules/database/modules/aggregate/characteristic-shape-count.entity";
-export { CharacteristicValueCount } from "./modules/database/modules/aggregate/characteristic-value-count.entity";
+export { AggregateMarker } from "./modules/database/modules/aggregate/aggregate-marker.entities";
+export { CharacteristicPairCount } from "./modules/database/modules/aggregate/characteristic-pair-count.entities";
+export { CharacteristicShapeCount } from "./modules/database/modules/aggregate/characteristic-shape-count.entities";
+export { CharacteristicValueCount } from "./modules/database/modules/aggregate/characteristic-value-count.entities";
 export { MeanderawDatabaseAggregatesService } from "./modules/database/modules/aggregate/meanderaw-database-aggregates.service";
-export { ShapeCount } from "./modules/database/modules/aggregate/shape-count.entity";
-export { Characteristic } from "./modules/database/modules/characteristic/characteristic.entity";
-export { MeanderCharacteristic } from "./modules/database/modules/characteristic/meander-characteristic.entity";
-export { Meander } from "./modules/database/modules/meander/meander.entity";
+export { ShapeCount } from "./modules/database/modules/aggregate/shape-count.entities";
+export { Characteristic } from "./modules/database/modules/characteristic/characteristic.entities";
+export { MeanderCharacteristic } from "./modules/database/modules/characteristic/meander-characteristic.entities";
+export { Meander } from "./modules/database/modules/meander/meander.entities";

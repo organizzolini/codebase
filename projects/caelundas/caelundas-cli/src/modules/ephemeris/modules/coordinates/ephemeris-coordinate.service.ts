@@ -10,7 +10,6 @@ import {
 } from "../../ephemeris.constants";
 import { EphemerisConstantsService } from "../constants-lookup/ephemeris-constants.service";
 import { MathService } from "../math/math.service";
-import { EphemerisResultService } from "../results/ephemeris-result.service";
 import { EphemerisTimeService } from "../time/ephemeris-time.service";
 
 import type { Body, Node } from "../../../caelundas/caelundas.types";
@@ -31,7 +30,6 @@ export class EphemerisCoordinateService {
     private readonly ephemerisConstantsService: EphemerisConstantsService,
     private readonly time: EphemerisTimeService,
     private readonly mathService: MathService,
-    private readonly results: EphemerisResultService,
   ) {}
 
   // 🔐 Private Fields
@@ -56,7 +54,10 @@ export class EphemerisCoordinateService {
     const swissEphemerisConstant =
       this.ephemerisConstantsService.getSwissEphemerisConstantForBody(body);
     const result = calc(julianDayEphemerisTime, swissEphemerisConstant, flags);
-    this.results.assertSwissEphemerisResult(result, { body, tool: "calc" });
+    this.ephemerisConstantsService.assertSwissEphemerisResult(result, {
+      body,
+      tool: "calc",
+    });
     return {
       distance: result.data[2],
       distanceSpeed: result.data[5],
@@ -121,7 +122,7 @@ export class EphemerisCoordinateService {
       swissEphemerisConstant,
       SWISS_EPHEMERIS_FLAGS,
     );
-    this.results.assertSwissEphemerisResult(result, {
+    this.ephemerisConstantsService.assertSwissEphemerisResult(result, {
       body: node,
       tool: "calc",
     });

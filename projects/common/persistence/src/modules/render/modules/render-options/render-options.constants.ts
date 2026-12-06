@@ -57,7 +57,7 @@ export const RENDER_DRY_RUN_OPTION = {
 /** The flag and help text of `--entities`. */
 export const RENDER_ENTITIES_OPTION = {
   description:
-    "Glob of the entity files to import, e.g. 'src/**/*.entity.ts'; repeat for several",
+    "Glob of the entity files to import, e.g. 'src/**/*.entities.ts'; repeat for several",
   flags: "--entities <glob>",
 } as const;
 
@@ -133,7 +133,7 @@ export const RENDER_SOURCE_URI_OPTION = {
 /** Missing-option messages, keyed by option, each showing its usage. */
 export const RENDER_OPTION_MESSAGES = {
   entities:
-    "--entities is required: name the entity files to read, e.g. --entities 'src/**/*.entity.ts'",
+    "--entities is required: name the entity files to read, e.g. --entities 'src/**/*.entities.ts'",
   pageNeedsLimit:
     "--page needs --limit: name how many roots a page holds, e.g. --page 2 --limit 20",
   schema:

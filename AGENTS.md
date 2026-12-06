@@ -34,14 +34,22 @@ invocation. During implementation, subagents execute autonomously and may create
 sub-issues without asking.
 
 **Match the model tier to the role.** Run planning (steps 1–4) on an Opus/Sol-level
-model, orchestrate implementation (coordinating tickets or tasks across steps
-5–8) on a Sonnet/Terra-level model, and execute implementation tasks and
-subagents on a Haiku/Luna-level model — escalating an implementation subagent to
-a Sonnet/Terra-level model only when really necessary (complex multi-file
-integration, non-trivial architectural judgment, or fix-loop escalation). Opus/Sol-level
-models are reserved for human-selected main sessions; never spawn a subagent on
-Opus/Sol or higher, and always pass the subagent model explicitly so it does not
-inherit a larger session model.
+model (for example Claude Opus 5.5, GPT-6.1 Sol, Gemini 4 Carbon, or Microsoft
+MAI Code 2), orchestrate implementation (coordinating tickets or tasks across
+steps 5–8) on a Sonnet/Terra-level model (Claude Sonnet 5.5, GPT-6.1 Terra, or
+Gemini 4 Neon), and execute implementation tasks and subagents on a
+Haiku/Luna-level model (Claude Haiku 5.5, GPT-5.6 Luna, Gemini 4 Hydrogen or
+Gemini 3.8 Flash, Microsoft MAI-Code-1.1-Flash or MAI Code 2 Flash) — escalating
+an implementation subagent to a Sonnet/Terra-level model only when really
+necessary (complex multi-file integration, non-trivial architectural judgment,
+or fix-loop escalation). These tier names are shorthand, not provider
+requirements or exact equivalences; model names and availability vary by
+provider, client, and plan, so check your current model picker and provider
+catalogs.
+Opus/Sol-level models are reserved for human-selected main sessions; never
+spawn a subagent on the highest-reasoning tier or higher, regardless of
+provider, and always pass the subagent model explicitly so it does not inherit a
+larger session model.
 
 1. **Clarify**: Run [brainstorming](.agents/skills/brainstorming/SKILL.md),
    and [grill-me](.agents/skills/grill-me/SKILL.md) when the plan needs a harder

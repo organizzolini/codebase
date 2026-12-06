@@ -143,6 +143,7 @@ nbstripout
 networkidle
 nextjs
 nindent
+nodedir
 nohup
 nonconstructor
 nonf
@@ -195,11 +196,13 @@ reflog
 repo
 reui
 rglob
+rseidelsohn
 ruff
 sarif
 satisfies
 scen
 scol
+scroller
 serializers
 seroval
 setsid

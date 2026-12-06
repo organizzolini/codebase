@@ -3,7 +3,6 @@ import { pheno_ut } from "sweph";
 
 import { SWISS_EPHEMERIS_FLAGS } from "../../ephemeris.constants";
 import { EphemerisConstantsService } from "../constants-lookup/ephemeris-constants.service";
-import { EphemerisResultService } from "../results/ephemeris-result.service";
 import { EphemerisTimeService } from "../time/ephemeris-time.service";
 
 import type { Body, Node } from "../../../caelundas/caelundas.types";
@@ -20,7 +19,6 @@ export class EphemerisPhenomenaService {
   constructor(
     private readonly constants: EphemerisConstantsService,
     private readonly time: EphemerisTimeService,
-    private readonly results: EphemerisResultService,
   ) {}
 
   // 🔐 Private Fields
@@ -65,7 +63,7 @@ export class EphemerisPhenomenaService {
         swissEphemerisConstant,
         SWISS_EPHEMERIS_FLAGS,
       );
-      this.results.assertSwissEphemerisResult(result, {
+      this.constants.assertSwissEphemerisResult(result, {
         body,
         tool: "pheno_ut",
       });
@@ -103,7 +101,10 @@ export class EphemerisPhenomenaService {
       swissEphemerisConstant,
       SWISS_EPHEMERIS_FLAGS,
     );
-    this.results.assertSwissEphemerisResult(result, { body, tool: "pheno_ut" });
+    this.constants.assertSwissEphemerisResult(result, {
+      body,
+      tool: "pheno_ut",
+    });
     if (needsIllumination)
       illuminationEphemeris[timestamp] = {
         illumination: result.data[1] * 100,

@@ -18,7 +18,7 @@ import type {
   ResolvedCodependixConfiguration,
 } from "@codependix/configuration";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Path segment every configuration example sits under, inside `examples/`. */
 const CONFIGURATION_SEGMENT = "configuration-resolution";
@@ -93,8 +93,7 @@ const REFUSED_CONFIGURATIONS = [
   },
   {
     configuration: { projectTsconfigPath: "tsconfig.json" },
-    title:
-      "No `projectConfigurationPath`, so nothing says where a project's own file sits",
+    title: "No `projectConfigurationPath`, so nothing says where a project's own file sits",
   },
   {
     configuration: { projectConfigurationPath: "codependix.config.ts" },
@@ -106,17 +105,12 @@ const REFUSED_CONFIGURATIONS = [
 // ⚙️ Resolution
 
 /** Builds every configuration example document. */
-export async function buildConfigurationDocuments(): Promise<
-  ExampleDocument[]
-> {
+export async function buildConfigurationDocuments(): Promise<ExampleDocument[]> {
   return [
     {
       id: "configuration-resolution",
       jsonExports: [],
-      sections: [
-        ...(await buildResolutionSections()),
-        ...(await buildDiscoverySections()),
-      ],
+      sections: [...(await buildResolutionSections()), ...(await buildDiscoverySections())],
       summary:
         "Every configuration field, resolved by the real loader — including the two a reader is most likely to assume wrongly.",
       title: "Configuration resolution, field by field",
@@ -124,10 +118,7 @@ export async function buildConfigurationDocuments(): Promise<
     {
       id: "refusals",
       jsonExports: [],
-      sections: [
-        ...buildParseRefusalSections(),
-        ...(await buildPathRefusalSections()),
-      ],
+      sections: [...buildParseRefusalSections(), ...(await buildPathRefusalSections())],
       summary:
         "Every way codependix refuses a configuration or a command line, each with the reproduction that produces it — because a refusal is where a reader gets stuck.",
       title: "Every refusal, with its reproduction",
@@ -154,9 +145,7 @@ export function describeDestination(resolved: {
   if (resolved.json !== undefined) parts.push(`json \`${resolved.json.path}\``);
   if (resolved.markdown !== undefined) {
     const anchor =
-      resolved.markdown.anchor === undefined
-        ? ""
-        : ` anchor \`${resolved.markdown.anchor}\``;
+      resolved.markdown.anchor === undefined ? "" : ` anchor \`${resolved.markdown.anchor}\``;
 
     parts.push(`markdown \`${resolved.markdown.path}\`${anchor}`);
   }
@@ -166,9 +155,7 @@ export function describeDestination(resolved: {
 
 /** Describes a raised value, whether or not it was an `Error`. */
 export function describeError(error: unknown): string {
-  return error instanceof Error
-    ? `${error.name}: ${error.message}`
-    : String(error);
+  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 }
 
 /** Lists a raised validation error's messages, one per line. */
@@ -179,9 +166,7 @@ export function describeIssues(error: unknown): string {
 }
 
 /** Loads a configuration by naming its path explicitly, reporting a refusal. */
-export async function describeLoadRefusal(
-  relativePath: string,
-): Promise<string> {
+export async function describeLoadRefusal(relativePath: string): Promise<string> {
   const configurationService = await getConfigurationService();
 
   try {
@@ -230,19 +215,13 @@ export async function loadConfiguration(
  * Replaces an absolute path with a repository-relative one, so committed examples do not carry one machine's path.
  */
 export function redactPath(message: string): string {
-  return message.replaceAll(
-    resolveExample(REFUSALS_SEGMENT),
-    "<examples>/refusals",
-  );
+  return message.replaceAll(resolveExample(REFUSALS_SEGMENT), "<examples>/refusals");
 }
 
 /** Builds the sections covering how a configuration file is found and read. */
 async function buildDiscoverySections(): Promise<ExampleSection[]> {
   const named = await loadConfiguration(PRECEDENCE);
-  const neighbor = await loadConfiguration(
-    PRECEDENCE,
-    NEIGHBOR_CONFIGURATION_FILE,
-  );
+  const neighbor = await loadConfiguration(PRECEDENCE, NEIGHBOR_CONFIGURATION_FILE);
   const unknownFields = await loadConfiguration(UNKNOWN_FIELDS);
 
   return [
@@ -266,9 +245,7 @@ async function buildDiscoverySections(): Promise<ExampleSection[]> {
 async function buildPathRefusalSections(): Promise<ExampleSection[]> {
   return [
     {
-      body: fence(
-        describeError(new ConfigurationPathRequiredError("`--config` flag")),
-      ),
+      body: fence(describeError(new ConfigurationPathRequiredError("`--config` flag"))),
       heading: "A run naming no configuration path",
       note: "Reproduced by running `codependix map` or `codependix path` without `--config`: the flag is required, and nothing falls back to a default filename or searches for one. The same refusal names the `configuration` executor option of the Nx gate, or the `configurationPath` option of the `@codependix/nx` registration, when one of those is the setting left out.",
     },
@@ -278,11 +255,7 @@ async function buildPathRefusalSections(): Promise<ExampleSection[]> {
       note: "`--config` is required and the file it names must exist: a typo in a task runner's arguments should fail rather than quietly resolving every graph to `none`. A run naming no path is refused outright — see [configuration-resolution](../../exports/configuration-resolution).",
     },
     {
-      body: fence(
-        await describeLoadRefusal(
-          path.join(UNSUPPORTED_TYPE, "codependix.config.yaml"),
-        ),
-      ),
+      body: fence(await describeLoadRefusal(path.join(UNSUPPORTED_TYPE, "codependix.config.yaml"))),
       heading: "A configuration file the loader cannot read",
       note: "`SUPPORTED_CONFIGURATION_EXTENSIONS` covers `.cjs`, `.cts`, `.js`, `.json`, `.mjs`, `.mts`, and `.ts`. Anything else raises `UnknownConfigurationFileTypeError`.",
     },
@@ -296,10 +269,8 @@ async function buildPathRefusalSections(): Promise<ExampleSection[]> {
 async function buildResolutionSections(): Promise<ExampleSection[]> {
   const configurationService = await getConfigurationService();
   const configuration = buildSampleConfiguration(configurationService);
-  const atlasCoreProjectConfiguration =
-    await loadExampleProjectConfiguration("atlas-core");
-  const atlasServiceProjectConfiguration =
-    await loadExampleProjectConfiguration("atlas-service");
+  const atlasCoreProjectConfiguration = await loadExampleProjectConfiguration("atlas-core");
+  const atlasServiceProjectConfiguration = await loadExampleProjectConfiguration("atlas-service");
 
   return [
     {
@@ -336,8 +307,7 @@ async function buildResolutionSections(): Promise<ExampleSection[]> {
           }),
         ],
       ),
-      heading:
-        "A project's own file, an included project with no file, and the two glob lists",
+      heading: "A project's own file, an included project with no file, and the two glob lists",
       note: '`atlas-core` carries its own `codependix.config.ts` — see the next section for how it spreads `projectDefaults` — and is read exactly as loaded, with no further merge. `atlas-service` names no file of its own, and resolves to `"none"` even though `include` matches it: a project matched by `include` with no file of its own produces no per-project output. `atlas-application` matches `exclude`, so it resolves to `"none"` no matter what its own file would otherwise say. `unrelated` matches no `include` glob at all.',
     },
     {
@@ -356,9 +326,7 @@ async function buildResolutionSections(): Promise<ExampleSection[]> {
       note: "Both lists are matched against a project's name **and** its workspace-relative root. `atlas-service` matches no glob by name and matches `packages/*` by root, so a caller that knows the root gets a different answer from one that does not — which is why `projectRoot` is optional rather than absent.",
     },
     {
-      body: fenceJson(
-        configurationService.resolveForWorkspace(configuration, "nxProjects"),
-      ),
+      body: fenceJson(configurationService.resolveForWorkspace(configuration, "nxProjects")),
       heading: "The Workspace Graph ignores both glob lists",
       note: "It is exported once for the repository rather than once per project, so it carries no per-project override and `include`/`exclude` never apply to it. `--projects` and `--tags` are the exception: they narrow which projects are **nodes** in it, while its destination is still read from `workspace.nxProjects`.",
     },
@@ -391,12 +359,7 @@ async function loadExampleProjectConfiguration(
 
   return configurationService.loadProjectConfiguration({
     projectConfigurationPath: "codependix.config.ts",
-    projectRoot: resolveExample(
-      CONFIGURATION_SEGMENT,
-      PER_PROJECT_FILES,
-      "packages",
-      projectName,
-    ),
+    projectRoot: resolveExample(CONFIGURATION_SEGMENT, PER_PROJECT_FILES, "packages", projectName),
   });
 }
 
@@ -433,13 +396,8 @@ function resolveRow(args: {
   projectName: string;
   projectRoot: string;
 }): string[] {
-  const {
-    configuration,
-    configurationService,
-    projectConfiguration,
-    projectName,
-    projectRoot,
-  } = args;
+  const { configuration, configurationService, projectConfiguration, projectName, projectRoot } =
+    args;
   const graphType: CodependixGraphType = "nxProjects";
   const resolved = configurationService.resolveForProject({
     configuration,

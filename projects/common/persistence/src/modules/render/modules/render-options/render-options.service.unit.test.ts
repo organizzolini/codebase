@@ -38,7 +38,7 @@ describe(RenderOptionsService, () => {
       });
 
       const plan = instance.plan({
-        entities: ["src/**/*.entity.ts"],
+        entities: ["src/**/*.entities.ts"],
         schema: "fixture",
         sourceUri: SOURCE_URI,
         table: "closure_tags",
@@ -54,7 +54,7 @@ describe(RenderOptionsService, () => {
           username: "fixture_user",
         },
         diagram: "flowchart",
-        entities: ["src/**/*.entity.ts"],
+        entities: ["src/**/*.entities.ts"],
         fields: { icon: "icon", note: "note", rank: "rank" },
         filters: [],
         outputs: { json: undefined, markdown: undefined, overwrite: false },
@@ -271,7 +271,7 @@ describe(RenderOptionsService, () => {
       });
 
       const plan = instance.plan({
-        entities: ["src/**/*.entity.ts"],
+        entities: ["src/**/*.entities.ts"],
         schema: "fixture",
         sourceUri: SOURCE_URI,
       });
@@ -285,7 +285,7 @@ describe(RenderOptionsService, () => {
       });
 
       const plan = instance.plan({
-        entities: ["src/**/*.entity.ts"],
+        entities: ["src/**/*.entities.ts"],
         schema: "fixture",
         sourceUri: SOURCE_URI,
         table: "fixture.closure_tags",
@@ -301,7 +301,7 @@ describe(RenderOptionsService, () => {
 
       expect(() =>
         instance.plan({
-          entities: ["src/**/*.entity.ts"],
+          entities: ["src/**/*.entities.ts"],
           schema: "fixture",
           sourceUri: SOURCE_URI,
           table: "sample.closure_tags",

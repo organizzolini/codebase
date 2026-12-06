@@ -13,8 +13,8 @@ const directory = path.resolve("testing/fixtures/postgresql-erd");
 const jsonOutput = path.join(directory, "command-output.json");
 const markdownOutput = path.join(directory, "command-output.md");
 const entityGlobs = [
-  "testing/fixtures/postgresql-erd/department.entity.ts",
-  "testing/fixtures/postgresql-erd/employee.entity.ts",
+  "testing/fixtures/postgresql-erd/department.entities.ts",
+  "testing/fixtures/postgresql-erd/employee.entities.ts",
 ];
 const entityOptions = entityGlobs.flatMap((glob) => ["--entities", glob]);
 

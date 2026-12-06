@@ -29,7 +29,7 @@ type Exploration =
       readonly outcome: "explored";
     };
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Container holding four modules, one of them `@Global()`. */
 const GLOBAL_CONTAINER: ContainerPath = ["ambient-modules", "global-container"];
@@ -38,10 +38,7 @@ const GLOBAL_CONTAINER: ContainerPath = ["ambient-modules", "global-container"];
 const SMALL_CONTAINER: ContainerPath = ["ambient-modules", "small-container"];
 
 /** Container with a plain module every other module imports. */
-const BOUNDARY_CONTAINER: ContainerPath = [
-  "ambient-modules",
-  "boundary-container",
-];
+const BOUNDARY_CONTAINER: ContainerPath = ["ambient-modules", "boundary-container"];
 
 /** A source directory that defines no modules at all. */
 const EMPTY_CONTAINER: ContainerPath = ["ambient-modules", "empty-container"];
@@ -49,33 +46,28 @@ const EMPTY_CONTAINER: ContainerPath = ["ambient-modules", "empty-container"];
 /** Container whose options factory refuses to run if it is ever called. */
 const PREVIEW_CONTAINER: ContainerPath = ["preview-mode", "container"];
 
-/** Boot root module per app; absent projects are libraries. */
-export const EXAMPLE_ROOT_MODULES: Readonly<Record<string, NestjsRootModule>> =
-  {
-    "rooted-application": {
-      export: "MainModule",
-      file: "src/rooted-application.module.ts",
-    },
-    "storefront-api": {
-      export: "MainModule",
-      file: "src/storefront-api.module.ts",
-    },
-  };
-
 /** Project that bootstraps a real `src/rooted-application.module.ts`. */
-const ROOTED_APPLICATION: ContainerPath = [
-  "container-rooting",
-  "rooted-application",
-];
+const ROOTED_APPLICATION: ContainerPath = ["container-rooting", "rooted-application"];
 
 /** Package that bootstraps nothing, rooted in a synthetic module. */
 const LIBRARY_PACKAGE: ContainerPath = ["container-rooting", "library-package"];
 
 /** Container whose module file throws the moment it is loaded. */
-const FAILING_CONTAINER: ContainerPath = [
-  "container-rooting",
-  "failing-container",
-];
+const FAILING_CONTAINER: ContainerPath = ["container-rooting", "failing-container"];
+
+// 🔑 Public Constants
+
+/** Boot root module per app; absent projects are libraries. */
+export const EXAMPLE_ROOT_MODULES: Readonly<Record<string, NestjsRootModule>> = {
+  "rooted-application": {
+    export: "MainModule",
+    file: "src/rooted-application.module.ts",
+  },
+  "storefront-api": {
+    export: "MainModule",
+    file: "src/storefront-api.module.ts",
+  },
+};
 
 // 🕸️ Graphs
 
@@ -83,16 +75,12 @@ const FAILING_CONTAINER: ContainerPath = [
 const graphsByRoot = new Map<string, Promise<NestjsModuleGraph>>();
 
 /** Builds one example container's module graph. */
-export async function buildContainerGraph(
-  segments: ContainerPath,
-): Promise<NestjsModuleGraph> {
+export async function buildContainerGraph(segments: ContainerPath): Promise<NestjsModuleGraph> {
   return buildGraphAt(resolveExample(...segments));
 }
 
 /** Builds one project's module graph, given its root on disk. */
-export async function buildGraphAt(
-  absoluteRoot: string,
-): Promise<NestjsModuleGraph> {
+export async function buildGraphAt(absoluteRoot: string): Promise<NestjsModuleGraph> {
   const cached = graphsByRoot.get(absoluteRoot);
 
   if (cached !== undefined) return cached;
@@ -116,18 +104,12 @@ export async function buildGraphAt(
 
 /** Builds every NestJS module-graph example document. */
 export async function buildNestjsDocuments(): Promise<ExampleDocument[]> {
-  return [
-    await buildAmbientDocument(),
-    await buildPreviewDocument(),
-    await buildRootingDocument(),
-  ];
+  return [await buildAmbientDocument(), await buildPreviewDocument(), await buildRootingDocument()];
 }
 
 /** Describes a raised value, whether or not it was an `Error`. */
 export function describeError(error: unknown): string {
-  return error instanceof Error
-    ? `${error.name}: ${error.message}`
-    : String(error);
+  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 }
 
 /**
@@ -136,17 +118,11 @@ export function describeError(error: unknown): string {
 export function describeProjectAt(absoluteRoot: string): NestjsProject {
   const name = path.basename(absoluteRoot);
 
-  return nestjsProjectService.describeProject(
-    absoluteRoot,
-    name,
-    EXAMPLE_ROOT_MODULES[name],
-  );
+  return nestjsProjectService.describeProject(absoluteRoot, name, EXAMPLE_ROOT_MODULES[name]);
 }
 
 /** Explores several containers, isolating each one's failure from the rest. */
-export async function exploreAll(
-  containers: ContainerPath[],
-): Promise<Exploration[]> {
+export async function exploreAll(containers: ContainerPath[]): Promise<Exploration[]> {
   const explorations: Exploration[] = [];
 
   for (const segments of containers) {
@@ -173,9 +149,7 @@ export async function exploreAll(
 }
 
 /** Renders one example container's module graph as a mermaid diagram. */
-export async function renderContainer(
-  segments: ContainerPath,
-): Promise<string> {
+export async function renderContainer(segments: ContainerPath): Promise<string> {
   return moduleGraphService.renderMermaid(await buildContainerGraph(segments));
 }
 
@@ -232,8 +206,7 @@ async function buildPreviewDocument(): Promise<ExampleDocument> {
     sections: [
       {
         body: await renderContainer(PREVIEW_CONTAINER),
-        heading:
-          "A container whose options factory would reach outside the process",
+        heading: "A container whose options factory would reach outside the process",
         note: "`CatalogModule` imports `ConnectionModule.forRootAsync({ useFactory })`, and that factory throws if it is ever called. This diagram exists, so it never was.",
       },
       {
@@ -250,11 +223,7 @@ async function buildPreviewDocument(): Promise<ExampleDocument> {
 
 /** Builds the container-rooting example. */
 async function buildRootingDocument(): Promise<ExampleDocument> {
-  const explorations = await exploreAll([
-    ROOTED_APPLICATION,
-    LIBRARY_PACKAGE,
-    FAILING_CONTAINER,
-  ]);
+  const explorations = await exploreAll([ROOTED_APPLICATION, LIBRARY_PACKAGE, FAILING_CONTAINER]);
 
   return {
     id: "container-rooting",

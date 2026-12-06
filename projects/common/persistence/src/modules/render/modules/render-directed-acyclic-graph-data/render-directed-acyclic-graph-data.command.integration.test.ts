@@ -36,10 +36,10 @@ const GRAPHS = path.join(
   import.meta.dirname,
   "../../../../../testing/fixtures/graphs",
 );
-const TASK_GLOB = path.join(GRAPHS, "task-link.entity.ts");
-const GRAPH_LINK_GLOB = path.join(GRAPHS, "graph-link.entity.ts");
-const ALL_GLOB = path.join(GRAPHS, "*.entity.ts");
-const BROKEN_GLOB = path.join(GRAPHS, "invalid", "*.entity.ts");
+const TASK_GLOB = path.join(GRAPHS, "task-link.entities.ts");
+const GRAPH_LINK_GLOB = path.join(GRAPHS, "graph-link.entities.ts");
+const ALL_GLOB = path.join(GRAPHS, "*.entities.ts");
+const BROKEN_GLOB = path.join(GRAPHS, "invalid", "*.entities.ts");
 
 /** The tables the edge fixtures read, created per test. */
 const DIRECTED_ACYCLIC_GRAPH_DDL = [
@@ -725,7 +725,7 @@ describe("render-directed-acyclic-graph-data", () => {
         expect(result.logs.join("\n")).toContain(
           "Planning to draw the one @DirectedAcyclicGraph",
         );
-        expect(result.logs.join("\n")).toContain("task-link.entity.ts");
+        expect(result.logs.join("\n")).toContain("task-link.entities.ts");
         expect(result.logs.join("\n")).not.toContain(secret);
       },
       INTEGRATION_TEST_TIMEOUT_MILLISECONDS,

@@ -2,7 +2,7 @@
 
 ## Database source
 
-- Keep one TypeORM entity per `*.entity.ts` file under `src/`.
+- Keep TypeORM entities in `<module>.entities.ts` files under `src/`, several per file.
 - Register entities in `DATABASE_ENTITIES` in
   `src/modules/database/data-source.constants.ts`.
 - Keep project migrations under `migrations/`; the runtime never runs or
@@ -29,8 +29,8 @@ content between the PostgreSQL entity relationship diagram markers.
 
 **Type**: NestJS library (`type:package`), published to no registry
 
-**Purpose**: The Postgres schema Caelundas shares: entities, the migration, the metrics
-catalog tables, and the refresh service for the metrics facts.
+**Purpose**: The Postgres schema Caelundas shares: entities, the migrations, the metrics
+catalog tables, and the refresh of the materialized views. The facts are written by `caelundas-cli`'s `FactsService`.
 `caelundas-cli` writes through it and `caelundas-api` reads through it.
 
 ## Architecture Overview
@@ -49,13 +49,17 @@ src/
   index.ts                               # Public exports
   modules/database/                      # The database module
     database.module.ts                   # CaelundasDatabaseModule
-    database.service.ts                  # isConnected, refreshMetrics
+    database.service.ts                  # isConnected, refreshViews
     database.constants.ts                # Project and coordinate scale
     database.utilities.ts                # Value transformers
     data-source.constants.ts             # Entities, migrations, databaseDataSource
-    modules/                             # One *.entity.ts per table or view, by domain
-      metrics/                           # Facts, filters, groups, dimensions and the tag sets
-      metric-catalog/                    # Measures, metrics and their expression trees
+    modules/                             # *.entities.ts per module, several tables or views each
+      calendar-events/                   # Calendar events and their tags
+      facets/                            # Tags, dimensions, groups, filters: FacetEntity and CatalogEntity
+      facts/                             # The facts and the tag sets
+      measures/                          # Measures
+      metrics/                           # Metrics and their expression trees
+      skyfield/                          # The star and constellation catalog
 migrations/                              # The migrations, each with its .sql pair
 ```
 
@@ -70,7 +74,7 @@ migrations/                              # The migrations, each with its .sql pa
   (Venus is under Planet / Inner / Personal and under Planet / Polarity / Benefic, Aries under Sign / Sign, Fire, Cardinal and Positive). `tags.parent_id` and TypeORM's `@Tree` closure
   table are gone. `tag_trees` is a materialized view, `(ancestor_id, descendant_id)` over a recursive
   walk of every path with the tag itself included and each pair once, refreshed first (concurrently) by
-  `refreshMetrics`; read ancestors and descendants from it, never from a path. A `tag_edges_guard`
+  `refreshViews`; read ancestors and descendants from it, never from a path. A `tag_edges_guard`
   trigger refuses an edge that closes a cycle, joins a tag to itself or gives a parent two children of
   one name or slug, and a deferred `tags_root_guard` constraint trigger refuses two roots of one name or
   slug. Both are hand edits of the migration, since the entity cannot declare them.
@@ -85,7 +89,7 @@ longitude)`; never insert an event without it. Its columns are `name`, `note`, `
   name, by the two guard triggers (the same name may repeat elsewhere in the tree).
 - **`tags.is_filterable`, `is_groupable`, `is_sortable` and `is_selectable` say what the web's menus offer,**
   `boolean not null default true` each, one set per tag whatever number of parents it has. They never say what
-  is valid: a saved link or preset that filters, groups, sorts or selects a tag whose flag is false still works.
+  is valid: a saved link or view that filters, groups, sorts or selects a tag whose flag is false still works.
   `caelundas-cli` declares them (`TAG_MENU_EXCLUSIONS`) and `TagsService` writes them on create and updates them
   on a rerun. `tags.is_default_group` (same type and default) says the tag is one of the defaults events group
   by when no level is picked; the attribute roots Body and Temporality are false.
@@ -107,20 +111,20 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
   depth, root, path and rank from `tags`, `tag_edges` and `tag_trees`; a tag with several parents has
   a path for each, and a depth means the shortest.
 - **`calendar_event_facts` is one measure at one filter a row,** `(filter_id, measure_id, measurement)`, in the
-  unit of the measure, a plain table `refreshMetrics(manager)` brings up to date (upsert the new or changed,
+  unit of the measure, a plain table `FactsService.refresh(manager)` of `caelundas-cli` brings up to date, after `refreshViews` (upsert the new or changed,
   delete the gone; a refresh that changes nothing writes nothing). Only the measures that merge across days are
   stored (`events`, `perfective-events`, `progressive-events`, `duration`, `first-start`,
   `last-start`; a zero has no row), over every stored event, and never the six that do not
   (`unique-names`, `unique-tags`, `covered-duration`, the longest, shortest and median progressive duration),
   which the API reads from the events. A perfective event lasts no minutes and every other event is
   progressive, so the old `progressive-duration` equalled `duration` and was merged into it. `dimensions` are
-  the ways events are sliced (`name`, `day`, `week`, `month`, `quarter`, `year`, `tag`); the time ones are a
-  graph in `dimension_edges` (a `@Graph` edge: day to week and month, month to quarter, quarter to year), and
+  the ways events are sliced (`name`, `day`, `week`, `month`, `year`, `tag`); the time ones are a
+  graph in `dimension_edges` (a `@Graph` edge: day to week and month, month to year), and
   `tag` is flat, its values the rows of `tags`. `groups` are sets of dimensions (`group_dimensions`), one
   dimension each for now, and stay a table for the dimensions that will not mirror a group. `filters`
-  instantiate a group by pinning a `period`, a `tag_id` or an `event_name` (never a copied name): a day
-  filter has no parent, and a tag filter sits beneath its day's filter and carries the day's `period` so a
-  window is an index range; tag filters are not nested, since a tag may have several parents.
+  instantiate a group by pinning a `date`, a `tag_id` or an `event_name` (never a copied name): a day
+  filter has no parent, and a tag filter sits beneath its day's filter and carries the day's `date` so a
+  range of days is an index range; tag filters are not nested, since a tag may have several parents.
 - **`calendar_event_tag_sets` is the materialized view the event path reads,** an event's `tag_ids` and
   `ancestor_tag_ids` as sorted GIN-indexed arrays, refreshed concurrently first. Filtering by a tag matches
   `tag_ids || ancestor_tag_ids`. Everything else an event row needs comes from `calendar_events`. The groups,
@@ -136,13 +140,10 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
 - **`measures`, `metrics` and `metric_expressions` are seeded reference data.** `measures` and
   `metrics` are catalogs (`slug`, `name`, `icon`, `note`, `unit`), a metric's `expression_id`
   roots its closure-table expression tree (no owner column, a `metric` node reads another metric
-  through `metric_id`), and which facts column or aggregate a measure uses lives in the API's
-  registry keyed by `slug`.
-- **One migration, `1795725171000`, creates the whole schema,** the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. Nothing is
-  deployed yet, so a schema change regenerates it: empty the migrations, run
-  `nx run caelundas-db:migration:generate` against an empty local Postgres
-  (schema-unqualified), then apply the hand edits the README lists. Never edit the
-  generated SQL otherwise.
+  through `metric_id`), and a measure stored in the facts carries its `aggregate` (`sum`, `min` or `max`),
+  `expression` and `predicate`, SQL over `calendar_events` as `e` that the CLI's refresh and the API's
+  reads build their statements from. They are seeded by the migration, never written from user input.
+- **Three migrations.** `1795725171000` creates the whole schema, the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. `1796200000000` gives dimensions, groups, measures and metrics the `rank` every facet has, adds the source index the `@Graph` edge of `dimension_edges` declares, and points each dimension edge from the coarser dimension to the finer, so a parent is the one a dimension rolls up from, as in `tag_edges`. It is unreleased, so it holds only those changes; the `stars`, `constellations` and `constellation_edges` tables stay as they are. `1796300000000` removes the quarter: its dimension, its group, the facts filtered by it, and the edges through it, so a year sits directly over its months. Never edit a migration that has run; add the next one with `nx run caelundas-db:migration:generate`, then apply the hand edits the README lists.
 
 - **`documentation/metric-expressions.md` is generated** between its markers by
   `nx run caelundas-db:metric-expressions` (the `caelundas-cli` `metric-expressions` command, kept
@@ -179,5 +180,4 @@ A sync does not refresh the materialized views `tag_trees` and
 `calendar_event_tag_sets`, and `--mode replace` cannot drop the tables they read
 (`tags`, `calendar_events`, `calendar_event_tags`), so merge those. After a
 sync, run `refresh materialized view concurrently tag_trees` and the same for
-`calendar_event_tag_sets` in the target, the first two statements of
-`METRICS_REFRESH_STATEMENTS`.
+`calendar_event_tag_sets` in the target, which `refreshViews` does.

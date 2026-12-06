@@ -1,9 +1,9 @@
-import { getDataSourceToken } from "@nestjs/typeorm";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { CaelundasDatabaseService } from "@codebase/caelundas-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { CalendarEventsService } from "../calendar-events/calendar-events.service";
 
 import { RefreshMetricsCommand } from "./refresh-metrics.command";
 
@@ -11,13 +11,9 @@ import type { LoggerServiceContract } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 describe(RefreshMetricsCommand, () => {
-  const manager = { name: "manager" };
-  const testingModuleOptions = {
-    mocks: [CaelundasDatabaseService],
-    providers: [{ provide: getDataSourceToken(), useValue: { manager } }],
-  };
+  const testingModuleOptions = { mocks: [CalendarEventsService] };
   let command: RefreshMetricsCommand;
-  let databaseService: DeepMocked<CaelundasDatabaseService>;
+  let calendarEventsService: DeepMocked<CalendarEventsService>;
   let logger: DeepMocked<LoggerServiceContract>;
 
   beforeAll(async () => {
@@ -27,7 +23,7 @@ describe(RefreshMetricsCommand, () => {
     );
 
     command = built.instance;
-    databaseService = built.mock(CaelundasDatabaseService);
+    calendarEventsService = built.mock(CalendarEventsService);
     logger = built.logger;
   });
 
@@ -48,12 +44,12 @@ describe(RefreshMetricsCommand, () => {
     await expectLoggerContext(RefreshMetricsCommand, testingModuleOptions);
   });
 
-  it("refreshes the metrics facts through the data source's manager", async () => {
+  it("refreshes the metrics through the calendar events service", async () => {
     await command.run();
 
-    expect(databaseService.refreshMetrics).toHaveBeenCalledExactlyOnceWith(
-      manager,
-    );
+    expect(
+      calendarEventsService.refreshMetrics,
+    ).toHaveBeenCalledExactlyOnceWith();
   });
 
   it("logs how long the refresh took", async () => {

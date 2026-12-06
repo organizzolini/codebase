@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 
 import {
   CaelundasDatabaseService,
@@ -9,7 +9,8 @@ import {
 } from "@codebase/caelundas-db";
 import { LoggerService } from "@codebase/observability";
 
-import { TagClassifierService } from "../tags/modules/classification/tag-classifier.service";
+import { FactsService } from "../facts/facts.service";
+import { TagPathsService } from "../tags/modules/tag-paths/tag-paths.service";
 import { TagsService } from "../tags/tags.service";
 
 import {
@@ -45,9 +46,10 @@ export class CalendarEventsService {
     private readonly logger: LoggerService,
     @InjectRepository(CalendarEvent)
     private readonly calendarEventRepository: Repository<CalendarEvent>,
+    private readonly tagPaths: TagPathsService,
     private readonly tagsService: TagsService,
-    private readonly tagClassifierService: TagClassifierService,
     private readonly databaseService: CaelundasDatabaseService,
+    private readonly factsService: FactsService,
   ) {
     this.logger.setContext(CalendarEventsService.name);
   }
@@ -67,12 +69,9 @@ export class CalendarEventsService {
     eventIds: readonly string[],
     links: readonly CalendarEventTagLink[],
   ): Promise<void> {
-    await manager
-      .createQueryBuilder()
-      .delete()
-      .from(CalendarEventTag)
-      .where("calendarEventId IN (:...eventIds)", { eventIds })
-      .execute();
+    await manager.getRepository(CalendarEventTag).delete({
+      calendarEventId: In([...eventIds]),
+    });
 
     for (
       let offset = 0;
@@ -181,11 +180,12 @@ export class CalendarEventsService {
     return ids;
   }
 
-  /** Rebuilds the read model from the stored events, in one transaction. */
+  /** Rebuilds the read model from the stored events: the views, then the facts. */
   async refreshMetrics(): Promise<void> {
-    await this.calendarEventRepository.manager.transaction(async (manager) => {
-      await this.databaseService.refreshMetrics(manager);
-    });
+    await this.databaseService.refreshViews(
+      this.calendarEventRepository.manager,
+    );
+    await this.factsService.refresh();
   }
 
   /**
@@ -215,7 +215,7 @@ export class CalendarEventsService {
       }
 
       for (const path of paths) {
-        const tagId = tagIds.get(this.tagsService.tagPathKey(path));
+        const tagId = tagIds.get(this.tagPaths.tagPathKey(path));
         if (tagId === undefined) {
           throw new Error(
             `The tag "${path.join(" > ")}" of the event "${event.summary}" was not resolved`,
@@ -233,7 +233,7 @@ export class CalendarEventsService {
 
   /**
    * Writes one observer's events in a single transaction, then rebuilds the read
-   * model unless `options.refreshMetrics` is false, for a caller that writes in
+   * model, once it commits, unless `options.refreshMetrics` is false, for a caller that writes in
    * several calls and refreshes once at the end. A repeated key keeps its last
    * occurrence.
    */
@@ -254,7 +254,7 @@ export class CalendarEventsService {
         this.calendarEventKey(event.summary, event.start, event.end),
         {
           event,
-          paths: this.tagClassifierService.classifyEvent(event),
+          paths: this.tagPaths.classifyEvent(event),
         },
       );
     }
@@ -286,11 +286,11 @@ export class CalendarEventsService {
           this.toTagLinks(batch, ids, tagIds),
         );
       }
-
-      if (refreshMetrics) {
-        await this.databaseService.refreshMetrics(manager);
-      }
     });
+
+    if (refreshMetrics) {
+      await this.refreshMetrics();
+    }
 
     this.logger.info("💾 Stored events", undefined, {
       count: keyed.length,

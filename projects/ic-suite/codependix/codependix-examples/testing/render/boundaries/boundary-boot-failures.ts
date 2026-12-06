@@ -3,24 +3,18 @@ import { EXAMPLE_ROOT_MODULES } from "../graphs/nestjs-graphs";
 import { renderWorkspaceGraph } from "../graphs/nx-graphs";
 import { EXAMPLES_DIRECTORY } from "../paths";
 
-import {
-  describeBuilt,
-  renderBoundaryRun,
-  runBoundaryCheck,
-} from "./boundary-run";
+import { describeBuilt, renderBoundaryRun, runBoundaryCheck } from "./boundary-run";
 
 import type { ExampleWorkspace } from "../graphs/nx-graphs";
 import type { ExampleDocument } from "../types";
 import type { BoundaryRun } from "./boundary-run";
 import type { CodependixBoundaryRule } from "@codependix/configuration";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** An app importing a throwing module, rooted on disk. */
 const STOREFRONT: ExampleWorkspace = {
-  dependencies: [
-    { source: "storefront-api", target: "storefront-catalog", type: "static" },
-  ],
+  dependencies: [{ source: "storefront-api", target: "storefront-catalog", type: "static" }],
   projects: [
     {
       name: "storefront-api",
@@ -36,9 +30,7 @@ const STOREFRONT: ExampleWorkspace = {
 };
 
 /** The one NestJS-level rule; boot failures are reported regardless. */
-const NO_MODULE_CYCLES: CodependixBoundaryRule[] = [
-  { kind: "acyclic", name: "no-module-cycles" },
-];
+const NO_MODULE_CYCLES: CodependixBoundaryRule[] = [{ kind: "acyclic", name: "no-module-cycles" }];
 
 // 🏃 Running
 
@@ -84,9 +76,7 @@ export async function buildBootFailureDocuments(): Promise<ExampleDocument[]> {
 }
 
 /** Runs the storefront workspace's NestJS level. */
-export async function runBootCheck(args: {
-  judged: readonly string[];
-}): Promise<BoundaryRun> {
+export async function runBootCheck(args: { judged: readonly string[] }): Promise<BoundaryRun> {
   return runBoundaryCheck({
     judged: args.judged,
     rootModules: EXAMPLE_ROOT_MODULES,

@@ -1,226 +1,128 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { InjectEntityManager } from "@nestjs/typeorm";
-import { EntityManager } from "typeorm";
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { LessThanOrEqual, MoreThanOrEqual, Repository } from "typeorm";
 
-import {
-  DATASET_SQL,
-  datasetRowSchema,
-  eventRowSchema,
-  EVENTS_IN_PERIOD_SQL,
-  facetRowSchema,
-  FACETS_SQL,
-  groupKeysSchema,
-  NATURAL_COLLATOR,
-} from "./events.constants";
-import { EventFilterService } from "./modules/filtering/event-filter.service";
-import { EventGroupingService } from "./modules/grouping/event-grouping.service";
-import { PresetsService } from "./modules/presets/presets.service";
-import { WindowsService } from "./modules/windows/windows.service";
+import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
+import { FilteringService } from "../filtering/filtering.service";
+import { GroupingService } from "../grouping/grouping.service";
+import { SortingService } from "../sorting/sorting.service";
+import { compareText } from "../tags/modules/natural-order/natural-order.utilities";
+import { TagsService } from "../tags/tags.service";
+
+import { DURATION, INSTANT, MILLISECONDS_PER_MINUTE } from "./events.constants";
+
+import type { EventFilterGroup } from "../filtering/filtering.types";
+import type { EventGroupLevel, GroupNode } from "../grouping/grouping.types";
+import type { SortLevel } from "../sorting/sorting.types";
+import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+import type { TagIndex } from "../tags/tags.types";
+import type { EventsRange, EventsReadOptions } from "./events-read.types";
 import type { EventsDatasetEntity } from "./events.entities";
-import type { EventsReadOptions } from "./events.types";
-import type { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
-import type { EventFacetValueEntity } from "./modules/facets/event-facet-value.entities";
-import type { EventFacetEntity } from "./modules/facets/event-facet.entities";
-import type { EventFilterGroup } from "./modules/filtering/event-filter.types";
-import type { RankedName } from "./modules/natural-order/natural-order.types";
-import type { ResolvedPreset } from "./modules/presets/presets.types";
-import type { PeriodInput } from "./modules/windows/period-input.entities";
-import type { WindowsArguments } from "./modules/windows/windows-arguments.entities";
-import type { Windows } from "./modules/windows/windows.types";
-import type { z } from "zod";
+import type { EventRecord } from "./events.types";
+import type { FindOptionsWhere } from "typeorm";
 
 /**
- * Reads the calendar's events, tag facets and dataset span. Every read is a
- * SQL statement against the Caelundas Postgres, whose rows are validated
- * before they leave the service.
+ * Reads the calendar's events, tag facets and dataset span through the
+ * entities' repositories, the date facet bounding what is loaded and the
+ * other facets meeting each loaded event.
  */
 @Injectable()
 export class EventsService {
   // 🏗 Dependency Injection
 
   constructor(
-    @InjectEntityManager() private readonly manager: EntityManager,
-    @Inject(EventFilterService)
-    private readonly filterService: EventFilterService,
-    @Inject(EventGroupingService)
-    private readonly groupingService: EventGroupingService,
-    @Inject(PresetsService) private readonly presetsService: PresetsService,
-    @Inject(WindowsService) private readonly windowsService: WindowsService,
+    @InjectRepository(CalendarEvent)
+    private readonly events: Repository<CalendarEvent>,
+    @InjectRepository(CalendarEventTag)
+    private readonly links: Repository<CalendarEventTag>,
+    private readonly filteringService: FilteringService,
+    private readonly groupingService: GroupingService,
+    private readonly sortingService: SortingService,
+    private readonly tagsService: TagsService,
   ) {}
 
   // 🔐 Private Fields
+
+  /** One formatter a zone, which is costly to build. */
+  private readonly hourFormats = new Map<string, Intl.DateTimeFormat>();
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
   /**
-   * Each tag's parents, by id, with the path of one appearance of each.
+   * The hour an instant falls in, in a zone, from 0 to 23.
    */
-  private collectParents(
-    rows: readonly z.infer<typeof facetRowSchema>[],
-  ): Map<string, Map<string, string>> {
-    const parentPaths = new Map<string, Map<string, string>>();
-
-    for (const row of rows) {
-      if (row.parent_id !== null && row.parent_path !== null) {
-        const parents = parentPaths.get(row.id) ?? new Map<string, string>();
-
-        parents.set(
-          row.parent_id,
-          parents.get(row.parent_id) ?? row.parent_path,
-        );
-        parentPaths.set(row.id, parents);
-      }
-    }
-
-    return parentPaths;
-  }
-
-  /**
-   * Orders paths level by level, by `rank` then name with digits as numbers, so "Harmonic 2" precedes "Harmonic 10".
-   */
-  private compareRankedPaths(
-    left: readonly RankedName[],
-    right: readonly RankedName[],
-  ): number {
-    for (const [index, { name, rank }] of left.entries()) {
-      const other = right[index];
-
-      if (other === undefined) {
-        return 1;
-      }
-
-      const result =
-        rank - other.rank || NATURAL_COLLATOR.compare(name, other.name);
-
-      if (result !== 0) {
-        return result;
-      }
-    }
-
-    return left.length === right.length ? 0 : -1;
-  }
-
-  /**
-   * A tag root, with no tags beneath it yet.
-   */
-  private toFacetRoot(row: z.infer<typeof facetRowSchema>): EventFacetEntity {
-    return {
-      icon: row.icon,
-      id: row.id,
-      isDefaultGroup: row.is_default_group,
-      isFilterable: row.is_filterable,
-      isGroupable: row.is_groupable,
-      isSelectable: row.is_selectable,
-      isSortable: row.is_sortable,
-      name: row.name,
-      note: row.note,
-      slug: row.slug,
-      values: [],
-    };
-  }
-
-  /**
-   * Assembles the tag roots, each with its tags, one value a path.
-   */
-  private toFacets(
-    rows: readonly z.infer<typeof facetRowSchema>[],
-  ): EventFacetEntity[] {
-    const facets = new Map<string, EventFacetEntity>();
-    const levelsByPath = new Map<string, RankedName[]>();
-    const parentPaths = this.collectParents(rows);
-
-    // Roots in their rank, as the data orders them; one with no rank follows by name.
-    const roots = rows
-      .filter((row) => row.depth === 0)
-      .toSorted(
-        (left, right) =>
-          (left.rank === 0 ? Infinity : left.rank) -
-            (right.rank === 0 ? Infinity : right.rank) ||
-          left.name.localeCompare(right.name),
-      );
-
-    for (const root of roots) {
-      facets.set(root.id, this.toFacetRoot(root));
-    }
-
-    for (const row of rows) {
-      if (row.depth !== 0) {
-        levelsByPath.set(
-          `${row.id}\u0000${row.path_below_root}`,
-          this.toRankedLevels(row.tag_rank),
-        );
-        facets
-          .get(row.root_id)
-          ?.values.push(this.toFacetValue(row, parentPaths.get(row.id)));
-      }
-    }
-
-    for (const facet of facets.values()) {
-      facet.values.sort((left, right) =>
-        this.compareRankedPaths(
-          levelsByPath.get(`${left.id}\u0000${left.path}`) ?? [],
-          levelsByPath.get(`${right.id}\u0000${right.path}`) ?? [],
-        ),
-      );
-    }
-
-    return [...facets.values()];
-  }
-
-  /**
-   * One place a tag sits, naming the other parents it sits under.
-   */
-  private toFacetValue(
-    row: z.infer<typeof facetRowSchema>,
-    parents: ReadonlyMap<string, string> | undefined,
-  ): EventFacetValueEntity {
-    const otherParents = [...(parents ?? [])]
-      .filter(([parentId]) => parentId !== row.parent_id)
-      .map(([, parentPath]) => parentPath);
-
-    return {
-      alsoUnder: otherParents.toSorted(),
-      count: row.count,
-      depth: row.depth,
-      icon: row.icon,
-      id: row.id,
-      isDefaultGroup: row.is_default_group,
-      isFilterable: row.is_filterable,
-      isGroupable: row.is_groupable,
-      isSelectable: row.is_selectable,
-      isSortable: row.is_sortable,
-      name: row.name,
-      note: row.note,
-      path: row.path_below_root,
-      slug: row.slug,
-    };
-  }
-
-  /**
-   * Formats an instant as the ISO 8601 text Postgres reads as a timestamptz.
-   */
-  private toIsoString(instant: Date | string): string {
-    return new Date(instant).toISOString();
-  }
-
-  /**
-   * Each level of a rank path beneath the root, with its place among its siblings, so siblings sort as intended.
-   */
-  private toRankedLevels(rankPath: string): RankedName[] {
-    return rankPath
-      .split(" / ")
-      .slice(1)
-      .map((level) => {
-        const colon = level.indexOf(":");
-
-        return {
-          name: level.slice(colon + 1),
-          rank: Number(level.slice(0, colon)),
-        };
+  private readHour(instant: Date, timezone: string): number {
+    const format =
+      this.hourFormats.get(timezone) ??
+      new Intl.DateTimeFormat("en-US", {
+        hour: "numeric",
+        hourCycle: "h23",
+        timeZone: timezone,
       });
+
+    this.hourFormats.set(timezone, format);
+
+    return Number(format.format(instant));
+  }
+
+  /**
+   * The events a range names: the local days they touch, or the instants they overlap.
+   */
+  private restrict(range: EventsRange): FindOptionsWhere<CalendarEvent> {
+    const { dates } = range;
+
+    return dates === undefined || dates === null
+      ? {}
+      : {
+          endLocalDay: MoreThanOrEqual(dates[0]),
+          startLocalDay: LessThanOrEqual(dates[1]),
+        };
+  }
+
+  /**
+   * An event row with its tags, as the queries read it.
+   */
+  private toRecord(
+    row: CalendarEvent,
+    direct: readonly string[],
+    index: TagIndex,
+  ): EventRecord {
+    const start = row.start.toDate();
+    const end = row.end.toDate();
+    const tags = direct
+      .flatMap((id) => index.paths.get(id) ?? [])
+      .toSorted((left, right) => compareText(left.path, right.path))
+      .map((path) => ({
+        depth: path.depth,
+        id: path.tagId,
+        name: path.name,
+        path: path.path,
+        slug: index.nodes.get(path.tagId)?.slug ?? "",
+      }));
+
+    return {
+      allTagIds: this.tagsService.closeIds(index, direct),
+      directTagIds: direct,
+      durationMinutes: Math.floor(
+        (end.getTime() - start.getTime()) / MILLISECONDS_PER_MINUTE,
+      ),
+      end,
+      endLocalDay: row.endLocalDay,
+      endLocalHour: this.readHour(end, row.timezone),
+      groups: [],
+      id: row.id,
+      name: row.name,
+      note: row.note,
+      start,
+      startLocalDay: row.startLocalDay,
+      startLocalHour: row.startLocalHour,
+      tags,
+      temporality: start.getTime() === end.getTime() ? INSTANT : DURATION,
+      timezone: row.timezone,
+    };
   }
 
   // 🌎 Public Methods
@@ -229,109 +131,159 @@ export class EventsService {
    * The span and zone of the whole dataset, or null when it holds no event.
    */
   public async describeDataset(): Promise<EventsDatasetEntity | null> {
-    const rows = await this.select(DATASET_SQL, [], datasetRowSchema);
+    const total = await this.events
+      .createQueryBuilder("event")
+      .select("count(event.id)", "count")
+      .addSelect("min(event.start)", "start")
+      .addSelect("max(event.end)", "end")
+      .getRawOne<{ count: string; end: Date; start: Date }>();
+    const zone = await this.events
+      .createQueryBuilder("event")
+      .select("event.timezone", "timezone")
+      .groupBy("event.timezone")
+      .orderBy("count(event.id)", "DESC")
+      .addOrderBy("event.timezone", "ASC")
+      .limit(1)
+      .getRawOne<{ timezone: string }>();
 
-    return rows.at(0) ?? null;
+    if (
+      total === undefined ||
+      Number(total.count) === 0 ||
+      zone === undefined
+    ) {
+      return null;
+    }
+
+    return {
+      count: Number(total.count),
+      end: total.end,
+      start: total.start,
+      timezone: zone.timezone,
+    };
   }
 
   /**
-   * Events overlapping the period and meeting the filter, earliest
-   * first, with their tags and group keys.
+   * Events in the range and meeting the filter, earliest first, with their tags and group keys.
    */
   public async findEvents(
-    period: PeriodInput,
-    filter?: EventFilterGroup | null,
-    options: EventsReadOptions = {},
-  ): Promise<CalendarEventEntity[]> {
-    const { grouping = [] } = options;
-    const compiled = this.filterService.compile(filter, 2);
-    const filterParameters = compiled?.parameters ?? [];
-    const groups = this.groupingService.compile(
-      grouping,
-      2 + filterParameters.length,
-    );
-    const rows = await this.select(
-      EVENTS_IN_PERIOD_SQL.replace("{filter}", () =>
-        compiled === null ? "" : `and ${compiled.sql}`,
-      ).replace("{groups}", () => groups.sql),
-      [
-        this.toIsoString(period.end),
-        this.toIsoString(period.start),
-        ...filterParameters,
-        ...groups.parameters,
-      ],
-      eventRowSchema,
-    );
+    range: EventsRange,
+    filter: EventFilterGroup | null | undefined,
+    options: EventsReadOptions,
+  ): Promise<EventRecord[]> {
+    const { grouping = [], index } = options;
+    const [rows, links] = await Promise.all([
+      this.events.find({ where: this.restrict(range) }),
+      this.links.find({ where: { calendarEvent: this.restrict(range) } }),
+    ]);
+    const tagsOf = new Map<string, string[]>();
 
-    return rows.map((row) => ({
-      durationMinutes: row.duration_minutes,
-      end: row.end,
-      groups: grouping.map((_, level) =>
-        groupKeysSchema.parse(row[`group_${String(level)}`]),
-      ),
-      id: row.id,
-      name: row.name,
-      note: row.note,
-      start: row.start,
-      startLocalDay: row.start_local_day,
-      startLocalHour: row.start_local_hour,
-      tags: row.tags,
-      timezone: row.timezone,
-    }));
+    for (const { calendarEventId, tagId } of links) {
+      tagsOf.set(calendarEventId, [
+        ...(tagsOf.get(calendarEventId) ?? []),
+        tagId,
+      ]);
+    }
+
+    const test = this.filteringService.compile(filter, index);
+    const events = rows
+      .map((row) => this.toRecord(row, tagsOf.get(row.id) ?? [], index))
+      .filter((event) => test === null || test(event))
+      .toSorted(
+        (left, right) =>
+          left.start.getTime() - right.start.getTime() ||
+          compareText(left.name, right.name) ||
+          compareText(left.id, right.id),
+      );
+
+    this.groupingService.annotate(events, grouping, index);
+
+    return events;
   }
 
   /**
-   * Every tag root and its tags, counting events in the period and filter.
+   * Every tag root and its tags, counting events in the range and filter.
    */
   public async findFacets(
-    period?: PeriodInput,
-    filter?: EventFilterGroup | null,
+    range: EventsRange,
+    filter: EventFilterGroup | null | undefined,
+    index: TagIndex,
   ): Promise<EventFacetEntity[]> {
-    const compiled = this.filterService.compile(filter, 2);
-    const rows = await this.select(
-      FACETS_SQL.replace("{filter}", () =>
-        compiled === null ? "" : `and ${compiled.sql}`,
-      ),
-      [
-        period === undefined ? null : this.toIsoString(period.end),
-        period === undefined ? null : this.toIsoString(period.start),
-        ...(compiled?.parameters ?? []),
-      ],
-      facetRowSchema,
+    const events = await this.findEvents(range, filter, { index });
+
+    return this.tagsService.toFacets(
+      this.tagsService.toFacetRows(index, this.tagsService.countEvents(events)),
     );
-    return this.toFacets(rows);
   }
 
   /**
-   * The named presets resolved against the tags the whole
-   * dataset has, in menu order.
+   * The groups the events in a range fall in, as a tree a level each, with every level ordered by the sort; each group counts its distinct events.
    */
-  public async findPresets(): Promise<ResolvedPreset[]> {
-    return this.presetsService.resolve(await this.findFacets());
+  public async findGroups(
+    range: EventsRange,
+    filter: EventFilterGroup | null | undefined,
+    options: Readonly<{
+      grouping: readonly EventGroupLevel[];
+      index: TagIndex;
+      sort: readonly SortLevel[];
+    }>,
+  ): Promise<GroupNode[]> {
+    const { grouping, index, sort } = options;
+
+    if (grouping.length === 0) {
+      return [];
+    }
+
+    return this.orderGroups(
+      await this.findEvents(range, filter, { grouping, index }),
+      sort,
+      { grouping, index },
+    );
   }
 
   /**
-   * The days a calendar view or a timeline scale shows around a day, and the
-   * period of events to read for them.
+   * The events ordered by the sort, ties in the order they came in.
    */
-  public findWindows(args: WindowsArguments): Windows {
-    return this.windowsService.getWindows(args.window, new Date(args.anchor), {
-      agendaDays: args.agendaDays,
-      scale: args.scale,
-    });
+  public orderEvents<Event extends EventRecord>(
+    events: readonly Event[],
+    sort: readonly SortLevel[],
+    index: TagIndex,
+  ): Event[] {
+    return this.sortingService.orderEvents(
+      events,
+      sort,
+      this.sortingService.rank(this.rankFacets(index)),
+    );
   }
 
   /**
-   * Runs one statement and parses each row with `schema`, failing on
-   * unexpected shapes.
+   * The groups the events fall in, as a tree a level each, every level ordered by the sort; each group counts its distinct events.
    */
-  public async select<Row>(
-    sql: string,
-    parameters: readonly unknown[],
-    schema: z.ZodType<Row>,
-  ): Promise<Row[]> {
-    const rows = await this.manager.query<unknown[]>(sql, [...parameters]);
+  public orderGroups(
+    events: readonly EventRecord[],
+    sort: readonly SortLevel[],
+    options: EventsReadOptions,
+  ): GroupNode[] {
+    const { grouping = [], index } = options;
 
-    return rows.map((row) => schema.parse(row));
+    if (grouping.length === 0) {
+      return [];
+    }
+
+    return this.sortingService.orderGroups(
+      this.groupingService.tree(
+        events,
+        grouping,
+        this.tagsService.nameTags(index),
+      ),
+      sort,
+      this.sortingService.rank(this.rankFacets(index)),
+    );
+  }
+
+  /**
+   * Every tag root and its tags with no counts, for ranking.
+   */
+  public rankFacets(index: TagIndex): EventFacetEntity[] {
+    return this.tagsService.toFacets(this.tagsService.toFacetRows(index));
   }
 }

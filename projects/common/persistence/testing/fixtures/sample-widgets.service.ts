@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 
-import { Widget } from "./widget.entity";
+import { Widget } from "./widget.entities";
 
 import type { Repository } from "typeorm";
 

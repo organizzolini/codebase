@@ -1,10 +1,10 @@
 import { DataSource, getMetadataArgsStorage, PrimaryColumn } from "typeorm";
 import { describe, expect, it } from "vitest";
 
-import { Job } from "../../../../../testing/fixtures/graphs/generated/job.entity";
-import { Network } from "../../../../../testing/fixtures/graphs/generated/network.entity";
-import { Pipeline } from "../../../../../testing/fixtures/graphs/generated/pipeline.entity";
-import { Station } from "../../../../../testing/fixtures/graphs/generated/station.entity";
+import { Job } from "../../../../../testing/fixtures/graphs/generated/job.entities";
+import { Network } from "../../../../../testing/fixtures/graphs/generated/network.entities";
+import { Pipeline } from "../../../../../testing/fixtures/graphs/generated/pipeline.entities";
+import { Station } from "../../../../../testing/fixtures/graphs/generated/station.entities";
 import { PluralSnakeNamingStrategy } from "../../../postgresql/postgresql.constants";
 
 import {

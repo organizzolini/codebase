@@ -1,3 +1,23 @@
+## 0.0.16 (2026-12-05)
+
+### 🚀 Features
+
+- **caelundas:** ✨ remove the compatibility-only queries, names and day counts ([#2848](https://github.com/organizzolini/codebase/pull/2848), [#2847](https://github.com/organizzolini/codebase/issues/2847))
+
+## 0.0.15 (2026-12-05)
+
+### 🚀 Features
+
+- **caelundas:** ✨ align on one query strip vocabulary and serve sort, select and paging from the server ([#2840](https://github.com/organizzolini/codebase/pull/2840), [#2758](https://github.com/organizzolini/codebase/issues/2758))
+
+## 0.0.14 (2026-12-05)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.13 (2026-12-04)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
 ## 0.0.12 (2026-12-04)
 
 This was a version bump only for caelundas-api to align it with other projects, there were no code changes.

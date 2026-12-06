@@ -13,6 +13,11 @@ const origin = moment.utc("2026-01-01T00:00:00Z");
 const at = (minutes: number): Moment =>
   moment.utc(origin.valueOf() + minutes * MINUTE);
 
+const eventAt = (minute: number, tags: string[]): DetectedCalendarEvent => {
+  const start = moment.utc("2026-01-01T00:00:00Z").add(minute, "minutes");
+  return { description: "d", end: start, start, summary: "s", tags };
+};
+
 describe(BoundarySearchService, () => {
   /** A state that holds through `last` minutes after the origin. */
   const holdsThrough =
@@ -309,38 +314,28 @@ describe(BoundarySearchService, () => {
     });
   });
 
-  describe("adding edge events", () => {
-    const eventAt = (minute: number, tags: string[]): DetectedCalendarEvent => {
-      const start = at(minute);
+  describe("withEdgeEvents", () => {
+    const subject = new BoundarySearchService();
 
-      return { description: "d", end: start, start, summary: "s", tags };
-    };
-
-    it("adds an edge event the sweep did not detect", async () => {
-      const { instance } = await buildTestingModule(BoundarySearchService);
+    it("adds an edge event the sweep did not detect", () => {
       const edge = eventAt(-5, ["A"]);
 
-      expect(instance.withEdgeEvents([eventAt(1, ["A"])], [edge])).toContain(
+      expect(subject.withEdgeEvents([eventAt(1, ["A"])], [edge])).toContain(
         edge,
       );
     });
 
-    it("skips an edge event the sweep detected, whatever order its tags came in", async () => {
-      const { instance } = await buildTestingModule(BoundarySearchService);
+    it("skips an edge event the sweep detected, whatever order its tags came in", () => {
+      const events = [eventAt(0, ["A", "B"])];
 
       expect(
-        instance.withEdgeEvents(
-          [eventAt(0, ["A", "B"])],
-          [eventAt(0, ["B", "A"])],
-        ),
+        subject.withEdgeEvents(events, [eventAt(0, ["B", "A"])]),
       ).toHaveLength(1);
     });
 
-    it("counts a repeated edge event once", async () => {
-      const { instance } = await buildTestingModule(BoundarySearchService);
-
+    it("counts a repeated edge event once", () => {
       expect(
-        instance.withEdgeEvents([], [eventAt(3, ["A"]), eventAt(3, ["A"])]),
+        subject.withEdgeEvents([], [eventAt(3, ["A"]), eventAt(3, ["A"])]),
       ).toHaveLength(1);
     });
   });

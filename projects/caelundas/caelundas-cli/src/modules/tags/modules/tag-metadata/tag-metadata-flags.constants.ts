@@ -4,7 +4,7 @@ import type { TagMenuFlag } from "./tag-metadata.types";
 
 // A tag an event carries is filtered and grouped by, as a leaf too, but not sorted by: Sort does not offer it.
 // A structural tag no event carries, a parent such as Zodiac or Major, is only grouped
-// and sorted by, and Filter leaves it out, unless a preset or view filters by it.
+// and sorted by, and Filter leaves it out, unless a view filters by it.
 
 /** Tags no event carries, only parents of ones that do; roots included. */
 const STRUCTURAL_TAGS: readonly string[] = [
@@ -80,7 +80,7 @@ const STRUCTURAL_TAGS: readonly string[] = [
   "Yearly / Season",
 ];
 
-/** Structural tags a preset or view filters by, so Filter keeps them. */
+/** Structural tags a view filters by, so Filter keeps them. */
 const FILTERED_STRUCTURAL_TAGS: ReadonlySet<string> = new Set([
   "Aspect / Compound",
   "Aspect / Simple",

@@ -1,24 +1,27 @@
-import { Inject } from "@nestjs/common";
+import { BadRequestException } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import {
-  EVENT_FILTER_ARGUMENT_DESCRIPTION,
-  EVENT_GROUPING_ARGUMENT_DESCRIPTION,
-} from "./events.constants";
-import { EventsDatasetEntity } from "./events.entities";
+import { FilteringService } from "../filtering/filtering.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
+import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
+import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
+import { GroupingService } from "../grouping/grouping.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { EventPageEntity } from "../paging/event-page.entities";
+import { PagingService } from "../paging/paging.service";
+import { SelectingService } from "../selecting/selecting.service";
+import { SortingService } from "../sorting/sorting.service";
+import { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+import { TagsService } from "../tags/tags.service";
+
+import { EVENT_FILTER_ARGUMENT_DESCRIPTION } from "./events.constants";
+import { CalendarEventEntity, EventsDatasetEntity } from "./events.entities";
+import { EventPageArguments, EventsArguments } from "./events.inputs";
 import { EventsService } from "./events.service";
-import { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
-import { EventFacetEntity } from "./modules/facets/event-facet.entities";
-import { EventFilterService } from "./modules/filtering/event-filter.service";
-import { EventFilterGroupEntity } from "./modules/filtering/modules/rules/event-filter.entities";
-import { EventGroupingEntity } from "./modules/grouping/event-grouping.entities";
-import { EventGroupingService } from "./modules/grouping/event-grouping.service";
-import { PresetEntity } from "./modules/presets/preset.entities";
-import { DEFAULT_PRESET_ID } from "./modules/presets/presets.constants";
-import { TagFlagsService } from "./modules/tag-flags/tag-flags.service";
-import { PeriodInput } from "./modules/windows/period-input.entities";
-import { WindowsArguments } from "./modules/windows/windows-arguments.entities";
-import { WindowsEntity } from "./modules/windows/windows.entities";
+
+import type { EventFilterGroup } from "../filtering/filtering.types";
+import type { TagIndex } from "../tags/tags.types";
+import type { EventsRange } from "./events-read.types";
 
 /**
  * Serves the dataset, events and facets queries over the Caelundas Postgres.
@@ -28,13 +31,43 @@ export class EventsResolver {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(EventFilterService)
-    private readonly filterService: EventFilterService,
-    @Inject(EventGroupingService)
-    private readonly groupingService: EventGroupingService,
-    @Inject(EventsService) private readonly eventsService: EventsService,
-    @Inject(TagFlagsService) private readonly tagFlagsService: TagFlagsService,
+    private readonly eventsService: EventsService,
+    private readonly filterableService: FilterableService,
+    private readonly filteringService: FilteringService,
+    private readonly groupableService: GroupableService,
+    private readonly groupingService: GroupingService,
+    private readonly pagingService: PagingService,
+    private readonly selectingService: SelectingService,
+    private readonly sortingService: SortingService,
+    private readonly tagsService: TagsService,
   ) {}
+
+  // 🔏 Private Methods
+
+  /**
+   * The filter cleaned of what the menus leave out, with the range its date facet names.
+   */
+  private readFilter(
+    query: Readonly<{
+      filter?: EventFilterGroupEntity | null | undefined;
+    }>,
+    index: TagIndex,
+    options: Readonly<{ required: boolean }>,
+  ): { filter: EventFilterGroup | null; range: EventsRange } {
+    const filter = this.filteringService.parse(
+      this.filterableService.sanitize(query.filter, index),
+    );
+    const dates = this.filteringService.readDateRange(filter);
+
+    if (options.required && dates === null) {
+      throw new BadRequestException(
+        "A date filter is required: add the date rule, with the first and last day, to the filter.",
+      );
+    }
+
+    return { filter, range: { dates } };
+  }
+
   // 🔎 Queries
 
   /**
@@ -51,73 +84,129 @@ export class EventsResolver {
   }
 
   /**
-   * The preset the calendar opens on.
+   * The groups the events fall in, in order.
    */
-  @Query(() => PresetEntity, {
+  @Query(() => [EventGroupNodeEntity], {
     description:
-      "The preset the calendar opens on, or null when the data has none of the tags it names.",
-    name: "defaultPreset",
-    nullable: true,
+      "The tree of groups the events that meet the filter fall in, a level each, in the order the sort gives, each counting its distinct events; the events stay in the events query.",
+    name: "eventGroups",
   })
-  public async defaultPreset(): Promise<null | PresetEntity> {
-    const presets = await this.eventsService.findPresets();
+  public async eventGroups(
+    @Arguments() query: EventsArguments,
+  ): Promise<EventGroupNodeEntity[]> {
+    const index = await this.tagsService.index();
+    const levels = this.sortingService.sanitize(query.sort, index);
+    const { filter, range } = this.readFilter(query, index, {
+      required: true,
+    });
+    const cleanGrouping = this.groupableService.sanitize(
+      index,
+      query.grouping?.levels,
+    );
 
-    return presets.find(({ id }) => id === DEFAULT_PRESET_ID) ?? null;
+    return this.eventsService.findGroups(range, filter, {
+      grouping: this.groupingService.parse({ levels: cleanGrouping.levels }),
+      index,
+      sort: levels,
+    });
   }
 
   /**
-   * The events that overlap a period and meet a filter.
+   * One page of the list, counting its top-level rows.
+   */
+  @Query(() => EventPageEntity, {
+    description:
+      "One page of the events that meet the filter, after the sort and grouping: a page counts top-level rows, the groups when grouped and the events otherwise. Answers the total, the page, the page's groups with their counts, and the events in them.",
+    name: "eventPage",
+  })
+  public async eventPage(
+    @Arguments() query: EventPageArguments,
+  ): Promise<EventPageEntity> {
+    const index = await this.tagsService.index();
+    const levels = this.sortingService.sanitize(query.sort, index);
+    const selection = this.selectingService.sanitize(query.select, index);
+    const { filter, range } = this.readFilter(query, index, {
+      required: true,
+    });
+    const cleanGrouping = this.groupableService.sanitize(
+      index,
+      query.grouping?.levels,
+      query.grouping?.colorBy,
+    );
+    const page = this.pagingService.sanitize(query.page);
+    const grouping = this.groupingService.parse(cleanGrouping);
+    const found = await this.eventsService.findEvents(range, filter, {
+      grouping,
+      index,
+    });
+    const events =
+      levels.length === 0
+        ? found
+        : this.eventsService.orderEvents(found, levels, index);
+    // A flat page counts events, so it needs no group tree.
+    const groups =
+      page.flat === true
+        ? []
+        : this.eventsService.orderGroups(events, levels, {
+            grouping: this.groupingService.parse({
+              levels: cleanGrouping.levels,
+            }),
+            index,
+          });
+    const paged = this.pagingService.apply(events, groups, page);
+
+    return {
+      events: this.selectingService.apply(paged.events, selection),
+      groups: paged.groups,
+      page: { count: paged.count, number: paged.number, size: paged.size },
+      total: paged.total,
+    };
+  }
+
+  /**
+   * The events that meet a filter, with what is selected.
    */
   @Query(() => [CalendarEventEntity], {
     description:
-      "The events that overlap a period and meet the filter, earliest first, each with its tags and the group keys it falls in at each grouping level.",
+      "The events that meet the filter, earliest first, each with its tags and the group keys it falls in at each grouping level.",
     name: "events",
   })
   public async events(
-    @Arguments("period", { type: () => PeriodInput })
-    period: PeriodInput,
-    @Arguments("filter", {
-      description: EVENT_FILTER_ARGUMENT_DESCRIPTION,
-      nullable: true,
-      type: () => EventFilterGroupEntity,
-    })
-    filter?: EventFilterGroupEntity | null,
-    @Arguments("grouping", {
-      description: EVENT_GROUPING_ARGUMENT_DESCRIPTION,
-      nullable: true,
-      type: () => EventGroupingEntity,
-    })
-    grouping?: EventGroupingEntity | null,
+    @Arguments() query: EventsArguments,
   ): Promise<CalendarEventEntity[]> {
-    const clean = await this.tagFlagsService.sanitize({
-      colorBy: grouping?.colorBy,
-      filter,
-      levels: grouping?.levels,
+    const index = await this.tagsService.index();
+    const levels = this.sortingService.sanitize(query.sort, index);
+    const selection = this.selectingService.sanitize(query.select, index);
+    const { filter, range } = this.readFilter(query, index, {
+      required: true,
+    });
+    const cleanGrouping = this.groupableService.sanitize(
+      index,
+      query.grouping?.levels,
+      query.grouping?.colorBy,
+    );
+    const events = await this.eventsService.findEvents(range, filter, {
+      grouping: this.groupingService.parse(cleanGrouping),
+      index,
     });
 
-    return this.eventsService.findEvents(
-      period,
-      this.filterService.parse(clean.filter),
-      {
-        grouping: this.groupingService.parse({
-          colorBy: clean.colorBy,
-          levels: clean.levels,
-        }),
-      },
+    return this.selectingService.apply(
+      levels.length === 0
+        ? events
+        : this.eventsService.orderEvents(events, levels, index),
+      selection,
     );
   }
 
   /**
-   * The tag facets, counted over a period.
+   * The tag facets, counted over the events that meet the filter.
    */
   @Query(() => [EventFacetEntity], {
     description:
-      "Every tag root and the tags beneath it, each counting the events that overlap the period and meet the filter, or every event when none is given.",
+      "Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given.",
     name: "facets",
   })
   public async facets(
-    @Arguments("period", { nullable: true, type: () => PeriodInput })
-    period?: PeriodInput,
     @Arguments("filter", {
       description: EVENT_FILTER_ARGUMENT_DESCRIPTION,
       nullable: true,
@@ -125,37 +214,14 @@ export class EventsResolver {
     })
     filter?: EventFilterGroupEntity | null,
   ): Promise<EventFacetEntity[]> {
-    const clean = await this.tagFlagsService.sanitize({ filter });
+    const index = await this.tagsService.index();
+    const query = { filter };
+    const read = this.readFilter(query, index, { required: false });
 
-    return this.eventsService.findFacets(
-      period,
-      this.filterService.parse(clean.filter),
-    );
+    return this.eventsService.findFacets(read.range, read.filter, index);
   }
 
-  /**
-   * The named presets.
-   */
-  @Query(() => [PresetEntity], {
-    description:
-      "The named filters the calendar offers, resolved against the tags the data has: a preset naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.",
-    name: "presets",
-  })
-  public async presets(): Promise<PresetEntity[]> {
-    return this.eventsService.findPresets();
-  }
-
-  /**
-   * The days a view shows and the period to read events for.
-   */
-  @Query(() => WindowsEntity, {
-    description:
-      "The days a calendar view or a timeline scale shows around a day, and the period of events to read for them, a day wider either side: pass it to events and facets so only the span the view draws is read.",
-    name: "windows",
-  })
-  public windows(@Arguments() args: WindowsArguments): WindowsEntity {
-    return this.eventsService.findWindows(args);
-  }
   // 🖋️ Mutations
+
   // 🔗 Relations
 }

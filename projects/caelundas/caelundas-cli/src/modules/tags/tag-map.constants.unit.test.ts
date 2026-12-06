@@ -22,10 +22,9 @@ import {
 import { eclipseTypeLabelByType } from "../perfective/modules/eclipses/eclipses.constants";
 import { DECAN_TAG_BY_DECAN } from "../perfective/modules/ingresses/ingresses.constants";
 
-import { TagClassifierService } from "./modules/classification/tag-classifier.service";
+import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { mapPlanetaryPhases } from "./tag-map.functions";
 import { TAG_ROOT } from "./tags.constants";
-import { TagsService } from "./tags.service";
 
 import type { TagPath } from "./tags.types";
 
@@ -40,11 +39,9 @@ const HALVES = [
   "Morning Widening",
 ];
 
-const classifier = new TagClassifierService(new TagsService());
-
 /** The paths an instant with these raw tags is classified under. */
 function classify(tags: readonly string[]): TagPath[] {
-  return classifier.classifyEvent({
+  return new TagPathsService().classifyEvent({
     end: moment.utc(AT),
     start: moment.utc(AT),
     tags: [...BASE, ...tags],

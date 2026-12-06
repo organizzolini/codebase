@@ -1,5 +1,5 @@
 import type { LookupSeed } from "../subject/subject.types";
-import type { HebrewLetterClass } from "./modules/hebrew-letter-class/hebrew-letter-class.entity";
+import type { HebrewLetterClass } from "./modules/hebrew-letter-class/hebrew-letter-class.entities";
 
 // 🔐 Private Constants
 

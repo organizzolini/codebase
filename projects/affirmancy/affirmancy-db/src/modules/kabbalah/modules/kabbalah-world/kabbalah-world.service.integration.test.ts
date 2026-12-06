@@ -6,7 +6,7 @@ import {
   startAffirmancyDatabase,
 } from "../../../../../testing/affirmancy-database.fixture";
 
-import { KabbalahWorld } from "./kabbalah-world.entity";
+import { KabbalahWorld } from "./kabbalah-world.entities";
 import { KabbalahWorldService } from "./kabbalah-world.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

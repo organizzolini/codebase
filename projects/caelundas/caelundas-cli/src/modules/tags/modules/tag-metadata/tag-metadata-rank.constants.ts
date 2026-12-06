@@ -169,7 +169,6 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Days",
     "Weeks",
     "Months",
-    "Quarters",
     "Years",
     "Decades",
     "Centuries",

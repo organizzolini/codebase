@@ -1,39 +1,46 @@
 import { HttpResponse } from "msw";
 
 import {
-  calendarViewSchema,
-  timelineScaleSchema,
-} from "../../src/components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
-import { getViewWindows } from "../../src/components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+  CONSTANTS_CACHE,
+  FACETS_CACHE,
+  GROUPS_CACHE,
+  PAGES_CACHE,
+} from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
+import { createEventGroupFields } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { buildEventGroups } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 import {
   mockDatasetQuery,
-  mockEventMetricCatalogQuery,
-  mockEventMetricsQuery,
+  mockEventGroupsQuery,
+  mockEventPageQuery,
   mockEventsQuery,
   mockFacetsQuery,
-  mockNightSkyQuery,
-  mockPresetsQuery,
-  mockWindowsQuery,
+  mockMetricCatalogQuery,
+  mockMetricsQuery,
+  mockSkyfieldQuery,
+  mockViewsQuery,
 } from "../../src/graphql/generated/mocks";
 import { serveGraphqlApi } from "../graphql-api";
 import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
 
 import { FIXTURE_EVENTS, FIXTURE_TAGS } from "./calendar-fixture";
+import { orderFixtureEvents } from "./calendar-sort";
 
 import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
   EventGroupLevelInput,
-  EventMetricsInput,
+  EventGroupsQuery,
+  EventGroupsQueryVariables,
+  EventPageQueryVariables,
   EventsQuery,
   EventsQueryVariables,
   FacetsQuery,
   FacetsQueryVariables,
-  NightSkyInput,
-  NightSkyQuery,
-  PresetsQuery,
-  WindowsQueryVariables,
+  MetricsInput,
+  SkyfieldInput,
+  SkyfieldQuery,
+  ViewsQuery,
 } from "../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "./calendar-fixture";
 
@@ -48,12 +55,13 @@ export interface CalendarApi {
   recover: () => void;
   requests: {
     catalog: number;
+    eventGroups: EventGroupsQueryVariables[];
+    eventPages: EventPageQueryVariables[];
     events: EventsQueryVariables[];
     facets: FacetsQueryVariables[];
-    metrics: EventMetricsInput[];
-    nightSky: NightSkyInput[];
-    presets: number;
-    windows: WindowsQueryVariables[];
+    metrics: MetricsInput[];
+    skyfield: SkyfieldInput[];
+    views: number;
   };
 }
 
@@ -68,7 +76,7 @@ export interface CalendarApiOptions {
   catalogError?: string;
   defaultId?: string;
   /**
-   * How long every events read after the first takes, as a slow connection
+   * How long every events or page read after the first takes, as a slow connection
    * would.
    */
   delay?: number;
@@ -77,6 +85,11 @@ export interface CalendarApiOptions {
    * period's groups are when compared.
    */
   emptyGroups?: boolean;
+  /**
+   * The order the API gives the groups under a sort: the groups' ids, a
+   * tree; none, so the groups stay as built, by default.
+   */
+  eventGroups?: EventGroupsQuery["eventGroups"];
   events?: readonly FixtureEvent[];
   /**
    * Answers no read at all, like an API that is never reached.
@@ -91,18 +104,18 @@ export interface CalendarApiOptions {
    * Builds the sky for each request; a bare SVG the size asked for by
    * default.
    */
-  nightSky?: (input: NightSkyInput) => NightSkyQuery["nightSky"];
+  skyfield?: (input: SkyfieldInput) => SkyfieldQuery["skyfield"];
   /**
    * Fails only the sky's reads with this message, the calendar's reads
    * answering as usual.
    */
-  nightSkyError?: string;
-  /**
-   * The presets the API offers, the one with the `defaultId` the
-   * preset the calendar opens on; none by default.
-   */
-  presets?: readonly Preset[];
+  skyfieldError?: string;
   tags?: readonly FixtureTag[];
+  /**
+   * The views the API offers, the one with the `defaultId` the
+   * view the calendar opens on; none by default.
+   */
+  views?: readonly View[];
 }
 
 /**
@@ -116,9 +129,13 @@ interface Appearance {
 }
 
 /**
- * One filter preset as the API answers it.
+ * A page's group with its count and the groups beneath.
  */
-type Preset = PresetsQuery["presets"][number];
+interface PageGroup {
+  children: PageGroup[];
+  count: number;
+  id: string;
+}
 
 /**
  * The tag tree's lookups: each tag's ancestors, depth, root and full path.
@@ -133,6 +150,11 @@ interface Tree {
   root: (id: string) => string;
 }
 
+/**
+ * One filter view as the API answers it.
+ */
+type View = ViewsQuery["views"][number];
+
 let served: CalendarApi | undefined;
 
 /**
@@ -143,6 +165,28 @@ interface GroupKey {
   label: null | string;
   path: null | string;
   rank: null | string;
+}
+
+/**
+ * Forgets every read the loader keeps, so the next load asks the API again and
+ * the requests count the loads.
+ */
+export function forgetCachedReads(): void {
+  CONSTANTS_CACHE.clear();
+  FACETS_CACHE.clear();
+  GROUPS_CACHE.clear();
+  PAGES_CACHE.clear();
+}
+
+/**
+ * The first and last day a request asked for: the values of its filter's top-level date rule.
+ */
+export function readRequestedDays(
+  filter: EventFilterGroupInput | null | undefined,
+): string[] | undefined {
+  const rule = filter?.rules?.find(({ path }) => path.join(".") === "date");
+
+  return rule?.values ?? undefined;
 }
 
 /**
@@ -177,12 +221,13 @@ export function serveCalendarApi(
     },
     requests: {
       catalog: 0,
+      eventGroups: [],
+      eventPages: [],
       events: [],
       facets: [],
       metrics: [],
-      nightSky: [],
-      presets: 0,
-      windows: [],
+      skyfield: [],
+      views: 0,
     },
   };
   let failure: string | undefined;
@@ -213,7 +258,50 @@ export function serveCalendarApi(
         events: findEvents(events, tree, variables),
       }));
     }),
-    mockEventMetricCatalogQuery(async () => {
+    mockEventPageQuery(async ({ variables }) => {
+      api.requests.eventPages.push(variables);
+
+      if (api.requests.eventPages.length > 1 && (options.delay ?? 0) > 0) {
+        await new Promise((resolve) => {
+          setTimeout(resolve, options.delay);
+        });
+      }
+
+      return answer(() => {
+        const found = findEvents(events, tree, variables);
+        const { flat, number, size } = variables.page ?? {
+          number: 1,
+          size: 100,
+        };
+        const groups = findPageGroups(found, {
+          eventGroups: options.eventGroups,
+          facets: findFacets(events, tree, roots, {
+            filter: variables.filter,
+          }),
+          // A flat page counts events, and so reads no group tree.
+          levels: flat === true ? [] : (variables.grouping?.levels ?? []),
+        });
+        const rows = groups.length > 0 ? groups : found;
+        const count = Math.max(1, Math.ceil(rows.length / size));
+        const place = Math.min(number, count);
+        const from = (place - 1) * size;
+
+        return {
+          eventPage: {
+            events: groups.length > 0 ? found : found.slice(from, from + size),
+            groups: groups.slice(from, from + size),
+            page: { count, number: place, size },
+            total: rows.length,
+          },
+        };
+      });
+    }),
+    mockEventGroupsQuery(async ({ variables }) => {
+      api.requests.eventGroups.push(variables);
+
+      return answer(() => ({ eventGroups: options.eventGroups ?? [] }));
+    }),
+    mockMetricCatalogQuery(async () => {
       api.requests.catalog += 1;
 
       if (options.catalogError !== undefined) {
@@ -222,9 +310,9 @@ export function serveCalendarApi(
         });
       }
 
-      return answer(() => ({ eventMetricCatalog: METRIC_CATALOG_FIXTURE }));
+      return answer(() => ({ metricCatalog: METRIC_CATALOG_FIXTURE }));
     }),
-    mockEventMetricsQuery(async ({ variables }) => {
+    mockMetricsQuery(async ({ variables }) => {
       api.requests.metrics.push(variables.input);
 
       if (options.metricsError !== undefined) {
@@ -234,7 +322,7 @@ export function serveCalendarApi(
       }
 
       return answer(() => ({
-        eventMetrics: findMetrics(variables.input, options.emptyGroups),
+        metrics: findMetrics(variables.input, options.emptyGroups),
       }));
     }),
     mockFacetsQuery(async ({ variables }) => {
@@ -244,31 +332,26 @@ export function serveCalendarApi(
         facets: findFacets(events, tree, roots, variables),
       }));
     }),
-    mockPresetsQuery(async () => {
-      api.requests.presets += 1;
+    mockViewsQuery(async () => {
+      api.requests.views += 1;
 
       return answer(() => ({
-        defaultPreset:
-          options.presets?.find(({ id }) => id === options.defaultId) ?? null,
-        presets: [...(options.presets ?? [])],
+        defaultView:
+          options.views?.find(({ id }) => id === options.defaultId) ?? null,
+        views: [...(options.views ?? [])],
       }));
     }),
-    mockWindowsQuery(async ({ variables }) => {
-      api.requests.windows.push(variables);
+    mockSkyfieldQuery(async ({ variables }) => {
+      api.requests.skyfield.push(variables.input);
 
-      return answer(() => ({ windows: findWindows(variables) }));
-    }),
-    mockNightSkyQuery(async ({ variables }) => {
-      api.requests.nightSky.push(variables.input);
-
-      if (options.nightSkyError !== undefined) {
+      if (options.skyfieldError !== undefined) {
         return HttpResponse.json({
-          errors: [{ message: options.nightSkyError }],
+          errors: [{ message: options.skyfieldError }],
         });
       }
 
       return answer(() => ({
-        nightSky: (options.nightSky ?? drawBareSky)(variables.input),
+        skyfield: (options.skyfield ?? drawBareSky)(variables.input),
       }));
     }),
   );
@@ -328,7 +411,7 @@ function createTree(tags: readonly FixtureTag[]): Tree {
 /**
  * A bare sky the size asked for, with the measurements of an unclamped one.
  */
-function drawBareSky(input: NightSkyInput): NightSkyQuery["nightSky"] {
+function drawBareSky(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
   const svg = `<svg data-latitude="${String(input.latitudeDegrees ?? 90)}" data-still="${String(input.still ?? false)}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(input.width)} ${String(input.height)}"><rect fill="#000" height="${String(input.height)}" width="${String(input.width)}"/></svg>`;
 
   return {
@@ -367,12 +450,12 @@ function findEvents(
       : [variables.grouping.colorBy]),
   ];
 
-  return events
-    .filter(
-      (event) =>
-        overlaps(event, variables.period) &&
-        matches(event, tree, variables.filter),
-    )
+  const columns = variables.select?.columns;
+  const selectedPaths = variables.select?.tags?.flatMap((id) =>
+    tree.appearances(id.replace("tag:", "")).map((one) => one.path),
+  );
+  const found = events
+    .filter((event) => matches(event, tree, variables.filter))
     .toSorted(
       (left, right) =>
         left.start.localeCompare(right.start) ||
@@ -385,11 +468,19 @@ function findEvents(
       );
 
       return {
-        durationMinutes: minutes,
+        durationMinutes:
+          columns === undefined ||
+          columns === null ||
+          columns.includes("duration")
+            ? minutes
+            : null,
         end: event.end,
         groups: levels.map((level) => findGroupKeys(event, tree, level)),
         id: event.id,
-        name: event.name,
+        name:
+          columns === undefined || columns === null || columns.includes("name")
+            ? event.name
+            : null,
         note: event.note,
         start: event.start,
         startLocalDay: readLocalDay(event),
@@ -403,10 +494,17 @@ function findEvents(
               path: appearance.path,
             })),
           )
+          .filter(
+            (tag) =>
+              selectedPaths === undefined ||
+              selectedPaths.some((path) => tag.path.startsWith(`${path} / `)),
+          )
           .toSorted((left, right) => left.path.localeCompare(right.path)),
         timezone: event.timezone,
       };
     });
+
+  return orderFixtureEvents(found, variables.sort);
 }
 
 /**
@@ -419,10 +517,8 @@ function findFacets(
   roots: readonly FixtureTag[],
   variables: FacetsQueryVariables,
 ): FacetsQuery["facets"] {
-  const counted = events.filter(
-    (event) =>
-      overlaps(event, variables.period) &&
-      matches(event, tree, variables.filter),
+  const counted = events.filter((event) =>
+    matches(event, tree, variables.filter),
   );
 
   return roots
@@ -539,44 +635,60 @@ function findGroupKeys(
 }
 
 /**
- * The days a view shows and the period read for them, from the web's own
- * calendar arithmetic, which the real API reproduces.
+ * The page's groups as the API counts them: its own tree, or the order a test fixes.
  */
-function findWindows(variables: WindowsQueryVariables): {
-  columnMinutes: null | number;
-  read: { end: string; start: string };
-  visible: { end: string; start: string };
-} {
-  const { read, visible } = getViewWindows(
-    variables.window === null || variables.window === undefined
-      ? undefined
-      : // The API's agenda window is the table's.
-        calendarViewSchema.parse(
-          variables.window === "AGENDA"
-            ? "table"
-            : variables.window.toLowerCase().replace("_", "-"),
-        ),
-    new Date(variables.anchor),
-    {
-      agendaDays: variables.agendaDays ?? undefined,
-      scale:
-        variables.scale === null || variables.scale === undefined
-          ? undefined
-          : timelineScaleSchema.parse(variables.scale.toLowerCase()),
-    },
-  );
+function findPageGroups(
+  found: EventsQuery["events"],
+  context: Readonly<{
+    eventGroups: EventGroupsQuery["eventGroups"] | undefined;
+    facets: FacetsQuery["facets"];
+    levels: readonly EventGroupLevelInput[];
+  }>,
+): PageGroup[] {
+  if (context.levels.length === 0) {
+    return [];
+  }
 
-  return {
-    columnMinutes: null,
-    read: {
-      end: read.end.toISOString(),
-      start: read.start.toISOString(),
-    },
-    visible: {
-      end: visible.end.toISOString(),
-      start: visible.start.toISOString(),
-    },
-  };
+  const records = found.map((event) => ({
+    color: null,
+    durationMinutes: event.durationMinutes ?? 0,
+    end: new Date(event.end),
+    groups: event.groups,
+    id: event.id,
+    name: event.name ?? "",
+    note: event.note,
+    start: new Date(event.start),
+    tags: event.tags,
+    timezone: event.timezone,
+  }));
+  const built = buildEventGroups(
+    records,
+    context.levels.map((level) => ({
+      ...(typeof level.depth === "number" ? { depth: level.depth } : {}),
+      field: level.field,
+      ...(typeof level.parent === "string" ? { parent: level.parent } : {}),
+      tags: [...(level.tags ?? [])],
+    })),
+    createEventGroupFields(context.facets),
+  );
+  const counts = new Map<string, number>();
+  const queue = [...built];
+
+  for (let node = queue.shift(); node !== undefined; node = queue.shift()) {
+    counts.set(node.id, node.count);
+    queue.push(...node.children);
+  }
+
+  const count = (group: {
+    children?: readonly { id: string }[] | undefined;
+    id: string;
+  }): PageGroup => ({
+    children: (group.children ?? []).map((child) => count(child)),
+    count: counts.get(group.id) ?? 0,
+    id: group.id,
+  });
+
+  return (context.eventGroups ?? built).map((group) => count(group));
 }
 
 /**
@@ -669,21 +781,6 @@ function matchesRule(
 }
 
 /**
- * Whether an event overlaps a half-open period.
- */
-function overlaps(
-  event: FixtureEvent,
-  period: null | undefined | { end: string; start: string },
-): boolean {
-  return (
-    period === null ||
-    period === undefined ||
-    (new Date(event.start) < new Date(period.end) &&
-      new Date(event.end) >= new Date(period.start))
-  );
-}
-
-/**
  * The key of a derived field for an event, read in the zone it was observed
  * in; keys sort in time order as text.
  */
@@ -700,9 +797,6 @@ function readDerivedKey(event: FixtureEvent, field: string): string {
     }
     case "month": {
       return day.slice(0, 7);
-    }
-    case "quarter": {
-      return `${day.slice(0, 4)}-Q${String(Math.ceil(Number(day.slice(5, 7)) / 3))}`;
     }
     case "week": {
       date.setUTCDate(date.getUTCDate() - date.getUTCDay());

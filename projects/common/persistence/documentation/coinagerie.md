@@ -12,11 +12,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**: A stray fragment for database; this package's code and docs use the full word, so the headword carries no local role.
 - **degree**:
 - **deletable**: The entity base layer that adds soft-delete support, last in the identifiable, creatable, updatable, deletable chain.
-- **department**: A fixture entity with a customized table name and nullable text column, defined by `ErdDepartment` in `department.entity.ts`.
+- **department**: A fixture entity with a customized table name and nullable text column, defined by `ErdDepartment` in `department.entities.ts`.
 - **describable**:
 - **district**:
 - **emotable**:
-- **employee**: A fixture entity with an inherited identifier and a many-to-one department relation, defined by `ErdEmployee` in `employee.entity.ts`.
+- **employee**: A fixture entity with an inherited identifier and a many-to-one department relation, defined by `ErdEmployee` in `employee.entities.ts`.
 - **errand**: A root in the render tests' sample tree, the fixture label `--page` tests draw alone.
 - **filetree**:
 - **forest**: The rows of a tree table taken together, whose roots `--limit` and `--page` count and page.
@@ -33,6 +33,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
   `postgresql-erd.utilities.ts`.
 - **predicate**: A `--filter` once its column is resolved, the comparison of one column with one value that becomes one WHERE term.
 - **qualifier**: The schema a `schema.table` name carries before its dot, which `--table` checks against `--schema`.
+- **quoter**:
 - **race**: The throwaway project the migration concurrency test names, whose two instances start together on a fresh database.
 - **redeclared**: A subclass property that repeats a base class's endpoint name, which counts once rather than as a second endpoint.
 - **redeclaring**: A subclass property that gives a base class's endpoint a new name, which leaves two endpoints for one role.

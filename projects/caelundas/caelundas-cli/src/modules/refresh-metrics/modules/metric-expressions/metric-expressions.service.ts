@@ -1,8 +1,8 @@
 import fs from "node:fs";
 
 import { Injectable } from "@nestjs/common";
-import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource } from "typeorm";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
 
 import { Metric, MetricExpression } from "@codebase/caelundas-db";
 
@@ -37,8 +37,10 @@ export class MetricExpressionsService {
   // 🏗 Dependency Injection
 
   constructor(
-    @InjectDataSource()
-    private readonly dataSource: DataSource,
+    @InjectRepository(Metric)
+    private readonly metrics: Repository<Metric>,
+    @InjectRepository(MetricExpression)
+    private readonly expressions: Repository<MetricExpression>,
   ) {}
 
   // 🔐 Private Fields
@@ -320,10 +322,8 @@ export class MetricExpressionsService {
   /** Reads every metric and its expression tree, ordered by slug. */
   async read(): Promise<MetricExpressionTree[]> {
     const [metrics, expressions] = await Promise.all([
-      this.dataSource.getRepository(Metric).find(),
-      this.dataSource.getRepository(MetricExpression).find({
-        relations: { measure: true, metric: true },
-      }),
+      this.metrics.find(),
+      this.expressions.find({ relations: { measure: true, metric: true } }),
     ]);
 
     return this.buildMetricExpressionTrees(metrics, expressions);

@@ -14,11 +14,13 @@
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "eslint": "catalog:"
+    "eslint": "catalog:",
+    "typescript-eslint": "catalog:"
   },
   "exports": {
     ".": "./src/index.ts",
     "./eslint": "./src/lib/conventional-log-message.eslint-rule.ts",
+    "./eslint/no-enum": "./src/lib/no-enum.eslint-rule.ts",
     "./testing": "./testing/index.ts",
     "./package.json": "./package.json"
   },
@@ -39,6 +41,10 @@
       "./eslint": {
         "default": "./dist/src/lib/conventional-log-message.eslint-rule.js",
         "types": "./dist/src/lib/conventional-log-message.eslint-rule.d.ts"
+      },
+      "./eslint/no-enum": {
+        "default": "./dist/src/lib/no-enum.eslint-rule.js",
+        "types": "./dist/src/lib/no-enum.eslint-rule.d.ts"
       },
       "./testing": {
         "default": "./dist/testing/index.js",

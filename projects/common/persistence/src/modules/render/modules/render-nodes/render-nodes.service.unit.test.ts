@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { Network } from "../../../../../testing/fixtures/graphs/generated/network.entity";
-import { Station } from "../../../../../testing/fixtures/graphs/generated/station.entity";
+import { Network } from "../../../../../testing/fixtures/graphs/generated/network.entities";
+import { Station } from "../../../../../testing/fixtures/graphs/generated/station.entities";
 import { PluralSnakeNamingStrategy } from "../../../postgresql/postgresql.constants";
 import { withGeneratedEdges } from "../render-entities/render-entities-generated.utilities";
 import { GraphLabel } from "../render-entities/render-entities.utilities";

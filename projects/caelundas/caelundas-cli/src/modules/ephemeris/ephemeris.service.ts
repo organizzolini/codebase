@@ -10,10 +10,9 @@ import {
 import { EphemerisAggregationService } from "./modules/aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/constants-lookup/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "./modules/coordinates/ephemeris-coordinate.service";
-import { assertEphemerisFilesPresent } from "./modules/ephemeris-download/ephemeris-download.utilities";
+import { EphemerisDownloadService } from "./modules/ephemeris-download/ephemeris-download.service";
 import { EphemerisHorizonService } from "./modules/horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "./modules/phenomena/ephemeris-phenomena.service";
-import { EphemerisResultService } from "./modules/results/ephemeris-result.service";
 import { EphemerisTimeService } from "./modules/time/ephemeris-time.service";
 
 import type { Body } from "../caelundas/caelundas.types";
@@ -44,12 +43,14 @@ export class EphemerisService {
     private readonly ephemerisAggregationService: EphemerisAggregationService,
     private readonly ephemerisCoordinateService: EphemerisCoordinateService,
     private readonly ephemerisConstantsService: EphemerisConstantsService,
+    private readonly ephemerisDownloadService: EphemerisDownloadService,
     private readonly ephemerisHorizonService: EphemerisHorizonService,
     private readonly ephemerisPhenomenaService: EphemerisPhenomenaService,
     private readonly ephemerisTimeService: EphemerisTimeService,
-    private readonly results: EphemerisResultService,
   ) {
-    initializeSwissEphemeris();
+    initializeSwissEphemeris(
+      this.ephemerisDownloadService.resolveEphemerisDirectory(),
+    );
   }
 
   // 🔐 Private Fields
@@ -104,7 +105,7 @@ export class EphemerisService {
     if (this.timestampByMinute.size >= TIMESTAMP_CACHE_LIMIT) {
       this.timestampByMinute.clear();
     }
-    const timestamp = this.results.toEphemerisTimestamp(minute);
+    const timestamp = this.ephemerisTimeService.toEphemerisTimestamp(minute);
     this.timestampByMinute.set(epoch, timestamp);
     return timestamp;
   }
@@ -450,6 +451,6 @@ export class EphemerisService {
    * calculation, since the built-in fallback is silently less precise.
    */
   public verifyFiles(): void {
-    assertEphemerisFilesPresent();
+    this.ephemerisDownloadService.assertEphemerisFilesPresent();
   }
 }

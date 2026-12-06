@@ -6,6 +6,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { MARGIN_MINUTES } from "../../../caelundas/caelundas.constants";
 import { EphemerisService } from "../../../ephemeris/ephemeris.service";
+import { EphemerisDownloadService } from "../../../ephemeris/modules/ephemeris-download/ephemeris-download.service";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
 import { EphemerisResultService } from "../../../ephemeris/modules/results/ephemeris-result.service";
 import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
@@ -22,6 +23,7 @@ const ephemerisService = new EphemerisService(
   createMock(),
   createMock(),
   createMock(),
+  new EphemerisDownloadService(new LoggerService()),
   createMock(),
   createMock(),
   createMock(),

@@ -15,7 +15,7 @@ import * as typescriptImports from "./typescript-imports";
 
 import type { ExampleDocument, ExampleJsonExport } from "../types";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Path segment the shared example workspace sits under, inside `examples/`. */
 const ATLAS_SEGMENT = "graph-levels";
@@ -92,9 +92,7 @@ export async function buildJsonExports(): Promise<ExampleJsonExport[]> {
       fileName: JSON_FILE_NAMES.workspace,
     },
     {
-      content: renderJson(
-        await nestjsGraphs.buildGraphAt(resolveServiceRoot()),
-      ),
+      content: renderJson(await nestjsGraphs.buildGraphAt(resolveServiceRoot())),
       fileName: JSON_FILE_NAMES.module,
     },
     {

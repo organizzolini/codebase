@@ -8,20 +8,24 @@ import {
 } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TagClassifierService } from "../tags/modules/classification/tag-classifier.service";
+import { FactsService } from "../facts/facts.service";
+import { TagPathsService } from "../tags/modules/tag-paths/tag-paths.service";
 import { TagsService } from "../tags/tags.service";
 
 import { CalendarEventsService } from "./calendar-events.service";
 
 import type { TagPath } from "../tags/tags.types";
 
+const tagPaths = new TagPathsService();
+
 describe(CalendarEventsService, () => {
   let service: CalendarEventsService;
 
   const testingModuleOptions = {
     providers: [
-      TagClassifierService,
-      TagsService,
+      { provide: TagsService, useValue: {} },
+      TagPathsService,
+      { provide: FactsService, useValue: {} },
       { provide: CaelundasDatabaseService, useValue: {} },
       { provide: getRepositoryToken(CalendarEvent), useValue: {} },
     ],
@@ -149,11 +153,10 @@ describe(CalendarEventsService, () => {
     };
     const planet: TagPath = ["Planet", "Sun"];
     const type: TagPath = ["Type", "Cycle", "Daily Solar Cycle"];
-    const tags = new TagsService();
     const classified = { event, paths: [planet, type, planet] };
     const tagIds = new Map([
-      [tags.tagPathKey(planet), "sun"],
-      [tags.tagPathKey(type), "cycle"],
+      [tagPaths.tagPathKey(planet), "sun"],
+      [tagPaths.tagPathKey(type), "cycle"],
     ]);
 
     it("links each event to the node of each of its paths once", () => {
@@ -174,7 +177,7 @@ describe(CalendarEventsService, () => {
         service.toTagLinks(
           [["key", classified]],
           new Map([["key", "event"]]),
-          new Map([[tags.tagPathKey(planet), "sun"]]),
+          new Map([[tagPaths.tagPathKey(planet), "sun"]]),
         ),
       ).toThrow(/Daily Solar Cycle/u);
     });
