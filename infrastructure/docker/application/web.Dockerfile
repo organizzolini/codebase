@@ -37,4 +37,4 @@ COPY --from=build /out /usr/share/nginx/html
 COPY infrastructure/docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 EXPOSE 8080
 USER 101
-HEALTHCHECK CMD wget -q -O /dev/null "http://127.0.0.1:8080/" || exit 1
+HEALTHCHECK CMD ["sh", "-c", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
