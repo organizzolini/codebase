@@ -1,3 +1,13 @@
+variable "name" {
+  description = "Name of the Kubernetes namespace the application's workloads run in."
+  type        = string
+
+  validation {
+    condition     = length(var.name) > 0
+    error_message = "Set a non-empty namespace name."
+  }
+}
+
 variable "registry_username" {
   description = "GitHub login that owns the token the cluster pulls images with."
   type        = string

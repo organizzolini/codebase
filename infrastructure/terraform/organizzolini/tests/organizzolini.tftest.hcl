@@ -154,7 +154,7 @@ run "the_caelundas_modules_create_the_namespace_and_serve_the_role" {
 
   assert {
     condition     = module.caelundas_namespace.name == "caelundas"
-    error_message = "The caelundas-api module must create the caelundas namespace."
+    error_message = "The caelundas namespace module call must create the caelundas namespace."
   }
 
   assert {

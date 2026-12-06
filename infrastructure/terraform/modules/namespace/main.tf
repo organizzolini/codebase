@@ -4,17 +4,17 @@ terraform {
   required_providers {
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "3.5.0"
+      version = "~> 3.5"
     }
   }
 }
 
-# The namespace every Meanderaw workload runs in: the api, web, and cli, and the
-# database Secret they read. The Argo CD applications do not set CreateNamespace,
-# so Terraform creates it, and the api is the deployment's primary owner.
-resource "kubernetes_namespace_v1" "meanderaw" {
+# The namespace an application domain's workloads run in: the api, web, and cli,
+# and the database Secret they read. The Argo CD applications do not set
+# CreateNamespace, so Terraform creates it.
+resource "kubernetes_namespace_v1" "application" {
   metadata {
-    name = "meanderaw"
+    name = var.name
   }
 }
 
@@ -24,7 +24,7 @@ resource "kubernetes_namespace_v1" "meanderaw" {
 resource "kubernetes_secret_v1" "image_pull" {
   metadata {
     name      = "ghcr-pull"
-    namespace = kubernetes_namespace_v1.meanderaw.metadata[0].name
+    namespace = kubernetes_namespace_v1.application.metadata[0].name
   }
 
   type = "kubernetes.io/dockerconfigjson"
@@ -44,7 +44,7 @@ resource "kubernetes_secret_v1" "image_pull" {
 
 resource "kubernetes_default_service_account_v1" "default" {
   metadata {
-    namespace = kubernetes_namespace_v1.meanderaw.metadata[0].name
+    namespace = kubernetes_namespace_v1.application.metadata[0].name
   }
 
   image_pull_secret {

@@ -32,12 +32,14 @@ infrastructure/
 │   ├── kubernetes-job/      # Reusable chart for K8s Jobs
 │   └── postgres/            # Shared PostgreSQL as CloudNativePG resources
 └── terraform/
+    ├── modules/
+    │   └── namespace/       # Shared application namespace and GHCR pull secret module
     └── organizzolini/       # The one root, one state (organizzolini.tfstate)
         ├── main.tf          # Backend, providers, and the kubeconfig the cluster providers read
         ├── cluster.tf       # LKE cluster, its readiness wait, the platform namespace, and its secrets
         ├── cloudflare.tf    # Zone import and tunnel
         ├── argocd.tf        # Argo CD core and the root Application
-        ├── caelundas.tf     # The caelundas-api and caelundas-db module calls
+        ├── caelundas.tf     # The Caelundas namespace and caelundas-db module calls
         ├── github.tf        # Repository settings, ruleset, Actions variables and secrets, KUBECONFIG
         ├── linode.tf        # Object Storage buckets: the state, the shared Nx cache, and (through the persistence module) Postgres backups
         └── openrouter.tf    # OpenRouter workspace, key, guardrail, preset
@@ -65,7 +67,7 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 
 **Organizzolini root**: `terraform/organizzolini` is the one root for all of this repository's infrastructure, in one state (`organizzolini.tfstate`); it replaces the former `openrouter`, `github`, and `linode` roots, so no root reads another's state and there is no apply order to keep. `github.tf`, `linode.tf`, and `openrouter.tf` hold what those roots held. What it holds and how to run it are in the [README](README.md#the-cluster-in-the-organizzolini-root), and Key Files below maps each file. Its conventions:
 
-- **Central roots compose, projects own their modules.** A root here calls modules that live in the project they serve, under `projects/<domain>/<project>/infrastructure/terraform/<module>/` (`main.tf`, `variables.tf`, `outputs.tf`, and a `tests/` folder of mock-provider tests): `postgres-backups-bucket` and `postgres-backups-secret` in persistence, `namespace` in caelundas-api (the `caelundas` namespace every Caelundas workload shares), and `database` in caelundas-db (the role's password and Secrets). The root keeps what only it can hold: providers, state, tokens, the cluster, and the `depends_on` that orders a module after the cluster. A new app is a module in its project and a short call in a file like `caelundas.tf`. The apps do not set `CreateNamespace`, so a module creates the app's namespace.
+- **Central roots compose; shared patterns live under `terraform/modules/`, and bespoke modules live in the project they serve.** A root here calls shared modules under `infrastructure/terraform/modules/<module>/` (`namespace`, for an application domain's namespace and GHCR image-pull secret) and project-specific modules under `projects/<domain>/<project>/infrastructure/terraform/<module>/` (`main.tf`, `variables.tf`, `outputs.tf`, and a `tests/` folder of mock-provider tests): `postgres-backups-bucket` and `postgres-backups-secret` in persistence, and `database` in caelundas-db (the role's password and Secrets). Only the root pins exact provider versions; child modules declare compatible `~>` ranges so routine minor and patch provider upgrades touch only the root, while Dependabot's `group-by: dependency-name` keeps any major bump atomic across directories. The root keeps what only it can hold: exact provider pins, state, tokens, the cluster, and the `depends_on` that orders a module after the cluster. A new app instantiates `../modules/namespace` and any project module in a short file like `caelundas.tf`. The apps do not set `CreateNamespace`, so the namespace module creates the app's namespace.
 - **`infrastructure` is `type:infrastructure`, not `type:package`, so it may depend on any project, applications included.** The `packages-do-not-depend-on-applications` codependix rule and its `@nx/enforce-module-boundaries` twin both select `type:package`, and an `allow` cannot exempt a source from a `forbid`; typing the project apart is how the owner's rule stays one tag instead of an exception list. Keep `implicitDependencies` listing every project that holds a module.
 - A live resource that moves from a root into a module needs a `moved` block in the root, or a plan destroys and recreates it. The `terraform-format`, `terraform-validate`, `tflint`, and `trivy-config` targets, the CI and CD path filters, and Dependabot read `projects/*/*/infrastructure/terraform`, and `infrastructure` depends on the projects that hold modules, so `nx affected` runs them when a module changes.
 - The kubernetes and helm providers are configured from the cluster resource's own kubeconfig, so every Kubernetes and Helm resource that calls the cluster depends on `terraform_data.cluster_ready`. The known caveats are in the README.
@@ -297,5 +299,6 @@ kubectl logs -n caelundas -l job-name=<release-name> --prefix --tail=50
 - [terraform/organizzolini/cluster.tf](terraform/organizzolini/cluster.tf): LKE cluster, its readiness wait, the platform namespace, and its secrets (`postgres-backups` from the persistence module, `cloudflared-token`)
 - [terraform/organizzolini/cloudflare.tf](terraform/organizzolini/cloudflare.tf): Zone import, tunnel, routing, and DNS record
 - [terraform/organizzolini/argocd.tf](terraform/organizzolini/argocd.tf): Argo CD core and the root Application
-- [terraform/organizzolini/caelundas.tf](terraform/organizzolini/caelundas.tf): The caelundas-api namespace and caelundas-db database module calls
+- [terraform/modules/namespace/main.tf](terraform/modules/namespace/main.tf): Shared application namespace and GHCR pull secret module
+- [terraform/organizzolini/caelundas.tf](terraform/organizzolini/caelundas.tf): The Caelundas namespace and caelundas-db database module calls
 - [terraform/organizzolini/github.tf](terraform/organizzolini/github.tf), [linode.tf](terraform/organizzolini/linode.tf), [openrouter.tf](terraform/organizzolini/openrouter.tf): Repository settings and Actions secrets, Object Storage, and OpenRouter

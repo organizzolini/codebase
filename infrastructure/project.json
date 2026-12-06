@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["caelundas-api", "caelundas-db", "persistence"],
+  "implicitDependencies": ["caelundas-db", "persistence"],
   "name": "infrastructure",
   "projectType": "library",
   "sourceRoot": "infrastructure",
@@ -57,9 +57,10 @@
     },
     "terraform-format": {
       "cache": true,
-      "description": "Check that the organizzolini Terraform root, and the modules the projects keep under their own infrastructure/terraform folders, are formatted. Part of lint-code. Requires terraform on PATH (the devcontainer installs it; CI uses hashicorp/setup-terraform).",
+      "description": "Check that the organizzolini Terraform root, the shared modules under infrastructure/terraform/modules, and the modules the projects keep under their own infrastructure/terraform folders, are formatted. Part of lint-code. Requires terraform on PATH (the devcontainer installs it; CI uses hashicorp/setup-terraform).",
       "executor": "nx:run-commands",
       "inputs": [
+        "{projectRoot}/terraform/modules/**/*.tf",
         "{projectRoot}/terraform/organizzolini/**/*.tf",
         "{workspaceRoot}/projects/*/*/infrastructure/terraform/**/*.tf",
         {
@@ -67,7 +68,7 @@
         }
       ],
       "options": {
-        "command": "terraform fmt -check -diff -recursive organizzolini ../../projects/*/*/infrastructure/terraform",
+        "command": "terraform fmt -check -diff -recursive organizzolini modules ../../projects/*/*/infrastructure/terraform",
         "cwd": "{projectRoot}/terraform"
       }
     },
@@ -97,9 +98,11 @@
     },
     "terraform-validate": {
       "cache": true,
-      "description": "Validate the organizzolini Terraform root, and the modules the projects keep under their own infrastructure/terraform folders, without a backend or credentials, then run the unit tests (terraform test, against mock providers) of each root or module that has a tests folder. One target, because validate and test both run terraform init in the same directories, and concurrent inits corrupt .terraform and the lock file. Part of lint-code. Requires terraform on PATH and downloads the providers, so it needs network access.",
+      "description": "Validate the organizzolini Terraform root, the shared modules under infrastructure/terraform/modules, and the modules the projects keep under their own infrastructure/terraform folders, without a backend or credentials, then run the unit tests (terraform test, against mock providers) of each root or module that has a tests folder. One target, because validate and test both run terraform init in the same directories, and concurrent inits corrupt .terraform and the lock file. Part of lint-code. Requires terraform on PATH and downloads the providers, so it needs network access.",
       "executor": "nx:run-commands",
       "inputs": [
+        "{projectRoot}/terraform/modules/**/*.tf",
+        "{projectRoot}/terraform/modules/*/tests/**/*",
         "{projectRoot}/terraform/organizzolini/**/*.tf",
         "{projectRoot}/terraform/organizzolini/tests/**/*",
         "{workspaceRoot}/projects/*/*/infrastructure/terraform/**/*.tf",
@@ -109,7 +112,7 @@
         }
       ],
       "options": {
-        "command": "for module in organizzolini ../../projects/*/*/infrastructure/terraform/*; do (cd $module && terraform init -input=false -backend=false && terraform validate && if [ -d tests ]; then terraform test; fi) || exit 1; done",
+        "command": "for module in organizzolini modules/* ../../projects/*/*/infrastructure/terraform/*; do (cd $module && terraform init -input=false -backend=false && terraform validate && if [ -d tests ]; then terraform test; fi) || exit 1; done",
         "cwd": "{projectRoot}/terraform"
       }
     },

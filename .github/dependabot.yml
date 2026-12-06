@@ -115,12 +115,14 @@ updates:
         patterns:
           - "*"
 
-  # Every Terraform root under infrastructure/terraform pins its providers, and
-  # so does every module a project keeps under its own infrastructure/terraform
-  # folder. One ecosystem covers them all, so a new module needs no entry.
+  # Only the organizzolini root pins exact provider versions; shared modules under
+  # infrastructure/terraform/modules and project modules under projects/*/*/infrastructure/terraform
+  # declare compatible ~> ranges so minor and patch upgrades touch only the root, while
+  # group-by keeps any major bump atomic across every directory.
   - package-ecosystem: terraform
     directories:
-      - /infrastructure/terraform/*
+      - /infrastructure/terraform/organizzolini
+      - /infrastructure/terraform/modules/*
       - /projects/*/*/infrastructure/terraform/*
     schedule:
       interval: weekly
@@ -136,6 +138,9 @@ updates:
       - source:agent
     assignees:
       - JimmyPaolini
+    groups:
+      providers:
+        group-by: dependency-name
 
   # Both devcontainer.json files pin roughly a dozen versioned features
   # (ghcr.io/devcontainers/features/*), untouched by anything else here.
