@@ -1,6 +1,8 @@
 import type { StoredEvent, StoredEventsRange } from "./stored-events.types";
 import type { DataSource } from "typeorm";
 
+// 🌎 Public Functions
+
 /**
  * Stored events at one location overlapping a range, by start then name, each with its directly linked tag names ordered by code point.
  */
@@ -32,3 +34,5 @@ export async function findStoredEvents(
     ],
   );
 }
+
+// 🔏 Private Functions
