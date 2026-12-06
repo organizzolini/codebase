@@ -294,7 +294,7 @@ describe(PostgresqlErdRenderService, () => {
   it("draws a derived table with its foreign keys to the entity's name", async () => {
     const rendered = renderService.renderPostgresqlErdModel(
       await readPostgresqlErdModel([
-        "testing/fixtures/postgresql-erd/category.entity.ts",
+        "testing/fixtures/postgresql-erd/category.entities.ts",
       ]),
     );
 
@@ -308,7 +308,7 @@ describe(PostgresqlErdRenderService, () => {
 
   it("marks a view as one, in the model and in its drawn title", async () => {
     const model = await readPostgresqlErdModel([
-      "testing/fixtures/postgresql-erd/reflected-view.entity.ts",
+      "testing/fixtures/postgresql-erd/reflected-view.entities.ts",
     ]);
 
     expect(model.entities).toMatchObject([
