@@ -10,7 +10,10 @@ import { useEventFilterFields } from "../../filter-strip/use-event-filter-fields
 
 import { useFilterCascader } from "./use-filter-cascader";
 
-import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type {
+  EventFilterField,
+  EventFilterQuery,
+} from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 const { createEventFilterFields } = renderHook(() => useEventFilterFields())
   .result.current;
@@ -225,6 +228,67 @@ describe(useFilterCascader, () => {
       expect(new Set(values.map((value) => value.value)).size).toBe(
         values.length,
       );
+    });
+  });
+
+  describe("fields that describe themselves", () => {
+    const DESCRIBED: EventFilterField[] = [
+      {
+        defaultOperator: "is_any_of",
+        description: "The weekday",
+        icon: "W",
+        id: "weekday",
+        label: "Weekday",
+        options: [
+          {
+            data: { folder: true },
+            description: "Monday to Sunday",
+            icon: "M",
+            keywords: ["week"],
+            label: "Monday",
+            value: "1",
+          },
+        ],
+        type: "multiselect",
+      },
+      {
+        id: "tag:sign",
+        label: "Sign",
+        options: [
+          { label: "Aries", value: "aries" },
+          { label: "Zodiac", value: "zodiac" },
+          { label: "Element", value: "element" },
+        ],
+        type: "multiselect",
+      },
+    ];
+
+    it("carries a field's and an option's description, icon and keywords onto their nodes", () => {
+      const weekday = createFilterItems(DESCRIBED).find(
+        (item) => item.label === "Weekday",
+      );
+      const monday = weekday?.children?.[0];
+
+      expect(weekday?.description).toBe("The weekday");
+      expect(weekday?.icon).toBe("W");
+      expect(monday).toMatchObject({
+        data: { folder: true },
+        description: "Monday to Sunday",
+        icon: "M",
+        keywords: ["week"],
+      });
+    });
+
+    it("nests the zodiac's dimensions in the Sign root, and writes a rule with no default operator as blank", () => {
+      const sign = createFilterItems(DESCRIBED)[0]?.children?.[0];
+      const zodiac = sign?.children?.find((child) => child.label === "Zodiac");
+
+      expect(zodiac?.children?.map((child) => child.label)).toStrictEqual([
+        "Element",
+      ]);
+      expect(
+        toFilterQuery(["tag:sign|aries"], DESCRIBED, EMPTY).rules[0],
+      ).toMatchObject({ operator: "", path: ["tag:sign"] });
     });
   });
 

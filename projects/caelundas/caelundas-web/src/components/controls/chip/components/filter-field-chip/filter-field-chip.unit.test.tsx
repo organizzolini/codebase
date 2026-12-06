@@ -125,4 +125,38 @@ describe(FilterFieldChip, () => {
 
     expect(screen.queryByRole("button", { name: "Date" })).toBeNull();
   });
+
+  it("draws a rule whose field is gone as a plain unknown chip", () => {
+    renderChips(
+      filterGroup(
+        "and",
+        fieldRule("mystery", "is_any_of", [1], { id: "mystery" }),
+      ),
+    );
+
+    const chip = document.querySelector<HTMLElement>(
+      '[data-slot="filter-chip"]',
+    );
+
+    expect(chip?.dataset["unknown"]).toBe("");
+    expect(chip?.dataset["incomplete"]).toBeUndefined();
+  });
+
+  it("marks the chip focused once focus enters it, and keeps it so on a second focus", () => {
+    const sign = fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], {
+      id: "sign",
+    });
+
+    renderChips(filterGroup("and", sign));
+
+    const chip = screen.getByRole("group", { name: /Sign/u });
+
+    fireEvent.focus(chip);
+
+    expect(Object.hasOwn(chip.dataset, "focused")).toBe(true);
+
+    fireEvent.focus(chip);
+
+    expect(Object.hasOwn(chip.dataset, "focused")).toBe(true);
+  });
 });

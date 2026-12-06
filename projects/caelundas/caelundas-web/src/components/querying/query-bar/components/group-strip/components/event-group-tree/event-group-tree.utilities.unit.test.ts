@@ -240,6 +240,26 @@ describe("event group tree", () => {
       ).toStrictEqual(["No unknown-field 6"]);
     });
 
+    it("leaves an event with no tags in a group of its own that no level splits again", async () => {
+      serveCalendarApi();
+
+      const {
+        events: [first],
+      } = await findEventPage({ days: DAYS, page: PAGE });
+
+      expect(
+        first === undefined
+          ? []
+          : summarize(
+              buildEventGroups(
+                [{ ...first, groups: [] }],
+                getDefaultGrouping(fields),
+                fields,
+              ),
+            ),
+      ).toStrictEqual(["No Tags 1"]);
+    });
+
     it("counts an event once in a group it is keyed to twice", async () => {
       serveCalendarApi();
 

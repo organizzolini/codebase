@@ -154,6 +154,16 @@ describe(useGroupStripReplace, () => {
         ).toStrictEqual([]);
       });
 
+      it("means the default once the picks are every root, in their order", () => {
+        expect(
+          replaceGroupRun(["tag:type", "tag:body"], {
+            fields: FIELDS,
+            grouping: [WEEKDAY],
+            levels: [0],
+          }),
+        ).toStrictEqual([]);
+      });
+
       it("means the default for the Tag row", () => {
         expect(
           replaceGroupRun([ALL_TAGS_FIELD], {

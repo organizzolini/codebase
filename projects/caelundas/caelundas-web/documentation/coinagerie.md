@@ -123,6 +123,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **median**:
 - **mercurian**: Marker tag of Mercury's synodic cycle, drawn with the Mercury glyph.
 - **mercury**: The innermost planet, named in the calendar's color scheme tests and in a Mercury retrograde filter fixture.
+- **monday**:
 - **monochrome**:
 - **moon**: Tag path naming the Moon, whose events a without-the-Moon collection excludes from its planetary aspect set.
 - **mutable**: One of the three sign modalities, alongside cardinal and fixed, offered as a value in the event filters.

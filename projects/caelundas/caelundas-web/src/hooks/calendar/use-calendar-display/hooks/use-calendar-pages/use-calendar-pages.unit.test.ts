@@ -122,6 +122,55 @@ describe(useCalendarPages, () => {
     expect(result.current.events).toStrictEqual([]);
   });
 
+  it("keeps the pages of the load that replaced one still reading, not the first's", async () => {
+    serveCalendarApi({
+      events: createBusyEvents("2026-03-12T14:00:00.000Z", 10),
+    });
+
+    const { rerender, result } = renderHook(
+      ({ following }) =>
+        useCalendarPages({ emptiness: null, events: [], following }),
+      { initialProps: { following: follow(2) } },
+    );
+
+    rerender({ following: follow(3) });
+
+    await waitFor(() => {
+      expect(result.current.isLoadingMore).toBe(false);
+    });
+
+    expect(result.current.events.map((event) => event.id)).toStrictEqual([
+      "event-busy-7",
+      "event-busy-8",
+      "event-busy-9",
+      "event-busy-10",
+    ]);
+  });
+
+  it("names why the days are empty again once a new load's pages are in", async () => {
+    serveCalendarApi({
+      events: createBusyEvents("2026-03-05T14:00:00.000Z", 10),
+    });
+
+    const { rerender, result } = renderHook(
+      ({ following }) =>
+        useCalendarPages({ emptiness: null, events: [], following }),
+      { initialProps: { following: follow(2) } },
+    );
+
+    await waitFor(() => {
+      expect(result.current.emptiness).toStrictEqual({ kind: "match" });
+    });
+
+    rerender({ following: follow(3) });
+
+    await waitFor(() => {
+      expect(result.current.isLoadingMore).toBe(false);
+    });
+
+    expect(result.current.emptiness).toStrictEqual({ kind: "match" });
+  });
+
   it("throws a page that failed to read, for the route's error view", async () => {
     const api = serveCalendarApi();
 

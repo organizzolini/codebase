@@ -503,7 +503,7 @@ describe(loadCalendar, () => {
 
       it("leaves the pages after the first to follow, never past the last", async () => {
         const api = serveCalendarApi({
-          events: createBusyEvents(MARCH_12, 1100),
+          events: createBusyEvents(MARCH_12, 1001),
         });
         const data = await loadCalendar(BUSY);
 
@@ -522,7 +522,7 @@ describe(loadCalendar, () => {
           page: { ...following.query.page, number: 3 },
         });
 
-        expect(next.events).toHaveLength(100);
+        expect(next.events).toHaveLength(1);
       });
 
       it("keeps reading while the pages so far show nothing in the days, so an empty answer is true", async () => {

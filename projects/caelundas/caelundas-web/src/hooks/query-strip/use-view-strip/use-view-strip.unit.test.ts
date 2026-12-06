@@ -244,6 +244,53 @@ describe(useViewStrip, () => {
       expect(empty.map((view) => view.id)).toStrictEqual(["all-events"]);
     });
 
+    it("drops a group level and a sort of a root the data lacks, keeping the rest", async () => {
+      const resolved = await viewsOf([
+        facet({
+          id: "sign",
+          name: "Sign",
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "transit",
+              name: "Transit",
+              path: "Transit",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "full",
+              name: "Full",
+              path: "Transit / Full",
+            }),
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "zodiac",
+              name: "Zodiac",
+              path: "Zodiac",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "aries",
+              name: "Aries",
+              path: "Zodiac / Aries",
+            }),
+          ],
+        }),
+      ]);
+      const signs = resolved.find((view) => view.id === "body-signs");
+
+      expect(signs?.group).toStrictEqual([
+        { field: "tag:sign", tags: ["aries"] },
+      ]);
+      expect(signs?.sort).toStrictEqual([
+        { direction: "asc", key: "tag", tag: "tag:sign" },
+      ]);
+    });
+
     it("leaves out a view whose roots the data has but whose tags it lacks", async () => {
       const roots = [
         "Aspect",
