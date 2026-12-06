@@ -64,7 +64,7 @@ export function useRequiredRules(): UseRequiredRulesResult {
       );
     };
     /**
-     * The rule nodes on rows and on repeats, if the tree holds them.
+     * The rows and repeats rule nodes, if the tree holds them.
      */
     const findRequired = (
       nodes: readonly GalleryFilterNode[],
@@ -79,7 +79,7 @@ export function useRequiredRules(): UseRequiredRulesResult {
       ];
     };
     /**
-     * Puts rows and repeats back at the head of a tree that lost them, at their defaults, each once.
+     * Restores default rows and repeats, once each, atop a tree.
      */
     const ensureRequiredRules = (
       query: GalleryFilterQuery,

@@ -15,7 +15,7 @@ export function useMoveItem(): UseMoveItemResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Moves the item at an index one step, or leaves the list as it is at an end.
+     * Moves the item at an index one step, if it can.
      */
     const moveItem = <Item>(
       items: readonly Item[],

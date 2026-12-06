@@ -31,7 +31,7 @@ export function useFilterWriting(): UseFilterWritingResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The Filters tree's nodes for link nodes, each id drawn from its place under its parent's.
+     * Filters nodes for link nodes, each id drawn from its parent's place.
      */
     const toQueryNodes = (
       nodes: readonly FilterNode[],
@@ -64,7 +64,7 @@ export function useFilterWriting(): UseFilterWritingResult {
       return built;
     };
     /**
-     * Builds the Filters tree the link stands for: rows, repeats, then the tree's rules under its combinator.
+     * Builds the Filters tree the link stands for: rows, repeats, then rules.
      */
     const toFilterQuery = (
       link: FilterLink,

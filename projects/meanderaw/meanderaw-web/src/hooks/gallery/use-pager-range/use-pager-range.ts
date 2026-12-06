@@ -21,7 +21,7 @@ export function usePagerRange(): UsePagerRangeResult {
       return count.toLocaleString("en-US");
     };
     /**
-     * Words the range the pages showing cover: "1 to 48 of 182,397", or "0 of 0" for none.
+     * Words the shown range, like "1 to 48 of 182,397".
      */
     const describeRange = (
       range: Readonly<{

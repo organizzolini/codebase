@@ -37,7 +37,7 @@ export function useGalleryView(): UseGalleryViewResult {
       );
     };
     /**
-     * What the View button says: the name of the preset in force, else Custom.
+     * What the View button says: the active preset's name, else Custom.
      */
     const describeView = (
       presets: readonly ViewPreset[],
@@ -61,7 +61,7 @@ export function useGalleryView(): UseGalleryViewResult {
       );
     };
     /**
-     * Builds the cascader's list of views: each preset a leaf with its description.
+     * Builds the cascader's views: each preset a leaf with its description.
      */
     const createViewNodes = (
       presets: readonly ViewPreset[],

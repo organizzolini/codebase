@@ -17,7 +17,7 @@ export function useGroupIndex(): UseGroupIndexResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Notes each group's exact count, and how many meanders come before it, by the id its header carries.
+     * Notes each group's count and preceding meanders, by its header id.
      */
     const indexGroups = (
       groups: readonly GalleryGroup[],

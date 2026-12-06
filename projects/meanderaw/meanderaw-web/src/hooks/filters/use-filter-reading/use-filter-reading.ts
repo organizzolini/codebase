@@ -28,7 +28,7 @@ import type { UseFilterReadingResult } from "./use-filter-reading.types";
 // 🧩 Hook
 
 /**
- * Reads the Filters tree as the link holds it, and counts its rules.
+ * Reads the Filters tree as the link holds it; counts rules.
  */
 export function useFilterReading(): UseFilterReadingResult {
   // 🪝 Hooks
@@ -42,7 +42,7 @@ export function useFilterReading(): UseFilterReadingResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Reads the repeats a rule holds: a whole number from the least to the most, else the default.
+     * Reads a rule's repeats: a whole number in range, else the default.
      */
     const readRepeats = (value: unknown): number => {
       return typeof value === "number" &&
@@ -53,7 +53,7 @@ export function useFilterReading(): UseFilterReadingResult {
         : DEFAULT_REPEATS;
     };
     /**
-     * Reads the Filters tree as the link holds it, rows and repeats at their defaults when unfinished.
+     * Reads the Filters tree as the link holds it, defaulting unfinished rules.
      */
     const fromFilterQuery = (
       query: GalleryFilterQuery,
@@ -85,7 +85,7 @@ export function useFilterReading(): UseFilterReadingResult {
     };
 
     /**
-     * Counts the finished rules of a tree the link would hold, rows and repeats aside.
+     * Counts the link's finished rules, excluding rows and repeats.
      */
     const countActiveRules = (
       query: GalleryFilterQuery,

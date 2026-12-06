@@ -17,7 +17,7 @@ export function usePagingWindow(): UsePagingWindowResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Lists the pages of a window not read yet, by their number from 2.
+     * Lists a window's unread page numbers, counting from 2.
      */
     const listMissing = (
       range: PageWindow,

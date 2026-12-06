@@ -7,7 +7,7 @@ import type {
 // 🏷️ Types
 
 /**
- * Reads the Filters tree as the link holds it, and counts its rules.
+ * Reads the Filters tree as the link holds it; counts rules.
  */
 export interface UseFilterReadingResult {
   /**

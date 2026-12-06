@@ -24,7 +24,7 @@ export function useFieldNodes(): UseFieldNodesResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Builds the cascader's tree: a branch per category, shape first, with a sub-category branch each in a large submatrix.
+     * Builds the cascader tree: category branches, shape first, submatrices nested.
      */
     const createFieldNodes = (
       fields: readonly PickerField[],

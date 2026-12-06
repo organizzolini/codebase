@@ -25,7 +25,7 @@ export function useGroupedItems(): UseGroupedItemsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The cards under one header as one item, none for no cards, keyed by place.
+     * Cards under one header as one item keyed by place.
      */
     const toCards = (
       run: readonly GalleryMeander[],
@@ -36,7 +36,7 @@ export function useGroupedItems(): UseGroupedItemsResult {
         : [{ key: `cards#${String(place)}`, kind: "cards", meanders: run }];
     };
     /**
-     * The headers of the levels from the first that changed, a group continued when it began before the pages showing.
+     * Headers from the first changed level, marking groups continued from earlier pages.
      */
     const toHeaders = (
       steps: readonly GroupStep[],
@@ -61,7 +61,7 @@ export function useGroupedItems(): UseGroupedItemsResult {
       });
     };
     /**
-     * Lays the meanders out as one flat list: rows of cards, and a header for each level wherever a group's keys change.
+     * Lays meanders out as a flat list of cards and headers.
      */
     const buildGroupedItems = (
       meanders: readonly GalleryMeander[],

@@ -56,7 +56,7 @@ export function useMeanderGallery(): UseMeanderGalleryResult {
       return [...keys];
     };
     /**
-     * How many cards fit a row: as many as the width holds at the narrowest a card gets, and one in the list.
+     * Cards per row: as many as fit; one in lists.
      */
     const getColumnCount = (width: number, view: GalleryView): number => {
       return view === "list"

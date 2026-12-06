@@ -17,7 +17,7 @@ export function usePagingState(): UsePagingStateResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Reads the window showing out of the state: the meanders of its pages read, whether any waits, and the page count.
+     * Reads the shown window from state: meanders, loading flag, and page count.
      */
     const resolvePaging = (
       first: MeandersPage,

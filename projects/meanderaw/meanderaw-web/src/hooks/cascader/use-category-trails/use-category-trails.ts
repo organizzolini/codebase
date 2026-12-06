@@ -24,7 +24,7 @@ export function useCategoryTrails(): UseCategoryTrailsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Names a submatrix characteristic's sub-categories from its name: Letter, script, letter; else the noun counted.
+     * Names a submatrix's sub-categories: script and letter, else the noun.
      */
     const locateSubCategory = (name: string): string[] => {
       const [, letter, script] = LETTER_NAME.exec(name) ?? [];
@@ -40,7 +40,7 @@ export function useCategoryTrails(): UseCategoryTrailsResult {
       return [noun.length === 1 ? (words.at(-2) ?? noun) : noun];
     };
     /**
-     * The branch ids along a trail, then the key: a filter field's path.
+     * A filter field's path: branch ids along a trail, then the key.
      */
     const toFieldPath = (trail: readonly string[], key: string): string[] => {
       return [
@@ -49,7 +49,7 @@ export function useCategoryTrails(): UseCategoryTrailsResult {
       ];
     };
     /**
-     * Maps each field's key to its branches, outermost first: category, then a large submatrix's script and letter or noun.
+     * Maps each field key to its branches, outermost first.
      */
     const createTrails = (
       fields: readonly Pick<PickerField, "category" | "key" | "label">[],

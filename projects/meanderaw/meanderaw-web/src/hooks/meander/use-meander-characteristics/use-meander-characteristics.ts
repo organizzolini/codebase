@@ -22,7 +22,7 @@ export function useMeanderCharacteristics(): UseMeanderCharacteristicsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Splits pills into those shown, every active one then others up to four, and those under +N.
+     * Splits pills into shown (active, then up to four) and +N hidden.
      */
     const splitPills = (
       pills: readonly CharacteristicPill[],
@@ -39,7 +39,7 @@ export function useMeanderCharacteristics(): UseMeanderCharacteristicsResult {
       };
     };
     /**
-     * Lists what a meander holds, active characteristics first, each part by name, with catalog descriptions.
+     * Lists a meander's characteristics, active first, with catalog descriptions.
      */
     const listCharacteristics = (
       held: GalleryMeander["characteristics"],

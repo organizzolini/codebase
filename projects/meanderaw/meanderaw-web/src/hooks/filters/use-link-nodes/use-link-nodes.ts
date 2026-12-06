@@ -37,7 +37,7 @@ export function useLinkNodes(): UseLinkNodesResult {
       return byKey;
     };
     /**
-     * Reads the finished rules and groups under a group, leaving out the empty.
+     * Reads a group's finished rules and groups, omitting empty ones.
      */
     const toLinkNodes = (
       nodes: readonly GalleryFilterNode[],

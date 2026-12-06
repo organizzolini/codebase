@@ -46,7 +46,7 @@ export function useFilterQueryFields(): UseFilterQueryFieldsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The operators a field takes: repeats only equals; each other kind its own.
+     * The operators a field takes: repeats only equals; others by kind.
      */
     const operatorsOf = (field: FilterField): FilterOperator[] => {
       if (field.key === REPEATS_FILTER_FIELD.key) {
@@ -62,7 +62,7 @@ export function useFilterQueryFields(): UseFilterQueryFieldsResult {
         : NUMBER_FIELD_OPERATORS;
     };
     /**
-     * Refuses a repeats value that is no whole number from the least to the most.
+     * Refuses a repeats value outside the whole-number minimum-to-maximum range.
      */
     const validateRepeats = (
       context: FilterValidateContext<GalleryFilterValue>,
@@ -90,7 +90,7 @@ export function useFilterQueryFields(): UseFilterQueryFieldsResult {
         : WHOLE_NUMBER_MESSAGE;
     };
     /**
-     * The leaf the Filters component draws for a field; rows and repeats cannot be picked.
+     * The Filters leaf drawn for a field; rows and repeats are fixed.
      */
     const toQueryField = (field: FilterField): GalleryFilterField => {
       const isRequired =
@@ -115,7 +115,7 @@ export function useFilterQueryFields(): UseFilterQueryFieldsResult {
       };
     };
     /**
-     * Builds the Filters fields: a branch per category, shape first, a large submatrix nested; rows and repeats lead the shape.
+     * Builds Filters fields: category branches, shape first, rows and repeats leading.
      */
     const createFilterQueryFields = (
       fields: readonly FilterField[],

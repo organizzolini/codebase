@@ -18,13 +18,13 @@ export function useMeanderCard(): UseMeanderCardResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Wraps an SVG document as a data URI an `img` can show, never as page markup.
+     * Wraps an SVG as a data URI for an `img`.
      */
     const toSvgDataUri = (svg: string): string => {
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     };
     /**
-     * Reads the width and height the API drew an SVG at, else a fallback.
+     * Reads an SVG's drawn width and height, else a fallback.
      */
     const readDrawingSize = (svg: string): DrawingSize => {
       const match = /<svg[^>]*\swidth="([\d.]+)"[^>]*\sheight="([\d.]+)"/u.exec(
@@ -36,7 +36,7 @@ export function useMeanderCard(): UseMeanderCardResult {
         : FALLBACK_DRAWING_SIZE;
     };
     /**
-     * The Code shown and copied, with its repeats spelled `r<n>` as the Code format does.
+     * The Code shown and copied, repeats spelled `r<n>`.
      */
     const formatCode = (code: string, repeats: number): string => {
       return `${code}r${repeats}`;

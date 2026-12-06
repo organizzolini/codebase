@@ -24,7 +24,7 @@ export function usePageReader(): UsePageReaderResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Reads a page past the offset its number makes and keeps it; a failed read keeps its error and steps back.
+     * Reads and keeps a page; failure keeps its error, steps back.
      */
     const readPage = async (
       request: Readonly<{

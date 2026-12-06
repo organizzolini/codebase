@@ -42,7 +42,7 @@ export function useLinkRule(): UseLinkRuleResult {
       return undefined;
     };
     /**
-     * Reads a number rule's value: a finite number, whole where the field counts, or a pair of them for a range.
+     * Reads a number rule's value: a finite number or a range pair.
      */
     const readNumbers = (
       node: GalleryFilterRule,
@@ -56,7 +56,7 @@ export function useLinkRule(): UseLinkRuleResult {
       return parsed.success ? parsed.data : undefined;
     };
     /**
-     * Reads a flag or a text rule's value: a flag, or text with something in it.
+     * Reads a flag or text rule's value: a flag, or non-empty text.
      */
     const readOther = (
       node: GalleryFilterRule,
@@ -73,7 +73,7 @@ export function useLinkRule(): UseLinkRuleResult {
         : undefined;
     };
     /**
-     * Reads one rule as the link holds it, or none while it is unfinished, negated, or on a field the catalog lacks.
+     * Reads one rule as the link holds it; none if unusable.
      */
     const toLinkRule = (
       node: GalleryFilterRule,

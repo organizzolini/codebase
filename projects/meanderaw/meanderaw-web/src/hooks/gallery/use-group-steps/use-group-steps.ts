@@ -31,7 +31,7 @@ export function useGroupSteps(): UseGroupStepsResult {
       return value === "true" ? "Held" : "Not held";
     };
     /**
-     * What a meander holds for a level: a characteristic it does not hold counts as 0.
+     * What a meander holds for a level; a missing characteristic counts 0.
      */
     const readHeld = (meander: GalleryMeander, field: string): number => {
       if (field === "rows") {
@@ -47,7 +47,7 @@ export function useGroupSteps(): UseGroupStepsResult {
       );
     };
     /**
-     * The levels a meander falls under, outermost first, each with the id the group's header carries.
+     * A meander's group levels, outermost first, each with its header id.
      */
     const readSteps = (
       meander: GalleryMeander,

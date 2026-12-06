@@ -20,7 +20,7 @@ export function usePageOffset(): UsePageOffsetResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Where the list starts: a little above the first page showing, in pixels.
+     * The list's start offset in pixels, above the first shown page.
      */
     const startOffset = (first: number): number => {
       return Math.max(0, first - 1 - PAGES_ABOVE) * PAGE_ITEM_HEIGHT;

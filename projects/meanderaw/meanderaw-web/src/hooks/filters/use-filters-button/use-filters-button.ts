@@ -24,7 +24,7 @@ export function useFiltersButton(): UseFiltersButtonResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The Filter button, badged with the count of finished rules; an element, not a component, so the surface's trigger can clone it.
+     * The Filter button, badged with finished rules; an element, not a component.
      */
     const renderFiltersButton = (activeCount: number): ReactElement => {
       return createElement(

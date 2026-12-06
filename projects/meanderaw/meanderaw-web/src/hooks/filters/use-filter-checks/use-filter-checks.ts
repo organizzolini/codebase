@@ -38,7 +38,7 @@ export function useFilterChecks(): UseFilterChecksResult {
       return JSON.stringify(left) === JSON.stringify(right);
     };
     /**
-     * Whether a node, or one beneath it, is negated, which the link cannot hold.
+     * Whether a node or descendant is negated, which the link cannot hold.
      */
     const hasNegation = (node: GalleryFilterNode): boolean => {
       return node.type === "rule"
@@ -46,7 +46,7 @@ export function useFilterChecks(): UseFilterChecksResult {
         : node.rules.some((child) => hasNegation(child));
     };
     /**
-     * Whether an edit may land: rows and repeats once each, no negated rule, and finished rules within the nesting and size the API allows.
+     * Whether an edit may land within the API's nesting and size limits.
      */
     const isQueryAllowed = (
       query: GalleryFilterQuery,

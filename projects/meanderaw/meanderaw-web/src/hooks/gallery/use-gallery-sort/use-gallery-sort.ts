@@ -21,7 +21,7 @@ export function useGallerySort(): UseGallerySortResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Flips the direction of the sort at a place, leaving the rest as they are.
+     * Flips the sort direction at a place, leaving others unchanged.
      */
     const reverseSort = (
       sorts: readonly SortEntry[],
@@ -60,7 +60,7 @@ export function useGallerySort(): UseGallerySortResult {
     };
 
     /**
-     * Adds a field ascending at the end, up to the most, or removes it.
+     * Appends a field ascending, up to the maximum, or removes it.
      */
     const toggleSort = (
       sorts: readonly SortEntry[],

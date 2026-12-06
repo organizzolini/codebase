@@ -16,7 +16,7 @@ export function useBranchNesting(): UseBranchNestingResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Words a category as a person reads it: its first letter raised, dashes and underscores spaced.
+     * Words a category for people: capitalized, dashes and underscores spaced.
      */
     const humanizeCategory = (category: string): string => {
       const spaced = category.replaceAll(/[-_]+/gu, " ");
@@ -24,7 +24,7 @@ export function useBranchNesting(): UseBranchNestingResult {
       return `${spaced.charAt(0).toUpperCase()}${spaced.slice(1)}`;
     };
     /**
-     * Orders a trail: by its category, shape first, then the rest of it.
+     * Orders a trail by category, shape first, then the rest.
      */
     const rankTrail = (trail: readonly string[]): string => {
       const [category = "", ...rest] = trail;
@@ -32,7 +32,7 @@ export function useBranchNesting(): UseBranchNestingResult {
       return [category === "shape" ? "" : category, ...rest].join("/");
     };
     /**
-     * Nests ordered entries from a depth of their trails down, under a parent.
+     * Nests ordered entries from a trail depth down under a parent.
      */
     const nestFrom = <Node>(
       entries: readonly Readonly<{ leaf: Node; trail: readonly string[] }>[],
