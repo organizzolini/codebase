@@ -38,7 +38,7 @@ resource "github_actions_variable" "nx_cache_region" {
 
 # The keys CI signs bucket requests with: read-only for pull request runs,
 # read-write for trusted ones. Their permissions are set on the keys in
-# linode.tf, so a run cannot widen them.
+# modules/linode, so a run cannot widen them.
 resource "github_actions_secret" "nx_cache_read_only_access_key_id" {
   repository      = var.repository
   secret_name     = "NX_CACHE_READ_ONLY_ACCESS_KEY_ID"

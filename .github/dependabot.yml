@@ -115,14 +115,14 @@ updates:
         patterns:
           - "*"
 
-  # Only the organizzolini root pins exact provider versions; its child modules under
-  # organizzolini/modules and project modules under projects/*/*/infrastructure/terraform
+  # Only the infrastructure/terraform root pins exact provider versions; its child modules
+  # under infrastructure/terraform/modules and project modules under projects/*/*/infrastructure/terraform
   # declare compatible ~> ranges so minor and patch upgrades touch only the root, while
   # group-by keeps any major bump atomic across every directory.
   - package-ecosystem: terraform
     directories:
-      - /infrastructure/terraform/organizzolini
-      - /infrastructure/terraform/organizzolini/modules/*
+      - /infrastructure/terraform
+      - /infrastructure/terraform/modules/*
       - /projects/*/*/infrastructure/terraform/*
     schedule:
       interval: weekly

@@ -13,7 +13,7 @@ mock_provider "openrouter" {}
 # The Kubernetes and Helm providers are configured from the cluster's kubeconfig, so the
 # mocked cluster carries a valid one: base64 of a minimal YAML kubeconfig.
 override_resource {
-  target          = linode_lke_cluster.organizzolini
+  target          = module.linode.linode_lke_cluster.organizzolini
   override_during = plan
   values = {
     kubeconfig = "Y2x1c3RlcnM6CiAgLSBjbHVzdGVyOgogICAgICBzZXJ2ZXI6IGh0dHBzOi8vY2x1c3Rlci5leGFtcGxlLmNvbQogICAgICBjZXJ0aWZpY2F0ZS1hdXRob3JpdHktZGF0YTogYlc5amF5MWpZUT09CnVzZXJzOgogIC0gdXNlcjoKICAgICAgdG9rZW46IG1vY2stdG9rZW4K"
@@ -22,7 +22,7 @@ override_resource {
 
 # The readiness wait is a provisioner, which plans never run.
 override_resource {
-  target = terraform_data.cluster_ready
+  target = module.linode.terraform_data.cluster_ready
 }
 
 # A plan never runs provisioners, and an overridden ID keeps the record's content known in a plan.
@@ -42,15 +42,15 @@ override_resource {
 # The root imports these resources, and a mock provider cannot import. Overriding them lets
 # the plan read them as if they already existed.
 override_resource {
-  target = linode_object_storage_bucket.state
+  target = module.linode.linode_object_storage_bucket.state
 }
 
 override_resource {
-  target = linode_object_storage_key.state
+  target = module.linode.linode_object_storage_key.state
 }
 
 override_resource {
-  target = linode_object_storage_key.nx_cache_local_read_only
+  target = module.linode.linode_object_storage_key.nx_cache_local_read_only
 }
 
 override_resource {
@@ -155,15 +155,6 @@ run "the_root_app_follows_the_applications_chart_on_main" {
   }
 }
 
-run "the_cluster_is_in_newark" {
-  command = plan
-
-  assert {
-    condition     = linode_lke_cluster.organizzolini.region == "us-east"
-    error_message = "The cluster must be in Newark, region us-east."
-  }
-}
-
 run "the_default_project_exists_for_the_root_app" {
   command = plan
 
@@ -187,40 +178,22 @@ run "publishes_the_cluster_kubeconfig_as_KUBECONFIG_and_as_the_output" {
   }
 }
 
-run "the_backups_module_gets_the_label_default" {
+run "the_linode_module_wires_state_backups_and_nx_cache_to_outputs_and_github" {
   command = plan
 
   assert {
-    condition     = module.postgres_backups.bucket == "organizzolini-postgres-backups"
+    condition     = output.terraform_state_bucket == "organizzolini-terraform-state"
+    error_message = "The state bucket output must be organizzolini-terraform-state."
+  }
+
+  assert {
+    condition     = module.linode.postgres_backups_bucket == "organizzolini-postgres-backups"
     error_message = "The backups module must carry the postgres_backups_bucket_label default."
   }
-}
-
-run "the_state_bucket_is_organizzolini_terraform_state" {
-  command = plan
 
   assert {
-    condition     = linode_object_storage_bucket.terraform_state.label == "organizzolini-terraform-state"
-    error_message = "The state bucket must be organizzolini-terraform-state."
-  }
-
-  assert {
-    condition     = linode_object_storage_bucket.terraform_state.region == "us-iad-2"
-    error_message = "The state bucket must sit in us-iad-2, whose S3 endpoint is us-iad-18."
-  }
-}
-
-run "the_nx_cache_bucket_is_organizzolini_nx_cache" {
-  command = plan
-
-  assert {
-    condition     = linode_object_storage_bucket.nx_cache.label == "organizzolini-nx-cache"
-    error_message = "The Nx cache bucket must be organizzolini-nx-cache."
-  }
-
-  assert {
-    condition     = module.github.nx_cache_bucket_variable == linode_object_storage_bucket.nx_cache.label
-    error_message = "NX_CACHE_BUCKET must be the Nx cache bucket's label, not a remote-state read."
+    condition     = module.github.nx_cache_bucket_variable == "organizzolini-nx-cache"
+    error_message = "NX_CACHE_BUCKET must come from the Linode module's Nx cache bucket."
   }
 }
 

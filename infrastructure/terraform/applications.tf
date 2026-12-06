@@ -15,11 +15,11 @@ module "caelundas_namespace" {
   registry_username = var.ghcr_pull_username
   registry_token    = var.ghcr_pull_token
 
-  depends_on = [terraform_data.cluster_ready]
+  depends_on = [module.linode.cluster_ready_id]
 }
 
 module "caelundas_database" {
-  source = "../../../projects/caelundas/caelundas-db/infrastructure/terraform/database"
+  source = "../../projects/caelundas/caelundas-db/infrastructure/terraform/database"
 
   namespace          = module.caelundas_namespace.name
   platform_namespace = kubernetes_namespace_v1.organizzolini.metadata[0].name

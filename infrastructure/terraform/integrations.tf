@@ -1,7 +1,96 @@
-# External SaaS integrations owned by the platform root, grouped under
+# External cloud and SaaS integrations owned by the platform root, grouped under
 # `modules/` so the root stays flat and readable. Imports and `moved` blocks
 # live here in the root as Terraform requires, preserving existing state
 # addresses without recreating any live resource.
+
+# 🟢 Linode
+
+import {
+  to = module.linode.linode_object_storage_bucket.state
+  id = "${var.object_storage_region}:${var.bucket_label}"
+}
+
+import {
+  to = module.linode.linode_object_storage_key.state
+  id = "7042178"
+}
+
+import {
+  to = module.linode.linode_object_storage_key.nx_cache_local_read_only
+  id = "7248243"
+}
+
+moved {
+  from = linode_lke_cluster.organizzolini
+  to   = module.linode.linode_lke_cluster.organizzolini
+}
+
+moved {
+  from = terraform_data.cluster_ready
+  to   = module.linode.terraform_data.cluster_ready
+}
+
+moved {
+  from = linode_object_storage_bucket.state
+  to   = module.linode.linode_object_storage_bucket.state
+}
+
+moved {
+  from = linode_object_storage_key.state
+  to   = module.linode.linode_object_storage_key.state
+}
+
+moved {
+  from = linode_object_storage_bucket.terraform_state
+  to   = module.linode.linode_object_storage_bucket.terraform_state
+}
+
+moved {
+  from = linode_object_storage_key.terraform_state
+  to   = module.linode.linode_object_storage_key.terraform_state
+}
+
+moved {
+  from = linode_object_storage_key.nx_cache_provisioner
+  to   = module.linode.linode_object_storage_key.nx_cache_provisioner
+}
+
+moved {
+  from = linode_object_storage_bucket.nx_cache
+  to   = module.linode.linode_object_storage_bucket.nx_cache
+}
+
+moved {
+  from = linode_object_storage_key.nx_cache_read_only
+  to   = module.linode.linode_object_storage_key.nx_cache_read_only
+}
+
+moved {
+  from = linode_object_storage_key.nx_cache_local_read_only
+  to   = module.linode.linode_object_storage_key.nx_cache_local_read_only
+}
+
+moved {
+  from = linode_object_storage_key.nx_cache_read_write
+  to   = module.linode.linode_object_storage_key.nx_cache_read_write
+}
+
+moved {
+  from = module.postgres_backups
+  to   = module.linode.module.postgres_backups
+}
+
+module "linode" {
+  source = "./modules/linode"
+
+  region                        = var.region
+  node_type                     = var.node_type
+  bucket_label                  = var.bucket_label
+  object_storage_region         = var.object_storage_region
+  nx_cache_bucket_label         = var.nx_cache_bucket_label
+  terraform_state_bucket_label  = var.terraform_state_bucket_label
+  postgres_backups_bucket_label = var.postgres_backups_bucket_label
+}
 
 # ☁️ Cloudflare
 
@@ -192,11 +281,11 @@ module "github" {
   repository                            = var.repository
   github_token                          = var.github_token
   openwiki_model_id                     = module.openrouter.preset_model_id
-  nx_cache_bucket                       = linode_object_storage_bucket.nx_cache.label
-  nx_cache_endpoint                     = "https://${linode_object_storage_bucket.nx_cache.s3_endpoint}"
-  nx_cache_read_only_access_key_id      = linode_object_storage_key.nx_cache_read_only.access_key
-  nx_cache_read_only_secret_access_key  = linode_object_storage_key.nx_cache_read_only.secret_key
-  nx_cache_read_write_access_key_id     = linode_object_storage_key.nx_cache_read_write.access_key
-  nx_cache_read_write_secret_access_key = linode_object_storage_key.nx_cache_read_write.secret_key
+  nx_cache_bucket                       = module.linode.nx_cache_bucket
+  nx_cache_endpoint                     = module.linode.nx_cache_endpoint
+  nx_cache_read_only_access_key_id      = module.linode.nx_cache_read_only_access_key_id
+  nx_cache_read_only_secret_access_key  = module.linode.nx_cache_read_only_secret_access_key
+  nx_cache_read_write_access_key_id     = module.linode.nx_cache_read_write_access_key_id
+  nx_cache_read_write_secret_access_key = module.linode.nx_cache_read_write_secret_access_key
   kubeconfig                            = local.kubeconfig
 }

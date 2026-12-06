@@ -152,7 +152,7 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
 
 ## Infrastructure
 
-`infrastructure/terraform/database` is the Terraform module that generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` Secret in the platform namespace, where the postgres chart reads it, and in the `caelundas` namespace, where the apps do. It takes both namespaces as input; the `organizzolini` root in the `infrastructure` project creates `caelundas` through `infrastructure/terraform/organizzolini/modules/namespace` and instantiates this module after it in `applications.tf`.
+`infrastructure/terraform/database` is the Terraform module that generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` Secret in the platform namespace, where the postgres chart reads it, and in the `caelundas` namespace, where the apps do. It takes both namespaces as input; the Terraform root in the `infrastructure` project creates `caelundas` through `infrastructure/terraform/modules/namespace` and instantiates this module after it in `infrastructure/terraform/applications.tf`.
 
 ## Commands
 

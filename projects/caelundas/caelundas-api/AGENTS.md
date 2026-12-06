@@ -49,4 +49,4 @@ One name per concept, taken from the web's query strips: `layouts`, `views`, `gr
 
 ## Infrastructure
 
-`infrastructure/docker-compose.yml` builds and tags the `caelundas-api` image from `infrastructure/docker/application/api.Dockerfile`, and `infrastructure/helm-values.yaml` layers Caelundas's deployment values over `infrastructure/helm/kubernetes-deployment`. The `caelundas` namespace and its `ghcr-pull` secret come from the shared `infrastructure/terraform/organizzolini/modules/namespace` module, instantiated in `infrastructure/terraform/organizzolini/applications.tf`.
+`infrastructure/docker-compose.yml` builds and tags the `caelundas-api` image from `infrastructure/docker/application/api.Dockerfile`, and `infrastructure/helm-values.yaml` layers Caelundas's deployment values over `infrastructure/helm/kubernetes-deployment`. The `caelundas` namespace and its `ghcr-pull` secret come from the shared `infrastructure/terraform/modules/namespace` module, instantiated in `infrastructure/terraform/applications.tf`.

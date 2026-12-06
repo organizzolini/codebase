@@ -10,7 +10,7 @@ resource "helm_release" "argocd" {
 
   values = [file("${path.module}/values/argocd.yaml")]
 
-  depends_on = [terraform_data.cluster_ready]
+  depends_on = [module.linode.cluster_ready_id]
 }
 
 # A chart rather than kubernetes_manifest, which cannot plan before the Application CRD exists.

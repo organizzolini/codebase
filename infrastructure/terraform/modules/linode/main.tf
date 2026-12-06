@@ -1,10 +1,72 @@
-# The original bucket that held the state, imported as it is configured.
-# Destroying it would delete that state, so Terraform refuses to.
-import {
-  to = linode_object_storage_bucket.state
-  id = "${var.object_storage_region}:${var.bucket_label}"
+terraform {
+  required_version = ">= 1.7"
+
+  required_providers {
+    linode = {
+      source  = "linode/linode"
+      version = "~> 4.8"
+    }
+  }
 }
 
+# ☸️ LKE Cluster
+
+resource "linode_lke_cluster" "organizzolini" {
+  label  = "organizzolini"
+  region = var.region
+  # Bump deliberately, with the Kubernetes version kubeconform and pluto check against
+  # (the `kubeconform` and `pluto` targets of the integration project).
+  k8s_version = "1.37"
+
+  control_plane {
+    high_availability = false
+  }
+
+  # No count: the autoscaler sets the initial size (its min), and a fixed count
+  # would read every scale-up as drift.
+  pool {
+    type = var.node_type
+
+    autoscaler {
+      min = 1
+      max = 2
+    }
+  }
+}
+
+# Writes the kubeconfig to a 0600 temp file and waits for the API. Every Kubernetes and
+# Helm resource depends on it, so none reaches an API that is still starting.
+resource "terraform_data" "cluster_ready" {
+  triggers_replace = linode_lke_cluster.organizzolini.id
+
+  # The kubeconfig goes through the environment, which keeps it out of the logged command.
+  provisioner "local-exec" {
+    environment = {
+      KUBECONFIG_B64 = linode_lke_cluster.organizzolini.kubeconfig
+    }
+
+    command = <<-EOT
+      set -eu
+      # mktemp creates the file with mode 0600.
+      kubeconfig="$(mktemp)"
+      trap 'rm -f "$kubeconfig"' EXIT
+      printf '%s' "$KUBECONFIG_B64" | base64 -d > "$kubeconfig"
+      deadline=$(( $(date +%s) + 600 ))
+      until KUBECONFIG="$kubeconfig" kubectl get --raw=/readyz >/dev/null 2>&1; do
+        if [ "$(date +%s)" -ge "$deadline" ]; then
+          echo "The cluster API did not answer within 10 minutes." >&2
+          exit 1
+        fi
+        sleep 10
+      done
+    EOT
+  }
+}
+
+# 🪣 Object Storage
+
+# The original bucket that held the state, imported as it is configured.
+# Destroying it would delete that state, so Terraform refuses to.
 resource "linode_object_storage_bucket" "state" {
   label         = var.bucket_label
   region        = var.object_storage_region
@@ -20,11 +82,6 @@ resource "linode_object_storage_bucket" "state" {
 # `linode-cli object-storage keys-list`. Terraform cannot read its secret, which stays
 # in the TERRAFORM_STATE_* secrets. Destroying it would lock the backend out of its
 # state until it is retired by hand.
-import {
-  to = linode_object_storage_key.state
-  id = "7042178"
-}
-
 resource "linode_object_storage_key" "state" {
   label = var.bucket_label
 
@@ -53,8 +110,6 @@ resource "linode_object_storage_bucket" "terraform_state" {
 }
 
 # The access key the backend authenticates with, and CI's TERRAFORM_STATE_* secrets hold.
-# Its secret is readable through `terraform output` in this root only, and goes
-# into the TERRAFORM_STATE_* secrets by hand at the cutover.
 resource "linode_object_storage_key" "terraform_state" {
   label = var.terraform_state_bucket_label
 
@@ -71,7 +126,7 @@ resource "linode_object_storage_key" "terraform_state" {
 
 # The key Terraform uses for the cache bucket. It cannot be scoped to that bucket, since
 # a scoped key needs the bucket to exist. It reaches every bucket in the account, so it
-# stays out of the outputs and is never handed to CI.
+# stays out of the root outputs and is never handed to CI.
 resource "linode_object_storage_key" "nx_cache_provisioner" {
   label = "${var.nx_cache_bucket_label}-provisioner"
 }
@@ -117,11 +172,6 @@ resource "linode_object_storage_key" "nx_cache_read_only" {
 # created by hand with `linode-cli object-storage keys-create` and imported by
 # its numeric ID. Terraform cannot read its secret key, which lives only in
 # ~/.config/codebase/nx-shared-cache-remote.env.
-import {
-  to = linode_object_storage_key.nx_cache_local_read_only
-  id = "7248243"
-}
-
 resource "linode_object_storage_key" "nx_cache_local_read_only" {
   label = "${var.nx_cache_bucket_label}-local-read-only"
 
@@ -143,9 +193,9 @@ resource "linode_object_storage_key" "nx_cache_read_write" {
 }
 
 # The Postgres backups bucket and its key belong to the persistence project; this
-# root only instantiates them, because it is the one that holds the Linode token.
+# module instantiates them beside the other Linode Object Storage buckets.
 module "postgres_backups" {
-  source = "../../../projects/common/persistence/infrastructure/terraform/postgres-backups-bucket"
+  source = "../../../../projects/common/persistence/infrastructure/terraform/postgres-backups-bucket"
 
   label  = var.postgres_backups_bucket_label
   region = var.object_storage_region
