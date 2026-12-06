@@ -13,9 +13,12 @@ one is defined by having no caller at all.
 
 ```bash
 nx run callidescope-examples:examples          # trace the fixtures, gate the committed reports
-nx run callidescope-examples:examples:write    # regenerate output/ and the three published sections
+nx run callidescope-examples:examples:write --skipNxCache    # regenerate output/ and the three published sections
 nx run callidescope-examples:vitest            # assert every documented finding
 ```
+
+The write target declares no Nx outputs, so a cache hit can replay success
+without rewriting stale reports. Bypass the cache when regenerating them.
 
 There is no per-example command. Almost every example directory carries no
 `configuration/tsconfig.json`, so the package traces as one unit — every example's `## Run it`
