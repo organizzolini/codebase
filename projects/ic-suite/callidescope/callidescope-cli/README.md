@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@callidescope/cli?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/cli)
 
-**Traces call stacks and static JSX render trees across a TypeScript monorepo.**
+**Traces call stacks and static React trees across a TypeScript monorepo.**
 
 Callidescope builds one call graph for the whole workspace, measures how deep a
 stack can get below each entry point, and reports the paths that exceed a limit
@@ -81,18 +81,18 @@ refused rather than quietly traced.
 | `--include-tests`              | `true` or `false`, overriding `entryPoints.includeTests`. The bare flag means `true`                                                                                                                                               |
 | `--json`                       | Where the machine-readable report goes. Overrides the path of a declared `write.json`, and nothing else about it. Needs `--write` or `--check reports`                                                                             |
 | `-m, --markdown`               | Where the markdown block goes. Overrides the path of a declared `write.markdown`, and nothing else about it. Needs `--write` or `--check reports`                                                                                  |
-| `--maximum-breadth`            | A number, overriding `limits.maximumBreadth` wherever a project declared one. Refused against a configuration declaring none, because breadth has no default to override                                                           |
-| `--maximum-depth`              | A number, overriding `limits.maximumDepth` wherever a project declared one                                                                                                                                                         |
-| `--maximum-component-breadth`  | A number, overriding `render.limits.maximumComponentBreadth`                                                                                                                                                                       |
-| `--maximum-component-depth`    | A number, overriding `render.limits.maximumComponentDepth`                                                                                                                                                                         |
-| `--maximum-dom-breadth`        | A number, overriding `render.limits.maximumDomBreadth`                                                                                                                                                                             |
-| `--maximum-dom-depth`          | A number, overriding `render.limits.maximumDomDepth`                                                                                                                                                                               |
+| `--maximum-callable-breadth`   | A number, overriding `limits.maximumCallableBreadth` wherever a project declared one. Refused against a configuration declaring none, because callable breadth has no default to override                                          |
+| `--maximum-call-depth`         | A number, overriding `limits.maximumCallDepth` wherever a project declared one                                                                                                                                                     |
+| `--maximum-component-breadth`  | A number, overriding `limits.maximumComponentBreadth`                                                                                                                                                                              |
+| `--maximum-component-depth`    | A number, overriding `limits.maximumComponentDepth`                                                                                                                                                                                |
+| `--maximum-dom-breadth`        | A number, overriding `limits.maximumDomBreadth`                                                                                                                                                                                    |
+| `--maximum-dom-depth`          | A number, overriding `limits.maximumDomDepth`                                                                                                                                                                                      |
 | `--mermaid`                    | Where the diagram goes. Overrides the path of a declared `write.mermaid`, and nothing else about it. Needs `--write` or `--check reports`                                                                                          |
 | `--check`                      | Fail on a comma-separated set drawn from `breadth`, `depth`, `component-breadth`, `component-depth`, `dom-breadth`, `dom-depth`, and `reports`                                                                                     |
 | `--write`                      | Write every configured destination                                                                                                                                                                                                 |
 
 `callidescope limits` lists the workspace defaults and every project's
-call-stack and render thresholds, including which configuration file declared
+call-stack and React thresholds, including which configuration file declared
 each value:
 
 ```bash
@@ -117,29 +117,29 @@ names them separately. `depth` is callidescope's own word for the magnitude it
 measures — `limit` belongs to codometer, and blurring the two makes the
 messages unreadable.
 
-| `--check value`        | What fails the run                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| `breadth`              | A callable calling more callables directly than `limits.maximumBreadth`                                 |
-| `depth`                | A call stack deeper than `limits.maximumDepth`                                                          |
-| `component-depth`      | A component render tree deeper than `render.limits.maximumComponentDepth`                               |
-| `component-breadth`    | A component rendering more components directly than `render.limits.maximumComponentBreadth`             |
-| `dom-depth`            | A DOM render tree deeper than `render.limits.maximumDomDepth`                                           |
-| `dom-breadth`          | A component rendering more DOM nodes directly than `render.limits.maximumDomBreadth`                    |
-| `reports`              | A configured destination no longer holding what a fresh run would write                                 |
+| `--check value` | What fails the run |
+| --- | --- |
+| `breadth` | A callable calling more callables directly than `limits.maximumCallableBreadth` |
+| `depth` | A call stack deeper than `limits.maximumCallDepth` |
+| `component-depth` | A component tree deeper than `limits.maximumComponentDepth` |
+| `component-breadth` | A component rendering more components directly than `limits.maximumComponentBreadth` |
+| `dom-depth` | A DOM tree deeper than `limits.maximumDomDepth` |
+| `dom-breadth` | A component rendering more DOM nodes directly than `limits.maximumDomBreadth` |
+| `reports` | A configured destination no longer holding what a fresh run would write |
 
 `--check` refuses a value it does not recognize, and refuses a flag carrying no
 value at all. A set with nothing in it looks exactly like the flag having been
 left off, so it is a mistake rather than a shorthand: read as "gate nothing" it
 would be a gate that cannot fail. Every traced project's own configuration is
-complete, so `limits.maximumBreadth` is always there to judge `--check
+complete, so `limits.maximumCallableBreadth` is always there to judge `--check
 breadth` against — there is no project left to leave it undeclared, and so
 nothing left for `--check breadth` to be refused over.
 
 `depth` and `reports` are separate because they belong on opposite sides of a
-pull request. Depth is always gated; breadth and each render metric are gated
+pull request. Depth is always gated; breadth and each React metric are gated
 when configured. In this workspace neither flag is invoked directly for that:
 the callidescope Nx plugin infers a `gate` target onto every project it does not
-exclude, judging depth always and breadth or render metrics wherever a project
+exclude, judging depth always and breadth or React metrics wherever a project
 declares their limits — the same rules the corresponding `--check` values
 apply, reached through the plugin's own executor rather than a subprocess —
 scoped to just the projects a change touched:
@@ -477,11 +477,11 @@ did nothing without it.
 ## What it reports
 
 **Deep call stacks.** The single deepest path below each entry point, when it
-exceeds `maximumDepth`. Only one path per entry point is ever built — the deepest —
+exceeds `maximumCallDepth`. Only one path per entry point is ever built — the deepest —
 so a wide graph costs no more than a narrow one.
 
 **Wide callables.** A callable calling more distinct callables directly than
-`maximumBreadth` allows, reported per project the same way depth is.
+`maximumCallableBreadth` allows, reported per project the same way depth is.
 
 A depth printed as `≥ 10` is a floor rather than a measurement: something on
 that path could not be followed — a callback invoked through a parameter, a
@@ -490,13 +490,13 @@ Narrowing a run is never what causes one: a scoped run builds its dependencies'
 programs too, so a stack leaving the named package keeps going and reports a
 plain number like any other.
 
-## Render trees
+## React trees
 
 Render tracing measures static JSX beneath callables named by
 `entryPoints.addresses`. Other entry-point rules still root call stacks but do
 not add render roots; an inferred root also starts a render measurement when
 explicitly addressed. The limits are independent and optional; an unset metric
-is not gated. Configure them under `render.limits` in the
+is not gated. Configure them directly under `limits` in the
 workspace configuration or a project's own configuration. Project values
 override workspace values metric by metric.
 
@@ -512,7 +512,7 @@ fragments count as neither. `--maximum-component-depth`,
 `--maximum-component-breadth`, `--maximum-dom-depth`, and `--maximum-dom-breadth`
 override configured limits; they do not supply a missing limit. Gate any
 combination with `--check component-depth,component-breadth,dom-depth,dom-breadth`.
-Render findings appear under `Render findings` and include the metric, measured
+React results appear under `React results` and include the metric, measured
 value, limit, and JSX source path.
 
 Vendored components are opaque leaves: they count as a component, but their

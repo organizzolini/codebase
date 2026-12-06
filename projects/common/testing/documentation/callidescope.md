@@ -6,13 +6,13 @@ Call stacks traced through `projects/common/testing`, deepest first. Each frame 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 394 |
-| Files | 86 |
-| Calls traced | 438 |
-| Call stacks | 46 |
+| Callables | 487 |
+| Files | 95 |
+| Calls traced | 589 |
+| Call stacks | 51 |
 | Deepest stack | 7 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 81 |
+| Unfollowable calls | 96 |
 
 ### Limits
 
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 7 |
-| `maximumBreadth` | 8 |
+| `maximumCallDepth` | 7 |
+| `maximumCallableBreadth` | 8 |
 
 ### Call stacks (depth)
 
@@ -41,7 +41,22 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> listen(…)(): void [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.ts:165]
 ```
 
-**2. `describe(…)`** — depth 7 · orphan-root
+**2. `describeApplicationBundle`** — depth ≥ 7 · orphan-root
+
+```text
+🚀 describeApplicationBundle(expectations: ApplicationBundleExpectations): void [projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:23]
+   ↳ Builds an application and checks what its image would ship.
+  └─> describe(…)(): void [projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:29]
+    └─> describeOmissions(built: BuiltBundle, workspaceRoot: string, maximumFileBytes: number): void [projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:111]
+       ↳ Checks what the build leaves out.
+      └─> it.each(SHARED_PACKAGES)(…)(…): void [projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:136]
+        └─> missingDependencies(manifestPath: string, built: BuiltBundle): string[] [projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:170]
+           ↳ The dependencies of a shared package that the build should carry but does not.
+          └─> filter(…)(name: string): boolean [projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:185]
+            └─> some(…)(entry: string): boolean [projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:191]
+```
+
+**3. `describe(…)`** — depth 7 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:17]
@@ -56,7 +71,10 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Removes a directory and everything in it, if it is still there.
 ```
 
-**3. `describe(…)`** — depth 7 · orphan-root
+<details>
+<summary>48 more call stacks</summary>
+
+**4. `describe(…)`** — depth 7 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/file-tree/file-tree.utilities.unit.test.ts:10]
@@ -71,10 +89,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Removes a directory and everything in it, if it is still there.
 ```
 
-<details>
-<summary>43 more call stacks</summary>
-
-**4. `describe(…)`** — depth ≥ 7 · orphan-root
+**5. `describe(…)`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.unit.test.ts:15]
@@ -89,7 +104,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> listen(…)(): void [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.ts:165]
 ```
 
-**5. `describe(…)`** — depth ≥ 7 · orphan-root
+**6. `describe(…)`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/nx-plugin-sandbox/modules/tarball-sandbox/tarball-sandbox.utilities.unit.test.ts:18]
@@ -102,7 +117,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> toSorted(…)(a: string, b: string): number [projects/common/testing/src/modules/nx-plugin-sandbox/modules/tarball-sandbox/tarball-sandbox.utilities.ts:95]
 ```
 
-**6. `describe(…)`** — depth 7 · orphan-root
+**7. `describe(…)`** — depth 7 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/temporary-directory/temporary-directory.utilities.unit.test.ts:15]
@@ -116,7 +131,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Removes a directory and everything in it, if it is still there.
 ```
 
-**7. `usePackedSandbox`** — depth ≥ 6 · orphan-root
+**8. `usePackedSandbox`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 usePackedSandbox(options: PackedSandboxOptions): PackedSandbox [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:70]
@@ -130,20 +145,20 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> toSorted(…)(a: string, b: string): number [projects/common/testing/src/modules/nx-plugin-sandbox/modules/tarball-sandbox/tarball-sandbox.utilities.ts:95]
 ```
 
-**8. `describe(…)`** — depth ≥ 6 · orphan-root
+**9. `describe(…)`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 describe(…)(): void [projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:16]
-  └─> describe(…)(): void [projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:17]
-    └─> it(…)(): void [projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:18]
-      └─> captureOutput(): CapturedOutput [projects/common/testing/src/modules/capture/capture.utilities.ts:24]
+🚀 describe(…)(): void [projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:21]
+  └─> describe(…)(): void [projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:22]
+    └─> it(…)(): void [projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:23]
+      └─> captureOutput(): CapturedOutput [projects/common/testing/src/modules/capture/capture.utilities.ts:25]
          ↳ Captures stdout and stderr for the running test, keeping writes off the real streams and restoring both afterwards.
-        └─> mockImplementation(…)(chunk: string | Uint8Array): true [projects/common/testing/src/modules/capture/capture.utilities.ts:29]
-          └─> toText(chunk: string | Uint8Array): string [projects/common/testing/src/modules/capture/capture.utilities.ts:57]
+        └─> mockImplementation(…)(chunk: string | Uint8Array): true [projects/common/testing/src/modules/capture/capture.utilities.ts:30]
+          └─> toText(chunk: string | Uint8Array): string [projects/common/testing/src/modules/capture/capture.utilities.ts:90]
              ↳ The text a stream write carried, whether it was a string or bytes.
 ```
 
-**9. `describe(…)`** — depth 6 · orphan-root
+**10. `describe(…)`** — depth 6 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/environment/environment.utilities.unit.test.ts:10]
@@ -156,7 +171,21 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Sets one environment variable, or removes it for `undefined`.
 ```
 
-**10. `describe(…)`** — depth ≥ 6 · orphan-root
+**11. `describe(…)`** — depth ≥ 6 · orphan-root
+
+```text
+🚀 describe(…)(): void [projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:8]
+  └─> it(…)(): void [projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:19]
+    └─> expect(…)(): FakeProcessResult [projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:22]
+      └─> FakeProcessRunner.capture(executable: string, args: readonly string[]): FakeProcessResult [projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.ts:56]
+         ↳ Answers a captured call from the script, and records it.
+        └─> FakeProcessRunner.record(executable: string, args: readonly string[]): string [projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.ts:39]
+           ↳ Records a call, runs its effect, and counts how often its line ran.
+          └─> lookUp(…): Value | undefined [projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.ts:37]
+             ↳ Finds the exact entry, else the longest matching `*` prefix.
+```
+
+**12. `describe(…)`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/mocks/mocks.utilities.unit.test.ts:51]
@@ -169,7 +198,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Removes a directory and everything in it, if it is still there.
 ```
 
-**11. `describe(…)`** — depth 6 · orphan-root
+**13. `describe(…)`** — depth 6 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/testing-module/modules/module-wiring/module-wiring.utilities.unit.test.ts:34]
@@ -182,18 +211,30 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Asserts that one list in a module's metadata holds every entry given; a module that declares no such list holds none.
 ```
 
-**12. `describe(…)`** — depth ≥ 5 · orphan-root
+**14. `describe(…)`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 describe(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:8]
-  └─> describe(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:9]
-    └─> it(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:10]
-      └─> sanitizeEnvironment(…): Record<string, string> [projects/common/testing/src/modules/command/command.utilities.ts:64]
+🚀 describe(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:17]
+  └─> describe(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:48]
+    └─> it(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:49]
+      └─> sanitizeEnvironment(…): Record<string, string> [projects/common/testing/src/modules/command/command.utilities.ts:71]
          ↳ Builds a child-process environment from the inherited keys alone, so `NX_*`, `npm_config_*` and tokens never leak in;…
-        └─> flatMap(…)(this: undefined, key: string): (readonly [string, string])[] [projects/common/testing/src/modules/command/command.utilities.ts:68]
+        └─> flatMap(…)(this: undefined, key: string): (readonly [string, string])[] [projects/common/testing/src/modules/command/command.utilities.ts:75]
 ```
 
-**13. `describe(…)`** — depth 5 · orphan-root
+**15. `describe(…)`** — depth 5 · orphan-root
+
+```text
+🚀 describe(…)(): void [projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts:12]
+  └─> it(…)(): void [projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts:31]
+    └─> expect(…)(): never [projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts:32]
+      └─> answerFor<Result>(answer: ScriptedAnswer<Result>, call: number): Result [projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.ts:7]
+         ↳ Picks the answer for the given call, the last one repeating.
+        └─> isSequence<Result>(answer: ScriptedAnswer<Result>): answer is readonly Result[] [projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.ts:30]
+           ↳ Tells a sequence of answers from a single one.
+```
+
+**16. `describe(…)`** — depth 5 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/file-tree/modules/fixtures/fixtures.utilities.unit.test.ts:13]
@@ -205,7 +246,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Removes a directory and everything in it, if it is still there.
 ```
 
-**14. `describe(…)`** — depth 5 · orphan-root
+**17. `describe(…)`** — depth 5 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/temporary-directory/modules/working-directory/working-directory.utilities.unit.test.ts:9]
@@ -216,7 +257,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> onTestFinished(…)(): void [projects/common/testing/src/modules/temporary-directory/modules/working-directory/working-directory.utilities.ts:10]
 ```
 
-**15. `publish`** — depth ≥ 4 · orphan-root
+**18. `publish`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 publish(…): Promise<void> [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.ts:62]
@@ -226,7 +267,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> toSorted(…)(a: string, b: string): number [projects/common/testing/src/modules/nx-plugin-sandbox/modules/tarball-sandbox/tarball-sandbox.utilities.ts:95]
 ```
 
-**16. `describe(…)`** — depth 4 · orphan-root
+**19. `describe(…)`** — depth 4 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/entries.unit.test.ts:44]
@@ -236,7 +277,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> filter(…)(candidate: string): boolean [projects/common/testing/src/entries.unit.test.ts:31]
 ```
 
-**17. `describe(…)`** — depth ≥ 4 · orphan-root
+**20. `describe(…)`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/browser-stand-ins/browser-stand-ins.utilities.unit.test.ts:10]
@@ -245,7 +286,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> handler(…)({ data }: { data: { name: string; }; }): string [projects/common/testing/src/modules/browser-stand-ins/browser-stand-ins.utilities.unit.test.ts:16]
 ```
 
-**18. `describe(…)`** — depth 4 · orphan-root
+**21. `describe(…)`** — depth 4 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/clock/clock.utilities.unit.test.ts:8]
@@ -255,18 +296,18 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> beforeEach(…)(): void [projects/common/testing/src/modules/clock/clock.utilities.ts:10]
 ```
 
-**19. `describe(…)`** — depth ≥ 4 · orphan-root
+**22. `describe(…)`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 describe(…)(): void [projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:14]
-  └─> it(…)(): Promise<void> [projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:15]
+🚀 describe(…)(): void [projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:15]
+  └─> it(…)(): Promise<void> [projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:16]
     └─> runSourceCommand(options: SourceCommandOptions): Promise<SourceCommandResult> [projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.ts:9]
        ↳ Runs a TypeScript entry through swc in a child process, with color off and a sanitized environment; it never throws.
-      └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:14]
+      └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:18]
          ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
-**20. `describe(…)`** — depth ≥ 4 · orphan-root
+**23. `describe(…)`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/testing-module/testing-module.utilities.unit.test.ts:17]
@@ -276,7 +317,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> map(…)(token: Type<unknown>): { provide: Type<unknown>; useValue: object; } [projects/common/testing/src/modules/testing-module/testing-module.utilities.ts:29]
 ```
 
-**21. `describe(…)`** — depth 4 · orphan-root
+**24. `describe(…)`** — depth 4 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/testing-module/modules/boot-module/boot-module.utilities.unit.test.ts:12]
@@ -286,34 +327,35 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> onTestFinished(…)(): Promise<void> [projects/common/testing/src/modules/testing-module/modules/boot-module/boot-module.utilities.ts:15]
 ```
 
-**22. `run`** — depth 3 · orphan-root
+**25. `run`** — depth 3 · orphan-root
 
 ```text
-🚀 run(…): Promise<{ exitCode: number | undefined; stderr: string; stdout: string; timedOut: boolean; }> [projects/common/testing/src/modules/command/command.utilities.ts:32]
-  └─> sanitizeEnvironment(…): Record<string, string> [projects/common/testing/src/modules/command/command.utilities.ts:64]
-     ↳ Builds a child-process environment from the inherited keys alone, so `NX_*`, `npm_config_*` and tokens never leak in;…
-    └─> flatMap(…)(this: undefined, key: string): (readonly [string, string])[] [projects/common/testing/src/modules/command/command.utilities.ts:68]
+🚀 run(…): Promise<{ exitCode: number | undefined; stderr: string; stdout: string; timedOut: boolean; }> [projects/common/testing/src/modules/command/command.utilities.ts:36]
+  └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:229]
+     ↳ Runs a command to completion without blocking. Never rejects.
+    └─> ExecutionService.openOutput(options: ExecutionOptions): number | undefined [projects/common/processes/src/modules/execution/execution.service.ts:101]
+       ↳ Opens the file a `{ file }` output writes to, or returns nothing for the other modes.
 ```
 
-**23. `generate`** — depth ≥ 3 · orphan-root
+**26. `generate`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 generate(…): Promise<CommandResult> [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:63]
   └─> command(name: string, args?: readonly string[]): Command [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:57]
-    └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:14]
+    └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:18]
        ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
-**24. `runTarget`** — depth ≥ 3 · orphan-root
+**27. `runTarget`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 runTarget(target: string, args?: readonly string[] | undefined): Promise<CommandResult> [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:81]
   └─> command(name: string, args?: readonly string[]): Command [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:57]
-    └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:14]
+    └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:18]
        ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
-**25. `createWorkspace`** — depth ≥ 3 · orphan-root
+**28. `createWorkspace`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 createWorkspace(workspaceOptions: ConsumerWorkspaceOptions): Promise<ConsumerWorkspace> [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.ts:51]
@@ -322,7 +364,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)(name: string): [string, string] [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:22]
 ```
 
-**26. `mockFileSystem`** — depth 3 · orphan-root
+**29. `mockFileSystem`** — depth 3 · orphan-root
 
 ```text
 🚀 mockFileSystem(actual?: Readonly<Record<string, unknown>>): FileSystemMock [projects/common/testing/src/modules/file-system-mock/file-system-mock.utilities.ts:8]
@@ -332,7 +374,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a module member is a function, which a spy can wrap.
 ```
 
-**27. `describe(…)`** — depth 3 · orphan-root
+**30. `describe(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/file-system-mock/file-system-mock.utilities.unit.test.ts:35]
@@ -341,7 +383,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads through the default export, as code that writes `import fs from "node:fs"` does.
 ```
 
-**28. `describe(…)`** — depth 3 · orphan-root
+**31. `describe(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/file-tree/modules/workspace-tree/workspace-tree.utilities.unit.test.ts:7]
@@ -350,7 +392,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Builds an in-memory Nx workspace holding each given file at its workspace path, for testing a generator, executor, or…
 ```
 
-**29. `describe(…)`** — depth ≥ 3 · orphan-root
+**32. `describe(…)`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.unit.test.ts:90]
@@ -358,7 +400,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> every(…)(m: string): boolean [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.unit.test.ts:115]
 ```
 
-**30. `describe(…)`** — depth 3 · orphan-root
+**33. `describe(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/modules/browser-stand-ins/modules/route-render/route-render.utilities.unit.test.tsx:50]
@@ -367,31 +409,31 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Renders a router at a path, running its loader.
 ```
 
-**31. `inDirectory`** — depth 2 · orphan-root
+**34. `inDirectory`** — depth 2 · orphan-root
 
 ```text
-🚀 inDirectory(next: string): Command [projects/common/testing/src/modules/command/command.utilities.ts:30]
-  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:14]
+🚀 inDirectory(next: string): Command [projects/common/testing/src/modules/command/command.utilities.ts:34]
+  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:18]
      ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
-**32. `withEnvironment`** — depth 2 · orphan-root
+**35. `withEnvironment`** — depth 2 · orphan-root
 
 ```text
-🚀 withEnvironment(variables: Readonly<Record<string, string>>): Command [projects/common/testing/src/modules/command/command.utilities.ts:50]
-  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:14]
+🚀 withEnvironment(variables: Readonly<Record<string, string>>): Command [projects/common/testing/src/modules/command/command.utilities.ts:57]
+  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:18]
      ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
-**33. `withTimeout`** — depth 2 · orphan-root
+**36. `withTimeout`** — depth 2 · orphan-root
 
 ```text
-🚀 withTimeout(milliseconds: number): Command [projects/common/testing/src/modules/command/command.utilities.ts:55]
-  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:14]
+🚀 withTimeout(milliseconds: number): Command [projects/common/testing/src/modules/command/command.utilities.ts:62]
+  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:18]
      ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
-**34. `anonymous`** — depth 2 · orphan-root
+**37. `anonymous`** — depth 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/common/testing/src/modules/temporary-directory/temporary-directory.utilities.ts:54]
@@ -399,64 +441,64 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Removes a directory and everything in it, if it is still there.
 ```
 
-**35. `command`** — depth ≥ 2 · orphan-root
+**38. `command`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 command(command: string, args?: readonly string[] | undefined): Command [projects/common/testing/src/modules/nx-plugin-sandbox/modules/tarball-sandbox/tarball-sandbox.utilities.ts:70]
-  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:14]
+  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:18]
      ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
-**36. `registerPlugin`** — depth 2 · orphan-root
+**39. `registerPlugin`** — depth 2 · orphan-root
 
 ```text
 🚀 registerPlugin(plugin: string, options: Readonly<Record<string, unknown>> | undefined): void [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:65]
   └─> some(…)(entry: string | { options?: unknown; plugin: string; }): boolean [projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:70]
 ```
 
-**37. `command`** — depth ≥ 2 · orphan-root
+**40. `command`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 command(command: string, args: readonly string[] | undefined): Command [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:89]
   └─> current(): TarballSandboxRunner [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:72]
 ```
 
-**38. `get directory`** — depth 2 · orphan-root
+**41. `get directory`** — depth 2 · orphan-root
 
 ```text
 🚀 get directory(): string [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:90]
   └─> current(): TarballSandboxRunner [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:72]
 ```
 
-**39. `run`** — depth ≥ 2 · orphan-root
+**42. `run`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 run(directory: string, args: readonly string[]): Promise<CommandResult> [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:93]
   └─> current(): TarballSandboxRunner [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:72]
 ```
 
-**40. `get sandbox`** — depth 2 · orphan-root
+**43. `get sandbox`** — depth 2 · orphan-root
 
 ```text
 🚀 get sandbox(): TarballSandboxRunner [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:101]
   └─> current(): TarballSandboxRunner [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:72]
 ```
 
-**41. `beforeEach(…)`** — depth 2 · orphan-root
+**44. `beforeEach(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 beforeEach(…)(): void [projects/common/testing/src/setup.ts:33]
   └─> mockImplementation(…)(): void [projects/common/testing/src/setup.ts:35]
 ```
 
-**42. `describe(…)`** — depth 2 · orphan-root
+**45. `describe(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/setup.unit.test.ts:12]
   └─> it(…)(): void [projects/common/testing/src/setup.unit.test.ts:15]
 ```
 
-**43. `mock(…)`** — depth ≥ 2 · orphan-root
+**46. `mock(…)`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 mock(…)(…): Promise<ChildProcessMock> [projects/common/testing/src/modules/mocks/mocks.utilities.unit.test.ts:26]
@@ -464,15 +506,30 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The `node:child_process` module with each process-starting function wrapped in a spy that runs the real process until a…
 ```
 
-**44. `mock(…)`** — depth ≥ 2 · orphan-root
+**47. `mock(…)`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 mock(…)(…): Promise<typeof import("/home/user/codebase/projects/common/testing/src/modules/temporary-directory/temporary-directory.utilities")> [projects/common/testing/src/modules/mocks/mocks.utilities.unit.test.ts:34]
+🚀 mock(…)(…): Promise<typeof TemporaryDirectory> [projects/common/testing/src/modules/mocks/mocks.utilities.unit.test.ts:34]
   └─> mockPartially<Module extends object>(actual: Module, overrides: Partial<Module>): Module [projects/common/testing/src/modules/mocks/mocks.utilities.ts:77]
      ↳ Replaces only the given members of a module, keeping the rest of the real module, for a `vi.mock` factory.
 ```
 
-**45. `map(…)`** — depth ≥ 2 · orphan-root
+**48. `bundle`** — depth 2 · orphan-root
+
+```text
+🚀 bundle(): Promise<void> [projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.unit.test.ts:16]
+  └─> writeFileTree(root: string, files: Readonly<Record<string, string>>): void [projects/common/testing/src/modules/file-tree/file-tree.utilities.ts:36]
+     ↳ Writes each file under `root`, keyed by relative path, creating the directories on the way.
+```
+
+**49. `describe(…)`** — depth 2 · orphan-root
+
+```text
+🚀 describe(…)(): void [projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.unit.test.ts:52]
+  └─> it(…)(): void [projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.unit.test.ts:53]
+```
+
+**50. `map(…)`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 map(…)(…): string [projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.unit.test.ts:86]
@@ -480,7 +537,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The message a read throws, or an empty string when it does not throw.
 ```
 
-**46. `describe(…)`** — depth 2 · orphan-root
+**51. `describe(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 describe(…)(): void [projects/common/testing/src/react-setup.unit.test.tsx:9]
@@ -494,25 +551,37 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `describe(…)` | 8 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/setup.unit.test.ts:12` |
+| `describe(…)` | 8 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it.each([ ["a final line break", "out\n", "err\n", "out", "err"], ["a final CRLF", "out\r\n", "err\r\n", "out", "err"], ["only one of several", "a\n\n", "b\n\n", "a\n", "b\n"], ["interior breaks", "a\nb", "c\nd", "a\nb", "c\nd"], ])(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:71` |
 | `describe(…)` | 8 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `describe(…)`, `it(…)` | `projects/common/testing/src/modules/environment/environment.utilities.unit.test.ts:10` |
-| `describe(…)` | 7 | `useTemporaryDirectory`, `beforeAll(…)`, `afterAll(…)`, `describe(…)`, `describe(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.unit.test.ts:15` |
 
 <details>
-<summary>223 more callables</summary>
+<summary>289 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `describe(…)` | 8 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:8` |
+| `describe(…)` | 7 | `useTemporaryDirectory`, `beforeAll(…)`, `afterAll(…)`, `describe(…)`, `describe(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.unit.test.ts:15` |
 | `createTarballSandboxRunner` | 6 | `findTarballs`, `makeDirectory`, `readNames`, `map(…)`, `createCommand`, `dispose` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/tarball-sandbox/tarball-sandbox.utilities.ts:22` |
+| `describe(…)` | 6 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts:12` |
 | `describe(…)` | 6 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/file-tree/file-tree.utilities.unit.test.ts:24` |
 | `describe(…)` | 6 | `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)` | `projects/common/testing/src/modules/mocks/mocks.utilities.unit.test.ts:51` |
 | `describe(…)` | 6 | `afterEach(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/tarball-sandbox/tarball-sandbox.utilities.unit.test.ts:57` |
 | `describe(…)` | 6 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `describe(…)`, `it(…)` | `projects/common/testing/src/modules/temporary-directory/modules/working-directory/working-directory.utilities.unit.test.ts:9` |
 | `describe(…)` | 6 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/testing-module/testing-module.utilities.unit.test.ts:17` |
-| `describe(…)` | 5 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:14` |
+| `describe(…)` | 5 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:18` |
+| `describe(…)` | 5 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:15` |
 | `describe(…)` | 5 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.unit.test.ts:52` |
 | `describe(…)` | 5 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.unit.test.ts:90` |
+| `run` | 4 | `ExecutionService.executeAsync`, `ExecutionService.constructor`, `withLocalBinaries`, `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.ts:36` |
 | `startVerdaccioPluginRunner` | 4 | `makeDirectory`, `createServer`, `connect`, `stop` | `projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.ts:31` |
-| `describe(…)` | 4 | `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:32` |
+| `FakeProcessRunner.capture` | 4 | `FakeProcessRunner.record`, `lookUp`, `answerFor`, `FakeProcessRunner.take` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.ts:56` |
+| `FakeProcessRunner.stream` | 4 | `FakeProcessRunner.record`, `lookUp`, `answerFor`, `FakeProcessRunner.take` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.ts:90` |
+| `describe(…)` | 4 | `beforeAll(…)`, `describeContents`, `describeOmissions`, `describeInvalidRun` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:29` |
+| `describeOmissions` | 4 | `it(…)`, `it(…)`, `it.each(SHARED_PACKAGES)(…)`, `it(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:111` |
+| `describe(…)` | 4 | `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:21` |
+| `describe(…)` | 4 | `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:17` |
+| `it(…)` | 4 | `FakeProcessRunner.constructor`, `succeeded`, `failed`, `FakeProcessRunner.capture` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:37` |
+| `createFixtureTarball` | 4 | `requireSuccess`, `ExecutionService.executeAsync`, `ExecutionService.constructor`, `commandLine` | `projects/common/testing/testing/tarball-fixture.ts:22` |
 | `describe(…)` | 4 | `it(…)`, `it(…)`, `it(…)`, `describe(…)` | `projects/common/testing/src/modules/temporary-directory/temporary-directory.utilities.unit.test.ts:16` |
 | `stageExample` | 3 | `makeDirectory`, `onTestFinished(…)`, `writeFileTree` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.ts:48` |
 | `map(…)` | 3 | `toSorted(…)`, `map(…)`, `filter(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/tarball-sandbox/tarball-sandbox.utilities.ts:88` |
@@ -521,13 +590,21 @@ What this project is judged against, as declared in its own `callidescope.config
 | `bootstrapConsumerWorkspace` | 3 | `map(…)`, `createCommand`, `describeWorkspace` | `projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:15` |
 | `it(…)` | 3 | `map(…)`, `filter(…)`, `reachablePackages` | `projects/common/testing/src/entries.unit.test.ts:45` |
 | `mockFileSystem` | 3 | `map(…)`, `map(…)`, `filter(…)` | `projects/common/testing/src/modules/file-system-mock/file-system-mock.utilities.ts:8` |
-| `captureOutput` | 3 | `mockImplementation(…)`, `mockImplementation(…)`, `onTestFinished(…)` | `projects/common/testing/src/modules/capture/capture.utilities.ts:24` |
+| `captureOutput` | 3 | `mockImplementation(…)`, `mockImplementation(…)`, `onTestFinished(…)` | `projects/common/testing/src/modules/capture/capture.utilities.ts:25` |
+| `describeContents` | 3 | `it(…)`, `it(…)`, `it.each(packages)(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:45` |
+| `missingDependencies` | 3 | `map(…)`, `filter(…)`, `filter(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:170` |
 | `beforeEach(…)` | 3 | `mockImplementation(…)`, `mockImplementation(…)`, `mockImplementation(…)` | `projects/common/testing/src/setup.ts:33` |
-| `describe(…)` | 3 | `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:17` |
+| `describe(…)` | 3 | `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:22` |
+| `it(…)` | 3 | `mockProcessExit`, `expect(…)`, `expect(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:71` |
 | `describe(…)` | 3 | `describe(…)`, `describe(…)`, `it(…)` | `projects/common/testing/src/modules/clock/clock.utilities.unit.test.ts:8` |
 | `describe(…)` | 3 | `mockDates`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/clock/clock.utilities.unit.test.ts:9` |
 | `describe(…)` | 3 | `describe(…)`, `describe(…)`, `describe(…)` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:17` |
 | `it(…)` | 3 | `createFileTree`, `stageExample`, `removeStagedExample` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:77` |
+| `it(…)` | 3 | `FakeProcessRunner.constructor`, `succeeded`, `FakeProcessRunner.capture` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:9` |
+| `it(…)` | 3 | `FakeProcessRunner.constructor`, `succeeded`, `FakeProcessRunner.capture` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:27` |
+| `it(…)` | 3 | `FakeProcessRunner.constructor`, `succeeded`, `FakeProcessRunner.captureAsync` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:47` |
+| `it(…)` | 3 | `FakeProcessRunner.constructor`, `succeeded`, `FakeProcessRunner.captureToFile` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:55` |
+| `it(…)` | 3 | `FakeProcessRunner.constructor`, `succeeded`, `FakeProcessRunner.capture` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:61` |
 | `describe(…)` | 3 | `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/file-system-mock/file-system-mock.utilities.unit.test.ts:35` |
 | `describe(…)` | 3 | `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/file-tree/modules/fixtures/fixtures.utilities.unit.test.ts:13` |
 | `describe(…)` | 3 | `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/mocks/mocks.utilities.unit.test.ts:158` |
@@ -555,27 +632,39 @@ What this project is judged against, as declared in its own `callidescope.config
 | `usePackedRegistry` | 2 | `beforeAll(…)`, `afterAll(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:34` |
 | `usePackedSandbox` | 2 | `beforeAll(…)`, `afterAll(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:70` |
 | `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/entries.unit.test.ts:44` |
+| `mockProcessExit` | 2 | `mockImplementation(…)`, `onTestFinished(…)` | `projects/common/testing/src/modules/capture/capture.utilities.ts:70` |
 | `mockDates` | 2 | `beforeEach(…)`, `afterEach(…)` | `projects/common/testing/src/modules/clock/clock.utilities.ts:9` |
 | `overrideEnvironment` | 2 | `onTestFinished(…)`, `setVariable` | `projects/common/testing/src/modules/environment/environment.utilities.ts:7` |
 | `mockExecFile` | 2 | `mockChildProcess`, `fn(…)` | `projects/common/testing/src/modules/mocks/mocks.utilities.ts:53` |
+| `it(…)` | 2 | `createTemporaryDirectory`, `writeFileTree` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:90` |
+| `it(…)` | 2 | `filter(…)`, `listNames` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:126` |
+| `it(…)` | 2 | `filter(…)`, `listFiles` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:143` |
 | `describe(…)` | 2 | `describe(…)`, `describe(…)` | `projects/common/testing/src/modules/browser-stand-ins/browser-stand-ins.utilities.unit.test.ts:10` |
 | `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/browser-stand-ins/browser-stand-ins.utilities.unit.test.ts:11` |
 | `it(…)` | 2 | `handler(…)`, `createServerFunctionStandIn` | `projects/common/testing/src/modules/browser-stand-ins/browser-stand-ins.utilities.unit.test.ts:12` |
 | `it(…)` | 2 | `handler(…)`, `createServerFunctionStandIn` | `projects/common/testing/src/modules/browser-stand-ins/browser-stand-ins.utilities.unit.test.ts:22` |
 | `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/browser-stand-ins/browser-stand-ins.utilities.unit.test.ts:29` |
 | `it(…)` | 2 | `matchMediaStandIn`, `expect(…)` | `projects/common/testing/src/modules/browser-stand-ins/browser-stand-ins.utilities.unit.test.ts:39` |
-| `describe(…)` | 2 | `describe(…)`, `describe(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:16` |
-| `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:43` |
+| `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:48` |
+| `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:70` |
+| `it(…)` | 2 | `mockProcessExit`, `expect(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:78` |
+| `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:86` |
+| `it(…)` | 2 | `expectProcessExitOne(…)`, `expectProcessExitOne` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:87` |
+| `it(…)` | 2 | `expectProcessExitOne(…)`, `expectProcessExitOne` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:93` |
 | `describe(…)` | 2 | `mockDates`, `it(…)` | `projects/common/testing/src/modules/clock/clock.utilities.unit.test.ts:24` |
-| `describe(…)` | 2 | `describe(…)`, `describe(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:8` |
-| `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:9` |
+| `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:48` |
+| `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:188` |
 | `it(…)` | 2 | `createFileTree`, `listExampleNames` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:19` |
 | `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:32` |
 | `it(…)` | 2 | `createFileTree`, `findGuideGaps` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:33` |
 | `it(…)` | 2 | `createFileTree`, `findGuideGaps` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:44` |
 | `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:56` |
 | `it(…)` | 2 | `createFileTree`, `stageExample` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:57` |
+| `it(…)` | 2 | `runSourceCommand`, `withoutNodeWarnings` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:16` |
 | `describe(…)` | 2 | `beforeEach(…)`, `it(…)` | `projects/common/testing/src/modules/environment/environment.utilities.unit.test.ts:47` |
+| `it(…)` | 2 | `FakeProcessRunner.constructor`, `expect(…)` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:19` |
+| `it(…)` | 2 | `FakeProcessRunner.constructor`, `FakeProcessRunner.stream` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:73` |
+| `it(…)` | 2 | `succeeded`, `failed` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts:13` |
 | `it(…)` | 2 | `existsThroughDefault`, `readThroughNamed` | `projects/common/testing/src/modules/file-system-mock/file-system-mock.utilities.unit.test.ts:36` |
 | `describe(…)` | 2 | `describe(…)`, `describe(…)` | `projects/common/testing/src/modules/file-tree/file-tree.utilities.unit.test.ts:10` |
 | `it(…)` | 2 | `createFileTree`, `writeFileTree` | `projects/common/testing/src/modules/file-tree/file-tree.utilities.unit.test.ts:12` |
@@ -602,11 +691,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/testing-module/modules/module-wiring/module-wiring.utilities.unit.test.ts:63` |
 | `it(…)` | 2 | `renderRoute`, `getRouter` | `projects/common/testing/src/modules/browser-stand-ins/modules/route-render/route-render.utilities.unit.test.tsx:55` |
 | `it(…)` | 2 | `renderRoute`, `getRouter` | `projects/common/testing/src/modules/browser-stand-ins/modules/route-render/route-render.utilities.unit.test.tsx:65` |
-| `inDirectory` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:30` |
-| `run` | 1 | `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.ts:32` |
-| `withEnvironment` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:50` |
-| `withTimeout` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:55` |
-| `sanitizeEnvironment` | 1 | `flatMap(…)` | `projects/common/testing/src/modules/command/command.utilities.ts:64` |
+| `inDirectory` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:34` |
+| `withEnvironment` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:57` |
+| `withTimeout` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:62` |
+| `sanitizeEnvironment` | 1 | `flatMap(…)` | `projects/common/testing/src/modules/command/command.utilities.ts:71` |
 | `onTestFinished(…)` | 1 | `removeDirectory` | `projects/common/testing/src/modules/temporary-directory/temporary-directory.utilities.ts:19` |
 | `useTemporaryDirectory` | 1 | `beforeAll(…)` | `projects/common/testing/src/modules/temporary-directory/temporary-directory.utilities.ts:47` |
 | `beforeAll(…)` | 1 | `makeDirectory` | `projects/common/testing/src/modules/temporary-directory/temporary-directory.utilities.ts:50` |
@@ -637,12 +725,28 @@ What this project is judged against, as declared in its own `callidescope.config
 | `reachablePackages` | 1 | `filter(…)` | `projects/common/testing/src/entries.unit.test.ts:11` |
 | `it(…)` | 1 | `reachablePackages` | `projects/common/testing/src/entries.unit.test.ts:62` |
 | `map(…)` | 1 | `isFunction` | `projects/common/testing/src/modules/file-system-mock/file-system-mock.utilities.ts:17` |
-| `captureExitCode` | 1 | `onTestFinished(…)` | `projects/common/testing/src/modules/capture/capture.utilities.ts:9` |
-| `mockImplementation(…)` | 1 | `toText` | `projects/common/testing/src/modules/capture/capture.utilities.ts:29` |
-| `mockImplementation(…)` | 1 | `toText` | `projects/common/testing/src/modules/capture/capture.utilities.ts:35` |
+| `captureExitCode` | 1 | `onTestFinished(…)` | `projects/common/testing/src/modules/capture/capture.utilities.ts:10` |
+| `mockImplementation(…)` | 1 | `toText` | `projects/common/testing/src/modules/capture/capture.utilities.ts:30` |
+| `mockImplementation(…)` | 1 | `toText` | `projects/common/testing/src/modules/capture/capture.utilities.ts:36` |
+| `expectProcessExitOne` | 1 | `mockProcessExit` | `projects/common/testing/src/modules/capture/capture.utilities.ts:56` |
 | `onTestFinished(…)` | 1 | `setVariable` | `projects/common/testing/src/modules/environment/environment.utilities.ts:13` |
+| `answerFor` | 1 | `isSequence` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.ts:7` |
+| `FakeProcessRunner.record` | 1 | `lookUp` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.ts:39` |
+| `FakeProcessRunner.captureAsync` | 1 | `FakeProcessRunner.capture` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.ts:72` |
+| `FakeProcessRunner.captureToFile` | 1 | `FakeProcessRunner.capture` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.ts:82` |
 | `answerPrompts` | 1 | `onTestFinished(…)` | `projects/common/testing/src/modules/mocks/mocks.utilities.ts:20` |
 | `stubFetch` | 1 | `onTestFinished(…)` | `projects/common/testing/src/modules/mocks/mocks.utilities.ts:99` |
+| `describeApplicationBundle` | 1 | `describe(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:23` |
+| `it(…)` | 1 | `every(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:64` |
+| `describeInvalidRun` | 1 | `it(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:85` |
+| `it(…)` | 1 | `filter(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:116` |
+| `filter(…)` | 1 | `some(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:119` |
+| `it.each(SHARED_PACKAGES)(…)` | 1 | `missingDependencies` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:136` |
+| `listFiles` | 1 | `flatMap(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:153` |
+| `flatMap(…)` | 1 | `listFiles` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:154` |
+| `listNames` | 1 | `flatMap(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:162` |
+| `flatMap(…)` | 1 | `listNames` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:163` |
+| `filter(…)` | 1 | `some(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts:185` |
 | `useWorkingDirectory` | 1 | `onTestFinished(…)` | `projects/common/testing/src/modules/temporary-directory/modules/working-directory/working-directory.utilities.ts:7` |
 | `bootModule` | 1 | `onTestFinished(…)` | `projects/common/testing/src/modules/testing-module/modules/boot-module/boot-module.utilities.ts:8` |
 | `expectModuleExports` | 1 | `expectModuleMetadata` | `projects/common/testing/src/modules/testing-module/modules/module-wiring/module-wiring.utilities.ts:9` |
@@ -651,28 +755,45 @@ What this project is judged against, as declared in its own `callidescope.config
 | `buildTestingModule` | 1 | `map(…)` | `projects/common/testing/src/modules/testing-module/testing-module.utilities.ts:18` |
 | `mockErrorLogEntries` | 1 | `mockImplementation(…)` | `projects/common/testing/src/modules/testing-module/testing-module.utilities.ts:46` |
 | `it(…)` | 1 | `matchMediaStandIn` | `projects/common/testing/src/modules/browser-stand-ins/browser-stand-ins.utilities.unit.test.ts:30` |
-| `flushed` | 1 | `anonymous` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:8` |
-| `anonymous` | 1 | `write(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:9` |
-| `it(…)` | 1 | `captureOutput` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:18` |
-| `it(…)` | 1 | `captureOutput` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:29` |
-| `it(…)` | 1 | `flushed` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:37` |
-| `it(…)` | 1 | `captureExitCode` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:46` |
-| `it(…)` | 1 | `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:10` |
-| `it(…)` | 1 | `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:22` |
-| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:35` |
-| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:51` |
-| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:63` |
-| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:76` |
+| `flushed` | 1 | `anonymous` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:13` |
+| `anonymous` | 1 | `write(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:14` |
+| `it(…)` | 1 | `captureOutput` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:23` |
+| `it(…)` | 1 | `captureOutput` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:34` |
+| `it(…)` | 1 | `flushed` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:42` |
+| `it(…)` | 1 | `captureExitCode` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:51` |
+| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:23` |
+| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:27` |
+| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:33` |
+| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:37` |
+| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:43` |
+| `it(…)` | 1 | `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:49` |
+| `it(…)` | 1 | `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:61` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:74` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:90` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:102` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:115` |
+| `it.each([ ["a final line break", "out\n", "err\n", "out", "err"], ["a final CRLF", "out\r\n", "err\r\n", "out", "err"], ["only one of several", "a\n\n", "b\n\n", "a\n", "b\n"], ["interior breaks", "a\nb", "c\nd", "a\nb", "c\nd"], ])(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:130` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:145` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:153` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:164` |
+| `it(…)` | 1 | `withLocalBinaries` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:189` |
+| `it(…)` | 1 | `withLocalBinaries` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:203` |
 | `describe(…)` | 1 | `it(…)` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:18` |
-| `it(…)` | 1 | `runSourceCommand` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:15` |
-| `it(…)` | 1 | `runSourceCommand` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:30` |
-| `it(…)` | 1 | `runSourceCommand` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:40` |
-| `it(…)` | 1 | `runSourceCommand` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:53` |
-| `it(…)` | 1 | `runSourceCommand` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:68` |
+| `it(…)` | 1 | `runSourceCommand` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:31` |
+| `it(…)` | 1 | `runSourceCommand` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:41` |
+| `it(…)` | 1 | `runSourceCommand` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:54` |
+| `it(…)` | 1 | `runSourceCommand` | `projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:69` |
 | `it(…)` | 1 | `overrideEnvironment` | `projects/common/testing/src/modules/environment/environment.utilities.unit.test.ts:14` |
 | `it(…)` | 1 | `overrideEnvironment` | `projects/common/testing/src/modules/environment/environment.utilities.unit.test.ts:26` |
 | `it(…)` | 1 | `overrideEnvironment` | `projects/common/testing/src/modules/environment/environment.utilities.unit.test.ts:36` |
 | `beforeEach(…)` | 1 | `overrideEnvironment` | `projects/common/testing/src/modules/environment/environment.utilities.unit.test.ts:48` |
+| `expect(…)` | 1 | `FakeProcessRunner.capture` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:22` |
+| `it(…)` | 1 | `answerFor` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts:22` |
+| `it(…)` | 1 | `answerFor` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts:26` |
+| `it(…)` | 1 | `expect(…)` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts:31` |
+| `expect(…)` | 1 | `answerFor` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts:32` |
+| `it(…)` | 1 | `lookUp` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts:35` |
+| `it(…)` | 1 | `lookUp` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts:39` |
 | `it(…)` | 1 | `existsThroughDefault` | `projects/common/testing/src/modules/file-system-mock/file-system-mock.utilities.unit.test.ts:46` |
 | `it(…)` | 1 | `readThroughPromises` | `projects/common/testing/src/modules/file-system-mock/file-system-mock.utilities.unit.test.ts:50` |
 | `describe(…)` | 1 | `it(…)` | `projects/common/testing/src/modules/file-tree/file-tree.utilities.unit.test.ts:11` |
@@ -696,6 +817,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `it(…)` | 1 | `answerPrompts` | `projects/common/testing/src/modules/mocks/mocks.utilities.unit.test.ts:170` |
 | `it(…)` | 1 | `startVerdaccioPluginRunner` | `projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.unit.test.ts:163` |
 | `it(…)` | 1 | `startVerdaccioPluginRunner` | `projects/common/testing/src/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.unit.test.ts:173` |
+| `bundle` | 1 | `writeFileTree` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.unit.test.ts:16` |
+| `describe(…)` | 1 | `it(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.unit.test.ts:52` |
 | `map(…)` | 1 | `messageOfRead` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.unit.test.ts:86` |
 | `it(…)` | 1 | `every(…)` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.unit.test.ts:113` |
 | `it(…)` | 1 | `installedVersion` | `projects/common/testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.unit.test.ts:118` |

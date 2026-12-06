@@ -7,7 +7,7 @@ import type {
 } from "@callidescope/configuration";
 import type {
   CallGraphResult,
-  RenderFinding,
+  ReactResult,
   StackFrame,
 } from "@callidescope/core";
 
@@ -26,7 +26,7 @@ export function buildEmptyCallGraphResult(
   return {
     deepStacks: [],
     projects: [],
-    renderFindings: [],
+    reactResults: [],
     summary: {
       callableCount: 0,
       cyclicComponentCount: 0,
@@ -54,8 +54,12 @@ export function buildProjectLimitsLookup(
   const workspaceDepth = args.maximumDepth ?? 6;
 
   const declared = (value: number): ProjectLimits => ({
-    maximumBreadth: undefined,
-    maximumDepth: value,
+    maximumCallableBreadth: undefined,
+    maximumCallDepth: value,
+    maximumComponentBreadth: undefined,
+    maximumComponentDepth: undefined,
+    maximumDomBreadth: undefined,
+    maximumDomDepth: undefined,
     path: "callidescope.config.ts",
   });
 
@@ -67,17 +71,21 @@ export function buildProjectLimitsLookup(
       ]),
     ),
     workspace: {
-      maximumBreadth: undefined,
-      maximumDepth: workspaceDepth,
+      maximumCallableBreadth: undefined,
+      maximumCallDepth: workspaceDepth,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
       path: "configuration/callidescope.config.ts",
     },
   };
 }
 
-/** Builds one render finding, with the path that led to it. */
-export function buildRenderFinding(
-  overrides: Partial<RenderFinding> = {},
-): RenderFinding {
+/** Builds one React result, with the path that led to it. */
+export function buildReactResult(
+  overrides: Partial<ReactResult> = {},
+): ReactResult {
   return {
     frames: [
       {

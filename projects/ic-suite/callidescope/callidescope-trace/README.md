@@ -27,13 +27,13 @@ npm install --save-dev @callidescope/trace
 - **`graph`** — assembles the above into `CallGraph`/`CondensedGraph` and measures depth and breadth over it
 - **`render-sites`** and **`render-measurement`** — collect static JSX templates and measure addressed component trees
 
-## Render trees
+## React tree measurements
 
 Callidescope measures static JSX output below explicitly configured
 `entryPoints.addresses`. Decorator, export, and orphan rules still root call
 stacks but do not add render roots; an inferred root also starts a render
-measurement when explicitly addressed. Render measurements run only when at
-least one render limit is configured.
+measurement when explicitly addressed. React measurements run only when at
+least one React limit is configured.
 
 The four limits measure component and DOM nodes separately. Each depth is the
 deepest path of that node kind; each breadth is the largest number of that kind

@@ -12,7 +12,7 @@ import {
   TRUNCATION_SUFFIX,
 } from "./report.constants";
 
-import type { RenderFrame, StackFrame } from "@callidescope/core";
+import type { ReactFrame, StackFrame } from "@callidescope/core";
 
 /**
  * Renders one call stack as an indented tree.
@@ -102,7 +102,7 @@ export class ReportService {
   // 🌎 Public Methods
 
   /** Renders each render node in the same indented frame style as a call stack. */
-  public renderRenderStackTree(frames: readonly RenderFrame[]): string {
+  public renderRenderStackTree(frames: readonly ReactFrame[]): string {
     return frames
       .map((frame, depth) => {
         const indent = "  ".repeat(depth);

@@ -39,7 +39,7 @@ import type {
   DiscoveredCallable,
   FileFilter,
   ProgramSet,
-  RenderMeasurementGroup,
+  ReactRootGroup,
   WorkspaceProject,
 } from "@callidescope/trace";
 
@@ -74,27 +74,11 @@ export class CallidescopeService {
   // 🔏 Private Methods
 
   /** Measures only roots explicitly resolved from the configured address lists. */
-  private buildRenderGroups(args: {
+  private buildReactRootGroups(args: {
     addressCallableIds: readonly CallableId[];
     collection: CallableCollection;
     projectLimits: ProjectLimitsLookup;
-  }): RenderMeasurementGroup[] {
-    const projectLimits = [
-      args.projectLimits.workspace,
-      ...args.projectLimits.byProject.values(),
-    ];
-    const hasLimits = projectLimits.some(
-      (limits) =>
-        limits.render !== undefined &&
-        Object.values(limits.render).some(
-          (limit: number | undefined) => limit !== undefined,
-        ),
-    );
-
-    if (!hasLimits) {
-      return [];
-    }
-
+  }): ReactRootGroup[] {
     const rootsByProject = new Map<string, CallableId[]>();
 
     for (const rootId of args.addressCallableIds) {
@@ -109,17 +93,27 @@ export class CallidescopeService {
       rootsByProject.set(projectName, roots);
     }
 
-    const groups: RenderMeasurementGroup[] = [...rootsByProject].flatMap(
+    const rootGroups: ReactRootGroup[] = [...rootsByProject].flatMap(
       ([projectName, roots]) => {
         const limits =
-          args.projectLimits.byProject.get(projectName)?.render ??
-          args.projectLimits.workspace.render;
+          args.projectLimits.byProject.get(projectName) ??
+          args.projectLimits.workspace;
+        const reactLimits = {
+          maximumComponentBreadth: limits.maximumComponentBreadth,
+          maximumComponentDepth: limits.maximumComponentDepth,
+          maximumDomBreadth: limits.maximumDomBreadth,
+          maximumDomDepth: limits.maximumDomDepth,
+        };
 
-        return limits === undefined ? [] : [{ limits, roots }];
+        const hasLimits = Object.values(reactLimits).some(
+          (limit: number | undefined) => limit !== undefined,
+        );
+
+        return hasLimits ? [{ limits: reactLimits, roots }] : [];
       },
     );
 
-    return groups;
+    return rootGroups;
   }
 
   /**
@@ -340,17 +334,17 @@ export class CallidescopeService {
       graph,
       workspaceRoot: args.workspaceRoot,
     });
-    const renderGroups = this.buildRenderGroups({
+    const reactRootGroups = this.buildReactRootGroups({
       addressCallableIds: entryPoints.addressCallableIds,
       collection: args.collection,
       projectLimits: args.projectLimits,
     });
-    const renderFindings =
-      renderGroups.length === 0
+    const reactResults =
+      reactRootGroups.length === 0
         ? []
         : this.renderMeasurementService.measureCollection({
             collection: args.collection,
-            groups: renderGroups,
+            rootGroups: reactRootGroups,
           });
     const projects = this.projectReportsService.build({
       breadthMeasurement,
@@ -361,7 +355,7 @@ export class CallidescopeService {
       graph,
       measurement,
       projectNames: args.projectNames,
-      renderFindings,
+      reactResults,
     });
 
     const summary: CallGraphSummary = {
@@ -395,7 +389,7 @@ export class CallidescopeService {
           reports: projects,
         }),
         projects,
-        renderFindings,
+        reactResults,
         summary,
         wideCallables: this.projectReportsService.findWideCallables({
           limits: args.projectLimits,

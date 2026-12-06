@@ -6,7 +6,7 @@ import {
 
 import type { CallableCollection } from "../src/modules/callables/callables.types";
 import type { RenderSitesService } from "../src/modules/render-sites/render-sites.service";
-import type { RenderTemplate } from "@callidescope/core";
+import type { ReactTemplate } from "@callidescope/core";
 
 const JSX_DECLARATIONS = `
   declare namespace JSX {
@@ -23,7 +23,7 @@ export function collectRenderTemplate(args: {
   readonly source: string;
 }): {
   readonly collection: CallableCollection;
-  readonly template: RenderTemplate | undefined;
+  readonly template: ReactTemplate | undefined;
 } {
   const projectProgram = buildFixtureProgram({
     "packages/example/src/components.tsx": args.source,

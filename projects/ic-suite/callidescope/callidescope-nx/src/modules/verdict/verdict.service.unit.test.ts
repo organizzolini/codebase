@@ -15,7 +15,7 @@ import type {
   CallGraphSummary,
   DeepStackFinding,
   ProjectReport,
-  RenderFinding,
+  ReactResult,
   WideCallableFinding,
 } from "@callidescope/core";
 
@@ -29,7 +29,7 @@ const REPORTS = [createMock<ProjectReport>({ projectName: "packages/alpha" })];
 function resultOf(callableCount: number): CallGraphResult {
   return createMock<CallGraphResult>({
     projects: REPORTS,
-    renderFindings: [],
+    reactResults: [],
     summary: createMock<CallGraphSummary>({ callableCount }),
   });
 }
@@ -82,21 +82,21 @@ describe(VerdictService, () => {
     });
 
     it("asks only for what the judged projects own, by the limits they resolved", () => {
-      const renderFindings = [createMock<RenderFinding>()];
+      const reactResults = [createMock<ReactResult>()];
 
       service.judge({
         judgedProjectNames: JUDGED,
         projectLimits: LIMITS,
         result: {
           ...resultOf(143),
-          renderFindings,
+          reactResults,
         },
       });
 
       expect(projectReportsService.findOwnedFindings).toHaveBeenCalledWith({
         limits: LIMITS,
         projectNames: JUDGED,
-        renderFindings,
+        reactResults,
         reports: REPORTS,
       });
     });
@@ -124,10 +124,10 @@ describe(VerdictService, () => {
       ).toBe(false);
     });
 
-    it("fails a verdict on a render finding owned by the judged project", () => {
+    it("fails a verdict on a React result owned by the judged project", () => {
       projectReportsService.findOwnedFindings.mockReturnValue({
         deepStacks: [],
-        renderFindings: [createMock<RenderFinding>()],
+        reactResults: [createMock<ReactResult>()],
         wideCallables: [],
       });
 
@@ -143,7 +143,7 @@ describe(VerdictService, () => {
     it("does not fail on an unresolved render path alone", () => {
       projectReportsService.findOwnedFindings.mockReturnValue({
         deepStacks: [],
-        renderFindings: [createMock<RenderFinding>({ isUnresolved: true })],
+        reactResults: [createMock<ReactResult>({ isUnresolved: true })],
         wideCallables: [],
       });
 

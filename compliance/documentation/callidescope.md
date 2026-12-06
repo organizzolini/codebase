@@ -6,9 +6,9 @@ Call stacks traced through `compliance`, deepest first. Each frame shows what it
 
 | Measure | Value |
 | --- | --- |
-| Callables | 347 |
+| Callables | 348 |
 | Files | 77 |
-| Calls traced | 397 |
+| Calls traced | 402 |
 | Call stacks | 6 |
 | Deepest stack | 8 |
 | Stacks through recursion | 0 |
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 8 |
-| `maximumBreadth` | 9 |
+| `maximumCallDepth` | 8 |
+| `maximumCallableBreadth` | 9 |
 
 ### Call stacks (depth)
 
@@ -48,7 +48,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **2. `IssueCommand.run`** — depth ≥ 8 · decorated-method
 
 ```text
-🚀 IssueCommand.run(…): Promise<void> [compliance/src/modules/issue/issue.command.ts:87]
+🚀 IssueCommand.run(…): Promise<void> [compliance/src/modules/issue/issue.command.ts:106]
    ↳ Runs every phase the plan calls for and exits 1 on any failure.
   └─> IssueAuditService.auditAll(): IssueOutcome [compliance/src/modules/issue/modules/audit/issue-audit.service.ts:57]
      ↳ Audits every open issue and the hierarchy between them.
@@ -103,7 +103,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Extracts the content between start and end marker comments from a file.
 ```
 
-**5. `OrganizationProjectCommand.run`** — depth 4 · decorated-method
+**5. `OrganizationProjectCommand.run`** — depth 5 · decorated-method
 
 ```text
 🚀 OrganizationProjectCommand.run(passedParameters: string[]): Promise<void> [compliance/src/modules/organization-project/organization-project.command.ts:163]
@@ -114,15 +114,19 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Validates JSON returned by a GitHub CLI read command.
       └─> PullRequestGithubService.run(commandArguments: readonly string[]): GithubCliResult [compliance/src/modules/pull-request/modules/github/pull-request-github.service.ts:84]
          ↳ Invokes `gh` with these arguments, capturing each stream on its own.
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
+           ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**6. `PullRequestGithubService.isAvailable`** — depth 2 · orphan-root
+**6. `PullRequestGithubService.isAvailable`** — depth 3 · orphan-root
 
 ```text
 🚀 PullRequestGithubService.isAvailable(): boolean [compliance/src/modules/pull-request/modules/github/pull-request-github.service.ts:46]
    ↳ Whether the `gh` binary can be executed at all.
   └─> PullRequestGithubService.run(commandArguments: readonly string[]): GithubCliResult [compliance/src/modules/pull-request/modules/github/pull-request-github.service.ts:84]
      ↳ Invokes `gh` with these arguments, capturing each stream on its own.
+    └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
+       ↳ Runs a command to completion, returning its output and exit code.
 ```
 
 </details>
@@ -133,32 +137,32 @@ What this project is judged against, as declared in its own `callidescope.config
 | --- | --- | --- | --- |
 | `IssueAuditService.auditOne` | 9 | `IssueGithubService.isAvailable`, `IssueAuditService.fail`, `IssueGithubService.run`, `IssueGithubService.describeFailure`, `IssueMetadataService.resolveFromDocument`, `IssueGithubService.readFieldNames`, `IssueMetadataService.checkMetadata`, `IssueMetadataService.parseFormAnswers`, `IssueAuditService.report` | `compliance/src/modules/issue/modules/audit/issue-audit.service.ts:92` |
 | `PullRequestCommand.run` | 9 | `PullRequestCommand.begin`, `PullRequestAncestorIssuesService.link`, `PullRequestLabelVocabularyService.reconcile`, `PullRequestCommand.load`, `PullRequestReportService.compose`, `PullRequestValidationService.validate`, `PullRequestCommand.flatMap(…)`, `PullRequestCommand.flatMap(…)`, `PullRequestReportService.publish` | `compliance/src/modules/pull-request/pull-request.command.ts:93` |
-| `IssueCommand.run` | 7 | `IssuePlanService.resolve`, `IssueCommand.prepare`, `IssueAuditService.auditOne`, `IssueAssigningService.assignAll`, `IssueAuditService.auditAll`, `IssueReportService.compose`, `IssueReportService.publish` | `compliance/src/modules/issue/issue.command.ts:87` |
+| `IssueCommand.run` | 7 | `IssuePlanService.resolve`, `IssueCommand.prepare`, `IssueCommand.auditOne`, `IssueAssigningService.assignAll`, `IssueAuditService.auditAll`, `IssueReportService.compose`, `IssueReportService.publish` | `compliance/src/modules/issue/issue.command.ts:106` |
 
 <details>
-<summary>148 more callables</summary>
+<summary>150 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `IssueMetadataService.checkMetadata` | 6 | `IssueMetadataService.groupLabels`, `IssueMetadataService.checkTypeLabel`, `IssueMetadataService.checkScopeLabels`, `IssueMetadataService.checkSourceLabel`, `IssueMetadataTypeService.check`, `IssueFieldsService.checkPriority` | `compliance/src/modules/issue/modules/metadata/issue-metadata.service.ts:372` |
 | `PullRequestLabelsService.planReconciliation` | 6 | `PullRequestLabelsService.map(…)`, `PullRequestLabelsService.map(…)`, `PullRequestLabelsService.filter(…)`, `PullRequestLabelsService.map(…)`, `PullRequestLabelsService.filter(…)`, `PullRequestLabelsService.filter(…)` | `compliance/src/modules/pull-request/modules/labels/pull-request-labels.service.ts:60` |
-| `PullRequestAncestorIssuesService.link` | 6 | `PullRequestBodyLinksService.extractClosingIssueNumbers`, `PullRequestAncestorIssuesService.unchanged`, `PullRequestAncestorIssuesService.collectAncestors`, `PullRequestDescendantIssuesService.collect`, `PullRequestAncestorIssuesService.writeReferences`, `PullRequestAncestorIssuesService.filter(…)` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:244` |
+| `PullRequestAncestorIssuesService.link` | 6 | `PullRequestBodyLinksService.extractClosingIssueNumbers`, `PullRequestAncestorIssuesService.unchanged`, `PullRequestAncestorIssuesService.collectAncestors`, `PullRequestDescendantIssuesService.collect`, `PullRequestAncestorIssuesService.writeReferences`, `PullRequestAncestorIssuesService.filter(…)` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:242` |
 | `PullRequestLinkedIssuesService.checkIssue` | 6 | `IssueMetadataService.resolveFromDocument`, `IssueMetadataService.checkMetadata`, `IssueMetadataService.parseFormAnswers`, `PullRequestLinkedIssuesService.nameIssue`, `PullRequestLinkedIssuesService.checkField`, `PullRequestLinkedIssuesService.findRoot` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-linked-issues.service.ts:70` |
 | `PullRequestValidationService.checkSignificance` | 6 | `PullRequestReleaseSignificanceService.parseConventionalSubject`, `PullRequestGithubService.readList`, `PullRequestGithubService.describeFailure`, `PullRequestReleaseSignificanceService.resolveFromCommits`, `PullRequestReleaseSignificanceService.checkSignificance`, `PullRequestReleaseSignificanceService.readReleaseRules` | `compliance/src/modules/pull-request/pull-request-validation.service.ts:115` |
 | `PullRequestValidationService.validate` | 6 | `PullRequestValidationService.checkTitle`, `PullRequestValidationService.checkBody`, `PullRequestValidationService.checkMetadata`, `PullRequestValidationService.checkSignificance`, `PullRequestLinkedIssuesService.check`, `PullRequestAncestorIssuesService.verify` | `compliance/src/modules/pull-request/pull-request-validation.service.ts:223` |
 | `IssueGithubService.listOpenIssueFieldNames` | 5 | `IssueGithubService.run`, `IssueGithubService.describeFailure`, `IssueGithubService.map(…)`, `IssueGithubService.map(…)`, `IssueGithubService.describeError` | `compliance/src/modules/issue/modules/github/issue-github.service.ts:56` |
 | `IssueGithubService.listOpenIssues` | 5 | `IssueGithubService.run`, `IssueGithubService.describeFailure`, `IssueGithubService.describeError`, `IssueGithubService.listOpenIssueFieldNames`, `IssueGithubService.map(…)` | `compliance/src/modules/issue/modules/github/issue-github.service.ts:126` |
+| `IssueGithubService.listUnassignedOpenIssueNumbers` | 5 | `IssueGithubService.run`, `IssueGithubService.describeFailure`, `IssueGithubService.map(…)`, `IssueGithubService.map(…)`, `IssueGithubService.filter(…)` | `compliance/src/modules/issue/modules/github/issue-github.service.ts:170` |
 | `IssueMetadataService.checkBulkIssues` | 5 | `IssueMetadataService.parseFormAnswers`, `IssueMetadataService.checkMetadata`, `IssueMetadataTypeService.readFromSummary`, `IssueMetadataService.map(…)`, `IssueMetadataService.checkHierarchy` | `compliance/src/modules/issue/modules/metadata/issue-metadata.service.ts:285` |
 | `IssueAuditService.auditAll` | 5 | `IssueGithubService.isAvailable`, `IssueAuditService.fail`, `IssueGithubService.listOpenIssues`, `IssueMetadataService.checkBulkIssues`, `IssueAuditService.map(…)` | `compliance/src/modules/issue/modules/audit/issue-audit.service.ts:57` |
 | `PullRequestBodyLinksService.addRelatedIssueReferences` | 5 | `PullRequestBodyLinksService.findIndex(…)`, `PullRequestBodyLinksService.readExistingIssueNumbers`, `PullRequestBodyLinksService.filter(…)`, `PullRequestBodyLinksService.insertReferences`, `PullRequestBodyLinksService.map(…)` | `compliance/src/modules/pull-request/modules/body/pull-request-body-links.service.ts:61` |
 | `PullRequestBodyService.checkBody` | 5 | `PullRequestBodyService.findEmptySections`, `PullRequestBodyService.findMalformedSections`, `PullRequestBodyService.findMissingHeadings`, `PullRequestBodyService.findOversizedSections`, `PullRequestBodyService.findUnfilledComments` | `compliance/src/modules/pull-request/modules/body/pull-request-body.service.ts:186` |
 | `PullRequestLabelVocabularyService.plan` | 5 | `PullRequestGithubService.readList`, `PullRequestGithubService.describeFailure`, `PullRequestLabelsService.planReconciliation`, `PullRequestLabelsService.parseRepositoryLabels`, `PullRequestLabelsService.readExpectedLabels` | `compliance/src/modules/pull-request/modules/labels/pull-request-label-vocabulary.service.ts:72` |
 | `PullRequestLabelsAssigneesService.checkMetadata` | 5 | `PullRequestLabelsAssigneesService.groupLabels`, `PullRequestLabelsAssigneesService.checkTypeLabel`, `PullRequestLabelsAssigneesService.checkScopeLabels`, `PullRequestLabelsAssigneesService.record`, `PullRequestLabelsAssigneesService.checkSourceLabel` | `compliance/src/modules/pull-request/modules/labels/pull-request-labels-assignees.service.ts:149` |
-| `PullRequestAncestorIssuesService.writeReferences` | 5 | `PullRequestBodyLinksService.addRelatedIssueReferences`, `PullRequestAncestorIssuesService.unchanged`, `PullRequestGithubService.run`, `PullRequestGithubService.describeFailure`, `PullRequestAncestorIssuesService.format` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:168` |
-| `PullRequestAncestorIssuesService.verify` | 5 | `PullRequestBodyLinksService.extractClosingIssueNumbers`, `PullRequestAncestorIssuesService.collectAncestors`, `PullRequestAncestorIssuesService.map(…)`, `PullRequestAncestorIssuesService.filter(…)`, `PullRequestAncestorIssuesService.format` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:278` |
+| `PullRequestAncestorIssuesService.writeReferences` | 5 | `PullRequestBodyLinksService.addRelatedIssueReferences`, `PullRequestAncestorIssuesService.unchanged`, `PullRequestGithubService.run`, `PullRequestGithubService.describeFailure`, `PullRequestAncestorIssuesService.format` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:166` |
+| `PullRequestAncestorIssuesService.verify` | 5 | `PullRequestBodyLinksService.extractClosingIssueNumbers`, `PullRequestAncestorIssuesService.collectAncestors`, `PullRequestAncestorIssuesService.map(…)`, `PullRequestAncestorIssuesService.filter(…)`, `PullRequestAncestorIssuesService.format` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:276` |
 | `PullRequestReleaseSignificanceService.checkSignificance` | 5 | `PullRequestReleaseSignificanceService.significanceRank`, `PullRequestReleaseSignificanceService.findMostSignificantCommit`, `PullRequestReleaseSignificanceService.findCommitScopes`, `PullRequestReleaseSignificanceService.describeSignificanceFailure`, `PullRequestReleaseSignificanceService.describeScopeFailure` | `compliance/src/modules/pull-request/modules/release-significance/pull-request-release-significance.service.ts:165` |
 | `OrganizationProjectCommand.run` | 5 | `OrganizationProjectCommand.fail`, `OrganizationProjectCommand.readRepositoryResourceUrls`, `OrganizationProjectCommand.readExistingProjectResourceUrls`, `OrganizationProjectCommand.filter(…)`, `OrganizationProjectCommand.addProjectItem` | `compliance/src/modules/organization-project/organization-project.command.ts:163` |
-| `IssueGithubService.listUnassignedOpenIssueNumbers` | 4 | `IssueGithubService.run`, `IssueGithubService.describeFailure`, `IssueGithubService.map(…)`, `IssueGithubService.filter(…)` | `compliance/src/modules/issue/modules/github/issue-github.service.ts:170` |
 | `IssueAssigningService.assignAll` | 4 | `IssueGithubService.listUnassignedOpenIssueNumbers`, `IssueAssigningService.map(…)`, `IssueAssigningService.flatMap(…)`, `IssueAssigningService.flatMap(…)` | `compliance/src/modules/issue/modules/assignees/issue-assigning.service.ts:43` |
 | `IssueMetadataService.resolveFromDocument` | 4 | `IssueMetadataService.describeError`, `IssueMetadataService.isRecord`, `IssueMetadataTypeService.readFromDocument`, `IssueMetadataService.readLabelNames` | `compliance/src/modules/issue/modules/metadata/issue-metadata.service.ts:446` |
 | `IssuePlanService.resolve` | 4 | `IssuePlanService.filter(…)`, `IssuePlanService.filter(…)`, `IssuePlanService.readLabelNames`, `IssuePlanService.hasNoAssignee` | `compliance/src/modules/issue/modules/audit/issue-plan.service.ts:66` |
@@ -172,7 +176,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `AuditFilesService.auditWorkflowContent` | 3 | `AuditFilesService.some(…)`, `AuditFilesService.some(…)`, `AuditFilesService.collectWorkflowJobViolations` | `compliance/src/modules/audit-files/audit-files.service.ts:57` |
 | `AuditFilesCommand.run` | 3 | `AuditFilesService.checkFiles`, `AuditFilesCommand.reportCodeownersVerdict`, `AuditFilesCommand.reportWorkflowsVerdict` | `compliance/src/modules/audit-files/audit-files.command.ts:74` |
 | `IssueReportService.compose` | 3 | `IssueReportService.filter(…)`, `IssueReportService.reduce(…)`, `IssueReportService.flatMap(…)` | `compliance/src/modules/issue/issue-report.service.ts:28` |
-| `IssueGithubService.readFieldNames` | 3 | `IssueGithubService.run`, `IssueGithubService.describeFailure`, `IssueGithubService.describeError` | `compliance/src/modules/issue/modules/github/issue-github.service.ts:211` |
+| `IssueGithubService.readFieldNames` | 3 | `IssueGithubService.run`, `IssueGithubService.describeFailure`, `IssueGithubService.describeError` | `compliance/src/modules/issue/modules/github/issue-github.service.ts:213` |
 | `IssueMetadataService.checkReleaseSignificanceViolation` | 3 | `IssueMetadataService.resolveIssueReleaseLevel`, `IssueMetadataService.map(…)`, `IssueMetadataService.map(…)` | `compliance/src/modules/issue/modules/metadata/issue-metadata.service.ts:50` |
 | `IssueMetadataService.checkTypeLabel` | 3 | `IssueMetadataService.checkTypeLabelPresence`, `IssueMetadataService.map(…)`, `IssueMetadataService.filter(…)` | `compliance/src/modules/issue/modules/metadata/issue-metadata.service.ts:134` |
 | `IssueMetadataService.checkHierarchy` | 3 | `IssueMetadataService.extractParentIssueNumber`, `IssueMetadataService.checkReleaseSignificanceViolation`, `IssueMetadataService.computeHierarchyDepth` | `compliance/src/modules/issue/modules/metadata/issue-metadata.service.ts:331` |
@@ -184,6 +188,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PullRequestLabelsAssigneesService.groupLabels` | 3 | `PullRequestLabelsAssigneesService.filter(…)`, `PullRequestLabelsAssigneesService.filter(…)`, `PullRequestLabelsAssigneesService.filter(…)` | `compliance/src/modules/pull-request/modules/labels/pull-request-labels-assignees.service.ts:190` |
 | `PullRequestLinkedIssuesService.read` | 3 | `PullRequestGithubService.run`, `PullRequestGithubService.describeFailure`, `IssueMetadataService.describeError` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-linked-issues.service.ts:139` |
 | `PullRequestTitleService.checkScopeCount` | 3 | `PullRequestTitleService.filter(…)`, `PullRequestTitleService.map(…)`, `tooManyScopesMessage` | `compliance/src/modules/pull-request/modules/title/pull-request-title.service.ts:29` |
+| `PullRequestTitleService.checkCommitlint` | 3 | `ExecutionService.execute`, `PullRequestTitleService.filter(…)`, `PullRequestTitleService.map(…)` | `compliance/src/modules/pull-request/modules/title/pull-request-title.service.ts:41` |
 | `PullRequestValidationService.checkBody` | 3 | `PullRequestValidationService.describeBodyVerdict`, `PullRequestBodyService.checkBody`, `PullRequestBodyService.extractTemplateComments` | `compliance/src/modules/pull-request/pull-request-validation.service.ts:54` |
 | `OrganizationProjectCommand.addProjectItem` | 3 | `PullRequestGithubService.run`, `OrganizationProjectCommand.fail`, `PullRequestGithubService.describeFailure` | `compliance/src/modules/organization-project/organization-project.command.ts:44` |
 | `OrganizationProjectCommand.readExistingProjectResourceUrls` | 3 | `OrganizationProjectCommand.readJson`, `OrganizationProjectCommand.fail`, `OrganizationProjectCommand.flatMap(…)` | `compliance/src/modules/organization-project/organization-project.command.ts:70` |
@@ -204,7 +209,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `IssueAuditService.report` | 2 | `IssueAuditService.map(…)`, `IssueAuditService.map(…)` | `compliance/src/modules/issue/modules/audit/issue-audit.service.ts:31` |
 | `IssueLabelsService.missingLabels` | 2 | `IssueLabelsService.filter(…)`, `IssueLabelsService.labelsFromAnswers` | `compliance/src/modules/issue/modules/labels/issue-labels.service.ts:70` |
 | `IssueLabelingService.map(…)` | 2 | `IssueGithubService.addLabel`, `IssueGithubService.describeFailure` | `compliance/src/modules/issue/modules/labels/issue-labeling.service.ts:47` |
-| `IssueCommand.prepare` | 2 | `IssueLabelingService.label`, `IssueAssigningService.assign` | `compliance/src/modules/issue/issue.command.ts:50` |
+| `IssueCommand.prepare` | 2 | `IssueLabelingService.label`, `IssueAssigningService.assign` | `compliance/src/modules/issue/issue.command.ts:69` |
 | `PullRequestBodyService.cleanSectionContent` | 2 | `PullRequestBodyService.filter(…)`, `PullRequestBodyService.map(…)` | `compliance/src/modules/pull-request/modules/body/pull-request-body.service.ts:71` |
 | `PullRequestBodyService.findEmptySections` | 2 | `PullRequestBodyService.splitSections`, `PullRequestBodyService.filter(…)` | `compliance/src/modules/pull-request/modules/body/pull-request-body.service.ts:207` |
 | `PullRequestBodyService.findMissingHeadings` | 2 | `PullRequestBodyService.map(…)`, `PullRequestBodyService.filter(…)` | `compliance/src/modules/pull-request/modules/body/pull-request-body.service.ts:243` |
@@ -217,8 +222,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PullRequestLabelsAssigneesService.checkTypeLabel` | 2 | `PullRequestLabelsAssigneesService.map(…)`, `PullRequestLabelsAssigneesService.filter(…)` | `compliance/src/modules/pull-request/modules/labels/pull-request-labels-assignees.service.ts:111` |
 | `PullRequestLabelsAssigneesService.parseTitle` | 2 | `PullRequestLabelsAssigneesService.filter(…)`, `PullRequestLabelsAssigneesService.map(…)` | `compliance/src/modules/pull-request/modules/labels/pull-request-labels-assignees.service.ts:209` |
 | `PullRequestDescendantIssuesService.readChildren` | 2 | `PullRequestGithubService.run`, `PullRequestGithubService.describeFailure` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-descendant-issues.service.ts:23` |
-| `PullRequestAncestorIssuesService.readJson` | 2 | `PullRequestGithubService.run`, `PullRequestGithubService.describeFailure` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:108` |
-| `PullRequestAncestorIssuesService.readParent` | 2 | `PullRequestAncestorIssuesService.readJson(…)`, `PullRequestAncestorIssuesService.readJson` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:136` |
+| `PullRequestAncestorIssuesService.climb` | 2 | `PullRequestAncestorIssuesService.readJson(…)`, `PullRequestAncestorIssuesService.readJson` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:49` |
+| `PullRequestAncestorIssuesService.readJson` | 2 | `PullRequestGithubService.run`, `PullRequestGithubService.describeFailure` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:129` |
 | `PullRequestLinkedIssuesService.checkField` | 2 | `PullRequestLinkedIssuesService.checkField(…)`, `IssueFieldsService.checkField` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-linked-issues.service.ts:52` |
 | `PullRequestReleaseSignificanceService.describeScopeFailure` | 2 | `PullRequestReleaseSignificanceService.some(…)`, `PullRequestReleaseSignificanceService.map(…)` | `compliance/src/modules/pull-request/modules/release-significance/pull-request-release-significance.service.ts:48` |
 | `PullRequestReleaseSignificanceService.describeSignificanceFailure` | 2 | `PullRequestReleaseSignificanceService.releaseLevelName`, `PullRequestReleaseSignificanceService.find(…)` | `compliance/src/modules/pull-request/modules/release-significance/pull-request-release-significance.service.ts:63` |
@@ -226,15 +231,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PullRequestReleaseSignificanceService.parseConventionalSubject` | 2 | `PullRequestReleaseSignificanceService.filter(…)`, `PullRequestReleaseSignificanceService.map(…)` | `compliance/src/modules/pull-request/modules/release-significance/pull-request-release-significance.service.ts:202` |
 | `PullRequestReleaseSignificanceService.resolveFromCommits` | 2 | `PullRequestReleaseSignificanceService.describeError`, `PullRequestReleaseSignificanceService.map(…)` | `compliance/src/modules/pull-request/modules/release-significance/pull-request-release-significance.service.ts:255` |
 | `PullRequestReleaseSignificanceService.significanceRank` | 2 | `PullRequestReleaseSignificanceService.find(…)`, `PullRequestReleaseSignificanceService.rankOfRelease` | `compliance/src/modules/pull-request/modules/release-significance/pull-request-release-significance.service.ts:282` |
-| `PullRequestTitleService.checkCommitlint` | 2 | `PullRequestTitleService.filter(…)`, `PullRequestTitleService.map(…)` | `compliance/src/modules/pull-request/modules/title/pull-request-title.service.ts:41` |
-| `PullRequestTitleService.check` | 2 | `PullRequestTitleService.checkCommitlint`, `PullRequestTitleService.checkScopeCount` | `compliance/src/modules/pull-request/modules/title/pull-request-title.service.ts:68` |
+| `PullRequestTitleService.check` | 2 | `PullRequestTitleService.checkCommitlint`, `PullRequestTitleService.checkScopeCount` | `compliance/src/modules/pull-request/modules/title/pull-request-title.service.ts:69` |
 | `PullRequestReportService.describeOutcome` | 2 | `PullRequestReportService.map(…)`, `PullRequestReportService.map(…)` | `compliance/src/modules/pull-request/pull-request-report.service.ts:26` |
 | `PullRequestValidationService.checkMetadata` | 2 | `PullRequestLabelsAssigneesService.parseTitle`, `PullRequestLabelsAssigneesService.checkMetadata` | `compliance/src/modules/pull-request/pull-request-validation.service.ts:82` |
 | `PullRequestValidationService.describeBodyVerdict` | 2 | `PullRequestValidationService.listHeadings`, `PullRequestValidationService.listItems` | `compliance/src/modules/pull-request/pull-request-validation.service.ts:187` |
 | `PullRequestCommand.load` | 2 | `PullRequestContextService.fetch`, `PullRequestCommand.abort` | `compliance/src/modules/pull-request/pull-request.command.ts:84` |
 | `PullRequestTemplateCommand.checkTargetSync` | 2 | `PullRequestTemplateCommand.extractMarkerContent`, `PullRequestTemplateCommand.wrapInCodeBlock` | `compliance/src/modules/pull-request-template/pull-request-template.command.ts:42` |
 | `PullRequestTemplateCommand.handleWriteMode` | 2 | `PullRequestTemplateCommand.filter(…)`, `PullRequestTemplateCommand.writeTargetSync` | `compliance/src/modules/pull-request-template/pull-request-template.command.ts:114` |
-| `PullRequestTemplateCommand.writeTargetSync` | 2 | `PullRequestTemplateCommand.wrapInCodeBlock`, `PullRequestTemplateCommand.replaceMarkerContent` | `compliance/src/modules/pull-request-template/pull-request-template.command.ts:210` |
+| `PullRequestTemplateCommand.writeTargetSync` | 2 | `PullRequestTemplateCommand.wrapInCodeBlock`, `PullRequestTemplateCommand.replaceMarkerContent` | `compliance/src/modules/pull-request-template/pull-request-template.command.ts:208` |
 | `PullRequestTemplateCommand.run` | 2 | `PullRequestTemplateCommand.resolveMode`, `PullRequestTemplateCommand.synchronize` | `compliance/src/modules/pull-request-template/pull-request-template.command.ts:234` |
 | `AuditFilesService.parseCodeownersLines` | 1 | `AuditFilesService.parseCodeownersRule` | `compliance/src/modules/audit-files/audit-files.service.ts:172` |
 | `AuditFilesService.sliceJobsSection` | 1 | `AuditFilesService.findIndex(…)` | `compliance/src/modules/audit-files/audit-files.service.ts:221` |
@@ -242,6 +246,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `IssueGithubService.assignIssue` | 1 | `IssueGithubService.run` | `compliance/src/modules/issue/modules/github/issue-github.service.ts:97` |
 | `IssueGithubService.describeFailure` | 1 | `IssueGithubService.filter(…)` | `compliance/src/modules/issue/modules/github/issue-github.service.ts:112` |
 | `IssueGithubService.isAvailable` | 1 | `IssueGithubService.run` | `compliance/src/modules/issue/modules/github/issue-github.service.ts:121` |
+| `IssueGithubService.run` | 1 | `ExecutionService.execute` | `compliance/src/modules/issue/modules/github/issue-github.service.ts:241` |
 | `IssueAssigningService.map(…)` | 1 | `IssueAssigningService.assign` | `compliance/src/modules/issue/modules/assignees/issue-assigning.service.ts:52` |
 | `IssueFieldsService.checkPriority` | 1 | `IssueFieldsService.checkField` | `compliance/src/modules/issue/modules/fields/issue-fields.service.ts:55` |
 | `IssueMetadataTypeService.checkRoot` | 1 | `IssueMetadataTypeService.map(…)` | `compliance/src/modules/issue/modules/metadata/issue-metadata-type.service.ts:31` |
@@ -253,6 +258,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `IssueMetadataService.parseFormAnswers` | 1 | `IssueMetadataService.extractFormField` | `compliance/src/modules/issue/modules/metadata/issue-metadata.service.ts:435` |
 | `IssuePlanService.readLabelNames` | 1 | `IssuePlanService.map(…)` | `compliance/src/modules/issue/modules/audit/issue-plan.service.ts:49` |
 | `IssueLabelsService.parseFormAnswers` | 1 | `IssueLabelsService.extractFormField` | `compliance/src/modules/issue/modules/labels/issue-labels.service.ts:83` |
+| `IssueCommand.auditOne` | 1 | `IssueAuditService.auditOne` | `compliance/src/modules/issue/issue.command.ts:53` |
 | `PullRequestBodyLinksService.readExistingIssueNumbers` | 1 | `PullRequestBodyLinksService.flatMap(…)` | `compliance/src/modules/pull-request/modules/body/pull-request-body-links.service.ts:39` |
 | `PullRequestBodyLinksService.flatMap(…)` | 1 | `PullRequestBodyLinksService.map(…)` | `compliance/src/modules/pull-request/modules/body/pull-request-body-links.service.ts:47` |
 | `PullRequestBodyLinksService.extractClosingIssueNumbers` | 1 | `PullRequestBodyLinksService.map(…)` | `compliance/src/modules/pull-request/modules/body/pull-request-body-links.service.ts:113` |
@@ -265,14 +271,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PullRequestBodyService.findUnfilledComments` | 1 | `PullRequestBodyService.filter(…)` | `compliance/src/modules/pull-request/modules/body/pull-request-body.service.ts:271` |
 | `PullRequestBodyService.filter(…)` | 1 | `PullRequestBodyService.prefixOf` | `compliance/src/modules/pull-request/modules/body/pull-request-body.service.ts:277` |
 | `PullRequestGithubService.isAvailable` | 1 | `PullRequestGithubService.run` | `compliance/src/modules/pull-request/modules/github/pull-request-github.service.ts:46` |
+| `PullRequestGithubService.run` | 1 | `ExecutionService.execute` | `compliance/src/modules/pull-request/modules/github/pull-request-github.service.ts:84` |
 | `PullRequestLabelsService.isTrackedLabel` | 1 | `PullRequestLabelsService.some(…)` | `compliance/src/modules/pull-request/modules/labels/pull-request-labels.service.ts:43` |
 | `PullRequestLabelsService.filter(…)` | 1 | `PullRequestLabelsService.isTrackedLabel` | `compliance/src/modules/pull-request/modules/labels/pull-request-labels.service.ts:76` |
 | `PullRequestLabelVocabularyService.apply` | 1 | `PullRequestLabelVocabularyService.map(…)` | `compliance/src/modules/pull-request/modules/labels/pull-request-label-vocabulary.service.ts:35` |
 | `PullRequestDescendantIssuesService.collect` | 1 | `PullRequestDescendantIssuesService.readChildren` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-descendant-issues.service.ts:63` |
-| `PullRequestAncestorIssuesService.climb` | 1 | `PullRequestAncestorIssuesService.readParent` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:46` |
-| `PullRequestAncestorIssuesService.collectAncestors` | 1 | `PullRequestAncestorIssuesService.climb` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:79` |
-| `PullRequestAncestorIssuesService.format` | 1 | `PullRequestAncestorIssuesService.map(…)` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:103` |
-| `PullRequestAncestorIssuesService.readJson(…)` | 1 | `IssueMetadataService.extractParentIssueNumber` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:146` |
+| `PullRequestAncestorIssuesService.readJson(…)` | 1 | `IssueMetadataService.extractParentIssueNumber` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:66` |
+| `PullRequestAncestorIssuesService.collectAncestors` | 1 | `PullRequestAncestorIssuesService.climb` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:100` |
+| `PullRequestAncestorIssuesService.format` | 1 | `PullRequestAncestorIssuesService.map(…)` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts:124` |
 | `PullRequestLinkedIssuesService.checkField(…)` | 1 | `PullRequestLinkedIssuesService.nameIssue` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-linked-issues.service.ts:60` |
 | `PullRequestLinkedIssuesService.readHierarchy` | 1 | `PullRequestLinkedIssuesService.readIssue` | `compliance/src/modules/pull-request/modules/linked-issues/pull-request-linked-issues.service.ts:171` |
 | `PullRequestReleaseSignificanceService.findCommitScopes` | 1 | `PullRequestReleaseSignificanceService.flatMap(…)` | `compliance/src/modules/pull-request/modules/release-significance/pull-request-release-significance.service.ts:79` |

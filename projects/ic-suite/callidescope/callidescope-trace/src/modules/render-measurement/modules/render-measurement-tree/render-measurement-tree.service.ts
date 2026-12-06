@@ -8,19 +8,19 @@ import {
 import { TreeAttachmentService } from "./modules/tree-attachment/tree-attachment.service";
 
 import type {
-  RenderExpansionState,
-  RenderMeasurementContext,
-  RenderMetricValue,
-  RenderNodeSummary,
+  ReactExpansionState,
+  ReactMeasurementContext,
+  ReactMetricValue,
+  ReactNodeSummary,
 } from "../../render-measurement.types";
 import type {
   CallableId,
-  RenderFrame,
-  RenderNode,
-  RenderTemplate,
+  ReactFrame,
+  ReactNode,
+  ReactTemplate,
 } from "@callidescope/core";
 
-/** Measures render metrics while expanding component templates into trees. */
+/** Measures React metrics while expanding component templates into trees. */
 @Injectable()
 export class RenderMeasurementTreeService {
   // 🏗 Dependency Injection
@@ -35,11 +35,11 @@ export class RenderMeasurementTreeService {
 
   /** Preserves template roots and marks fallback children as lower-bound paths. */
   private combineFallbackChildren(args: {
-    children: readonly RenderNode[];
-    context: RenderMeasurementContext;
-    roots: readonly RenderNode[];
-    state: RenderExpansionState;
-  }): RenderNodeSummary {
+    children: readonly ReactNode[];
+    context: ReactMeasurementContext;
+    roots: readonly ReactNode[];
+    state: ReactExpansionState;
+  }): ReactNodeSummary {
     const roots = this.combineNodes({
       context: args.context,
       nodes: args.roots,
@@ -59,10 +59,10 @@ export class RenderMeasurementTreeService {
   /** Measures sibling nodes and accumulates their transparent-root counts. */
   private combineNodes(args: {
     alternatives?: boolean;
-    context: RenderMeasurementContext;
-    nodes: readonly RenderNode[];
-    state: RenderExpansionState;
-  }): RenderNodeSummary {
+    context: ReactMeasurementContext;
+    nodes: readonly ReactNode[];
+    state: ReactExpansionState;
+  }): ReactNodeSummary {
     const summary = this.emptySummary();
 
     for (const node of args.nodes) {
@@ -101,9 +101,9 @@ export class RenderMeasurementTreeService {
 
   /** Merges independent summaries while retaining each deepest metric path. */
   private combineSummaries(
-    first: RenderNodeSummary,
-    second: RenderNodeSummary,
-  ): RenderNodeSummary {
+    first: ReactNodeSummary,
+    second: ReactNodeSummary,
+  ): ReactNodeSummary {
     const result = this.emptySummary();
 
     for (const metric of RENDER_METRIC_LIMITS) {
@@ -126,11 +126,11 @@ export class RenderMeasurementTreeService {
 
   /** Represents an opaque component leaf or recursion cut point. */
   private componentLeaf(args: {
-    frame: RenderFrame;
+    frame: ReactFrame;
     isLowerBound: boolean;
     unresolved?: boolean;
     value?: number;
-  }): RenderNodeSummary {
+  }): ReactNodeSummary {
     const summary = this.emptySummary();
     const frames = args.value === 0 ? [] : [args.frame];
 
@@ -152,7 +152,7 @@ export class RenderMeasurementTreeService {
   }
 
   /** Creates an empty set of render measurements. */
-  private emptySummary(): RenderNodeSummary {
+  private emptySummary(): ReactNodeSummary {
     return {
       "component-breadth": { frames: [], isLowerBound: false, value: 0 },
       "component-depth": { frames: [], isLowerBound: false, value: 0 },
@@ -167,7 +167,7 @@ export class RenderMeasurementTreeService {
   }
 
   /** Marks all nonempty measurements from fallback child paths as uncertain. */
-  private markLowerBound(summary: RenderNodeSummary): RenderNodeSummary {
+  private markLowerBound(summary: ReactNodeSummary): ReactNodeSummary {
     const result = { ...summary };
 
     for (const { metric } of RENDER_METRIC_LIMITS) {
@@ -189,9 +189,9 @@ export class RenderMeasurementTreeService {
 
   /** Selects the larger value and retains the first path when tied. */
   private maximumMetric(args: {
-    candidate: RenderMetricValue;
-    current: RenderMetricValue;
-  }): RenderMetricValue {
+    candidate: ReactMetricValue;
+    current: ReactMetricValue;
+  }): ReactMetricValue {
     return args.candidate.value > args.current.value
       ? args.candidate
       : args.current;
@@ -199,11 +199,11 @@ export class RenderMeasurementTreeService {
 
   /** Measures traced, vendored, and recursive component nodes. */
   private measureComponentNode(args: {
-    context: RenderMeasurementContext;
-    frame: RenderFrame;
-    node: RenderNode;
-    state: RenderExpansionState;
-  }): RenderNodeSummary {
+    context: ReactMeasurementContext;
+    frame: ReactFrame;
+    node: ReactNode;
+    state: ReactExpansionState;
+  }): ReactNodeSummary {
     if (args.node.kind === "vendored-component") {
       return this.componentLeaf({
         frame: args.frame,
@@ -253,11 +253,11 @@ export class RenderMeasurementTreeService {
 
   /** Measures template output and routes passed children through its slot. */
   private measureComponentOutput(args: {
-    children: readonly RenderNode[];
-    context: RenderMeasurementContext;
-    state: RenderExpansionState;
-    template: RenderTemplate | undefined;
-  }): RenderNodeSummary {
+    children: readonly ReactNode[];
+    context: ReactMeasurementContext;
+    state: ReactExpansionState;
+    template: ReactTemplate | undefined;
+  }): ReactNodeSummary {
     if (args.template === undefined) {
       return this.markLowerBound(
         this.combineNodes({
@@ -300,14 +300,14 @@ export class RenderMeasurementTreeService {
   /** Measures a component after recording its member in the active SCC path. */
   private measureComponentSummary(args: {
     args: {
-      children: readonly RenderNode[];
+      children: readonly ReactNode[];
       componentId: CallableId;
-      context: RenderMeasurementContext;
-      state: RenderExpansionState;
+      context: ReactMeasurementContext;
+      state: ReactExpansionState;
     };
     componentIndex: number;
     visited: ReadonlySet<CallableId>;
-  }): RenderNodeSummary {
+  }): ReactNodeSummary {
     const nextVisited = new Map<number, ReadonlySet<CallableId>>([
       ...args.args.state.visitedByComponent,
       [args.componentIndex, new Set([...args.visited, args.args.componentId])],
@@ -354,11 +354,11 @@ export class RenderMeasurementTreeService {
 
   /** Measures one node, expanding traced components into their templates. */
   private measureNode(args: {
-    context: RenderMeasurementContext;
-    node: RenderNode;
-    state: RenderExpansionState;
-  }): RenderNodeSummary {
-    const frame: RenderFrame = {
+    context: ReactMeasurementContext;
+    node: ReactNode;
+    state: ReactExpansionState;
+  }): ReactNodeSummary {
+    const frame: ReactFrame = {
       kind: args.node.kind,
       location: args.node.location,
       tagName: args.node.tagName,
@@ -382,7 +382,7 @@ export class RenderMeasurementTreeService {
         nodes: args.node.children,
         state: args.state,
       });
-      const ownBreadth: RenderMetricValue = {
+      const ownBreadth: ReactMetricValue = {
         frames: [frame],
         isLowerBound: children.topDomIsLowerBound,
         value: children.topDomCount,
@@ -412,9 +412,9 @@ export class RenderMeasurementTreeService {
 
   /** Prepends one transparent frame to each retained metric path. */
   private prependFrame(
-    summary: RenderNodeSummary,
-    frame: RenderFrame,
-  ): RenderNodeSummary {
+    summary: ReactNodeSummary,
+    frame: ReactFrame,
+  ): ReactNodeSummary {
     const result = { ...summary };
 
     for (const { metric } of RENDER_METRIC_LIMITS) {
@@ -432,11 +432,11 @@ export class RenderMeasurementTreeService {
 
   /** Expands a component template and memoizes by children and visited set. */
   public measureComponent(args: {
-    children: readonly RenderNode[];
+    children: readonly ReactNode[];
     componentId: CallableId;
-    context: RenderMeasurementContext;
-    state: RenderExpansionState;
-  }): RenderNodeSummary {
+    context: ReactMeasurementContext;
+    state: ReactExpansionState;
+  }): ReactNodeSummary {
     const componentIndex =
       args.context.componentIdByCallable.get(args.componentId) ?? -1;
     const visited =
@@ -444,7 +444,7 @@ export class RenderMeasurementTreeService {
     const visitedKey = [...visited].toSorted().join("\u0000");
     const memoByChildren =
       args.context.memo.get(args.componentId) ??
-      new WeakMap<readonly RenderNode[], Map<string, RenderNodeSummary>>();
+      new WeakMap<readonly ReactNode[], Map<string, ReactNodeSummary>>();
     const memoKey = `${componentIndex}:${visitedKey}`;
     const cached = memoByChildren.get(args.children)?.get(memoKey);
 
@@ -462,7 +462,7 @@ export class RenderMeasurementTreeService {
       componentIndex,
       visited,
     });
-    const cachedByKey = new Map<string, RenderNodeSummary>([
+    const cachedByKey = new Map<string, ReactNodeSummary>([
       ...(memoByChildren.get(args.children) ?? []),
       [memoKey, result],
     ]);

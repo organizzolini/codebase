@@ -21,7 +21,7 @@ import type {
   LoadProjectConfigurationsArguments,
   ProjectLimits,
   ProjectLimitsLookup,
-  ResolvedCallidescopeRenderLimits,
+  ResolvedCallidescopeReactLimits,
   ResolveProjectLimitsArguments,
 } from "./configuration.types";
 
@@ -79,42 +79,42 @@ export class ProjectConfigurationService {
     });
   }
 
-  /** Resolves a project's stack limits and render limits against workspace defaults. */
+  /** Resolves a project's call-stack limits and React limits against workspace defaults. */
   private buildProjectLimits(args: {
     overrides: CallidescopeLimitOverrides | undefined;
     projectConfiguration: LoadedProjectConfiguration;
-    workspaceRenderLimits: ResolvedCallidescopeRenderLimits;
+    workspaceReactLimits: ResolvedCallidescopeReactLimits;
   }): ProjectLimits {
     const { limits } = args.projectConfiguration.configuration;
 
     return {
-      maximumBreadth: this.overrideLimit({
-        declared: limits.maximumBreadth,
-        override: args.overrides?.maximumBreadth,
+      maximumCallableBreadth: this.overrideLimit({
+        declared: limits.maximumCallableBreadth,
+        override: args.overrides?.maximumCallableBreadth,
       }),
-      maximumDepth:
+      maximumCallDepth:
         this.overrideLimit({
-          declared: limits.maximumDepth,
-          override: args.overrides?.maximumDepth,
-        }) ?? limits.maximumDepth,
+          declared: limits.maximumCallDepth,
+          override: args.overrides?.maximumCallDepth,
+        }) ?? limits.maximumCallDepth,
       path: args.projectConfiguration.path,
-      render: this.buildRenderLimits({
-        declared: args.projectConfiguration.configuration.render.limits,
-        overrides: args.overrides?.render,
-        workspace: args.workspaceRenderLimits,
+      ...this.buildReactLimits({
+        declared: limits,
+        overrides: args.overrides,
+        workspace: args.workspaceReactLimits,
       }),
     };
   }
 
   /**
-   * Resolves each render metric independently: project declarations override
+   * Resolves each React metric independently: project declarations override
    * workspace defaults, and flags override a configured value only.
    */
-  private buildRenderLimits(args: {
-    declared: ResolvedCallidescopeRenderLimits;
-    overrides: CallidescopeLimitOverrides["render"];
-    workspace: ResolvedCallidescopeRenderLimits;
-  }): ResolvedCallidescopeRenderLimits {
+  private buildReactLimits(args: {
+    declared: ResolvedCallidescopeReactLimits;
+    overrides: CallidescopeLimitOverrides | undefined;
+    workspace: ResolvedCallidescopeReactLimits;
+  }): ResolvedCallidescopeReactLimits {
     return {
       maximumComponentBreadth: this.overrideLimit({
         declared: args.declared.maximumComponentBreadth,
@@ -144,26 +144,26 @@ export class ProjectConfigurationService {
    */
   private buildWorkspaceLimits(
     args: ResolveProjectLimitsArguments,
-  ): ProjectLimits & { render: ResolvedCallidescopeRenderLimits } {
+  ): ProjectLimits {
     // Already overridden: the run's own configuration is what the flags were
     // resolved against, so re-applying them here would be the second answer to
     // a number this service exists to give one answer to.
-    const { maximumBreadth, maximumDepth } = args.workspaceConfiguration.limits;
+    const limits = args.workspaceConfiguration.limits;
 
     const authored = args.workspaceAuthoredLimits;
     const wroteALimit =
-      authored?.maximumBreadth !== undefined ||
-      authored?.maximumDepth !== undefined ||
-      this.hasRenderLimits(args.workspaceConfiguration.render.limits);
+      authored?.maximumCallableBreadth !== undefined ||
+      authored?.maximumCallDepth !== undefined ||
+      this.hasReactLimits(limits);
 
     return {
-      maximumBreadth,
-      maximumDepth,
+      maximumCallableBreadth: limits.maximumCallableBreadth,
+      maximumCallDepth: limits.maximumCallDepth,
       path: wroteALimit ? args.workspaceConfigurationPath : undefined,
-      render: this.buildRenderLimits({
-        declared: args.workspaceConfiguration.render.limits,
-        overrides: args.limitOverrides?.render,
-        workspace: args.workspaceConfiguration.render.limits,
+      ...this.buildReactLimits({
+        declared: limits,
+        overrides: args.limitOverrides,
+        workspace: limits,
       }),
     };
   }
@@ -262,8 +262,8 @@ export class ProjectConfigurationService {
     return undefined;
   }
 
-  /** Whether any resolved render metric has a configured limit. */
-  private hasRenderLimits(limits: ResolvedCallidescopeRenderLimits): boolean {
+  /** Whether any resolved React metric has a configured limit. */
+  private hasReactLimits(limits: ResolvedCallidescopeReactLimits): boolean {
     return (
       limits.maximumComponentBreadth !== undefined ||
       limits.maximumComponentDepth !== undefined ||
@@ -389,7 +389,7 @@ export class ProjectConfigurationService {
         this.buildProjectLimits({
           overrides: args.limitOverrides,
           projectConfiguration,
-          workspaceRenderLimits: workspace.render,
+          workspaceReactLimits: workspace,
         }),
       ]),
     );

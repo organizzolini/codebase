@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { buildRenderFinding } from "../../../testing/mocks";
+import { buildReactResult } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
 
 import { ProjectReportsService } from "./project-reports.service";
@@ -95,8 +95,12 @@ function buildLimits(args: {
   path?: string | undefined;
 }): ProjectLimits {
   return {
-    maximumBreadth: args.breadth,
-    maximumDepth: args.depth ?? Infinity,
+    maximumCallableBreadth: args.breadth,
+    maximumCallDepth: args.depth ?? Infinity,
+    maximumComponentBreadth: undefined,
+    maximumComponentDepth: undefined,
+    maximumDomBreadth: undefined,
+    maximumDomDepth: undefined,
     path: args.path ?? "callidescope.config.ts",
   };
 }
@@ -155,25 +159,25 @@ describe(ProjectReportsService, () => {
     ).toStrictEqual(["alpha", "beta"]);
   });
 
-  it("counts render findings by the project that owns their root", () => {
+  it("counts React results by the project that owns their root", () => {
     const base = buildArguments(3);
     const callableIds = [...base.callablesById.keys()];
     const alphaId = callableIds[0] ?? "";
     const betaId = callableIds.at(-1) ?? "";
     const reports = service.build({
       ...base,
-      renderFindings: [
-        buildRenderFinding({ rootId: alphaId }),
-        buildRenderFinding({ metric: "dom-depth", rootId: alphaId }),
-        buildRenderFinding({ rootId: betaId }),
-        buildRenderFinding({ rootId: "unknown.ts#0" }),
+      reactResults: [
+        buildReactResult({ rootId: alphaId }),
+        buildReactResult({ metric: "dom-depth", rootId: alphaId }),
+        buildReactResult({ rootId: betaId }),
+        buildReactResult({ rootId: "unknown.ts#0" }),
       ],
     });
 
     expect(
       reports.map((project) => [
         project.projectName,
-        project.renderFindingCount ?? 0,
+        project.reactResultCount ?? 0,
       ]),
     ).toStrictEqual([
       ["alpha", 2],
@@ -553,16 +557,16 @@ describe(ProjectReportsService, () => {
     ).toStrictEqual(["beta0"]);
   });
 
-  it("returns render findings only to the project owning their root", () => {
+  it("returns React results only to the project owning their root", () => {
     const reports = service.build(buildArguments(3)).map((report) => ({
       ...report,
       projectName: `packages/${report.projectName}`,
     }));
-    const renderFindings = [
-      buildRenderFinding({
+    const reactResults = [
+      buildReactResult({
         rootId: "packages/alpha/src/index.ts#0",
       }),
-      buildRenderFinding({
+      buildReactResult({
         rootId: "packages/beta/src/index.ts#0",
       }),
     ];
@@ -571,10 +575,10 @@ describe(ProjectReportsService, () => {
       service.findOwnedFindings({
         limits: buildLookup({ workspace: buildLimits({ depth: 1 }) }),
         projectNames: ["packages/alpha"],
-        renderFindings,
+        reactResults,
         reports,
-      }).renderFindings,
-    ).toStrictEqual([renderFindings[0]]);
+      }).reactResults,
+    ).toStrictEqual([reactResults[0]]);
   });
 
   it("contributes nothing for a named project holding no report", () => {

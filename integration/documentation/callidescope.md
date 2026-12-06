@@ -6,12 +6,12 @@ Call stacks traced through `integration`, deepest first. Each frame shows what i
 
 | Measure | Value |
 | --- | --- |
-| Callables | 397 |
-| Files | 143 |
-| Calls traced | 418 |
-| Call stacks | 30 |
+| Callables | 388 |
+| Files | 138 |
+| Calls traced | 430 |
+| Call stacks | 29 |
 | Deepest stack | 8 |
-| Stacks through recursion | 1 |
+| Stacks through recursion | 0 |
 | Unfollowable calls | 25 |
 
 ### Limits
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 8 |
-| `maximumBreadth` | 8 |
+| `maximumCallDepth` | 8 |
+| `maximumCallableBreadth` | 8 |
 
 ### Call stacks (depth)
 
@@ -82,23 +82,23 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>27 more call stacks</summary>
+<summary>26 more call stacks</summary>
 
 **4. `ImportPrTaskCacheCommand.run`** — depth 6 · decorated-method
 
 ```text
 🚀 ImportPrTaskCacheCommand.run(): Promise<void> [integration/src/modules/import-pr-task-cache/import-pr-task-cache.command.ts:42]
    ↳ Imports the cache and prints what happened.
-  └─> ImportPrTaskCacheService.import(): TaskDatabaseReport [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:170]
+  └─> ImportPrTaskCacheService.import(): TaskDatabaseReport [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:171]
      ↳ Imports the pull request's cache when this run is a merge group's. Never throws; a failure is only a warning.
-    └─> ImportPrTaskCacheService.locate(): ImportStop | LocatedArtifact [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:125]
+    └─> ImportPrTaskCacheService.locate(): ImportStop | LocatedArtifact [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:126]
        ↳ Finds the artifact to import, or says why there is none.
-      └─> ImportPrTaskCacheService.findPullRequest(): ImportStop | TrustedPullRequest [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:98]
+      └─> ImportPrTaskCacheService.findPullRequest(): ImportStop | TrustedPullRequest [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:99]
          ↳ Finds the pull request a merge group tests, when it comes from this repository, or says why there is nothing to import.
-        └─> ImportPrTaskCacheService.api(args: readonly string[]): string [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:55]
+        └─> ImportPrTaskCacheService.api(args: readonly string[]): string [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:56]
            ↳ Runs `gh api` and returns its trimmed output, or fails the import.
-          └─> ProcessRunnerService.capture(executable: string, args: readonly string[]): CapturedProcess [integration/src/modules/process-runner/process-runner.service.ts:42]
-             ↳ Runs a command to completion and returns both output streams and the exit code.
+          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
+             ↳ Runs a command to completion, returning its output and exit code.
 ```
 
 **5. `SetupCodebaseCommand.run`** — depth 6 · decorated-method
@@ -106,16 +106,16 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 SetupCodebaseCommand.run(): Promise<void> [integration/src/modules/setup-codebase/setup-codebase.command.ts:86]
    ↳ Runs the steps this job asked for, prints what they decided, and sets the exit code.
-  └─> ImportPrTaskCacheService.import(): TaskDatabaseReport [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:170]
+  └─> ImportPrTaskCacheService.import(): TaskDatabaseReport [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:171]
      ↳ Imports the pull request's cache when this run is a merge group's. Never throws; a failure is only a warning.
-    └─> ImportPrTaskCacheService.locate(): ImportStop | LocatedArtifact [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:125]
+    └─> ImportPrTaskCacheService.locate(): ImportStop | LocatedArtifact [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:126]
        ↳ Finds the artifact to import, or says why there is none.
-      └─> ImportPrTaskCacheService.findPullRequest(): ImportStop | TrustedPullRequest [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:98]
+      └─> ImportPrTaskCacheService.findPullRequest(): ImportStop | TrustedPullRequest [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:99]
          ↳ Finds the pull request a merge group tests, when it comes from this repository, or says why there is nothing to import.
-        └─> ImportPrTaskCacheService.api(args: readonly string[]): string [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:55]
+        └─> ImportPrTaskCacheService.api(args: readonly string[]): string [integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:56]
            ↳ Runs `gh api` and returns its trimmed output, or fails the import.
-          └─> ProcessRunnerService.capture(executable: string, args: readonly string[]): CapturedProcess [integration/src/modules/process-runner/process-runner.service.ts:42]
-             ↳ Runs a command to completion and returns both output streams and the exit code.
+          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
+             ↳ Runs a command to completion, returning its output and exit code.
 ```
 
 **6. `CatalogManifestsCommand.run`** — depth 6 · decorated-method
@@ -189,11 +189,12 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Judges one configuration's tasks from one knip run.
     └─> explain(…): Promise<KnipTaskResult> [integration/src/executors/knip/batch-executor.ts:67]
        ↳ Reruns a failed workspace alone for knip's own printed report.
-      └─> runKnip(…): Promise<CapturedProcess> [integration/src/executors/knip/knip.runner.ts:17]
+      └─> runKnip(…): Promise<ExecutionResult> [integration/src/executors/knip/knip.runner.ts:17]
          ↳ Runs knip over the given workspaces and returns what it printed.
-        └─> buildKnipArguments(args: BuildKnipArguments): string[] [integration/src/executors/knip/knip.utilities.ts:36]
-           ↳ Builds the arguments of one knip run over the given workspaces.
-          └─> flatMap(…)(this: undefined, root: string): string[] [integration/src/executors/knip/knip.utilities.ts:44]
+        └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:229]
+           ↳ Runs a command to completion without blocking. Never rejects.
+          └─> ExecutionService.openOutput(options: ExecutionOptions): number | undefined [projects/common/processes/src/modules/execution/execution.service.ts:101]
+             ↳ Opens the file a `{ file }` output writes to, or returns nothing for the other modes.
 ```
 
 **11. `spellCheckBatchExecutor`** — depth 6 · orphan-root
@@ -205,11 +206,12 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Judges one configuration's tasks from one cspell run.
     └─> explain(…): Promise<SpellCheckTaskResult> [integration/src/executors/spell-check/batch-executor.ts:55]
        ↳ Reruns a failed project alone for cspell's own printed report.
-      └─> runCspell(…): Promise<CapturedProcess> [integration/src/executors/spell-check/spell-check.runner.ts:17]
+      └─> runCspell(…): Promise<ExecutionResult> [integration/src/executors/spell-check/spell-check.runner.ts:17]
          ↳ Runs cspell over the given roots and returns what it printed.
-        └─> buildCspellArguments(args: BuildCspellArguments): string[] [integration/src/executors/spell-check/spell-check.utilities.ts:8]
-           ↳ Builds the arguments of one cspell run over the given project roots.
-          └─> map(…)(root: string): string [integration/src/executors/spell-check/spell-check.utilities.ts:12]
+        └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:229]
+           ↳ Runs a command to completion without blocking. Never rejects.
+          └─> ExecutionService.openOutput(options: ExecutionOptions): number | undefined [projects/common/processes/src/modules/execution/execution.service.ts:101]
+             ↳ Opens the file a `{ file }` output writes to, or returns nothing for the other modes.
 ```
 
 **12. `CollectCodometerBaselineCommand.run`** — depth 5 · decorated-method
@@ -217,31 +219,47 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 CollectCodometerBaselineCommand.run(): Promise<void> [integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.command.ts:42]
    ↳ Gathers the reports and prints what it found.
-  └─> CollectCodometerBaselineService.collect(root?: string): CollectCodometerBaselineReport [integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:169]
+  └─> CollectCodometerBaselineService.collect(root?: string): CollectCodometerBaselineReport [integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:168]
      ↳ Restores the earlier baseline, then overlays each report beneath `root`.
-    └─> CollectCodometerBaselineService.restorePrevious(root: string): string [integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:121]
+    └─> CollectCodometerBaselineService.restorePrevious(root: string): string [integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:122]
        ↳ Downloads the newest earlier baseline into the baseline directory.
-      └─> CollectCodometerBaselineService.findBaselineReports(baselineRoot: string, directory?: string): string[] (cycle) [integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:48]
-         ↳ Lists the reports already in the baseline directory, relative to it.
-        └─> CollectCodometerBaselineService.flatMap(…)(this: undefined, entry: fs.Dirent<string>): string[] (cycle) [integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:51]
+      └─> GithubService.downloadRunArtifact(runId: string, name: string, directory: string): ExecutionResult [projects/common/processes/src/modules/github/github.service.ts:23]
+         ↳ Downloads the named artifact of a workflow run into `directory`.
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
+           ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**13. `RunAffectedCommand.run`** — depth 5 · decorated-method
+**13. `ReportCodometerChangesCommand.run`** — depth 5 · decorated-method
+
+```text
+🚀 ReportCodometerChangesCommand.run(): Promise<void> [integration/src/modules/report-codometer-changes/report-codometer-changes.command.ts:42]
+   ↳ Reports the changes, prints what happened, and sets the exit code.
+  └─> ReportCodometerChangesService.report(): ReportCodometerChangesOutcome [integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:189]
+     ↳ Fetches the baseline and rewrites the pull request body with its changes.
+    └─> ReportCodometerChangesService.fetchBaseline(): CodometerBaseline [integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:61]
+       ↳ Downloads the newest baseline artifact `main` uploaded, if there is one.
+      └─> GithubService.downloadRunArtifact(runId: string, name: string, directory: string): ExecutionResult [projects/common/processes/src/modules/github/github.service.ts:23]
+         ↳ Downloads the named artifact of a workflow run into `directory`.
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
+           ↳ Runs a command to completion, returning its output and exit code.
+```
+
+**14. `RunAffectedCommand.run`** — depth 5 · decorated-method
 
 ```text
 🚀 RunAffectedCommand.run(): Promise<void> [integration/src/modules/run-affected/run-affected.command.ts:53]
    ↳ Plans the affected runs, reports what a template added, and makes them.
-  └─> RunAffectedService.plan(): RunAffectedOutcome [integration/src/modules/run-affected/run-affected.service.ts:159]
+  └─> RunAffectedService.plan(): RunAffectedOutcome [integration/src/modules/run-affected/run-affected.service.ts:158]
      ↳ Works out the `nx affected` runs this environment asks for.
-    └─> RunAffectedService.templatesChanged(inputs: RunAffectedInputs): RunAffectedFailure | string[] [integration/src/modules/run-affected/run-affected.service.ts:118]
+    └─> RunAffectedService.templatesChanged(inputs: RunAffectedInputs): RunAffectedFailure | string[] [integration/src/modules/run-affected/run-affected.service.ts:115]
        ↳ Picks out the changed templates, when the target asks for them.
       └─> RunAffectedService.listChangedFiles(base: string, head: string): RunAffectedFailure | string[] [integration/src/modules/run-affected/run-affected.service.ts:46]
          ↳ Lists the files changed between two revisions, or why that failed.
-        └─> ProcessRunnerService.capture(executable: string, args: readonly string[]): CapturedProcess [integration/src/modules/process-runner/process-runner.service.ts:42]
-           ↳ Runs a command to completion and returns both output streams and the exit code.
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
+           ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**14. `AgentInstructionsCommand.run`** — depth 5 · decorated-method
+**15. `AgentInstructionsCommand.run`** — depth 5 · decorated-method
 
 ```text
 🚀 AgentInstructionsCommand.run(passedParameters: string[]): Promise<void> [integration/src/modules/synchronization/modules/agent-instructions/agent-instructions.command.ts:54]
@@ -255,7 +273,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Whether the link file is a symlink to the instructions file.
 ```
 
-**15. `DevcontainerConfigurationCommand.run`** — depth 5 · decorated-method
+**16. `DevcontainerConfigurationCommand.run`** — depth 5 · decorated-method
 
 ```text
 🚀 DevcontainerConfigurationCommand.run(passedParameters: string[], _options?: Record<string, unknown>): Promise<void> [integration/src/modules/synchronization/modules/devcontainer-configuration/devcontainer-configuration.command.ts:260]
@@ -270,7 +288,22 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Returns true if the feature key refers to a Docker-in-Docker or Docker-outside-of-Docker feature.
 ```
 
-**16. `AdoptTaskDatabaseCommand.run`** — depth 5 · decorated-method
+**17. `LockfileCommand.run`** — depth 5 · decorated-method
+
+```text
+🚀 LockfileCommand.run(): Promise<void> [integration/src/modules/synchronization/modules/lockfile/lockfile.command.ts:55]
+   ↳ Checks the lockfile and exits 0 or 1 on pnpm's verdict.
+  └─> LockfileCommand.synchronize(): Promise<boolean> [integration/src/modules/synchronization/modules/lockfile/lockfile.command.ts:62]
+     ↳ Checks the lockfile and reports whether pnpm accepted it. Never writes.
+    └─> LockfileService.checkLockfile(): FrozenInstallResult [integration/src/modules/synchronization/modules/lockfile/lockfile.service.ts:58]
+       ↳ Runs `pnpm install --frozen-lockfile --lockfile-only`: the bare name, then the Node's own directory, as a git hook may…
+      └─> LockfileService.runFrozenInstall(packageManagerPath: string): FrozenInstallResult [integration/src/modules/synchronization/modules/lockfile/lockfile.service.ts:34]
+         ↳ Runs one candidate pnpm, merging both of its streams.
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
+           ↳ Runs a command to completion, returning its output and exit code.
+```
+
+**18. `AdoptTaskDatabaseCommand.run`** — depth 5 · decorated-method
 
 ```text
 🚀 AdoptTaskDatabaseCommand.run(): Promise<void> [integration/src/modules/task-database/modules/adopt-task-database/adopt-task-database.command.ts:42]
@@ -284,7 +317,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> TaskDatabaseService.filter(…)(file: string): boolean [integration/src/modules/task-database/task-database.service.ts:314]
 ```
 
-**17. `MergeTaskCacheCommand.run`** — depth 5 · decorated-method
+**19. `MergeTaskCacheCommand.run`** — depth 5 · decorated-method
 
 ```text
 🚀 MergeTaskCacheCommand.run(parameters: string[]): Promise<void> [integration/src/modules/task-database/modules/merge-task-cache/merge-task-cache.command.ts:44]
@@ -298,7 +331,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> TaskDatabaseService.map(…)(name: string): string [integration/src/modules/task-database/task-database.service.ts:214]
 ```
 
-**18. `CleanupCodebaseCommand.run`** — depth 4 · decorated-method
+**20. `CleanupCodebaseCommand.run`** — depth 4 · decorated-method
 
 ```text
 🚀 CleanupCodebaseCommand.run(): Promise<void> [integration/src/modules/cleanup-codebase/cleanup-codebase.command.ts:45]
@@ -310,20 +343,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TaskDatabaseService.map(…)(name: string): string [integration/src/modules/task-database/task-database.service.ts:214]
 ```
 
-**19. `ReportCodometerChangesCommand.run`** — depth 4 · decorated-method
-
-```text
-🚀 ReportCodometerChangesCommand.run(): Promise<void> [integration/src/modules/report-codometer-changes/report-codometer-changes.command.ts:42]
-   ↳ Reports the changes, prints what happened, and sets the exit code.
-  └─> ReportCodometerChangesService.report(): ReportCodometerChangesOutcome [integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:177]
-     ↳ Fetches the baseline and rewrites the pull request body with its changes.
-    └─> ReportCodometerChangesService.fetchBaseline(): CodometerBaseline [integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:53]
-       ↳ Downloads the newest baseline artifact `main` uploaded, if there is one.
-      └─> ProcessRunnerService.capture(executable: string, args: readonly string[]): CapturedProcess [integration/src/modules/process-runner/process-runner.service.ts:42]
-         ↳ Runs a command to completion and returns both output streams and the exit code.
-```
-
-**20. `ReadmeProjectsCommand.run`** — depth 4 · decorated-method
+**21. `ReadmeProjectsCommand.run`** — depth 4 · decorated-method
 
 ```text
 🚀 ReadmeProjectsCommand.run(): Promise<void> [integration/src/modules/synchronization/modules/readme-projects/readme-projects.command.ts:49]
@@ -334,19 +354,6 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Every workspace project's scope-relative path, e.g. `projects/common/observability`.
       └─> ReadmeProjectsService.findRootProjectPaths(workspaceRoot: string): string[] [integration/src/modules/synchronization/modules/readme-projects/readme-projects.service.ts:71]
          ↳ Every project directly in the workspace root: a non-hidden directory with a `package.json`.
-```
-
-**21. `LockfileCommand.run`** — depth 4 · decorated-method
-
-```text
-🚀 LockfileCommand.run(): Promise<void> [integration/src/modules/synchronization/modules/lockfile/lockfile.command.ts:55]
-   ↳ Checks the lockfile and exits 0 or 1 on pnpm's verdict.
-  └─> LockfileCommand.synchronize(): Promise<boolean> [integration/src/modules/synchronization/modules/lockfile/lockfile.command.ts:62]
-     ↳ Checks the lockfile and reports whether pnpm accepted it. Never writes.
-    └─> LockfileService.checkLockfile(): FrozenInstallResult [integration/src/modules/synchronization/modules/lockfile/lockfile.service.ts:55]
-       ↳ Runs `pnpm install --frozen-lockfile --lockfile-only`: the bare name, then the Node's own directory, as a git hook may…
-      └─> LockfileService.runFrozenInstall(packageManagerPath: string): FrozenInstallResult [integration/src/modules/synchronization/modules/lockfile/lockfile.service.ts:33]
-         ↳ Runs one candidate pnpm, merging both of its streams.
 ```
 
 **22. `SynchronizationCommand.run`** — depth ≥ 4 · decorated-method
@@ -391,11 +398,12 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 knipExecutor(…): Promise<{ success: boolean; }> [integration/src/executors/knip/executor.ts:11]
    ↳ Fails one project's task when knip reports an issue in its workspace. Runs when batching is off or a task stands alone.
-  └─> runKnip(…): Promise<CapturedProcess> [integration/src/executors/knip/knip.runner.ts:17]
+  └─> runKnip(…): Promise<ExecutionResult> [integration/src/executors/knip/knip.runner.ts:17]
      ↳ Runs knip over the given workspaces and returns what it printed.
-    └─> buildKnipArguments(args: BuildKnipArguments): string[] [integration/src/executors/knip/knip.utilities.ts:36]
-       ↳ Builds the arguments of one knip run over the given workspaces.
-      └─> flatMap(…)(this: undefined, root: string): string[] [integration/src/executors/knip/knip.utilities.ts:44]
+    └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:229]
+       ↳ Runs a command to completion without blocking. Never rejects.
+      └─> ExecutionService.openOutput(options: ExecutionOptions): number | undefined [projects/common/processes/src/modules/execution/execution.service.ts:101]
+         ↳ Opens the file a `{ file }` output writes to, or returns nothing for the other modes.
 ```
 
 **26. `spellCheckExecutor`** — depth 4 · orphan-root
@@ -403,11 +411,12 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 spellCheckExecutor(…): Promise<{ success: boolean; }> [integration/src/executors/spell-check/executor.ts:14]
    ↳ Fails one project's task when cspell finds a misspelling under its root.
-  └─> runCspell(…): Promise<CapturedProcess> [integration/src/executors/spell-check/spell-check.runner.ts:17]
+  └─> runCspell(…): Promise<ExecutionResult> [integration/src/executors/spell-check/spell-check.runner.ts:17]
      ↳ Runs cspell over the given roots and returns what it printed.
-    └─> buildCspellArguments(args: BuildCspellArguments): string[] [integration/src/executors/spell-check/spell-check.utilities.ts:8]
-       ↳ Builds the arguments of one cspell run over the given project roots.
-      └─> map(…)(root: string): string [integration/src/executors/spell-check/spell-check.utilities.ts:12]
+    └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:229]
+       ↳ Runs a command to completion without blocking. Never rejects.
+      └─> ExecutionService.openOutput(options: ExecutionOptions): number | undefined [projects/common/processes/src/modules/execution/execution.service.ts:101]
+         ↳ Opens the file a `{ file }` output writes to, or returns nothing for the other modes.
 ```
 
 **27. `BoundBaseToPushCommand.run`** — depth 3 · decorated-method
@@ -443,15 +452,6 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Renders the opening marker comment for a marker name.
 ```
 
-**30. `ProcessRunnerService.captureSequence`** — depth 2 · orphan-root
-
-```text
-🚀 ProcessRunnerService.captureSequence(commands: readonly Command[]): CapturedProcess [integration/src/modules/process-runner/process-runner.service.ts:98]
-   ↳ Runs commands in order, stopping at the first that fails, and returns their output.
-  └─> ProcessRunnerService.capture(executable: string, args: readonly string[]): CapturedProcess [integration/src/modules/process-runner/process-runner.service.ts:42]
-     ↳ Runs a command to completion and returns both output streams and the exit code.
-```
-
 </details>
 
 ### Breadth
@@ -459,35 +459,37 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `ConventionalConfigService.handleCheckMode` | 8 | `ConventionalConfigValidatorsService.checkSettingsSync`, `ConventionalConfigValidatorsService.checkAllSkillsSync`, `ConventionalConfigValidatorsService.checkAllTemplatesSync`, `ConventionalConfigService.loadReleaseConfig`, `ConventionalConfigValidatorsService.checkReleaseRulesSync`, `ConventionalConfigIoService.getReleaseRulesTypes`, `ConventionalConfigValidatorsService.checkPresetConfigSync`, `ConventionalConfigIoService.getPresetConfigTypes` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config.service.ts:128` |
+| `CollectCodometerBaselineService.restorePrevious` | 7 | `ExecutionService.execute`, `buildFindBaselineArguments`, `previousBaselineSkippedMessage`, `stderrOf`, `GithubService.downloadRunArtifact`, `restoredMessage`, `CollectCodometerBaselineService.findBaselineReports` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:122` |
 | `ConventionalConfigService.handleWriteMode` | 7 | `ConventionalConfigValidatorsService.checkSettingsSync`, `ConventionalConfigService.filter(…)`, `ConventionalConfigService.filter(…)`, `ConventionalConfigIoService.writeSettingsSync`, `ConventionalConfigIoService.writeSkillSync`, `ConventionalConfigIoService.writeIssueTemplateSync`, `ConventionalConfigService.syncReleaseConfigIfNeeded` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config.service.ts:184` |
-| `TaskDatabaseService.planMerge` | 6 | `TaskDatabaseService.cacheDirectory`, `TaskDatabaseService.directory`, `TaskDatabaseService.list`, `TaskDatabaseService.newest`, `schemaOf`, `schemaMismatchReason` | `integration/src/modules/task-database/task-database.service.ts:272` |
 
 <details>
 <summary>169 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `TaskDatabaseService.planMerge` | 6 | `TaskDatabaseService.cacheDirectory`, `TaskDatabaseService.directory`, `TaskDatabaseService.list`, `TaskDatabaseService.newest`, `schemaOf`, `schemaMismatchReason` | `integration/src/modules/task-database/task-database.service.ts:272` |
 | `TaskDatabaseService.adopt` | 6 | `TaskDatabaseService.list`, `TaskDatabaseService.planAdoption`, `TaskDatabaseService.discardOthers`, `TaskDatabaseService.rename`, `adoptedMessage`, `TaskDatabaseService.countCachedResults` | `integration/src/modules/task-database/task-database.service.ts:346` |
-| `ImportPrTaskCacheService.import` | 6 | `ImportPrTaskCacheService.read`, `ImportPrTaskCacheService.locate`, `ImportPrTaskCacheService.download`, `importingMessage`, `TaskDatabaseService.merge`, `couldNotImportMessage` | `integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:170` |
+| `ImportPrTaskCacheService.import` | 6 | `ImportPrTaskCacheService.read`, `ImportPrTaskCacheService.locate`, `ImportPrTaskCacheService.download`, `importingMessage`, `TaskDatabaseService.merge`, `couldNotImportMessage` | `integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:171` |
 | `ConventionalConfigIoService.writeReleaseConfigSync` | 6 | `ConventionalConfigIoService.map(…)`, `ConventionalConfigIoService.filter(…)`, `ConventionalConfigIoService.getReleaseRulesTypes`, `ConventionalConfigIoService.getPresetConfigTypes`, `ConventionalConfigIoService.appendToReleaseRules`, `ConventionalConfigIoService.appendToPresetTypes` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config-io.service.ts:297` |
 | `ConventionalConfigService.runSynchronization` | 6 | `ConventionalConfigService.loadConventionalConfig`, `ConventionalConfigService.map(…)`, `ConventionalConfigIoService.parseSettingsScopes`, `ConventionalConfigService.map(…)`, `ConventionalConfigService.handleCheckMode`, `ConventionalConfigService.handleWriteMode` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config.service.ts:242` |
 | `PackageManifestsService.checkPackageManifest` | 6 | `PackageManifestsService.readPackageManifest`, `PackageManifestsService.deriveMetadata`, `PackageManifestsService.compareStringField`, `PackageManifestsService.compareBugsField`, `PackageManifestsService.compareRepositoryField`, `PackageManifestsService.filter(…)` | `integration/src/modules/synchronization/modules/package-manifests/package-manifests.service.ts:125` |
 | `SynchronizationCommand.reportResults` | 6 | `SynchronizationCommand.filter(…)`, `SynchronizationCommand.map(…)`, `SynchronizationCommand.filter(…)`, `SynchronizationCommand.map(…)`, `SynchronizationCommand.filter(…)`, `SynchronizationCommand.map(…)` | `integration/src/modules/synchronization/synchronization.command.ts:45` |
 | `judgeGroup` | 6 | `map(…)`, `runKnip`, `attributeIssues`, `failAll`, `filter(…)`, `explain` | `integration/src/executors/knip/batch-executor.ts:104` |
-| `BoundBaseToPushService.bound` | 5 | `BoundBaseToPushService.read`, `noPreviousTipMessage`, `ProcessRunnerService.capture`, `notAncestorMessage`, `boundingMessage` | `integration/src/modules/bound-base-to-push/bound-base-to-push.service.ts:51` |
+| `BoundBaseToPushService.bound` | 5 | `BoundBaseToPushService.read`, `noPreviousTipMessage`, `ExecutionService.execute`, `notAncestorMessage`, `boundingMessage` | `integration/src/modules/bound-base-to-push/bound-base-to-push.service.ts:51` |
 | `TaskDatabaseService.checkSource` | 5 | `TaskDatabaseService.list`, `TaskDatabaseService.newest`, `TaskDatabaseService.integrityOf`, `TaskDatabaseService.query`, `TaskDatabaseService.every(…)` | `integration/src/modules/task-database/task-database.service.ts:86` |
 | `TaskDatabaseService.mergeRows` | 5 | `TaskDatabaseService.query`, `TaskDatabaseService.copyMissingOutputs`, `TaskDatabaseService.cacheDirectory`, `TaskDatabaseService.insertRows`, `mergedMessage` | `integration/src/modules/task-database/task-database.service.ts:221` |
 | `TaskDatabaseService.keep` | 5 | `TaskDatabaseService.list`, `TaskDatabaseService.newest`, `TaskDatabaseService.discardOthers`, `duplicateMessage`, `TaskDatabaseService.map(…)` | `integration/src/modules/task-database/task-database.service.ts:374` |
 | `TaskDatabaseService.merge` | 5 | `TaskDatabaseService.checkSource`, `notMergingMessage`, `TaskDatabaseService.planMerge`, `TaskDatabaseService.adoptSource`, `TaskDatabaseService.mergeRows` | `integration/src/modules/task-database/task-database.service.ts:399` |
-| `CollectCodometerBaselineService.restorePrevious` | 5 | `ProcessRunnerService.capture`, `buildFindBaselineArguments`, `previousBaselineSkippedMessage`, `restoredMessage`, `CollectCodometerBaselineService.findBaselineReports` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:121` |
-| `CollectCodometerBaselineService.collect` | 5 | `CollectCodometerBaselineService.restorePrevious`, `CollectCodometerBaselineService.findReports`, `CollectCodometerBaselineService.prune`, `prunedMessage`, `collectedMessage` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:169` |
-| `ImportPrTaskCacheService.locate` | 5 | `ImportPrTaskCacheService.findPullRequest`, `ImportPrTaskCacheService.require`, `ImportPrTaskCacheService.api`, `artifactQuery`, `noArtifactMessage` | `integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:125` |
+| `CollectCodometerBaselineService.collect` | 5 | `CollectCodometerBaselineService.restorePrevious`, `CollectCodometerBaselineService.findReports`, `CollectCodometerBaselineService.prune`, `prunedMessage`, `collectedMessage` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:168` |
+| `ImportPrTaskCacheService.locate` | 5 | `ImportPrTaskCacheService.findPullRequest`, `ImportPrTaskCacheService.require`, `ImportPrTaskCacheService.api`, `artifactQuery`, `noArtifactMessage` | `integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:126` |
+| `ReportCodometerChangesService.fetchBaseline` | 5 | `ExecutionService.execute`, `buildFindBaselineArguments`, `baselineSkippedMessage`, `stderrOf`, `GithubService.downloadRunArtifact` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:61` |
 | `ConventionalConfigService.syncReleaseConfigIfNeeded` | 5 | `ConventionalConfigService.loadReleaseConfig`, `ConventionalConfigService.filter(…)`, `ConventionalConfigIoService.getReleaseRulesTypes`, `ConventionalConfigIoService.getPresetConfigTypes`, `ConventionalConfigIoService.writeReleaseConfigSync` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config.service.ts:96` |
 | `ProjectPortsCommand.synchronizeProject` | 5 | `ProjectPortsCommand.readCurrentPort`, `ProjectPortsCommand.map(…)`, `ProjectPortsCommand.filter(…)`, `ProjectPortsCommand.listFiles`, `ProjectPortsCommand.resolveScope` | `integration/src/modules/synchronization/modules/project-ports/project-ports.command.ts:159` |
 | `judgeGroup` | 5 | `runCspell`, `map(…)`, `chargedRoots`, `map(…)`, `explain` | `integration/src/executors/spell-check/batch-executor.ts:80` |
 | `TaskDatabaseService.planAdoption` | 4 | `TaskDatabaseService.readMachineId`, `TaskDatabaseService.newest`, `noSchemaMessage`, `TaskDatabaseService.directory` | `integration/src/modules/task-database/task-database.service.ts:245` |
 | `TaskDatabaseService.verify` | 4 | `TaskDatabaseService.list`, `TaskDatabaseService.integrityOf`, `corruptMessage`, `TaskDatabaseService.discard` | `integration/src/modules/task-database/task-database.service.ts:429` |
-| `ImportPrTaskCacheService.findPullRequest` | 4 | `ImportPrTaskCacheService.read`, `ImportPrTaskCacheService.require`, `ImportPrTaskCacheService.api`, `untrustedMessage` | `integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:98` |
+| `ImportPrTaskCacheService.findPullRequest` | 4 | `ImportPrTaskCacheService.read`, `ImportPrTaskCacheService.require`, `ImportPrTaskCacheService.api`, `untrustedMessage` | `integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:99` |
+| `ReportCodometerChangesService.rewriteBody` | 4 | `ExecutionService.execute`, `failedMessage`, `stderrOf`, `NxService.run` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:110` |
 | `RunAffectedCommand.run` | 4 | `RunAffectedService.plan`, `RunAffectedCommand.report`, `templateFilesHeading`, `RunAffectedService.execute` | `integration/src/modules/run-affected/run-affected.command.ts:53` |
 | `SetupCodebaseCommand.run` | 4 | `SetupCodebaseCommand.boundBase`, `ImportPrTaskCacheService.import`, `TaskDatabaseService.verify`, `TaskDatabaseService.adopt` | `integration/src/modules/setup-codebase/setup-codebase.command.ts:86` |
 | `ConventionalConfigIoService.writeSkillSync` | 4 | `ConventionalConfigIoService.map(…)`, `ConventionalConfigIoService.map(…)`, `ConventionalConfigIoService.generateMarkdownTable`, `ConventionalConfigIoService.replaceMarkerContent` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config-io.service.ts:360` |
@@ -496,11 +498,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ProjectPortsCommand.findPortProjects` | 4 | `ProjectPortsCommand.filter(…)`, `ProjectPortsCommand.filter(…)`, `ProjectPortsCommand.map(…)`, `ProjectPortsCommand.flatMap(…)` | `integration/src/modules/synchronization/modules/project-ports/project-ports.command.ts:86` |
 | `SkillDescriptionsService.resolveAuthoredSkillPaths` | 4 | `SkillDescriptionsService.readSkillsLock`, `SkillDescriptionsService.toSorted(…)`, `SkillDescriptionsService.findLocalSkillPaths`, `SkillDescriptionsService.findPublishedSkillPaths` | `integration/src/modules/synchronization/modules/skill-descriptions/skill-descriptions.service.ts:140` |
 | `VscodeExtensionsCommand.synchronizeDevcontainer` | 4 | `VscodeExtensionsCommand.readDevcontainer`, `VscodeExtensionsCommand.isCurrent`, `VscodeExtensionsCommand.reportDrift`, `VscodeExtensionsCommand.write` | `integration/src/modules/synchronization/modules/vscode-extensions/vscode-extensions.command.ts:141` |
+| `runKnip` | 4 | `ExecutionService.executeAsync`, `ExecutionService.constructor`, `buildKnipArguments`, `stderrOf` | `integration/src/executors/knip/knip.runner.ts:17` |
+| `runCspell` | 4 | `ExecutionService.executeAsync`, `ExecutionService.constructor`, `buildCspellArguments`, `stderrOf` | `integration/src/executors/spell-check/spell-check.runner.ts:17` |
 | `TaskDatabaseService.adoptSource` | 3 | `TaskDatabaseService.cacheDirectory`, `TaskDatabaseService.directory`, `nothingToMergeIntoMessage` | `integration/src/modules/task-database/task-database.service.ts:66` |
-| `ReportCodometerChangesService.fetchBaseline` | 3 | `ProcessRunnerService.capture`, `buildFindBaselineArguments`, `baselineSkippedMessage` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:53` |
-| `ReportCodometerChangesService.rewriteBody` | 3 | `ProcessRunnerService.capture`, `failedMessage`, `ProcessRunnerService.stream` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:104` |
-| `ReportCodometerChangesService.report` | 3 | `ReportCodometerChangesService.fetchBaseline`, `ReportCodometerChangesService.rewriteBody`, `baselineFoundMessage` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:177` |
-| `RunAffectedService.plan` | 3 | `RunAffectedService.readInputs`, `RunAffectedService.templatesChanged`, `RunAffectedService.runOf` | `integration/src/modules/run-affected/run-affected.service.ts:159` |
+| `ReportCodometerChangesService.report` | 3 | `ReportCodometerChangesService.fetchBaseline`, `ReportCodometerChangesService.rewriteBody`, `baselineFoundMessage` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:189` |
+| `RunAffectedService.listChangedFiles` | 3 | `ExecutionService.execute`, `stderrOf`, `RunAffectedService.filter(…)` | `integration/src/modules/run-affected/run-affected.service.ts:46` |
+| `RunAffectedService.plan` | 3 | `RunAffectedService.readInputs`, `RunAffectedService.templatesChanged`, `RunAffectedService.runOf` | `integration/src/modules/run-affected/run-affected.service.ts:158` |
 | `ReadmeProjectsCommand.synchronize` | 3 | `ReadmeProjectsService.resolveWorkspaceProjectPaths`, `ReadmeProjectsService.readRootReadme`, `ReadmeProjectsService.findUndocumentedProjectPaths` | `integration/src/modules/synchronization/modules/readme-projects/readme-projects.command.ts:56` |
 | `ConventionalConfigIoService.writeIssueTemplateSync` | 3 | `ConventionalConfigIoService.writeIssueTemplateDropdown`, `ConventionalConfigIoService.map(…)`, `ConventionalConfigIoService.map(…)` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config-io.service.ts:265` |
 | `ConventionalConfigValidatorsService.checkIssueTemplateSync` | 3 | `ConventionalConfigValidatorsService.getSourceValuesForMarker`, `ConventionalConfigIoService.parseIssueTemplateDropdown`, `ConventionalConfigValidatorsService.validateMarkerValues` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config-validators.service.ts:135` |
@@ -514,16 +517,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SkillDescriptionsCommand.synchronize` | 3 | `SkillDescriptionsService.resolveAuthoredSkillPaths`, `SkillDescriptionsService.findOverlongDescriptions`, `SkillDescriptionsService.measureTotalCharacters` | `integration/src/modules/synchronization/modules/skill-descriptions/skill-descriptions.command.ts:60` |
 | `SkillExclusionsCommand.writeSync` | 3 | `SkillExclusionsCommand.readExclusionFile`, `SkillExclusionsCommand.renderBlock`, `SkillExclusionsCommand.map(…)` | `integration/src/modules/synchronization/modules/skill-exclusions/skill-exclusions.command.ts:139` |
 | `SkillExclusionsCommand.synchronize` | 3 | `SkillExclusionsCommand.readInputs`, `SkillExclusionsCommand.writeSync`, `SkillExclusionsCommand.findStaleFiles` | `integration/src/modules/synchronization/modules/skill-exclusions/skill-exclusions.command.ts:175` |
-| `runKnip` | 3 | `ProcessRunnerService.captureAsync`, `ProcessRunnerService.constructor`, `buildKnipArguments` | `integration/src/executors/knip/knip.runner.ts:17` |
 | `knipBatchExecutor` | 3 | `runAlone`, `judgeGroup`, `printFailures` | `integration/src/executors/knip/batch-executor.ts:22` |
-| `runCspell` | 3 | `ProcessRunnerService.captureAsync`, `ProcessRunnerService.constructor`, `buildCspellArguments` | `integration/src/executors/spell-check/spell-check.runner.ts:17` |
 | `TaskDatabaseService.list` | 2 | `TaskDatabaseService.map(…)`, `TaskDatabaseService.filter(…)` | `integration/src/modules/task-database/task-database.service.ts:205` |
 | `CleanupCodebaseCommand.run` | 2 | `TaskDatabaseService.verify`, `TaskDatabaseService.keep` | `integration/src/modules/cleanup-codebase/cleanup-codebase.command.ts:45` |
-| `CollectCodometerBaselineService.findReports` | 2 | `CollectCodometerBaselineService.toSorted(…)`, `CollectCodometerBaselineService.isProjectReport` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:63` |
-| `CollectCodometerBaselineService.prune` | 2 | `CollectCodometerBaselineService.findBaselineReports`, `CollectCodometerBaselineService.isProjectReport` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:99` |
-| `ImportPrTaskCacheService.download` | 2 | `ProcessRunnerService.captureToFile`, `ProcessRunnerService.capture` | `integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:66` |
-| `RunAffectedService.listChangedFiles` | 2 | `ProcessRunnerService.capture`, `RunAffectedService.filter(…)` | `integration/src/modules/run-affected/run-affected.service.ts:46` |
-| `RunAffectedService.templatesChanged` | 2 | `RunAffectedService.listChangedFiles`, `RunAffectedService.filter(…)` | `integration/src/modules/run-affected/run-affected.service.ts:118` |
+| `CollectCodometerBaselineService.findReports` | 2 | `CollectCodometerBaselineService.toSorted(…)`, `CollectCodometerBaselineService.isProjectReport` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:64` |
+| `CollectCodometerBaselineService.prune` | 2 | `CollectCodometerBaselineService.findBaselineReports`, `CollectCodometerBaselineService.isProjectReport` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:100` |
+| `ImportPrTaskCacheService.api` | 2 | `ExecutionService.execute`, `stderrOf` | `integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:56` |
+| `ImportPrTaskCacheService.download` | 2 | `ExecutionService.execute`, `stderrOf` | `integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:67` |
+| `RunAffectedService.templatesChanged` | 2 | `RunAffectedService.listChangedFiles`, `RunAffectedService.filter(…)` | `integration/src/modules/run-affected/run-affected.service.ts:115` |
 | `SynchronizationService.resolveSynchronizationModeOrExit` | 2 | `SynchronizationService.resolveModeValue`, `SynchronizationService.exitInvalidMode` | `integration/src/modules/synchronization/synchronization.service.ts:59` |
 | `ReadmeProjectsService.resolveWorkspaceProjectPaths` | 2 | `ReadmeProjectsService.findRootProjectPaths`, `ReadmeProjectsService.findProjectPaths` | `integration/src/modules/synchronization/modules/readme-projects/readme-projects.service.ts:108` |
 | `AgentInstructionsService.findUnlinkedProjects` | 2 | `AgentInstructionsService.filter(…)`, `ReadmeProjectsService.resolveWorkspaceProjectPaths` | `integration/src/modules/synchronization/modules/agent-instructions/agent-instructions.service.ts:60` |
@@ -556,21 +557,19 @@ What this project is judged against, as declared in its own `callidescope.config
 | `attributeIssues` | 2 | `readIssueFiles`, `ownerOf` | `integration/src/executors/knip/knip.utilities.ts:9` |
 | `ownerOf` | 2 | `toSorted(…)`, `filter(…)` | `integration/src/executors/knip/knip.utilities.ts:57` |
 | `spellCheckBatchExecutor` | 2 | `judgeGroup`, `printFailures` | `integration/src/executors/spell-check/batch-executor.ts:16` |
-| `ProcessRunnerService.captureSequence` | 1 | `ProcessRunnerService.capture` | `integration/src/modules/process-runner/process-runner.service.ts:98` |
 | `BoundBaseToPushCommand.run` | 1 | `BoundBaseToPushService.bound` | `integration/src/modules/bound-base-to-push/bound-base-to-push.command.ts:40` |
 | `TaskDatabaseService.countCachedResults` | 1 | `TaskDatabaseService.query` | `integration/src/modules/task-database/task-database.service.ts:140` |
 | `TaskDatabaseService.discardOthers` | 1 | `TaskDatabaseService.discard` | `integration/src/modules/task-database/task-database.service.ts:163` |
 | `TaskDatabaseService.integrityOf` | 1 | `TaskDatabaseService.query` | `integration/src/modules/task-database/task-database.service.ts:193` |
 | `TaskDatabaseService.newest` | 1 | `TaskDatabaseService.reduce(…)` | `integration/src/modules/task-database/task-database.service.ts:236` |
 | `TaskDatabaseService.readMachineId` | 1 | `TaskDatabaseService.filter(…)` | `integration/src/modules/task-database/task-database.service.ts:310` |
-| `CollectCodometerBaselineService.findBaselineReports` | 1 | `CollectCodometerBaselineService.flatMap(…)` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:48` |
-| `CollectCodometerBaselineService.flatMap(…)` | 1 | `CollectCodometerBaselineService.findBaselineReports` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:51` |
+| `CollectCodometerBaselineService.findBaselineReports` | 1 | `CollectCodometerBaselineService.flatMap(…)` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:49` |
+| `CollectCodometerBaselineService.flatMap(…)` | 1 | `CollectCodometerBaselineService.findBaselineReports` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:52` |
 | `CollectCodometerBaselineCommand.run` | 1 | `CollectCodometerBaselineService.collect` | `integration/src/modules/collect-codometer-baseline/collect-codometer-baseline.command.ts:42` |
-| `ImportPrTaskCacheService.api` | 1 | `ProcessRunnerService.capture` | `integration/src/modules/import-pr-task-cache/import-pr-task-cache.service.ts:55` |
 | `ImportPrTaskCacheCommand.run` | 1 | `ImportPrTaskCacheService.import` | `integration/src/modules/import-pr-task-cache/import-pr-task-cache.command.ts:42` |
 | `ReportCodometerChangesCommand.run` | 1 | `ReportCodometerChangesService.report` | `integration/src/modules/report-codometer-changes/report-codometer-changes.command.ts:42` |
-| `RunAffectedService.readInputs` | 1 | `RunAffectedService.filter(…)` | `integration/src/modules/run-affected/run-affected.service.ts:77` |
-| `RunAffectedService.execute` | 1 | `ProcessRunnerService.stream` | `integration/src/modules/run-affected/run-affected.service.ts:142` |
+| `RunAffectedService.readInputs` | 1 | `RunAffectedService.filter(…)` | `integration/src/modules/run-affected/run-affected.service.ts:74` |
+| `RunAffectedService.execute` | 1 | `ExecutionService.execute` | `integration/src/modules/run-affected/run-affected.service.ts:139` |
 | `SetupCodebaseCommand.boundBase` | 1 | `BoundBaseToPushService.bound` | `integration/src/modules/setup-codebase/setup-codebase.command.ts:57` |
 | `SynchronizationService.resolveModeValue` | 1 | `SynchronizationService.isSynchronizationMode` | `integration/src/modules/synchronization/synchronization.service.ts:40` |
 | `ReadmeProjectsService.findUndocumentedProjectPaths` | 1 | `ReadmeProjectsService.filter(…)` | `integration/src/modules/synchronization/modules/readme-projects/readme-projects.service.ts:93` |
@@ -596,7 +595,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ConventionalConfigService.filter(…)` | 1 | `ConventionalConfigValidatorsService.checkIssueTemplateSync` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config.service.ts:199` |
 | `ConventionalConfigCommand.synchronize` | 1 | `ConventionalConfigService.runSynchronization` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config.command.ts:73` |
 | `DevcontainerConfigurationCommand.syncFeatures` | 1 | `DevcontainerConfigurationCommand.isDockerFeatureKey` | `integration/src/modules/synchronization/modules/devcontainer-configuration/devcontainer-configuration.command.ts:178` |
-| `LockfileService.checkLockfile` | 1 | `LockfileService.runFrozenInstall` | `integration/src/modules/synchronization/modules/lockfile/lockfile.service.ts:55` |
+| `LockfileService.runFrozenInstall` | 1 | `ExecutionService.execute` | `integration/src/modules/synchronization/modules/lockfile/lockfile.service.ts:34` |
+| `LockfileService.checkLockfile` | 1 | `LockfileService.runFrozenInstall` | `integration/src/modules/synchronization/modules/lockfile/lockfile.service.ts:58` |
 | `LockfileCommand.run` | 1 | `LockfileCommand.synchronize` | `integration/src/modules/synchronization/modules/lockfile/lockfile.command.ts:55` |
 | `LockfileCommand.synchronize` | 1 | `LockfileService.checkLockfile` | `integration/src/modules/synchronization/modules/lockfile/lockfile.command.ts:62` |
 | `PackageManifestsService.sortKeys` | 1 | `PackageManifestsService.toSorted(…)` | `integration/src/modules/synchronization/modules/package-manifests/package-manifests.service.ts:83` |

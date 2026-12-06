@@ -8,11 +8,7 @@ import {
 } from "./report.constants";
 
 import type { FramedStack, MermaidDiagram } from "./report.types";
-import type {
-  RenderFinding,
-  RenderFrame,
-  StackFrame,
-} from "@callidescope/core";
+import type { ReactFrame, ReactResult, StackFrame } from "@callidescope/core";
 
 /**
  * Draws a set of call stacks as one mermaid flowchart.
@@ -99,11 +95,22 @@ export class MermaidReportService {
     return fresh.size;
   }
 
+  /** Renders a frame's label, escaping what mermaid would read as syntax. */
+  private renderLabel(frame: StackFrame): string {
+    let label = frame.displayName;
+
+    for (const [character, escape] of MERMAID_LABEL_ESCAPES) {
+      label = label.replaceAll(character, escape);
+    }
+
+    return frame.isCycle ? `${label} (cycle)` : label;
+  }
+
   /** Turns one render path into the stack shape the diagram already draws. */
-  private renderFindingAsStack(finding: RenderFinding): FramedStack {
+  private renderReactResultAsStack(finding: ReactResult): FramedStack {
     return {
       frames: finding.frames.map((frame) =>
-        this.renderFindingFrame({
+        this.renderReactResultFrame({
           finding,
           frame,
         }),
@@ -112,9 +119,9 @@ export class MermaidReportService {
   }
 
   /** Gives a render node a stable diagram identity and a source-bearing label. */
-  private renderFindingFrame(args: {
-    finding: RenderFinding;
-    frame: RenderFrame;
+  private renderReactResultFrame(args: {
+    finding: ReactResult;
+    frame: ReactFrame;
   }): StackFrame {
     const { finding, frame } = args;
     const { filePath, line } = frame.location;
@@ -127,17 +134,6 @@ export class MermaidReportService {
       location: frame.location,
       signature: undefined,
     };
-  }
-
-  /** Renders a frame's label, escaping what mermaid would read as syntax. */
-  private renderLabel(frame: StackFrame): string {
-    let label = frame.displayName;
-
-    for (const [character, escape] of MERMAID_LABEL_ESCAPES) {
-      label = label.replaceAll(character, escape);
-    }
-
-    return frame.isCycle ? `${label} (cycle)` : label;
   }
 
   // 🌎 Public Methods
@@ -164,11 +160,11 @@ export class MermaidReportService {
       : `${fence}\n\n_${String(args.omitted)} further call stacks are not drawn: the diagram is at its ${String(MAXIMUM_DIAGRAM_NODES)}-callable limit._`;
   }
 
-  /** Draws each render finding as a stack, sharing nodes at the same source location. */
-  public renderFindings(args: { findings: readonly RenderFinding[] }): string {
+  /** Draws each React result as a stack, sharing nodes at the same source location. */
+  public renderReactResults(args: { results: readonly ReactResult[] }): string {
     return this.renderStacks({
-      stacks: args.findings.map((finding) =>
-        this.renderFindingAsStack(finding),
+      stacks: args.results.map((finding) =>
+        this.renderReactResultAsStack(finding),
       ),
     });
   }

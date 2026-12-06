@@ -10,7 +10,7 @@ import {
   HEADROOM_BUCKET_UNMEASURED,
   MARKDOWN_HEADROOM_HEADER,
   MARKDOWN_PROJECT_INDEX_HEADER,
-  MARKDOWN_PROJECT_INDEX_RENDER_HEADER,
+  MARKDOWN_PROJECT_INDEX_REACT_HEADER,
   ROOT_PROJECT_LABEL,
 } from "./report.constants";
 
@@ -93,10 +93,10 @@ export class WorkspaceReportService {
 
       return {
         deepest,
-        headroom: limits.maximumDepth - deepest,
-        limit: limits.maximumDepth,
+        headroom: limits.maximumCallDepth - deepest,
+        limit: limits.maximumCallDepth,
         projectName: report.projectName,
-        renderFindingCount: report.renderFindingCount ?? 0,
+        reactResultCount: report.reactResultCount ?? 0,
         widest: this.widestBreadth(report),
       };
     });
@@ -151,11 +151,11 @@ export class WorkspaceReportService {
       return "None.";
     }
 
-    const hasRenderFindings = rows.some((row) => row.renderFindingCount > 0);
+    const hasReactResults = rows.some((row) => row.reactResultCount > 0);
 
     return [
-      hasRenderFindings
-        ? MARKDOWN_PROJECT_INDEX_RENDER_HEADER
+      hasReactResults
+        ? MARKDOWN_PROJECT_INDEX_REACT_HEADER
         : MARKDOWN_PROJECT_INDEX_HEADER,
       ...rows.map((row) => {
         const columns = [
@@ -166,8 +166,8 @@ export class WorkspaceReportService {
           String(row.widest),
         ];
 
-        if (hasRenderFindings) {
-          columns.push(String(row.renderFindingCount));
+        if (hasReactResults) {
+          columns.push(String(row.reactResultCount));
         }
 
         return `| ${columns.join(" | ")} |`;

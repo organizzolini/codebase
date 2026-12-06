@@ -7,7 +7,7 @@ Call stacks traced through `projects/affirmancy/affirmancy-cli`, deepest first. 
 | Measure | Value |
 | --- | --- |
 | Callables | 63 |
-| Files | 32 |
+| Files | 34 |
 | Calls traced | 73 |
 | Call stacks | 7 |
 | Deepest stack | 15 |
@@ -20,17 +20,17 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 17 |
-| `maximumBreadth` | none |
+| `maximumCallDepth` | 17 |
+| `maximumCallableBreadth` | none |
 
 ### Call stacks (depth)
 
 **1. `GenerateAffirmationsCommand.run`** — depth ≥ 15 · decorated-method
 
 ```text
-🚀 GenerateAffirmationsCommand.run(_passedParameters: string[], options: GenerateAffirmationsFlags): Promise<void> [projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:140]
+🚀 GenerateAffirmationsCommand.run(_passedParameters: string[], options: GenerateAffirmationsFlags): Promise<void> [projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:138]
    ↳ Chooses subjects, checks the OpenRouter settings and SearxNG once, then generates for each in turn.
-  └─> GenerateAffirmationsCommand.generateFor(…): Promise<FailedSubject | undefined> [projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:55]
+  └─> GenerateAffirmationsCommand.generateFor(…): Promise<FailedSubject | undefined> [projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:53]
      ↳ Generates for one subject and logs the result; the failure when it failed.
     └─> AffirmationGraphService.run(…): Promise<AffirmationGraphRun> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:385]
        ↳ Writes affirmations for each grammar as a new thread; a failure throws a `ThreadFailedError` carrying the thread id.
@@ -115,31 +115,31 @@ What this project is judged against, as declared in its own `callidescope.config
 **4. `GenerateAffirmationsCommand.parseGrammar`** — depth 3 · decorated-method
 
 ```text
-🚀 GenerateAffirmationsCommand.parseGrammar(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:107]
+🚀 GenerateAffirmationsCommand.parseGrammar(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:105]
    ↳ Collects `--grammar`, which may repeat or hold a comma list.
-  └─> InputService.collectValues(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:220]
+  └─> InputService.collectValues(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:217]
      ↳ Collects a repeatable, comma-separated flag: `--type a,b --type c` gives `[a, b, c]`.
-    └─> InputService.filter(…)(part: string): boolean [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:226]
+    └─> InputService.filter(…)(part: string): boolean [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:223]
 ```
 
 **5. `GenerateAffirmationsCommand.parseSubject`** — depth 3 · decorated-method
 
 ```text
-🚀 GenerateAffirmationsCommand.parseSubject(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:117]
+🚀 GenerateAffirmationsCommand.parseSubject(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:115]
    ↳ Collects `--subject`, which may repeat or hold a comma list.
-  └─> InputService.collectValues(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:220]
+  └─> InputService.collectValues(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:217]
      ↳ Collects a repeatable, comma-separated flag: `--type a,b --type c` gives `[a, b, c]`.
-    └─> InputService.filter(…)(part: string): boolean [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:226]
+    └─> InputService.filter(…)(part: string): boolean [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:223]
 ```
 
 **6. `GenerateAffirmationsCommand.parseType`** — depth 3 · decorated-method
 
 ```text
-🚀 GenerateAffirmationsCommand.parseType(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:127]
+🚀 GenerateAffirmationsCommand.parseType(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:125]
    ↳ Collects `--type`, which may repeat or hold a comma list.
-  └─> InputService.collectValues(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:220]
+  └─> InputService.collectValues(value: string, previous?: readonly string[]): string[] [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:217]
      ↳ Collects a repeatable, comma-separated flag: `--type a,b --type c` gives `[a, b, c]`.
-    └─> InputService.filter(…)(part: string): boolean [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:226]
+    └─> InputService.filter(…)(part: string): boolean [projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:223]
 ```
 
 **7. `SeedCommand.run`** — depth ≥ 3 · decorated-method
@@ -158,41 +158,41 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `GenerateAffirmationsCommand.run` | 5 | `InputService.generateAffirmationsInput`, `PreflightService.requireInferenceSettings`, `PreflightService.requireSearxng`, `GenerateAffirmationsCommand.generateFor`, `GenerationFailedError.constructor` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:140` |
-| `InputService.subjectsOfType` | 4 | `InputService.find(…)`, `InputError.constructor`, `subjectEntityOf`, `InputService.map(…)` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:116` |
-| `InputService.subjectWithSlug` | 4 | `InputError.constructor`, `InputService.subjectsWithSlug`, `InputService.entitiesNamed`, `InputService.map(…)` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:159` |
+| `GenerateAffirmationsCommand.run` | 5 | `InputService.generateAffirmationsInput`, `PreflightService.requireInferenceSettings`, `PreflightService.requireSearxng`, `GenerateAffirmationsCommand.generateFor`, `GenerationFailedError.constructor` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:138` |
+| `InputService.subjectsOfType` | 4 | `InputService.find(…)`, `InputError.constructor`, `subjectEntityOf`, `InputService.map(…)` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:113` |
+| `InputService.subjectWithSlug` | 4 | `InputError.constructor`, `InputService.subjectsWithSlug`, `InputService.entitiesNamed`, `InputService.map(…)` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:156` |
 
 <details>
 <summary>28 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `InputService.choice` | 4 | `InputService.readVariable`, `InputService.find(…)`, `InputError.constructor`, `InputService.describeFlag` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:197` |
-| `InputService.selectSubjects` | 4 | `InputError.constructor`, `InputService.variableName`, `InputService.subjectsOfType`, `InputService.subjectWithSlug` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:263` |
-| `GenerateAffirmationsCommand.generateFor` | 4 | `describeSubject`, `AffirmationGraphService.run`, `summarizeResult`, `describeFailedSubject` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:55` |
-| `InputService.switchOn` | 3 | `InputService.readVariable`, `InputError.constructor`, `InputService.describeFlag` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:292` |
-| `InputService.threadsInput` | 3 | `InputService.choice`, `InputService.text`, `InputService.wholeNumber` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:328` |
-| `InputService.wholeNumber` | 3 | `InputService.readVariable`, `InputError.constructor`, `InputService.describeFlag` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:345` |
+| `InputService.choice` | 4 | `InputService.readVariable`, `InputService.find(…)`, `InputError.constructor`, `InputService.describeFlag` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:194` |
+| `InputService.selectSubjects` | 4 | `InputError.constructor`, `InputService.variableName`, `InputService.subjectsOfType`, `InputService.subjectWithSlug` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:260` |
+| `GenerateAffirmationsCommand.generateFor` | 4 | `describeSubject`, `AffirmationGraphService.run`, `summarizeResult`, `describeFailedSubject` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:53` |
+| `InputService.switchOn` | 3 | `InputService.readVariable`, `InputError.constructor`, `InputService.describeFlag` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:289` |
+| `InputService.threadsInput` | 3 | `InputService.choice`, `InputService.text`, `InputService.wholeNumber` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:325` |
+| `InputService.wholeNumber` | 3 | `InputService.readVariable`, `InputError.constructor`, `InputService.describeFlag` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:342` |
 | `ThreadCommand.run` | 3 | `InvalidThreadIdError.constructor`, `InputService.threadInput`, `ThreadsService.renderThread` | `projects/affirmancy/affirmancy-cli/src/modules/thread/thread.command.ts:66` |
-| `InputService.entitiesNamed` | 2 | `InputService.filter(…)`, `InputError.constructor` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:73` |
-| `InputService.collectValues` | 2 | `InputService.filter(…)`, `InputService.map(…)` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:220` |
-| `InputService.generateAffirmationsInput` | 2 | `InputService.list`, `InputService.selectSubjects` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:231` |
-| `InputService.list` | 2 | `InputService.readVariable`, `InputService.collectValues` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:249` |
-| `InputService.threadInput` | 2 | `InputService.choice`, `InputService.switchOn` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:318` |
+| `InputService.entitiesNamed` | 2 | `InputService.filter(…)`, `InputError.constructor` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:70` |
+| `InputService.collectValues` | 2 | `InputService.filter(…)`, `InputService.map(…)` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:217` |
+| `InputService.generateAffirmationsInput` | 2 | `InputService.list`, `InputService.selectSubjects` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:228` |
+| `InputService.list` | 2 | `InputService.readVariable`, `InputService.collectValues` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:246` |
+| `InputService.threadInput` | 2 | `InputService.choice`, `InputService.switchOn` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:315` |
 | `PreflightService.requireInferenceSettings` | 2 | `PreflightService.filter(…)`, `MissingInferenceSettingsError.constructor` | `projects/affirmancy/affirmancy-cli/src/modules/preflight/preflight.service.ts:38` |
 | `summarizeResult` | 2 | `filter(…)`, `reduce(…)` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.utilities.ts:27` |
 | `ThreadsCommand.run` | 2 | `InputService.threadsInput`, `ThreadsService.renderThreads` | `projects/affirmancy/affirmancy-cli/src/modules/thread/modules/threads/threads.command.ts:72` |
-| `InputService.describeFlag` | 1 | `InputService.variableName` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:68` |
-| `InputService.readVariable` | 1 | `InputService.variableName` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:94` |
-| `InputService.map(…)` | 1 | `InputService.selected` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:135` |
-| `InputService.subjectsWithSlug` | 1 | `InputService.selected` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:139` |
-| `InputService.text` | 1 | `InputService.readVariable` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:313` |
+| `InputService.describeFlag` | 1 | `InputService.variableName` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:65` |
+| `InputService.readVariable` | 1 | `InputService.variableName` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:91` |
+| `InputService.map(…)` | 1 | `InputService.selected` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:132` |
+| `InputService.subjectsWithSlug` | 1 | `InputService.selected` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:136` |
+| `InputService.text` | 1 | `InputService.readVariable` | `projects/affirmancy/affirmancy-cli/src/modules/input/input.service.ts:310` |
 | `PreflightService.requireSearxng` | 1 | `ResearchService.requireSearxng` | `projects/affirmancy/affirmancy-cli/src/modules/preflight/preflight.service.ts:49` |
 | `GenerationFailedError.constructor` | 1 | `GenerationFailedError.map(…)` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.constants.ts:7` |
 | `describeSubject` | 1 | `describeSubjectType` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.utilities.ts:22` |
-| `GenerateAffirmationsCommand.parseGrammar` | 1 | `InputService.collectValues` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:107` |
-| `GenerateAffirmationsCommand.parseSubject` | 1 | `InputService.collectValues` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:117` |
-| `GenerateAffirmationsCommand.parseType` | 1 | `InputService.collectValues` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:127` |
+| `GenerateAffirmationsCommand.parseGrammar` | 1 | `InputService.collectValues` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:105` |
+| `GenerateAffirmationsCommand.parseSubject` | 1 | `InputService.collectValues` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:115` |
+| `GenerateAffirmationsCommand.parseType` | 1 | `InputService.collectValues` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:125` |
 | `SeedCommand.run` | 1 | `SeedCommand.transaction(…)` | `projects/affirmancy/affirmancy-cli/src/modules/seed/seed.command.ts:59` |
 | `SeedCommand.transaction(…)` | 1 | `SeedCommand.countRows` | `projects/affirmancy/affirmancy-cli/src/modules/seed/seed.command.ts:60` |
 

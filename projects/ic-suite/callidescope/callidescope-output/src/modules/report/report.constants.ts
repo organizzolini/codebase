@@ -64,9 +64,9 @@ export const ROOT_PROJECT_LABEL = ".";
 export const MARKDOWN_PROJECT_INDEX_HEADER =
   "| Project | Deepest | Limit | Headroom | Widest |\n| --- | --- | --- | --- | --- |";
 
-/** Header of the workspace index when render findings were measured. */
-export const MARKDOWN_PROJECT_INDEX_RENDER_HEADER =
-  "| Project | Deepest | Limit | Headroom | Widest | Render findings |\n| --- | --- | --- | --- | --- | --- |";
+/** Header of the workspace index when React results were measured. */
+export const MARKDOWN_PROJECT_INDEX_REACT_HEADER =
+  "| Project | Deepest | Limit | Headroom | Widest | React results |\n| --- | --- | --- | --- | --- | --- |";
 
 /** Header of the depth-headroom scoreboard. */
 export const MARKDOWN_HEADROOM_HEADER =
@@ -85,8 +85,8 @@ export const MARKDOWN_PROJECT_LIMITS_SUMMARY =
 
 /** The two gated limits, in print order: depth, then optional breadth. */
 export const MARKDOWN_PROJECT_LIMIT_NAMES = [
-  "maximumDepth",
-  "maximumBreadth",
+  "maximumCallDepth",
+  "maximumCallableBreadth",
 ] as const;
 
 /** Shown when nothing declares the limit, since breadth has no default. */

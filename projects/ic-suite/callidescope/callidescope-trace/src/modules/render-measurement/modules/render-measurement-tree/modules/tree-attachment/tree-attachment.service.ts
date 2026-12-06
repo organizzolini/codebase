@@ -4,7 +4,7 @@ import type {
   RenderTreePathSegment,
   RenderTreeSearchStack,
 } from "./tree-attachment.types";
-import type { RenderNode } from "@callidescope/core";
+import type { ReactNode } from "@callidescope/core";
 
 /** Attaches JSX children to the matching immutable template node. */
 @Injectable()
@@ -21,8 +21,8 @@ export class TreeAttachmentService {
 
   /** Finds the slot by identity without recursing through the template tree. */
   private findSlotPath(args: {
-    roots: readonly RenderNode[];
-    slot: RenderNode;
+    roots: readonly ReactNode[];
+    slot: ReactNode;
   }): readonly RenderTreePathSegment[] | undefined {
     let stack: RenderTreeSearchStack | undefined;
 
@@ -66,10 +66,10 @@ export class TreeAttachmentService {
 
   /** Attaches children at the selected slot, preserving other node identities. */
   public attachChildren(args: {
-    children: readonly RenderNode[];
-    roots: readonly RenderNode[];
-    slot: "root" | RenderNode;
-  }): { found: boolean; roots: readonly RenderNode[] } {
+    children: readonly ReactNode[];
+    roots: readonly ReactNode[];
+    slot: "root" | ReactNode;
+  }): { found: boolean; roots: readonly ReactNode[] } {
     if (args.slot === "root") {
       return { found: true, roots: [...args.roots, ...args.children] };
     }

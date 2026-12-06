@@ -4,14 +4,17 @@ import * as core from "./index";
 
 import type {
   CallGraphResult,
-  RenderFinding,
-  RenderFrame,
-  RenderLimits,
-  RenderMetric,
-  RenderNode,
-  RenderNodeKind,
-  RenderTemplate,
+  DeepStackFinding,
+  MeasurementResult,
+  ReactFrame,
+  ReactLimits,
+  ReactMetric,
+  ReactNode,
+  ReactNodeKind,
+  ReactResult,
+  ReactTemplate,
   SourceLocation,
+  WideCallableFinding,
 } from "./index";
 
 const location: SourceLocation = {
@@ -28,46 +31,46 @@ describe("@callidescope/core", () => {
     ]);
   });
 
-  it("builds one value of each render vocabulary type", () => {
-    const element: RenderNode = {
+  it("builds one value of each React vocabulary type", () => {
+    const element: ReactNode = {
       children: [],
       kind: "dom-element",
       location,
       tagName: "div",
       targetId: undefined,
     };
-    const card: RenderNode = {
+    const card: ReactNode = {
       children: [element],
       kind: "component",
       location,
       tagName: "Card",
       targetId: "src/card.tsx#0",
     };
-    const fragment: RenderNode = {
+    const fragment: ReactNode = {
       children: [],
       kind: "fragment",
       location,
       tagName: "",
       targetId: undefined,
     };
-    const vendored: RenderNode = {
+    const vendored: ReactNode = {
       children: [fragment],
       kind: "vendored-component",
       location,
       tagName: "Button",
       targetId: undefined,
     };
-    const template: RenderTemplate = {
+    const template: ReactTemplate = {
       childrenSlot: card,
       componentId: "src/card.tsx#0",
       roots: [card, vendored],
     };
-    const frame: RenderFrame = {
+    const frame: ReactFrame = {
       kind: "component",
       location,
       tagName: "Card",
     };
-    const finding: RenderFinding = {
+    const finding: ReactResult = {
       frames: [frame],
       isLowerBound: true,
       limit: 2,
@@ -75,13 +78,13 @@ describe("@callidescope/core", () => {
       rootId: "src/app.tsx#0",
       value: 3,
     };
-    const limits: RenderLimits = {
+    const limits: ReactLimits = {
       maximumComponentBreadth: 4,
       maximumComponentDepth: 2,
       maximumDomBreadth: 8,
       maximumDomDepth: 6,
     };
-    const unsetLimits: RenderLimits = {};
+    const unsetLimits: ReactLimits = {};
 
     expect([
       template.roots.length,
@@ -90,17 +93,22 @@ describe("@callidescope/core", () => {
     ]).toStrictEqual([2, 3, 6]);
     expect(unsetLimits.maximumComponentDepth).toBeUndefined();
 
-    expectTypeOf<RenderNodeKind>().toEqualTypeOf<
+    expectTypeOf<ReactNodeKind>().toEqualTypeOf<
       "component" | "dom-element" | "fragment" | "vendored-component"
     >();
-    expectTypeOf<RenderMetric>().toEqualTypeOf<
+    expectTypeOf<ReactMetric>().toEqualTypeOf<
       "component-breadth" | "component-depth" | "dom-breadth" | "dom-depth"
     >();
-    expectTypeOf<RenderTemplate["childrenSlot"]>().toEqualTypeOf<
-      "root" | RenderNode | undefined
+    expectTypeOf<ReactTemplate["childrenSlot"]>().toEqualTypeOf<
+      "root" | ReactNode | undefined
     >();
-    expectTypeOf<CallGraphResult["renderFindings"]>().toEqualTypeOf<
-      readonly RenderFinding[]
+    expectTypeOf<CallGraphResult["reactResults"]>().toEqualTypeOf<
+      readonly ReactResult[]
     >();
+    expectTypeOf<DeepStackFinding>().toExtend<MeasurementResult<"depth">>();
+    expectTypeOf<WideCallableFinding>().toExtend<
+      MeasurementResult<"breadth">
+    >();
+    expectTypeOf<ReactResult>().toExtend<MeasurementResult<ReactMetric>>();
   });
 });

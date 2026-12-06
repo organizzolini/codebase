@@ -27,7 +27,6 @@ import type {
   CallidescopeEntryPoints,
   CallidescopeLimits,
   CallidescopeMarkdownOutputConfiguration,
-  CallidescopeRenderConfiguration,
   CallidescopeWriteConfiguration,
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
@@ -36,7 +35,6 @@ import type {
   ResolvedCallidescopeJsonOutputConfiguration,
   ResolvedCallidescopeLimits,
   ResolvedCallidescopeMarkdownOutputConfiguration,
-  ResolvedCallidescopeRenderConfiguration,
 } from "./configuration.types";
 
 /**
@@ -149,8 +147,12 @@ export class ConfigurationFileService {
     const authored = limits ?? {};
 
     return {
-      maximumBreadth: authored.maximumBreadth,
-      maximumDepth: authored.maximumDepth ?? DEFAULT_MAXIMUM_DEPTH,
+      maximumCallableBreadth: authored.maximumCallableBreadth,
+      maximumCallDepth: authored.maximumCallDepth ?? DEFAULT_MAXIMUM_DEPTH,
+      maximumComponentBreadth: authored.maximumComponentBreadth,
+      maximumComponentDepth: authored.maximumComponentDepth,
+      maximumDomBreadth: authored.maximumDomBreadth,
+      maximumDomDepth: authored.maximumDomDepth,
     };
   }
 
@@ -175,22 +177,6 @@ export class ConfigurationFileService {
       render: destination.render,
       startMarker: destination.startMarker ?? DEFAULT_MARKDOWN_START_MARKER,
       writeBlock: destination.writeBlock,
-    };
-  }
-
-  /** Keeps render metrics optional: an unset metric does not gate anything. */
-  private resolveRender(
-    render: CallidescopeRenderConfiguration | undefined,
-  ): ResolvedCallidescopeRenderConfiguration {
-    const limits = render?.limits;
-
-    return {
-      limits: {
-        maximumComponentBreadth: limits?.maximumComponentBreadth,
-        maximumComponentDepth: limits?.maximumComponentDepth,
-        maximumDomBreadth: limits?.maximumDomBreadth,
-        maximumDomDepth: limits?.maximumDomDepth,
-      },
     };
   }
 
@@ -256,7 +242,6 @@ export class ConfigurationFileService {
       limits: this.resolveLimits(configuration.limits),
       projectConfigurationPath: configuration.projectConfigurationPath,
       projectTsconfigPath: configuration.projectTsconfigPath,
-      render: this.resolveRender(configuration.render),
       write: {
         json: this.resolveJsonOutput(configuration.write),
         markdown: this.resolveMarkdownDestination(

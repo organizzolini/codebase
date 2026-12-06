@@ -1,5 +1,9 @@
+import path from "node:path";
+
+import ts from "typescript";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { createFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ANALYSIS_MODULES } from "../../../testing/modules";
@@ -92,6 +96,40 @@ describe(SignaturesService, () => {
       { isOptional: false, isRest: false, name: "value", type: "string" },
     ]);
     expect(signature?.returnType).toBe("number");
+  });
+
+  it("renders inferred module types without absolute local paths", () => {
+    const root = createFileTree(
+      {
+        "dep.ts": "export const value = 42;",
+        "entry.ts":
+          'import * as dep from "./dep"; export function read() { return dep; }',
+      },
+      { label: "callidescope-signature" },
+    );
+    const file = path.join(root, "entry.ts");
+    const program = ts.createProgram([file], {
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      noLib: true,
+    });
+    const declaration = program
+      .getSourceFile(file)
+      ?.statements.find((statement) => ts.isFunctionDeclaration(statement));
+
+    expect(declaration).toBeDefined();
+
+    if (declaration === undefined) {
+      throw new Error("Missing fixture declaration");
+    }
+
+    const signature = service.read({
+      checker: program.getTypeChecker(),
+      declaration,
+    });
+
+    expect(signature?.returnType).not.toContain(root);
+    expect(signature?.text).not.toContain(root);
   });
 
   it("renders the whole signature on one line", () => {

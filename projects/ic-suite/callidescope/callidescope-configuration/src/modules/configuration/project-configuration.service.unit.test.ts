@@ -45,7 +45,7 @@ function completeConfiguration(
       includeTests: false,
     },
     exclude: [],
-    limits: { maximumBreadth: undefined, maximumDepth: 6 },
+    limits: { maximumCallableBreadth: undefined, maximumCallDepth: 6 },
     write: { markdown: undefined, mermaid: undefined },
     ...overrides,
   };
@@ -167,7 +167,7 @@ describe(ProjectConfigurationService, () => {
   it("resolves the configuration sitting at a project root", async () => {
     const workspaceRoot = writeWorkspace({
       "packages/gated": completeConfiguration({
-        limits: { maximumBreadth: undefined, maximumDepth: 3 },
+        limits: { maximumCallableBreadth: undefined, maximumCallDepth: 3 },
       }),
     });
 
@@ -186,7 +186,7 @@ describe(ProjectConfigurationService, () => {
     expect(loaded[0]?.path).toBe(
       path.join(workspaceRoot, "packages", "gated", CONFIGURATION_FILE_NAME),
     );
-    expect(loaded[0]?.configuration.limits.maximumDepth).toBe(3);
+    expect(loaded[0]?.configuration.limits.maximumCallDepth).toBe(3);
   });
 
   it("never walks upward out of a project root", async () => {
@@ -279,7 +279,7 @@ describe(ProjectConfigurationService, () => {
   it("merges nothing into a project configuration", async () => {
     const workspaceRoot = writeWorkspace({
       "packages/gated": completeConfiguration({
-        limits: { maximumBreadth: undefined, maximumDepth: 3 },
+        limits: { maximumCallableBreadth: undefined, maximumCallDepth: 3 },
       }),
     });
 
@@ -300,7 +300,7 @@ describe(ProjectConfigurationService, () => {
     // `projectDefaults` into its own file, before the loader ever sees it.
     // Nothing here reaches across to a second file, so a field the project
     // never wrote is absent from what it authored.
-    expect(loaded?.authored.limits?.maximumDepth).toBe(3);
+    expect(loaded?.authored.limits?.maximumCallDepth).toBe(3);
     expect(loaded?.authored.excludeFrom).toBeUndefined();
     expect(loaded?.configuration.exclude).toStrictEqual([
       ...DEFAULT_EXCLUDE_GLOBS,
@@ -310,7 +310,7 @@ describe(ProjectConfigurationService, () => {
   it("keeps every limit a project declared for itself", async () => {
     const workspaceRoot = writeWorkspace({
       "packages/gated": completeConfiguration({
-        limits: { maximumBreadth: 9, maximumDepth: 3 },
+        limits: { maximumCallableBreadth: 9, maximumCallDepth: 3 },
       }),
     });
 
@@ -324,7 +324,7 @@ describe(ProjectConfigurationService, () => {
       configurationService,
     );
 
-    expect(loaded?.configuration.limits.maximumBreadth).toBe(9);
+    expect(loaded?.configuration.limits.maximumCallableBreadth).toBe(9);
   });
 
   // 🎭 One File, One Role
@@ -462,7 +462,7 @@ describe(ProjectConfigurationService, () => {
   it("names the project and the file when a configuration is refused", async () => {
     const workspaceRoot = writeWorkspace({
       "packages/broken": completeConfiguration({
-        limits: { maximumBreadth: undefined, maximumDepth: 0 },
+        limits: { maximumCallableBreadth: undefined, maximumCallDepth: 0 },
       }),
     });
     const configurationPath = path.join(
@@ -537,7 +537,7 @@ describe(ProjectConfigurationService, () => {
 
   it.each([
     ["entryPoints.includeTests", "entryPoints", "includeTests"],
-    ["limits.maximumBreadth", "limits", "maximumBreadth"],
+    ["limits.maximumCallableBreadth", "limits", "maximumCallableBreadth"],
     ["write.mermaid", "write", "mermaid"],
   ])(
     "refuses a project configuration that leaves %s out",
@@ -600,7 +600,7 @@ describe(ProjectConfigurationService, () => {
   });
 
   it("accepts a member written as undefined, which is a decision rather than a gap", async () => {
-    // `maximumBreadth: undefined` says this project gates depth and not
+    // `maximumCallableBreadth: undefined` says this project gates depth and not
     // breadth, and `mermaid: undefined` says it publishes no diagram. Both are
     // written into the file rather than left out of it, which is the whole
     // distinction completeness buys.
@@ -615,7 +615,7 @@ describe(ProjectConfigurationService, () => {
           includeTests: false,
         },
         exclude: [],
-        limits: { maximumBreadth: undefined, maximumDepth: 4 },
+        limits: { maximumCallableBreadth: undefined, maximumCallDepth: 4 },
         write: { markdown: undefined, mermaid: undefined },
       };\n`,
       },
@@ -633,7 +633,9 @@ describe(ProjectConfigurationService, () => {
     );
 
     expect(loaded).toHaveLength(1);
-    expect(loaded[0]?.configuration.limits.maximumBreadth).toBeUndefined();
+    expect(
+      loaded[0]?.configuration.limits.maximumCallableBreadth,
+    ).toBeUndefined();
   });
 
   // 🔒 Permitted Fields
@@ -691,7 +693,7 @@ describe(ProjectConfigurationService, () => {
     ).rejects.toThrow(
       "packages/broken sets write.json, which only the workspace " +
         "configuration may set. A project configuration may set entryPoints, " +
-        "exclude, limits, render.limits, write.markdown, and write.mermaid.",
+        "exclude, limits, write.markdown, and write.mermaid.",
     );
   });
 
@@ -786,15 +788,15 @@ describe(ProjectConfigurationService, () => {
 
   it("judges a project by an overriding limit rather than by its own", async () => {
     const workspaceRoot = writeWorkspace({
-      ".": { limits: { maximumDepth: 6 } },
+      ".": { limits: { maximumCallDepth: 6 } },
       "packages/gated": completeConfiguration({
-        limits: { maximumBreadth: 5, maximumDepth: 4 },
+        limits: { maximumCallableBreadth: 5, maximumCallDepth: 4 },
       }),
     });
 
     const limits = await resolveWrittenLimits({
       configurationService,
-      limitOverrides: { maximumBreadth: 9, maximumDepth: 2 },
+      limitOverrides: { maximumCallableBreadth: 9, maximumCallDepth: 2 },
       projects: ["packages/gated"],
       service,
       workspaceRoot,
@@ -803,44 +805,42 @@ describe(ProjectConfigurationService, () => {
     // The project's own file is still named: an override changes the number
     // for one invocation and does not change where that number was written.
     expect(limits.byProject.get("packages/gated")).toStrictEqual({
-      maximumBreadth: 9,
-      maximumDepth: 2,
+      maximumCallableBreadth: 9,
+      maximumCallDepth: 2,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
       path: path.join(
         workspaceRoot,
         "packages",
         "gated",
         CONFIGURATION_FILE_NAME,
       ),
-      render: {
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-      },
     });
   });
 
   it("leaves a project that declared no breadth limit without one", async () => {
     // The precedence rule where it is actually enforced: a flag overrides what
     // a project chose and never chooses for a project that chose nothing, so
-    // `--maximum-breadth` cannot gate a project that opted out of breadth.
+    // `--maximum-callable-breadth` cannot gate a project that opted out of breadth.
     const workspaceRoot = writeWorkspace({
-      ".": { limits: { maximumDepth: 6 } },
+      ".": { limits: { maximumCallDepth: 6 } },
       "packages/unbounded": completeConfiguration({
-        limits: { maximumBreadth: undefined, maximumDepth: 4 },
+        limits: { maximumCallableBreadth: undefined, maximumCallDepth: 4 },
       }),
     });
 
     const limits = await resolveWrittenLimits({
       configurationService,
-      limitOverrides: { maximumBreadth: 9 },
+      limitOverrides: { maximumCallableBreadth: 9 },
       projects: ["packages/unbounded"],
       service,
       workspaceRoot,
     });
 
     expect(
-      limits.byProject.get("packages/unbounded")?.maximumBreadth,
+      limits.byProject.get("packages/unbounded")?.maximumCallableBreadth,
     ).toBeUndefined();
   });
 
@@ -848,9 +848,9 @@ describe(ProjectConfigurationService, () => {
 
   it("names the project's own file as the source of both its limits", async () => {
     const workspaceRoot = writeWorkspace({
-      ".": { limits: { maximumDepth: 17 } },
+      ".": { limits: { maximumCallDepth: 17 } },
       "packages/gated": completeConfiguration({
-        limits: { maximumBreadth: 5, maximumDepth: 4 },
+        limits: { maximumCallableBreadth: 5, maximumCallDepth: 4 },
       }),
     });
 
@@ -862,28 +862,26 @@ describe(ProjectConfigurationService, () => {
     });
 
     expect(limits.byProject.get("packages/gated")).toStrictEqual({
-      maximumBreadth: 5,
-      maximumDepth: 4,
+      maximumCallableBreadth: 5,
+      maximumCallDepth: 4,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
       path: path.join(
         workspaceRoot,
         "packages",
         "gated",
         CONFIGURATION_FILE_NAME,
       ),
-      render: {
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-      },
     });
   });
 
   it("keeps a limit higher than the workspace's rather than clamping it", async () => {
     const workspaceRoot = writeWorkspace({
-      ".": { limits: { maximumDepth: 6 } },
+      ".": { limits: { maximumCallDepth: 6 } },
       "packages/deep": completeConfiguration({
-        limits: { maximumBreadth: undefined, maximumDepth: 12 },
+        limits: { maximumCallableBreadth: undefined, maximumCallDepth: 12 },
       }),
     });
 
@@ -894,22 +892,24 @@ describe(ProjectConfigurationService, () => {
       workspaceRoot,
     });
 
-    expect(limits.byProject.get("packages/deep")?.maximumDepth).toBe(12);
+    expect(limits.byProject.get("packages/deep")?.maximumCallDepth).toBe(12);
   });
 
-  it("overrides a workspace render limit only for the project that declares it", async () => {
+  it("overrides a workspace React limit only for the project that declares it", async () => {
     const workspaceRoot = writeWorkspace({
       ".": {
-        render: {
-          limits: {
-            maximumComponentDepth: 6,
-            maximumDomBreadth: 9,
-          },
+        limits: {
+          maximumComponentDepth: 6,
+          maximumDomBreadth: 9,
         },
       },
       "packages/inherited": completeConfiguration(),
       "packages/override": completeConfiguration({
-        render: { limits: { maximumComponentDepth: 4 } },
+        limits: {
+          maximumCallableBreadth: undefined,
+          maximumCallDepth: 6,
+          maximumComponentDepth: 4,
+        },
       }),
     });
 
@@ -920,13 +920,13 @@ describe(ProjectConfigurationService, () => {
       workspaceRoot,
     });
 
-    expect(limits.byProject.get("packages/override")?.render).toStrictEqual({
+    expect(limits.byProject.get("packages/override")).toMatchObject({
       maximumComponentBreadth: undefined,
       maximumComponentDepth: 4,
       maximumDomBreadth: 9,
       maximumDomDepth: undefined,
     });
-    expect(limits.byProject.get("packages/inherited")?.render).toStrictEqual({
+    expect(limits.byProject.get("packages/inherited")).toMatchObject({
       maximumComponentBreadth: undefined,
       maximumComponentDepth: 6,
       maximumDomBreadth: 9,
@@ -934,16 +934,47 @@ describe(ProjectConfigurationService, () => {
     });
   });
 
+  it("applies React flags after project and workspace limits without creating new limits", async () => {
+    const workspaceRoot = writeWorkspace({
+      ".": { limits: { maximumComponentDepth: 6 } },
+      "packages/inherited": completeConfiguration(),
+      "packages/override": completeConfiguration({
+        limits: {
+          maximumCallableBreadth: undefined,
+          maximumCallDepth: 6,
+          maximumComponentDepth: 4,
+        },
+      }),
+    });
+
+    const limits = await resolveWrittenLimits({
+      configurationService,
+      limitOverrides: { maximumComponentDepth: 2, maximumDomBreadth: 3 },
+      projects: ["packages/inherited", "packages/override"],
+      service,
+      workspaceRoot,
+    });
+
+    expect(limits.byProject.get("packages/inherited")).toMatchObject({
+      maximumComponentDepth: 2,
+      maximumDomBreadth: undefined,
+    });
+    expect(limits.byProject.get("packages/override")).toMatchObject({
+      maximumComponentDepth: 2,
+      maximumDomBreadth: undefined,
+    });
+  });
+
   it("never lets a project take the workspace's breadth limit", async () => {
     // The one thing per-field fallback used to do that nothing does now: a
-    // project writing `maximumBreadth: undefined` gates no breadth, whatever
+    // project writing `maximumCallableBreadth: undefined` gates no breadth, whatever
     // the workspace declares, because its file is the whole statement.
     const workspaceRoot = writeWorkspace({
       ".": {
-        limits: { maximumBreadth: 9, maximumDepth: 17 },
+        limits: { maximumCallableBreadth: 9, maximumCallDepth: 17 },
       },
       "packages/gated": completeConfiguration({
-        limits: { maximumBreadth: undefined, maximumDepth: 4 },
+        limits: { maximumCallableBreadth: undefined, maximumCallDepth: 4 },
       }),
     });
 
@@ -955,13 +986,13 @@ describe(ProjectConfigurationService, () => {
     });
 
     expect(
-      limits.byProject.get("packages/gated")?.maximumBreadth,
+      limits.byProject.get("packages/gated")?.maximumCallableBreadth,
     ).toBeUndefined();
   });
 
   it("hands the project holding the run's own configuration the workspace's limits", async () => {
     const workspaceRoot = writeWorkspace({
-      ".": { limits: { maximumDepth: 17 } },
+      ".": { limits: { maximumCallDepth: 17 } },
     });
 
     const limits = await resolveWrittenLimits({
@@ -972,15 +1003,13 @@ describe(ProjectConfigurationService, () => {
     });
 
     expect(limits.byProject.get("")).toStrictEqual({
-      maximumBreadth: undefined,
-      maximumDepth: 17,
+      maximumCallableBreadth: undefined,
+      maximumCallDepth: 17,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
       path: path.join(workspaceRoot, CONFIGURATION_FILE_NAME),
-      render: {
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-      },
     });
   });
 
@@ -1000,23 +1029,21 @@ describe(ProjectConfigurationService, () => {
     });
 
     expect(limits.workspace).toStrictEqual({
-      maximumBreadth: undefined,
-      maximumDepth: DEFAULT_MAXIMUM_DEPTH,
+      maximumCallableBreadth: undefined,
+      maximumCallDepth: DEFAULT_MAXIMUM_DEPTH,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
       path: undefined,
-      render: {
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-      },
     });
   });
 
   it("names every project the run reached", async () => {
     const workspaceRoot = writeWorkspace({
-      ".": { limits: { maximumDepth: 17 } },
+      ".": { limits: { maximumCallDepth: 17 } },
       "packages/gated": completeConfiguration({
-        limits: { maximumBreadth: undefined, maximumDepth: 4 },
+        limits: { maximumCallableBreadth: undefined, maximumCallDepth: 4 },
       }),
       "packages/plain": completeConfiguration(),
     });
@@ -1032,6 +1059,6 @@ describe(ProjectConfigurationService, () => {
       "packages/gated",
       "packages/plain",
     ]);
-    expect(limits.workspace.maximumDepth).toBe(17);
+    expect(limits.workspace.maximumCallDepth).toBe(17);
   });
 });

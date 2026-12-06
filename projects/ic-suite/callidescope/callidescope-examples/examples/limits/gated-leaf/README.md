@@ -64,7 +64,7 @@ silent under either of the two limits above it in the table above.
 
 ## Breadth can be gated at all only because some project declares a limit
 
-`maximumBreadth` has no tool default and no workspace default — a single breadth
+`maximumCallableBreadth` has no tool default and no workspace default — a single breadth
 number was never something anybody could pick for a whole workspace — so
 `--check breadth` is refused until some project in scope declares one. This
 project is one of the several that now do:
@@ -81,15 +81,15 @@ node --import @swc-node/register/esm-register projects/ic-suite/callidescope/cal
 ```
 
 Scope the same run to a set of projects none of which declares a numeric
-`maximumBreadth` — no fixture in this package can show that, because every real
+`maximumCallableBreadth` — no fixture in this package can show that, because every real
 package's `callidescope.config.ts` spreads `projectDefaults`, a value import of
-`@callidescope/configuration`, whose own file declares `maximumBreadth: 8` and
+`@callidescope/configuration`, whose own file declares `maximumCallableBreadth: 8` and
 so joins the closure of nearly everything else in this repository — and the run
 refuses outright:
 
 ```text
 🔬 Rejected the configuration {"reasons":["--check breadth requires at least one project
-in scope to declare limits.maximumBreadth. Add `limits: { maximumBreadth: <number> }` to
+in scope to declare limits.maximumCallableBreadth. Add `limits: { maximumCallableBreadth: <number> }` to
 that project's callidescope.config.ts before running --check breadth."]}
 ```
 
@@ -171,8 +171,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 3 |
-| `maximumBreadth` | 2 |
+| `maximumCallDepth` | 3 |
+| `maximumCallableBreadth` | 2 |
 
 ### Call stacks (depth)
 

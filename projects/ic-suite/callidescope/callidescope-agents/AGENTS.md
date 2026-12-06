@@ -45,7 +45,7 @@ Content rules worth knowing before editing:
   and as defaults, never as this repository's own numbers, and every command
   is written as the bare CLI rather than as an Nx target.
 - **Never present raising a limit as a fix.** Callidescope's worst outcome is a
-  depth gate answered by moving `maximumDepth` up to today's worst stack, which
+  depth gate answered by moving `maximumCallDepth` up to today's worst stack, which
   makes the gate stop gating and hands every later stack a free pass to the new
   number. Every skill that touches a failure says so.
 - **Never suggest hand-editing inside the report markers.** The next `--write`
@@ -81,7 +81,7 @@ reading the graph instead of splitting that trigger surface in two.
 `depth` and `breadth` accept.** A flag is a way of telling callidescope what to
 do whichever command carries it, and `--check`, `--write`, and `--directories`
 cannot be explained without the configuration fields they read — `--check
-breadth` weighs each project against its own declared `limits.maximumBreadth`.
+breadth` weighs each project against its own declared `limits.maximumCallableBreadth`.
 Splitting flags
 from the file they layer over would mean neither half was usable alone.
 

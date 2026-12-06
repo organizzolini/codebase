@@ -70,18 +70,15 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumDepth: 2,
+      maximumCallableBreadth: undefined,
+      maximumCallDepth: 2,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
     },
     projectConfigurationPath: PROJECT_CONFIGURATION,
     projectTsconfigPath: "tsconfig.json",
-    render: {
-      limits: {
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-      },
-    },
     write: {
       json: undefined,
       markdown: undefined,
@@ -315,8 +312,8 @@ function writeProjectConfiguration(args: {
       entryPoints: { ...${JSON.stringify(run.entryPoints)}, ...${JSON.stringify(overrides["entryPoints"] ?? {})} },
       exclude: ${JSON.stringify(overrides["exclude"] ?? [])},
       limits: {
-        maximumBreadth: undefined,
-        maximumDepth: ${String(run.limits.maximumDepth)},
+        maximumCallableBreadth: undefined,
+        maximumCallDepth: ${String(run.limits.maximumCallDepth)},
         ...${JSON.stringify(overrides["limits"] ?? {})},
       },
       write: {
@@ -437,8 +434,11 @@ describe(`${CallidescopeService.name} (integration)`, () => {
         },
         exclude: ["src/ignored/**"],
         exclude: [],
-        limits: { maximumBreadth: undefined, maximumDepth: 6 },
-        render: { limits: { maximumComponentDepth: 1 } },
+        limits: {
+          maximumCallableBreadth: undefined,
+          maximumCallDepth: 6,
+          maximumComponentDepth: 1,
+        },
         write: { markdown: undefined, mermaid: undefined },
       };\n`,
       "package.json": "{}",
@@ -461,22 +461,22 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       workspaceRoot,
     });
 
-    expect(outcome.result.renderFindings).toHaveLength(2);
-    expect(outcome.result.renderFindings[0]).toMatchObject({
+    expect(outcome.result.reactResults).toHaveLength(2);
+    expect(outcome.result.reactResults[0]).toMatchObject({
       limit: 1,
       metric: "component-depth",
     });
-    expect(outcome.result.renderFindings[1]).toMatchObject({
+    expect(outcome.result.reactResults[1]).toMatchObject({
       isUnresolved: true,
       metric: "dom-depth",
     });
-    expect(outcome.result.renderFindings[0]?.rootId).toContain(
+    expect(outcome.result.reactResults[0]?.rootId).toContain(
       "packages/render/src/index.tsx#",
     );
     expect(
       outcome.result.projects.find(
         (project) => project.projectName === path.join("packages", "render"),
-      )?.renderFindingCount,
+      )?.reactResultCount,
     ).toBe(2);
   });
 
@@ -617,11 +617,11 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
   it("judges a project by the limit the command line overrode", async () => {
     // Runs the real chain, not `resolveLimits` alone: the defect was an override that reached
-    // the run's configuration and stopped, so every unit passed while `--maximum-depth` gated nothing.
+    // the run's configuration and stopped, so every unit passed while `--maximum-call-depth` gated nothing.
     const workspaceRoot = buildWorkspace();
 
     writeProjectConfiguration({
-      overrides: { limits: { maximumDepth: 7 } },
+      overrides: { limits: { maximumCallDepth: 7 } },
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
@@ -629,12 +629,12 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
-      limitOverrides: { maximumDepth: 3 },
+      limitOverrides: { maximumCallDepth: 3 },
       workspaceRoot,
     });
 
     expect(
-      outcome.projectLimits.byProject.get("packages/example")?.maximumDepth,
+      outcome.projectLimits.byProject.get("packages/example")?.maximumCallDepth,
     ).toBe(3);
   });
 
@@ -644,7 +644,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     const workspaceRoot = buildWorkspace();
 
     writeProjectConfiguration({
-      overrides: { limits: { maximumDepth: 7 } },
+      overrides: { limits: { maximumCallDepth: 7 } },
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
@@ -656,7 +656,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     });
 
     expect(
-      outcome.projectLimits.byProject.get("packages/example")?.maximumDepth,
+      outcome.projectLimits.byProject.get("packages/example")?.maximumCallDepth,
     ).toBe(7);
   });
 

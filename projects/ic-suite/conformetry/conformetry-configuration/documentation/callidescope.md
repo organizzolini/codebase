@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 14 |
-| `maximumBreadth` | 5 |
+| `maximumCallDepth` | 14 |
+| `maximumCallableBreadth` | 5 |
 
 ### Call stacks (depth)
 
@@ -90,7 +90,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 assertNoCollisions(…): void [projects/ic-suite/conformetry/conformetry-configuration/src/modules/configuration/configuration.utilities.ts:14]
    ↳ Fails when two generators would answer to the same thing.
-  └─> findDuplicates(…): { message: string; path: (string | number)[]; }[] [projects/ic-suite/conformetry/conformetry-configuration/src/modules/configuration/configuration.utilities.ts:48]
+  └─> findDuplicates(…): { message: string; path: (number | string)[]; }[] [projects/ic-suite/conformetry/conformetry-configuration/src/modules/configuration/configuration.utilities.ts:48]
      ↳ Reports every key more than one generator claims.
     └─> map(…)(…): { message: string; path: number[]; } [projects/ic-suite/conformetry/conformetry-configuration/src/modules/configuration/configuration.utilities.ts:70]
 ```

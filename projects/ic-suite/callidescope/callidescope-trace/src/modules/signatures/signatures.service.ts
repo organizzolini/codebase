@@ -48,7 +48,7 @@ export class SignaturesService {
           args.parameter,
           valueDeclaration ?? args.declaration,
         ),
-        undefined,
+        args.declaration,
         SIGNATURE_FORMAT_FLAGS,
       ),
     };
@@ -76,7 +76,7 @@ export class SignaturesService {
       ),
       returnType: args.checker.typeToString(
         signature.getReturnType(),
-        undefined,
+        args.declaration,
         SIGNATURE_FORMAT_FLAGS,
       ),
       // Kept alongside the parts because TypeScript renders some shapes better

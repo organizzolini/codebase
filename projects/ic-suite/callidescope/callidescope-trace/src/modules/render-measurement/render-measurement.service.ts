@@ -12,13 +12,13 @@ import {
 import type {
   MeasureRenderArguments,
   MeasureRenderCollectionArguments,
-  RenderNodeSummary,
+  ReactNodeSummary,
 } from "./render-measurement.types";
 import type {
   CallableId,
-  RenderFinding,
-  RenderLimits,
-  RenderTemplate,
+  ReactLimits,
+  ReactResult,
+  ReactTemplate,
 } from "@callidescope/core";
 
 /** Reports render depth and breadth findings for configured component roots. */
@@ -40,11 +40,11 @@ export class RenderMeasurementService {
 
   /** Reports exceeded limits and opaque render paths independently. */
   private toFindings(args: {
-    limits: RenderLimits;
+    limits: ReactLimits;
     rootId: CallableId;
-    summary: RenderNodeSummary;
-  }): RenderFinding[] {
-    const findings: RenderFinding[] = [];
+    summary: ReactNodeSummary;
+  }): ReactResult[] {
+    const findings: ReactResult[] = [];
 
     for (const { limit: limitKey, metric } of RENDER_METRIC_LIMITS) {
       const limit = args.limits[limitKey];
@@ -84,8 +84,8 @@ export class RenderMeasurementService {
   /** Collects templates once, then measures each group's roots with its own limits. */
   public measureCollection(
     args: MeasureRenderCollectionArguments,
-  ): RenderFinding[] {
-    const templates = new Map<CallableId, RenderTemplate>();
+  ): ReactResult[] {
+    const templates = new Map<CallableId, ReactTemplate>();
 
     for (const callable of args.collection.byId.values()) {
       const template = this.renderSitesService.collectTemplate({
@@ -98,12 +98,15 @@ export class RenderMeasurementService {
       }
     }
 
-    const findings: RenderFinding[] = [];
+    const findings: ReactResult[] = [];
 
-    for (const group of args.groups) {
-      const context = this.contextService.buildContext({ ...group, templates });
+    for (const rootGroup of args.rootGroups) {
+      const context = this.contextService.buildContext({
+        ...rootGroup,
+        templates,
+      });
 
-      for (const rootId of group.roots) {
+      for (const rootId of rootGroup.roots) {
         if (!templates.has(rootId)) {
           continue;
         }
@@ -115,7 +118,11 @@ export class RenderMeasurementService {
           state: { visitedByComponent: new Map() },
         });
         findings.push(
-          ...this.toFindings({ limits: group.limits, rootId, summary }),
+          ...this.toFindings({
+            limits: rootGroup.limits,
+            rootId,
+            summary,
+          }),
         );
       }
     }
@@ -123,10 +130,10 @@ export class RenderMeasurementService {
     return findings;
   }
 
-  /** Measures configured render metrics below the supplied entry-point roots. */
-  public measureRender(args: MeasureRenderArguments): RenderFinding[] {
+  /** Measures configured React metrics below the supplied entry-point roots. */
+  public measureRender(args: MeasureRenderArguments): ReactResult[] {
     const context = this.contextService.buildContext(args);
-    const findings: RenderFinding[] = [];
+    const findings: ReactResult[] = [];
 
     for (const rootId of args.roots) {
       if (!args.templates.has(rootId)) {

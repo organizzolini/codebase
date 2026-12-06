@@ -4,7 +4,7 @@ import type {
   CallableCollection,
   DiscoveredCallable,
 } from "../callables/callables.types";
-import type { RenderNode } from "@callidescope/core";
+import type { ReactNode } from "@callidescope/core";
 import type ts from "typescript";
 
 /** Arguments for reading one component's render template. */
@@ -15,7 +15,7 @@ export interface CollectTemplateArguments {
 
 /** One queued AST node and its nearest rendered parent. */
 export interface RenderWalkFrame {
-  readonly children: RenderNode[];
+  readonly children: ReactNode[];
   readonly node: ts.Node;
-  readonly parent: RenderNode | undefined;
+  readonly parent: ReactNode | undefined;
 }

@@ -28,12 +28,12 @@ export interface ProjectIndexRow {
   readonly headroom: number;
   readonly limit: number;
   readonly projectName: string;
-  readonly renderFindingCount: number;
+  readonly reactResultCount: number;
   readonly widest: number;
 }
 
 /** Arguments for rendering only the findings a gate weighs. */
-export interface RenderFindingsArguments extends OwnedFindings {
+export interface ReactResultsArguments extends OwnedFindings {
   readonly previewCount: number;
 }
 

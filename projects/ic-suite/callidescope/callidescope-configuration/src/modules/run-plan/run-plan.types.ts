@@ -57,17 +57,17 @@ export interface CallidescopeCommandOptions {
   readonly includeTests?: string | true | undefined;
   readonly json?: string | undefined;
   readonly markdown?: string | undefined;
-  /** Overrides `limits.maximumBreadth`, exactly as it was typed. */
-  readonly maximumBreadth?: string | undefined;
-  /** Overrides `render.limits.maximumComponentBreadth`, exactly as typed. */
+  /** Overrides `limits.maximumCallableBreadth`, exactly as it was typed. */
+  readonly maximumCallableBreadth?: string | undefined;
+  /** Overrides `limits.maximumCallDepth`, exactly as it was typed. */
+  readonly maximumCallDepth?: string | undefined;
+  /** Overrides `limits.maximumComponentBreadth`, exactly as typed. */
   readonly maximumComponentBreadth?: string | undefined;
-  /** Overrides `render.limits.maximumComponentDepth`, exactly as typed. */
+  /** Overrides `limits.maximumComponentDepth`, exactly as typed. */
   readonly maximumComponentDepth?: string | undefined;
-  /** Overrides `limits.maximumDepth`, exactly as it was typed. */
-  readonly maximumDepth?: string | undefined;
-  /** Overrides `render.limits.maximumDomBreadth`, exactly as typed. */
+  /** Overrides `limits.maximumDomBreadth`, exactly as typed. */
   readonly maximumDomBreadth?: string | undefined;
-  /** Overrides `render.limits.maximumDomDepth`, exactly as typed. */
+  /** Overrides `limits.maximumDomDepth`, exactly as typed. */
   readonly maximumDomDepth?: string | undefined;
   readonly mermaid?: string | undefined;
   readonly write?: boolean | undefined;

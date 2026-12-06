@@ -8,7 +8,7 @@ import { projectDefaults } from "../../configuration/ic-suite/callidescope.confi
 export default {
   ...projectDefaults,
   limits: {
-    maximumBreadth: 9,
-    maximumDepth: 8,
+    maximumCallableBreadth: 9,
+    maximumCallDepth: 8,
   },
 };

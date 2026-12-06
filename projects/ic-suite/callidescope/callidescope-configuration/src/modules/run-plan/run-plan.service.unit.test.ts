@@ -36,15 +36,11 @@ function buildConfiguration(
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumDepth: 6,
-    },
-    render: {
-      limits: {
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-      },
+      maximumCallDepth: 6,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
     },
     write: {
       json: undefined,
@@ -335,10 +331,10 @@ describe(RunPlanService, () => {
         includeTests: undefined,
         json: undefined,
         markdown: undefined,
-        maximumBreadth: undefined,
+        maximumCallableBreadth: undefined,
+        maximumCallDepth: undefined,
         maximumComponentBreadth: undefined,
         maximumComponentDepth: undefined,
-        maximumDepth: undefined,
         maximumDomBreadth: undefined,
         maximumDomDepth: undefined,
         mermaid: undefined,

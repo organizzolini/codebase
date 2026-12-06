@@ -110,7 +110,7 @@ export { RenderMeasurementService } from "./modules/render-measurement/render-me
 export type {
   MeasureRenderArguments,
   MeasureRenderCollectionArguments,
-  RenderMeasurementGroup,
+  ReactRootGroup,
 } from "./modules/render-measurement/render-measurement.types";
 export { RenderSitesModule } from "./modules/render-sites/render-sites.module";
 export { RenderSitesService } from "./modules/render-sites/render-sites.service";

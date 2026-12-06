@@ -34,11 +34,11 @@ reading the result.
 Reports two findings, both per project.
 
 **Deep call stacks.** The single deepest path below each entry point, when it
-exceeds `limits.maximumDepth`. Only one path per entry point is ever built, so
+exceeds `limits.maximumCallDepth`. Only one path per entry point is ever built, so
 a wide graph costs no more than a narrow one.
 
 **Breadth.** How many callables one callable calls directly. Reported always;
-gated only when a project declares `limits.maximumBreadth`, which is the one
+gated only when a project declares `limits.maximumCallableBreadth`, which is the one
 limit with no default anywhere.
 
 **Each finding carries the limit it was weighed against**, because that limit is
@@ -136,8 +136,8 @@ its `### Limits` table is what says which numbers that project is held to:
 ```text
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 4 |
-| `maximumBreadth` | none |
+| `maximumCallDepth` | 4 |
+| `maximumCallableBreadth` | none |
 ```
 
 **There is no origin column, and no second origin left to record.** Every
@@ -170,8 +170,8 @@ When it cannot tell which one was meant, the run says so and prints every
 candidate's line, so the disambiguated address is a copy away.
 
 Neither command writes anything, compares a destination, or takes `--check`,
-`--write`, `--json`, `--markdown`, `--mermaid`, `--maximum-depth`, or
-`--maximum-breadth`. A lookup only ever prints. Both do take every flag that
+`--write`, `--json`, `--markdown`, `--mermaid`, `--maximum-call-depth`, or
+`--maximum-callable-breadth`. A lookup only ever prints. Both do take every flag that
 shapes the graph — `--directories`, the entry-point overrides, and the two
 exclusion lists — plus the required `--config` and `--format`, because resolving an address
 still means tracing the workspace first.

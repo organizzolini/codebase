@@ -26,7 +26,7 @@ import { projectDefaults } from "../../../../configuration/ic-suite/callidescope
 export default {
   ...projectDefaults,
   limits: {
-    maximumBreadth: 14,
-    maximumDepth: 16,
+    maximumCallableBreadth: 14,
+    maximumCallDepth: 16,
   },
 };

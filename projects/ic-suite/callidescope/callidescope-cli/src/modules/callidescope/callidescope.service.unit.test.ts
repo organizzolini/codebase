@@ -94,15 +94,12 @@ function buildConfiguration(
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumDepth: 2,
-    },
-    render: {
-      limits: {
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-      },
+      maximumCallableBreadth: undefined,
+      maximumCallDepth: 2,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
     },
     write: {
       json: undefined,
@@ -224,7 +221,7 @@ describe(CallidescopeService, () => {
 
   it("names the logged depth for the trace rather than for one project", () => {
     // A scoped run traces its dependency closure, so this number can belong to a
-    // project it was never pointed at. Under a bare `maximumDepth` it would read as
+    // project it was never pointed at. Under a bare `maximumCallDepth` it would read as
     // that project's limit, which would be headroom. The name is the fix.
     const projectProgram = buildFixtureProgram({
       "packages/example/src/index.ts": `
@@ -295,11 +292,11 @@ describe(CallidescopeService, () => {
       projectLimits: resolveLimits({
         projectConfigurations: [
           {
-            authored: { limits: { maximumDepth: 3 } },
+            authored: { limits: { maximumCallDepth: 3 } },
             configuration: buildConfiguration({
               limits: {
                 ...buildConfiguration().limits,
-                maximumDepth: 3,
+                maximumCallDepth: 3,
               },
             }),
             path: "packages/example/callidescope.config.ts",
@@ -324,11 +321,11 @@ describe(CallidescopeService, () => {
       projectLimits: resolveLimits({
         projectConfigurations: [
           {
-            authored: { limits: { maximumDepth: 1 } },
+            authored: { limits: { maximumCallDepth: 1 } },
             configuration: buildConfiguration({
               limits: {
                 ...buildConfiguration().limits,
-                maximumDepth: 1,
+                maximumCallDepth: 1,
               },
             }),
             path: "packages/example/callidescope.config.ts",
@@ -534,10 +531,13 @@ describe(CallidescopeService, () => {
     });
     const entryPointsService = createMock<EntriesService>();
     const emptyLimits: ProjectLimits = {
-      maximumBreadth: undefined,
-      maximumDepth: 2,
+      maximumCallableBreadth: undefined,
+      maximumCallDepth: 2,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
       path: undefined,
-      render: undefined,
     };
 
     entryPointsService.resolve.mockReturnValue({
@@ -567,12 +567,7 @@ describe(CallidescopeService, () => {
             "other",
             {
               ...emptyLimits,
-              render: {
-                maximumComponentBreadth: undefined,
-                maximumComponentDepth: 1,
-                maximumDomBreadth: undefined,
-                maximumDomDepth: undefined,
-              },
+              maximumComponentDepth: 1,
             },
           ],
         ]),
@@ -582,6 +577,6 @@ describe(CallidescopeService, () => {
       workspaceRoot: FIXTURE_ROOT,
     }).result;
 
-    expect(result.renderFindings).toStrictEqual([]);
+    expect(result.reactResults).toStrictEqual([]);
   });
 });

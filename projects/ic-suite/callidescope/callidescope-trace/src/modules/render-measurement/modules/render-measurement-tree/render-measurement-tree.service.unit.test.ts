@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { collectRenderTemplate } from "../../../../../testing/render-sites";
+import { CallablesModule } from "../../../callables/callables.module";
 import { GraphModule } from "../../../graph/graph.module";
 import { RenderSitesModule } from "../../../render-sites/render-sites.module";
 import { RenderSitesService } from "../../../render-sites/render-sites.service";
@@ -14,7 +15,7 @@ import { TreeAttachmentModule } from "./modules/tree-attachment/tree-attachment.
 import { RenderMeasurementTreeModule } from "./render-measurement-tree.module";
 import { RenderMeasurementTreeService } from "./render-measurement-tree.service";
 
-import type { RenderNode, RenderNodeKind } from "@callidescope/core";
+import type { ReactNode, ReactNodeKind } from "@callidescope/core";
 
 describe(RenderMeasurementTreeService, () => {
   it("resolves with its dependencies", async () => {
@@ -45,15 +46,15 @@ describe(RenderMeasurementTreeService, () => {
         },
       ));
       ({ instance: sites } = await buildTestingModule(RenderSitesService, {
-        imports: [RenderSitesModule, TagsModule],
+        imports: [CallablesModule, RenderSitesModule, TagsModule],
       }));
     });
 
     function node(
-      kind: RenderNodeKind,
+      kind: ReactNodeKind,
       tagName: string,
       line: number,
-    ): RenderNode {
+    ): ReactNode {
       return {
         children: [],
         kind,
@@ -177,7 +178,7 @@ describe(RenderMeasurementTreeService, () => {
 
         const findings = service.measureCollection({
           collection,
-          groups: [
+          rootGroups: [
             {
               limits: {
                 maximumComponentBreadth: breadth,

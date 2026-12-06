@@ -7,7 +7,7 @@ license: MIT
 # Running callidescope and reading what it says
 
 Callidescope builds one call graph for a TypeScript workspace and measures the
-shape of it. When configured, it also measures static JSX render trees below
+shape of it. When configured, it also measures static React trees below
 explicitly addressed components. It follows calls through **injected
 dependencies** — the hop from `this.someService.load()` into
 `SomeService.load` — which is the edge no
@@ -33,16 +33,16 @@ reading the result.
 
 ## `callidescope`: the whole workspace
 
-Reports call-stack depth and callable breadth findings per project. When render
-limits are configured, it also reports render findings for explicitly
-addressed component roots.
+Reports call-stack depth and callable breadth findings per project. When React
+limits are configured, it also reports React results for explicitly addressed
+component roots.
 
 **Deep call stacks.** The single deepest path below each entry point, when it
-exceeds `limits.maximumDepth`. Only one path per entry point is ever built, so
+exceeds `limits.maximumCallDepth`. Only one path per entry point is ever built, so
 a wide graph costs no more than a narrow one.
 
 **Breadth.** How many callables one callable calls directly. Reported always;
-gated only when a project declares `limits.maximumBreadth`, which is the one
+gated only when a project declares `limits.maximumCallableBreadth`, which is the one
 limit with no default anywhere.
 
 **Each finding carries the limit it was weighed against**, because that limit is
@@ -132,12 +132,12 @@ The sibling `trace` target prints the whole report instead — the summary, a
 `Depth headroom` scoreboard. Reach for `trace` to understand a project, and
 read a `gate` to understand why a pipeline is red.
 
-## Reading a render finding
+## Reading a React result
 
 The whole-workspace `callidescope` command measures static JSX beneath
 callables named by `entryPoints.addresses`. Decorator, export, and orphan rules
-do not add render roots; an inferred root also starts a render measurement when
-explicitly addressed. A render finding appears only when its configured
+do not add React roots; an inferred root also starts a React measurement when
+explicitly addressed. A React result appears only when its configured
 threshold is exceeded; it names the metric and limit, then prints the JSX
 frames and source locations that establish the measurement.
 
@@ -164,8 +164,8 @@ its `### Limits` table is what says which numbers that project is held to:
 ```text
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 4 |
-| `maximumBreadth` | none |
+| `maximumCallDepth` | 4 |
+| `maximumCallableBreadth` | none |
 ```
 
 **There is no origin column, and no second origin left to record.** Every
@@ -198,8 +198,8 @@ When it cannot tell which one was meant, the run says so and prints every
 candidate's line, so the disambiguated address is a copy away.
 
 Neither command writes anything, compares a destination, or takes `--check`,
-`--write`, `--json`, `--markdown`, `--mermaid`, `--maximum-depth`, or
-`--maximum-breadth`. A lookup only ever prints. Both do take every flag that
+`--write`, `--json`, `--markdown`, `--mermaid`, `--maximum-call-depth`, or
+`--maximum-callable-breadth`. A lookup only ever prints. Both do take every flag that
 shapes the graph — `--directories`, the entry-point overrides, and the two
 exclusion lists — plus the required `--config` and `--format`, because resolving an address
 still means tracing the workspace first.

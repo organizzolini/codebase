@@ -20,7 +20,7 @@ export default {
   // authored here, so its call stacks are not this project's to gate.
   exclude: ["src/components/**", "src/hooks/**", "src/lib/**"],
   limits: {
-    maximumBreadth: 7,
-    maximumDepth: 3,
+    maximumCallableBreadth: 7,
+    maximumCallDepth: 3,
   },
 };

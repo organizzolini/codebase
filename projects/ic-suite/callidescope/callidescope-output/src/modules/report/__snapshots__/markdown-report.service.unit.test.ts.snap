@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`MarkdownReportService > includes render findings in a whole-run diagram 1`] = `
+exports[`MarkdownReportService > includes React results in a whole-run diagram 1`] = `
 "# 🔬 Callidescope
 
 | Measure | Value |
@@ -36,7 +36,7 @@ None.
 
 None.
 
-## Render findings (2)
+## React results (2)
 
 **1. \`component-depth\` — 2 > 1**
 
@@ -52,7 +52,7 @@ flowchart LR
 "
 `;
 
-exports[`MarkdownReportService > prints a render finding's metric, limit, and frames 1`] = `
+exports[`MarkdownReportService > prints a React result's metric, limit, and frames 1`] = `
 "## Call stacks over the depth limit (0)
 
 None.
@@ -61,7 +61,7 @@ None.
 
 None.
 
-## Render findings (2)
+## React results (2)
 
 **1. \`component-depth\` — 2 > 1**
 

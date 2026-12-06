@@ -18,7 +18,7 @@ import type {
   CallStack,
   DeepStackFinding,
   ProjectReport,
-  RenderFinding,
+  ReactResult,
   WideCallableFinding,
 } from "@callidescope/core";
 
@@ -165,14 +165,14 @@ export class ProjectReportsService {
     };
   }
 
-  /** Counts render findings by the declaring project of their root component. */
-  private countRenderFindingsByProject(args: {
+  /** Counts React results by the declaring project of their root component. */
+  private countReactResultsByProject(args: {
     callablesById: BuildProjectReportsArguments["callablesById"];
-    renderFindings: readonly RenderFinding[];
+    reactResults: readonly ReactResult[];
   }): Map<string, number> {
     const counts = new Map<string, number>();
 
-    for (const finding of args.renderFindings) {
+    for (const finding of args.reactResults) {
       const callable = args.callablesById.get(finding.rootId);
 
       if (callable === undefined) {
@@ -194,7 +194,12 @@ export class ProjectReportsService {
   }): DeepStackFinding[] {
     return args.report.stacks
       .filter((stack) => stack.depth > args.limit)
-      .map((stack) => ({ ...stack, limit: args.limit }));
+      .map((stack): DeepStackFinding => ({
+        ...stack,
+        limit: args.limit,
+        metric: "depth",
+        value: stack.depth,
+      }));
   }
 
   /** Picks the callables one project's own breadth limit fails on. */
@@ -204,12 +209,18 @@ export class ProjectReportsService {
   }): WideCallableFinding[] {
     return args.report.callableBreadths
       .filter((breadth) => breadth.breadth > args.limit)
-      .map((breadth) => ({ ...breadth, limit: args.limit }));
+      .map((breadth): WideCallableFinding => ({
+        ...breadth,
+        isLowerBound: false,
+        limit: args.limit,
+        metric: "breadth",
+        value: breadth.breadth,
+      }));
   }
 
   /** Resolves a render root to the deepest project root containing its source file. */
-  private findRenderFindingOwner(args: {
-    finding: RenderFinding;
+  private findReactResultOwner(args: {
+    finding: ReactResult;
     projectNames: readonly string[];
   }): string | undefined {
     const rootOwner = args.projectNames
@@ -264,22 +275,22 @@ export class ProjectReportsService {
   public build(args: BuildProjectReportsArguments): ProjectReport[] {
     const stacksByProject = this.buildStacks(args);
     const callableBreadthsByProject = this.buildCallableBreadths(args);
-    const renderFindingCounts = this.countRenderFindingsByProject({
+    const reactResultCounts = this.countReactResultsByProject({
       callablesById: args.callablesById,
-      renderFindings: args.renderFindings ?? [],
+      reactResults: args.reactResults ?? [],
     });
 
     return args.projectNames.map((projectName) => {
       const stacks = (stacksByProject.get(projectName) ?? []).toSorted(
         (first, second) => second.depth - first.depth,
       );
-      const renderFindingCount = renderFindingCounts.get(projectName);
+      const reactResultCount = reactResultCounts.get(projectName);
 
       return {
         callableBreadths: (
           callableBreadthsByProject.get(projectName) ?? []
         ).toSorted((first, second) => second.breadth - first.breadth),
-        ...(renderFindingCount === undefined ? {} : { renderFindingCount }),
+        ...(reactResultCount === undefined ? {} : { reactResultCount }),
         projectName,
         stacks,
         summary: this.buildSummary({
@@ -307,7 +318,7 @@ export class ProjectReportsService {
           limit: this.readProjectLimits({
             limits: args.limits,
             projectName: report.projectName,
-          }).maximumDepth,
+          }).maximumCallDepth,
           report,
         }),
       )
@@ -322,8 +333,8 @@ export class ProjectReportsService {
     const reports = args.reports.filter((report) =>
       args.projectNames.includes(report.projectName),
     );
-    const renderFindings = (args.renderFindings ?? []).filter((finding) => {
-      const owner = this.findRenderFindingOwner({
+    const reactResults = (args.reactResults ?? []).filter((finding) => {
+      const owner = this.findReactResultOwner({
         finding,
         projectNames: args.reports.map((report) => report.projectName),
       });
@@ -333,7 +344,7 @@ export class ProjectReportsService {
 
     return {
       deepStacks: this.findDeepStacks({ limits: args.limits, reports }),
-      ...(renderFindings.length === 0 ? {} : { renderFindings }),
+      ...(reactResults.length === 0 ? {} : { reactResults }),
       wideCallables: this.findWideCallables({ limits: args.limits, reports }),
     };
   }
@@ -369,7 +380,7 @@ export class ProjectReportsService {
             this.readProjectLimits({
               limits: args.limits,
               projectName: report.projectName,
-            }).maximumBreadth ?? Infinity,
+            }).maximumCallableBreadth ?? Infinity,
           report,
         }),
       )

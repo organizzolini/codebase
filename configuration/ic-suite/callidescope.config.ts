@@ -19,7 +19,7 @@ export const workspaceLimits = {
    * since it is the one traced project with no `callidescope.config.ts` of
    * its own to write a boundary-tested number into.
    */
-  maximumBreadth: 2,
+  maximumCallableBreadth: 2,
   /**
    * The depth `projectDefaults` carries into a project that overrides nothing
    * of its own — and no longer this repository's ratchet.
@@ -70,7 +70,7 @@ export const workspaceLimits = {
    * Reaching 16 by collapsing one of those would buy the number and cost the
    * code, which is the trade this comment exists to refuse.
    */
-  maximumDepth: 17,
+  maximumCallDepth: 17,
 } satisfies CallidescopeLimits;
 
 /**
@@ -90,15 +90,15 @@ export const projectDefaults = {
     /**
      * Left unset here, and never actually taken by anything: every traced
      * project's own `limits` now names a real, boundary-tested
-     * `maximumBreadth`, `workspaceLimits` included for `configuration/` and
+     * `maximumCallableBreadth`, `workspaceLimits` included for `configuration/` and
      * the six conformetry leaf analyzers. The field stays `undefined` rather
      * than a number, because this object carries no gate scope of its own to
      * measure one against — a value written here would be a guess rather
      * than a measurement, and every project that spreads this object
      * overrides `limits` wholesale rather than merging into it.
      */
-    maximumBreadth: undefined,
-    maximumDepth: workspaceLimits.maximumDepth,
+    maximumCallableBreadth: undefined,
+    maximumCallDepth: workspaceLimits.maximumCallDepth,
   },
   write: {
     /**

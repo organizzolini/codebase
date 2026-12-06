@@ -3,6 +3,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import ts from "typescript";
 
+import { CallableIdentityService } from "../callables/callable-identity.service";
 import { TagsService } from "../tags/tags.service";
 
 import type {
@@ -14,18 +15,17 @@ import type {
   CollectTemplateArguments,
   RenderWalkFrame,
 } from "./render-sites.types";
-import type {
-  CallableId,
-  RenderNode,
-  RenderTemplate,
-} from "@callidescope/core";
+import type { CallableId, ReactNode, ReactTemplate } from "@callidescope/core";
 
 /** Reads the statically rendered JSX tree from a component callable. */
 @Injectable()
 export class RenderSitesService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly tagsService: TagsService) {}
+  constructor(
+    private readonly callableIdentityService: CallableIdentityService,
+    private readonly tagsService: TagsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -35,9 +35,9 @@ export class RenderSitesService {
 
   /** Adds one AST node's direct children to the walk. */
   private appendChildren(args: {
-    readonly children: RenderNode[];
+    readonly children: ReactNode[];
     readonly frame: RenderWalkFrame;
-    readonly parent: RenderNode | undefined;
+    readonly parent: ReactNode | undefined;
     readonly pending: RenderWalkFrame[];
   }): void {
     const node = args.frame.node;
@@ -53,7 +53,7 @@ export class RenderSitesService {
         filePath: node.getSourceFile().fileName,
         line: 1,
       };
-      const alternatives: RenderNode[] = [];
+      const alternatives: ReactNode[] = [];
       args.children.push({
         alternatives: true,
         children: alternatives,
@@ -64,8 +64,8 @@ export class RenderSitesService {
       });
 
       for (const branch of branches.toReversed()) {
-        const children: RenderNode[] = [];
-        const branchNode: RenderNode = {
+        const children: ReactNode[] = [];
+        const branchNode: ReactNode = {
           children,
           kind: "fragment",
           location,
@@ -74,6 +74,13 @@ export class RenderSitesService {
         };
         alternatives.unshift(branchNode);
         args.pending.push({ children, node: branch, parent: branchNode });
+      }
+      if (ts.isConditionalExpression(node)) {
+        args.pending.push({
+          children: args.children,
+          node: node.condition,
+          parent: args.parent,
+        });
       }
       return;
     }
@@ -257,17 +264,17 @@ export class RenderSitesService {
   /** Adds JSX nodes and children slots found at the current AST node. */
   private readRenderFrame(args: {
     readonly callable: DiscoveredCallable;
-    readonly childrenSlot: { value: "root" | RenderNode | undefined };
+    readonly childrenSlot: { value: "root" | ReactNode | undefined };
     readonly collection: CallableCollection;
     readonly frame: RenderWalkFrame;
   }): {
-    readonly children: RenderNode[];
-    readonly parent: RenderNode | undefined;
+    readonly children: ReactNode[];
+    readonly parent: ReactNode | undefined;
   } {
     let { children, parent } = args.frame;
 
     if (this.isJsxNode(args.frame.node)) {
-      const nodeChildren: RenderNode[] = [];
+      const nodeChildren: ReactNode[] = [];
       const renderNode = this.readRenderNode({
         callable: args.callable,
         children: nodeChildren,
@@ -290,10 +297,10 @@ export class RenderSitesService {
   /** Creates a render node without walking its descendants. */
   private readRenderNode(args: {
     callable: DiscoveredCallable;
-    children: RenderNode[];
+    children: ReactNode[];
     collection: CallableCollection;
     node: ts.JsxElement | ts.JsxFragment | ts.JsxSelfClosingElement;
-  }): RenderNode {
+  }): ReactNode {
     const { callable, children, collection, node } = args;
     const sourceFile = node.getSourceFile();
     const position = sourceFile.getLineAndCharacterOfPosition(node.getStart());
@@ -400,7 +407,10 @@ export class RenderSitesService {
         relativeSourcePath,
       ),
     );
-    const targetId = `${workspaceRelativePath}#${String(declaration.getStart())}`;
+    const targetId = this.callableIdentityService.buildId({
+      declaration,
+      workspaceRelativePath,
+    });
 
     return args.collection.byId.get(targetId)?.node.id;
   }
@@ -430,7 +440,7 @@ export class RenderSitesService {
   /** Collects the JSX render tree owned by one discovered component callable. */
   public collectTemplate(
     args: CollectTemplateArguments,
-  ): RenderTemplate | undefined {
+  ): ReactTemplate | undefined {
     const { callable, collection } = args;
     const { body } = callable.declaration;
 
@@ -438,8 +448,8 @@ export class RenderSitesService {
       return undefined;
     }
 
-    const roots: RenderNode[] = [];
-    const childrenSlot: { value: "root" | RenderNode | undefined } = {
+    const roots: ReactNode[] = [];
+    const childrenSlot: { value: "root" | ReactNode | undefined } = {
       value: undefined,
     };
     const pending: RenderWalkFrame[] = [

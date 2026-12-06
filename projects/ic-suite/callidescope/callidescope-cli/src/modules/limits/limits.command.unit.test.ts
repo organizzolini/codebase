@@ -78,7 +78,7 @@ describe(LimitsCommand, () => {
   it("renders the rows the service resolved", async () => {
     const rows = [
       {
-        limit: "maximumDepth" as const,
+        limit: "maximumCallDepth" as const,
         origin: "declared" as const,
         path: "configuration/callidescope.config.ts",
         project: undefined,

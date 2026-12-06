@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { buildRenderFinding, buildStackFrame } from "../../../testing/mocks";
+import { buildReactResult, buildStackFrame } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
 
 import { MermaidReportService } from "./mermaid-report.service";
@@ -208,9 +208,9 @@ describe(MermaidReportService, () => {
   });
 
   it("draws render paths with their kind, tag, and source location", () => {
-    const rendered = service.renderFindings({
-      findings: [
-        buildRenderFinding({
+    const rendered = service.renderReactResults({
+      results: [
+        buildReactResult({
           frames: [
             {
               kind: "component",
@@ -230,7 +230,7 @@ describe(MermaidReportService, () => {
             },
           ],
         }),
-        buildRenderFinding({
+        buildReactResult({
           frames: [
             {
               kind: "vendored-component",
@@ -269,6 +269,6 @@ describe(MermaidReportService, () => {
   });
 
   it("says plainly when there are no render paths to draw", () => {
-    expect(service.renderFindings({ findings: [] })).toBe("None.");
+    expect(service.renderReactResults({ results: [] })).toBe("None.");
   });
 });

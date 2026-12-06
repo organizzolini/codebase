@@ -10,7 +10,7 @@ nx run callidescope-examples:examples
 
 Then read the `DeepStackService.quote` stack in [`output/report.md`](../../../output/report.md), summaries and all.
 
-This breaches `maximumDepth` and the finding is still not a defect. Every layer
+This breaches `maximumCallDepth` and the finding is still not a defect. Every layer
 transforms the amount it was handed: validate, discount, tier, rate, tax,
 currency, round. Delete any one and the price comes out wrong.
 
@@ -27,7 +27,7 @@ Read the `↳` summaries straight down the tree.
 - A run of frames says the **same thing** → those layers are forwarding. Collapse
   them; it costs nothing.
 
-The one thing not to do is raise `maximumDepth` to make it pass. A limit set to
+The one thing not to do is raise `maximumCallDepth` to make it pass. A limit set to
 today's worst stack is a ratchet; raising it converts a gate into a record of a
 decision nobody made.
 

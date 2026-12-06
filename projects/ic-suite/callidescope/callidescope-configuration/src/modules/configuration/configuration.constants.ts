@@ -8,7 +8,6 @@ import type {
   CallidescopeProjectEntryPoints,
   CallidescopeProjectLimits,
   CallidescopeProjectWriteConfiguration,
-  CallidescopeRenderConfiguration,
   CallidescopeWriteConfiguration,
   ProjectFieldPermission,
   RenderMarkdownOutput,
@@ -117,7 +116,6 @@ export const PROJECT_CONFIGURATION_FIELD_PERMISSIONS = {
   limits: "permitted",
   projectConfigurationPath: "forbidden",
   projectTsconfigPath: "forbidden",
-  render: { limits: "permitted" },
   write: {
     json: "forbidden",
     markdown: "permitted",
@@ -126,7 +124,6 @@ export const PROJECT_CONFIGURATION_FIELD_PERMISSIONS = {
 } as const satisfies Record<
   keyof CallidescopeConfiguration,
   | ProjectFieldPermission
-  | Record<keyof CallidescopeRenderConfiguration, ProjectFieldPermission>
   | Record<keyof CallidescopeWriteConfiguration, ProjectFieldPermission>
 >;
 
@@ -159,7 +156,7 @@ export const PROJECT_CONFIGURATION_REQUIRED_FIELDS = {
     "includeTests",
   ],
   exclude: [],
-  limits: ["maximumBreadth", "maximumDepth"],
+  limits: ["maximumCallableBreadth", "maximumCallDepth"],
   write: ["markdown", "mermaid"],
 } as const satisfies Record<
   keyof Pick<
@@ -170,7 +167,10 @@ export const PROJECT_CONFIGURATION_REQUIRED_FIELDS = {
 > & {
   entryPoints: readonly (keyof CallidescopeProjectEntryPoints)[];
   exclude: readonly [];
-  limits: readonly (keyof CallidescopeProjectLimits)[];
+  limits: readonly (keyof Pick<
+    CallidescopeProjectLimits,
+    "maximumCallableBreadth" | "maximumCallDepth"
+  >)[];
   write: readonly (keyof CallidescopeProjectWriteConfiguration)[];
 };
 
@@ -188,26 +188,15 @@ const callbackSchema = <TCallback>(): z.ZodType<TCallback> =>
     message: "Expected a function",
   });
 
-/** The two declarable limits. Strict: unknown limits are refused. */
+/** Call-stack and React-tree limits, kept together for each project. */
 const limitsSchema = z
   .strictObject({
-    maximumBreadth: z.number().int().positive().optional(),
-    maximumDepth: z.number().int().positive().optional(),
-  })
-  .optional();
-
-const renderLimitsSchema = z
-  .strictObject({
+    maximumCallableBreadth: z.number().int().positive().optional(),
+    maximumCallDepth: z.number().int().positive().optional(),
     maximumComponentBreadth: z.number().int().positive().optional(),
     maximumComponentDepth: z.number().int().positive().optional(),
     maximumDomBreadth: z.number().int().positive().optional(),
     maximumDomDepth: z.number().int().positive().optional(),
-  })
-  .optional();
-
-const renderSchema = z
-  .strictObject({
-    limits: renderLimitsSchema,
   })
   .optional();
 
@@ -258,7 +247,6 @@ export const callidescopeConfigurationSchema = z.strictObject({
   /** Renamed to `excludeCallees`. */
   ignoreCallees: z.never().optional(),
   limits: limitsSchema,
-  render: renderSchema,
   /** Renamed to `write`. */
   output: z.never().optional(),
   projectConfigurationPath: z.string().min(1).optional(),

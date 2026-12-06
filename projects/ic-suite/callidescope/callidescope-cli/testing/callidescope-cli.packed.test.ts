@@ -19,7 +19,7 @@ const PROJECT_CONFIGURATION = `export default {
     includeTests: false,
   },
   exclude: [],
-  limits: { maximumBreadth: undefined, maximumDepth: 6 },
+  limits: { maximumCallableBreadth: undefined, maximumCallDepth: 6 },
   write: { markdown: undefined, mermaid: undefined },
 };
 `;
@@ -42,7 +42,7 @@ describe("the packed callidescope command", () => {
     return createFileTree(
       {
         "callidescope.config.json": JSON.stringify({
-          limits: { maximumDepth: 6 },
+          limits: { maximumCallDepth: 6 },
           projectConfigurationPath: "callidescope.config.js",
           projectTsconfigPath: "tsconfig.json",
         }),

@@ -6,7 +6,7 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { RENDER_LIMIT_NAMES } from "./limits.constants";
+import { LIMIT_NAMES } from "./limits.constants";
 
 import type {
   LimitName,
@@ -72,17 +72,13 @@ export class LimitsService {
       .map((project) => project.name);
   }
 
-  /** Builds the call and render limit rows for one project. */
+  /** Builds the call-stack and React limit rows for one project. */
   private toProjectRows(args: {
     limits: ProjectLimits;
     project: string;
     workspaceRoot: string;
   }): ProjectLimitRow[] {
-    return [
-      this.toRow({ ...args, limit: "maximumDepth" }),
-      this.toRow({ ...args, limit: "maximumBreadth" }),
-      ...RENDER_LIMIT_NAMES.map((limit) => this.toRow({ ...args, limit })),
-    ];
+    return LIMIT_NAMES.map((limit) => this.toRow({ ...args, limit }));
   }
 
   /**
@@ -94,10 +90,7 @@ export class LimitsService {
     project: string | undefined;
     workspaceRoot: string;
   }): ProjectLimitRow {
-    const value =
-      args.limit === "maximumBreadth" || args.limit === "maximumDepth"
-        ? args.limits[args.limit]
-        : args.limits.render?.[args.limit];
+    const value = args.limits[args.limit];
 
     return {
       limit: args.limit,
@@ -110,18 +103,14 @@ export class LimitsService {
     };
   }
 
-  /** Builds the workspace's call and render limit rows. */
+  /** Builds the workspace's call-stack and React limit rows. */
   private toWorkspaceRows(args: {
     limits: ProjectLimits;
     workspaceRoot: string;
   }): ProjectLimitRow[] {
-    return [
-      this.toRow({ ...args, limit: "maximumDepth", project: undefined }),
-      this.toRow({ ...args, limit: "maximumBreadth", project: undefined }),
-      ...RENDER_LIMIT_NAMES.map((limit) =>
-        this.toRow({ ...args, limit, project: undefined }),
-      ),
-    ];
+    return LIMIT_NAMES.map((limit) =>
+      this.toRow({ ...args, limit, project: undefined }),
+    );
   }
 
   // 🌎 Public Methods

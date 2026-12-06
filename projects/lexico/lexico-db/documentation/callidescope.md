@@ -6,8 +6,8 @@ Call stacks traced through `projects/lexico/lexico-db`, deepest first. Each fram
 
 | Measure | Value |
 | --- | --- |
-| Callables | 19 |
-| Files | 48 |
+| Callables | 25 |
+| Files | 53 |
 | Calls traced | 0 |
 | Call stacks | 0 |
 | Deepest stack | 0 |
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 3 |
-| `maximumBreadth` | 3 |
+| `maximumCallDepth` | 17 |
+| `maximumCallableBreadth` | none |
 
 ### Call stacks (depth)
 

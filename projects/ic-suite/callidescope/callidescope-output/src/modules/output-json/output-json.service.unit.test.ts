@@ -9,7 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   buildEmptyCallGraphResult,
-  buildRenderFinding,
+  buildReactResult,
 } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
 
@@ -41,16 +41,16 @@ describe(OutputJsonService, () => {
 
   it("renders the findings as indented JSON", () => {
     const report = subject.buildReport({ destination, result });
-    const { renderFindings, ...previousShape } = result;
+    const { reactResults, ...previousShape } = result;
 
-    expect(renderFindings).toStrictEqual([]);
+    expect(reactResults).toStrictEqual([]);
     expect(report).toBe(`${JSON.stringify(previousShape, null, 2)}\n`);
   });
 
-  it("includes render findings in the JSON report", () => {
-    const renderFindings = [
-      buildRenderFinding(),
-      buildRenderFinding({
+  it("includes React results in the JSON report", () => {
+    const reactResults = [
+      buildReactResult(),
+      buildReactResult({
         frames: [
           {
             kind: "vendored-component",
@@ -78,7 +78,7 @@ describe(OutputJsonService, () => {
         value: 3,
       }),
     ];
-    const reportResult = buildEmptyCallGraphResult({ renderFindings });
+    const reportResult = buildEmptyCallGraphResult({ reactResults });
     const report = subject.buildReport({
       destination,
       result: reportResult,
@@ -112,9 +112,9 @@ describe(OutputJsonService, () => {
       result,
     });
 
-    const { renderFindings, ...previousShape } = result;
+    const { reactResults, ...previousShape } = result;
 
-    expect(renderFindings).toStrictEqual([]);
+    expect(reactResults).toStrictEqual([]);
     expect(JSON.parse(await readFile(reportPath, "utf8"))).toStrictEqual(
       previousShape,
     );

@@ -16,20 +16,20 @@ import type {
   DiscoveredCallable,
 } from "../callables/callables.types";
 import type {
-  RenderFinding,
-  RenderNode,
-  RenderNodeKind,
-  RenderTemplate,
+  ReactNode,
+  ReactNodeKind,
+  ReactResult,
+  ReactTemplate,
   SourceLocation,
 } from "@callidescope/core";
 
-const EMPTY_NODES: readonly RenderNode[] = [];
+const EMPTY_NODES: readonly ReactNode[] = [];
 
 function frame(
-  kind: RenderNodeKind,
+  kind: ReactNodeKind,
   tagName: string,
   line: number,
-): RenderFinding["frames"][number] {
+): ReactResult["frames"][number] {
   return { kind, location: location(line), tagName };
 }
 
@@ -38,12 +38,12 @@ function location(line: number): SourceLocation {
 }
 
 function node(args: {
-  readonly children?: readonly RenderNode[];
-  readonly kind: RenderNodeKind;
+  readonly children?: readonly ReactNode[];
+  readonly kind: ReactNodeKind;
   readonly line: number;
   readonly tagName: string;
   readonly targetId?: string;
-}): RenderNode {
+}): ReactNode {
   return {
     children: args.children ?? EMPTY_NODES,
     kind: args.kind,
@@ -54,10 +54,10 @@ function node(args: {
 }
 
 function template(args: {
-  readonly childrenSlot?: "root" | RenderNode;
+  readonly childrenSlot?: "root" | ReactNode;
   readonly componentId: string;
-  readonly roots?: readonly RenderNode[];
-}): RenderTemplate {
+  readonly roots?: readonly ReactNode[];
+}): ReactTemplate {
   return {
     childrenSlot: args.childrenSlot,
     componentId: args.componentId,
@@ -125,7 +125,7 @@ describe(RenderMeasurementService, () => {
 
     const findings = built.instance.measureCollection({
       collection,
-      groups: [
+      rootGroups: [
         { limits: { maximumComponentDepth: 0 }, roots: ["Root"] },
         { limits: { maximumComponentDepth: 2 }, roots: ["Root"] },
       ],

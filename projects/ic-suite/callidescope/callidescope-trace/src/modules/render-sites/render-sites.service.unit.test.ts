@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { collectRenderTemplate as buildRenderTemplateFixture } from "../../../testing/render-sites";
 import { RenderSitesService as ExportedRenderSitesService } from "../../index";
+import { CallablesModule } from "../callables/callables.module";
 import { TagsModule } from "../tags/tags.module";
 
 import { RenderSitesModule } from "./render-sites.module";
@@ -15,7 +16,7 @@ describe(RenderSitesService, () => {
 
   beforeAll(async () => {
     const { instance } = await buildTestingModule(RenderSitesService, {
-      imports: [RenderSitesModule, TagsModule],
+      imports: [CallablesModule, RenderSitesModule, TagsModule],
     });
     service = instance;
   });
@@ -37,7 +38,7 @@ describe(RenderSitesService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(RenderSitesService, {
-      imports: [RenderSitesModule, TagsModule],
+      imports: [CallablesModule, RenderSitesModule, TagsModule],
     });
 
     expect(instance).toBeInstanceOf(RenderSitesService);
@@ -207,6 +208,29 @@ describe(RenderSitesService, () => {
       template?.roots[0]?.children.map((branch) => branch.children[0]?.tagName),
     ).toStrictEqual(["First", "Second"]);
     expect(template?.childrenSlot).toBeUndefined();
+  });
+
+  it("collects JSX in a conditional's callback as well as both alternatives", () => {
+    const { template } = collectTemplate(
+      `
+        function Vendor() { return <i />; }
+        function First() { return <b />; }
+        function Second() { return <u />; }
+        function Example(items: number[]) {
+          return <main>{items.some(() => <Vendor />) ? <First /> : <Second />}</main>;
+        }
+      `,
+      "Example",
+    );
+
+    expect(
+      template?.roots[0]?.children.map(({ tagName }) => tagName),
+    ).toContain("Vendor");
+    expect(
+      template?.roots[0]?.children
+        .find((child) => child.alternatives === true)
+        ?.children.map((branch) => branch.children[0]?.tagName),
+    ).toStrictEqual(["First", "Second"]);
   });
 
   it("includes JSX from every logical operand", () => {

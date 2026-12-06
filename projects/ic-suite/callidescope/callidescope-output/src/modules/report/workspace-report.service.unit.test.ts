@@ -88,19 +88,19 @@ describe(WorkspaceReportService, () => {
     });
 
     expect(rendered).toContain("| `packages/thing` | 7 | 10 | 3 | 4 |");
-    expect(rendered).not.toContain("Render findings");
+    expect(rendered).not.toContain("React results");
   });
 
-  it("adds each project's render finding count to the workspace index", () => {
+  it("adds each project's React result count to the workspace index", () => {
     const rendered = service.renderProjectIndex({
       limits: buildProjectLimitsLookup({ maximumDepth: 10 }),
       projects: [
-        { ...report({ name: "packages/alpha" }), renderFindingCount: 2 },
-        { ...report({ name: "packages/beta" }), renderFindingCount: 0 },
+        { ...report({ name: "packages/alpha" }), reactResultCount: 2 },
+        { ...report({ name: "packages/beta" }), reactResultCount: 0 },
       ],
     });
 
-    expect(rendered).toContain("Render findings");
+    expect(rendered).toContain("React results");
     expect(rendered).toContain("| `packages/alpha` | 0 | 10 | 10 | 0 | 2 |");
     expect(rendered).toContain("| `packages/beta` | 0 | 10 | 10 | 0 | 0 |");
   });
@@ -229,7 +229,8 @@ describe(WorkspaceReportService, () => {
     });
 
     expect(
-      service.limitsFor({ limits, projectName: "packages/own" }).maximumDepth,
+      service.limitsFor({ limits, projectName: "packages/own" })
+        .maximumCallDepth,
     ).toBe(3);
   });
 });

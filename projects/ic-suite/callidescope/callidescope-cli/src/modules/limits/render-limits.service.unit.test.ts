@@ -8,7 +8,7 @@ import type { ProjectLimitRow } from "./limits.types";
 
 /** The workspace's own depth row, as the service resolves it. */
 const WORKSPACE_DEPTH_ROW: ProjectLimitRow = {
-  limit: "maximumDepth",
+  limit: "maximumCallDepth",
   path: "configuration/callidescope.config.ts",
   project: undefined,
   value: 17,
@@ -16,7 +16,7 @@ const WORKSPACE_DEPTH_ROW: ProjectLimitRow = {
 
 /** A breadth row nothing anywhere declares, which is every project's today. */
 const UNDECLARED_BREADTH_ROW: ProjectLimitRow = {
-  limit: "maximumBreadth",
+  limit: "maximumCallableBreadth",
   path: undefined,
   project: "packages/logging",
   value: undefined,
@@ -48,14 +48,14 @@ describe(RenderLimitsService, () => {
 
   it("names the workspace row rather than leaving its project blank", () => {
     expect(service.render([WORKSPACE_DEPTH_ROW])).toContain(
-      "| workspace | `maximumDepth` | 17 | `configuration/callidescope.config.ts` |",
+      "| workspace | `maximumCallDepth` | 17 | `configuration/callidescope.config.ts` |",
     );
   });
 
   it("names the project a row belongs to, and the file its number is in", () => {
     const document = service.render([
       {
-        limit: "maximumDepth",
+        limit: "maximumCallDepth",
         path: "packages/logging/callidescope.config.ts",
         project: "packages/logging",
         value: 4,
@@ -63,7 +63,7 @@ describe(RenderLimitsService, () => {
     ]);
 
     expect(document).toContain(
-      "| packages/logging | `maximumDepth` | 4 | `packages/logging/callidescope.config.ts` |",
+      "| packages/logging | `maximumCallDepth` | 4 | `packages/logging/callidescope.config.ts` |",
     );
   });
 
@@ -71,13 +71,13 @@ describe(RenderLimitsService, () => {
     const document = service.render([{ ...WORKSPACE_DEPTH_ROW, project: "" }]);
 
     expect(document).toContain(
-      "| . | `maximumDepth` | 17 | `configuration/callidescope.config.ts` |",
+      "| . | `maximumCallDepth` | 17 | `configuration/callidescope.config.ts` |",
     );
   });
 
   it("says a limit nothing declares is none rather than inventing a number", () => {
     expect(service.render([UNDECLARED_BREADTH_ROW])).toContain(
-      "| packages/logging | `maximumBreadth` | none | — |",
+      "| packages/logging | `maximumCallableBreadth` | none | — |",
     );
   });
 

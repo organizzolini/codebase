@@ -6,13 +6,13 @@ Call stacks traced through `projects/lexico/lexico-cli`, deepest first. Each fra
 
 | Measure | Value |
 | --- | --- |
-| Callables | 578 |
-| Files | 113 |
-| Calls traced | 645 |
-| Call stacks | 26 |
+| Callables | 649 |
+| Files | 117 |
+| Calls traced | 736 |
+| Call stacks | 27 |
 | Deepest stack | 17 |
 | Stacks through recursion | 3 |
-| Unfollowable calls | 103 |
+| Unfollowable calls | 104 |
 
 ### Limits
 
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 17 |
-| `maximumBreadth` | 8 |
+| `maximumCallDepth` | 17 |
+| `maximumCallableBreadth` | 8 |
 
 ### Call stacks (depth)
 
@@ -32,15 +32,15 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Executes the selected stage sequence after prompting for any unspecified toggles.
   └─> LexicoIngestionCommand.executeStages(options: LexicoIngestionCommandOptions): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/lexico-ingestion.command.ts:55]
      ↳ Processes one workflow step for root ingestion pipeline execution.
-    └─> DictionaryCommand.ingestAll(startLemma?: string, endLemma?: string): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:378]
+    └─> DictionaryCommand.ingestAll(startLemma?: string, endLemma?: string): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:380]
        ↳ Iterates cached `data/wiktionary/*.json` pages within an optional lemma range and ingests each file into persisted…
-      └─> DictionaryCommand.processFile(file: string, current: number, total: number): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:230]
+      └─> DictionaryCommand.processFile(file: string, current: number, total: number): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:232]
          ↳ Processes one workflow step for dictionary ingestion.
-        └─> DictionaryCommand.ingestLexeme(…): Promise<void> (cycle) [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:412]
+        └─> DictionaryCommand.ingestLexeme(…): Promise<void> (cycle) [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:414]
            ↳ Ingests one lemma by parsing its Wiktionary HTML into lexemes, saving relations, and recursively resolving…
-          └─> DictionaryCommand.processTranslationReferences(saved: Lexeme): Promise<void> (cycle) [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:290]
+          └─> DictionaryCommand.processTranslationReferences(saved: Lexeme): Promise<void> (cycle) [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:292]
              ↳ Processes one workflow step for dictionary ingestion.
-            └─> LexemesService.parseLexemes(wiktionaryPage: WiktionaryPage): Promise<Lexeme[]> [projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:307]
+            └─> LexemesService.parseLexemes(…): Promise<Lexeme[]> [projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:314]
                ↳ Parses one Wiktionary page into lexemes by iterating `p:has(strong.Latn.headword)` sections and enriching each accepted…
               └─> LexemesService.parseLexemeFromElement(…): Promise<Lexeme | null> [projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:146]
                  ↳ Parses and normalizes inputs for lexeme parsing and persistence.
@@ -67,17 +67,17 @@ What this project is judged against, as declared in its own `callidescope.config
 **2. `DictionaryCommand.run`** — depth ≥ 16 · decorated-method
 
 ```text
-🚀 DictionaryCommand.run(_arguments: string[], options: DictionaryCommandOptions): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:482]
+🚀 DictionaryCommand.run(_arguments: string[], options: DictionaryCommandOptions): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:487]
    ↳ Runs full dictionary ingestion for the selected lemma range, then applies manual entries.
-  └─> DictionaryCommand.ingestAll(startLemma?: string, endLemma?: string): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:378]
+  └─> DictionaryCommand.ingestAll(startLemma?: string, endLemma?: string): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:380]
      ↳ Iterates cached `data/wiktionary/*.json` pages within an optional lemma range and ingests each file into persisted…
-    └─> DictionaryCommand.processFile(file: string, current: number, total: number): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:230]
+    └─> DictionaryCommand.processFile(file: string, current: number, total: number): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:232]
        ↳ Processes one workflow step for dictionary ingestion.
-      └─> DictionaryCommand.ingestLexeme(…): Promise<void> (cycle) [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:412]
+      └─> DictionaryCommand.ingestLexeme(…): Promise<void> (cycle) [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:414]
          ↳ Ingests one lemma by parsing its Wiktionary HTML into lexemes, saving relations, and recursively resolving…
-        └─> DictionaryCommand.processTranslationReferences(saved: Lexeme): Promise<void> (cycle) [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:290]
+        └─> DictionaryCommand.processTranslationReferences(saved: Lexeme): Promise<void> (cycle) [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:292]
            ↳ Processes one workflow step for dictionary ingestion.
-          └─> LexemesService.parseLexemes(wiktionaryPage: WiktionaryPage): Promise<Lexeme[]> [projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:307]
+          └─> LexemesService.parseLexemes(…): Promise<Lexeme[]> [projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:314]
              ↳ Parses one Wiktionary page into lexemes by iterating `p:has(strong.Latn.headword)` sections and enriching each accepted…
             └─> LexemesService.parseLexemeFromElement(…): Promise<Lexeme | null> [projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:146]
                ↳ Parses and normalizes inputs for lexeme parsing and persistence.
@@ -108,15 +108,15 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Orchestrates provider execution with optional author/text scoping and progress logging.
   └─> LibraryCommand.processProvider(…): Promise<void> [projects/lexico/lexico-cli/src/modules/library/library.command.ts:178]
      ↳ Processes one workflow step for library provider orchestration.
-    └─> PerseusLibraryService.ingest(options?: { author?: string; text?: string; }): Promise<Author[]> [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:370]
+    └─> PerseusLibraryService.ingest(options?: { author?: string; text?: string; }): Promise<Author[]> [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:377]
        ↳ Fetch authors, works, and output markdown files to the data directory.
-      └─> PerseusLibraryService.processPerseusFile(…): Promise<void> [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:174]
+      └─> PerseusLibraryService.processPerseusFile(…): Promise<void> [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:176]
          ↳ Processes one workflow step for Perseus XML ingestion.
-        └─> PerseusLibraryService.processSourceXmlFile(…): Promise<void> [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:218]
+        └─> PerseusLibraryService.processSourceXmlFile(…): Promise<void> [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:220]
            ↳ Processes one workflow step for Perseus XML ingestion.
-          └─> PerseusLibraryService.writeSourceTextForAuthor(…): Promise<void> [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:310]
+          └─> PerseusLibraryService.writeSourceTextForAuthor(…): Promise<void> [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:317]
              ↳ Persists generated output for Perseus XML ingestion.
-            └─> PerseusLibraryService.writeSourceMarkdownFiles(…): Promise<void> [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:262]
+            └─> PerseusLibraryService.writeSourceMarkdownFiles(…): Promise<void> [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:264]
                ↳ Persists generated output for Perseus XML ingestion.
               └─> PerseusLibraryTextExtractionService.extractTextNodes(…): void (cycle) [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:198]
                  ↳ Builds markdown file payloads from nested Perseus `textpart` elements.
@@ -130,14 +130,64 @@ What this project is judged against, as declared in its own `callidescope.config
                         └─> PerseusLibraryTextExtractionService.collectParagraphsFromElements(elements: cheerio.Cheerio<AnyNode>, $: cheerio.CheerioAPI): string[] [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:18]
                            ↳ Collects normalized paragraph text from Perseus XML elements.
                           └─> PerseusLibraryTextExtractionService.each(…)(_index: number, paragraphElement: AnyNode): void [projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:24]
-                            └─> formatLineNumber(line: string): string [projects/lexico/lexico-cli/src/modules/library/library.utilities.ts:18]
+                            └─> formatLineNumber(line: string): string [projects/lexico/lexico-cli/src/modules/library/library.utilities.ts:30]
                                ↳ Format line numbers consistently.
 ```
 
 <details>
-<summary>23 more call stacks</summary>
+<summary>24 more call stacks</summary>
 
-**4. `LatinLibraryCommand.run`** — depth ≥ 10 · decorated-method
+**4. `LiteratureCommand.run`** — depth ≥ 11 · decorated-method
+
+```text
+🚀 LiteratureCommand.run(_arguments: string[], options: LiteratureCommandOptions): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:295]
+   ↳ Runs literature ingestion for the selected provider/author/text scope, or only relinks ingested words under `--relink`.
+  └─> LiteratureCommand.ingest(options: LiteratureCommandOptions): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:137]
+     ↳ Ingests the texts selected by the provider, author and text options.
+    └─> LiteratureCommand.ingestAndDateAuthors(texts: LibraryEntry[]): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:182]
+       ↳ Ingests the selected texts, then dates their authors.
+      └─> LiteratureAuthorEraService.dateAuthors(): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/author-era/literature-author-era.service.ts:137]
+         ↳ Dates each author that has no years, then derives every dated author's era.
+        └─> LiteratureAuthorEraService.resolveYears(author: Author): Promise<Partial<AuthorYears>> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/author-era/literature-author-era.service.ts:121]
+           ↳ Keeps the years the source gave, else Wikidata's, else the committed table's.
+          └─> LiteratureAuthorEraService.lookupAuthor(author: Author): Promise<AuthorYears | undefined> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/author-era/literature-author-era.service.ts:80]
+             ↳ Looks the author up on Wikidata by PHI number; a failure is logged and skipped.
+            └─> LiteratureAuthorEraService.queryWikidata(phiNumber: string): Promise<AuthorYears | undefined> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/author-era/literature-author-era.service.ts:101]
+               ↳ Asks Wikidata for the years of the author with this PHI number; nothing if it has none.
+              └─> pickWikidataYears(…): AuthorYears | undefined [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.utilities.ts:107]
+                 ↳ Takes an author's earliest Wikidata birth and death, else the earliest floruit if they are missing or contradict; a…
+                └─> earliestYear(…): number | undefined [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.utilities.ts:141]
+                   ↳ The earliest usable year among a field's values in every row.
+                  └─> map(…)(…): number | undefined [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.utilities.ts:146]
+                    └─> parseWikidataYear(value: string | undefined, precision: string | undefined): number | undefined [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.utilities.ts:154]
+                       ↳ Reads a Wikidata date as a year, negative for BCE; coarser dates name none, and 31 December counts toward the next year.
+```
+
+**5. `LiteratureService.ingestText`** — depth 11 · orphan-root
+
+```text
+🚀 LiteratureService.ingestText(ingestArguments: IngestTextArguments): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:307]
+  └─> LiteratureService.ingestText(args: IngestTextArguments): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:267]
+     ↳ Ingests text in the literature ingestion pipeline.
+    └─> LiteratureService.ingestLines(text: Text, ast: Root): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:236]
+       ↳ Ingests lines in the literature ingestion pipeline.
+      └─> LiteratureService.extractTokensFromLine(…): _QueryDeepPartialEntity<Token>[] [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:158]
+         ↳ Extracts tokens from line from literature ingestion input.
+        └─> LiteratureService.map(…)(…): { author: { id: string; }; data: string; index: number; isPunctuation: boolean; line: { id: string; }; text: { id: string; }; word: { id: string; } | null; } [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:164]
+          └─> LiteratureWordLinkingService.resolve(token: string, words: ReadonlyMap<string, string>): null | string [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:205]
+             ↳ Resolves a literature word to a dictionary word id, or null when nothing in the dictionary is a defensible spelling of…
+            └─> LiteratureWordLinkingService.resolveWithoutEnclitic(folded: string, index: WordIndex): null | string [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:152]
+               ↳ Looks a word up again with its -que, -ve or -ne taken off.
+              └─> LiteratureWordLinkingService.resolveFolded(normalized: string, folded: string, index: WordIndex): null | string [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:143]
+                 ↳ Looks a normalized word up by its folded spelling.
+                └─> LiteratureWordLinkingService.pickClosest(candidates: [string, string][] | undefined, target: string): null | string [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:122]
+                   ↳ Chooses the candidate spelled closest to the target, the alphabetically first among equals.
+                  └─> LiteratureWordLinkingService.toSorted(…)(first: [string, string], second: [string, string]): number [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:127]
+                    └─> LiteratureWordLinkingService.distance(spelling: string, target: string): number [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:71]
+                       ↳ How far a spelling is from the target: length difference first, then differing letters.
+```
+
+**6. `LatinLibraryCommand.run`** — depth ≥ 10 · decorated-method
 
 ```text
 🚀 LatinLibraryCommand.run(): Promise<void> [projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.command.ts:381]
@@ -158,20 +208,20 @@ What this project is judged against, as declared in its own `callidescope.config
                   └─> LatinLibraryCommand.some(…)(f: string): boolean [projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.command.ts:200]
 ```
 
-**5. `WiktionaryCommand.run`** — depth ≥ 9 · decorated-method
+**7. `WiktionaryCommand.run`** — depth ≥ 9 · decorated-method
 
 ```text
-🚀 WiktionaryCommand.run(): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:315]
+🚀 WiktionaryCommand.run(_arguments?: string[], options?: WiktionaryCommandOptions): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:363]
    ↳ Runs the Wiktionary ingestion pipeline.
-  └─> WiktionaryCommand.ingestWiktionary(): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:300]
+  └─> WiktionaryCommand.ingestWiktionary(startLemma?: string, endLemma?: string): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:321]
      ↳ Scrapes every configured Latin category from Wiktionary, following pagination and storing each article's HTML as JSON…
-    └─> WiktionaryCommand.ingestCategory(category?: Category, startPath?: string): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:150]
+    └─> WiktionaryCommand.ingestCategory(category?: Category, startPath?: string, endLemma?: string): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:150]
        ↳ Ingests category in the Wiktionary ingestion pipeline.
-      └─> WiktionaryCommand.processWiktionaryCategoryLink(a: Element, $: cheerio.CheerioAPI, category: string): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:246]
+      └─> WiktionaryCommand.processWiktionaryCategoryLink(a: Element, $: cheerio.CheerioAPI, category: string): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:267]
          ↳ Processes wiktionary category link during Wiktionary ingestion.
-        └─> WiktionaryCommand.ingestWord(word: string, urlPath: string, category: string): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:187]
+        └─> WiktionaryCommand.ingestWord(word: string, urlPath: string, category: string): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:195]
            ↳ Ingests word in the Wiktionary ingestion pipeline.
-          └─> WiktionaryCommand.saveWiktionaryEntry(…): void [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:281]
+          └─> WiktionaryCommand.saveWiktionaryEntry(…): void [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:302]
              ↳ Save wiktionary entry for Wiktionary ingestion.
             └─> WiktionaryCommand.getEntryFilePath(word: string): string [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:123]
                ↳ Resolves the cached JSON path for a word so a resumed crawl can skip it.
@@ -180,55 +230,19 @@ What this project is judged against, as declared in its own `callidescope.config
                 └─> WiktionaryCommand.replaceAll(…)(character: string): string [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:65]
 ```
 
-**6. `LiteratureService.ingestText`** — depth 8 · orphan-root
-
-```text
-🚀 LiteratureService.ingestText(ingestArguments: IngestTextArguments): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:313]
-  └─> LiteratureService.ingestText(args: IngestTextArguments): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:270]
-     ↳ Ingests text in the literature ingestion pipeline.
-    └─> LiteratureService.ingestLines(text: Text, ast: Root): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:241]
-       ↳ Ingests lines in the literature ingestion pipeline.
-      └─> LiteratureService.map(…)(paragraph: Paragraph, index: number): _QueryDeepPartialEntity<Line> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:254]
-        └─> LiteratureService.buildLineEntityFromParagraph(paragraph: Paragraph, index: number, text: Text): QueryDeepPartialEntity<Line> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:91]
-           ↳ Builds line entity from paragraph for literature ingestion.
-          └─> LiteratureService.parseLabelFromStrongNode(strongNode: Strong, lineNodes: PhrasingContent[]): ParsedLabelResult [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:355]
-             ↳ Parses label from strong node during literature ingestion.
-            └─> LiteratureService.parseStandardLabel(labelMatch: RegExpExecArray, lineNodes: PhrasingContent[]): ParsedLabelResult [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:391]
-               ↳ Parses standard label during literature ingestion.
-              └─> NumeralsService.toDecimal(roman: string): number [projects/lexico/lexico-cli/src/modules/numerals/numerals.service.ts:25]
-                 ↳ Parses a Roman numeral string into its decimal integer value.
-```
-
-**7. `LiteratureCommand.run`** — depth ≥ 6 · decorated-method
-
-```text
-🚀 LiteratureCommand.run(_arguments: string[], options: LiteratureCommandOptions): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:217]
-   ↳ Runs literature ingestion for the selected provider/author/text scope.
-  └─> LiteratureService.ingestAllAuthors(textsToIngest: LibraryEntry[]): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:489]
-     ↳ Ingests all selected texts grouped by author.
-    └─> LiteratureService.ingestAuthorGroup(authorSlug: string, texts: LibraryEntry[]): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:211]
-       ↳ Ingests author group in the literature ingestion pipeline.
-      └─> LiteratureService.ingestTextChunks(…): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:298]
-         ↳ Ingests text chunks in the literature ingestion pipeline.
-        └─> LiteratureTextIngestionService.ingestTextWithLogging(…): Promise<void> [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-text-ingestion.service.ts:57]
-           ↳ Runs ingestion for one text entry with standardized start, error, and completion logs.
-          └─> LiteratureTextIngestionService.resolveParentText(…): Text | undefined [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-text-ingestion.service.ts:40]
-             ↳ Resolves the parent text for the current entry path, if present.
-```
-
 **8. `PartOfSpeechService.generic`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 PartOfSpeechService.generic(): unknown [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech.service.ts:445]
-  └─> PartOfSpeechFormsService.parseGenericForms(args: { $: cheerio.CheerioAPI; elt: AnyNode; lexeme: Lexeme; }): unknown [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:358]
+  └─> PartOfSpeechFormsService.parseGenericForms(args: { $: cheerio.CheerioAPI; elt: AnyNode; lexeme: Lexeme; }): unknown [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:365]
      ↳ Parses non-verb inflection table forms into nested identifiers.
     └─> PartOfSpeechFormsService.findGenericIdentifiers(…): string[] [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:58]
        ↳ Finds generic identifiers for part-of-speech parsing workflows.
       └─> PartOfSpeechFormsService.collectTableIdentifiers(index: number, index_: number, table_: string[][]): Set<string> [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:35]
          ↳ Collects table identifiers required by part-of-speech parsing.
-        └─> PartOfSpeechFormsService.scanTableAxis(…): { finalIndex: number; identifiers: Set<string>; } [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:299]
+        └─> PartOfSpeechFormsService.scanTableAxis(…): { finalIndex: number; identifiers: Set<string>; } [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:306]
            ↳ Scans table axis for part-of-speech parsing context.
-          └─> PartOfSpeechFormsService.isGenericFormCell(cell: string): boolean [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:127]
+          └─> PartOfSpeechFormsService.isGenericFormCell(cell: string): boolean [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:131]
              ↳ Checks whether generic form cell in part-of-speech parsing logic.
 ```
 
@@ -236,15 +250,15 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 PartOfSpeechService.verb(): unknown [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech.service.ts:447]
-  └─> PartOfSpeechFormsService.parseVerbForms(args: { $: cheerio.CheerioAPI; elt: AnyNode; }): unknown [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:404]
+  └─> PartOfSpeechFormsService.parseVerbForms(args: { $: cheerio.CheerioAPI; elt: AnyNode; }): unknown [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:411]
      ↳ Parses verb inflection table forms into nested identifiers.
-    └─> PartOfSpeechFormsService.processVerbFormRow(…): void [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:225]
+    └─> PartOfSpeechFormsService.processVerbFormRow(…): void [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:232]
        ↳ Processes verb form row during part-of-speech parsing.
-      └─> PartOfSpeechFormsService.findVerbIdentifiers(index: number, index_: number, table_: string[][]): string[] [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:83]
+      └─> PartOfSpeechFormsService.findVerbIdentifiers(index: number, index_: number, table_: string[][]): string[] [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:87]
          ↳ Finds verb identifiers for part-of-speech parsing workflows.
-        └─> PartOfSpeechFormsService.scanVerbHeader(…): { finalIndex: number; identifiers: Set<string>; } [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:317]
+        └─> PartOfSpeechFormsService.scanVerbHeader(…): { finalIndex: number; identifiers: Set<string>; } [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:324]
            ↳ Scans verb header for part-of-speech parsing context.
-          └─> PartOfSpeechFormsService.isVerbFormCell(cell: string): boolean [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:146]
+          └─> PartOfSpeechFormsService.isVerbFormCell(cell: string): boolean [projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:150]
              ↳ Checks whether verb form cell in part-of-speech parsing logic.
 ```
 
@@ -419,81 +433,95 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Ingests conjunction inflection in the part-of-speech parsing pipeline.
 ```
 
+**27. `LiteratureWordNormalizationService.escapeCapitals`** — depth 2 · orphan-root
+
+```text
+🚀 LiteratureWordNormalizationService.escapeCapitals(word: string): string [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-word-normalization.service.ts:28]
+   ↳ Escapes capitals as an underscore and the lowercase letter, matching how the dictionary stores words whose case is…
+  └─> LiteratureWordNormalizationService.replaceAll(…)(character: string): string [projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-word-normalization.service.ts:31]
+```
+
 </details>
 
 ### Breadth
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `LatinLibraryService.ingest` | 8 | `LatinLibraryService.readSourceCacheFile`, `LatinLibraryService.buildRootAuthors`, `LatinLibraryService.expandCategoryAuthors`, `LatinLibraryService.sort(…)`, `LatinLibraryService.filter(…)`, `LatinLibraryService.processAuthorPage`, `LatinLibraryService.writeAuthorTexts`, `LatinLibraryService.forEach(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:407` |
+| `LatinLibraryService.ingest` | 8 | `LatinLibraryService.readSourceCacheFile`, `LatinLibraryService.buildRootAuthors`, `LatinLibraryService.expandCategoryAuthors`, `LatinLibraryService.sort(…)`, `LatinLibraryService.filter(…)`, `LatinLibraryService.processAuthorPage`, `LatinLibraryService.writeAuthorTexts`, `LatinLibraryService.forEach(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:423` |
 | `PronunciationEcclesiasticalService.processEcclesiasticalCharacter` | 8 | `PronunciationEcclesiasticalService.classifyEcclesiasticalC`, `PronunciationEcclesiasticalService.classifyEcclesiasticalG`, `PronunciationEcclesiasticalService.classifyEcclesiasticalH`, `PronunciationEcclesiasticalService.classifyEcclesiasticalI`, `PronunciationEcclesiasticalService.classifyEcclesiasticalS`, `PronunciationEcclesiasticalService.classifyEcclesiasticalT`, `PronunciationEcclesiasticalService.classifyEcclesiasticalX`, `PronunciationEcclesiasticalService.lookupMultiCharacterPhoneme` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-ecclesiastical.service.ts:306` |
-| `ManualService.ingestManual` | 7 | `ManualService.deleteManual`, `ManualService.createManual`, `buildHicTemplate`, `buildIlleTemplate`, `buildOmnisTemplate`, `ManualService.ingestPraenomenAbbreviations`, `ManualService.ingestRomanNumerals` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:189` |
+| `ManualService.ingestManual` | 7 | `ManualService.deleteManual`, `ManualService.createManual`, `buildHicTemplate`, `buildIlleTemplate`, `buildOmnisTemplate`, `ManualService.ingestPraenomenAbbreviations`, `ManualService.ingestRomanNumerals` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:208` |
 
 <details>
-<summary>278 more callables</summary>
+<summary>316 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `LexemesService.enrichLexeme` | 7 | `PrincipalPartsService.parsePrincipalParts`, `PartOfSpeechService.ingestInflection`, `TranslationsService.parseTranslations`, `EtymologyService.parse`, `PronunciationService.parse`, `PartOfSpeechService.parseForms`, `FormsBuilderService.buildFormsForPartOfSpeech` | `projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:73` |
-| `LiteratureCommand.run` | 7 | `LiteratureService.scanLibrary`, `LiteratureCommand.resolveFilter`, `LiteratureCommand.getProviderChoices`, `LiteratureCommand.getAuthorChoices`, `LiteratureCommand.getTextChoices`, `LiteratureCommand.selectTextsToIngest`, `LiteratureService.ingestAllAuthors` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:217` |
+| `LiteratureService.ingestLines` | 7 | `LiteratureService.getWordsCache`, `LiteratureService.filter(…)`, `LiteratureService.map(…)`, `LiteratureService.upsertAndFetchLines`, `LiteratureService.extractTokensFromLine`, `LiteratureService.upsertTokens`, `countTokens` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:236` |
+| `LiteratureCommand.ingest` | 7 | `LiteratureService.scanLibrary`, `LiteratureCommand.resolveFilter`, `LiteratureCommand.getProviderChoices`, `LiteratureCommand.getAuthorChoices`, `LiteratureCommand.getTextChoices`, `LiteratureCommand.selectTextsToIngest`, `LiteratureCommand.ingestAndDateAuthors` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:137` |
 | `LibraryCommand.parseIngestOptions` | 6 | `LibraryCommand.getProviderChoices`, `getOptionText`, `requireChoice`, `selectChoice`, `LibraryCommand.getAuthorChoices`, `LibraryCommand.getTextChoices` | `projects/lexico/lexico-cli/src/modules/library/library.command.ts:140` |
-| `LatinLibraryService.processTextLink` | 6 | `LatinLibraryBuilderService.isSkippedHref`, `LatinLibraryBuilderService.isTextFileHref`, `LatinLibraryBuilderService.isExternalOrSelfLink`, `LatinLibraryBuilderService.findRawBookHeading`, `LatinLibraryBuilderService.buildTextEntityForLink`, `LatinLibraryService.addTextToBook` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:211` |
-| `LatinLibraryService.writeWorkText` | 6 | `LatinLibraryService.getMetadataString`, `LatinLibraryService.readSourceCacheFile`, `LatinLibraryBuilderService.parseWorkParagraphs`, `hasValidTextContent`, `LatinLibraryBuilderService.buildWorkMarkdownContent`, `LatinLibraryService.saveWorkTextMarkdown` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:368` |
+| `LatinLibraryService.processTextLink` | 6 | `LatinLibraryBuilderService.isSkippedHref`, `LatinLibraryBuilderService.isTextFileHref`, `LatinLibraryBuilderService.isExternalOrSelfLink`, `LatinLibraryBuilderService.findRawBookHeading`, `LatinLibraryBuilderService.buildTextEntityForLink`, `LatinLibraryService.addTextToBook` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:221` |
+| `LatinLibraryService.writeWorkText` | 6 | `LatinLibraryService.getMetadataString`, `LatinLibraryService.readSourceCacheFile`, `LatinLibraryBuilderService.parseWorkParagraphs`, `hasValidTextContent`, `LatinLibraryBuilderService.buildWorkMarkdownContent`, `LatinLibraryService.saveWorkTextMarkdown` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:384` |
 | `FormsService.ingestLexemeForms` | 6 | `FormsService.findExistingFormsByLexemeId`, `FormsService.preserveMatchingExistingFormIdentity`, `FormsService.map(…)`, `FormsService.saveFormsForLexeme`, `FormsService.buildFormsByNormalizedWordMap`, `WordsService.upsertWordsAndJunctions` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/forms.service.ts:120` |
 | `PronunciationClassicalService.processClassicalCharacter` | 6 | `PronunciationClassicalService.classifyClassicalH`, `PronunciationClassicalService.classifyClassicalI`, `PronunciationClassicalService.classifyClassicalJ`, `PronunciationClassicalService.classifyClassicalN`, `PronunciationClassicalService.lookupClassicalDevocalizeCharacter`, `PronunciationClassicalService.lookupMultiCharacterPhoneme` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-classical.service.ts:140` |
-| `LexemesService.saveLexemeRelations` | 6 | `LexemesService.saveInflection`, `PrincipalPartsService.ingestLexemePrincipalParts`, `PronunciationService.ingestLexemePronunciations`, `LexemesService.saveTranslations`, `FormsService.ingestLexemeForms`, `WordsService.ingestLexemeWords` | `projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:218` |
-| `LiteratureService.ingestLines` | 6 | `LiteratureService.getWordsCache`, `LiteratureService.filter(…)`, `LiteratureService.map(…)`, `LiteratureService.upsertAndFetchLines`, `LiteratureService.extractTokensFromLine`, `LiteratureService.upsertTokens` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:241` |
+| `LexemesService.saveLexemeRelations` | 6 | `LexemesService.saveInflection`, `PrincipalPartsService.ingestLexemePrincipalParts`, `PronunciationService.ingestLexemePronunciations`, `LexemesService.saveTranslations`, `FormsService.ingestLexemeForms`, `WordsService.ingestLexemeWords` | `projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:225` |
+| `LiteratureWordLinkingService.resolve` | 6 | `LiteratureWordNormalizationService.normalize`, `LiteratureWordLinkingService.getIndex`, `LiteratureWordNormalizationService.fold`, `LiteratureWordLinkingService.resolveFolded`, `LiteratureWordLinkingService.resolveWithoutEnclitic`, `LiteratureWordLinkingService.resolveDiphthongs` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:205` |
 | `WordsService.ingestLexemeWords` | 5 | `WordsService.getLexemeWords`, `WordsService.filter(…)`, `WordsService.map(…)`, `WordsService.map(…)`, `WordsService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/words/words.service.ts:119` |
 | `WordsService.upsertWordsAndJunctions` | 5 | `WordsService.map(…)`, `WordsService.map(…)`, `WordsService.map(…)`, `WordsService.insertWordFormChunks`, `WordsService.buildWordFormValues` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/words/words.service.ts:166` |
 | `LibraryCommand.getTextChoices` | 5 | `LibraryCommand.scanLibrary`, `LibraryCommand.filter(…)`, `LibraryCommand.filter(…)`, `LibraryCommand.map(…)`, `LibraryCommand.map(…)` | `projects/lexico/lexico-cli/src/modules/library/library.command.ts:107` |
-| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.processSourceXmlFile` | 5 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.parseSourceXmlFile`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.getOrCreateAuthor`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.writeSourceTextForAuthor`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.anonymous`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.logSourceProgress` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:238` |
-| `PerseusLibraryService.processSourceXmlFile` | 5 | `PerseusLibraryService.loadSourceXmlFile`, `PerseusLibraryService.isFilteredOut`, `PerseusLibraryService.extractPerseusMetadata`, `PerseusLibraryService.getOrCreatePerseusAuthor`, `PerseusLibraryService.writeSourceTextForAuthor` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:218` |
+| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.processSourceXmlFile` | 5 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.parseSourceXmlFile`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.getOrCreateAuthor`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.writeSourceTextForAuthor`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.anonymous`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.logSourceProgress` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:249` |
+| `PerseusLibraryService.processSourceXmlFile` | 5 | `PerseusLibraryService.loadSourceXmlFile`, `PerseusLibraryService.isFilteredOut`, `PerseusLibraryService.extractPerseusMetadata`, `PerseusLibraryService.getOrCreatePerseusAuthor`, `PerseusLibraryService.writeSourceTextForAuthor` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:220` |
 | `LatinLibraryCommand.run` | 5 | `LatinLibraryCommand.fetchAndCachePage`, `LatinLibraryCommand.getAuthorUrls`, `LatinLibraryCommand.getFinalAuthorUrls`, `LatinLibraryCommand.enqueueAuthorUrls`, `LatinLibraryCommand.from(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.command.ts:381` |
+| `FormsBuilderVerbService.buildInfinitiveFormsByTense` | 5 | `FormsBuilderGuardsService.isFormNonFiniteTense`, `FormsBuilderGuardsService.isRecord`, `FormsBuilderGuardsService.isFormVoice`, `FormsBuilderGuardsService.isStringArray`, `FormsTransientWordsService.setTransientWords` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-verb.service.ts:148` |
 | `FormsBuilderService.buildVerbFormsFromRaw` | 5 | `FormsBuilderGuardsService.isRecord`, `FormsBuilderGuardsService.isFormMood`, `FormsBuilderService.buildFiniteVoiceForms`, `FormsBuilderService.buildVerbNonFiniteForms`, `FormsBuilderService.buildVerbNounForms` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:378` |
-| `DictionaryCommand.processTranslationReferences` | 5 | `TranslationsService.extractTranslationReferences`, `LexemesService.existsByLemma`, `DictionaryCommand.ingestLexeme`, `TranslationsService.findTranslationsWithReferences`, `DictionaryCommand.ingestTranslationReference` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:290` |
-| `DictionaryCommand.resolveEndLemma` | 5 | `DictionaryCommand.filter(…)`, `DictionaryCommand.getLemmaChoices`, `getOptionText`, `requireChoice`, `selectChoice` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:326` |
-| `LiteratureCommand.getTextChoices` | 5 | `LiteratureService.scanLibrary`, `LiteratureCommand.filter(…)`, `LiteratureCommand.filter(…)`, `LiteratureCommand.map(…)`, `LiteratureCommand.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:109` |
+| `PartOfSpeechFormsService.findGenericIdentifiers` | 5 | `PartOfSpeechFormsService.collectTableIdentifiers`, `PartOfSpeechFormsService.some(…)`, `PartOfSpeechFormsService.find(…)`, `PartOfSpeechFormsService.find(…)`, `PartOfSpeechFormsService.find(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:58` |
+| `DictionaryCommand.processTranslationReferences` | 5 | `TranslationsService.extractTranslationReferences`, `LexemesService.existsByLemma`, `DictionaryCommand.ingestLexeme`, `TranslationsService.findTranslationsWithReferences`, `DictionaryCommand.ingestTranslationReference` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:292` |
+| `DictionaryCommand.resolveEndLemma` | 5 | `DictionaryCommand.filter(…)`, `DictionaryCommand.getLemmaChoices`, `getOptionText`, `requireChoice`, `selectChoice` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:328` |
+| `DictionaryCommand.ingestLexeme` | 5 | `DictionaryCommand.getPageForLexeme`, `LexemesService.parseLexemes`, `DictionaryCommand.getDisambiguatorOffset`, `LexemesService.saveParsedLexeme`, `DictionaryCommand.processTranslationReferences` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:414` |
+| `LiteratureService.ingestText` | 5 | `LiteratureService.parseFrontmatter`, `LiteratureService.isRecord`, `mergeAuthor`, `LiteratureService.saveTextToDatabase`, `LiteratureService.ingestLines` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:267` |
+| `LiteratureCommand.getTextChoices` | 5 | `LiteratureService.scanLibrary`, `LiteratureCommand.filter(…)`, `LiteratureCommand.filter(…)`, `LiteratureCommand.map(…)`, `LiteratureCommand.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:113` |
 | `LexicoIngestionCommand.executeStages` | 5 | `WiktionaryCommand.run`, `DictionaryCommand.ingestAll`, `LexicoIngestionCommand.runLibrarySourcesStage`, `LibraryCommand.run`, `LiteratureCommand.run` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/lexico-ingestion.command.ts:55` |
 | `LibraryCommand.getAuthorChoices` | 4 | `LibraryCommand.scanLibrary`, `LibraryCommand.filter(…)`, `LibraryCommand.map(…)`, `LibraryCommand.map(…)` | `projects/lexico/lexico-cli/src/modules/library/library.command.ts:85` |
 | `LibraryCommand.processProvider` | 4 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.ingest`, `EpigraphikDatenbankClaussSlabyLibraryService.ingest`, `LatinLibraryService.ingest`, `PerseusLibraryService.ingest` | `projects/lexico/lexico-cli/src/modules/library/library.command.ts:178` |
-| `EpigraphikDatenbankClaussSlabyLibraryService.ingest` | 4 | `EpigraphikDatenbankClaussSlabyLibraryService.createSourceAuthor`, `EpigraphikDatenbankClaussSlabyLibraryService.readSourceChunkFiles`, `EpigraphikDatenbankClaussSlabyLibraryService.processSourceChunkStage`, `EpigraphikDatenbankClaussSlabyLibraryService.saveEdcsProvinceStage` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:294` |
-| `LatinLibraryService.processAuthorPage` | 4 | `LatinLibraryService.getMetadataString`, `LatinLibraryService.readSourceCacheFile`, `LatinLibraryBuilderService.extractAuthorPageMetadata`, `LatinLibraryService.collectAuthorTexts` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:180` |
+| `EpigraphikDatenbankClaussSlabyLibraryService.ingest` | 4 | `EpigraphikDatenbankClaussSlabyLibraryService.readSourceChunkFiles`, `EpigraphikDatenbankClaussSlabyLibraryService.createSourceAuthor`, `EpigraphikDatenbankClaussSlabyLibraryService.processSourceChunkStage`, `EpigraphikDatenbankClaussSlabyLibraryService.reportAttributeCoverage` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:245` |
+| `LatinLibraryService.processAuthorPage` | 4 | `LatinLibraryService.getMetadataString`, `LatinLibraryService.readSourceCacheFile`, `LatinLibraryBuilderService.extractAuthorPageMetadata`, `LatinLibraryService.collectAuthorTexts` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:184` |
+| `PerseusLibraryService.writeSourceMarkdownFiles` | 4 | `splitTextAttributes`, `PerseusLibraryTextExtractionService.extractTextNodes`, `PerseusLibraryService.writeTextFiles`, `PerseusLibraryService.anonymous` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:264` |
 | `CorpusScriptorumEcclesiasticorumLatinorumCommand.run` | 4 | `CorpusScriptorumEcclesiasticorumLatinorumCommand.fetchTree`, `CorpusScriptorumEcclesiasticorumLatinorumCommand.map(…)`, `CorpusScriptorumEcclesiasticorumLatinorumCommand.filter(…)`, `CorpusScriptorumEcclesiasticorumLatinorumCommand.downloadSourceXmlFileIfMissing` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.command.ts:127` |
 | `LatinLibraryCommand.processQueueUrl` | 4 | `LatinLibraryCommand.fetchAndCachePage`, `LatinLibraryCommand.isParsableHtmlExtension`, `LatinLibraryCommand.getBaseUrl`, `LatinLibraryCommand.parseHtmlForLinks` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.command.ts:345` |
-| `ManualService.ingestRomanNumerals` | 4 | `NumeralsService.toRoman`, `buildRomanNumeralTemplate`, `Translation.constructor`, `ManualService.createManual` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:117` |
+| `ManualService.ingestRomanNumerals` | 4 | `NumeralsService.toRoman`, `buildRomanNumeralTemplate`, `Translation.constructor`, `ManualService.createManual` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:118` |
 | `FormsBuilderService.buildAdjectivalNumberForms` | 4 | `FormsBuilderGuardsService.isFormCase`, `FormsBuilderGuardsService.isFormNumber`, `FormsBuilderGuardsService.isStringArray`, `FormsBuilderService.createAdjectivalForm` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:110` |
 | `FormsBuilderService.buildNominalNumberForms` | 4 | `FormsBuilderGuardsService.isFormCase`, `FormsBuilderGuardsService.isFormNumber`, `FormsBuilderGuardsService.isStringArray`, `FormsTransientWordsService.setTransientWords` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:314` |
-| `FormsBuilderService.buildFormsForPartOfSpeech` | 4 | `FormsBuilderService.buildAdjectivalFormsFromRaw`, `FormsBuilderService.buildAdverbFormsFromRaw`, `FormsBuilderService.buildNominalFormsFromRaw`, `FormsBuilderService.buildVerbFormsFromRaw` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:464` |
-| `PartOfSpeechFormsService.findGenericIdentifiers` | 4 | `PartOfSpeechFormsService.collectTableIdentifiers`, `PartOfSpeechFormsService.find(…)`, `PartOfSpeechFormsService.find(…)`, `PartOfSpeechFormsService.find(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:58` |
-| `PartOfSpeechFormsService.findVerbIdentifiers` | 4 | `PartOfSpeechFormsService.scanVerbHeader(…)`, `PartOfSpeechFormsService.scanVerbHeader`, `PartOfSpeechFormsService.scanVerbHeader(…)`, `PartOfSpeechFormsService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:83` |
-| `PartOfSpeechFormsService.parseGenericForms` | 4 | `PartOfSpeechFormsService.parseFormTable`, `PartOfSpeechFormsService.map(…)`, `PartOfSpeechFormsService.findGenericIdentifiers`, `PartOfSpeechFormsService.sortIdentifiers` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:358` |
+| `FormsBuilderService.buildVerbNonFiniteForms` | 4 | `FormsBuilderGuardsService.isRecord`, `FormsBuilderService.buildInfinitiveForms`, `FormsBuilderService.buildParticipleFormsFromRaw`, `FormsBuilderVerbService.buildInfinitiveFormsByTense` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:403` |
+| `FormsBuilderService.buildFormsForPartOfSpeech` | 4 | `FormsBuilderService.buildAdjectivalFormsFromRaw`, `FormsBuilderService.buildAdverbFormsFromRaw`, `FormsBuilderService.buildNominalFormsFromRaw`, `FormsBuilderService.buildVerbFormsFromRaw` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:471` |
+| `PartOfSpeechFormsService.findVerbIdentifiers` | 4 | `PartOfSpeechFormsService.scanVerbHeader(…)`, `PartOfSpeechFormsService.scanVerbHeader`, `PartOfSpeechFormsService.scanVerbHeader(…)`, `PartOfSpeechFormsService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:87` |
+| `PartOfSpeechFormsService.parseGenericForms` | 4 | `PartOfSpeechFormsService.parseFormTable`, `PartOfSpeechFormsService.map(…)`, `PartOfSpeechFormsService.findGenericIdentifiers`, `PartOfSpeechFormsService.sortIdentifiers` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:365` |
 | `PronunciationService.parse` | 4 | `PronunciationService.buildDefaultPronunciation`, `PronunciationService.getClassicalPhonemes`, `PronunciationService.getEcclesiasticalPronunciations`, `PronunciationClassifierService.applyWiktionaryPronunciations` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/pronunciation/pronunciation.service.ts:179` |
 | `TranslationsService.parseTranslations` | 4 | `TranslationsService.capitalizeFirstLetter`, `TranslationsService.map(…)`, `Translation.constructor`, `TranslationsService.filter(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/translations/translations.service.ts:96` |
 | `LexemesService.parseLexemeFromElement` | 4 | `PartOfSpeechService.getPartOfSpeech`, `PartOfSpeechService.getFirstPrincipalPartName`, `LexemesService.buildLexeme`, `LexemesService.enrichLexeme` | `projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:146` |
-| `DictionaryCommand.processTranslationMatch` | 4 | `LexemesService.findLexemesByLemmaWithTranslations`, `DictionaryCommand.normalize`, `DictionaryCommand.find(…)`, `DictionaryCommand.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:255` |
-| `DictionaryCommand.resolveStartLemma` | 4 | `DictionaryCommand.getLemmaChoices`, `getOptionText`, `requireChoice`, `selectChoice` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:353` |
-| `DictionaryCommand.ingestLexeme` | 4 | `DictionaryCommand.getPageForLexeme`, `LexemesService.parseLexemes`, `LexemesService.saveParsedLexeme`, `DictionaryCommand.processTranslationReferences` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:412` |
-| `DictionaryCommand.run` | 4 | `DictionaryCommand.resolveStartLemma`, `DictionaryCommand.resolveEndLemma`, `DictionaryCommand.ingestAll`, `ManualService.ingestManual` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:482` |
-| `LiteratureService.ingestText` | 4 | `LiteratureService.parseFrontmatter`, `LiteratureService.getMetadataRecord`, `LiteratureService.saveTextToDatabase`, `LiteratureService.ingestLines` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:270` |
-| `LiteratureCommand.getAuthorChoices` | 4 | `LiteratureService.scanLibrary`, `LiteratureCommand.filter(…)`, `LiteratureCommand.map(…)`, `LiteratureCommand.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:82` |
-| `LiteratureCommand.selectTextsToIngest` | 4 | `LiteratureCommand.filter(…)`, `LiteratureCommand.filter(…)`, `LiteratureCommand.filter(…)`, `LiteratureCommand.deduplicateByProvider` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:154` |
+| `DictionaryCommand.processTranslationMatch` | 4 | `LexemesService.findLexemesByLemmaWithTranslations`, `DictionaryCommand.normalize`, `DictionaryCommand.find(…)`, `DictionaryCommand.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:257` |
+| `DictionaryCommand.resolveStartLemma` | 4 | `DictionaryCommand.getLemmaChoices`, `getOptionText`, `requireChoice`, `selectChoice` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:355` |
+| `DictionaryCommand.run` | 4 | `DictionaryCommand.resolveStartLemma`, `DictionaryCommand.resolveEndLemma`, `DictionaryCommand.ingestAll`, `ManualService.ingestManual` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:487` |
+| `LiteratureWordLinkingService.relinkTokens` | 4 | `LiteratureWordLinkingService.loadWords`, `LiteratureWordLinkingService.linkChunk`, `LiteratureWordLinkingService.map(…)`, `LiteratureWordLinkingService.countRecognisedWords` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:172` |
+| `LiteratureCommand.getAuthorChoices` | 4 | `LiteratureService.scanLibrary`, `LiteratureCommand.filter(…)`, `LiteratureCommand.map(…)`, `LiteratureCommand.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:86` |
+| `LiteratureCommand.selectTextsToIngest` | 4 | `LiteratureCommand.filter(…)`, `LiteratureCommand.filter(…)`, `LiteratureCommand.filter(…)`, `LiteratureCommand.deduplicateByProvider` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:219` |
+| `WiktionaryCommand.ingestCategory` | 4 | `WiktionaryCommand.fetchCategoryPage`, `WiktionaryCommand.isPastEnd`, `WiktionaryCommand.processWiktionaryCategoryLink`, `WiktionaryCommand.handleCategoryError` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:150` |
 | `LexicoIngestionCommand.runLibrarySourcesStage` | 4 | `PerseusCommand.run`, `LatinLibraryCommand.run`, `CorpusScriptorumEcclesiasticorumLatinorumCommand.run`, `EpigraphikDatenbankClaussSlabyCommand.run` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/lexico-ingestion.command.ts:150` |
 | `LibraryCommand.run` | 3 | `LibraryCommand.parseIngestOptions`, `LibraryCommand.buildIngestParameters`, `LibraryCommand.processProvider` | `projects/lexico/lexico-cli/src/modules/library/library.command.ts:425` |
-| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.writeSourceTextForAuthor` | 3 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.createCselTextEntity`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.extractParagraphs`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.buildCselTextContent` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:341` |
-| `LatinLibraryBuilderService.extractLinesFromParagraph` | 3 | `cleanBoilerplate`, `LatinLibraryBuilderService.parseParagraphHtml`, `LatinLibraryBuilderService.extractParagraphLines` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:63` |
-| `LatinLibraryBuilderService.extractParagraphLines` | 3 | `cleanBoilerplate`, `isEnglishBoilerplate`, `formatLineNumber` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:87` |
-| `LatinLibraryService.expandCategoryAuthors` | 3 | `LatinLibraryService.getMetadataString`, `LatinLibraryService.readSourceCacheFile`, `LatinLibraryService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:128` |
+| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.writeSourceTextForAuthor` | 3 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.createCselTextEntity`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.extractParagraphs`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.buildCselTextContent` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:352` |
+| `LatinLibraryBuilderService.extractLinesFromParagraph` | 3 | `cleanBoilerplate`, `LatinLibraryBuilderService.parseParagraphHtml`, `LatinLibraryBuilderService.extractParagraphLines` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:65` |
+| `LatinLibraryBuilderService.extractParagraphLines` | 3 | `cleanBoilerplate`, `isEnglishBoilerplate`, `formatLineNumber` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:89` |
+| `LatinLibraryService.expandCategoryAuthors` | 3 | `LatinLibraryService.getMetadataString`, `LatinLibraryService.readSourceCacheFile`, `LatinLibraryService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:132` |
 | `PerseusLibraryTextExtractionService.processLeafTextPart` | 3 | `PerseusLibraryTextExtractionService.collectParagraphsFromElements`, `formatLineNumber`, `hasValidTextContent` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:102` |
 | `PerseusLibraryTextExtractionService.processTextPartChildren` | 3 | `PerseusLibraryTextExtractionService.extractChildTextParts`, `PerseusLibraryTextExtractionService.collectParagraphsFromElements`, `hasValidTextContent` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:142` |
-| `PerseusLibraryService.writeSourceMarkdownFiles` | 3 | `PerseusLibraryTextExtractionService.extractTextNodes`, `PerseusLibraryService.writeTextFiles`, `PerseusLibraryService.anonymous` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:262` |
 | `LatinLibraryCommand.shouldSkipLink` | 3 | `LatinLibraryCommand.isIgnoredLinkFileName`, `LatinLibraryCommand.isIgnoredProtocol`, `LatinLibraryCommand.isInvalidExtension` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.command.ts:370` |
-| `buildHicTemplate` | 3 | `buildGenderedPrincipalParts`, `Translation.constructor`, `buildAdjectivalForms` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:66` |
-| `buildIlleTemplate` | 3 | `buildGenderedPrincipalParts`, `Translation.constructor`, `buildAdjectivalForms` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:116` |
-| `buildOmnisTemplate` | 3 | `buildGenderedPrincipalParts`, `Translation.constructor`, `buildAdjectivalForms` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:169` |
-| `ManualService.buildPraenomenLexeme` | 3 | `buildPraenomenAbbreviationTemplate`, `ManualService.buildPraenomenTranslations`, `ManualService.resolvePraenomenGender` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:52` |
-| `FormsBuilderVerbService.collectParticipleFormsForTense` | 3 | `FormsBuilderGuardsService.isFormNonFiniteTense`, `FormsBuilderGuardsService.isRecord`, `FormsBuilderGuardsService.isFormGender` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-verb.service.ts:77` |
-| `FormsBuilderVerbService.buildFinitePersonForms` | 3 | `FormsBuilderGuardsService.isFormPerson`, `FormsBuilderGuardsService.isStringArray`, `FormsBuilderVerbService.buildFiniteVerbForm` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-verb.service.ts:121` |
-| `FormsBuilderVerbService.buildParticipleFormsFromRaw` | 3 | `FormsBuilderGuardsService.isFormNonFiniteTense`, `FormsBuilderVerbService.collectParticipleFormsForTense`, `FormsBuilderVerbService.applyTenseToParticipleForms` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-verb.service.ts:149` |
+| `buildHicTemplate` | 3 | `buildGenderedPrincipalParts`, `Translation.constructor`, `buildAdjectivalForms` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:64` |
+| `buildIlleTemplate` | 3 | `buildGenderedPrincipalParts`, `Translation.constructor`, `buildAdjectivalForms` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:114` |
+| `buildOmnisTemplate` | 3 | `buildGenderedPrincipalParts`, `Translation.constructor`, `buildAdjectivalForms` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:167` |
+| `ManualService.buildPraenomenLexeme` | 3 | `buildPraenomenAbbreviationTemplate`, `ManualService.buildPraenomenTranslations`, `ManualService.resolvePraenomenGender` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:53` |
+| `ManualService.createManual` | 3 | `ManualService.deleteManual`, `WordsService.ingestLexemeWords`, `ManualService.linkFormWords` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:177` |
+| `FormsBuilderVerbService.collectParticipleFormsForTense` | 3 | `FormsBuilderGuardsService.isFormNonFiniteTense`, `FormsBuilderGuardsService.isRecord`, `FormsBuilderGuardsService.isFormGender` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-verb.service.ts:78` |
+| `FormsBuilderVerbService.buildFinitePersonForms` | 3 | `FormsBuilderGuardsService.isFormPerson`, `FormsBuilderGuardsService.isStringArray`, `FormsBuilderVerbService.buildFiniteVerbForm` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-verb.service.ts:122` |
+| `FormsBuilderVerbService.buildParticipleFormsFromRaw` | 3 | `FormsBuilderGuardsService.isFormNonFiniteTense`, `FormsBuilderVerbService.collectParticipleFormsForTense`, `FormsBuilderVerbService.applyTenseToParticipleForms` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-verb.service.ts:176` |
 | `FormsBuilderService.buildAdjectivalCaseForms` | 3 | `FormsBuilderGuardsService.isFormCase`, `FormsBuilderGuardsService.isRecord`, `FormsBuilderService.buildAdjectivalNumberForms` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:60` |
 | `FormsBuilderService.buildAdjectivalFormsFromRaw` | 3 | `FormsBuilderGuardsService.isRecord`, `FormsBuilderGuardsService.isFormGender`, `FormsBuilderService.buildAdjectivalCaseForms` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:89` |
 | `FormsBuilderService.buildAdverbFormsFromRaw` | 3 | `FormsBuilderGuardsService.isRecord`, `FormsBuilderGuardsService.isStringArray`, `FormsTransientWordsService.setTransientWords` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:144` |
@@ -504,49 +532,58 @@ What this project is judged against, as declared in its own `callidescope.config
 | `FormsBuilderService.buildInfinitiveForms` | 3 | `FormsBuilderGuardsService.isFormNonFiniteTense`, `FormsBuilderGuardsService.isStringArray`, `FormsTransientWordsService.setTransientWords` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:269` |
 | `FormsBuilderService.buildNominalFormsFromRaw` | 3 | `FormsBuilderGuardsService.isRecord`, `FormsBuilderGuardsService.isFormCase`, `FormsBuilderService.buildNominalNumberForms` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:291` |
 | `FormsBuilderService.buildSupineForms` | 3 | `FormsBuilderGuardsService.isSupineCase`, `FormsBuilderGuardsService.isStringArray`, `FormsTransientWordsService.setTransientWords` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:357` |
-| `FormsBuilderService.buildVerbNonFiniteForms` | 3 | `FormsBuilderGuardsService.isRecord`, `FormsBuilderService.buildInfinitiveForms`, `FormsBuilderService.buildParticipleFormsFromRaw` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:403` |
-| `FormsBuilderService.buildVerbNounForms` | 3 | `FormsBuilderGuardsService.isRecord`, `FormsBuilderService.buildGerundForms`, `FormsBuilderService.buildSupineForms` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:423` |
+| `FormsBuilderService.buildVerbNounForms` | 3 | `FormsBuilderGuardsService.isRecord`, `FormsBuilderService.buildGerundForms`, `FormsBuilderService.buildSupineForms` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:430` |
 | `PartOfSpeechFormsService.collectTableIdentifiers` | 3 | `PartOfSpeechFormsService.scanTableAxis(…)`, `PartOfSpeechFormsService.scanTableAxis`, `PartOfSpeechFormsService.scanTableAxis(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:35` |
-| `PartOfSpeechFormsService.parseFormTable` | 3 | `PartOfSpeechFormsService.filter(…)`, `PartOfSpeechFormsService.map(…)`, `PartOfSpeechFormsService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:169` |
-| `PartOfSpeechFormsService.parseVerbForms` | 3 | `PartOfSpeechFormsService.parseFormTable`, `PartOfSpeechFormsService.processVerbFormRow`, `PartOfSpeechFormsService.sortIdentifiers` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:404` |
-| `LexemesService.saveParsedLexeme` | 3 | `LexemesService.upsertLexeme`, `LexemesService.fetchSavedLexeme`, `LexemesService.saveLexemeRelations` | `projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:335` |
-| `DictionaryCommand.ingestAll` | 3 | `DictionaryCommand.filter(…)`, `DictionaryCommand.getLemmaFileRange`, `DictionaryCommand.processFile` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:378` |
-| `LiteratureCommand.getProviderChoices` | 3 | `LiteratureService.scanLibrary`, `LiteratureCommand.map(…)`, `LiteratureCommand.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:98` |
-| `LiteratureCommand.resolveFilter` | 3 | `getOptionText`, `requireChoice`, `selectChoice` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:133` |
-| `WiktionaryCommand.ingestCategory` | 3 | `WiktionaryCommand.fetchCategoryPage`, `WiktionaryCommand.processWiktionaryCategoryLink`, `WiktionaryCommand.handleCategoryError` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:150` |
-| `WiktionaryCommand.ingestWord` | 3 | `WiktionaryCommand.getEntryFilePath`, `WiktionaryCommand.parseLatinSection`, `WiktionaryCommand.saveWiktionaryEntry` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:187` |
-| `WiktionaryCommand.processWiktionaryCategoryLink` | 3 | `WiktionaryCommand.getEntryFilePath`, `WiktionaryCommand.ingestWord`, `WiktionaryCommand.anonymous` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:246` |
+| `PartOfSpeechFormsService.parseFormTable` | 3 | `PartOfSpeechFormsService.filter(…)`, `PartOfSpeechFormsService.map(…)`, `PartOfSpeechFormsService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:173` |
+| `PartOfSpeechFormsService.parseVerbForms` | 3 | `PartOfSpeechFormsService.parseFormTable`, `PartOfSpeechFormsService.processVerbFormRow`, `PartOfSpeechFormsService.sortIdentifiers` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:411` |
+| `LexemesService.parseLexemes` | 3 | `LexemesService.each(…)`, `LexemesService.normalize`, `LexemesService.parseLexemeFromElement` | `projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:314` |
+| `LexemesService.saveParsedLexeme` | 3 | `LexemesService.upsertLexeme`, `LexemesService.fetchSavedLexeme`, `LexemesService.saveLexemeRelations` | `projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:354` |
+| `DictionaryCommand.ingestAll` | 3 | `DictionaryCommand.filter(…)`, `DictionaryCommand.getLemmaFileRange`, `DictionaryCommand.processFile` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:380` |
+| `removeReplacedTexts` | 3 | `some(…)`, `Raw(…)`, `map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.utilities.ts:121` |
+| `LiteratureLibraryScanService.qualifyDuplicateSlugs` | 3 | `LiteratureLibraryScanService.groupBy(…)`, `LiteratureLibraryScanService.mapValues(…)`, `LiteratureLibraryScanService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-library-scan.service.ts:39` |
+| `LiteratureLibraryScanService.scanLibrary` | 3 | `LiteratureLibraryScanService.walkLibraryDirectory`, `LiteratureLibraryScanService.isMissingDirectoryError`, `LiteratureLibraryScanService.qualifyDuplicateSlugs` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-library-scan.service.ts:103` |
+| `LiteratureService.ingestAuthorGroup` | 3 | `removeReplacedTexts`, `LiteratureService.ensureParentTexts`, `LiteratureService.ingestTextChunks` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:205` |
+| `LiteratureCommand.getProviderChoices` | 3 | `LiteratureService.scanLibrary`, `LiteratureCommand.map(…)`, `LiteratureCommand.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:102` |
+| `LiteratureCommand.resolveFilter` | 3 | `getOptionText`, `requireChoice`, `selectChoice` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:198` |
+| `WiktionaryCommand.ingestWord` | 3 | `WiktionaryCommand.getEntryFilePath`, `WiktionaryCommand.parseLatinSection`, `WiktionaryCommand.saveWiktionaryEntry` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:195` |
+| `WiktionaryCommand.processWiktionaryCategoryLink` | 3 | `WiktionaryCommand.getEntryFilePath`, `WiktionaryCommand.ingestWord`, `WiktionaryCommand.anonymous` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:267` |
 | `ClearCommand.run` | 3 | `ClearCommand.parsePromptResponse`, `ClearCommand.clearLiterature`, `ClearCommand.clearDictionary` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/clear/clear.command.ts:138` |
 | `WordsService.map(…)` | 2 | `WordsService.escapeCapitals`, `WordsService.normalize` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/words/words.service.ts:128` |
 | `LibraryCommand.getProviderChoices` | 2 | `LibraryCommand.map(…)`, `LibraryCommand.map(…)` | `projects/lexico/lexico-cli/src/modules/library/library.command.ts:99` |
 | `LibraryCommand.scanLibrary` | 2 | `LibraryCommand.scanLibraryProvider`, `LibraryCommand.isMissingDirectoryError` | `projects/lexico/lexico-cli/src/modules/library/library.command.ts:248` |
-| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.collectSourceXmlPaths` | 2 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.map(…)`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.filter(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:70` |
-| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.resolveSourceXmlMetadata` | 2 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.getMetadata`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.checkTextFilter` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:301` |
-| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.ingest` | 2 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.collectSourceXmlPaths`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.processSourceXmlFile` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:385` |
-| `EpigraphikDatenbankClaussSlabyLibraryService.saveEdcsProvince` | 2 | `EpigraphikDatenbankClaussSlabyLibraryService.getOrCreateBookText`, `EpigraphikDatenbankClaussSlabyLibraryService.saveEdcsChunkFile` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:206` |
-| `LatinLibraryBuilderService.buildCategoryAuthor` | 2 | `LatinLibraryBuilderService.some(…)`, `LatinLibraryBuilderService.makeAuthor` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:152` |
-| `LatinLibraryService.collectAuthorTexts` | 2 | `LatinLibraryService.processTextLink`, `LatinLibraryService.addFallbackText` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:111` |
-| `LatinLibraryService.processWork` | 2 | `LatinLibraryBuilderService.getTextSlug`, `LatinLibraryService.writeWorkText` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:248` |
-| `LatinLibraryService.writeAuthorTexts` | 2 | `LatinLibraryService.flatMap(…)`, `LatinLibraryService.processWork` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:336` |
+| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.buildCselTextContent` | 2 | `hasValidTextContent`, `splitTextAttributes` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:30` |
+| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.collectSourceXmlPaths` | 2 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.map(…)`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.filter(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:79` |
+| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.resolveSourceXmlMetadata` | 2 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.getMetadata`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.checkTextFilter` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:312` |
+| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.ingest` | 2 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.collectSourceXmlPaths`, `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.processSourceXmlFile` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:396` |
+| `EpigraphikDatenbankClaussSlabyLibraryService.processEdcsRecord` | 2 | `buildEdcsAttributes`, `EpigraphikDatenbankClaussSlabyLibraryService.saveEdcsInscription` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:65` |
+| `EpigraphikDatenbankClaussSlabyLibraryService.processSourceChunkFile` | 2 | `EpigraphikDatenbankClaussSlabyLibraryService.processEdcsRecord`, `EpigraphikDatenbankClaussSlabyLibraryService.map(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:97` |
+| `EpigraphikDatenbankClaussSlabyLibraryService.reportAttributeCoverage` | 2 | `EpigraphikDatenbankClaussSlabyLibraryService.map(…)`, `EpigraphikDatenbankClaussSlabyLibraryService.filter(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:177` |
+| `EpigraphikDatenbankClaussSlabyLibraryService.saveEdcsInscription` | 2 | `EpigraphikDatenbankClaussSlabyLibraryService.addBookText`, `EpigraphikDatenbankClaussSlabyLibraryService.omitBy(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:195` |
+| `LatinLibraryBuilderService.buildCategoryAuthor` | 2 | `LatinLibraryBuilderService.some(…)`, `LatinLibraryBuilderService.makeAuthor` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:154` |
+| `LatinLibraryBuilderService.buildTextEntityForLink` | 2 | `toBoundedTitle`, `toBoundedSlug` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:204` |
+| `LatinLibraryBuilderService.getTextSlug` | 2 | `LatinLibraryBuilderService.getMetadataString`, `toBoundedSlug` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:330` |
+| `LatinLibraryService.addTextToBook` | 2 | `toBoundedTitle`, `toBoundedSlug` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:51` |
+| `LatinLibraryService.collectAuthorTexts` | 2 | `LatinLibraryService.processTextLink`, `LatinLibraryService.addFallbackText` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:115` |
+| `LatinLibraryService.processWork` | 2 | `LatinLibraryBuilderService.getTextSlug`, `LatinLibraryService.writeWorkText` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:258` |
+| `LatinLibraryService.writeAuthorTexts` | 2 | `LatinLibraryService.flatMap(…)`, `LatinLibraryService.processWork` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:352` |
 | `PerseusLibraryTextExtractionService.each(…)` | 2 | `PerseusLibraryTextExtractionService.getTextPartDescriptor`, `PerseusLibraryTextExtractionService.extractTextNodes` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:58` |
 | `PerseusLibraryTextExtractionService.extractTextNodes` | 2 | `PerseusLibraryTextExtractionService.processTextPartChildren`, `PerseusLibraryTextExtractionService.processLeafTextPart` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:198` |
-| `PerseusLibraryService.collectSourceXmlPaths` | 2 | `PerseusLibraryService.map(…)`, `PerseusLibraryService.filter(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:52` |
-| `PerseusLibraryService.writeSourceTextForAuthor` | 2 | `PerseusLibraryService.addPerseusTextEntity`, `PerseusLibraryService.writeSourceMarkdownFiles` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:310` |
-| `PerseusLibraryService.ingest` | 2 | `PerseusLibraryService.collectSourceXmlPaths`, `PerseusLibraryService.processPerseusFile` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:370` |
+| `PerseusLibraryService.collectSourceXmlPaths` | 2 | `PerseusLibraryService.map(…)`, `PerseusLibraryService.filter(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:54` |
+| `PerseusLibraryService.writeSourceTextForAuthor` | 2 | `PerseusLibraryService.addPerseusTextEntity`, `PerseusLibraryService.writeSourceMarkdownFiles` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:317` |
+| `PerseusLibraryService.ingest` | 2 | `PerseusLibraryService.collectSourceXmlPaths`, `PerseusLibraryService.processPerseusFile` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:377` |
 | `LatinLibraryCommand.fetchAndCachePage` | 2 | `LatinLibraryCommand.getRelativePath`, `LatinLibraryCommand.downloadAndSaveLatinLibraryFile` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.command.ts:86` |
 | `LatinLibraryCommand.processCategoryHref` | 2 | `LatinLibraryCommand.fetchAndCachePage`, `LatinLibraryCommand.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.command.ts:290` |
 | `LatinLibraryCommand.processLink` | 2 | `LatinLibraryCommand.shouldSkipLink`, `LatinLibraryCommand.isSkipPath` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.command.ts:324` |
 | `PerseusCommand.downloadSourceXmlFileIfMissing` | 2 | `PerseusCommand.fetchAndWriteXmlFile`, `PerseusCommand.appendSourceDownloadErrorLog` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus.command.ts:58` |
 | `PerseusCommand.fetchSourceXmlPaths` | 2 | `PerseusCommand.map(…)`, `PerseusCommand.filter(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus.command.ts:100` |
 | `PerseusCommand.run` | 2 | `PerseusCommand.fetchSourceXmlPaths`, `PerseusCommand.downloadSourceXmlFileIfMissing` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus.command.ts:133` |
-| `ManualService.ingestPraenomenAbbreviations` | 2 | `ManualService.createManual`, `ManualService.buildPraenomenLexeme` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:102` |
-| `ManualService.createManual` | 2 | `ManualService.deleteManual`, `WordsService.ingestLexemeWords` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:159` |
+| `ManualService.ingestPraenomenAbbreviations` | 2 | `ManualService.createManual`, `ManualService.buildPraenomenLexeme` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:103` |
 | `EtymologyService.parse` | 2 | `EtymologyService.filter(…)`, `Translation.constructor` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/etymology/etymology.service.ts:31` |
 | `FormsService.findIndex(…)` | 2 | `FormsService.filter(…)`, `FormsService.every(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/forms.service.ts:80` |
 | `normalizeStringArray` | 2 | `isNormalizableStringArray`, `filter(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/forms.constants.ts:21` |
 | `compactStringValues` | 2 | `isCompactStringArray`, `filter(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech.constants.ts:17` |
-| `PartOfSpeechFormsService.processVerbFormRow` | 2 | `PartOfSpeechFormsService.findVerbIdentifiers`, `PartOfSpeechFormsService.parseVerbWordCell` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:225` |
-| `PartOfSpeechFormsService.resolveVerbSumEntry` | 2 | `PartOfSpeechFormsService.lookupSumEsseFuiEntry`, `PartOfSpeechFormsService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:251` |
+| `PartOfSpeechFormsService.processVerbFormRow` | 2 | `PartOfSpeechFormsService.findVerbIdentifiers`, `PartOfSpeechFormsService.parseVerbWordCell` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:232` |
+| `PartOfSpeechFormsService.resolveVerbSumEntry` | 2 | `PartOfSpeechFormsService.lookupSumEsseFuiEntry`, `PartOfSpeechFormsService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:258` |
 | `PartOfSpeechService.ingestAdjectiveInflection` | 2 | `PartOfSpeechService.filter(…)`, `PartOfSpeechService.buildAdjectiveInflection` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech.service.ts:187` |
 | `PartOfSpeechService.ingestNounInflection` | 2 | `PartOfSpeechService.filter(…)`, `PartOfSpeechService.buildNounInflection` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech.service.ts:249` |
 | `PrincipalPartsService.parsePrincipalParts` | 2 | `PrincipalPartsService.map(…)`, `PrincipalPartsService.classifyPrincipalPart` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/principal-parts/principal-parts.service.ts:84` |
@@ -556,19 +593,26 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PronunciationEcclesiasticalService.classifyEcclesiasticalX` | 2 | `PronunciationEcclesiasticalService.isBetweenVowels`, `PronunciationEcclesiasticalService.isScConsonant` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-ecclesiastical.service.ts:243` |
 | `PronunciationClassifierService.applyWiktionaryPronunciations` | 2 | `PronunciationClassifierService.filter(…)`, `PronunciationClassifierService.updateVariantPronunciation` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-classifier.service.ts:87` |
 | `PronunciationService.getEcclesiasticalPronunciations` | 2 | `PronunciationService.buildPronunciations`, `PronunciationService.getEcclesiasticalPhonemes` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/pronunciation/pronunciation.service.ts:150` |
-| `LexemesService.parseLexemes` | 2 | `LexemesService.normalize`, `LexemesService.parseLexemeFromElement` | `projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:307` |
-| `DictionaryCommand.getLemmaChoices` | 2 | `DictionaryCommand.map(…)`, `DictionaryCommand.filter(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:83` |
-| `DictionaryCommand.getLemmaFileRange` | 2 | `DictionaryCommand.findIndex(…)`, `DictionaryCommand.findIndex(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:99` |
-| `DictionaryCommand.ingestTranslationReference` | 2 | `DictionaryCommand.processTranslationMatch`, `TranslationsService.saveTranslations` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:174` |
-| `DictionaryCommand.loadWiktionaryPageForWord` | 2 | `DictionaryCommand.getWiktionaryFilePathForWord`, `DictionaryCommand.readWiktionaryPageFromFile` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:202` |
-| `DictionaryCommand.processFile` | 2 | `DictionaryCommand.readWiktionaryPageFromFile`, `DictionaryCommand.ingestLexeme` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:230` |
-| `LiteratureLibraryScanService.scanLibrary` | 2 | `LiteratureLibraryScanService.walkLibraryDirectory`, `LiteratureLibraryScanService.isMissingDirectoryError` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-library-scan.service.ts:84` |
+| `DictionaryCommand.getLemmaChoices` | 2 | `DictionaryCommand.map(…)`, `DictionaryCommand.filter(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:92` |
+| `DictionaryCommand.getLemmaFileRange` | 2 | `DictionaryCommand.findIndex(…)`, `DictionaryCommand.findIndex(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:105` |
+| `DictionaryCommand.ingestTranslationReference` | 2 | `DictionaryCommand.processTranslationMatch`, `TranslationsService.saveTranslations` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:176` |
+| `DictionaryCommand.loadWiktionaryPageForWord` | 2 | `DictionaryCommand.getWiktionaryFilePathForWord`, `DictionaryCommand.readWiktionaryPageFromFile` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:204` |
+| `DictionaryCommand.processFile` | 2 | `DictionaryCommand.readWiktionaryPageFromFile`, `DictionaryCommand.ingestLexeme` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:232` |
+| `LiteratureWordLinkingService.buildIndex` | 2 | `LiteratureWordNormalizationService.fold`, `LiteratureWordNormalizationService.foldDiphthongs` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:49` |
+| `LiteratureWordLinkingService.resolveDiphthongs` | 2 | `LiteratureWordNormalizationService.foldDiphthongs`, `LiteratureWordLinkingService.pickClosest` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:135` |
+| `countTokens` | 2 | `filter(…)`, `filter(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.utilities.ts:43` |
+| `deriveEra` | 2 | `filter(…)`, `findLast(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.utilities.ts:57` |
+| `earliestYear` | 2 | `filter(…)`, `map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.utilities.ts:141` |
 | `LiteratureTextIngestionService.ingestTextWithLogging` | 2 | `LiteratureTextIngestionService.resolveParentText`, `LiteratureTextIngestionService.buildHierarchyPrefix` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-text-ingestion.service.ts:57` |
-| `LiteratureService.map(…)` | 2 | `LiteratureWordNormalizationService.escapeCapitals`, `LiteratureWordNormalizationService.normalize` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:158` |
-| `LiteratureService.ingestAuthorGroup` | 2 | `LiteratureService.ensureParentTexts`, `LiteratureService.ingestTextChunks` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:211` |
-| `LiteratureService.parseFrontmatter` | 2 | `LiteratureService.find(…)`, `LiteratureService.isRecord` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:338` |
-| `LiteratureService.parseLabelFromStrongNode` | 2 | `LiteratureService.parseStandardLabel`, `LiteratureService.parseNonStandardLabel` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:355` |
-| `WiktionaryCommand.ingestWiktionary` | 2 | `WiktionaryCommand.filter(…)`, `WiktionaryCommand.ingestCategory` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:300` |
+| `LiteratureService.parseFrontmatter` | 2 | `LiteratureService.find(…)`, `LiteratureService.isRecord` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:332` |
+| `LiteratureService.parseLabelFromStrongNode` | 2 | `LiteratureService.parseStandardLabel`, `LiteratureService.parseNonStandardLabel` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:345` |
+| `LiteratureService.saveTextToDatabase` | 2 | `parseText`, `LiteratureService.isRecord` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:399` |
+| `LiteratureAuthorEraService.lookupAuthor` | 2 | `LiteratureAuthorEraService.findCatalogueIdentifier`, `LiteratureAuthorEraService.queryWikidata` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/author-era/literature-author-era.service.ts:80` |
+| `LiteratureAuthorEraService.queryWikidata` | 2 | `LiteratureAuthorEraService.fetchWikidata`, `pickWikidataYears` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/author-era/literature-author-era.service.ts:101` |
+| `LiteratureAuthorEraService.dateAuthors` | 2 | `LiteratureAuthorEraService.resolveYears`, `deriveEra` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/author-era/literature-author-era.service.ts:137` |
+| `LiteratureCommand.ingestAndDateAuthors` | 2 | `LiteratureService.ingestAllAuthors`, `LiteratureAuthorEraService.dateAuthors` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:182` |
+| `LiteratureCommand.run` | 2 | `LiteratureCommand.relink`, `LiteratureCommand.ingest` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:295` |
+| `WiktionaryCommand.ingestWiktionary` | 2 | `WiktionaryCommand.filter(…)`, `WiktionaryCommand.ingestCategory` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:321` |
 | `LexicoIngestionCommand.run` | 2 | `LexicoIngestionCommand.promptForMissingOptions`, `LexicoIngestionCommand.executeStages` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/lexico-ingestion.command.ts:220` |
 | `WordsService.escapeCapitals` | 1 | `WordsService.replaceAll(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/words/words.service.ts:61` |
 | `WordsService.getLexemeWords` | 1 | `WordsService.forEach(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/words/words.service.ts:112` |
@@ -578,41 +622,39 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LibraryCommand.scanLibraryAuthor` | 1 | `LibraryCommand.walkLibraryDirectory` | `projects/lexico/lexico-cli/src/modules/library/library.command.ts:292` |
 | `LibraryCommand.scanLibraryProvider` | 1 | `LibraryCommand.scanLibraryAuthor` | `projects/lexico/lexico-cli/src/modules/library/library.command.ts:318` |
 | `LibraryCommand.walkLibraryDirectory` | 1 | `LibraryCommand.pushTextEntry` | `projects/lexico/lexico-cli/src/modules/library/library.command.ts:347` |
-| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.buildCselTextContent` | 1 | `hasValidTextContent` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:26` |
-| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.extractParagraphs` | 1 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:110` |
-| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.each(…)` | 1 | `formatLineNumber` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:114` |
-| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.getMetadata` | 1 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.map(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:142` |
-| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.parseSourceXmlFile` | 1 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.resolveSourceXmlMetadata` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:204` |
-| `EpigraphikDatenbankClaussSlabyLibraryService.processSourceChunkFile` | 1 | `EpigraphikDatenbankClaussSlabyLibraryService.processEdcsRecord` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:89` |
-| `EpigraphikDatenbankClaussSlabyLibraryService.processSourceChunkStage` | 1 | `EpigraphikDatenbankClaussSlabyLibraryService.processSourceChunkFile` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:122` |
-| `EpigraphikDatenbankClaussSlabyLibraryService.readSourceChunkFiles` | 1 | `EpigraphikDatenbankClaussSlabyLibraryService.filter(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:144` |
-| `EpigraphikDatenbankClaussSlabyLibraryService.saveEdcsProvinceStage` | 1 | `EpigraphikDatenbankClaussSlabyLibraryService.saveEdcsProvince` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:257` |
-| `LatinLibraryBuilderService.extractAuthorDates` | 1 | `LatinLibraryBuilderService.computeYear` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:42` |
-| `LatinLibraryBuilderService.parseParagraphHtml` | 1 | `LatinLibraryBuilderService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:126` |
-| `LatinLibraryBuilderService.buildRootAuthors` | 1 | `LatinLibraryBuilderService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:177` |
-| `LatinLibraryBuilderService.each(…)` | 1 | `LatinLibraryBuilderService.makeAuthor` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:183` |
-| `LatinLibraryBuilderService.buildWorkFrontmatter` | 1 | `LatinLibraryBuilderService.getMetadataString` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:220` |
-| `LatinLibraryBuilderService.buildWorkMarkdownContent` | 1 | `LatinLibraryBuilderService.buildWorkFrontmatter` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:245` |
-| `LatinLibraryBuilderService.extractAuthorPageMetadata` | 1 | `LatinLibraryBuilderService.extractAuthorDates` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:270` |
-| `LatinLibraryBuilderService.getTextSlug` | 1 | `LatinLibraryBuilderService.getMetadataString` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:320` |
-| `LatinLibraryBuilderService.isSkippedHref` | 1 | `LatinLibraryBuilderService.some(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:342` |
-| `LatinLibraryBuilderService.parseWorkParagraphs` | 1 | `LatinLibraryBuilderService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:386` |
-| `LatinLibraryBuilderService.each(…)` | 1 | `LatinLibraryBuilderService.extractLinesFromParagraph` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:393` |
-| `LatinLibraryService.addFallbackText` | 1 | `LatinLibraryService.getMetadataString` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:35` |
-| `LatinLibraryService.buildCategoryAuthor` | 1 | `LatinLibraryBuilderService.buildCategoryAuthor` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:74` |
-| `LatinLibraryService.buildRootAuthors` | 1 | `LatinLibraryBuilderService.buildRootAuthors` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:84` |
-| `LatinLibraryService.cleanupAuthorMetadata` | 1 | `LatinLibraryService.forEach(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:91` |
-| `LatinLibraryService.each(…)` | 1 | `LatinLibraryService.buildCategoryAuthor` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:156` |
-| `LatinLibraryService.sort(…)` | 1 | `LatinLibraryService.getMetadataString` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:416` |
-| `LatinLibraryService.forEach(…)` | 1 | `LatinLibraryService.cleanupAuthorMetadata` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:437` |
+| `splitTextAttributes` | 1 | `omitBy(…)` | `projects/lexico/lexico-cli/src/modules/library/library.utilities.ts:113` |
+| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.extractParagraphs` | 1 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:119` |
+| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.each(…)` | 1 | `formatLineNumber` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:123` |
+| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.getMetadata` | 1 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.map(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:151` |
+| `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.parseSourceXmlFile` | 1 | `CorpusScriptorumEcclesiasticorumLatinorumLibraryService.resolveSourceXmlMetadata` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts:215` |
+| `EpigraphikDatenbankClaussSlabyLibraryService.processSourceChunkStage` | 1 | `EpigraphikDatenbankClaussSlabyLibraryService.processSourceChunkFile` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:139` |
+| `EpigraphikDatenbankClaussSlabyLibraryService.readSourceChunkFiles` | 1 | `EpigraphikDatenbankClaussSlabyLibraryService.filter(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts:158` |
+| `LatinLibraryBuilderService.extractAuthorDates` | 1 | `LatinLibraryBuilderService.computeYear` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:44` |
+| `LatinLibraryBuilderService.parseParagraphHtml` | 1 | `LatinLibraryBuilderService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:128` |
+| `LatinLibraryBuilderService.buildRootAuthors` | 1 | `LatinLibraryBuilderService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:179` |
+| `LatinLibraryBuilderService.each(…)` | 1 | `LatinLibraryBuilderService.makeAuthor` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:185` |
+| `LatinLibraryBuilderService.buildWorkFrontmatter` | 1 | `LatinLibraryBuilderService.getMetadataString` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:226` |
+| `LatinLibraryBuilderService.buildWorkMarkdownContent` | 1 | `LatinLibraryBuilderService.buildWorkFrontmatter` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:255` |
+| `LatinLibraryBuilderService.extractAuthorPageMetadata` | 1 | `LatinLibraryBuilderService.extractAuthorDates` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:280` |
+| `LatinLibraryBuilderService.isSkippedHref` | 1 | `LatinLibraryBuilderService.some(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:352` |
+| `LatinLibraryBuilderService.parseWorkParagraphs` | 1 | `LatinLibraryBuilderService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:396` |
+| `LatinLibraryBuilderService.each(…)` | 1 | `LatinLibraryBuilderService.extractLinesFromParagraph` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library-builder.service.ts:403` |
+| `LatinLibraryService.addFallbackText` | 1 | `LatinLibraryService.getMetadataString` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:39` |
+| `LatinLibraryService.buildCategoryAuthor` | 1 | `LatinLibraryBuilderService.buildCategoryAuthor` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:78` |
+| `LatinLibraryService.buildRootAuthors` | 1 | `LatinLibraryBuilderService.buildRootAuthors` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:88` |
+| `LatinLibraryService.cleanupAuthorMetadata` | 1 | `LatinLibraryService.forEach(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:95` |
+| `LatinLibraryService.each(…)` | 1 | `LatinLibraryService.buildCategoryAuthor` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:160` |
+| `LatinLibraryService.saveWorkTextMarkdown` | 1 | `toBoundedSlug` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:323` |
+| `LatinLibraryService.sort(…)` | 1 | `LatinLibraryService.getMetadataString` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:432` |
+| `LatinLibraryService.forEach(…)` | 1 | `LatinLibraryService.cleanupAuthorMetadata` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.service.ts:453` |
 | `PerseusLibraryTextExtractionService.collectParagraphsFromElements` | 1 | `PerseusLibraryTextExtractionService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:18` |
 | `PerseusLibraryTextExtractionService.each(…)` | 1 | `formatLineNumber` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:24` |
 | `PerseusLibraryTextExtractionService.extractChildTextParts` | 1 | `PerseusLibraryTextExtractionService.each(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:49` |
 | `PerseusLibraryTextExtractionService.getTextPartDescriptor` | 1 | `PerseusLibraryTextExtractionService.shouldSkipTextPart` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:78` |
 | `PerseusLibraryTextExtractionService.shouldSkipTextPart` | 1 | `PerseusLibraryTextExtractionService.some(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts:178` |
-| `PerseusLibraryService.extractPerseusMetadata` | 1 | `PerseusLibraryService.map(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:80` |
-| `PerseusLibraryService.loadSourceXmlFile` | 1 | `PerseusLibraryService.then(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:157` |
-| `PerseusLibraryService.processPerseusFile` | 1 | `PerseusLibraryService.processSourceXmlFile` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:174` |
+| `PerseusLibraryService.extractPerseusMetadata` | 1 | `PerseusLibraryService.map(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:82` |
+| `PerseusLibraryService.loadSourceXmlFile` | 1 | `PerseusLibraryService.then(…)` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:159` |
+| `PerseusLibraryService.processPerseusFile` | 1 | `PerseusLibraryService.processSourceXmlFile` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus-library.service.ts:176` |
 | `CorpusScriptorumEcclesiasticorumLatinorumCommand.downloadSourceXmlFileIfMissing` | 1 | `CorpusScriptorumEcclesiasticorumLatinorumCommand.fetchAndWriteXmlFile` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.command.ts:47` |
 | `CorpusScriptorumEcclesiasticorumLatinorumCommand.fetchAndWriteXmlFile` | 1 | `CorpusScriptorumEcclesiasticorumLatinorumCommand.anonymous` | `projects/lexico/lexico-cli/src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.command.ts:76` |
 | `EpigraphikDatenbankClaussSlabyCommand.downloadChunkData` | 1 | `EpigraphikDatenbankClaussSlabyCommand.saveChunkData` | `projects/lexico/lexico-cli/src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby.command.ts:50` |
@@ -631,26 +673,28 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LatinLibraryCommand.from(…)` | 1 | `LatinLibraryCommand.worker` | `projects/lexico/lexico-cli/src/modules/library/modules/latin-library/latin-library.command.ts:428` |
 | `PerseusCommand.fetchAndWriteXmlFile` | 1 | `PerseusCommand.anonymous` | `projects/lexico/lexico-cli/src/modules/library/modules/perseus/perseus.command.ts:81` |
 | `NumeralsService.toRoman` | 1 | `NumeralsService.convertDigit` | `projects/lexico/lexico-cli/src/modules/numerals/numerals.service.ts:44` |
-| `buildAdjectivalForms` | 1 | `flatMap(…)` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:17` |
-| `flatMap(…)` | 1 | `flatMap(…)` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:20` |
-| `flatMap(…)` | 1 | `flatMap(…)` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:21` |
-| `flatMap(…)` | 1 | `createAdjectivalForm` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:22` |
-| `ManualService.buildPraenomenTranslations` | 1 | `Translation.constructor` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:75` |
+| `buildAdjectivalForms` | 1 | `flatMap(…)` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:19` |
+| `flatMap(…)` | 1 | `flatMap(…)` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:22` |
+| `flatMap(…)` | 1 | `flatMap(…)` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:23` |
+| `flatMap(…)` | 1 | `createAdjectivalForm` | `projects/lexico/lexico-cli/src/modules/manual/manual.utilities.ts:24` |
+| `ManualService.buildPraenomenTranslations` | 1 | `Translation.constructor` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:76` |
+| `ManualService.linkFormWords` | 1 | `WordsService.upsertWordsAndJunctions` | `projects/lexico/lexico-cli/src/modules/manual/manual.service.ts:146` |
 | `FormsService.preserveMatchingExistingFormIdentity` | 1 | `FormsService.findIndex(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/forms.service.ts:75` |
 | `FormsService.map(…)` | 1 | `FormsTransientWordsService.getTransientWords` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/forms.service.ts:129` |
 | `FormsService.setTransientWords` | 1 | `FormsTransientWordsService.setTransientWords` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/forms.service.ts:148` |
-| `FormsBuilderVerbService.buildFiniteVerbForm` | 1 | `FormsTransientWordsService.setTransientWords` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-verb.service.ts:55` |
+| `FormsBuilderVerbService.buildFiniteVerbForm` | 1 | `FormsTransientWordsService.setTransientWords` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-verb.service.ts:56` |
 | `FormsBuilderService.buildParticipleFormsFromRaw` | 1 | `FormsBuilderVerbService.buildParticipleFormsFromRaw` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:345` |
-| `FormsBuilderService.createAdjectivalForm` | 1 | `FormsTransientWordsService.setTransientWords` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:443` |
-| `PartOfSpeechFormsService.find(…)` | 1 | `PartOfSpeechFormsService.isNumber` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:72` |
-| `PartOfSpeechFormsService.find(…)` | 1 | `PartOfSpeechFormsService.isCase` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:73` |
-| `PartOfSpeechFormsService.find(…)` | 1 | `PartOfSpeechFormsService.isGender` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:74` |
-| `PartOfSpeechFormsService.map(…)` | 1 | `PartOfSpeechFormsService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:189` |
-| `PartOfSpeechFormsService.map(…)` | 1 | `PartOfSpeechFormsService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:193` |
-| `PartOfSpeechFormsService.parseVerbWordCell` | 1 | `PartOfSpeechFormsService.resolveVerbSumEntry` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:207` |
-| `PartOfSpeechFormsService.scanTableAxis` | 1 | `PartOfSpeechFormsService.isGenericFormCell` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:299` |
-| `PartOfSpeechFormsService.scanVerbHeader` | 1 | `PartOfSpeechFormsService.isVerbFormCell` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:317` |
-| `PartOfSpeechFormsService.sortIdentifiers` | 1 | `PartOfSpeechFormsService.isRecord` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:336` |
+| `FormsBuilderService.createAdjectivalForm` | 1 | `FormsTransientWordsService.setTransientWords` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts:450` |
+| `PartOfSpeechFormsService.some(…)` | 1 | `PartOfSpeechFormsService.isGender` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:68` |
+| `PartOfSpeechFormsService.find(…)` | 1 | `PartOfSpeechFormsService.isNumber` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:76` |
+| `PartOfSpeechFormsService.find(…)` | 1 | `PartOfSpeechFormsService.isCase` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:77` |
+| `PartOfSpeechFormsService.find(…)` | 1 | `PartOfSpeechFormsService.isGender` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:78` |
+| `PartOfSpeechFormsService.map(…)` | 1 | `PartOfSpeechFormsService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:196` |
+| `PartOfSpeechFormsService.map(…)` | 1 | `PartOfSpeechFormsService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:200` |
+| `PartOfSpeechFormsService.parseVerbWordCell` | 1 | `PartOfSpeechFormsService.resolveVerbSumEntry` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:214` |
+| `PartOfSpeechFormsService.scanTableAxis` | 1 | `PartOfSpeechFormsService.isGenericFormCell` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:306` |
+| `PartOfSpeechFormsService.scanVerbHeader` | 1 | `PartOfSpeechFormsService.isVerbFormCell` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:324` |
+| `PartOfSpeechFormsService.sortIdentifiers` | 1 | `PartOfSpeechFormsService.isRecord` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts:343` |
 | `PartOfSpeechService.findTypedValue` | 1 | `PartOfSpeechService.find(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech.service.ts:129` |
 | `PartOfSpeechService.buildAdjectiveInflection` | 1 | `PartOfSpeechService.findTypedValue` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech.service.ts:142` |
 | `PartOfSpeechService.buildNounInflection` | 1 | `PartOfSpeechService.findTypedValue` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech.service.ts:161` |
@@ -685,32 +729,48 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TranslationsService.map(…)` | 1 | `TranslationsService.normalize` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/translations/translations.service.ts:125` |
 | `TranslationsService.prepareTranslationsForSave` | 1 | `TranslationsService.find(…)` | `projects/lexico/lexico-cli/src/modules/lexemes/modules/translations/translations.service.ts:139` |
 | `LexemesService.buildLexeme` | 1 | `LexemesService.normalize` | `projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:58` |
-| `LexemesService.saveTranslations` | 1 | `TranslationsService.prepareTranslationsForSave` | `projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:248` |
-| `DictionaryCommand.escapeCapitals` | 1 | `DictionaryCommand.replaceAll(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:73` |
-| `DictionaryCommand.getPageForLexeme` | 1 | `DictionaryCommand.loadWiktionaryPageForWord` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:122` |
-| `DictionaryCommand.getWiktionaryFilePathForWord` | 1 | `DictionaryCommand.escapeCapitals` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:138` |
-| `DictionaryCommand.map(…)` | 1 | `Translation.constructor` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:282` |
-| `LiteratureWordNormalizationService.escapeCapitals` | 1 | `LiteratureWordNormalizationService.replaceAll(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-word-normalization.service.ts:27` |
-| `LiteratureService.buildLineEntityFromParagraph` | 1 | `LiteratureService.parseLabelFromStrongNode` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:91` |
-| `LiteratureService.extractTokensFromLine` | 1 | `LiteratureService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:152` |
-| `LiteratureService.getWordsCache` | 1 | `LiteratureService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:195` |
-| `LiteratureService.map(…)` | 1 | `LiteratureService.buildLineEntityFromParagraph` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:254` |
-| `LiteratureService.ingestTextChunks` | 1 | `LiteratureTextIngestionService.ingestTextWithLogging` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:298` |
-| `LiteratureService.ingestText` | 1 | `LiteratureService.ingestText` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:313` |
-| `LiteratureService.parseNonStandardLabel` | 1 | `NumeralsService.toDecimal` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:369` |
-| `LiteratureService.parseStandardLabel` | 1 | `NumeralsService.toDecimal` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:391` |
-| `LiteratureService.saveTextToDatabase` | 1 | `LiteratureService.isRecord` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:409` |
-| `LiteratureService.upsertAndFetchLines` | 1 | `LiteratureService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:445` |
-| `LiteratureService.upsertTokens` | 1 | `LiteratureService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:468` |
-| `LiteratureService.ingestAllAuthors` | 1 | `LiteratureService.ingestAuthorGroup` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:489` |
-| `LiteratureService.scanLibrary` | 1 | `LiteratureLibraryScanService.scanLibrary` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:507` |
+| `LexemesService.saveTranslations` | 1 | `TranslationsService.prepareTranslationsForSave` | `projects/lexico/lexico-cli/src/modules/lexemes/lexemes.service.ts:255` |
+| `DictionaryCommand.escapeCapitals` | 1 | `DictionaryCommand.replaceAll(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:75` |
+| `DictionaryCommand.getDisambiguatorOffset` | 1 | `DictionaryCommand.normalize` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:83` |
+| `DictionaryCommand.getPageForLexeme` | 1 | `DictionaryCommand.loadWiktionaryPageForWord` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:126` |
+| `DictionaryCommand.getWiktionaryFilePathForWord` | 1 | `DictionaryCommand.escapeCapitals` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:140` |
+| `DictionaryCommand.map(…)` | 1 | `Translation.constructor` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts:284` |
+| `LiteratureWordNormalizationService.escapeCapitals` | 1 | `LiteratureWordNormalizationService.replaceAll(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-word-normalization.service.ts:28` |
+| `LiteratureWordNormalizationService.fold` | 1 | `LiteratureWordNormalizationService.normalize` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-word-normalization.service.ts:36` |
+| `LiteratureWordLinkingService.getIndex` | 1 | `LiteratureWordLinkingService.buildIndex` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:80` |
+| `LiteratureWordLinkingService.linkChunk` | 1 | `LiteratureWordLinkingService.resolve` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:90` |
+| `LiteratureWordLinkingService.loadWords` | 1 | `LiteratureWordLinkingService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:114` |
+| `LiteratureWordLinkingService.pickClosest` | 1 | `LiteratureWordLinkingService.toSorted(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:122` |
+| `LiteratureWordLinkingService.toSorted(…)` | 1 | `LiteratureWordLinkingService.distance` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:127` |
+| `LiteratureWordLinkingService.resolveFolded` | 1 | `LiteratureWordLinkingService.pickClosest` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:143` |
+| `LiteratureWordLinkingService.resolveWithoutEnclitic` | 1 | `LiteratureWordLinkingService.resolveFolded` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature-word-linking.service.ts:152` |
+| `mergeAuthor` | 1 | `omitBy(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.utilities.ts:70` |
+| `pickWikidataYears` | 1 | `earliestYear` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.utilities.ts:107` |
+| `map(…)` | 1 | `parseWikidataYear` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.utilities.ts:146` |
+| `LiteratureLibraryScanService.mapValues(…)` | 1 | `LiteratureLibraryScanService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-library-scan.service.ts:43` |
+| `LiteratureService.buildLineEntityFromParagraph` | 1 | `LiteratureService.parseLabelFromStrongNode` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:97` |
+| `LiteratureService.extractTokensFromLine` | 1 | `LiteratureService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:158` |
+| `LiteratureService.map(…)` | 1 | `LiteratureWordLinkingService.resolve` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:164` |
+| `LiteratureService.getWordsCache` | 1 | `LiteratureService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:189` |
+| `LiteratureService.map(…)` | 1 | `LiteratureService.buildLineEntityFromParagraph` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:249` |
+| `LiteratureService.ingestTextChunks` | 1 | `LiteratureTextIngestionService.ingestTextWithLogging` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:292` |
+| `LiteratureService.ingestText` | 1 | `LiteratureService.ingestText` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:307` |
+| `LiteratureService.parseNonStandardLabel` | 1 | `NumeralsService.toDecimal` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:359` |
+| `LiteratureService.parseStandardLabel` | 1 | `NumeralsService.toDecimal` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:381` |
+| `LiteratureService.upsertAndFetchLines` | 1 | `LiteratureService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:443` |
+| `LiteratureService.upsertTokens` | 1 | `LiteratureService.map(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:466` |
+| `LiteratureService.ingestAllAuthors` | 1 | `LiteratureService.ingestAuthorGroup` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:487` |
+| `LiteratureService.scanLibrary` | 1 | `LiteratureLibraryScanService.scanLibrary` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.service.ts:505` |
+| `LiteratureAuthorEraService.fetchWikidata` | 1 | `backoffMilliseconds` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/author-era/literature-author-era.service.ts:51` |
+| `LiteratureAuthorEraService.resolveYears` | 1 | `LiteratureAuthorEraService.lookupAuthor` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/modules/author-era/literature-author-era.service.ts:121` |
+| `LiteratureCommand.relink` | 1 | `LiteratureWordLinkingService.relinkTokens` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.command.ts:190` |
 | `WiktionaryCommand.escapeCapitals` | 1 | `WiktionaryCommand.replaceAll(…)` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:62` |
 | `WiktionaryCommand.fetchCategoryPage` | 1 | `WiktionaryCommand.fetchWithRetry` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:71` |
 | `WiktionaryCommand.fetchWithRetry` | 1 | `WiktionaryCommand.anonymous` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:86` |
 | `WiktionaryCommand.getEntryFilePath` | 1 | `WiktionaryCommand.escapeCapitals` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:123` |
-| `WiktionaryCommand.parseLatinSection` | 1 | `WiktionaryCommand.fetchWithRetry` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:225` |
-| `WiktionaryCommand.saveWiktionaryEntry` | 1 | `WiktionaryCommand.getEntryFilePath` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:281` |
-| `WiktionaryCommand.run` | 1 | `WiktionaryCommand.ingestWiktionary` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:315` |
+| `WiktionaryCommand.parseLatinSection` | 1 | `WiktionaryCommand.fetchWithRetry` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:246` |
+| `WiktionaryCommand.saveWiktionaryEntry` | 1 | `WiktionaryCommand.getEntryFilePath` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:302` |
+| `WiktionaryCommand.run` | 1 | `WiktionaryCommand.ingestWiktionary` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts:363` |
 | `LexicoIngestionCommand.promptForMissingOptions` | 1 | `LexicoIngestionCommand.promptOption` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/lexico-ingestion.command.ts:97` |
 
 </details>

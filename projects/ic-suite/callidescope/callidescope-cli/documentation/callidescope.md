@@ -6,10 +6,10 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-cli`, de
 
 | Measure | Value |
 | --- | --- |
-| Callables | 113 |
+| Callables | 122 |
 | Files | 35 |
-| Calls traced | 155 |
-| Call stacks | 42 |
+| Calls traced | 163 |
+| Call stacks | 46 |
 | Deepest stack | 15 |
 | Stacks through recursion | 0 |
 | Unfollowable calls | 5 |
@@ -20,21 +20,21 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 15 |
-| `maximumBreadth` | 11 |
+| `maximumCallDepth` | 15 |
+| `maximumCallableBreadth` | 11 |
 
 ### Call stacks (depth)
 
 **1. `CallidescopeCommand.run`** — depth ≥ 15 · decorated-method
 
 ```text
-🚀 CallidescopeCommand.run(passedParameters: string[], options: CallidescopeCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:422]
+🚀 CallidescopeCommand.run(passedParameters: string[], options: CallidescopeCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:464]
    ↳ Traces the workspace and reports.
   └─> CallidescopeCommand.traceWorkspace(options: CallidescopeCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:151]
      ↳ Traces the workspace, reports, and sets the exit code.
-    └─> CallidescopeService.trace(args: TraceArguments): Promise<TraceOutcome> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:358]
+    └─> CallidescopeService.trace(args: TraceArguments): Promise<TraceOutcome> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:420]
        ↳ Traces a workspace and returns everything the run found.
-      └─> CallidescopeService.analyze(…): AnalyzeOutcome [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:262]
+      └─> CallidescopeService.analyze(…): AnalyzeOutcome [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:309]
          ↳ Derives every finding from the collected callables.
         └─> GraphAssemblyService.assemble(args: AssembleGraphArguments): AssembledGraph [projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/graph-assembly.service.ts:43]
            ↳ Builds the call graph and everything derived from it.
@@ -53,7 +53,7 @@ What this project is judged against, as declared in its own `callidescope.config
                       └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:190]
                          ↳ Finds the concrete declarations an interface member resolves to.
                         └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:218]
-                          └─> ClassesService.readMemberDeclarations(…): Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:138]
+                          └─> ClassesService.readMemberDeclarations(…): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:138]
                              ↳ Reads one member's concrete declarations off a candidate class.
                             └─> ClassesService.filter(…)(member: ts.PropertyDeclaration | ts.MethodDeclaration): boolean [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:152]
 ```
@@ -67,7 +67,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Resolves the addresses and prints their direct callers and callees.
     └─> AddressLookupService.locate(options: AddressCommandOptions): Promise<LocatedWorkspace> [projects/ic-suite/callidescope/callidescope-cli/src/modules/address-lookup/address-lookup.service.ts:76]
        ↳ Loads the configuration and traces the workspace, matching nothing yet.
-      └─> CallidescopeService.locate(args: TraceArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:344]
+      └─> CallidescopeService.locate(args: TraceArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:406]
          ↳ Collects and assembles the graph without the full analysis, for `depth` and `breadth`.
         └─> GraphAssemblyService.assemble(args: AssembleGraphArguments): AssembledGraph [projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/graph-assembly.service.ts:43]
            ↳ Builds the call graph and everything derived from it.
@@ -86,7 +86,7 @@ What this project is judged against, as declared in its own `callidescope.config
                       └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:190]
                          ↳ Finds the concrete declarations an interface member resolves to.
                         └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:218]
-                          └─> ClassesService.readMemberDeclarations(…): Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:138]
+                          └─> ClassesService.readMemberDeclarations(…): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:138]
                              ↳ Reads one member's concrete declarations off a candidate class.
                             └─> ClassesService.filter(…)(member: ts.PropertyDeclaration | ts.MethodDeclaration): boolean [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:152]
 ```
@@ -100,7 +100,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Traces every path above and below each resolved address, and prints them.
     └─> AddressLookupService.locate(options: AddressCommandOptions): Promise<LocatedWorkspace> [projects/ic-suite/callidescope/callidescope-cli/src/modules/address-lookup/address-lookup.service.ts:76]
        ↳ Loads the configuration and traces the workspace, matching nothing yet.
-      └─> CallidescopeService.locate(args: TraceArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:344]
+      └─> CallidescopeService.locate(args: TraceArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:406]
          ↳ Collects and assembles the graph without the full analysis, for `depth` and `breadth`.
         └─> GraphAssemblyService.assemble(args: AssembleGraphArguments): AssembledGraph [projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/graph-assembly.service.ts:43]
            ↳ Builds the call graph and everything derived from it.
@@ -119,31 +119,32 @@ What this project is judged against, as declared in its own `callidescope.config
                       └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:190]
                          ↳ Finds the concrete declarations an interface member resolves to.
                         └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:218]
-                          └─> ClassesService.readMemberDeclarations(…): Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:138]
+                          └─> ClassesService.readMemberDeclarations(…): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:138]
                              ↳ Reads one member's concrete declarations off a candidate class.
                             └─> ClassesService.filter(…)(member: ts.PropertyDeclaration | ts.MethodDeclaration): boolean [projects/ic-suite/callidescope/callidescope-trace/src/modules/classes/classes.service.ts:152]
 ```
 
 <details>
-<summary>39 more call stacks</summary>
+<summary>43 more call stacks</summary>
 
-**4. `LimitsCommand.run`** — depth ≥ 7 · decorated-method
+**4. `LimitsCommand.run`** — depth ≥ 8 · decorated-method
 
 ```text
 🚀 LimitsCommand.run(_passedParameters: string[], options: LimitsCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.command.ts:76]
    ↳ Prints every project's resolved limits to standard output, since nothing downstream reads it as a file.
-  └─> LimitsService.list(options: LimitsCommandOptions): Promise<ProjectLimitRow[]> [projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:124]
+  └─> LimitsService.list(options: LimitsCommandOptions): Promise<ProjectLimitRow[]> [projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:122]
      ↳ Resolves every project's limits, workspace default first.
-    └─> LimitsService.discoverProjects(…): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:48]
-       ↳ Finds the workspace's projects, using the run's filter rather than any project's.
-      └─> WorkspaceService.discoverProjects(args: DiscoverProjectsArguments): WorkspaceProject[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/workspace/workspace.service.ts:152]
-         ↳ Resolves the project directories a run will trace.
-        └─> WorkspaceService.findAllProjectDirectories(args: { projectTsconfigPath: string; workspaceRoot: string; }): string[] [projects/ic-suite/callidescope/callidescope-trace/src/modules/workspace/workspace.service.ts:43]
-           ↳ Walks the whole workspace for every directory holding a file at `projectTsconfigPath`.
-          └─> WorkspaceService.findProjectDirectories(…): void [projects/ic-suite/callidescope/callidescope-trace/src/modules/workspace/workspace.service.ts:64]
-             ↳ Walks a directory recursively, collecting every subdirectory holding a file at `projectTsconfigPath`, including nested…
-            └─> WorkspaceService.toWorkspaceRelative(args: { absolutePath: string; workspaceRoot: string; }): string [projects/ic-suite/callidescope/callidescope-trace/src/modules/workspace/workspace.service.ts:250]
-               ↳ Rewrites an absolute path as workspace-relative with POSIX separators.
+    └─> ConfigurationService.resolveLimits(args: ResolveProjectLimitsArguments): ProjectLimitsLookup [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:174]
+       ↳ Resolves the limits every traced project is judged against.
+      └─> ProjectConfigurationService.resolveLimits(args: ResolveProjectLimitsArguments): ProjectLimitsLookup [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts:382]
+         ↳ Resolves each traced project's depth and breadth limits. One resolver, so a gate and a listing cannot disagree.
+        └─> ProjectConfigurationService.map(…)(projectConfiguration: LoadedProjectConfiguration): [string, ProjectLimits] [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts:387]
+          └─> ProjectConfigurationService.buildProjectLimits(…): ProjectLimits [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts:83]
+             ↳ Resolves a project's call-stack limits and React limits against workspace defaults.
+            └─> ProjectConfigurationService.buildReactLimits(…): ResolvedCallidescopeReactLimits [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts:113]
+               ↳ Resolves each React metric independently: project declarations override workspace defaults, and flags override a…
+              └─> ProjectConfigurationService.overrideLimit(…): number | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts:309]
+                 ↳ Applies one command-line limit override to one project's declared limit.
 ```
 
 **5. `CallidescopeCommand.parseConfig`** — depth ≥ 4 · decorated-method
@@ -468,32 +469,76 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**32. `CallidescopeCommand.parseMaximumBreadth`** — depth 3 · decorated-method
+**32. `CallidescopeCommand.parseMaximumCallableBreadth`** — depth 3 · decorated-method
 
 ```text
-🚀 CallidescopeCommand.parseMaximumBreadth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:379]
-   ↳ Parses `--maximum-breadth`, overriding `limits.maximumBreadth`.
+🚀 CallidescopeCommand.parseMaximumCallableBreadth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:379]
+   ↳ Parses `--maximum-callable-breadth`, overriding `limits.maximumCallableBreadth`.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:87]
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**33. `CallidescopeCommand.parseMaximumDepth`** — depth 3 · decorated-method
+**33. `CallidescopeCommand.parseMaximumCallDepth`** — depth 3 · decorated-method
 
 ```text
-🚀 CallidescopeCommand.parseMaximumDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:388]
-   ↳ Parses `--maximum-depth`, overriding `limits.maximumDepth`.
+🚀 CallidescopeCommand.parseMaximumCallDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:390]
+   ↳ Parses `--maximum-call-depth`, overriding `limits.maximumCallDepth`.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:87]
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**34. `CallidescopeCommand.parseMermaid`** — depth 3 · decorated-method
+**34. `CallidescopeCommand.parseMaximumComponentBreadth`** — depth 3 · decorated-method
 
 ```text
-🚀 CallidescopeCommand.parseMermaid(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:397]
+🚀 CallidescopeCommand.parseMaximumComponentBreadth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:399]
+   ↳ Parses `--maximum-component-breadth`, overriding its configured React limit.
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
+     ↳ Reads a flag that may have been written without a value.
+    └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:87]
+       ↳ Trims an optional string option, treating blank as absent.
+```
+
+**35. `CallidescopeCommand.parseMaximumComponentDepth`** — depth 3 · decorated-method
+
+```text
+🚀 CallidescopeCommand.parseMaximumComponentDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:410]
+   ↳ Parses `--maximum-component-depth`, overriding its configured React limit.
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
+     ↳ Reads a flag that may have been written without a value.
+    └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:87]
+       ↳ Trims an optional string option, treating blank as absent.
+```
+
+**36. `CallidescopeCommand.parseMaximumDomBreadth`** — depth 3 · decorated-method
+
+```text
+🚀 CallidescopeCommand.parseMaximumDomBreadth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:421]
+   ↳ Parses `--maximum-dom-breadth`, overriding its configured React limit.
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
+     ↳ Reads a flag that may have been written without a value.
+    └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:87]
+       ↳ Trims an optional string option, treating blank as absent.
+```
+
+**37. `CallidescopeCommand.parseMaximumDomDepth`** — depth 3 · decorated-method
+
+```text
+🚀 CallidescopeCommand.parseMaximumDomDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:430]
+   ↳ Parses `--maximum-dom-depth`, overriding its configured React limit.
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
+     ↳ Reads a flag that may have been written without a value.
+    └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:87]
+       ↳ Trims an optional string option, treating blank as absent.
+```
+
+**38. `CallidescopeCommand.parseMermaid`** — depth 3 · decorated-method
+
+```text
+🚀 CallidescopeCommand.parseMermaid(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:439]
    ↳ Parses `--mermaid`.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:86]
      ↳ Reads a flag that may have been written without a value.
@@ -501,7 +546,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**35. `BreadthCommand.parseFormat`** — depth 3 · decorated-method
+**39. `BreadthCommand.parseFormat`** — depth 3 · decorated-method
 
 ```text
 🚀 BreadthCommand.parseFormat(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:249]
@@ -512,7 +557,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**36. `BreadthCommand.parseIncludeExportedFunctions`** — depth 3 · decorated-method
+**40. `BreadthCommand.parseIncludeExportedFunctions`** — depth 3 · decorated-method
 
 ```text
 🚀 BreadthCommand.parseIncludeExportedFunctions(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:260]
@@ -523,7 +568,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**37. `BreadthCommand.parseIncludeOrphans`** — depth 3 · decorated-method
+**41. `BreadthCommand.parseIncludeOrphans`** — depth 3 · decorated-method
 
 ```text
 🚀 BreadthCommand.parseIncludeOrphans(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:271]
@@ -534,7 +579,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**38. `BreadthCommand.parseIncludeTests`** — depth 3 · decorated-method
+**42. `BreadthCommand.parseIncludeTests`** — depth 3 · decorated-method
 
 ```text
 🚀 BreadthCommand.parseIncludeTests(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:280]
@@ -545,7 +590,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**39. `DepthCommand.parseFormat`** — depth 3 · decorated-method
+**43. `DepthCommand.parseFormat`** — depth 3 · decorated-method
 
 ```text
 🚀 DepthCommand.parseFormat(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:227]
@@ -556,7 +601,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**40. `DepthCommand.parseIncludeExportedFunctions`** — depth 3 · decorated-method
+**44. `DepthCommand.parseIncludeExportedFunctions`** — depth 3 · decorated-method
 
 ```text
 🚀 DepthCommand.parseIncludeExportedFunctions(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:238]
@@ -567,7 +612,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**41. `DepthCommand.parseIncludeOrphans`** — depth 3 · decorated-method
+**45. `DepthCommand.parseIncludeOrphans`** — depth 3 · decorated-method
 
 ```text
 🚀 DepthCommand.parseIncludeOrphans(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:249]
@@ -578,7 +623,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**42. `DepthCommand.parseIncludeTests`** — depth 3 · decorated-method
+**46. `DepthCommand.parseIncludeTests`** — depth 3 · decorated-method
 
 ```text
 🚀 DepthCommand.parseIncludeTests(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:258]
@@ -596,29 +641,29 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `CallidescopeCommand.traceWorkspace` | 10 | `ConfigurationService.resolveFormatOption`, `ConfigurationService.prepareRun`, `CallidescopeCommand.reject`, `CallidescopeService.trace`, `UnresolvedEntryPointAddressError.constructor`, `CallidescopeCommand.map(…)`, `CallidescopeCommand.report`, `ConfigurationService.touchesFiles`, `WriteDestinationsService.syncDestinations`, `ReportFindingsService.reportFindings` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:151` |
-| `CallidescopeService.discoverCallables` | 9 | `CallidescopeService.discoverPrograms`, `CallidescopeService.map(…)`, `CallidescopeService.loadProjectDeclarations`, `ExternalService.configure`, `ClassesService.build`, `CallablesService.collect`, `FileFilterService.buildProjectFileFilter`, `CallidescopeService.map(…)`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:76` |
-| `CallidescopeService.analyze` | 7 | `GraphAssemblyService.assemble`, `EntriesService.resolve`, `ProjectReportsService.build`, `CallidescopeService.filter(…)`, `CallidescopeService.readMaximumDepth`, `ProjectReportsService.findDeepStacks`, `ProjectReportsService.findWideCallables` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:262` |
+| `CallidescopeService.discoverCallables` | 9 | `CallidescopeService.discoverPrograms`, `CallidescopeService.map(…)`, `CallidescopeService.loadProjectDeclarations`, `ExternalService.configure`, `ClassesService.build`, `CallablesService.collect`, `FileFilterService.buildProjectFileFilter`, `CallidescopeService.map(…)`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:123` |
+| `CallidescopeService.analyze` | 9 | `GraphAssemblyService.assemble`, `EntriesService.resolve`, `CallidescopeService.buildReactRootGroups`, `RenderMeasurementService.measureCollection`, `ProjectReportsService.build`, `CallidescopeService.filter(…)`, `CallidescopeService.readMaximumDepth`, `ProjectReportsService.findDeepStacks`, `ProjectReportsService.findWideCallables` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:309` |
 
 <details>
-<summary>73 more callables</summary>
+<summary>81 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `CallidescopeService.loadProjectDeclarations` | 6 | `ConfigurationService.loadProjectConfigurations`, `CallidescopeService.map(…)`, `CallidescopeService.map(…)`, `CallidescopeService.filter(…)`, `ConfigurationService.resolveLimits`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:195` |
+| `CallidescopeService.loadProjectDeclarations` | 6 | `ConfigurationService.loadProjectConfigurations`, `CallidescopeService.map(…)`, `CallidescopeService.map(…)`, `CallidescopeService.filter(…)`, `ConfigurationService.resolveLimits`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:242` |
 | `DepthCommand.printDepth` | 6 | `ConfigurationService.resolveFormatOption`, `AddressLookupService.locate`, `DepthCommand.resolveAddresses`, `DepthCommand.identifyAddresses`, `AddressReportService.renderDepthReports`, `DepthCommand.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:85` |
-| `LimitsService.list` | 6 | `ConfigurationService.loadConfigurationFile`, `LimitsService.discoverProjects`, `ConfigurationService.loadProjectConfigurations`, `ConfigurationService.resolveLimits`, `LimitsService.toWorkspaceRows`, `LimitsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:124` |
-| `CallidescopeService.discoverPrograms` | 5 | `FileFilterService.buildFileFilter`, `ConfigurationService.requireProjectTsconfigPath`, `WorkspaceService.discoverProjects`, `ProgramService.buildPrograms`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:139` |
+| `LimitsService.list` | 6 | `ConfigurationService.loadConfigurationFile`, `LimitsService.discoverProjects`, `ConfigurationService.loadProjectConfigurations`, `ConfigurationService.resolveLimits`, `LimitsService.toWorkspaceRows`, `LimitsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:122` |
+| `CallidescopeService.discoverPrograms` | 5 | `FileFilterService.buildFileFilter`, `ConfigurationService.requireProjectTsconfigPath`, `WorkspaceService.discoverProjects`, `ProgramService.buildPrograms`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:186` |
 | `BreadthCommand.printBreadth` | 5 | `ConfigurationService.resolveFormatOption`, `AddressLookupService.locate`, `BreadthCommand.resolveAddresses`, `BreadthCommand.buildReports`, `AddressReportService.renderBreadthReports` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:119` |
-| `CallidescopeCommand.run` | 4 | `CallidescopeCommand.reject`, `buildUnknownCommandMessage`, `CallidescopeCommand.traceWorkspace`, `readRefusalHeadline` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:422` |
-| `LimitsService.discoverProjects` | 4 | `FileFilterService.buildFileFilter`, `LimitsService.map(…)`, `WorkspaceService.discoverProjects`, `ConfigurationService.requireProjectTsconfigPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:48` |
+| `CallidescopeCommand.run` | 4 | `CallidescopeCommand.reject`, `buildUnknownCommandMessage`, `CallidescopeCommand.traceWorkspace`, `readRefusalHeadline` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:464` |
+| `LimitsService.discoverProjects` | 4 | `FileFilterService.buildFileFilter`, `LimitsService.map(…)`, `WorkspaceService.discoverProjects`, `ConfigurationService.requireProjectTsconfigPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:50` |
 | `LimitsCommand.run` | 4 | `LimitsService.list`, `RenderLimitsService.render`, `readRefusalHeadline`, `LimitsCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.command.ts:76` |
 | `BreadthCommand.describeAddress` | 3 | `AddressLookupService.resolve`, `AddressLookupService.describeProblem`, `BreadthService.describeDirectCalls` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:83` |
 | `BreadthCommand.run` | 3 | `BreadthCommand.printBreadth`, `readRefusalHeadline`, `BreadthCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:292` |
 | `DepthCommand.identifyAddresses` | 3 | `AddressLookupService.resolve`, `AddressLookupService.describeProblem`, `DepthCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:51` |
 | `DepthCommand.run` | 3 | `DepthCommand.printDepth`, `readRefusalHeadline`, `DepthCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:270` |
 | `RenderLimitsService.renderTable` | 3 | `RenderLimitsService.renderRow`, `RenderLimitsService.map(…)`, `RenderLimitsService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/render-limits.service.ts:49` |
-| `CallidescopeService.locate` | 2 | `CallidescopeService.discoverCallables`, `GraphAssemblyService.assemble` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:344` |
-| `CallidescopeService.trace` | 2 | `CallidescopeService.discoverCallables`, `CallidescopeService.analyze` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:358` |
+| `CallidescopeService.locate` | 2 | `CallidescopeService.discoverCallables`, `GraphAssemblyService.assemble` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:406` |
+| `CallidescopeService.trace` | 2 | `CallidescopeService.discoverCallables`, `CallidescopeService.analyze` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:420` |
 | `CallidescopeCommand.report` | 2 | `OutputJsonService.buildReport`, `MarkdownReportService.renderRun` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:112` |
 | `AddressLookupService.locate` | 2 | `ConfigurationService.prepareLookup`, `CallidescopeService.locate` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/address-lookup/address-lookup.service.ts:76` |
 | `BreadthCommand.buildReports` | 2 | `BreadthCommand.describeAddress`, `BreadthCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:51` |
@@ -629,7 +674,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `readRefusalHeadline` | 1 | `isRefusedProjectConfiguration` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.constants.ts:31` |
 | `UnresolvedEntryPointAddressError.constructor` | 1 | `UnresolvedEntryPointAddressError.joinDescriptions` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.constants.ts:59` |
 | `UnresolvedEntryPointAddressError.joinDescriptions` | 1 | `UnresolvedEntryPointAddressError.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.constants.ts:68` |
-| `CallidescopeService.readMaximumDepth` | 1 | `CallidescopeService.reduce(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:252` |
+| `CallidescopeService.buildReactRootGroups` | 1 | `CallidescopeService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:77` |
+| `CallidescopeService.flatMap(…)` | 1 | `CallidescopeService.some(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:97` |
+| `CallidescopeService.readMaximumDepth` | 1 | `CallidescopeService.reduce(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.service.ts:299` |
 | `CallidescopeCommand.describeUnresolvedAddress` | 1 | `AddressService.describeCandidates` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:79` |
 | `CallidescopeCommand.map(…)` | 1 | `CallidescopeCommand.describeUnresolvedAddress` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:202` |
 | `CallidescopeCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:255` |
@@ -644,9 +691,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `CallidescopeCommand.parseIncludeTests` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:347` |
 | `CallidescopeCommand.parseJson` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:356` |
 | `CallidescopeCommand.parseMarkdown` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:366` |
-| `CallidescopeCommand.parseMaximumBreadth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:379` |
-| `CallidescopeCommand.parseMaximumDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:388` |
-| `CallidescopeCommand.parseMermaid` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:397` |
+| `CallidescopeCommand.parseMaximumCallableBreadth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:379` |
+| `CallidescopeCommand.parseMaximumCallDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:390` |
+| `CallidescopeCommand.parseMaximumComponentBreadth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:399` |
+| `CallidescopeCommand.parseMaximumComponentDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:410` |
+| `CallidescopeCommand.parseMaximumDomBreadth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:421` |
+| `CallidescopeCommand.parseMaximumDomDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:430` |
+| `CallidescopeCommand.parseMermaid` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callidescope/callidescope.command.ts:439` |
 | `AddressLookupService.describeProblem` | 1 | `AddressService.describeCandidates` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/address-lookup/address-lookup.service.ts:44` |
 | `AddressLookupService.listAddresses` | 1 | `AddressService.listAddresses` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/address-lookup/address-lookup.service.ts:71` |
 | `AddressLookupService.resolve` | 1 | `AddressService.resolve` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/address-lookup/address-lookup.service.ts:101` |
@@ -672,9 +723,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `DepthCommand.parseIncludeExportedFunctions` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:238` |
 | `DepthCommand.parseIncludeOrphans` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:249` |
 | `DepthCommand.parseIncludeTests` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:258` |
-| `LimitsService.toProjectRows` | 1 | `LimitsService.toRow` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:74` |
-| `LimitsService.toWorkspaceRows` | 1 | `LimitsService.toRow` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:108` |
-| `LimitsService.flatMap(…)` | 1 | `LimitsService.toProjectRows` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:163` |
+| `LimitsService.toProjectRows` | 1 | `LimitsService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:76` |
+| `LimitsService.map(…)` | 1 | `LimitsService.toRow` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:81` |
+| `LimitsService.toWorkspaceRows` | 1 | `LimitsService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:107` |
+| `LimitsService.map(…)` | 1 | `LimitsService.toRow` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:111` |
+| `LimitsService.flatMap(…)` | 1 | `LimitsService.toProjectRows` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.service.ts:161` |
 | `RenderLimitsService.render` | 1 | `RenderLimitsService.renderTable` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/render-limits.service.ts:67` |
 | `LimitsCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.command.ts:60` |
 

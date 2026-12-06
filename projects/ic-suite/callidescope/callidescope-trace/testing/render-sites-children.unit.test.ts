@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { CallablesModule } from "../src/modules/callables/callables.module";
 import { RenderSitesModule } from "../src/modules/render-sites/render-sites.module";
 import { RenderSitesService } from "../src/modules/render-sites/render-sites.service";
 import { TagsModule } from "../src/modules/tags/tags.module";
@@ -13,7 +14,7 @@ describe(RenderSitesService, () => {
 
   beforeAll(async () => {
     const { instance } = await buildTestingModule(RenderSitesService, {
-      imports: [RenderSitesModule, TagsModule],
+      imports: [CallablesModule, RenderSitesModule, TagsModule],
     });
     service = instance;
   });

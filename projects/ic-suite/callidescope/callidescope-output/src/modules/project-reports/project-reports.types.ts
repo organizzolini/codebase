@@ -5,7 +5,7 @@ import type {
   CallableId,
   DeepStackFinding,
   ProjectReport,
-  RenderFinding,
+  ReactResult,
   WideCallableFinding,
 } from "@callidescope/core";
 import type {
@@ -27,7 +27,7 @@ export interface BuildProjectReportsArguments {
   readonly graph: CallGraph;
   readonly measurement: DepthMeasurement;
   readonly projectNames: readonly string[];
-  readonly renderFindings?: readonly RenderFinding[];
+  readonly reactResults?: readonly ReactResult[];
 }
 
 /** Arguments for picking the findings a named set of projects owns. */
@@ -35,13 +35,13 @@ export interface FindOwnedFindingsArguments {
   readonly limits: ProjectLimitsLookup;
   /** The projects entitled to fail on what they own. */
   readonly projectNames: readonly string[];
-  readonly renderFindings?: readonly RenderFinding[];
+  readonly reactResults?: readonly ReactResult[];
   readonly reports: readonly ProjectReport[];
 }
 
 /** The findings one set of projects owns, each judged by that project. */
 export interface OwnedFindings {
   readonly deepStacks: readonly DeepStackFinding[];
-  readonly renderFindings?: readonly RenderFinding[];
+  readonly reactResults?: readonly ReactResult[];
   readonly wideCallables: readonly WideCallableFinding[];
 }

@@ -32,7 +32,7 @@ import type {
   CallGraphSummary,
   DeepStackFinding,
   ProjectReport,
-  RenderFinding,
+  ReactResult,
   WideCallableFinding,
 } from "@callidescope/core";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
@@ -154,7 +154,7 @@ describe(PluginService, () => {
   function stubOutcome(args: {
     callableCount: number;
     deepStacks: DeepStackFinding[];
-    renderFindings?: RenderFinding[];
+    reactResults?: ReactResult[];
     wideCallables: WideCallableFinding[];
   }): void {
     projectReportsService.findUnreadProjects.mockReturnValue([]);
@@ -164,7 +164,7 @@ describe(PluginService, () => {
         result: createMock<CallGraphResult>({
           deepStacks: args.deepStacks,
           projects: REPORTS,
-          renderFindings: args.renderFindings ?? [],
+          reactResults: args.reactResults ?? [],
           summary: createMock<CallGraphSummary>({
             callableCount: args.callableCount,
           }),
@@ -174,9 +174,9 @@ describe(PluginService, () => {
     );
     projectReportsService.findOwnedFindings.mockReturnValue({
       deepStacks: args.deepStacks,
-      ...(args.renderFindings === undefined
+      ...(args.reactResults === undefined
         ? {}
-        : { renderFindings: args.renderFindings }),
+        : { reactResults: args.reactResults }),
       wideCallables: args.wideCallables,
     });
   }
@@ -839,16 +839,16 @@ describe(PluginService, () => {
       args: {
         callableCount?: number;
         deepStacks?: DeepStackFinding[];
-        renderFindings?: RenderFinding[];
+        reactResults?: ReactResult[];
         wideCallables?: WideCallableFinding[];
       } = {},
     ): void {
       stubOutcome({
         callableCount: args.callableCount ?? 143,
         deepStacks: args.deepStacks ?? [],
-        ...(args.renderFindings === undefined
+        ...(args.reactResults === undefined
           ? {}
-          : { renderFindings: args.renderFindings }),
+          : { reactResults: args.reactResults }),
         wideCallables: args.wideCallables ?? [],
       });
       markdownReportService.renderFindings.mockReturnValue("## Findings");
@@ -902,14 +902,14 @@ describe(PluginService, () => {
       ).resolves.toMatchObject({ ok: false });
     });
 
-    it("renders a render finding through the owned gate output", async () => {
+    it("renders a React result through the owned gate output", async () => {
       expect.hasAssertions();
 
-      const renderFinding = createMock<RenderFinding>({
+      const reactResult = createMock<ReactResult>({
         metric: "component-depth",
         rootId: "packages/alpha/src/index.ts#0",
       });
-      stubGate({ renderFindings: [renderFinding] });
+      stubGate({ reactResults: [reactResult] });
 
       const result = await service.runGate({
         configurationPath: CONFIGURATION_PATH,
@@ -920,7 +920,7 @@ describe(PluginService, () => {
 
       expect(result.ok).toBe(false);
       expect(markdownReportService.renderFindings).toHaveBeenCalledWith(
-        expect.objectContaining({ renderFindings: [renderFinding] }),
+        expect.objectContaining({ reactResults: [reactResult] }),
       );
     });
 
@@ -1053,7 +1053,7 @@ describe(PluginService, () => {
       expect(projectReportsService.findOwnedFindings).toHaveBeenCalledWith({
         limits: LIMITS,
         projectNames: ["packages/alpha"],
-        renderFindings: [],
+        reactResults: [],
         reports: REPORTS,
       });
     });

@@ -71,15 +71,12 @@ function buildConfiguration(
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumDepth: 6,
-    },
-    render: {
-      limits: {
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-      },
+      maximumCallableBreadth: undefined,
+      maximumCallDepth: 6,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
     },
     write: {
       json: undefined,
@@ -134,8 +131,12 @@ function buildProjectLimits(
   overrides: Partial<ProjectLimits> = {},
 ): ProjectLimits {
   return {
-    maximumBreadth: undefined,
-    maximumDepth: 6,
+    maximumCallableBreadth: undefined,
+    maximumCallDepth: 6,
+    maximumComponentBreadth: undefined,
+    maximumComponentDepth: undefined,
+    maximumDomBreadth: undefined,
+    maximumDomDepth: undefined,
     path: undefined,
     ...overrides,
   };
@@ -265,6 +266,8 @@ describe(CallidescopeCommand, () => {
             frames: [],
             isLowerBound: false,
             limit: 6,
+            metric: "depth",
+            value: 9,
           },
         ],
       }),
@@ -284,13 +287,16 @@ describe(CallidescopeCommand, () => {
             callees: [],
             displayName: "example",
             id: "packages/example/src/example.ts#0",
+            isLowerBound: false,
             limit: 3,
             location: {
               column: 1,
               filePath: "packages/example/src/example.ts",
               line: 1,
             },
+            metric: "breadth",
             signature: undefined,
+            value: 5,
           },
         ],
       }),
@@ -299,7 +305,7 @@ describe(CallidescopeCommand, () => {
           [
             "example",
             buildProjectLimits({
-              maximumBreadth: 3,
+              maximumCallableBreadth: 3,
               path: "packages/example/callidescope.config.ts",
             }),
           ],
@@ -438,10 +444,10 @@ describe(CallidescopeCommand, () => {
     ["parseIncludeTests", "true"],
     ["parseJson", "output/report.json"],
     ["parseMarkdown", "REPORT.md"],
-    ["parseMaximumBreadth", "12"],
+    ["parseMaximumCallableBreadth", "12"],
     ["parseMaximumComponentBreadth", "8"],
     ["parseMaximumComponentDepth", "7"],
-    ["parseMaximumDepth", "9"],
+    ["parseMaximumCallDepth", "9"],
     ["parseMaximumDomBreadth", "6"],
     ["parseMaximumDomDepth", "5"],
     ["parseMermaid", "DIAGRAM.md"],
@@ -460,14 +466,17 @@ describe(CallidescopeCommand, () => {
   });
 
   it("hands the trace the limits the command line overrode", async () => {
-    // The hop the original `--maximum-depth` defect lived in. Both ends were
+    // The hop the original `--maximum-call-depth` defect lived in. Both ends were
     // covered — the resolver reported the override, and `resolveLimits`
     // applied one when handed it — and the flag was still inert against every
     // gate, because nothing carried the one to the other. This is that carry.
-    await command.run([], { config: CONFIGURATION_PATH, maximumDepth: "3" });
+    await command.run([], {
+      config: CONFIGURATION_PATH,
+      maximumCallDepth: "3",
+    });
 
     expect(callidescopeService.trace).toHaveBeenCalledWith(
-      expect.objectContaining({ limitOverrides: { maximumDepth: 3 } }),
+      expect.objectContaining({ limitOverrides: { maximumCallDepth: 3 } }),
     );
   });
 
@@ -482,13 +491,13 @@ describe(CallidescopeCommand, () => {
   it("hands the trace configured render-limit overrides", async () => {
     stubConfiguration(
       buildConfiguration({
-        render: {
-          limits: {
-            maximumComponentBreadth: 8,
-            maximumComponentDepth: 7,
-            maximumDomBreadth: 6,
-            maximumDomDepth: 5,
-          },
+        limits: {
+          maximumCallableBreadth: undefined,
+          maximumCallDepth: 6,
+          maximumComponentBreadth: 8,
+          maximumComponentDepth: 7,
+          maximumDomBreadth: 6,
+          maximumDomDepth: 5,
         },
       }),
     );
@@ -504,12 +513,10 @@ describe(CallidescopeCommand, () => {
     expect(callidescopeService.trace).toHaveBeenCalledWith(
       expect.objectContaining({
         limitOverrides: {
-          render: {
-            maximumComponentBreadth: 4,
-            maximumComponentDepth: 3,
-            maximumDomBreadth: 2,
-            maximumDomDepth: 1,
-          },
+          maximumComponentBreadth: 4,
+          maximumComponentDepth: 3,
+          maximumDomBreadth: 2,
+          maximumDomDepth: 1,
         },
       }),
     );
@@ -612,6 +619,8 @@ describe(CallidescopeCommand, () => {
             ],
             isLowerBound: false,
             limit: 1,
+            metric: "depth",
+            value: 2,
           },
         ],
       }),
@@ -692,6 +701,8 @@ describe(CallidescopeCommand, () => {
             ],
             isLowerBound: false,
             limit: 1,
+            metric: "depth",
+            value: 2,
           },
         ],
       }),
@@ -853,7 +864,7 @@ describe(CallidescopeCommand, () => {
           [
             "example",
             buildProjectLimits({
-              maximumBreadth: 3,
+              maximumCallableBreadth: 3,
               path: "packages/example/callidescope.config.ts",
             }),
           ],
@@ -879,13 +890,16 @@ describe(CallidescopeCommand, () => {
             callees: [],
             displayName: "example",
             id: "packages/example/src/example.ts#0",
+            isLowerBound: false,
             limit: 3,
             location: {
               column: 1,
               filePath: "packages/example/src/example.ts",
               line: 1,
             },
+            metric: "breadth",
             signature: undefined,
+            value: 5,
           },
         ],
       }),
@@ -894,7 +908,7 @@ describe(CallidescopeCommand, () => {
           [
             "example",
             buildProjectLimits({
-              maximumBreadth: 3,
+              maximumCallableBreadth: 3,
               path: "packages/example/callidescope.config.ts",
             }),
           ],
@@ -1068,7 +1082,7 @@ describe(CallidescopeCommand, () => {
       undefined,
       {
         reason:
-          "broken sets write.json, which only the workspace configuration may set. A project configuration may set entryPoints, exclude, limits, render.limits, write.markdown, and write.mermaid.",
+          "broken sets write.json, which only the workspace configuration may set. A project configuration may set entryPoints, exclude, limits, write.markdown, and write.mermaid.",
       },
     );
   });

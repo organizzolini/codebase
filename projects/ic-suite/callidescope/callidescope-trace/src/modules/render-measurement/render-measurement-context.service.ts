@@ -6,9 +6,9 @@ import { ComponentsService } from "../graph/modules/traversal/components.service
 import type { CallGraph, CondensedGraph } from "../graph/graph.types";
 import type {
   MeasureRenderArguments,
-  RenderMeasurementContext,
+  ReactMeasurementContext,
 } from "./render-measurement.types";
-import type { CallableId, RenderNode } from "@callidescope/core";
+import type { CallableId, ReactNode } from "@callidescope/core";
 
 /** Builds the render-component graph context shared by each root measurement. */
 @Injectable()
@@ -49,7 +49,7 @@ export class RenderMeasurementContextService {
     const successors = new Map<CallableId, Set<CallableId>>();
     let syntheticId = 0;
     const collect = (
-      nodes: readonly RenderNode[],
+      nodes: readonly ReactNode[],
       ownerId: CallableId,
     ): void => {
       for (const node of nodes) {
@@ -148,7 +148,7 @@ export class RenderMeasurementContextService {
   // 🌎 Public Methods
 
   /** Creates the condensed graph, depth map, and per-call memo. */
-  public buildContext(args: MeasureRenderArguments): RenderMeasurementContext {
+  public buildContext(args: MeasureRenderArguments): ReactMeasurementContext {
     const { callableIds, graph } = this.buildGraph(args);
     const condensed = this.componentsService.condense({
       callableIds,

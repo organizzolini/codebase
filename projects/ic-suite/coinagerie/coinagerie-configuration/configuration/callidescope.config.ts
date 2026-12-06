@@ -16,7 +16,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumBreadth: 3,
-    maximumDepth: 3,
+    maximumCallableBreadth: 3,
+    maximumCallDepth: 3,
   },
 };

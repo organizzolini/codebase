@@ -6,9 +6,9 @@ Call stacks traced through `projects/ic-suite/codometer/codometer-output`, deepe
 
 | Measure | Value |
 | --- | --- |
-| Callables | 167 |
+| Callables | 176 |
 | Files | 47 |
-| Calls traced | 347 |
+| Calls traced | 359 |
 | Call stacks | 2 |
 | Deepest stack | 4 |
 | Stacks through recursion | 0 |
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 11 |
-| `maximumBreadth` | 16 |
+| `maximumCallDepth` | 11 |
+| `maximumCallableBreadth` | 16 |
 
 ### Call stacks (depth)
 
@@ -54,17 +54,18 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MarkdownService.syncAnchoredBlock` | 6 | `MissingMarkdownPathError.constructor`, `MarkdownService.readExisting`, `MarkdownService.wrapInAnchors`, `MarkdownService.buildBlockRegex`, `MarkdownService.writeMarkdownFile`, `MarkdownService.replace(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/markdown/markdown.service.ts:164` |
 
 <details>
-<summary>86 more callables</summary>
+<summary>92 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `RenderService.renderSection` | 6 | `RenderService.groupByProject(…)`, `RenderService.groupByProject`, `RenderService.groupByProject(…)`, `RenderService.flatMap(…)`, `RenderService.readProjects`, `RenderService.renderComparison` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:143` |
-| `ChangesService.collect` | 4 | `ChangesService.map(…)`, `ChangesService.readReportPaths`, `ChangesService.flatMap(…)`, `ChangesService.flatMap(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:244` |
+| `RenderService.renderSection` | 6 | `RenderService.groupByProject(…)`, `RenderService.groupByProject`, `RenderService.groupByProject(…)`, `RenderService.flatMap(…)`, `RenderService.readProjects`, `RenderService.renderComparison` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:182` |
+| `RenderService.renderProject` | 5 | `RenderService.every(…)`, `RenderService.filter(…)`, `RenderService.readIsOpen`, `RenderService.renderFailures`, `RenderService.map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:130` |
+| `ChangesService.collect` | 4 | `ChangesService.map(…)`, `ChangesService.readReportPaths`, `ChangesService.flatMap(…)`, `ChangesService.flatMap(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:249` |
 | `ConfigurationListingService.findConfigurationFiles` | 4 | `ConfigurationListingService.resolveWalkExclusions`, `DiscoveryService.discoverFiles`, `ConfigurationListingService.toSorted(…)`, `ConfigurationListingService.filter(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/configuration-listing.service.ts:138` |
 | `buildRepositoryGroup` | 4 | `buildGroup`, `buildBadge`, `formatBytes`, `buildCustomBadges` | `projects/ic-suite/codometer/codometer-output/src/modules/markdown/markdown.utilities.ts:240` |
-| `RenderService.renderProject` | 4 | `RenderService.filter(…)`, `RenderService.readIsOpen`, `RenderService.renderFailures`, `RenderService.map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:95` |
+| `RenderService.readProjectsLackingBaseline` | 4 | `RenderService.groupByProject(…)`, `RenderService.groupByProject`, `RenderService.map(…)`, `RenderService.filter(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:65` |
 | `ChangesService.map(…)` | 3 | `ChangesService.readBreach`, `ChangesService.readLabel`, `ChangesService.readGoverningLimit` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:175` |
-| `ChangesService.readReportPaths` | 3 | `ChangesService.flatMap(…)`, `ChangesService.map(…)`, `ChangesService.flatMap(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:219` |
+| `ChangesService.readReportPaths` | 3 | `ChangesService.flatMap(…)`, `ChangesService.map(…)`, `ChangesService.flatMap(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:224` |
 | `RenderConfigurationService.renderDirectory` | 3 | `RenderConfigurationService.renderNames`, `RenderConfigurationService.map(…)`, `RenderConfigurationService.map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/render-configuration.service.ts:32` |
 | `RenderConfigurationService.renderLimitsTable` | 3 | `RenderConfigurationService.renderRow`, `RenderConfigurationService.map(…)`, `RenderConfigurationService.map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/render-configuration.service.ts:60` |
 | `RenderConfigurationService.render` | 3 | `RenderConfigurationService.renderRootError`, `RenderConfigurationService.renderLimitsTable`, `RenderConfigurationService.map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/render-configuration.service.ts:108` |
@@ -84,7 +85,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `DeliveryService.deliverMarkdown` | 3 | `DeliveryService.touchesFiles`, `MarkdownService.sync`, `DeliveryService.readTargetSizes` | `projects/ic-suite/codometer/codometer-output/src/modules/delivery/delivery.service.ts:84` |
 | `DeliveryService.deliver` | 3 | `DeliveryService.deliverConsole`, `DeliveryService.deliverJson`, `DeliveryService.deliverMarkdown` | `projects/ic-suite/codometer/codometer-output/src/modules/delivery/delivery.service.ts:133` |
 | `DocumentsService.emit` | 3 | `DocumentsService.wrap`, `DocumentsService.readDocument`, `DocumentsService.splice` | `projects/ic-suite/codometer/codometer-output/src/modules/documents/documents.service.ts:43` |
-| `RenderService.renderRow` | 3 | `RenderService.readStatus`, `formatValue`, `formatDelta` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:123` |
+| `RenderService.renderRow` | 3 | `RenderService.readStatus`, `formatValue`, `formatDelta` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:162` |
 | `ReportService.buildMetrics` | 3 | `ReportService.buildMetricName`, `ReportService.map(…)`, `ReportService.readUnit` | `projects/ic-suite/codometer/codometer-output/src/modules/report/report.service.ts:48` |
 | `ChangesService.readBaseline` | 2 | `ChangesService.readReport`, `ChangesService.map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:124` |
 | `ChangesService.readBreach` | 2 | `ChangesService.filter(…)`, `ChangesService.some(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:141` |
@@ -109,14 +110,17 @@ What this project is judged against, as declared in its own `callidescope.config
 | `DestinationsService.resolveMarkdown` | 2 | `DestinationsService.findConfiguredOutput`, `DestinationsService.resolvePath` | `projects/ic-suite/codometer/codometer-output/src/modules/destinations/destinations.service.ts:98` |
 | `DestinationsService.listOutputPaths` | 2 | `DestinationsService.map(…)`, `DestinationsService.filter(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/destinations/destinations.service.ts:167` |
 | `DestinationsService.resolveDestinations` | 2 | `DestinationsService.resolveJson`, `DestinationsService.resolveMarkdown` | `projects/ic-suite/codometer/codometer-output/src/modules/destinations/destinations.service.ts:195` |
-| `RenderService.readProjects` | 2 | `RenderService.map(…)`, `RenderService.map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:50` |
+| `RenderService.readProjects` | 2 | `RenderService.map(…)`, `RenderService.map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:56` |
+| `RenderService.renderComparison` | 2 | `RenderService.readProjectsLackingBaseline`, `listProjects` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:88` |
+| `RenderService.filter(…)` | 2 | `hasChanged`, `lacksBaseline` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:138` |
 | `ReportService.build` | 2 | `ReportService.indexLimits`, `ReportService.buildMetrics` | `projects/ic-suite/codometer/codometer-output/src/modules/report/report.service.ts:105` |
 | `ChangesService.map(…)` | 1 | `ChangesService.buildMeasuredRow` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:90` |
 | `ChangesService.readLabel` | 1 | `ChangesService.find(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:167` |
 | `ChangesService.readMetrics` | 1 | `ChangesService.map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:174` |
-| `ChangesService.flatMap(…)` | 1 | `ChangesService.readMetrics` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:211` |
-| `ChangesService.map(…)` | 1 | `ChangesService.collectProjectRows` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:245` |
+| `ChangesService.flatMap(…)` | 1 | `ChangesService.readMetrics` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:216` |
+| `ChangesService.map(…)` | 1 | `ChangesService.collectProjectRows` | `projects/ic-suite/codometer/codometer-output/src/modules/changes/changes.service.ts:250` |
 | `formatDelta` | 1 | `formatValue` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.utilities.ts:20` |
+| `listProjects` | 1 | `map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.utilities.ts:56` |
 | `ConfigurationListingService.describeConfiguration` | 1 | `ConfigurationService.loadConfigurationFile` | `projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/configuration-listing.service.ts:49` |
 | `ConfigurationListingService.resolveWalkExclusions` | 1 | `ConfigurationService.loadConfigurationFile` | `projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/configuration-listing.service.ts:88` |
 | `ConfigurationListingService.toLimitRows` | 1 | `ConfigurationListingService.flatMap(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/configuration-listing.service.ts:159` |
@@ -137,11 +141,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `DestinationsService.resolveConsoleMarkdown` | 1 | `DestinationsService.resolveMarkdown` | `projects/ic-suite/codometer/codometer-output/src/modules/destinations/destinations.service.ts:186` |
 | `DestinationsService.selectScope` | 1 | `DestinationsService.some(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/destinations/destinations.service.ts:213` |
 | `DocumentsService.splice` | 1 | `DocumentsService.filter(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/documents/documents.service.ts:80` |
-| `RenderService.readIsOpen` | 1 | `RenderService.some(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:42` |
-| `RenderService.renderFailures` | 1 | `RenderService.map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:78` |
-| `RenderService.filter(…)` | 1 | `hasChanged` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:100` |
-| `RenderService.map(…)` | 1 | `RenderService.renderRow` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:116` |
-| `RenderService.flatMap(…)` | 1 | `RenderService.renderProject` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:150` |
+| `RenderService.readIsOpen` | 1 | `RenderService.some(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:48` |
+| `RenderService.filter(…)` | 1 | `RenderService.every(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:69` |
+| `RenderService.every(…)` | 1 | `lacksBaseline` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:69` |
+| `RenderService.renderFailures` | 1 | `RenderService.map(…)` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:113` |
+| `RenderService.every(…)` | 1 | `lacksBaseline` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:136` |
+| `RenderService.map(…)` | 1 | `RenderService.renderRow` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:155` |
+| `RenderService.flatMap(…)` | 1 | `RenderService.renderProject` | `projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:189` |
 | `ReportService.map(…)` | 1 | `ReportService.buildLimit` | `projects/ic-suite/codometer/codometer-output/src/modules/report/report.service.ts:60` |
 | `ReportService.indexLimits` | 1 | `ReportService.buildMetricName` | `projects/ic-suite/codometer/codometer-output/src/modules/report/report.service.ts:76` |
 

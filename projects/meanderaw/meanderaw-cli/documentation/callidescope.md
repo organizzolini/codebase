@@ -6,13 +6,13 @@ Call stacks traced through `projects/meanderaw/meanderaw-cli`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 819 |
-| Files | 252 |
-| Calls traced | 700 |
-| Call stacks | 112 |
+| Callables | 695 |
+| Files | 220 |
+| Calls traced | 578 |
+| Call stacks | 104 |
 | Deepest stack | 16 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 25 |
+| Unfollowable calls | 20 |
 
 ### Limits
 
@@ -20,44 +20,44 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 16 |
-| `maximumBreadth` | 14 |
+| `maximumCallDepth` | 16 |
+| `maximumCallableBreadth` | 14 |
 
 ### Call stacks (depth)
 
 **1. `DrawCommand.run`** — depth ≥ 16 · decorated-method
 
 ```text
-🚀 DrawCommand.run(_passedParameters: string[], options: DrawCommandOptions): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:163]
-   ↳ Draws every meander into the database when no Code is named, or draws the one `--code` names.
-  └─> DrawCommand.drawAll(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:66]
+🚀 DrawCommand.run(_passedParameters: string[], options: DrawCommandOptions): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:174]
+   ↳ Syncs the characteristic catalog, then draws every meander, or the one `--code` names.
+  └─> DrawCommand.drawAll(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:74]
      ↳ Draws every meander, after clearing the existing rows. The hardcoded corpus goes first, so its rows keep their Codes.
-    └─> DrawEnumerationService.drawAll(): Promise<number> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:38]
+    └─> DrawEnumerationService.drawAll(): Promise<number> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:39]
        ↳ Every shape the budget admits, drawn and written — which is what `draw` with no drawing named now does.
-      └─> DrawEnumerationService.persist(shapes: readonly MeanderShape[]): Promise<number> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:46]
+      └─> DrawEnumerationService.persist(shapes: readonly MeanderShape[]): Promise<number> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:47]
          ↳ Draws the shapes and writes every meander they hold, a batch at a time. Skips any Code a hardcoded row already holds.
-        └─> DrawPoolService.batches(shape: MeanderShape): AsyncGenerator<readonly MeanderRecord[]> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:163]
+        └─> DrawPoolService.batches(shape: MeanderShape): AsyncGenerator<readonly MeanderRecord[]> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:160]
            ↳ Every meander of one shape as database rows, one per symmetry class. At most two waves are held at once.
-          └─> DrawWorkerService.records(shape: MeanderShape, masks: readonly number[]): MeanderRecord[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:44]
+          └─> DrawWorkerService.records(shape: MeanderShape, masks: readonly number[]): MeanderRecord[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:41]
              ↳ Every mask's meander as an enumerated row, in the order the masks were given.
-            └─> DrawWorkerService.map(…)(mask: number): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:45]
-              └─> DrawRecordService.record(…): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:35]
+            └─> DrawWorkerService.map(…)(mask: number): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:42]
+              └─> DrawRecordService.record(…): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:36]
                  ↳ The row one Code describes at one shape, every field of it derived from that Code alone.
-                └─> CharacteristicsService.compute(code: Code | CodeObject): Characteristics [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:203]
+                └─> CharacteristicsService.compute(code: Code | CodeObject): Characteristics [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:236]
                    ↳ Every characteristic of a Code's repeating unit, computed by every evaluator from one shared context.
-                  └─> CharacteristicContextService.create(code: Code | CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:61]
+                  └─> CharacteristicContextService.create(code: Code | CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:60]
                      ↳ Builds the context for the repeating unit of a formatted Code string or an already parsed Code.
-                    └─> CharacteristicContextService.build(code: CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:34]
+                    └─> CharacteristicContextService.build(code: CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:33]
                        ↳ Builds the context for exactly the Code given, with its digits re-spelled from its decoded matrix.
-                      └─> MatrixService.fromCode(code: Code | CodeObject, rows?: number, columns?: number): Matrix [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:65]
+                      └─> MatrixService.fromCode(code: Code | CodeObject, rows?: number, columns?: number): Matrix [projects/meanderaw/meanderaw-core/src/modules/matrix/matrix.service.ts:65]
                          ↳ Converts a meander Code string (self-contained formatted or bare hexadecimal digits with dimensions) or a `CodeObject`…
-                        └─> CodeService.parse(code: Code, rows?: number, columns?: number): CodeObject [projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:176]
+                        └─> CodeService.parse(code: Code, rows?: number, columns?: number): CodeObject [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:176]
                            ↳ Reads `code` as a self-contained string or bare hexadecimal digits at `rows` and `columns`, refusing a length or…
-                          └─> CodeService.parseFormatted(match: RegExpExecArray): CodeObject [projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:77]
+                          └─> CodeService.parseFormatted(match: RegExpExecArray): CodeObject [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:77]
                              ↳ Parses a self-contained code string match into a `CodeObject`.
-                            └─> CodeService.validateDigits(digits: string, rows: number, columns: number): void [projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:100]
+                            └─> CodeService.validateDigits(digits: string, rows: number, columns: number): void [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:100]
                                ↳ Validates that digits match expected length for the shape and are valid hexadecimal.
-                              └─> InvalidCodeLengthError.constructor(code: string, rows: number, columns: number): InvalidCodeLengthError [projects/meanderaw/meanderaw-cli/src/modules/code/code.constants.ts:47]
+                              └─> InvalidCodeLengthError.constructor(code: string, rows: number, columns: number): InvalidCodeLengthError [projects/meanderaw/meanderaw-core/src/modules/code/code.constants.ts:47]
 ```
 
 **2. `AinArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
@@ -113,7 +113,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>109 more call stacks</summary>
+<summary>101 more call stacks</summary>
 
 **4. `BehArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
 
@@ -537,26 +537,26 @@ What this project is judged against, as declared in its own `callidescope.config
 🚀 bootstrap(): Promise<void> [projects/meanderaw/meanderaw-cli/src/worker.ts:18]
    ↳ Entry point of one worker thread: boots `DrawWorkerModule`, then draws each batch sent to it.
   └─> on(…)(task: DrawWorkerTask): void [projects/meanderaw/meanderaw-cli/src/worker.ts:30]
-    └─> DrawWorkerService.records(shape: MeanderShape, masks: readonly number[]): MeanderRecord[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:44]
+    └─> DrawWorkerService.records(shape: MeanderShape, masks: readonly number[]): MeanderRecord[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:41]
        ↳ Every mask's meander as an enumerated row, in the order the masks were given.
-      └─> DrawWorkerService.map(…)(mask: number): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:45]
-        └─> DrawRecordService.record(…): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:35]
+      └─> DrawWorkerService.map(…)(mask: number): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:42]
+        └─> DrawRecordService.record(…): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:36]
            ↳ The row one Code describes at one shape, every field of it derived from that Code alone.
-          └─> CharacteristicsService.compute(code: Code | CodeObject): Characteristics [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:203]
+          └─> CharacteristicsService.compute(code: Code | CodeObject): Characteristics [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:236]
              ↳ Every characteristic of a Code's repeating unit, computed by every evaluator from one shared context.
-            └─> CharacteristicContextService.create(code: Code | CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:61]
+            └─> CharacteristicContextService.create(code: Code | CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:60]
                ↳ Builds the context for the repeating unit of a formatted Code string or an already parsed Code.
-              └─> CharacteristicContextService.build(code: CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:34]
+              └─> CharacteristicContextService.build(code: CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:33]
                  ↳ Builds the context for exactly the Code given, with its digits re-spelled from its decoded matrix.
-                └─> MatrixService.fromCode(code: Code | CodeObject, rows?: number, columns?: number): Matrix [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:65]
+                └─> MatrixService.fromCode(code: Code | CodeObject, rows?: number, columns?: number): Matrix [projects/meanderaw/meanderaw-core/src/modules/matrix/matrix.service.ts:65]
                    ↳ Converts a meander Code string (self-contained formatted or bare hexadecimal digits with dimensions) or a `CodeObject`…
-                  └─> CodeService.parse(code: Code, rows?: number, columns?: number): CodeObject [projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:176]
+                  └─> CodeService.parse(code: Code, rows?: number, columns?: number): CodeObject [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:176]
                      ↳ Reads `code` as a self-contained string or bare hexadecimal digits at `rows` and `columns`, refusing a length or…
-                    └─> CodeService.parseFormatted(match: RegExpExecArray): CodeObject [projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:77]
+                    └─> CodeService.parseFormatted(match: RegExpExecArray): CodeObject [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:77]
                        ↳ Parses a self-contained code string match into a `CodeObject`.
-                      └─> CodeService.validateDigits(digits: string, rows: number, columns: number): void [projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:100]
+                      └─> CodeService.validateDigits(digits: string, rows: number, columns: number): void [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:100]
                          ↳ Validates that digits match expected length for the shape and are valid hexadecimal.
-                        └─> InvalidCodeLengthError.constructor(code: string, rows: number, columns: number): InvalidCodeLengthError [projects/meanderaw/meanderaw-cli/src/modules/code/code.constants.ts:47]
+                        └─> InvalidCodeLengthError.constructor(code: string, rows: number, columns: number): InvalidCodeLengthError [projects/meanderaw/meanderaw-core/src/modules/code/code.constants.ts:47]
 ```
 
 **21. `DeltaGreekLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
@@ -1668,70 +1668,51 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 EnumerationService.enumerate(shape: MeanderShape): EnumeratedMeander[] [projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:56]
    ↳ Every structurally distinct meander of one shape, one per symmetry class, each spelled by its canonical…
-  └─> TileEnumerationService.enumerate(rows: number, columns: number): Tile[] [projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:127]
+  └─> TileEnumerationService.enumerate(rows: number, columns: number): Tile[] [projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:122]
      ↳ Every distinct tile of the given size, one per symmetry class, in canonical edge-key order.
-    └─> TileEnumerationService.map(…)(mask: number): { key: string; tile: Tile; } [projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:141]
-      └─> SymmetryService.canonicalTile(tile: Tile): Tile [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:171]
+    └─> TileEnumerationService.map(…)(mask: number): { key: string; tile: Tile; } [projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:136]
+      └─> SymmetryService.canonicalTile(tile: Tile): Tile [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:171]
          ↳ The one tile of a symmetry class the corpus draws. The choice is made by {@link rank}.
-        └─> SymmetryService.orbit(tile: Tile): Tile[] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:85]
+        └─> SymmetryService.orbit(tile: Tile): Tile[] [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:85]
            ↳ Every tile the symmetry group maps `tile` to, itself included, with duplicates left in.
-          └─> SymmetryService.map(…)(element: TransformChoice): Tile [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:86]
-            └─> SymmetryService.transform(tile: Tile, options: TransformChoice): Tile [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:144]
+          └─> SymmetryService.map(…)(element: TransformChoice): Tile [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:86]
+            └─> SymmetryService.transform(tile: Tile, options: TransformChoice): Tile [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:144]
                ↳ The tile one group element maps `tile` to.
-              └─> TileService.blankEdges(shape: TileShape): EdgesDraft [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:117]
+              └─> TileService.blankEdges(shape: TileShape): EdgesDraft [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:117]
                  ↳ A tile's worth of unset edges, ready to be marked one at a time and handed to {@link build}.
-                └─> TileService.grid(rowCount: number): boolean[][] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:119]
-                  └─> TileService.from(…)(): boolean[] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:120]
-                    └─> TileService.from(…)(): boolean [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:121]
+                └─> TileService.grid(rowCount: number): boolean[][] [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:119]
+                  └─> TileService.from(…)(): boolean[] [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:120]
+                    └─> TileService.from(…)(): boolean [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:121]
 ```
 
 **70. `DrawIndexService.render`** — depth ≥ 11 · orphan-root
 
 ```text
-🚀 DrawIndexService.render(meanders: readonly Meander[]): Promise<Record<string, string>> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:325]
+🚀 DrawIndexService.render(meanders: readonly MeanderHolding[]): Promise<Record<string, string>> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:330]
    ↳ The same pages from rows already in memory, each read into one string — the seam a test renders a handful of meanders…
-  └─> DrawIndexService.pages(source: MeanderPageSource): Record<string, MeanderPageContent> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:162]
+  └─> DrawIndexService.pages(source: MeanderPageSource): Record<string, MeanderPageContent> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:167]
      ↳ Every page `source`'s rows make, each produced lazily as it is read.
-    └─> DrawIndexService.patternPage(…): AsyncGenerator<string, any, any> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:192]
+    └─> DrawIndexService.patternPage(…): AsyncGenerator<string, any, any> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:197]
        ↳ One pattern's page: every meander it holds for, one grid per shape, a batch of rows at a time.
-      └─> DrawIndexService.shapeSections(…): AsyncGenerator<string, any, any> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:265]
+      └─> DrawIndexService.shapeSections(…): AsyncGenerator<string, any, any> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:270]
          ↳ A pattern's section: one grid per shape, each with its own count. Rows arrive ordered by shape.
-        └─> DrawIndexService.renderFigure(meander: Meander): string [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:229]
+        └─> DrawIndexService.renderFigure(meander: MeanderHolding): string [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:234]
            ↳ Renders one meander's own figure: the band its tile repeats into, and its caption.
-          └─> DrawIndexService.renderBand(meander: Meander): string [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:209]
+          └─> DrawIndexService.renderBand(meander: MeanderHolding): string [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:214]
              ↳ Lays one row's tile along a band of `BAND_REPEAT_COUNT` repeats.
-            └─> DrawingService.render(code: CodeObject): string [projects/meanderaw/meanderaw-cli/src/modules/drawing/drawing.service.ts:108]
+            └─> DrawingService.render(code: CodeObject): string [projects/meanderaw/meanderaw-core/src/modules/drawing/drawing.service.ts:120]
                ↳ Renders a Code to a complete SVG document: `rows` units tall, `columns` units wide, with no repeat since a Code names…
-              └─> DrawingService.codeSegments(geometry: Geometry, code: CodeObject): string [projects/meanderaw/meanderaw-cli/src/modules/drawing/drawing.service.ts:39]
-                 ↳ The path data every point of the Code draws, in reading order.
-                └─> DrawingService.pointSegments(geometry: Geometry, point: Directions, origin: CanvasPoint): string [projects/meanderaw/meanderaw-cli/src/modules/drawing/drawing.service.ts:80]
-                   ↳ The path data one point draws: the edges it owns, or a dot where it owns none.
-                  └─> DrawingService.format(value: number): string [projects/meanderaw/meanderaw-cli/src/modules/drawing/drawing.service.ts:70]
+              └─> DrawingService.codeInk(geometry: Geometry, code: CodeObject): { dots: string[]; edges: string; } [projects/meanderaw/meanderaw-core/src/modules/drawing/drawing.service.ts:38]
+                 ↳ The stroked edges and the filled dot squares every point of the Code draws, in reading order.
+                └─> DrawingService.dotSquare(geometry: Geometry, origin: CanvasPoint): string [projects/meanderaw/meanderaw-core/src/modules/drawing/drawing.service.ts:75]
+                   ↳ The path data of a filled square of the stroke width, centered on a point.
+                  └─> DrawingService.format(value: number): string [projects/meanderaw/meanderaw-core/src/modules/drawing/drawing.service.ts:86]
                      ↳ Rounds and trims one pixel coordinate for interpolation into path data.
-                    └─> GeometryService.formatCoordinate(value: number): string [projects/meanderaw/meanderaw-cli/src/modules/geometry/geometry.service.ts:52]
+                    └─> GeometryService.formatCoordinate(value: number): string [projects/meanderaw/meanderaw-core/src/modules/geometry/geometry.service.ts:52]
                        ↳ Rounds a coordinate to five decimal places and trims any trailing zeros.
 ```
 
-**71. `CodeService.spellCanonical`** — depth 9 · orphan-root
-
-```text
-🚀 CodeService.spellCanonical(tile: Tile, repeats?: number): string [projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:253]
-   ↳ The Code every tile in a symmetry class shares: {@link spell} of the canonical member.
-  └─> SymmetryService.canonicalTile(tile: Tile): Tile [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:171]
-     ↳ The one tile of a symmetry class the corpus draws. The choice is made by {@link rank}.
-    └─> SymmetryService.orbit(tile: Tile): Tile[] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:85]
-       ↳ Every tile the symmetry group maps `tile` to, itself included, with duplicates left in.
-      └─> SymmetryService.map(…)(element: TransformChoice): Tile [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:86]
-        └─> SymmetryService.transform(tile: Tile, options: TransformChoice): Tile [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:144]
-           ↳ The tile one group element maps `tile` to.
-          └─> TileService.blankEdges(shape: TileShape): EdgesDraft [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:117]
-             ↳ A tile's worth of unset edges, ready to be marked one at a time and handed to {@link build}.
-            └─> TileService.grid(rowCount: number): boolean[][] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:119]
-              └─> TileService.from(…)(): boolean[] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:120]
-                └─> TileService.from(…)(): boolean [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:121]
-```
-
-**72. `IsForkCharacteristicService.compute`** — depth ≥ 9 · orphan-root
+**71. `IsForkCharacteristicService.compute`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 IsForkCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-fork-characteristic.service.ts:64]
@@ -1740,19 +1721,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Checks the unit is one straight-toothed tree with at least two forks.
     └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
        ↳ Counts the components of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
          ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
            ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
              ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                    ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**73. `IsPureTreeCharacteristicService.compute`** — depth ≥ 9 · orphan-root
+**72. `IsPureTreeCharacteristicService.compute`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 IsPureTreeCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-pure-tree-characteristic.service.ts:64]
@@ -1761,19 +1742,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Checks the unit is one straight-toothed tree with at least two forks.
     └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
        ↳ Counts the components of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
          ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
            ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
              ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                    ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**74. `IsSnakeCharacteristicService.compute`** — depth ≥ 9 · orphan-root
+**73. `IsSnakeCharacteristicService.compute`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 IsSnakeCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-snake-characteristic.service.ts:47]
@@ -1782,19 +1763,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Checks the unit is one junction-free component closing one cycle with no free ends.
     └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
        ↳ Counts the components of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
          ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
            ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
              ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                    ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**75. `IsWaterfallsCharacteristicService.compute`** — depth ≥ 9 · orphan-root
+**74. `IsWaterfallsCharacteristicService.compute`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 IsWaterfallsCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-waterfalls-characteristic.service.ts:48]
@@ -1803,19 +1784,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Checks the unit is one junction-free component with no cycle and two free ends.
     └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
        ↳ Counts the components of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
          ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
            ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
              ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                    ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**76. `IsDoubleChainCharacteristicService.compute`** — depth ≥ 9 · orphan-root
+**75. `IsDoubleChainCharacteristicService.compute`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 IsDoubleChainCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-double-chain-characteristic.service.ts:57]
@@ -1824,19 +1805,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether the unit has exactly `strands` components and two free ends per component.
     └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
        ↳ Counts the components of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
          ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
            ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
              ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                    ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**77. `IsWhirlCharacteristicService.compute`** — depth ≥ 9 · orphan-root
+**76. `IsWhirlCharacteristicService.compute`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 IsWhirlCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-whirl-characteristic.service.ts:81]
@@ -1845,221 +1826,187 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether the ink is dot-free, junction-free, acyclic strands with two free ends each.
     └─> BettiNumber1CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-1-count-characteristic.service.ts:44]
        ↳ Counts the independent loops of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
          ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
            ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
              ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                    ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**78. `DrawRecordService.scoreTileCrossing`** — depth ≥ 9 · orphan-root
+**77. `DrawRecordService.scoreTileCrossing`** — depth ≥ 9 · orphan-root
 
 ```text
-🚀 DrawRecordService.scoreTileCrossing(rotation: CodeObject): number [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:47]
-  └─> CharacteristicsService.tileCrossingComponentDeltaCount(code: Code | CodeObject): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:263]
+🚀 DrawRecordService.scoreTileCrossing(rotation: CodeObject): number [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:48]
+  └─> CharacteristicsService.tileCrossingComponentDeltaCount(code: Code | CodeObject): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:306]
      ↳ Tile-crossing component delta of the Code as filed, not its repeating unit: the canonical-rotation scorer compares…
     └─> TileCrossingComponentDeltaCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-component-delta-count-characteristic.service.ts:45]
        ↳ Subtracts the band's component count from the lone tile's.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
          ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
            ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
              ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                    ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**79. `SymmetryService.variants`** — depth 8 · orphan-root
-
-```text
-🚀 SymmetryService.variants(tile: Tile): Tile[] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:225]
-   ↳ Every distinct tile drawing the same pattern as `tile`, itself included.
-  └─> SymmetryService.orbit(tile: Tile): Tile[] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:85]
-     ↳ Every tile the symmetry group maps `tile` to, itself included, with duplicates left in.
-    └─> SymmetryService.map(…)(element: TransformChoice): Tile [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:86]
-      └─> SymmetryService.transform(tile: Tile, options: TransformChoice): Tile [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:144]
-         ↳ The tile one group element maps `tile` to.
-        └─> TileService.blankEdges(shape: TileShape): EdgesDraft [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:117]
-           ↳ A tile's worth of unset edges, ready to be marked one at a time and handed to {@link build}.
-          └─> TileService.grid(rowCount: number): boolean[][] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:119]
-            └─> TileService.from(…)(): boolean[] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:120]
-              └─> TileService.from(…)(): boolean [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:121]
-```
-
-**80. `IsCrossCharacteristicService.compute`** — depth ≥ 8 · orphan-root
+**78. `IsCrossCharacteristicService.compute`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 IsCrossCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-cross-characteristic.service.ts:54]
    ↳ Checks the unit crosses itself with no fork, loose end, or dot.
   └─> FreeEndCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/free-end-count-characteristic.service.ts:44]
      ↳ Counts the degree-one vertices of the wrapped repeat graph.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
        ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
          ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
            ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                  ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**81. `IsMeshCharacteristicService.compute`** — depth ≥ 8 · orphan-root
+**79. `IsMeshCharacteristicService.compute`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 IsMeshCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-mesh-characteristic.service.ts:60]
    ↳ Checks the unit is crossing lines that span both directions with nothing loose.
   └─> FreeEndCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/free-end-count-characteristic.service.ts:44]
      ↳ Counts the degree-one vertices of the wrapped repeat graph.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
        ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
          ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
            ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                  ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**82. `IsLinesCharacteristicService.compute`** — depth ≥ 8 · orphan-root
+**80. `IsLinesCharacteristicService.compute`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 IsLinesCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-lines-characteristic.service.ts:47]
    ↳ Checks the ink is horizontal only and every row wraps around the band.
   └─> BettiNumber1CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-1-count-characteristic.service.ts:44]
      ↳ Counts the independent loops of the wrapped repeat graph.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
        ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
          ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
            ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                  ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**83. `IsBoxesCharacteristicService.compute`** — depth ≥ 8 · orphan-root
+**81. `IsBoxesCharacteristicService.compute`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 IsBoxesCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-boxes-characteristic.service.ts:54]
    ↳ Checks the unit winds far more than it inflects, one hairpin per component.
   └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
      ↳ Counts the components of the wrapped repeat graph.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
        ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
          ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
            ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                  ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**84. `IsChainCharacteristicService.compute`** — depth ≥ 8 · orphan-root
+**82. `IsChainCharacteristicService.compute`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 IsChainCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-chain-characteristic.service.ts:51]
    ↳ Checks the unit winds past its hairpins and links across the tile edge.
   └─> TileCrossingComponentDeltaCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-component-delta-count-characteristic.service.ts:45]
      ↳ Subtracts the band's component count from the lone tile's.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
        ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
          ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
            ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                  ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**85. `IsSwirlCharacteristicService.compute`** — depth ≥ 8 · orphan-root
+**83. `IsSwirlCharacteristicService.compute`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 IsSwirlCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-swirl-characteristic.service.ts:57]
    ↳ Checks the unit winds one way for two turns per row, less two.
   └─> BettiNumber1CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-1-count-characteristic.service.ts:44]
      ↳ Counts the independent loops of the wrapped repeat graph.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
        ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
          ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
            ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                  ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**86. `CharacteristicsService.onApplicationBootstrap`** — depth ≥ 7 · lifecycle
+**84. `CharacteristicsService.onApplicationBootstrap`** — depth ≥ 7 · lifecycle
 
 ```text
-🚀 CharacteristicsService.onApplicationBootstrap(): void [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:230]
+🚀 CharacteristicsService.onApplicationBootstrap(): void [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:263]
    ↳ Discovers and checks every evaluator at boot, so a missing, unknown, doubly claimed or mistyped key stops startup…
-  └─> CharacteristicsService.evaluators(): readonly CharacteristicEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:130]
+  └─> CharacteristicsService.evaluators(): readonly CharacteristicEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:133]
      ↳ Every evaluator in key-list order, discovering them the first time only.
-    └─> CharacteristicsService.discover(): readonly CharacteristicEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:93]
+    └─> CharacteristicsService.discover(): readonly CharacteristicEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:96]
        ↳ Every discovered evaluator, lone or grouped, checked against the key lists and ordered by them.
-      └─> CharacteristicsService.flatMap(…)(…): readonly CandidateEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:98]
-        └─> CharacteristicsService.candidates(instance: unknown): readonly CandidateEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:83]
+      └─> CharacteristicsService.flatMap(…)(…): readonly CandidateEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:101]
+        └─> CharacteristicsService.candidates(instance: unknown): readonly CandidateEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:86]
            ↳ The evaluator candidates a discovered provider holds: itself when evaluator-shaped, or each evaluator-shaped member of…
-          └─> CharacteristicsService.filter(…)(member: unknown): member is CandidateEvaluator [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:87]
-            └─> CharacteristicsService.isCandidateEvaluator(value: unknown): value is CandidateEvaluator [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:137]
+          └─> CharacteristicsService.filter(…)(member: unknown): member is CandidateEvaluator [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:90]
+            └─> CharacteristicsService.isCandidateEvaluator(value: unknown): value is CandidateEvaluator [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:140]
                ↳ Whether a discovered provider has an evaluator's shape: a `compute` method and metadata naming a string key.
 ```
 
-**87. `CharacteristicsService.metadata`** — depth ≥ 7 · orphan-root
-
-```text
-🚀 CharacteristicsService.metadata(): readonly CharacteristicMetadata[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:223]
-   ↳ Every registered characteristic's metadata, in key-list order.
-  └─> CharacteristicsService.evaluators(): readonly CharacteristicEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:130]
-     ↳ Every evaluator in key-list order, discovering them the first time only.
-    └─> CharacteristicsService.discover(): readonly CharacteristicEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:93]
-       ↳ Every discovered evaluator, lone or grouped, checked against the key lists and ordered by them.
-      └─> CharacteristicsService.flatMap(…)(…): readonly CandidateEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:98]
-        └─> CharacteristicsService.candidates(instance: unknown): readonly CandidateEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:83]
-           ↳ The evaluator candidates a discovered provider holds: itself when evaluator-shaped, or each evaluator-shaped member of…
-          └─> CharacteristicsService.filter(…)(member: unknown): member is CandidateEvaluator [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:87]
-            └─> CharacteristicsService.isCandidateEvaluator(value: unknown): value is CandidateEvaluator [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:137]
-               ↳ Whether a discovered provider has an evaluator's shape: a `compute` method and metadata naming a string key.
-```
-
-**88. `TileCrossingCycleCountCharacteristicService.compute`** — depth ≥ 7 · orphan-root
+**85. `TileCrossingCycleCountCharacteristicService.compute`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 TileCrossingCycleCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-cycle-count-characteristic.service.ts:45]
    ↳ Subtracts the lone tile's loop count from the band's.
-  └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99]
+  └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
      ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-    └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32]
+    └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
        ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-      └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85]
+      └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
          ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-        └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88]
-          └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-            └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:80]
+        └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
+          └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
+            └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
                ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**89. `IsParallelCharacteristicService.compute`** — depth 7 · orphan-root
+**86. `IsParallelCharacteristicService.compute`** — depth 7 · orphan-root
 
 ```text
 🚀 IsParallelCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-parallel-characteristic.service.ts:55]
@@ -2077,7 +2024,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ The heading pointing the other way.
 ```
 
-**90. `IsClaspsCharacteristicService.compute`** — depth 7 · orphan-root
+**87. `IsClaspsCharacteristicService.compute`** — depth 7 · orphan-root
 
 ```text
 🚀 IsClaspsCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-clasps-characteristic.service.ts:58]
@@ -2096,23 +2043,38 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Parses a node string key into column and row integers.
 ```
 
-**91. `LetterUtilitiesService.compute`** — depth 7 · orphan-root
+**88. `LetterUtilitiesService.compute`** — depth 7 · orphan-root
 
 ```text
 🚀 LetterUtilitiesService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:137]
   └─> LetterUtilitiesService.count(…): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:73]
      ↳ The count of `template` glyphs in a context, scanned the first time any evaluator asks. `ink` is the template's rows…
-    └─> SubmatrixUtilitiesService.countIsolatedGlyphs(matrix: Matrix, template: readonly string[]): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:89]
+    └─> SubmatrixUtilitiesService.countIsolatedGlyphs(matrix: Matrix, template: readonly string[]): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:86]
        ↳ Counts the isolated glyphs of a matrix drawn exactly as `template`, a hexadecimal-digit grid with `.` outside the glyph.
-      └─> SubmatrixUtilitiesService.digitGrid(matrix: Matrix): readonly (readonly number[])[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:165]
+      └─> SubmatrixUtilitiesService.digitGrid(matrix: Matrix): readonly (readonly number[])[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:162]
          ↳ Every point's digit, row by row, as {@link SubmatrixUtilitiesService.pointDigitAt} spells it.
-        └─> SubmatrixUtilitiesService.map(…)(points: readonly MatrixPoint[], row: number): number[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:171]
-          └─> SubmatrixUtilitiesService.map(…)(_point: MatrixPoint, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:172]
-            └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:209]
+        └─> SubmatrixUtilitiesService.map(…)(points: readonly MatrixPoint[], row: number): number[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:168]
+          └─> SubmatrixUtilitiesService.map(…)(_point: MatrixPoint, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:169]
+            └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:206]
                ↳ The hexadecimal Code digit at `(row, column)`, columns wrapping; -1 past the top or bottom row.
 ```
 
-**92. `HorizontalRectangleCountCharacteristicService.compute`** — depth ≥ 6 · orphan-root
+**89. `AggregateCommand.run`** — depth 6 · decorated-method
+
+```text
+🚀 AggregateCommand.run(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/aggregate/aggregate.command.ts:39]
+   ↳ Rebuilds every count table in one transaction.
+  └─> MeanderawDatabaseAggregatesService.rebuild(): Promise<void> [projects/meanderaw/meanderaw-db/src/modules/database/modules/aggregate/meanderaw-database-aggregates.service.ts:80]
+     ↳ Rebuilds every count table and `meanderCount` in one transaction.
+    └─> MeanderawDatabaseAggregatesService.transaction(…)(manager: EntityManager): Promise<void> [projects/meanderaw/meanderaw-db/src/modules/database/modules/aggregate/meanderaw-database-aggregates.service.ts:85]
+      └─> MeanderawDatabaseAggregatesService.swap(…): Promise<void> [projects/meanderaw/meanderaw-db/src/modules/database/modules/aggregate/meanderaw-database-aggregates.service.ts:35]
+         ↳ Fills a table beside `entity`'s from `select`, keys it, then swaps it in.
+        └─> MeanderawDatabaseAggregatesService.table(entity: new () => object): string [projects/meanderaw/meanderaw-db/src/modules/database/modules/aggregate/meanderaw-database-aggregates.service.ts:69]
+           ↳ A table's schema-qualified, quoted name, for raw SQL.
+          └─> MeanderawDatabaseAggregatesService.map(…)(part: string): string [projects/meanderaw/meanderaw-db/src/modules/database/modules/aggregate/meanderaw-database-aggregates.service.ts:73]
+```
+
+**90. `HorizontalRectangleCountCharacteristicService.compute`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 HorizontalRectangleCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/horizontal-rectangle-count-characteristic.service.ts:46]
@@ -2124,11 +2086,11 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> RectangleUtilitiesService.ringCloses(…): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:69]
          ↳ Whether the bottom and right sides of a ring, with top and left at their corners, are straights meeting at a south-east…
         └─> RectangleUtilitiesService.from(…)(_unused: unknown, offset: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:76]
-          └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:209]
+          └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:206]
              ↳ The hexadecimal Code digit at `(row, column)`, columns wrapping; -1 past the top or bottom row.
 ```
 
-**93. `VerticalRectangleCountCharacteristicService.compute`** — depth ≥ 6 · orphan-root
+**91. `VerticalRectangleCountCharacteristicService.compute`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 VerticalRectangleCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/vertical-rectangle-count-characteristic.service.ts:46]
@@ -2140,11 +2102,11 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> RectangleUtilitiesService.ringCloses(…): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:69]
          ↳ Whether the bottom and right sides of a ring, with top and left at their corners, are straights meeting at a south-east…
         └─> RectangleUtilitiesService.from(…)(_unused: unknown, offset: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:76]
-          └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:209]
+          └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:206]
              ↳ The hexadecimal Code digit at `(row, column)`, columns wrapping; -1 past the top or bottom row.
 ```
 
-**94. `IsBarsCharacteristicService.compute`** — depth 5 · orphan-root
+**92. `IsBarsCharacteristicService.compute`** — depth 5 · orphan-root
 
 ```text
 🚀 IsBarsCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-bars-characteristic.service.ts:53]
@@ -2158,59 +2120,30 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ The longest straight run of ink in `column`, reading each row's south arm directly and never wrapping across rows.
 ```
 
-**95. `TileService.assertWellFormed`** — depth ≥ 4 · orphan-root
+**93. `DrawIndexService.rows`** — depth 5 · orphan-root
 
 ```text
-🚀 TileService.assertWellFormed(tile: Tile): void [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:94]
-   ↳ Refuses a grid of direction bits that is not a tile. Its east-west wrap makes a tile join with its next repeat.
-  └─> TileService.assertPointAgrees(tile: Tile, row: number, column: number): void [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:36]
-     ↳ Refuses one point whose bits disagree with its neighbors'. Called only from {@link assertWellFormed}.
-    └─> TileService.assertPointJoinsBelow(point: Directions, below: Directions | undefined, at: TilePoint): void [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:58]
-       ↳ Refuses one point whose southward bit the point below does not answer, or whose north is claimed where the cap tick…
-      └─> MalformedTileError.constructor(reason: string): MalformedTileError [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.constants.ts:19]
+🚀 DrawIndexService.rows(…): AsyncGenerator<MeanderHolding[], any, any> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:322]
+  └─> DatabaseService.patternRows(key: string, batchSize?: number): AsyncGenerator<MeanderHolding[]> [projects/meanderaw/meanderaw-db/src/modules/database/database.service.ts:181]
+     ↳ The rows one pattern holds for, `batchSize` at a time in page order, each with its held booleans.
+    └─> DatabaseService.heldBooleans(ids: readonly string[]): Promise<Map<string, Record<string, true>>> [projects/meanderaw/meanderaw-db/src/modules/database/database.service.ts:50]
+       ↳ The booleans each of `ids` holds, by meander id.
+      └─> DatabaseService.table(entity: new () => object): string [projects/meanderaw/meanderaw-db/src/modules/database/database.service.ts:96]
+         ↳ A table's schema-qualified, quoted name, for raw SQL.
+        └─> DatabaseService.map(…)(part: string): string [projects/meanderaw/meanderaw-db/src/modules/database/database.service.ts:100]
 ```
 
-**96. `CodeService.anonymous`** — depth 4 · orphan-root
+**94. `DrawPoolService.onModuleDestroy`** — depth 3 · lifecycle
 
 ```text
-🚀 CodeService.anonymous(c: CodeObject): CodeObject[] [projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:121]
-  └─> CodeService.from(…)(_: unknown, index: number): CodeObject [projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:122]
-    └─> CodeService.rotate(code: CodeObject, shift: number): CodeObject [projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:223]
-       ↳ The Code shifted `shift` columns west, wrapping each row. A shift rotates the repeat without changing the pattern.
-      └─> CodeService.from(…)(_unused: unknown, row: number): string [projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:226]
-```
-
-**97. `MatrixService.submatrices`** — depth 4 · orphan-root
-
-```text
-🚀 MatrixService.submatrices(matrix: Matrix, height: number, width: number): Submatrix[] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:118]
-   ↳ Extracts sliding submatrix kernels of size `height x width` over the matrix with horizontal column wrapping.
-  └─> MatrixService.extractSubmatrix(…): MatrixPoint[][] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:33]
-     ↳ Extracts a 2D submatrix kernel starting at the given origin with the specified size.
-    └─> MatrixService.from(…)(_unusedRow: unknown, deltaRow: number): MatrixPoint[] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:42]
-      └─> MatrixService.from(…)(_unusedColumn: unknown, deltaColumn: number): MatrixPoint [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:47]
-```
-
-**98. `DrawPoolService.onModuleDestroy`** — depth 3 · lifecycle
-
-```text
-🚀 DrawPoolService.onModuleDestroy(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:190]
+🚀 DrawPoolService.onModuleDestroy(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:187]
    ↳ Ends the pool's threads with the application, so none outlives it.
-  └─> DrawPoolService.close(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:182]
+  └─> DrawPoolService.close(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:179]
      ↳ Ends every thread the pool spawned; the next shape spawns fresh ones.
-    └─> DrawPoolService.map(…)(worker: Worker): Promise<number> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:186]
+    └─> DrawPoolService.map(…)(worker: Worker): Promise<number> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:183]
 ```
 
-**99. `MatrixService.toCode`** — depth 3 · orphan-root
-
-```text
-🚀 MatrixService.toCode(matrix: Matrix, repeats?: number): Code [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:156]
-   ↳ Encodes a 2D Matrix back into a formatted meander Code string.
-  └─> MatrixService.flatMap(…)(this: undefined, row: readonly MatrixPoint[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:165]
-    └─> MatrixService.map(…)(point: MatrixPoint): string [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:166]
-```
-
-**100. `BottomBorderTouchCountCharacteristicService.compute`** — depth 3 · orphan-root
+**95. `BottomBorderTouchCountCharacteristicService.compute`** — depth 3 · orphan-root
 
 ```text
 🚀 BottomBorderTouchCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/border-touch/bottom-border-touch-count-characteristic.service.ts:49]
@@ -2221,7 +2154,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The row and column a `row,column` point key names.
 ```
 
-**101. `TopBorderTouchCountCharacteristicService.compute`** — depth 3 · orphan-root
+**96. `TopBorderTouchCountCharacteristicService.compute`** — depth 3 · orphan-root
 
 ```text
 🚀 TopBorderTouchCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/border-touch/top-border-touch-count-characteristic.service.ts:49]
@@ -2232,18 +2165,18 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The row and column a `row,column` point key names.
 ```
 
-**102. `EmbeddedUCountCharacteristicService.compute`** — depth 3 · orphan-root
+**97. `EmbeddedUCountCharacteristicService.compute`** — depth 3 · orphan-root
 
 ```text
 🚀 EmbeddedUCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/embedded/embedded-u-count-characteristic.service.ts:88]
    ↳ Counts every 2×2 window whose ink forms a U in any rotation.
   └─> EmbeddedUCountCharacteristicService.windowDigits(…): { bl: number; br: number; tl: number; tr: number; } [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/embedded/embedded-u-count-characteristic.service.ts:68]
      ↳ Every 2×2 window's four digits, read without wrapping past the last row.
-    └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:209]
+    └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:206]
        ↳ The hexadecimal Code digit at `(row, column)`, columns wrapping; -1 past the top or bottom row.
 ```
 
-**103. `IsDotsCharacteristicService.compute`** — depth 3 · orphan-root
+**98. `IsDotsCharacteristicService.compute`** — depth 3 · orphan-root
 
 ```text
 🚀 IsDotsCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-dots-characteristic.service.ts:43]
@@ -2254,83 +2187,58 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ How many of a point's four arms carry ink, read off its digit.
 ```
 
-**104. `TileEnumerationService.isMatching`** — depth 3 · orphan-root
+**99. `TileEnumerationService.isMatching`** — depth 3 · orphan-root
 
 ```text
-🚀 TileEnumerationService.isMatching(tile: Tile): boolean [projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:163]
+🚀 TileEnumerationService.isMatching(tile: Tile): boolean [projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:158]
    ↳ Whether every point of a tile touches at most one edge (the retired `mosaic` exact-cover rule).
-  └─> TileService.incidentEdges(tile: Tile, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:175]
+  └─> TileService.incidentEdges(tile: Tile, row: number, column: number): number [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:175]
      ↳ Distinct edges touching a point. Differs from {@link degree} only at one column, where an eastward edge loops back.
-    └─> TileService.degree(directions: Directions): number [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:152]
+    └─> TileService.degree(directions: Directions): number [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:152]
        ↳ A point's degree: how many of its four direction bits are set. A dot is 0, a corner 2, a crossing 4.
 ```
 
-**105. `DrawIndexService.rows`** — depth 3 · orphan-root
+**100. `DrawIndexService.rows`** — depth 3 · orphan-root
 
 ```text
-🚀 DrawIndexService.rows(…): (readonly Meander[])[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:345]
-  └─> DrawIndexService.heldRows(…): (readonly Meander[])[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:125]
+🚀 DrawIndexService.rows(…): (readonly MeanderHolding[])[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:352]
+  └─> DrawIndexService.heldRows(…): (readonly MeanderHolding[])[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:130]
      ↳ A pattern's rows already in memory, in the order its page lists them.
-    └─> DrawIndexService.toSorted(…)(left: Meander, right: Meander): number [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:132]
+    └─> DrawIndexService.toSorted(…)(left: MeanderHolding, right: MeanderHolding): number [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:137]
 ```
 
-**106. `TileService.isBare`** — depth 2 · orphan-root
-
-```text
-🚀 TileService.isBare(directions: Directions): boolean [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:188]
-   ↳ Whether a point carries no ink at all, and so draws a dot.
-  └─> TileService.degree(directions: Directions): number [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:152]
-     ↳ A point's degree: how many of its four direction bits are set. A dot is 0, a corner 2, a crossing 4.
-```
-
-**107. `MatrixService.rotate`** — depth 2 · orphan-root
-
-```text
-🚀 MatrixService.rotate(matrix: Matrix, step: number): Matrix [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:100]
-   ↳ Shifts/rotates columns of the matrix by `step` positions westward with cyclic column wrapping.
-  └─> MatrixService.map(…)(row: readonly MatrixPoint[]): MatrixPoint[] [projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:112]
-```
-
-**108. `SouthEdgeCountCharacteristicService.compute`** — depth 2 · orphan-root
+**101. `SouthEdgeCountCharacteristicService.compute`** — depth 2 · orphan-root
 
 ```text
 🚀 SouthEdgeCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/directional-edge-counts/south-edge-count-characteristic.service.ts:46]
    ↳ Counts the points with a south arm.
-  └─> SubmatrixUtilitiesService.countPointsWithArm(matrix: Matrix, arm: MatrixPointArm): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:117]
+  └─> SubmatrixUtilitiesService.countPointsWithArm(matrix: Matrix, arm: MatrixPointArm): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:114]
      ↳ Counts the points whose ink leaves by `arm`, whatever other arms they carry. This is every directional edge count.
 ```
 
-**109. `WestEdgeCountCharacteristicService.compute`** — depth 2 · orphan-root
+**102. `WestEdgeCountCharacteristicService.compute`** — depth 2 · orphan-root
 
 ```text
 🚀 WestEdgeCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/directional-edge-counts/west-edge-count-characteristic.service.ts:46]
    ↳ Counts the points with a west arm.
-  └─> SubmatrixUtilitiesService.countPointsWithArm(matrix: Matrix, arm: MatrixPointArm): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:117]
+  └─> SubmatrixUtilitiesService.countPointsWithArm(matrix: Matrix, arm: MatrixPointArm): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:114]
      ↳ Counts the points whose ink leaves by `arm`, whatever other arms they carry. This is every directional edge count.
 ```
 
-**110. `DoubleVerticalEdgeCountCharacteristicService.compute`** — depth 2 · orphan-root
+**103. `DoubleVerticalEdgeCountCharacteristicService.compute`** — depth 2 · orphan-root
 
 ```text
 🚀 DoubleVerticalEdgeCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/edge-counts/double-vertical-edge-count-characteristic.service.ts:47]
    ↳ Counts the points whose only arms are north and south.
-  └─> SubmatrixUtilitiesService.countPointsWithExactArms(matrix: Matrix, arms: readonly MatrixPointArm[]): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:135]
+  └─> SubmatrixUtilitiesService.countPointsWithExactArms(matrix: Matrix, arms: readonly MatrixPointArm[]): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:132]
      ↳ Counts the points whose ink leaves by exactly `arms`, every other arm clear.
 ```
 
-**111. `DrawPoolService.onMessage`** — depth ≥ 2 · orphan-root
+**104. `DrawPoolService.onMessage`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 DrawPoolService.onMessage(reply: DrawWorkerReply): void [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:74]
+🚀 DrawPoolService.onMessage(reply: DrawWorkerReply): void [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:71]
   └─> DrawWorkerError.constructor(message: string): DrawWorkerError [projects/meanderaw/meanderaw-cli/src/modules/draw/draw.constants.ts:15]
-```
-
-**112. `DrawIndexService.rows`** — depth 2 · orphan-root
-
-```text
-🚀 DrawIndexService.rows(…): AsyncGenerator<Meander[], any, any> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:317]
-  └─> DatabaseService.patternRows(key: PatternCharacteristicKey, batchSize?: number): AsyncGenerator<Meander[]> [projects/meanderaw/meanderaw-cli/src/modules/database/database.service.ts:94]
-     ↳ The rows one pattern characteristic holds for, `batchSize` at a time, in page order. Each batch resumes after the last.
 ```
 
 </details>
@@ -2339,42 +2247,39 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `CorpusService.ingestOne` | 12 | `CodeService.parse`, `CorpusService.canonicalRotation(…)`, `CodeService.canonicalRotation`, `CharacteristicsService.compute`, `CharacteristicsService.isReducible`, `CodeService.format`, `DatabaseService.findOneByCode`, `DatabaseService.save`, `CharacteristicsService.stored`, `CorpusService.symmetricalCodes(…)`, `CodeService.symmetricalCodes`, `DuplicateCorpusCodeError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:45` |
+| `CorpusService.ingestOne` | 12 | `CodeService.parse`, `CorpusService.canonicalRotation(…)`, `CodeService.canonicalRotation`, `CharacteristicsService.compute`, `CharacteristicsService.isReducible`, `CodeService.format`, `DatabaseService.findOneByCode`, `DatabaseService.save`, `CharacteristicsService.stored`, `CorpusService.symmetricalCodes(…)`, `CodeService.symmetricalCodes`, `DuplicateCorpusCodeError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:46` |
 | `IsForkCharacteristicService.compute` | 7 | `BettiNumber0CountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `ForkCountCharacteristicService.compute`, `CrossCountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute`, `DotCountCharacteristicService.compute`, `IsCombCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-fork-characteristic.service.ts:64` |
 | `IsPureTreeCharacteristicService.compute` | 7 | `BettiNumber0CountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `ForkCountCharacteristicService.compute`, `CrossCountCharacteristicService.compute`, `DotCountCharacteristicService.compute`, `IsCombCharacteristicService.compute`, `IsArcadeCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-pure-tree-characteristic.service.ts:64` |
 
 <details>
-<summary>362 more callables</summary>
+<summary>289 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `TileEnumerationService.enumerate` | 7 | `TileEnumerationService.isAdmitted`, `OversizedTileError.constructor`, `TileEnumerationService.edges`, `TileEnumerationService.map(…)`, `TileEnumerationService.toSorted(…)`, `TileEnumerationService.map(…)`, `TileEnumerationService.orbitMinima` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:127` |
-| `DrawRecordService.record` | 7 | `CodeService.parse`, `CodeService.canonicalRotation`, `CharacteristicsService.compute`, `CharacteristicsService.isReducible`, `CharacteristicsService.stored`, `CodeService.format`, `CodeService.symmetricalCodes` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:35` |
+| `TileEnumerationService.enumerate` | 7 | `TileEnumerationService.isAdmitted`, `OversizedTileError.constructor`, `TileEnumerationService.edges`, `TileEnumerationService.map(…)`, `TileEnumerationService.toSorted(…)`, `TileEnumerationService.map(…)`, `TileEnumerationService.orbitMinima` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:122` |
+| `DrawRecordService.record` | 7 | `CodeService.parse`, `CodeService.canonicalRotation`, `CharacteristicsService.compute`, `CharacteristicsService.isReducible`, `CharacteristicsService.stored`, `CodeService.format`, `CodeService.symmetricalCodes` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:36` |
+| `CharacteristicsService.stored` | 6 | `CharacteristicsService.find(…)`, `CharacteristicRegistryError.constructor`, `CharacteristicsService.map(…)`, `CharacteristicsService.filter(…)`, `CharacteristicsService.map(…)`, `CharacteristicsService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:270` |
 | `IsArcadeCharacteristicService.compute` | 6 | `ForkCountCharacteristicService.compute`, `CrossCountCharacteristicService.compute`, `DotCountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `LongestVerticalRunLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-arcade-characteristic.service.ts:61` |
 | `IsMeshCharacteristicService.compute` | 6 | `CrossCountCharacteristicService.compute`, `CornerCountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute`, `DotCountCharacteristicService.compute`, `TileCrossingCountCharacteristicService.compute`, `LongestVerticalRunLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-mesh-characteristic.service.ts:60` |
 | `IsDoubleChainCharacteristicService.compute` | 6 | `CompoundUtilitiesService.isJunctionFree`, `StrandUtilitiesService.hasStrandEnds`, `BettiNumber1CountCharacteristicService.compute`, `StrandUtilitiesService.isWrappingReversal`, `LongestHorizontalRunLengthCharacteristicService.compute`, `LongestVerticalRunLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-double-chain-characteristic.service.ts:57` |
 | `IsWhirlCharacteristicService.compute` | 6 | `BettiNumber0CountCharacteristicService.compute`, `IsWhirlCharacteristicService.isOpenStrandSet`, `MaxMonotonicTurnLengthCharacteristicService.compute`, `TotalTurnCountCharacteristicService.compute`, `InflectionCountCharacteristicService.compute`, `LongestHorizontalRunLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-whirl-characteristic.service.ts:81` |
-| `TileEnumerationService.orbitMinima` | 6 | `TileEnumerationService.edges`, `TileEnumerationService.isAdmitted`, `OversizedTileError.constructor`, `TileEnumerationService.map(…)`, `SymmetryService.edgePermutations`, `TileEnumerationService.every(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:186` |
-| `DrawIndexService.pages` | 6 | `DrawIndexService.group(…)`, `DrawIndexService.group`, `DrawIndexService.flatMap(…)`, `DrawIndexService.indexPage`, `DrawIndexService.map(…)`, `DrawIndexService.patternPage` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:162` |
-| `DrawIndexService.renderBand` | 6 | `GeometryService.compute`, `DrawIndexService.format`, `DrawIndexService.escape`, `CodeService.parse`, `DrawingService.render`, `DrawIndexService.renderRepeats` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:209` |
+| `TileEnumerationService.orbitMinima` | 6 | `TileEnumerationService.edges`, `TileEnumerationService.isAdmitted`, `OversizedTileError.constructor`, `TileEnumerationService.map(…)`, `SymmetryService.edgePermutations`, `TileEnumerationService.every(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:181` |
+| `DrawIndexService.pages` | 6 | `DrawIndexService.group(…)`, `DrawIndexService.group`, `DrawIndexService.flatMap(…)`, `DrawIndexService.indexPage`, `DrawIndexService.map(…)`, `DrawIndexService.patternPage` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:167` |
+| `DrawIndexService.renderBand` | 6 | `GeometryService.compute`, `DrawIndexService.format`, `DrawIndexService.escape`, `CodeService.parse`, `DrawingService.render`, `DrawIndexService.renderRepeats` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:214` |
+| `DrawCommand.drawAll` | 6 | `DatabaseService.clear`, `CorpusService.ingest`, `DrawCommand.map(…)`, `DrawEnumerationService.drawAll`, `DrawCommand.writePages`, `MeanderawDatabaseAggregatesService.rebuild` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:74` |
 | `IsCombCharacteristicService.compute` | 5 | `BettiNumber0CountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `CrossCountCharacteristicService.compute`, `ForkCountCharacteristicService.compute`, `TotalTurnCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-comb-characteristic.service.ts:57` |
 | `IsClaspsCharacteristicService.compute` | 5 | `CompoundUtilitiesService.isJunctionFree`, `ReversesAtItsTightestTurnCharacteristicService.compute`, `EndsAreLatticeNeighborsCharacteristicService.compute`, `LongestHorizontalRunLengthCharacteristicService.compute`, `MaxMonotonicTurnLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-clasps-characteristic.service.ts:58` |
 | `IsSwirlCharacteristicService.compute` | 5 | `MaxMonotonicTurnLengthCharacteristicService.compute`, `CompoundUtilitiesService.isJunctionFree`, `BettiNumber1CountCharacteristicService.compute`, `TightestTurnCountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-swirl-characteristic.service.ts:57` |
 | `IsWhirlCharacteristicService.isOpenStrandSet` | 5 | `CompoundUtilitiesService.isJunctionFree`, `DotCountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute`, `BettiNumber0CountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-whirl-characteristic.service.ts:68` |
 | `LetterUtilitiesService.orientation` | 5 | `LetterUtilitiesService.parse`, `LetterUtilitiesService.flips`, `LetterUtilitiesService.reduce(…)`, `LetterUtilitiesService.turnClockwise`, `SubmatrixUtilitiesService.glyphWindow` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190` |
 | `RectangleUtilitiesService.ringCloses` | 5 | `RectangleUtilitiesService.from(…)`, `RectangleUtilitiesService.from(…)`, `SubmatrixUtilitiesService.pointDigitAt`, `RectangleUtilitiesService.every(…)`, `RectangleUtilitiesService.every(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:69` |
-| `DrawingService.render` | 5 | `GeometryService.compute`, `DrawingService.codeSegments`, `GeometryService.borderPath`, `SvgService.render`, `DrawingService.format` | `projects/meanderaw/meanderaw-cli/src/modules/drawing/drawing.service.ts:108` |
-| `DrawEnumerationService.persist` | 5 | `DatabaseService.codes`, `DrawPoolService.batches`, `DatabaseService.saveAll`, `DrawEnumerationService.filter(…)`, `DrawPoolService.close` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:46` |
-| `DrawIndexService.shapeSections` | 5 | `DrawIndexService.reduce(…)`, `DrawIndexService.map(…)`, `DrawIndexService.sectionHead`, `DrawIndexService.renderFigure`, `DrawIndexService.shapeHead` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:265` |
-| `DrawCommand.drawAll` | 5 | `DatabaseService.clear`, `CorpusService.ingest`, `DrawCommand.map(…)`, `DrawEnumerationService.drawAll`, `DrawCommand.writePages` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:66` |
-| `SymmetryService.transform` | 4 | `TileService.edges`, `TileService.blankEdges`, `SymmetryService.place`, `TileService.build` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:144` |
-| `CodeService.symmetricalCodes` | 4 | `CodeService.format`, `CodeService.map(…)`, `SymmetryService.reflections`, `CodeService.tile` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:280` |
-| `ConnectivityService.connectivity` | 4 | `ConnectivityService.edges`, `ConnectivityService.adjacency`, `GraphService.components`, `ConnectivityService.freeEnds` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:99` |
-| `CharacteristicsService.discover` | 4 | `CharacteristicsService.flatMap(…)`, `CharacteristicsService.verify`, `CharacteristicRegistryError.constructor`, `CharacteristicsService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:93` |
-| `CharacteristicsService.verify` | 4 | `CharacteristicsService.isCharacteristicEvaluator`, `CharacteristicsService.isCharacteristicKey`, `CharacteristicRegistryError.constructor`, `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:185` |
-| `CharacteristicsService.compute` | 4 | `CharacteristicContextService.create`, `CharacteristicsService.map(…)`, `CharacteristicsService.evaluators`, `CharacteristicsService.assertCharacteristics` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:203` |
-| `CharacteristicsService.stored` | 4 | `CharacteristicsService.map(…)`, `CharacteristicsService.filter(…)`, `CharacteristicsService.map(…)`, `CharacteristicsService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:237` |
-| `SubmatrixUtilitiesService.countIsolatedGlyphs` | 4 | `SubmatrixUtilitiesService.glyphCells`, `SubmatrixUtilitiesService.map(…)`, `SubmatrixUtilitiesService.digitGrid`, `SubmatrixUtilitiesService.matchesAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:89` |
+| `DrawEnumerationService.persist` | 5 | `DatabaseService.codes`, `DrawPoolService.batches`, `DatabaseService.saveAll`, `DrawEnumerationService.filter(…)`, `DrawPoolService.close` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:47` |
+| `DrawIndexService.shapeSections` | 5 | `DrawIndexService.reduce(…)`, `DrawIndexService.map(…)`, `DrawIndexService.sectionHead`, `DrawIndexService.renderFigure`, `DrawIndexService.shapeHead` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:270` |
+| `ConnectivityService.connectivity` | 4 | `ConnectivityService.edges`, `ConnectivityService.adjacency`, `GraphService.components`, `ConnectivityService.freeEnds` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100` |
+| `CharacteristicsService.discover` | 4 | `CharacteristicsService.flatMap(…)`, `CharacteristicsService.verify`, `CharacteristicRegistryError.constructor`, `CharacteristicsService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:96` |
+| `CharacteristicsService.verify` | 4 | `CharacteristicsService.isCharacteristicEvaluator`, `CharacteristicsService.isCharacteristicKey`, `CharacteristicRegistryError.constructor`, `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:188` |
+| `CharacteristicsService.compute` | 4 | `CharacteristicContextService.create`, `CharacteristicsService.map(…)`, `CharacteristicsService.evaluators`, `CharacteristicsService.assertCharacteristics` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:236` |
+| `SubmatrixUtilitiesService.countIsolatedGlyphs` | 4 | `SubmatrixUtilitiesService.glyphCells`, `SubmatrixUtilitiesService.map(…)`, `SubmatrixUtilitiesService.digitGrid`, `SubmatrixUtilitiesService.matchesAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:86` |
 | `ReversesAtItsTightestTurnCharacteristicService.traceSinglePath` | 4 | `ReversesAtItsTightestTurnCharacteristicService.findStartNode`, `ReversesAtItsTightestTurnCharacteristicService.findNextNode`, `ReversesAtItsTightestTurnCharacteristicService.advancePath`, `ReversesAtItsTightestTurnCharacteristicService.checkFinalLoopTurn` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:257` |
 | `ReversesAtItsTightestTurnCharacteristicService.compute` | 4 | `ReversesAtItsTightestTurnCharacteristicService.isJunctionFree`, `ConnectivityService.edges`, `ReversesAtItsTightestTurnCharacteristicService.buildAdjacencyGraph`, `ReversesAtItsTightestTurnCharacteristicService.tracePaths` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:309` |
 | `CornerCountCharacteristicService.compute` | 4 | `NorthEastCornerCountCharacteristicService.compute`, `NorthWestCornerCountCharacteristicService.compute`, `SouthEastCornerCountCharacteristicService.compute`, `SouthWestCornerCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/corner/corner-count-characteristic.service.ts:56` |
@@ -2386,18 +2291,16 @@ What this project is judged against, as declared in its own `callidescope.config
 | `IsParallelCharacteristicService.compute` | 4 | `CompoundUtilitiesService.isJunctionFree`, `DotCountCharacteristicService.compute`, `EdgeCountCharacteristicService.compute`, `MaxMonotonicTurnLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-parallel-characteristic.service.ts:55` |
 | `IsBoxesCharacteristicService.compute` | 4 | `MaxMonotonicTurnLengthCharacteristicService.compute`, `InflectionCountCharacteristicService.compute`, `TightestTurnCountCharacteristicService.compute`, `BettiNumber0CountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-boxes-characteristic.service.ts:54` |
 | `StrandUtilitiesService.isWrappingReversal` | 4 | `TileCrossingCountCharacteristicService.compute`, `ReversesAtItsTightestTurnCharacteristicService.compute`, `EndsOnBorderRulesCharacteristicService.compute`, `StrandUtilitiesService.isFullInkWithoutDots` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/strand-utilities.service.ts:67` |
-| `DatabaseService.saveAll` | 4 | `DatabaseService.filter(…)`, `DatabaseService.map(…)`, `DatabaseService.map(…)`, `DatabaseService.transaction(…)` | `projects/meanderaw/meanderaw-cli/src/modules/database/database.service.ts:174` |
-| `TileEnumerationService.tile` | 4 | `TileService.blankEdges`, `TileEnumerationService.edges`, `TileEnumerationService.set`, `TileService.build` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:214` |
-| `DrawWorkerService.map(…)` | 4 | `DrawRecordService.record`, `CodeService.spell`, `SymmetryService.canonicalTile`, `TileEnumerationService.tile` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:45` |
-| `DrawPoolService.batches` | 4 | `DrawPoolService.batchesOf`, `TileEnumerationService.orbitMinima`, `DrawWorkerService.records`, `DrawPoolService.waves` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:163` |
-| `CodeService.parse` | 3 | `CodeService.parseFormatted`, `CodeService.parseBare`, `InvalidCodeFormatError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:176` |
-| `CodeService.map(…)` | 3 | `CodeService.format`, `CodeService.canonicalRotation`, `CodeService.spellDigits` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:288` |
-| `CharacteristicContextService.create` | 3 | `CharacteristicContextService.build`, `CodeService.reduceToUnit`, `CharacteristicContextService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:61` |
-| `ConnectivityService.edges` | 3 | `ConnectivityService.key`, `ConnectivityService.joinsEast`, `ConnectivityService.joinsSouth` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:114` |
-| `CharacteristicsService.assertCharacteristics` | 3 | `CharacteristicsService.find(…)`, `CharacteristicRegistryError.constructor`, `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:65` |
-| `CharacteristicsService.candidates` | 3 | `CharacteristicsService.isCandidateEvaluator`, `CharacteristicsService.isCandidateGroup`, `CharacteristicsService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:83` |
+| `TileEnumerationService.tile` | 4 | `TileService.blankEdges`, `TileEnumerationService.edges`, `TileEnumerationService.set`, `TileService.build` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:209` |
+| `DrawWorkerService.map(…)` | 4 | `DrawRecordService.record`, `CodeService.spell`, `SymmetryService.canonicalTile`, `TileEnumerationService.tile` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:42` |
+| `DrawPoolService.batches` | 4 | `DrawPoolService.batchesOf`, `TileEnumerationService.orbitMinima`, `DrawWorkerService.records`, `DrawPoolService.waves` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:160` |
+| `DrawCommand.run` | 4 | `DatabaseService.syncCharacteristics`, `CharacteristicsService.catalog`, `DrawCommand.drawAll`, `DrawCommand.runCodeDrawing` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:174` |
+| `CharacteristicContextService.create` | 3 | `CharacteristicContextService.build`, `CodeService.reduceToUnit`, `CharacteristicContextService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:60` |
+| `ConnectivityService.edges` | 3 | `ConnectivityService.key`, `ConnectivityService.joinsEast`, `ConnectivityService.joinsSouth` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:115` |
+| `CharacteristicsService.assertCharacteristics` | 3 | `CharacteristicsService.find(…)`, `CharacteristicRegistryError.constructor`, `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:68` |
+| `CharacteristicsService.candidates` | 3 | `CharacteristicsService.isCandidateEvaluator`, `CharacteristicsService.isCandidateGroup`, `CharacteristicsService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:86` |
 | `EndsOnBorderRulesCharacteristicService.compute` | 3 | `EndUtilitiesService.freeEndPoints`, `ConnectivityService.edges`, `EndsOnBorderRulesCharacteristicService.every(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/end/ends-on-border-rules-characteristic.service.ts:50` |
-| `SubmatrixUtilitiesService.flatMap(…)` | 3 | `SubmatrixUtilitiesService.map(…)`, `SubmatrixUtilitiesService.filter(…)`, `SubmatrixUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:49` |
+| `SubmatrixUtilitiesService.flatMap(…)` | 3 | `SubmatrixUtilitiesService.map(…)`, `SubmatrixUtilitiesService.filter(…)`, `SubmatrixUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:46` |
 | `PathUtilitiesService.halfEdgeGraph` | 3 | `PathUtilitiesService.position`, `PathUtilitiesService.attach`, `PathUtilitiesService.opposite` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:56` |
 | `PathUtilitiesService.strands` | 3 | `PathUtilitiesService.halfEdgeGraph`, `PathUtilitiesService.flatMap(…)`, `PathUtilitiesService.walk` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:195` |
 | `InflectionCountCharacteristicService.compute` | 3 | `InflectionCountCharacteristicService.reduce(…)`, `PathUtilitiesService.strands`, `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/inflection-count-characteristic.service.ts:49` |
@@ -2410,32 +2313,16 @@ What this project is judged against, as declared in its own `callidescope.config
 | `IsChainCharacteristicService.compute` | 3 | `MaxMonotonicTurnLengthCharacteristicService.compute`, `TightestTurnCountCharacteristicService.compute`, `TileCrossingComponentDeltaCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-chain-characteristic.service.ts:51` |
 | `LetterUtilitiesService.evaluator` | 3 | `LetterUtilitiesService.description`, `SubmatrixUtilitiesService.glyphFormula`, `LetterUtilitiesService.displayName` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:128` |
 | `RectangleUtilitiesService.isIsolatedRectangleAt` | 3 | `SubmatrixUtilitiesService.pointDigitAt`, `RectangleUtilitiesService.sideLength`, `RectangleUtilitiesService.ringCloses` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:30` |
-| `TileEnumerationService.map(…)` | 3 | `SymmetryService.canonicalTile`, `TileEnumerationService.tile`, `SymmetryService.edgeKey` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:141` |
-| `DrawPoolService.waves` | 3 | `DrawPoolService.spawn`, `DrawPoolService.wave`, `DrawPoolService.catch(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:134` |
-| `TileService.assertPointAgrees` | 2 | `MalformedTileError.constructor`, `TileService.assertPointJoinsBelow` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:36` |
-| `TileService.assertWellFormed` | 2 | `MalformedTileError.constructor`, `TileService.assertPointAgrees` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:94` |
-| `TileService.from(…)` | 2 | `TileService.horizontal`, `TileService.vertical` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:137` |
-| `TileService.edges` | 2 | `TileService.map(…)`, `TileService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:162` |
-| `SymmetryService.edgePermutation` | 2 | `SymmetryService.from(…)`, `SymmetryService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:30` |
-| `SymmetryService.orbit` | 2 | `SymmetryService.map(…)`, `SymmetryService.elements` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:85` |
-| `SymmetryService.place` | 2 | `TileService.mark`, `SymmetryService.mapColumn` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:95` |
-| `SymmetryService.signature` | 2 | `SymmetryService.flatMap(…)`, `SymmetryService.edgeKey` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:135` |
-| `SymmetryService.canonicalTile` | 2 | `SymmetryService.signature`, `SymmetryService.orbit` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:171` |
-| `SymmetryService.edgeKey` | 2 | `TileService.edges`, `SymmetryService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:191` |
-| `SymmetryService.edgePermutations` | 2 | `SymmetryService.map(…)`, `SymmetryService.elements` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:203` |
-| `SymmetryService.variants` | 2 | `SymmetryService.orbit`, `SymmetryService.edgeKey` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:225` |
-| `CodeService.validateDigits` | 2 | `InvalidCodeLengthError.constructor`, `InvalidCodeCharacterError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:100` |
-| `CodeService.spell` | 2 | `CodeService.format`, `CodeService.spellDigits` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:240` |
-| `CodeService.spellCanonical` | 2 | `CodeService.spell`, `SymmetryService.canonicalTile` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:253` |
-| `MatrixService.fromCode` | 2 | `CodeService.parse`, `MatrixService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:65` |
-| `MatrixService.toCode` | 2 | `MatrixService.flatMap(…)`, `CodeService.format` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:156` |
-| `CharacteristicContextService.build` | 2 | `MatrixService.fromCode`, `CodeService.spellDigits` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:34` |
-| `CharacteristicContextService.createUnreduced` | 2 | `CharacteristicContextService.build`, `CharacteristicContextService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:69` |
-| `ConnectivityService.freeEnds` | 2 | `ConnectivityService.bump`, `ConnectivityService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:51` |
-| `CharacteristicsService.isCharacteristicEvaluator` | 2 | `CharacteristicsService.isCharacteristicKey`, `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:164` |
-| `CharacteristicsService.isReducible` | 2 | `CodeService.parse`, `CodeService.reduceToUnit` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:215` |
-| `CharacteristicsService.metadata` | 2 | `CharacteristicsService.map(…)`, `CharacteristicsService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:223` |
-| `CharacteristicsService.tileCrossingComponentDeltaCount` | 2 | `TileCrossingComponentDeltaCountCharacteristicService.compute`, `CharacteristicContextService.createUnreduced` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:263` |
+| `TileEnumerationService.map(…)` | 3 | `SymmetryService.canonicalTile`, `TileEnumerationService.tile`, `SymmetryService.edgeKey` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:136` |
+| `DrawPoolService.waves` | 3 | `DrawPoolService.spawn`, `DrawPoolService.wave`, `DrawPoolService.catch(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:131` |
+| `CharacteristicContextService.build` | 2 | `MatrixService.fromCode`, `CodeService.spellDigits` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:33` |
+| `CharacteristicContextService.createUnreduced` | 2 | `CharacteristicContextService.build`, `CharacteristicContextService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:68` |
+| `ConnectivityService.freeEnds` | 2 | `ConnectivityService.bump`, `ConnectivityService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:52` |
+| `CharacteristicsService.isCharacteristicEvaluator` | 2 | `CharacteristicsService.isCharacteristicKey`, `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:167` |
+| `CharacteristicsService.catalog` | 2 | `CharacteristicsService.map(…)`, `CharacteristicsService.metadata` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:209` |
+| `CharacteristicsService.isReducible` | 2 | `CodeService.parse`, `CodeService.reduceToUnit` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:248` |
+| `CharacteristicsService.metadata` | 2 | `CharacteristicsService.map(…)`, `CharacteristicsService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:256` |
+| `CharacteristicsService.tileCrossingComponentDeltaCount` | 2 | `TileCrossingComponentDeltaCountCharacteristicService.compute`, `CharacteristicContextService.createUnreduced` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:306` |
 | `EndUtilitiesService.freeEndPoints` | 2 | `EndUtilitiesService.bump`, `EndUtilitiesService.position` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/end/end-utilities.service.ts:41` |
 | `EndsAreLatticeNeighborsCharacteristicService.compute` | 2 | `EndUtilitiesService.freeEndPoints`, `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/end/ends-are-lattice-neighbors-characteristic.service.ts:49` |
 | `PathUtilitiesService.walk` | 2 | `PathUtilitiesService.continuation`, `PathUtilitiesService.turnBetween` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:101` |
@@ -2466,92 +2353,48 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LetterUtilitiesService.turnClockwise` | 2 | `LetterUtilitiesService.reduce(…)`, `LetterUtilitiesService.rectangular` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352` |
 | `HorizontalRectangleCountCharacteristicService.compute` | 2 | `HorizontalRectangleCountCharacteristicService.countIsolatedRectangles(…)`, `RectangleUtilitiesService.countIsolatedRectangles` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/horizontal-rectangle-count-characteristic.service.ts:46` |
 | `VerticalRectangleCountCharacteristicService.compute` | 2 | `VerticalRectangleCountCharacteristicService.countIsolatedRectangles(…)`, `RectangleUtilitiesService.countIsolatedRectangles` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/vertical-rectangle-count-characteristic.service.ts:46` |
-| `DatabaseService.transaction(…)` | 2 | `DatabaseService.flatMap(…)`, `DatabaseService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/database/database.service.ts:187` |
-| `TileEnumerationService.set` | 2 | `TileEnumerationService.address`, `TileService.mark` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:107` |
+| `TileEnumerationService.set` | 2 | `TileEnumerationService.address`, `TileService.mark` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:102` |
 | `EnumerationService.enumerate` | 2 | `EnumerationService.map(…)`, `TileEnumerationService.enumerate` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:56` |
 | `EnumerationService.shapes` | 2 | `EnumerationService.isAdmitted`, `TileEnumerationService.maximumColumns` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:75` |
-| `CorpusService.ingest` | 2 | `CorpusService.filter(…)`, `CorpusService.ingestOne` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:92` |
-| `DrawingService.codeSegments` | 2 | `CodeService.directionsAt`, `DrawingService.pointSegments` | `projects/meanderaw/meanderaw-cli/src/modules/drawing/drawing.service.ts:39` |
-| `DrawingService.pointSegments` | 2 | `DrawingService.format`, `DrawingService.isBare` | `projects/meanderaw/meanderaw-cli/src/modules/drawing/drawing.service.ts:80` |
+| `CorpusService.ingest` | 2 | `CorpusService.filter(…)`, `CorpusService.ingestOne` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:93` |
 | `DrawCodeService.draw` | 2 | `DatabaseService.save`, `DrawRecordService.record` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-code.service.ts:35` |
-| `DrawPoolService.wave` | 2 | `DrawPoolService.flatMap(…)`, `DrawPoolService.spawn` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:116` |
-| `DrawEnumerationService.drawAll` | 2 | `DrawEnumerationService.persist`, `EnumerationService.shapes` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:38` |
-| `DrawIndexService.caption` | 2 | `DrawIndexService.filter(…)`, `DrawIndexService.escape` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:55` |
-| `DrawIndexService.heldRows` | 2 | `DrawIndexService.toSorted(…)`, `DrawIndexService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:125` |
-| `DrawIndexService.indexPage` | 2 | `DrawIndexService.map(…)`, `DrawIndexService.documentHead` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:142` |
-| `DrawIndexService.patternPage` | 2 | `DrawIndexService.documentHead`, `DrawIndexService.shapeSections` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:192` |
-| `DrawIndexService.renderFigure` | 2 | `DrawIndexService.renderBand`, `DrawIndexService.caption` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:229` |
-| `DrawIndexService.build` | 2 | `DatabaseService.patternShapeCounts`, `DrawIndexService.pages` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:310` |
-| `DrawIndexService.render` | 2 | `DrawIndexService.pages`, `DrawIndexService.collect` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:325` |
-| `DrawCommand.runCodeDrawing` | 2 | `IncompleteCodeDrawingError.constructor`, `DrawCodeService.draw` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:93` |
-| `DrawCommand.run` | 2 | `DrawCommand.drawAll`, `DrawCommand.runCodeDrawing` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:163` |
-| `TileService.assertPointJoinsBelow` | 1 | `MalformedTileError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:58` |
-| `TileService.blankEdges` | 1 | `TileService.grid` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:117` |
-| `TileService.grid` | 1 | `TileService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:119` |
-| `TileService.from(…)` | 1 | `TileService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:120` |
-| `TileService.build` | 1 | `TileService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:131` |
-| `TileService.from(…)` | 1 | `TileService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:136` |
-| `TileService.map(…)` | 1 | `TileService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:164` |
-| `TileService.map(…)` | 1 | `TileService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:167` |
-| `TileService.incidentEdges` | 1 | `TileService.degree` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:175` |
-| `TileService.isBare` | 1 | `TileService.degree` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/tile/tile.service.ts:188` |
-| `SymmetryService.image` | 1 | `SymmetryService.mapColumn` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:37` |
-| `SymmetryService.from(…)` | 1 | `SymmetryService.image` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:50` |
-| `SymmetryService.from(…)` | 1 | `SymmetryService.image` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:53` |
-| `SymmetryService.elements` | 1 | `SymmetryService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:63` |
-| `SymmetryService.from(…)` | 1 | `SymmetryService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:64` |
-| `SymmetryService.flatMap(…)` | 1 | `SymmetryService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:65` |
-| `SymmetryService.map(…)` | 1 | `SymmetryService.transform` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:86` |
-| `SymmetryService.flatMap(…)` | 1 | `SymmetryService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:137` |
-| `SymmetryService.map(…)` | 1 | `SymmetryService.rank` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:137` |
-| `SymmetryService.flatMap(…)` | 1 | `SymmetryService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:195` |
-| `SymmetryService.map(…)` | 1 | `SymmetryService.edgePermutation` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:204` |
-| `SymmetryService.reflections` | 1 | `SymmetryService.transform` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/symmetry/symmetry.service.ts:213` |
-| `CodeService.parseBare` | 1 | `CodeService.validateDigits` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:65` |
-| `CodeService.parseFormatted` | 1 | `CodeService.validateDigits` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:77` |
-| `CodeService.anonymous` | 1 | `CodeService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:121` |
-| `CodeService.from(…)` | 1 | `CodeService.rotate` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:122` |
-| `CodeService.directionsAt` | 1 | `CodeService.decode` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:147` |
-| `CodeService.reduceToUnit` | 1 | `CodeService.isRepeatingUnit` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:193` |
-| `CodeService.rotate` | 1 | `CodeService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:223` |
-| `CodeService.spellDigits` | 1 | `CodeService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:261` |
-| `CodeService.flatMap(…)` | 1 | `CodeService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:263` |
-| `CodeService.tile` | 1 | `CodeService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:307` |
-| `CodeService.from(…)` | 1 | `CodeService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:312` |
-| `CodeService.from(…)` | 1 | `CodeService.directionsAt` | `projects/meanderaw/meanderaw-cli/src/modules/code/code.service.ts:313` |
-| `MatrixService.extractSubmatrix` | 1 | `MatrixService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:33` |
-| `MatrixService.from(…)` | 1 | `MatrixService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:42` |
-| `MatrixService.from(…)` | 1 | `MatrixService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:73` |
-| `MatrixService.from(…)` | 1 | `CodeService.directionsAt` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:74` |
-| `MatrixService.rotate` | 1 | `MatrixService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:100` |
-| `MatrixService.submatrices` | 1 | `MatrixService.extractSubmatrix` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:118` |
-| `MatrixService.flatMap(…)` | 1 | `MatrixService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/matrix/matrix.service.ts:165` |
-| `CharacteristicContextService.parse` | 1 | `CodeService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:51` |
-| `GraphService.components` | 1 | `GraphService.walk` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/modules/graph/graph.service.ts:50` |
-| `ConnectivityService.adjacency` | 1 | `ConnectivityService.nodes` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:32` |
-| `ConnectivityService.nodes` | 1 | `ConnectivityService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:85` |
-| `ConnectivityService.from(…)` | 1 | `ConnectivityService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:88` |
-| `ConnectivityService.from(…)` | 1 | `ConnectivityService.key` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89` |
+| `DrawPoolService.wave` | 2 | `DrawPoolService.flatMap(…)`, `DrawPoolService.spawn` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:113` |
+| `DrawEnumerationService.drawAll` | 2 | `DrawEnumerationService.persist`, `EnumerationService.shapes` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:39` |
+| `DrawIndexService.caption` | 2 | `DrawIndexService.filter(…)`, `DrawIndexService.escape` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:60` |
+| `DrawIndexService.heldRows` | 2 | `DrawIndexService.toSorted(…)`, `DrawIndexService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:130` |
+| `DrawIndexService.indexPage` | 2 | `DrawIndexService.map(…)`, `DrawIndexService.documentHead` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:147` |
+| `DrawIndexService.patternPage` | 2 | `DrawIndexService.documentHead`, `DrawIndexService.shapeSections` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:197` |
+| `DrawIndexService.renderFigure` | 2 | `DrawIndexService.renderBand`, `DrawIndexService.caption` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:234` |
+| `DrawIndexService.build` | 2 | `DatabaseService.patternShapeCounts`, `DrawIndexService.pages` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:315` |
+| `DrawIndexService.render` | 2 | `DrawIndexService.pages`, `DrawIndexService.collect` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:330` |
+| `DrawCommand.runCodeDrawing` | 2 | `IncompleteCodeDrawingError.constructor`, `DrawCodeService.draw` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:104` |
+| `AggregateCommand.run` | 1 | `MeanderawDatabaseAggregatesService.rebuild` | `projects/meanderaw/meanderaw-cli/src/modules/aggregate/aggregate.command.ts:39` |
+| `CharacteristicContextService.parse` | 1 | `CodeService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:50` |
+| `GraphService.components` | 1 | `GraphService.walk` | `projects/meanderaw/meanderaw-cli/src/modules/graph/graph.service.ts:50` |
+| `ConnectivityService.adjacency` | 1 | `ConnectivityService.nodes` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33` |
+| `ConnectivityService.nodes` | 1 | `ConnectivityService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86` |
+| `ConnectivityService.from(…)` | 1 | `ConnectivityService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89` |
+| `ConnectivityService.from(…)` | 1 | `ConnectivityService.key` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90` |
 | `TileCrossingComponentDeltaCountCharacteristicService.compute` | 1 | `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-component-delta-count-characteristic.service.ts:45` |
-| `CharacteristicsService.find(…)` | 1 | `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:69` |
-| `CharacteristicsService.filter(…)` | 1 | `CharacteristicsService.isCandidateEvaluator` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:87` |
-| `CharacteristicsService.flatMap(…)` | 1 | `CharacteristicsService.candidates` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:98` |
-| `CharacteristicsService.map(…)` | 1 | `CharacteristicRegistryError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:110` |
-| `CharacteristicsService.evaluators` | 1 | `CharacteristicsService.discover` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:130` |
-| `CharacteristicsService.map(…)` | 1 | `CharacteristicsService.entry` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:206` |
-| `CharacteristicsService.onApplicationBootstrap` | 1 | `CharacteristicsService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:230` |
+| `CharacteristicsService.find(…)` | 1 | `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:72` |
+| `CharacteristicsService.filter(…)` | 1 | `CharacteristicsService.isCandidateEvaluator` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:90` |
+| `CharacteristicsService.flatMap(…)` | 1 | `CharacteristicsService.candidates` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:101` |
+| `CharacteristicsService.map(…)` | 1 | `CharacteristicRegistryError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:113` |
+| `CharacteristicsService.evaluators` | 1 | `CharacteristicsService.discover` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:133` |
+| `CharacteristicsService.map(…)` | 1 | `CharacteristicsService.entry` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:239` |
+| `CharacteristicsService.onApplicationBootstrap` | 1 | `CharacteristicsService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:263` |
 | `TileCrossingCountCharacteristicService.compute` | 1 | `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-count-characteristic.service.ts:45` |
 | `TileCrossingCycleCountCharacteristicService.compute` | 1 | `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-cycle-count-characteristic.service.ts:45` |
 | `BettiNumber0CountCharacteristicService.compute` | 1 | `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44` |
 | `BettiNumber1CountCharacteristicService.compute` | 1 | `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-1-count-characteristic.service.ts:44` |
 | `FreeEndCountCharacteristicService.compute` | 1 | `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/free-end-count-characteristic.service.ts:44` |
-| `SubmatrixUtilitiesService.glyphCells` | 1 | `SubmatrixUtilitiesService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:43` |
-| `SubmatrixUtilitiesService.digitGrid` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:165` |
-| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:171` |
-| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:172` |
-| `SubmatrixUtilitiesService.glyphFormula` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:182` |
-| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:184` |
-| `SubmatrixUtilitiesService.glyphWindow` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:198` |
+| `SubmatrixUtilitiesService.glyphCells` | 1 | `SubmatrixUtilitiesService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:40` |
+| `SubmatrixUtilitiesService.digitGrid` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:162` |
+| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:168` |
+| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:169` |
+| `SubmatrixUtilitiesService.glyphFormula` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:179` |
+| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:181` |
+| `SubmatrixUtilitiesService.glyphWindow` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:195` |
 | `EastEdgeCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithArm` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/directional-edge-counts/east-edge-count-characteristic.service.ts:46` |
 | `NorthEdgeCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithArm` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/directional-edge-counts/north-edge-count-characteristic.service.ts:46` |
 | `SouthEdgeCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithArm` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/directional-edge-counts/south-edge-count-characteristic.service.ts:46` |
@@ -2672,42 +2515,34 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RectangleUtilitiesService.from(…)` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:83` |
 | `RectangleUtilitiesService.sideLength` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:105` |
 | `RectangleUtilitiesService.countIsolatedRectangles` | 1 | `RectangleUtilitiesService.isIsolatedRectangleAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:137` |
-| `DatabaseService.codes` | 1 | `DatabaseService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/database/database.service.ts:73` |
-| `DatabaseService.patternShapeCounts` | 1 | `DatabaseService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/database/database.service.ts:134` |
-| `DatabaseService.flatMap(…)` | 1 | `DatabaseService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/database/database.service.ts:194` |
-| `DatabaseService.map(…)` | 1 | `DatabaseService.persistentValue` | `projects/meanderaw/meanderaw-cli/src/modules/database/database.service.ts:195` |
-| `DatabaseService.map(…)` | 1 | `DatabaseService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/database/database.service.ts:198` |
-| `TileEnumerationService.byteTables` | 1 | `TileEnumerationService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:75` |
-| `TileEnumerationService.from(…)` | 1 | `TileEnumerationService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:78` |
-| `TileEnumerationService.isAdmitted` | 1 | `TileEnumerationService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:155` |
-| `TileEnumerationService.isMatching` | 1 | `TileService.incidentEdges` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:163` |
-| `TileEnumerationService.map(…)` | 1 | `TileEnumerationService.byteTables` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:197` |
-| `TileEnumerationService.every(…)` | 1 | `TileEnumerationService.image` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:201` |
+| `TileEnumerationService.byteTables` | 1 | `TileEnumerationService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:70` |
+| `TileEnumerationService.from(…)` | 1 | `TileEnumerationService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:73` |
+| `TileEnumerationService.isAdmitted` | 1 | `TileEnumerationService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:150` |
+| `TileEnumerationService.isMatching` | 1 | `TileService.incidentEdges` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:158` |
+| `TileEnumerationService.map(…)` | 1 | `TileEnumerationService.byteTables` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:192` |
+| `TileEnumerationService.every(…)` | 1 | `TileEnumerationService.image` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:196` |
 | `EnumerationService.map(…)` | 1 | `CodeService.spell` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:59` |
 | `EnumerationService.isAdmitted` | 1 | `TileEnumerationService.isAdmitted` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:67` |
-| `CorpusService.canonicalRotation(…)` | 1 | `CharacteristicsService.tileCrossingComponentDeltaCount` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:48` |
-| `CorpusService.symmetricalCodes(…)` | 1 | `CharacteristicsService.tileCrossingComponentDeltaCount` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:75` |
-| `CorpusService.filter(…)` | 1 | `CorpusService.isPreserved` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:93` |
-| `CorpusService.isPreserved` | 1 | `TileEnumerationService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:107` |
-| `GeometryService.borderPath` | 1 | `GeometryService.formatCoordinate` | `projects/meanderaw/meanderaw-cli/src/modules/geometry/geometry.service.ts:30` |
-| `SvgService.render` | 1 | `SvgService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/drawing/modules/svg/svg.service.ts:27` |
-| `DrawingService.format` | 1 | `GeometryService.formatCoordinate` | `projects/meanderaw/meanderaw-cli/src/modules/drawing/drawing.service.ts:70` |
-| `DrawRecordService.scoreTileCrossing` | 1 | `CharacteristicsService.tileCrossingComponentDeltaCount` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:47` |
-| `DrawWorkerService.records` | 1 | `DrawWorkerService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:44` |
-| `DrawPoolService.draw` | 1 | `DrawPoolService.anonymous` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:65` |
-| `DrawPoolService.onMessage` | 1 | `DrawWorkerError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:74` |
-| `DrawPoolService.spawn` | 1 | `DrawPoolService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:94` |
-| `DrawPoolService.flatMap(…)` | 1 | `DrawPoolService.draw` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:122` |
-| `DrawPoolService.close` | 1 | `DrawPoolService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:182` |
-| `DrawPoolService.onModuleDestroy` | 1 | `DrawPoolService.close` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:190` |
-| `DrawIndexService.format` | 1 | `GeometryService.formatCoordinate` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:103` |
-| `DrawIndexService.map(…)` | 1 | `DrawIndexService.reduce(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:172` |
-| `DrawIndexService.renderRepeats` | 1 | `DrawIndexService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:234` |
-| `DrawIndexService.from(…)` | 1 | `DrawIndexService.format` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:237` |
-| `DrawIndexService.shapeHead` | 1 | `DrawIndexService.sectionHead` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:251` |
-| `DrawIndexService.rows` | 1 | `DatabaseService.patternRows` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:317` |
-| `DrawIndexService.rows` | 1 | `DrawIndexService.heldRows` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:345` |
-| `DrawCommand.writePages` | 1 | `DrawIndexService.build` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:116` |
+| `CorpusService.canonicalRotation(…)` | 1 | `CharacteristicsService.tileCrossingComponentDeltaCount` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:49` |
+| `CorpusService.symmetricalCodes(…)` | 1 | `CharacteristicsService.tileCrossingComponentDeltaCount` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:76` |
+| `CorpusService.filter(…)` | 1 | `CorpusService.isPreserved` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:94` |
+| `CorpusService.isPreserved` | 1 | `TileEnumerationService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:108` |
+| `DrawRecordService.scoreTileCrossing` | 1 | `CharacteristicsService.tileCrossingComponentDeltaCount` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:48` |
+| `DrawWorkerService.records` | 1 | `DrawWorkerService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:41` |
+| `DrawPoolService.draw` | 1 | `DrawPoolService.anonymous` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:62` |
+| `DrawPoolService.onMessage` | 1 | `DrawWorkerError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:71` |
+| `DrawPoolService.spawn` | 1 | `DrawPoolService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:91` |
+| `DrawPoolService.flatMap(…)` | 1 | `DrawPoolService.draw` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:119` |
+| `DrawPoolService.close` | 1 | `DrawPoolService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:179` |
+| `DrawPoolService.onModuleDestroy` | 1 | `DrawPoolService.close` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:187` |
+| `DrawIndexService.format` | 1 | `GeometryService.formatCoordinate` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:108` |
+| `DrawIndexService.map(…)` | 1 | `DrawIndexService.reduce(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:177` |
+| `DrawIndexService.renderRepeats` | 1 | `DrawIndexService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:239` |
+| `DrawIndexService.from(…)` | 1 | `DrawIndexService.format` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:242` |
+| `DrawIndexService.shapeHead` | 1 | `DrawIndexService.sectionHead` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:256` |
+| `DrawIndexService.rows` | 1 | `DatabaseService.patternRows` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:322` |
+| `DrawIndexService.rows` | 1 | `DrawIndexService.heldRows` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:352` |
+| `DrawCommand.writePages` | 1 | `DrawIndexService.build` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:127` |
 | `bootstrap` | 1 | `on(…)` | `projects/meanderaw/meanderaw-cli/src/worker.ts:18` |
 | `on(…)` | 1 | `DrawWorkerService.records` | `projects/meanderaw/meanderaw-cli/src/worker.ts:30` |
 

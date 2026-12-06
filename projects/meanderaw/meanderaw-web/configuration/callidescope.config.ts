@@ -20,15 +20,12 @@ export default {
    */
   exclude: ["src/routeTree.gen.ts"],
   limits: {
-    maximumBreadth: 8,
-    maximumDepth: 6,
-  },
-  render: {
-    limits: {
-      maximumComponentBreadth: 5,
-      maximumComponentDepth: 8,
-      maximumDomBreadth: 8,
-      maximumDomDepth: 11,
-    },
+    maximumCallableBreadth: 8,
+    maximumCallDepth: 6,
+
+    maximumComponentBreadth: 5,
+    maximumComponentDepth: 8,
+    maximumDomBreadth: 8,
+    maximumDomDepth: 11,
   },
 };

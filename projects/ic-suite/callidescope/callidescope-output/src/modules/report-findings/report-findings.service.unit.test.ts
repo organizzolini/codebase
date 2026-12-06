@@ -72,6 +72,8 @@ describe(ReportFindingsService, () => {
             frames: [buildStackFrame({ displayName: "Example.run" })],
             isLowerBound: false,
             limit: 3,
+            metric: "depth",
+            value: 4,
           },
         ],
       }),
@@ -97,6 +99,8 @@ describe(ReportFindingsService, () => {
             frames: [buildStackFrame({ displayName: "Example.run" })],
             isLowerBound: false,
             limit: 3,
+            metric: "depth",
+            value: 4,
           },
         ],
       }),
@@ -121,13 +125,16 @@ describe(ReportFindingsService, () => {
             callees: [],
             displayName: "Example.run",
             id: "packages/example/src/example.ts#0",
+            isLowerBound: false,
             limit: 3,
             location: {
               column: 1,
               filePath: "packages/example/src/example.ts",
               line: 1,
             },
+            metric: "breadth",
             signature: undefined,
+            value: 5,
           },
         ],
       }),
@@ -152,13 +159,16 @@ describe(ReportFindingsService, () => {
             callees: [],
             displayName: "Example.run",
             id: "packages/example/src/example.ts#0",
+            isLowerBound: false,
             limit: 3,
             location: {
               column: 1,
               filePath: "packages/example/src/example.ts",
               line: 1,
             },
+            metric: "breadth",
             signature: undefined,
+            value: 5,
           },
         ],
       }),
@@ -176,11 +186,11 @@ describe(ReportFindingsService, () => {
     );
   });
 
-  it("fails and names an addressed render finding when its metric is checked", () => {
+  it("fails and names an addressed React result when its metric is checked", () => {
     service.reportFindings({
       mode: { ...CLEAN_MODE, checksComponentDepth: true },
       result: buildTracedCallGraphResult({
-        renderFindings: [
+        reactResults: [
           {
             frames: [
               {
@@ -206,7 +216,7 @@ describe(ReportFindingsService, () => {
 
     expect(exitCode()).toBe(1);
     expect(logger.error).toHaveBeenCalledWith(
-      "🔬 Found render trees past their limits",
+      "🔬 Found React results past their limits",
       undefined,
       {
         count: 1,
@@ -226,7 +236,7 @@ describe(ReportFindingsService, () => {
     service.reportFindings({
       mode: { ...CLEAN_MODE, checksDomDepth: true },
       result: buildTracedCallGraphResult({
-        renderFindings: [
+        reactResults: [
           {
             frames: [],
             isLowerBound: true,
@@ -243,7 +253,7 @@ describe(ReportFindingsService, () => {
 
     expect(exitCode()).toBeUndefined();
     expect(logger.error).not.toHaveBeenCalledWith(
-      "🔬 Found render trees past their limits",
+      "🔬 Found React results past their limits",
       expect.anything(),
       expect.anything(),
     );
@@ -259,7 +269,7 @@ describe(ReportFindingsService, () => {
       service.reportFindings({
         mode: { ...CLEAN_MODE, [check]: true },
         result: buildTracedCallGraphResult({
-          renderFindings: [
+          reactResults: [
             {
               frames: [],
               isLowerBound: false,
@@ -275,7 +285,7 @@ describe(ReportFindingsService, () => {
 
       expect(exitCode()).toBe(1);
       expect(logger.error).toHaveBeenCalledWith(
-        "🔬 Found render trees past their limits",
+        "🔬 Found React results past their limits",
         undefined,
         {
           count: 1,
@@ -292,11 +302,11 @@ describe(ReportFindingsService, () => {
     },
   );
 
-  it("reports an addressed render finding without failing when its metric is unchecked", () => {
+  it("reports an addressed React result without failing when its metric is unchecked", () => {
     service.reportFindings({
       mode: CLEAN_MODE,
       result: buildTracedCallGraphResult({
-        renderFindings: [
+        reactResults: [
           {
             frames: [],
             isLowerBound: false,
@@ -312,7 +322,7 @@ describe(ReportFindingsService, () => {
 
     expect(exitCode()).toBeUndefined();
     expect(logger.error).toHaveBeenCalledWith(
-      "🔬 Found render trees past their limits",
+      "🔬 Found React results past their limits",
       undefined,
       {
         count: 1,

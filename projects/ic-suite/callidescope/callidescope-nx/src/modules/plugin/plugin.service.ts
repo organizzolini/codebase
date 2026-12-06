@@ -235,7 +235,7 @@ export class PluginService {
     });
 
     return {
-      ...((verdict.findings.renderFindings ?? []).some(
+      ...((verdict.findings.reactResults ?? []).some(
         (finding) => finding.isUnresolved === true,
       )
         ? { hasUnresolvedRender: true }
