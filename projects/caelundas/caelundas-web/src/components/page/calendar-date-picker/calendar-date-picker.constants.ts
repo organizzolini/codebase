@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../hooks/layout/use-layout-params/layout-names.types";
 import type { DatePickerMode } from "./calendar-date-picker.types";
 
 // 🔐 Private Constants

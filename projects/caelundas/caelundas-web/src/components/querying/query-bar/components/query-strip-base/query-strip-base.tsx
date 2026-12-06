@@ -1,6 +1,6 @@
 import { ButtonGroup } from "@codebase/presentation";
 
-import { useStripLines } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines";
+import { useStripLines } from "../../../../../hooks/params/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines";
 
 import { StripFoldButton } from "./components/strip-fold-button/strip-fold-button";
 import {

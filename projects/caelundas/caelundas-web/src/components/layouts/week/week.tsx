@@ -2,9 +2,9 @@ import { useMemo } from "react";
 
 import { EventCalendar, EventCalendarContent } from "@codebase/presentation";
 
-import { useCalendarClusters } from "../../../hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters";
-import { useCalendarGridRenderers } from "../../../hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
-import { toEventCalendarView } from "../../../hooks/use-layout-params/layout-names.utilities";
+import { useCalendarClusters } from "../../../hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters";
+import { useCalendarGridRenderers } from "../../../hooks/calendar/use-calendar-grid-renderers/use-calendar-grid-renderers";
+import { toEventCalendarView } from "../../../hooks/layout/use-layout-params/layout-names.utilities";
 import { CellGroupOrderingContext } from "../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import {
   getRootOrder,
@@ -17,7 +17,7 @@ import { Month } from "../month/month";
 import { WeekNavigation } from "./week-navigation";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
-import type { GridLayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { GridLayoutName } from "../../../hooks/layout/use-layout-params/layout-names.types";
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
 import type { EventGrouping } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";

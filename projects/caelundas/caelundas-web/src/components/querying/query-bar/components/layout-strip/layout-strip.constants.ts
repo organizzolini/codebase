@@ -13,7 +13,7 @@ import {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../../../hooks/use-layout-params/layout-names.types";
+} from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { LucideIcon } from "lucide-react";
 
 // 🔐 Private Constants

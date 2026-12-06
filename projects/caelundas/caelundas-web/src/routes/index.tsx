@@ -36,18 +36,18 @@ import { LayoutStrip } from "../components/querying/query-bar/components/layout-
 import { getFirstPosition } from "../components/querying/query-bar/components/page-strip/page-strip.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
-import { useCalendarPages } from "../hooks/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages";
-import { LAYOUT_PERIODS } from "../hooks/use-layout-params/layout-names.constants";
-import { getDefaultLayout } from "../hooks/use-layout-params/layout-names.utilities";
-import { useLayoutParams as useLayoutParameters } from "../hooks/use-layout-params/use-layout-params";
-import { dropUnofferedTags } from "../hooks/use-query-params/query-params-flags.utilities";
-import { useQueryParams as useQueryParameters } from "../hooks/use-query-params/use-query-params";
+import { useCalendarPages } from "../hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages";
+import { LAYOUT_PERIODS } from "../hooks/layout/use-layout-params/layout-names.constants";
+import { getDefaultLayout } from "../hooks/layout/use-layout-params/layout-names.utilities";
+import { useLayoutParams as useLayoutParameters } from "../hooks/layout/use-layout-params/use-layout-params";
+import { dropUnofferedTags } from "../hooks/params/use-query-params/query-params-flags.utilities";
+import { useQueryParams as useQueryParameters } from "../hooks/params/use-query-params/use-query-params";
 
 import type { PageData } from "../components/calendar/events-calendar/components/events-api/events-api.types";
 import type { EventFilterQuery } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
-import type { LayoutName } from "../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../hooks/layout/use-layout-params/layout-names.types";
 
 // 🧭 Route
 

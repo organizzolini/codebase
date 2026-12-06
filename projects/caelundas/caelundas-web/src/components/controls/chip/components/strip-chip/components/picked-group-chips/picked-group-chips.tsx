@@ -8,7 +8,7 @@ import { StripChip } from "../../strip-chip";
 
 import { listPickedGroups } from "./picked-group-chips.utilities";
 
-import type { LayoutName } from "../../../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

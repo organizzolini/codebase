@@ -1,4 +1,4 @@
-import type { TimelineScale } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { TimelineScale } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 
 export const MINUTE_MILLISECONDS = 60_000;
 

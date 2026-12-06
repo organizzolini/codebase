@@ -6,7 +6,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useFittingCount } from "../../../../../hooks/use-calendar-grid-renderers/hooks/use-fitting-count/use-fitting-count";
+import { useFittingCount } from "../../../../../hooks/calendar/use-calendar-grid-renderers/hooks/use-fitting-count/use-fitting-count";
 import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
 import { Chip } from "../../../../controls/chip/chip";
 import { getGroupChipProperties } from "../../../../controls/chip/chip.utilities";

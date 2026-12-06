@@ -8,8 +8,8 @@ import {
   useMediaQuery,
 } from "@codebase/presentation";
 
-import { useFiltering } from "../../../../../hooks/use-query-params/hooks/use-filtering/use-filtering";
-import { useSelecting } from "../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
+import { useFiltering } from "../../../../../hooks/params/use-query-params/hooks/use-filtering/use-filtering";
+import { useSelecting } from "../../../../../hooks/params/use-query-params/hooks/use-selecting/use-selecting";
 import { FilterChipRow } from "../../../../controls/chip/components/filter-field-chip/filter-chip-row";
 import { FilterFieldChip } from "../../../../controls/chip/components/filter-field-chip/filter-field-chip";
 import { FilterCascader } from "../../../../controls/query-cascader/components/filter-cascader/filter-cascader";
@@ -31,7 +31,7 @@ import {
 } from "./filter-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ResolvedView } from "../view-strip/components/views/views.types";
 import type {

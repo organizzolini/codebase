@@ -14,10 +14,10 @@ const display = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../hooks/use-calendar-display/use-calendar-display"),
+  import("../../../hooks/calendar/use-calendar-display/use-calendar-display"),
   async () => {
     const { readSkyfieldOverrides } =
-      await import("../../../hooks/use-skyfield/use-skyfield.utilities");
+      await import("../../../hooks/skyfield/use-skyfield/use-skyfield.utilities");
 
     return {
       useCalendarDisplay: () =>

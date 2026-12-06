@@ -11,14 +11,14 @@ import {
   SKY_COLORS,
   SKY_SLIDERS,
   STAR_SLIDERS,
-} from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.constants";
+} from "../../../hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.constants";
 import {
   listShownFigures,
   toConstellationsChange,
   toggleFigure,
   toResetChange,
   toSkyParameterChange,
-} from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.utilities";
+} from "../../../hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.utilities";
 
 import {
   COLOR_SWATCHES,
@@ -30,9 +30,9 @@ import type {
   SkyColorControl,
   SkySearchChange,
   SkySliderControl,
-} from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.types";
-import type { ConstellationListing } from "../../../hooks/use-skyfield/skyfield.types";
-import type { SkyfieldOverrides } from "../../../hooks/use-skyfield/use-skyfield.types";
+} from "../../../hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.types";
+import type { ConstellationListing } from "../../../hooks/skyfield/use-skyfield/skyfield.types";
+import type { SkyfieldOverrides } from "../../../hooks/skyfield/use-skyfield/use-skyfield.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🔏 Private Functions

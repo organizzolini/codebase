@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
-import { useCalendarNavigation } from "../../../hooks/use-calendar-navigation/use-calendar-navigation";
-import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/use-layout-params/layout-names.constants";
-import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
+import { useCalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation";
+import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layout/use-layout-params/layout-names.constants";
+import { isMetricLayout } from "../../../hooks/layout/use-layout-params/layout-names.utilities";
 import { Metrics } from "../../layouts/metrics/metrics";
 import { createGroupColors } from "../../layouts/table/components/table-group-row/table-group-row.utilities";
 import { Table } from "../../layouts/table/table";
@@ -25,7 +25,7 @@ import type { FacetFieldsFragment } from "../../../graphql/generated/operations"
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../hooks/use-layout-params/layout-names.types";
+} from "../../../hooks/layout/use-layout-params/layout-names.types";
 import type { DayOpener } from "../../layouts/month/month.types";
 import type { AllDayMode } from "../../layouts/week/components/calendar-all-day/calendar-all-day.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { readSkyfieldOverrides } from "../../../hooks/use-skyfield/use-skyfield.utilities";
+import { readSkyfieldOverrides } from "../../../hooks/skyfield/use-skyfield/use-skyfield.utilities";
 
 import {
   applySkyLeaf,

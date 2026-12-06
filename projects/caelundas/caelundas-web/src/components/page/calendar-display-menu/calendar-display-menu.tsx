@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useCalendarDisplay } from "../../../hooks/use-calendar-display/use-calendar-display";
+import { useCalendarDisplay } from "../../../hooks/calendar/use-calendar-display/use-calendar-display";
 import { CHIP_CLASS_NAME } from "../../controls/chip/chip.constants";
 import { QueryCascader } from "../../controls/query-cascader/query-cascader";
 
@@ -27,7 +27,7 @@ import {
   toDisplayValue,
 } from "./calendar-display-menu.utilities";
 
-import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../hooks/layout/use-layout-params/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -5,14 +5,14 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useMetricSelectStrip } from "../../../../../../../hooks/use-query-params/hooks/use-metric-select-strip/use-metric-select-strip";
+import { useMetricSelectStrip } from "../../../../../../../hooks/params/use-query-params/hooks/use-metric-select-strip/use-metric-select-strip";
 import { StripChip } from "../../../../../../controls/chip/components/strip-chip/strip-chip";
 import { QueryCascader } from "../../../../../../controls/query-cascader/query-cascader";
 import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
 import { QueryStripBase } from "../../../query-strip-base/query-strip-base";
 import { SelectIcon, TITLE } from "../../select-strip.constants";
 
-import type { LayoutName } from "../../../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { StripFold } from "../../../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
 

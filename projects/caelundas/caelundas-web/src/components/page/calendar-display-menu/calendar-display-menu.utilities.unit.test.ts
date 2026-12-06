@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { readSkyfieldOverrides } from "../../../hooks/use-skyfield/use-skyfield.utilities";
+import { readSkyfieldOverrides } from "../../../hooks/skyfield/use-skyfield/use-skyfield.utilities";
 
 import {
   applyDisplayLeaf,
@@ -11,7 +11,7 @@ import {
   toDisplayValue,
 } from "./calendar-display-menu.utilities";
 
-import type { UseCalendarDisplayResult } from "../../../hooks/use-calendar-display/use-calendar-display.types";
+import type { UseCalendarDisplayResult } from "../../../hooks/calendar/use-calendar-display/use-calendar-display.types";
 import type { DisplayChoices } from "./calendar-display-menu.types";
 import type { CascaderNode } from "@codebase/presentation";
 

@@ -1,4 +1,4 @@
-import { useSelectStrip } from "../../../../../hooks/use-query-params/hooks/use-select-strip/use-select-strip";
+import { useSelectStrip } from "../../../../../hooks/params/use-query-params/hooks/use-select-strip/use-select-strip";
 import { StripChip } from "../../../../controls/chip/components/strip-chip/strip-chip";
 import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
@@ -7,7 +7,7 @@ import { ColumnPicker } from "./components/column-picker/column-picker";
 import { TITLE } from "./select-strip.constants";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
 

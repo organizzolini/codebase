@@ -8,7 +8,7 @@ import {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../hooks/use-layout-params/layout-names.types";
+} from "../../../hooks/layout/use-layout-params/layout-names.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { CalendarToolbarProperties } from "../../page/calendar-toolbar/calendar-toolbar";
 import type { EventsDataset } from "./components/calendar-loader/calendar-records.types";

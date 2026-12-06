@@ -8,9 +8,9 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useMetricCatalog } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useSelecting } from "../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
-import { useSorting } from "../../../../../hooks/use-query-params/hooks/use-sorting/use-sorting";
+import { useMetricCatalog } from "../../../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useSelecting } from "../../../../../hooks/params/use-query-params/hooks/use-selecting/use-selecting";
+import { useSorting } from "../../../../../hooks/params/use-query-params/hooks/use-sorting/use-sorting";
 import { StripChip } from "../../../../controls/chip/components/strip-chip/strip-chip";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../../../../controls/query-cascader/query-cascader.constants";
@@ -39,7 +39,7 @@ import {
 } from "./sort-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
 

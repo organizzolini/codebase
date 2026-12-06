@@ -1,5 +1,5 @@
-import { TIMELINE_SCALES } from "../../../hooks/use-layout-params/layout-names.constants";
-import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
+import { TIMELINE_SCALES } from "../../../hooks/layout/use-layout-params/layout-names.constants";
+import { isMetricLayout } from "../../../hooks/layout/use-layout-params/layout-names.utilities";
 import { DAY_MILLISECONDS } from "../../calendar/events-calendar/components/calendar-days/calendar-days.constants";
 import {
   addCalendarDays,
@@ -19,7 +19,7 @@ import {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../hooks/use-layout-params/layout-names.types";
+} from "../../../hooks/layout/use-layout-params/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,

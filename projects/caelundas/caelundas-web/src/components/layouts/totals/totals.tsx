@@ -2,8 +2,8 @@ import { useId } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useMetricLayout } from "../../../hooks/use-metric-layout/use-metric-layout";
+import { useMetricCatalog } from "../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricLayout } from "../../../hooks/layout/use-metric-layout/use-metric-layout";
 import { SkeletonCards } from "../../calendar/events-calendar/components/calendar-skeleton/skeleton-cards";
 
 import { TotalsCard } from "./components/totals-card/totals-card";

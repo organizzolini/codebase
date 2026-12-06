@@ -5,7 +5,7 @@ import {
 
 import { LABELLED_REACH } from "./calendar-timeline-lanes.constants";
 
-import type { TimelineScale } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { TimelineScale } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { TimelineBar, TimelineRows } from "../../timeline.types";
 import type { TimelineLayout } from "./calendar-timeline-lanes.types";
 import type { GanttEvent, GanttResource } from "@codebase/presentation";

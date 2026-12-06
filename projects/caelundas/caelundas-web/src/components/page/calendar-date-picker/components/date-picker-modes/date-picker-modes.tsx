@@ -3,7 +3,7 @@ import { Button } from "@codebase/presentation";
 import { DATE_PICKER_MODES } from "../../calendar-date-picker.constants";
 import { listOfferedModes } from "../../calendar-date-picker.utilities";
 
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { DatePickerMode } from "../../calendar-date-picker.types";
 import type { ReactNode } from "react";
 

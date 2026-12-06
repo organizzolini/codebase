@@ -1,4 +1,4 @@
-import { DEFAULT_TIMELINE_SCALE } from "../../../../../hooks/use-layout-params/layout-names.constants";
+import { DEFAULT_TIMELINE_SCALE } from "../../../../../hooks/layout/use-layout-params/layout-names.constants";
 
 import {
   BUFFER_DAYS,
@@ -14,7 +14,7 @@ import {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../../../hooks/use-layout-params/layout-names.types";
+} from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { DateSpan } from "../calendar-loader/calendar-records.types";
 import type { LayoutDays, LayoutDaysOptions } from "./calendar-days.types";
 

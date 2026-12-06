@@ -1,6 +1,6 @@
-import { readLayoutParameters } from "../../../hooks/use-layout-params/use-layout-params.utilities";
-import { readQueryParameters } from "../../../hooks/use-query-params/query-params-read.utilities";
-import { readSkyfieldParameters } from "../../../hooks/use-skyfield-params/use-skyfield-params.utilities";
+import { readLayoutParameters } from "../../../hooks/layout/use-layout-params/use-layout-params.utilities";
+import { readQueryParameters } from "../../../hooks/params/use-query-params/query-params-read.utilities";
+import { readSkyfieldParameters } from "../../../hooks/params/use-skyfield-params/use-skyfield-params.utilities";
 
 import type { CalendarSearch } from "./calendar-search.types";
 

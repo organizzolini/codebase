@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { getDefaultLayout } from "../../../../../hooks/use-layout-params/layout-names.utilities";
+import { getDefaultLayout } from "../../../../../hooks/layout/use-layout-params/layout-names.utilities";
 import {
   isWideViewport,
   subscribeToViewport,
@@ -11,7 +11,7 @@ import { isWideOnServer } from "./calendar-skeleton.utilities";
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";
 import { SkeletonBody } from "./skeleton-body";
 
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

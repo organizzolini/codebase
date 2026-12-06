@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { isMetricLayout } from "../../../../../hooks/use-layout-params/layout-names.utilities";
+import { isMetricLayout } from "../../../../../hooks/layout/use-layout-params/layout-names.utilities";
 import { moveListItem } from "../../../../controls/chip/components/chip-menu/chip-menu.utilities";
 import {
   parseMetrics,
@@ -28,7 +28,7 @@ import type {
   EventSortLevelInput,
   MetricFieldsFragment,
 } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { StripChipProperties } from "../../../../controls/chip/components/strip-chip/strip-chip";
 import type { MetricCatalog } from "../../../../layouts/metrics/metrics.types";
 import type { EventGroupField } from "../group-strip/components/event-group-model/event-groups.types";

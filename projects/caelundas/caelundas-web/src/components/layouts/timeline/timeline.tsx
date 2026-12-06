@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 
 import { Gantt, GanttView } from "@codebase/presentation";
 
-import { useBarDialog } from "../../../hooks/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog";
-import { useTimelineGroups } from "../../../hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
-import { useTimelineTree } from "../../../hooks/use-timeline-tree/use-timeline-tree";
+import { useBarDialog } from "../../../hooks/layout/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog";
+import { useTimelineGroups } from "../../../hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
+import { useTimelineTree } from "../../../hooks/layout/use-timeline-tree/use-timeline-tree";
 import { VENDORED_SURFACE_CLASS_NAMES } from "../../calendar/events-calendar/calendar-surfaces.constants";
 import { createEventGroupFields } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
@@ -35,7 +35,7 @@ import {
 } from "./timeline.utilities";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
-import type { TimelineScale } from "../../../hooks/use-layout-params/layout-names.types";
+import type { TimelineScale } from "../../../hooks/layout/use-layout-params/layout-names.types";
 import type {
   CalendarEventRecord,
   GroupOrder,

@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
-import { isMetricLayout } from "../../../../../hooks/use-layout-params/layout-names.utilities";
-import { NONE_OPEN } from "../../../../../hooks/use-metric-layout/use-metric-layout.constants";
+import { isMetricLayout } from "../../../../../hooks/layout/use-layout-params/layout-names.utilities";
+import { NONE_OPEN } from "../../../../../hooks/layout/use-metric-layout/use-metric-layout.constants";
 import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
 import { listOfferedValues } from "../filter-strip/components/event-filter-model/event-filter-fields.utilities";
 
@@ -25,7 +25,7 @@ import {
 import { COLOR_HINT, GROUP_MENU, TAG_PARENT } from "./group-strip.constants";
 
 import type { FacetValueFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { TableGroupsValue } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type {
   DerivedEdge,

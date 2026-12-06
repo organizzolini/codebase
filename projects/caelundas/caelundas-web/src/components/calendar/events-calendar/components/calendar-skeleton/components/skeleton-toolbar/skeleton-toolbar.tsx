@@ -4,7 +4,7 @@ import { listKeys } from "../../calendar-skeleton.utilities";
 
 import { TOOLBAR_CHIPS, TOOLBAR_HEIGHTS } from "./skeleton-toolbar.constants";
 
-import type { LayoutName } from "../../../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

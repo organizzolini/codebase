@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
+import { isMetricLayout } from "../../../hooks/layout/use-layout-params/layout-names.utilities";
 import { TagIcon } from "../../tags/tag-icon/tag-icon";
 
 import { COMPACT_SPAN } from "./components/calendar-metrics-span/calendar-metrics-span.constants";
@@ -21,7 +21,7 @@ import type {
   MetricFieldsFragment,
   MetricValueFieldsFragment,
 } from "../../../graphql/generated/operations";
-import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../hooks/layout/use-layout-params/layout-names.types";
 import type { MetricCatalog, MetricChange } from "./metrics.types";
 import type { CascaderNode } from "@codebase/presentation";
 

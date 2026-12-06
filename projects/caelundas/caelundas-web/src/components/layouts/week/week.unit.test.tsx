@@ -5,7 +5,7 @@ import { createRecord } from "../../../../testing/calendar/calendar-records";
 
 import { Week } from "./week";
 
-import type { GridLayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { GridLayoutName } from "../../../hooks/layout/use-layout-params/layout-names.types";
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
 import type { DayOpener } from "../month/month.types";

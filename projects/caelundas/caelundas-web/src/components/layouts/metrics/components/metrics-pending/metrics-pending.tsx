@@ -5,7 +5,7 @@ import { Button } from "@codebase/presentation";
 import { SkeletonBars } from "../../../../calendar/events-calendar/components/calendar-skeleton/skeleton-bars";
 import { SkeletonCards } from "../../../../calendar/events-calendar/components/calendar-skeleton/skeleton-cards";
 
-import type { MetricLayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { MetricLayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

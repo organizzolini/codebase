@@ -1,11 +1,11 @@
-import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricCatalog } from "../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { Charts } from "../charts/charts";
 import { Totals } from "../totals/totals";
 
 import { MetricsPending } from "./components/metrics-pending/metrics-pending";
 import { resolveMetrics } from "./metrics.utilities";
 
-import type { MetricLayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { MetricLayoutName } from "../../../hooks/layout/use-layout-params/layout-names.types";
 import type { MetricLayoutProperties } from "./metrics-layout.types";
 import type { ReactNode } from "react";
 

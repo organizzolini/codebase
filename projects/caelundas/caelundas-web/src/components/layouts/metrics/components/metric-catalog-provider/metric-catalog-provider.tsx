@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { toError } from "../../../../../hooks/use-metric-layout/hooks/use-metrics/use-metrics.utilities";
+import { toError } from "../../../../../hooks/layout/use-metric-layout/hooks/use-metrics/use-metrics.utilities";
 
 import {
   EMPTY_CATALOG,

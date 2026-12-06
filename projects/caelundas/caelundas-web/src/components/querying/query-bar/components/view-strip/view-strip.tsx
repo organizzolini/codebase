@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useViewStrip } from "../../../../../hooks/use-query-params/hooks/use-view-strip/use-view-strip";
+import { useViewStrip } from "../../../../../hooks/params/use-query-params/hooks/use-view-strip/use-view-strip";
 import { CHIP_CLASS_NAME } from "../../../../controls/chip/chip.constants";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 import { TagIcon } from "../../../../tags/tag-icon/tag-icon";

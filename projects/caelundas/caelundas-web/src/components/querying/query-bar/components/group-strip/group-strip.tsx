@@ -8,7 +8,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useGrouping } from "../../../../../hooks/use-query-params/hooks/use-grouping/use-grouping";
+import { useGrouping } from "../../../../../hooks/params/use-query-params/hooks/use-grouping/use-grouping";
 import { GroupRunChips } from "../../../../controls/chip/components/strip-chip/components/group-run-chips/group-run-chips";
 import { PickedGroupChips } from "../../../../controls/chip/components/strip-chip/components/picked-group-chips/picked-group-chips";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
@@ -34,7 +34,7 @@ import { TITLE } from "./group-strip.constants";
 import { createGroupItems, getGroupHint } from "./group-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";

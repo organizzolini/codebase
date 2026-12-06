@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DatePickerPanel } from "./date-picker-panel";
 
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { DateRangeValue } from "../../calendar-date-picker.types";
 
 const RANGE = { from: "2026-11-24", to: "2026-12-23" };

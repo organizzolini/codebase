@@ -1,4 +1,4 @@
-import { isMetricLayout } from "../../../../../hooks/use-layout-params/layout-names.utilities";
+import { isMetricLayout } from "../../../../../hooks/layout/use-layout-params/layout-names.utilities";
 import { toEventFilterInput } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import {
   createEventGroupFields,

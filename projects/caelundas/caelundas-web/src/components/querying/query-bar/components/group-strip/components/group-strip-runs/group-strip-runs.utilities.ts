@@ -3,7 +3,7 @@ import { hasGroupRows } from "../../group-strip.utilities";
 import { DEFAULT_GROUP_LABEL } from "../event-group-model/event-group-fields.constants";
 import { summarizeTags } from "../event-group-tags/event-group-tags.utilities";
 
-import type { LayoutName } from "../../../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-params/layout-names.types";
 import type { TableGroupsState } from "../../../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { GroupRun } from "../../group-strip.types";
 import type {
