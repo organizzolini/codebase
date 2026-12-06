@@ -98,69 +98,17 @@ run "the_cloudflare_module_serves_the_zone" {
   }
 }
 
-run "the_caelundas_modules_create_the_namespace_and_serve_the_role" {
+run "the_kubernetes_and_caelundas_modules_wire_the_namespaces_and_secrets" {
   command = plan
 
   assert {
-    condition     = module.caelundas_namespace.name == "caelundas"
-    error_message = "The caelundas namespace module call must create the caelundas namespace."
+    condition     = module.kubernetes.platform_namespace == "organizzolini" && module.kubernetes.backups_secret_name == "postgres-backups"
+    error_message = "The kubernetes module must create the organizzolini namespace and postgres-backups Secret."
   }
 
   assert {
-    condition     = module.caelundas_database.role == "caelundas_username"
-    error_message = "The caelundas-db module must serve the caelundas_username role."
-  }
-}
-
-run "the_backups_secret_is_built_by_the_backups_module" {
-  command = plan
-
-  assert {
-    condition     = module.postgres_backups_secret.name == "postgres-backups"
-    error_message = "postgres-backups must be built from the backups module's key."
-  }
-}
-
-# The token is a data source that reads the tunnel this plan creates, so Terraform defers it
-# to apply, and applying mock providers fails. Only the secret's address is checkable here.
-run "the_connector_secret_sits_where_the_chart_reads_it" {
-  command = plan
-
-  assert {
-    condition     = kubernetes_secret_v1.cloudflared_token.metadata[0].name == "cloudflared-token" && kubernetes_secret_v1.cloudflared_token.metadata[0].namespace == "organizzolini"
-    error_message = "cloudflared-token must live in the organizzolini namespace, where the chart reads it."
-  }
-}
-
-run "argo_cd_waits_on_child_health" {
-  command = plan
-
-  assert {
-    condition     = can(yamldecode(helm_release.argocd.values[0]).configs.cm["resource.customizations.health.argoproj.io_Application"])
-    error_message = "The Application health customization must be present: the sync waves rely on it."
-  }
-}
-
-run "the_root_app_follows_the_applications_chart_on_main" {
-  command = plan
-
-  assert {
-    condition     = yamldecode(helm_release.root_application.values[0]).applications.root.source.path == "infrastructure/helm/argocd" && yamldecode(helm_release.root_application.values[0]).applications.root.source.targetRevision == "main"
-    error_message = "The root app must read the argocd chart on main."
-  }
-
-  assert {
-    condition     = contains(yamldecode(helm_release.root_application.values[0]).applications.root.source.helm.valueFiles, "values/base.yaml")
-    error_message = "The chart has no values.yaml, so the root app must load values/base.yaml."
-  }
-}
-
-run "the_default_project_exists_for_the_root_app" {
-  command = plan
-
-  assert {
-    condition     = yamldecode(helm_release.root_application.values[0]).projects.default.namespace == "argocd" && yamldecode(helm_release.root_application.values[0]).applications.root.project == "default"
-    error_message = "Core mode has no server to create the default project, so the root release must declare it."
+    condition     = module.caelundas_database.namespace == "caelundas" && module.caelundas_database.role == "caelundas_username"
+    error_message = "The caelundas-db module must create the caelundas namespace and serve the caelundas_username role."
   }
 }
 

@@ -93,3 +93,132 @@ provider "helm" {
 provider "openrouter" {
   api_key = var.openrouter_management_key
 }
+
+# 🟢 Linode
+
+import {
+  to = module.linode.linode_object_storage_bucket.state
+  id = "${var.object_storage_region}:${var.bucket_label}"
+}
+
+import {
+  to = module.linode.linode_object_storage_key.state
+  id = "7042178"
+}
+
+import {
+  to = module.linode.linode_object_storage_key.nx_cache_local_read_only
+  id = "7248243"
+}
+
+module "linode" {
+  source = "./modules/linode"
+
+  region                        = var.region
+  node_type                     = var.node_type
+  bucket_label                  = var.bucket_label
+  object_storage_region         = var.object_storage_region
+  nx_cache_bucket_label         = var.nx_cache_bucket_label
+  terraform_state_bucket_label  = var.terraform_state_bucket_label
+  postgres_backups_bucket_label = var.postgres_backups_bucket_label
+}
+
+# ☁️ Cloudflare
+
+import {
+  to = module.cloudflare.cloudflare_zone.organizzolini_net
+  id = var.cloudflare_zone_id
+}
+
+module "cloudflare" {
+  source = "./modules/cloudflare"
+
+  account_id = var.cloudflare_account_id
+  zone_id    = var.cloudflare_zone_id
+  hostname   = var.hostname
+}
+
+# 🤖 OpenRouter
+
+import {
+  to = module.openrouter.openrouter_workspace.codebase
+  id = var.workspace_id
+}
+
+import {
+  to = module.openrouter.openrouter_api_key.refresh_documentation
+  id = module.openrouter.refresh_documentation_key_hash
+}
+
+module "openrouter" {
+  source = "./modules/openrouter"
+
+  management_key                  = var.openrouter_management_key
+  workspace_id                    = var.workspace_id
+  refresh_documentation_key_name  = var.refresh_documentation_key_name
+  refresh_documentation_key_hash  = var.refresh_documentation_key_hash
+  models                          = var.models
+  guardrail_allowed_models        = var.guardrail_allowed_models
+  refresh_documentation_limit_usd = var.refresh_documentation_limit_usd
+  preset_slug                     = var.preset_slug
+}
+
+# 🐙 GitHub
+
+import {
+  to = module.github.github_repository.codebase
+  id = var.repository
+}
+
+import {
+  to = module.github.github_repository_dependabot_security_updates.codebase
+  id = var.repository
+}
+
+import {
+  to = module.github.github_repository_vulnerability_alerts.codebase
+  id = var.repository
+}
+
+import {
+  to = module.github.github_repository_ruleset.main
+  id = "${var.repository}:12030459"
+}
+
+module "github" {
+  source = "./modules/github"
+
+  owner                                 = var.owner
+  repository                            = var.repository
+  github_token                          = var.github_token
+  openwiki_model_id                     = module.openrouter.preset_model_id
+  nx_cache_bucket                       = module.linode.nx_cache_bucket
+  nx_cache_endpoint                     = module.linode.nx_cache_endpoint
+  nx_cache_read_only_access_key_id      = module.linode.nx_cache_read_only_access_key_id
+  nx_cache_read_only_secret_access_key  = module.linode.nx_cache_read_only_secret_access_key
+  nx_cache_read_write_access_key_id     = module.linode.nx_cache_read_write_access_key_id
+  nx_cache_read_write_secret_access_key = module.linode.nx_cache_read_write_secret_access_key
+  kubeconfig                            = local.kubeconfig
+}
+
+# ☸️ Kubernetes Platform
+
+module "kubernetes" {
+  source = "./modules/kubernetes"
+
+  postgres_backups_access_key = module.linode.postgres_backups_access_key
+  postgres_backups_secret_key = module.linode.postgres_backups_secret_key
+  tunnel_token                = module.cloudflare.tunnel_token
+
+  depends_on = [module.linode.cluster_ready_id]
+}
+
+# 🚀 Applications
+
+module "caelundas_database" {
+  source = "../../projects/caelundas/caelundas-db/infrastructure/terraform/database"
+
+  platform_namespace = module.kubernetes.platform_namespace
+  registry_username  = var.ghcr_pull_username
+  registry_token     = var.ghcr_pull_token
+}

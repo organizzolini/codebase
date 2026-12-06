@@ -1,24 +1,7 @@
-# External cloud and SaaS integrations owned by the platform root, grouped under
-# `modules/` so the root stays flat and readable. Imports and `moved` blocks
-# live here in the root as Terraform requires, preserving existing state
-# addresses without recreating any live resource.
+# One-time state migrations into child modules; retired in the stacked follow-up
+# pull request once Continuous Deployment applies this commit on `main`.
 
 # 🟢 Linode
-
-import {
-  to = module.linode.linode_object_storage_bucket.state
-  id = "${var.object_storage_region}:${var.bucket_label}"
-}
-
-import {
-  to = module.linode.linode_object_storage_key.state
-  id = "7042178"
-}
-
-import {
-  to = module.linode.linode_object_storage_key.nx_cache_local_read_only
-  id = "7248243"
-}
 
 moved {
   from = linode_lke_cluster.organizzolini
@@ -80,24 +63,7 @@ moved {
   to   = module.linode.module.postgres_backups
 }
 
-module "linode" {
-  source = "./modules/linode"
-
-  region                        = var.region
-  node_type                     = var.node_type
-  bucket_label                  = var.bucket_label
-  object_storage_region         = var.object_storage_region
-  nx_cache_bucket_label         = var.nx_cache_bucket_label
-  terraform_state_bucket_label  = var.terraform_state_bucket_label
-  postgres_backups_bucket_label = var.postgres_backups_bucket_label
-}
-
 # ☁️ Cloudflare
-
-import {
-  to = module.cloudflare.cloudflare_zone.organizzolini_net
-  id = var.cloudflare_zone_id
-}
 
 moved {
   from = cloudflare_zone.organizzolini_net
@@ -124,25 +90,7 @@ moved {
   to   = module.cloudflare.cloudflare_dns_record.organizzolini_caelundas
 }
 
-module "cloudflare" {
-  source = "./modules/cloudflare"
-
-  account_id = var.cloudflare_account_id
-  zone_id    = var.cloudflare_zone_id
-  hostname   = var.hostname
-}
-
 # 🤖 OpenRouter
-
-import {
-  to = module.openrouter.openrouter_workspace.codebase
-  id = var.workspace_id
-}
-
-import {
-  to = module.openrouter.openrouter_api_key.refresh_documentation
-  id = module.openrouter.refresh_documentation_key_hash
-}
 
 moved {
   from = openrouter_workspace.codebase
@@ -169,40 +117,7 @@ moved {
   to   = module.openrouter.terraform_data.refresh_documentation_preset
 }
 
-module "openrouter" {
-  source = "./modules/openrouter"
-
-  management_key                  = var.openrouter_management_key
-  workspace_id                    = var.workspace_id
-  refresh_documentation_key_name  = var.refresh_documentation_key_name
-  refresh_documentation_key_hash  = var.refresh_documentation_key_hash
-  models                          = var.models
-  guardrail_allowed_models        = var.guardrail_allowed_models
-  refresh_documentation_limit_usd = var.refresh_documentation_limit_usd
-  preset_slug                     = var.preset_slug
-}
-
 # 🐙 GitHub
-
-import {
-  to = module.github.github_repository.codebase
-  id = var.repository
-}
-
-import {
-  to = module.github.github_repository_dependabot_security_updates.codebase
-  id = var.repository
-}
-
-import {
-  to = module.github.github_repository_vulnerability_alerts.codebase
-  id = var.repository
-}
-
-import {
-  to = module.github.github_repository_ruleset.main
-  id = "${var.repository}:12030459"
-}
 
 moved {
   from = github_actions_variable.openwiki_model_id
@@ -274,18 +189,46 @@ moved {
   to   = module.github.github_actions_secret.kubeconfig
 }
 
-module "github" {
-  source = "./modules/github"
+# ☸️ Kubernetes Platform
 
-  owner                                 = var.owner
-  repository                            = var.repository
-  github_token                          = var.github_token
-  openwiki_model_id                     = module.openrouter.preset_model_id
-  nx_cache_bucket                       = module.linode.nx_cache_bucket
-  nx_cache_endpoint                     = module.linode.nx_cache_endpoint
-  nx_cache_read_only_access_key_id      = module.linode.nx_cache_read_only_access_key_id
-  nx_cache_read_only_secret_access_key  = module.linode.nx_cache_read_only_secret_access_key
-  nx_cache_read_write_access_key_id     = module.linode.nx_cache_read_write_access_key_id
-  nx_cache_read_write_secret_access_key = module.linode.nx_cache_read_write_secret_access_key
-  kubeconfig                            = local.kubeconfig
+moved {
+  from = kubernetes_namespace_v1.organizzolini
+  to   = module.kubernetes.kubernetes_namespace_v1.organizzolini
+}
+
+moved {
+  from = module.postgres_backups_secret
+  to   = module.kubernetes.module.postgres_backups_secret
+}
+
+moved {
+  from = kubernetes_secret_v1.cloudflared_token
+  to   = module.kubernetes.kubernetes_secret_v1.cloudflared_token
+}
+
+moved {
+  from = helm_release.argocd
+  to   = module.kubernetes.helm_release.argocd
+}
+
+moved {
+  from = helm_release.root_application
+  to   = module.kubernetes.helm_release.root_application
+}
+
+# 🚀 Caelundas
+
+moved {
+  from = module.caelundas_namespace.kubernetes_namespace_v1.caelundas
+  to   = module.caelundas_database.kubernetes_namespace_v1.caelundas
+}
+
+moved {
+  from = module.caelundas_namespace.kubernetes_secret_v1.image_pull
+  to   = module.caelundas_database.kubernetes_secret_v1.image_pull
+}
+
+moved {
+  from = module.caelundas_namespace.kubernetes_default_service_account_v1.default
+  to   = module.caelundas_database.kubernetes_default_service_account_v1.default
 }

@@ -152,7 +152,7 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
 
 ## Infrastructure
 
-`infrastructure/terraform/database` is the Terraform module that generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` Secret in the platform namespace, where the postgres chart reads it, and in the `caelundas` namespace, where the apps do. It takes both namespaces as input; the Terraform root in the `infrastructure` project creates `caelundas` through `infrastructure/terraform/modules/namespace` and instantiates this module after it in `infrastructure/terraform/applications.tf`.
+`infrastructure/terraform/database` is the Terraform module that creates the `caelundas` namespace, attaches the `ghcr-pull` image-pull Secret to its default service account so every Caelundas pod (`caelundas-api`, `caelundas-web`, and `caelundas-cli`) pulls private images with it, and generates the `caelundas_username` role's password as the `caelundas-postgres` Secret in both the platform namespace (where the postgres chart reads it) and `caelundas` (where the apps do). The Terraform root in `infrastructure/terraform/main.tf` instantiates it after `modules/kubernetes` creates the platform namespace.
 
 ## Commands
 

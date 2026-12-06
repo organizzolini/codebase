@@ -1,3 +1,47 @@
+terraform {
+  required_version = ">= 1.7"
+
+  required_providers {
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 3.5"
+    }
+    helm = {
+      source  = "hashicorp/helm"
+      version = "~> 3.3"
+    }
+  }
+}
+
+# Platform-level Kubernetes resources in the `organizzolini` namespace: the
+# namespace itself (Argo CD applications do not set CreateNamespace for it) and
+# the Secrets that the shared Postgres cluster and Cloudflare Tunnel connector
+# read.
+resource "kubernetes_namespace_v1" "organizzolini" {
+  metadata {
+    name = "organizzolini"
+  }
+}
+
+module "postgres_backups_secret" {
+  source = "../../../../projects/common/persistence/infrastructure/terraform/postgres-backups-secret"
+
+  namespace  = kubernetes_namespace_v1.organizzolini.metadata[0].name
+  access_key = var.postgres_backups_access_key
+  secret_key = var.postgres_backups_secret_key
+}
+
+resource "kubernetes_secret_v1" "cloudflared_token" {
+  metadata {
+    name      = "cloudflared-token"
+    namespace = kubernetes_namespace_v1.organizzolini.metadata[0].name
+  }
+
+  data = {
+    token = var.tunnel_token
+  }
+}
+
 # Argo CD core: no API server or UI, only the controller, repo server and Redis.
 resource "helm_release" "argocd" {
   name             = "argocd"
@@ -8,9 +52,7 @@ resource "helm_release" "argocd" {
   create_namespace = true
   timeout          = 600
 
-  values = [file("${path.module}/values/argocd.yaml")]
-
-  depends_on = [module.linode.cluster_ready_id]
+  values = [file("${path.module}/argocd-values.yaml")]
 }
 
 # A chart rather than kubernetes_manifest, which cannot plan before the Application CRD exists.
