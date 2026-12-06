@@ -38,10 +38,6 @@ terraform {
       source  = "integrations/github"
       version = "~> 6.0"
     }
-    random = {
-      source  = "hashicorp/random"
-      version = "~> 3.6"
-    }
     openrouter = {
       source  = "OpenRouterTeam/openrouter"
       version = "~> 0.3"
@@ -93,7 +89,7 @@ provider "helm" {
 }
 
 # The Management key administers OpenRouter and cannot spend credits. It is
-# created by hand; everything in openrouter.tf is managed from it.
+# created by hand; everything in modules/openrouter is managed from it.
 provider "openrouter" {
   api_key = var.openrouter_management_key
 }

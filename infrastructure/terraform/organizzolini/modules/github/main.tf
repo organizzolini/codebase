@@ -1,25 +1,33 @@
+terraform {
+  required_version = ">= 1.7"
+
+  required_providers {
+    github = {
+      source  = "integrations/github"
+      version = "~> 6.0"
+    }
+  }
+}
+
 # The model the Refresh Documentation workflow calls: the OpenRouter preset,
 # so its ranked fallback list is changed in Terraform and not in the workflow.
 resource "github_actions_variable" "openwiki_model_id" {
   repository    = var.repository
   variable_name = "OPENWIKI_MODEL_ID"
-  value         = "@preset/${var.preset_slug}"
-
-  # The preset must exist before the workflow is pointed at it.
-  depends_on = [terraform_data.refresh_documentation_preset]
+  value         = var.openwiki_model_id
 }
 
 # Where the shared Nx cache lives, read by CI as NX_SHARED_CACHE_REMOTE_*.
 resource "github_actions_variable" "nx_cache_bucket" {
   repository    = var.repository
   variable_name = "NX_CACHE_BUCKET"
-  value         = linode_object_storage_bucket.nx_cache.label
+  value         = var.nx_cache_bucket
 }
 
 resource "github_actions_variable" "nx_cache_endpoint" {
   repository    = var.repository
   variable_name = "NX_CACHE_ENDPOINT"
-  value         = "https://${linode_object_storage_bucket.nx_cache.s3_endpoint}"
+  value         = var.nx_cache_endpoint
 }
 
 resource "github_actions_variable" "nx_cache_region" {
@@ -29,39 +37,34 @@ resource "github_actions_variable" "nx_cache_region" {
 }
 
 # The keys CI signs bucket requests with: read-only for pull request runs,
-# read-write for trusted ones. Their permissions are set on the keys in the
+# read-write for trusted ones. Their permissions are set on the keys in
 # linode.tf, so a run cannot widen them.
 resource "github_actions_secret" "nx_cache_read_only_access_key_id" {
   repository      = var.repository
   secret_name     = "NX_CACHE_READ_ONLY_ACCESS_KEY_ID"
-  plaintext_value = linode_object_storage_key.nx_cache_read_only.access_key
+  plaintext_value = var.nx_cache_read_only_access_key_id
 }
 
 resource "github_actions_secret" "nx_cache_read_only_secret_access_key" {
   repository      = var.repository
   secret_name     = "NX_CACHE_READ_ONLY_SECRET_ACCESS_KEY"
-  plaintext_value = linode_object_storage_key.nx_cache_read_only.secret_key
+  plaintext_value = var.nx_cache_read_only_secret_access_key
 }
 
 resource "github_actions_secret" "nx_cache_read_write_access_key_id" {
   repository      = var.repository
   secret_name     = "NX_CACHE_READ_WRITE_ACCESS_KEY_ID"
-  plaintext_value = linode_object_storage_key.nx_cache_read_write.access_key
+  plaintext_value = var.nx_cache_read_write_access_key_id
 }
 
 resource "github_actions_secret" "nx_cache_read_write_secret_access_key" {
   repository      = var.repository
   secret_name     = "NX_CACHE_READ_WRITE_SECRET_ACCESS_KEY"
-  plaintext_value = linode_object_storage_key.nx_cache_read_write.secret_key
+  plaintext_value = var.nx_cache_read_write_secret_access_key
 }
 
 # The repository itself, imported as it is configured. Destroying it would
 # delete the codebase, so Terraform refuses to, and archives it if it ever does.
-import {
-  to = github_repository.codebase
-  id = var.repository
-}
-
 resource "github_repository" "codebase" {
   name               = var.repository
   description        = "organizzolini codebase"
@@ -105,32 +108,14 @@ resource "github_repository" "codebase" {
   }
 }
 
-import {
-  to = github_repository_dependabot_security_updates.codebase
-  id = var.repository
-}
-
 resource "github_repository_dependabot_security_updates" "codebase" {
   repository = github_repository.codebase.name
   enabled    = true
 }
 
-import {
-  to = github_repository_vulnerability_alerts.codebase
-  id = var.repository
-}
-
 resource "github_repository_vulnerability_alerts" "codebase" {
   repository = github_repository.codebase.name
   enabled    = true
-}
-
-# The ruleset on the default branch, imported as configured. The provider cannot express
-# two parts of it, so `terraform_data.main_ruleset_unsupported_rules` patches them back
-# through the REST API, since GitHub replaces the rules whenever the ruleset is updated.
-import {
-  to = github_repository_ruleset.main
-  id = "${var.repository}:12030459"
 }
 
 locals {
@@ -283,5 +268,5 @@ resource "terraform_data" "main_ruleset_unsupported_rules" {
 resource "github_actions_secret" "kubeconfig" {
   repository      = var.repository
   secret_name     = "KUBECONFIG"
-  plaintext_value = local.kubeconfig
+  plaintext_value = var.kubeconfig
 }

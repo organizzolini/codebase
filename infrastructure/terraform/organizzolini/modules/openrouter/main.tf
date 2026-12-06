@@ -1,11 +1,17 @@
-# The existing workspace, read for its current name and slug so that importing
-# it plans no change, then imported on the first apply rather than created.
-data "openrouter_workspace" "codebase" {
-  id = var.workspace_id
+terraform {
+  required_version = ">= 1.7"
+
+  required_providers {
+    openrouter = {
+      source  = "OpenRouterTeam/openrouter"
+      version = "~> 0.3"
+    }
+  }
 }
 
-import {
-  to = openrouter_workspace.codebase
+# The existing workspace, read for its current name and slug so that importing
+# it plans no change.
+data "openrouter_workspace" "codebase" {
   id = var.workspace_id
 }
 
@@ -24,7 +30,7 @@ resource "openrouter_guardrail" "refresh_documentation" {
   reset_interval = "monthly"
 }
 
-# The key the refresh-documentation job already uses, imported by name rather than created,
+# The key the refresh-documentation job already uses, imported by hash rather than created,
 # so its value stays as it is in the `OPENROUTER_API_KEY` secret. `limit` and `limit_reset`
 # are left out on purpose: an undeclared setting keeps the value the key already has.
 data "openrouter_api_keys" "workspace" {
@@ -37,11 +43,6 @@ locals {
     for key in data.openrouter_api_keys.workspace.data : key
     if key.name == var.refresh_documentation_key_name
   ]).hash
-}
-
-import {
-  to = openrouter_api_key.refresh_documentation
-  id = local.refresh_documentation_key_hash
 }
 
 resource "openrouter_api_key" "refresh_documentation" {
@@ -73,7 +74,7 @@ resource "terraform_data" "refresh_documentation_preset" {
 
     environment = {
       PRESET_SLUG               = var.preset_slug
-      OPENROUTER_MANAGEMENT_KEY = var.openrouter_management_key
+      OPENROUTER_MANAGEMENT_KEY = var.management_key
       PRESET_BODY = jsonencode({
         model        = var.models[0]
         models       = var.models

@@ -8,7 +8,7 @@ resource "helm_release" "argocd" {
   create_namespace = true
   timeout          = 600
 
-  values = [file("${path.module}/argocd-values.yaml")]
+  values = [file("${path.module}/values/argocd.yaml")]
 
   depends_on = [terraform_data.cluster_ready]
 }

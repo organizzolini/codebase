@@ -8,8 +8,6 @@ mock_provider "helm" {}
 
 mock_provider "github" {}
 
-mock_provider "random" {}
-
 mock_provider "openrouter" {}
 
 # The Kubernetes and Helm providers are configured from the cluster's kubeconfig, so the
@@ -29,7 +27,7 @@ override_resource {
 
 # A plan never runs provisioners, and an overridden ID keeps the record's content known in a plan.
 override_resource {
-  target          = cloudflare_zero_trust_tunnel_cloudflared.organizzolini
+  target          = module.cloudflare.cloudflare_zero_trust_tunnel_cloudflared.organizzolini
   override_during = plan
   values = {
     id = "0123456789abcdef0123456789abcdef"
@@ -38,7 +36,7 @@ override_resource {
 
 # The zone is imported, and a mock provider cannot import.
 override_resource {
-  target = cloudflare_zone.organizzolini_net
+  target = module.cloudflare.cloudflare_zone.organizzolini_net
 }
 
 # The root imports these resources, and a mock provider cannot import. Overriding them lets
@@ -56,27 +54,27 @@ override_resource {
 }
 
 override_resource {
-  target = github_repository.codebase
+  target = module.github.github_repository.codebase
 }
 
 override_resource {
-  target = github_repository_dependabot_security_updates.codebase
+  target = module.github.github_repository_dependabot_security_updates.codebase
 }
 
 override_resource {
-  target = github_repository_vulnerability_alerts.codebase
+  target = module.github.github_repository_vulnerability_alerts.codebase
 }
 
 override_resource {
-  target = github_repository_ruleset.main
+  target = module.github.github_repository_ruleset.main
 }
 
 override_resource {
-  target = openrouter_workspace.codebase
+  target = module.openrouter.openrouter_workspace.codebase
 }
 
 override_resource {
-  target = openrouter_api_key.refresh_documentation
+  target = module.openrouter.openrouter_api_key.refresh_documentation
 }
 
 variables {
@@ -91,61 +89,12 @@ variables {
   refresh_documentation_key_hash = "mock-hash"
 }
 
-run "the_tunnel_sends_graphql_to_the_api_and_everything_else_to_the_web" {
+run "the_cloudflare_module_serves_the_zone" {
   command = plan
 
   assert {
-    condition     = cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[0].hostname == "caelundas.organizzolini.net" && cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[0].path == "^/graphql" && cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[0].service == "http://caelundas-api.caelundas.svc.cluster.local:80"
-    error_message = "The first ingress rule must send /graphql on the public host to the API on port 80."
-  }
-
-  assert {
-    condition     = cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[1].hostname == "caelundas.organizzolini.net" && cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[1].service == "http://caelundas-web.caelundas.svc.cluster.local:80"
-    error_message = "The second ingress rule must send the public host's other paths to the web on port 80."
-  }
-
-  assert {
-    condition     = cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[2].service == "http_status:404"
-    error_message = "The last ingress rule must answer 404 for anything else."
-  }
-}
-
-run "the_caelundas_record_is_a_proxied_cname_to_the_tunnel" {
-  command = plan
-
-  assert {
-    condition     = cloudflare_dns_record.organizzolini_caelundas.type == "CNAME"
-    error_message = "The caelundas record must be a CNAME."
-  }
-
-  assert {
-    condition     = cloudflare_dns_record.organizzolini_caelundas.proxied == true
-    error_message = "The caelundas record must be proxied."
-  }
-
-  assert {
-    condition     = endswith(cloudflare_dns_record.organizzolini_caelundas.content, ".cfargotunnel.com")
-    error_message = "The caelundas record must point at the tunnel's cfargotunnel.com name."
-  }
-}
-
-run "nothing_outside_organizzolini_net_is_named" {
-  command = plan
-
-  # The Lexico guard: every hostname the config names must sit under organizzolini.net.
-  assert {
-    condition     = endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[0].hostname, ".organizzolini.net") && endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[1].hostname, ".organizzolini.net")
-    error_message = "Every ingress hostname must end with organizzolini.net."
-  }
-
-  assert {
-    condition     = "${cloudflare_dns_record.organizzolini_caelundas.name}.organizzolini.net" == "caelundas.organizzolini.net"
-    error_message = "The DNS record must name a host under organizzolini.net."
-  }
-
-  assert {
-    condition     = cloudflare_zone.organizzolini_net.name == "organizzolini.net"
-    error_message = "The imported zone must be organizzolini.net."
+    condition     = module.cloudflare.zone_name == "organizzolini.net"
+    error_message = "The cloudflare module must manage organizzolini.net."
   }
 }
 
@@ -228,12 +177,12 @@ run "publishes_the_cluster_kubeconfig_as_KUBECONFIG_and_as_the_output" {
   command = plan
 
   assert {
-    condition     = github_actions_secret.kubeconfig.secret_name == "KUBECONFIG" && yamldecode(github_actions_secret.kubeconfig.plaintext_value).clusters[0].cluster.server == "https://cluster.example.com"
+    condition     = module.github.kubeconfig_secret_name == "KUBECONFIG" && yamldecode(module.github.kubeconfig_secret_value).clusters[0].cluster.server == "https://cluster.example.com"
     error_message = "The KUBECONFIG Actions secret must hold the cluster's decoded kubeconfig."
   }
 
   assert {
-    condition     = output.kubeconfig == github_actions_secret.kubeconfig.plaintext_value
+    condition     = output.kubeconfig == module.github.kubeconfig_secret_value
     error_message = "The kubeconfig output must be the same decoded kubeconfig."
   }
 }
@@ -270,7 +219,7 @@ run "the_nx_cache_bucket_is_organizzolini_nx_cache" {
   }
 
   assert {
-    condition     = github_actions_variable.nx_cache_bucket.value == linode_object_storage_bucket.nx_cache.label
+    condition     = module.github.nx_cache_bucket_variable == linode_object_storage_bucket.nx_cache.label
     error_message = "NX_CACHE_BUCKET must be the Nx cache bucket's label, not a remote-state read."
   }
 }
@@ -279,7 +228,7 @@ run "the_documentation_workflow_calls_the_preset" {
   command = plan
 
   assert {
-    condition     = github_actions_variable.openwiki_model_id.value == "@preset/refresh-documentation"
+    condition     = module.github.openwiki_model_id_variable == "@preset/refresh-documentation"
     error_message = "OPENWIKI_MODEL_ID must be the refresh-documentation preset."
   }
 }

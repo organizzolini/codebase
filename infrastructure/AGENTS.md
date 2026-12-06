@@ -32,17 +32,20 @@ infrastructure/
 │   ├── kubernetes-job/      # Reusable chart for K8s Jobs
 │   └── postgres/            # Shared PostgreSQL as CloudNativePG resources
 └── terraform/
-    ├── modules/
-    │   └── namespace/       # Shared application namespace and GHCR pull secret module
     └── organizzolini/       # The one root, one state (organizzolini.tfstate)
         ├── main.tf          # Backend, providers, and the kubeconfig the cluster providers read
         ├── cluster.tf       # LKE cluster, its readiness wait, the platform namespace, and its secrets
-        ├── cloudflare.tf    # Zone import and tunnel
         ├── argocd.tf        # Argo CD core and the root Application
-        ├── caelundas.tf     # The Caelundas namespace and caelundas-db module calls
-        ├── github.tf        # Repository settings, ruleset, Actions variables and secrets, KUBECONFIG
+        ├── applications.tf  # Deployed application namespaces and database module calls
+        ├── integrations.tf  # Cloudflare, OpenRouter, and GitHub module calls, imports, and state moves
         ├── linode.tf        # Object Storage buckets: the state, the shared Nx cache, and (through the persistence module) Postgres backups
-        └── openrouter.tf    # OpenRouter workspace, key, guardrail, preset
+        ├── modules/         # Reusable and domain child modules instantiated by the root
+        │   ├── cloudflare/  # Zone, Cloudflare Tunnel, routing, and DNS record
+        │   ├── github/      # Repository settings, main ruleset, Actions variables and secrets, KUBECONFIG
+        │   ├── namespace/   # Shared application namespace and GHCR pull secret module
+        │   └── openrouter/  # OpenRouter workspace, key, guardrail, and preset
+        └── values/
+            └── argocd.yaml  # Helm values for the Argo CD core release
 ```
 
 ### kubernetes-deployment Chart
@@ -65,14 +68,14 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 
 **Chart tests**: `tests/*_test.yaml` holds helm-unittest suites, run by `nx run deployment:helm-test` over every chart that has a `tests/` folder.
 
-**Organizzolini root**: `terraform/organizzolini` is the one root for all of this repository's infrastructure, in one state (`organizzolini.tfstate`); it replaces the former `openrouter`, `github`, and `linode` roots, so no root reads another's state and there is no apply order to keep. `github.tf`, `linode.tf`, and `openrouter.tf` hold what those roots held. What it holds and how to run it are in the [README](README.md#the-cluster-in-the-organizzolini-root), and Key Files below maps each file. Its conventions:
+**Organizzolini root**: `terraform/organizzolini` is the one root for all of this repository's infrastructure, in one state (`organizzolini.tfstate`); it replaces the former `openrouter`, `github`, and `linode` roots, so no root reads another's state and there is no apply order to keep. `linode.tf` and `integrations.tf` (calling `modules/cloudflare`, `modules/openrouter`, and `modules/github`) hold what those roots held. What it holds and how to run it are in the [README](README.md#the-cluster-in-the-organizzolini-root), and Key Files below maps each file. Its conventions:
 
-- **Central roots compose; shared patterns live under `terraform/modules/`, and bespoke modules live in the project they serve.** A root here calls shared modules under `infrastructure/terraform/modules/<module>/` (`namespace`, for an application domain's namespace and GHCR image-pull secret; kept beside `organizzolini/`, not inside it, because `organizzolini/` is already at codometer's 12-entry directory-breadth ceiling) and project-specific modules under `projects/<domain>/<project>/infrastructure/terraform/<module>/` (`main.tf`, `variables.tf`, `outputs.tf`, and a `tests/` folder of mock-provider tests): `postgres-backups-bucket` and `postgres-backups-secret` in persistence, and `database` in caelundas-db (the role's password and Secrets). Only the root pins exact provider versions; child modules declare compatible `~>` ranges so routine minor and patch provider upgrades touch only the root, while Dependabot's `group-by: dependency-name` keeps any major bump atomic across directories. The root keeps what only it can hold: exact provider pins, state, tokens, the cluster, and the `depends_on` that orders a module after the cluster. A new app instantiates `../modules/namespace` and any project module in a short file like `caelundas.tf`. The apps do not set `CreateNamespace`, so the namespace module creates the app's namespace.
+- **Central roots compose; root-owned child modules live under `organizzolini/modules/`, and bespoke project modules live in the project they serve.** The root calls nested modules under `infrastructure/terraform/organizzolini/modules/<module>/` (`namespace` for an application domain's namespace and GHCR image-pull secret, plus `cloudflare`, `github`, and `openrouter` for external integrations) and project-specific modules under `projects/<domain>/<project>/infrastructure/terraform/<module>/` (`main.tf`, `variables.tf`, `outputs.tf`, and a `tests/` folder of mock-provider tests): `postgres-backups-bucket` and `postgres-backups-secret` in persistence, and `database` in caelundas-db (the role's password and Secrets). Only the root pins exact provider versions; child modules declare compatible `~>` ranges so routine minor and patch provider upgrades touch only the root, while Dependabot's `group-by: dependency-name` keeps any major bump atomic across directories. The root keeps what only it can hold: exact provider pins, state, `import` and `moved` blocks, tokens, the cluster, and the `depends_on` that orders a module after the cluster. Every deployed application domain shares `applications.tf`, instantiating `./modules/namespace` and any project module without adding another top-level `.tf` file per application. The apps do not set `CreateNamespace`, so the namespace module creates the app's namespace.
 - **`infrastructure` is `type:infrastructure`, not `type:package`, so it may depend on any project, applications included.** The `packages-do-not-depend-on-applications` codependix rule and its `@nx/enforce-module-boundaries` twin both select `type:package`, and an `allow` cannot exempt a source from a `forbid`; typing the project apart is how the owner's rule stays one tag instead of an exception list. Keep `implicitDependencies` listing every project that holds a module.
-- A live resource that moves from a root into a module needs a `moved` block in the root, or a plan destroys and recreates it. The `terraform-format`, `terraform-validate`, `tflint`, and `trivy-config` targets, the CI and CD path filters, and Dependabot read `projects/*/*/infrastructure/terraform`, and `infrastructure` depends on the projects that hold modules, so `nx affected` runs them when a module changes.
+- A live resource that moves from a root into a module needs a `moved` block in the root, or a plan destroys and recreates it. The `terraform-format`, `terraform-validate`, `tflint`, and `trivy-config` targets, the CI and CD path filters, and Dependabot read `organizzolini/modules` and `projects/*/*/infrastructure/terraform`, and `infrastructure` depends on the projects that hold modules, so `nx affected` runs them when a module changes.
 - The kubernetes and helm providers are configured from the cluster resource's own kubeconfig, so every Kubernetes and Helm resource that calls the cluster depends on `terraform_data.cluster_ready`. The known caveats are in the README.
 - `region` is the cluster's region and `object_storage_region` the buckets' (`us-iad-2`, whose S3 endpoint is `us-iad-18`). `refresh_documentation_key_hash` pins the OpenRouter key to import and skips the lookup by name, which a plan under a mock provider cannot make.
-- The `argo-cd` chart has no ApplicationSet switch, so `argocd-values.yaml` sets `applicationSet.replicas: 0`.
+- The `argo-cd` chart has no ApplicationSet switch, so `values/argocd.yaml` sets `applicationSet.replicas: 0`.
 - Namespaces and secrets use `kubernetes_namespace_v1` and `kubernetes_secret_v1`, since the unsuffixed ones are deprecated in provider 3.x.
 - New cloud-visible resources carry the `organizzolini_` address prefix and the `organizzolini-` label prefix.
 
@@ -297,8 +300,7 @@ kubectl logs -n caelundas -l job-name=<release-name> --prefix --tail=50
 - [helm/kubernetes-job/templates/\_helpers.tpl](helm/kubernetes-job/templates/_helpers.tpl): Helpers
 - [terraform/organizzolini/main.tf](terraform/organizzolini/main.tf): Backend, providers, and the provider wiring from the cluster's kubeconfig
 - [terraform/organizzolini/cluster.tf](terraform/organizzolini/cluster.tf): LKE cluster, its readiness wait, the platform namespace, and its secrets (`postgres-backups` from the persistence module, `cloudflared-token`)
-- [terraform/organizzolini/cloudflare.tf](terraform/organizzolini/cloudflare.tf): Zone import, tunnel, routing, and DNS record
-- [terraform/organizzolini/argocd.tf](terraform/organizzolini/argocd.tf): Argo CD core and the root Application
-- [terraform/modules/namespace/main.tf](terraform/modules/namespace/main.tf): Shared application namespace and GHCR pull secret module
-- [terraform/organizzolini/caelundas.tf](terraform/organizzolini/caelundas.tf): The Caelundas namespace and caelundas-db database module calls
-- [terraform/organizzolini/github.tf](terraform/organizzolini/github.tf), [linode.tf](terraform/organizzolini/linode.tf), [openrouter.tf](terraform/organizzolini/openrouter.tf): Repository settings and Actions secrets, Object Storage, and OpenRouter
+- [terraform/organizzolini/argocd.tf](terraform/organizzolini/argocd.tf) and [values/argocd.yaml](terraform/organizzolini/values/argocd.yaml): Argo CD core and the root Application
+- [terraform/organizzolini/applications.tf](terraform/organizzolini/applications.tf): Deployed application namespaces (`./modules/namespace`) and database module calls
+- [terraform/organizzolini/integrations.tf](terraform/organizzolini/integrations.tf) and [linode.tf](terraform/organizzolini/linode.tf): Module calls, imports, and state moves for Cloudflare, OpenRouter, and GitHub, plus Object Storage
+- [terraform/organizzolini/modules/](terraform/organizzolini/modules/): Nested child modules (`cloudflare`, `github`, `namespace`, `openrouter`)

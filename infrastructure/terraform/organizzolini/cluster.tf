@@ -76,6 +76,6 @@ resource "kubernetes_secret_v1" "cloudflared_token" {
   }
 
   data = {
-    token = data.cloudflare_zero_trust_tunnel_cloudflared_token.organizzolini.token
+    token = module.cloudflare.tunnel_token
   }
 }
