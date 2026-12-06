@@ -357,7 +357,7 @@ describe("index", () => {
     await expect(screen.findByTestId("filter-cascader")).resolves.toBeDefined();
     expect(screen.getByPlaceholderText("Filter by...")).toBeDefined();
     await expect(
-      screen.findByRole("treeitem", { name: /^Body/u }),
+      screen.findByRole("checkbox", { name: "Pick Body" }),
     ).resolves.toBeDefined();
   });
 
@@ -371,12 +371,16 @@ describe("index", () => {
           name: /^Filter(,|$)/u,
         }),
       );
-      // A parent's row opens from any press but its box, which ticks every value beneath it.
-      const body = await screen.findByRole(
-        "treeitem",
-        { name: /^Body/u },
+      const box = await screen.findByRole(
+        "checkbox",
+        { name: "Pick Body" },
         BUILDER_WAIT,
       );
+      const body = box.closest('[role="treeitem"]');
+
+      if (body === null) {
+        throw new Error("Body checkbox is not in a tree item");
+      }
 
       fireEvent.click(
         body.querySelector('[data-slot="cascader-item-expander"]') ?? body,
@@ -636,9 +640,7 @@ describe("index", () => {
 
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Filter by" }));
-    fireEvent.click(
-      await screen.findByRole("menuitemcheckbox", { name: /^Mars/u }),
-    );
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Mars/u }));
 
     await waitFor(() => {
       expect(JSON.stringify(router.state.location.search.filter)).toContain(
@@ -646,6 +648,9 @@ describe("index", () => {
       );
     });
 
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: "Escape",
+    });
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sort by" }));
     fireEvent.click(

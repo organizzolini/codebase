@@ -108,11 +108,11 @@ const TEXT_RULE = {
 
 describe("filter-cascader utilities", () => {
   describe(isValue, () => {
-    it("takes a value as one to tick, and an attribute as one that only opens", () => {
+    it("takes filterable tag roots and values as picks, but not the Tag header", () => {
       const [tag] = createFilterItems(FIELDS);
       const type = tag?.children?.[0];
 
-      expect(type === undefined ? true : isValue(type)).toBe(false);
+      expect(type === undefined ? false : isValue(type)).toBe(true);
       expect(tag === undefined ? true : isValue(tag)).toBe(false);
       expect(isValue({ label: "Aspect", value: "tag:type|aspect" })).toBe(true);
     });

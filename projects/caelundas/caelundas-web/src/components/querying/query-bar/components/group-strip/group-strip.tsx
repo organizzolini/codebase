@@ -1,29 +1,18 @@
-import { ListTree } from "lucide-react";
 import { use, useMemo } from "react";
 
-import {
-  Button,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@codebase/presentation";
-
 import { useGrouping } from "../../../../../hooks/use-query-params/hooks/use-grouping/use-grouping";
-import { GroupRunChips } from "../../../../controls/chip/components/strip-chip/components/group-run-chips/group-run-chips";
 import { PickedGroupChips } from "../../../../controls/chip/components/strip-chip/components/picked-group-chips/picked-group-chips";
-import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
-import { FACET_POPOVER_CLASS_NAME } from "../../../../controls/query-cascader/query-cascader.constants";
 import { TableGroupsContext } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
 
-import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
 import {
   createEventGroupFields,
   getDefaultGrouping,
   getRootGrouping,
   resolveEventGrouping,
 } from "./components/event-group-model/event-group-fields.utilities";
-import { isPickedRow } from "./components/group-strip-items/group-strip-items.utilities";
+import { GroupBaseButton } from "./components/group-base-button/group-base-button";
+import { GroupFacetButtons } from "./components/group-facet-buttons/group-facet-buttons";
 import { createGroupHandlers } from "./components/group-strip-replace/group-strip-replace.utilities";
 import {
   listGroupChipNames,
@@ -124,44 +113,15 @@ export function GroupStrip(
       testId="group-strip"
       title={TITLE}
       trigger={
-        <Popover>
-          <PopoverTrigger
-            render={
-              <Button
-                size="sm"
-                title={hint}
-                variant="outline"
-              >
-                <ListTree aria-hidden="true" />
-                {TITLE}
-              </Button>
-            }
-          />
-          <PopoverContent
-            align="start"
-            aria-label="Group by"
-            className={FACET_POPOVER_CLASS_NAME}
-          >
-            <QueryCascader
-              cascade={false}
-              defaultExpanded={[ALL_TAGS_FIELD]}
-              items={items}
-              mode="tree"
-              onValueChange={applyValues}
-              placeholder="Group by..."
-              selectable={isPickedRow}
-              value={rowValues}
-              verb="Group"
-              branchBoxes
-              branchTags
-              multiple
-              parentBoxes
-            />
-          </PopoverContent>
-        </Popover>
+        <GroupBaseButton
+          hint={hint}
+          items={items}
+          onValueChange={applyValues}
+          value={rowValues}
+        />
       }
     >
-      <GroupRunChips
+      <GroupFacetButtons
         defaultLevels={defaultLevels}
         fields={fields}
         isDefaultGrouping={isDefaultGrouping}

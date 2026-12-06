@@ -65,6 +65,52 @@ const ASPECT: GroupSort = { direction: "asc", key: "tag", tag: "tag:aspect" };
 
 describe("sort-strip utilities", () => {
   describe(createSortItems, () => {
+    it("uses each root's sortable flag for its checkbox", () => {
+      const fields = createEventGroupFields([
+        facet({
+          id: "aspect",
+          isSortable: false,
+          name: "Aspect",
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "simple",
+              name: "Simple",
+              path: "Simple",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "major",
+              name: "Major",
+              path: "Simple / Major",
+            }),
+          ],
+        }),
+        facet({
+          id: "body",
+          isSortable: true,
+          name: "Body",
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "sun",
+              name: "Sun",
+              path: "Sun",
+            }),
+          ],
+        }),
+      ]);
+      const roots = createSortItems(fields)[0]?.children ?? [];
+      const hidden = roots.find((item) => item.value === "by:tag:aspect");
+      const shown = roots.find((item) => item.value === "by:tag:body");
+
+      expect(hidden === undefined ? true : isSortChoice(hidden)).toBe(false);
+      expect(shown === undefined ? false : isSortChoice(shown)).toBe(true);
+    });
+
     it("offers the keys first, the tag order holding each tag root", () => {
       const items = createSortItems(FIELDS);
 

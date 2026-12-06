@@ -35,7 +35,7 @@ export function createColumnItems(
     ...createGroupItems(
       fields.filter((field) => field.levels.length > 0),
       SELECT_MENU,
-    ),
+    ).filter((item) => item.value === ALL_TAGS_FIELD),
   ];
 }
 

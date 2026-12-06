@@ -166,6 +166,100 @@ describe(SortStrip, () => {
     });
   });
 
+  it("sorts by a facet branch's leaves without losing other sorts", async () => {
+    expect.hasAssertions();
+
+    const { getSearch } = await renderWithSearch(
+      <SortStrip
+        facets={[
+          facet({
+            id: "type",
+            name: "Type",
+            values: [
+              facetValue({
+                count: 2,
+                depth: 1,
+                id: "aspect",
+                name: "Aspect",
+                path: "Aspect",
+              }),
+              facetValue({
+                count: 1,
+                depth: 2,
+                id: "major",
+                name: "Major",
+                path: "Aspect / Major",
+              }),
+              facetValue({
+                count: 1,
+                depth: 3,
+                id: "conjunction",
+                name: "Conjunction",
+                path: "Aspect / Major / Conjunction",
+              }),
+              facetValue({
+                count: 1,
+                depth: 2,
+                id: "minor",
+                name: "Minor",
+                path: "Aspect / Minor",
+              }),
+              facetValue({
+                count: 1,
+                depth: 3,
+                id: "semisextile",
+                name: "Semisextile",
+                path: "Aspect / Minor / Semisextile",
+              }),
+            ],
+          }),
+        ]}
+        layout="timeline"
+      />,
+      { sort: [COUNT_DESC, NAME_ASC] },
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sorted by Event count, descending" }),
+    );
+    fireEvent.change(await screen.findByPlaceholderText("Sort by..."), {
+      target: { value: "Aspect" },
+    });
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Sort by tags beneath Aspect",
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: "Sort by leaves" }),
+    );
+
+    await waitFor(() => {
+      expect(getSearch().sort).toStrictEqual([
+        COUNT_DESC,
+        NAME_ASC,
+        { direction: "asc", key: "tag", tag: "major" },
+        { direction: "asc", key: "tag", tag: "minor" },
+      ]);
+    });
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Sort by tags beneath Aspect",
+      }),
+    );
+    const leaves = await screen.findByRole("menuitemcheckbox", {
+      name: "Sort by leaves",
+    });
+
+    expect(leaves.getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(leaves);
+    await waitFor(() => {
+      expect(getSearch().sort).toStrictEqual([COUNT_DESC, NAME_ASC]);
+    });
+  });
+
   it("sorts the default chip's groups the other way from its ellipsis menu", async () => {
     const { getSearch } = await renderStrip(NO_SORT);
 

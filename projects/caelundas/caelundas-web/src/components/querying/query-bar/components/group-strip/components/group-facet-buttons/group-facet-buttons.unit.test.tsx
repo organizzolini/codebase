@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { createEventGroupFields } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
-import { GroupRunChips } from "./group-run-chips";
+import { GroupFacetButtons } from "./group-facet-buttons";
 
-import type { EventGroupLevel } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupRun } from "../../../../../../querying/query-bar/components/group-strip/group-strip.types";
+import type { GroupRun } from "../../group-strip.types";
+import type { EventGroupLevel } from "../event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 const RUNS: GroupRun[] = [
@@ -14,10 +14,10 @@ const RUNS: GroupRun[] = [
   { field: "year", levels: [{ field: "year" }] },
 ];
 
-describe(GroupRunChips, () => {
+describe(GroupFacetButtons, () => {
   it("draws the one Tags chip when the link names no grouping", () => {
     render(
-      <GroupRunChips
+      <GroupFacetButtons
         defaultLevels={[0, 1]}
         fields={[]}
         items={[]}
@@ -35,7 +35,7 @@ describe(GroupRunChips, () => {
 
   it("draws a chip per run", () => {
     render(
-      <GroupRunChips
+      <GroupFacetButtons
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
@@ -55,7 +55,7 @@ describe(GroupRunChips, () => {
     const onGroupingChange = vi.fn<(grouping: unknown[]) => void>();
 
     render(
-      <GroupRunChips
+      <GroupFacetButtons
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
@@ -78,7 +78,7 @@ describe(GroupRunChips, () => {
     const onGroupingChange = vi.fn<(grouping: unknown[]) => void>();
 
     render(
-      <GroupRunChips
+      <GroupFacetButtons
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
@@ -102,7 +102,7 @@ describe(GroupRunChips, () => {
     const onGroupingChange = vi.fn<(grouping: unknown[]) => void>();
 
     render(
-      <GroupRunChips
+      <GroupFacetButtons
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
@@ -125,7 +125,7 @@ describe(GroupRunChips, () => {
   it("keeps only a run from its chip's menu, and offers it none when it is alone", async () => {
     const onGroupingChange = vi.fn<(grouping: unknown[]) => void>();
     const { unmount } = render(
-      <GroupRunChips
+      <GroupFacetButtons
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
@@ -146,7 +146,7 @@ describe(GroupRunChips, () => {
 
     unmount();
     render(
-      <GroupRunChips
+      <GroupFacetButtons
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
@@ -176,7 +176,7 @@ describe(GroupRunChips, () => {
       const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
 
       render(
-        <GroupRunChips
+        <GroupFacetButtons
           defaultLevels={[]}
           fields={FIELDS}
           isDefaultGrouping={false}
@@ -201,7 +201,7 @@ describe(GroupRunChips, () => {
       const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
 
       render(
-        <GroupRunChips
+        <GroupFacetButtons
           defaultLevels={[]}
           fields={FIELDS}
           isDefaultGrouping={false}

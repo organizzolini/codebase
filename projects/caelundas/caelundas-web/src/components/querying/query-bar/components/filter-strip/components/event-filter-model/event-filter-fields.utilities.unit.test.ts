@@ -490,6 +490,10 @@ describe(createEventFilterFields, () => {
       show(["gone"], []);
 
       expect(screen.getAllByTestId("chip")[4]?.textContent).toBe("gone");
+
+      show(["body"], []);
+
+      expect(screen.getAllByTestId("chip")[5]?.textContent).toBe("Body");
     });
 
     it("keeps its plain name, and uses a path only against a different tag of that name", () => {

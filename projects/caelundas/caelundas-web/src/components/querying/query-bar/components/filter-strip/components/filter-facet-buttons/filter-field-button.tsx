@@ -2,25 +2,28 @@ import { useMemo } from "react";
 
 import { Button, ButtonGroupText } from "@codebase/presentation";
 
-import { DERIVED_FIELD_IDS } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { QueryStripFacet } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet";
-import { createFacetMenu } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet.utilities";
-import { TAG_PARENT_VALUE } from "../../../query-cascader/components/filter-cascader/filter-cascader.constants";
-import { CHIP_CLASS_NAME } from "../../chip.constants";
+import { CHIP_CLASS_NAME } from "../../../../../../controls/chip/chip.constants";
+import { TAG_PARENT_VALUE } from "../../../../../../controls/query-cascader/components/filter-cascader/filter-cascader.constants";
+import { QueryStripFacet } from "../../../query-strip-facet/query-strip-facet";
+import { createFacetMenu } from "../../../query-strip-facet/query-strip-facet.utilities";
+import { DERIVED_FIELD_IDS } from "../event-filter-model/event-filters.constants";
 
-import { createFieldItems, moveRuleField } from "./filter-field-chip.utilities";
+import {
+  createFieldItems,
+  moveRuleField,
+} from "./filter-facet-buttons.utilities";
 
 import type {
   EventFilterField,
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../event-filter-model/event-filters.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** A rule's field name, the fields to pick instead, and the write-back. */
-export interface FilterFieldNameProperties {
+export interface FilterFieldButtonProperties {
   display: Readonly<{ pathLabel: ReactNode; pathText: string }>;
   field: EventFilterField;
   /**
@@ -37,8 +40,8 @@ export interface FilterFieldNameProperties {
 /**
  * Renders a rule's field name as a button listing fields; the date range's name is plain.
  */
-export function FilterFieldName(
-  properties: Readonly<FilterFieldNameProperties>,
+export function FilterFieldButton(
+  properties: Readonly<FilterFieldButtonProperties>,
 ): ReactNode {
   const { display, field, offered, onQueryChange, query, rule } = properties;
 

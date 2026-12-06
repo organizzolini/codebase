@@ -66,9 +66,7 @@ describe("group-strip utilities", () => {
   describe(createGroupItems, () => {
     it("nests only the tags with tags beneath them, and leaves a derived field a leaf", () => {
       const items = createGroupItems(FIELDS, BRANCHES);
-      const type = items[0]?.children?.find(
-        (item) => item.value === "tag:type",
-      );
+      const type = items[0]?.children?.find((item) => item.value === "type");
       const day = items
         .flatMap((item) => item.children ?? [])
         .find((item) => item.value === "day");
@@ -191,7 +189,7 @@ describe("group-strip utilities", () => {
       expect(items[0]?.value).toBe("tag:*");
       expect(items[0]?.icon).toBeDefined();
       expect(items[0]?.children?.map((child) => child.value)).toStrictEqual([
-        "tag:type",
+        "type",
       ]);
       expect(
         items.slice(1).every((item) => !item.value.startsWith("tag:")),

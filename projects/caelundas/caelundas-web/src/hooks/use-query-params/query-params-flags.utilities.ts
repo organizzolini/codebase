@@ -156,7 +156,10 @@ function keepLevel(
   level: EventGroupLevel,
   unoffered: ReadonlySet<string>,
 ): EventGroupLevel | undefined {
-  if (unoffered.has(level.field) || unoffered.has(level.parent ?? "")) {
+  if (
+    (level.tags === undefined && unoffered.has(level.field)) ||
+    unoffered.has(level.parent ?? "")
+  ) {
     return undefined;
   }
 
@@ -251,6 +254,9 @@ function listUnoffered(
   for (const field of fields) {
     if (!field.menus[flag]) {
       unoffered.add(field.id);
+      if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+        unoffered.add(field.id.slice(TAG_FIELD_PREFIX.length));
+      }
     }
 
     for (const value of field.values) {
@@ -262,3 +268,4 @@ function listUnoffered(
 
   return unoffered;
 }
+import { TAG_FIELD_PREFIX } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";

@@ -61,8 +61,8 @@ describe("the Group menu from the default", () => {
     fireEvent.click(within(strip).getByRole("button", { name: "Tags" }));
     await expectMenuOpen();
 
-    // The default groups by every root, so the list ticks them all.
-    expect(findRow("Sign").getAttribute("aria-selected")).toBe("true");
+    // The default groups by the roots' children, not by each root itself.
+    expect(findRow("Sign").getAttribute("aria-selected")).toBe("false");
 
     fireEvent.click(
       findRow("Sign").querySelector("[data-slot=cascader-item-expander]") ??

@@ -42,19 +42,14 @@ export function createGroupHandlers(
   rowValues: string[];
 } {
   const { fields, grouping, isDefaultGrouping, onGroupingChange } = context;
-  // The default groups by every tag root, so the list ticks the roots until a pick replaces them.
-  const roots = getRootGrouping(fields).map((level) => level.field);
   const rowValues = isDefaultGrouping
-    ? roots
+    ? []
     : toRowValues(toGroupValue(grouping, fields), fields);
 
   return {
     applyValues: (next) => {
       if (isDefaultGrouping) {
-        // A pick made from the default replaces its roots; pressing a root's own box changes nothing.
-        const picks = toTaggedIds(next, rowValues).filter(
-          (id) => !roots.includes(id),
-        );
+        const picks = toTaggedIds(next, rowValues);
 
         if (picks.length > 0) {
           onGroupingChange(

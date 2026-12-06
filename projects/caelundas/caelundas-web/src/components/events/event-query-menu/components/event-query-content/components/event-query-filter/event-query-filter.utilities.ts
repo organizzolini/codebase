@@ -38,11 +38,26 @@ export function buildFilterSections(
   query: Readonly<EventQueryValue>,
 ): EventQuerySections {
   const { filter, onFilterChange } = query;
+  const picks = new Map<string, EventQueryPick>();
 
   const sections: EventQuerySections = {
+    onTagsChange: (changes) => {
+      let next = filter;
+
+      for (const change of changes) {
+        const pick = picks.get(change.id);
+
+        if (pick !== undefined && isPickOn(next, pick) !== change.checked) {
+          next = togglePick(next, pick);
+        }
+      }
+
+      onFilterChange(next);
+    },
     tags: buildTagItems(event, query.fields, {
       describe: (tag) => {
         const pick = toTagPick(tag);
+        picks.set(tag.id, pick);
 
         return {
           checked: isPickOn(filter, pick),

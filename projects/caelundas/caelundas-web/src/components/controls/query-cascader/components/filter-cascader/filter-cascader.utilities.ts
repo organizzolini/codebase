@@ -42,17 +42,32 @@ export function createFilterItems(
   // Loops rather than mapping callbacks keep the call stacks shallow.
   for (const field of listPickFields(fields)) {
     const nodes = nestOptions(field, field.options ?? []);
+    const tagRoot = field.id.startsWith(TAG_FIELD_PREFIX);
 
-    (field.id.startsWith(TAG_FIELD_PREFIX) ? roots : others).push({
+    (tagRoot ? roots : others).push(toFieldNode(field, nodes, tagRoot));
+  }
+
+  /** A field row, with its own checkbox only when its tag root is filterable. */
+  function toFieldNode(
+    field: EventFilterField,
+    nodes: CascaderNode[],
+    tagRoot: boolean,
+  ): CascaderNode {
+    return {
       children: field.label === SIGN_ROOT_NAME ? nestZodiacNodes(nodes) : nodes,
+      ...(tagRoot && field.selectable !== true
+        ? { data: { folder: true } }
+        : {}),
       ...(field.description === undefined
         ? {}
         : { description: field.description }),
       ...(field.icon === undefined ? {} : { icon: field.icon }),
       keywords: [field.label],
       label: field.label,
-      value: `field${VALUE_SEPARATOR}${field.id}`,
-    });
+      value: tagRoot
+        ? `${field.id}${VALUE_SEPARATOR}${field.id.slice(TAG_FIELD_PREFIX.length)}`
+        : `field${VALUE_SEPARATOR}${field.id}`,
+    };
   }
 
   return roots.length === 0
@@ -142,6 +157,32 @@ export function toFilterValue(
 }
 
 /**
+ * The rows to tick for a field's picked tags: every row of each, a bare value for one no row lists.
+ */
+export function toPickedValues(
+  field: EventFilterField,
+  picked: readonly string[],
+): string[] {
+  const rows = new Set<string>();
+  const values: string[] = [];
+
+  for (const option of field.options ?? []) {
+    if (picked.includes(option.value)) {
+      rows.add(option.value);
+      values.push(toRowValue(field, option));
+    }
+  }
+
+  for (const id of picked) {
+    if (!rows.has(id)) {
+      values.push(`${field.id}${VALUE_SEPARATOR}${id}`);
+    }
+  }
+
+  return values;
+}
+
+/**
  * The fields a list can filter by: those that pick among a set of values.
  */
 function listPickFields(
@@ -199,32 +240,6 @@ function toCascaderNode(
     label: option.label,
     value: toRowValue(field, option),
   };
-}
-
-/**
- * The rows to tick for a field's picked tags: every row of each, a bare value for one no row lists.
- */
-function toPickedValues(
-  field: EventFilterField,
-  picked: readonly string[],
-): string[] {
-  const rows = new Set<string>();
-  const values: string[] = [];
-
-  for (const option of field.options ?? []) {
-    if (picked.includes(option.value)) {
-      rows.add(option.value);
-      values.push(toRowValue(field, option));
-    }
-  }
-
-  for (const id of picked) {
-    if (!rows.has(id)) {
-      values.push(`${field.id}${VALUE_SEPARATOR}${id}`);
-    }
-  }
-
-  return values;
 }
 
 /**

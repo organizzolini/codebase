@@ -1,7 +1,6 @@
 import {
   ButtonGroup,
   ButtonGroupText,
-  FilterOperatorPopover,
   flattenFilterRules,
   useFilterActions,
   useFilterChipFocused,
@@ -11,25 +10,26 @@ import {
   useFilterState,
 } from "@codebase/presentation";
 
-import { isRequiredFilterRule } from "../../../../querying/query-bar/components/filter-strip/filter-strip.utilities";
+import { isRequiredFilterRule } from "../../filter-strip.utilities";
 
-import { findRuleOperator } from "./filter-field-chip.utilities";
+import { findRuleOperator } from "./filter-facet-buttons.utilities";
+import { FilterFieldButton } from "./filter-field-button";
 import { FilterFieldKebab } from "./filter-field-kebab";
-import { FilterFieldName } from "./filter-field-name";
-import { FilterFieldValue } from "./filter-field-value";
+import { FilterOperationButton } from "./filter-operation-button";
+import { FilterValueButton } from "./filter-value-button";
 
 import type {
   EventFilterField,
   EventFilterQuery,
   EventFilterRule,
   EventFilterValue,
-} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../event-filter-model/event-filters.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** A rule, alternative fields, and how to write an edit back. */
-export interface FilterFieldChipProperties {
+export interface FilterFacetButtonsProperties {
   /**
    * Every field, which names a rule's own.
    */
@@ -47,8 +47,8 @@ export interface FilterFieldChipProperties {
 /**
  * Renders a rule as a chip whose field name opens the list of fields, one picked, which replaces the rule's field.
  */
-export function FilterFieldChip(
-  properties: Readonly<FilterFieldChipProperties>,
+export function FilterFacetButtons(
+  properties: Readonly<FilterFacetButtonsProperties>,
 ): ReactNode {
   const { fields, offered, onQueryChange, rule } = properties;
 
@@ -109,7 +109,7 @@ export function FilterFieldChip(
       role="group"
       tabIndex={isFocused || (isFocusEmpty && isFirst) ? 0 : -1}
     >
-      <FilterFieldName
+      <FilterFieldButton
         display={display}
         field={field}
         offered={offered}
@@ -117,22 +117,15 @@ export function FilterFieldChip(
         query={query}
         rule={rule}
       />
-      <FilterOperatorPopover
+      <FilterOperationButton
         field={field}
+        label={display.operatorLabel}
+        onPress={() => {
+          focus("operator");
+        }}
         rule={rule}
-        trigger={
-          <ButtonGroupText
-            className="cursor-default bg-background text-muted-foreground hover:bg-accent dark:bg-input/30"
-            onPointerDown={() => {
-              focus("operator");
-            }}
-            render={<button type="button" />}
-          >
-            {display.operatorLabel}
-          </ButtonGroupText>
-        }
       />
-      <FilterFieldValue
+      <FilterValueButton
         field={field}
         onPress={() => {
           focus("value");

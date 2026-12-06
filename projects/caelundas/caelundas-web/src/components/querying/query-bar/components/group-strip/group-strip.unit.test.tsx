@@ -201,20 +201,84 @@ describe(GroupStrip, () => {
     });
   });
 
-  it("draws a tag root in full color with no box, and pressing its name only opens it", async () => {
+  it("gives a groupable root its own box while its name only opens it", async () => {
     const { getSearch } = await renderStrip();
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
 
     const name = await screen.findByText("Type");
-    const row = name.closest("[role=treeitem]");
 
     expect(name.closest("[data-slot=unselectable-label]")).toBeNull();
-    expect(row?.querySelector("[data-slot=cascader-item-checkbox]")).toBeNull();
+    expect(screen.getByRole("checkbox", { name: "Pick Type" })).toBeDefined();
 
     fireEvent.click(screen.getByText("Type"));
 
     expect(getSearch().group).toBeUndefined();
+  });
+
+  it("groups by a groupable root when its box is picked", async () => {
+    const { getSearch } = await renderStrip([{ field: "day" }]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Group" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Pick Type" }));
+
+    await waitFor(() => {
+      expect(getSearch().group).toStrictEqual([
+        { field: "day" },
+        { field: "tag:type", tags: ["type"] },
+      ]);
+    });
+  });
+
+  it("does not give a non-groupable root a checkbox", async () => {
+    await renderWithSearch(
+      <GroupStrip
+        facets={[
+          facet({
+            ...FACETS[0],
+            id: "type",
+            isGroupable: false,
+            name: "Type",
+            values: FACETS[0]?.values ?? [],
+          }),
+        ]}
+        layout="timeline"
+      />,
+      { group: [{ field: "day" }] },
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Group" }));
+
+    await expect(screen.findByText("Type")).resolves.toBeDefined();
+    expect(screen.queryByRole("checkbox", { name: "Pick Type" })).toBeNull();
+  });
+
+  it("replaces the default grouping when a root is picked", async () => {
+    const { getSearch } = await renderStrip([], true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Group" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Pick Type" }));
+
+    await waitFor(() => {
+      expect(getSearch().group).toStrictEqual([
+        { field: "tag:type", tags: ["type"] },
+      ]);
+    });
+  });
+
+  it("keeps a root and a tag from that root when both are picked", async () => {
+    const { getSearch } = await renderStrip([
+      { field: "tag:type", tags: ["aspect"] },
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Group" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Pick Type" }));
+
+    await waitFor(() => {
+      expect(getSearch().group).toStrictEqual([
+        { field: "tag:type", tags: ["type", "aspect"] },
+      ]);
+    });
   });
 
   it("gives a tag root a menu that groups by the tags beneath it", async () => {

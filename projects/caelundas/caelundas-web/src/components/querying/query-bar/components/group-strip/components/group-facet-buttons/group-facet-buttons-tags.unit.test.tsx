@@ -5,14 +5,14 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { createGroupItems } from "../../../../../../querying/query-bar/components/group-strip/group-strip.utilities";
+import { createGroupItems } from "../../group-strip.utilities";
+import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
-import { GroupRunChips } from "./group-run-chips";
+import { GroupFacetButtons } from "./group-facet-buttons";
 
 import type { FacetValueFieldsFragment } from "../../../../../../../graphql/generated/operations";
-import type { EventGroupLevel } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupRun } from "../../../../../../querying/query-bar/components/group-strip/group-strip.types";
+import type { GroupRun } from "../../group-strip.types";
+import type { EventGroupLevel } from "../event-group-model/event-groups.types";
 
 const value = (
   id: string,
@@ -90,7 +90,7 @@ function renderChips(grouping: EventGroupLevel[]): {
   }));
 
   render(
-    <GroupRunChips
+    <GroupFacetButtons
       defaultLevels={[]}
       fields={FIELDS}
       isDefaultGrouping={false}

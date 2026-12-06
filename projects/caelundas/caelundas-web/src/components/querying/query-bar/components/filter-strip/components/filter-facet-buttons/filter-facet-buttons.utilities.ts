@@ -1,13 +1,13 @@
-import { TAG_FIELD_PREFIX } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { createTagParent } from "../../../../querying/query-bar/components/group-strip/group-strip.utilities";
-import { TAG_PARENT_VALUE } from "../../../query-cascader/components/filter-cascader/filter-cascader.constants";
+import { TAG_PARENT_VALUE } from "../../../../../../controls/query-cascader/components/filter-cascader/filter-cascader.constants";
+import { createTagParent } from "../../../group-strip/group-strip.utilities";
+import { TAG_FIELD_PREFIX } from "../event-filter-model/event-filters.constants";
 
 import type {
   EventFilterField,
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../event-filter-model/event-filters.types";
 import type { CascaderNode, FilterOperator } from "@codebase/presentation";
 
 // 🔏 Private Functions

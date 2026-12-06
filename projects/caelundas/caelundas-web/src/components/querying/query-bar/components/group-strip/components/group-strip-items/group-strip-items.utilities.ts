@@ -9,6 +9,7 @@ import {
 } from "../../../filter-strip/components/event-filter-model/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../../../filter-strip/components/event-filter-model/event-filters.constants";
 import { SHARED_SEPARATOR } from "../../group-strip.constants";
+import { ALL_TAGS_FIELD } from "../event-group-model/event-group-fields.constants";
 
 import type { FacetValueFieldsFragment } from "../../../../../../../graphql/generated/operations";
 import type {
@@ -82,10 +83,10 @@ export function isOfferedRow(node: Readonly<CascaderNode>): boolean {
 }
 
 /**
- * Whether a row is a pick: a tag or derived period, not a root, the Tags row or a folder.
+ * Whether a row is a pick: a tag or derived period, not the Tags row or a folder.
  */
 export function isPickedRow(node: Readonly<CascaderNode>): boolean {
-  return isOfferedRow(node) && !node.value.startsWith(TAG_FIELD_PREFIX);
+  return isOfferedRow(node) && node.value !== ALL_TAGS_FIELD;
 }
 
 /**

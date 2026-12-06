@@ -4,6 +4,7 @@ import { isMetricLayout } from "../../../../../hooks/use-layout-params/layout-na
 import { NONE_OPEN } from "../../../../../hooks/use-metric-layout/use-metric-layout.constants";
 import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
 import { listOfferedValues } from "../filter-strip/components/event-filter-model/event-filter-fields.utilities";
+import { TAG_FIELD_PREFIX } from "../filter-strip/components/event-filter-model/event-filters.constants";
 
 import {
   getRootGrouping,
@@ -111,6 +112,13 @@ export function createGroupItems(
     const item = toFieldItem(field, children, menu.flag);
 
     if (item !== undefined) {
+      if (
+        menu.flag === "isGroupable" &&
+        field.id.startsWith(TAG_FIELD_PREFIX)
+      ) {
+        item.value = field.id.slice(TAG_FIELD_PREFIX.length);
+      }
+
       (field.edge === undefined ? roots : edges[field.edge]).push(item);
     }
   }
@@ -328,6 +336,14 @@ function pickTags(
   ticked: ReadonlySet<string>,
 ): string[] {
   const tags: string[] = [];
+
+  if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+    const root = field.id.slice(TAG_FIELD_PREFIX.length);
+
+    if (ticked.has(root)) {
+      tags.push(root);
+    }
+  }
 
   // A loop rather than a callback keeps the call stacks shallow.
   for (const value of field.values) {

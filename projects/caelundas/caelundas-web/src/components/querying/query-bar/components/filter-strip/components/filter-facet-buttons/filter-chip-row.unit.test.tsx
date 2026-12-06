@@ -6,20 +6,20 @@ import { Filters } from "@codebase/presentation";
 import {
   facet,
   facetValue,
-} from "../../../../../../testing/calendar/calendar-builders";
+} from "../../../../../../../../testing/calendar/calendar-builders";
 import {
   fieldRule,
   filterGroup,
   tagRule,
-} from "../../../../../../testing/event-filters";
-import { createEventFilterFields } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
+} from "../../../../../../../../testing/event-filters";
+import { createEventFilterFields } from "../event-filter-model/event-filter-fields.utilities";
 
 import { FilterChipRow } from "./filter-chip-row";
 
 import type {
   EventFilterQuery,
   EventFilterValue,
-} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../event-filter-model/event-filters.types";
 import type { ReactNode } from "react";
 
 const FIELDS = createEventFilterFields([

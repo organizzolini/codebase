@@ -1,19 +1,9 @@
-import { useContext, useMemo, useState } from "react";
+import { useContext, useMemo } from "react";
 
-import {
-  Filters,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  useMediaQuery,
-} from "@codebase/presentation";
+import { Filters, useMediaQuery } from "@codebase/presentation";
 
 import { useFiltering } from "../../../../../hooks/use-query-params/hooks/use-filtering/use-filtering";
 import { useSelecting } from "../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
-import { FilterChipRow } from "../../../../controls/chip/components/filter-field-chip/filter-chip-row";
-import { FilterFieldChip } from "../../../../controls/chip/components/filter-field-chip/filter-field-chip";
-import { FilterCascader } from "../../../../controls/query-cascader/components/filter-cascader/filter-cascader";
-import { FACET_POPOVER_CLASS_NAME } from "../../../../controls/query-cascader/query-cascader.constants";
 import { OpenDatePickerContext } from "../../../../page/calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationSlot } from "../../../../page/calendar-navigation-group/calendar-navigation-slot.constants";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
@@ -23,12 +13,11 @@ import {
 } from "../select-strip/select-strip-scope.utilities";
 
 import { createEventFilterFields } from "./components/event-filter-model/event-filter-fields.utilities";
+import { FilterBaseButton } from "./components/filter-base-button/filter-base-button";
+import { FilterChipRow } from "./components/filter-facet-buttons/filter-chip-row";
+import { FilterFacetButtons } from "./components/filter-facet-buttons/filter-facet-buttons";
 import { EDITORS, TABLET_QUERY, TITLE } from "./filter-strip.constants";
-import {
-  createDateOpener,
-  deriveFilterStrip,
-  renderFiltersButton,
-} from "./filter-strip.utilities";
+import { deriveFilterStrip } from "./filter-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
@@ -79,7 +68,6 @@ export function FilterStrip(
   const isTablet = useMediaQuery(TABLET_QUERY);
   const navigation = useContext(CalendarNavigationSlot);
   const openDatePicker = useContext(OpenDatePickerContext);
-  const [isOpen, setIsOpen] = useState(false);
 
   const { handleQueryChange, query } = useFiltering(effectiveFilter, views);
   const { columns } = useSelecting(facets);
@@ -125,28 +113,15 @@ export function FilterStrip(
       testId="filter-strip"
       title={TITLE}
       trigger={
-        <Popover
-          onOpenChange={setIsOpen}
-          open={isOpen}
-        >
-          <PopoverTrigger
-            render={renderFiltersButton(activeCount, isAttached)}
-          />
-          <PopoverContent
-            align="start"
-            aria-label={TITLE}
-            className={FACET_POPOVER_CLASS_NAME}
-            sideOffset={8}
-          >
-            <FilterCascader
-              fields={fields}
-              offered={offeredFields}
-              onDateOpen={createDateOpener(openDatePicker, setIsOpen)}
-              onQueryChange={handleQueryChange}
-              query={query}
-            />
-          </PopoverContent>
-        </Popover>
+        <FilterBaseButton
+          activeCount={activeCount}
+          fields={fields}
+          joined={isAttached}
+          offered={offeredFields}
+          onDateOpen={openDatePicker}
+          onQueryChange={handleQueryChange}
+          query={query}
+        />
       }
     >
       {isTablet ? (
@@ -157,7 +132,7 @@ export function FilterStrip(
           onQueryChange={handleQueryChange}
           query={query}
           renderChip={(rule) => (
-            <FilterFieldChip
+            <FilterFacetButtons
               fields={fields}
               offered={offeredFields}
               onQueryChange={handleQueryChange}

@@ -3,14 +3,17 @@ import { describe, expect, it } from "vitest";
 import {
   fieldRule,
   filterGroup,
-} from "../../../../../../testing/event-filters";
+} from "../../../../../../../../testing/event-filters";
 
-import { createFieldItems, moveRuleField } from "./filter-field-chip.utilities";
+import {
+  createFieldItems,
+  moveRuleField,
+} from "./filter-facet-buttons.utilities";
 
 import type {
   EventFilterField,
   EventFilterNode,
-} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../event-filter-model/event-filters.types";
 
 const WEEKDAY: Pick<EventFilterField, "defaultOperator" | "id"> = {
   defaultOperator: "is_any_of",

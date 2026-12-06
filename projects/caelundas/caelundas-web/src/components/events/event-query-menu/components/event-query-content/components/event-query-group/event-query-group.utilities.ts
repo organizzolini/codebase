@@ -36,7 +36,23 @@ export function buildGroupSections(
   // The default's menu ticks every tag root, so a change edits that list.
   const grouping = isDefaultGrouping ? getRootGrouping(fields) : query.grouping;
   const ticked = toGroupValue(grouping, fields);
-  const sections: EventQuerySections = { tags: [], timings: [] };
+  const sections: EventQuerySections = {
+    onTagsChange: (changes) => {
+      const next = new Set(ticked);
+
+      for (const change of changes) {
+        if (change.checked) {
+          next.add(change.id);
+        } else {
+          next.delete(change.id);
+        }
+      }
+
+      onGroupingChange(toGroupingChange([...next], { fields, grouping }));
+    },
+    tags: [],
+    timings: [],
+  };
   const select = (id: string) => (): void => {
     // Without its level, the value is new again, so it is placed last.
     const without: EventGroupLevel[] = [];

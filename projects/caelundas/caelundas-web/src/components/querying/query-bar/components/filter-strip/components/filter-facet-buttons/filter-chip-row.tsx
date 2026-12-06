@@ -4,10 +4,10 @@ import {
   useFilterState,
 } from "@codebase/presentation";
 
-import { TITLE } from "../../../../querying/query-bar/components/filter-strip/filter-strip.constants";
-import { isRequiredFilterRule } from "../../../../querying/query-bar/components/filter-strip/filter-strip.utilities";
+import { TITLE } from "../../filter-strip.constants";
+import { isRequiredFilterRule } from "../../filter-strip.utilities";
 
-import type { EventFilterValue } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventFilterValue } from "../event-filter-model/event-filters.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

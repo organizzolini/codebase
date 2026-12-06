@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createTagsMenu } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet.utilities";
+
 import { StripChip } from "./strip-chip";
 
 import type { FacetMenu } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet.types";
@@ -98,6 +100,44 @@ describe(StripChip, () => {
     fireEvent.click(screen.getByRole("button", { name: "Body" }));
 
     await expect(screen.findByText("Planet")).resolves.toBeDefined();
+  });
+
+  it("groups a branch's children from a facet menu", async () => {
+    expect.hasAssertions();
+
+    const onPick = vi.fn<(values: string[]) => void>();
+    const menu = createTagsMenu(
+      [
+        {
+          children: [
+            { label: "Planet", value: "planet" },
+            { label: "Point", value: "point" },
+          ],
+          label: "Body",
+          value: "body",
+        },
+      ],
+      { onPick, value: [], verb: "Group" },
+    );
+
+    render(
+      <StripChip
+        label="Tags"
+        menu={menu}
+        placeholder="Group by..."
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Tags" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Group by tags beneath Body" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", {
+        name: "Group by children",
+      }),
+    );
+
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(["planet", "point"]);
   });
 
   it("disables removing without a way to remove it", async () => {

@@ -14,6 +14,10 @@ export interface FacetMenu {
    */
   many?: boolean | undefined;
   onValueChange: (value: string[]) => void;
+  relationSelection?:
+    | undefined
+    | { onValueChange: (value: string[]) => void; value: readonly string[] };
   selectable?: ((node: CascaderNode) => boolean) | undefined;
   value: readonly string[];
+  verb?: string | undefined;
 }

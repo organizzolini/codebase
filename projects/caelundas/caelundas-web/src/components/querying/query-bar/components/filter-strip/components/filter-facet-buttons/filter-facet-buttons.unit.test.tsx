@@ -6,20 +6,20 @@ import { Filters } from "@codebase/presentation";
 import {
   facet,
   facetValue,
-} from "../../../../../../testing/calendar/calendar-builders";
+} from "../../../../../../../../testing/calendar/calendar-builders";
 import {
   fieldRule,
   filterGroup,
-} from "../../../../../../testing/event-filters";
-import { createEventFilterFields } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
+} from "../../../../../../../../testing/event-filters";
+import { createEventFilterFields } from "../event-filter-model/event-filter-fields.utilities";
 
 import { FilterChipRow } from "./filter-chip-row";
-import { FilterFieldChip } from "./filter-field-chip";
+import { FilterFacetButtons } from "./filter-facet-buttons";
 
 import type {
   EventFilterQuery,
   EventFilterValue,
-} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../event-filter-model/event-filters.types";
 import type { Mock } from "vitest";
 
 const FIELDS = createEventFilterFields([
@@ -49,7 +49,7 @@ function renderChips(
       onQueryChange={onQueryChange}
       query={query}
       renderChip={(rule) => (
-        <FilterFieldChip
+        <FilterFacetButtons
           fields={FIELDS}
           offered={FIELDS}
           onQueryChange={onQueryChange}
@@ -64,7 +64,7 @@ function renderChips(
   return onQueryChange;
 }
 
-describe(FilterFieldChip, () => {
+describe(FilterFacetButtons, () => {
   it("opens the fields from the field name and moves the rule to the one picked", async () => {
     const sign = fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], {
       id: "sign",

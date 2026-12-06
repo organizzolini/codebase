@@ -15,8 +15,12 @@ export function createFacetMenu(
   context: Readonly<{
     defaultExpanded?: readonly string[] | undefined;
     onPick: (picked: string) => void;
+    relationSelection?:
+      | undefined
+      | { onValueChange: (value: string[]) => void; value: readonly string[] };
     selectable?: ((node: CascaderNode) => boolean) | undefined;
     value: readonly string[];
+    verb?: string | undefined;
   }>,
 ): FacetMenu {
   return {
@@ -36,8 +40,10 @@ export function createFacetMenu(
         context.onPick(picked);
       }
     },
+    relationSelection: context.relationSelection,
     selectable: context.selectable,
     value: context.value,
+    verb: context.verb,
   };
 }
 
@@ -51,6 +57,7 @@ export function createTagsMenu(
     onPick: (ticked: string[]) => void;
     selectable?: ((node: CascaderNode) => boolean) | undefined;
     value: readonly string[];
+    verb?: string | undefined;
   }>,
 ): FacetMenu {
   return {
@@ -66,5 +73,6 @@ export function createTagsMenu(
     onValueChange: context.onPick,
     selectable: context.selectable,
     value: context.value,
+    verb: context.verb,
   };
 }

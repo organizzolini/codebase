@@ -2,8 +2,8 @@ import { ArrowUpDown, Funnel, ListTree } from "lucide-react";
 
 import { ContextMenuContent } from "@codebase/presentation";
 
-import { EventQuerySubmenu } from "../event-query-submenu/event-query-submenu";
-import { stopMenuClick } from "../event-query-submenu/event-query-submenu.utilities";
+import { QueryMenuOptionSubmenu } from "../query-menu-option-submenu/query-menu-option-submenu";
+import { stopMenuClick } from "../query-menu-option-submenu/query-menu-option-submenu.utilities";
 
 import { buildFilterSections } from "./components/event-query-filter/event-query-filter.utilities";
 import { buildGroupSections } from "./components/event-query-group/event-query-group.utilities";
@@ -51,17 +51,17 @@ export function EventQueryContent(
       data-testid="event-query-content"
       onClick={stopMenuClick}
     >
-      <EventQuerySubmenu
+      <QueryMenuOptionSubmenu
         icon={<ListTree aria-hidden="true" />}
         items={buildGroupSections(event, query)}
         label="Group by"
       />
-      <EventQuerySubmenu
+      <QueryMenuOptionSubmenu
         icon={<ArrowUpDown aria-hidden="true" />}
         items={buildSortSections(event, query)}
         label="Sort by"
       />
-      <EventQuerySubmenu
+      <QueryMenuOptionSubmenu
         icon={<Funnel aria-hidden="true" />}
         items={buildFilterSections(event, query)}
         label="Filter by"

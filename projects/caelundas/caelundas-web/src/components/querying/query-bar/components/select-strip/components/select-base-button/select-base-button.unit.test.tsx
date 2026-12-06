@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { ColumnPicker } from "./column-picker";
+import { SelectBaseButton } from "./select-base-button";
 
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -10,19 +10,19 @@ const ITEMS: CascaderNode[] = [
   { label: "Start", value: "start" },
 ];
 
-describe(ColumnPicker, () => {
+describe(SelectBaseButton, () => {
   // The list scrolls its active item into view, which jsdom cannot do.
   beforeAll(() => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
   });
 
-  it("opens a list of the columns, with those shown ticked", async () => {
+  it("opens the selections with those shown ticked", async () => {
     render(
-      <ColumnPicker
+      <SelectBaseButton
         ids={["name"]}
         items={ITEMS}
-        onColumnsChange={vi.fn<
-          (columns: readonly string[] | undefined) => void
+        onSelectChange={vi.fn<
+          (values: readonly string[] | undefined) => void
         >()}
       />,
     );
@@ -38,20 +38,20 @@ describe(ColumnPicker, () => {
     ).toBe("false");
   });
 
-  it("hands the columns ticked to the change handler", async () => {
-    const onColumnsChange =
-      vi.fn<(columns: readonly string[] | undefined) => void>();
+  it("hands the selections to the change handler", async () => {
+    const onSelectChange =
+      vi.fn<(values: readonly string[] | undefined) => void>();
 
     render(
-      <ColumnPicker
+      <SelectBaseButton
         ids={["name"]}
         items={ITEMS}
-        onColumnsChange={onColumnsChange}
+        onSelectChange={onSelectChange}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     fireEvent.click(await screen.findByRole("treeitem", { name: /Start/u }));
 
-    expect(onColumnsChange).toHaveBeenCalledWith(["name", "start"]);
+    expect(onSelectChange).toHaveBeenCalledWith(["name", "start"]);
   });
 });

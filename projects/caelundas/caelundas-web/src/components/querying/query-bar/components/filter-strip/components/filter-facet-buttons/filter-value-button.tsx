@@ -3,7 +3,7 @@ import { ButtonGroupText, FilterValuePopover } from "@codebase/presentation";
 import type {
   EventFilterField,
   EventFilterRule,
-} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../event-filter-model/event-filters.types";
 import type { FilterOperator } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 /**
  * A rule's value as read, and what presses it.
  */
-export interface FilterFieldValueProperties {
+export interface FilterValueButtonProperties {
   field: EventFilterField;
   onPress: () => void;
   operator: FilterOperator | undefined;
@@ -27,8 +27,8 @@ export interface FilterFieldValueProperties {
 /**
  * Renders a rule's value as a button opening its editor; nothing for a rule whose operator takes none.
  */
-export function FilterFieldValue(
-  properties: Readonly<FilterFieldValueProperties>,
+export function FilterValueButton(
+  properties: Readonly<FilterValueButtonProperties>,
 ): ReactNode {
   const {
     field,

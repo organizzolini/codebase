@@ -87,6 +87,13 @@ describe("tags of a group level", () => {
   });
 
   describe(summarizeTags, () => {
+    it("names the root when it is picked alone or with a child", () => {
+      expect(summarizeTags(BODY, ["body"]).label).toBe("Body");
+      expect(summarizeTags(BODY, ["body", "neptune"]).label).toBe(
+        "Body, Neptune",
+      );
+    });
+
     it("names one tag by itself, with its name listed", () => {
       expect(summarizeTags(BODY, ["neptune"])).toMatchObject({
         label: "Neptune",

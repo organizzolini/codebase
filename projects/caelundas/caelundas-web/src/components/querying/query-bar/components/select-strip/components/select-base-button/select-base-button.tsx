@@ -19,23 +19,23 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The columns shown, the choices, and the change handler.
+ * The selected values, the choices, and the change handler.
  */
-export interface ColumnPickerProperties {
+export interface SelectBaseButtonProperties {
   ids: readonly string[];
   items: CascaderNode[];
-  onColumnsChange: (columns: readonly string[] | undefined) => void;
+  onSelectChange: (values: readonly string[] | undefined) => void;
 }
 
 // 🧩 Component
 
 /**
- * Renders the Select button, opening a searchable list of the columns to show in the table.
+ * Renders the Select button and its searchable menu.
  */
-export function ColumnPicker(
-  properties: Readonly<ColumnPickerProperties>,
+export function SelectBaseButton(
+  properties: Readonly<SelectBaseButtonProperties>,
 ): ReactNode {
-  const { ids, items, onColumnsChange } = properties;
+  const { ids, items, onSelectChange } = properties;
 
   // 🪝 Hooks
 
@@ -63,7 +63,7 @@ export function ColumnPicker(
       />
       <PopoverContent
         align="start"
-        aria-label="Select columns"
+        aria-label="Select"
         className="w-80 max-w-[90vw] p-0"
       >
         <QueryCascader
@@ -72,12 +72,16 @@ export function ColumnPicker(
           items={items}
           mode="tree"
           onValueChange={(next) => {
-            onColumnsChange(toColumnIds(next, ids));
+            onSelectChange(toColumnIds(next, ids));
           }}
-          placeholder="Select columns"
+          placeholder="Select..."
           selectable={isColumnChoice}
           value={[...ids]}
+          verb="Select"
+          branchBoxes
+          branchTags
           multiple
+          parentBoxes
         />
       </PopoverContent>
     </Popover>
