@@ -68,6 +68,15 @@
         "cwd": "{workspaceRoot}"
       }
     },
+    "postgres-ensure": {
+      "cache": false,
+      "description": "Start the local PostgreSQL container if needed and wait until it is healthy without recreating it",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "(test -f .env || cp .env.default .env) && docker compose -f {projectRoot}/infrastructure/docker/docker-compose.yml up --no-recreate --wait postgres",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "prettier": {},
     "spell-check": {},
     "start": {
