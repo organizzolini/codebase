@@ -1,11 +1,6 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
-import {
-  createConnection,
-  createEdge,
-  fromCursorSafe,
-  toCursor,
-} from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import { ENTITY_ID_PATTERN, LOAD_CHUNK_SIZE } from "../../literature.constants";
 
@@ -27,6 +22,13 @@ import type { Connection } from "@codebase/interface";
  */
 @Injectable()
 export class LiteraturePaginationService {
+  // 🏗 Dependency Injection
+
+  constructor(
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
+  ) {}
+
   // 🔏 Private Methods
 
   /**
@@ -53,7 +55,7 @@ export class LiteraturePaginationService {
     Row extends IdentifiedEntity,
   >(query: ConnectionQuery<Node, Row>, position: CursorPosition): string {
     return query.cursor === undefined
-      ? toCursor({ id: position.id })
+      ? this.graphqlServerService.toCursor({ id: position.id })
       : query.cursor.encode(position);
   }
 
@@ -176,7 +178,7 @@ export class LiteraturePaginationService {
 
   /** Returns a connection holding no edges and counting nothing. */
   public createEmptyConnection<T>(): Connection<T> {
-    return createConnection<T>({
+    return this.graphqlServerService.createConnection<T>({
       edges: [],
       hasNextPage: false,
       hasPreviousPage: false,
@@ -211,9 +213,9 @@ export class LiteraturePaginationService {
     const startsAfterFirstRow =
       read.after !== null && (read.before === null || read.hasRowBefore);
 
-    return createConnection<Node>({
+    return this.graphqlServerService.createConnection<Node>({
       edges: nodes.map((node) =>
-        createEdge(
+        this.graphqlServerService.createEdge(
           node,
           this.encodeCursor(query, { id: node.id, key: keys.get(node.id) }),
         ),
@@ -233,10 +235,12 @@ export class LiteraturePaginationService {
    * Reads the entity id a cursor names, or null when absent, malformed, or not in canonical form.
    */
   public readCursorId(cursor: null | string | undefined): null | string {
-    const id = fromCursorSafe<null | { id?: unknown }>(cursor)?.id;
+    const id = this.graphqlServerService.fromCursorSafe<null | {
+      id?: unknown;
+    }>(cursor)?.id;
     return typeof id === "string" &&
       ENTITY_ID_PATTERN.test(id) &&
-      toCursor({ id }) === cursor
+      this.graphqlServerService.toCursor({ id }) === cursor
       ? id
       : null;
   }

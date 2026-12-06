@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { createConnection, createEdge } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import { Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -12,7 +12,11 @@ import { LiteratureRelationsPagingService } from "./literature-relations-paging.
 import type { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import type { Connection } from "@codebase/interface";
 
-const paginationService = new LiteraturePaginationService();
+const graphqlServerService = new GraphqlServerService();
+
+const paginationService = new LiteraturePaginationService(
+  new GraphqlServerService(),
+);
 const createEmptyConnection = <T>(): Connection<T> =>
   paginationService.createEmptyConnection<T>();
 
@@ -21,9 +25,9 @@ function connectionFor(
   parentId: string,
   pagination: PaginationArguments,
 ): Connection<{ id: string }> {
-  return createConnection({
+  return graphqlServerService.createConnection({
     edges: [
-      createEdge(
+      graphqlServerService.createEdge(
         { id: `${parentId}:${String(pagination.first ?? "all")}` },
         "cursor",
       ),
@@ -53,7 +57,7 @@ describe(LiteratureRelationsPagingService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       LiteratureRelationsPagingService,
-      { providers: [LiteraturePaginationService] },
+      { providers: [GraphqlServerService, LiteraturePaginationService] },
     ));
   });
 

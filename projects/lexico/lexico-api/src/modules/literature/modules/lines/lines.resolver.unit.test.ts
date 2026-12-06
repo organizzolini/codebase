@@ -1,6 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Line, Token } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -17,7 +18,7 @@ import type { Connection } from "@codebase/interface";
 const mapper = createLiteratureMapper();
 const toLineType = mapper.toLineType.bind(mapper);
 const toTokenType = mapper.toTokenType.bind(mapper);
-const pagination = new LiteraturePaginationService();
+const pagination = new LiteraturePaginationService(new GraphqlServerService());
 const createEmptyConnection = <T>(): Connection<T> =>
   pagination.createEmptyConnection<T>();
 
@@ -29,6 +30,7 @@ describe(LinesResolver, () => {
         LiteratureService,
         LiteratureRelationsLoader,
       ],
+      providers: [GraphqlServerService],
     });
 
     expect(instance).toBeInstanceOf(LinesResolver);
@@ -59,6 +61,7 @@ describe(LinesResolver, () => {
       mockService,
       createMock<LiteratureRelationsLoader>(),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(
@@ -107,6 +110,7 @@ describe(LinesResolver, () => {
       mockService,
       createMock<LiteratureRelationsLoader>(),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(
@@ -150,6 +154,7 @@ describe(LinesResolver, () => {
         }),
       }),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(

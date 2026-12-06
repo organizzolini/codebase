@@ -2,6 +2,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import {
   Lexeme,
   NominalForm,
@@ -70,6 +71,7 @@ describe("lexemes service integration suite", () => {
       lexemes,
       new FormsService(),
       new InflectionsService(),
+      new GraphqlServerService(),
     );
 
     puella = await lexemes.save(createNoun("puella", "girl, maiden"));

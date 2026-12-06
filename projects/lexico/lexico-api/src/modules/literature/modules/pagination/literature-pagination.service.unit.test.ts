@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { toCursor } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import { Line } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -10,6 +10,8 @@ import { LOAD_CHUNK_SIZE } from "../../literature.constants";
 import { LiteraturePaginationService } from "./literature-pagination.service";
 
 import type { ConnectionQuery, PageReadRow } from "../../literature.types";
+
+const graphqlServerService = new GraphqlServerService();
 
 const FIRST_ID = "01a10ee5-dd0a-77b5-97b1-2c6e9baec33e";
 const SECOND_ID = "01a10ee5-dd0a-77b5-97b1-2c6e9baec33f";
@@ -80,6 +82,9 @@ describe(LiteraturePaginationService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       LiteraturePaginationService,
+      {
+        providers: [GraphqlServerService],
+      },
     ));
   });
 
@@ -161,7 +166,9 @@ describe(LiteraturePaginationService, () => {
         FIRST_ID,
         SECOND_ID,
       ]);
-      expect(connection.edges[0]?.cursor).toBe(toCursor({ id: FIRST_ID }));
+      expect(connection.edges[0]?.cursor).toBe(
+        graphqlServerService.toCursor({ id: FIRST_ID }),
+      );
       expect(connection.pageInfo).toMatchObject({
         hasNextPage: true,
         hasPreviousPage: false,
@@ -196,7 +203,7 @@ describe(LiteraturePaginationService, () => {
       const { query, statements } = createLineQuery([FIRST_ID]);
       const connection = await service.paginateQuery(query, {
         after: "not-a-cursor",
-        before: toCursor({ id: "not-a-uuid" }),
+        before: graphqlServerService.toCursor({ id: "not-a-uuid" }),
         first: -1,
         last: -1,
       });
@@ -221,8 +228,8 @@ describe(LiteraturePaginationService, () => {
         hasRowBefore: false,
       });
       const connection = await service.paginateQuery(query, {
-        after: toCursor({ id: THIRD_ID }),
-        before: toCursor({ id: FIRST_ID }),
+        after: graphqlServerService.toCursor({ id: THIRD_ID }),
+        before: graphqlServerService.toCursor({ id: FIRST_ID }),
       });
 
       expect(connection.edges).toStrictEqual([]);

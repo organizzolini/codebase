@@ -1,3 +1,4 @@
+import { GraphqlServerService } from "@codebase/interface";
 import { Author, Line, Text, Token } from "@codebase/lexico-db";
 
 import { LiteratureService } from "../src/modules/literature/literature.service";
@@ -22,8 +23,13 @@ export interface LiteratureServices {
 export function createLiteratureServices(
   database: DatabaseTestingModule,
 ): LiteratureServices {
-  const paginationService = new LiteraturePaginationService();
-  const pagingService = new LiteratureRelationsPagingService(paginationService);
+  const paginationService = new LiteraturePaginationService(
+    new GraphqlServerService(),
+  );
+  const pagingService = new LiteratureRelationsPagingService(
+    paginationService,
+    new GraphqlServerService(),
+  );
   const relations = new LiteratureRelationsService(
     database.repository(Line),
     database.repository(Text),

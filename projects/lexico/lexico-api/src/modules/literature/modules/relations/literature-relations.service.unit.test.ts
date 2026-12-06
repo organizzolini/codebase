@@ -1,6 +1,7 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { In, Line, Text, Token } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -19,6 +20,7 @@ describe(LiteratureRelationsService, () => {
 
   const options = {
     providers: [
+      GraphqlServerService,
       LiteratureRelationsPagingService,
       LiteraturePaginationService,
       {

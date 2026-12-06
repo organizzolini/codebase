@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { GraphqlServerModule } from "@codebase/interface";
 import {
   Author,
   Line,
@@ -40,6 +41,7 @@ import { WordCandidatesService } from "./modules/word-candidates/word-candidates
     LiteratureService,
   ],
   imports: [
+    GraphqlServerModule,
     WordsModule,
     TypeOrmModule.forFeature([Author, Text, Line, Token, WordForm, WordLexeme]),
   ],

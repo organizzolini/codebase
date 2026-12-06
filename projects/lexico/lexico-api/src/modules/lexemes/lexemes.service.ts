@@ -1,11 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import {
-  mapNullableRelation,
-  mapNullableRelationConnection,
-  mapRelationConnection,
-  toDeletableFields,
-} from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import {
   In,
   InjectRepository,
@@ -39,6 +34,8 @@ export class LexemesService {
     @Inject(FormsService) private readonly formsService: FormsService,
     @Inject(InflectionsService)
     private readonly inflectionsService: InflectionsService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔐 Private Fields
@@ -88,25 +85,28 @@ export class LexemesService {
   /** Maps a lexeme entity, and each relation it loaded, to its GraphQL type. */
   public toLexemeType(lexeme: Lexeme): LexemeType {
     return Object.assign(new LexemeType(), {
-      ...toDeletableFields(lexeme),
+      ...this.graphqlServerService.toDeletableFields(lexeme),
       disambiguator: lexeme.disambiguator,
       etymology: lexeme.etymology,
-      forms: mapRelationConnection(lexeme.forms, (value) =>
-        this.formsService.toFormType(value),
+      forms: this.graphqlServerService.mapRelationConnection(
+        lexeme.forms,
+        (value) => this.formsService.toFormType(value),
       ),
-      inflection: mapNullableRelation(lexeme.inflection, (value) =>
-        this.inflectionsService.toInflectionType(value),
+      inflection: this.graphqlServerService.mapNullableRelation(
+        lexeme.inflection,
+        (value) => this.inflectionsService.toInflectionType(value),
       ),
       lemma: lexeme.lemma,
       partOfSpeech: lexeme.partOfSpeech,
-      principalParts: mapRelationConnection(lexeme.principalParts, (value) =>
-        this.toPrincipalPartType(value),
+      principalParts: this.graphqlServerService.mapRelationConnection(
+        lexeme.principalParts,
+        (value) => this.toPrincipalPartType(value),
       ),
-      pronunciations: mapNullableRelationConnection(
+      pronunciations: this.graphqlServerService.mapNullableRelationConnection(
         lexeme.pronunciations,
         (value) => this.toPronunciationType(value),
       ),
-      translations: mapNullableRelationConnection(
+      translations: this.graphqlServerService.mapNullableRelationConnection(
         lexeme.translations,
         (value) => this.toTranslationType(value),
       ),
@@ -116,7 +116,7 @@ export class LexemesService {
   /** Maps a principal part entity to its GraphQL type. */
   public toPrincipalPartType(principalPart: PrincipalPart): PrincipalPartType {
     return Object.assign(new PrincipalPartType(), {
-      ...toDeletableFields(principalPart),
+      ...this.graphqlServerService.toDeletableFields(principalPart),
       name: principalPart.name,
       text: principalPart.text,
     } satisfies GraphQLFields<PrincipalPartType>);
@@ -125,7 +125,7 @@ export class LexemesService {
   /** Maps a pronunciation entity to its GraphQL type. */
   public toPronunciationType(pronunciation: Pronunciation): PronunciationType {
     return Object.assign(new PronunciationType(), {
-      ...toDeletableFields(pronunciation),
+      ...this.graphqlServerService.toDeletableFields(pronunciation),
       phonemes: pronunciation.phonemes,
       phonemic: pronunciation.phonemic,
       phonetic: pronunciation.phonetic,
@@ -136,7 +136,7 @@ export class LexemesService {
   /** Maps a translation entity to its GraphQL type. */
   public toTranslationType(translation: Translation): TranslationType {
     return Object.assign(new TranslationType(), {
-      ...toDeletableFields(translation),
+      ...this.graphqlServerService.toDeletableFields(translation),
       data: translation.data,
     } satisfies GraphQLFields<TranslationType>);
   }

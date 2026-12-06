@@ -2,6 +2,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import {
   FiniteVerbForm,
   NominalForm,
@@ -50,6 +51,7 @@ describe("words service integration suite", () => {
       database.repository(WordLexeme),
       createLexemesMapper(),
       new FormsService(),
+      new GraphqlServerService(),
     );
     seeded = await seedWordLookups(database.repository);
   }, DATABASE_TIMEOUT_MILLISECONDS);

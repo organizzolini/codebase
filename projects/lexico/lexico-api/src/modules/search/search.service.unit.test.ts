@@ -4,6 +4,7 @@ import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Lexeme, Translation, Word } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -51,8 +52,9 @@ function createSearchService(): {
     translationRepository,
     new MacronsService(),
     createSearchMatcher(),
-    new LiteraturePaginationService(),
+    new LiteraturePaginationService(new GraphqlServerService()),
     logger,
+    new GraphqlServerService(),
   );
 
   return {
@@ -69,6 +71,7 @@ describe(SearchService, () => {
     const { instance } = await buildTestingModule(SearchService, {
       mocks: [LiteraturePaginationService, SearchMatchingService],
       providers: [
+        GraphqlServerService,
         MacronsService,
         ...[Lexeme, Word, Translation].map((entity) => ({
           provide: getRepositoryToken(entity),

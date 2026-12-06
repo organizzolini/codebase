@@ -1,10 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import {
-  mapNullableRelation,
-  mapRelation,
-  toDeletableFields,
-} from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import { WordsService } from "../../../words/words.service";
 import { AuthorType } from "../authors/author.entities";
@@ -29,6 +25,8 @@ export class LiteratureMappingService {
 
   constructor(
     @Inject(WordsService) private readonly wordsService: WordsService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🌎 Public Methods
@@ -36,7 +34,7 @@ export class LiteratureMappingService {
   /** Maps an author to its GraphQL type. */
   public toAuthorType(author: Author): AuthorType {
     return Object.assign(new AuthorType(), {
-      ...toDeletableFields(author),
+      ...this.graphqlServerService.toDeletableFields(author),
       endYear: author.endYear,
       era: author.era,
       fullName: author.fullName,
@@ -49,20 +47,26 @@ export class LiteratureMappingService {
   /** Maps a line, and each relation it loaded, to its GraphQL type. */
   public toLineType(line: Line): LineType {
     return Object.assign(new LineType(), {
-      ...toDeletableFields(line),
-      author: mapRelation(line.author, (value) => this.toAuthorType(value)),
+      ...this.graphqlServerService.toDeletableFields(line),
+      author: this.graphqlServerService.mapRelation(line.author, (value) =>
+        this.toAuthorType(value),
+      ),
       data: line.data,
       index: line.index,
       label: line.label,
-      text: mapRelation(line.text, (value) => this.toTextType(value)),
+      text: this.graphqlServerService.mapRelation(line.text, (value) =>
+        this.toTextType(value),
+      ),
     } satisfies MappedFields<LineType, LineRelationField>);
   }
 
   /** Maps a text, and each relation it loaded, to its GraphQL type. */
   public toTextType(text: Text): TextType {
     return Object.assign(new TextType(), {
-      ...toDeletableFields(text),
-      author: mapRelation(text.author, (value) => this.toAuthorType(value)),
+      ...this.graphqlServerService.toDeletableFields(text),
+      author: this.graphqlServerService.mapRelation(text.author, (value) =>
+        this.toAuthorType(value),
+      ),
       collection: text.collection,
       edition: text.edition,
       editors: text.editors,
@@ -71,8 +75,9 @@ export class LiteratureMappingService {
       inscriptionType: text.inscriptionType,
       lineCount: text.lineCount,
       material: text.material,
-      parentText: mapNullableRelation(text.parentText, (value) =>
-        this.toTextType(value),
+      parentText: this.graphqlServerService.mapNullableRelation(
+        text.parentText,
+        (value) => this.toTextType(value),
       ),
       printYear: text.printYear,
       province: text.province,
@@ -90,14 +95,20 @@ export class LiteratureMappingService {
   /** Maps a token, and each relation it loaded, to its GraphQL type. */
   public toTokenType(token: Token): TokenType {
     return Object.assign(new TokenType(), {
-      ...toDeletableFields(token),
-      author: mapRelation(token.author, (value) => this.toAuthorType(value)),
+      ...this.graphqlServerService.toDeletableFields(token),
+      author: this.graphqlServerService.mapRelation(token.author, (value) =>
+        this.toAuthorType(value),
+      ),
       data: token.data,
       index: token.index,
       isPunctuation: token.isPunctuation,
-      line: mapRelation(token.line, (value) => this.toLineType(value)),
-      text: mapRelation(token.text, (value) => this.toTextType(value)),
-      word: mapNullableRelation(token.word, (value) =>
+      line: this.graphqlServerService.mapRelation(token.line, (value) =>
+        this.toLineType(value),
+      ),
+      text: this.graphqlServerService.mapRelation(token.text, (value) =>
+        this.toTextType(value),
+      ),
+      word: this.graphqlServerService.mapNullableRelation(token.word, (value) =>
         this.wordsService.toWordType(value),
       ),
     } satisfies MappedFields<TokenType, TokenRelationField>);

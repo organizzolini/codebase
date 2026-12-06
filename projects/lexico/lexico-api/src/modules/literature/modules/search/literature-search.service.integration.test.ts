@@ -2,6 +2,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
 
 import {
@@ -54,7 +55,7 @@ describe("literature search service integration suite", () => {
       database.repository(Line),
       database.repository(Text),
       database.repository(Token),
-      new LiteraturePaginationService(),
+      new LiteraturePaginationService(new GraphqlServerService()),
     );
     corpus = await seedLiteratureSearchCorpus(database);
   }, DATABASE_TIMEOUT_MILLISECONDS);

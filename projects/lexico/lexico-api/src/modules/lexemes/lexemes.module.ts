@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { GraphqlServerModule } from "@codebase/interface";
 import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
 
 import { LexemesResolver } from "./lexemes.resolver";
@@ -13,7 +14,7 @@ import { InflectionsService } from "./modules/inflections/inflections.service";
 @Module({
   controllers: [],
   exports: [FormsService, InflectionsService, LexemesService],
-  imports: [TypeOrmModule.forFeature([Lexeme])],
+  imports: [GraphqlServerModule, TypeOrmModule.forFeature([Lexeme])],
   providers: [
     FormsService,
     InflectionsService,

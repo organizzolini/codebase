@@ -7,7 +7,7 @@ import {
   Resolver,
 } from "@nestjs/graphql";
 
-import { mapConnection, mapNullableRelation } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import { LiteratureService } from "../../literature.service";
@@ -40,6 +40,8 @@ export class TextsResolver {
     private readonly literatureRelationsLoader: LiteratureRelationsLoader,
     @Inject(LiteratureMappingService)
     private readonly mappingService: LiteratureMappingService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔎 Queries
@@ -69,7 +71,7 @@ export class TextsResolver {
         pagination: arguments_,
         parentId: text.id,
       });
-    return mapConnection(childTexts, (value) =>
+    return this.graphqlServerService.mapConnection(childTexts, (value) =>
       this.mappingService.toTextType(value),
     );
   }
@@ -86,7 +88,7 @@ export class TextsResolver {
       pagination: arguments_,
       parentId: text.id,
     });
-    return mapConnection(lines, (value) =>
+    return this.graphqlServerService.mapConnection(lines, (value) =>
       this.mappingService.toLineType(value),
     );
   }
@@ -101,7 +103,7 @@ export class TextsResolver {
       text.id,
     );
     return (
-      mapNullableRelation(next, (value) =>
+      this.graphqlServerService.mapNullableRelation(next, (value) =>
         this.mappingService.toTextType(value),
       ) ?? null
     );
@@ -120,7 +122,7 @@ export class TextsResolver {
       text.id,
     );
     return (
-      mapNullableRelation(parent, (value) =>
+      this.graphqlServerService.mapNullableRelation(parent, (value) =>
         this.mappingService.toTextType(value),
       ) ?? null
     );
@@ -137,7 +139,7 @@ export class TextsResolver {
     const { previous } =
       await this.literatureRelationsLoader.siblingsByText.load(text.id);
     return (
-      mapNullableRelation(previous, (value) =>
+      this.graphqlServerService.mapNullableRelation(previous, (value) =>
         this.mappingService.toTextType(value),
       ) ?? null
     );
@@ -157,7 +159,7 @@ export class TextsResolver {
       arguments_.authorId,
       arguments_,
     );
-    return mapConnection(texts, (value) =>
+    return this.graphqlServerService.mapConnection(texts, (value) =>
       this.mappingService.toTextType(value),
     );
   }
@@ -193,7 +195,7 @@ export class TextsResolver {
       arguments_.parentTextId,
       arguments_,
     );
-    return mapConnection(texts, (value) =>
+    return this.graphqlServerService.mapConnection(texts, (value) =>
       this.mappingService.toTextType(value),
     );
   }

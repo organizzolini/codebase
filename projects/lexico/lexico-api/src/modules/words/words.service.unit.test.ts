@@ -1,6 +1,7 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import {
   In,
   Lexeme,
@@ -54,6 +55,7 @@ describe(WordsService, () => {
     const { instance } = await buildTestingModule(WordsService, {
       mocks: [LexemesService],
       providers: [
+        GraphqlServerService,
         FormsService,
         ...[Word, WordForm, WordLexeme].map((entity) => ({
           provide: getRepositoryToken(entity),
@@ -76,6 +78,7 @@ describe(WordsService, () => {
       createRepositoryMock<WordLexeme>(),
       createLexemesMapper(),
       new FormsService(),
+      new GraphqlServerService(),
     );
 
     await expect(service.findWordFormsByLexemeIds([])).resolves.toStrictEqual(
@@ -100,6 +103,7 @@ describe(WordsService, () => {
       createRepositoryMock<WordLexeme>(),
       createLexemesMapper(),
       new FormsService(),
+      new GraphqlServerService(),
     );
 
     const result = await service.findByData("amo");
@@ -145,6 +149,7 @@ describe(WordsService, () => {
       createRepositoryMock<WordLexeme>(),
       createLexemesMapper(),
       new FormsService(),
+      new GraphqlServerService(),
     );
 
     const result = await service.findByDataList(["amo", "amare"]);
@@ -185,6 +190,7 @@ describe(WordsService, () => {
       createRepositoryMock<WordLexeme>(),
       createLexemesMapper(),
       new FormsService(),
+      new GraphqlServerService(),
     );
 
     await expect(
@@ -204,6 +210,7 @@ describe(WordsService, () => {
       createRepositoryMock<WordLexeme>(),
       createLexemesMapper(),
       new FormsService(),
+      new GraphqlServerService(),
     );
 
     await expect(service.findByDataList([])).resolves.toStrictEqual([]);
@@ -231,6 +238,7 @@ describe(WordsService, () => {
       createRepositoryMock<WordLexeme>(),
       createLexemesMapper(),
       new FormsService(),
+      new GraphqlServerService(),
     );
 
     await expect(service.findFormsByData("amo")).resolves.toStrictEqual(
@@ -271,6 +279,7 @@ describe(WordsService, () => {
       lexemeRepo,
       createLexemesMapper(),
       new FormsService(),
+      new GraphqlServerService(),
     );
 
     await expect(service.findByIds(["word-1"])).resolves.toStrictEqual(words);
@@ -317,6 +326,7 @@ describe(WordsService, () => {
       lexemeRepo,
       createLexemesMapper(),
       new FormsService(),
+      new GraphqlServerService(),
     );
 
     await expect(

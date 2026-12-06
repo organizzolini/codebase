@@ -4,6 +4,7 @@
 
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import {
   AdjectivalForm,
   AdverbForm,
@@ -32,7 +33,10 @@ describe(SearchMatchingService, () => {
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(SearchMatchingService, {
-      providers: [{ provide: LexemesService, useValue: createLexemesMapper() }],
+      providers: [
+        GraphqlServerService,
+        { provide: LexemesService, useValue: createLexemesMapper() },
+      ],
     }));
   });
 

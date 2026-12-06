@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
 
 import {
@@ -51,6 +52,7 @@ describe("authors resolver integration suite", () => {
       service,
       createLoader(),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
   }, DATABASE_TIMEOUT_MILLISECONDS);
 

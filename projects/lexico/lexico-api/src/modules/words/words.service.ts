@@ -1,10 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import {
-  mapRelation,
-  mapRelationConnection,
-  toDeletableFields,
-} from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import {
   In,
   InjectRepository,
@@ -46,6 +42,8 @@ export class WordsService {
     private readonly wordLexemeRepository: Repository<WordLexeme>,
     @Inject(LexemesService) private readonly lexemesService: LexemesService,
     @Inject(FormsService) private readonly formsService: FormsService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔐 Private Fields
@@ -192,8 +190,8 @@ export class WordsService {
   /** Maps a word-form link, and the form it loaded, to its GraphQL type. */
   public toWordFormType(wordForm: WordForm): WordFormType {
     return Object.assign(new WordFormType(), {
-      ...toDeletableFields(wordForm),
-      form: mapRelation(wordForm.form, (value) =>
+      ...this.graphqlServerService.toDeletableFields(wordForm),
+      form: this.graphqlServerService.mapRelation(wordForm.form, (value) =>
         this.formsService.toFormType(value),
       ),
     } satisfies MappedFields<WordFormType, WordFormRelationField>);
@@ -202,9 +200,10 @@ export class WordsService {
   /** Maps a word-lexeme link, and the lexeme it loaded, to its GraphQL type. */
   public toWordLexemeType(wordLexeme: WordLexeme): WordLexemeType {
     return Object.assign(new WordLexemeType(), {
-      ...toDeletableFields(wordLexeme),
-      lexeme: mapRelation(wordLexeme.lexeme, (value) =>
-        this.lexemesService.toLexemeType(value),
+      ...this.graphqlServerService.toDeletableFields(wordLexeme),
+      lexeme: this.graphqlServerService.mapRelation(
+        wordLexeme.lexeme,
+        (value) => this.lexemesService.toLexemeType(value),
       ),
     } satisfies MappedFields<WordLexemeType, WordLexemeRelationField>);
   }
@@ -212,13 +211,15 @@ export class WordsService {
   /** Maps a word, and each link it loaded, to its GraphQL type. */
   public toWordType(word: Word): WordType {
     return Object.assign(new WordType(), {
-      ...toDeletableFields(word),
+      ...this.graphqlServerService.toDeletableFields(word),
       data: word.data,
-      wordForms: mapRelationConnection(word.wordForms, (value) =>
-        this.toWordFormType(value),
+      wordForms: this.graphqlServerService.mapRelationConnection(
+        word.wordForms,
+        (value) => this.toWordFormType(value),
       ),
-      wordLexemes: mapRelationConnection(word.wordLexemes, (value) =>
-        this.toWordLexemeType(value),
+      wordLexemes: this.graphqlServerService.mapRelationConnection(
+        word.wordLexemes,
+        (value) => this.toWordLexemeType(value),
       ),
     } satisfies MappedFields<WordType, WordRelationField>);
   }

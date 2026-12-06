@@ -7,7 +7,7 @@ import {
   Resolver,
 } from "@nestjs/graphql";
 
-import { mapConnection } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import { LiteratureService } from "../../literature.service";
@@ -39,6 +39,8 @@ export class LinesResolver {
     private readonly literatureRelationsLoader: LiteratureRelationsLoader,
     @Inject(LiteratureMappingService)
     private readonly mappingService: LiteratureMappingService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔎 Queries
@@ -58,7 +60,7 @@ export class LinesResolver {
       },
       arguments_,
     );
-    return mapConnection(lines, (value) =>
+    return this.graphqlServerService.mapConnection(lines, (value) =>
       this.mappingService.toLineType(value),
     );
   }
@@ -73,7 +75,7 @@ export class LinesResolver {
       arguments_.textId,
       arguments_,
     );
-    return mapConnection(lines, (value) =>
+    return this.graphqlServerService.mapConnection(lines, (value) =>
       this.mappingService.toLineType(value),
     );
   }
@@ -94,7 +96,7 @@ export class LinesResolver {
       pagination: arguments_,
       parentId: line.id,
     });
-    return mapConnection(tokens, (value) =>
+    return this.graphqlServerService.mapConnection(tokens, (value) =>
       this.mappingService.toTokenType(value),
     );
   }

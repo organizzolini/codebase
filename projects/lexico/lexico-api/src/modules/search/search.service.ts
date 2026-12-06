@@ -4,7 +4,7 @@ import { performance } from "node:perf_hooks";
 
 import { Inject, Injectable } from "@nestjs/common";
 
-import { mapConnection, toCursor } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import {
   InjectRepository,
   Lexeme,
@@ -65,6 +65,8 @@ export class SearchService {
     @Inject(LiteraturePaginationService)
     private readonly paginationService: LiteraturePaginationService,
     private readonly logger: LoggerService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {
     this.logger.setContext(SearchService.name);
   }
@@ -219,7 +221,7 @@ export class SearchService {
         cursor: {
           decode: (value) => this.matchingService.readSearchCursor(value),
           encode: (position) =>
-            toCursor({
+            this.graphqlServerService.toCursor({
               id: position.id,
               score: this.matchingService.toRankedScore(position.key),
             } satisfies SearchCursorPayload),
@@ -255,7 +257,7 @@ export class SearchService {
       },
     );
 
-    return mapConnection(
+    return this.graphqlServerService.mapConnection(
       connection,
       ({ distance, enclitic, identifiers, lexeme, score, source }) => ({
         distance,

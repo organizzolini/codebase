@@ -1,3 +1,5 @@
+import { GraphqlServerService } from "@codebase/interface";
+
 import { LexemesService } from "../src/modules/lexemes/lexemes.service";
 import { FormsService } from "../src/modules/lexemes/modules/forms/forms.service";
 import { InflectionsService } from "../src/modules/lexemes/modules/inflections/inflections.service";
@@ -16,6 +18,7 @@ export function createLexemesMapper(): LexemesService {
     createRepositoryMock<Lexeme>(),
     new FormsService(),
     new InflectionsService(),
+    new GraphqlServerService(),
   );
 }
 
@@ -26,12 +29,18 @@ export function createLibraryQuery(): LibraryQueryService {
 
 /** A literature mapping service over a words service whose repositories are mocks. */
 export function createLiteratureMapper(): LiteratureMappingService {
-  return new LiteratureMappingService(createWordsMapper());
+  return new LiteratureMappingService(
+    createWordsMapper(),
+    new GraphqlServerService(),
+  );
 }
 
 /** A search matching service over a lexemes mapper. */
 export function createSearchMatcher(): SearchMatchingService {
-  return new SearchMatchingService(createLexemesMapper());
+  return new SearchMatchingService(
+    createLexemesMapper(),
+    new GraphqlServerService(),
+  );
 }
 
 /** A words service whose repositories are mocks, for its mapping alone. */
@@ -42,5 +51,6 @@ export function createWordsMapper(): WordsService {
     createRepositoryMock<WordLexeme>(),
     createLexemesMapper(),
     new FormsService(),
+    new GraphqlServerService(),
   );
 }

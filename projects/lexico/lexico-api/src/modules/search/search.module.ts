@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { GraphqlServerModule } from "@codebase/interface";
 import {
   Lexeme,
   Translation,
@@ -24,6 +25,7 @@ import { SearchService } from "./search.service";
   controllers: [],
   exports: [SearchService],
   imports: [
+    GraphqlServerModule,
     LexemesModule,
     LiteratureModule,
     MacronsModule,

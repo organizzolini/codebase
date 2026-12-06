@@ -7,7 +7,7 @@ import {
 } from "@nestjs/graphql";
 import { describe, expect, it, vi } from "vitest";
 
-import { createConnection, createEdge } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import { Lexeme } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -26,10 +26,13 @@ import { SearchService } from "./search.service";
 
 import type { LexemeSearchMatch } from "./search.types";
 
+const graphqlServerService = new GraphqlServerService();
+
 describe(SearchResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SearchResolver, {
       mocks: [SearchMatchingService, SearchService],
+      providers: [GraphqlServerService],
     });
 
     expect(instance).toBeInstanceOf(SearchResolver);
@@ -51,12 +54,13 @@ describe(SearchResolver, () => {
       source: SearchMatchSource.LEMMA_EXACT,
     };
 
-    const mockConnection = createConnection<LexemeSearchMatch>({
-      edges: [createEdge(mockResult, "c1")],
-      hasNextPage: false,
-      hasPreviousPage: false,
-      totalCount: 1,
-    });
+    const mockConnection =
+      graphqlServerService.createConnection<LexemeSearchMatch>({
+        edges: [graphqlServerService.createEdge(mockResult, "c1")],
+        hasNextPage: false,
+        hasPreviousPage: false,
+        totalCount: 1,
+      });
 
     const mockService = createMock<SearchService>({
       searchLatin: vi
@@ -64,7 +68,11 @@ describe(SearchResolver, () => {
         .mockResolvedValue(mockConnection),
     });
 
-    const resolver = new SearchResolver(mockService, createSearchMatcher());
+    const resolver = new SearchResolver(
+      mockService,
+      createSearchMatcher(),
+      new GraphqlServerService(),
+    );
     const result = await resolver.searchLatin({
       after: "after-c",
       before: "before-c",
@@ -112,12 +120,13 @@ describe(SearchResolver, () => {
       source: SearchMatchSource.TRANSLATION_FULLTEXT,
     };
 
-    const mockConnection = createConnection<LexemeSearchMatch>({
-      edges: [createEdge(mockResult, "c1")],
-      hasNextPage: false,
-      hasPreviousPage: false,
-      totalCount: 1,
-    });
+    const mockConnection =
+      graphqlServerService.createConnection<LexemeSearchMatch>({
+        edges: [graphqlServerService.createEdge(mockResult, "c1")],
+        hasNextPage: false,
+        hasPreviousPage: false,
+        totalCount: 1,
+      });
 
     const mockService = createMock<SearchService>({
       searchEnglish: vi
@@ -125,7 +134,11 @@ describe(SearchResolver, () => {
         .mockResolvedValue(mockConnection),
     });
 
-    const resolver = new SearchResolver(mockService, createSearchMatcher());
+    const resolver = new SearchResolver(
+      mockService,
+      createSearchMatcher(),
+      new GraphqlServerService(),
+    );
     const result = await resolver.searchEnglish({
       after: "cursor-1",
       before: "cursor-2",
@@ -163,6 +176,7 @@ describe(SearchResolver, () => {
     const { module } = await buildTestingModule(SearchResolver, {
       imports: [GraphQLSchemaBuilderModule],
       mocks: [SearchMatchingService, SearchService],
+      providers: [GraphqlServerService],
     });
 
     const schemaFactory = module.get(GraphQLSchemaFactory);

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
 
 import {
@@ -82,6 +83,7 @@ describe("tokens resolver integration suite", () => {
     resolver = new TokensResolver(
       createLiteratureServices(database).service,
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
   }, DATABASE_TIMEOUT_MILLISECONDS);
 

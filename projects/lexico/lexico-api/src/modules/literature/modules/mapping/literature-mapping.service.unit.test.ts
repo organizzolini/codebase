@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -52,7 +53,10 @@ describe(LiteratureMappingService, () => {
       LiteratureMappingService,
       {
         mocks: [WordsService],
-        providers: [{ provide: WordsService, useValue: createWordsMapper() }],
+        providers: [
+          GraphqlServerService,
+          { provide: WordsService, useValue: createWordsMapper() },
+        ],
       },
     ));
   });

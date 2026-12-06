@@ -5,7 +5,7 @@ import {
 } from "@nestjs/graphql";
 import { describe, expect, it, vi } from "vitest";
 
-import { createConnection, createEdge } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import { Author, Line, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -20,6 +20,8 @@ import { LiteratureRelationsLoader } from "./modules/relations/literature-relati
 import { TextsResolver } from "./modules/texts/texts.resolver";
 import { TokensResolver } from "./modules/tokens/tokens.resolver";
 
+const graphqlServerService = new GraphqlServerService();
+
 const mapper = createLiteratureMapper();
 const toAuthorType = mapper.toAuthorType.bind(mapper);
 const toLineType = mapper.toLineType.bind(mapper);
@@ -29,6 +31,7 @@ describe(LiteratureResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LiteratureResolver, {
       mocks: [LiteratureMappingService, LiteratureService],
+      providers: [GraphqlServerService],
     });
 
     expect(instance).toBeInstanceOf(LiteratureResolver);
@@ -50,20 +53,20 @@ describe(LiteratureResolver, () => {
       searchLiterature: vi
         .fn<LiteratureService["searchLiterature"]>()
         .mockResolvedValue({
-          authors: createConnection({
-            edges: [createEdge(author, "author-1")],
+          authors: graphqlServerService.createConnection({
+            edges: [graphqlServerService.createEdge(author, "author-1")],
             hasNextPage: false,
             hasPreviousPage: false,
             totalCount: 1,
           }),
-          lines: createConnection({
-            edges: [createEdge(line, "line-1")],
+          lines: graphqlServerService.createConnection({
+            edges: [graphqlServerService.createEdge(line, "line-1")],
             hasNextPage: false,
             hasPreviousPage: false,
             totalCount: 1,
           }),
-          texts: createConnection({
-            edges: [createEdge(text, "text-1")],
+          texts: graphqlServerService.createConnection({
+            edges: [graphqlServerService.createEdge(text, "text-1")],
             hasNextPage: false,
             hasPreviousPage: false,
             totalCount: 1,
@@ -74,6 +77,7 @@ describe(LiteratureResolver, () => {
     const literatureResolver = new LiteratureResolver(
       mockService,
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(
@@ -160,6 +164,7 @@ describe(LiteratureResolver, () => {
         LiteratureRelationsLoader,
       ],
       providers: [
+        GraphqlServerService,
         TextsResolver,
         LinesResolver,
         TokensResolver,

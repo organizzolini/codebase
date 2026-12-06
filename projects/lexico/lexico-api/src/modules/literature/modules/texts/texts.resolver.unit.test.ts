@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
-import { mapNullableRelation } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import { Line, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -15,10 +15,12 @@ import { TextsResolver } from "./texts.resolver";
 
 import type { Connection } from "@codebase/interface";
 
+const graphqlServerService = new GraphqlServerService();
+
 const mapper = createLiteratureMapper();
 const toLineType = mapper.toLineType.bind(mapper);
 const toTextType = mapper.toTextType.bind(mapper);
-const pagination = new LiteraturePaginationService();
+const pagination = new LiteraturePaginationService(new GraphqlServerService());
 const createEmptyConnection = <T>(): Connection<T> =>
   pagination.createEmptyConnection<T>();
 
@@ -47,6 +49,7 @@ describe(TextsResolver, () => {
         LiteratureService,
         LiteratureRelationsLoader,
       ],
+      providers: [GraphqlServerService],
     });
 
     expect(instance).toBeInstanceOf(TextsResolver);
@@ -69,6 +72,7 @@ describe(TextsResolver, () => {
       mockService,
       createMock<LiteratureRelationsLoader>(),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(textsResolver.text({ id: "text-1" })).resolves.toStrictEqual(
@@ -110,6 +114,7 @@ describe(TextsResolver, () => {
       mockService,
       createMock<LiteratureRelationsLoader>(),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(
@@ -160,6 +165,7 @@ describe(TextsResolver, () => {
       mockService,
       createMock<LiteratureRelationsLoader>(),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(
@@ -184,7 +190,9 @@ describe(TextsResolver, () => {
 
     await expect(
       textsResolver.parentText(toTextType(text)),
-    ).resolves.toStrictEqual(mapNullableRelation(text.parentText, toTextType));
+    ).resolves.toStrictEqual(
+      graphqlServerService.mapNullableRelation(text.parentText, toTextType),
+    );
     await expect(
       textsResolver.parentText(
         toTextType(Object.assign(new Text(), { parentText: null })),
@@ -208,6 +216,7 @@ describe(TextsResolver, () => {
         >({ load }),
       }),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(
@@ -230,6 +239,7 @@ describe(TextsResolver, () => {
       createMock<LiteratureService>(),
       createMock<LiteratureRelationsLoader>(),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(textsResolver.text({})).resolves.toBeNull();
@@ -256,6 +266,7 @@ describe(TextsResolver, () => {
         }),
       }),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     const lines = await textsResolver.linesForText(toTextType(text), {
@@ -288,6 +299,7 @@ describe(TextsResolver, () => {
         >({ load }),
       }),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(

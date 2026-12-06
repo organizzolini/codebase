@@ -1,7 +1,7 @@
 import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { mapConnection } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import { LiteratureService } from "../../literature.service";
 import { TokenConnectionType } from "../connections/literature-connection.entities";
@@ -24,6 +24,8 @@ export class TokensResolver {
     private readonly literatureService: LiteratureService,
     @Inject(LiteratureMappingService)
     private readonly mappingService: LiteratureMappingService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔎 Queries
@@ -37,7 +39,7 @@ export class TokensResolver {
       arguments_.lineId,
       arguments_,
     );
-    return mapConnection(tokens, (value) =>
+    return this.graphqlServerService.mapConnection(tokens, (value) =>
       this.mappingService.toTokenType(value),
     );
   }

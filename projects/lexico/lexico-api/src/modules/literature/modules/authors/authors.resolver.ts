@@ -7,7 +7,7 @@ import {
   Resolver,
 } from "@nestjs/graphql";
 
-import { mapConnection } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import { LiteratureService } from "../../literature.service";
@@ -39,6 +39,8 @@ export class AuthorsResolver {
     private readonly literatureRelationsLoader: LiteratureRelationsLoader,
     @Inject(LiteratureMappingService)
     private readonly mappingService: LiteratureMappingService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔎 Queries
@@ -71,7 +73,7 @@ export class AuthorsResolver {
   public async authors(
     @Arguments() arguments_: PaginationArguments,
   ): Promise<Connection<AuthorType>> {
-    return mapConnection(
+    return this.graphqlServerService.mapConnection(
       await this.literatureService.listAuthorsConnection(arguments_),
       (value) => this.mappingService.toAuthorType(value),
     );
@@ -90,7 +92,7 @@ export class AuthorsResolver {
       pagination: arguments_,
       parentId: author.id,
     });
-    return mapConnection(texts, (value) =>
+    return this.graphqlServerService.mapConnection(texts, (value) =>
       this.mappingService.toTextType(value),
     );
   }
@@ -104,7 +106,7 @@ export class AuthorsResolver {
   public async searchAuthors(
     @Arguments() arguments_: SearchAuthorsArguments,
   ): Promise<Connection<AuthorType>> {
-    return mapConnection(
+    return this.graphqlServerService.mapConnection(
       await this.literatureService.searchAuthors(arguments_.query, arguments_),
       (value) => this.mappingService.toAuthorType(value),
     );

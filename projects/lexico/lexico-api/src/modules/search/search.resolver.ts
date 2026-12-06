@@ -1,7 +1,7 @@
 import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { mapConnection } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import { SearchMatchingService } from "./modules/matching/search-matching.service";
 import { SearchEnglishArguments } from "./modules/search-arguments/search-english-arguments.entities";
@@ -26,6 +26,8 @@ export class SearchResolver {
     @Inject(SearchService) private readonly searchService: SearchService,
     @Inject(SearchMatchingService)
     private readonly matchingService: SearchMatchingService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔎 Queries
@@ -40,7 +42,7 @@ export class SearchResolver {
   public async searchEnglish(
     @Arguments() arguments_: SearchEnglishArguments,
   ): Promise<Connection<LexemeSearchResult>> {
-    return mapConnection(
+    return this.graphqlServerService.mapConnection(
       await this.searchService.searchEnglish(arguments_.query, arguments_),
       (value) => this.matchingService.toLexemeSearchResult(value),
     );
@@ -57,7 +59,7 @@ export class SearchResolver {
   public async searchLatin(
     @Arguments() arguments_: SearchLatinArguments,
   ): Promise<Connection<LexemeSearchResult>> {
-    return mapConnection(
+    return this.graphqlServerService.mapConnection(
       await this.searchService.searchLatin(arguments_.query, arguments_),
       (value) => this.matchingService.toLexemeSearchResult(value),
     );

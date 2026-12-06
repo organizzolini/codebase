@@ -1,6 +1,7 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import {
   In,
   Lexeme,
@@ -95,11 +96,13 @@ describe(LexemesService, () => {
     createRepositoryMock<Lexeme>(),
     new FormsService(),
     new InflectionsService(),
+    new GraphqlServerService(),
   );
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LexemesService, {
       providers: [
+        GraphqlServerService,
         {
           provide: getRepositoryToken(Lexeme),
           useValue: createRepositoryMock<Lexeme>(),
@@ -126,6 +129,7 @@ describe(LexemesService, () => {
       mockRepo,
       new FormsService(),
       new InflectionsService(),
+      new GraphqlServerService(),
     );
     const result = await lexemesService.findById("lex-1");
 
@@ -152,6 +156,7 @@ describe(LexemesService, () => {
       mockRepo,
       new FormsService(),
       new InflectionsService(),
+      new GraphqlServerService(),
     );
     const result = await lexemesService.findById("missing-id");
 
@@ -173,6 +178,7 @@ describe(LexemesService, () => {
       mockRepo,
       new FormsService(),
       new InflectionsService(),
+      new GraphqlServerService(),
     );
     const result = await lexemesService.findByIds(["lex-1", "lex-2"]);
 
@@ -199,6 +205,7 @@ describe(LexemesService, () => {
       mockRepo,
       new FormsService(),
       new InflectionsService(),
+      new GraphqlServerService(),
     );
     const result = await lexemesService.findByIds([]);
 

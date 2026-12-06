@@ -5,6 +5,7 @@ import {
 } from "@nestjs/graphql";
 import { describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Lexeme } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -22,6 +23,7 @@ describe(LexemesResolver, () => {
     createRepositoryMock<Lexeme>(),
     new FormsService(),
     new InflectionsService(),
+    new GraphqlServerService(),
   );
 
   it("resolves with its dependencies", async () => {

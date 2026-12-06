@@ -5,6 +5,7 @@ import {
 } from "@nestjs/graphql";
 import { describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Author, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -22,7 +23,7 @@ import type { Connection } from "@codebase/interface";
 const mapper = createLiteratureMapper();
 const toAuthorType = mapper.toAuthorType.bind(mapper);
 const toTextType = mapper.toTextType.bind(mapper);
-const pagination = new LiteraturePaginationService();
+const pagination = new LiteraturePaginationService(new GraphqlServerService());
 const createEmptyConnection = <T>(): Connection<T> =>
   pagination.createEmptyConnection<T>();
 
@@ -34,6 +35,7 @@ describe(AuthorsResolver, () => {
         LiteratureService,
         LiteratureRelationsLoader,
       ],
+      providers: [GraphqlServerService],
     });
 
     expect(instance).toBeInstanceOf(AuthorsResolver);
@@ -71,6 +73,7 @@ describe(AuthorsResolver, () => {
         }),
       }),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(
@@ -122,6 +125,7 @@ describe(AuthorsResolver, () => {
       mockService,
       createMock<LiteratureRelationsLoader>(),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(
@@ -162,6 +166,7 @@ describe(AuthorsResolver, () => {
       mockService,
       createMock<LiteratureRelationsLoader>(),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(
@@ -185,6 +190,7 @@ describe(AuthorsResolver, () => {
       createMock<LiteratureService>(),
       createMock<LiteratureRelationsLoader>(),
       createLiteratureMapper(),
+      new GraphqlServerService(),
     );
 
     await expect(authorsResolver.author({})).resolves.toBeNull();
@@ -204,7 +210,7 @@ describe(AuthorsResolver, () => {
         LiteratureService,
         LiteratureRelationsLoader,
       ],
-      providers: [TextsResolver],
+      providers: [GraphqlServerService, TextsResolver],
     });
 
     const schema = await module

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import DataLoader from "dataloader";
 
-import { createConnection, createEdge, toCursor } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import {
   EMPTY_PARTITION_COUNTS,
@@ -32,6 +32,8 @@ export class LiteratureRelationsPagingService {
   constructor(
     @Inject(LiteraturePaginationService)
     private readonly paginationService: LiteraturePaginationService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔏 Private Methods
@@ -54,8 +56,13 @@ export class LiteratureRelationsPagingService {
     const startsAfterFirstRow =
       page.after !== null && (page.before === null || counts.beforeCount > 0);
 
-    return createConnection<Entity>({
-      edges: nodes.map((node) => createEdge(node, toCursor({ id: node.id }))),
+    return this.graphqlServerService.createConnection<Entity>({
+      edges: nodes.map((node) =>
+        this.graphqlServerService.createEdge(
+          node,
+          this.graphqlServerService.toCursor({ id: node.id }),
+        ),
+      ),
       hasNextPage:
         page.before !== null ||
         (limits.first !== null && counts.windowCount > limits.first),

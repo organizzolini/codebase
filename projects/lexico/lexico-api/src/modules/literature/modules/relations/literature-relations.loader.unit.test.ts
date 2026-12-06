@@ -1,6 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -12,7 +13,7 @@ import { LiteratureRelationsService } from "./literature-relations.service";
 
 import type { Connection } from "@codebase/interface";
 
-const pagination = new LiteraturePaginationService();
+const pagination = new LiteraturePaginationService(new GraphqlServerService());
 const createEmptyConnection = <T>(): Connection<T> =>
   pagination.createEmptyConnection<T>();
 
@@ -22,6 +23,7 @@ async function createLoader(
 ): Promise<LiteratureRelationsLoader> {
   const { instance } = await buildTestingModule(LiteratureRelationsLoader, {
     providers: [
+      GraphqlServerService,
       { provide: LiteratureRelationsService, useValue: service },
       LiteratureRelationsPagingService,
       LiteraturePaginationService,

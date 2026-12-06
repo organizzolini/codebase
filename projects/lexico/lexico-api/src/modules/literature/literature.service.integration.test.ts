@@ -2,7 +2,7 @@
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { toCursor } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import {
   expectedPage,
   type PageRequest,
@@ -21,6 +21,8 @@ import { LiteraturePaginationService } from "./modules/pagination/literature-pag
 
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+const graphqlServerService = new GraphqlServerService();
 
 /** Boundary matrices run hundreds of queries, so they need time. */
 const MATRIX_TIMEOUT_MILLISECONDS = 120_000;
@@ -106,7 +108,7 @@ describe("literature pagination integration suite", () => {
       database.repository(Line),
       database.repository(Text),
       database.repository(Token),
-      new LiteraturePaginationService(),
+      new LiteraturePaginationService(new GraphqlServerService()),
     );
 
     authors["vergil"] = await seedAuthor("Vergil", "vergil");
@@ -231,7 +233,10 @@ describe("literature pagination integration suite", () => {
     const pastEnd = await service.listLinesConnection(
       texts["aeneid"]?.id,
       {},
-      { after: toCursor({ id: aeneidLines.at(-1)?.id }), first: 5 },
+      {
+        after: graphqlServerService.toCursor({ id: aeneidLines.at(-1)?.id }),
+        first: 5,
+      },
     );
     const emptyRange = await service.listLinesConnection(
       texts["aeneid"]?.id,
@@ -285,7 +290,10 @@ describe("literature pagination integration suite", () => {
     const connection = await service.listLinesConnection(
       texts["aeneid"]?.id,
       {},
-      { after: toCursor({ id: aeneidLines[3]?.id }), first: 2 },
+      {
+        after: graphqlServerService.toCursor({ id: aeneidLines[3]?.id }),
+        first: 2,
+      },
     );
     const lineReads = spy.mock.calls
       .map(([statement]) => statement)

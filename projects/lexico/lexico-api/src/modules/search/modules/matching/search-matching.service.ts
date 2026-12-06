@@ -2,7 +2,7 @@
 
 import { Inject, Injectable } from "@nestjs/common";
 
-import { fromCursorSafe, toCursor } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import {
   AdjectivalForm,
   AdverbForm,
@@ -49,6 +49,8 @@ export class SearchMatchingService {
 
   constructor(
     @Inject(LexemesService) private readonly lexemesService: LexemesService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔏 Private Methods
@@ -152,15 +154,19 @@ export class SearchMatchingService {
    * Reads the lexeme and score a search cursor claims, keyed by negated score. Null for anything not canonical.
    */
   public readSearchCursor(cursor: string): CursorClaim | null {
-    const payload = fromCursorSafe<null | { id?: unknown; score?: unknown }>(
-      cursor,
-    );
+    const payload = this.graphqlServerService.fromCursorSafe<null | {
+      id?: unknown;
+      score?: unknown;
+    }>(cursor);
     const id = payload?.id;
     const score = payload?.score;
     return typeof id === "string" &&
       ENTITY_ID_PATTERN.test(id) &&
       typeof score === "number" &&
-      toCursor({ id, score } satisfies SearchCursorPayload) === cursor
+      this.graphqlServerService.toCursor({
+        id,
+        score,
+      } satisfies SearchCursorPayload) === cursor
       ? { id, key: -score }
       : null;
   }

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { toCursor } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import {
   expectedPage,
   type PageRequest,
@@ -25,7 +25,9 @@ import { LiteratureRelationsService } from "./literature-relations.service";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-const pagination = new LiteraturePaginationService();
+const graphqlServerService = new GraphqlServerService();
+
+const pagination = new LiteraturePaginationService(new GraphqlServerService());
 const createEmptyConnection = <T>(): Connection<T> =>
   pagination.createEmptyConnection<T>();
 
@@ -161,7 +163,10 @@ describe("literature relations integration suite", () => {
       database.repository(Line),
       database.repository(Text),
       database.repository(Token),
-      new LiteratureRelationsPagingService(new LiteraturePaginationService()),
+      new LiteratureRelationsPagingService(
+        new LiteraturePaginationService(new GraphqlServerService()),
+        new GraphqlServerService(),
+      ),
     );
 
     authors["vergil"] = await database
@@ -338,7 +343,9 @@ describe("literature relations integration suite", () => {
     expect.hasAssertions();
 
     const lineIds = idsOf(lines["aeneid"]);
-    const afterFirst = toCursor({ id: tokens["first"]?.[1]?.id });
+    const afterFirst = graphqlServerService.toCursor({
+      id: tokens["first"]?.[1]?.id,
+    });
     const one = await statementsOf(async () =>
       service.listTokensByLine(lineIds.slice(0, 1), { first: 2 }),
     );
@@ -367,8 +374,8 @@ describe("literature relations integration suite", () => {
       [third?.id ?? "", idsOf(tokens["third"])],
     ]);
     const request = {
-      after: toCursor({ id: tokens["first"]?.[2]?.id }),
-      before: toCursor({ id: tokens["second"]?.[2]?.id }),
+      after: graphqlServerService.toCursor({ id: tokens["first"]?.[2]?.id }),
+      before: graphqlServerService.toCursor({ id: tokens["second"]?.[2]?.id }),
       first: 2,
     };
 
@@ -390,7 +397,7 @@ describe("literature relations integration suite", () => {
     expect.hasAssertions();
 
     const lineIds = idsOf(lines["aeneid"]);
-    const stranger = toCursor({ id: randomUUID() });
+    const stranger = graphqlServerService.toCursor({ id: randomUUID() });
     const plain = await service.listTokensByLine(lineIds, { first: 2 });
 
     await expect(
