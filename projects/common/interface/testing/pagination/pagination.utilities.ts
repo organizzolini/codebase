@@ -1,7 +1,4 @@
-import {
-  createEdge,
-  toCursor,
-} from "../../src/modules/graphql-server/graphql-server.utilities";
+import { GraphqlServerService } from "../../src/modules/graphql-server/graphql-server.service";
 
 import { FULL_LIMITS, QUICK_LIMITS } from "./pagination.constants";
 
@@ -65,7 +62,9 @@ export function paginateArray<T>(
   const { hasNext, hasPrevious, result } = sliceWithLimits(sliced, parameters);
 
   return {
-    edges: result.map((item) => createEdge(item, parameters.getCursor(item))),
+    edges: result.map((item) =>
+      graphqlServer().createEdge(item, parameters.getCursor(item)),
+    ),
     hasNextPage: endIndex < items.length || hasNext,
     hasPreviousPage: startIndex > 0 || hasPrevious,
   };
@@ -83,7 +82,7 @@ export function paginationMatrix(
   const { quick = false } = options;
   const encode = options.cursorOf ?? toIdCursor;
   const cursorOf = (id: string | undefined): string =>
-    id === undefined ? toCursor({ id }) : encode(id);
+    id === undefined ? graphqlServer().toCursor({ id }) : encode(id);
   const head = cursorOf(ids[0]);
   const middleId = ids[Math.floor(ids.length / 2)] ?? "";
   const middle = cursorOf(middleId);
@@ -94,8 +93,8 @@ export function paginationMatrix(
     : [
         "not-a-cursor",
         outsider,
-        toCursor({ id: middleId.toUpperCase() }),
-        toCursor({ extra: 1, id: middleId }),
+        graphqlServer().toCursor({ id: middleId.toUpperCase() }),
+        graphqlServer().toCursor({ extra: 1, id: middleId }),
         head,
         middle,
         tail,
@@ -166,6 +165,11 @@ function getPaginationBounds<T>(
   return { endIndex, startIndex: Math.min(startIndex, endIndex) };
 }
 
+/** A server helper instance, which holds no state. */
+function graphqlServer(): GraphqlServerService {
+  return new GraphqlServerService();
+}
+
 /**
  * Slices a sub-array based on first and last count limits.
  */
@@ -203,5 +207,5 @@ function sliceWithLimits<T>(
 
 /** The cursor every entity connection hands out: its id alone. */
 function toIdCursor(id: string): string {
-  return toCursor({ id });
+  return graphqlServer().toCursor({ id });
 }
