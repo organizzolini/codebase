@@ -96,7 +96,6 @@ const FILTERED_STRUCTURAL_TAGS: ReadonlySet<string> = new Set([
   "Planetary / Direction / Station",
   "Planetary / Synodic",
   "Planetary / Synodic Stage",
-  "Sign / Transit",
   "Temporality / Progressive",
   "Yearly / Eighths",
   "Yearly / Helios",
