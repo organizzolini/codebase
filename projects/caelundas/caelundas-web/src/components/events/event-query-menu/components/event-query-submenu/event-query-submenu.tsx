@@ -8,6 +8,7 @@ import {
   ContextMenuSubTrigger,
 } from "@codebase/presentation";
 
+import { useMenuClick } from "../../../../../hooks/events/use-menu-click/use-menu-click";
 import { toCountBadge } from "../../../../controls/node-menu/node-menu.utilities";
 import { SUBMENU_CLASS_NAME } from "../../event-query-menu.constants";
 
@@ -15,7 +16,6 @@ import {
   DIRECTION_MARKS,
   SECTION_LABELS,
 } from "./event-query-submenu.constants";
-import { stopMenuClick } from "./event-query-submenu.utilities";
 
 import type {
   EventQueryItem,
@@ -44,6 +44,7 @@ export function EventQuerySubmenu(
   const { className, icon, items, label } = properties;
 
   // 🪝 Hooks
+  const { stopMenuClick } = useMenuClick();
 
   // 🏗 Setup
   const sections = [

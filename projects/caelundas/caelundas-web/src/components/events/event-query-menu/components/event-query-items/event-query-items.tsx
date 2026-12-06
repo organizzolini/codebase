@@ -1,10 +1,10 @@
 import { ArrowUpDown, Funnel, ListTree } from "lucide-react";
 
+import { useMenuClick } from "../../../../../hooks/events/use-menu-click/use-menu-click";
 import { buildFilterSections } from "../event-query-content/components/event-query-filter/event-query-filter.utilities";
 import { buildGroupSections } from "../event-query-content/components/event-query-group/event-query-group.utilities";
 import { buildSortSections } from "../event-query-content/components/event-query-sort/event-query-sort.utilities";
 import { EventQuerySubmenu } from "../event-query-submenu/event-query-submenu";
-import { stopMenuClick } from "../event-query-submenu/event-query-submenu.utilities";
 
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventQueryValue } from "../../event-query-menu.types";
@@ -31,6 +31,7 @@ export function EventQueryItems(
   const { event, query } = properties;
 
   // 🪝 Hooks
+  const { stopMenuClick } = useMenuClick();
 
   // 🏗 Setup
 

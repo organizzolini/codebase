@@ -1,8 +1,10 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { listDayEvents } from "./calendar-overflow-list.utilities";
+import { useOverflowRows } from "./use-overflow-rows";
 
-import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { OverflowRow } from "./use-overflow-rows.types";
 
 function event(
   id: string,
@@ -24,7 +26,29 @@ function event(
   };
 }
 
-describe(listDayEvents, () => {
+function listDayEvents(
+  events: readonly CalendarEventRecord[],
+  day: string,
+  timeZone: string,
+): OverflowRow[] {
+  return renderHook(() => useOverflowRows()).result.current.listDayEvents(
+    events,
+    day,
+    timeZone,
+  );
+}
+
+describe(useOverflowRows, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useOverflowRows());
+
+    expect(result.current).toStrictEqual({
+      getRowHeight: expect.any(Function),
+      getRowKey: expect.any(Function),
+      listDayEvents: expect.any(Function),
+    });
+  });
+
   it("keeps the order the events arrive in, the Sort strip's, not its own", () => {
     const rows = listDayEvents(
       [

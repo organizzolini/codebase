@@ -1,12 +1,11 @@
 import { useContext } from "react";
 
+import { useCardGlyphs } from "../../../hooks/events/use-card-glyphs/use-card-glyphs";
 import { formatEventWhen } from "../../calendar/events-calendar/components/calendar-format/calendar-format.utilities";
 import { TagChips } from "../../controls/chip/components/tag-chips/tag-chips";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { getEventLabel } from "../event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
-
-import { getCardGlyphs } from "./calendar-event-card.utilities";
 
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -30,13 +29,13 @@ export function CalendarEventCard(
 
   // 🪝 Hooks
   const symbols = useContext(CalendarSymbolsContext);
-
-  // 🏗 Setup
   const eventLabel = getEventLabel(event);
-  const { details, name } = label ?? eventLabel;
   // A marker that stands for several events has no symbols of its own, and
   // an event drawn by its name has none to add.
-  const glyphs = getCardGlyphs(label, eventLabel);
+  const { glyphs } = useCardGlyphs(label, eventLabel);
+
+  // 🏗 Setup
+  const { details, name } = label ?? eventLabel;
 
   // 💪 Handlers
 

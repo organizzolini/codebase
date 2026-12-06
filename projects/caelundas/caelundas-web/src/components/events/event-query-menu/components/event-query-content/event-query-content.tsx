@@ -2,8 +2,8 @@ import { ArrowUpDown, Funnel, ListTree } from "lucide-react";
 
 import { ContextMenuContent } from "@codebase/presentation";
 
+import { useMenuClick } from "../../../../../hooks/events/use-menu-click/use-menu-click";
 import { EventQuerySubmenu } from "../event-query-submenu/event-query-submenu";
-import { stopMenuClick } from "../event-query-submenu/event-query-submenu.utilities";
 
 import { buildFilterSections } from "./components/event-query-filter/event-query-filter.utilities";
 import { buildGroupSections } from "./components/event-query-group/event-query-group.utilities";
@@ -35,6 +35,7 @@ export function EventQueryContent(
   const { className, event, query } = properties;
 
   // 🪝 Hooks
+  const { stopMenuClick } = useMenuClick();
 
   // 🏗 Setup
 
