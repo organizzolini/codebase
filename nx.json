@@ -1308,8 +1308,8 @@
           "projects": ["tag:name:integration"]
         },
         "inputs": [
-          "{workspaceRoot}/infrastructure/terraform/.tflint.hcl",
           "{workspaceRoot}/infrastructure/terraform/**/*.tf",
+          "{workspaceRoot}/infrastructure/terraform/.tflint.hcl",
           "{workspaceRoot}/infrastructure/terraform/modules/*/.tflint.hcl",
           "{workspaceRoot}/projects/*/*/infrastructure/terraform/**/*.tf",
           {
