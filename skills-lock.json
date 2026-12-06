@@ -104,6 +104,13 @@
       "skillPath": "skills/finishing-a-development-branch/SKILL.md",
       "computedHash": "4f571e7befb8b0946d9d7770232c818812412e9ab1dfb811f847edfba1fc6275"
     },
+    "getting-started": {
+      "source": "TanStack/table",
+      "ref": "main",
+      "sourceType": "github",
+      "skillPath": "packages/react-table/skills/getting-started/SKILL.md",
+      "computedHash": "a1aa99de9668e82dd2eaa77f7f7d4cabb1996a6aae3adc06e9eff98a52dde3a2"
+    },
     "gh-stack": {
       "source": "github/gh-stack",
       "sourceType": "github",
@@ -127,6 +134,12 @@
       "sourceType": "github",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "computedHash": "e40cc1d348f6d935e28f1e24474302d7368f0a400429271a43b35fe154891dc5"
+    },
+    "mermaid-diagrams": {
+      "source": "langchain-ai/openwiki",
+      "sourceType": "github",
+      "skillPath": "skills/mermaid-diagrams/SKILL.md",
+      "computedHash": "31e0b139d5e8c8621167adfbf794c921479c0c844e033dc516472b3f39a8f747"
     },
     "nx-generate": {
       "source": "nrwl/nx",
@@ -182,6 +195,18 @@
       "skillPath": "skills/engineering/prototype/SKILL.md",
       "computedHash": "d3fc74689bd993e39c44bfae510d014eecffbeec2922764b065377fd1327c0f6"
     },
+    "react-router": {
+      "source": "TanStack/router",
+      "sourceType": "github",
+      "skillPath": "packages/react-router/skills/react-router/SKILL.md",
+      "computedHash": "4a108fd017b8098d18258311ac598a26cbd6f53a43c306319093f841420cf7e7"
+    },
+    "react-start": {
+      "source": "TanStack/router",
+      "sourceType": "github",
+      "skillPath": "packages/react-start/skills/react-start/SKILL.md",
+      "computedHash": "2bdec68bf066fe3a9eef9670b1a0295e7c84cb686b4de04a22044958aea3180a"
+    },
     "receiving-code-review": {
       "source": "obra/superpowers",
       "sourceType": "github",
@@ -205,6 +230,12 @@
       "sourceType": "local",
       "computedHash": "b270da46d53ce81ac282bc6e5ea180327f41c405a32e514bc7870a2b08b3f8f7"
     },
+    "router-query": {
+      "source": "TanStack/router",
+      "sourceType": "github",
+      "skillPath": "packages/react-router/skills/compositions/router-query/SKILL.md",
+      "computedHash": "1c1cbbc7b9aff420c55ae862a4dee119f77a43c5737b4b0e25375325d26fe516"
+    },
     "subagent-driven-development": {
       "source": "obra/superpowers",
       "sourceType": "github",
@@ -216,6 +247,13 @@
       "sourceType": "github",
       "skillPath": "skills/systematic-debugging/SKILL.md",
       "computedHash": "b7b6e98c3bffe371893bdb69845ec61124a65b6a96313dc8d6a2bce4437b13eb"
+    },
+    "table-state": {
+      "source": "TanStack/table",
+      "ref": "main",
+      "sourceType": "github",
+      "skillPath": "packages/react-table/skills/table-state/SKILL.md",
+      "computedHash": "6c7a4d1cb15e7d1f6799490541d823963c69a58ade545c34b89ad37ca7a4a726"
     },
     "test-driven-development": {
       "source": "obra/superpowers",
@@ -240,6 +278,12 @@
       "sourceType": "github",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
       "computedHash": "22338d9356ef84430c5ca916f2632f226583d9d7366433f62bfde5b1b6781e9e"
+    },
+    "write-connector": {
+      "source": "langchain-ai/openwiki",
+      "sourceType": "github",
+      "skillPath": "skills/write-connector/SKILL.md",
+      "computedHash": "de237e67ff1179535eb2dacce49d1e11c999dc533b4057b84aacd6177662dfed"
     },
     "writing-plans": {
       "source": "obra/superpowers",
