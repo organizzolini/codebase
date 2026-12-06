@@ -10,6 +10,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
+import { SoftwareBrewService } from "../platform/software-brew.service";
 
 import { SoftwareDatabaseService } from "./software-database.service";
 import { SoftwareGoToolsService } from "./software-go-tools.service";
@@ -43,6 +44,7 @@ describe(SoftwareNamedService, () => {
       ...machine,
     });
     const { module } = await buildTestingModule(SoftwareNamedService, {
+      mocks: [SoftwareBrewService],
       providers: [
         { provide: ConfigService, useValue: new ConfigService() },
         { provide: ReleaseArchivesService, useValue: { install } },
@@ -86,6 +88,7 @@ describe(SoftwareNamedService, () => {
         SoftwareDatabaseService,
         SoftwareGoToolsService,
         SoftwareHelmPluginsService,
+        SoftwareBrewService,
         LocatorService,
         ExecutionService,
       ],
@@ -199,6 +202,7 @@ describe(SoftwareNamedService, () => {
       "kubeconform",
       "kube-linter",
       "pluto",
+      "tflint",
     ]);
   });
 

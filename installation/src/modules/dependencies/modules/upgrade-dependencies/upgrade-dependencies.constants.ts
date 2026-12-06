@@ -93,6 +93,26 @@ export const UPGRADE_STEPS: readonly UpgradeStep[] = [
     ],
     label: "Upgrade skills",
   },
+  {
+    // Framework variants share names, so `skills update` skips these as ambiguous.
+    commands: [
+      [
+        "pnpm",
+        "exec",
+        "skills",
+        "add",
+        "https://github.com/TanStack/table/tree/main/packages/react-table/skills",
+        "--skill",
+        "getting-started",
+        "table-state",
+        "--agent",
+        "github-copilot",
+        "--copy",
+        "--yes",
+      ],
+    ],
+    label: "Upgrade React Table skills",
+  },
   // `skills update` skips ReUI's JSON bundle, so it is refreshed on its own.
   { label: "Upgrade ReUI skill", task: "reui" },
   {

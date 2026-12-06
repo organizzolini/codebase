@@ -47,6 +47,12 @@ const EVERY_COMMAND = [
   "linode-cli",
   "squawk",
   "pg_dump",
+  "go",
+  "hadolint",
+  "kubeconform",
+  "kube-linter",
+  "pluto",
+  "tflint",
 ];
 
 const PYTHON_CHECK =
@@ -209,6 +215,11 @@ describe(SoftwareCommand, () => {
         "brew install helm",
         "brew install kubernetes-cli",
         "brew install linode-cli",
+        "brew install go",
+        "brew install go",
+        "brew install go",
+        "brew install go",
+        "brew install hadolint",
         "pnpm add -g squawk-cli",
         "brew install postgresql@18",
         "brew link --force --overwrite postgresql@18",
@@ -482,6 +493,31 @@ describe(SoftwareCommand, () => {
   });
 
   describe("named software", () => {
+    it("installs the infrastructure validators on a Mac", async () => {
+      expect.hasAssertions();
+
+      const { command: subject, commands } = await createCommand({
+        platform: "darwin",
+      });
+
+      await subject.run(["infrastructure"]);
+
+      expect(commands).toContain("brew install go");
+      expect(commands).toContain("brew install hadolint");
+      expect(commands).toContain(
+        "go install github.com/terraform-linters/tflint@v0.66.0",
+      );
+      expect(commands).toContain(
+        "go install github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0",
+      );
+      expect(commands).toContain(
+        "go install golang.stackrox.io/kube-linter/cmd/kube-linter@v0.8.3",
+      );
+      expect(commands).toContain(
+        "go install github.com/fairwindsops/pluto/v5/cmd/pluto@v5.24.5",
+      );
+    });
+
     it("installs only what is named, leaving everything else alone", async () => {
       expect.hasAssertions();
 
