@@ -1,7 +1,5 @@
-import {
-  NATURAL_COLLATOR,
-  PATH_SEPARATOR,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-order/event-group-order.constants";
+import { NATURAL_COLLATOR } from "../../../components/querying/query-bar/components/group-strip/components/event-group-order/event-group-order.constants";
+import { PATH_SEPARATOR } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.constants";
 
 import type { UseEventGroupOrderResult } from "./use-event-group-order.types";
 
