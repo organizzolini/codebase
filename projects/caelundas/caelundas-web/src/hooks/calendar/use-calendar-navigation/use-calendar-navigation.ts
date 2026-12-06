@@ -1,9 +1,6 @@
 import { useCallback, useMemo, useRef as useReference, useState } from "react";
 
-import {
-  formatCalendarDate,
-  isDayShown,
-} from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../use-calendar-days/use-calendar-days";
 
 import type { CalendarNavigation } from "../../../components/page/calendar-navigation-group/calendar-navigation-group.types";
 import type {
@@ -22,6 +19,7 @@ export function useCalendarNavigation(
   const { anchor, lastDay, layout, scale, timeZone } = properties;
 
   // 🪝 Hooks
+  const { formatCalendarDate, isDayShown } = useCalendarDays();
   const [title, setTitle] = useState("");
   const latest = useReference<CalendarNavigation | null>(null);
 

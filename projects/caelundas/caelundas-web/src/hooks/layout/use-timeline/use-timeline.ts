@@ -1,20 +1,19 @@
 import { createElement, useCallback } from "react";
 
-import { getEventLabel } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
-import { createNodeColors } from "../../../components/layouts/table/components/table-group-row/table-group-row.utilities";
-import { getVisibleTimelineRows } from "../../../components/layouts/timeline/components/timeline-window/calendar-timeline-window.utilities";
 import {
-  ALL_EVENTS_ROW,
   COUNT_COLUMN_WIDTH,
   COUNT_PILL_CLASS_NAME,
-  TIMELINE_VIEWPORT,
 } from "../../../components/layouts/timeline/timeline.constants";
+import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { buildEventGroups } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
+import { useEventLabel } from "../../events/use-event-label/use-event-label";
 import { useEventGroupTree } from "../../group-strip/use-event-group-tree/use-event-group-tree";
+import { useTableGroupRow } from "../../skyfield/use-table-group-row/use-table-group-row";
+
+import { useUngroupedRows } from "./hooks/use-ungrouped-rows/use-ungrouped-rows";
 
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventLabel } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.types";
-import type { TimelineRowBox } from "../../../components/layouts/timeline/components/timeline-window/calendar-timeline-window.types";
 import type {
   PendingGroup,
   RowLayout,
@@ -43,6 +42,9 @@ import type {
  */
 export function useTimeline(): UseTimelineResult {
   // 🪝 Hooks
+  const { toUngroupedRows } = useUngroupedRows();
+  const { createNodeColors } = useTableGroupRow();
+  const { getEventLabel } = useEventLabel();
   const { orderEventGroups } = useEventGroupTree();
 
   // 🏗 Setup
@@ -54,14 +56,14 @@ export function useTimeline(): UseTimelineResult {
       grouping: EventGrouping,
       options: Readonly<TimelineRowsOptions>,
     ): TimelineRows => {
-      const { fields, groupOrder, tagColors } = options;
+      const { facets, groupOrder, tagColors } = options;
 
       if (grouping.length === 0) {
         return toUngroupedRows(events);
       }
 
       const sorted = orderEventGroups(
-        buildEventGroups(events, grouping, fields),
+        buildEventGroups(events, grouping, createEventGroupFields(facets)),
         groupOrder,
       );
       const layout: RowLayout = {
@@ -103,13 +105,29 @@ export function useTimeline(): UseTimelineResult {
     [orderEventGroups],
   );
 
+  /**
+   * The bars of a leaf group's events, on a row of their own beneath the group's.
+   */
+  function toLeafBars(
+    row: PendingGroup["parent"],
+    events: readonly CalendarEventRecord[],
+  ): GanttEvent<TimelineBar>[] {
+    const eventsRow = addEventsRow(row);
+    const bars: GanttEvent<TimelineBar>[] = [];
+
+    for (const record of events) {
+      bars.push(toGanttEvent(record, eventsRow.id, getEventLabel(record)));
+    }
+
+    return bars;
+  }
+
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
     toCountColumns,
     toTimelineRows,
-    watchVisibleRows,
   };
 }
 
@@ -160,34 +178,6 @@ function placeGroupRows(
 }
 
 /**
- * The timeline body's rows in order, each with its height as laid out.
- */
-function readRowBoxes(viewport: HTMLElement): TimelineRowBox[] {
-  return [...viewport.querySelectorAll<HTMLElement>("[data-gantt-row]")].map(
-    (row) => ({
-      height: row.getBoundingClientRect().height,
-      id: row.dataset["ganttRowId"] ?? "",
-    }),
-  );
-}
-
-/**
- * How far the timeline body has scrolled above its viewport's top, and how tall the viewport is.
- */
-function readViewport(viewport: HTMLElement): {
-  scrollTop: number;
-  viewportHeight: number;
-} {
-  const firstRow = viewport.querySelector<HTMLElement>("[data-gantt-row]");
-  const top = viewport.getBoundingClientRect().top;
-
-  return {
-    scrollTop: top - (firstRow?.getBoundingClientRect().top ?? top),
-    viewportHeight: viewport.clientHeight,
-  };
-}
-
-/**
  * The tree panel's one extra column: how many distinct events each row
  * holds.
  */
@@ -231,23 +221,6 @@ function toGanttEvent(
 }
 
 /**
- * The bars of a leaf group's events, on a row of their own beneath the group's.
- */
-function toLeafBars(
-  row: PendingGroup["parent"],
-  events: readonly CalendarEventRecord[],
-): GanttEvent<TimelineBar>[] {
-  const eventsRow = addEventsRow(row);
-  const bars: GanttEvent<TimelineBar>[] = [];
-
-  for (const record of events) {
-    bars.push(toGanttEvent(record, eventsRow.id, getEventLabel(record)));
-  }
-
-  return bars;
-}
-
-/**
  * The groups still to lay out under a row, the last first, so the stack pops them in order.
  */
 function toPending(
@@ -272,83 +245,5 @@ function toTimelineGroup(
     fallback: last && node.key === null,
     key: last ? node.key : null,
     level: node.level,
-  };
-}
-
-/**
- * Every event on the one row an ungrouped timeline has.
- */
-function toUngroupedRows(events: readonly CalendarEventRecord[]): TimelineRows {
-  const bars: GanttEvent<TimelineBar>[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const record of events) {
-    bars.push(toGanttEvent(record, ALL_EVENTS_ROW.id, getEventLabel(record)));
-  }
-
-  return {
-    counts: new Map([[ALL_EVENTS_ROW.id, events.length]]),
-    events: bars,
-    groups: new Map(),
-    resources: [{ ...ALL_EVENTS_ROW }],
-  };
-}
-
-/**
- * Reports visible rows once a frame at most, now and on each scroll or resize, until the returned cleanup runs.
- */
-function watchVisibleRows(
-  container: HTMLElement,
-  onChange: (visible: null | ReadonlySet<string>) => void,
-): () => void {
-  let frame = 0;
-  let viewport: HTMLElement | null = null;
-  const measure = (): void => {
-    frame = 0;
-
-    if (viewport !== null) {
-      onChange(
-        getVisibleTimelineRows(readRowBoxes(viewport), readViewport(viewport)),
-      );
-    }
-  };
-  const schedule = (): void => {
-    frame ||= requestAnimationFrame(measure);
-  };
-  const resizes = new ResizeObserver(schedule);
-  const attach = (): void => {
-    // Most changes are the bars redrawn inside a body already found.
-    if (viewport?.isConnected === true) {
-      return;
-    }
-
-    const found = container.querySelector<HTMLElement>(TIMELINE_VIEWPORT);
-
-    if (found === null) {
-      return;
-    }
-
-    viewport?.removeEventListener("scroll", schedule);
-    resizes.disconnect();
-    viewport = found;
-    viewport.addEventListener("scroll", schedule, { passive: true });
-    resizes.observe(viewport);
-
-    if (viewport.firstElementChild !== null) {
-      resizes.observe(viewport.firstElementChild);
-    }
-
-    schedule();
-  };
-  const mutations = new MutationObserver(attach);
-
-  mutations.observe(container, { childList: true, subtree: true });
-  attach();
-
-  return () => {
-    cancelAnimationFrame(frame);
-    mutations.disconnect();
-    resizes.disconnect();
-    viewport?.removeEventListener("scroll", schedule);
   };
 }

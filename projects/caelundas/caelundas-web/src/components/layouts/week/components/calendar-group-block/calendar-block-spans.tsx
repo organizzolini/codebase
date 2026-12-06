@@ -1,23 +1,19 @@
 import { use } from "react";
 
 import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
+import { useEventOutline } from "../../../../../hooks/events/use-event-outline/use-event-outline";
+import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
+import { useGroupBlock } from "../../../../../hooks/layout/use-group-block/use-group-block";
+import { useNameTint } from "../../../../../hooks/params/use-name-tint/use-name-tint";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { getEventOutline } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-group-list/calendar-group-list.utilities";
-import { getSubGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.utilities";
 import { Chip } from "../../../../controls/chip/chip";
 import { NAME_TINT_PERCENT } from "../../../table/components/table-name-cell/table-name-cell.constants";
-import { getNameTint } from "../../../table/components/table-name-cell/table-name-cell.utilities";
 
 import { CalendarBlockEvent } from "./calendar-block-event";
 import {
   CARD_MINIMUM_MINUTES,
   GROUP_MINIMUM_MINUTES,
 } from "./calendar-group-block.constants";
-import {
-  getSpansOf,
-  getSpanStyle,
-  placeSpans,
-} from "./calendar-group-block.utilities";
 
 import type { CalendarEventGroup } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
@@ -51,6 +47,10 @@ export function CalendarBlockSpans(
     properties;
 
   // 🪝 Hooks
+  const { getEventOutline } = useEventOutline();
+  const { getSubGroups } = useOpenGroups();
+  const { getNameTint } = useNameTint();
+  const { getSpansOf, getSpanStyle, placeSpans } = useGroupBlock();
   const { getGroupChipProperties } = useChip();
   const sort = use(CellGroupOrderingContext);
 

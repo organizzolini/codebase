@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { LAYOUT_LABELS } from "../../../../../hooks/layout/use-layout-params/layout-names.constants";
+import { LAYOUT_LABELS } from "../../../../../hooks/layout/use-layout-parameters/layout-names.constants";
 import { useLayoutStrip } from "../../../../../hooks/query-strip/use-layout-strip/use-layout-strip";
 import { CHIP_CLASS_NAME } from "../../../../controls/chip/chip.constants";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
@@ -20,7 +20,7 @@ import {
   LAYOUT_TREE_CLASS_NAME,
 } from "./layout-strip.constants";
 
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

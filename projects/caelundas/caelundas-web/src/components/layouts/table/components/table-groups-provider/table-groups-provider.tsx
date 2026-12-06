@@ -1,13 +1,11 @@
 import { useMemo, useReducer } from "react";
 
+import { useTableGroupsState } from "../../../../../hooks/skyfield/use-table-groups-state/use-table-groups-state";
+
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
 } from "./table-groups-provider.constants";
-import {
-  getCollapseActions,
-  reduceTableGroups,
-} from "./table-groups-provider.utilities";
 
 import type { ReactNode } from "react";
 
@@ -30,6 +28,7 @@ export function TableGroupsProvider(
   const { children, className } = properties;
 
   // 🪝 Hooks
+  const { getCollapseActions, reduceTableGroups } = useTableGroupsState();
   const [state, dispatch] = useReducer(reduceTableGroups, INITIAL_TABLE_GROUPS);
   const value = useMemo(
     () => ({
@@ -53,7 +52,7 @@ export function TableGroupsProvider(
       provided: true,
       state,
     }),
-    [state],
+    [state, getCollapseActions],
   );
 
   // 🏗 Setup

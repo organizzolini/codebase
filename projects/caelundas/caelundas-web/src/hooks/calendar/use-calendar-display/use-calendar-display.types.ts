@@ -1,7 +1,7 @@
 import type { CalendarSymbols } from "../../../components/events/event-glyphs/calendar-symbols.types";
-import type { TimelineScale } from "../../layout/use-layout-params/layout-names.types";
-import type { UseLayoutParamsResult as UseLayoutParametersResult } from "../../layout/use-layout-params/use-layout-params.types";
-import type { SkyfieldParameters } from "../../params/use-skyfield-params/use-skyfield-params.types";
+import type { TimelineScale } from "../../layout/use-layout-parameters/layout-names.types";
+import type { UseLayoutParametersResult } from "../../layout/use-layout-parameters/use-layout-parameters.types";
+import type { SkyfieldParameters } from "../../params/use-skyfield-parameters/use-skyfield-parameters.types";
 import type { UseSkyfieldSettingsResult } from "../../skyfield/use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings.types";
 
 // 🏷️ Types

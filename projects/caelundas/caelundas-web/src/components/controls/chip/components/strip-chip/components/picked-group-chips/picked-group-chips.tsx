@@ -7,7 +7,7 @@ import { TableGroupsContext } from "../../../../../../layouts/table/components/t
 import { GROUP_PLACEHOLDER } from "../../../../../../querying/query-bar/components/group-strip/group-strip.constants";
 import { StripChip } from "../../strip-chip";
 
-import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -1,11 +1,11 @@
 import { use, useEffect, useReducer } from "react";
 
-import { describeMetricGroups } from "../../../../../components/layouts/metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
 } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
-import { reduceTableGroups } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.utilities";
+import { useMetricTree } from "../../../../params/use-metric-tree/use-metric-tree";
+import { useTableGroupsState } from "../../../../skyfield/use-table-groups-state/use-table-groups-state";
 import { NONE_OPEN } from "../../use-metric-layout.constants";
 
 import type {
@@ -25,6 +25,8 @@ export function useMetricExpansion(
   rootsUntilTouched: boolean,
 ): UseMetricExpansionResult {
   // 🪝 Hooks
+  const { describeMetricGroups } = useMetricTree();
+  const { reduceTableGroups } = useTableGroupsState();
   const shared = use(TableGroupsContext);
   const [own, dispatchOwn] = useReducer(
     reduceTableGroups,

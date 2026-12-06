@@ -1,9 +1,9 @@
-import { formatDerivedKey } from "../event-group-labels/event-group-labels.utilities";
+import { KEY_FORMATS_BY_FIELD } from "../event-group-labels/event-group-labels.constants";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
 } from "../event-group-model/event-group-fields.constants";
-import { compareNatural } from "../event-group-order/event-group-order.utilities";
+import { NATURAL_COLLATOR } from "../event-group-order/event-group-order.constants";
 
 import { NO_GROUP_RANK, PATH_SEPARATOR } from "./event-group-tree.constants";
 
@@ -48,7 +48,7 @@ export function buildEventGroups(
         // Ordered here rather than where the groups are made, which would
         // put the comparison one frame deeper.
         const split = splitParent(parent, level, context).toSorted(
-          (left, right) => compareNatural(left.rank, right.rank),
+          compareRanked,
         );
 
         promoteGroups(split, parent, next);
@@ -99,6 +99,32 @@ function collectGroups(
   return lacking.length === 0
     ? [...buckets.values()]
     : [...buckets.values(), { events: lacking, groupKey: null }];
+}
+
+/**
+ * Orders text alphanumerically a name at a time along a path, so parents precede children.
+ */
+function compareRanked(
+  { rank: left }: RankedGroupNode,
+  { rank: right }: RankedGroupNode,
+): number {
+  const rightNames = right.split(PATH_SEPARATOR);
+
+  for (const [index, name] of left.split(PATH_SEPARATOR).entries()) {
+    const other = rightNames[index];
+
+    if (other === undefined) {
+      return 1;
+    }
+
+    const result = NATURAL_COLLATOR.compare(name, other);
+
+    if (result !== 0) {
+      return result;
+    }
+  }
+
+  return left.split(PATH_SEPARATOR).length === rightNames.length ? 0 : -1;
 }
 
 /**
@@ -159,6 +185,15 @@ function describeLevel(
     scoped: current.field === ALL_TAGS_FIELD && current.depth !== undefined,
     skip: skipLevel(parent, current),
   };
+}
+
+/**
+ * Writes a derived group key as a heading reads it; other keys as they are.
+ */
+function formatDerivedKey(field: string, key: string): string {
+  const format = KEY_FORMATS_BY_FIELD.get(field);
+
+  return format === undefined ? key : format(key);
 }
 
 /**

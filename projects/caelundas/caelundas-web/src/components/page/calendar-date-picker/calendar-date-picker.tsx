@@ -6,7 +6,7 @@ import {
 
 import { DatePickerPanel } from "./components/date-picker-panel/date-picker-panel";
 
-import type { LayoutName } from "../../../hooks/layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { DateRangeValue } from "./calendar-date-picker.types";
 import type { ReactNode } from "react";
 

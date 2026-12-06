@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { getRangeDates } from "../../../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
-import { findMetrics } from "../../../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import {
   toEventFilterInput,
   withDateRule,
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import { toEventGroupingInput } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-input.utilities";
+import { useCalendarDays } from "../../../../calendar/use-calendar-days/use-calendar-days";
+import { useEventsApi } from "../../../../tags/use-events-api/use-events-api";
 
 import {
   CACHED_METRIC_READS,
@@ -32,6 +32,8 @@ export function useMetrics(
   options: Readonly<UseMetricsOptions>,
 ): UseMetricsResult {
   // 🪝 Hooks
+  const { getRangeDates } = useCalendarDays();
+  const { findMetrics } = useEventsApi();
   const [attempt, setAttempt] = useState(0);
   const [data, setData] = useState<MetricsData | undefined>();
   const [settled, setSettled] = useState<SettledMetrics>(NOTHING_SETTLED);

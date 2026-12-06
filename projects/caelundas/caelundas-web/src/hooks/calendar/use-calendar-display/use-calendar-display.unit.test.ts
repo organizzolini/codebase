@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCalendarDisplay } from "./use-calendar-display";
 
-import type { LayoutParameters } from "../../layout/use-layout-params/use-layout-params.types";
+import type { LayoutParameters } from "../../layout/use-layout-parameters/use-layout-parameters.types";
 
 /**
  * The link the router reads, and the navigation the hooks make.

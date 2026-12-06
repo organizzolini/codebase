@@ -1,10 +1,6 @@
 import { ChartTooltipContent } from "@codebase/presentation";
 
-import {
-  findChartSegment,
-  isMonochrome,
-  limitTooltipRows,
-} from "../../charts.utilities";
+import { useCharts } from "../../../../../hooks/params/use-charts/use-charts";
 import { ChartTooltipHeading } from "../chart-tooltip-heading/chart-tooltip-heading";
 import { ChartTooltipRow } from "../chart-tooltip-row/chart-tooltip-row";
 
@@ -33,6 +29,7 @@ export function ChartBarTooltip(
   const { bars, tooltip } = properties;
 
   // 🪝 Hooks
+  const { findChartSegment, isMonochrome, limitTooltipRows } = useCharts();
 
   // 🏗 Setup
   const bar = bars.find((candidate) => candidate.id === tooltip.label);

@@ -1,42 +1,12 @@
-import { findMetricCatalog } from "../../../../calendar/events-calendar/components/events-api/events-api.utilities";
 import { DEFAULT_METRICS } from "../../metrics.constants";
-
-import {
-  CATALOG_CACHE,
-  CATALOG_KEY,
-} from "./metric-catalog-provider.constants";
 
 import type {
   MetricCatalogQuery,
   MetricFieldsFragment,
 } from "../../../../../graphql/generated/operations";
-import type { UseMetricCatalogResult } from "../../../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
 import type { MetricCatalog } from "../../metrics.types";
-import type { SettledCatalog } from "./metric-catalog-provider.types";
 
-// 🔏 Private Functions
-
-/**
- * Asks the API for the catalog once and keeps the answer; a failed read is forgotten, so the next asks again.
- */
-export async function askMetricCatalog(): Promise<
-  MetricCatalogQuery["metricCatalog"]
-> {
-  const kept = CATALOG_CACHE.get(CATALOG_KEY);
-
-  if (kept !== undefined) {
-    return kept;
-  }
-
-  const read = findMetricCatalog();
-
-  CATALOG_CACHE.set(CATALOG_KEY, read);
-  read.catch(() => {
-    forgetMetricCatalog();
-  });
-
-  return read;
-}
+// 🌎 Public Functions
 
 /**
  * Indexes the API's metrics by slug, in the order it gave them, with each layout's default metrics the catalog has.
@@ -61,31 +31,4 @@ export function buildMetricCatalog(
   };
 }
 
-/**
- * Forgets the catalog kept, so the next read asks the API again.
- */
-export function forgetMetricCatalog(): void {
-  CATALOG_CACHE.delete(CATALOG_KEY);
-}
-
-// 🌎 Public Functions
-
-/**
- * Reads the catalog, asking the API only the first time.
- */
-export async function readMetricCatalog(): Promise<MetricCatalog> {
-  return buildMetricCatalog(await askMetricCatalog());
-}
-
-/**
- * How a read stands: ready with the catalog, an error without it but with a cause, else loading.
- */
-export function toCatalogStatus(
-  settled: Readonly<SettledCatalog>,
-): UseMetricCatalogResult["status"] {
-  if (settled.catalog !== undefined) {
-    return "ready";
-  }
-
-  return settled.error === undefined ? "loading" : "error";
-}
+// 🔏 Private Functions

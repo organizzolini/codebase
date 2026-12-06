@@ -1,4 +1,4 @@
-import type { LayoutName } from "../../../../layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";
 
 // 🔐 Private Constants
 

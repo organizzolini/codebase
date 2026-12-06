@@ -1,4 +1,4 @@
-import type { TimelineScale } from "../../../hooks/layout/use-layout-params/layout-names.types";
+import type { TimelineScale } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
 

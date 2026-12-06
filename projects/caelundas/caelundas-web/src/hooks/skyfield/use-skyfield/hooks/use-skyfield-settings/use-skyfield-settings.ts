@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 
-import { useSkyfieldParams as useSkyfieldParameters } from "../../../../params/use-skyfield-params/use-skyfield-params";
+import { useSkyfieldParameters } from "../../../../params/use-skyfield-parameters/use-skyfield-parameters";
 import { CONSTELLATIONS } from "../../skyfield.constants";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 

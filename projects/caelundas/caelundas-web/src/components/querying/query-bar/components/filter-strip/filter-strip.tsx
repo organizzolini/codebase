@@ -10,8 +10,8 @@ import {
 
 import { useEventFilterFields } from "../../../../../hooks/filter-strip/use-event-filter-fields/use-event-filter-fields";
 import { useFilterStrip } from "../../../../../hooks/filter-strip/use-filter-strip/use-filter-strip";
-import { useFiltering } from "../../../../../hooks/params/use-query-params/hooks/use-filtering/use-filtering";
-import { useSelecting } from "../../../../../hooks/params/use-query-params/hooks/use-selecting/use-selecting";
+import { useFiltering } from "../../../../../hooks/params/use-query-parameters/hooks/use-filtering/use-filtering";
+import { useSelecting } from "../../../../../hooks/params/use-query-parameters/hooks/use-selecting/use-selecting";
 import { useSelectStripScope } from "../../../../../hooks/query-strip/use-select-strip-scope/use-select-strip-scope";
 import { FilterChipRow } from "../../../../controls/chip/components/filter-field-chip/filter-chip-row";
 import { FilterFieldChip } from "../../../../controls/chip/components/filter-field-chip/filter-field-chip";
@@ -24,7 +24,7 @@ import { QueryStripBase } from "../query-strip-base/query-strip-base";
 import { EDITORS, TABLET_QUERY, TITLE } from "./filter-strip.constants";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ResolvedView } from "../view-strip/components/views/views.types";
 import type {

@@ -2,7 +2,6 @@ import { DAY_MILLISECONDS } from "../../../components/calendar/events-calendar/c
 import {
   addCalendarDays,
   getLayoutDays,
-  isWholeMonth,
   parseCalendarDate,
 } from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 import {
@@ -12,8 +11,9 @@ import {
   MODE_RANKS,
   MONTH_LABELS,
 } from "../../../components/page/calendar-date-picker/calendar-date-picker.constants";
-import { TIMELINE_SCALES } from "../../layout/use-layout-params/layout-names.constants";
-import { isMetricLayout } from "../../layout/use-layout-params/layout-names.utilities";
+import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
+import { TIMELINE_SCALES } from "../../layout/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
 
 import type {
   DatePickerMode,
@@ -25,7 +25,7 @@ import type {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../layout/use-layout-params/layout-names.types";
+} from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseCalendarDatePickerResult } from "./use-calendar-date-picker.types";
 
 // 🧩 Hook
@@ -35,10 +35,30 @@ import type { UseCalendarDatePickerResult } from "./use-calendar-date-picker.typ
  */
 export function useCalendarDatePicker(): UseCalendarDatePickerResult {
   // 🪝 Hooks
+  const { isWholeMonth } = useCalendarDays();
 
   // 🏗 Setup
 
   // 💪 Handlers
+
+  /**
+   * The link's window for a range: the first day and last of a range layout, the timeline's fitting scale, or the first day.
+   */
+  function toDateSearch(layout: LayoutName, range: DateRangeValue): DateSearch {
+    if (layout === "table" || isMetricLayout(layout)) {
+      // A whole month is the range's default, so its link names no end.
+      return {
+        "layout.date": range.from,
+        "layout.end": isWholeMonth(range.from, range.to) ? undefined : range.to,
+      };
+    }
+
+    if (layout === "timeline") {
+      return { "layout.date": range.from, "layout.scale": fitScale(range) };
+    }
+
+    return { "layout.date": range.from };
+  }
 
   // ♻️ Lifecycle
 
@@ -338,25 +358,6 @@ function shiftGridCursor(
  */
 function shiftMonthCursor(cursor: string, direction: -1 | 1): string {
   return getPeriod("month", cursor, direction).from;
-}
-
-/**
- * The link's window for a range: the first day and last of a range layout, the timeline's fitting scale, or the first day.
- */
-function toDateSearch(layout: LayoutName, range: DateRangeValue): DateSearch {
-  if (layout === "table" || isMetricLayout(layout)) {
-    // A whole month is the range's default, so its link names no end.
-    return {
-      "layout.date": range.from,
-      "layout.end": isWholeMonth(range.from, range.to) ? undefined : range.to,
-    };
-  }
-
-  if (layout === "timeline") {
-    return { "layout.date": range.from, "layout.scale": fitScale(range) };
-  }
-
-  return { "layout.date": range.from };
 }
 
 /**

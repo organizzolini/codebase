@@ -1,7 +1,7 @@
 import { TableRow } from "@codebase/presentation";
 
 import { useTableColumnHeads } from "../../../../../hooks/layout/use-table-column-heads/use-table-column-heads";
-import { isPositionColumn } from "../../table.utilities";
+import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
 import { TableHeaderCell } from "../table-header-cell/table-header-cell";
 
 import type { GroupSort } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
@@ -38,6 +38,7 @@ export function TableColumnHeads(
   } = properties;
 
   // 🪝 Hooks
+  const { isPositionColumn } = useTable();
   const { createHeaderActions, getSortDirection } = useTableColumnHeads();
 
   // 🏗 Setup

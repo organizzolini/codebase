@@ -35,7 +35,7 @@ function listRowTitles(): {
   ]);
 
   const rows = toTimelineRows([record(0), record(1)], [{ field: "year" }], {
-    fields: [],
+    facets: [],
   });
   const titles: string[] = [];
 
@@ -97,7 +97,6 @@ describe(useTimeline, () => {
     expect(result.current).toStrictEqual({
       toCountColumns: expect.any(Function),
       toTimelineRows: expect.any(Function),
-      watchVisibleRows: expect.any(Function),
     });
   });
 
@@ -110,7 +109,7 @@ describe(useTimeline, () => {
 
     it("lists every event on one row when ungrouped", () => {
       const rows = toTimelineRows([record(0)], [], {
-        fields: [],
+        facets: [],
       });
 
       expect(rows.resources).toHaveLength(1);

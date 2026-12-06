@@ -1,14 +1,11 @@
 import { createElement, useCallback } from "react";
 
 import { CalendarDayLink } from "../../../components/calendar/events-calendar/components/calendar-day-link/calendar-day-link";
-import { formatCalendarDate } from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
-import {
-  describeEvent,
-  formatDayHeading,
-} from "../../../components/calendar/events-calendar/components/calendar-format/calendar-format.utilities";
 import { CalendarOverflowList } from "../../../components/events/calendar-overflow-list/calendar-overflow-list";
 import { CalendarAllDay } from "../../../components/layouts/week/components/calendar-all-day/calendar-all-day";
 import { WeekEvent } from "../../../components/layouts/week/components/week-event/week-event";
+import { useCalendarDays } from "../use-calendar-days/use-calendar-days";
+import { useCalendarFormat } from "../use-calendar-format/use-calendar-format";
 
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
@@ -40,6 +37,8 @@ export function useCalendarGridRenderers(
   } = properties;
 
   // 🪝 Hooks
+  const { formatCalendarDate } = useCalendarDays();
+  const { describeEvent, formatDayHeading } = useCalendarFormat();
   // A chip's label holds only title and time; its tags are spelled out inside.
   const renderEvent = useCallback(
     (eventProperties: EventCalendarRenderEventProps<CalendarEventRecord>) => {

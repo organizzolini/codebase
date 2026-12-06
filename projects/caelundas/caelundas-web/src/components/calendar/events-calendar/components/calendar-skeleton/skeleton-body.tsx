@@ -6,7 +6,7 @@ import { SkeletonTimeline } from "./components/skeleton-timeline/skeleton-timeli
 import { SkeletonBars } from "./skeleton-bars";
 import { SkeletonCards } from "./skeleton-cards";
 
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

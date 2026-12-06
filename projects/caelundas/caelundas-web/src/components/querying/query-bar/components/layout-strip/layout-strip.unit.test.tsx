@@ -11,15 +11,12 @@ const display = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../../../hooks/calendar/use-calendar-display/use-calendar-display"),
+  import("../../../../../hooks/layout/use-layout-parameters/use-layout-parameters"),
   () => ({
-    useCalendarDisplay: () =>
+    useLayoutParameters: () =>
       ({
-        change: vi.fn<() => void>(),
-        constellations: [],
-        handlers: display.handlers,
-        sky: {},
-        state: { scale: "month" },
+        ...display.handlers,
+        params: { "layout.scale": "month" },
       }) as never,
   }),
 );

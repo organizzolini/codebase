@@ -1,4 +1,4 @@
-import { formatCalendarDate } from "../../../../../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../../../../use-calendar-days/use-calendar-days";
 import {
   CLUSTER_ID_PREFIX,
   CLUSTER_MINIMUM_MILLISECONDS,
@@ -21,10 +21,93 @@ import type { UseClusterEventsResult } from "./use-cluster-events.types";
  */
 export function useClusterEvents(): UseClusterEventsResult {
   // 🪝 Hooks
+  const { formatCalendarDate } = useCalendarDays();
 
   // 🏗 Setup
 
   // 💪 Handlers
+
+  /**
+   * Merges one group's events that start close together in a day into a counted stand-in; long events stay.
+   */
+  function clusterEvents(
+    events: readonly CalendarEventRecord[],
+    options: ClusterOptions,
+  ): ClusteredEvents {
+    if (!options.enabled) {
+      return { events: [...events], groups: new Map(), members: new Map() };
+    }
+
+    // Named here, a frame above the runs, which keeps every stack beneath shallow.
+    const groupsOf = new Map<CalendarEventRecord, CalendarGroupReference>();
+
+    for (const event of events) {
+      groupsOf.set(event, options.groupOf(event));
+    }
+
+    const { kept, runs } = collectRuns(events, { groupsOf, options });
+    const { groups, members, merged } = mergeRuns(runs, options);
+
+    return {
+      events: [...kept, ...merged].toSorted(
+        (left, right) => left.start.getTime() - right.start.getTime(),
+      ),
+      groups,
+      members,
+    };
+  }
+
+  /**
+   * Sorts the events into the runs of one group and day, apart from those that stay as they are.
+   */
+  function collectRuns(
+    events: readonly CalendarEventRecord[],
+    context: Readonly<{
+      groupsOf: ReadonlyMap<CalendarEventRecord, CalendarGroupReference>;
+      options: ClusterOptions;
+    }>,
+  ): {
+    kept: CalendarEventRecord[];
+    runs: Map<
+      string,
+      { events: CalendarEventRecord[]; group: CalendarGroupReference }
+    >;
+  } {
+    const { groupsOf, options } = context;
+    const kept: CalendarEventRecord[] = [];
+    const runs = new Map<
+      string,
+      { events: CalendarEventRecord[]; group: CalendarGroupReference }
+    >();
+
+    // Ordered once here, so every run is already in order of start. Loops
+    // rather than mapping callbacks keep the call stacks shallow.
+    for (const event of events.toSorted(
+      (left, right) => left.start.getTime() - right.start.getTime(),
+    )) {
+      // An event with a date that is no time is left as it is, never thrown at.
+      const isTime =
+        Number.isFinite(event.start.getTime()) &&
+        Number.isFinite(event.end.getTime());
+      // Read here rather than by a helper, which would add a frame to every stack beneath.
+      const startDay = isTime
+        ? formatCalendarDate(event.start, options.timeZone)
+        : "";
+      const endDay = isTime
+        ? formatCalendarDate(
+            new Date(Math.max(event.start.getTime(), event.end.getTime() - 1)),
+            options.timeZone,
+          )
+        : "";
+
+      placeEvent({ kept, runs }, event, {
+        day: getRunDay(startDay, endDay, options),
+        group: groupsOf.get(event) ?? NO_GROUP,
+      });
+    }
+
+    return { kept, runs };
+  }
 
   // ♻️ Lifecycle
 
@@ -33,88 +116,6 @@ export function useClusterEvents(): UseClusterEventsResult {
 }
 
 // 🔏 Private Functions
-
-/**
- * Merges one group's events that start close together in a day into a counted stand-in; long events stay.
- */
-function clusterEvents(
-  events: readonly CalendarEventRecord[],
-  options: ClusterOptions,
-): ClusteredEvents {
-  if (!options.enabled) {
-    return { events: [...events], groups: new Map(), members: new Map() };
-  }
-
-  // Named here, a frame above the runs, which keeps every stack beneath shallow.
-  const groupsOf = new Map<CalendarEventRecord, CalendarGroupReference>();
-
-  for (const event of events) {
-    groupsOf.set(event, options.groupOf(event));
-  }
-
-  const { kept, runs } = collectRuns(events, { groupsOf, options });
-  const { groups, members, merged } = mergeRuns(runs, options);
-
-  return {
-    events: [...kept, ...merged].toSorted(
-      (left, right) => left.start.getTime() - right.start.getTime(),
-    ),
-    groups,
-    members,
-  };
-}
-
-/**
- * Sorts the events into the runs of one group and day, apart from those that stay as they are.
- */
-function collectRuns(
-  events: readonly CalendarEventRecord[],
-  context: Readonly<{
-    groupsOf: ReadonlyMap<CalendarEventRecord, CalendarGroupReference>;
-    options: ClusterOptions;
-  }>,
-): {
-  kept: CalendarEventRecord[];
-  runs: Map<
-    string,
-    { events: CalendarEventRecord[]; group: CalendarGroupReference }
-  >;
-} {
-  const { groupsOf, options } = context;
-  const kept: CalendarEventRecord[] = [];
-  const runs = new Map<
-    string,
-    { events: CalendarEventRecord[]; group: CalendarGroupReference }
-  >();
-
-  // Ordered once here, so every run is already in order of start. Loops
-  // rather than mapping callbacks keep the call stacks shallow.
-  for (const event of events.toSorted(
-    (left, right) => left.start.getTime() - right.start.getTime(),
-  )) {
-    // An event with a date that is no time is left as it is, never thrown at.
-    const isTime =
-      Number.isFinite(event.start.getTime()) &&
-      Number.isFinite(event.end.getTime());
-    // Read here rather than by a helper, which would add a frame to every stack beneath.
-    const startDay = isTime
-      ? formatCalendarDate(event.start, options.timeZone)
-      : "";
-    const endDay = isTime
-      ? formatCalendarDate(
-          new Date(Math.max(event.start.getTime(), event.end.getTime() - 1)),
-          options.timeZone,
-        )
-      : "";
-
-    placeEvent({ kept, runs }, event, {
-      day: getRunDay(startDay, endDay, options),
-      group: groupsOf.get(event) ?? NO_GROUP,
-    });
-  }
-
-  return { kept, runs };
-}
 
 /**
  * Stands one cluster in for its events: one block from the earliest start to the latest end, named for their group and count.

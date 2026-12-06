@@ -1,9 +1,6 @@
 import { createElement, useCallback } from "react";
 
-import {
-  parseMetrics,
-  resolveMetrics,
-} from "../../../components/layouts/metrics/metrics.utilities";
+import { parseMetrics } from "../../../components/layouts/metrics/metrics.utilities";
 import {
   METRIC_SORT_PREFIX,
   SORT_MENU,
@@ -12,11 +9,11 @@ import {
   TAG_SORT_PREFIX,
 } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
-import { useChipMenu } from "../../controls/use-chip-menu/use-chip-menu";
-import { useGroupStripItems } from "../../group-strip/use-group-strip-items/use-group-strip-items";
 import { useGroupStrip } from "../../group-strip/use-group-strip/use-group-strip";
-import { isMetricLayout } from "../../layout/use-layout-params/layout-names.utilities";
+import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
 import { useSelectStripScope } from "../use-select-strip-scope/use-select-strip-scope";
+
+import { useSortParts } from "./hooks/use-sort-parts/use-sort-parts";
 
 import type { StripChipProperties } from "../../../components/controls/chip/components/strip-chip/strip-chip";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -34,9 +31,8 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export function useSortStrip(): UseSortStripResult {
   // 🪝 Hooks
-  const { moveListItem } = useChipMenu();
+  const { isOfferedRow, moveListItem, resolveMetrics } = useSortParts();
   const { createGroupItems } = useGroupStrip();
-  const { isOfferedRow } = useGroupStripItems();
   const { getSelectedColumnIds, restrictGroupFields, restrictSortKeys } =
     useSelectStripScope();
 

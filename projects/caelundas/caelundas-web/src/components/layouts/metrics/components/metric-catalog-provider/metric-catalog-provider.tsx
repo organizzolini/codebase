@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { useCatalogStatus } from "../../../../../hooks/params/use-catalog-status/use-catalog-status";
+
 import {
   EMPTY_CATALOG,
   MetricCatalogContext,
 } from "./metric-catalog-provider.constants";
-import {
-  forgetMetricCatalog,
-  readMetricCatalog,
-  toCatalogStatus,
-} from "./metric-catalog-provider.utilities";
 
 import type { SettledCatalog } from "./metric-catalog-provider.types";
 import type { ReactNode } from "react";
@@ -34,6 +31,8 @@ export function MetricCatalogProvider(
   const { children, className } = properties;
 
   // 🪝 Hooks
+  const { forgetMetricCatalog, readMetricCatalog, toCatalogStatus } =
+    useCatalogStatus();
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<SettledCatalog>({
     catalog: undefined,
@@ -54,7 +53,7 @@ export function MetricCatalogProvider(
       },
       status,
     }),
-    [catalog, error, status],
+    [catalog, error, status, forgetMetricCatalog],
   );
 
   // 💪 Handlers
@@ -82,7 +81,7 @@ export function MetricCatalogProvider(
     return () => {
       isCurrent = false;
     };
-  }, [attempt]);
+  }, [attempt, readMetricCatalog]);
 
   // 🏁 Early Returns
 

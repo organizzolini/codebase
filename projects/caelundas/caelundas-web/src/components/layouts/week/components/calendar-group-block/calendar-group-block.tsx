@@ -1,9 +1,9 @@
 import { use } from "react";
 
+import { useCalendarGroups } from "../../../../../hooks/calendar/use-calendar-groups/use-calendar-groups";
 import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
+import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
-import { getSubGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.utilities";
 import { Chip } from "../../../../controls/chip/chip";
 
 import { CalendarBlockSpans } from "./calendar-block-spans";
@@ -43,6 +43,8 @@ export function CalendarGroupBlock(
     properties;
 
   // 🪝 Hooks
+  const { groupCalendarEvents } = useCalendarGroups();
+  const { getSubGroups } = useOpenGroups();
   const { getGroupChipProperties } = useChip();
   const sort = use(CellGroupOrderingContext);
   // Read here, not inside a memo callback, which would add a frame to every stack beneath.

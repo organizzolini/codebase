@@ -3,10 +3,8 @@ import type {
   GroupOrder,
 } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TimelineRows } from "../../../components/layouts/timeline/timeline.types";
-import type {
-  EventGroupField,
-  EventGrouping,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type { GanttColumn } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -16,9 +14,9 @@ import type { GanttColumn } from "@codebase/presentation";
  */
 export interface TimelineRowsOptions {
   /**
-   * The grouping's fields.
+   * The facets the grouping's fields are made from.
    */
-  fields: readonly EventGroupField[];
+  facets: readonly FacetFieldsFragment[];
   /**
    * The order the API gave the groups; as built when absent.
    */
@@ -45,11 +43,4 @@ export interface UseTimelineResult {
     grouping: EventGrouping,
     options: Readonly<TimelineRowsOptions>,
   ) => TimelineRows;
-  /**
-   * Reports visible rows until the returned cleanup runs.
-   */
-  watchVisibleRows: (
-    container: HTMLElement,
-    onChange: (visible: null | ReadonlySet<string>) => void,
-  ) => () => void;
 }

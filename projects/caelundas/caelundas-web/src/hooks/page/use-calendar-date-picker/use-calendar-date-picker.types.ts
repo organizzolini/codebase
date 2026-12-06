@@ -8,7 +8,7 @@ import type {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../layout/use-layout-params/layout-names.types";
+} from "../../layout/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
 

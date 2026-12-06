@@ -9,8 +9,8 @@ import {
 } from "@codebase/presentation";
 
 import { useMetricCatalog } from "../../../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useSelecting } from "../../../../../hooks/params/use-query-params/hooks/use-selecting/use-selecting";
-import { useSorting } from "../../../../../hooks/params/use-query-params/hooks/use-sorting/use-sorting";
+import { useSelecting } from "../../../../../hooks/params/use-query-parameters/hooks/use-selecting/use-selecting";
+import { useSorting } from "../../../../../hooks/params/use-query-parameters/hooks/use-sorting/use-sorting";
 import { useQueryStripFacet } from "../../../../../hooks/query-strip/use-query-strip-facet/use-query-strip-facet";
 import { useSortLabels } from "../../../../../hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels";
 import { useSortStrip } from "../../../../../hooks/query-strip/use-sort-strip/use-sort-strip";
@@ -28,7 +28,7 @@ import {
 } from "./sort-strip.constants";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
 

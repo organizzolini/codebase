@@ -3,16 +3,10 @@ import { useMemo } from "react";
 
 import { TableCell, TableRow } from "@codebase/presentation";
 
+import { useTableGroupRow } from "../../../../../hooks/skyfield/use-table-group-row/use-table-group-row";
+import { useTableGroups } from "../../../../../hooks/skyfield/use-table-groups/use-table-groups";
 import { TagLead } from "../../../../tags/tag-lead/tag-lead";
-import { getGroupCounts } from "../../table-groups.utilities";
 import { PILL_CLASS_NAME } from "../../table.constants";
-
-import {
-  getGroupHeight,
-  getGroupIndent,
-  getGroupTint,
-  getGroupTop,
-} from "./table-group-row.utilities";
 
 import type { TableColumn, TableRowModel } from "../../table.types";
 import type { ReactNode } from "react";
@@ -52,9 +46,12 @@ export function TableGroupRow(
   } = properties;
 
   // 🪝 Hooks
+  const { getGroupCounts } = useTableGroups();
+  const { getGroupHeight, getGroupIndent, getGroupTint, getGroupTop } =
+    useTableGroupRow();
   const counts = useMemo(
     () => getGroupCounts(row.node, columns, timeZone),
-    [columns, row.node, timeZone],
+    [columns, row.node, timeZone, getGroupCounts],
   );
 
   // 🏗 Setup

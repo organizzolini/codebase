@@ -16,7 +16,7 @@ import { StripChip } from "../../strip-chip";
 
 import { FIRST_CHIP_KEY } from "./group-run-chips.constants";
 
-import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type {
   EventGroupField,
   EventGroupLevel,

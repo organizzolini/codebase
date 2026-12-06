@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -6,13 +7,13 @@ import {
 } from "../../../../../../testing/calendar/calendar-api";
 import { CATALOG } from "../../../../../../testing/metrics/metric-catalog";
 import { METRIC_CATALOG_FIXTURE } from "../../../../../../testing/metrics/metric-catalog-fixture";
+import { useCatalogStatus } from "../../../../../hooks/params/use-catalog-status/use-catalog-status";
 
-import {
-  buildMetricCatalog,
-  forgetMetricCatalog,
-  readMetricCatalog,
-  toCatalogStatus,
-} from "./metric-catalog-provider.utilities";
+import { buildMetricCatalog } from "./metric-catalog-provider.utilities";
+
+const { forgetMetricCatalog, readMetricCatalog, toCatalogStatus } = renderHook(
+  () => useCatalogStatus(),
+).result.current;
 
 describe("metric-catalog-provider utilities", () => {
   describe(buildMetricCatalog, () => {

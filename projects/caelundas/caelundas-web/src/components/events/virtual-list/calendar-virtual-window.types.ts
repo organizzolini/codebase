@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /**
  * The rows to render: `start` is included and `end` is not.
  */

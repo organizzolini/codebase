@@ -11,7 +11,7 @@ import {
   TAG_PARENT,
 } from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
-import { isMetricLayout } from "../../layout/use-layout-params/layout-names.utilities";
+import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
 import { NONE_OPEN } from "../../layout/use-metric-layout/use-metric-layout.constants";
 import { useEventGroupTags } from "../use-event-group-tags/use-event-group-tags";
 import { useGroupStripItems } from "../use-group-strip-items/use-group-strip-items";
@@ -24,7 +24,7 @@ import type {
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TagItemsMenu } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
 import type { FacetValueFieldsFragment } from "../../../graphql/generated/operations";
-import type { LayoutName } from "../../layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseGroupStripResult } from "./use-group-strip.types";
 import type { CascaderNode } from "@codebase/presentation";
 

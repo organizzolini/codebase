@@ -6,8 +6,6 @@ import {
   EventGroupsDocument,
   EventPageDocument,
   FacetsDocument,
-  MetricCatalogDocument,
-  MetricsDocument,
   ViewsDocument,
 } from "../../../../../graphql/generated/operations";
 import { withDateRule } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
@@ -26,11 +24,8 @@ import type {
   EventPageQuery,
   FacetFieldsFragment,
   FacetsQuery,
-  MetricCatalogQuery,
-  MetricsInput,
   ViewsQuery,
 } from "../../../../../graphql/generated/operations";
-import type { MetricsData } from "../../../../layouts/metrics/metrics.types";
 import type {
   CalendarEventRecord,
   EventsDataset,
@@ -124,26 +119,6 @@ export async function findFacets(
   });
 
   return facets;
-}
-
-/**
- * Reads the catalog of metrics the API measures: what each is called, shows, measures and how it adds up.
- */
-export async function findMetricCatalog(): Promise<
-  MetricCatalogQuery["metricCatalog"]
-> {
-  const { metricCatalog } = await queryApi(MetricCatalogDocument, {});
-
-  return metricCatalog;
-}
-
-/**
- * Reads a period's event metrics, for the whole set and each group, with the previous period's when asked.
- */
-export async function findMetrics(input: MetricsInput): Promise<MetricsData> {
-  const { metrics } = await queryApi(MetricsDocument, { input });
-
-  return metrics;
 }
 
 /**

@@ -1,10 +1,6 @@
 import { useChip } from "../../../../../../../hooks/controls/use-chip/use-chip";
+import { useOpenGroups } from "../../../../../../../hooks/events/use-open-groups/use-open-groups";
 import { Chip } from "../../../../../../controls/chip/chip";
-
-import {
-  getCardClassName,
-  getCardStyle,
-} from "./calendar-open-groups.utilities";
 
 import type { CalendarEventGroup } from "../../calendar-groups.types";
 import type { ReactNode } from "react";
@@ -36,6 +32,7 @@ export function CalendarGroupCard(
   const { children, group, isOpen, nested, onToggle } = properties;
 
   // 🪝 Hooks
+  const { getCardClassName, getCardStyle } = useOpenGroups();
   const { getGroupChipProperties } = useChip();
 
   // 🏗 Setup

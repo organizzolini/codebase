@@ -13,7 +13,7 @@ import type {
   GroupNodeOption,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupRun } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
-import type { LayoutName } from "../../layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseGroupStripRunsResult } from "./use-group-strip-runs.types";
 import type { ReactNode } from "react";
 

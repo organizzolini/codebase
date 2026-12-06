@@ -1,15 +1,10 @@
 import { TableCell, TableRow } from "@codebase/presentation";
 
+import { useEventIndent } from "../../../../../hooks/skyfield/use-event-indent/use-event-indent";
+import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
 import { PILL_CLASS_NAME } from "../../table.constants";
-import {
-  getCellText,
-  isPositionColumn,
-  isTimeColumn,
-} from "../../table.utilities";
 import { TableNameCell } from "../table-name-cell/table-name-cell";
 import { TableTagCell } from "../table-tag-cell/table-tag-cell";
-
-import { getEventIndent } from "./table-event-row.utilities";
 
 import type { TableColumn, TableRowModel } from "../../table.types";
 import type { ReactNode } from "react";
@@ -35,6 +30,8 @@ export function TableEventRow(
   const { className, columns, row, timeZone } = properties;
 
   // 🪝 Hooks
+  const { getCellText, isPositionColumn, isTimeColumn } = useTable();
+  const { getEventIndent } = useEventIndent();
 
   // 🏗 Setup
 

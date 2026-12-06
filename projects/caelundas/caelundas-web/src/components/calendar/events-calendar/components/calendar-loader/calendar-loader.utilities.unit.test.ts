@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -5,8 +6,8 @@ import {
   serveCalendarApi,
 } from "../../../../../../testing/calendar/calendar-api";
 import { createBusyEvents } from "../../../../../../testing/calendar/calendar-fixture";
+import { useCalendarColors } from "../../../../../hooks/calendar/use-calendar-colors/use-calendar-colors";
 import { EMPTY_EVENT_FILTER } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { getEventColor } from "../calendar-colors/calendar-colors.utilities";
 import {
   getLayoutDays,
   parseCalendarDate,
@@ -17,6 +18,8 @@ import { CONSTANTS_CACHE, FACETS_CACHE } from "./calendar-loader.constants";
 import { loadCalendar } from "./calendar-loader.utilities";
 
 import type { FixtureEvent } from "../../../../../../testing/calendar/calendar-fixture";
+
+const { getEventColor } = renderHook(() => useCalendarColors()).result.current;
 
 // The view the API resolved against the fixture's tags, as it answers:
 // the events that stand still.

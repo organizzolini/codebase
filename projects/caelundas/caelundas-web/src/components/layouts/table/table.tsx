@@ -7,20 +7,16 @@ import {
 
 import { Table as TableRoot } from "@codebase/presentation";
 
-import { useTableRows } from "../../../hooks/params/use-query-params/hooks/use-grouping/hooks/use-table-rows/use-table-rows";
+import { useTableRows } from "../../../hooks/params/use-query-parameters/hooks/use-grouping/hooks/use-table-rows/use-table-rows";
+import { useTableGroupRow } from "../../../hooks/skyfield/use-table-group-row/use-table-group-row";
+import { useTableSticky } from "../../../hooks/skyfield/use-table-sticky/use-table-sticky";
+import { useTable } from "../../../hooks/skyfield/use-table/use-table";
 import { createEventGroupFields } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
-import { createRowColors } from "./components/table-group-row/table-group-row.utilities";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
 import { TableSizer } from "./components/table-sizer/table-sizer";
-import { clipUnderStickyStack } from "./table-sticky.utilities";
 import { GROUP_COLUMN, NO_COLUMNS, NUMBER_COLUMN } from "./table.constants";
-import {
-  createTableNavigation,
-  getTableWidth,
-  resolveColumns,
-} from "./table.utilities";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type {
@@ -98,6 +94,9 @@ export function Table(properties: Readonly<TableProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
+  const { createRowColors } = useTableGroupRow();
+  const { clipUnderStickyStack } = useTableSticky();
+  const { createTableNavigation, getTableWidth, resolveColumns } = useTable();
   const grouped = grouping.length > 0;
   const { columns, fields } = useMemo(() => {
     const groupFields = createEventGroupFields(facets);
@@ -107,7 +106,7 @@ export function Table(properties: Readonly<TableProperties>): ReactNode {
       columns: [grouped ? GROUP_COLUMN : NUMBER_COLUMN, ...picked],
       fields: groupFields,
     };
-  }, [columnIds, facets, grouped]);
+  }, [columnIds, facets, grouped, resolveColumns]);
   const { levelIcons, more, rows, toggle } = useTableRows({
     anchor,
     events,
@@ -122,7 +121,7 @@ export function Table(properties: Readonly<TableProperties>): ReactNode {
 
   const nodeColors = useMemo(
     () => createRowColors(rows, groupColors),
-    [groupColors, rows],
+    [groupColors, rows, createRowColors],
   );
 
   // 🏗 Setup
@@ -142,21 +141,22 @@ export function Table(properties: Readonly<TableProperties>): ReactNode {
   // ♻️ Lifecycle
   useLayoutEffect(() => {
     clipUnderStickyStack(bodyReference.current);
-  }, [bodyReference, columns, rows]);
+  }, [bodyReference, columns, rows, clipUnderStickyStack]);
 
   useEffect(() => {
     onNavigationChange(
-      createTableNavigation({
-        anchor,
-        lastDay,
-        onRangeChange,
-        timeZone,
-      }),
+      createTableNavigation({ anchor, lastDay, onRangeChange, timeZone }),
     );
-  }, [anchor, lastDay, onNavigationChange, onRangeChange, timeZone]);
+  }, [
+    anchor,
+    lastDay,
+    onNavigationChange,
+    onRangeChange,
+    timeZone,
+    createTableNavigation,
+  ]);
 
   // 🏁 Early Returns
-
   // 🎨 Markup
   return (
     <div

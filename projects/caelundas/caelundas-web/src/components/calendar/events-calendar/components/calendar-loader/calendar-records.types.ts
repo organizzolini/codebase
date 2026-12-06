@@ -4,6 +4,8 @@ import type {
   FacetValueFieldsFragment,
 } from "../../../../../graphql/generated/operations";
 
+// 🏷️ Types
+
 /**
  * An astronomical event; equal start and end mark an instant.
  */

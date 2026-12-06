@@ -9,10 +9,10 @@ import {
   VIEWS,
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.constants";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
-import { useFiltering } from "../../params/use-query-params/hooks/use-filtering/use-filtering";
-import { useGrouping } from "../../params/use-query-params/hooks/use-grouping/use-grouping";
-import { useSorting } from "../../params/use-query-params/hooks/use-sorting/use-sorting";
-import { useViewing } from "../../params/use-query-params/hooks/use-viewing/use-viewing";
+import { useFiltering } from "../../params/use-query-parameters/hooks/use-filtering/use-filtering";
+import { useGrouping } from "../../params/use-query-parameters/hooks/use-grouping/use-grouping";
+import { useSorting } from "../../params/use-query-parameters/hooks/use-sorting/use-sorting";
+import { useViewing } from "../../params/use-query-parameters/hooks/use-viewing/use-viewing";
 
 import type {
   EventFilterNode,

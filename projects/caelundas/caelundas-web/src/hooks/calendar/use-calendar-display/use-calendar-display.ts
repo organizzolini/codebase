@@ -1,6 +1,6 @@
 import { DEFAULT_CALENDAR_SYMBOLS } from "../../../components/events/event-glyphs/calendar-symbols.constants";
-import { DEFAULT_TIMELINE_SCALE } from "../../layout/use-layout-params/layout-names.constants";
-import { useLayoutParams as useLayoutParameters } from "../../layout/use-layout-params/use-layout-params";
+import { DEFAULT_TIMELINE_SCALE } from "../../layout/use-layout-parameters/layout-names.constants";
+import { useLayoutParameters } from "../../layout/use-layout-parameters/use-layout-parameters";
 import { useSkyfieldSettings } from "../../skyfield/use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings";
 
 import type { UseCalendarDisplayResult } from "./use-calendar-display.types";

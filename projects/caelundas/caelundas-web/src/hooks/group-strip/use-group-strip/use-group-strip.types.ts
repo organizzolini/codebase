@@ -4,7 +4,7 @@ import type {
   EventGroupLevel,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TagItemsMenu } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
-import type { LayoutName } from "../../layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types

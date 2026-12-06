@@ -1,5 +1,9 @@
 import type { ConstellationListing } from "./skyfield.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 // 🔭 Defaults
 
 /** The backdrop's defaults: a faint sky. */

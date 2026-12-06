@@ -1,16 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
 
 import { getLayoutDays } from "../../../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
-import {
-  createGroupOf,
-  isDefaultGrouping,
-} from "../../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
-import { addEdgeBlocks } from "../../../../../components/layouts/week/components/calendar-edges/calendar-edges.utilities";
-import { getOpenBlockMinutes } from "../../../../../components/layouts/week/components/calendar-group-block/calendar-group-block.utilities";
-import { toCalendarEvents } from "../../../../../components/layouts/week/week.utilities";
 
 import { CLUSTER_ID_PREFIX } from "./calendar-clusters.constants";
-import { useClusterEvents } from "./hooks/use-cluster-events/use-cluster-events";
+import { useClusterParts } from "./hooks/use-cluster-parts/use-cluster-parts";
 import {
   CLUSTER_TUNING,
   CLUSTERED_VIEWS,
@@ -41,9 +34,14 @@ export function useCalendarClusters(
     roots,
     timeZone,
   } = properties;
-
-  // 🪝 Hooks
-  const { clusterEvents } = useClusterEvents();
+  const {
+    addEdgeBlocks,
+    clusterEvents,
+    createGroupOf,
+    getOpenBlockMinutes,
+    isDefaultGrouping,
+    toCalendarEvents,
+  } = useClusterParts();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const groupOf = useMemo(
     () => createGroupOf(grouping, roots),
@@ -129,15 +127,7 @@ export function useCalendarClusters(
   const handleEventClick = useCallback(
     (occurrence: EventCalendarOccurrence) => {
       if (occurrence.eventId.startsWith(CLUSTER_ID_PREFIX)) {
-        setExpanded((previous) => {
-          const next = new Set(previous);
-
-          if (!next.delete(occurrence.eventId)) {
-            next.add(occurrence.eventId);
-          }
-
-          return next;
-        });
+        setExpanded((previous) => toggleCluster(previous, occurrence.eventId));
       }
     },
     [],
@@ -155,4 +145,22 @@ export function useCalendarClusters(
     members: clustered.members,
     origins: clustered.origins,
   };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The open clusters with one more opened, or closed when it was open.
+ */
+function toggleCluster(
+  open: ReadonlySet<string>,
+  id: string,
+): ReadonlySet<string> {
+  const next = new Set(open);
+
+  if (!next.delete(id)) {
+    next.add(id);
+  }
+
+  return next;
 }

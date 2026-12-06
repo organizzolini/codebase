@@ -4,9 +4,9 @@ import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
 } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
-import { reduceTableGroups } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.utilities";
-import { getLevelIcons } from "../../../../../components/layouts/table/table-groups.utilities";
 import { TimelineRowLabel } from "../../../../../components/layouts/timeline/components/timeline-row-label/timeline-row-label";
+import { useTableGroupsState } from "../../../../skyfield/use-table-groups-state/use-table-groups-state";
+import { useTableGroups } from "../../../../skyfield/use-table-groups/use-table-groups";
 
 import { ID_SEPARATOR } from "./use-timeline-groups.constants";
 
@@ -32,6 +32,8 @@ export function useTimelineGroups(
   grouping: readonly EventGroupLevel[],
 ): UseTimelineGroupsResult {
   // 🪝 Hooks
+  const { reduceTableGroups } = useTableGroupsState();
+  const { getLevelIcons } = useTableGroups();
   const shared = use(TableGroupsContext);
   const [own, dispatchOwn] = useReducer(
     reduceTableGroups,

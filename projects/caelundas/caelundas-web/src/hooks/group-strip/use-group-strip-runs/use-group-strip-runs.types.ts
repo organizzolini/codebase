@@ -5,7 +5,7 @@ import type {
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupRun } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
 import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
-import type { LayoutName } from "../../layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseGroupStripResult } from "../use-group-strip/use-group-strip.types";
 import type { ReactNode } from "react";
 

@@ -3,12 +3,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
 import { groupKey } from "../../../../../../../../testing/calendar/calendar-builders";
+import { useEventGroupLabels } from "../../../../../../../hooks/group-strip/use-event-group-labels/use-event-group-labels";
 import { useEventGroupTree } from "../../../../../../../hooks/group-strip/use-event-group-tree/use-event-group-tree";
 import {
   findEventPage,
   findFacets,
 } from "../../../../../../calendar/events-calendar/components/events-api/events-api.utilities";
-import { formatDerivedKey } from "../event-group-labels/event-group-labels.utilities";
 import {
   createEventGroupFields,
   getDefaultGrouping,
@@ -21,6 +21,9 @@ import type {
   EventGrouping,
   EventGroupNode,
 } from "../event-group-model/event-groups.types";
+
+const { formatDerivedKey } = renderHook(() => useEventGroupLabels()).result
+  .current;
 
 // Flat, so a page holds the events and not their groups.
 const PAGE = { flat: true, number: 1, size: 1000 };

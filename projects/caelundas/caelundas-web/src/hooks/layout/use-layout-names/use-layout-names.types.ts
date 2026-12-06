@@ -1,7 +1,7 @@
 import type {
   GridLayoutName,
   LayoutName,
-} from "../use-layout-params/layout-names.types";
+} from "../use-layout-parameters/layout-names.types";
 import type { CalendarView } from "@codebase/presentation";
 
 // 🏷️ Types

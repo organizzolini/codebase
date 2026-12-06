@@ -14,6 +14,8 @@ import type {
   GroupOrder,
 } from "./calendar-records.types";
 
+// 🏷️ Types
+
 /**
  * Everything the calendar page renders from one load.
  */

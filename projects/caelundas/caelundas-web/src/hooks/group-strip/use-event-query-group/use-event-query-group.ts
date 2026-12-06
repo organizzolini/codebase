@@ -1,15 +1,12 @@
 import { createElement, useCallback } from "react";
 
-import { buildTagItems } from "../../../components/events/event-query-menu/components/event-query-content/components/event-query-tags/event-query-tags.utilities";
-import {
-  formatPeriodValue,
-  listEventTags,
-} from "../../../components/events/event-query-menu/event-query-menu.utilities";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
+import { useEventQueryMenu } from "../../filter-strip/use-event-query-menu/use-event-query-menu";
+import { useEventQueryTags } from "../../filter-strip/use-event-query-tags/use-event-query-tags";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 import { useEventGroupTags } from "../use-event-group-tags/use-event-group-tags";
 import { useGroupStripChange } from "../use-group-strip-change/use-group-strip-change";
@@ -33,6 +30,8 @@ import type { UseEventQueryGroupResult } from "./use-event-query-group.types";
  */
 export function useEventQueryGroup(): UseEventQueryGroupResult {
   // 🪝 Hooks
+  const { buildTagItems } = useEventQueryTags();
+  const { formatPeriodValue, listEventTags } = useEventQueryMenu();
   const { getRootGrouping } = useEventGroupFields();
   const { listDescendantIds } = useEventGroupTags();
   const { toGroupingChange } = useGroupStripChange();

@@ -1,18 +1,20 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../testing/calendar/calendar-records";
+import { useAllDay } from "../../../../../hooks/layout/use-all-day/use-all-day";
 
-import {
+import { parseAllDayMode, toAllDaySearch } from "./calendar-all-day.utilities";
+
+import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventCalendarSegment } from "@codebase/presentation";
+
+const {
   formatAllDayLabel,
   getAllDayRecords,
   getFittingCount,
   getNextAllDayMode,
-  parseAllDayMode,
-  toAllDaySearch,
-} from "./calendar-all-day.utilities";
-
-import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventCalendarSegment } from "@codebase/presentation";
+} = renderHook(() => useAllDay()).result.current;
 
 function segment(
   day: string,

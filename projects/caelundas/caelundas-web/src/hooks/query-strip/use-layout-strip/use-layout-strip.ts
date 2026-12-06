@@ -6,21 +6,22 @@ import {
   SCALE_ICONS,
   VIEW_DESCRIPTIONS,
 } from "../../../components/querying/query-bar/components/layout-strip/layout-strip.constants";
-import { useCalendarDisplay } from "../../calendar/use-calendar-display/use-calendar-display";
 import {
+  DEFAULT_TIMELINE_SCALE,
   LAYOUT_LABELS,
   LAYOUT_NAMES,
   TIMELINE_SCALE_LABELS,
   TIMELINE_SCALES,
-} from "../../layout/use-layout-params/layout-names.constants";
-import { parseLayoutName } from "../../layout/use-layout-params/layout-names.utilities";
+} from "../../layout/use-layout-parameters/layout-names.constants";
+import { parseLayoutName } from "../../layout/use-layout-parameters/layout-names.utilities";
+import { useLayoutParameters } from "../../layout/use-layout-parameters/use-layout-parameters";
 import { useCalendarDisplayMenu } from "../../page/use-calendar-display-menu/use-calendar-display-menu";
 
-import type { UseCalendarDisplayResult } from "../../calendar/use-calendar-display/use-calendar-display.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../../layout/use-layout-params/layout-names.types";
+} from "../../layout/use-layout-parameters/layout-names.types";
+import type { UseLayoutParametersResult } from "../../layout/use-layout-parameters/use-layout-parameters.types";
 import type {
   UseLayoutStripProperties,
   UseLayoutStripResult,
@@ -38,16 +39,14 @@ export function useLayoutStrip(
   const { layout, timeZone } = properties;
 
   // 🪝 Hooks
-  const { handlers, state } = useCalendarDisplay(timeZone);
+  const handlers = useLayoutParameters(timeZone);
+  const scale = handlers.params["layout.scale"] ?? DEFAULT_TIMELINE_SCALE;
   const { findToggledLeaf } = useCalendarDisplayMenu();
   const [opened, setOpened] = useState<string[]>([]);
 
   // 🏗 Setup
   const items = createLayoutItems();
-  const value = useMemo(
-    () => toLayoutValue(layout, state.scale),
-    [layout, state.scale],
-  );
+  const value = useMemo(() => toLayoutValue(layout, scale), [layout, scale]);
   const expanded = useMemo(
     () => toOpenBranches(opened, layout),
     [layout, opened],
@@ -88,7 +87,7 @@ export function useLayoutStrip(
 function applyLayoutLeaf(
   leaf: string,
   context: Readonly<{
-    handlers: UseCalendarDisplayResult["handlers"];
+    handlers: UseLayoutParametersResult;
     layout: LayoutName;
   }>,
 ): void {

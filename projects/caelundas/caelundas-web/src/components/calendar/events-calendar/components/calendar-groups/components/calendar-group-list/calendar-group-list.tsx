@@ -1,14 +1,9 @@
+import { useCalendarFormat } from "../../../../../../../hooks/calendar/use-calendar-format/use-calendar-format";
+import { useEventOutline } from "../../../../../../../hooks/events/use-event-outline/use-event-outline";
+import { useNameTint } from "../../../../../../../hooks/params/use-name-tint/use-name-tint";
 import { EventChip } from "../../../../../../controls/chip/components/event-chip/event-chip";
 import { EventQueryMenu } from "../../../../../../events/event-query-menu/event-query-menu";
 import { NAME_TINT_PERCENT } from "../../../../../../layouts/table/components/table-name-cell/table-name-cell.constants";
-import { getNameTint } from "../../../../../../layouts/table/components/table-name-cell/table-name-cell.utilities";
-import {
-  describeEvent,
-  formatEventRange,
-  formatEventTime,
-} from "../../../calendar-format/calendar-format.utilities";
-
-import { getEventOutline } from "./calendar-group-list.utilities";
 
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -49,6 +44,10 @@ export function CalendarGroupList(
   } = properties;
 
   // 🪝 Hooks
+  const { getNameTint } = useNameTint();
+  const { describeEvent, formatEventRange, formatEventTime } =
+    useCalendarFormat();
+  const { getEventOutline } = useEventOutline();
 
   // 🏗 Setup
 

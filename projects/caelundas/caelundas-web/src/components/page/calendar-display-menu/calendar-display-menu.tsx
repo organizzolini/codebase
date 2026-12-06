@@ -21,7 +21,7 @@ import {
   TREE_CLASS_NAME,
 } from "./calendar-display-menu.constants";
 
-import type { LayoutName } from "../../../hooks/layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

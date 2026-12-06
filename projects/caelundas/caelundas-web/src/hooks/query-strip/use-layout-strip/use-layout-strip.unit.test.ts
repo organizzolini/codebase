@@ -3,8 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useLayoutStrip } from "./use-layout-strip";
 
-import type { UseCalendarDisplayResult } from "../../calendar/use-calendar-display/use-calendar-display.types";
-import type { LayoutName } from "../../layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseLayoutStripResult } from "./use-layout-strip.types";
 
 const handlers = vi.hoisted(() => ({
@@ -16,18 +15,13 @@ const handlers = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../calendar/use-calendar-display/use-calendar-display"),
+  import("../../layout/use-layout-parameters/use-layout-parameters"),
   () => ({
-    useCalendarDisplay: () =>
+    useLayoutParameters: () =>
       ({
-        handlers,
-        state: {
-          colors: true,
-          compare: false,
-          scale: "month",
-          symbols: "glyphs",
-        },
-      }) as unknown as UseCalendarDisplayResult,
+        ...handlers,
+        params: { "layout.scale": "month" },
+      }) as never,
   }),
 );
 

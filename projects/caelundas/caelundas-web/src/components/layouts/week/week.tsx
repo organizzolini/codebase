@@ -4,20 +4,17 @@ import { EventCalendar, EventCalendarContent } from "@codebase/presentation";
 
 import { useCalendarClusters } from "../../../hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters";
 import { useCalendarGridRenderers } from "../../../hooks/calendar/use-calendar-grid-renderers/use-calendar-grid-renderers";
+import { useCalendarGroups } from "../../../hooks/calendar/use-calendar-groups/use-calendar-groups";
+import { useEventsCalendar } from "../../../hooks/calendar/use-events-calendar/use-events-calendar";
 import { useLayoutNames } from "../../../hooks/layout/use-layout-names/use-layout-names";
 import { CellGroupOrderingContext } from "../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
-import {
-  getRootOrder,
-  toGroupSort,
-} from "../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { NO_NATIVE_TOOLTIP } from "../../calendar/events-calendar/events-calendar.constants";
-import { getLayoutGeometry } from "../../calendar/events-calendar/events-calendar.utilities";
 import { Month } from "../month/month";
 
 import { WeekNavigation } from "./week-navigation";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
-import type { GridLayoutName } from "../../../hooks/layout/use-layout-params/layout-names.types";
+import type { GridLayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
 import type { EventGrouping } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -90,8 +87,13 @@ export function Week(properties: Readonly<WeekProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
-  const roots = useMemo(() => getRootOrder(facets), [facets]);
-  const groupSort = useMemo(() => toGroupSort(sort, roots), [roots, sort]);
+  const { getRootOrder, toGroupSort } = useCalendarGroups();
+  const { getLayoutGeometry } = useEventsCalendar();
+  const roots = useMemo(() => getRootOrder(facets), [facets, getRootOrder]);
+  const groupSort = useMemo(
+    () => toGroupSort(sort, roots),
+    [roots, sort, toGroupSort],
+  );
   const clustered = useCalendarClusters({
     anchor,
     compact,

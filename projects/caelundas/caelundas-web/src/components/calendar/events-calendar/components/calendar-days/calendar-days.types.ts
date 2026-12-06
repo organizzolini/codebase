@@ -1,5 +1,7 @@
-import type { TimelineScale } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
+import type { TimelineScale } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { DateSpan } from "../calendar-loader/calendar-records.types";
+
+// 🏷️ Types
 
 /**
  * The layout's days, and the period read around them.

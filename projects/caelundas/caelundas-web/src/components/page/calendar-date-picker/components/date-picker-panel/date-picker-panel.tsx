@@ -2,14 +2,14 @@ import { useState } from "react";
 
 import { Calendar } from "@codebase/presentation";
 
+import { useCalendarDays } from "../../../../../hooks/calendar/use-calendar-days/use-calendar-days";
 import { useCalendarDatePicker } from "../../../../../hooks/page/use-calendar-date-picker/use-calendar-date-picker";
-import { formatCalendarDate } from "../../../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 import { DatePickerFooter } from "../date-picker-footer/date-picker-footer";
 import { DatePickerModes } from "../date-picker-modes/date-picker-modes";
 import { DatePickerPeriods } from "../date-picker-periods/date-picker-periods";
 import { DatePickerWeeks } from "../date-picker-weeks/date-picker-weeks";
 
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,
@@ -51,6 +51,7 @@ export function DatePickerPanel(
   } = properties;
 
   // 🪝 Hooks
+  const { formatCalendarDate } = useCalendarDays();
   const {
     getLayoutHint,
     getPeriod,

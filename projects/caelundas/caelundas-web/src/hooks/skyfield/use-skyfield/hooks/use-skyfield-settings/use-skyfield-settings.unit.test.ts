@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useSkyfieldSettings } from "./use-skyfield-settings";
 
-import type { SkyfieldParameters } from "../../../../params/use-skyfield-params/use-skyfield-params.types";
+import type { SkyfieldParameters } from "../../../../params/use-skyfield-parameters/use-skyfield-parameters.types";
 
 /**
  * The link the router reads, and the navigation the hook makes.

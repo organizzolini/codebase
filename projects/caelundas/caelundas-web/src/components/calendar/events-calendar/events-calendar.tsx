@@ -1,12 +1,11 @@
 import { useMemo } from "react";
 
-import { useCalendarColorSchemes } from "../../../hooks/calendar/use-calendar-color-schemes/use-calendar-color-schemes";
 import { useCalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation";
-import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layout/use-layout-params/layout-names.constants";
-import { isMetricLayout } from "../../../hooks/layout/use-layout-params/layout-names.utilities";
+import { useCalendarColorings } from "../../../hooks/calendar/use-events-calendar/hooks/use-calendar-colorings/use-calendar-colorings";
+import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layout/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
 import { useCalendarDatePicker } from "../../../hooks/page/use-calendar-date-picker/use-calendar-date-picker";
 import { Metrics } from "../../layouts/metrics/metrics";
-import { createGroupColors } from "../../layouts/table/components/table-group-row/table-group-row.utilities";
 import { Table } from "../../layouts/table/table";
 import { Timeline } from "../../layouts/timeline/timeline";
 import { Week } from "../../layouts/week/week";
@@ -19,14 +18,12 @@ import {
   STICKY_CLASS_NAMES,
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./calendar-surfaces.constants";
-import { colorEvents } from "./components/calendar-colors/calendar-colors.utilities";
-import { createDatePicker } from "./events-calendar.utilities";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../hooks/layout/use-layout-params/layout-names.types";
+} from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { DayOpener } from "../../layouts/month/month.types";
 import type { AllDayMode } from "../../layouts/week/components/calendar-all-day/calendar-all-day.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
@@ -170,8 +167,13 @@ export function EventsCalendar(
   } = properties;
 
   // 🪝 Hooks
+  const {
+    colorEvents,
+    createColorScheme,
+    createDatePicker,
+    createGroupColors,
+  } = useCalendarColorings();
   const dates = useCalendarDatePicker();
-  const { createColorScheme } = useCalendarColorSchemes();
   const { handleNavigationChange, navigation } = useCalendarNavigation({
     ...properties,
     layout,
@@ -183,13 +185,12 @@ export function EventsCalendar(
   );
   const groupColors = useMemo(
     () => (colors ? createGroupColors(scheme.legend) : undefined),
-    [colors, scheme],
+    [colors, scheme, createGroupColors],
   );
   const events = useMemo(
     () => colorEvents(loadedEvents, colors, scheme.colorOf),
-    [colors, loadedEvents, scheme],
+    [colors, loadedEvents, scheme, colorEvents],
   );
-
   // 🏗 Setup
   const groups = {
     facets,
@@ -205,13 +206,9 @@ export function EventsCalendar(
     onNavigationChange: handleNavigationChange,
     timeZone,
   };
-
   // 💪 Handlers
-
   // ♻️ Lifecycle
-
   // 🏁 Early Returns
-
   // 🎨 Markup
   return (
     <div

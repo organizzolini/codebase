@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
@@ -19,16 +20,18 @@ import {
   SkyfieldDocument,
   ViewsDocument,
 } from "../../../../../graphql/generated/operations";
+import { useEventsApi } from "../../../../../hooks/tags/use-events-api/use-events-api";
 
 import {
   describeDataset,
   findEventGroups,
   findEventPage,
   findFacets,
-  findMetrics,
   findViews,
   queryApi,
 } from "./events-api.utilities";
+
+const { findMetrics } = renderHook(() => useEventsApi()).result.current;
 
 const PAGE = { flat: true, number: 1, size: 10 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };

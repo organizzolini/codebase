@@ -1,9 +1,6 @@
 import { useCallback } from "react";
 
-import {
-  getDayListing,
-  getDayRange,
-} from "../../../components/layouts/table/table.utilities";
+import { useTable } from "../../skyfield/use-table/use-table";
 import { useEventRowHeight } from "../use-event-row-height/use-event-row-height";
 
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
@@ -19,6 +16,7 @@ import type {
  */
 export function useOverflowRows(): UseOverflowRowsResult {
   // 🪝 Hooks
+  const { getDayListing, getDayRange } = useTable();
   const { getEventRowHeight } = useEventRowHeight();
 
   // 🏗 Setup

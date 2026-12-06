@@ -13,7 +13,7 @@ import {
 
 import { GroupStrip } from "./group-strip";
 
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { TableGroupsValue } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";

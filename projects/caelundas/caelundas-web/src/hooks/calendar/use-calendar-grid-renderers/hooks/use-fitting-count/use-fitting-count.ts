@@ -4,7 +4,7 @@ import {
   FIT_GAP,
   FIT_MORE_WIDTH,
 } from "../../../../../components/layouts/week/components/calendar-all-day/calendar-all-day.constants";
-import { getFittingCount } from "../../../../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
+import { useAllDay } from "../../../../layout/use-all-day/use-all-day";
 
 import type { RefObject as ReferenceObject } from "react";
 
@@ -18,6 +18,7 @@ export function useFittingCount(
   itemCount: number,
 ): number {
   // 🪝 Hooks
+  const { getFittingCount } = useAllDay();
   const [count, setCount] = useState(itemCount);
 
   // 🏗 Setup

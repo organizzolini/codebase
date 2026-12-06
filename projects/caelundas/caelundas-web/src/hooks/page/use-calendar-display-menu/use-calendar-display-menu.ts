@@ -7,14 +7,14 @@ import {
   SYMBOL_CHOICES,
   SYMBOLS_BRANCH,
 } from "../../../components/page/calendar-display-menu/calendar-display-menu.constants";
-import { isMetricLayout } from "../../layout/use-layout-params/layout-names.utilities";
+import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
 import { useSkyfieldControls } from "../../skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls";
 
 import { useCalendarDisplaySky } from "./hooks/use-calendar-display-sky/use-calendar-display-sky";
 
 import type { DisplayChoices } from "../../../components/page/calendar-display-menu/calendar-display-menu.types";
 import type { UseCalendarDisplayResult } from "../../calendar/use-calendar-display/use-calendar-display.types";
-import type { LayoutName } from "../../layout/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { SkySearchChange } from "../../skyfield/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.types";
 import type { UseSkyfieldControlsResult } from "../../skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.types";
 import type { ConstellationListing } from "../../skyfield/use-skyfield/skyfield.types";
