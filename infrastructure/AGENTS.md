@@ -33,7 +33,6 @@ infrastructure/
 │   └── postgres/            # Shared PostgreSQL as CloudNativePG resources
 └── terraform/               # The one root, one state (organizzolini.tfstate)
     ├── main.tf              # Backend, exact provider pins, imports, and module composition
-    ├── moved.tf             # One-time state migrations into child modules (retired on follow-up PR)
     ├── outputs.tf           # Root outputs
     ├── variables.tf         # Root variables
     ├── modules/             # Platform child modules instantiated by the root
@@ -296,6 +295,5 @@ kubectl logs -n caelundas -l job-name=<release-name> --prefix --tail=50
 - [helm/kubernetes-job/templates/job.yaml](helm/kubernetes-job/templates/job.yaml): Job template
 - [helm/kubernetes-job/templates/\_helpers.tpl](helm/kubernetes-job/templates/_helpers.tpl): Helpers
 - [terraform/main.tf](terraform/main.tf): Backend, exact provider pins, kubeconfig provider wiring, imports, and module calls
-- [terraform/moved.tf](terraform/moved.tf): One-time state migrations into child modules (retired on the stacked follow-up PR)
 - [terraform/outputs.tf](terraform/outputs.tf) and [terraform/variables.tf](terraform/variables.tf): Root outputs and variables
 - [terraform/modules/](terraform/modules/): Nested platform child modules (`cloudflare`, `github`, `kubernetes`, `linode`, `openrouter`)
