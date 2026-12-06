@@ -25,10 +25,8 @@ export function useCatalogStatus(): UseCatalogStatusResult {
   // 🏗 Setup
 
   // 💪 Handlers
-  // Stable while the API reader is, so an effect that reads does not run again each render.
-  /**
-   * Asks the API for the catalog once and keeps the answer; a failed read is forgotten, so the next asks again.
-   */
+  // Both stay the same function while the API reader does, so an effect that reads does not run again each render.
+  // Asks the API for the catalog once and keeps the answer; a failed read is forgotten.
   const askMetricCatalog = useCallback(async (): Promise<
     MetricCatalogQuery["metricCatalog"]
   > => {
@@ -48,9 +46,7 @@ export function useCatalogStatus(): UseCatalogStatusResult {
     return read;
   }, [findMetricCatalog]);
 
-  /**
-   * Reads the catalog, asking the API only the first time.
-   */
+  // Reads the catalog, asking the API only the first time.
   const readMetricCatalog = useCallback(
     async (): Promise<MetricCatalog> =>
       buildMetricCatalog(await askMetricCatalog()),
