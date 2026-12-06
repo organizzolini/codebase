@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.28.1](https://github.com/organizzolini/codebase/compare/v6.28.0...v6.28.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **installation,infrastructure,dependencies:** 🐛 manage dependency skills ([#2880](https://github.com/organizzolini/codebase/issues/2880)) ([9477b44](https://github.com/organizzolini/codebase/commit/9477b444b2d908fcaae84d1df3b5576c6f1655b3)), closes [#2878](https://github.com/organizzolini/codebase/issues/2878)
+
 ## [6.28.0](https://github.com/organizzolini/codebase/compare/v6.27.0...v6.28.0) (2026-12-05)
 
 ### ✨ Features
