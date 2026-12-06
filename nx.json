@@ -1177,6 +1177,15 @@
     "start": [
       {
         "cache": false,
+        "dependsOn": ["persistence:postgres-ensure"],
+        "description": "Ensure the shared local PostgreSQL container is healthy",
+        "executor": "nx:noop",
+        "filter": {
+          "projects": ["tag:generator:nestjs-database-project"]
+        }
+      },
+      {
+        "cache": false,
         "description": "Start a Nest Commander application",
         "executor": "nx:run-commands",
         "filter": {
