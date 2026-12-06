@@ -5,10 +5,14 @@ import { MeanderFilterRuleInput } from "./meander-filter-rule.entities";
 // 🧬 Entities
 
 /** How a group joins the rules and groups in it. */
-export enum MeanderFilterCombinator {
-  AND = "and",
-  OR = "or",
-}
+export const MeanderFilterCombinator = {
+  AND: "and",
+  OR: "or",
+} as const;
+
+/** One combinator of {@link MeanderFilterCombinator}. */
+export type MeanderFilterCombinator =
+  (typeof MeanderFilterCombinator)[keyof typeof MeanderFilterCombinator];
 
 registerEnumType(MeanderFilterCombinator, {
   description: "How a filter group joins the rules and groups in it.",
