@@ -5,5 +5,5 @@
 
 # AVD IDs for misconfigurations that are intentional
 # GIT-0001: the codebase repository is public on purpose, and
-# infrastructure/terraform/organizzolini declares it as such
+# infrastructure/terraform/modules/github declares it as such
 GIT-0001
