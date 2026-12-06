@@ -18,6 +18,7 @@ import {
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
 } from "../../../../../testing/fixture-persistence";
+import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
 import { PostgresqlMergeService } from "../postgresql-merge/postgresql-merge.service";
 import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgresql-port-forward.service";
@@ -50,6 +51,7 @@ describe(PostgresqlTransferService, () => {
       providers: [
         ExecutionService,
         PostgresqlMergeService,
+        PostgresqlTablesService,
         PostgresqlUtilitiesService,
       ],
     });
