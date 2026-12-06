@@ -55,7 +55,8 @@ export class GroupableService {
     if (
       level === null ||
       level === undefined ||
-      blocked.has(this.readRoot(level)) ||
+      ((level.tags === null || level.tags === undefined) &&
+        blocked.has(this.readRoot(level))) ||
       blocked.has(level.parent ?? "")
     ) {
       return undefined;
