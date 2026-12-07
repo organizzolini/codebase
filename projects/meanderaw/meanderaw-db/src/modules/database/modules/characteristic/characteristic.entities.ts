@@ -8,7 +8,7 @@ import { BIGINT_NUMBER_TRANSFORMER } from "../../database.constants";
  * evaluators, so a removed evaluator's row, and its bridge rows, go with it.
  */
 @Entity({ name: "characteristics" })
-@Index(["key"], { unique: true })
+@Index("characteristics_natural_key", ["key"], { unique: true })
 export class Characteristic {
   /** Where it is measured: `submatrix`, `path`, or `compound`. */
   @Column({ type: "text" })
