@@ -264,8 +264,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   menu leaves the strip's title button and a `<N> Facets` button that unfolds
   it. `fold=select,group` in the link lists the folded strips (unknown names
   are ignored, `getCalendarReloadKey` leaves it out, so folding never reloads).
-  A strip with no chip to fold, below a tablet for Filter, stays plain; the
-  link keeps its entry for when chips return. Unselecting a table column also
+  A strip with no chip to fold stays plain. Unselecting a table column also
   drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes
   the page back to the first.
 - **Deviations from the query spec (#2755).** The `select` argument is sent only
@@ -283,8 +282,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   desktop the view selector is a menu, as five buttons do not fit beside the
   other controls. On a phone the week also scrolls sideways with a sticky
   hour column (the time grid in page scroll mode inside a scrolling content
-  area), the menus and filter controls take a row of their own under the title, and the title
-  wraps rather than being cut.
+  area), the query strips wrap onto more rows with the date navigator joined to the
+  Filter button.
 - One toolbar sits above every view and is never remounted by a change of
   view, so the focus on its view selector survives it: each view reports how
   it moves (`onNavigationChange`), because only a child of the vendored
@@ -452,8 +451,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - The Filters button opens the vendored ReUI builder, nested AND/OR groups
   included: as a popover from 1024 pixels wide, a drawer from the side from
   768, and a bottom sheet below that. It never stays open over the calendar.
-- The chips wrap onto more rows, and are left out below 768 pixels, where
-  the count stands for them. `FilterStrip` holds
+- The chips wrap onto more rows at every width, a phone's too, as the Group and
+  Sort strips' do, and the date navigator is joined to the Filter button there
+  as everywhere. `FilterStrip` holds
   the tree being edited, so an edit shows before the link catches up, and
   writes it to the link only when the compiled query changes: an unfinished
   rule does not reload the calendar. The facets are read per day range and filter.

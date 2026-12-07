@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { useCalendarToolbar } from "../../../hooks/page/use-calendar-toolbar/use-calendar-toolbar";
+import { useToolbarSticky } from "../../../hooks/page/use-toolbar-sticky/use-toolbar-sticky";
 import { OpenDatePickerContext } from "../calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationGroup } from "../calendar-navigation-group/calendar-navigation-group";
 import { CalendarNavigationSlot } from "../calendar-navigation-group/calendar-navigation-slot.constants";
@@ -46,6 +47,7 @@ export function CalendarToolbar(
 
   // 🪝 Hooks
   const { hasContent } = useCalendarToolbar();
+  const { reference, style } = useToolbarSticky(compact === true);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   // 🏗 Setup
@@ -67,8 +69,10 @@ export function CalendarToolbar(
   // put, the way the menu buttons, which are exempt from it, already do.
   return (
     <div
+      ref={reference}
       className={className}
       data-testid="calendar-toolbar"
+      style={style}
     >
       <OpenDatePickerContext
         value={
@@ -79,52 +83,32 @@ export function CalendarToolbar(
               }
         }
       >
-        {compact ? (
-          <div className="flex min-w-0 items-start gap-2 px-2 py-2 [&_[data-slot=button]]:active:translate-y-0!">
-            <div className="min-w-0 grow">
-              <CalendarNavigationGroup
-                navigation={navigation}
-                picker={picker}
-                compact
-              />
-            </div>
-          </div>
-        ) : (
-          <div
-            className="flex min-w-0 flex-wrap items-start gap-2 px-2 py-2 [&_[data-slot=button]]:active:translate-y-0!"
-            data-testid="calendar-toolbar-row"
-          >
-            <CalendarNavigationSlot
-              value={
-                hasFilters ? (
-                  <CalendarNavigationGroup
-                    className="contents"
-                    navigation={navigation}
-                    picker={picker}
-                  />
-                ) : null
-              }
-            >
-              {filters}
-            </CalendarNavigationSlot>
-            {hasFilters ? null : (
-              <CalendarNavigationGroup
-                navigation={navigation}
-                picker={picker}
-              />
-            )}
-          </div>
-        )}
-        {compact && hasFilters ? (
-          // A phone's row has no room beside the title for the controls, so
-          // they take a row under it, wrapping onto more rows if they outgrow it.
-          <div
-            className="flex min-w-0 flex-wrap items-center gap-2 px-2 pb-2 [&_[data-slot=button]]:active:translate-y-0!"
-            data-testid="calendar-toolbar-controls"
+        <div
+          className="flex min-w-0 flex-wrap items-start gap-2 px-2 py-2 [&_[data-slot=button]]:active:translate-y-0!"
+          data-testid="calendar-toolbar-row"
+        >
+          <CalendarNavigationSlot
+            value={
+              hasFilters ? (
+                <CalendarNavigationGroup
+                  className="contents"
+                  compact={compact}
+                  navigation={navigation}
+                  picker={picker}
+                />
+              ) : null
+            }
           >
             {filters}
-          </div>
-        ) : null}
+          </CalendarNavigationSlot>
+          {hasFilters ? null : (
+            <CalendarNavigationGroup
+              compact={compact}
+              navigation={navigation}
+              picker={picker}
+            />
+          )}
+        </div>
       </OpenDatePickerContext>
     </div>
   );

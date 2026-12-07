@@ -39,7 +39,7 @@ export function useFilterStrip(): UseFilterStripResult {
     options: Readonly<FilterStripOptions>,
   ): FilterStripDerivation => {
     const activeCount = countActiveEventFilterRules(query);
-    const drawn = options.isTablet ? flattenFilterRules(query) : [];
+    const drawn = flattenFilterRules(query);
     const names = listFoldedFilterNames(drawn, options.fields);
     const folded = toFoldedStrip(options.fold, names.length);
     const hasChipsAfter = hasChipsAfterHead(

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { useCalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation";
 import { useCalendarColorings } from "../../../hooks/calendar/use-events-calendar/hooks/use-calendar-colorings/use-calendar-colorings";
+import { useEventsCalendar } from "../../../hooks/calendar/use-events-calendar/use-events-calendar";
 import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layout/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
 import { useCalendarDatePicker } from "../../../hooks/page/use-calendar-date-picker/use-calendar-date-picker";
@@ -201,7 +202,7 @@ export function EventsCalendar(
   };
   const shared = {
     anchor,
-    className: "min-h-0 flex-1",
+    className: useEventsCalendar().getLayoutClassName(compact),
     onDateChange,
     onNavigationChange: handleNavigationChange,
     timeZone,

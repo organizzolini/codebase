@@ -10,6 +10,11 @@ import {
 
 // 🔑 Public Constants
 
+/**
+ * A phone's layout fills the viewport less one strip.
+ */
+export const PHONE_LAYOUT_CLASS_NAME = "min-h-[calc(100dvh-3rem)] flex-1";
+
 // A phone's week scrolls sideways in the content area, with the hour column and day headers fixed.
 // Page scroll mode lets that area own both axes; the "+N more" popover fits an event row.
 export const OVERFLOW_CLASS_NAMES = { morePopover: "w-80" };

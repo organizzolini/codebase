@@ -5,8 +5,9 @@ import { useCalendarDatePicker } from "../../page/use-calendar-date-picker/use-c
 
 import { useEventsCalendar } from "./use-events-calendar";
 
-const { createDatePicker } = renderHook(() => useEventsCalendar()).result
-  .current;
+const { createDatePicker, getLayoutClassName } = renderHook(() =>
+  useEventsCalendar(),
+).result.current;
 
 describe(useEventsCalendar, () => {
   describe(createDatePicker, () => {
@@ -46,11 +47,22 @@ describe(useEventsCalendar, () => {
     });
   });
 
+  describe(getLayoutClassName, () => {
+    it("fills the viewport less one strip on a phone", () => {
+      expect(getLayoutClassName(true)).toContain("min-h-[calc(100dvh-3rem)]");
+    });
+
+    it("takes the room left elsewhere", () => {
+      expect(getLayoutClassName(false)).toBe("min-h-0 flex-1");
+    });
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useEventsCalendar());
 
     expect(result.current).toStrictEqual({
       createDatePicker: expect.any(Function),
+      getLayoutClassName: expect.any(Function),
       getLayoutGeometry: expect.any(Function),
       readTimeZone: expect.any(Function),
     });

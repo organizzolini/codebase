@@ -63,7 +63,7 @@ describe(useFilterStrip, () => {
   });
 
   describe("deriveFilterStrip", () => {
-    const base = { fields: FIELDS, fold: undefined, isTablet: true };
+    const base = { fields: FIELDS, fold: undefined };
 
     it("names the field of each rule a fold hides, and leaves out the date range", () => {
       const fold = {
@@ -85,12 +85,6 @@ describe(useFilterStrip, () => {
       expect(
         deriveFilterStrip(queryOf({ ...WEEKDAY, path: ["hour"] }), base).names,
       ).toStrictEqual(["hour"]);
-    });
-
-    it("draws nothing below a tablet", () => {
-      expect(
-        deriveFilterStrip(queryOf(DATE, WEEKDAY), { ...base, isTablet: false }),
-      ).toMatchObject({ hasChipsAfter: false, names: [] });
     });
   });
 });
