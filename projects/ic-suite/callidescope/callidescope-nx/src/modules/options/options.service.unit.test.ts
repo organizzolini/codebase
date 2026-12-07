@@ -60,6 +60,7 @@ describe(OptionsService, () => {
           gateTargetName: "callidescope-restrict",
           projectConfigurationPath: "configuration/callidescope.config.ts",
           projectTsconfigPath: "tsconfig.json",
+          sourceInput: "callidescope-source",
           traceTargetName: "callidescope-trace",
         }),
       ).toStrictEqual({
@@ -69,6 +70,7 @@ describe(OptionsService, () => {
         gateTargetName: "callidescope-restrict",
         projectConfigurationPath: "configuration/callidescope.config.ts",
         projectTsconfigPath: "tsconfig.json",
+        sourceInput: "callidescope-source",
         traceTargetName: "callidescope-trace",
       });
     });
@@ -77,6 +79,7 @@ describe(OptionsService, () => {
       ["only the configuration path", {}],
       ["a non-string target name", { traceTargetName: 7 }],
       ["an empty target name", { traceTargetName: "" }],
+      ["an empty source input", { sourceInput: "" }],
     ])(
       "falls back to the default target names given %s",
       (_description, extra) => {
@@ -97,6 +100,7 @@ describe(OptionsService, () => {
           gateTargetName: "callidescope-restrict",
           projectConfigurationPath: "callidescope.config.ts",
           projectTsconfigPath: "tsconfig.json",
+          sourceInput: "default",
           traceTargetName: "callidescope-trace",
         });
       },

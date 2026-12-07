@@ -129,11 +129,11 @@ export class PluginService {
     const { pluginOptions } = args;
     // The configured limits decide whether a run passes, so a cache hit taken
     // across an edit to them would report the old verdict. A dependency's
-    // sources join them through `^default`, because the trace follows the Nx
+    // sources join them through `^${sourceInput}`, because the trace follows the Nx
     // graph into them even though the verdict does not.
     const inputs = [
-      "default",
-      "^default",
+      pluginOptions.sourceInput,
+      `^${pluginOptions.sourceInput}`,
       `{workspaceRoot}/${pluginOptions.configurationPath}`,
     ];
     // Per project rather than workspace-wide, so one project's edit to its

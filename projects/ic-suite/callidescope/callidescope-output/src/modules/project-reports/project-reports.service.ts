@@ -21,6 +21,7 @@ import type {
   ReactResult,
   WideCallableFinding,
 } from "@callidescope/core";
+import type { ProjectProgram } from "@callidescope/trace";
 
 /**
  * Scopes a run's findings to the project each one came from.
@@ -49,7 +50,15 @@ export class ProjectReportsService {
   ): Map<string, CallableBreadthReport[]> {
     const byProject = new Map<string, CallableBreadthReport[]>();
 
+    let current: ProjectProgram | undefined;
+
     for (const [callableId, callable] of args.callablesById) {
+      if (callable.projectProgram !== current) {
+        // Callables arrive grouped by project, so the last one's checker is finished.
+        current?.release();
+        current = callable.projectProgram;
+      }
+
       const measured = args.breadthMeasurement.byCallable.get(callableId);
 
       if (measured === undefined || measured.breadth === 0) {
@@ -72,10 +81,12 @@ export class ProjectReportsService {
         displayName: callable.node.displayName,
         id: callableId,
         location: callable.node.location,
-        signature: this.signaturesService.read({
-          checker: callable.projectProgram.checker,
-          declaration: callable.declaration,
-        }),
+        signature: callable.projectProgram.withChecker((checker) =>
+          this.signaturesService.read({
+            checker,
+            declaration: callable.declaration,
+          }),
+        ),
       });
       byProject.set(callable.node.projectName, reports);
     }
@@ -88,6 +99,21 @@ export class ProjectReportsService {
     args: BuildProjectReportsArguments,
   ): Map<string, CallStack[]> {
     const byProject = new Map<string, CallStack[]>();
+
+    // Every frame's text first, a program at a time: building frames as stacks
+    // are met would wake each project's checker and keep them all alive.
+    this.callablePathsService.prepareText(
+      args.entryPoints.entryPoints.flatMap((entryPoint) =>
+        this.callablePathsService
+          .listDeepestPath({
+            callablesById: args.callablesById,
+            condensed: args.condensed,
+            entryPointId: entryPoint.callableId,
+            measurement: args.measurement,
+          })
+          .map(({ callable }) => callable),
+      ),
+    );
 
     for (const entryPoint of args.entryPoints.entryPoints) {
       const callable = args.callablesById.get(entryPoint.callableId);

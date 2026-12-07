@@ -12,7 +12,10 @@ import { ANALYSIS_MODULES } from "../../../testing/modules";
 import { WorkspaceService } from "../workspace/workspace.service";
 
 import { CompilerHostService } from "./compiler-host.service";
-import { ProgramConfigurationError } from "./program.constants";
+import {
+  CHECKER_USE_BUDGET,
+  ProgramConfigurationError,
+} from "./program.constants";
 import { ProgramService } from "./program.service";
 
 import type { WorkspaceProject } from "../workspace/workspace.types";
@@ -134,6 +137,38 @@ describe(ProgramService, () => {
 
     expect(programSet.programs).toHaveLength(1);
     expect(programSet.programs[0]?.checker).toBeDefined();
+  });
+
+  it("rebuilds a released program and checker on the next read", async () => {
+    const { project, workspaceRoot } = await buildProject({ name: "example" });
+    const [projectProgram] = buildSubject().buildPrograms({
+      startingProjects: [project],
+      workspaceProjects: [project],
+      workspaceRoot,
+    }).programs;
+    const before = projectProgram?.checker;
+
+    projectProgram?.release();
+
+    expect(projectProgram?.checker).toBeDefined();
+    expect(projectProgram?.checker).not.toBe(before);
+    expect(projectProgram?.program.getSourceFiles().length).toBeGreaterThan(0);
+  });
+
+  it("drops the checker once its read budget is spent", async () => {
+    const { project, workspaceRoot } = await buildProject({ name: "example" });
+    const [projectProgram] = buildSubject().buildPrograms({
+      startingProjects: [project],
+      workspaceProjects: [project],
+      workspaceRoot,
+    }).programs;
+    const seen = new Set<ts.TypeChecker>();
+
+    for (let read = 0; read < CHECKER_USE_BUDGET * 2; read += 1) {
+      projectProgram?.withChecker((checker) => seen.add(checker));
+    }
+
+    expect(seen.size).toBe(2);
   });
 
   it("records the files a project owns", async () => {
