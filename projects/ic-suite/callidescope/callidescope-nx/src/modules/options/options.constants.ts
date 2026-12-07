@@ -17,6 +17,9 @@ export const DEFAULT_BREADTH_TARGET_NAME = "callidescope-breadth";
 /** Inferred gate target, named for its verdict, which pipelines read. */
 export const DEFAULT_GATE_TARGET_NAME = "callidescope-restrict";
 
+/** Named input a target hashes when the registration names none: every file of a project. */
+export const DEFAULT_SOURCE_INPUT = "default";
+
 /** Names the plugin option in a refusal of a missing configuration path. */
 export const PLUGIN_CONFIGURATION_SURFACE = `The "configurationPath" option in the nx.json registration of ${CALLIDESCOPE_NX_PLUGIN_NAME}`;
 
