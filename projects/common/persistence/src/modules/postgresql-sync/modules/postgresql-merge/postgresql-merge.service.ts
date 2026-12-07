@@ -7,7 +7,7 @@ import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/p
 import {
   columnMismatchMessage,
   mergeFailedMessage,
-  missingPrimaryKeyMessage,
+  missingMatchKeyMessage,
   POSTGRES_MERGE_BATCH_ROWS,
   POSTGRES_MERGE_COLUMNS_SCHEMA,
   POSTGRES_MERGE_COLUMNS_SQL,
@@ -108,7 +108,7 @@ export class PostgresqlMergeService {
 
   /**
    * Each table with its fillable columns and key.
-   * @throws PostgresMergeError for columns that differ, or no primary key.
+   * @throws PostgresMergeError for columns that differ, or no natural or primary key.
    */
   private async columnsOf(
     queries: PostgresMergeQueries,
@@ -129,9 +129,25 @@ export class PostgresqlMergeService {
       throw new PostgresMergeError(mismatches.join("\n"));
     }
     if (withoutKey.length > 0) {
-      throw new PostgresMergeError(missingPrimaryKeyMessage(withoutKey));
+      throw new PostgresMergeError(missingMatchKeyMessage(withoutKey));
     }
     return tables;
+  }
+
+  /** The names of the columns whose `flag` is set. */
+  private columnsWhere(
+    columns: readonly {
+      match_key: boolean;
+      name: string;
+      primary_key: boolean;
+    }[],
+    flag: "match_key" | "primary_key",
+  ): string[] {
+    const names: string[] = [];
+    for (const column of columns) {
+      if (column[flag]) names.push(column.name);
+    }
+    return names;
   }
 
   /** A connection of its own to `connection`, with no schema on its search path. */
@@ -179,9 +195,8 @@ export class PostgresqlMergeService {
     return {
       columns: {
         all: targetNames,
-        key: target
-          .filter(({ primary_key }) => primary_key)
-          .map(({ name: column }) => column),
+        key: this.columnsWhere(target, "match_key"),
+        primary: this.columnsWhere(target, "primary_key"),
       },
       mismatch:
         onlySource.length > 0 || onlyTarget.length > 0
@@ -419,13 +434,16 @@ export class PostgresqlMergeService {
 
   /**
    * Inserts a page of rows (`$1`, JSON text), or updates the row with the same
-   * key when a value differs.
+   * key when a value differs. A matched row keeps its primary key.
    */
-  upsertBatchSql(table: string, { all, key }: PostgresMergeColumns): string {
+  upsertBatchSql(
+    table: string,
+    { all, key, primary }: PostgresMergeColumns,
+  ): string {
     const columns = all.map((column) => this.quoteIdentifier(column));
     const keys = key.map((column) => this.quoteIdentifier(column));
     const changing = all
-      .filter((column) => !key.includes(column))
+      .filter((column) => !key.includes(column) && !primary.includes(column))
       .map((column) => this.quoteIdentifier(column));
     const conflict =
       changing.length === 0

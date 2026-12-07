@@ -7,10 +7,22 @@ import { z } from "zod";
 /** Rows read from the source and upserted per page. */
 export const POSTGRES_MERGE_BATCH_ROWS = 2000;
 
-/** A table's fillable columns, and which form its primary key. */
-export const POSTGRES_MERGE_COLUMNS_SQL = `SELECT a.attname AS name, (i.indrelid IS NOT NULL) AS primary_key
+/**
+ * A table's fillable columns, which form its primary key, and which the rows
+ * are matched on: the `<table>_natural_key` unique index, else the primary key.
+ */
+export const POSTGRES_MERGE_COLUMNS_SQL = `SELECT a.attname AS name, (p.indrelid IS NOT NULL) AS primary_key, (m.indrelid IS NOT NULL) AS match_key
 FROM pg_attribute a
-LEFT JOIN pg_index i ON i.indrelid = a.attrelid AND i.indisprimary AND a.attnum = ANY (i.indkey)
+LEFT JOIN pg_index p ON p.indrelid = a.attrelid AND p.indisprimary AND a.attnum = ANY (p.indkey)
+LEFT JOIN LATERAL (
+  SELECT i.indrelid, i.indkey
+  FROM pg_index i
+  JOIN pg_class ic ON ic.oid = i.indexrelid
+  JOIN pg_class tc ON tc.oid = i.indrelid
+  WHERE i.indrelid = a.attrelid AND i.indisunique AND (i.indisprimary OR ic.relname = tc.relname || '_natural_key')
+  ORDER BY i.indisprimary
+  LIMIT 1
+) m ON a.attnum = ANY (m.indkey)
 WHERE a.attrelid = $1::regclass AND a.attnum > 0 AND NOT a.attisdropped AND a.attgenerated = ''
 ORDER BY a.attnum`;
 
@@ -45,7 +57,11 @@ export const POSTGRES_MERGE_ROWS_SCHEMA = z.array(z.unknown());
 
 /** The result rows of {@link POSTGRES_MERGE_COLUMNS_SQL}. */
 export const POSTGRES_MERGE_COLUMNS_SCHEMA = z.array(
-  z.object({ name: z.string(), primary_key: z.boolean() }),
+  z.object({
+    match_key: z.boolean(),
+    name: z.string(),
+    primary_key: z.boolean(),
+  }),
 );
 
 /** The result rows of {@link POSTGRES_MERGE_REFERENCES_SQL}. */
@@ -73,9 +89,9 @@ export class PostgresMergeError extends Error {
 export const mergeFailedMessage = (detail: string): string =>
   `Merge failed, and nothing was changed: ${detail}`;
 
-/** Message: tables with no primary key, which cannot say which rows exist. */
-export const missingPrimaryKeyMessage = (tables: readonly string[]): string =>
-  `Cannot merge ${tables.join(", ")}: ${tables.length === 1 ? "it has" : "they have"} no primary key to match rows by. Replace ${tables.length === 1 ? "it" : "them"} instead.`;
+/** Message: tables with neither a natural key nor a primary key, which cannot say which rows exist. */
+export const missingMatchKeyMessage = (tables: readonly string[]): string =>
+  `Cannot merge ${tables.join(", ")}: ${tables.length === 1 ? "it has" : "they have"} no natural key and no primary key to match rows by.`;
 
 /** Message: a table whose columns differ between the source and the target. */
 export const columnMismatchMessage = (

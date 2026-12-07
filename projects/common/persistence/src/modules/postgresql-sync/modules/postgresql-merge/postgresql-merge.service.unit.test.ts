@@ -132,7 +132,7 @@ describe(PostgresqlMergeService, () => {
       expect(
         service.declareCursorSql(
           '"s"."t"',
-          { all: ["id", "name"], key: ["id"] },
+          { all: ["id", "name"], key: ["id"], primary: ["id"] },
           "merge_cursor_0",
         ),
       ).toContain(
@@ -144,7 +144,7 @@ describe(PostgresqlMergeService, () => {
       expect(
         service.declareCursorSql(
           '"s"."t"',
-          { all: ['we"ird'], key: ["id"] },
+          { all: ['we"ird'], key: ["id"], primary: ["id"] },
           "merge_cursor_0",
         ),
       ).toContain('"we""ird"');
@@ -161,6 +161,7 @@ describe(PostgresqlMergeService, () => {
       const sql = service.upsertBatchSql('"s"."t"', {
         all: ["id", "name"],
         key: ["id"],
+        primary: ["id"],
       });
 
       expect(sql).toContain(
@@ -171,11 +172,25 @@ describe(PostgresqlMergeService, () => {
       );
     });
 
+    it("keeps the primary key of a row matched on a natural key", () => {
+      const sql = service.upsertBatchSql('"s"."t"', {
+        all: ["id", "code", "name"],
+        key: ["code"],
+        primary: ["id"],
+      });
+
+      expect(sql).toContain(
+        'ON CONFLICT ("code") DO UPDATE SET "name" = EXCLUDED."name" WHERE',
+      );
+      expect(sql).not.toContain('"id" = EXCLUDED');
+    });
+
     it("does nothing on conflict when every column is part of the key", () => {
       expect(
         service.upsertBatchSql('"s"."t"', {
           all: ["a", "b"],
           key: ["a", "b"],
+          primary: ["a", "b"],
         }),
       ).toContain('ON CONFLICT ("a", "b") DO NOTHING');
     });

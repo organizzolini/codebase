@@ -48,12 +48,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **smallint**: A PostgreSQL two-byte integer type, mapped to Mermaid `int` by
   `POSTGRESQL_ERD_TYPE_MAP` in `postgresql-erd.constants.ts`.
 - **station**:
+- **subclass**:
 - **subgraph**: The Mermaid block that groups one neighborhood's nodes and edges under a title, written `subgraph nb0["Title"]` and closed by `end`.
 - **symbolizable**:
 - **texted**:
 - **under**:
 - **undirected**: A graph marked `@Graph({ directed: false })`, whose edges have no direction.
 - **unmarked**:
+- **unnamed**:
 - **unplaced**: A row that a sort rank does not name, which keeps its place after every ranked row.
 - **unquoted**: A schema name written bare in SQL, which only names matching `PROJECT_NAME_PATTERN` can be; `postgresSearchPathOption` and `postgresSetLocalSearchPath` refuse any other.
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.

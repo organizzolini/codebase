@@ -11,8 +11,14 @@ export interface PostgresMergeColumns {
   /** Every column an insert can fill: generated columns are left out. */
   readonly all: readonly string[];
 
-  /** The primary key's columns, which say whether a source row exists in the target. */
+  /**
+   * The columns that say whether a source row exists in the target: the
+   * `<table>_natural_key` unique index's, else the primary key's.
+   */
   readonly key: readonly string[];
+
+  /** The primary key's columns, which a matched row keeps from the target. */
+  readonly primary: readonly string[];
 }
 
 /** What `PostgresqlMergeService.merge` is given. */
