@@ -13,7 +13,7 @@ import { useOpenGroups } from "../../../../../../../hooks/events/use-open-groups
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
 
-import type { EventGrouping } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
 
 const { groupCalendarEvents } = renderHook(() => useCalendarGroups()).result
@@ -49,7 +49,7 @@ const EVENTS = [nest("a", "Fire"), nest("b", "Fire"), nest("c", "Earth")];
 
 function renderGroups(
   events: readonly CalendarEventRecord[],
-  grouping: EventGrouping,
+  grouping: readonly EventGroupLevelInput[],
   allOpen: boolean,
 ): void {
   render(

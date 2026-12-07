@@ -1,10 +1,10 @@
-query Facets($filter: EventFilterGroupInput) {
-  facets(filter: $filter) {
+query TagRoots($filter: EventFilterGroupInput) {
+  tagRoots(filter: $filter) {
     ...FacetFields
   }
 }
 
-fragment FacetFields on EventFacet {
+fragment FacetFields on EventTagRoot {
   icon
   id
   isDefaultGroup

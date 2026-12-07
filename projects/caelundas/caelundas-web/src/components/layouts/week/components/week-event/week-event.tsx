@@ -4,9 +4,9 @@ import { EventHoverOverlay } from "../../../../events/event-hover-overlay/event-
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
 import { CalendarGroupBlock } from "../calendar-group-block/calendar-group-block";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarGroupReference } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -24,7 +24,7 @@ export interface WeekEventProperties {
    */
   group: CalendarGroupReference | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: EventGrouping | undefined;
+  grouping?: readonly EventGroupLevelInput[] | undefined;
   /**
    * The events a group block stands for; none for an event of its own.
    */

@@ -20,7 +20,10 @@ import {
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./calendar-surfaces.constants";
 
-import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type {
   LayoutName,
   TimelineScale,
@@ -29,7 +32,6 @@ import type { DayOpener } from "../../layouts/month/month.types";
 import type { AllDayMode } from "../../layouts/week/components/calendar-all-day/calendar-all-day.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type {
   CalendarEventRecord,
@@ -86,7 +88,7 @@ export interface EventsCalendarProperties {
   /**
    * The levels the table and timeline are sectioned by; the first colors events.
    */
-  grouping: readonly EventGroupLevel[];
+  grouping: readonly EventGroupLevelInput[];
   /**
    * The order the API gave the table's and timeline's groups under the sort; as built when absent.
    */

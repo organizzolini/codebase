@@ -14,11 +14,8 @@ import type {
   EventFilterQuery,
   EventFilterRule,
 } from "../../../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type {
-  EventGroupField,
-  EventGrouping,
-  EventGroupLevel,
-} from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { UseGroupRulesResult } from "./use-group-rules.types";
 
 // 🧩 Hook
@@ -42,7 +39,7 @@ export function useGroupRules(): UseGroupRulesResult {
    */
   function applyGroupRules(
     filter: Readonly<EventFilterQuery>,
-    grouping: EventGrouping,
+    grouping: readonly EventGroupLevelInput[],
     fields: readonly EventGroupField[],
   ): EventFilterQuery {
     const state = {
@@ -93,7 +90,7 @@ function createOwnedId(taken: ReadonlySet<string>, field: string): string {
  * Whether a level picks tags of one tag root the data has.
  */
 function isPickingLevel(
-  level: Readonly<EventGroupLevel>,
+  level: Readonly<EventGroupLevelInput>,
   known: ReadonlySet<string>,
 ): boolean {
   return (
@@ -127,7 +124,7 @@ function isSameValues(
  * The tags each tag root's Group level picks, by root field; no level that picks none or spans every root.
  */
 function listGroupPicks(
-  grouping: EventGrouping,
+  grouping: readonly EventGroupLevelInput[],
   fields: readonly EventGroupField[],
 ): Map<string, string[]> {
   const known = new Set<string>();

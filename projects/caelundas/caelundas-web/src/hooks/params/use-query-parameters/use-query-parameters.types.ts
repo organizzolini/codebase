@@ -1,6 +1,6 @@
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseFilteringResult } from "./hooks/use-filtering/use-filtering.types";
 import type { UseFoldingResult } from "./hooks/use-folding/use-folding.types";
 import type { UseGroupingResult } from "./hooks/use-grouping/use-grouping.types";
@@ -27,7 +27,7 @@ export interface QueryParameters {
    * The levels the table and the timeline group events by, outermost
    * first, empty for none; each layout's default when absent.
    */
-  group?: EventGrouping | undefined;
+  group?: readonly EventGroupLevelInput[] | undefined;
   /**
    * The page of the table's top-level rows, counting from 1; the first when absent.
    */

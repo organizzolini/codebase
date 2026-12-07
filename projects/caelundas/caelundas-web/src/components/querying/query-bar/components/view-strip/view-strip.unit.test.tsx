@@ -14,8 +14,8 @@ import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-mode
 
 import { ViewStrip } from "./view-strip";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGrouping } from "../group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
 
 const FACETS = [
@@ -42,7 +42,7 @@ const [LUNAR] = renderHook(() => useViewStrip({ facets: FACETS }), {
 async function renderStrip(
   query: EventFilterQuery,
   selection?: Readonly<{
-    group?: EventGrouping | undefined;
+    group?: readonly EventGroupLevelInput[] | undefined;
     sort?: readonly GroupSort[] | undefined;
   }>,
 ): ReturnType<typeof renderWithSearch> {

@@ -12,11 +12,8 @@ import type {
   EventFilterQuery,
   EventFilterRule,
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type {
-  EventGroupField,
-  EventGrouping,
-  EventGroupLevel,
-} from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { QueryParameters } from "../../use-query-parameters.types";
 import type { UseSearchChangeResult } from "./use-search-change.types";
 
@@ -54,8 +51,8 @@ export function useSearchChange(): UseSearchChangeResult {
    */
   function syncGroupingFromFilter(
     change: Readonly<{ next: EventFilterQuery; previous: EventFilterQuery }>,
-    grouping: EventGrouping,
-  ): EventGrouping {
+    grouping: readonly EventGroupLevelInput[],
+  ): readonly EventGroupLevelInput[] {
     const before = listOwnedValues(change.previous);
 
     if (before.size === 0) {
@@ -63,7 +60,7 @@ export function useSearchChange(): UseSearchChangeResult {
     }
 
     const rules = { after: listOwnedValues(change.next), before };
-    const levels: EventGroupLevel[] = [];
+    const levels: EventGroupLevelInput[] = [];
     let changed = false;
 
     for (const level of grouping) {
@@ -103,7 +100,7 @@ export function useSearchChange(): UseSearchChangeResult {
    */
   function toGroupSearch(
     previous: Readonly<QueryParameters>,
-    group: EventGrouping,
+    group: readonly EventGroupLevelInput[],
     context: Readonly<{
       effectiveFilter: EventFilterQuery;
       fields: readonly EventGroupField[];
@@ -198,12 +195,12 @@ function readValues(rule: Readonly<EventFilterRule>): string[] {
  * A level moved to its owned rule's tags, or the whole root; unchanged otherwise.
  */
 function syncLevel(
-  level: EventGroupLevel,
+  level: EventGroupLevelInput,
   rules: Readonly<{
     after: ReadonlyMap<string, string[]>;
     before: ReadonlyMap<string, string[]>;
   }>,
-): EventGroupLevel {
+): EventGroupLevelInput {
   const was = rules.before.get(level.field);
   const now = rules.after.get(level.field);
 

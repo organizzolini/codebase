@@ -128,7 +128,7 @@ function labelRows(
  */
 function listChildTags(
   field: Pick<EventGroupField, "values">,
-  parent?: string,
+  parent?: null | string,
 ): string[] {
   const children: string[] = [];
   const above = listParentRows(field.values, parent);
@@ -192,9 +192,9 @@ function listLeafIds(
  */
 function listParentRows(
   values: readonly FacetValueFieldsFragment[],
-  parent: string | undefined,
+  parent: null | string | undefined,
 ): { depth: number; prefix: string }[] {
-  const rows = parent === undefined ? [{ depth: 0, prefix: "" }] : [];
+  const rows = typeof parent === "string" ? [] : [{ depth: 0, prefix: "" }];
 
   for (const value of values) {
     if (value.id === parent) {

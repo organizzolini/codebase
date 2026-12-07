@@ -18,7 +18,6 @@ import type {
   EventFilterNode,
   EventFilterQuery,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupLevel } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type {
   ViewChoice,
@@ -29,6 +28,7 @@ import type {
   ViewTagsReference,
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.types";
 import type {
+  EventGroupLevelInput,
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../graphql/generated/operations";
@@ -235,8 +235,8 @@ function listViewChoices(views: readonly ViewMatch[]): ViewChoice[] {
 function resolveGroup(
   definition: Readonly<ViewDefinition>,
   facets: readonly FacetFieldsFragment[],
-): EventGroupLevel[] | undefined {
-  const group: EventGroupLevel[] = [];
+): EventGroupLevelInput[] | undefined {
+  const group: EventGroupLevelInput[] = [];
 
   for (const reference of definition.group) {
     const picked = resolvePickedTags(reference, facets);
@@ -264,7 +264,7 @@ function resolveGroup(
 function resolvePickedTags(
   reference: Readonly<ViewLevelReference>,
   facets: readonly FacetFieldsFragment[],
-): EventGroupLevel | undefined {
+): EventGroupLevelInput | undefined {
   const facet = findRoot(facets, reference.root);
   const tags: string[] = [];
 
@@ -438,7 +438,7 @@ function toLinkedSelection(
   link: Readonly<{
     effectiveFilter: EventFilterQuery;
     filter: EventFilterQuery | undefined;
-    grouping: readonly EventGroupLevel[];
+    grouping: readonly EventGroupLevelInput[];
     isDefaultGrouping: boolean;
     sort: readonly GroupSort[] | undefined;
   }>,

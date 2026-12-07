@@ -1,9 +1,7 @@
 import type { TableGroupsState } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
-import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupRun } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseGroupStripResult } from "../use-group-strip/use-group-strip.types";
@@ -18,7 +16,7 @@ export interface UseGroupStripRunsResult {
   /**
    * The levels again, from runs.
    */
-  flattenGroupRuns: (runs: readonly GroupRun[]) => EventGroupLevel[];
+  flattenGroupRuns: (runs: readonly GroupRun[]) => EventGroupLevelInput[];
   /**
    * The folding a chip's buttons do over the table's groups.
    */
@@ -57,7 +55,7 @@ export interface UseGroupStripRunsResult {
   /**
    * Gathers a grouping's consecutive levels of one field into runs.
    */
-  toGroupRuns: (grouping: readonly EventGroupLevel[]) => GroupRun[];
+  toGroupRuns: (grouping: readonly EventGroupLevelInput[]) => GroupRun[];
   /**
    * The values the levels tick.
    */

@@ -1,8 +1,8 @@
-import { RANGE_OPERATORS } from "./event-filter-input.constants";
 import {
-  DERIVED_FIELD_IDS,
-  DERIVED_OPERATORS,
-} from "./event-filters.constants";
+  FILTER_OPERATORS,
+  RANGE_OPERATORS,
+} from "./event-filter-input.constants";
+import { DERIVED_FIELD_IDS } from "./event-filters.constants";
 
 import type {
   EventFilterGroupInput,
@@ -56,7 +56,7 @@ export function withDateRule(
   days: readonly [string, string],
 ): EventFilterGroupInput {
   const date: EventFilterRuleInput = {
-    operator: DERIVED_OPERATORS.between,
+    filterOperator: "BETWEEN",
     path: [DERIVED_FIELD_IDS.date],
     values: [...days],
   };
@@ -111,10 +111,11 @@ function pushWritten<TWritten>(
  */
 function toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null {
   const values = toRuleValues(rule.value);
+  const filterOperator = FILTER_OPERATORS[rule.operator];
   const isRange = RANGE_OPERATORS.has(rule.operator);
 
   if (
-    rule.operator === "" ||
+    filterOperator === undefined ||
     rule.path.length === 0 ||
     values.length === 0 ||
     (isRange && values.length !== 2)
@@ -124,7 +125,7 @@ function toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null {
 
   return {
     ...(rule.negated === true ? { negated: true } : {}),
-    operator: rule.operator,
+    filterOperator,
     path: [...rule.path],
     values,
   };

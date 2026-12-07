@@ -21,10 +21,12 @@ import type { TableGroupsValue } from "../../../components/layouts/table/compone
 import type {
   DerivedEdge,
   EventGroupField,
-  EventGroupLevel,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TagItemsMenu } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
-import type { FacetValueFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetValueFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseGroupStripResult } from "./use-group-strip.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -96,7 +98,7 @@ export function useGroupStrip(): UseGroupStripResult {
   );
   const toGroupValue = useCallback(
     (
-      grouping: readonly EventGroupLevel[],
+      grouping: readonly EventGroupLevelInput[],
       fields: readonly EventGroupField[],
       isDefaultGrouping = false,
     ): string[] => {
@@ -106,7 +108,7 @@ export function useGroupStrip(): UseGroupStripResult {
       for (const level of isDefaultGrouping ? [] : grouping) {
         const field = fields.find((candidate) => candidate.id === level.field);
 
-        if (level.tags !== undefined) {
+        if (Array.isArray(level.tags)) {
           value.push(...level.tags);
         } else if (field === undefined || field.levels.length === 0) {
           value.push(level.field);
@@ -242,14 +244,14 @@ function hasGroupRows(layout: LayoutName): boolean {
 
 /** The name a level's chip shows: its field's label, then the tag whose children it groups by when that is not the root's own. */
 function labelGroupLevel(
-  level: EventGroupLevel,
+  level: EventGroupLevelInput,
   fields: readonly EventGroupField[],
 ): string {
   const field = fields.find((candidate) => candidate.id === level.field);
   const label = field?.label ?? level.field;
   const parent = field?.nodes.find((node) => node.id === level.parent);
 
-  if (level.tags !== undefined && field !== undefined) {
+  if (level.tags !== undefined && level.tags !== null && field !== undefined) {
     return nameTags(label, field.values, level.tags);
   }
 

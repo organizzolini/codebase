@@ -103,12 +103,12 @@ describe(loadCalendar, () => {
       combinator: "AND",
       rules: [
         {
-          operator: "between",
+          filterOperator: "BETWEEN",
           path: ["date"],
           values: readRequestedDays(api.requests.eventPages[0]?.filter),
         },
         {
-          operator: "is_any_of",
+          filterOperator: "IS_ANY_OF",
           path: ["tag:tag-body"],
           values: ["tag-venus"],
         },
@@ -232,7 +232,7 @@ describe(loadCalendar, () => {
       group: [{ field: "tag:tag-body" }],
       sort: [{ direction: "desc", key: "name" }],
     } as const;
-    const LEVELS = [{ direction: "desc", key: "name" }];
+    const LEVELS = [{ sortDirection: "DESC", sortKey: "NAME" }];
 
     it("sends the link's sort with the timeline's events and asks for the order of its groups", async () => {
       const api = serveCalendarApi({

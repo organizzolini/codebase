@@ -1,4 +1,7 @@
-import type { FacetValueFieldsFragment } from "../../../../../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetValueFieldsFragment,
+} from "../../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   TagMenuFlag,
@@ -95,24 +98,6 @@ export interface EventGroupField {
 }
 
 /**
- * The levels events are grouped by, outermost first; empty for no grouping.
- */
-export type EventGrouping = readonly EventGroupLevel[];
-
-/**
- * One grouping level: a field and, for tags, a parent.
- */
-export interface EventGroupLevel {
-  depth?: number | undefined;
-  field: string;
-  /**
-   * The id of the tag whose children the level groups by; the root's own when absent.
-   */
-  parent?: string | undefined;
-  tags?: readonly string[] | undefined;
-}
-
-/**
  * One group of events at a level, with its child groups.
  */
 export interface EventGroupNode {
@@ -176,7 +161,7 @@ export interface GroupNodeOption {
  */
 export interface ResolvedGroupLevel {
   above: null | string | undefined;
-  level: EventGroupLevel;
+  level: EventGroupLevelInput;
 }
 
 /**

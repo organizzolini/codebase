@@ -99,7 +99,7 @@ describe(toView, () => {
       combinator: "AND",
       rules: [
         {
-          operator: "is_any_of",
+          filterOperator: "IS_ANY_OF",
           path: ["tag:tag-aspect"],
           values: ["tag-ingress"],
         },

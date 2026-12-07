@@ -26,7 +26,7 @@ describe(toEventFilterInput, () => {
       combinator: "AND",
       rules: [
         {
-          operator: "has_any_of",
+          filterOperator: "HAS_ANY_OF",
           path: ["tag:tag-body"],
           values: ["tag-planet", "tag-asteroid"],
         },
@@ -49,13 +49,13 @@ describe(toEventFilterInput, () => {
       combinator: "OR",
       rules: [
         {
-          operator: "is_any_of",
+          filterOperator: "IS_ANY_OF",
           path: ["tag:tag-body"],
           values: ["tag-mars"],
         },
-        { operator: "between", path: ["hour"], values: ["22", "23"] },
-        { operator: "gt", path: ["duration-minutes"], values: ["90"] },
-        { operator: "contains", path: ["text"], values: ["ingress"] },
+        { filterOperator: "BETWEEN", path: ["hour"], values: ["22", "23"] },
+        { filterOperator: "GT", path: ["duration-minutes"], values: ["90"] },
+        { filterOperator: "CONTAINS", path: ["text"], values: ["ingress"] },
       ],
     });
   });
@@ -79,7 +79,7 @@ describe(toEventFilterInput, () => {
           combinator: "OR",
           rules: [
             {
-              operator: "is_any_of",
+              filterOperator: "IS_ANY_OF",
               path: ["tag:tag-body"],
               values: ["tag-sun"],
             },
@@ -88,8 +88,8 @@ describe(toEventFilterInput, () => {
       ],
       rules: [
         {
+          filterOperator: "IS_ANY_OF",
           negated: true,
-          operator: "is_any_of",
           path: ["tag:tag-aspect"],
           values: ["tag-simple"],
         },
@@ -122,7 +122,7 @@ describe(toEventFilterInput, () => {
       combinator: "OR",
       rules: [
         {
-          operator: "is_any_of",
+          filterOperator: "IS_ANY_OF",
           path: ["tag:tag-body"],
           values: ["tag-saturn"],
         },
@@ -137,7 +137,7 @@ describe(toEventFilterInput, () => {
       combinator: "AND",
       rules: [
         {
-          operator: "is_none_of",
+          filterOperator: "IS_NONE_OF",
           path: ["tag:tag-body"],
           values: ["tag-moon"],
         },
@@ -160,7 +160,7 @@ describe(toEventFilterInput, () => {
           combinator: "AND",
           rules: [
             {
-              operator: "is_any_of",
+              filterOperator: "IS_ANY_OF",
               path: ["tag:tag-body"],
               values: ["tag-sun"],
             },

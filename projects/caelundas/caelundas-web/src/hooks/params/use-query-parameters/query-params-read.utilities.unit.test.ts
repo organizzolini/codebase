@@ -41,6 +41,12 @@ describe(readQueryParameters, () => {
     expect(readQueryParameters({ sort: "name" }).sort).toBeUndefined();
   });
 
+  it("reads a saved link's sort by first as a sort by start", () => {
+    expect(
+      readQueryParameters({ sort: [{ direction: "desc", key: "first" }] }).sort,
+    ).toStrictEqual([{ direction: "desc", key: "start" }]);
+  });
+
   it("reads a sort by a metric, an old name as its slug, and forgets a metric that is no slug", () => {
     expect(
       readQueryParameters({

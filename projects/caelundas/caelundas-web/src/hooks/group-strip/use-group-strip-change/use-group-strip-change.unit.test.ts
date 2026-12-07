@@ -10,7 +10,7 @@ import { useGroupStrip } from "../use-group-strip/use-group-strip";
 
 import { useGroupStripChange } from "./use-group-strip-change";
 
-import type { EventGroupLevel } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
 const { labelGroupLevel, toGroupValue } = renderHook(() => useGroupStrip())
   .result.current;
@@ -54,8 +54,8 @@ const FIELDS = createEventGroupFields([
     ],
   }),
 ]);
-const TYPE: EventGroupLevel = { field: "tag:type" };
-const DAY: EventGroupLevel = { field: "day" };
+const TYPE: EventGroupLevelInput = { field: "tag:type" };
+const DAY: EventGroupLevelInput = { field: "day" };
 
 describe(useGroupStripChange, () => {
   it("returns its result", () => {
@@ -141,7 +141,7 @@ describe(useGroupStripChange, () => {
     });
 
     it("gives a level of ticked tags the picks as they are now", () => {
-      const before: EventGroupLevel = {
+      const before: EventGroupLevelInput = {
         field: "tag:type",
         tags: ["ingress"],
       };

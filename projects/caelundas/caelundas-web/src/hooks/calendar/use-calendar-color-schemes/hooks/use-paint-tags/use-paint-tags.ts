@@ -5,10 +5,8 @@ import type {
   PaintContext,
   TagNode,
 } from "../../../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
-import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { UseTagOptionResult } from "../../../../controls/use-tag-option/use-tag-option.types";
 import type { UsePaintTagsResult } from "./use-paint-tags.types";
 import type { FilterOption } from "@codebase/presentation";
@@ -29,7 +27,7 @@ export function usePaintTags(): UsePaintTagsResult {
    * Gives each tag a level colors a palette color, and the tags beneath it near that one.
    */
   function paintTags(
-    level: EventGroupLevel,
+    level: EventGroupLevelInput,
     field: EventGroupField,
     paint: Readonly<{
       offset: number;
@@ -141,18 +139,22 @@ function findChildIds(nodes: readonly TagNode[], id: string): Set<string> {
  * The tags a level gives a palette color: those it picks, else the children of its parent, else those at its depth.
  */
 function pickTops(
-  level: EventGroupLevel,
+  level: EventGroupLevelInput,
   tree: Readonly<{
     depths: readonly number[];
     field: EventGroupField;
     roots: readonly TagNode[];
   }>,
 ): Set<string> {
-  if (level.tags !== undefined && level.tags.length > 0) {
+  if (
+    level.tags !== undefined &&
+    level.tags !== null &&
+    level.tags.length > 0
+  ) {
     return new Set(level.tags);
   }
 
-  return level.parent === undefined
+  return level.parent === undefined || level.parent === null
     ? pickTopsAtDepth(level.depth ?? 1, tree)
     : findChildIds(tree.roots, level.parent);
 }

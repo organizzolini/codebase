@@ -15,7 +15,7 @@ export interface UseEventGroupTagsResult {
    */
   listChildTags: (
     field: Pick<EventGroupField, "values">,
-    parent?: string,
+    parent?: null | string,
   ) => string[];
   /**
    * The ids of the tags beneath the tag at a path.

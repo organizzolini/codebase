@@ -69,17 +69,20 @@ export const filterGroupSchema = z.object({
 
 export const groupSortSchema = z.object({
   direction: z.enum(["asc", "desc"]),
-  key: z.enum([
-    "count",
-    "duration",
-    "end",
-    "first",
-    "metric",
-    "name",
-    "order",
-    "start",
-    "tag",
-  ]),
+  // A saved link's `first` is read as `start`: the API's sort keys have no `first`.
+  key: z
+    .enum([
+      "count",
+      "duration",
+      "end",
+      "first",
+      "metric",
+      "name",
+      "order",
+      "start",
+      "tag",
+    ])
+    .transform((key) => (key === "first" ? "start" : key)),
   // The metric a `metric` sort orders by, an old name read as its slug; anything but a slug is forgotten.
   metric: z
     .unknown()

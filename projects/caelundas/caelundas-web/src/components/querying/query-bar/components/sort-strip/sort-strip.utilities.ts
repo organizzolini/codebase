@@ -1,3 +1,5 @@
+import { EVENT_SORT_DIRECTIONS, EVENT_SORT_KEYS } from "./sort-strip.constants";
+
 import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
 
@@ -18,8 +20,8 @@ export function toEventSortInput(
     }
 
     levels.push({
-      direction: sort.direction,
-      key: sort.key,
+      sortDirection: EVENT_SORT_DIRECTIONS[sort.direction],
+      sortKey: EVENT_SORT_KEYS[sort.key],
       ...(sort.metric === undefined ? {} : { metric: sort.metric }),
       ...(sort.tag === undefined ? {} : { tag: sort.tag }),
     });

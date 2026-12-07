@@ -7,8 +7,8 @@ import { CalendarMonthBand } from "./components/calendar-month-band/calendar-mon
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
 import { MONTH_CLASS_NAME } from "./month.constants";
 
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { AllDayMode } from "../week/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./month.types";
 import type { ReactNode } from "react";
@@ -26,7 +26,7 @@ export interface MonthProperties {
   className?: string;
   events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: EventGrouping;
+  grouping: readonly EventGroupLevelInput[];
   /**
    * The state a bar starts in, until its own button sets it; the groups when absent.
    */

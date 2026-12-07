@@ -14,8 +14,8 @@ import {
   levelsSchema,
 } from "./use-query-parameters.constants";
 
-import type { EventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { QueryParameters } from "./use-query-parameters.types";
 
 // 🌎 Public Functions
@@ -56,7 +56,9 @@ function parseColumns(value: unknown): string[] | undefined {
 /**
  * Reads a grouping from the link, dropping unparsable levels, keeping at most the levels a grouping nests; none when there are none.
  */
-function parseGrouping(value: unknown): EventGrouping | undefined {
+function parseGrouping(
+  value: unknown,
+): readonly EventGroupLevelInput[] | undefined {
   const levels = levelsSchema
     .safeParse(value)
     .data?.flatMap((level) => groupLevelSchema.safeParse(level).data ?? [])

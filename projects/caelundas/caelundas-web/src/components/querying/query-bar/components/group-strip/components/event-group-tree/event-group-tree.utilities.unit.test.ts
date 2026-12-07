@@ -16,11 +16,9 @@ import {
 
 import { buildEventGroups } from "./event-group-tree.utilities";
 
+import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { GroupOrder } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type {
-  EventGrouping,
-  EventGroupNode,
-} from "../event-group-model/event-groups.types";
+import type { EventGroupNode } from "../event-group-model/event-groups.types";
 
 const { formatDerivedKey } = renderHook(() => useEventGroupLabels()).result
   .current;
@@ -35,7 +33,9 @@ let fields: ReturnType<typeof createEventGroupFields> = [];
 /**
  * The seeded events grouped by a grouping, as the page would group them.
  */
-async function group(grouping: EventGrouping): Promise<EventGroupNode[]> {
+async function group(
+  grouping: readonly EventGroupLevelInput[],
+): Promise<EventGroupNode[]> {
   serveCalendarApi();
 
   const { events } = await findEventPage({

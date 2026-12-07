@@ -4,9 +4,11 @@ import type {
   CellGroupOrdering,
 } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
 
 // 🏷️ Types
 
@@ -18,7 +20,7 @@ export interface UseCalendarGroupsResult {
    * Names the group an event falls under; each falls under.
    */
   createGroupOf: (
-    grouping: EventGrouping,
+    grouping: readonly EventGroupLevelInput[],
     roots?: ReadonlyMap<string, number>,
     level?: number,
   ) => (event: CalendarEventRecord) => CalendarGroupReference;
@@ -34,7 +36,7 @@ export interface UseCalendarGroupsResult {
     options: Readonly<
       Partial<CellGroupOrdering> & {
         colors?: ReadonlyMap<string, string> | undefined;
-        grouping: EventGrouping;
+        grouping: readonly EventGroupLevelInput[];
         level?: number;
       }
     >,
@@ -42,7 +44,7 @@ export interface UseCalendarGroupsResult {
   /**
    * Whether the grouping is the default: every tag root.
    */
-  isDefaultGrouping: (grouping: EventGrouping) => boolean;
+  isDefaultGrouping: (grouping: readonly EventGroupLevelInput[]) => boolean;
   /**
    * What a sort asks of a cell's groups: whether the API.
    */

@@ -15,19 +15,19 @@ const TREE: EventFilterQuery = {
   rules: [
     {
       id: "a",
-      operator: "is",
+      operator: "is_any_of",
       path: ["text"],
       type: "rule",
       value: ["moon"],
     },
-    { id: "b", operator: "is", path: ["text"], type: "rule", value: [] },
+    { id: "b", operator: "is_any_of", path: ["text"], type: "rule", value: [] },
     {
       combinator: "or",
       id: "inner",
       rules: [
         {
           id: "c",
-          operator: "is",
+          operator: "is_any_of",
           path: ["text"],
           type: "rule",
           value: ["sun"],

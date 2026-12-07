@@ -12,9 +12,15 @@ describe("sort-strip utilities", () => {
           { direction: "asc", key: "metric", metric: "events" },
         ]),
       ).toStrictEqual([
-        { direction: "asc", key: "name" },
-        { direction: "desc", key: "tag", tag: "tag:body" },
+        { sortDirection: "ASC", sortKey: "NAME" },
+        { sortDirection: "DESC", sortKey: "TAG", tag: "tag:body" },
       ]);
+    });
+
+    it("writes a sort by first as one by start", () => {
+      expect(
+        toEventSortInput([{ direction: "asc", key: "first" }]),
+      ).toStrictEqual([{ sortDirection: "ASC", sortKey: "START" }]);
     });
 
     it("writes no levels for no sorts", () => {

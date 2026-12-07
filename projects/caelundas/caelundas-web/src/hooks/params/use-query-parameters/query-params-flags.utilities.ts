@@ -5,12 +5,9 @@ import type {
   EventFilterQuery,
   EventFilterRule,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type {
-  EventGroupField,
-  EventGrouping,
-  EventGroupLevel,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { QueryParameters } from "./use-query-parameters.types";
 
 // 🌎 Public Functions
@@ -57,10 +54,10 @@ export function cleanFilter(
  * The grouping without the levels that name an unoffered tag and keep none of their picks; the same list when none was left out.
  */
 export function cleanGrouping(
-  grouping: EventGrouping | undefined,
+  grouping: readonly EventGroupLevelInput[] | undefined,
   unoffered: ReadonlySet<string>,
-): EventGrouping | undefined {
-  const kept: EventGroupLevel[] = [];
+): readonly EventGroupLevelInput[] | undefined {
+  const kept: EventGroupLevelInput[] = [];
 
   for (const level of grouping ?? []) {
     const next = keepLevel(level, unoffered);
@@ -155,9 +152,9 @@ function isUnofferedSort(
  * A level without the tags the menu leaves out, or nothing when it names only such tags.
  */
 function keepLevel(
-  level: EventGroupLevel,
+  level: EventGroupLevelInput,
   unoffered: ReadonlySet<string>,
-): EventGroupLevel | undefined {
+): EventGroupLevelInput | undefined {
   if (
     (level.tags === undefined && unoffered.has(level.field)) ||
     unoffered.has(level.parent ?? "")
@@ -165,7 +162,7 @@ function keepLevel(
     return undefined;
   }
 
-  if (level.tags === undefined) {
+  if (!Array.isArray(level.tags)) {
     return level;
   }
 
@@ -175,7 +172,7 @@ function keepLevel(
     return undefined;
   }
 
-  return tags === level.tags ? level : { ...level, tags };
+  return tags === level.tags ? level : { ...level, tags: [...tags] };
 }
 
 /**

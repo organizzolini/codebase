@@ -1,8 +1,33 @@
-import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
+import type {
+  SortDirection,
+  SortKey,
+} from "../../../../../graphql/generated/operations";
+import type {
+  GroupSort,
+  GroupSortKey,
+} from "../group-strip/components/event-group-tree/event-group-tree.types";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** The API's sort direction for each direction the link holds. */
+export const EVENT_SORT_DIRECTIONS: Readonly<
+  Record<GroupSort["direction"], SortDirection>
+> = { asc: "ASC", desc: "DESC" };
+
+/** The API's sort key for each key the link holds; the retired `first` reads as `start`. */
+export const EVENT_SORT_KEYS: Readonly<Record<GroupSortKey, SortKey>> = {
+  count: "COUNT",
+  duration: "DURATION",
+  end: "END",
+  first: "START",
+  metric: "METRIC",
+  name: "NAME",
+  order: "ORDER",
+  start: "START",
+  tag: "TAG",
+};
 
 export const TITLE = "Sort";
 

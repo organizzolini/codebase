@@ -1,9 +1,9 @@
-import type { FacetValueFieldsFragment } from "../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+  EventGroupLevelInput,
+  FacetValueFieldsFragment,
+} from "../../../graphql/generated/operations";
+import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupField } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { ReactNode } from "react";
 
@@ -86,13 +86,13 @@ export interface EventQueryTag {
 export interface EventQueryValue {
   fields: readonly EventGroupField[];
   filter: EventFilterQuery;
-  grouping: readonly EventGroupLevel[];
+  grouping: readonly EventGroupLevelInput[];
   /**
    * Whether the link names no grouping, which means every tag root.
    */
   isDefaultGrouping: boolean;
   onFilterChange: (filter: EventFilterQuery) => void;
-  onGroupingChange: (grouping: EventGroupLevel[]) => void;
+  onGroupingChange: (grouping: EventGroupLevelInput[]) => void;
   onSortChange: (sort: GroupSort[] | undefined) => void;
   sort: readonly GroupSort[] | undefined;
 }

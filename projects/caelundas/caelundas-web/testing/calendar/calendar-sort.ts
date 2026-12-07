@@ -1,6 +1,7 @@
 import type {
   EventsQuery,
   EventsQueryVariables,
+  SortKey,
 } from "../../src/graphql/generated/operations";
 
 /**
@@ -15,19 +16,22 @@ export function orderFixtureEvents(
   rows: readonly Row[],
   sort: EventsQueryVariables["sort"],
 ): Row[] {
-  const readers: Record<string, (row: Row) => number | string> = {
-    duration: (row) => row.durationMinutes ?? 0,
-    end: (row) => row.end,
-    name: (row) => row.name ?? "",
-    start: (row) => row.start,
+  const readers: Partial<Record<SortKey, (row: Row) => number | string>> = {
+    DURATION: (row) => row.durationMinutes ?? 0,
+    END: (row) => row.end,
+    NAME: (row) => row.name ?? "",
+    START: (row) => row.start,
   };
   const levels: { read: (row: Row) => number | string; sign: number }[] = [];
 
   for (const level of [sort ?? []].flat()) {
-    const read = readers[level.key];
+    const read =
+      level.sortKey === undefined || level.sortKey === null
+        ? undefined
+        : readers[level.sortKey];
 
     if (read !== undefined) {
-      levels.push({ read, sign: level.direction === "desc" ? -1 : 1 });
+      levels.push({ read, sign: level.sortDirection === "DESC" ? -1 : 1 });
     }
   }
 

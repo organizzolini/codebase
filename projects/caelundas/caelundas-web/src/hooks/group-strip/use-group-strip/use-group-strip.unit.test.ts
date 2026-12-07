@@ -11,7 +11,7 @@ import { createEventGroupFields } from "../../../components/querying/query-bar/c
 import { useGroupStrip } from "./use-group-strip";
 
 import type { TableGroupsValue } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
-import type { EventGroupLevel } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
 const { createGroupItems, getCollapseHandlers, labelGroupLevel, toGroupValue } =
   renderHook(() => useGroupStrip()).result.current;
@@ -54,10 +54,10 @@ const FIELDS = createEventGroupFields([
   }),
 ]);
 const BRANCHES = { flag: "isGroupable", leaves: false } as const;
-const TYPE: EventGroupLevel = { field: "tag:type" };
-const DAY: EventGroupLevel = { field: "day" };
-const IN_ASPECT: EventGroupLevel = { field: "tag:type", parent: "aspect" };
-const IN_MAJOR: EventGroupLevel = { field: "tag:type", parent: "major" };
+const TYPE: EventGroupLevelInput = { field: "tag:type" };
+const DAY: EventGroupLevelInput = { field: "day" };
+const IN_ASPECT: EventGroupLevelInput = { field: "tag:type", parent: "aspect" };
+const IN_MAJOR: EventGroupLevelInput = { field: "tag:type", parent: "major" };
 
 describe(useGroupStrip, () => {
   it("returns its result", () => {

@@ -19,7 +19,7 @@ import type {
   EventQueryTag,
   EventQueryValue,
 } from "../../../components/events/event-query-menu/event-query-menu.types";
-import type { EventGroupLevel } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseEventGroupTagsResult } from "../use-event-group-tags/use-event-group-tags.types";
 import type { UseEventQueryGroupResult } from "./use-event-query-group.types";
 
@@ -70,7 +70,7 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       };
       const select = (id: string) => (): void => {
         // Without its level, the value is new again, so it is placed last.
-        const without: EventGroupLevel[] = [];
+        const without: EventGroupLevelInput[] = [];
 
         for (const level of grouping) {
           if (!toGroupValue([level], fields).includes(id)) {

@@ -21,10 +21,8 @@ import type {
   TimelineGroup,
   TimelineRows,
 } from "../../../components/layouts/timeline/timeline.types";
-import type {
-  EventGrouping,
-  EventGroupNode,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type {
   TimelineRowsOptions,
   UseTimelineResult,
@@ -53,7 +51,7 @@ export function useTimeline(): UseTimelineResult {
   const toTimelineRows = useCallback(
     (
       events: readonly CalendarEventRecord[],
-      grouping: EventGrouping,
+      grouping: readonly EventGroupLevelInput[],
       options: Readonly<TimelineRowsOptions>,
     ): TimelineRows => {
       const { facets, groupOrder, tagColors } = options;

@@ -13,10 +13,10 @@ import {
 
 import { GroupStrip } from "./group-strip";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { TableGroupsValue } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
-import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
 
 const FACETS = [
   facet({
@@ -54,10 +54,10 @@ const FACETS = [
   }),
 ];
 
-const TYPE: EventGroupLevel = { field: "tag:type" };
+const TYPE: EventGroupLevelInput = { field: "tag:type" };
 
 async function renderStrip(
-  grouping: EventGroupLevel[] = [],
+  grouping: EventGroupLevelInput[] = [],
   isDefaultGrouping = false,
   layout: LayoutName = "timeline",
 ): ReturnType<typeof renderWithSearch> {
@@ -176,7 +176,7 @@ describe(GroupStrip, () => {
   });
 
   it("moves a level left or right from its menu", async () => {
-    const other: EventGroupLevel = { field: "tag:other" };
+    const other: EventGroupLevelInput = { field: "tag:other" };
     const { getSearch } = await renderStrip([TYPE, other]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type options" }));
@@ -190,7 +190,7 @@ describe(GroupStrip, () => {
   });
 
   it("moves a level left from its menu", async () => {
-    const other: EventGroupLevel = { field: "tag:other" };
+    const other: EventGroupLevelInput = { field: "tag:other" };
     const { getSearch } = await renderStrip([TYPE, other]);
 
     fireEvent.click(screen.getByRole("button", { name: "Other options" }));
@@ -448,11 +448,11 @@ describe(GroupStrip, () => {
   });
 
   describe("folding", () => {
-    const YEAR: EventGroupLevel = { field: "year" };
+    const YEAR: EventGroupLevelInput = { field: "year" };
 
     async function renderFolded(
       isFolded: boolean,
-      grouping: EventGroupLevel[] = [TYPE, YEAR],
+      grouping: EventGroupLevelInput[] = [TYPE, YEAR],
       isDefaultGrouping = false,
     ): Promise<StripFold> {
       const fold: StripFold = {

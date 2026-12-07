@@ -1,7 +1,7 @@
 // 🏷️ Types
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { TagMenuFlag } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 /**
@@ -9,7 +9,7 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export interface GroupRun {
   field: string;
-  levels: EventGroupLevel[];
+  levels: EventGroupLevelInput[];
 }
 
 /**

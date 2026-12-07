@@ -10,10 +10,8 @@ import type {
   TagNode,
 } from "../../../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
 import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { UseTagOptionResult } from "../../../../controls/use-tag-option/use-tag-option.types";
 import type { UsePaintRootsResult } from "./use-paint-roots.types";
 import type { FilterOption } from "@codebase/presentation";
@@ -35,7 +33,7 @@ export function usePaintRoots(): UsePaintRootsResult {
    */
   function paintRoots(
     fields: readonly EventGroupField[],
-    level: EventGroupLevel,
+    level: EventGroupLevelInput,
     paint: Readonly<{
       offset: number;
       readDepth: UseTagOptionResult["readDepth"];

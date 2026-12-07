@@ -15,13 +15,12 @@ import { ALL_MENUS, ALL_TAGS_FIELD } from "./event-group-fields.constants";
 import { DERIVED_GROUPS } from "./event-groups.constants";
 
 import type {
+  EventGroupLevelInput,
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../../../../../graphql/generated/operations";
 import type {
   EventGroupField,
-  EventGrouping,
-  EventGroupLevel,
   GroupNodeOption,
   ResolvedGroupLevel,
 } from "./event-groups.types";
@@ -87,7 +86,7 @@ export function createEventGroupFields(
  */
 export function getDefaultGrouping(
   fields: readonly EventGroupField[],
-): EventGrouping {
+): readonly EventGroupLevelInput[] {
   const roots: string[] = [];
   // The tags at each depth beneath a root, across every root; depth 1 first.
   const beneath: string[][] = [];
@@ -109,7 +108,9 @@ export function getDefaultGrouping(
     return [];
   }
 
-  const grouping: EventGroupLevel[] = [{ field: ALL_TAGS_FIELD, tags: roots }];
+  const grouping: EventGroupLevelInput[] = [
+    { field: ALL_TAGS_FIELD, tags: roots },
+  ];
 
   for (const [index, tags] of beneath.entries()) {
     grouping.push({ depth: index + 1, field: ALL_TAGS_FIELD, tags });
@@ -122,10 +123,10 @@ export function getDefaultGrouping(
  * Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
  */
 export function resolveEventGrouping(
-  grouping: EventGrouping,
+  grouping: readonly EventGroupLevelInput[],
   fields: readonly EventGroupField[],
-): EventGroupLevel[] {
-  const resolved: EventGroupLevel[] = [];
+): EventGroupLevelInput[] {
+  const resolved: EventGroupLevelInput[] = [];
 
   for (const level of grouping) {
     let next: ResolvedGroupLevel | undefined;
@@ -153,7 +154,7 @@ export function resolveEventGrouping(
  */
 function isAllowed(
   next: ResolvedGroupLevel,
-  resolved: readonly EventGroupLevel[],
+  resolved: readonly EventGroupLevelInput[],
 ): boolean {
   let used = false;
   // Whether the run of the field ending the kept levels holds a level whose
@@ -225,7 +226,7 @@ function readOptionDepth(data: unknown): number {
  * Brings a level within its field: a derived field takes no parent, a tag field a parent it has.
  */
 function resolveLevel(
-  level: EventGroupLevel,
+  level: EventGroupLevelInput,
   field: EventGroupField,
 ): ResolvedGroupLevel | undefined {
   if (field.levels.length === 0 || level.parent === undefined) {

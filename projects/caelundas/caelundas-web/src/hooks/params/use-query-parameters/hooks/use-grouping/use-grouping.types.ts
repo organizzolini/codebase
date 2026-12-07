@@ -1,5 +1,5 @@
 import type { EventFilterQuery } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGrouping } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 
 // 🏷️ Types
 
@@ -14,8 +14,8 @@ export interface UseGroupingOptions {
  * The link's grouping and the handler that writes it.
  */
 export interface UseGroupingResult {
-  grouping: EventGrouping;
-  handleGroupingChange: (grouping: EventGrouping) => void;
+  grouping: readonly EventGroupLevelInput[];
+  handleGroupingChange: (grouping: readonly EventGroupLevelInput[]) => void;
   /** Whether the link names no grouping. */
   isDefault: boolean;
 }

@@ -5,11 +5,9 @@ import type {
   GroupOrder,
 } from "../../../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableRowModel } from "../../../../../../../components/layouts/table/table.types";
-import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 
 /**
  * The events and how they are grouped, sorted, and ranged.
@@ -22,7 +20,7 @@ export interface UseTableRowsOptions {
    * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
    */
   firstPosition?: number | undefined;
-  grouping: readonly EventGroupLevel[];
+  grouping: readonly EventGroupLevelInput[];
   /**
    * The groups the API put on the page, in their order under the sort; every group, as built, when null.
    */

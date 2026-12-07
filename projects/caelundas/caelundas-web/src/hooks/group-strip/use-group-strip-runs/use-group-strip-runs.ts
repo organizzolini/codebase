@@ -9,10 +9,10 @@ import { useGroupStrip } from "../use-group-strip/use-group-strip";
 import type { TableGroupsState } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type {
   EventGroupField,
-  EventGroupLevel,
   GroupNodeOption,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupRun } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseGroupStripRunsResult } from "./use-group-strip-runs.types";
 import type { ReactNode } from "react";
@@ -167,8 +167,8 @@ function findRunNodes(
 /**
  * The levels again, from runs.
  */
-function flattenGroupRuns(runs: readonly GroupRun[]): EventGroupLevel[] {
-  const levels: EventGroupLevel[] = [];
+function flattenGroupRuns(runs: readonly GroupRun[]): EventGroupLevelInput[] {
+  const levels: EventGroupLevelInput[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const run of runs) {
@@ -181,7 +181,7 @@ function flattenGroupRuns(runs: readonly GroupRun[]): EventGroupLevel[] {
 /**
  * Gathers a grouping's consecutive levels of one field into runs, in order.
  */
-function toGroupRuns(grouping: readonly EventGroupLevel[]): GroupRun[] {
+function toGroupRuns(grouping: readonly EventGroupLevelInput[]): GroupRun[] {
   const runs: GroupRun[] = [];
 
   for (const level of grouping) {

@@ -13,10 +13,8 @@ import type {
   ColorScheme,
   LevelPainter,
 } from "../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
-import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseCalendarColorSchemesResult } from "./use-calendar-color-schemes.types";
 
 // 🧩 Hook
@@ -37,7 +35,7 @@ export function useCalendarColorSchemes(): UseCalendarColorSchemesResult {
   // 💪 Handlers
   const createColorScheme = useCallback(
     (
-      grouping: readonly EventGroupLevel[],
+      grouping: readonly EventGroupLevelInput[],
       fields: readonly EventGroupField[],
     ): ColorScheme => {
       const painters: LevelPainter[] = [];

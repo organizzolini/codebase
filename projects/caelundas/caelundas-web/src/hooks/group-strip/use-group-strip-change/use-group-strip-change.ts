@@ -4,10 +4,8 @@ import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/compone
 import { resolveEventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 
-import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseGroupStripChangeResult } from "./use-group-strip-change.types";
 
 // 🧩 Hook
@@ -27,9 +25,9 @@ export function useGroupStripChange(): UseGroupStripChangeResult {
       next: readonly string[],
       context: Readonly<{
         fields: readonly EventGroupField[];
-        grouping: readonly EventGroupLevel[];
+        grouping: readonly EventGroupLevelInput[];
       }>,
-    ): EventGroupLevel[] => {
+    ): EventGroupLevelInput[] => {
       const { fields, grouping } = context;
       const levels = resolveEventGrouping(
         placeLevels(wantLevels(next, fields), grouping),
@@ -60,7 +58,7 @@ export function useGroupStripChange(): UseGroupStripChangeResult {
  * The index of the last level of a field, or -1 when it has none.
  */
 function lastOfField(
-  levels: readonly EventGroupLevel[],
+  levels: readonly EventGroupLevelInput[],
   field: string,
 ): number {
   let last = -1;
@@ -78,7 +76,7 @@ function lastOfField(
 /**
  * What tells one level from another: its field and parent, and whether it picks tags.
  */
-function levelKey(level: EventGroupLevel): string {
+function levelKey(level: EventGroupLevelInput): string {
   return `${level.field}|${level.parent ?? ""}${level.tags === undefined ? "" : "|*"}`;
 }
 
@@ -113,10 +111,10 @@ function pickTags(
  * Keeps wanted levels in place; a new one follows its field's last, or goes last.
  */
 function placeLevels(
-  wanted: ReadonlyMap<string, EventGroupLevel>,
-  grouping: readonly EventGroupLevel[],
-): EventGroupLevel[] {
-  const kept: EventGroupLevel[] = [];
+  wanted: ReadonlyMap<string, EventGroupLevelInput>,
+  grouping: readonly EventGroupLevelInput[],
+): EventGroupLevelInput[] {
+  const kept: EventGroupLevelInput[] = [];
   const keptKeys = new Set<string>();
 
   for (const level of grouping) {
@@ -143,9 +141,9 @@ function placeLevels(
 /** The grouping the ticked values mean: kept levels keep their place, new ones follow, senseless ones drop, up to the maximum. */
 function toGrouping(
   value: readonly string[],
-  grouping: readonly EventGroupLevel[],
+  grouping: readonly EventGroupLevelInput[],
   fields: readonly EventGroupField[],
-): EventGroupLevel[] {
+): EventGroupLevelInput[] {
   return resolveEventGrouping(
     placeLevels(wantLevels(value, fields), grouping),
     fields,
@@ -158,9 +156,9 @@ function toGrouping(
 function wantLevels(
   value: readonly string[],
   fields: readonly EventGroupField[],
-): Map<string, EventGroupLevel> {
+): Map<string, EventGroupLevelInput> {
   const ticked = new Set(value);
-  const wanted = new Map<string, EventGroupLevel>();
+  const wanted = new Map<string, EventGroupLevelInput>();
 
   for (const field of fields) {
     // Every tag ticked, a tag with tags beneath it too, is one group of the level, and nothing above or beneath it comes with it.

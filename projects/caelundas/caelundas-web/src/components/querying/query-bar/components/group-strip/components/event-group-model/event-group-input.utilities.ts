@@ -2,7 +2,6 @@ import type {
   EventGroupingInput,
   EventGroupLevelInput,
 } from "../../../../../../../graphql/generated/operations";
-import type { EventGrouping, EventGroupLevel } from "./event-groups.types";
 
 // 🌎 Public Functions
 
@@ -10,7 +9,7 @@ import type { EventGrouping, EventGroupLevel } from "./event-groups.types";
  * Writes the grouping as the API's grouping input, or `null` when there is none.
  */
 export function toEventGroupingInput(
-  grouping: EventGrouping,
+  grouping: readonly EventGroupLevelInput[],
 ): EventGroupingInput | null {
   if (grouping.length === 0) {
     return null;
@@ -32,12 +31,14 @@ export function toEventGroupingInput(
  * Writes one level: the field, and for a tag root the tags it picks or else
  * the depth beneath the root.
  */
-function toLevelInput(level: EventGroupLevel): EventGroupLevelInput {
+function toLevelInput(level: EventGroupLevelInput): EventGroupLevelInput {
   return {
     ...(level.depth === undefined ? {} : { depth: level.depth }),
     field: level.field,
     ...(level.parent === undefined ? {} : { parent: level.parent }),
-    ...(level.tags === undefined || level.tags.length === 0
+    ...(level.tags === undefined ||
+    level.tags === null ||
+    level.tags.length === 0
       ? {}
       : { tags: [...level.tags] }),
   };

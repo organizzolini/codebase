@@ -10,9 +10,11 @@ import { createEventGroupFields } from "../event-group-model/event-group-fields.
 
 import { GroupFacetButtons } from "./group-facet-buttons";
 
-import type { FacetValueFieldsFragment } from "../../../../../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetValueFieldsFragment,
+} from "../../../../../../../graphql/generated/operations";
 import type { GroupRun } from "../../group-strip.types";
-import type { EventGroupLevel } from "../event-group-model/event-groups.types";
 
 const value = (
   id: string,
@@ -39,7 +41,7 @@ const FIELDS = createEventGroupFields([
 ]);
 const { createGroupItems } = renderHook(() => useGroupStrip()).result.current;
 const ITEMS = createGroupItems(FIELDS);
-const BODY: EventGroupLevel = {
+const BODY: EventGroupLevelInput = {
   field: "tag:body",
   tags: ["planet", "inner", "jupiter", "neptune"],
 };
@@ -79,12 +81,12 @@ function findRow(name: string): HTMLElement {
 /**
  * Renders the chips of a grouping of one level per run.
  */
-function renderChips(grouping: EventGroupLevel[]): {
+function renderChips(grouping: EventGroupLevelInput[]): {
   onGroupingChange: ReturnType<
-    typeof vi.fn<(grouping: EventGroupLevel[]) => void>
+    typeof vi.fn<(grouping: EventGroupLevelInput[]) => void>
   >;
 } {
-  const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
+  const onGroupingChange = vi.fn<(grouping: EventGroupLevelInput[]) => void>();
   const runs: GroupRun[] = grouping.map((level) => ({
     field: level.field,
     levels: [level],

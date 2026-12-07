@@ -5,8 +5,8 @@ import { createEventGroupFields } from "../event-group-model/event-group-fields.
 
 import { GroupFacetButtons } from "./group-facet-buttons";
 
+import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { GroupRun } from "../../group-strip.types";
-import type { EventGroupLevel } from "../event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 const RUNS: GroupRun[] = [
@@ -173,7 +173,8 @@ describe(GroupFacetButtons, () => {
     ];
 
     it("lists the whole tree on every chip, and adds the row ticked to the chip's rows", async () => {
-      const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
+      const onGroupingChange =
+        vi.fn<(grouping: EventGroupLevelInput[]) => void>();
 
       render(
         <GroupFacetButtons
@@ -198,7 +199,8 @@ describe(GroupFacetButtons, () => {
     });
 
     it("moves a facet another chip holds to the chip picked from", async () => {
-      const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
+      const onGroupingChange =
+        vi.fn<(grouping: EventGroupLevelInput[]) => void>();
 
       render(
         <GroupFacetButtons

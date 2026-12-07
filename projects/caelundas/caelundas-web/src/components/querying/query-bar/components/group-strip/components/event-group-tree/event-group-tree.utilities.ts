@@ -7,12 +7,13 @@ import { NATURAL_COLLATOR } from "../event-group-order/event-group-order.constan
 
 import { NO_GROUP_RANK, PATH_SEPARATOR } from "./event-group-tree.constants";
 
-import type { EventGroupKeyFieldsFragment } from "../../../../../../../graphql/generated/operations";
+import type {
+  EventGroupKeyFieldsFragment,
+  EventGroupLevelInput,
+} from "../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGroupField,
-  EventGrouping,
-  EventGroupLevel,
   EventGroupNode,
   GroupNodeOption,
 } from "../event-group-model/event-groups.types";
@@ -31,7 +32,7 @@ import type {
  */
 export function buildEventGroups(
   events: readonly CalendarEventRecord[],
-  grouping: EventGrouping,
+  grouping: readonly EventGroupLevelInput[],
   fields: readonly EventGroupField[],
 ): EventGroupNode[] {
   const roots: EventGroupNode[] = [];
@@ -156,8 +157,8 @@ function describeGroup(
  * What describes a level's groups: its field, the name of what it splits, and where in a tag root's tree its parent sits.
  */
 function describeLevel(
-  previous: EventGroupLevel | undefined,
-  current: EventGroupLevel,
+  previous: EventGroupLevelInput | undefined,
+  current: EventGroupLevelInput,
   fields: readonly EventGroupField[],
 ): LevelContext {
   let field: EventGroupField | undefined;
@@ -228,7 +229,7 @@ function listLevelKeys(
 function nameLevel(
   field: EventGroupField | undefined,
   parent: GroupNodeOption | undefined,
-  current: EventGroupLevel,
+  current: EventGroupLevelInput,
 ): string {
   return current.field === ALL_TAGS_FIELD
     ? DEFAULT_GROUP_LABEL
@@ -239,12 +240,12 @@ function nameLevel(
  * The tag id of the only group a level splits: its parent tag, when it refines the level before it.
  */
 function onlyLevel(
-  previous: EventGroupLevel | undefined,
-  current: EventGroupLevel,
+  previous: EventGroupLevelInput | undefined,
+  current: EventGroupLevelInput,
   parent: GroupNodeOption | undefined,
 ): string | undefined {
   return previous?.field === current.field && parent !== undefined
-    ? current.parent
+    ? (current.parent ?? undefined)
     : undefined;
 }
 
@@ -301,7 +302,7 @@ function scopeLevel(
  */
 function skipLevel(
   parent: GroupNodeOption | undefined,
-  current: EventGroupLevel,
+  current: EventGroupLevelInput,
 ): number {
   return current.field === ALL_TAGS_FIELD
     ? (current.depth ?? 0) - 1

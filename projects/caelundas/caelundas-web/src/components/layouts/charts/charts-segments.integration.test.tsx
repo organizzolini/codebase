@@ -9,7 +9,7 @@ import { TableGroupsProvider } from "../table/components/table-groups-provider/t
 
 import { Charts } from "./charts";
 
-import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
 // jsdom lays nothing out, so a chart is given a size to draw its bars at.
 vi.mock("@codebase/presentation", async () => {
@@ -22,7 +22,7 @@ vi.mock("@codebase/presentation", async () => {
 // continuous integration runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
 
-const GROUPING: EventGroupLevel[] = [
+const GROUPING: EventGroupLevelInput[] = [
   { field: "year" },
   { field: "month" },
   { field: "day" },

@@ -10,7 +10,7 @@ import { createEventGroupFields } from "../../../components/querying/query-bar/c
 
 import { useGroupStripReplace } from "./use-group-strip-replace";
 
-import type { EventGroupLevel } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
 const { createGroupHandlers, replaceGroupRun } = renderHook(() =>
   useGroupStripReplace(),
@@ -59,10 +59,13 @@ const FIELDS = createEventGroupFields([
     ],
   }),
 ]);
-const DAY: EventGroupLevel = { field: "day" };
-const WEEKDAY: EventGroupLevel = { field: "weekday" };
-const IN_ASPECT: EventGroupLevel = { field: "tag:type", parent: "aspect" };
-const TYPES: EventGroupLevel = { field: "tag:type", tags: ["aspect", "major"] };
+const DAY: EventGroupLevelInput = { field: "day" };
+const WEEKDAY: EventGroupLevelInput = { field: "weekday" };
+const IN_ASPECT: EventGroupLevelInput = { field: "tag:type", parent: "aspect" };
+const TYPES: EventGroupLevelInput = {
+  field: "tag:type",
+  tags: ["aspect", "major"],
+};
 
 describe(useGroupStripReplace, () => {
   it("returns its result", () => {
@@ -203,7 +206,8 @@ describe(useGroupStripReplace, () => {
       });
 
       it("replaces the default with a pick", () => {
-        const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
+        const onGroupingChange =
+          vi.fn<(grouping: EventGroupLevelInput[]) => void>();
         const { applyValues } = createGroupHandlers({
           ...DEFAULT,
           onGroupingChange,
@@ -221,7 +225,8 @@ describe(useGroupStripReplace, () => {
       });
 
       it("edits the levels of a grouping that is not the default", () => {
-        const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
+        const onGroupingChange =
+          vi.fn<(grouping: EventGroupLevelInput[]) => void>();
         const { applyValues } = createGroupHandlers({
           ...DEFAULT,
           grouping: [DAY],

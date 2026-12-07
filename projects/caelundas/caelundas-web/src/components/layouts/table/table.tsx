@@ -18,14 +18,16 @@ import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
 import { TableSizer } from "./components/table-sizer/table-sizer";
 import { GROUP_COLUMN, NO_COLUMNS, NUMBER_COLUMN } from "./table.constants";
 
-import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   GroupOrder,
 } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
-import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { ReactNode, UIEvent } from "react";
 
@@ -49,7 +51,7 @@ export interface TableProperties {
    * Colors by tag key for the group pills; none when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevel[];
+  grouping: readonly EventGroupLevelInput[];
   /**
    * The groups the API put on the page, in their order under the sort; every group, as built, when absent.
    */

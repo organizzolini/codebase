@@ -1,8 +1,6 @@
 import type { EventFilterQuery } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type {
-  EventGroupField,
-  EventGrouping,
-} from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { QueryParameters } from "../../use-query-parameters.types";
 
 // 🏷️ Types
@@ -14,7 +12,7 @@ export interface UseSearchChangeResult {
   /** The filter with a rule per Group-picked tag root. */
   applyGroupRules: (
     filter: Readonly<EventFilterQuery>,
-    grouping: EventGrouping,
+    grouping: readonly EventGroupLevelInput[],
     fields: readonly EventGroupField[],
   ) => EventFilterQuery;
   /** A search updater writing a change over the previous link. */
@@ -24,8 +22,8 @@ export interface UseSearchChangeResult {
   /** The grouping after a filter change. */
   syncGroupingFromFilter: (
     change: Readonly<{ next: EventFilterQuery; previous: EventFilterQuery }>,
-    grouping: EventGrouping,
-  ) => EventGrouping;
+    grouping: readonly EventGroupLevelInput[],
+  ) => readonly EventGroupLevelInput[];
   /** The link after a filter change. */
   toFilterSearch: (
     previous: Readonly<QueryParameters>,
@@ -35,7 +33,7 @@ export interface UseSearchChangeResult {
   /** The link after a grouping change. */
   toGroupSearch: (
     previous: Readonly<QueryParameters>,
-    group: EventGrouping,
+    group: readonly EventGroupLevelInput[],
     context: Readonly<{
       effectiveFilter: EventFilterQuery;
       fields: readonly EventGroupField[];

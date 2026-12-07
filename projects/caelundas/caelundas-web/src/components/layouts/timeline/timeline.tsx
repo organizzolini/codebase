@@ -26,14 +26,16 @@ import {
   ZOOM,
 } from "./timeline.constants";
 
-import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type { TimelineScale } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
 } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
-import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TimelineBar } from "./timeline.types";
 import type { ReactNode } from "react";
 
@@ -61,7 +63,7 @@ export interface TimelineProperties {
   /**
    * The levels the rows nest by, which the events' `groups` were read for.
    */
-  grouping: readonly EventGroupLevel[];
+  grouping: readonly EventGroupLevelInput[];
   /**
    * The order the API gave the groups under the sort; as built when absent.
    */

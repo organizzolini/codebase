@@ -12,8 +12,8 @@ import { useAllDay } from "../../../../../hooks/layout/use-all-day/use-all-day";
 import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
 import { Chip } from "../../../../controls/chip/chip";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarEventGroup } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -27,7 +27,7 @@ export interface CalendarAllDayIconsProperties {
    */
   day: string;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: EventGrouping | undefined;
+  grouping?: readonly EventGroupLevelInput[] | undefined;
   groups: readonly CalendarEventGroup[];
   timeZone: string;
 }

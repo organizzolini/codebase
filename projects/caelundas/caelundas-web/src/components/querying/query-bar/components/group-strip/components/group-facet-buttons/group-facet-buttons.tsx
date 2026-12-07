@@ -15,13 +15,11 @@ import {
 import { GroupFacetButton } from "./group-facet-button";
 import { FIRST_CHIP_KEY } from "./group-facet-buttons.constants";
 
+import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { FacetMenu } from "../../../query-strip-facet/query-strip-facet.types";
 import type { GroupRun } from "../../group-strip.types";
-import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../event-group-model/event-groups.types";
+import type { EventGroupField } from "../event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -40,7 +38,7 @@ export interface GroupFacetButtonsProperties {
    */
   items: readonly CascaderNode[];
   layout: LayoutName;
-  onGroupingChange: (grouping: EventGroupLevel[]) => void;
+  onGroupingChange: (grouping: EventGroupLevelInput[]) => void;
   /**
    * The levels of each run, in the runs' order.
    */

@@ -8,10 +8,10 @@ import { Chip } from "../../../../controls/chip/chip";
 
 import { CalendarBlockSpans } from "./calendar-block-spans";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarGroupReference } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { SubGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -26,7 +26,7 @@ export interface CalendarGroupBlockProperties {
   expanded: boolean;
   group: CalendarGroupReference;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: EventGrouping | undefined;
+  grouping?: readonly EventGroupLevelInput[] | undefined;
   members: readonly CalendarEventRecord[];
   timeZone: string;
 }

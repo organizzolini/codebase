@@ -1,7 +1,5 @@
-import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -11,10 +9,10 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export interface GroupHandlersContext {
   fields: readonly EventGroupField[];
-  grouping: readonly EventGroupLevel[];
+  grouping: readonly EventGroupLevelInput[];
   isDefaultGrouping: boolean;
   items: readonly CascaderNode[];
-  onGroupingChange: (grouping: EventGroupLevel[]) => void;
+  onGroupingChange: (grouping: EventGroupLevelInput[]) => void;
 }
 
 /**
@@ -33,7 +31,7 @@ export interface GroupHandlersResult {
  */
 export interface ReplaceGroupRunContext {
   fields: readonly EventGroupField[];
-  grouping: readonly EventGroupLevel[];
+  grouping: readonly EventGroupLevelInput[];
   /**
    * The indexes of the chip's levels in the grouping.
    */
@@ -56,5 +54,5 @@ export interface UseGroupStripReplaceResult {
   replaceGroupRun: (
     ticked: readonly string[],
     context: Readonly<ReplaceGroupRunContext>,
-  ) => EventGroupLevel[];
+  ) => EventGroupLevelInput[];
 }

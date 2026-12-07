@@ -15,9 +15,9 @@ import {
   GROUP_MINIMUM_MINUTES,
 } from "./calendar-group-block.constants";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarEventGroup } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -25,7 +25,7 @@ import type { ReactNode } from "react";
 /** A block's contents at one level: events, or subgroups. */
 export interface CalendarBlockSpansProperties {
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: EventGrouping | undefined;
+  grouping?: readonly EventGroupLevelInput[] | undefined;
   /**
    * The subgroups of this level, drawn instead of the events when there are some.
    */

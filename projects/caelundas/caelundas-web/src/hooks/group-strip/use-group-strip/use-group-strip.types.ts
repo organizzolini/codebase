@@ -1,9 +1,7 @@
 import type { TableGroupsValue } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
-import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TagItemsMenu } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -47,14 +45,14 @@ export interface UseGroupStripResult {
    * The name a level's chip shows.
    */
   labelGroupLevel: (
-    level: EventGroupLevel,
+    level: EventGroupLevelInput,
     fields: readonly EventGroupField[],
   ) => string;
   /**
    * The values ticked for a grouping.
    */
   toGroupValue: (
-    grouping: readonly EventGroupLevel[],
+    grouping: readonly EventGroupLevelInput[],
     fields: readonly EventGroupField[],
     isDefaultGrouping?: boolean,
   ) => string[];

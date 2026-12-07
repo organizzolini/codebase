@@ -13,11 +13,13 @@ import { Month } from "../month/month";
 
 import { WeekNavigation } from "./week-navigation";
 
-import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type { GridLayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
-import type { EventGrouping } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { DayOpener } from "../month/month.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
@@ -45,7 +47,7 @@ export interface WeekProperties {
   /**
    * The levels whose first groups the busy cells; the default's when empty.
    */
-  grouping?: EventGrouping;
+  grouping?: readonly EventGroupLevelInput[];
   layout: GridLayoutName;
   onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
   onDateChange: (date: Date) => void;

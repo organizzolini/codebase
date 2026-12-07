@@ -14,8 +14,8 @@ import { CalendarOpenGroups } from "../../../../calendar/events-calendar/compone
 import { CalendarOverflowList } from "../../../../events/calendar-overflow-list/calendar-overflow-list";
 import { DAY_CHIP_CLASS_NAME, MONTH_GROUP_CAP } from "../../month.constants";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { DayOpener } from "../../month.types";
 import type { ReactNode } from "react";
 
@@ -29,7 +29,7 @@ export interface CalendarMonthCellProperties {
   day: string;
   events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: EventGrouping;
+  grouping: readonly EventGroupLevelInput[];
   isOutside: boolean;
   isToday: boolean;
   onOpenDay?: DayOpener | undefined;

@@ -16,10 +16,10 @@ import type {
   CellGroupOrdering,
 } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type {
   EventGroupKeyFieldsFragment,
+  EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
 import type { UseCalendarGroupsResult } from "./use-calendar-groups.types";
@@ -47,7 +47,7 @@ export function useCalendarGroups(): UseCalendarGroupsResult {
     options: Readonly<
       Partial<CellGroupOrdering> & {
         colors?: ReadonlyMap<string, string> | undefined;
-        grouping: EventGrouping;
+        grouping: readonly EventGroupLevelInput[];
         level?: number;
       }
     >,
@@ -81,7 +81,7 @@ export function useCalendarGroups(): UseCalendarGroupsResult {
   function collectBuckets(
     events: readonly CalendarEventRecord[],
     options: Readonly<{
-      grouping: EventGrouping;
+      grouping: readonly EventGroupLevelInput[];
       isSorted: boolean;
       level: number;
       roots: ReadonlyMap<string, number> | undefined;
@@ -283,7 +283,7 @@ function getRootPlace(
 /**
  * Whether the grouping is the default: every tag root at its first level.
  */
-function isDefaultGrouping(grouping: EventGrouping): boolean {
+function isDefaultGrouping(grouping: readonly EventGroupLevelInput[]): boolean {
   const [first] = grouping;
 
   return first?.field === ALL_TAGS_FIELD && first.depth === undefined;
