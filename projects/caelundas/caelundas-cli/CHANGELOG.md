@@ -1,3 +1,9 @@
+## 0.0.25 (2026-12-07)
+
+### 🚀 Features
+
+- **caelundas,persistence,configuration:** ✨ unify query menus and local startup ([#2888](https://github.com/organizzolini/codebase/pull/2888), [#2885](https://github.com/organizzolini/codebase/issues/2885))
+
 ## 0.0.24 (2026-12-07)
 
 ### 💅 Refactors
