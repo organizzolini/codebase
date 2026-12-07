@@ -4,12 +4,6 @@ variable "linode_token" {
   sensitive   = true
 }
 
-variable "bucket_label" {
-  description = "Label of the original Object Storage bucket that held Terraform state, kept until it is retired by hand."
-  type        = string
-  default     = "organizzolini"
-}
-
 variable "object_storage_region" {
   description = "Region of every Object Storage bucket, as the Linode API names it: us-iad-2, whose S3 endpoint is us-iad-18."
   type        = string
