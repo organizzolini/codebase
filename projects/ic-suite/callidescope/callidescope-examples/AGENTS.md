@@ -13,9 +13,12 @@ one is defined by having no caller at all.
 
 ```bash
 nx run callidescope-examples:examples          # trace the fixtures, gate the committed reports
-nx run callidescope-examples:examples:write    # regenerate output/ and the three published sections
+nx run callidescope-examples:examples:write --skipNxCache    # regenerate output/ and the three published sections
 nx run callidescope-examples:vitest            # assert every documented finding
 ```
+
+The write target declares no Nx outputs, so a cache hit can replay success
+without rewriting stale reports. Bypass the cache when regenerating them.
 
 There is no per-example command. Almost every example directory carries no
 `configuration/tsconfig.json`, so the package traces as one unit — every example's `## Run it`
@@ -43,10 +46,10 @@ two it is named at — `projects/ic-suite/callidescope/callidescope-examples` an
 | A stack headed `· orphan-root`                                                 | [`entry-points`](examples/roots/entry-points/README.md)                                                                                              | Nothing claimed the callable. Either dead code, or an entry-point rule your configuration is missing                                                                                       |
 | A stack headed `· declared`                                                    | [`declared-entry-points`](examples/roots/declared-entry-points/README.md)                                                                            | A project named that address in its own `callidescope.config.ts`. That is the surface it asked to be measured on                                                                           |
 | `declares an entryPoints.addresses entry that resolves to nothing`             | [`declared-entry-points`](examples/roots/declared-entry-points/README.md)                                                                            | A declared address names a callable that has moved or been renamed. Fix the address; the refusal exists so a rename cannot loosen a gate in silence                                        |
-| `which only the workspace configuration may set`                               | [`project-depth-limit`](examples/limits/project-depth-limit/README.md)                                                                               | A project's `callidescope.config.ts` reached past `entryPoints`, `limits.maximumDepth`, `limits.maximumBreadth`, and `exclude`                                                             |
+| `which only the workspace configuration may set`                               | [`project-depth-limit`](examples/limits/project-depth-limit/README.md)                                                                               | A project's `callidescope.config.ts` reached past `entryPoints`, `limits.maximumCallableDepth`, `limits.maximumCallableBreadth`, and `exclude`                                             |
 | Different findings in one report judged against different limits               | [`project-depth-limit`](examples/limits/project-depth-limit/README.md), [`gated-leaf`](examples/limits/gated-leaf/README.md)                         | Not a bug. A limit belongs to a project, and every project writes its own — so findings against different numbers in one report are different projects' numbers                            |
 | A project reporting depth 0 while carrying a real chain                        | [`gated-leaf`](examples/limits/gated-leaf/README.md)                                                                                                 | It roots nothing, because everything it owns is called from above. Declare its entry points before giving it a limit                                                                       |
-| `--check breadth requires at least one project in scope`                       | [`gated-leaf`](examples/limits/gated-leaf/README.md)                                                                                                 | Breadth has no default anywhere. Some project in scope has to declare `limits.maximumBreadth` before the gate can run                                                                      |
+| `--check breadth requires at least one project in scope`                       | [`gated-leaf`](examples/limits/gated-leaf/README.md)                                                                                                 | Breadth has no default anywhere. Some project in scope has to declare `limits.maximumCallableBreadth` before the gate can run                                                              |
 | A file a project's own `exclude` names, still traced                           | [`gated-leaf`](examples/limits/gated-leaf/README.md)                                                                                                 | A project's globs are anchored to that project's root. A workspace-relative glob in a project file matches nothing; drop the leading path, or move the glob to the run's own configuration |
 | A frame marked `⚠ deprecated`, or printed `(…): T`                             | [`frame-annotations`](examples/stacks/frame-annotations/README.md)                                                                                   | Annotation shortening in the printed tree. `output/report.json` carries the full text                                                                                                      |
 | A call resolved to a class that never writes `implements`                      | [`structural-interface`](examples/resolution/structural-interface/README.md)                                                                         | Structural matching, which is the only thing that works on an arrow-typed property                                                                                                         |
@@ -135,7 +138,7 @@ callidescope-examples/
 Most of this package is code that would fail review if it were real, and that is
 the point:
 
-- `deep-stack` and `forwarding-stack` both breach `maximumDepth` on purpose.
+- `deep-stack` and `forwarding-stack` both breach `maximumCallableDepth` on purpose.
   `configuration/ic-suite/.callidescopeignore` is what keeps this package excluded from
   the inferred `gate` target altogether — the callidescope Nx plugin withholds
   `gate` from an excluded project, since it never traces one. Removing that
@@ -155,7 +158,7 @@ the point:
   pass under the six the run supplies, which is the whole example.
 - `gated-leaf` breaches both of the limits its own `callidescope.config.ts`
   declares, on purpose: four frames against three, and three direct callees
-  against two. `maximumBreadth` has no default anywhere, so `--check breadth`
+  against two. `maximumCallableBreadth` has no default anywhere, so `--check breadth`
   needs some project in scope to declare one — this is the project that makes
   the refusal and the finding demonstrable side by side, and quieting it takes
   the example away with it.

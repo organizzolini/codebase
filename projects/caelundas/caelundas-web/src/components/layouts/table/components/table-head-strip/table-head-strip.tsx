@@ -25,7 +25,7 @@ export interface TableHeadStripProperties {
 // 🧩 Component
 
 /**
- * Renders the column heads above the scroller, so rows never pass behind them; the body's scroll moves it sideways.
+ * Renders the column heads above the scroll container, so rows never pass behind them; the body's scroll moves it sideways.
  */
 export function TableHeadStrip(
   properties: Readonly<TableHeadStripProperties>,

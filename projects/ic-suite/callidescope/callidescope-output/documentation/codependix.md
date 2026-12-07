@@ -10,9 +10,9 @@ graph LR
   callidescope_cli["callidescope-cli"]
   callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
-  callidescope_graph["callidescope-graph"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
+  callidescope_trace["callidescope-trace"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
@@ -20,7 +20,7 @@ graph LR
   callidescope_nx --> callidescope_output
   callidescope_output --> callidescope_configuration
   callidescope_output --> callidescope_core
-  callidescope_output --> callidescope_graph
+  callidescope_output --> callidescope_trace
   callidescope_output --> configuration
   callidescope_output --> observability
   callidescope_output --> testing
@@ -48,6 +48,7 @@ flowchart LR
   ReportFindingsModule
   ReportModule
   SignaturesModule
+  TagsModule
   WorkspaceModule
   WriteDestinationsModule
   AddressReportModule --> ReportModule
@@ -57,9 +58,11 @@ flowchart LR
   EdgesModule --> ClassesModule
   EdgesModule --> ProgramModule
   EdgesModule --> WorkspaceModule
+  GraphModule --> CallablesModule
   GraphModule --> DocumentationModule
   GraphModule --> EdgesModule
   GraphModule --> SignaturesModule
+  GraphModule --> TagsModule
   ProgramModule --> WorkspaceModule
   ProjectReportsModule --> GraphModule
   ProjectReportsModule --> SignaturesModule
@@ -84,12 +87,10 @@ graph LR
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
-  file_src_modules_address_report_address_report_constants_ts["src/modules/address-report/address-report.constants.ts"]
   file_src_modules_address_report_address_report_module_ts["src/modules/address-report/address-report.module.ts"]
   file_src_modules_address_report_address_report_service_ts["src/modules/address-report/address-report.service.ts"]
   file_src_modules_address_report_address_report_service_unit_test_ts["src/modules/address-report/address-report.service.unit.test.ts"]
   file_src_modules_address_report_address_report_types_ts["src/modules/address-report/address-report.types.ts"]
-  file_src_modules_output_json_output_json_constants_ts["src/modules/output-json/output-json.constants.ts"]
   file_src_modules_output_json_output_json_module_ts["src/modules/output-json/output-json.module.ts"]
   file_src_modules_output_json_output_json_service_ts["src/modules/output-json/output-json.service.ts"]
   file_src_modules_output_json_output_json_service_unit_test_ts["src/modules/output-json/output-json.service.unit.test.ts"]
@@ -104,7 +105,6 @@ graph LR
   file_src_modules_project_reports_project_reports_service_ts["src/modules/project-reports/project-reports.service.ts"]
   file_src_modules_project_reports_project_reports_service_unit_test_ts["src/modules/project-reports/project-reports.service.unit.test.ts"]
   file_src_modules_project_reports_project_reports_types_ts["src/modules/project-reports/project-reports.types.ts"]
-  file_src_modules_report_findings_report_findings_constants_ts["src/modules/report-findings/report-findings.constants.ts"]
   file_src_modules_report_findings_report_findings_module_ts["src/modules/report-findings/report-findings.module.ts"]
   file_src_modules_report_findings_report_findings_service_ts["src/modules/report-findings/report-findings.service.ts"]
   file_src_modules_report_findings_report_findings_service_unit_test_ts["src/modules/report-findings/report-findings.service.unit.test.ts"]
@@ -154,6 +154,7 @@ graph LR
   file_src_modules_project_reports_project_reports_service_ts --> file_src_modules_project_reports_project_reports_types_ts
   file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_src_modules_project_reports_project_reports_service_ts
   file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_src_modules_project_reports_project_reports_types_ts
+  file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_testing_modules_ts
   file_src_modules_report_findings_report_findings_module_ts --> file_src_modules_report_findings_report_findings_service_ts
   file_src_modules_report_findings_report_findings_service_ts --> file_src_modules_report_findings_report_findings_types_ts

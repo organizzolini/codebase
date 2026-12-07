@@ -10,6 +10,7 @@ import {
   HEADROOM_BUCKET_UNMEASURED,
   MARKDOWN_HEADROOM_HEADER,
   MARKDOWN_PROJECT_INDEX_HEADER,
+  MARKDOWN_PROJECT_INDEX_REACT_HEADER,
   ROOT_PROJECT_LABEL,
 } from "./report.constants";
 
@@ -92,9 +93,10 @@ export class WorkspaceReportService {
 
       return {
         deepest,
-        headroom: limits.maximumDepth - deepest,
-        limit: limits.maximumDepth,
+        headroom: limits.maximumCallableDepth - deepest,
+        limit: limits.maximumCallableDepth,
         projectName: report.projectName,
+        reactResultCount: report.reactResultCount ?? 0,
         widest: this.widestBreadth(report),
       };
     });
@@ -149,12 +151,27 @@ export class WorkspaceReportService {
       return "None.";
     }
 
+    const hasReactResults = rows.some((row) => row.reactResultCount > 0);
+
     return [
-      MARKDOWN_PROJECT_INDEX_HEADER,
-      ...rows.map(
-        (row) =>
-          `| \`${row.projectName === "" ? ROOT_PROJECT_LABEL : row.projectName}\` | ${String(row.deepest)} | ${String(row.limit)} | ${String(row.headroom)} | ${String(row.widest)} |`,
-      ),
+      hasReactResults
+        ? MARKDOWN_PROJECT_INDEX_REACT_HEADER
+        : MARKDOWN_PROJECT_INDEX_HEADER,
+      ...rows.map((row) => {
+        const columns = [
+          `\`${row.projectName === "" ? ROOT_PROJECT_LABEL : row.projectName}\``,
+          String(row.deepest),
+          String(row.limit),
+          String(row.headroom),
+          String(row.widest),
+        ];
+
+        if (hasReactResults) {
+          columns.push(String(row.reactResultCount));
+        }
+
+        return `| ${columns.join(" | ")} |`;
+      }),
     ].join("\n");
   }
 }

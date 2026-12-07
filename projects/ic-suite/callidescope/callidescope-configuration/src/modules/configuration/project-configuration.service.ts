@@ -21,6 +21,7 @@ import type {
   LoadProjectConfigurationsArguments,
   ProjectLimits,
   ProjectLimitsLookup,
+  ResolvedCallidescopeReactLimits,
   ResolveProjectLimitsArguments,
 } from "./configuration.types";
 
@@ -78,26 +79,63 @@ export class ProjectConfigurationService {
     });
   }
 
-  /**
-   * Reads a project's own declared limits, with overrides applied. Both numbers come from that one file.
-   */
+  /** Resolves a project's call-stack limits and React limits against workspace defaults. */
   private buildProjectLimits(args: {
     overrides: CallidescopeLimitOverrides | undefined;
     projectConfiguration: LoadedProjectConfiguration;
+    workspaceReactLimits: ResolvedCallidescopeReactLimits;
   }): ProjectLimits {
     const { limits } = args.projectConfiguration.configuration;
 
     return {
-      maximumBreadth: this.overrideLimit({
-        declared: limits.maximumBreadth,
-        override: args.overrides?.maximumBreadth,
+      maximumCallableBreadth: this.overrideLimit({
+        declared: limits.maximumCallableBreadth,
+        override: args.overrides?.maximumCallableBreadth,
       }),
-      maximumDepth:
+      maximumCallableDepth:
         this.overrideLimit({
-          declared: limits.maximumDepth,
-          override: args.overrides?.maximumDepth,
-        }) ?? limits.maximumDepth,
+          declared: limits.maximumCallableDepth,
+          override: args.overrides?.maximumCallableDepth,
+        }) ?? limits.maximumCallableDepth,
       path: args.projectConfiguration.path,
+      ...this.buildReactLimits({
+        declared: limits,
+        overrides: args.overrides,
+        workspace: args.workspaceReactLimits,
+      }),
+    };
+  }
+
+  /**
+   * Resolves each React metric independently: project declarations override
+   * workspace defaults, and flags override a configured value only.
+   */
+  private buildReactLimits(args: {
+    declared: ResolvedCallidescopeReactLimits;
+    overrides: CallidescopeLimitOverrides | undefined;
+    workspace: ResolvedCallidescopeReactLimits;
+  }): ResolvedCallidescopeReactLimits {
+    return {
+      maximumComponentBreadth: this.overrideLimit({
+        declared: args.declared.maximumComponentBreadth,
+        fallback: args.workspace.maximumComponentBreadth,
+        override: args.overrides?.maximumComponentBreadth,
+      }),
+      maximumComponentDepth: this.overrideLimit({
+        declared: args.declared.maximumComponentDepth,
+        fallback: args.workspace.maximumComponentDepth,
+        override: args.overrides?.maximumComponentDepth,
+      }),
+      maximumDomBreadth: this.overrideLimit({
+        declared: args.declared.maximumDomBreadth,
+        fallback: args.workspace.maximumDomBreadth,
+        override: args.overrides?.maximumDomBreadth,
+      }),
+      maximumDomDepth: this.overrideLimit({
+        declared: args.declared.maximumDomDepth,
+        fallback: args.workspace.maximumDomDepth,
+        override: args.overrides?.maximumDomDepth,
+      }),
     };
   }
 
@@ -110,17 +148,23 @@ export class ProjectConfigurationService {
     // Already overridden: the run's own configuration is what the flags were
     // resolved against, so re-applying them here would be the second answer to
     // a number this service exists to give one answer to.
-    const { maximumBreadth, maximumDepth } = args.workspaceConfiguration.limits;
+    const limits = args.workspaceConfiguration.limits;
 
     const authored = args.workspaceAuthoredLimits;
     const wroteALimit =
-      authored?.maximumBreadth !== undefined ||
-      authored?.maximumDepth !== undefined;
+      authored?.maximumCallableBreadth !== undefined ||
+      authored?.maximumCallableDepth !== undefined ||
+      this.hasReactLimits(limits);
 
     return {
-      maximumBreadth,
-      maximumDepth,
+      maximumCallableBreadth: limits.maximumCallableBreadth,
+      maximumCallableDepth: limits.maximumCallableDepth,
       path: wroteALimit ? args.workspaceConfigurationPath : undefined,
+      ...this.buildReactLimits({
+        declared: limits,
+        overrides: args.limitOverrides,
+        workspace: limits,
+      }),
     };
   }
 
@@ -218,6 +262,16 @@ export class ProjectConfigurationService {
     return undefined;
   }
 
+  /** Whether any resolved React metric has a configured limit. */
+  private hasReactLimits(limits: ResolvedCallidescopeReactLimits): boolean {
+    return (
+      limits.maximumComponentBreadth !== undefined ||
+      limits.maximumComponentDepth !== undefined ||
+      limits.maximumDomBreadth !== undefined ||
+      limits.maximumDomDepth !== undefined
+    );
+  }
+
   /**
    * Reads one project's configuration file. Rethrows any failure naming the project, since a bare parse error does not say which to fix.
    */
@@ -254,11 +308,12 @@ export class ProjectConfigurationService {
    */
   private overrideLimit(args: {
     declared: number | undefined;
+    fallback?: number | undefined;
     override: number | undefined;
   }): number | undefined {
-    return args.declared === undefined
-      ? undefined
-      : (args.override ?? args.declared);
+    const declared = args.declared ?? args.fallback;
+
+    return declared === undefined ? undefined : (args.override ?? declared);
   }
 
   /** The name of a whole field a project may not set, or nothing when it may. */
@@ -334,6 +389,7 @@ export class ProjectConfigurationService {
         this.buildProjectLimits({
           overrides: args.limitOverrides,
           projectConfiguration,
+          workspaceReactLimits: workspace,
         }),
       ]),
     );

@@ -205,6 +205,28 @@ describe(gateBatchExecutor, () => {
     expect(printed).not.toContain("None.");
   });
 
+  it("prints unresolved render paths from a passing gate", async () => {
+    expect.hasAssertions();
+
+    pluginService.runGateBatch.mockResolvedValue({
+      "alpha:callidescope-restrict": {
+        hasUnresolvedRender: true,
+        ok: true,
+        report: "unresolved DOM output",
+      },
+    });
+
+    const results = await gateBatchExecutor(
+      buildTaskGraph(["alpha"]),
+      buildOptions(["alpha"]),
+      { configuration: CONFIGURATION_PATH },
+      CONTEXT,
+    );
+
+    expect(results["alpha:callidescope-restrict"]?.success).toBe(true);
+    expect(output.stdout()).toContain("unresolved DOM output");
+  });
+
   it("prints why a task with nothing to trace failed", async () => {
     expect.hasAssertions();
 

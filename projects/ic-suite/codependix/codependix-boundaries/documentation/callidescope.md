@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 12 |
-| `maximumBreadth` | 7 |
+| `maximumCallableDepth` | 12 |
+| `maximumCallableBreadth` | 7 |
 
 ### Call stacks (depth)
 
@@ -258,7 +258,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `BoundaryOutcomeReportService.renderFailures` | 1 | `BoundaryOutcomeReportService.map(…)` | `projects/ic-suite/codependix/codependix-boundaries/src/modules/boundary-check/boundary-outcome-report.service.ts:201` |
 | `BoundaryOutcomeReportService.map(…)` | 1 | `BoundaryOutcomeReportService.renderFailure` | `projects/ic-suite/codependix/codependix-boundaries/src/modules/boundary-check/boundary-outcome-report.service.ts:205` |
 | `BoundaryOutcomeReportService.map(…)` | 1 | `BoundaryOutcomeReportService.renderProjectGroup` | `projects/ic-suite/codependix/codependix-boundaries/src/modules/boundary-check/boundary-outcome-report.service.ts:239` |
-| `emptySelectionError` | 1 | `InputError.constructor` | `projects/ic-suite/codependix/codependix-boundaries/src/modules/run-context/run-context.constants.ts:8` |
+| `emptySelectionError` | 1 | `InputError.constructor` | `projects/ic-suite/codependix/codependix-boundaries/src/modules/run-context/run-context.constants.ts:10` |
 | `RunContextService.isSelectedBy` | 1 | `ConfigurationService.isProjectSelected` | `projects/ic-suite/codependix/codependix-boundaries/src/modules/run-context/run-context.service.ts:45` |
 | `RunContextService.loadConfiguration` | 1 | `ConfigurationService.loadConfiguration` | `projects/ic-suite/codependix/codependix-boundaries/src/modules/run-context/run-context.service.ts:65` |
 | `RunContextService.loadProjectConfigurations` | 1 | `RunContextService.map(…)` | `projects/ic-suite/codependix/codependix-boundaries/src/modules/run-context/run-context.service.ts:85` |

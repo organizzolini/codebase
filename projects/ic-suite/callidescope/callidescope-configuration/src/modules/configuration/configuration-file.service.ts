@@ -147,8 +147,13 @@ export class ConfigurationFileService {
     const authored = limits ?? {};
 
     return {
-      maximumBreadth: authored.maximumBreadth,
-      maximumDepth: authored.maximumDepth ?? DEFAULT_MAXIMUM_DEPTH,
+      maximumCallableBreadth: authored.maximumCallableBreadth,
+      maximumCallableDepth:
+        authored.maximumCallableDepth ?? DEFAULT_MAXIMUM_DEPTH,
+      maximumComponentBreadth: authored.maximumComponentBreadth,
+      maximumComponentDepth: authored.maximumComponentDepth,
+      maximumDomBreadth: authored.maximumDomBreadth,
+      maximumDomDepth: authored.maximumDomDepth,
     };
   }
 

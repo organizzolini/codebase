@@ -53,6 +53,7 @@ export class VerdictService {
     const findings = this.projectReportsService.findOwnedFindings({
       limits: args.projectLimits,
       projectNames: args.judgedProjectNames,
+      reactResults: args.result.reactResults,
       reports: args.result.projects,
     });
     const unreadProjectNames = this.projectReportsService.findUnreadProjects({
@@ -72,7 +73,11 @@ export class VerdictService {
     return {
       findings,
       ok:
-        findings.deepStacks.length === 0 && findings.wideCallables.length === 0,
+        findings.deepStacks.length === 0 &&
+        findings.wideCallables.length === 0 &&
+        !(findings.reactResults ?? []).some(
+          (finding) => finding.isUnresolved !== true,
+        ),
       reason: undefined,
       unreadProjectNames,
     };

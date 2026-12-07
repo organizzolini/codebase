@@ -79,6 +79,7 @@ export interface CallGraphResult {
   readonly deepStacks: readonly DeepStackFinding[];
   /** One report per project traced, in the order projects were discovered. */
   readonly projects: readonly ProjectReport[];
+  readonly reactResults: readonly ReactResult[];
   readonly summary: CallGraphSummary;
   readonly wideCallables: readonly WideCallableFinding[];
 }
@@ -108,8 +109,11 @@ export interface CallStack {
 }
 
 /** A call stack deeper than the configured limit. */
-export interface DeepStackFinding extends CallStack {
+export interface DeepStackFinding
+  extends CallStack, MeasurementResult<"depth"> {
   readonly limit: number;
+  readonly metric: "depth";
+  readonly value: number;
 }
 
 /** How a call site was resolved to its target. */
@@ -135,14 +139,87 @@ export type EntryPointKind =
   | "module-bootstrap"
   | "orphan-root";
 
+/** Common measurement fields, with the metric retaining its domain name. */
+export interface MeasurementResult<Metric extends string> {
+  readonly isLowerBound: boolean;
+  readonly limit: number | undefined;
+  readonly metric: Metric;
+  readonly value: number;
+}
+
 /** One project's contribution to a run, scoped by its entry point. */
 export interface ProjectReport {
   /** Every callable with at least one direct callee. */
   readonly callableBreadths: readonly CallableBreadthReport[];
   readonly projectName: string;
+  /** Findings rooted in this project's components, omitted when none were found. */
+  readonly reactResultCount?: number;
   /** Every stack that makes at least one call, deepest first. */
   readonly stacks: readonly CallStack[];
   readonly summary: CallGraphSummary;
+}
+
+/** One step of a render path, as reported. */
+export interface ReactFrame {
+  readonly kind: ReactNodeKind;
+  readonly location: SourceLocation;
+  readonly tagName: string;
+}
+
+/** Shared React limits; an unset limit is absent, so it reads as `undefined`. */
+export interface ReactLimits {
+  readonly maximumComponentBreadth?: number | undefined;
+  readonly maximumComponentDepth?: number | undefined;
+  readonly maximumDomBreadth?: number | undefined;
+  readonly maximumDomDepth?: number | undefined;
+}
+
+/** The four quantities a React limit can bound. */
+export type ReactMetric =
+  | "component-breadth"
+  | "component-depth"
+  | "dom-breadth"
+  | "dom-depth";
+
+/** One element in a rendered tree. */
+export interface ReactNode {
+  /** The children represent mutually exclusive render alternatives. */
+  readonly alternatives?: boolean;
+  readonly children: readonly ReactNode[];
+  readonly kind: ReactNodeKind;
+  readonly location: SourceLocation;
+  readonly tagName: string;
+  /** Set for a traced component only. */
+  readonly targetId: CallableId | undefined;
+}
+
+/** What a rendered node is. */
+export type ReactNodeKind =
+  | "component"
+  | "dom-element"
+  | "fragment"
+  | "vendored-component";
+
+/** One React limit breach or unresolved DOM path. */
+export interface ReactResult extends MeasurementResult<ReactMetric> {
+  readonly frames: readonly ReactFrame[];
+  /** True when a vendored component sits on the path, so `value` is a floor. */
+  readonly isLowerBound: boolean;
+  /** An opaque render path, reported independently of threshold breaches. */
+  readonly isUnresolved?: boolean;
+  readonly limit: number | undefined;
+  readonly metric: ReactMetric;
+  /** Nx project that owns the root component. */
+  readonly projectName: string;
+  readonly rootId: CallableId;
+  readonly value: number;
+}
+
+/** One component's render output, as its JSX roots and where `{children}` renders. */
+export interface ReactTemplate {
+  readonly childrenSlot: "root" | ReactNode | undefined;
+  readonly componentId: CallableId;
+  readonly roots: readonly ReactNode[];
 }
 
 /** Where a declaration or a call site sits. */
@@ -190,6 +267,10 @@ export interface WideCallableCallee {
 }
 
 /** A callable calling more callables directly than the configured limit. */
-export interface WideCallableFinding extends CallableBreadthReport {
+export interface WideCallableFinding
+  extends CallableBreadthReport, MeasurementResult<"breadth"> {
+  readonly isLowerBound: false;
   readonly limit: number;
+  readonly metric: "breadth";
+  readonly value: number;
 }

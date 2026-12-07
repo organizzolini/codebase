@@ -1,4 +1,4 @@
-import { GraphModule, SignaturesModule } from "@callidescope/graph";
+import { GraphModule, SignaturesModule } from "@callidescope/trace";
 import { Module } from "@nestjs/common";
 
 import { ProjectReportsService } from "./project-reports.service";

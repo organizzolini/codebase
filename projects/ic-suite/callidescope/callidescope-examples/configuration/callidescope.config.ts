@@ -46,9 +46,9 @@ const callidescopeConfiguration: CallidescopeProjectConfiguration = {
   exclude: [],
   limits: {
     /** No breadth limit here: the leaf next door is where breadth is gated. */
-    maximumBreadth: undefined,
+    maximumCallableBreadth: undefined,
     /** Five, one under the six the run supplies. */
-    maximumDepth: 5,
+    maximumCallableDepth: 5,
   },
   write: {
     /** The `## 🔬 Callidescope` section at the bottom of this package's README. */

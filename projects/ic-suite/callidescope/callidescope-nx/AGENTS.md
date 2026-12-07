@@ -17,7 +17,7 @@ passes on it, because an excluded project reads nothing of its own by
 definition and keeps its trace after losing its gate, so failing it there would
 be permanently red. This is the
 only package in the callidescope toolchain that depends on `@nx/devkit`:
-`@callidescope/cli` and `@callidescope/graph` are deliberately Nx-free and take
+`@callidescope/cli` and `@callidescope/trace` are deliberately Nx-free and take
 plain `--directories`.
 
 It deliberately ships **no CLI of its own**. Selecting projects is the task

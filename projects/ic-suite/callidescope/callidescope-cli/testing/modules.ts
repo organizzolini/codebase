@@ -1,5 +1,11 @@
 import { ConfigurationModule } from "@callidescope/configuration";
 import {
+  OutputJsonModule,
+  OutputMarkdownModule,
+  ProjectReportsModule,
+  ReportModule,
+} from "@callidescope/output";
+import {
   CallablesModule,
   ClassesModule,
   DocumentationModule,
@@ -8,14 +14,9 @@ import {
   GraphModule,
   ProgramModule,
   SignaturesModule,
+  TagsModule,
   WorkspaceModule,
-} from "@callidescope/graph";
-import {
-  OutputJsonModule,
-  OutputMarkdownModule,
-  ProjectReportsModule,
-  ReportModule,
-} from "@callidescope/output";
+} from "@callidescope/trace";
 
 /** Every analysis module, imported so service dependencies resolve in tests. */
 export const ANALYSIS_MODULES = [
@@ -32,5 +33,6 @@ export const ANALYSIS_MODULES = [
   ProjectReportsModule,
   ReportModule,
   SignaturesModule,
+  TagsModule,
   WorkspaceModule,
 ];

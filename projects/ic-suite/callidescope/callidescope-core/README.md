@@ -19,6 +19,9 @@ npm install --save-dev @callidescope/core
   `ProjectReport`, `CallStack`, `StackFrame`, `CallableNode`, `CallEdge`,
   `DeepStackFinding`, `WideCallableFinding`, and the identifiers and locations
   they are built from
+- **`react`** — component and DOM findings; each `ReactResult` carries the Nx
+  project that owns its root, so a scoped gate need not infer ownership from a
+  source path
 
 The sharp test for what belongs here: a type describing **what the tool
 produced** is core; a type describing **what the user wrote in

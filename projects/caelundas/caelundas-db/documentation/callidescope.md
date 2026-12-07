@@ -6,13 +6,13 @@ Call stacks traced through `projects/caelundas/caelundas-db`, deepest first. Eac
 
 | Measure | Value |
 | --- | --- |
-| Callables | 31 |
-| Files | 35 |
+| Callables | 28 |
+| Files | 20 |
 | Calls traced | 1 |
 | Call stacks | 0 |
 | Deepest stack | 0 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 1 |
+| Unfollowable calls | 0 |
 
 ### Limits
 
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 2 |
-| `maximumBreadth` | 1 |
+| `maximumCallableDepth` | 2 |
+| `maximumCallableBreadth` | 1 |
 
 ### Call stacks (depth)
 
@@ -31,5 +31,5 @@ None.
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `selectRows` | 1 | `map(…)` | `projects/caelundas/caelundas-db/src/modules/database/database.utilities.ts:52` |
+| `DatabaseService.refreshViews` | 1 | `refreshMaterializedViews` | `projects/caelundas/caelundas-db/src/modules/database/database.service.ts:42` |
 <!-- callidescope:end -->

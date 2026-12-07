@@ -2,7 +2,7 @@ import {
   ConfigurationPathRequiredError,
   InputError,
 } from "@callidescope/configuration";
-import { ProgramConfigurationError } from "@callidescope/graph";
+import { ProgramConfigurationError } from "@callidescope/trace";
 
 import { isRefusedProjectConfiguration } from "../address-lookup/address-lookup.constants";
 

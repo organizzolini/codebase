@@ -15,6 +15,7 @@ import type {
   CallGraphSummary,
   DeepStackFinding,
   ProjectReport,
+  ReactResult,
   WideCallableFinding,
 } from "@callidescope/core";
 
@@ -28,6 +29,7 @@ const REPORTS = [createMock<ProjectReport>({ projectName: "packages/alpha" })];
 function resultOf(callableCount: number): CallGraphResult {
   return createMock<CallGraphResult>({
     projects: REPORTS,
+    reactResults: [],
     summary: createMock<CallGraphSummary>({ callableCount }),
   });
 }
@@ -80,15 +82,21 @@ describe(VerdictService, () => {
     });
 
     it("asks only for what the judged projects own, by the limits they resolved", () => {
+      const reactResults = [createMock<ReactResult>()];
+
       service.judge({
         judgedProjectNames: JUDGED,
         projectLimits: LIMITS,
-        result: resultOf(143),
+        result: {
+          ...resultOf(143),
+          reactResults,
+        },
       });
 
       expect(projectReportsService.findOwnedFindings).toHaveBeenCalledWith({
         limits: LIMITS,
         projectNames: JUDGED,
+        reactResults,
         reports: REPORTS,
       });
     });
@@ -114,6 +122,38 @@ describe(VerdictService, () => {
           result: resultOf(143),
         }).ok,
       ).toBe(false);
+    });
+
+    it("fails a verdict on a React result owned by the judged project", () => {
+      projectReportsService.findOwnedFindings.mockReturnValue({
+        deepStacks: [],
+        reactResults: [createMock<ReactResult>()],
+        wideCallables: [],
+      });
+
+      expect(
+        service.judge({
+          judgedProjectNames: JUDGED,
+          projectLimits: LIMITS,
+          result: resultOf(143),
+        }).ok,
+      ).toBe(false);
+    });
+
+    it("does not fail on an unresolved render path alone", () => {
+      projectReportsService.findOwnedFindings.mockReturnValue({
+        deepStacks: [],
+        reactResults: [createMock<ReactResult>({ isUnresolved: true })],
+        wideCallables: [],
+      });
+
+      expect(
+        service.judge({
+          judgedProjectNames: JUDGED,
+          projectLimits: LIMITS,
+          result: resultOf(143),
+        }).ok,
+      ).toBe(true);
     });
 
     it("fails a run that read no code, saying why", () => {

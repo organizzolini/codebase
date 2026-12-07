@@ -31,7 +31,7 @@ import { type CallidescopeConfiguration } from "@callidescope/configuration";
 
 const callidescopeConfiguration: CallidescopeConfiguration = {
   excludeFrom: ["configuration/ic-suite/.callidescopeignore"],
-  limits: { maximumBreadth: 5, maximumDepth: 6 },
+  limits: { maximumCallableBreadth: 5, maximumCallableDepth: 6 },
   projectConfigurationPath: "callidescope.config.ts",
   projectTsconfigPath: "tsconfig.json",
 };
@@ -59,24 +59,43 @@ see [Project Configuration](#project-configuration).
 
 ## Limits
 
-There are two, both per project, both gated. A limit the schema does not name is
-refused rather than ignored, so a number nothing reads cannot sit in a file
-looking as though it were in force.
+Call-stack limits are per project; React limits are optional per metric. A
+limit the schema does not name is refused rather than ignored, so a number
+nothing reads cannot sit in a file looking as though it were in force.
 
-| Limit            | Default  | Meaning                                             |
-| ---------------- | -------- | --------------------------------------------------- |
-| `maximumDepth`   | `6`      | Frames a call stack may hold, entry point inclusive |
-| `maximumBreadth` | **none** | Callables one callable may call directly            |
+| Limit                    | Default  | Meaning                                             |
+| ------------------------ | -------- | --------------------------------------------------- |
+| `maximumCallableDepth`   | `6`      | Frames a call stack may hold, entry point inclusive |
+| `maximumCallableBreadth` | **none** | Callables one callable may call directly            |
 
-`maximumBreadth` is the one limit with no default — a project that wants it
+`maximumCallableBreadth` has no default — a project that wants it
 gated has to declare its own measured number, since a workspace-wide guess
 would either gate nothing or fail on the first callable that happens to be
 widest. Every traced project now does: see
 [Project Configuration](#project-configuration).
 
+React limits live under `limits` and have no defaults. Each is an
+independent positive-integer threshold. A workspace limit applies to projects
+that leave that metric unset; a project's own value overrides it for that
+project only. With neither value set, that metric is not gated.
+
+| Render limit | Default | Meaning |
+| --- | --- | --- |
+| `maximumComponentDepth` | **none** | Component layers on the deepest rendered path, including the addressed root |
+| `maximumComponentBreadth` | **none** | Rendered component siblings at one level |
+| `maximumDomDepth` | **none** | DOM element layers on the deepest rendered path |
+| `maximumDomBreadth` | **none** | Rendered DOM element siblings at one level |
+
+These are separate measurements: DOM elements do not add to component counts,
+components do not add to DOM counts, and fragments add to neither. A render
+finding is reported only when a configured limit is exceeded. See
+[`@callidescope/trace`](../callidescope-trace/README.md#render-trees) for how
+the static JSX tree is measured and how opaque vendored components produce
+lower bounds.
+
 The **implementation-candidate cap** is deliberately not here. It decides where
 structural interface resolution stops guessing rather than what a run judges, so
-it is a constant in [`@callidescope/graph`](../callidescope-graph/README.md)
+it is a constant in [`@callidescope/trace`](../callidescope-trace/README.md)
 instead.
 
 ## Entry Points
@@ -95,7 +114,11 @@ as roots is configurable.
 `addresses` takes the same `<file>#<qualified-name>` form the `depth` and
 `breadth` commands accept and every stack frame prints, so an address can be
 copied out of a report straight into a configuration. A trailing `:<line>`
-disambiguates a file holding two declarations under one qualified name.
+disambiguates a file holding two declarations under one qualified name. When
+React limits are configured, these explicitly addressed callables are also
+the render roots; decorator, export, and orphan rules do not add render roots.
+An inferred root also starts a render measurement when it is explicitly
+addressed.
 Declared addresses are **additive**: the rules below keep running, orphan
 promotion still catches whatever nobody named, and an address landing on a
 callable a rule already rooted is one root rather than two. An address that
@@ -219,8 +242,8 @@ package, in `FlagResolutionService`, under one rule:
 | `--include-exported-functions` | Override     | Replaces `entryPoints.includeExportedFunctions`. Takes `true` or `false`, or the flag alone for `true`                                                                                                               |
 | `--include-orphans`            | Override     | Replaces `entryPoints.includeOrphans`, the same way                                                                                                                                                                  |
 | `--include-tests`              | Override     | Replaces `entryPoints.includeTests`, the same way                                                                                                                                                                    |
-| `--maximum-depth`              | Override     | Replaces `limits.maximumDepth`, in the run's own configuration and in every project's. A value that is not a positive whole number is refused                                                                        |
-| `--maximum-breadth`            | Override     | Replaces `limits.maximumBreadth` the same way — and is refused when the run's configuration declares none, there being nothing to override                                                                           |
+| `--maximum-callable-depth`     | Override     | Replaces `limits.maximumCallableDepth`, in the run's own configuration and in every project's. A value that is not a positive whole number is refused                                                                |
+| `--maximum-callable-breadth`   | Override     | Replaces `limits.maximumCallableBreadth` the same way — and is refused when the run's configuration declares none, there being nothing to override                                                                   |
 | `--json`                       | Override     | Replaces `write.json.path`, and no other property of that destination                                                                                                                                                |
 | `--markdown`                   | Override     | Replaces `write.markdown.path`, and no other property of that destination                                                                                                                                            |
 | `--mermaid`                    | Override     | Replaces `write.mermaid.path`, and no other property of that destination                                                                                                                                             |
@@ -236,8 +259,8 @@ limit is enforced per project, out of that project's own file, so an override
 left in the run's copy alone would be a flag no gate ever looks at — the
 `--format mermiad` failure in a different costume. It is applied to every
 project that declared the limit being overridden, and to no project that
-declared none: `--maximum-breadth` cannot gate a project that wrote
-`maximumBreadth: undefined`, because overriding a decision and reversing one
+declared none: `--maximum-callable-breadth` cannot gate a project that wrote
+`maximumCallableBreadth: undefined`, because overriding a decision and reversing one
 are not the same act. The file each project's row names is still that project's
 own — an override changes a number for one invocation, not where it was
 written.
@@ -261,7 +284,7 @@ ad-hoc merge that got them wrong:
 - **A path override cannot invent a destination.** `--json` against a
   configuration declaring no `write.json` is refused, because a flag that could
   conjure one would let any command line write a report the configuration never
-  asked for. `--maximum-breadth` is refused the same way and for the same
+  asked for. `--maximum-callable-breadth` is refused the same way and for the same
   reason: it is the one judged value resolution supplies no default for, so a
   flag that could supply one would gate a workspace on a number no
   configuration ever chose — which is exactly what `--check breadth` refuses to
@@ -282,14 +305,14 @@ project's root, the directory holding the tsconfig (at `projectTsconfigPath`) th
 makes it a project. That one path is read for every project, with no search and no upward
 walk, and may use any of the supported extensions.
 
-**Every traced project has one, and every one of them is complete.** A traced
+**Every traced project has one, and every required field is present.** A traced
 project with no file at all is refused by name, and so is a file that leaves a
-field out. A project's file is meant to be readable as the whole statement of
-how that project is traced and judged, which a shape with optional fields
-cannot be: an absent field and a field set to the value it would have defaulted
-to look identical in a diff, and only one of them was a decision. Completeness
-costs one line rather than twenty, because a project spreads the workspace's
-`projectDefaults` and overrides what it means to — see
+required field out. The optional React limit fields are deliberate: each omitted
+metric inherits the workspace value, if any, and otherwise remains ungated.
+The other fields keep the project file readable as the whole statement of how
+that project is traced and judged. Completeness costs one line rather than
+twenty, because a project spreads the workspace's `projectDefaults` and
+overrides what it means to — see
 [Spread the defaults, then override](#spread-the-defaults-then-override).
 
 One file, one role per run: the file a run was pointed at is never also read as
@@ -299,14 +322,15 @@ workspace-only fields it legitimately sets.
 
 ### What a project may set
 
-| Field                   | What it does                                                         |
-| ----------------------- | -------------------------------------------------------------------- |
-| `entryPoints`           | Which of that project's callables root a stack, `addresses` included |
-| `limits.maximumDepth`   | The depth every stack rooted in that project is judged against       |
-| `limits.maximumBreadth` | The breadth every callable that project declares is judged against   |
-| `exclude`               | Globs naming that project's own files to leave untraced              |
-| `write.markdown`        | Where that project's own published section goes                      |
-| `write.mermaid`         | Where that project's own diagram goes, when it wants one             |
+| Field                           | What it does                                                         |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `entryPoints`                   | Which of that project's callables root a stack, `addresses` included |
+| `limits.maximumCallableDepth`   | The depth every stack rooted in that project is judged against       |
+| `limits.maximumCallableBreadth` | The breadth every callable that project declares is judged against   |
+| React fields in `limits`        | Per-metric React thresholds; set values override workspace defaults  |
+| `exclude`                       | Globs naming that project's own files to leave untraced              |
+| `write.markdown`                | Where that project's own published section goes                      |
+| `write.mermaid`                 | Where that project's own diagram goes, when it wants one             |
 
 **A project's written destinations are anchored to its root** the same way its
 `exclude` globs are: `write: { markdown: { path: "docs/CALLS.md" } }` in
@@ -349,11 +373,11 @@ import { projectDefaults } from "../../configuration/callidescope.config.js";
 
 export default {
   ...projectDefaults,
-  limits: { maximumBreadth: undefined, maximumDepth: 10 },
+  limits: { maximumCallableBreadth: undefined, maximumCallableDepth: 10 },
 };
 ```
 
-Both limits are named even though only one is a real number. `maximumBreadth:
+Both limits are named even though only one is a real number. `maximumCallableBreadth:
 undefined` is this project saying outright that it gates depth and not breadth
 — the one statement an absent field could never distinguish from a project that
 forgot. The same holds for `write.mermaid: undefined` and publishing no
@@ -391,7 +415,7 @@ project that refuses them keeps them out of a run that asked for everyone's.
 
 ### Why the workspace-only fields cannot vary per project
 
-`maximumDepth` and `maximumBreadth` **judge** a call graph: the graph is built
+`maximumCallableDepth` and `maximumCallableBreadth` **judge** a call graph: the graph is built
 once, and each project asks a different question of the same edges. Two answers
 are two opinions about one artifact, which is coherent.
 
@@ -463,8 +487,8 @@ file; nothing else was traced.
 ```
 
 Move that field to the workspace file. A retired limit is a different refusal:
-the schema names it, because `limits` accepts `maximumDepth` and
-`maximumBreadth` and nothing else.
+the schema names it, because `limits` accepts only the two call limits and
+the four render limits.
 
 **`🔬 Rejected a project configuration` — a declared address resolved to
 nothing.**

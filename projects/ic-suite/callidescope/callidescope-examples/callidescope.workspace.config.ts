@@ -23,7 +23,7 @@ const callidescopeConfiguration: CallidescopeConfiguration = {
      * Seven frames and up are reported; `DeepStackService` and
      * `ForwardingStackService` are eight apiece, and both are meant to fail.
      */
-    maximumDepth: 6,
+    maximumCallableDepth: 6,
   },
   /** Where each fixture project keeps its own file, relative to its root. */
   projectConfigurationPath: "configuration/callidescope.config.ts",

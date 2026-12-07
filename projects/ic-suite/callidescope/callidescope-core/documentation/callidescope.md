@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-core`, d
 | Measure | Value |
 | --- | --- |
 | Callables | 1 |
-| Files | 12 |
+| Files | 11 |
 | Calls traced | 0 |
 | Call stacks | 0 |
 | Deepest stack | 0 |
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 17 |
-| `maximumBreadth` | none |
+| `maximumCallableDepth` | 17 |
+| `maximumCallableBreadth` | none |
 
 ### Call stacks (depth)
 

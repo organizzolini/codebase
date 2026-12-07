@@ -85,6 +85,28 @@ describe(ReportService, () => {
     );
   });
 
+  it("renders render nodes with their kind, tag, and source position", () => {
+    expect(
+      service.renderRenderStackTree([
+        {
+          kind: "component",
+          location: buildSourceLocation({ filePath: "app.tsx", line: 4 }),
+          tagName: "App",
+        },
+        {
+          kind: "dom-element",
+          location: buildSourceLocation({ filePath: "app.tsx", line: 5 }),
+          tagName: "main",
+        },
+      ]),
+    ).toBe(
+      [
+        "🚀 component <App> [app.tsx:4]",
+        "  └─> dom-element <main> [app.tsx:5]",
+      ].join("\n"),
+    );
+  });
+
   it("marks the frames belonging to a cycle", () => {
     const rendered = service.renderStackTree(
       stack([frame("Service.recurse", { isCycle: true })]),

@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/codependix/codependix-output`, dee
 | Measure | Value |
 | --- | --- |
 | Callables | 117 |
-| Files | 44 |
+| Files | 37 |
 | Calls traced | 194 |
 | Call stacks | 2 |
 | Deepest stack | 11 |
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 14 |
-| `maximumBreadth` | 7 |
+| `maximumCallableDepth` | 14 |
+| `maximumCallableBreadth` | 7 |
 
 ### Call stacks (depth)
 

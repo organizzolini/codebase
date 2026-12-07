@@ -16,8 +16,8 @@ import type { ResolvedCallidescopeConfiguration } from "../configuration/configu
 
 /** What `--check` says it accepts, quoted the way every message quotes it. */
 const ACCEPTED =
-  `It takes a comma-separated set drawn from "breadth" and "depth" and "reports", ` +
-  `as in "--check breadth,depth,reports".`;
+  `It takes a comma-separated set drawn from "breadth" and "depth" and "component-depth" and "component-breadth" and "dom-depth" and "dom-breadth" and "reports", ` +
+  `as in "--check breadth,depth,component-depth,component-breadth,dom-depth,dom-breadth,reports".`;
 
 /** A resolved configuration with the defaults this suite assumes. */
 function buildConfiguration(
@@ -36,7 +36,11 @@ function buildConfiguration(
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumDepth: 6,
+      maximumCallableDepth: 6,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
     },
     write: {
       json: undefined,
@@ -74,7 +78,11 @@ describe(RunPlanService, () => {
     expect(errors).toStrictEqual([]);
     expect(mode).toStrictEqual({
       checksBreadth: false,
+      checksComponentBreadth: false,
+      checksComponentDepth: false,
       checksDepth: false,
+      checksDomBreadth: false,
+      checksDomDepth: false,
       checksReports: false,
       writes: false,
     });
@@ -96,6 +104,18 @@ describe(RunPlanService, () => {
     expect(mode.checksBreadth).toBe(false);
     expect(mode.checksDepth).toBe(true);
     expect(mode.checksReports).toBe(false);
+  });
+
+  it("gates component depth alone when named", () => {
+    const { errors, mode } = service.selectMode({
+      check: "component-depth",
+    });
+
+    expect(errors).toStrictEqual([]);
+    expect(mode.checksComponentDepth).toBe(true);
+    expect(mode.checksComponentBreadth).toBe(false);
+    expect(mode.checksDomDepth).toBe(false);
+    expect(mode.checksDomBreadth).toBe(false);
   });
 
   it("gates staleness alone when reports alone was named", () => {
@@ -200,7 +220,11 @@ describe(RunPlanService, () => {
     expect(errors).toStrictEqual([]);
     expect(mode).toStrictEqual({
       checksBreadth: false,
+      checksComponentBreadth: false,
+      checksComponentDepth: false,
       checksDepth: true,
+      checksDomBreadth: false,
+      checksDomDepth: false,
       checksReports: false,
       writes: true,
     });
@@ -307,8 +331,12 @@ describe(RunPlanService, () => {
         includeTests: undefined,
         json: undefined,
         markdown: undefined,
-        maximumBreadth: undefined,
-        maximumDepth: undefined,
+        maximumCallableBreadth: undefined,
+        maximumCallableDepth: undefined,
+        maximumComponentBreadth: undefined,
+        maximumComponentDepth: undefined,
+        maximumDomBreadth: undefined,
+        maximumDomDepth: undefined,
         mermaid: undefined,
         write: false,
       });
@@ -398,17 +426,64 @@ describe(RunPlanService, () => {
   // depth alone reads and writes nothing, which is what makes a bare run safe
   // to type inside somebody's checkout.
   it.each([
-    { checksDepth: false, checksReports: true, touched: true, writes: false },
-    { checksDepth: false, checksReports: false, touched: true, writes: true },
-    { checksDepth: true, checksReports: false, touched: false, writes: false },
-    { checksDepth: false, checksReports: false, touched: false, writes: false },
+    {
+      checksComponentBreadth: false,
+      checksComponentDepth: false,
+      checksDepth: false,
+      checksDomBreadth: false,
+      checksDomDepth: false,
+      checksReports: true,
+      touched: true,
+      writes: false,
+    },
+    {
+      checksComponentBreadth: false,
+      checksComponentDepth: false,
+      checksDepth: false,
+      checksDomBreadth: false,
+      checksDomDepth: false,
+      checksReports: false,
+      touched: true,
+      writes: true,
+    },
+    {
+      checksComponentBreadth: false,
+      checksComponentDepth: false,
+      checksDepth: true,
+      checksDomBreadth: false,
+      checksDomDepth: false,
+      checksReports: false,
+      touched: false,
+      writes: false,
+    },
+    {
+      checksComponentBreadth: false,
+      checksComponentDepth: false,
+      checksDepth: false,
+      checksDomBreadth: false,
+      checksDomDepth: false,
+      checksReports: false,
+      touched: false,
+      writes: false,
+    },
   ])(
     "reads checksDepth=$checksDepth checksReports=$checksReports writes=$writes as touching files: $touched",
-    ({ checksDepth, checksReports, touched, writes }) => {
+    ({
+      checksDepth,
+      checksDomBreadth,
+      checksDomDepth,
+      checksReports,
+      touched,
+      writes,
+    }) => {
       expect(
         service.touchesFiles({
           checksBreadth: false,
+          checksComponentBreadth: false,
+          checksComponentDepth: false,
           checksDepth,
+          checksDomBreadth,
+          checksDomDepth,
           checksReports,
           writes,
         }),

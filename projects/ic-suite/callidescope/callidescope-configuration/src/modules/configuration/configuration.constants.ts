@@ -42,11 +42,15 @@ const callbackSchema = <TCallback>(): z.ZodType<TCallback> =>
     message: "Expected a function",
   });
 
-/** The two declarable limits. Strict: unknown limits are refused. */
+/** Call-stack and React-tree limits, kept together for each project. */
 const limitsSchema = z
   .strictObject({
-    maximumBreadth: z.number().int().positive().optional(),
-    maximumDepth: z.number().int().positive().optional(),
+    maximumCallableBreadth: z.number().int().positive().optional(),
+    maximumCallableDepth: z.number().int().positive().optional(),
+    maximumComponentBreadth: z.number().int().positive().optional(),
+    maximumComponentDepth: z.number().int().positive().optional(),
+    maximumDomBreadth: z.number().int().positive().optional(),
+    maximumDomDepth: z.number().int().positive().optional(),
   })
   .optional();
 
@@ -209,15 +213,21 @@ export const PROJECT_CONFIGURATION_REQUIRED_FIELDS = {
     "includeTests",
   ],
   exclude: [],
-  limits: ["maximumBreadth", "maximumDepth"],
+  limits: ["maximumCallableBreadth", "maximumCallableDepth"],
   write: ["markdown", "mermaid"],
 } as const satisfies Record<
-  keyof CallidescopeProjectConfiguration,
+  keyof Pick<
+    CallidescopeProjectConfiguration,
+    "entryPoints" | "exclude" | "limits" | "write"
+  >,
   readonly string[]
 > & {
   entryPoints: readonly (keyof CallidescopeProjectEntryPoints)[];
   exclude: readonly [];
-  limits: readonly (keyof CallidescopeProjectLimits)[];
+  limits: readonly (keyof Pick<
+    CallidescopeProjectLimits,
+    "maximumCallableBreadth" | "maximumCallableDepth"
+  >)[];
   write: readonly (keyof CallidescopeProjectWriteConfiguration)[];
 };
 

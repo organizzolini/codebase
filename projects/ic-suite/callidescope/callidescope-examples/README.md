@@ -215,8 +215,8 @@ what a project may say about itself:
 | Example | What it declares | What that changed |
 | ------- | ---------------- | ----------------- |
 | [`declared-entry-points`](examples/roots/declared-entry-points) | `entryPoints.addresses`, in [`callidescope.config.ts`](callidescope.config.ts) at this package's root | A callable with a caller heads a stack of its own, under the `declared` kind |
-| [`project-depth-limit`](examples/limits/project-depth-limit) | `limits.maximumDepth`, in the same file | A six-frame chain is a finding at five and would pass at the six the run supplies |
-| [`gated-leaf`](examples/limits/gated-leaf) | Both fields, plus `limits.maximumBreadth` and `exclude`, in its own nested project | Four frames and three direct callees become findings that no limit above them would ever have reported, and one generated file goes untraced |
+| [`project-depth-limit`](examples/limits/project-depth-limit) | `limits.maximumCallableDepth`, in the same file | A six-frame chain is a finding at five and would pass at the six the run supplies |
+| [`gated-leaf`](examples/limits/gated-leaf) | Both fields, plus `limits.maximumCallableBreadth` and `exclude`, in its own nested project | Four frames and three direct callees become findings that no limit above them would ever have reported, and one generated file goes untraced |
 
 They sit in the reading order above in that order, and one rule does all the
 work: **the workspace number is a default, not a ceiling, and not
@@ -230,15 +230,12 @@ Which is why a real package's configuration is a spread and an override —
 ```ts
 export default {
   ...projectDefaults,
-  limits: { maximumBreadth: undefined, maximumDepth: 5 },
+  limits: { maximumCallableBreadth: undefined, maximumCallableDepth: 5 },
 };
 ```
 
-— and **never** as a spread of the workspace limits. Such an object carries
-limits that shape the graph itself, those are workspace-only, and a project file
-holding one is refused before anything is traced. Nothing is lost: `maximumDepth`
-and `maximumBreadth` are the only two a project may set, so a spread would supply
-the field being overridden plus the one that gets the file rejected.
+— specifying the call limits the project wants to override. Projects may also
+set the four component and DOM limits individually.
 
 One of the three is a project nested inside this one, the way
 [`codependix-examples`](../../codependix/codependix-examples) nests the workspaces it graphs.
@@ -362,7 +359,7 @@ If a run of frames all say the same thing, they are the forwarding case. If each
 says something different, the layering is real and the finding is about the
 design rather than the code.
 
-The one thing not to do is raise `maximumDepth` to make it pass. This
+The one thing not to do is raise `maximumCallableDepth` to make it pass. This
 repository's limit is a ratchet set to today's worst stack, so raising it
 converts a gate into a record of a decision nobody made.
 
@@ -404,7 +401,7 @@ configuration. Its doc comment explains why that matters.
 
 Four decisions are worth making deliberately:
 
-1. **`limits.maximumDepth`.** Set it to your deepest stack today, not to the
+1. **`limits.maximumCallableDepth`.** Set it to your deepest stack today, not to the
    number you want. A limit that fails on arrival is a backlog rather than a
    gate. Lower it as the outliers come down.
 2. **`entryPoints.decorators`.** Add whatever your framework calls. Anything you
@@ -517,7 +514,7 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-examples
 | --- | --- |
 | Callables | 80 |
 | Files | 41 |
-| Calls traced | 54 |
+| Calls traced | 53 |
 | Call stacks | 19 |
 | Deepest stack | 8 |
 | Stacks through recursion | 1 |
@@ -529,8 +526,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 5 |
-| `maximumBreadth` | none |
+| `maximumCallableDepth` | 5 |
+| `maximumCallableBreadth` | none |
 
 ### Call stacks (depth)
 
@@ -636,22 +633,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Reads the file the number the verdict used was written in.
 ```
 
-**6. `DependencyClosureService.allowsDepth`** — depth 5 · orphan-root
-
-```text
-🚀 DependencyClosureService.allowsDepth(args: { configuration: CallidescopeConfiguration; depth: number; }): boolean [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:28]
-   ↳ Whether a configuration allows a stack as deep as the one asked about.
-  └─> DependencyClosureService.readDepthLimit(configuration: CallidescopeConfiguration): number [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:20]
-     ↳ Reads the depth limit the dependency's own defaulting settles on.
-    └─> ConfigurationService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:147]
-       ↳ Fills in every field a configuration file may leave out.
-      └─> ConfigurationFileService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts:229]
-         ↳ Fills in every field a configuration may leave out. Also used by hosts that assemble a configuration object themselves.
-        └─> ConfigurationFileService.resolveEntryPoints(…): ResolvedCallidescopeEntryPoints [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts:108]
-           ↳ Applies defaults to the entry-point rules. Defaulting the authored object once keeps one branch per option.
-```
-
-**7. `FrameAnnotationsService.legacyRender`** — depth 4 · orphan-root
+**6. `FrameAnnotationsService.legacyRender`** — depth 4 · orphan-root
 
 ```text
 🚀 FrameAnnotationsService.legacyRender(value: string): string ⚠ deprecated [projects/ic-suite/callidescope/callidescope-examples/examples/stacks/frame-annotations/frame-annotations.ts:64]
@@ -664,7 +646,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Finishes the chain and returns what the layers above it built, in one long sentence the printed frame shortens and the…
 ```
 
-**8. `MutualRecursionService.traverse`** — depth 4 · orphan-root
+**7. `MutualRecursionService.traverse`** — depth 4 · orphan-root
 
 ```text
 🚀 MutualRecursionService.traverse(remaining: number): number [projects/ic-suite/callidescope/callidescope-examples/examples/stacks/mutual-recursion/mutual-recursion.ts:32]
@@ -677,7 +659,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ First of the three, and the way into the cycle.
 ```
 
-**9. `bootstrap`** — depth 3 · module-bootstrap
+**8. `bootstrap`** — depth 3 · module-bootstrap
 
 ```text
 🚀 bootstrap(): number [projects/ic-suite/callidescope/callidescope-examples/src/callidescope-examples.main.ts:5]
@@ -688,7 +670,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reserves one unit and reports the count left behind.
 ```
 
-**10. `CallbackArgumentService.shoutAll`** — depth 3 · orphan-root
+**9. `CallbackArgumentService.shoutAll`** — depth 3 · orphan-root
 
 ```text
 🚀 CallbackArgumentService.shoutAll(entries: readonly string[]): string[] [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/callback-argument/callback-argument.ts:20]
@@ -698,7 +680,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Upper-cases one entry.
 ```
 
-**11. `DeclaredEntryPointsService.publish`** — depth 3 · orphan-root
+**10. `DeclaredEntryPointsService.publish`** — depth 3 · orphan-root
 
 ```text
 🚀 DeclaredEntryPointsService.publish(entries: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/roots/declared-entry-points/declared-entry-points.ts:27]
@@ -709,7 +691,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Renders whatever was collected, and ends both stacks.
 ```
 
-**12. `EntryPointsService.onModuleInit`** — depth 2 · lifecycle
+**11. `EntryPointsService.onModuleInit`** — depth 2 · lifecycle
 
 ```text
 🚀 EntryPointsService.onModuleInit(): string [projects/ic-suite/callidescope/callidescope-examples/examples/roots/entry-points/entry-points.ts:26]
@@ -718,7 +700,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Does the work a lifecycle hook is called to do.
 ```
 
-**13. `EntryPointsService.readReport`** — depth 2 · decorated-method
+**12. `EntryPointsService.readReport`** — depth 2 · decorated-method
 
 ```text
 🚀 EntryPointsService.readReport(): string [projects/ic-suite/callidescope/callidescope-examples/examples/roots/entry-points/entry-points.ts:31]
@@ -727,7 +709,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds the body a decorated request handler answers with.
 ```
 
-**14. `normalizeExampleLabel`** — depth 2 · exported-function
+**13. `normalizeExampleLabel`** — depth 2 · exported-function
 
 ```text
 🚀 normalizeExampleLabel(label: string): string [projects/ic-suite/callidescope/callidescope-examples/src/index.ts:6]
@@ -736,7 +718,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Trims a label and collapses the whitespace inside it.
 ```
 
-**15. `DeclaredEntryPointsService.collect`** — depth 2 · declared
+**14. `DeclaredEntryPointsService.collect`** — depth 2 · declared
 
 ```text
 🚀 DeclaredEntryPointsService.collect(entries: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/roots/declared-entry-points/declared-entry-points.ts:22]
@@ -745,7 +727,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Renders whatever was collected, and ends both stacks.
 ```
 
-**16. `BaseClassService.run`** — depth 2 · orphan-root
+**15. `BaseClassService.run`** — depth 2 · orphan-root
 
 ```text
 🚀 BaseClassService.run(): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/base-class/base-class.ts:16]
@@ -754,12 +736,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reports the work the base class claims to have done.
 ```
 
-**17. `ConstructedClassService.count`** — depth 2 · orphan-root
+**16. `ConstructedClassService.count`** — depth 2 · orphan-root
 
 ```text
 🚀 ConstructedClassService.count(source: string): number [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/constructed-class/constructed-class.ts:17]
    ↳ Counts the tokens the constructed parser produced.
   └─> ParserService.constructor(source: string): ParserService [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/constructed-class/parser.ts:9]
+```
+
+**17. `DependencyClosureService.allowsDepth`** — depth 2 · orphan-root
+
+```text
+🚀 DependencyClosureService.allowsDepth(args: { configuration: CallidescopeConfiguration; depth: number; }): boolean [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:28]
+   ↳ Whether a configuration allows a stack as deep as the one asked about.
+  └─> DependencyClosureService.readDepthLimit(configuration: CallidescopeConfiguration): number [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:20]
+     ↳ Reads the depth limit the dependency's own defaulting settles on.
 ```
 
 **18. `PlainCallService.render`** — depth 2 · orphan-root
@@ -791,7 +782,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ProjectDepthLimitService.readLimit` | 1 | `ProjectDepthLimitService.applyLimit` | `projects/ic-suite/callidescope/callidescope-examples/examples/limits/project-depth-limit/project-depth-limit.ts:24` |
 
 <details>
-<summary>49 more callables</summary>
+<summary>48 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -809,7 +800,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ComputedMemberService.select` | 1 | `ComputedMemberService.prepare` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:51` |
 | `ComputedMemberService.dispatch` | 1 | `ComputedMemberService.read` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:58` |
 | `ConstructedClassService.count` | 1 | `ParserService.constructor` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/constructed-class/constructed-class.ts:17` |
-| `DependencyClosureService.readDepthLimit` | 1 | `ConfigurationService.resolveConfiguration` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:20` |
 | `DependencyClosureService.allowsDepth` | 1 | `DependencyClosureService.readDepthLimit` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:28` |
 | `OrdersService.place` | 1 | `InventoryService.reserve` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/injected-dependency/orders.ts:21` |
 | `PlainCallService.render` | 1 | `normalizeLabel` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/plain-call/plain-call.ts:17` |
