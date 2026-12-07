@@ -8,8 +8,8 @@ import {
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,
 } from "@callidescope/configuration";
-import { FileFilterService } from "@callidescope/graph";
 import { MarkdownReportService } from "@callidescope/output";
+import { FileFilterService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import {
@@ -39,7 +39,7 @@ import type {
 } from "./plugin.types";
 import type { TraceOutcome } from "@callidescope/cli";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/configuration";
-import type { FileFilter } from "@callidescope/graph";
+import type { FileFilter } from "@callidescope/trace";
 
 /**
  * Everything this plugin does, behind one injectable.
@@ -235,6 +235,11 @@ export class PluginService {
     });
 
     return {
+      ...((verdict.findings.reactResults ?? []).some(
+        (finding) => finding.isUnresolved === true,
+      )
+        ? { hasUnresolvedRender: true }
+        : {}),
       ok: verdict.ok && verdict.unreadProjectNames.length === 0,
       report:
         this.verdictService.explain(verdict) ??

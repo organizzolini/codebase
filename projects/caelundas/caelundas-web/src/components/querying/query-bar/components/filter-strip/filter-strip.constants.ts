@@ -19,8 +19,6 @@ export const EDITORS: FilterEditorRegistry = {
   [TAG_OPTIONS_EDITOR]: FilterTagEditor,
 };
 
-export const TABLET_QUERY = "(min-width: 768px)";
-
 /**
  * Joins Filter to its chips: square right, raised on focus.
  */

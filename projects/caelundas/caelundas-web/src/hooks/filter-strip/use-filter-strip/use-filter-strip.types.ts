@@ -39,10 +39,6 @@ export interface FilterStripOptions {
    * How the strip folds, or none.
    */
   fold: StripFold | undefined;
-  /**
-   * Whether the window is a tablet or wider.
-   */
-  isTablet: boolean;
 }
 
 /**

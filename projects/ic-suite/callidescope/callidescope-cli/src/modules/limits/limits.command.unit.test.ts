@@ -5,7 +5,7 @@ import {
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/configuration";
-import { ProgramConfigurationError } from "@callidescope/graph";
+import { ProgramConfigurationError } from "@callidescope/trace";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -78,7 +78,7 @@ describe(LimitsCommand, () => {
   it("renders the rows the service resolved", async () => {
     const rows = [
       {
-        limit: "maximumDepth" as const,
+        limit: "maximumCallableDepth" as const,
         origin: "declared" as const,
         path: "configuration/callidescope.config.ts",
         project: undefined,

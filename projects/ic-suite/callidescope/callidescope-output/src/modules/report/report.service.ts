@@ -12,7 +12,7 @@ import {
   TRUNCATION_SUFFIX,
 } from "./report.constants";
 
-import type { StackFrame } from "@callidescope/core";
+import type { ReactFrame, StackFrame } from "@callidescope/core";
 
 /**
  * Renders one call stack as an indented tree.
@@ -100,6 +100,19 @@ export class ReportService {
   }
 
   // 🌎 Public Methods
+
+  /** Renders each render node in the same indented frame style as a call stack. */
+  public renderRenderStackTree(frames: readonly ReactFrame[]): string {
+    return frames
+      .map((frame, depth) => {
+        const indent = "  ".repeat(depth);
+        const prefix = depth === 0 ? ENTRY_FRAME_PREFIX : NESTED_FRAME_PREFIX;
+        const { filePath, line } = frame.location;
+
+        return `${indent}${prefix} ${frame.kind} <${frame.tagName}> [${filePath}:${String(line)}]`;
+      })
+      .join("\n");
+  }
 
   /**
    * Renders every frame of a stack, entry point first, from anything holding a frame list, not only

@@ -112,8 +112,8 @@ describe(ProjectsService, () => {
 
       const graph = buildGraph({
         "callidescope-cli": "packages/ic-suite/callidescope/callidescope-cli",
-        "callidescope-graph":
-          "packages/ic-suite/callidescope/callidescope-graph",
+        "callidescope-trace":
+          "packages/ic-suite/callidescope/callidescope-trace",
       });
 
       expect(service.readProjects(graph)).toStrictEqual([
@@ -123,8 +123,8 @@ describe(ProjectsService, () => {
           tags: [],
         },
         {
-          name: "callidescope-graph",
-          root: "packages/ic-suite/callidescope/callidescope-graph",
+          name: "callidescope-trace",
+          root: "packages/ic-suite/callidescope/callidescope-trace",
           tags: [],
         },
       ]);
@@ -161,7 +161,7 @@ describe(ProjectsService, () => {
   describe("resolveDirectories", () => {
     const graph = buildGraph({
       "callidescope-cli": "packages/ic-suite/callidescope/callidescope-cli",
-      "callidescope-graph": "packages/ic-suite/callidescope/callidescope-graph",
+      "callidescope-trace": "packages/ic-suite/callidescope/callidescope-trace",
       validation: "tools/validation",
     });
 
@@ -178,7 +178,7 @@ describe(ProjectsService, () => {
           "packages/ic-suite/callidescope/callidescope-cli",
           "tools/validation",
         ],
-        knownNames: ["callidescope-cli", "callidescope-graph", "validation"],
+        knownNames: ["callidescope-cli", "callidescope-trace", "validation"],
         knownTags: [],
         projectNames: ["callidescope-cli", "validation"],
         unknownNames: [],
@@ -193,14 +193,14 @@ describe(ProjectsService, () => {
         service.resolveDirectories({
           graph,
           projectNames: [
-            "callidescope-graph",
+            "callidescope-trace",
             "callidescope-cli",
-            "callidescope-graph",
+            "callidescope-trace",
           ],
         }).directories,
       ).toStrictEqual([
         "packages/ic-suite/callidescope/callidescope-cli",
-        "packages/ic-suite/callidescope/callidescope-graph",
+        "packages/ic-suite/callidescope/callidescope-trace",
       ]);
     });
 
@@ -214,7 +214,7 @@ describe(ProjectsService, () => {
         }),
       ).toStrictEqual({
         directories: ["packages/ic-suite/callidescope/callidescope-cli"],
-        knownNames: ["callidescope-cli", "callidescope-graph", "validation"],
+        knownNames: ["callidescope-cli", "callidescope-trace", "validation"],
         knownTags: [],
         projectNames: ["callidescope-cli"],
         unknownNames: ["callidescope-nix", "typo"],
@@ -229,7 +229,7 @@ describe(ProjectsService, () => {
         service.resolveDirectories({ graph, projectNames: [] }),
       ).toStrictEqual({
         directories: [],
-        knownNames: ["callidescope-cli", "callidescope-graph", "validation"],
+        knownNames: ["callidescope-cli", "callidescope-trace", "validation"],
         knownTags: [],
         projectNames: [],
         unknownNames: [],
@@ -248,8 +248,8 @@ describe(ProjectsService, () => {
         root: "packages/ic-suite/callidescope/callidescope-cli",
         tags: ["language:typescript", "type:package"],
       },
-      "callidescope-graph": {
-        root: "packages/ic-suite/callidescope/callidescope-graph",
+      "callidescope-trace": {
+        root: "packages/ic-suite/callidescope/callidescope-trace",
         tags: ["language:typescript", "type:package"],
       },
       lexico: {
@@ -282,7 +282,7 @@ describe(ProjectsService, () => {
         "applications/affirmancy",
         "applications/lexico",
         "packages/ic-suite/callidescope/callidescope-cli",
-        "packages/ic-suite/callidescope/callidescope-graph",
+        "packages/ic-suite/callidescope/callidescope-trace",
       ]);
     });
 
@@ -298,7 +298,7 @@ describe(ProjectsService, () => {
         "applications/affirmancy",
         "applications/lexico",
         "packages/ic-suite/callidescope/callidescope-cli",
-        "packages/ic-suite/callidescope/callidescope-graph",
+        "packages/ic-suite/callidescope/callidescope-trace",
       ]);
     });
 
@@ -337,12 +337,12 @@ describe(ProjectsService, () => {
       ).toStrictEqual({
         directories: [
           "packages/ic-suite/callidescope/callidescope-cli",
-          "packages/ic-suite/callidescope/callidescope-graph",
+          "packages/ic-suite/callidescope/callidescope-trace",
         ],
         knownNames: [
           "affirmancy",
           "callidescope-cli",
-          "callidescope-graph",
+          "callidescope-trace",
           "lexico",
           "untagged",
         ],
@@ -352,7 +352,7 @@ describe(ProjectsService, () => {
           "type:application",
           "type:package",
         ],
-        projectNames: ["callidescope-cli", "callidescope-graph"],
+        projectNames: ["callidescope-cli", "callidescope-trace"],
         unknownNames: [],
         unmatchedTags: ["language:rust", "scope:absent"],
       });

@@ -28,6 +28,10 @@ export interface UseEventsCalendarResult {
     }>,
   ) => CalendarToolbarProperties["datePicker"];
   /**
+   * The class names of the layout under the toolbar: a phone's fills the viewport less a strip.
+   */
+  getLayoutClassName: (compact: boolean) => string;
+  /**
    * How a layout lays out: a phone's week scrolls sideways under.
    */
   getLayoutGeometry: (

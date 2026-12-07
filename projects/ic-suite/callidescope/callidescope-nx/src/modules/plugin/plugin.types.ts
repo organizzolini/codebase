@@ -100,6 +100,7 @@ export interface RunTraceArguments {
 
 /** The outcome of tracing one selection. */
 export interface RunTraceResult {
+  readonly hasUnresolvedRender?: boolean;
   readonly ok: boolean;
   readonly report: string;
 }

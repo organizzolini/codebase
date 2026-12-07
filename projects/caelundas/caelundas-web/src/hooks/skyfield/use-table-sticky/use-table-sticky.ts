@@ -31,7 +31,7 @@ export function useTableSticky(): UseTableStickyResult {
 // 🔏 Private Functions
 
 /**
- * Applies the plan to a scroller's rows: each clipped, pushed, and its divider hidden.
+ * Applies the plan to a scroll container's rows: each clipped, pushed, and its divider hidden.
  */
 function clipUnderStickyStack(container: HTMLElement | null): void {
   const elements = [

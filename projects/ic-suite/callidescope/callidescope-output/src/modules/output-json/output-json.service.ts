@@ -47,7 +47,10 @@ export class OutputJsonService {
    * mode agree.
    */
   public buildReport(args: BuildReportArguments): string {
-    return `${JSON.stringify(args.result, null, args.destination.indentation)}\n`;
+    const { reactResults, ...previousShape } = args.result;
+    const result = reactResults.length === 0 ? previousShape : args.result;
+
+    return `${JSON.stringify(result, null, args.destination.indentation)}\n`;
   }
 
   /**

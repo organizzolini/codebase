@@ -1,5 +1,6 @@
 import { useWeekEdges } from "../../../../../hooks/layout/use-week-edges/use-week-edges";
 import { EventChip } from "../../../../controls/chip/components/event-chip/event-chip";
+import { EventHoverOverlay } from "../../../../events/event-hover-overlay/event-hover-overlay";
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
 import { CalendarGroupBlock } from "../calendar-group-block/calendar-group-block";
 
@@ -80,7 +81,7 @@ export function WeekEvent(
   return (
     <EventQueryMenu
       event={record}
-      triggerClassName="block h-full w-full min-w-0"
+      triggerClassName="relative block h-full w-full min-w-0"
     >
       <span
         className={className ?? "block h-full w-full min-w-0"}
@@ -97,6 +98,7 @@ export function WeekEvent(
             event={record}
           />
         </span>
+        <EventHoverOverlay event={record} />
       </span>
     </EventQueryMenu>
   );

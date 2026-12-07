@@ -10,17 +10,17 @@
     "callidescope-configure": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-configure",
       "sourceType": "local",
-      "computedHash": "2bfd46ee92879935c7abe0e6e3ea3055dc23f009fa227e4892d6265007cfb11a"
+      "computedHash": "db964a35a9ee00cfb65e44af65aabb58a88454108ddd6dd77cc5a1622d6933f7"
     },
     "callidescope-trace": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace",
       "sourceType": "local",
-      "computedHash": "efd481f15faf1469b0afa1cd713873470b8de06d2497fffb9792e8aaa385ec9e"
+      "computedHash": "39ae073db8439b3b94a29772dd9226a1debf16a240a90f12816abc7afbc5d4b5"
     },
     "callidescope-triage": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-triage",
       "sourceType": "local",
-      "computedHash": "5c73b48d5e6255799126faa21170fb809a34c8e46945597f19e12689ba416506"
+      "computedHash": "f0ebb9c14f7e3510e8bee032939c59aa82d4030ce7dacd2fca25b55410c366d3"
     },
     "codependix-configure": {
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-configure",

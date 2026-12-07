@@ -1,5 +1,5 @@
 import { ConfigurationService } from "@callidescope/configuration";
-import { AddressService } from "@callidescope/graph";
+import { AddressService } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -27,7 +27,12 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumDepth: 6,
+      maximumCallableBreadth: undefined,
+      maximumCallableDepth: 6,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
     },
     write: {
       json: undefined,

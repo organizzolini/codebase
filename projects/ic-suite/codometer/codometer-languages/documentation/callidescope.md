@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/codometer/codometer-languages`, de
 | Measure | Value |
 | --- | --- |
 | Callables | 207 |
-| Files | 69 |
+| Files | 68 |
 | Calls traced | 204 |
 | Call stacks | 17 |
 | Deepest stack | 5 |
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 11 |
-| `maximumBreadth` | 12 |
+| `maximumCallableDepth` | 11 |
+| `maximumCallableBreadth` | 12 |
 
 ### Call stacks (depth)
 

@@ -1,6 +1,9 @@
 import { AddressLookupService } from "@callidescope/cli";
-import { AddressDepthService, BreadthService } from "@callidescope/graph";
 import { AddressReportService } from "@callidescope/output";
+import {
+  CallableBreadthService,
+  CallableDepthService,
+} from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -10,7 +13,7 @@ import { AddressService } from "./address.service";
 
 import type { LocatedWorkspace } from "@callidescope/cli";
 import type { CallableId } from "@callidescope/core";
-import type { DiscoveredCallable } from "@callidescope/graph";
+import type { DiscoveredCallable } from "@callidescope/trace";
 
 /** The workspace configuration every run must name. */
 const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
@@ -19,24 +22,24 @@ const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 const ADDRESS = "src/foo.service.ts#FooService.bar";
 
 describe(AddressService, () => {
-  let addressDepthService: ReturnType<typeof createMock<AddressDepthService>>;
+  let addressDepthService: ReturnType<typeof createMock<CallableDepthService>>;
   let addressLookupService: ReturnType<typeof createMock<AddressLookupService>>;
   let addressReportService: ReturnType<typeof createMock<AddressReportService>>;
-  let breadthService: ReturnType<typeof createMock<BreadthService>>;
+  let breadthService: ReturnType<typeof createMock<CallableBreadthService>>;
   let service: AddressService;
 
   beforeAll(async () => {
-    addressDepthService = createMock<AddressDepthService>();
+    addressDepthService = createMock<CallableDepthService>();
     addressLookupService = createMock<AddressLookupService>();
     addressReportService = createMock<AddressReportService>();
-    breadthService = createMock<BreadthService>();
+    breadthService = createMock<CallableBreadthService>();
 
     ({ instance: service } = await buildTestingModule(AddressService, {
       providers: [
-        { provide: AddressDepthService, useValue: addressDepthService },
+        { provide: CallableDepthService, useValue: addressDepthService },
         { provide: AddressLookupService, useValue: addressLookupService },
         { provide: AddressReportService, useValue: addressReportService },
-        { provide: BreadthService, useValue: breadthService },
+        { provide: CallableBreadthService, useValue: breadthService },
       ],
     }));
   });
@@ -70,10 +73,10 @@ describe(AddressService, () => {
 
     const { instance } = await buildTestingModule(AddressService, {
       mocks: [
-        AddressDepthService,
+        CallableDepthService,
         AddressLookupService,
         AddressReportService,
-        BreadthService,
+        CallableBreadthService,
       ],
     });
 

@@ -1,10 +1,12 @@
 import path from "node:path";
 
 import { ConfigurationService } from "@callidescope/configuration";
-import { FileFilterService, WorkspaceService } from "@callidescope/graph";
+import { FileFilterService, WorkspaceService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+
+import { LIMIT_NAMES } from "./limits.constants";
 
 import type {
   LimitName,
@@ -70,16 +72,13 @@ export class LimitsService {
       .map((project) => project.name);
   }
 
-  /** Builds the two rows one project resolves to, depth first. */
+  /** Builds the call-stack and React limit rows for one project. */
   private toProjectRows(args: {
     limits: ProjectLimits;
     project: string;
     workspaceRoot: string;
   }): ProjectLimitRow[] {
-    return [
-      this.toRow({ ...args, limit: "maximumDepth" }),
-      this.toRow({ ...args, limit: "maximumBreadth" }),
-    ];
+    return LIMIT_NAMES.map((limit) => this.toRow({ ...args, limit }));
   }
 
   /**
@@ -104,15 +103,14 @@ export class LimitsService {
     };
   }
 
-  /** Builds the two rows for the defaults every project's file spreads. */
+  /** Builds the workspace's call-stack and React limit rows. */
   private toWorkspaceRows(args: {
     limits: ProjectLimits;
     workspaceRoot: string;
   }): ProjectLimitRow[] {
-    return [
-      this.toRow({ ...args, limit: "maximumDepth", project: undefined }),
-      this.toRow({ ...args, limit: "maximumBreadth", project: undefined }),
-    ];
+    return LIMIT_NAMES.map((limit) =>
+      this.toRow({ ...args, limit, project: undefined }),
+    );
   }
 
   // 🌎 Public Methods

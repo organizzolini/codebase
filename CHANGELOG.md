@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.30.2](https://github.com/organizzolini/codebase/compare/v6.30.1...v6.30.2) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 open an event's hover card from its whole box ([#2894](https://github.com/organizzolini/codebase/issues/2894)) ([8595e11](https://github.com/organizzolini/codebase/commit/8595e11bb27f0fc98f859709b6937d1c0fd60b77)), closes [#2893](https://github.com/organizzolini/codebase/issues/2893)
+
+## [6.30.1](https://github.com/organizzolini/codebase/compare/v6.30.0...v6.30.1) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 match the phone query strips to wider screens and pin the toolbar ([#2892](https://github.com/organizzolini/codebase/issues/2892)) ([8b7eba8](https://github.com/organizzolini/codebase/commit/8b7eba86212457e4113e13f8ae422c9c6dfb05cf)), closes [#2891](https://github.com/organizzolini/codebase/issues/2891) [#2888](https://github.com/organizzolini/codebase/issues/2888)
+
+## [6.30.0](https://github.com/organizzolini/codebase/compare/v6.29.0...v6.30.0) (2026-12-07)
+
+### ✨ Features
+
+* **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/issues/2877)) ([a949be7](https://github.com/organizzolini/codebase/commit/a949be7c706df91abcbcc54497d9af9514f8d971))
+
 ## [6.29.0](https://github.com/organizzolini/codebase/compare/v6.28.4...v6.29.0) (2026-12-07)
 
 ### ✨ Features

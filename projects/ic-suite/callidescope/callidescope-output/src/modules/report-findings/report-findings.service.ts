@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 
 import type { ReportFindingsArguments } from "./report-findings.types";
+import type { ReactMetric } from "@callidescope/core";
 
 /**
  * Weighs every finding a run produces, failing on the ones it gates.
@@ -59,6 +60,49 @@ export class ReportFindingsService {
     return true;
   }
 
+  /** Reports React results and fails only on the metrics the run selected. */
+  private reportReactResults(args: ReportFindingsArguments): boolean {
+    const reactResults = args.result.reactResults.filter(
+      (finding) => finding.isUnresolved !== true,
+    );
+    const unresolved = args.result.reactResults.filter(
+      (finding) => finding.isUnresolved === true,
+    );
+
+    if (unresolved.length > 0) {
+      this.logger.info("🔬 Found unresolved React paths", undefined, {
+        count: unresolved.length,
+        findings: unresolved.map((finding) => ({
+          frames: finding.frames,
+          rootId: finding.rootId,
+        })),
+      });
+    }
+
+    if (reactResults.length === 0) {
+      return false;
+    }
+
+    this.logger.error("🔬 Found React results past their limits", undefined, {
+      count: reactResults.length,
+      findings: reactResults.map((finding) => ({
+        limit: finding.limit,
+        metric: finding.metric,
+        rootId: finding.rootId,
+        value: finding.value,
+      })),
+    });
+
+    const checks: Record<ReactMetric, boolean> = {
+      "component-breadth": args.mode.checksComponentBreadth,
+      "component-depth": args.mode.checksComponentDepth,
+      "dom-breadth": args.mode.checksDomBreadth,
+      "dom-depth": args.mode.checksDomDepth,
+    };
+
+    return reactResults.some((finding) => checks[finding.metric]);
+  }
+
   /** Names the destinations that no longer hold what a fresh run would write. */
   private reportStaleness(args: ReportFindingsArguments): boolean {
     if (args.stalePaths.length === 0) {
@@ -105,10 +149,11 @@ export class ReportFindingsService {
   public reportFindings(args: ReportFindingsArguments): void {
     const stale = this.reportStaleness(args);
     const deep = this.reportDeepStacks(args);
+    const react = this.reportReactResults(args);
     const wide = this.reportWideCallables(args);
     const empty = this.reportEmptyTrace(args);
 
-    if (deep || empty || stale || wide) {
+    if (deep || empty || react || stale || wide) {
       process.exitCode = 1;
     }
   }

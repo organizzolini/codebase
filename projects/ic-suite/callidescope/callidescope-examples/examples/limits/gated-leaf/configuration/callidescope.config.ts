@@ -53,9 +53,9 @@ const callidescopeConfiguration: CallidescopeProjectConfiguration = {
   },
   limits: {
     /** Two, against the three callees `read` reaches directly. */
-    maximumBreadth: 2,
+    maximumCallableBreadth: 2,
     /** Three, against the four frames `read` heads. */
-    maximumDepth: 3,
+    maximumCallableDepth: 3,
   },
   write: {
     /** The `## 🔬 Callidescope` section at the bottom of this project's guide. */

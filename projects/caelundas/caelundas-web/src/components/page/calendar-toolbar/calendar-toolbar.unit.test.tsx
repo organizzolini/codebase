@@ -77,23 +77,22 @@ describe(CalendarToolbar, () => {
     expect(screen.getByRole("heading", { name: "March 2026" })).toBeDefined();
   });
 
-  it("gives a phone's controls a row of their own under the title", () => {
+  it("draws a phone's filters with the date among them, as a wider screen does", () => {
     render(
       <CalendarToolbar
-        filters={<button type="button">Filters</button>}
+        filters={<FiltersWithDate />}
         navigation={NAVIGATION}
         compact
       />,
     );
 
-    const controls = screen.getByTestId("calendar-toolbar-controls");
+    const row = screen.getByTestId("calendar-toolbar-row");
+    const filter = screen.getByRole("button", { name: "Filter" });
+    const navigate = screen.getByRole("group", { name: "Navigate" });
 
-    expect(
-      controls.contains(screen.getByRole("button", { name: "Filters" })),
-    ).toBe(true);
-    expect(
-      controls.contains(screen.getByRole("heading", { name: "March 2026" })),
-    ).toBe(false);
+    expect(row.contains(filter)).toBe(true);
+    expect(row.contains(navigate)).toBe(true);
+    expect(follows(filter, navigate)).toBe(true);
   });
 
   it("draws the filters on one line, with the date among them", () => {

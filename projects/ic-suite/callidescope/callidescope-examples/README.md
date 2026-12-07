@@ -215,8 +215,8 @@ what a project may say about itself:
 | Example | What it declares | What that changed |
 | ------- | ---------------- | ----------------- |
 | [`declared-entry-points`](examples/roots/declared-entry-points) | `entryPoints.addresses`, in [`callidescope.config.ts`](callidescope.config.ts) at this package's root | A callable with a caller heads a stack of its own, under the `declared` kind |
-| [`project-depth-limit`](examples/limits/project-depth-limit) | `limits.maximumDepth`, in the same file | A six-frame chain is a finding at five and would pass at the six the run supplies |
-| [`gated-leaf`](examples/limits/gated-leaf) | Both fields, plus `limits.maximumBreadth` and `exclude`, in its own nested project | Four frames and three direct callees become findings that no limit above them would ever have reported, and one generated file goes untraced |
+| [`project-depth-limit`](examples/limits/project-depth-limit) | `limits.maximumCallableDepth`, in the same file | A six-frame chain is a finding at five and would pass at the six the run supplies |
+| [`gated-leaf`](examples/limits/gated-leaf) | Both fields, plus `limits.maximumCallableBreadth` and `exclude`, in its own nested project | Four frames and three direct callees become findings that no limit above them would ever have reported, and one generated file goes untraced |
 
 They sit in the reading order above in that order, and one rule does all the
 work: **the workspace number is a default, not a ceiling, and not
@@ -230,15 +230,12 @@ Which is why a real package's configuration is a spread and an override —
 ```ts
 export default {
   ...projectDefaults,
-  limits: { maximumBreadth: undefined, maximumDepth: 5 },
+  limits: { maximumCallableBreadth: undefined, maximumCallableDepth: 5 },
 };
 ```
 
-— and **never** as a spread of the workspace limits. Such an object carries
-limits that shape the graph itself, those are workspace-only, and a project file
-holding one is refused before anything is traced. Nothing is lost: `maximumDepth`
-and `maximumBreadth` are the only two a project may set, so a spread would supply
-the field being overridden plus the one that gets the file rejected.
+— specifying the call limits the project wants to override. Projects may also
+set the four component and DOM limits individually.
 
 One of the three is a project nested inside this one, the way
 [`codependix-examples`](../../codependix/codependix-examples) nests the workspaces it graphs.
@@ -362,7 +359,7 @@ If a run of frames all say the same thing, they are the forwarding case. If each
 says something different, the layering is real and the finding is about the
 design rather than the code.
 
-The one thing not to do is raise `maximumDepth` to make it pass. This
+The one thing not to do is raise `maximumCallableDepth` to make it pass. This
 repository's limit is a ratchet set to today's worst stack, so raising it
 converts a gate into a record of a decision nobody made.
 
@@ -404,7 +401,7 @@ configuration. Its doc comment explains why that matters.
 
 Four decisions are worth making deliberately:
 
-1. **`limits.maximumDepth`.** Set it to your deepest stack today, not to the
+1. **`limits.maximumCallableDepth`.** Set it to your deepest stack today, not to the
    number you want. A limit that fails on arrival is a backlog rather than a
    gate. Lower it as the outliers come down.
 2. **`entryPoints.decorators`.** Add whatever your framework calls. Anything you
@@ -529,8 +526,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 5 |
-| `maximumBreadth` | none |
+| `maximumCallableDepth` | 5 |
+| `maximumCallableBreadth` | none |
 
 ### Call stacks (depth)
 

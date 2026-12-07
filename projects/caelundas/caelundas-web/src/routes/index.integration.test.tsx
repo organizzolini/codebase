@@ -446,7 +446,7 @@ describe("index", () => {
     },
   );
 
-  it("collapses the chips into the count on a phone", async () => {
+  it("draws the chips beside the count on a phone", async () => {
     setViewportWidth(375);
     await renderCalendarRoute(
       filterLink(
@@ -460,7 +460,9 @@ describe("index", () => {
     expect(
       within(toolbar).getByRole("button", { name: "Filter, 1 active" }),
     ).toBeDefined();
-    expect(within(toolbar).queryByRole("toolbar")).toBeNull();
+    expect(
+      within(toolbar).getByRole("toolbar", { name: "Filter" }),
+    ).toBeDefined();
   });
 
   it("turns the colors off and on again from the Display menu", async () => {

@@ -20,6 +20,7 @@ import type {
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
   ResolvedCallidescopeLimits,
+  ResolvedCallidescopeReactLimits,
   ResolvedCallidescopeWriteConfiguration,
 } from "../configuration/configuration.types";
 import type {
@@ -201,27 +202,70 @@ export class FlagResolutionService {
   }): CallidescopeLimitOverrides {
     const { configured, errors, flags } = args;
     const overrides: CallidescopeLimitOverrides = {};
-    const maximumBreadth = this.resolveCount({
-      configured: configured.maximumBreadth,
+    const maximumCallableBreadth = this.resolveCount({
+      configured: configured.maximumCallableBreadth,
       errors,
-      field: "limits.maximumBreadth",
-      flag: "--maximum-breadth",
-      flagged: flags.maximumBreadth,
+      field: "limits.maximumCallableBreadth",
+      flag: "--maximum-callable-breadth",
+      flagged: flags.maximumCallableBreadth,
     });
-    const maximumDepth = this.resolveCount({
-      configured: configured.maximumDepth,
+    const maximumCallableDepth = this.resolveCount({
+      configured: configured.maximumCallableDepth,
       errors,
-      field: "limits.maximumDepth",
-      flag: "--maximum-depth",
-      flagged: flags.maximumDepth,
+      field: "limits.maximumCallableDepth",
+      flag: "--maximum-callable-depth",
+      flagged: flags.maximumCallableDepth,
     });
+    const react = {
+      maximumComponentBreadth: this.resolveCount({
+        configured: configured.maximumComponentBreadth,
+        errors,
+        field: "limits.maximumComponentBreadth",
+        flag: "--maximum-component-breadth",
+        flagged: flags.maximumComponentBreadth,
+      }),
+      maximumComponentDepth: this.resolveCount({
+        configured: configured.maximumComponentDepth,
+        errors,
+        field: "limits.maximumComponentDepth",
+        flag: "--maximum-component-depth",
+        flagged: flags.maximumComponentDepth,
+      }),
+      maximumDomBreadth: this.resolveCount({
+        configured: configured.maximumDomBreadth,
+        errors,
+        field: "limits.maximumDomBreadth",
+        flag: "--maximum-dom-breadth",
+        flagged: flags.maximumDomBreadth,
+      }),
+      maximumDomDepth: this.resolveCount({
+        configured: configured.maximumDomDepth,
+        errors,
+        field: "limits.maximumDomDepth",
+        flag: "--maximum-dom-depth",
+        flagged: flags.maximumDomDepth,
+      }),
+    };
 
-    if (maximumBreadth !== undefined) {
-      overrides.maximumBreadth = maximumBreadth;
+    if (maximumCallableBreadth !== undefined) {
+      overrides.maximumCallableBreadth = maximumCallableBreadth;
     }
 
-    if (maximumDepth !== undefined) {
-      overrides.maximumDepth = maximumDepth;
+    if (maximumCallableDepth !== undefined) {
+      overrides.maximumCallableDepth = maximumCallableDepth;
+    }
+
+    for (const key of [
+      "maximumComponentBreadth",
+      "maximumComponentDepth",
+      "maximumDomBreadth",
+      "maximumDomDepth",
+    ] as const) {
+      const value = react[key];
+
+      if (value !== undefined) {
+        overrides[key] = value;
+      }
     }
 
     return overrides;
@@ -236,13 +280,19 @@ export class FlagResolutionService {
     overrides: CallidescopeLimitOverrides;
   }): ResolvedCallidescopeLimits {
     const { configured, overrides } = args;
-    const maximumBreadth =
-      overrides.maximumBreadth ?? configured.maximumBreadth;
-    const maximumDepth = overrides.maximumDepth ?? configured.maximumDepth;
+    const maximumCallableBreadth =
+      overrides.maximumCallableBreadth ?? configured.maximumCallableBreadth;
+    const maximumCallableDepth =
+      overrides.maximumCallableDepth ?? configured.maximumCallableDepth;
 
-    return maximumBreadth === undefined
-      ? { maximumDepth }
-      : { maximumBreadth, maximumDepth };
+    const react = this.resolveReactLimits({
+      configured,
+      overrides,
+    });
+
+    return maximumCallableBreadth === undefined
+      ? { maximumCallableDepth, ...react }
+      : { maximumCallableBreadth, maximumCallableDepth, ...react };
   }
 
   /**
@@ -256,6 +306,25 @@ export class FlagResolutionService {
     return args.flagged === undefined || args.flagged.length === 0
       ? args.configured
       : [...args.flagged];
+  }
+
+  /** Applies configured React overrides without changing unset metrics. */
+  private resolveReactLimits(args: {
+    configured: ResolvedCallidescopeReactLimits;
+    overrides: CallidescopeLimitOverrides;
+  }): ResolvedCallidescopeReactLimits {
+    return {
+      maximumComponentBreadth:
+        args.overrides.maximumComponentBreadth ??
+        args.configured.maximumComponentBreadth,
+      maximumComponentDepth:
+        args.overrides.maximumComponentDepth ??
+        args.configured.maximumComponentDepth,
+      maximumDomBreadth:
+        args.overrides.maximumDomBreadth ?? args.configured.maximumDomBreadth,
+      maximumDomDepth:
+        args.overrides.maximumDomDepth ?? args.configured.maximumDomDepth,
+    };
   }
 
   /**

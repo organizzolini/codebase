@@ -1,5 +1,6 @@
 import {
   OVERFLOW_CLASS_NAMES,
+  PHONE_LAYOUT_CLASS_NAME,
   SCROLLING_WEEK_CLASS_NAMES,
 } from "../../../components/calendar/events-calendar/events-calendar.constants";
 
@@ -28,7 +29,12 @@ export function useEventsCalendar(): UseEventsCalendarResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { createDatePicker, getLayoutGeometry, readTimeZone };
+  return {
+    createDatePicker,
+    getLayoutClassName,
+    getLayoutGeometry,
+    readTimeZone,
+  };
 }
 
 // 🔏 Private Functions
@@ -58,6 +64,13 @@ function createDatePicker(
         range: dates.getPickerRange(layout, anchor, { lastDay, scale }),
         timeZone,
       };
+}
+
+/**
+ * The class names of the layout under the toolbar: a phone's fills the viewport less a strip, any other the room left.
+ */
+function getLayoutClassName(compact: boolean): string {
+  return compact ? PHONE_LAYOUT_CLASS_NAME : "min-h-0 flex-1";
 }
 
 /**

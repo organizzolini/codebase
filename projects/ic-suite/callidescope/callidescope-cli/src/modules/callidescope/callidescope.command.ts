@@ -5,13 +5,13 @@ import {
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,
 } from "@callidescope/configuration";
-import { AddressService } from "@callidescope/graph";
 import {
   MarkdownReportService,
   OutputJsonService,
   ReportFindingsService,
   WriteDestinationsService,
 } from "@callidescope/output";
+import { AddressService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -34,7 +34,7 @@ import type {
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/configuration";
 import type { CallGraphResult } from "@callidescope/core";
-import type { UnresolvedEntryPointAddress } from "@callidescope/graph";
+import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
 import type { LogData } from "@codebase/observability";
 
 /**
@@ -373,23 +373,67 @@ export class CallidescopeCommand extends CommandRunner {
   }
 
   /**
-   * Parses `--maximum-breadth`, overriding `limits.maximumBreadth`. Its value is required,
-   * so a bare flag is refused by commander.
+   * Parses `--maximum-callable-breadth`, overriding `limits.maximumCallableBreadth`. Its
+   * value is required, so a bare flag is refused by commander.
    */
   @Option({
-    description: "Override the configured limits.maximumBreadth",
-    flags: "--maximum-breadth <maximumBreadth>",
+    description: "Override the configured limits.maximumCallableBreadth",
+    flags: "--maximum-callable-breadth <maximumCallableBreadth>",
   })
-  public parseMaximumBreadth(value: string | undefined): string | undefined {
+  public parseMaximumCallableBreadth(
+    value: string | undefined,
+  ): string | undefined {
     return this.configurationService.parseOptionalOption(value);
   }
 
-  /** Parses `--maximum-depth`, overriding `limits.maximumDepth`. */
+  /** Parses `--maximum-callable-depth`, overriding `limits.maximumCallableDepth`. */
   @Option({
-    description: "Override the configured limits.maximumDepth",
-    flags: "--maximum-depth <maximumDepth>",
+    description: "Override the configured limits.maximumCallableDepth",
+    flags: "--maximum-callable-depth <maximumCallableDepth>",
   })
-  public parseMaximumDepth(value: string | undefined): string | undefined {
+  public parseMaximumCallableDepth(
+    value: string | undefined,
+  ): string | undefined {
+    return this.configurationService.parseOptionalOption(value);
+  }
+
+  /** Parses `--maximum-component-breadth`, overriding its configured React limit. */
+  @Option({
+    description: "Override limits.maximumComponentBreadth",
+    flags: "--maximum-component-breadth <maximumComponentBreadth>",
+  })
+  public parseMaximumComponentBreadth(
+    value: string | undefined,
+  ): string | undefined {
+    return this.configurationService.parseOptionalOption(value);
+  }
+
+  /** Parses `--maximum-component-depth`, overriding its configured React limit. */
+  @Option({
+    description: "Override limits.maximumComponentDepth",
+    flags: "--maximum-component-depth <maximumComponentDepth>",
+  })
+  public parseMaximumComponentDepth(
+    value: string | undefined,
+  ): string | undefined {
+    return this.configurationService.parseOptionalOption(value);
+  }
+
+  /** Parses `--maximum-dom-breadth`, overriding its configured React limit. */
+  @Option({
+    description: "Override limits.maximumDomBreadth",
+    flags: "--maximum-dom-breadth <maximumDomBreadth>",
+  })
+  public parseMaximumDomBreadth(value: string | undefined): string | undefined {
+    return this.configurationService.parseOptionalOption(value);
+  }
+
+  /** Parses `--maximum-dom-depth`, overriding its configured React limit. */
+  @Option({
+    description: "Override limits.maximumDomDepth",
+    flags: "--maximum-dom-depth <maximumDomDepth>",
+  })
+  public parseMaximumDomDepth(value: string | undefined): string | undefined {
     return this.configurationService.parseOptionalOption(value);
   }
 

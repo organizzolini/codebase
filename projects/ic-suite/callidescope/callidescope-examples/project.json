@@ -37,8 +37,8 @@
         "{workspaceRoot}/projects/common/observability/src/**/*.ts",
         "{workspaceRoot}/projects/ic-suite/callidescope/callidescope-cli/src/**/*.ts",
         "{workspaceRoot}/projects/ic-suite/callidescope/callidescope-configuration/src/**/*.ts",
-        "{workspaceRoot}/projects/ic-suite/callidescope/callidescope-graph/src/**/*.ts",
         "{workspaceRoot}/projects/ic-suite/callidescope/callidescope-output/src/**/*.ts",
+        "{workspaceRoot}/projects/ic-suite/callidescope/callidescope-trace/src/**/*.ts",
         "{workspaceRoot}/projects/ic-suite/codometer/codometer-configuration/src/**/*.ts",
         "shared-globals"
       ],

@@ -30,7 +30,7 @@ The `limits` command prints its own read failures under the same
 
 ## A depth gate that failed
 
-A stack ran deeper than `limits.maximumDepth`. **The change that made it longer
+A stack ran deeper than `limits.maximumCallableDepth`. **The change that made it longer
 is the change that fixes it** — that is the whole reason depth is the gate and
 staleness is not.
 
@@ -61,7 +61,7 @@ are how you tell the two cases apart:
   tools that would otherwise tell you are the ones reading a file at a time, so
   they see the forwarding and never the depth.
 
-**Raising `maximumDepth` is not a fix.** The limit describes the shape the
+**Raising `maximumCallableDepth` is not a fix.** The limit describes the shape the
 repository wants; moving it to fit today's worst stack means the gate stops
 gating, and every later stack gets a free pass to that new number. If the limit
 is genuinely wrong for the project, change it as its own decision, on its own,
@@ -121,10 +121,10 @@ runs — do not try to "fix" the recursion because callidescope mentioned it.
 
 ## A breadth gate that failed
 
-A callable calls more callables directly than `limits.maximumBreadth`. Unlike
+A callable calls more callables directly than `limits.maximumCallableBreadth`. Unlike
 depth, this one has no default limit at all, so a breadth failure only ever
 happens in a **project** whose own `callidescope.config.ts` chose a number — a
-workspace-level `maximumBreadth` alone gates nothing, since every project must
+workspace-level `maximumCallableBreadth` alone gates nothing, since every project must
 name its own to be judged by it.
 
 The fix is to **split the callable along the responsibilities its callees
@@ -132,6 +132,27 @@ already group into**, not to inline anything. Run the `breadth` command against
 the callable's address to see the direct callees and callers side by side
 before deciding where the seam goes — the `callidescope-trace` skill covers
 reading that.
+
+## A React gate that failed
+
+A React result means the static JSX tree rooted at a configured
+`entryPoints.addresses` exceeded one of `limits.maximumComponentDepth`,
+`maximumComponentBreadth`, `maximumDomDepth`, or `maximumDomBreadth`. Only
+addresses add React roots; decorator, export, and orphan rules do not. An
+inferred root also starts a React measurement when explicitly addressed. Read
+the result's metric and JSX source frames to see which tree crossed the
+threshold, then refactor that tree rather than raising the limit just to pass.
+
+The metrics are separate: component depth and breadth count rendered
+components, while DOM depth and breadth count rendered DOM elements. Fragments
+count as neither. `callidescope limits --config <path>` shows each project's
+effective React limits and where each value was declared.
+
+When a React result prints `≥ n`, treat it as a lower bound. A
+`vendored-component` is counted as one opaque component, but its internal tree
+is not expanded; a finding path that reaches one can continue past the visible
+frames. A component whose passed `children` cannot be placed in its collected
+JSX slot can also make the measurement a lower bound.
 
 ## A gate that read nothing of its own
 
@@ -230,9 +251,9 @@ Nothing was traced. The message lists the reasons; these are the ones to expect:
   than rewritten to markdown, which is what it used to do — a run that printed
   a tree for `--format mermiad` exited 0 having taught its reader that the flag
   does nothing.
-- **`--maximum-breadth` overriding a limit nobody declared.** It is refused the
+- **`--maximum-callable-breadth` overriding a limit nobody declared.** It is refused the
   same way a destination flag is: against a configuration declaring no
-  `limits.maximumBreadth` anywhere in scope, there is nothing for it to
+  `limits.maximumCallableBreadth` anywhere in scope, there is nothing for it to
   override, and supplying one from the command line would gate a workspace on
   a number no configuration ever chose.
 - **`depth` or `breadth` with no address.** Those commands take
@@ -351,7 +372,7 @@ worded for that context and rendered by the same code.
 ### A project configuration that is refused by nothing and does nothing
 
 A misspelled key is not a refusal — the schema names every field it accepts, so
-`limits: { maxDepth: 10 }` alongside a correctly-spelled `maximumDepth` fails
+`limits: { maxDepth: 10 }` alongside a correctly-spelled `maximumCallableDepth` fails
 for the unrecognized key rather than silently keeping the typo around. If a
 project's limit still seems not to have taken effect after the schema passed,
 ask what it actually resolved to rather than re-reading the file:

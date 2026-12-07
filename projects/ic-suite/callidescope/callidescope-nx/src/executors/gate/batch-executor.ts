@@ -7,7 +7,10 @@ import {
 import { EMPTY_SCOPE_REPORT } from "../../modules/plugin/plugin.constants";
 import { resolveExecutorScope } from "../../modules/plugin/plugin.utilities";
 
-import type { RunGateBatchTask } from "../../modules/plugin/plugin.types";
+import type {
+  RunGateBatchTask,
+  RunTraceResult,
+} from "../../modules/plugin/plugin.types";
 import type {
   GateBatchExecutorArguments,
   GateBatchTaskResult,
@@ -38,6 +41,7 @@ export default async function gateBatchExecutor(
     }),
   );
   const results: Record<string, GateBatchTaskResult> = {};
+  const unresolvedTasks = new Set<string>();
   const byConfiguration = new Map<string, RunGateBatchTask[]>();
 
   for (const entry of resolved) {
@@ -61,23 +65,38 @@ export default async function gateBatchExecutor(
       workspaceRoot: context.root,
     });
 
-    for (const [taskId, verdict] of Object.entries(verdicts)) {
-      results[taskId] = { success: verdict.ok, terminalOutput: verdict.report };
-    }
+    recordVerdicts(results, unresolvedTasks, verdicts);
   }
 
-  printFailures(results);
+  printFailures(results, unresolvedTasks);
 
   return results;
 }
 
 /**
- * Prints what each failed task found under its id, since Nx caches batch output without printing it.
+ * Nx does not print cached batch output, including unresolved paths on passing gates.
  */
-function printFailures(results: Record<string, GateBatchTaskResult>): void {
+function printFailures(
+  results: Record<string, GateBatchTaskResult>,
+  unresolvedTasks: ReadonlySet<string>,
+): void {
   for (const [taskId, result] of Object.entries(results)) {
-    if (!result.success) {
+    if (!result.success || unresolvedTasks.has(taskId)) {
       process.stdout.write(`\n> ${taskId}\n${result.terminalOutput}\n`);
+    }
+  }
+}
+
+/** Retains each verdict and identifies unresolved paths that need printing. */
+function recordVerdicts(
+  results: Record<string, GateBatchTaskResult>,
+  unresolvedTasks: Set<string>,
+  verdicts: Record<string, RunTraceResult>,
+): void {
+  for (const [taskId, verdict] of Object.entries(verdicts)) {
+    results[taskId] = { success: verdict.ok, terminalOutput: verdict.report };
+    if (verdict.hasUnresolvedRender === true) {
+      unresolvedTasks.add(taskId);
     }
   }
 }

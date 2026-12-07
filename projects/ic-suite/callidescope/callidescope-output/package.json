@@ -6,7 +6,7 @@
   "dependencies": {
     "@callidescope/configuration": "workspace:*",
     "@callidescope/core": "workspace:*",
-    "@callidescope/graph": "workspace:*",
+    "@callidescope/trace": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
@@ -69,5 +69,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.120"
+  "version": "0.0.121"
 }

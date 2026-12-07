@@ -47,7 +47,11 @@ function buildConfiguration(
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumDepth: 6,
+      maximumCallableDepth: 6,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
     },
     write: {
       json: undefined,
@@ -253,7 +257,11 @@ describe(ConfigurationService, () => {
         ask: (subject) =>
           subject.touchesFiles({
             checksBreadth: false,
+            checksComponentBreadth: false,
+            checksComponentDepth: false,
             checksDepth: false,
+            checksDomBreadth: false,
+            checksDomDepth: false,
             checksReports: true,
             writes: false,
           }),

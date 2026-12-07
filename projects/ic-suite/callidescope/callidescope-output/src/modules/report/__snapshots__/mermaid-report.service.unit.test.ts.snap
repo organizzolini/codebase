@@ -1,0 +1,13 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`MermaidReportService > draws render paths with their kind, tag, and source location 1`] = `
+"\`\`\`mermaid
+flowchart LR
+  n0(["component #lt;App#gt; [src/app.tsx:4]"])
+  n1["dom-element #lt;main#gt; [src/app.tsx:5]"]
+  n2(["vendored-component #lt;LegacyPanel#gt; [src/legacy.tsx:8]"])
+  n3["dom-element #lt;main#gt; [src/legacy.tsx:9]"]
+  n0 --> n1
+  n2 --> n3
+\`\`\`"
+`;

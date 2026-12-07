@@ -1,5 +1,5 @@
 import { ConfigurationModule } from "@callidescope/configuration";
-import { WorkspaceModule } from "@callidescope/graph";
+import { WorkspaceModule } from "@callidescope/trace";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";

@@ -6,6 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   buildEmptyCallGraphResult,
   buildProjectLimitsLookup,
+  buildReactResult,
   buildStackFrame,
 } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
@@ -256,7 +257,14 @@ describe(MarkdownReportService, () => {
       previewCount: 3,
       rendering: "tree",
       result: buildEmptyCallGraphResult({
-        deepStacks: [{ ...stack({ entry: "Resolver.read" }), limit: 1 }],
+        deepStacks: [
+          {
+            ...stack({ entry: "Resolver.read" }),
+            limit: 1,
+            metric: "depth",
+            value: 2,
+          },
+        ],
       }),
     });
 
@@ -278,9 +286,12 @@ describe(MarkdownReportService, () => {
             callees: [],
             displayName: "Orchestrator.run",
             id: "orchestrator",
+            isLowerBound: false,
             limit: 3,
             location: buildSourceLocation(),
+            metric: "breadth",
             signature: undefined,
+            value: 5,
           },
         ],
       }),
@@ -365,7 +376,14 @@ describe(MarkdownReportService, () => {
   });
 
   it("heads a gate's sections with the same headings a whole run uses", () => {
-    const deepStacks = [{ ...stack({ entry: "Resolver.read" }), limit: 1 }];
+    const deepStacks = [
+      {
+        ...stack({ entry: "Resolver.read" }),
+        limit: 1,
+        metric: "depth" as const,
+        value: 2,
+      },
+    ];
     const run = service.renderRun({
       description: undefined,
       heading: "# 🔬 Callidescope",
@@ -397,9 +415,12 @@ describe(MarkdownReportService, () => {
           callees: [],
           displayName: "AlphaService.orchestrate",
           id: "orchestrate",
+          isLowerBound: false,
           limit: 8,
           location: buildSourceLocation({ filePath: "alpha.service.ts" }),
+          metric: "breadth",
           signature: undefined,
+          value: 12,
         },
       ],
     });
@@ -414,12 +435,245 @@ describe(MarkdownReportService, () => {
 
   it("prints a gate's deep stacks as trees rather than as a table", () => {
     const rendered = service.renderFindings({
-      deepStacks: [{ ...stack({ entry: "Resolver.read" }), limit: 1 }],
+      deepStacks: [
+        {
+          ...stack({ entry: "Resolver.read" }),
+          limit: 1,
+          metric: "depth",
+          value: 2,
+        },
+      ],
       previewCount: 3,
       wideCallables: [],
     });
 
     expect(rendered).toContain("**1. `Resolver.read`** — depth 2");
+  });
+
+  it("prints a React result's metric, limit, and frames", () => {
+    const rendered = service.renderFindings({
+      deepStacks: [],
+      previewCount: 3,
+      reactResults: [
+        buildReactResult({
+          frames: [
+            {
+              kind: "component",
+              location: buildSourceLocation({
+                filePath: "src/app.tsx",
+                line: 4,
+              }),
+              tagName: "App",
+            },
+            {
+              kind: "component",
+              location: buildSourceLocation({
+                filePath: "src/card.tsx",
+                line: 9,
+              }),
+              tagName: "Card",
+            },
+          ],
+        }),
+        buildReactResult({
+          frames: [
+            {
+              kind: "vendored-component",
+              location: buildSourceLocation({
+                filePath: "src/app.tsx",
+                line: 7,
+              }),
+              tagName: "LegacyPanel",
+            },
+            {
+              kind: "dom-element",
+              location: buildSourceLocation({
+                filePath: "src/app.tsx",
+                line: 8,
+              }),
+              tagName: "main",
+            },
+          ],
+          isLowerBound: true,
+          limit: 2,
+          metric: "dom-depth",
+          value: 3,
+        }),
+      ],
+      wideCallables: [],
+    });
+
+    expect(rendered).toMatchSnapshot();
+    expect(rendered).toContain("component-depth");
+    expect(rendered).toContain("2 > 1");
+    expect(rendered).toContain("component <App> [src/app.tsx:4]");
+    expect(rendered).toContain("component <Card> [src/card.tsx:9]");
+    expect(rendered).toContain("dom-depth");
+    expect(rendered).toContain("≥ 3 > 2");
+    expect(rendered).toContain("vendored-component <LegacyPanel>");
+  });
+
+  it("marks a lower-bound React result as a floor", () => {
+    const rendered = service.renderFindings({
+      deepStacks: [],
+      previewCount: 3,
+      reactResults: [
+        buildReactResult({
+          isLowerBound: true,
+          metric: "dom-depth",
+          value: 3,
+        }),
+      ],
+      wideCallables: [],
+    });
+
+    expect(rendered).toContain("dom-depth");
+    expect(rendered).toContain("≥ 3 > 1");
+  });
+
+  it("identifies the root of a React result without frames", () => {
+    const rendered = service.renderFindings({
+      deepStacks: [],
+      previewCount: 3,
+      reactResults: [
+        buildReactResult({
+          frames: [],
+          metric: "dom-breadth",
+          rootId: "src/routes/home.tsx#42",
+        }),
+      ],
+      wideCallables: [],
+    });
+
+    expect(rendered).toContain("src/routes/home.tsx#42");
+  });
+
+  it("labels unresolved vendor output without claiming it broke a limit", () => {
+    const rendered = service.renderFindings({
+      deepStacks: [],
+      previewCount: 3,
+      reactResults: [
+        buildReactResult({
+          isLowerBound: true,
+          isUnresolved: true,
+          limit: 10,
+          metric: "dom-depth",
+          value: 0,
+        }),
+      ],
+      wideCallables: [],
+    });
+
+    expect(rendered).toContain("unresolved");
+    expect(rendered).not.toContain("> 10");
+  });
+
+  it("leaves whole-run output unchanged when there are no React results", () => {
+    const args = {
+      description: undefined,
+      heading: "# 🔬 Callidescope",
+      limits: buildProjectLimitsLookup(),
+      previewCount: 3,
+      rendering: "tree" as const,
+      result: buildEmptyCallGraphResult(),
+    };
+
+    expect(service.renderRun(args)).toBe(
+      [
+        "# 🔬 Callidescope",
+        "",
+        "| Measure | Value |",
+        "| --- | --- |",
+        "| Callables | 0 |",
+        "| Files | 0 |",
+        "| Calls traced | 0 |",
+        "| Call stacks | 0 |",
+        "| Deepest stack | 0 |",
+        "| Stacks through recursion | 0 |",
+        "| Unfollowable calls | 0 |",
+        "",
+        "## Projects",
+        "",
+        "None.",
+        "",
+        "## Depth headroom",
+        "",
+        "| Headroom | Projects |",
+        "| --- | --- |",
+        "| over limit | 0 |",
+        "| 0 — at limit | 0 |",
+        "| 1 | 0 |",
+        "| 2–3 | 0 |",
+        "| 4+ | 0 |",
+        "| no stacks | 0 |",
+        "",
+        "## Call stacks over the depth limit (0)",
+        "",
+        "None.",
+        "",
+        "## Callables over the breadth limit (0)",
+        "",
+        "None.",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("includes React results in a whole-run diagram", () => {
+    const rendered = service.renderRun({
+      description: undefined,
+      heading: "# 🔬 Callidescope",
+      limits: buildProjectLimitsLookup(),
+      previewCount: 3,
+      rendering: "diagram",
+      result: buildEmptyCallGraphResult({
+        reactResults: [
+          buildReactResult({
+            frames: [
+              {
+                kind: "component",
+                location: buildSourceLocation({
+                  filePath: "src/app.tsx",
+                  line: 4,
+                }),
+                tagName: "App",
+              },
+            ],
+          }),
+          buildReactResult({
+            frames: [
+              {
+                kind: "vendored-component",
+                location: buildSourceLocation({
+                  filePath: "src/legacy.tsx",
+                  line: 8,
+                }),
+                tagName: "LegacyPanel",
+              },
+              {
+                kind: "dom-element",
+                location: buildSourceLocation({
+                  filePath: "src/legacy.tsx",
+                  line: 9,
+                }),
+                tagName: "main",
+              },
+            ],
+            isLowerBound: true,
+            limit: 2,
+            metric: "dom-depth",
+            value: 3,
+          }),
+        ],
+      }),
+    });
+
+    expect(rendered).toMatchSnapshot();
+    expect(rendered).toContain("React results (2)");
+    expect(rendered).toContain("flowchart LR");
+    expect(rendered).toContain("component #lt;App#gt;");
+    expect(rendered).toContain("dom-depth");
+    expect(rendered).toContain("≥ 3 > 2");
   });
 
   // 🔬 A project's own limits
@@ -428,8 +682,12 @@ describe(MarkdownReportService, () => {
     const rendered = service.renderProjectSection({
       heading: "## 🔬 Callidescope",
       limits: limitsLookup({
-        maximumBreadth: 7,
-        maximumDepth: 4,
+        maximumCallableBreadth: 7,
+        maximumCallableDepth: 4,
+        maximumComponentBreadth: undefined,
+        maximumComponentDepth: undefined,
+        maximumDomBreadth: undefined,
+        maximumDomDepth: undefined,
         path: "packages/example/callidescope.config.ts",
       }),
       previewCount: 3,
@@ -439,8 +697,8 @@ describe(MarkdownReportService, () => {
 
     expect(rendered).toContain(`### ${MARKDOWN_PROJECT_LIMITS_HEADING}`);
     expect(rendered).toContain(MARKDOWN_PROJECT_LIMITS_SUMMARY);
-    expect(rendered).toContain("| `maximumDepth` | 4 |");
-    expect(rendered).toContain("| `maximumBreadth` | 7 |");
+    expect(rendered).toContain("| `maximumCallableDepth` | 4 |");
+    expect(rendered).toContain("| `maximumCallableBreadth` | 7 |");
   });
 
   it("says a limit the project does not declare is none rather than a number", () => {
@@ -449,8 +707,12 @@ describe(MarkdownReportService, () => {
     const rendered = service.renderProjectSection({
       heading: "## 🔬 Callidescope",
       limits: limitsLookup({
-        maximumBreadth: undefined,
-        maximumDepth: 4,
+        maximumCallableBreadth: undefined,
+        maximumCallableDepth: 4,
+        maximumComponentBreadth: undefined,
+        maximumComponentDepth: undefined,
+        maximumDomBreadth: undefined,
+        maximumDomDepth: undefined,
         path: "packages/example/callidescope.config.ts",
       }),
       previewCount: 3,
@@ -458,8 +720,10 @@ describe(MarkdownReportService, () => {
       report: report([]),
     });
 
-    expect(rendered).toContain(`| \`maximumBreadth\` | ${NO_LIMIT_LABEL} |`);
-    expect(rendered).toContain("| `maximumDepth` | 4 |");
+    expect(rendered).toContain(
+      `| \`maximumCallableBreadth\` | ${NO_LIMIT_LABEL} |`,
+    );
+    expect(rendered).toContain("| `maximumCallableDepth` | 4 |");
   });
 
   it("reads the row for the project the section is about", () => {
@@ -476,7 +740,7 @@ describe(MarkdownReportService, () => {
       report: report([]),
     });
 
-    expect(rendered).toContain("| `maximumDepth` | 3 |");
+    expect(rendered).toContain("| `maximumCallableDepth` | 3 |");
   });
 
   // 📊 Finding tables
@@ -531,6 +795,30 @@ describe(MarkdownReportService, () => {
 
     expect(rendered).not.toContain("<details>");
     expect(rendered).toContain("`Second`");
+  });
+
+  it("keeps multiline callable names and pipes within their table cells", () => {
+    const callable = callableBreadth({ name: "each([\n  a | b\n])" });
+    const rendered = service.renderProjectSection({
+      heading: "## 🔬 Callidescope",
+      limits: buildProjectLimitsLookup(),
+      previewCount: 3,
+      rendering: "tree",
+      report: {
+        ...report([]),
+        callableBreadths: [
+          {
+            ...callable,
+            callees: [{ displayName: "callee(\n a | b)", id: "callee" }],
+            location: buildSourceLocation({ filePath: "test.ts" }),
+          },
+        ],
+      },
+    });
+
+    expect(rendered).toContain(
+      "| `each([ a \\| b ])` | 1 | `callee( a \\| b)` | `test.ts:1` |",
+    );
   });
 
   it("hides the breadth rows past the preview behind a disclosure", () => {

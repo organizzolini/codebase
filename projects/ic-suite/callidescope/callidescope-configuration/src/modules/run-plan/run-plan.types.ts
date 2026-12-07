@@ -57,10 +57,18 @@ export interface CallidescopeCommandOptions {
   readonly includeTests?: string | true | undefined;
   readonly json?: string | undefined;
   readonly markdown?: string | undefined;
-  /** Overrides `limits.maximumBreadth`, exactly as it was typed. */
-  readonly maximumBreadth?: string | undefined;
-  /** Overrides `limits.maximumDepth`, exactly as it was typed. */
-  readonly maximumDepth?: string | undefined;
+  /** Overrides `limits.maximumCallableBreadth`, exactly as it was typed. */
+  readonly maximumCallableBreadth?: string | undefined;
+  /** Overrides `limits.maximumCallableDepth`, exactly as it was typed. */
+  readonly maximumCallableDepth?: string | undefined;
+  /** Overrides `limits.maximumComponentBreadth`, exactly as typed. */
+  readonly maximumComponentBreadth?: string | undefined;
+  /** Overrides `limits.maximumComponentDepth`, exactly as typed. */
+  readonly maximumComponentDepth?: string | undefined;
+  /** Overrides `limits.maximumDomBreadth`, exactly as typed. */
+  readonly maximumDomBreadth?: string | undefined;
+  /** Overrides `limits.maximumDomDepth`, exactly as typed. */
+  readonly maximumDomDepth?: string | undefined;
   readonly mermaid?: string | undefined;
   readonly write?: boolean | undefined;
 }
@@ -94,7 +102,11 @@ export interface PreparedRun {
 /** Run actions on traced code; its four flags are independent. */
 export interface RunMode {
   readonly checksBreadth: boolean;
+  readonly checksComponentBreadth: boolean;
+  readonly checksComponentDepth: boolean;
   readonly checksDepth: boolean;
+  readonly checksDomBreadth: boolean;
+  readonly checksDomDepth: boolean;
   readonly checksReports: boolean;
   readonly writes: boolean;
 }

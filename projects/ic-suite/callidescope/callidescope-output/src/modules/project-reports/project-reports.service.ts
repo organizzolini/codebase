@@ -1,4 +1,4 @@
-import { PathsService, SignaturesService } from "@callidescope/graph";
+import { CallablePathsService, SignaturesService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import { MINIMUM_STACK_FRAMES } from "./project-reports.constants";
@@ -18,6 +18,7 @@ import type {
   CallStack,
   DeepStackFinding,
   ProjectReport,
+  ReactResult,
   WideCallableFinding,
 } from "@callidescope/core";
 
@@ -32,7 +33,7 @@ export class ProjectReportsService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly pathsService: PathsService,
+    private readonly callablePathsService: CallablePathsService,
     private readonly signaturesService: SignaturesService,
   ) {}
 
@@ -103,7 +104,7 @@ export class ProjectReportsService {
         continue;
       }
 
-      const frames = this.pathsService.buildDeepestPath({
+      const frames = this.callablePathsService.buildDeepestPath({
         callablesById: args.callablesById,
         condensed: args.condensed,
         entryPointId: entryPoint.callableId,
@@ -164,6 +165,29 @@ export class ProjectReportsService {
     };
   }
 
+  /** Counts React results by the declaring project of their root component. */
+  private countReactResultsByProject(args: {
+    callablesById: BuildProjectReportsArguments["callablesById"];
+    reactResults: readonly ReactResult[];
+  }): Map<string, number> {
+    const counts = new Map<string, number>();
+
+    for (const finding of args.reactResults) {
+      const callable = args.callablesById.get(finding.rootId);
+
+      if (callable?.node.projectName !== finding.projectName) {
+        continue;
+      }
+
+      counts.set(
+        finding.projectName,
+        (counts.get(finding.projectName) ?? 0) + 1,
+      );
+    }
+
+    return counts;
+  }
+
   /** Picks the stacks one project's own depth limit fails on. */
   private findProjectDeepStacks(args: {
     limit: number;
@@ -171,7 +195,12 @@ export class ProjectReportsService {
   }): DeepStackFinding[] {
     return args.report.stacks
       .filter((stack) => stack.depth > args.limit)
-      .map((stack) => ({ ...stack, limit: args.limit }));
+      .map((stack): DeepStackFinding => ({
+        ...stack,
+        limit: args.limit,
+        metric: "depth",
+        value: stack.depth,
+      }));
   }
 
   /** Picks the callables one project's own breadth limit fails on. */
@@ -181,7 +210,13 @@ export class ProjectReportsService {
   }): WideCallableFinding[] {
     return args.report.callableBreadths
       .filter((breadth) => breadth.breadth > args.limit)
-      .map((breadth) => ({ ...breadth, limit: args.limit }));
+      .map((breadth): WideCallableFinding => ({
+        ...breadth,
+        isLowerBound: false,
+        limit: args.limit,
+        metric: "breadth",
+        value: breadth.breadth,
+      }));
   }
 
   /** Reads the depth measured for one callable, or nothing if unmeasured. */
@@ -190,9 +225,7 @@ export class ProjectReportsService {
     condensed: BuildProjectReportsArguments["condensed"];
     measurement: BuildProjectReportsArguments["measurement"];
   }): undefined | { depth: number; reachesUnresolved: boolean } {
-    const componentId = args.condensed.componentIdByCallable.get(
-      args.callableId,
-    );
+    const componentId = args.condensed.componentIdByNode.get(args.callableId);
 
     if (componentId === undefined) {
       return undefined;
@@ -225,16 +258,22 @@ export class ProjectReportsService {
   public build(args: BuildProjectReportsArguments): ProjectReport[] {
     const stacksByProject = this.buildStacks(args);
     const callableBreadthsByProject = this.buildCallableBreadths(args);
+    const reactResultCounts = this.countReactResultsByProject({
+      callablesById: args.callablesById,
+      reactResults: args.reactResults ?? [],
+    });
 
     return args.projectNames.map((projectName) => {
       const stacks = (stacksByProject.get(projectName) ?? []).toSorted(
         (first, second) => second.depth - first.depth,
       );
+      const reactResultCount = reactResultCounts.get(projectName);
 
       return {
         callableBreadths: (
           callableBreadthsByProject.get(projectName) ?? []
         ).toSorted((first, second) => second.breadth - first.breadth),
+        ...(reactResultCount === undefined ? {} : { reactResultCount }),
         projectName,
         stacks,
         summary: this.buildSummary({
@@ -262,7 +301,7 @@ export class ProjectReportsService {
           limit: this.readProjectLimits({
             limits: args.limits,
             projectName: report.projectName,
-          }).maximumDepth,
+          }).maximumCallableDepth,
           report,
         }),
       )
@@ -277,9 +316,19 @@ export class ProjectReportsService {
     const reports = args.reports.filter((report) =>
       args.projectNames.includes(report.projectName),
     );
+    const reportedProjectNames = new Set(
+      args.reports.map((report) => report.projectName),
+    );
+    const reactResults = (args.reactResults ?? []).filter((finding) => {
+      return (
+        reportedProjectNames.has(finding.projectName) &&
+        args.projectNames.includes(finding.projectName)
+      );
+    });
 
     return {
       deepStacks: this.findDeepStacks({ limits: args.limits, reports }),
+      ...(reactResults.length === 0 ? {} : { reactResults }),
       wideCallables: this.findWideCallables({ limits: args.limits, reports }),
     };
   }
@@ -315,7 +364,7 @@ export class ProjectReportsService {
             this.readProjectLimits({
               limits: args.limits,
               projectName: report.projectName,
-            }).maximumBreadth ?? Infinity,
+            }).maximumCallableBreadth ?? Infinity,
           report,
         }),
       )
