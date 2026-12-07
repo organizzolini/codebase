@@ -11,7 +11,10 @@ import { EventPageEntity } from "../paging/event-page.entities";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
-import { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+import {
+  EventFacetEntity,
+  EventTagRootEntity,
+} from "../tags/modules/facets/event-facet.entities";
 import { TagsService } from "../tags/tags.service";
 
 import { EVENT_FILTER_ARGUMENT_DESCRIPTION } from "./events.constants";
@@ -67,6 +70,18 @@ export class EventsResolver {
     }
 
     return { filter, range: { dates } };
+  }
+
+  /**
+   * The tag roots counted over the filter, shared by facets and tagRoots.
+   */
+  private async readTagRoots(
+    filter: GraphQLData<EventFilterGroupInputEntity> | null | undefined,
+  ): Promise<GraphQLData<EventTagRootEntity>[]> {
+    const index = await this.tagsService.index();
+    const read = this.readFilter({ filter }, index, { required: false });
+
+    return this.eventsService.findFacets(read.range, read.filter, index);
   }
 
   // 🔎 Queries
@@ -206,6 +221,7 @@ export class EventsResolver {
    * The tag facets, counted over the events that meet the filter.
    */
   @Query(() => [EventFacetEntity], {
+    deprecationReason: "Use tagRoots, which names the same roots.",
     description:
       "Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given.",
     name: "facets",
@@ -218,11 +234,26 @@ export class EventsResolver {
     })
     filter?: GraphQLData<EventFilterGroupInputEntity> | null,
   ): Promise<GraphQLData<EventFacetEntity>[]> {
-    const index = await this.tagsService.index();
-    const query = { filter };
-    const read = this.readFilter(query, index, { required: false });
+    return this.readTagRoots(filter);
+  }
 
-    return this.eventsService.findFacets(read.range, read.filter, index);
+  /**
+   * The tag roots, counted over the events that meet the filter.
+   */
+  @Query(() => [EventTagRootEntity], {
+    description:
+      "Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given.",
+    name: "tagRoots",
+  })
+  public async tagRoots(
+    @Arguments("filter", {
+      description: EVENT_FILTER_ARGUMENT_DESCRIPTION,
+      nullable: true,
+      type: () => EventFilterGroupInputEntity,
+    })
+    filter?: GraphQLData<EventFilterGroupInputEntity> | null,
+  ): Promise<GraphQLData<EventTagRootEntity>[]> {
+    return this.readTagRoots(filter);
   }
 
   // 🖋️ Mutations

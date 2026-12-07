@@ -392,6 +392,41 @@ input EventSortLevelInput {
   tag: String
 }
 
+type EventTagRoot {
+  """The slug of a lucide icon for the root, if it has one."""
+  icon: String
+  id: ID!
+
+  """
+  Whether the root is one of the defaults events group by when no level is picked.
+  """
+  isDefaultGroup: Boolean!
+
+  """Whether the Filter menu offers the root as a value."""
+  isFilterable: Boolean!
+
+  """Whether the Group menu offers the root as a level."""
+  isGroupable: Boolean!
+
+  """Whether the Select menu offers the root as a column."""
+  isSelectable: Boolean!
+
+  """Whether the Sort menu offers the root."""
+  isSortable: Boolean!
+
+  """The root tag's label."""
+  name: String!
+
+  """What the root means, if it says."""
+  note: String
+
+  """The root tag's name as a slug, unique among the roots."""
+  slug: String!
+
+  """The tags beneath the root, depth first."""
+  values: [EventFacetValue!]!
+}
+
 type EventsDataset {
   """How many events the dataset holds."""
   count: Int!
@@ -696,7 +731,7 @@ type Query {
     Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
     """
     filter: EventFilterGroupInput
-  ): [EventFacet!]!
+  ): [EventFacet!]! @deprecated(reason: "Use tagRoots, which names the same roots.")
 
   """Returns true if the GraphQL API service is running and healthy."""
   health: Boolean!
@@ -720,6 +755,16 @@ type Query {
   The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.
   """
   skyfield(input: SkyfieldInput!): Skyfield!
+
+  """
+  Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given.
+  """
+  tagRoots(
+    """
+    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
+    """
+    filter: EventFilterGroupInput
+  ): [EventTagRoot!]!
 
   """
   The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.

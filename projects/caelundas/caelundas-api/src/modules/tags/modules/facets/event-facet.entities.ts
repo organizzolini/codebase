@@ -64,3 +64,9 @@ export class EventFacetEntity {
   })
   values!: EventFacetValueEntity[];
 }
+
+/**
+ * A tag root under its new name, with every field of the facet it replaces.
+ */
+@ObjectType("EventTagRoot")
+export class EventTagRootEntity extends EventFacetEntity {}

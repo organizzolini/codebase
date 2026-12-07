@@ -313,6 +313,23 @@ describe(EventsResolver, () => {
     expect(findFacets).toHaveBeenLastCalledWith({ dates: null }, null, index);
   });
 
+  it("answers the tagRoots query with the same roots as facets", async () => {
+    expect.hasAssertions();
+
+    findFacets.mockResolvedValue([]);
+
+    await expect(resolver.tagRoots(DATE_FILTER)).resolves.toStrictEqual([]);
+    expect(findFacets).toHaveBeenLastCalledWith(
+      RANGE,
+      PARSED_DATE_FILTER,
+      index,
+    );
+
+    await resolver.tagRoots();
+
+    expect(findFacets).toHaveBeenLastCalledWith({ dates: null }, null, index);
+  });
+
   it("orders the events by the sort, and leaves them as read without one", async () => {
     expect.hasAssertions();
 
