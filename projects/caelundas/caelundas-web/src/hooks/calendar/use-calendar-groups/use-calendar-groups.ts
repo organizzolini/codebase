@@ -1,6 +1,6 @@
 import {
   AGGREGATE_SORT_KEYS,
-  EVENT_SORT_KEYS,
+  EVENT_ORDERED_SORT_KEYS,
   TAG_PATH_SEPARATOR,
 } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
@@ -318,7 +318,7 @@ function toGroupSort(
       (level) =>
         level.sortKey !== undefined &&
         level.sortKey !== null &&
-        EVENT_SORT_KEYS.has(level.sortKey),
+        EVENT_ORDERED_SORT_KEYS.has(level.sortKey),
     ),
     roots,
   };

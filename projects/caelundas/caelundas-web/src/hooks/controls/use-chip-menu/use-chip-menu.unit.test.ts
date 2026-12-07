@@ -29,6 +29,6 @@ describe(useChipMenu, () => {
 
   it("names the Reverse item for each direction", () => {
     expect(toReverseItem().label).toBe(toReverseItem("none").label);
-    expect(toReverseItem("asc").label).not.toBe(toReverseItem("desc").label);
+    expect(toReverseItem("ASC").label).not.toBe(toReverseItem("DESC").label);
   });
 });

@@ -5,7 +5,6 @@ import {
   SORT_OPTIONS,
   TAG_SORT_PREFIX,
 } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
-import { toUrlDirection } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useCalendarFormat } from "../../calendar/use-calendar-format/use-calendar-format";
 import { useEventQueryMenu } from "../../filter-strip/use-event-query-menu/use-event-query-menu";
@@ -20,6 +19,7 @@ import type {
   EventQueryValue,
   SortChoice,
 } from "../../../components/events/event-query-menu/event-query-menu.types";
+import type { SortKey } from "../../../graphql/generated/operations";
 import type { UseEventQuerySortResult } from "./use-event-query-sort.types";
 
 // 🧩 Hook
@@ -81,9 +81,9 @@ export function useEventQuerySort(): UseEventQuerySortResult {
 
             return {
               checked: choice.tokens.includes(token),
-              direction: toUrlDirection(
-                choice.sorts[choice.tokens.indexOf(token)]?.sortDirection,
-              ),
+              direction:
+                choice.sorts[choice.tokens.indexOf(token)]?.sortDirection ??
+                undefined,
               id: token,
               onSelect: choice.select(token),
             };
@@ -101,14 +101,17 @@ export function useEventQuerySort(): UseEventQuerySortResult {
    */
   function describeTiming(
     event: Readonly<CalendarEventRecord>,
-    key: string,
+    key: SortKey,
   ): string | undefined {
-    if (key === "duration") {
+    if (key === "DURATION") {
       return formatDuration(event.durationMinutes);
     }
 
-    if (key === "start" || key === "end") {
-      return formatEventStamp(event[key], event.timezone);
+    if (key === "START" || key === "END") {
+      return formatEventStamp(
+        key === "START" ? event.start : event.end,
+        event.timezone,
+      );
     }
 
     return undefined;
@@ -130,9 +133,9 @@ export function useEventQuerySort(): UseEventQuerySortResult {
         items.push({
           checked: choice.tokens.includes(option.key),
           detail,
-          direction: toUrlDirection(
-            choice.sorts[choice.tokens.indexOf(option.key)]?.sortDirection,
-          ),
+          direction:
+            choice.sorts[choice.tokens.indexOf(option.key)]?.sortDirection ??
+            undefined,
           icon: createElement(TagIcon, { name: option.icon }),
           id: option.key,
           label: option.label,

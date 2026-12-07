@@ -21,6 +21,7 @@ import {
 import { useChipMenu } from "../../../../../hooks/controls/use-chip-menu/use-chip-menu";
 import { StripFoldContext } from "../../../../querying/query-bar/components/query-strip-base/query-strip-base.constants";
 
+import type { SortDirection } from "../../../../../graphql/generated/operations";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -40,7 +41,7 @@ export interface ChipMenuProperties {
   /**
    * The direction Reverse turns to, which names the item; plain Reverse when absent.
    */
-  reverseTo?: "asc" | "desc" | undefined;
+  reverseTo?: SortDirection | undefined;
 }
 
 // 🧩 Component

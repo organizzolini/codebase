@@ -1,10 +1,13 @@
 import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  EventSortLevelInput,
+} from "../../../graphql/generated/operations";
 import type { UseGroupQueryResult } from "../../query/use-group-query/use-group-query.types";
+import type { UseSortQueryResult } from "../../query/use-sort-query/use-sort-query.types";
 import type { UseFilteringResult } from "./hooks/use-filtering/use-filtering.types";
 import type { UseSelectingResult } from "./hooks/use-selecting/use-selecting.types";
-import type { UseSortingResult } from "./hooks/use-sorting/use-sorting.types";
 
 // 🏷️ Types
 
@@ -54,12 +57,15 @@ export type UseQueryParametersResult = Pick<
   UseFilteringResult,
   "filter" | "handleFilterChange"
 > &
-  UseSelectingResult &
-  UseSortingResult & {
+  UseSelectingResult & {
     /** The grouping levels the link names. */
     grouping: UseGroupQueryResult["value"];
     /** Writes a grouping to the link. */
     handleGroupingChange: UseGroupQueryResult["onChange"];
+    /** Writes sort levels to the link, none for the default. */
+    handleSortChange: UseSortQueryResult["onChange"];
     /** Whether the link names no grouping. */
     isDefaultGrouping: boolean;
+    /** The sort levels the link names; none when it names none. */
+    sort: readonly EventSortLevelInput[] | undefined;
   };

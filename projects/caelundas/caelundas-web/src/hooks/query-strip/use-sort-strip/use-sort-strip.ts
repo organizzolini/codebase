@@ -2,14 +2,12 @@ import { createElement, useCallback } from "react";
 
 import { parseMetrics } from "../../../components/layouts/metrics/metrics.utilities";
 import {
-  EVENT_SORT_KEYS,
   METRIC_SORT_PREFIX,
   SORT_MENU,
   SORT_OPTIONS,
   TAG_SORT_PARENT,
   TAG_SORT_PREFIX,
 } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
-import { toUrlKey } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useGroupStrip } from "../../group-strip/use-group-strip/use-group-strip";
 import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
@@ -22,6 +20,7 @@ import type { EventGroupField } from "../../../components/querying/query-bar/com
 import type {
   EventSortLevelInput,
   MetricFieldsFragment,
+  SortKey,
 } from "../../../graphql/generated/operations";
 import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
 import type { UseGroupStripResult } from "../../group-strip/use-group-strip/use-group-strip.types";
@@ -53,7 +52,7 @@ export function useSortStrip(): UseSortStripResult {
     (layout, context, catalog) => {
       if (isMetricLayout(layout)) {
         return addMetricItems(
-          createKeyItems(["order", "name"]),
+          createKeyItems(["ORDER", "NAME"]),
           resolveMetrics(catalog, layout, context.metrics),
           catalog.bySlug,
         );
@@ -136,7 +135,7 @@ function addMetricItems(
 /**
  * The keys groups are ordered by, all or those offered.
  */
-function createKeyItems(keysOffered?: readonly string[]): CascaderNode[] {
+function createKeyItems(keysOffered?: readonly SortKey[]): CascaderNode[] {
   const items: CascaderNode[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -162,7 +161,7 @@ function createMetricSortItems(
   slugs: readonly string[],
   bySlug: ReadonlyMap<string, MetricFieldsFragment>,
 ): CascaderNode[] {
-  return addMetricItems(createKeyItems(["order", "name"]), slugs, bySlug);
+  return addMetricItems(createKeyItems(["ORDER", "NAME"]), slugs, bySlug);
 }
 
 /**
@@ -176,7 +175,8 @@ function flipSortAt(
     position === index
       ? {
           ...sort,
-          sortDirection: sort.sortDirection === "ASC" ? "DESC" : "ASC",
+          sortDirection:
+            (sort.sortDirection ?? "ASC") === "ASC" ? "DESC" : "ASC",
         }
       : sort,
   );
@@ -206,7 +206,7 @@ function parseSortToken(token: string): EventSortLevelInput | undefined {
 
   return option === undefined
     ? undefined
-    : { sortDirection: "ASC", sortKey: EVENT_SORT_KEYS[option.key] };
+    : { sortDirection: "ASC", sortKey: option.key };
 }
 
 /**
@@ -312,7 +312,7 @@ function toSortChipActions(
  */
 function toSortItems(
   fields: readonly EventGroupField[],
-  keysOffered: readonly string[] | undefined,
+  keysOffered: readonly SortKey[] | undefined,
   createGroupItems: UseGroupStripResult["createGroupItems"],
 ): CascaderNode[] {
   const items = createKeyItems(keysOffered);
@@ -326,7 +326,7 @@ function toSortItems(
   }
 
   const roots: CascaderNode[] = [];
-  const order = items.find((item) => item.value === "order");
+  const order = items.find((item) => item.value === "ORDER");
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const root of parent.children ?? []) {
@@ -370,13 +370,13 @@ function toSorts(
  * A sort's token in the list: its key, or the tag a tag sort ranks by after a prefix.
  */
 function toSortToken(sort: EventSortLevelInput): string {
-  const key = toUrlKey(sort);
-
-  if (key === "metric") {
+  if (sort.sortKey === "METRIC") {
     return `${METRIC_SORT_PREFIX}${sort.metric ?? ""}`;
   }
 
-  return key === "tag" ? `${TAG_SORT_PREFIX}${sort.tag ?? ""}` : (key ?? "");
+  return sort.sortKey === "TAG"
+    ? `${TAG_SORT_PREFIX}${sort.tag ?? ""}`
+    : (sort.sortKey ?? "");
 }
 
 /**

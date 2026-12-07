@@ -1,3 +1,4 @@
+import type { SortDirection } from "../../../graphql/generated/operations";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -31,5 +32,5 @@ export interface UseChipMenuResult {
   /**
    * Gives the Reverse item, naming the direction it turns to.
    */
-  toReverseItem: (key?: "asc" | "desc" | "none") => ReverseItem;
+  toReverseItem: (key?: "none" | SortDirection) => ReverseItem;
 }

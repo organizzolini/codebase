@@ -3,8 +3,10 @@ import { ChartBarRow } from "../chart-bar-row/chart-bar-row";
 import { ChartPlot } from "../chart-plot/chart-plot";
 import { ChartSortButton } from "../chart-sort-button/chart-sort-button";
 
-import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { UrlSort } from "../../../../calendar/events-calendar/calendar-search.schemas";
+import type {
+  MetricFieldsFragment,
+  SortDirection,
+} from "../../../../../graphql/generated/operations";
 import type { ChartBar } from "../../charts.types";
 import type { ReactNode } from "react";
 
@@ -22,7 +24,7 @@ export interface MetricChartProperties {
    */
   onSort?: (() => void) | undefined;
   onToggle: (id: string, color?: string) => void;
-  sortDirection?: undefined | UrlSort["direction"];
+  sortDirection?: SortDirection | undefined;
 }
 
 // 🧩 Component

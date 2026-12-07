@@ -4,7 +4,7 @@
 
 /** What Reverse is called, by the direction it turns to. */
 export const REVERSE_LABELS = {
-  asc: "Ascending",
-  desc: "Descending",
+  ASC: "Ascending",
+  DESC: "Descending",
   none: "Reverse",
 } as const;

@@ -1,4 +1,3 @@
-import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
 import type {
   ChartBar,
   ChartBarOptions,
@@ -13,6 +12,7 @@ import type {
 import type {
   EventSortLevelInput,
   MetricFieldsFragment,
+  SortDirection,
 } from "../../../graphql/generated/operations";
 import type { UseMetricLayoutResult } from "../../layout/use-metric-layout/use-metric-layout.types";
 
@@ -63,7 +63,7 @@ export interface UseChartsResult {
   findMetricSortDirection: (
     sorts: readonly EventSortLevelInput[] | undefined,
     metric: string,
-  ) => undefined | UrlSort["direction"];
+  ) => SortDirection | undefined;
   /**
    * How the previous period's bar is painted: muted, or black.
    */

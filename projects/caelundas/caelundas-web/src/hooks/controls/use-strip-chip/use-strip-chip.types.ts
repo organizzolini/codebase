@@ -1,3 +1,4 @@
+import type { SortDirection } from "../../../graphql/generated/operations";
 import type { LucideIcon } from "lucide-react";
 
 // 🏷️ Types
@@ -21,7 +22,7 @@ export interface StripChipDirection {
   /**
    * The direction Reverse turns to.
    */
-  reverseTo: "asc" | "desc";
+  reverseTo: SortDirection;
 }
 
 /**

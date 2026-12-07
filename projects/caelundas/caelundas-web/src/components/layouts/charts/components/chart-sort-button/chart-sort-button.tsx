@@ -4,7 +4,7 @@ import { Button } from "@codebase/presentation";
 
 import { SORT_DIRECTIONS } from "./chart-sort-button.constants";
 
-import type { UrlSort } from "../../../../calendar/events-calendar/calendar-search.schemas";
+import type { SortDirection } from "../../../../../graphql/generated/operations";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
  * A metric's name, its sort now, and the click.
  */
 export interface ChartSortButtonProperties {
-  direction: undefined | UrlSort["direction"];
+  direction: SortDirection | undefined;
   label: string;
   onClick: () => void;
 }
@@ -36,7 +36,7 @@ export function ChartSortButton(
   const Icon =
     direction === undefined
       ? ArrowUpDown
-      : direction === "asc"
+      : direction === "ASC"
         ? ArrowUp
         : ArrowDown;
 
@@ -50,7 +50,7 @@ export function ChartSortButton(
   return (
     <Button
       aria-label={`Sort by ${label}: ${state}`}
-      data-direction={direction ?? "none"}
+      data-direction={direction?.toLowerCase() ?? "none"}
       data-testid="chart-sort-button"
       onClick={() => {
         onClick();

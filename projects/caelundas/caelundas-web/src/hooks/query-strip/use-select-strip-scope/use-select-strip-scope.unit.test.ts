@@ -221,21 +221,21 @@ describe(useSelectStripScope, () => {
 
   describe("restrictSortKeys", () => {
     it("always offers Tags and Event count", () => {
-      expect(restrictSortKeys([])).toStrictEqual(["order", "count"]);
+      expect(restrictSortKeys([])).toStrictEqual(["ORDER", "COUNT"]);
     });
 
     it("adds each of Name, Start, End and Duration with its column", () => {
       expect(restrictSortKeys(["name", "end"])).toStrictEqual([
-        "order",
-        "name",
-        "count",
-        "end",
+        "ORDER",
+        "NAME",
+        "COUNT",
+        "END",
       ]);
       expect(restrictSortKeys(["duration", "start"])).toStrictEqual([
-        "order",
-        "count",
-        "start",
-        "duration",
+        "ORDER",
+        "COUNT",
+        "START",
+        "DURATION",
       ]);
     });
   });

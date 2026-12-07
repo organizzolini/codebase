@@ -7,12 +7,10 @@ import {
   PREVIOUS_SERIES,
   TOOLTIP_ROWS,
 } from "../../../components/layouts/charts/charts.constants";
-import { toUrlDirection } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { useMetricValues } from "../use-metric-values/use-metric-values";
 
 import { useChartColors } from "./hooks/use-chart-colors/use-chart-colors";
 
-import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
 import type {
   ChartBar,
   ChartBarOptions,
@@ -27,6 +25,7 @@ import type {
 import type {
   EventSortLevelInput,
   MetricFieldsFragment,
+  SortDirection,
 } from "../../../graphql/generated/operations";
 import type { UseMetricLayoutResult } from "../../layout/use-metric-layout/use-metric-layout.types";
 import type { UseChartsResult } from "./use-charts.types";
@@ -176,7 +175,7 @@ function cycleMetricSort(
   }
 
   const next =
-    direction === "asc"
+    direction === "ASC"
       ? current.map((sort) =>
           isMetricSort(sort, metric)
             ? { ...sort, sortDirection: "DESC" as const }
@@ -220,10 +219,10 @@ function findChartsNotice(
 function findMetricSortDirection(
   sorts: readonly EventSortLevelInput[] | undefined,
   metric: string,
-): undefined | UrlSort["direction"] {
-  return toUrlDirection(
-    sorts?.find((sort) => isMetricSort(sort, metric))?.sortDirection,
-  );
+): SortDirection | undefined {
+  const found = sorts?.find((sort) => isMetricSort(sort, metric));
+
+  return found === undefined ? undefined : (found.sortDirection ?? "ASC");
 }
 
 /**

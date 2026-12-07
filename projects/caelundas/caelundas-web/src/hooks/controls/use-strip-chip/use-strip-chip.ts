@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 
+import type { SortDirection } from "../../../graphql/generated/operations";
 import type { UseStripChipResult } from "./use-strip-chip.types";
 
 // 🧩 Hook
@@ -9,7 +10,7 @@ import type { UseStripChipResult } from "./use-strip-chip.types";
  */
 export function useStripChip(
   label: string,
-  direction: "asc" | "desc" | undefined,
+  direction: SortDirection | undefined,
 ): UseStripChipResult {
   // 🪝 Hooks
 
@@ -18,7 +19,7 @@ export function useStripChip(
     return undefined;
   }
 
-  const name = direction === "asc" ? "ascending" : "descending";
+  const name = direction === "ASC" ? "ascending" : "descending";
 
   // 💪 Handlers
 
@@ -27,8 +28,8 @@ export function useStripChip(
   // 🎁 Result
   return {
     ariaLabel: `Sorted by ${label}, ${name}`,
-    Arrow: direction === "asc" ? ArrowUp : ArrowDown,
+    Arrow: direction === "ASC" ? ArrowUp : ArrowDown,
     name,
-    reverseTo: direction === "asc" ? "desc" : "asc",
+    reverseTo: direction === "ASC" ? "DESC" : "ASC",
   };
 }

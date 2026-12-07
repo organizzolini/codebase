@@ -3,7 +3,6 @@ import { useSortLabels } from "../../../../../../../hooks/query-strip/use-sort-s
 import { useSortStrip } from "../../../../../../../hooks/query-strip/use-sort-strip/use-sort-strip";
 import { StripChip } from "../../../../../../controls/chip/components/strip-chip/strip-chip";
 import { DEFAULT_SORT_LABEL, SORT_EXPANDED } from "../../sort-strip.constants";
-import { toUrlDirection } from "../../sort-strip.utilities";
 
 import type {
   EventSortLevelInput,
@@ -61,7 +60,7 @@ export function SortFacetButton(
   // 🎨 Markup
   return (
     <StripChip
-      direction={toUrlDirection(current.sortDirection)}
+      direction={current.sortDirection ?? "ASC"}
       icon={getSortChipIcon(current, fields, bySlug)}
       label={
         isDefault ? DEFAULT_SORT_LABEL : labelSortChip(current, fields, bySlug)

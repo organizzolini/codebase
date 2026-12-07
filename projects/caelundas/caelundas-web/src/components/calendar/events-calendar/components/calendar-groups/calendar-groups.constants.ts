@@ -18,7 +18,7 @@ export const AGGREGATE_SORT_KEYS: ReadonlySet<SortKey> = new Set<SortKey>([
 /**
  * The sort keys the API orders events by.
  */
-export const EVENT_SORT_KEYS: ReadonlySet<SortKey> = new Set<SortKey>([
+export const EVENT_ORDERED_SORT_KEYS: ReadonlySet<SortKey> = new Set<SortKey>([
   "DURATION",
   "END",
   "NAME",

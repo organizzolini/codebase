@@ -3,6 +3,7 @@ import { createElement } from "react";
 
 import { REVERSE_LABELS } from "../../../components/controls/chip/components/chip-menu/chip-menu.constants";
 
+import type { SortDirection } from "../../../graphql/generated/operations";
 import type { ReverseItem, UseChipMenuResult } from "./use-chip-menu.types";
 
 // 🧩 Hook
@@ -48,8 +49,8 @@ function moveListItem<Item>(
 /**
  * The icon and name of the Reverse item, which names the direction it turns to when there is one.
  */
-function toReverseItem(key: "asc" | "desc" | "none" = "none"): ReverseItem {
-  const icons = { asc: ArrowUp, desc: ArrowDown, none: ArrowUpDown };
+function toReverseItem(key: "none" | SortDirection = "none"): ReverseItem {
+  const icons = { ASC: ArrowUp, DESC: ArrowDown, none: ArrowUpDown };
 
   return {
     icon: createElement(icons[key], { "aria-hidden": "true" }),

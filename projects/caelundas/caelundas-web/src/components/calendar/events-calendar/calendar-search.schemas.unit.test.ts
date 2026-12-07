@@ -4,6 +4,8 @@ import {
   calendarSearchSchema,
   layoutSearchSchema,
   pageSearchSchema,
+  toSortLevels,
+  toUrlSorts,
 } from "./calendar-search.schemas";
 
 const SKY = {
@@ -269,6 +271,35 @@ describe("calendar search schemas", () => {
 
     it("leaves them out of the page's schema, so a sky change does not render the page again", () => {
       expect(pageSearchSchema.parse({ "skyfield.lat": 10 })).toStrictEqual({});
+    });
+  });
+
+  describe("sort mapping", () => {
+    const sorts = [
+      { direction: "asc", key: "name" },
+      { direction: "desc", key: "tag", tag: "tag:body" },
+      { direction: "asc", key: "metric", metric: "events" },
+    ] as const;
+
+    it("writes each link sort as one level of the API's input, in order", () => {
+      expect(toSortLevels(sorts)).toStrictEqual([
+        { sortDirection: "ASC", sortKey: "NAME" },
+        { sortDirection: "DESC", sortKey: "TAG", tag: "tag:body" },
+        { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
+      ]);
+      expect(toSortLevels(undefined)).toStrictEqual([]);
+    });
+
+    it("reads levels back as the link's sorts, the inverse of toSortLevels", () => {
+      expect(toUrlSorts(toSortLevels(sorts))).toStrictEqual(sorts);
+    });
+
+    it("keeps none as none, a level without a key out, and a missing direction ascending", () => {
+      expect(toUrlSorts(undefined)).toBeUndefined();
+      expect(toUrlSorts([{ sortDirection: "ASC" }])).toStrictEqual([]);
+      expect(toUrlSorts([{ sortKey: "NAME" }])).toStrictEqual([
+        { direction: "asc", key: "name" },
+      ]);
     });
   });
 });

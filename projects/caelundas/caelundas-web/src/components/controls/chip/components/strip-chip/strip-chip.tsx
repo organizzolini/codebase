@@ -7,6 +7,7 @@ import { QueryStripFacet } from "../../../../querying/query-bar/components/query
 import { CHIP_CLASS_NAME } from "../../chip.constants";
 import { ChipMenu } from "../chip-menu/chip-menu";
 
+import type { SortDirection } from "../../../../../graphql/generated/operations";
 import type { FacetMenu } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet.types";
 import type { ChipMenuProperties } from "../chip-menu/chip-menu";
 import type { ReactNode } from "react";
@@ -22,7 +23,7 @@ export interface StripChipProperties extends Omit<
   /**
    * A sort's direction, drawn as an arrow; Reverse turns it to the other.
    */
-  direction?: "asc" | "desc" | undefined;
+  direction?: SortDirection | undefined;
   /**
    * The symbol that leads the name.
    */

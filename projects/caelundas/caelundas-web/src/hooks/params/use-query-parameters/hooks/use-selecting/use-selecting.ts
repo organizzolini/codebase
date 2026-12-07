@@ -1,11 +1,11 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
 
-import { createEventGroupFields } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import {
   toSortLevels,
   toUrlSorts,
-} from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
+} from "../../../../../components/calendar/events-calendar/calendar-search.schemas";
+import { createEventGroupFields } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { useSelectStripScope } from "../../../../query-strip/use-select-strip-scope/use-select-strip-scope";
 import { useSearchChange } from "../use-search-change/use-search-change";
 

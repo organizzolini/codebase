@@ -1,9 +1,9 @@
 import { createElement } from "react";
 
+import { toUrlSorts } from "../../../components/calendar/events-calendar/calendar-search.schemas";
 import { toEventFilterInput } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { toUrlSorts } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import {
   CUSTOM_ID,
   CUSTOM_VIEW_ICON,
@@ -11,8 +11,8 @@ import {
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.constants";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useFiltering } from "../../params/use-query-parameters/hooks/use-filtering/use-filtering";
-import { useSorting } from "../../params/use-query-parameters/hooks/use-sorting/use-sorting";
 import { useGroupQuery } from "../../query/use-group-query/use-group-query";
+import { useSortQuery } from "../../query/use-sort-query/use-sort-query";
 import { useViewQuery } from "../../query/use-view-query/use-view-query";
 
 import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
@@ -53,7 +53,7 @@ export function useViewStrip(
   // 🪝 Hooks
   const views = resolveViews(facets);
   const { filter } = useFiltering();
-  const { sort } = useSorting();
+  const { isDefault: isDefaultSort, value: sort } = useSortQuery();
   const { isDefault, value: grouping } = useGroupQuery(facets, {
     effectiveFilter,
   });
@@ -67,7 +67,7 @@ export function useViewStrip(
       filter,
       grouping,
       isDefaultGrouping: isDefault,
-      sort,
+      sort: isDefaultSort ? undefined : sort,
     }),
   );
   const { active, activeIcon, items, value } = deriveViewStrip(views, activeId);

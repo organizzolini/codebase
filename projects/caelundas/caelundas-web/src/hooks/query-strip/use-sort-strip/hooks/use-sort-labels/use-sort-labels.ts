@@ -5,14 +5,13 @@ import {
   DEFAULT_SORT_LABEL,
   SORT_OPTIONS,
 } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
-import { toUrlKey } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
 
-import type { UrlSort } from "../../../../../components/calendar/events-calendar/calendar-search.schemas";
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventSortLevelInput,
   MetricFieldsFragment,
+  SortKey,
 } from "../../../../../graphql/generated/operations";
 import type { UseSortLabelsResult } from "./use-sort-labels.types";
 import type { ReactNode } from "react";
@@ -64,7 +63,7 @@ function getSortChipIcon(
   fields: readonly EventGroupField[],
   bySlug: ReadonlyMap<string, MetricFieldsFragment>,
 ): ReactNode {
-  if (toUrlKey(sort) !== "metric") {
+  if (sort.sortKey !== "METRIC") {
     return getSortIcon(sort, fields);
   }
 
@@ -82,9 +81,9 @@ function getSortIcon(
   sort: EventSortLevelInput,
   fields: readonly EventGroupField[],
 ): ReactNode {
-  if (toUrlKey(sort) !== "tag") {
+  if (sort.sortKey !== "TAG") {
     const option = SORT_OPTIONS.find(
-      (candidate) => candidate.key === toUrlKey(sort),
+      (candidate) => candidate.key === sort.sortKey,
     );
 
     return option === undefined
@@ -110,8 +109,12 @@ function getSortIcon(
 /**
  * The name of a sort option, or the key itself when it is not one.
  */
-function labelKey(key: undefined | UrlSort["key"]): string {
-  return SORT_OPTIONS.find((option) => option.key === key)?.label ?? key ?? "";
+function labelKey(key: null | SortKey | undefined): string {
+  return (
+    SORT_OPTIONS.find((option) => option.key === key)?.label ??
+    key?.toLowerCase() ??
+    ""
+  );
 }
 
 /**
@@ -121,9 +124,9 @@ function labelSort(
   sort: EventSortLevelInput,
   fields: readonly EventGroupField[],
 ): string {
-  const key = toUrlKey(sort);
+  const key = sort.sortKey;
 
-  if (key !== "tag") {
+  if (key !== "TAG") {
     return labelKey(key);
   }
 
@@ -139,7 +142,7 @@ function labelSort(
     }
   }
 
-  return sort.tag ?? key;
+  return sort.tag ?? labelKey(key);
 }
 
 /**
@@ -150,7 +153,7 @@ function labelSortChip(
   fields: readonly EventGroupField[],
   bySlug: ReadonlyMap<string, MetricFieldsFragment>,
 ): string {
-  if (toUrlKey(sort) !== "metric") {
+  if (sort.sortKey !== "METRIC") {
     return labelSort(sort, fields);
   }
 
@@ -189,7 +192,7 @@ function pathSort(
   sort: EventSortLevelInput,
   fields: readonly EventGroupField[],
 ): string | undefined {
-  for (const field of toUrlKey(sort) === "tag" ? fields : []) {
+  for (const field of sort.sortKey === "TAG" ? fields : []) {
     const node = field.nodes.find((candidate) => candidate.id === sort.tag);
 
     if (node !== undefined) {

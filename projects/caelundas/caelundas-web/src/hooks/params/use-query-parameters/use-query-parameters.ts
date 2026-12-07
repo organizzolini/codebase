@@ -1,8 +1,8 @@
 import { useGroupQuery } from "../../query/use-group-query/use-group-query";
+import { useSortQuery } from "../../query/use-sort-query/use-sort-query";
 
 import { useFiltering } from "./hooks/use-filtering/use-filtering";
 import { useSelecting } from "./hooks/use-selecting/use-selecting";
-import { useSorting } from "./hooks/use-sorting/use-sorting";
 import { useUnofferedRewrite } from "./hooks/use-unoffered-rewrite/use-unoffered-rewrite";
 
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
@@ -30,7 +30,7 @@ export function useQueryParameters(
   const { filter, handleFilterChange } = useFiltering(effectiveFilter);
   const grouping = useGroupQuery(facets, { effectiveFilter });
   const selecting = useSelecting(facets);
-  const sorting = useSorting();
+  const sorting = useSortQuery();
 
   // 🏗 Setup
 
@@ -41,11 +41,12 @@ export function useQueryParameters(
   // 🎁 Result
   return {
     ...selecting,
-    ...sorting,
     filter,
     grouping: grouping.value,
     handleFilterChange,
     handleGroupingChange: grouping.onChange,
+    handleSortChange: sorting.onChange,
     isDefaultGrouping: grouping.isDefault,
+    sort: sorting.isDefault ? undefined : sorting.value,
   };
 }

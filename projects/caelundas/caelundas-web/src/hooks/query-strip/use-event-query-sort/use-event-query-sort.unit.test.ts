@@ -70,7 +70,7 @@ describe(useEventQuerySort, () => {
     });
     const duration = buildSortSections(QUERY_EVENT, query).timings[2];
 
-    expect(duration).toMatchObject({ checked: true, direction: "asc" });
+    expect(duration).toMatchObject({ checked: true, direction: "ASC" });
 
     duration?.onSelect();
 

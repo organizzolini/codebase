@@ -46,7 +46,7 @@ describe(StripChip, () => {
 
     render(
       <StripChip
-        direction="asc"
+        direction="ASC"
         label="Name"
         onReverse={onReverse}
         placeholder="Sort by..."
@@ -63,7 +63,7 @@ describe(StripChip, () => {
   it("says descending when it is", () => {
     render(
       <StripChip
-        direction="desc"
+        direction="DESC"
         label="Name"
         placeholder="Sort by..."
       />,
@@ -77,7 +77,7 @@ describe(StripChip, () => {
 
     render(
       <StripChip
-        direction="asc"
+        direction="ASC"
         label="Body"
         menu={MENU}
         onReverse={onReverse}
@@ -162,7 +162,7 @@ describe(StripChip, () => {
 
     render(
       <StripChip
-        direction="asc"
+        direction="ASC"
         label="Name"
         onReverse={onReverse}
         placeholder="Sort by..."
@@ -182,7 +182,7 @@ describe(StripChip, () => {
   it("offers Ascending from the ellipsis menu while descending", async () => {
     render(
       <StripChip
-        direction="desc"
+        direction="DESC"
         label="Name"
         onReverse={() => {}}
         placeholder="Sort by..."

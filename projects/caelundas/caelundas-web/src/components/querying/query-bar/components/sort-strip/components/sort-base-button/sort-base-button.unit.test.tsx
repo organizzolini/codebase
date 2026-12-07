@@ -13,7 +13,7 @@ describe(SortBaseButton, () => {
       vi.fn<(sorts: EventSortLevelInput[] | undefined) => void>();
     render(
       <SortBaseButton
-        items={[{ label: "Name", value: "name" }]}
+        items={[{ label: "Name", value: "NAME" }]}
         onSortChange={onSortChange}
         sorts={[{ sortDirection: "DESC", sortKey: "COUNT" }]}
       />,

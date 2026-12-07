@@ -1,4 +1,4 @@
-import type { UrlSort } from "../../../../calendar/events-calendar/calendar-search.schemas";
+import type { SortDirection } from "../../../../../graphql/generated/operations";
 
 // 🔐 Private Constants
 
@@ -7,7 +7,7 @@ import type { UrlSort } from "../../../../calendar/events-calendar/calendar-sear
 /**
  * How each way of sorting is said.
  */
-export const SORT_DIRECTIONS: Readonly<Record<UrlSort["direction"], string>> = {
-  asc: "ascending",
-  desc: "descending",
+export const SORT_DIRECTIONS: Readonly<Record<SortDirection, string>> = {
+  ASC: "ascending",
+  DESC: "descending",
 };

@@ -19,7 +19,7 @@ describe(SortFacetButton, () => {
         fields={[]}
         index={0}
         isDefault={false}
-        items={[{ label: "Name", value: "name" }]}
+        items={[{ label: "Name", value: "NAME" }]}
         onSortChange={onSortChange}
         sorts={[current]}
       />,

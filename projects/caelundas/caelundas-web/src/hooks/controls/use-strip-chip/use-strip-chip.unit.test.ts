@@ -5,13 +5,13 @@ import { useStripChip } from "./use-strip-chip";
 
 describe(useStripChip, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useStripChip("Name", "asc"));
+    const { result } = renderHook(() => useStripChip("Name", "ASC"));
 
     expect(result.current).toStrictEqual({
       ariaLabel: expect.any(String),
       Arrow: expect.anything(),
       name: "ascending",
-      reverseTo: "desc",
+      reverseTo: "DESC",
     });
   });
 
@@ -22,14 +22,14 @@ describe(useStripChip, () => {
   });
 
   it("names a direction, its button label and where Reverse turns", () => {
-    const asc = renderHook(() => useStripChip("Name", "asc")).result.current;
-    const desc = renderHook(() => useStripChip("Name", "desc")).result.current;
+    const asc = renderHook(() => useStripChip("Name", "ASC")).result.current;
+    const desc = renderHook(() => useStripChip("Name", "DESC")).result.current;
 
     expect(asc).toMatchObject({
       ariaLabel: "Sorted by Name, ascending",
       name: "ascending",
-      reverseTo: "desc",
+      reverseTo: "DESC",
     });
-    expect(desc).toMatchObject({ name: "descending", reverseTo: "asc" });
+    expect(desc).toMatchObject({ name: "descending", reverseTo: "ASC" });
   });
 });

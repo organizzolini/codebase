@@ -6,6 +6,7 @@ import type { EventGroupField } from "../../../components/querying/query-bar/com
 import type {
   EventSortLevelInput,
   MetricFieldsFragment,
+  SortKey,
 } from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -17,7 +18,7 @@ export interface UseSortStripResult {
   /**
    * The keys groups are ordered by, all or those offered.
    */
-  createKeyItems: (keysOffered?: readonly string[]) => CascaderNode[];
+  createKeyItems: (keysOffered?: readonly SortKey[]) => CascaderNode[];
   /**
    * The choices a layout offers.
    */
@@ -56,7 +57,7 @@ export interface UseSortStripResult {
    */
   createSortItems: (
     fields: readonly EventGroupField[],
-    keysOffered?: readonly string[],
+    keysOffered?: readonly SortKey[],
   ) => CascaderNode[];
   /**
    * The same sorts with the one at an index turned the other way round.

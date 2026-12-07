@@ -69,7 +69,7 @@ describe(useTableColumnHeads, () => {
     it("names the direction only for the primary sort", () => {
       expect(
         getSortDirection([{ sortDirection: "DESC", sortKey: "NAME" }], NAME),
-      ).toBe("desc");
+      ).toBe("DESC");
       expect(getSortDirection(SORTS, NAME)).toBeUndefined();
       expect(getSortDirection([], NAME)).toBeUndefined();
       expect(getSortDirection(SORTS, NUMBER)).toBeUndefined();
@@ -78,7 +78,7 @@ describe(useTableColumnHeads, () => {
 
   describe(setColumnSort, () => {
     it("puts the column's sort first, replacing its earlier entry", () => {
-      expect(setColumnSort(SORTS, NAME, "asc")).toStrictEqual([
+      expect(setColumnSort(SORTS, NAME, "ASC")).toStrictEqual([
         { sortDirection: "ASC", sortKey: "NAME" },
         { sortDirection: "ASC", sortKey: "ORDER" },
       ]);
@@ -89,7 +89,7 @@ describe(useTableColumnHeads, () => {
         setColumnSort(
           [{ sortDirection: "ASC", sortKey: "TAG", tag: "mars" }],
           VENUS,
-          "desc",
+          "DESC",
         ),
       ).toStrictEqual([
         { sortDirection: "DESC", sortKey: "TAG", tag: "venus" },
@@ -98,7 +98,7 @@ describe(useTableColumnHeads, () => {
     });
 
     it("leaves the sorts for a column that cannot sort", () => {
-      expect(setColumnSort(SORTS, NUMBER, "asc")).toStrictEqual(SORTS);
+      expect(setColumnSort(SORTS, NUMBER, "ASC")).toStrictEqual(SORTS);
     });
   });
 
@@ -172,7 +172,7 @@ describe(useTableColumnHeads, () => {
         sort: [{ sortDirection: "ASC", sortKey: "NAME" }],
       });
 
-      actions.onSort?.("desc");
+      actions.onSort?.("DESC");
       actions.onClearSort?.();
 
       expect(onSortChange.mock.calls).toStrictEqual([

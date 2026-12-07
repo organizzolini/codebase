@@ -1,17 +1,17 @@
 import { useCallback } from "react";
 
-import { EVENT_SORT_DIRECTIONS } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
-import { toUrlDirection } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { useChipMenu } from "../../controls/use-chip-menu/use-chip-menu";
 
-import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
 import type {
   HeaderActionContext,
   SortTarget,
 } from "../../../components/layouts/table/components/table-column-heads/table-column-heads.types";
 import type { HeaderActions } from "../../../components/layouts/table/components/table-header-cell/table-header-cell.types";
 import type { TableColumn } from "../../../components/layouts/table/table.types";
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type {
+  EventSortLevelInput,
+  SortDirection,
+} from "../../../graphql/generated/operations";
 import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
 import type { UseTableColumnHeadsResult } from "./use-table-column-heads.types";
 
@@ -168,14 +168,14 @@ function getColumnSort(column: TableColumn): SortTarget | undefined {
 function getSortDirection(
   sort: readonly EventSortLevelInput[],
   column: TableColumn,
-): undefined | UrlSort["direction"] {
+): SortDirection | undefined {
   const target = getColumnSort(column);
   const [primary] = sort;
 
   return target !== undefined &&
     primary !== undefined &&
     isSameTarget(primary, target)
-    ? toUrlDirection(primary.sortDirection)
+    ? (primary.sortDirection ?? "ASC")
     : undefined;
 }
 
@@ -192,7 +192,7 @@ function isSameTarget(sort: EventSortLevelInput, target: SortTarget): boolean {
 function setColumnSort(
   sort: readonly EventSortLevelInput[],
   column: TableColumn,
-  direction: UrlSort["direction"],
+  direction: SortDirection,
 ): EventSortLevelInput[] {
   const target = getColumnSort(column);
 
@@ -201,7 +201,7 @@ function setColumnSort(
   }
 
   return [
-    { ...target, sortDirection: EVENT_SORT_DIRECTIONS[direction] },
+    { ...target, sortDirection: direction },
     ...sort.filter((entry) => !isSameTarget(entry, target)),
   ];
 }

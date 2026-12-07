@@ -91,12 +91,12 @@ describe(useSortStrip, () => {
       const items = createSortItems(FIELDS);
 
       expect(items.map((item) => item.value)).toStrictEqual([
-        "order",
-        "name",
-        "count",
-        "start",
-        "end",
-        "duration",
+        "ORDER",
+        "NAME",
+        "COUNT",
+        "START",
+        "END",
+        "DURATION",
       ]);
       expect(items[0]?.label).toBe("Tag");
       expect(items[0]?.children?.map((item) => item.value)).toStrictEqual([
@@ -115,17 +115,17 @@ describe(useSortStrip, () => {
     });
 
     it("holds the roots under an own Tag row where the tag order is not offered", () => {
-      const items = createSortItems(FIELDS, ["name"]);
+      const items = createSortItems(FIELDS, ["NAME"]);
 
       expect(items.map((item) => item.value)).toStrictEqual([
-        "name",
+        "NAME",
         TAG_SORT_PARENT,
       ]);
       expect(items[1]?.children).toHaveLength(2);
       expect(isSortChoice({ label: "Tag", value: TAG_SORT_PARENT })).toBe(
         false,
       );
-      expect(isSortChoice({ label: "Name", value: "name" })).toBe(true);
+      expect(isSortChoice({ label: "Name", value: "NAME" })).toBe(true);
     });
 
     it("leaves out a tag that is not sortable, and cannot tick a folder", () => {
@@ -192,8 +192,8 @@ describe(useSortStrip, () => {
 
   describe("createKeyItems", () => {
     it("offers every key, or only those asked", () => {
-      expect(createKeyItems(["name"]).map((item) => item.value)).toStrictEqual([
-        "name",
+      expect(createKeyItems(["NAME"]).map((item) => item.value)).toStrictEqual([
+        "NAME",
       ]);
       expect(createKeyItems().length).toBeGreaterThan(1);
     });
@@ -202,8 +202,8 @@ describe(useSortStrip, () => {
   describe("toSortValue", () => {
     it("ticks each sort's key, or the tag with a prefix", () => {
       expect(toSortValue([NAME_ASC, COUNT_DESC, IN_SIMPLE])).toStrictEqual([
-        "name",
-        "count",
+        "NAME",
+        "COUNT",
         "by:simple",
       ]);
       expect(toSortValue([])).toStrictEqual([]);
@@ -215,25 +215,25 @@ describe(useSortStrip, () => {
 
   describe("toSorts", () => {
     it("adds a sort ticked in the list after the others, ascending", () => {
-      expect(toSorts(["name", "count"], [NAME_ASC])).toStrictEqual([
+      expect(toSorts(["NAME", "COUNT"], [NAME_ASC])).toStrictEqual([
         NAME_ASC,
         { sortDirection: "ASC", sortKey: "COUNT" },
       ]);
-      expect(toSorts(["name", "by:simple"], [NAME_ASC])).toStrictEqual([
+      expect(toSorts(["NAME", "by:simple"], [NAME_ASC])).toStrictEqual([
         NAME_ASC,
         IN_SIMPLE,
       ]);
     });
 
     it("keeps the place and direction of a sort still ticked", () => {
-      expect(toSorts(["name", "count"], [COUNT_DESC, NAME_ASC])).toStrictEqual([
+      expect(toSorts(["NAME", "COUNT"], [COUNT_DESC, NAME_ASC])).toStrictEqual([
         COUNT_DESC,
         NAME_ASC,
       ]);
     });
 
     it("takes out a sort that is cleared, and gives none when none are left", () => {
-      expect(toSorts(["name"], [NAME_ASC, COUNT_DESC])).toStrictEqual([
+      expect(toSorts(["NAME"], [NAME_ASC, COUNT_DESC])).toStrictEqual([
         NAME_ASC,
       ]);
       expect(toSorts([], [NAME_ASC])).toBeUndefined();
@@ -241,7 +241,7 @@ describe(useSortStrip, () => {
 
     it("ignores a stale value", () => {
       expect(toSorts(["narnia"], [])).toBeUndefined();
-      expect(toSorts(["narnia", "name"], [])).toStrictEqual([NAME_ASC]);
+      expect(toSorts(["narnia", "NAME"], [])).toStrictEqual([NAME_ASC]);
     });
   });
 
@@ -259,8 +259,8 @@ describe(useSortStrip, () => {
       );
 
       expect(items.map((item) => item.value)).toStrictEqual([
-        "order",
-        "name",
+        "ORDER",
+        "NAME",
         "metric:events",
         "metric:progressive-events",
       ]);
@@ -287,7 +287,7 @@ describe(useSortStrip, () => {
       };
 
       expect(
-        toSorts(["metric:progressive-events", "name"], [descending]),
+        toSorts(["metric:progressive-events", "NAME"], [descending]),
       ).toStrictEqual([descending, NAME_ASC]);
       expect(toSorts(["metric:Not A Slug"], [])).toBeUndefined();
     });
@@ -343,19 +343,19 @@ describe(useSortStrip, () => {
         createLayoutSortItems("totals", context, CATALOG).map(
           (item) => item.value,
         ),
-      ).toStrictEqual(["order", "name", "metric:progressive-events"]);
+      ).toStrictEqual(["ORDER", "NAME", "metric:progressive-events"]);
       expect(
         createLayoutSortItems("timeline", context, CATALOG).map(
           (item) => item.value,
         ),
-      ).toContain("count");
+      ).toContain("COUNT");
       expect(
         createLayoutSortItems(
           "table",
-          { ...context, columns: ["name"] },
+          { ...context, columns: ["NAME"] },
           CATALOG,
         ).map((item) => item.value),
-      ).not.toContain("start");
+      ).not.toContain("START");
     });
   });
 
@@ -366,17 +366,17 @@ describe(useSortStrip, () => {
     ];
 
     it("puts the picked sort in the chip's place, keeping its direction", () => {
-      expect(replaceSortAt(SORTS, 0, "start")).toStrictEqual([
+      expect(replaceSortAt(SORTS, 0, "START")).toStrictEqual([
         { sortDirection: "DESC", sortKey: "START" },
         { sortDirection: "ASC", sortKey: "COUNT" },
       ]);
     });
 
     it("moves a sort another chip holds, leaving no copy", () => {
-      expect(replaceSortAt(SORTS, 1, "name")).toStrictEqual([
+      expect(replaceSortAt(SORTS, 1, "NAME")).toStrictEqual([
         { sortDirection: "ASC", sortKey: "NAME" },
       ]);
-      expect(replaceSortAt(SORTS, 0, "count")).toStrictEqual([
+      expect(replaceSortAt(SORTS, 0, "COUNT")).toStrictEqual([
         { sortDirection: "DESC", sortKey: "COUNT" },
       ]);
     });

@@ -24,6 +24,12 @@ import {
   toFoldSearch,
 } from "../../querying/query-bar/components/query-strip-base/query-strip-base.utilities";
 
+import type {
+  EventSortLevelInput,
+  SortDirection,
+  SortKey,
+} from "../../../graphql/generated/operations";
+
 // 🔐 Private Constants
 
 const calendarDateSchema = z.iso.date();
@@ -106,6 +112,40 @@ const groupSortSchema = z.object({
 
 /** A sort level as the link holds it. */
 export type UrlSort = z.infer<typeof groupSortSchema>;
+
+/** The API's sort direction for each the link holds. */
+const SORT_DIRECTIONS_FROM_URL: Readonly<
+  Record<UrlSort["direction"], SortDirection>
+> = { asc: "ASC", desc: "DESC" };
+
+/** The link's sort direction for each the API holds. */
+const SORT_DIRECTIONS_TO_URL: Readonly<
+  Record<SortDirection, UrlSort["direction"]>
+> = { ASC: "asc", DESC: "desc" };
+
+/** The API's sort key for each the link holds. */
+const SORT_KEYS_FROM_URL: Readonly<Record<UrlSort["key"], SortKey>> = {
+  count: "COUNT",
+  duration: "DURATION",
+  end: "END",
+  metric: "METRIC",
+  name: "NAME",
+  order: "ORDER",
+  start: "START",
+  tag: "TAG",
+};
+
+/** The link's sort key for each the API holds. */
+const SORT_KEYS_TO_URL: Readonly<Record<SortKey, UrlSort["key"]>> = {
+  COUNT: "count",
+  DURATION: "duration",
+  END: "end",
+  METRIC: "metric",
+  NAME: "name",
+  ORDER: "order",
+  START: "start",
+  TAG: "tag",
+};
 
 const skySearchValueSchema = z.union([z.boolean(), z.number(), z.string()]);
 
@@ -215,7 +255,69 @@ export const calendarSearchSchema = z.preprocess(
   z.object({ ...layoutShape, ...queryShape, ...skyShape }),
 );
 
+// 🌎 Public Functions
+
+/**
+ * The sort levels a link's sorts name, as the API's input, in order.
+ */
+export function toSortLevels(
+  sorts: readonly UrlSort[] | undefined,
+): EventSortLevelInput[] {
+  const levels: EventSortLevelInput[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const sort of sorts ?? []) {
+    levels.push({
+      sortDirection: SORT_DIRECTIONS_FROM_URL[sort.direction],
+      sortKey: SORT_KEYS_FROM_URL[sort.key],
+      ...(sort.metric === undefined ? {} : { metric: sort.metric }),
+      ...(sort.tag === undefined ? {} : { tag: sort.tag }),
+    });
+  }
+
+  return levels;
+}
+
+/**
+ * The link's sorts for sort levels; a level without a key has none, a missing direction is ascending.
+ */
+export function toUrlSorts(
+  levels: readonly EventSortLevelInput[] | undefined,
+): undefined | UrlSort[] {
+  if (levels === undefined) {
+    return undefined;
+  }
+
+  const sorts: UrlSort[] = [];
+
+  for (const level of levels) {
+    const sort = toUrlSort(level);
+
+    if (sort !== undefined) {
+      sorts.push(sort);
+    }
+  }
+
+  return sorts;
+}
+
 // 🔏 Private Functions
+
+/**
+ * The link's sort for a level; none when the level names no key.
+ */
+function toUrlSort(level: EventSortLevelInput): undefined | UrlSort {
+  if (level.sortKey === undefined || level.sortKey === null) {
+    return undefined;
+  }
+
+  return {
+    direction: SORT_DIRECTIONS_TO_URL[level.sortDirection ?? "ASC"],
+    key: SORT_KEYS_TO_URL[level.sortKey],
+    ...(typeof level.metric === "string" ? { metric: level.metric } : {}),
+    ...(typeof level.tag === "string" ? { tag: level.tag } : {}),
+  };
+}
 
 /**
  * The search with each old `sky` key's value under its `skyfield` key, unless that already holds one.

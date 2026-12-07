@@ -1,7 +1,10 @@
 import type { EventFilterField } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 // 🏷️ Types
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type {
+  EventSortLevelInput,
+  SortKey,
+} from "../../../graphql/generated/operations";
 
 /**
  * How the selected columns scope the other strips.
@@ -46,5 +49,5 @@ export interface UseSelectStripScopeResult {
   /**
    * The sort keys for the selected columns.
    */
-  restrictSortKeys: (selected: readonly string[]) => readonly string[];
+  restrictSortKeys: (selected: readonly string[]) => readonly SortKey[];
 }

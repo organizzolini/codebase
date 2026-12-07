@@ -2,6 +2,7 @@ import type {
   EventGroupLevelInput,
   EventSortLevelInput,
   FacetValueFieldsFragment,
+  SortDirection,
 } from "../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -26,7 +27,7 @@ export interface EventQueryItem {
    * The event's own value, shown beside the name.
    */
   detail?: string | undefined;
-  direction?: "asc" | "desc" | undefined;
+  direction?: SortDirection | undefined;
   /**
    * Whether the action cannot take this row: it is drawn grayed and does nothing.
    */

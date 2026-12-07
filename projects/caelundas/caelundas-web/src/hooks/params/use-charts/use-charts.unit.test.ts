@@ -148,7 +148,7 @@ describe(useCharts, () => {
         { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
       ];
 
-      expect(findMetricSortDirection(sorts, "events")).toBe("desc");
+      expect(findMetricSortDirection(sorts, "events")).toBe("DESC");
       expect(
         findMetricSortDirection(sorts, "progressive-events"),
       ).toBeUndefined();

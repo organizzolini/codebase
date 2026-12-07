@@ -1,11 +1,13 @@
 import { DERIVED_FIELD_IDS } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { getSelectedColumnIds } from "../../../components/querying/query-bar/components/select-strip/select-strip-scope.utilities";
 import { SORT_OPTIONS } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
-import { toUrlKey } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 
 import type { EventFilterField } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type {
+  EventSortLevelInput,
+  SortKey,
+} from "../../../graphql/generated/operations";
 import type { UseSelectStripScopeResult } from "./use-select-strip-scope.types";
 
 // 🧩 Hook
@@ -91,17 +93,17 @@ function isDerivedFieldSelected(
  */
 function isSortOfColumn(
   sort: EventSortLevelInput,
-  keys: readonly string[],
+  keys: readonly SortKey[],
   roots: readonly EventGroupField[],
 ): boolean {
-  const key = toUrlKey(sort);
+  const key = sort.sortKey;
 
-  if (key === "metric") {
+  if (key === "METRIC") {
     return true;
   }
 
-  if (key !== "tag") {
-    return key !== undefined && keys.includes(key);
+  if (key !== "TAG") {
+    return key !== undefined && key !== null && keys.includes(key);
   }
 
   return roots.some(
@@ -181,16 +183,16 @@ function restrictGroupFields(
 /**
  * The sort keys for the selected columns: Tags and Event count, then each of Name, Start, End and Duration with its column.
  */
-function restrictSortKeys(selected: readonly string[]): readonly string[] {
-  const offered: Readonly<Record<string, boolean>> = {
-    count: true,
-    duration: selected.includes("duration"),
-    end: selected.includes("end"),
-    name: selected.includes("name"),
-    order: true,
-    start: selected.includes("start"),
+function restrictSortKeys(selected: readonly string[]): readonly SortKey[] {
+  const offered: Readonly<Partial<Record<SortKey, boolean>>> = {
+    COUNT: true,
+    DURATION: selected.includes("duration"),
+    END: selected.includes("end"),
+    NAME: selected.includes("name"),
+    ORDER: true,
+    START: selected.includes("start"),
   };
-  const keys: string[] = [];
+  const keys: SortKey[] = [];
 
   for (const option of SORT_OPTIONS) {
     if (offered[option.key] === true) {
