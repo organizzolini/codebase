@@ -64,7 +64,6 @@ export function TimelineBarContent(
       <EventChip
         className="sticky start-1.5 end-1.5 min-w-0 max-w-full font-medium"
         event={record}
-        plain
       />
     );
   }

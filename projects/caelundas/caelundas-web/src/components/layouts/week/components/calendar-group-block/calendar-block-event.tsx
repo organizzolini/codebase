@@ -2,6 +2,7 @@ import { useCalendarFormat } from "../../../../../hooks/calendar/use-calendar-fo
 import { useEventOutline } from "../../../../../hooks/events/use-event-outline/use-event-outline";
 import { useNameTint } from "../../../../../hooks/params/use-name-tint/use-name-tint";
 import { EventChip } from "../../../../controls/chip/components/event-chip/event-chip";
+import { EventHoverOverlay } from "../../../../events/event-hover-overlay/event-hover-overlay";
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
 import { NAME_TINT_PERCENT } from "../../../table/components/table-name-cell/table-name-cell.constants";
 
@@ -63,6 +64,7 @@ export function CalendarBlockEvent(
             <EventChip event={event} />
           </span>
         </div>
+        <EventHoverOverlay event={event} />
       </div>
     </EventQueryMenu>
   );
