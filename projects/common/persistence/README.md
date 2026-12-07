@@ -269,8 +269,8 @@ generated column or view:
 
 ### Integration tests
 
-`@codebase/persistence/testing` starts a throwaway `postgres:18-alpine`, falling
-back to Google's mirror of Docker Hub, laid out the way the local container
+`@codebase/persistence/testing` starts a throwaway `pgvector/pgvector:0.8.7-pg18`,
+falling back to Google's mirror of Docker Hub, laid out the way the local container
 is: a `<project>_username` role owning a `<project>_testing` database with a
 `<project>` schema in it. It then builds the schema by running the project's
 real migrations, so every integration suite exercises them too.

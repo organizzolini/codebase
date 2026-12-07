@@ -75,6 +75,7 @@ PGPORT
 pgrst
 PGSERVICE
 PGUSER
+pgvector
 photostructure
 pkey
 plainto
