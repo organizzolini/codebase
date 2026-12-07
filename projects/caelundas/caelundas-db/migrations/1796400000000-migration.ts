@@ -1,7 +1,7 @@
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
- * Names each natural key `<table>_natural_key`, so a merge finds it: renames the unique indexes of groups, dimensions, measures, metrics and filters, and adds one over the id of tags and metric expressions, whose rows no column identifies. The filters index stays `NULLS NOT DISTINCT`, which TypeORM cannot declare, so two NULLs match. No data changes.
+ * Names each natural key `<table>_natural_key`, so a merge finds it: renames the unique indexes of five tables and adds one over the id of tags and metric expressions. The filters index stays `NULLS NOT DISTINCT`, which TypeORM cannot declare. No data changes.
  */
 export class Migration1796400000000 implements MigrationInterface {
   name = "Migration1796400000000";

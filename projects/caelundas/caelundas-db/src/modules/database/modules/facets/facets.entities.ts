@@ -83,7 +83,7 @@ export class Group extends CatalogEntity {}
 /**
  * One node of the `tags` graph: a label an event can carry, under any number of parents.
  *
- * `tag_edges` holds parent to child and `tag_trees` every ancestor; a tag with no parent is a root. The `is_*` flags only shape menus. A name and slug are unique among siblings, not overall, so no column identifies a tag: its natural key is its id.
+ * `tag_edges` holds parent to child and `tag_trees` every ancestor. No column identifies a tag, so its natural key is its id.
  */
 @Entity()
 @Graph({ directed: true, edge: "TagEdge", nodes: () => Tag })

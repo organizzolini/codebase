@@ -79,12 +79,7 @@ export async function foreignKeysOf(
   return { keys, outside: [...outside] };
 }
 
-/**
- * Gives each table the foreign keys it translates through a parent's id map,
- * creates the maps as temporary tables in the target, and fills those of the
- * parents the merge only reads: every parent row a selected table references,
- * found by its natural key.
- */
+/** Links each table to its parents' id maps, created as temporary tables and filled for read-only parents. */
 export async function linkTables(
   { source, target }: PostgresMergeQueries,
   { keys, parents, tables }: PostgresMergeLinkInput,
@@ -156,10 +151,7 @@ export async function mergeRows({
   };
 }
 
-/**
- * `references` less each pair of tables whose every key is deferred: a table
- * need not wait for a parent it only refers to in a second pass.
- */
+/** `references` less pairs whose every key is deferred. */
 export function withoutDeferred(
   references: readonly { child: string; parent: string }[],
   tables: readonly PostgresMergeTable[],
@@ -381,9 +373,8 @@ async function upsertPage(
 }
 
 /**
- * The foreign keys that can be translated: one column, to a one-column primary
- * key of a known table.
- * @throws PostgresMergeError for a composite key to a parent that has an id map.
+ * The translatable foreign keys: one column to a known one-column primary key.
+ * @throws PostgresMergeError for a composite key.
  */
 function usableKeys({
   keys,
@@ -415,8 +406,7 @@ function usableKeys({
 }
 
 /**
- * Refuses a page that cannot be written: a reference whose parent the target
- * lacks, or a new row whose primary key another row of the target holds.
+ * Refuses a page with a missing parent or a primary-key collision.
  * @throws PostgresMergeError.
  */
 async function verifyPage({

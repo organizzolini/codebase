@@ -7,10 +7,7 @@ import { z } from "zod";
 /** Rows read from the source and upserted per page. */
 export const POSTGRES_MERGE_BATCH_ROWS = 2000;
 
-/**
- * A table's fillable columns, quoted as SQL needs them, which form its primary key, and which the rows
- * are matched on: the `<table>_natural_key` unique index, else the primary key.
- */
+/** A table's columns, with primary-key and match-key flags. */
 export const POSTGRES_MERGE_COLUMNS_SQL = `SELECT quote_ident(a.attname) AS name, NOT a.attnotnull AS nullable, (p.indrelid IS NOT NULL) AS primary_key, (m.indrelid IS NOT NULL) AS match_key
 FROM pg_attribute a
 LEFT JOIN pg_index p ON p.indrelid = a.attrelid AND p.indisprimary AND a.attnum = ANY (p.indkey)
@@ -26,10 +23,7 @@ LEFT JOIN LATERAL (
 WHERE a.attrelid = $1::regclass AND a.attnum > 0 AND NOT a.attisdropped AND a.attgenerated = ''
 ORDER BY a.attnum`;
 
-/**
- * The table's `<table>_natural_key` index, if any: whether it can be a conflict
- * target, and whether it lets NULLs differ though a key column is nullable.
- */
+/** The table's natural-key index, if usable and NULLS NOT DISTINCT. */
 export const POSTGRES_MERGE_NATURAL_KEY_SQL = `SELECT ic.relname AS index_name,
   (i.indpred IS NOT NULL OR i.indexprs IS NOT NULL OR NOT i.indisvalid OR NOT i.indisunique) AS unusable,
   (NOT i.indnullsnotdistinct AND EXISTS (
@@ -60,7 +54,7 @@ JOIN pg_namespace pn ON pn.oid = pc.relnamespace
 WHERE k.contype = 'f' AND k.conrelid <> k.confrelid
   AND k.conrelid = ANY ($1::regclass[]) AND k.confrelid = ANY ($1::regclass[])`;
 
-/** Foreign keys of the selected tables (`$1`), a composite one by its first column. */
+/** Foreign keys of the selected tables (`$1`). */
 export const POSTGRES_MERGE_FOREIGN_KEYS_SQL = `SELECT cn.nspname || '.' || cc.relname AS child, k.conname AS name, cardinality(k.conkey) AS width, quote_ident(ca.attname) AS child_column, NOT ca.attnotnull AS nullable, pn.nspname || '.' || pc.relname AS parent, quote_ident(pa.attname) AS parent_column
 FROM pg_constraint k
 JOIN pg_class cc ON cc.oid = k.conrelid
@@ -149,18 +143,18 @@ export class PostgresMergeError extends Error {
 export const mergeFailedMessage = (detail: string): string =>
   `Merge failed, and nothing was changed: ${detail}`;
 
-/** Message: tables with neither a natural key nor a primary key, which cannot say which rows exist. */
+/** Message: tables with no natural or primary key. */
 export const missingMatchKeyMessage = (tables: readonly string[]): string =>
   `Cannot merge ${tables.join(", ")}: ${tables.length === 1 ? "it has" : "they have"} no natural key and no primary key to match rows by.`;
 
-/** Message: a natural-key index that cannot be an upsert's conflict target. */
+/** Message: an unusable natural-key index. */
 export const unusableNaturalKeyMessage = (
   table: string,
   index: string,
 ): string =>
   `Cannot merge ${table}: its natural key ${index} is partial, an expression, invalid, or not unique, so it cannot match rows. Recreate it as a plain unique index.`;
 
-/** Message: a natural key over nullable columns whose index treats NULLs as different. */
+/** Message: a nullable natural key treating NULLs as distinct. */
 export const nullsDistinctNaturalKeyMessage = (
   table: string,
   index: string,
@@ -189,14 +183,14 @@ export const unresolvedReferenceMessage = ({
 }): string =>
   `Cannot merge ${table}: its foreign key ${column} references ${parent} rows (source ids ${values.join(", ")}) that the target lacks. Merge ${parent} too, or merge it first.`;
 
-/** Message: a new row whose primary key a different target row already holds. */
+/** Message: a new row colliding on a primary key. */
 export const keyCollisionMessage = (
   table: string,
   values: readonly string[],
 ): string =>
   `Cannot merge ${table}: new rows have primary keys (${values.join(", ")}) that different rows of the target already use. Rows are matched on the natural key, so give the target's rows other ids first.`;
 
-/** Message: a composite foreign key to a parent whose ids differ between databases. */
+/** Message: a composite foreign key to a translated parent. */
 export const compositeKeyMessage = ({
   child,
   name,

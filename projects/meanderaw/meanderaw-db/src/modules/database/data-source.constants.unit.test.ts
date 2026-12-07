@@ -7,7 +7,7 @@ import { DATABASE_ENTITIES } from "./data-source.constants";
 import { Characteristic } from "./modules/characteristic/characteristic.entities";
 import { Meander } from "./modules/meander/meander.entities";
 
-/** The two entities with a surrogate id; every other one has a natural primary key. */
+/** The two entities with a surrogate id. */
 const SURROGATE_ID_ENTITIES = new Set<unknown>([Characteristic, Meander]);
 
 describe("dATABASE_ENTITIES", () => {

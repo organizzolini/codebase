@@ -43,7 +43,7 @@ export class Metric extends CatalogEntity {
 /**
  * One node of a metric's expression tree, in `metric_expressions`: a measure, another metric, or an operator over its children.
  *
- * A seeded closure-table tree, like `tags`. It has no owner: a metric's `expression_id` names its root, and `position` orders operands. The seed fixes each id and no column identifies a node, so its natural key is its id.
+ * A seeded closure-table tree, like `tags`: a metric's `expression_id` names its root, and `position` orders operands. No column identifies a node, so its natural key is its id.
  */
 @Check(
   "metric_expressions_kind",

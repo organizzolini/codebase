@@ -10,12 +10,7 @@ import type {
 // already quoted, and calls nothing of this workspace: the call-depth gate
 // leaves no room under `PostgresqlMergeService.merge` for a helper of a helper.
 
-/**
- * The SQL that finds a page's rows whose primary key a different target row
- * already holds, and that has no match by natural key: the same id, another
- * natural key, so it would be inserted. `rows` is the page as
- * `translatedRowsSql` reads it. Undefined when the key is the primary key.
- */
+/** SQL finding page rows that would be inserted onto another target row's primary key. */
 export function collisionSql(
   { columns, name }: PostgresMergeTable,
   rows: string,
@@ -70,11 +65,7 @@ export function deferredColumns(links: readonly PostgresMergeLink[]): string[] {
   return columns;
 }
 
-/**
- * Records each row of a page in the table's id map, by the target row its key
- * finds. `rows` is the page as `translatedRowsSql` reads it. Undefined when
- * nothing points at the table.
- */
+/** SQL recording a page's rows in the table's id map, by natural key. */
 export function fillMapSql(
   { columns, map, name }: PostgresMergeTable,
   rows: string,
@@ -97,11 +88,7 @@ export function quoteIdentifier(identifier: string): string {
   return `"${identifier.replaceAll('"', '""')}"`;
 }
 
-/**
- * The SQL that writes one deferred reference of a page of source rows
- * (`$1`, JSON text) once every table has its ids in the maps. It returns, per row
- * it changed, whether the first pass had already written that row.
- */
+/** SQL writing one deferred reference of a page, returning whether each row was touched earlier. */
 export function refreshSql(
   { columns, map: own = "", name }: PostgresMergeTable,
   { column, map }: PostgresMergeLink,
@@ -112,11 +99,7 @@ export function refreshSql(
   return `WITH todo AS (SELECT t.${id} AS id, mp.target_id AS parent, (t.xmin = pg_current_xact_id()::xid) AS touched FROM jsonb_populate_recordset(NULL::${name}, $1::jsonb) AS s JOIN ${own} AS ms ON ms.source_id = s.${id} JOIN ${name} AS t ON t.${id} = ms.target_id LEFT JOIN ${map} AS mp ON mp.source_id = s.${column} WHERE t.${column} IS DISTINCT FROM mp.target_id), changed AS (UPDATE ${name} AS target SET ${column} = todo.parent FROM todo WHERE target.${id} = todo.id RETURNING todo.touched) SELECT touched FROM changed`;
 }
 
-/**
- * A page's rows (`$1`, JSON text) as the target will hold them: each
- * translated column carries the target's id of the parent row, and the rest
- * are as the source has them.
- */
+/** SQL reading a page's rows with translated columns holding the target's parent ids. */
 export function translatedRowsSql({
   columns,
   links,
@@ -150,12 +133,7 @@ export function unresolvedSql(
   return `SELECT DISTINCT p.${column}::text AS value FROM jsonb_populate_recordset(NULL::${table}, $1::jsonb) AS p LEFT JOIN ${map} AS m ON m.source_id = p.${column} WHERE p.${column} IS NOT NULL AND m.source_id IS NULL LIMIT 5`;
 }
 
-/**
- * Inserts a page of rows (`$1`, JSON text), or updates the row with the same
- * key when a value differs. A matched row keeps its primary key, and a key
- * that points at a merged parent holds the parent's id in the target. `rows`
- * is the page as `translatedRowsSql` reads it.
- */
+/** SQL upserting a page by natural key; a matched row keeps its primary key. */
 export function upsertBatchSql(
   { columns: { all, key, primary }, links, name }: PostgresMergeTable,
   rows: string,

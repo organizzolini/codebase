@@ -54,7 +54,7 @@ export interface PostgresMergeForeignKey {
   readonly width: number;
 }
 
-/** A child column whose source values are translated to the target's ids of its parent. */
+/** A child column translated to the target's parent ids. */
 export interface PostgresMergeLink {
   readonly column: string;
 
@@ -68,7 +68,7 @@ export interface PostgresMergeLink {
   readonly parent: string;
 }
 
-/** The foreign keys that translate, which of them close a cycle, and the id maps. */
+/** The translated foreign keys, cycle members, and id maps. */
 export interface PostgresMergeLinkContext {
   /** Keys between selected tables that a path of keys leads back to. */
   readonly cyclic: ReadonlySet<PostgresMergeForeignKey>;
@@ -105,7 +105,7 @@ export interface PostgresMergeOptions {
   readonly target: PostgresUriConnection;
 }
 
-/** One page of source rows as JSON text, and what it is checked against. */
+/** A page of source rows as JSON text. */
 export interface PostgresMergePage {
   /** The rows, as a JSON array. */
   readonly page: string;
@@ -125,7 +125,7 @@ export interface PostgresMergePages {
   readonly query: PostgresQuery;
 }
 
-/** A parent that is only read, with the child and link that reference it. */
+/** A read-only parent, with its referencing child and link. */
 export interface PostgresMergeParent {
   readonly child: PostgresMergeTable;
   readonly link: PostgresMergeLink;
@@ -166,9 +166,9 @@ export interface PostgresMergeSessions {
   readonly target: PostgresMergeSession;
 }
 
-/** The statements one table is merged with, built once from its columns and links. */
+/** The statements one table is merged with. */
 export interface PostgresMergeStatements {
-  /** Finds new rows whose primary key a different target row holds; none when key and primary key are one. */
+  /** Finds new rows colliding on a target primary key. */
   readonly collision: string | undefined;
 
   /** Opens the source cursor over the table. */
@@ -193,7 +193,7 @@ export interface PostgresMergeStatements {
   readonly upsert: string;
 }
 
-/** A table's name as reported, as quoted, its columns, and the keys it translates. */
+/** A table's names, columns, and translated keys. */
 export interface PostgresMergeTable {
   readonly columns: PostgresMergeColumns;
 
@@ -207,7 +207,7 @@ export interface PostgresMergeTable {
   readonly table: string;
 }
 
-/** One table's rows to merge, and the two ends to run them on. */
+/** One table's rows to merge, and both sessions. */
 export interface PostgresMergeTableWork {
   /** Rows fetched and upserted at a time. */
   readonly batchRows: number;
