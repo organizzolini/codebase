@@ -1,3 +1,9 @@
+## 0.0.22 (2026-12-07)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 open an event's hover card from its whole box ([#2894](https://github.com/organizzolini/codebase/pull/2894), [#2893](https://github.com/organizzolini/codebase/issues/2893))
+
 ## 0.0.21 (2026-12-07)
 
 ### 🩹 Fixes

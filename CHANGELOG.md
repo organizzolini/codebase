@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.30.2](https://github.com/organizzolini/codebase/compare/v6.30.1...v6.30.2) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 open an event's hover card from its whole box ([#2894](https://github.com/organizzolini/codebase/issues/2894)) ([8595e11](https://github.com/organizzolini/codebase/commit/8595e11bb27f0fc98f859709b6937d1c0fd60b77)), closes [#2893](https://github.com/organizzolini/codebase/issues/2893)
+
 ## [6.30.1](https://github.com/organizzolini/codebase/compare/v6.30.0...v6.30.1) (2026-12-07)
 
 ### 🐛 Bug Fixes
