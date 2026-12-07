@@ -61,41 +61,78 @@ export type {
   ResolveEntriesArguments,
   UnresolvedEntryPointAddress,
 } from "./modules/entries/entries.types";
-export { GraphAssemblyService } from "./modules/graph/graph-assembly.service";
-export type {
-  AssembledGraph,
-  AssembleGraphArguments,
-} from "./modules/graph/graph-assembly.types";
+export { GraphDepthService } from "./modules/graph/graph-depth.service";
+export { INITIAL_LOW_LINK } from "./modules/graph/graph.constants";
 export { GraphModule } from "./modules/graph/graph.module";
 export { GraphService } from "./modules/graph/graph.service";
 export type {
-  BreadthMeasurement,
-  CallableBreadth,
-  CallableDirectCalls,
-  CallableReference,
-  CallGraph,
+  AssembleCallableGraphArguments,
   ComponentDepth,
   CondensedGraph,
   DepthMeasurement,
-  MeasureBreadthArguments,
+  DirectedGraph,
   MeasureDepthArguments,
+  MeasureReactArguments,
+  MeasureReactCollectionArguments,
+  ReactRootGroup,
 } from "./modules/graph/graph.types";
-export { MAXIMUM_CALL_ADDRESS_STACKS } from "./modules/graph/modules/measurement/address-depth.constants";
-export { AddressDepthService } from "./modules/graph/modules/measurement/address-depth.service";
+export { CallableBreadthService } from "./modules/graph/modules/callables/callable-breadth.service";
+export { CallableDepthService } from "./modules/graph/modules/callables/callable-depth.service";
+export { MAXIMUM_CALL_ADDRESS_STACKS } from "./modules/graph/modules/callables/callable-graph.constants";
+export { CallableGraphService } from "./modules/graph/modules/callables/callable-graph.service";
 export type {
+  AssembleCallableEdgesArguments,
+  AssembledCallableGraph,
+  BreadthMeasurement,
   BuildCallAddressStacksArguments,
+  CallableBreadth,
+  CallableDirectCalls,
+  CallableReference,
   CallAddressStack,
   CallAddressTreeResult,
-} from "./modules/graph/modules/measurement/address-depth.types";
-export { BreadthService } from "./modules/graph/modules/measurement/breadth.service";
-export { GraphDepthService } from "./modules/graph/modules/measurement/graph-depth.service";
-export { INITIAL_LOW_LINK } from "./modules/graph/modules/traversal/components.constants";
-export { ComponentsService } from "./modules/graph/modules/traversal/components.service";
+  CallGraph,
+  MeasureBreadthArguments,
+} from "./modules/graph/modules/callables/callable-graph.types";
+export { CallablePathsService } from "./modules/graph/modules/callables/callable-paths.service";
+export { ComponentChildrenService } from "./modules/graph/modules/components/component-children.service";
+export {
+  COMPONENT_METRIC_LIMITS,
+  EMPTY_COMPONENT_NODES,
+} from "./modules/graph/modules/components/component-graph.constants";
+export { ComponentGraphService } from "./modules/graph/modules/components/component-graph.service";
+export type {
+  CollectComponentTemplateArguments,
+  ComponentChildrenPathSegment,
+  ComponentChildrenSearchStack,
+  ComponentExpansionState,
+  ComponentGraphContext,
+  ComponentMetricValue,
+  ComponentNodeSummary,
+  ComponentWalkFrame,
+  MeasureComponentRootArguments,
+} from "./modules/graph/modules/components/component-graph.types";
+export { ComponentMeasurementService } from "./modules/graph/modules/components/component-measurement.service";
+export { ComponentTemplatesService } from "./modules/graph/modules/components/component-templates.service";
+export { ComponentTreeService } from "./modules/graph/modules/components/component-tree.service";
+export {
+  DOM_METRIC_LIMITS,
+  EMPTY_DOM_NODES,
+} from "./modules/graph/modules/dom/dom-graph.constants";
+export { DomGraphService } from "./modules/graph/modules/dom/dom-graph.service";
+export type {
+  DomExpansionState,
+  DomGraphContext,
+  DomMetricValue,
+  DomNodeSummary,
+  MeasureDomRootArguments,
+} from "./modules/graph/modules/dom/dom-graph.types";
+export { DomMeasurementService } from "./modules/graph/modules/dom/dom-measurement.service";
+export { DomTreeService } from "./modules/graph/modules/dom/dom-tree.service";
+export { StronglyConnectedComponentsService } from "./modules/graph/strongly-connected-components.service";
 export type {
   TarjanState,
   TraversalFrame,
-} from "./modules/graph/modules/traversal/components.types";
-export { PathsService } from "./modules/graph/modules/traversal/paths.service";
+} from "./modules/graph/strongly-connected-components.types";
 export { CompilerHostService } from "./modules/program/compiler-host.service";
 export { ProgramConfigurationError } from "./modules/program/program.constants";
 export { ProgramModule } from "./modules/program/program.module";
@@ -105,16 +142,6 @@ export type {
   ProgramSet,
   ProjectProgram,
 } from "./modules/program/program.types";
-export { RenderMeasurementModule } from "./modules/render-measurement/render-measurement.module";
-export { RenderMeasurementService } from "./modules/render-measurement/render-measurement.service";
-export type {
-  MeasureRenderArguments,
-  MeasureRenderCollectionArguments,
-  ReactRootGroup,
-} from "./modules/render-measurement/render-measurement.types";
-export { RenderSitesModule } from "./modules/render-sites/render-sites.module";
-export { RenderSitesService } from "./modules/render-sites/render-sites.service";
-export type { CollectTemplateArguments } from "./modules/render-sites/render-sites.types";
 export { SIGNATURE_FORMAT_FLAGS } from "./modules/signatures/signatures.constants";
 export { SignaturesModule } from "./modules/signatures/signatures.module";
 export { SignaturesService } from "./modules/signatures/signatures.service";

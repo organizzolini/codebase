@@ -1,10 +1,7 @@
 import path from "node:path";
 
 import { ProjectTsconfigPathRequiredError } from "@callidescope/configuration";
-import {
-  GraphAssemblyService,
-  ProgramConfigurationError,
-} from "@callidescope/trace";
+import { ProgramConfigurationError } from "@callidescope/trace";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -349,7 +346,6 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
     const built = await buildTestingModule(CallidescopeService, {
       imports: [...ANALYSIS_MODULES],
-      providers: [GraphAssemblyService],
     });
 
     service = built.instance;

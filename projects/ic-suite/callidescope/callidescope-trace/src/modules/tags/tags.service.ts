@@ -5,9 +5,13 @@ import ts from "typescript";
 
 import { REACT_WRAPPER_NAMES } from "./tags.constants";
 
-import type { ClassifyTagArguments, TagClassification } from "./tags.types";
+import type {
+  ClassifyTagArguments,
+  ReactComponentDeclaration,
+  TagClassification,
+} from "./tags.types";
 
-/** Resolves JSX tags to render kinds and traced declarations. */
+/** Resolves JSX tags to React node kinds and traced declarations. */
 @Injectable()
 export class TagsService {
   // 🏗 Dependency Injection
@@ -127,7 +131,7 @@ export class TagsService {
     checker: ts.TypeChecker;
     expression: ts.Expression;
     seen: ReadonlySet<ts.Symbol>;
-  }): ts.Declaration | undefined {
+  }): ReactComponentDeclaration | undefined {
     if (
       ts.isArrowFunction(args.expression) ||
       ts.isFunctionExpression(args.expression)
@@ -174,7 +178,7 @@ export class TagsService {
     checker: ts.TypeChecker;
     seen?: ReadonlySet<ts.Symbol>;
     symbol: ts.Symbol | undefined;
-  }): ts.Declaration | undefined {
+  }): ReactComponentDeclaration | undefined {
     const symbol = this.resolveSymbol({
       checker: args.checker,
       symbol: args.symbol,
@@ -214,7 +218,7 @@ export class TagsService {
     call: ts.CallExpression;
     checker: ts.TypeChecker;
     seen: ReadonlySet<ts.Symbol>;
-  }): ts.Declaration | undefined {
+  }): ReactComponentDeclaration | undefined {
     const loader = args.call.arguments[0];
 
     if (loader === undefined) {
@@ -258,9 +262,9 @@ export class TagsService {
   /** Follows a component variable through memo, forwardRef, or lazy. */
   private unwrapComponent(args: {
     checker: ts.TypeChecker;
-    declaration: ts.Declaration;
+    declaration: ReactComponentDeclaration;
     seen: ReadonlySet<ts.Symbol>;
-  }): ts.Declaration | undefined {
+  }): ReactComponentDeclaration | undefined {
     if (!ts.isVariableDeclaration(args.declaration)) {
       return args.declaration;
     }

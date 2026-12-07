@@ -24,28 +24,28 @@ npm install --save-dev @callidescope/trace
 - **`signatures`** — reads callable signatures
 - **`documentation`** — reads a callable's documentation comment
 - **`edges`** — resolves call sites to callee declarations
-- **`graph`** — assembles the above into `CallGraph`/`CondensedGraph` and measures depth and breadth over it
-- **`render-sites`** and **`render-measurement`** — collect static JSX templates and measure addressed component trees
+- **`tags`** — classifies JSX tags into components, vendored components, DOM elements, and fragments
+- **`graph`** — shares directed-graph cycle condensation and depth algorithms across its `callables`, `components`, and `dom` submodules
 
 ## React tree measurements
 
-Callidescope measures static JSX output below explicitly configured
+Callidescope measures static JSX component trees below explicitly configured
 `entryPoints.addresses`. Decorator, export, and orphan rules still root call
-stacks but do not add render roots; an inferred root also starts a render
-measurement when explicitly addressed. React measurements run only when at
-least one React limit is configured.
+stacks but do not add component-tree roots; an inferred root also starts a
+component-tree measurement when explicitly addressed. React measurements run
+only when at least one React limit is configured.
 
 The four limits measure component and DOM nodes separately. Each depth is the
 deepest path of that node kind; each breadth is the largest number of that kind
-rendered as siblings at one level. The other node kind and fragments do not add
-to these counts.
+present among siblings at one level. The other node kind and fragments do not
+add to these counts.
 
 | Limit | Measures |
 | --- | --- |
-| `maximumComponentDepth` | Component layers on the deepest rendered path, including the addressed root |
-| `maximumComponentBreadth` | Rendered component siblings at one level |
-| `maximumDomDepth` | DOM element layers on the deepest rendered path |
-| `maximumDomBreadth` | Rendered DOM element siblings at one level |
+| `maximumComponentDepth` | Component layers on the deepest component path, including the addressed root |
+| `maximumComponentBreadth` | Component occurrences among siblings at one level |
+| `maximumDomDepth` | DOM element layers on the deepest DOM path |
+| `maximumDomBreadth` | DOM element occurrences among siblings at one level |
 
 A threshold finding is emitted only when its configured limit is exceeded.
 Mutually exclusive JSX alternatives are examined separately; their breadths
@@ -53,6 +53,8 @@ are not added together. Vendored components are opaque leaves: they count as
 components, but their implementations are not expanded. Their unresolved DOM
 paths are reported even below the configured limit and do not fail a gate on
 their own. A metric path through one is a lower bound, printed as `≥ n`.
+Each result carries its owning Nx project and root callable, so scoped gates
+select findings by explicit project ownership rather than source-path prefixes.
 
 ## Test
 

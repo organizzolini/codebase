@@ -6,7 +6,7 @@ import {
 } from "@callidescope/configuration";
 import { AddressReportService } from "@callidescope/output";
 import {
-  AddressDepthService,
+  CallableDepthService,
   ProgramConfigurationError,
 } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
@@ -86,13 +86,13 @@ function buildLocated(): LocateOutcome {
 /** What the command is built from in every test that builds it. */
 const COMMAND_MODULE: TestingModuleOptions = {
   imports: [ConfigurationModule],
-  mocks: [AddressLookupService, AddressReportService, AddressDepthService],
+  mocks: [AddressLookupService, AddressReportService, CallableDepthService],
 };
 
 describe(DepthCommand, () => {
   let addressLookupService: ReturnType<typeof createMock<AddressLookupService>>;
   let addressReportService: ReturnType<typeof createMock<AddressReportService>>;
-  let addressDepthService: ReturnType<typeof createMock<AddressDepthService>>;
+  let addressDepthService: ReturnType<typeof createMock<CallableDepthService>>;
   let command: DepthCommand;
   let output: CapturedOutput;
   let exitCode: ReturnType<typeof captureExitCode>;
@@ -110,7 +110,7 @@ describe(DepthCommand, () => {
   beforeEach(() => {
     addressLookupService = createMock<AddressLookupService>();
     addressReportService = createMock<AddressReportService>();
-    addressDepthService = createMock<AddressDepthService>();
+    addressDepthService = createMock<CallableDepthService>();
     logger = createMock<LoggerService>();
     // Not a terminal by default, so a test that does not opt into prompting
     // exercises the refusal a scripted run gets.

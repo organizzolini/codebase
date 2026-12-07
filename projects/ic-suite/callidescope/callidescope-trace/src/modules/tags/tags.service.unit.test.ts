@@ -235,6 +235,21 @@ describe(TagsService, () => {
     expect(result.targetDeclaration?.getText()).toContain(text);
   });
 
+  it("requires a declaration for a classified component", () => {
+    const result = service.classifyTag({
+      checker: fixture.checker,
+      element: findTag(fixture.program, preserveRoot(), "Card"),
+    });
+
+    if (result.kind !== "component") {
+      throw new Error("Expected Card to be classified as a component");
+    }
+
+    const declaration: ts.Declaration = result.targetDeclaration;
+
+    expect(declaration.getText()).toContain("function Card()");
+  });
+
   it("classifies a lowercase imported alias as a component", () => {
     const result = service.classifyTag({
       checker: fixture.checker,

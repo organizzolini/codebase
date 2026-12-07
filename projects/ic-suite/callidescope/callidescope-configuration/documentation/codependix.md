@@ -11,9 +11,9 @@ graph LR
   callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
-  callidescope_trace["callidescope-trace"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
+  callidescope_trace["callidescope-trace"]
   configuration["configuration"]
   testing["testing"]
   callidescope_cli --> callidescope_configuration
@@ -21,9 +21,9 @@ graph LR
   callidescope_configuration --> configuration
   callidescope_configuration --> testing
   callidescope_examples --> callidescope_configuration
-  callidescope_trace --> callidescope_configuration
   callidescope_nx --> callidescope_configuration
   callidescope_output --> callidescope_configuration
+  callidescope_trace --> callidescope_configuration
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class callidescope_configuration subject
 ```

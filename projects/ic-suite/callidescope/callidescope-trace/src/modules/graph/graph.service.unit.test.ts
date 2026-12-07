@@ -1,25 +1,90 @@
-import { describe, expect, it } from "vitest";
+import { createMock } from "@golevelup/ts-vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ANALYSIS_MODULES } from "../../../testing/modules";
+import {
+  buildFixtureProgram,
+  buildFixtureServices,
+  collectFixtureCallables,
+  FIXTURE_ROOT,
+} from "../../../testing/programs";
+import { EdgesModule } from "../edges/edges.module";
 
+import { GraphDepthService } from "./graph-depth.service";
 import { GraphService } from "./graph.service";
+import { CallableBreadthService } from "./modules/callables/callable-breadth.service";
+import { CallableGraphService } from "./modules/callables/callable-graph.service";
+import { ComponentChildrenService } from "./modules/components/component-children.service";
+import { ComponentGraphService } from "./modules/components/component-graph.service";
+import { ComponentMeasurementService } from "./modules/components/component-measurement.service";
+import { ComponentTemplatesService } from "./modules/components/component-templates.service";
+import { ComponentTreeService } from "./modules/components/component-tree.service";
+import { DomGraphService } from "./modules/dom/dom-graph.service";
+import { DomMeasurementService } from "./modules/dom/dom-measurement.service";
+import { DomTreeService } from "./modules/dom/dom-tree.service";
+import { StronglyConnectedComponentsService } from "./strongly-connected-components.service";
 
-import type { CallEdge } from "@callidescope/core";
+import type {
+  CallableCollection,
+  DiscoveredCallable,
+} from "../callables/callables.types";
+import type { AssembledCallableGraph } from "./modules/callables/callable-graph.types";
+import type { ReactNode, ReactTemplate } from "@callidescope/core";
 
-/** Builds an edge between two identifiers. */
-function edge(from: string, to: string): CallEdge {
-  return {
-    calleeId: to,
-    callerId: from,
-    callSite: { column: 1, filePath: "example.ts", line: 1 },
-    candidateCount: 1,
-    resolution: "direct",
-  };
+/** Assembles the callable graph for a set of in-memory files. */
+function assemble(files: Record<string, string>): AssembledCallableGraph {
+  const projectProgram = buildFixtureProgram(files);
+  const fixture = buildFixtureServices({ projectProgram });
+  const collection = collectFixtureCallables({
+    projectProgram,
+    services: fixture,
+  });
+  const stronglyConnectedComponentsService =
+    new StronglyConnectedComponentsService();
+  const depthService = new GraphDepthService();
+  const childrenService = new ComponentChildrenService();
+  const subject = new GraphService(
+    new CallableGraphService(
+      new CallableBreadthService(),
+      depthService,
+      stronglyConnectedComponentsService,
+    ),
+    new ComponentGraphService(depthService, stronglyConnectedComponentsService),
+    new ComponentMeasurementService(
+      new ComponentGraphService(
+        depthService,
+        stronglyConnectedComponentsService,
+      ),
+      new ComponentTreeService(childrenService),
+    ),
+    createMock<ComponentTemplatesService>(),
+    new DomGraphService(stronglyConnectedComponentsService),
+    new DomMeasurementService(
+      new DomGraphService(stronglyConnectedComponentsService),
+      new DomTreeService(childrenService),
+    ),
+    fixture.edges,
+  );
+
+  return subject.assembleCallables({
+    callablesById: collection.byId,
+    excludeCallees: [],
+    includeConstructorEdges: true,
+    workspaceRoot: FIXTURE_ROOT,
+  });
 }
 
 describe(GraphService, () => {
+  let service: GraphService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(GraphService, {
+      imports: [...ANALYSIS_MODULES],
+    }));
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(GraphService, {
       imports: [...ANALYSIS_MODULES],
@@ -28,66 +93,164 @@ describe(GraphService, () => {
     expect(instance).toBeInstanceOf(GraphService);
   });
 
-  const subject = new GraphService();
-
-  it("indexes callees by their caller", () => {
-    const graph = subject.assemble({
-      edges: [edge("a", "b"), edge("a", "c")],
-      unresolvedCalls: [],
+  it("assembles the call graph from the resolved edges", () => {
+    const { graph } = assemble({
+      "packages/example/src/index.ts": `
+        function helper(): void {}
+        export function entry(): void { helper(); }
+      `,
     });
 
-    expect(graph.calleeIdsByCaller.get("a")).toStrictEqual(["b", "c"]);
+    expect(graph.edges).toHaveLength(1);
   });
 
-  it("indexes callers by their callee", () => {
-    const graph = subject.assemble({
-      edges: [edge("a", "c"), edge("b", "c")],
-      unresolvedCalls: [],
+  it("condenses a cycle into one component", () => {
+    const { condensed } = assemble({
+      "packages/example/src/index.ts": `
+        export function ping(): void { pong(); }
+        export function pong(): void { ping(); }
+      `,
     });
 
-    expect(graph.callerIdsByCallee.get("c")).toStrictEqual(["a", "b"]);
+    expect(
+      condensed.memberIdsByComponent.some((members) => members.length > 1),
+    ).toBe(true);
   });
 
-  it("records a repeated call between two callables only once", () => {
-    const graph = subject.assemble({
-      edges: [edge("a", "b"), edge("a", "b")],
-      unresolvedCalls: [],
+  it("measures the breadth of the assembled graph", () => {
+    const { breadthMeasurement } = assemble({
+      "packages/example/src/index.ts": `
+        function first(): void {}
+        function second(): void {}
+        export function entry(): void { first(); second(); }
+      `,
     });
 
-    expect(graph.calleeIdsByCaller.get("a")).toStrictEqual(["b"]);
+    const widest = Math.max(
+      0,
+      ...[...breadthMeasurement.byCallable.values()].map(
+        (measured) => measured.breadth,
+      ),
+    );
+
+    expect(widest).toBe(2);
   });
 
-  it("drops a self-edge rather than making a one-member cycle", () => {
-    const graph = subject.assemble({
-      edges: [edge("a", "a")],
-      unresolvedCalls: [],
+  it("measures the depth of the assembled graph", () => {
+    const { measurement } = assemble({
+      "packages/example/src/index.ts": `
+        function three(): void {}
+        function two(): void { three(); }
+        export function one(): void { two(); }
+      `,
     });
 
-    expect(graph.calleeIdsByCaller.get("a")).toBeUndefined();
+    const deepest = measurement.byComponent.reduce(
+      (maximum, entry) => Math.max(maximum, entry.depth),
+      0,
+    );
+
+    expect(deepest).toBe(3);
   });
 
-  it("keeps every edge in the flat list, self-edges included", () => {
-    const graph = subject.assemble({
-      edges: [edge("a", "a"), edge("a", "b")],
-      unresolvedCalls: [],
+  it("measures component and DOM findings together for React templates", () => {
+    const div: ReactNode = {
+      children: [],
+      kind: "dom-element",
+      location: { column: 1, filePath: "src/example.tsx", line: 1 },
+      tagName: "div",
+      targetId: undefined,
+    };
+    const cardTemplate: ReactTemplate = {
+      childrenSlot: undefined,
+      componentId: "Card",
+      roots: [div],
+    };
+
+    const findings = service.measureReact({
+      limits: { maximumComponentDepth: 0, maximumDomDepth: 0 },
+      projectName: "example",
+      roots: ["Card"],
+      templates: new Map([["Card", cardTemplate]]),
     });
 
-    expect(graph.edges).toHaveLength(2);
+    expect(findings.map(({ metric }) => metric)).toStrictEqual([
+      "component-depth",
+      "dom-depth",
+    ]);
   });
 
-  it("collects the callers holding a call it could not follow", () => {
-    const graph = subject.assemble({
-      edges: [],
-      unresolvedCalls: [
+  it("collects component templates once and measures grouped React roots", async () => {
+    const callable = createMock<DiscoveredCallable>();
+    const callableWithoutTemplate = createMock<DiscoveredCallable>();
+    const rootTemplate: ReactTemplate = {
+      childrenSlot: undefined,
+      componentId: "Root",
+      roots: [
         {
-          calleeText: "callback()",
-          callerId: "a",
-          callSite: { column: 1, filePath: "example.ts", line: 2 },
-          reason: "dynamic-value",
+          children: [],
+          kind: "component",
+          location: { column: 1, filePath: "src/example.tsx", line: 2 },
+          tagName: "Child",
+          targetId: "Child",
+        },
+      ],
+    };
+    const templatesService = createMock<ComponentTemplatesService>();
+    templatesService.collectTemplate.mockImplementation(
+      ({ callable: candidate }) =>
+        candidate === callable ? rootTemplate : undefined,
+    );
+    const built = await buildTestingModule(GraphService, {
+      imports: [EdgesModule],
+      providers: [
+        CallableBreadthService,
+        CallableGraphService,
+        ComponentChildrenService,
+        ComponentGraphService,
+        ComponentMeasurementService,
+        ComponentTreeService,
+        DomGraphService,
+        DomMeasurementService,
+        DomTreeService,
+        GraphDepthService,
+        StronglyConnectedComponentsService,
+        { provide: ComponentTemplatesService, useValue: templatesService },
+      ],
+    });
+    const collection: CallableCollection = {
+      byId: new Map([
+        ["Root", callable],
+        ["Unused", callableWithoutTemplate],
+      ]),
+      fileCount: 1,
+      fileCountByProject: new Map([["example", 1]]),
+    };
+
+    const findings = built.instance.measureReactCollection({
+      collection,
+      rootGroups: [
+        {
+          limits: { maximumComponentDepth: 0 },
+          projectName: "example",
+          roots: ["Root"],
+        },
+        {
+          limits: { maximumComponentDepth: 2 },
+          projectName: "example",
+          roots: ["Root"],
         },
       ],
     });
 
-    expect(graph.unresolvedCallerIds.has("a")).toBe(true);
+    expect(findings).toStrictEqual([
+      expect.objectContaining({
+        limit: 0,
+        metric: "component-depth",
+        projectName: "example",
+        rootId: "Root",
+        value: 2,
+      }),
+    ]);
   });
 });

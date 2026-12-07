@@ -5,7 +5,10 @@ import {
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/configuration";
 import { AddressReportService } from "@callidescope/output";
-import { BreadthService, ProgramConfigurationError } from "@callidescope/trace";
+import {
+  CallableBreadthService,
+  ProgramConfigurationError,
+} from "@callidescope/trace";
 import { buildDiscoveredCallable } from "@callidescope/trace/testing";
 import { createMock } from "@golevelup/ts-vitest";
 import {
@@ -93,13 +96,13 @@ function buildLocated(): {
 /** What the command is built from in every test that builds it. */
 const COMMAND_MODULE: TestingModuleOptions = {
   imports: [ConfigurationModule],
-  mocks: [AddressLookupService, AddressReportService, BreadthService],
+  mocks: [AddressLookupService, AddressReportService, CallableBreadthService],
 };
 
 describe(BreadthCommand, () => {
   let addressLookupService: ReturnType<typeof createMock<AddressLookupService>>;
   let addressReportService: ReturnType<typeof createMock<AddressReportService>>;
-  let breadthService: ReturnType<typeof createMock<BreadthService>>;
+  let breadthService: ReturnType<typeof createMock<CallableBreadthService>>;
   let command: BreadthCommand;
   let output: CapturedOutput;
   let exitCode: ReturnType<typeof captureExitCode>;
@@ -117,7 +120,7 @@ describe(BreadthCommand, () => {
   beforeEach(() => {
     addressLookupService = createMock<AddressLookupService>();
     addressReportService = createMock<AddressReportService>();
-    breadthService = createMock<BreadthService>();
+    breadthService = createMock<CallableBreadthService>();
     logger = createMock<LoggerService>();
     // Not a terminal by default, so a test that does not opt into prompting
     // exercises the refusal a scripted run gets.

@@ -14,7 +14,6 @@ import {
   EntriesModule,
   GraphModule,
   ProgramModule,
-  RenderMeasurementModule,
   WorkspaceModule,
 } from "@callidescope/trace";
 import { Module } from "@nestjs/common";
@@ -41,7 +40,6 @@ import { CallidescopeService } from "./callidescope.service";
     OutputJsonModule,
     OutputMarkdownModule,
     ProgramModule,
-    RenderMeasurementModule,
     ProjectReportsModule,
     ReportFindingsModule,
     ReportModule,

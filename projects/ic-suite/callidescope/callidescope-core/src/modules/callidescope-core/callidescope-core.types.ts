@@ -209,6 +209,8 @@ export interface ReactResult extends MeasurementResult<ReactMetric> {
   readonly isUnresolved?: boolean;
   readonly limit: number | undefined;
   readonly metric: ReactMetric;
+  /** Nx project that owns the root component. */
+  readonly projectName: string;
   readonly rootId: CallableId;
   readonly value: number;
 }

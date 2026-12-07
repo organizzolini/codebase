@@ -202,10 +202,10 @@ const callidescopeConfiguration: CallidescopeConfiguration = {
 export default callidescopeConfiguration;
 ```
 
-The ten top-level keys are `directories`, `entryPoints`, `exclude`,
-`excludeCallees`, `excludeFrom`, `limits`, `render`, `write`,
-`projectConfigurationPath`, and `projectTsconfigPath`. The paths are
-workspace-only and match the Nx options; the workspace exports `projectDefaults`.
+The nine top-level keys are `directories`, `entryPoints`, `exclude`,
+`excludeCallees`, `excludeFrom`, `limits`, `write`, `projectConfigurationPath`,
+and `projectTsconfigPath`. The paths are workspace-only and match Nx options;
+the workspace file also exports `projectDefaults` for project files to spread.
 
 ### `limits`
 
@@ -239,8 +239,7 @@ the project.
 A retired field —
 `spreadThreshold`, `directSpreadThreshold`, `minimumCallers`,
 `callerMajorityRatio` — is refused rather than silently stripped. Those four
-limits, the two findings they tuned, and the module-identity concept behind
-them are gone from the tool entirely. Render thresholds are flat fields beside
+limits, their findings, and module identity are gone entirely. React thresholds are flat fields beside
 `maximumCallableDepth` and `maximumCallableBreadth`, not nested under `react`.
 
 **The implementation-candidate cap is a constant, not a configuration field.**

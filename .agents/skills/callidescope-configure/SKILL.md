@@ -36,8 +36,9 @@ leaves every committed report exactly as it found it.
 | `--exclude`, `--exclude-callees`                                                                                              | Comma-separated globs and callee patterns, overriding the **authored** field. The tool's own default exclusions are folded back in, exactly as they are under a configured `exclude`    |
 | `-f, --format`                                                                                                                | `markdown`, `mermaid`, or `json`, for what it prints. Markdown by default. Anything else is refused rather than rewritten. Command-line only — no configuration field corresponds to it |
 | `--json`, `-m, --markdown`, `--mermaid`                                                                                       | Where each report goes. Overrides the path of that declared `write` destination, and nothing else about it. Needs `--write` or `--check reports`                                        |
-| `--maximum-callable-depth`, `--maximum-callable-breadth`                                                                                    | A number, overriding that limit wherever a project declared it. `--maximum-callable-breadth` is refused against a configuration declaring none, breadth having no default to override            |
-| `--check`, `--write`                                                                                                          | The two decisions above: fail on a comma-separated set drawn from `breadth`, `depth`, and `reports`; write every configured destination                                                 |
+| `--maximum-callable-depth`, `--maximum-callable-breadth`                                                                      | A number, overriding that limit wherever a project declared it. `--maximum-callable-breadth` is refused against a configuration declaring none, breadth having no default to override   |
+| `--check`, `--write`                                                                                                          | Fail on `breadth`, `depth`, `component-depth`, `component-breadth`, `dom-depth`, `dom-breadth`, or `reports`; write configured destinations                                             |
+| React-limit overrides                                                                                                         | `--maximum-component-depth`, `--maximum-component-breadth`, `--maximum-dom-depth`, and `--maximum-dom-breadth` override matching `limits`; none supplies an absent limit                |
 
 **Every configured field has an overriding flag, save one.** `excludeFrom`
 names the ignore files a run _reads_ — no flag corresponds to it. An override
@@ -87,6 +88,9 @@ Two refusals to expect, both deliberate:
   variable unset would pass forever over a stack twice as deep as anything
   allowed — worse than no gate, because it looks like protection.
 - **An unrecognized value is refused**, and the message lists what is accepted.
+
+`limits` holds optional `maximumComponentDepth`, `maximumComponentBreadth`, `maximumDomDepth`, and `maximumDomBreadth`; none has a default.
+Only `entryPoints.addresses` starts React trees; CLI overrides cannot supply an unset threshold. The checks are `component-depth`, `component-breadth`, `dom-depth`, and `dom-breadth`.
 
 ### Why `depth` and `reports` belong on opposite sides of a pull request
 
@@ -198,12 +202,10 @@ const callidescopeConfiguration: CallidescopeConfiguration = {
 export default callidescopeConfiguration;
 ```
 
-The whole surface is nine top-level keys: `directories`, `entryPoints`,
-`exclude`, `excludeCallees`, `excludeFrom`, `limits`, `write`, and the two
-required paths, `projectConfigurationPath` and `projectTsconfigPath` (workspace
-file only; the Nx plugin's options of the same names must equal them). The
-workspace file also exports `projectDefaults`, a separate binding, for each
-project file to spread.
+The nine top-level keys are `directories`, `entryPoints`, `exclude`,
+`excludeCallees`, `excludeFrom`, `limits`, `write`, `projectConfigurationPath`,
+and `projectTsconfigPath`. The paths are workspace-only and match Nx options;
+the workspace file also exports `projectDefaults` for project files to spread.
 
 ### `limits`
 
@@ -233,14 +235,12 @@ the judged project owns — only a gate's verdict knows which findings belong to
 the project.
 
 **A limit is a schema field and nothing else now.** The schema is strict, and
-`limits` accepts the two call limits and the optional `maximumComponentDepth`,
-`maximumComponentBreadth`, `maximumDomDepth`, and `maximumDomBreadth` fields.
-React limits have no defaults and sit beside the call limits, not under `react`.
+`limits` accepts the two call limits and the four React limits listed above.
 A retired field —
 `spreadThreshold`, `directSpreadThreshold`, `minimumCallers`,
 `callerMajorityRatio` — is refused rather than silently stripped. Those four
-limits, the two findings they tuned, and the module-identity concept behind
-them are gone from the tool entirely.
+limits, their findings, and module identity are gone entirely. React thresholds are flat fields beside
+`maximumCallableDepth` and `maximumCallableBreadth`, not nested under `react`.
 
 **The implementation-candidate cap is a constant, not a configuration field.**
 It decides where structural interface resolution stops guessing, which is a
@@ -395,6 +395,7 @@ legitimately sets, so a package needing both keeps two files under two names.
 | `entryPoints`                   | Which of that project's callables root a stack, `addresses` included |
 | `limits.maximumCallableDepth`   | The depth every stack rooted in that project is judged against       |
 | `limits.maximumCallableBreadth` | The breadth every callable that project declares is judged against   |
+| React fields in `limits`        | Per-metric React thresholds; set values override workspace defaults  |
 | `exclude`                       | Globs naming that project's own files to leave untraced              |
 | `write.markdown`                | Where that project's own published section goes                      |
 | `write.mermaid`                 | Where that project's own diagram goes, when it wants one             |

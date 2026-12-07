@@ -13,9 +13,8 @@ import {
   EntriesModule,
   GraphModule,
   ProgramModule,
-  RenderMeasurementModule,
-  RenderSitesModule,
   SignaturesModule,
+  TagsModule,
   WorkspaceModule,
 } from "@callidescope/trace";
 
@@ -33,8 +32,7 @@ export const ANALYSIS_MODULES = [
   ProgramModule,
   ProjectReportsModule,
   ReportModule,
-  RenderMeasurementModule,
-  RenderSitesModule,
   SignaturesModule,
+  TagsModule,
   WorkspaceModule,
 ];

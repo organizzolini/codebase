@@ -1,6 +1,8 @@
 # callidescope-trace
 
-TypeScript AST call-graph builder and call-stack depth and breadth traversal engine for Callidescope. It depends on `@callidescope/configuration`, `@callidescope/core`.
+TypeScript AST graph builder and depth and breadth measurement engine for
+callables and React component trees in Callidescope. It depends on
+`@callidescope/configuration`, `@callidescope/core`.
 
 ## Modules
 
@@ -9,7 +11,8 @@ TypeScript AST call-graph builder and call-stack depth and breadth traversal eng
 - `documentation/` — Reads what a callable's documentation comment says about it (`DocumentationService`).
 - `edges/` — Finds the calls one callable makes, skipping nested bodies (`CallSitesService`).
 - `entries/` — Decides which callables are the roots of a call stack (`EntriesService`).
-- `graph/` — Builds the call graph, its cycle condensation, and its depth measurement (`GraphAssemblyService`).
+- `graph/` — Shares generic cycle condensation and depth measurement (`GraphService`, `StronglyConnectedComponentsService`, `GraphDepthService`) across its `callables/`, `components/`, and `dom/` submodules.
 - `program/` — Builds compiler hosts that share parsed source files across programs (`CompilerHostService`).
 - `signatures/` — Reads what a callable takes and what it gives back (`SignaturesService`).
+- `tags/` — Classifies JSX tags with the owning program's TypeScript checker (`TagsService`).
 - `workspace/` — Decides which files a run leaves out of the graph (`FileFilterService`).

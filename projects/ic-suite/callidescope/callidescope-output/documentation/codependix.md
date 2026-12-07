@@ -10,9 +10,9 @@ graph LR
   callidescope_cli["callidescope-cli"]
   callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
-  callidescope_trace["callidescope-trace"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
+  callidescope_trace["callidescope-trace"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
@@ -48,6 +48,7 @@ flowchart LR
   ReportFindingsModule
   ReportModule
   SignaturesModule
+  TagsModule
   WorkspaceModule
   WriteDestinationsModule
   AddressReportModule --> ReportModule
@@ -57,9 +58,11 @@ flowchart LR
   EdgesModule --> ClassesModule
   EdgesModule --> ProgramModule
   EdgesModule --> WorkspaceModule
+  GraphModule --> CallablesModule
   GraphModule --> DocumentationModule
   GraphModule --> EdgesModule
   GraphModule --> SignaturesModule
+  GraphModule --> TagsModule
   ProgramModule --> WorkspaceModule
   ProjectReportsModule --> GraphModule
   ProjectReportsModule --> SignaturesModule
@@ -154,6 +157,7 @@ graph LR
   file_src_modules_project_reports_project_reports_service_ts --> file_src_modules_project_reports_project_reports_types_ts
   file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_src_modules_project_reports_project_reports_service_ts
   file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_src_modules_project_reports_project_reports_types_ts
+  file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_testing_modules_ts
   file_src_modules_report_findings_report_findings_module_ts --> file_src_modules_report_findings_report_findings_service_ts
   file_src_modules_report_findings_report_findings_service_ts --> file_src_modules_report_findings_report_findings_types_ts

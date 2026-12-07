@@ -5,16 +5,23 @@ import {
 import { ProjectReportsService } from "@callidescope/output";
 import {
   AddressService,
-  BreadthService,
-  ComponentsService,
+  CallableBreadthService,
+  CallableGraphService,
+  CallablePathsService,
+  ComponentChildrenService,
+  ComponentGraphService,
+  ComponentMeasurementService,
+  ComponentTemplatesService,
+  ComponentTreeService,
   DocumentationService,
+  DomGraphService,
+  DomMeasurementService,
+  DomTreeService,
   EntriesService,
-  GraphAssemblyService,
   GraphDepthService,
   GraphService,
-  PathsService,
-  RenderMeasurementService,
   SignaturesService,
+  StronglyConnectedComponentsService,
 } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -45,7 +52,7 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 
 /** The real configuration facade, resolved once by `beforeAll` below. */
 let configurationService: ConfigurationService;
-let renderMeasurementService: RenderMeasurementService;
+let componentTemplatesService: ComponentTemplatesService;
 
 /** Analyzes in-memory files end to end, short of reading the disk. */
 function analyze(args: {
@@ -116,6 +123,18 @@ function buildSubject(args: {
   fixture: FixtureServices;
   logger?: DeepMocked<LoggerService>;
 }): CallidescopeService {
+  const stronglyConnectedComponentsService =
+    new StronglyConnectedComponentsService();
+  const depthService = new GraphDepthService();
+  const childrenService = new ComponentChildrenService();
+  const componentGraphService = new ComponentGraphService(
+    depthService,
+    stronglyConnectedComponentsService,
+  );
+  const domGraphService = new DomGraphService(
+    stronglyConnectedComponentsService,
+  );
+
   return new CallidescopeService(
     args.fixture.callables,
     args.fixture.hierarchy,
@@ -123,22 +142,36 @@ function buildSubject(args: {
       new EntriesService(new AddressService(), createMock<LoggerService>()),
     args.fixture.external,
     args.fixture.fileFilter,
-    new GraphAssemblyService(
-      new BreadthService(),
-      new ComponentsService(),
-      new GraphDepthService(),
+    new GraphService(
+      new CallableGraphService(
+        new CallableBreadthService(),
+        depthService,
+        stronglyConnectedComponentsService,
+      ),
+      componentGraphService,
+      new ComponentMeasurementService(
+        componentGraphService,
+        new ComponentTreeService(childrenService),
+      ),
+      componentTemplatesService,
+      domGraphService,
+      new DomMeasurementService(
+        domGraphService,
+        new DomTreeService(childrenService),
+      ),
       args.fixture.edges,
-      new GraphService(),
     ),
     args.fixture.programService,
     createMock<ConfigurationService>(),
     new ProjectReportsService(
-      new PathsService(new DocumentationService(), new SignaturesService()),
+      new CallablePathsService(
+        new DocumentationService(),
+        new SignaturesService(),
+      ),
       new SignaturesService(),
     ),
     args.fixture.workspace,
     args.logger ?? createMock<LoggerService>(),
-    renderMeasurementService,
   );
 }
 
@@ -163,21 +196,19 @@ describe(CallidescopeService, () => {
   beforeAll(async () => {
     const built = await buildTestingModule(CallidescopeService, {
       imports: [...ANALYSIS_MODULES, ConfigurationModule],
-      providers: [GraphAssemblyService],
     });
 
     // The real facade, wired by its own module, so `resolveLimits` below runs
     // the tool's own resolver rather than a second copy of its rules.
     configurationService = await built.module.resolve(ConfigurationService);
-    renderMeasurementService = await built.module.resolve(
-      RenderMeasurementService,
+    componentTemplatesService = await built.module.resolve(
+      ComponentTemplatesService,
     );
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(CallidescopeService, {
       imports: [...ANALYSIS_MODULES, ConfigurationModule],
-      providers: [GraphAssemblyService],
     });
 
     expect(instance).toBeInstanceOf(CallidescopeService);

@@ -75,6 +75,7 @@ describe("@callidescope/core", () => {
       isLowerBound: true,
       limit: 2,
       metric: "component-depth",
+      projectName: "example",
       rootId: "src/app.tsx#0",
       value: 3,
     };

@@ -1,7 +1,10 @@
 import { AddressLookupService } from "@callidescope/cli";
 import { DEFAULT_OUTPUT_FORMAT } from "@callidescope/configuration";
 import { AddressReportService } from "@callidescope/output";
-import { AddressDepthService, BreadthService } from "@callidescope/trace";
+import {
+  CallableBreadthService,
+  CallableDepthService,
+} from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import type { LookupArguments, LookupResult } from "./address.types";
@@ -23,8 +26,8 @@ export class AddressService {
   constructor(
     private readonly addressLookupService: AddressLookupService,
     private readonly addressReportService: AddressReportService,
-    private readonly addressDepthService: AddressDepthService,
-    private readonly breadthService: BreadthService,
+    private readonly callableDepthService: CallableDepthService,
+    private readonly callableBreadthService: CallableBreadthService,
   ) {}
 
   // 🔐 Private Fields
@@ -118,7 +121,7 @@ export class AddressService {
 
       reports.push({
         address,
-        directCalls: this.breadthService.describeDirectCalls({
+        directCalls: this.callableBreadthService.describeDirectCalls({
           callablesById: traced.callablesById,
           graph: traced.graph,
           id,
@@ -162,8 +165,8 @@ export class AddressService {
           return {
             address,
             downward:
-              this.addressDepthService.buildDownwardStacks(stackArguments),
-            upward: this.addressDepthService.buildUpwardStacks(stackArguments),
+              this.callableDepthService.buildDownwardStacks(stackArguments),
+            upward: this.callableDepthService.buildUpwardStacks(stackArguments),
           };
         }),
       }),

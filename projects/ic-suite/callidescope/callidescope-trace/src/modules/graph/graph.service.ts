@@ -1,21 +1,42 @@
 import { Injectable } from "@nestjs/common";
 
-import type { EdgeCollection } from "../edges/edges.types";
-import type { CallGraph } from "./graph.types";
-import type { CallableId } from "@callidescope/core";
+import { EdgesService } from "../edges/edges.service";
+
+import { CallableGraphService } from "./modules/callables/callable-graph.service";
+import { ComponentGraphService } from "./modules/components/component-graph.service";
+import { ComponentMeasurementService } from "./modules/components/component-measurement.service";
+import { ComponentTemplatesService } from "./modules/components/component-templates.service";
+import { DomGraphService } from "./modules/dom/dom-graph.service";
+import { DomMeasurementService } from "./modules/dom/dom-measurement.service";
+
+import type {
+  AssembleCallableGraphArguments,
+  MeasureReactArguments,
+  MeasureReactCollectionArguments,
+} from "./graph.types";
+import type { AssembledCallableGraph } from "./modules/callables/callable-graph.types";
+import type {
+  CallableId,
+  ReactResult,
+  ReactTemplate,
+} from "@callidescope/core";
 
 /**
- * Assembles the resolved edges into a graph indexed in both directions.
- *
- * Callers are indexed as well as callees because addressing one callable asks
- * who calls it as often as it asks what it calls, and answering that from an
- * index costs nothing once the edges exist.
+ * Orchestrates graph assembly and measurement across callables, components, and DOM.
  */
 @Injectable()
 export class GraphService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly callableGraphService: CallableGraphService,
+    private readonly componentGraphService: ComponentGraphService,
+    private readonly componentMeasurementService: ComponentMeasurementService,
+    private readonly componentTemplatesService: ComponentTemplatesService,
+    private readonly domGraphService: DomGraphService,
+    private readonly domMeasurementService: DomMeasurementService,
+    private readonly edgesService: EdgesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -23,56 +44,95 @@ export class GraphService {
 
   // 🔏 Private Methods
 
-  /** Appends a value to the list stored under a key. */
-  private append(args: {
-    index: Map<CallableId, CallableId[]>;
-    key: CallableId;
-    value: CallableId;
-  }): void {
-    const existing = args.index.get(args.key);
-
-    if (existing === undefined) {
-      args.index.set(args.key, [args.value]);
-    } else if (!existing.includes(args.value)) {
-      existing.push(args.value);
-    }
-  }
-
   // 🌎 Public Methods
 
-  /** Builds the two-way index over one run's edges. */
-  public assemble(collection: EdgeCollection): CallGraph {
-    const calleeIdsByCaller = new Map<CallableId, CallableId[]>();
-    const callerIdsByCallee = new Map<CallableId, CallableId[]>();
+  /** Builds the callable graph and everything derived from it. */
+  public assembleCallables(
+    args: AssembleCallableGraphArguments,
+  ): AssembledCallableGraph {
+    return this.callableGraphService.assemble({
+      callableIds: args.callablesById.keys(),
+      edges: this.edgesService.build({
+        callablesById: args.callablesById,
+        excludeCallees: args.excludeCallees,
+        includeConstructorEdges: args.includeConstructorEdges,
+        workspaceRoot: args.workspaceRoot,
+      }),
+    });
+  }
 
-    for (const edge of collection.edges) {
-      // Self-edges are dropped: direct recursion is real, but as a graph edge
-      // it only ever makes a one-member cycle that adds nothing a report can
-      // act on, and it complicates every traversal that follows.
-      if (edge.callerId === edge.calleeId) {
-        continue;
-      }
+  /** Measures component and DOM findings below the supplied React roots. */
+  public measureReact(args: MeasureReactArguments): ReactResult[] {
+    const componentContext = this.componentGraphService.buildContext({
+      templates: args.templates,
+    });
+    const domContext = this.domGraphService.buildContext({
+      templates: args.templates,
+    });
+    const findings: ReactResult[] = [];
 
-      this.append({
-        index: calleeIdsByCaller,
-        key: edge.callerId,
-        value: edge.calleeId,
-      });
-      this.append({
-        index: callerIdsByCallee,
-        key: edge.calleeId,
-        value: edge.callerId,
-      });
+    for (const rootId of args.roots) {
+      findings.push(
+        ...this.componentMeasurementService.measureRoot({
+          context: componentContext,
+          limits: args.limits,
+          projectName: args.projectName,
+          rootId,
+        }),
+        ...this.domMeasurementService.measureRoot({
+          context: domContext,
+          limits: args.limits,
+          projectName: args.projectName,
+          rootId,
+        }),
+      );
     }
 
-    return {
-      calleeIdsByCaller,
-      callerIdsByCallee,
-      edges: collection.edges,
-      unresolvedCallerIds: new Set(
-        collection.unresolvedCalls.map((call) => call.callerId),
-      ),
-      unresolvedCalls: collection.unresolvedCalls,
-    };
+    return findings;
+  }
+
+  /** Collects component templates once and measures each group's React roots. */
+  public measureReactCollection(
+    args: MeasureReactCollectionArguments,
+  ): ReactResult[] {
+    const templates = new Map<CallableId, ReactTemplate>();
+
+    for (const callable of args.collection.byId.values()) {
+      const template = this.componentTemplatesService.collectTemplate({
+        callable,
+        collection: args.collection,
+      });
+
+      if (template !== undefined) {
+        templates.set(template.componentId, template);
+      }
+    }
+
+    const componentContext = this.componentGraphService.buildContext({
+      templates,
+    });
+    const domContext = this.domGraphService.buildContext({ templates });
+    const findings: ReactResult[] = [];
+
+    for (const rootGroup of args.rootGroups) {
+      for (const rootId of rootGroup.roots) {
+        findings.push(
+          ...this.componentMeasurementService.measureRoot({
+            context: componentContext,
+            limits: rootGroup.limits,
+            projectName: rootGroup.projectName,
+            rootId,
+          }),
+          ...this.domMeasurementService.measureRoot({
+            context: domContext,
+            limits: rootGroup.limits,
+            projectName: rootGroup.projectName,
+            rootId,
+          }),
+        );
+      }
+    }
+
+    return findings;
   }
 }

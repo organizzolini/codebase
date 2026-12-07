@@ -13,12 +13,15 @@ import {
   FIXTURE_ROOT,
 } from "../../../testing/programs";
 import { AddressService } from "../callables/address.service";
-import { GraphService } from "../graph/graph.service";
+import { GraphDepthService } from "../graph/graph-depth.service";
+import { CallableBreadthService } from "../graph/modules/callables/callable-breadth.service";
+import { CallableGraphService } from "../graph/modules/callables/callable-graph.service";
+import { StronglyConnectedComponentsService } from "../graph/strongly-connected-components.service";
 
 import { EntriesService } from "./entries.service";
 
 import type { DiscoveredCallable } from "../callables/callables.types";
-import type { CallGraph } from "../graph/graph.types";
+import type { CallGraph } from "../graph/modules/callables/callable-graph.types";
 import type { EntryPointCollection } from "./entries.types";
 import type { ResolvedCallidescopeEntryPoints } from "@callidescope/configuration";
 import type { EntryPointKind } from "@callidescope/core";
@@ -110,7 +113,11 @@ function resolveEntries(
             },
           ]),
         );
-  const graph = new GraphService().assemble(
+  const graph = new CallableGraphService(
+    new CallableBreadthService(),
+    new GraphDepthService(),
+    new StronglyConnectedComponentsService(),
+  ).indexEdges(
     services.edges.build({
       callablesById,
       excludeCallees: [],
@@ -169,7 +176,11 @@ describe(EntriesService, () => {
     });
     const services = buildFixtureServices({ projectProgram });
     const collection = collectFixtureCallables({ projectProgram, services });
-    const graph = new GraphService().assemble(
+    const graph = new CallableGraphService(
+      new CallableBreadthService(),
+      new GraphDepthService(),
+      new StronglyConnectedComponentsService(),
+    ).indexEdges(
       services.edges.build({
         callablesById: collection.byId,
         excludeCallees: [],

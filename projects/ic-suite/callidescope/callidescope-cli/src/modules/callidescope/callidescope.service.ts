@@ -6,9 +6,8 @@ import {
   EntriesService,
   ExternalService,
   FileFilterService,
-  GraphAssemblyService,
+  GraphService,
   ProgramService,
-  RenderMeasurementService,
   WorkspaceService,
 } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
@@ -56,13 +55,12 @@ export class CallidescopeService {
     private readonly entryPointsService: EntriesService,
     private readonly externalService: ExternalService,
     private readonly fileFilterService: FileFilterService,
-    private readonly graphAssemblyService: GraphAssemblyService,
+    private readonly graphService: GraphService,
     private readonly programService: ProgramService,
     private readonly configurationService: ConfigurationService,
     private readonly projectReportsService: ProjectReportsService,
     private readonly workspaceService: WorkspaceService,
     private readonly logger: LoggerService,
-    private readonly renderMeasurementService: RenderMeasurementService,
   ) {
     this.logger.setContext(CallidescopeService.name);
   }
@@ -109,7 +107,7 @@ export class CallidescopeService {
           (limit: number | undefined) => limit !== undefined,
         );
 
-        return hasLimits ? [{ limits: reactLimits, roots }] : [];
+        return hasLimits ? [{ limits: reactLimits, projectName, roots }] : [];
       },
     );
 
@@ -321,7 +319,7 @@ export class CallidescopeService {
     workspaceRoot: string;
   }): AnalyzeOutcome {
     const { breadthMeasurement, condensed, graph, measurement } =
-      this.graphAssemblyService.assemble({
+      this.graphService.assembleCallables({
         callablesById: args.callablesById,
         excludeCallees: args.configuration.excludeCallees,
         includeConstructorEdges: INCLUDE_CONSTRUCTOR_EDGES,
@@ -342,7 +340,7 @@ export class CallidescopeService {
     const reactResults =
       reactRootGroups.length === 0
         ? []
-        : this.renderMeasurementService.measureCollection({
+        : this.graphService.measureReactCollection({
             collection: args.collection,
             rootGroups: reactRootGroups,
           });
@@ -406,7 +404,7 @@ export class CallidescopeService {
   public async locate(args: TraceArguments): Promise<LocateOutcome> {
     const { collection, startingProjectRoots } =
       await this.discoverCallables(args);
-    const { graph } = this.graphAssemblyService.assemble({
+    const { graph } = this.graphService.assembleCallables({
       callablesById: collection.byId,
       excludeCallees: args.configuration.excludeCallees,
       includeConstructorEdges: INCLUDE_CONSTRUCTOR_EDGES,

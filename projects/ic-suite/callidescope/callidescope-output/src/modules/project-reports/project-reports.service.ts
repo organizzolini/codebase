@@ -1,4 +1,4 @@
-import { PathsService, SignaturesService } from "@callidescope/trace";
+import { CallablePathsService, SignaturesService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import { MINIMUM_STACK_FRAMES } from "./project-reports.constants";
@@ -33,7 +33,7 @@ export class ProjectReportsService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly pathsService: PathsService,
+    private readonly callablePathsService: CallablePathsService,
     private readonly signaturesService: SignaturesService,
   ) {}
 
@@ -104,7 +104,7 @@ export class ProjectReportsService {
         continue;
       }
 
-      const frames = this.pathsService.buildDeepestPath({
+      const frames = this.callablePathsService.buildDeepestPath({
         callablesById: args.callablesById,
         condensed: args.condensed,
         entryPointId: entryPoint.callableId,
@@ -175,13 +175,14 @@ export class ProjectReportsService {
     for (const finding of args.reactResults) {
       const callable = args.callablesById.get(finding.rootId);
 
-      if (callable === undefined) {
+      if (callable?.node.projectName !== finding.projectName) {
         continue;
       }
 
-      const projectName = callable.node.projectName;
-
-      counts.set(projectName, (counts.get(projectName) ?? 0) + 1);
+      counts.set(
+        finding.projectName,
+        (counts.get(finding.projectName) ?? 0) + 1,
+      );
     }
 
     return counts;
@@ -218,31 +219,13 @@ export class ProjectReportsService {
       }));
   }
 
-  /** Resolves a render root to the deepest project root containing its source file. */
-  private findReactResultOwner(args: {
-    finding: ReactResult;
-    projectNames: readonly string[];
-  }): string | undefined {
-    const rootOwner = args.projectNames
-      .filter(
-        (projectName) =>
-          projectName !== "" &&
-          args.finding.rootId.startsWith(`${projectName}/`),
-      )
-      .toSorted((first, second) => second.length - first.length)[0];
-
-    return rootOwner ?? (args.projectNames.includes("") ? "" : undefined);
-  }
-
   /** Reads the depth measured for one callable, or nothing if unmeasured. */
   private readDepth(args: {
     callableId: string;
     condensed: BuildProjectReportsArguments["condensed"];
     measurement: BuildProjectReportsArguments["measurement"];
   }): undefined | { depth: number; reachesUnresolved: boolean } {
-    const componentId = args.condensed.componentIdByCallable.get(
-      args.callableId,
-    );
+    const componentId = args.condensed.componentIdByNode.get(args.callableId);
 
     if (componentId === undefined) {
       return undefined;
@@ -333,13 +316,14 @@ export class ProjectReportsService {
     const reports = args.reports.filter((report) =>
       args.projectNames.includes(report.projectName),
     );
+    const reportedProjectNames = new Set(
+      args.reports.map((report) => report.projectName),
+    );
     const reactResults = (args.reactResults ?? []).filter((finding) => {
-      const owner = this.findReactResultOwner({
-        finding,
-        projectNames: args.reports.map((report) => report.projectName),
-      });
-
-      return owner !== undefined && args.projectNames.includes(owner);
+      return (
+        reportedProjectNames.has(finding.projectName) &&
+        args.projectNames.includes(finding.projectName)
+      );
     });
 
     return {

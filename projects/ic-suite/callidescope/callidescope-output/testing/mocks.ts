@@ -100,6 +100,7 @@ export function buildReactResult(
     isLowerBound: false,
     limit: 1,
     metric: "component-depth",
+    projectName: "example",
     rootId: "src/example.tsx#0",
     value: 2,
     ...overrides,

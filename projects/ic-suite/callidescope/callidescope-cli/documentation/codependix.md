@@ -11,16 +11,16 @@ graph LR
   callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
-  callidescope_trace["callidescope-trace"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
+  callidescope_trace["callidescope-trace"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
   callidescope_cli --> callidescope_configuration
   callidescope_cli --> callidescope_core
-  callidescope_cli --> callidescope_trace
   callidescope_cli --> callidescope_output
+  callidescope_cli --> callidescope_trace
   callidescope_cli --> configuration
   callidescope_cli --> observability
   callidescope_cli --> testing
@@ -42,6 +42,7 @@ flowchart LR
   AddressReportModule
   BreadthModule
   CallablesModule
+  CallidescopeCliModule
   CallidescopeModule
   ClassesModule
   ConfigModule([ConfigModule])
@@ -57,7 +58,6 @@ flowchart LR
   InputModule
   LimitsModule
   LoggerModule([LoggerModule])
-  CallidescopeCliModule
   OutputJsonModule
   OutputMarkdownModule
   ProgramModule
@@ -66,6 +66,7 @@ flowchart LR
   ReportModule
   RunPlanModule
   SignaturesModule
+  TagsModule
   WorkspaceModule
   WriteDestinationsModule
   AddressLookupModule --> CallablesModule
@@ -78,6 +79,12 @@ flowchart LR
   BreadthModule --> GraphModule
   CallablesModule --> ProgramModule
   CallablesModule --> WorkspaceModule
+  CallidescopeCliModule --> BreadthModule
+  CallidescopeCliModule --> CallidescopeModule
+  CallidescopeCliModule --> ConfigurationModule
+  CallidescopeCliModule --> DepthModule
+  CallidescopeCliModule --> DiscoveryModule
+  CallidescopeCliModule --> LimitsModule
   CallidescopeModule --> CallablesModule
   CallidescopeModule --> ClassesModule
   CallidescopeModule --> ConfigurationModule
@@ -104,17 +111,13 @@ flowchart LR
   EdgesModule --> ProgramModule
   EdgesModule --> WorkspaceModule
   EntriesModule --> CallablesModule
+  GraphModule --> CallablesModule
   GraphModule --> DocumentationModule
   GraphModule --> EdgesModule
   GraphModule --> SignaturesModule
+  GraphModule --> TagsModule
   LimitsModule --> ConfigurationModule
   LimitsModule --> WorkspaceModule
-  CallidescopeCliModule --> BreadthModule
-  CallidescopeCliModule --> CallidescopeModule
-  CallidescopeCliModule --> ConfigurationModule
-  CallidescopeCliModule --> DepthModule
-  CallidescopeCliModule --> DiscoveryModule
-  CallidescopeCliModule --> LimitsModule
   ProgramModule --> WorkspaceModule
   ProjectReportsModule --> GraphModule
   ProjectReportsModule --> SignaturesModule
@@ -248,6 +251,7 @@ graph LR
   file_src_modules_limits_limits_module_ts --> file_src_modules_limits_limits_command_ts
   file_src_modules_limits_limits_module_ts --> file_src_modules_limits_limits_service_ts
   file_src_modules_limits_limits_module_ts --> file_src_modules_limits_render_limits_service_ts
+  file_src_modules_limits_limits_service_ts --> file_src_modules_limits_limits_constants_ts
   file_src_modules_limits_limits_service_ts --> file_src_modules_limits_limits_types_ts
   file_src_modules_limits_limits_service_unit_test_ts --> file_src_modules_limits_limits_service_ts
   file_src_modules_limits_render_limits_service_ts --> file_src_modules_limits_limits_constants_ts

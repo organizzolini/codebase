@@ -34,7 +34,7 @@ function buildArguments(depth: number): BuildProjectReportsArguments {
     breadthMeasurement: { byCallable: new Map() },
     callablesById: new Map([...chain, [betaId, betaCallable]]),
     condensed: {
-      componentIdByCallable: new Map(
+      componentIdByNode: new Map(
         [...chainIds, betaId].map((callableId, index) => [callableId, index]),
       ),
       memberIdsByComponent: [...chainIds, betaId].map((callableId) => [
@@ -167,9 +167,13 @@ describe(ProjectReportsService, () => {
     const reports = service.build({
       ...base,
       reactResults: [
-        buildReactResult({ rootId: alphaId }),
-        buildReactResult({ metric: "dom-depth", rootId: alphaId }),
-        buildReactResult({ rootId: betaId }),
+        buildReactResult({ projectName: "alpha", rootId: alphaId }),
+        buildReactResult({
+          metric: "dom-depth",
+          projectName: "alpha",
+          rootId: alphaId,
+        }),
+        buildReactResult({ projectName: "beta", rootId: betaId }),
         buildReactResult({ rootId: "unknown.ts#0" }),
       ],
     });
@@ -558,23 +562,24 @@ describe(ProjectReportsService, () => {
   });
 
   it("returns React results only to the project owning their root", () => {
-    const reports = service.build(buildArguments(3)).map((report) => ({
-      ...report,
-      projectName: `packages/${report.projectName}`,
-    }));
+    const reports = service.build(buildArguments(3));
     const reactResults = [
-      buildReactResult({
-        rootId: "packages/alpha/src/index.ts#0",
-      }),
-      buildReactResult({
-        rootId: "packages/beta/src/index.ts#0",
-      }),
+      {
+        ...buildReactResult({ rootId: "apps/storefront/src/index.ts#0" }),
+        projectName: "alpha",
+      },
+      {
+        ...buildReactResult({
+          rootId: "packages/component-library/src/index.ts#0",
+        }),
+        projectName: "beta",
+      },
     ];
 
     expect(
       service.findOwnedFindings({
         limits: buildLookup({ workspace: buildLimits({ depth: 1 }) }),
-        projectNames: ["packages/alpha"],
+        projectNames: ["alpha"],
         reactResults,
         reports,
       }).reactResults,
@@ -675,7 +680,7 @@ describe(ProjectReportsService, () => {
     const base = buildArguments(3);
     const reports = service.build({
       ...base,
-      condensed: { ...base.condensed, componentIdByCallable: new Map() },
+      condensed: { ...base.condensed, componentIdByNode: new Map() },
     });
 
     expect(reports[0]?.stacks).toStrictEqual([]);
