@@ -112,7 +112,10 @@ describe("link tags the menus leave out", () => {
     });
 
     it("returns the same grouping when nothing was left out", () => {
-      const grouping = [{ field: "day" }];
+      const grouping = [
+        { field: "day" },
+        { field: "tag:root", tags: ["shown"] },
+      ];
 
       expect(cleanGrouping(grouping, HIDDEN)).toBe(grouping);
       expect(cleanGrouping(undefined, HIDDEN)).toBeUndefined();

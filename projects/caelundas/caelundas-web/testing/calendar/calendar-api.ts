@@ -58,9 +58,9 @@ export interface CalendarApi {
     eventGroups: EventGroupsQueryVariables[];
     eventPages: EventPageQueryVariables[];
     events: EventsQueryVariables[];
-    facets: TagRootsQueryVariables[];
     metrics: MetricsInput[];
     skyfield: SkyfieldInput[];
+    tagRoots: TagRootsQueryVariables[];
     views: number;
   };
 }
@@ -224,9 +224,9 @@ export function serveCalendarApi(
       eventGroups: [],
       eventPages: [],
       events: [],
-      facets: [],
       metrics: [],
       skyfield: [],
+      tagRoots: [],
       views: 0,
     },
   };
@@ -326,7 +326,7 @@ export function serveCalendarApi(
       }));
     }),
     mockTagRootsQuery(async ({ variables }) => {
-      api.requests.facets.push(variables);
+      api.requests.tagRoots.push(variables);
 
       return answer(() => ({
         tagRoots: findFacets(events, tree, roots, variables),

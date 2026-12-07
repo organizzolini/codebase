@@ -172,7 +172,7 @@ describe(loadCalendar, () => {
 
     expect(countOf(march)).toBe(1);
     expect(countOf(april)).toBe(0);
-    expect(api.requests.facets).toHaveLength(2);
+    expect(api.requests.tagRoots).toHaveLength(2);
   });
 
   it("reads the counts again for each window, once", async () => {
@@ -182,7 +182,7 @@ describe(loadCalendar, () => {
     await loadCalendar({ layout: "day", "layout.date": "2026-03-04" });
     await loadCalendar({ layout: "day", "layout.date": "2026-03-05" });
 
-    expect(api.requests.facets).toHaveLength(2);
+    expect(api.requests.tagRoots).toHaveLength(2);
   });
 
   it("forgets a read that failed, so a retry asks the API again", async () => {
@@ -716,10 +716,10 @@ describe(loadCalendar, () => {
       Promise.resolve(),
     );
 
-    const reads = api.requests.facets.length;
+    const reads = api.requests.tagRoots.length;
 
     await loadCalendar({ layout: "day", "layout.date": day(0) });
 
-    expect(api.requests.facets).toHaveLength(reads + 1);
+    expect(api.requests.tagRoots).toHaveLength(reads + 1);
   });
 });

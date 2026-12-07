@@ -101,6 +101,9 @@ describe(toEventFilterInput, () => {
     const unfinished = filterGroup(
       "and",
       fieldRule("tag:tag-body", "", ["tag-mars"]),
+      fieldRule("tag:tag-body", "bogus", ["tag-mars"]),
+      fieldRule("tag:tag-body", "constructor", ["tag-mars"]),
+      fieldRule("tag:tag-body", "__proto__", ["tag-mars"]),
       fieldRule("tag:tag-body", "is_any_of", []),
       fieldRule("tag:tag-body", "is_any_of", undefined),
       fieldRule("tag:tag-body", "is_any_of", [null]),

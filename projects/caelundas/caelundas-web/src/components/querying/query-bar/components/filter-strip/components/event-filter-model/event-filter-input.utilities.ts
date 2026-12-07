@@ -111,7 +111,9 @@ function pushWritten<TWritten>(
  */
 function toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null {
   const values = toRuleValues(rule.value);
-  const filterOperator = FILTER_OPERATORS[rule.operator];
+  const filterOperator = Object.hasOwn(FILTER_OPERATORS, rule.operator)
+    ? FILTER_OPERATORS[rule.operator]
+    : undefined;
   const isRange = RANGE_OPERATORS.has(rule.operator);
 
   if (
