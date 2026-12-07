@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Attempts to reach the Docker daemon, a second apart. */
 export const DOCKER_DAEMON_READINESS_ATTEMPTS = 30;

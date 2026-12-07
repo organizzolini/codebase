@@ -2,7 +2,6 @@ import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
 import { LexemesService } from "./lexemes.service";
-import { toLexemeType } from "./lexemes.utilities";
 import { LexemeArguments } from "./modules/lexeme-queries/lexeme-arguments.entities";
 import { LexemeType } from "./modules/lexeme-queries/lexeme.entities";
 import { LexemesArguments } from "./modules/lexeme-queries/lexemes-arguments.entities";
@@ -32,7 +31,7 @@ export class LexemesResolver {
     @Arguments() arguments_: LexemeArguments,
   ): Promise<LexemeType | null> {
     const lexeme = await this.lexemesService.findById(arguments_.id);
-    return lexeme === null ? null : toLexemeType(lexeme);
+    return lexeme === null ? null : this.lexemesService.toLexemeType(lexeme);
   }
 
   /**
@@ -46,7 +45,7 @@ export class LexemesResolver {
     @Arguments() arguments_: LexemesArguments,
   ): Promise<LexemeType[]> {
     const lexemes = await this.lexemesService.findByIds(arguments_.ids);
-    return lexemes.map((lexeme) => toLexemeType(lexeme));
+    return lexemes.map((lexeme) => this.lexemesService.toLexemeType(lexeme));
   }
 
   // 🖋️ Mutations

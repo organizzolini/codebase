@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 export const COMMITLINT_ARGUMENTS = [
   "commitlint",

@@ -10,7 +10,9 @@ import {
 import type { LexemeMatchKind } from "./lexeme-match.types";
 import type { LucideIcon } from "lucide-react";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** A matched word's language, as an icon and label. */
 export const LANGUAGES: Readonly<

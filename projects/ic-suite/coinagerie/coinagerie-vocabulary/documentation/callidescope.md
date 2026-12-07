@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-vocabulary`,
 | Measure | Value |
 | --- | --- |
 | Callables | 42 |
-| Files | 25 |
+| Files | 20 |
 | Calls traced | 44 |
 | Call stacks | 0 |
 | Deepest stack | 0 |
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 7 |
-| `maximumBreadth` | 7 |
+| `maximumCallableDepth` | 7 |
+| `maximumCallableBreadth` | 7 |
 
 ### Call stacks (depth)
 

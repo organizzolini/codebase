@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import { getMetadataArgsStorage as getMetadataArgumentsStorage } from "typeorm";
 
 import {
@@ -36,6 +34,8 @@ import type {
   GraphGeneratedPlan,
 } from "./render-entities.types";
 import type { ColumnOptions } from "typeorm";
+
+// 🌎 Public Functions
 
 /** The edge entity `entity`, or a class it extends, generated, or is one. */
 export function generatedEdgeOf(
@@ -139,6 +139,8 @@ export function withGeneratedEdges(
   }
   return [...entities, ...added];
 }
+
+// 🔏 Private Functions
 
 /**
  * Passes unless the edge's name or table is one an entity already has.

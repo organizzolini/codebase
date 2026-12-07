@@ -8,7 +8,6 @@ import {
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/configuration";
-import { AddressService, ProgramConfigurationError } from "@callidescope/graph";
 import {
   MarkdownReportService,
   MermaidReportService,
@@ -19,6 +18,7 @@ import {
   WorkspaceReportService,
   WriteDestinationsService,
 } from "@callidescope/output";
+import { AddressService, ProgramConfigurationError } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -42,7 +42,7 @@ import type {
   ResolvedCallidescopeWriteConfiguration,
 } from "@callidescope/configuration";
 import type { CallGraphResult, ProjectReport } from "@callidescope/core";
-import type { UnresolvedEntryPointAddress } from "@callidescope/graph";
+import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
 import type { CapturedOutput } from "@codebase/testing";
 import type {
   BuiltTestingModule,
@@ -71,7 +71,12 @@ function buildConfiguration(
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumDepth: 6,
+      maximumCallableBreadth: undefined,
+      maximumCallableDepth: 6,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
     },
     write: {
       json: undefined,
@@ -126,8 +131,12 @@ function buildProjectLimits(
   overrides: Partial<ProjectLimits> = {},
 ): ProjectLimits {
   return {
-    maximumBreadth: undefined,
-    maximumDepth: 6,
+    maximumCallableBreadth: undefined,
+    maximumCallableDepth: 6,
+    maximumComponentBreadth: undefined,
+    maximumComponentDepth: undefined,
+    maximumDomBreadth: undefined,
+    maximumDomDepth: undefined,
     path: undefined,
     ...overrides,
   };
@@ -257,6 +266,8 @@ describe(CallidescopeCommand, () => {
             frames: [],
             isLowerBound: false,
             limit: 6,
+            metric: "depth",
+            value: 9,
           },
         ],
       }),
@@ -276,13 +287,16 @@ describe(CallidescopeCommand, () => {
             callees: [],
             displayName: "example",
             id: "packages/example/src/example.ts#0",
+            isLowerBound: false,
             limit: 3,
             location: {
               column: 1,
               filePath: "packages/example/src/example.ts",
               line: 1,
             },
+            metric: "breadth",
             signature: undefined,
+            value: 5,
           },
         ],
       }),
@@ -291,7 +305,7 @@ describe(CallidescopeCommand, () => {
           [
             "example",
             buildProjectLimits({
-              maximumBreadth: 3,
+              maximumCallableBreadth: 3,
               path: "packages/example/callidescope.config.ts",
             }),
           ],
@@ -430,8 +444,12 @@ describe(CallidescopeCommand, () => {
     ["parseIncludeTests", "true"],
     ["parseJson", "output/report.json"],
     ["parseMarkdown", "REPORT.md"],
-    ["parseMaximumBreadth", "12"],
-    ["parseMaximumDepth", "9"],
+    ["parseMaximumCallableBreadth", "12"],
+    ["parseMaximumComponentBreadth", "8"],
+    ["parseMaximumComponentDepth", "7"],
+    ["parseMaximumCallableDepth", "9"],
+    ["parseMaximumDomBreadth", "6"],
+    ["parseMaximumDomDepth", "5"],
     ["parseMermaid", "DIAGRAM.md"],
   ] as const)("passes %s through unchanged", (method, value) => {
     expect(command[method](value)).toBe(value);
@@ -448,14 +466,17 @@ describe(CallidescopeCommand, () => {
   });
 
   it("hands the trace the limits the command line overrode", async () => {
-    // The hop the original `--maximum-depth` defect lived in. Both ends were
+    // The hop the original `--maximum-callable-depth` defect lived in. Both ends were
     // covered — the resolver reported the override, and `resolveLimits`
     // applied one when handed it — and the flag was still inert against every
     // gate, because nothing carried the one to the other. This is that carry.
-    await command.run([], { config: CONFIGURATION_PATH, maximumDepth: "3" });
+    await command.run([], {
+      config: CONFIGURATION_PATH,
+      maximumCallableDepth: "3",
+    });
 
     expect(callidescopeService.trace).toHaveBeenCalledWith(
-      expect.objectContaining({ limitOverrides: { maximumDepth: 3 } }),
+      expect.objectContaining({ limitOverrides: { maximumCallableDepth: 3 } }),
     );
   });
 
@@ -464,6 +485,40 @@ describe(CallidescopeCommand, () => {
 
     expect(callidescopeService.trace).toHaveBeenCalledWith(
       expect.objectContaining({ limitOverrides: {} }),
+    );
+  });
+
+  it("hands the trace configured render-limit overrides", async () => {
+    stubConfiguration(
+      buildConfiguration({
+        limits: {
+          maximumCallableBreadth: undefined,
+          maximumCallableDepth: 6,
+          maximumComponentBreadth: 8,
+          maximumComponentDepth: 7,
+          maximumDomBreadth: 6,
+          maximumDomDepth: 5,
+        },
+      }),
+    );
+
+    await command.run([], {
+      config: CONFIGURATION_PATH,
+      maximumComponentBreadth: "4",
+      maximumComponentDepth: "3",
+      maximumDomBreadth: "2",
+      maximumDomDepth: "1",
+    });
+
+    expect(callidescopeService.trace).toHaveBeenCalledWith(
+      expect.objectContaining({
+        limitOverrides: {
+          maximumComponentBreadth: 4,
+          maximumComponentDepth: 3,
+          maximumDomBreadth: 2,
+          maximumDomDepth: 1,
+        },
+      }),
     );
   });
 
@@ -564,6 +619,8 @@ describe(CallidescopeCommand, () => {
             ],
             isLowerBound: false,
             limit: 1,
+            metric: "depth",
+            value: 2,
           },
         ],
       }),
@@ -644,6 +701,8 @@ describe(CallidescopeCommand, () => {
             ],
             isLowerBound: false,
             limit: 1,
+            metric: "depth",
+            value: 2,
           },
         ],
       }),
@@ -805,7 +864,7 @@ describe(CallidescopeCommand, () => {
           [
             "example",
             buildProjectLimits({
-              maximumBreadth: 3,
+              maximumCallableBreadth: 3,
               path: "packages/example/callidescope.config.ts",
             }),
           ],
@@ -831,13 +890,16 @@ describe(CallidescopeCommand, () => {
             callees: [],
             displayName: "example",
             id: "packages/example/src/example.ts#0",
+            isLowerBound: false,
             limit: 3,
             location: {
               column: 1,
               filePath: "packages/example/src/example.ts",
               line: 1,
             },
+            metric: "breadth",
             signature: undefined,
+            value: 5,
           },
         ],
       }),
@@ -846,7 +908,7 @@ describe(CallidescopeCommand, () => {
           [
             "example",
             buildProjectLimits({
-              maximumBreadth: 3,
+              maximumCallableBreadth: 3,
               path: "packages/example/callidescope.config.ts",
             }),
           ],
@@ -1263,7 +1325,7 @@ describe(CallidescopeCommand, () => {
       undefined,
       {
         reasons: [
-          `--check does not accept "limits". It takes a comma-separated set drawn from "breadth" and "depth" and "reports", as in "--check breadth,depth,reports".`,
+          `--check does not accept "limits". It takes a comma-separated set drawn from "breadth" and "depth" and "component-depth" and "component-breadth" and "dom-depth" and "dom-breadth" and "reports", as in "--check breadth,depth,component-depth,component-breadth,dom-depth,dom-breadth,reports".`,
         ],
       },
     );

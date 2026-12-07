@@ -13,11 +13,11 @@ import {
   DropdownMenuTrigger,
 } from "@codebase/presentation";
 
+import { useLibraryPaging } from "../../../hooks/library/use-library-paging/use-library-paging";
 import { LIBRARY_TEXT_SEGMENT } from "../../library-strip/library-chip/library-chip.constants";
 import { LIBRARY_LIMITS } from "../library-grid/library-grid-api.constants";
 
 import { PAGING_DISABLED_ICON, PAGING_LABEL } from "./library-paging.constants";
-import { formatRange, listPages } from "./library-paging.utilities";
 
 import type { ReactNode } from "react";
 
@@ -49,6 +49,7 @@ export function LibraryPaging(
     properties;
 
   // 🪝 Hooks
+  const { formatRange, listPages } = useLibraryPaging();
 
   // 🏗 Setup
   const pages = listPages(pageCount);

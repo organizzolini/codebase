@@ -18,13 +18,32 @@ import { projectDefaults } from "@codebase/configuration/callidescope.config";
  */
 export default {
   ...projectDefaults,
+  entryPoints: {
+    ...projectDefaults.entryPoints,
+    addresses: [
+      "projects/lexico/lexico-web/src/routes/__root.tsx#NotFound",
+      "projects/lexico/lexico-web/src/routes/__root.tsx#RootComponent",
+      "projects/lexico/lexico-web/src/routes/__root.tsx#RootDocument",
+      "projects/lexico/lexico-web/src/routes/history.tsx#HistoryPage",
+      "projects/lexico/lexico-web/src/routes/index.tsx#IndexPage",
+      "projects/lexico/lexico-web/src/routes/library.tsx#LibraryPage",
+      "projects/lexico/lexico-web/src/routes/search.tsx#SearchError",
+      "projects/lexico/lexico-web/src/routes/search.tsx#SearchPage",
+      "projects/lexico/lexico-web/src/routes/texts.$slug.tsx#TextsSlugPage",
+    ],
+  },
   /**
    * The generated route tree describes a code generator's output rather than
    * anything a person structured, so a depth finding there is not actionable.
    */
   exclude: ["src/graphql/generated/**", "src/routeTree.gen.ts"],
   limits: {
-    maximumBreadth: 9,
-    maximumDepth: 9,
+    maximumCallableBreadth: 9,
+    maximumCallableDepth: 9,
+
+    maximumComponentBreadth: 7,
+    maximumComponentDepth: 6,
+    maximumDomBreadth: 7,
+    maximumDomDepth: 7,
   },
 };

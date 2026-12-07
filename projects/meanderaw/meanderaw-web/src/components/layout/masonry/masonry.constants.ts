@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * Lets the browser skip drawing a card far off screen.

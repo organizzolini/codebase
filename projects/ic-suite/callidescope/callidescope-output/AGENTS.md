@@ -1,6 +1,6 @@
 # callidescope-output
 
-Mermaid diagram generation, Markdown reports, and JSON export for Callidescope call graphs. It depends on `@callidescope/configuration`, `@callidescope/core`, `@callidescope/graph`.
+Mermaid diagram generation, Markdown reports, and JSON export for Callidescope call graphs. It depends on `@callidescope/configuration`, `@callidescope/core`, `@callidescope/trace`.
 
 ## Modules
 

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Glob for `createNodes`; static, so it names only the project file. */
 export const PROJECT_CONFIGURATION_GLOB = "**/project.json";

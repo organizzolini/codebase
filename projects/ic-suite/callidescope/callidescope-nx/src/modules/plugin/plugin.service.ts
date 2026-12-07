@@ -8,8 +8,8 @@ import {
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,
 } from "@callidescope/configuration";
-import { FileFilterService } from "@callidescope/graph";
 import { MarkdownReportService } from "@callidescope/output";
+import { FileFilterService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import {
@@ -39,7 +39,7 @@ import type {
 } from "./plugin.types";
 import type { TraceOutcome } from "@callidescope/cli";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/configuration";
-import type { FileFilter } from "@callidescope/graph";
+import type { FileFilter } from "@callidescope/trace";
 
 /**
  * Everything this plugin does, behind one injectable.
@@ -129,11 +129,11 @@ export class PluginService {
     const { pluginOptions } = args;
     // The configured limits decide whether a run passes, so a cache hit taken
     // across an edit to them would report the old verdict. A dependency's
-    // sources join them through `^default`, because the trace follows the Nx
+    // sources join them through `^${sourceInput}`, because the trace follows the Nx
     // graph into them even though the verdict does not.
     const inputs = [
-      "default",
-      "^default",
+      pluginOptions.sourceInput,
+      `^${pluginOptions.sourceInput}`,
       `{workspaceRoot}/${pluginOptions.configurationPath}`,
     ];
     // Per project rather than workspace-wide, so one project's edit to its
@@ -235,6 +235,11 @@ export class PluginService {
     });
 
     return {
+      ...((verdict.findings.reactResults ?? []).some(
+        (finding) => finding.isUnresolved === true,
+      )
+        ? { hasUnresolvedRender: true }
+        : {}),
       ok: verdict.ok && verdict.unreadProjectNames.length === 0,
       report:
         this.verdictService.explain(verdict) ??

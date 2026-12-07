@@ -1,7 +1,7 @@
 // 🏷️ Types
 
-import type { Characteristic } from "./modules/characteristic/characteristic.entity";
-import type { Meander } from "./modules/meander/meander.entity";
+import type { Characteristic } from "./modules/characteristic/characteristic.entities";
+import type { Meander } from "./modules/meander/meander.entities";
 import type { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
 /** A catalog row, minus the columns the database owns. */

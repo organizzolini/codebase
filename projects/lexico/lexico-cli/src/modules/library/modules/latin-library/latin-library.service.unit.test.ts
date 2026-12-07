@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author, Text } from "@codebase/lexico-db";
 
+import { LibraryService } from "../../library.service";
+
 import { LatinLibraryService } from "./latin-library.service";
 
 import type { LatinLibraryBuilderService } from "./latin-library-builder.service";
@@ -51,6 +53,7 @@ describe(LatinLibraryService, () => {
   const latinLibraryProvider = new LatinLibraryService(
     latinLibraryBuilder,
     logger,
+    new LibraryService(),
   );
 
   beforeEach(() => {

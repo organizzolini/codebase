@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Input naming the project a generator writes into. */
 export const PROJECT_INPUT_NAME = "project";

@@ -18,15 +18,23 @@ import {
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
 } from "../../../../../testing/fixture-persistence";
-import { renderGraphMermaid } from "../render-mermaid/render-mermaid.utilities";
+import { RenderMermaidFlowchartService } from "../render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service";
+import { RenderMermaidSectionsService } from "../render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service";
+import { RenderMermaidService } from "../render-mermaid/render-mermaid.service";
 
 import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
 import type { GraphModel } from "../render-mermaid/render-mermaid.types";
 
+/** Draws the expected diagram the commands are compared with. */
+const renderer = new RenderMermaidService(
+  new RenderMermaidFlowchartService(),
+  new RenderMermaidSectionsService(),
+);
+
 /** The adjacency-list entity, which reads the `list_tags` table. */
 const LIST_GLOB = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/trees/list-tag.entity.ts",
+  "../../../../../testing/fixtures/trees/list-tag.entities.ts",
 );
 
 /** The fixture tree's diagram, without its final newline. */
@@ -164,9 +172,9 @@ describe("render-tree-data output files", () => {
 
       const model = readModel(file);
 
-      expect(renderGraphMermaid(model, { direction: "LR" }).diagram).toBe(
-        DIAGRAM,
-      );
+      expect(
+        renderer.renderGraphMermaid(model, { direction: "LR" }).diagram,
+      ).toBe(DIAGRAM);
       expect(model.warnings).toStrictEqual([]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
@@ -189,7 +197,8 @@ describe("render-tree-data output files", () => {
       expect(result.stdout).toBe("");
       expect(fs.readFileSync(markdown, "utf8")).toBe(markdownOf(DIAGRAM));
       expect(
-        renderGraphMermaid(readModel(json), { direction: "LR" }).diagram,
+        renderer.renderGraphMermaid(readModel(json), { direction: "LR" })
+          .diagram,
       ).toBe(DIAGRAM);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,

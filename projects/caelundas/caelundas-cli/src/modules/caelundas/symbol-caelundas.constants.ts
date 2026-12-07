@@ -1,3 +1,7 @@
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 // 🪧 Signs
 
 /** Maps each zodiac sign to its Unicode symbol. */

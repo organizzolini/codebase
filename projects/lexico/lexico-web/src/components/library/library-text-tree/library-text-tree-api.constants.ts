@@ -2,7 +2,9 @@ import * as z from "zod/mini";
 
 import { getLibraryInputSchema } from "../library-grid/library-grid-api.constants";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Children the tree asks for at a time. */
 export const LIBRARY_CHILDREN_PAGE_SIZE = 100;

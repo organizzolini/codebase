@@ -1,36 +1,50 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { DataSource } from "typeorm";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { DataSource, QueryFailedError } from "typeorm";
+import {
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
 import { processFailure, useTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { mockProcesses } from "../../../testing/mocks";
 
+import { PostgresqlCredentialsService } from "./modules/postgresql-credentials/postgresql-credentials.service";
+import { PostgresqlDumpService } from "./modules/postgresql-dump/postgresql-dump.service";
+import { PostgresqlTablesService } from "./modules/postgresql-tables/postgresql-tables.service";
 import {
+  POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
   PostgresClientError,
   PostgresClientToolError,
   PostgresListTablesError,
+  PostgresReferencedTablesError,
 } from "./postgresql-utilities.constants";
 import { PostgresqlUtilitiesService } from "./postgresql-utilities.service";
 
-import type * as PostgresMocks from "../../../testing/mocks";
 import type {
   PostgresDumpEntry,
   PostgresDumpOptions,
+  PostgresQuery,
   PostgresRestoreOptions,
   PostgresUriConnection,
 } from "./postgresql-utilities.types";
 
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockPostgresChildProcess } = await vi.importActual<
-    typeof PostgresMocks
-  >("../../../testing/mocks");
-
-  return mockPostgresChildProcess(await importOriginal());
-});
+/** The real services the client tools service injects. */
+const PROVIDERS = [
+  PostgresqlCredentialsService,
+  PostgresqlDumpService,
+  PostgresqlTablesService,
+  ExecutionService,
+];
 
 const CONNECTION: PostgresUriConnection = {
   database: "fixture_development",
@@ -69,19 +83,78 @@ const dumpOptions = (): PostgresDumpOptions => ({
   tables: ["fixture.widgets"],
 });
 
+/** One statement a fake query function was given. */
+interface Statement {
+  readonly parameters: readonly unknown[];
+  readonly sql: string;
+}
+
+/**
+ * A query function that records each statement and answers it with what
+ * `answer` returns or throws for it.
+ */
+function fakeQuery(answer: (sql: string) => unknown[] = () => []): {
+  query: PostgresQuery;
+  statements: Statement[];
+} {
+  const statements: Statement[] = [];
+  const query: PostgresQuery = async (sql, parameters = []) =>
+    new Promise((resolve) => {
+      statements.push({ parameters, sql });
+      resolve(answer(sql));
+    });
+  return { query, statements };
+}
+
+/** The error Postgres raises for a truncate an unselected table blocks. */
+function featureNotSupported(): QueryFailedError {
+  return new QueryFailedError(
+    "TRUNCATE",
+    [],
+    Object.assign(
+      new Error(
+        "cannot truncate a table referenced in a foreign key constraint",
+      ),
+      { code: "0A000" },
+    ),
+  );
+}
+
 describe(PostgresqlUtilitiesService, () => {
   let service: PostgresqlUtilitiesService;
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PostgresqlUtilitiesService,
+      { providers: PROVIDERS },
     ));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PostgresqlUtilitiesService);
+    const { instance } = await buildTestingModule(PostgresqlUtilitiesService, {
+      providers: PROVIDERS,
+    });
 
     expect(instance).toBeInstanceOf(PostgresqlUtilitiesService);
+  });
+
+  describe("parsePostgresMajorVersion", () => {
+    it.each([
+      ["pg_dump (PostgreSQL) 18.6", 18],
+      ["pg_restore (PostgreSQL) 18.0\n", 18],
+      ["pg_dump (PostgreSQL) 18beta1", 18],
+      ["pg_dump (PostgreSQL) 17.6", 17],
+      ["pg_dump (PostgreSQL) 16.4 (Ubuntu 16.4-1.pgdg22.04+1)", 16],
+    ])("reads the major version from %j", (output, major) => {
+      expect(service.parsePostgresMajorVersion(output)).toBe(major);
+    });
+
+    it.each(["", "   \n", "command not found", "pg_dump (PostgreSQL) dev"])(
+      "reads nothing from unexpected output %j",
+      (output) => {
+        expect(service.parsePostgresMajorVersion(output)).toBeUndefined();
+      },
+    );
   });
 
   describe("ensureTool", () => {
@@ -126,6 +199,14 @@ describe(PostgresqlUtilitiesService, () => {
 
       await expect(service.ensureTool("pg_dump")).rejects.toThrow(
         /pg_dump could not report its version: boom\. Install .*database\.sh/u,
+      );
+    });
+
+    it("says so when a binary that exits non-zero printed nothing", async () => {
+      mockProcesses({ version: { error: processFailure(1) } });
+
+      await expect(service.ensureTool("pg_dump")).rejects.toThrow(
+        "pg_dump could not report its version: no error output. Install",
       );
     });
 
@@ -197,6 +278,26 @@ describe(PostgresqlUtilitiesService, () => {
         'pg_dump failed with exit code 1: pg_dump: error: connection failed: password "****" rejected',
       );
       await expect(failure).rejects.not.toThrow(CONNECTION.password);
+    });
+
+    it("runs pg_dump in exactly the connection's environment, with the shell's PG variables overridden", async () => {
+      vi.stubEnv("PGPORT", "1");
+      onTestFinished(() => {
+        vi.unstubAllEnvs();
+      });
+      const executeAsync = vi.spyOn(ExecutionService.prototype, "executeAsync");
+      mockProcesses();
+
+      await service.dump(dumpOptions());
+
+      const [, options] = executeAsync.mock.calls[0] ?? [];
+
+      expect(options).toMatchObject({
+        maxBuffer: POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
+        replaceEnvironment: true,
+      });
+      expect(options?.env?.["PGPORT"]).toBe("5432");
+      expect(options?.env?.["PATH"]).toBe(process.env["PATH"]);
     });
 
     it("explains a pg_dump that could not be started at all", async () => {
@@ -334,7 +435,10 @@ describe(PostgresqlUtilitiesService, () => {
       vi.spyOn(DataSource.prototype, "initialize").mockRejectedValue(
         new Error(`login failed for ${CONNECTION.password}`),
       );
-      const { instance } = await buildTestingModule(PostgresqlUtilitiesService);
+      const { instance } = await buildTestingModule(
+        PostgresqlUtilitiesService,
+        { providers: PROVIDERS },
+      );
 
       const failure = await instance
         .listTables({ connection: CONNECTION, schema: "fixture" })
@@ -348,11 +452,83 @@ describe(PostgresqlUtilitiesService, () => {
       expect.hasAssertions();
 
       vi.spyOn(DataSource.prototype, "initialize").mockRejectedValue("refused");
-      const { instance } = await buildTestingModule(PostgresqlUtilitiesService);
+      const { instance } = await buildTestingModule(
+        PostgresqlUtilitiesService,
+        { providers: PROVIDERS },
+      );
 
       await expect(
         instance.listTables({ connection: CONNECTION, schema: "fixture" }),
       ).rejects.toThrow(/refused/u);
+    });
+  });
+
+  describe("truncatePostgresTables", () => {
+    it("empties every table in one TRUNCATE, quoted and without CASCADE", async () => {
+      const { query, statements } = fakeQuery();
+
+      await service.truncatePostgresTables(query, [
+        "fixture.widgets",
+        "fixture.parts",
+      ]);
+
+      expect(statements).toStrictEqual([
+        {
+          parameters: [],
+          sql: 'TRUNCATE TABLE "fixture"."widgets", "fixture"."parts"',
+        },
+      ]);
+    });
+
+    it("names the unselected tables that reference a selected one", async () => {
+      const { query, statements } = fakeQuery((sql) => {
+        if (sql.startsWith("TRUNCATE")) throw featureNotSupported();
+        return [{ table: "archive.refs" }, { table: "fixture.notes" }];
+      });
+
+      const truncating = service.truncatePostgresTables(query, [
+        "archive.notes",
+      ]);
+
+      await expect(truncating).rejects.toThrow(PostgresReferencedTablesError);
+      await expect(truncating).rejects.toMatchObject({
+        referencing: ["archive.refs", "fixture.notes"],
+      });
+      expect(statements[1]?.sql).toContain("pg_constraint");
+      expect(statements[1]?.parameters).toStrictEqual([['"archive"."notes"']]);
+    });
+
+    it("rethrows a refusal the catalog cannot explain", async () => {
+      const refusal = featureNotSupported();
+      const { query } = fakeQuery((sql) => {
+        if (sql.startsWith("TRUNCATE")) throw refusal;
+        return [];
+      });
+
+      await expect(
+        service.truncatePostgresTables(query, ["archive.notes"]),
+      ).rejects.toBe(refusal);
+    });
+
+    it.each([
+      [
+        "a query error with another code",
+        Object.assign(new Error("no such table"), { code: "42P01" }),
+      ],
+      ["an error without a code", new Error("connection lost")],
+      [
+        "an error with a numeric code",
+        Object.assign(new Error("connection lost"), { code: 57 }),
+      ],
+    ])("rethrows %s without asking the catalog", async (_case, failure) => {
+      const { query, statements } = fakeQuery(() => {
+        throw failure;
+      });
+
+      await expect(
+        service.truncatePostgresTables(query, ["archive.notes"]),
+      ).rejects.toBe(failure);
+      expect(statements).toHaveLength(1);
     });
   });
 });

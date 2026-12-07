@@ -1,0 +1,213 @@
+terraform {
+  required_version = ">= 1.7"
+
+  # State lives in a Linode Object Storage bucket (S3 API). The bucket, endpoint, and
+  # credentials come from `-backend-config` and AWS_* variables, and Linode lacks the
+  # AWS account, region, and checksum calls. No state lock: CI serializes applies. This
+  # root manages that bucket, which it never destroys.
+  backend "s3" {
+    key    = "organizzolini.tfstate"
+    region = "us-east-1"
+
+    skip_credentials_validation = true
+    skip_metadata_api_check     = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    skip_s3_checksum            = true
+  }
+
+  required_providers {
+    linode = {
+      source  = "linode/linode"
+      version = "~> 4.8"
+    }
+    # Pinned exactly: a v5 minor can rename attributes, and the tunnel config depends on them.
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "5.29.0"
+    }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "3.6.0"
+    }
+    helm = {
+      source  = "hashicorp/helm"
+      version = "3.3.0"
+    }
+    github = {
+      source  = "integrations/github"
+      version = "~> 6.0"
+    }
+    openrouter = {
+      source  = "OpenRouterTeam/openrouter"
+      version = "~> 0.3"
+    }
+  }
+}
+
+# The token needs Object Storage and Kubernetes read and write: with no access key given,
+# the provider mints a temporary one to read and manage the buckets.
+provider "linode" {
+  token = var.linode_token
+}
+
+provider "cloudflare" {
+  api_token = var.cloudflare_api_token
+}
+
+# GITHUB_TOKEN cannot write Actions variables or secrets, so this needs a fine-grained
+# token or GitHub App token with Administration, Variables and Secrets write on the
+# repository.
+provider "github" {
+  owner = var.owner
+  token = var.github_token
+}
+
+# The kubernetes and helm providers are configured from the cluster this root
+# creates, so the first plan shows only the cluster, and replacing it needs the
+# Kubernetes and Helm resources gone from state first (see the README).
+locals {
+  kubeconfig = base64decode(module.linode.kubeconfig_base64)
+  cluster    = yamldecode(local.kubeconfig)
+  server     = local.cluster.clusters[0].cluster.server
+  token      = local.cluster.users[0].user.token
+  ca         = base64decode(local.cluster.clusters[0].cluster["certificate-authority-data"])
+}
+
+provider "kubernetes" {
+  host                   = local.server
+  token                  = local.token
+  cluster_ca_certificate = local.ca
+}
+
+provider "helm" {
+  kubernetes = {
+    host                   = local.server
+    token                  = local.token
+    cluster_ca_certificate = local.ca
+  }
+}
+
+# The Management key administers OpenRouter and cannot spend credits. It is
+# created by hand; everything in modules/openrouter is managed from it.
+provider "openrouter" {
+  api_key = var.openrouter_management_key
+}
+
+# 🟢 Linode
+
+import {
+  to = module.linode.linode_object_storage_key.nx_cache_local_read_only
+  id = "7248243"
+}
+
+module "linode" {
+  source = "./modules/linode"
+
+  region                        = var.region
+  node_type                     = var.node_type
+  object_storage_region         = var.object_storage_region
+  nx_cache_bucket_label         = var.nx_cache_bucket_label
+  terraform_state_bucket_label  = var.terraform_state_bucket_label
+  postgres_backups_bucket_label = var.postgres_backups_bucket_label
+}
+
+# ☁️ Cloudflare
+
+import {
+  to = module.cloudflare.cloudflare_zone.organizzolini_net
+  id = var.cloudflare_zone_id
+}
+
+module "cloudflare" {
+  source = "./modules/cloudflare"
+
+  account_id = var.cloudflare_account_id
+  zone_id    = var.cloudflare_zone_id
+  hostname   = var.hostname
+}
+
+# 🤖 OpenRouter
+
+import {
+  to = module.openrouter.openrouter_workspace.codebase
+  id = var.workspace_id
+}
+
+import {
+  to = module.openrouter.openrouter_api_key.refresh_documentation
+  id = module.openrouter.refresh_documentation_key_hash
+}
+
+module "openrouter" {
+  source = "./modules/openrouter"
+
+  management_key                  = var.openrouter_management_key
+  workspace_id                    = var.workspace_id
+  refresh_documentation_key_name  = var.refresh_documentation_key_name
+  refresh_documentation_key_hash  = var.refresh_documentation_key_hash
+  models                          = var.models
+  guardrail_allowed_models        = var.guardrail_allowed_models
+  refresh_documentation_limit_usd = var.refresh_documentation_limit_usd
+  preset_slug                     = var.preset_slug
+}
+
+# 🐙 GitHub
+
+import {
+  to = module.github.github_repository.codebase
+  id = var.repository
+}
+
+import {
+  to = module.github.github_repository_dependabot_security_updates.codebase
+  id = var.repository
+}
+
+import {
+  to = module.github.github_repository_vulnerability_alerts.codebase
+  id = var.repository
+}
+
+import {
+  to = module.github.github_repository_ruleset.main
+  id = "${var.repository}:12030459"
+}
+
+module "github" {
+  source = "./modules/github"
+
+  owner                                 = var.owner
+  repository                            = var.repository
+  github_token                          = var.github_token
+  openwiki_model_id                     = module.openrouter.preset_model_id
+  nx_cache_bucket                       = module.linode.nx_cache_bucket
+  nx_cache_endpoint                     = module.linode.nx_cache_endpoint
+  nx_cache_read_only_access_key_id      = module.linode.nx_cache_read_only_access_key_id
+  nx_cache_read_only_secret_access_key  = module.linode.nx_cache_read_only_secret_access_key
+  nx_cache_read_write_access_key_id     = module.linode.nx_cache_read_write_access_key_id
+  nx_cache_read_write_secret_access_key = module.linode.nx_cache_read_write_secret_access_key
+  kubeconfig                            = local.kubeconfig
+}
+
+# ☸️ Kubernetes Platform
+
+module "kubernetes" {
+  source = "./modules/kubernetes"
+
+  postgres_backups_access_key = module.linode.postgres_backups_access_key
+  postgres_backups_secret_key = module.linode.postgres_backups_secret_key
+  tunnel_token                = module.cloudflare.tunnel_token
+
+  depends_on = [module.linode.cluster_ready_id]
+}
+
+# 🚀 Applications
+
+module "caelundas_database" {
+  source = "../../projects/caelundas/caelundas-db/infrastructure/terraform/database"
+
+  platform_namespace = module.kubernetes.platform_namespace
+  registry_username  = var.ghcr_pull_username
+  registry_token     = var.ghcr_pull_token
+}

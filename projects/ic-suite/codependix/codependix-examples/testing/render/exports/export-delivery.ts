@@ -14,7 +14,7 @@ import { fence, fenceJson, table } from "../document";
 import { buildJsonExports } from "../graphs/graph-levels";
 import { buildExampleAnchor } from "../paths";
 
-import type { ExampleDocument, ExampleSection } from "../types";
+import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
   CodependixExportTarget,
   MapCommandOptions,
@@ -29,10 +29,18 @@ export interface ScratchProject {
   readonly name: string;
 }
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Prefix the scratch directories every delivery example writes into carry. */
 const SCRATCH_PREFIX = "codependix-examples-";
+
+/** Relative path the JSON destination of every target example names. */
+const SAMPLE_JSON_PATH = "codependix-nx-graph.json";
+
+/** The four export targets, in the order the example walks them. */
+const EXPORT_TARGETS = ["none", "json", "markdown", "both"] as const;
+
+// 🔑 Public Constants
 
 /** The graph every export-target example delivers, so only the target varies. */
 export const SAMPLE_DIAGRAM = [
@@ -46,12 +54,6 @@ export const SAMPLE_DIAGRAM = [
 
 /** Anchor the export-target and Markdown-mode examples splice into. */
 export const SAMPLE_ANCHOR = buildExampleAnchor("nx");
-
-/** Relative path the JSON destination of every target example names. */
-const SAMPLE_JSON_PATH = "codependix-nx-graph.json";
-
-/** The four export targets, in the order the example walks them. */
-const EXPORT_TARGETS = ["none", "json", "markdown", "both"] as const;
 
 // 💾 Delivery
 

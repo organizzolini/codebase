@@ -4,9 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import type { HelmPlugin } from "../../software.types";
 
@@ -21,8 +19,8 @@ export class SoftwareHelmPluginsService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly execution: ExecutionService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareHelmPluginsService.name);
@@ -56,18 +54,13 @@ export class SoftwareHelmPluginsService {
       .replaceAll("{architecture}", architecture)
       .replaceAll("{version}", plugin.version);
 
-    this.processRunner.runOrThrow("curl", [
-      "--proto",
-      "=https",
-      "--tlsv1.2",
-      "-fsSL",
-      "-o",
-      tarball,
-      url,
-    ]);
+    this.execution.executeOrThrow(
+      ["curl", "--proto", "=https", "--tlsv1.2", "-fsSL", "-o", tarball, url],
+      { output: "inherit" },
+    );
 
-    const actual = this.processRunner
-      .runOrThrow("sha256sum", [tarball], { capture: true })
+    const actual = this.execution
+      .executeOrThrow(["sha256sum", tarball])
       .stdout.trim()
       .split(/\s+/u)[0];
     const expected = plugin.checksums[process.arch];
@@ -78,8 +71,10 @@ export class SoftwareHelmPluginsService {
       );
     }
 
-    this.processRunner.runOrThrow("mkdir", [unpacked]);
-    this.processRunner.runOrThrow("tar", ["-xzf", tarball, "-C", unpacked]);
+    this.execution.executeOrThrow(["mkdir", unpacked], { output: "inherit" });
+    this.execution.executeOrThrow(["tar", "-xzf", tarball, "-C", unpacked], {
+      output: "inherit",
+    });
     this.dropInstallHook(path.join(unpacked, "plugin.yaml"));
 
     return unpacked;
@@ -87,8 +82,8 @@ export class SoftwareHelmPluginsService {
 
   /** Whether helm already lists the plugin. */
   private isInstalled(plugin: HelmPlugin): boolean {
-    return this.processRunner
-      .run("helm", ["plugin", "list"], { capture: true })
+    return this.execution
+      .execute(["helm", "plugin", "list"])
       .stdout.split("\n")
       .slice(1)
       .some((line) => line.split(/\s+/u)[0] === plugin.name);
@@ -98,51 +93,50 @@ export class SoftwareHelmPluginsService {
 
   /** Installs the plugin unless helm already lists it. */
   public install(plugin: HelmPlugin): void {
-    this.reporter.print(`🔍 Checking for the helm ${plugin.name} plugin...`);
+    console.info(`🔍 Checking for the helm ${plugin.name} plugin...`);
 
     if (this.isInstalled(plugin)) {
-      this.reporter.print(
-        `👍 The helm ${plugin.name} plugin is already installed`,
-      );
+      console.info(`👍 The helm ${plugin.name} plugin is already installed`);
 
       return;
     }
 
     const architecture = plugin.architectures[process.arch];
 
-    if (
-      this.processRunner.platform() !== "linux" ||
-      architecture === undefined
-    ) {
+    if (this.locator.platform() !== "linux" || architecture === undefined) {
       throw new Error(
-        `The helm ${plugin.name} plugin is installed from its release tarball on Linux amd64 or arm64 only; this is ${this.processRunner.platform()}/${process.arch}.`,
+        `The helm ${plugin.name} plugin is installed from its release tarball on Linux amd64 or arm64 only; this is ${this.locator.platform()}/${process.arch}.`,
       );
     }
 
-    const directory = this.processRunner
-      .runOrThrow("mktemp", ["-d"], { capture: true })
+    const directory = this.execution
+      .executeOrThrow(["mktemp", "-d"])
       .stdout.trim();
 
-    this.reporter.print(
+    console.info(
       `📦 The helm ${plugin.name} plugin not found. Installing ${plugin.version}...`,
     );
 
     try {
       const unpacked = this.fetch(plugin, architecture, directory);
       const plugins = path.join(
-        this.processRunner
-          .runOrThrow("helm", ["env", "HELM_PLUGINS"], { capture: true })
+        this.execution
+          .executeOrThrow(["helm", "env", "HELM_PLUGINS"])
           .stdout.trim(),
         plugin.name,
       );
 
-      this.processRunner.runOrThrow("mkdir", ["-p", plugins]);
-      this.processRunner.runOrThrow("cp", ["-R", `${unpacked}/.`, plugins]);
+      this.execution.executeOrThrow(["mkdir", "-p", plugins], {
+        output: "inherit",
+      });
+      this.execution.executeOrThrow(["cp", "-R", `${unpacked}/.`, plugins], {
+        output: "inherit",
+      });
     } finally {
-      this.processRunner.run("rm", ["-rf", directory]);
+      this.execution.execute(["rm", "-rf", directory], { output: "inherit" });
     }
 
-    this.reporter.print(
+    console.info(
       `✅ The helm ${plugin.name} plugin ${plugin.version} installed`,
     );
   }

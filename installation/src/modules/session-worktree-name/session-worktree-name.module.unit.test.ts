@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 import {
   expectModuleImports,
   expectModuleProvides,
@@ -15,7 +16,11 @@ describe(SessionWorktreeNameModule, () => {
   it("registers expected imports and providers", () => {
     expect.hasAssertions();
 
-    expectModuleImports(SessionWorktreeNameModule, LoggerModule);
+    expectModuleImports(
+      SessionWorktreeNameModule,
+      LoggerModule,
+      ProcessesModule,
+    );
     expectModuleProvides(
       SessionWorktreeNameModule,
       SessionWorktreeNameCommand,

@@ -1,18 +1,16 @@
 import os from "node:os";
 import path from "node:path";
 
-import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createFakeProcessRunner } from "../../../../../testing/fake-process-runner";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
+import { createFakeMachine } from "../../../../../testing/fake-machine";
 
 import { SoftwareDatabaseService } from "./software-database.service";
 
-import type { FakeMachine } from "../../../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../../../testing/fake-machine";
 import type * as FileSystem from "node:fs";
 
 const files = vi.hoisted(() => ({
@@ -47,21 +45,15 @@ const APT_KEY_SCRATCH = `${APT_SCRATCH}.asc`;
 /** Builds the service over a fake machine, and returns it with the command lines it ran. */
 async function build(machine: FakeMachine = {}): Promise<{
   commands: string[];
-  reporter: ReporterService;
   service: SoftwareDatabaseService;
 }> {
-  const { commands, runner } = createFakeProcessRunner(machine);
-  const reporter = createMock<ReporterService>();
+  const { commands, providers } = createFakeMachine(machine);
   const { module } = await buildTestingModule(SoftwareDatabaseService, {
-    providers: [
-      { provide: ProcessRunnerService, useValue: runner },
-      { provide: ReporterService, useValue: reporter },
-    ],
+    providers: [...providers],
   });
 
   return {
     commands,
-    reporter,
     service: await module.resolve(SoftwareDatabaseService),
   };
 }
@@ -79,7 +71,7 @@ describe(SoftwareDatabaseService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SoftwareDatabaseService, {
-      mocks: [ProcessRunnerService, ReporterService],
+      mocks: [LocatorService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(SoftwareDatabaseService);

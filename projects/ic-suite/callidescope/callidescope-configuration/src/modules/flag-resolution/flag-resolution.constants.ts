@@ -1,7 +1,9 @@
-// ♟️ Constants
-
 import { CALLIDESCOPE_OUTPUT_FORMATS } from "../configuration/configuration.constants";
 import { InputError } from "../input/input.constants";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 // 🚫 Refusals
 
@@ -36,7 +38,7 @@ export const buildUnreadableCountMessage = (args: {
 }): string =>
   `${args.flag} does not accept "${args.value}". It takes a positive whole number.`;
 
-/** Refuses a `--maximum-breadth` with no configured value to change. */
+/** Refuses a `--maximum-callable-breadth` with no configured value to change. */
 export const buildUndeclaredValueMessage = (args: {
   field: string;
   flag: string;

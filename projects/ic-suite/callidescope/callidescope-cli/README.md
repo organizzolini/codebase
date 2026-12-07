@@ -2,11 +2,13 @@
 
 [![npm](https://img.shields.io/npm/v/@callidescope/cli?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/cli)
 
-**Traces call stacks across a TypeScript monorepo and flags the ones that got too deep.**
+**Traces call stacks and static React trees across a TypeScript monorepo.**
 
 Callidescope builds one call graph for the whole workspace, measures how deep a
 stack can get below each entry point, and reports the paths that exceed a limit
-you set — with every frame's file and line, so the next step is opening one.
+you set — with every frame's file and line, so the next step is opening one. It
+also measures component and DOM depth and breadth beneath explicitly addressed
+render roots.
 
 It follows calls through **NestJS injected dependencies**. When a command calls
 `this.someService.load()`, the hop into `SomeService.load` is the whole point:
@@ -60,10 +62,10 @@ npx callidescope --config configuration/ic-suite/callidescope.config.ts --check 
 ```
 
 `callidescope callidescope --config configuration/ic-suite/callidescope.config.ts --check depth` is the same run written out, which is
-what a task runner that always names a command spells. `depth`, `breadth`, and
-`limits` are matched by name before anything falls through to the default, so
-they are unaffected — and a word that names none of them is refused rather than
-quietly traced.
+what a task runner that always names a command spells. `depth`, `breadth`,
+`limits`, and `reports` are matched by name before anything falls through to
+the default, so they are unaffected — and a word that names none of them is
+refused rather than quietly traced.
 
 | Flag                           | Meaning                                                                                                                                                                                                                            |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -79,11 +81,23 @@ quietly traced.
 | `--include-tests`              | `true` or `false`, overriding `entryPoints.includeTests`. The bare flag means `true`                                                                                                                                               |
 | `--json`                       | Where the machine-readable report goes. Overrides the path of a declared `write.json`, and nothing else about it. Needs `--write` or `--check reports`                                                                             |
 | `-m, --markdown`               | Where the markdown block goes. Overrides the path of a declared `write.markdown`, and nothing else about it. Needs `--write` or `--check reports`                                                                                  |
-| `--maximum-breadth`            | A number, overriding `limits.maximumBreadth` wherever a project declared one. Refused against a configuration declaring none, because breadth has no default to override                                                           |
-| `--maximum-depth`              | A number, overriding `limits.maximumDepth` wherever a project declared one                                                                                                                                                         |
+| `--maximum-callable-breadth`   | A number, overriding `limits.maximumCallableBreadth` wherever a project declared one. Refused against a configuration declaring none, because callable breadth has no default to override                                          |
+| `--maximum-callable-depth`     | A number, overriding `limits.maximumCallableDepth` wherever a project declared one                                                                                                                                                 |
+| `--maximum-component-breadth`  | A number, overriding `limits.maximumComponentBreadth`                                                                                                                                                                              |
+| `--maximum-component-depth`    | A number, overriding `limits.maximumComponentDepth`                                                                                                                                                                                |
+| `--maximum-dom-breadth`        | A number, overriding `limits.maximumDomBreadth`                                                                                                                                                                                    |
+| `--maximum-dom-depth`          | A number, overriding `limits.maximumDomDepth`                                                                                                                                                                                      |
 | `--mermaid`                    | Where the diagram goes. Overrides the path of a declared `write.mermaid`, and nothing else about it. Needs `--write` or `--check reports`                                                                                          |
-| `--check`                      | Fail on a comma-separated set drawn from `breadth`, `depth`, and `reports`                                                                                                                                                         |
+| `--check`                      | Fail on a comma-separated set drawn from `breadth`, `depth`, `component-breadth`, `component-depth`, `dom-breadth`, `dom-depth`, and `reports`                                                                                     |
 | `--write`                      | Write every configured destination                                                                                                                                                                                                 |
+
+`callidescope limits` lists the workspace defaults and every project's
+call-stack and React thresholds, including which configuration file declared
+each value:
+
+```bash
+callidescope limits --config configuration/ic-suite/callidescope.config.ts
+```
 
 Every flag but `--check`, `--write`, `--format`, and `--config` (which is
 required) is an
@@ -94,40 +108,48 @@ files a run _reads_, which is what the run is rather than a value it judges by.
 A list flag written empty reads as absent, so a configured list cannot be
 cleared from the command line.
 
-### Three findings, named separately
+### Findings, named separately
 
 A stack that runs deeper than the configured limit, a callable that calls more
-others directly than its project allows, and a report that no longer matches the
-code are separate findings, and `--check` names them separately. `depth` is
-callidescope's own word for the magnitude it measures — `limit` belongs to
-codometer, and blurring the two makes the messages unreadable.
+others directly than its project allows, and a rendered component or DOM tree
+past one of its configured thresholds are separate findings, and `--check`
+names them separately. `depth` is callidescope's own word for the magnitude it
+measures — `limit` belongs to codometer, and blurring the two makes the
+messages unreadable.
 
-| `--check` value | What fails the run                                                      |
-| --------------- | ----------------------------------------------------------------------- |
-| `breadth`       | A callable calling more callables directly than `limits.maximumBreadth` |
-| `depth`         | A call stack deeper than `limits.maximumDepth`                          |
-| `reports`       | A configured destination no longer holding what a fresh run would write |
+| `--check value` | What fails the run |
+| --- | --- |
+| `breadth` | A callable calling more callables directly than `limits.maximumCallableBreadth` |
+| `depth` | A call stack deeper than `limits.maximumCallableDepth` |
+| `component-depth` | A component tree deeper than `limits.maximumComponentDepth` |
+| `component-breadth` | A component rendering more components directly than `limits.maximumComponentBreadth` |
+| `dom-depth` | A DOM tree deeper than `limits.maximumDomDepth` |
+| `dom-breadth` | A component rendering more DOM nodes directly than `limits.maximumDomBreadth` |
+| `reports` | A configured destination no longer holding what a fresh run would write |
 
 `--check` refuses a value it does not recognize, and refuses a flag carrying no
 value at all. A set with nothing in it looks exactly like the flag having been
 left off, so it is a mistake rather than a shorthand: read as "gate nothing" it
 would be a gate that cannot fail. Every traced project's own configuration is
-complete, so `limits.maximumBreadth` is always there to judge `--check
+complete, so `limits.maximumCallableBreadth` is always there to judge `--check
 breadth` against — there is no project left to leave it undeclared, and so
 nothing left for `--check breadth` to be refused over.
 
 `depth` and `reports` are separate because they belong on opposite sides of a
-pull request. Depth is the gate — a stack got longer in this change, and this
-change is what fixes it. In this workspace neither flag is invoked directly
-for that: the callidescope Nx plugin infers a `gate` target onto every project
-it does not exclude, judging depth always and breadth wherever a project
-declares `limits.maximumBreadth` — the same rules `--check depth` and
-`--check breadth` apply, reached through the plugin's own executor rather than
-a subprocess — scoped to just the projects a change touched:
+pull request. Depth is always gated; breadth and each React metric are gated
+when configured. In this workspace neither flag is invoked directly for that:
+the callidescope Nx plugin infers a `gate` target onto every project it does not
+exclude, judging depth always and breadth or React metrics wherever a project
+declares their limits — the same rules the corresponding `--check` values
+apply, reached through the plugin's own executor rather than a subprocess —
+scoped to just the projects a change touched:
 
 ```bash
 nx affected --target=gate
 ```
+
+Opaque vendor render paths are reported as unresolved DOM output, even below a
+limit. They do not fail a gate unless a measured metric exceeds its limit.
 
 Staleness is not, because a report goes stale whenever the call graph moves
 anywhere, which is nearly every change. The report is published on the default
@@ -325,10 +347,10 @@ resolving an address still means tracing the workspace first:
 `--format`.
 Each means exactly what it means above.
 
-Neither takes `--check`, `--write`, `--json`, `--markdown`, `--mermaid`,
-`--maximum-breadth`, or `--maximum-depth`: a lookup gates nothing and writes
-nothing, so a limit or a destination has no value here to override. It only
-ever prints, to whichever format `--format` names.
+Neither takes `--check`, `--write`, `--json`, `--markdown`, `--mermaid`, or
+any `--maximum-*` flag: a lookup gates nothing and writes nothing, so a limit
+or a destination has no value here to override. It only ever prints, to
+whichever format `--format` names.
 
 Under `--format json` both print **an array**, whatever the address count, so
 one run is one document `JSON.parse` accepts without first counting how many
@@ -434,7 +456,7 @@ trace target onto every project:
 ```bash
 nx run-many -t trace --projects=tag:type:package
 nx affected -t trace
-nx run callidescope-graph:depth --addresses="src/foo.service.ts#FooService.bar"
+nx run callidescope-trace:depth --addresses="src/foo.service.ts#FooService.bar"
 ```
 
 It infers a `trace`, a `depth`, and a `breadth` target onto every project, so
@@ -455,11 +477,11 @@ did nothing without it.
 ## What it reports
 
 **Deep call stacks.** The single deepest path below each entry point, when it
-exceeds `maximumDepth`. Only one path per entry point is ever built — the deepest —
+exceeds `maximumCallableDepth`. Only one path per entry point is ever built — the deepest —
 so a wide graph costs no more than a narrow one.
 
 **Wide callables.** A callable calling more distinct callables directly than
-`maximumBreadth` allows, reported per project the same way depth is.
+`maximumCallableBreadth` allows, reported per project the same way depth is.
 
 A depth printed as `≥ 10` is a floor rather than a measurement: something on
 that path could not be followed — a callback invoked through a parameter, a
@@ -467,6 +489,36 @@ computed member name — and the run says so rather than quietly under-reporting
 Narrowing a run is never what causes one: a scoped run builds its dependencies'
 programs too, so a stack leaving the named package keeps going and reports a
 plain number like any other.
+
+## React trees
+
+Render tracing measures static JSX beneath callables named by
+`entryPoints.addresses`. Other entry-point rules still root call stacks but do
+not add render roots; an inferred root also starts a render measurement when
+explicitly addressed. The limits are independent and optional; an unset metric
+is not gated. Configure them directly under `limits` in the
+workspace configuration or a project's own configuration. Project values
+override workspace values metric by metric.
+
+| Limit | Measures |
+| --- | --- |
+| `maximumComponentDepth` | Component layers on the deepest rendered path, including the addressed root |
+| `maximumComponentBreadth` | Rendered component siblings at one level |
+| `maximumDomDepth` | DOM element layers on the deepest rendered path |
+| `maximumDomBreadth` | Rendered DOM element siblings at one level |
+
+Component and DOM measurements are separate: each counts only its own kind, and
+fragments count as neither. `--maximum-component-depth`,
+`--maximum-component-breadth`, `--maximum-dom-depth`, and `--maximum-dom-breadth`
+override configured limits; they do not supply a missing limit. Gate any
+combination with `--check component-depth,component-breadth,dom-depth,dom-breadth`.
+React results appear under `React results` and include the metric, measured
+value, limit, and JSX source path.
+
+Vendored components are opaque leaves: they count as a component, but their
+internal tree is not expanded. If a finding's measured path reaches one, the
+value is a lower bound and prints as `≥ n`; the actual tree may be deeper or
+wider than the report can see.
 
 ## What a frame carries
 
@@ -590,7 +642,7 @@ every resolver ends the same way. `jscpd` already covers real duplication.
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | [`@callidescope/cli`](.)                                                 | Orchestrates a run: traces the workspace, plans what to check, and reports                       |
 | [`@callidescope/configuration`](../callidescope-configuration/README.md) | Reads `callidescope.config.ts` and resolves the limits                                           |
-| [`@callidescope/graph`](../callidescope-graph/README.md)                 | Builds the call graph from traced source and measures depth and breadth                          |
+| [`@callidescope/trace`](../callidescope-trace/README.md)                 | Builds the call graph from traced source and measures depth and breadth                          |
 | [`@callidescope/nx`](../callidescope-nx/README.md)                       | Nx plugin: per-project `trace`/`depth`/`breadth` targets, scoped through the Nx dependency graph |
 | [`@callidescope/output`](../callidescope-output/README.md)               | Renders findings into markdown, mermaid, and JSON                                                |
 | [`@callidescope/examples`](../callidescope-examples/README.md)           | A traced fixture codebase carrying one worked example of everything above                        |

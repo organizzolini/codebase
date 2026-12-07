@@ -1,7 +1,9 @@
 import pluralize from "pluralize";
 import { SnakeNamingStrategy } from "typeorm-naming-strategies";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Prefix keeps the root's admin `POSTGRES_*` login out of apps. */
 export const POSTGRES_ENVIRONMENT_SUFFIXES = {

@@ -7,15 +7,15 @@ import {
   Resolver,
 } from "@nestjs/graphql";
 
-import { mapConnection, mapNullableRelation } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import { LiteratureService } from "../../literature.service";
-import { toLineType, toTextType } from "../../literature.utilities";
 import {
   LineConnectionType,
   TextConnectionType,
 } from "../connections/literature-connection.entities";
+import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
 import { SearchTextsArguments } from "../search/search-texts-arguments.entities";
 
@@ -38,6 +38,10 @@ export class TextsResolver {
     private readonly literatureService: LiteratureService,
     @Inject(LiteratureRelationsLoader)
     private readonly literatureRelationsLoader: LiteratureRelationsLoader,
+    @Inject(LiteratureMappingService)
+    private readonly mappingService: LiteratureMappingService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔎 Queries
@@ -48,7 +52,9 @@ export class TextsResolver {
     const ancestors = await this.literatureRelationsLoader.ancestorsByText.load(
       text.id,
     );
-    return ancestors.map((ancestor) => toTextType(ancestor));
+    return ancestors.map((ancestor) =>
+      this.mappingService.toTextType(ancestor),
+    );
   }
 
   /**
@@ -65,7 +71,9 @@ export class TextsResolver {
         pagination: arguments_,
         parentId: text.id,
       });
-    return mapConnection(childTexts, toTextType);
+    return this.graphqlServerService.mapConnection(childTexts, (value) =>
+      this.mappingService.toTextType(value),
+    );
   }
 
   /**
@@ -80,7 +88,9 @@ export class TextsResolver {
       pagination: arguments_,
       parentId: text.id,
     });
-    return mapConnection(lines, toLineType);
+    return this.graphqlServerService.mapConnection(lines, (value) =>
+      this.mappingService.toLineType(value),
+    );
   }
 
   /**
@@ -92,7 +102,11 @@ export class TextsResolver {
     const { next } = await this.literatureRelationsLoader.siblingsByText.load(
       text.id,
     );
-    return mapNullableRelation(next, toTextType) ?? null;
+    return (
+      this.graphqlServerService.mapNullableRelation(next, (value) =>
+        this.mappingService.toTextType(value),
+      ) ?? null
+    );
   }
 
   /**
@@ -107,7 +121,11 @@ export class TextsResolver {
     const parent = await this.literatureRelationsLoader.parentTextByText.load(
       text.id,
     );
-    return mapNullableRelation(parent, toTextType) ?? null;
+    return (
+      this.graphqlServerService.mapNullableRelation(parent, (value) =>
+        this.mappingService.toTextType(value),
+      ) ?? null
+    );
   }
 
   /**
@@ -120,7 +138,11 @@ export class TextsResolver {
   ): Promise<null | TextType> {
     const { previous } =
       await this.literatureRelationsLoader.siblingsByText.load(text.id);
-    return mapNullableRelation(previous, toTextType) ?? null;
+    return (
+      this.graphqlServerService.mapNullableRelation(previous, (value) =>
+        this.mappingService.toTextType(value),
+      ) ?? null
+    );
   }
 
   // 🖋️ Mutations
@@ -137,7 +159,9 @@ export class TextsResolver {
       arguments_.authorId,
       arguments_,
     );
-    return mapConnection(texts, toTextType);
+    return this.graphqlServerService.mapConnection(texts, (value) =>
+      this.mappingService.toTextType(value),
+    );
   }
 
   /**
@@ -158,7 +182,7 @@ export class TextsResolver {
       resolvedId,
       resolvedSlug,
     );
-    return text === null ? null : toTextType(text);
+    return text === null ? null : this.mappingService.toTextType(text);
   }
 
   /** Lists texts with optional author and parent filters. */
@@ -171,6 +195,8 @@ export class TextsResolver {
       arguments_.parentTextId,
       arguments_,
     );
-    return mapConnection(texts, toTextType);
+    return this.graphqlServerService.mapConnection(texts, (value) =>
+      this.mappingService.toTextType(value),
+    );
   }
 }

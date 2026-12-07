@@ -1,4 +1,4 @@
-import { createPlaceholderValue } from "@conformetry/configuration";
+import { RenderingService } from "@conformetry/configuration";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -24,13 +24,17 @@ describe(TextService, () => {
   let service: TextService;
 
   beforeAll(async () => {
-    const built = await buildTestingModule(TextService);
+    const built = await buildTestingModule(TextService, {
+      providers: [RenderingService],
+    });
 
     service = built.instance;
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(TextService);
+    const { instance } = await buildTestingModule(TextService, {
+      providers: [RenderingService],
+    });
 
     expect(instance).toBeInstanceOf(TextService);
   });
@@ -122,7 +126,7 @@ describe(TextService, () => {
   });
 
   it("captures a line a placeholder value stands in for", () => {
-    const value = createPlaceholderValue();
+    const value = new RenderingService().createPlaceholderValue();
     const result = service.validateDocument(
       createDocument({
         instance: "first\nport=8080\nlast",

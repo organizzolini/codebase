@@ -13,7 +13,7 @@ import type { LimitsCommandOptions } from "./limits.types";
 import type { LogData } from "@codebase/observability";
 
 /**
- * CLI entry point that lists each project's depth and breadth limits and the file each came from.
+ * CLI entry point that lists each project's limits and the file each came from.
  *
  * A reading command: it touches no destination and fails on no limit.
  * Per-project limits are reviewable as one set.
@@ -22,7 +22,7 @@ import type { LogData } from "@codebase/observability";
  */
 @Command({
   description:
-    "List every project's resolved depth and breadth limits, and the file each came from",
+    "List every project's resolved limits and the file each came from",
   name: "limits",
 })
 @Injectable()

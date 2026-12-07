@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { RenderOptionsModule } from "../render-options/render-options.module";
+
 import { RenderNodesService } from "./render-nodes.service";
 
 /**
@@ -9,7 +11,7 @@ import { RenderNodesService } from "./render-nodes.service";
 @Module({
   controllers: [],
   exports: [RenderNodesService],
-  imports: [],
+  imports: [RenderOptionsModule],
   providers: [RenderNodesService],
 })
 export class RenderNodesModule {}

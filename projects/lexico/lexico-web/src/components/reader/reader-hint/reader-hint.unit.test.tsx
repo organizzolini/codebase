@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
+
+import { useReaderHint } from "../../../hooks/reader/use-reader-hint/use-reader-hint";
 
 import { ReaderHint } from "./reader-hint";
 import { READER_HINT_KEY } from "./reader-hint.constants";
-import { isHintSeen } from "./reader-hint.utilities";
+const { isHintSeen } = renderHook(() => useReaderHint()).result.current;
 
 describe(ReaderHint, () => {
   beforeEach(() => {

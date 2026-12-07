@@ -2,18 +2,16 @@ import { useMemo } from "react";
 
 import { ButtonGroup, Filters, FiltersBuilder } from "@codebase/presentation";
 
+import { useFilterChecks } from "../../../hooks/filters/use-filter-checks/use-filter-checks";
+import { useFilterQueryFields } from "../../../hooks/filters/use-filter-query-fields/use-filter-query-fields";
+import { useFilterReading } from "../../../hooks/filters/use-filter-reading/use-filter-reading";
+import { useFiltersButton } from "../../../hooks/filters/use-filters-button/use-filters-button";
 import { useFilterQuery } from "../../../hooks/use-filter-query/use-filter-query";
 import { STRIP_CLASS } from "../gallery-cascader/components/gallery-segment/gallery-segment.constants";
 import { PICKER_CLASS } from "../gallery-cascader/gallery-cascader.constants";
 
 import { FilterChipRow } from "./components/filter-chip-row/filter-chip-row";
-import { createFilterQueryFields } from "./components/filter-query/filter-fields.utilities";
-import {
-  countActiveRules,
-  isQueryAllowed,
-} from "./components/filter-query/filter-query.utilities";
 import { FILTERS_TITLE } from "./gallery-filters.constants";
-import { renderFiltersButton } from "./gallery-filters.utilities";
 
 import type { FilterField } from "./components/filter-model/filter-model.types";
 import type {
@@ -47,12 +45,22 @@ export function GalleryFilters(
   const { className, fields, link, onLinkChange } = properties;
 
   // 🪝 Hooks
+  const { isQueryAllowed } = useFilterChecks();
+  const { countActiveRules } = useFilterReading();
+
+  const { createFilterQueryFields } = useFilterQueryFields();
+
+  const { renderFiltersButton } = useFiltersButton();
+
   const { handleQueryChange, query } = useFilterQuery(
     link,
     fields,
     onLinkChange,
   );
-  const queryFields = useMemo(() => createFilterQueryFields(fields), [fields]);
+  const queryFields = useMemo(
+    () => createFilterQueryFields(fields),
+    [createFilterQueryFields, fields],
+  );
 
   // 🏗 Setup
   const activeCount = countActiveRules(query, fields);

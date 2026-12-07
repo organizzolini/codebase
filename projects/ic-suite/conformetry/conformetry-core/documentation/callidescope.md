@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/conformetry/conformetry-core`, dee
 | Measure | Value |
 | --- | --- |
 | Callables | 1 |
-| Files | 12 |
+| Files | 11 |
 | Calls traced | 0 |
 | Call stacks | 0 |
 | Deepest stack | 0 |
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 1 |
-| `maximumBreadth` | 1 |
+| `maximumCallableDepth` | 1 |
+| `maximumCallableBreadth` | 1 |
 
 ### Call stacks (depth)
 

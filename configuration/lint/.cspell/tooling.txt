@@ -57,6 +57,7 @@ dunder
 effectful
 elipssis
 embla
+emotable
 epubs
 esconfig
 eslint
@@ -142,6 +143,7 @@ nbstripout
 networkidle
 nextjs
 nindent
+nodedir
 nohup
 nonconstructor
 nonf
@@ -194,11 +196,13 @@ reflog
 repo
 reui
 rglob
+rseidelsohn
 ruff
 sarif
 satisfies
 scen
 scol
+scroller
 serializers
 seroval
 setsid
@@ -207,6 +211,7 @@ shiftsmart
 shiki
 shortstat
 signingkey
+sluggable
 smallint
 smol
 splitlines
@@ -228,6 +233,7 @@ superproject
 svgs
 swipeable
 Synchronizable
+symbolizable
 syncpack
 syncpackrc
 tailwindcss
@@ -286,3 +292,4 @@ zodv4
 nohup
 setsid
 zodv4
+varchar

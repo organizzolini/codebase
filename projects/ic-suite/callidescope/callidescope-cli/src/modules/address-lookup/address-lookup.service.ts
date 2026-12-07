@@ -1,5 +1,5 @@
 import { ConfigurationService } from "@callidescope/configuration";
-import { AddressService } from "@callidescope/graph";
+import { AddressService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import { CallidescopeService } from "../callidescope/callidescope.service";
@@ -11,7 +11,7 @@ import type {
   ResolveAddressArguments,
 } from "./address-lookup.types";
 import type { AddressCommandOptions } from "@callidescope/configuration";
-import type { CallableAddressResolution } from "@callidescope/graph";
+import type { CallableAddressResolution } from "@callidescope/trace";
 
 /**
  * Resolves `depth` and `breadth`'s callable address into a callable, sharing

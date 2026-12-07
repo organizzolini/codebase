@@ -106,6 +106,7 @@ jobs:
             emoji: 🧑‍🔬
             exclude: "*,!projects/affirmancy/**"
             shard: affirmancy
+            postgres-client: true
           - target: test-code
             name: Test Caelundas
             emoji: 🧑‍🔬
@@ -297,7 +298,7 @@ jobs:
         uses: borchero/terraform-plan-comment@f585438eda2fa77c6f275994b92aeccd86ef3542 # v3.2.0
         with:
           token: ${{ github.token }}
-          working-directory: infrastructure/terraform/organizzolini
+          working-directory: infrastructure/terraform
           planfile: plan.tfplan
           header: 🏗️ Terraform Plan
 
@@ -433,7 +434,7 @@ jobs:
         if: >-
           !cancelled() &&
           steps.coverage-reports.outputs.files != ''
-        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           disable_search: true
           fail_ci_if_error: false

@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { captureOutput, useTemporaryDirectory } from "@codebase/testing";
 
 import { createFixtureTree } from "../../../testing/fixture-tree";
-import { MainModule } from "../../codometer-cli.module";
+import { CodometerCliModule } from "../../codometer-cli.module";
 
 import { MeasureCommand } from "./measure.command";
 
@@ -40,7 +40,7 @@ describe("measure command over a fixture directory", () => {
     process.exitCode = 0;
 
     const module = await Test.createTestingModule({
-      imports: [MainModule],
+      imports: [CodometerCliModule],
     }).compile();
     const command = module.get(MeasureCommand, { strict: false });
 

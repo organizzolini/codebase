@@ -45,7 +45,7 @@ vi.mock("./conformetry-cli.module.js", () => {
   function MockMainModule(): void {}
 
   return {
-    MainModule: MockMainModule,
+    ConformetryCliModule: MockMainModule,
   };
 });
 

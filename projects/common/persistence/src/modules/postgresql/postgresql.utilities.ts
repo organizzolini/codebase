@@ -26,9 +26,9 @@ import type {
   PostgresqlOptions,
   PostgresSettingsShape,
 } from "./postgresql.types";
-import type { DataSourceOptions } from "typeorm";
+import type { DataSourceOptions, EntityManager, EntityTarget } from "typeorm";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Throws, naming each missing variable, unless `shape` has a key for every
@@ -243,6 +243,25 @@ export function postgresSettingsSchema(
   });
 }
 
+/**
+ * Refreshes each materialized `ViewEntity` in `views` in order, without locking readers; the one statement TypeORM cannot write.
+ */
+export async function refreshMaterializedViews(
+  manager: EntityManager,
+  views: readonly EntityTarget<object>[],
+): Promise<void> {
+  for (const view of views) {
+    const { tablePath } = manager.dataSource.getMetadata(view);
+    const parts: string[] = [];
+    for (const part of tablePath.split(".")) {
+      parts.push(manager.dataSource.driver.escape(part));
+    }
+    await manager.query(
+      `refresh materialized view concurrently ${parts.join(".")}`,
+    );
+  }
+}
+
 // The lock lives and dies with the transaction, so it holds through a
 // transaction-mode pooler; later instances find nothing left to apply.
 /**
@@ -291,6 +310,8 @@ export function withGeneratedEntities(
     ? [...entities, ...generatedEntitiesOf(entities)]
     : entities;
 }
+
+// 🔏 Private Functions
 
 /**
  * Refuses a schema name that could not be written unquoted in a search path.

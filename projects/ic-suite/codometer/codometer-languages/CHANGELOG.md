@@ -1,3 +1,95 @@
+## 0.0.122 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.122
+- Updated codometer-core to 0.0.122
+
+## 0.0.121 (2026-12-07)
+
+### 🚀 Features
+
+- **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/pull/2877), [#2793](https://github.com/organizzolini/codebase/issues/2793))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.121
+- Updated codometer-core to 0.0.121
+
+## 0.0.120 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.120
+- Updated codometer-core to 0.0.120
+
+## 0.0.119 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.119
+- Updated codometer-core to 0.0.119
+
+## 0.0.118 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.118
+- Updated codometer-core to 0.0.118
+
+## 0.0.117 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.117
+- Updated codometer-core to 0.0.117
+
+## 0.0.116 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.116
+- Updated codometer-core to 0.0.116
+
+## 0.0.115 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.115
+- Updated codometer-core to 0.0.115
+
+## 0.0.114 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.114
+- Updated codometer-core to 0.0.114
+
+## 0.0.113 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.113
+- Updated codometer-core to 0.0.113
+
+## 0.0.112 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.112
+- Updated codometer-core to 0.0.112
+
+## 0.0.111 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.111
+- Updated codometer-core to 0.0.111
+
 ## 0.0.110 (2026-12-03)
 
 ### 🧱 Updated Dependencies

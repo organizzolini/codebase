@@ -1,5 +1,5 @@
-import { capturePlaceholderValues } from "@conformetry/configuration";
-import { Injectable } from "@nestjs/common";
+import { RenderingService } from "@conformetry/configuration";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { ScoringService } from "../scoring/scoring.service";
 
@@ -24,6 +24,8 @@ export class TypescriptTreeService {
   constructor(
     private readonly scoringService: ScoringService,
     private readonly typeScriptNodesService: TypescriptNodesService,
+    @Inject(RenderingService)
+    private readonly renderingService: RenderingService,
   ) {}
 
   // 🔐 Private Fields
@@ -142,7 +144,7 @@ export class TypescriptTreeService {
       return undefined;
     }
 
-    return capturePlaceholderValues({
+    return this.renderingService.capturePlaceholderValues({
       instanceText: instanceKey,
       templateText: args.nodeKey,
     });

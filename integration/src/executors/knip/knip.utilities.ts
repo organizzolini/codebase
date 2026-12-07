@@ -1,6 +1,6 @@
-// 🛠️ Utilities
-
 import type { AttributedIssues, BuildKnipArguments } from "./knip.types";
+
+// 🌎 Public Functions
 
 /**
  * Counts a knip JSON report's issues per workspace, by each file's deepest
@@ -44,6 +44,8 @@ export function buildKnipArguments(args: BuildKnipArguments): string[] {
     ...args.roots.flatMap((root) => ["--workspace", root]),
   ];
 }
+
+// 🔏 Private Functions
 
 /** Whether a parsed JSON value is an object rather than a scalar or array. */
 function isRecord(value: unknown): value is Record<string, unknown> {

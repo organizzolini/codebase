@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HistoryLexeme } from "./history-lexeme";
 import { getHistoryLexeme } from "./history-lexeme.constants";
 
-import type { LookupEntry } from "../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { LookupEntry } from "../../../hooks/history/use-lookup-history/use-lookup-history.types";
 import type { LexemeResult } from "../../lexeme/lexeme-card/lexeme-card.types";
 
 vi.mock("./history-lexeme.constants", () => ({

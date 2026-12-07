@@ -1,8 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
+import { ProcessesModule } from "@codebase/processes";
 
 import { ReportCodometerChangesCommand } from "./report-codometer-changes.command";
 import { ReportCodometerChangesService } from "./report-codometer-changes.service";
@@ -11,7 +10,7 @@ import { ReportCodometerChangesService } from "./report-codometer-changes.servic
 @Module({
   controllers: [],
   exports: [ReportCodometerChangesCommand, ReportCodometerChangesService],
-  imports: [LoggerModule, ProcessRunnerModule],
+  imports: [LoggerModule, ProcessesModule],
   providers: [ReportCodometerChangesCommand, ReportCodometerChangesService],
 })
 export class ReportCodometerChangesModule {}

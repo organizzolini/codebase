@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 
@@ -13,6 +11,8 @@ import { PluginService } from "./plugin.service";
 
 import type { PluginContextGlobal } from "./plugin.types";
 import type { INestApplicationContext } from "@nestjs/common";
+
+// 🌎 Public Functions
 
 /** Resolves the service that derives the consumer's generator plugin. */
 export async function resolveGeneratorService(): Promise<GeneratorService> {
@@ -41,6 +41,8 @@ export async function resolveProjectsService(): Promise<ProjectsService> {
 
   return context.get(ProjectsService);
 }
+
+// 🔏 Private Functions
 
 /**
  * Builds, or returns, this process's application context.

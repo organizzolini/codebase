@@ -3,7 +3,9 @@ import {
   FORMAT_MARKDOWN,
 } from "../combined-output/combined-output.constants";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Arrow connecting successive nodes in a Markdown path. */
 export const PATH_ARROW = " → ";

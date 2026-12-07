@@ -2,11 +2,11 @@ import { existsSync } from "node:fs";
 
 import { CallidescopeService } from "@callidescope/cli";
 import { ConfigurationService } from "@callidescope/configuration";
-import { FileFilterService } from "@callidescope/graph";
 import {
   MarkdownReportService,
   ProjectReportsService,
 } from "@callidescope/output";
+import { FileFilterService } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,6 +32,7 @@ import type {
   CallGraphSummary,
   DeepStackFinding,
   ProjectReport,
+  ReactResult,
   WideCallableFinding,
 } from "@callidescope/core";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
@@ -153,6 +154,7 @@ describe(PluginService, () => {
   function stubOutcome(args: {
     callableCount: number;
     deepStacks: DeepStackFinding[];
+    reactResults?: ReactResult[];
     wideCallables: WideCallableFinding[];
   }): void {
     projectReportsService.findUnreadProjects.mockReturnValue([]);
@@ -162,6 +164,7 @@ describe(PluginService, () => {
         result: createMock<CallGraphResult>({
           deepStacks: args.deepStacks,
           projects: REPORTS,
+          reactResults: args.reactResults ?? [],
           summary: createMock<CallGraphSummary>({
             callableCount: args.callableCount,
           }),
@@ -171,6 +174,9 @@ describe(PluginService, () => {
     );
     projectReportsService.findOwnedFindings.mockReturnValue({
       deepStacks: args.deepStacks,
+      ...(args.reactResults === undefined
+        ? {}
+        : { reactResults: args.reactResults }),
       wideCallables: args.wideCallables,
     });
   }
@@ -249,6 +255,30 @@ describe(PluginService, () => {
         "callidescope-depth",
         "callidescope-trace",
         "gate",
+      ]);
+    });
+
+    it("hashes the named source input for a project and its dependencies", async () => {
+      expect.hasAssertions();
+
+      const targets = await service.inferTargets({
+        options: {
+          configurationPath: CONFIGURATION_PATH,
+          projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+          projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+          sourceInput: "callidescope-source",
+        },
+        projectConfigurationFiles: ["packages/alpha/project.json"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(
+        targets.get("packages/alpha")?.["callidescope-restrict"]?.inputs,
+      ).toStrictEqual([
+        "callidescope-source",
+        "^callidescope-source",
+        `{workspaceRoot}/${CONFIGURATION_PATH}`,
+        `{projectRoot}/${PROJECT_CONFIGURATION_PATH}`,
       ]);
     });
 
@@ -833,12 +863,16 @@ describe(PluginService, () => {
       args: {
         callableCount?: number;
         deepStacks?: DeepStackFinding[];
+        reactResults?: ReactResult[];
         wideCallables?: WideCallableFinding[];
       } = {},
     ): void {
       stubOutcome({
         callableCount: args.callableCount ?? 143,
         deepStacks: args.deepStacks ?? [],
+        ...(args.reactResults === undefined
+          ? {}
+          : { reactResults: args.reactResults }),
         wideCallables: args.wideCallables ?? [],
       });
       markdownReportService.renderFindings.mockReturnValue("## Findings");
@@ -890,6 +924,28 @@ describe(PluginService, () => {
           workspaceRoot: "/workspace",
         }),
       ).resolves.toMatchObject({ ok: false });
+    });
+
+    it("renders a React result through the owned gate output", async () => {
+      expect.hasAssertions();
+
+      const reactResult = createMock<ReactResult>({
+        metric: "component-depth",
+        rootId: "packages/alpha/src/index.ts#0",
+      });
+      stubGate({ reactResults: [reactResult] });
+
+      const result = await service.runGate({
+        configurationPath: CONFIGURATION_PATH,
+        directories: ["packages/alpha"],
+        judgedProjectNames: ["packages/alpha"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(result.ok).toBe(false);
+      expect(markdownReportService.renderFindings).toHaveBeenCalledWith(
+        expect.objectContaining({ reactResults: [reactResult] }),
+      );
     });
 
     it("fails a gate whose run read no code at all", async () => {
@@ -1021,6 +1077,7 @@ describe(PluginService, () => {
       expect(projectReportsService.findOwnedFindings).toHaveBeenCalledWith({
         limits: LIMITS,
         projectNames: ["packages/alpha"],
+        reactResults: [],
         reports: REPORTS,
       });
     });

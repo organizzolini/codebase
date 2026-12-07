@@ -6,9 +6,9 @@ import ts from "typescript";
 
 import {
   MIGRATIONS_FOLDER,
+  SINGLE_QUOTED_LITERAL,
   TYPEORM_MIGRATION_FILE_PATTERN,
 } from "./typeorm-migration-sql.constants";
-import { normalizeSql } from "./typeorm-migration-sql.utilities";
 
 import type {
   MigrationSqlPaths,
@@ -44,10 +44,11 @@ export class TypeormMigrationSqlExtractorService {
     return {
       downMatches:
         actualDown !== null &&
-        normalizeSql(actualDown) === normalizeSql(options.expectedDown),
+        this.normalizeSql(actualDown) ===
+          this.normalizeSql(options.expectedDown),
       upMatches:
         actualUp !== null &&
-        normalizeSql(actualUp) === normalizeSql(options.expectedUp),
+        this.normalizeSql(actualUp) === this.normalizeSql(options.expectedUp),
     };
   }
 
@@ -384,6 +385,26 @@ export class TypeormMigrationSqlExtractorService {
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Normalizes SQL so raw and lint-formatted files compare equal. Literals stay
+   * verbatim.
+   */
+  public normalizeSql(sql: string): string {
+    const parts = sql.split(SINGLE_QUOTED_LITERAL);
+    let normalized = "";
+    for (const [index, part] of parts.entries()) {
+      normalized +=
+        index % 2 === 1
+          ? part
+          : part
+              .toLowerCase()
+              .replaceAll('"', "")
+              .replaceAll(/\s+/gu, " ")
+              .replaceAll(/ ?([(),;]) ?/gu, "$1");
+    }
+    return normalized.trim().replace(/;$/u, "");
+  }
 
   /** Synchronizes extracted SQL in check or write mode. */
   async synchronize(options: {

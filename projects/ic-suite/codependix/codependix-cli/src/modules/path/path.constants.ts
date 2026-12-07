@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Error message logged when fewer than two positional arguments are provided. */
 export const PATH_MISSING_ARGUMENTS_ERROR =

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * Thrown when a command line cannot be turned into a run. One class rather than one per cause:

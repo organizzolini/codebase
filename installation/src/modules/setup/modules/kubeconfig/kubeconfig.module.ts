@@ -1,9 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-
-import { ProcessRunnerModule } from "../../../process-runner/process-runner.module";
-import { ReporterModule } from "../../../reporter/reporter.module";
+import { ProcessesModule } from "@codebase/processes";
 
 import { KubeconfigCommand } from "./kubeconfig.command";
 import { KubeconfigService } from "./kubeconfig.service";
@@ -12,7 +10,7 @@ import { KubeconfigService } from "./kubeconfig.service";
 @Module({
   controllers: [],
   exports: [KubeconfigCommand, KubeconfigService],
-  imports: [LoggerModule, ProcessRunnerModule, ReporterModule],
+  imports: [LoggerModule, ProcessesModule],
   providers: [KubeconfigCommand, KubeconfigService],
 })
 export class KubeconfigModule {}

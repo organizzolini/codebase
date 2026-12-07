@@ -1,9 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
 import { PYTHON_VERSION_CHECK } from "../../software.constants";
 import { SoftwareBrewService } from "../platform/software-brew.service";
 
@@ -19,8 +18,8 @@ export class SoftwarePythonService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly execution: ExecutionService,
+    private readonly locator: LocatorService,
     private readonly softwareBrewService: SoftwareBrewService,
     private readonly logger: LoggerService,
   ) {
@@ -36,41 +35,40 @@ export class SoftwarePythonService {
   /** Whether `python3` exists and is 3.14 or newer. */
   private hasSupportedPython(): boolean {
     return (
-      this.processRunner.locate("python3") !== undefined &&
-      this.processRunner.run("python3", ["-c", PYTHON_VERSION_CHECK], {
-        capture: true,
-      }).status === 0
+      this.locator.locate("python3") !== undefined &&
+      this.execution.execute(["python3", "-c", PYTHON_VERSION_CHECK]).status ===
+        0
     );
   }
 
   /** Installs uv through Homebrew unless it is present. */
   private installUv(): void {
-    this.reporter.print("🔍 Checking for uv installation...");
+    console.info("🔍 Checking for uv installation...");
 
-    if (this.processRunner.locate("uv") === undefined) {
-      this.reporter.print("📦 uv not found. Installing via Homebrew...");
-      this.processRunner.runOrThrow("brew", ["install", "uv"]);
-      this.reporter.print(
+    if (this.locator.locate("uv") === undefined) {
+      console.info("📦 uv not found. Installing via Homebrew...");
+      this.execution.executeOrThrow(["brew", "install", "uv"], {
+        output: "inherit",
+      });
+      console.info(
         `✅ uv installed via Homebrew, version: ${this.readUvVersion()}`,
       );
 
       return;
     }
 
-    this.reporter.print(
+    console.info(
       `👍 uv is already installed, version: ${this.readUvVersion()}`,
     );
 
     if (this.softwareBrewService.listOutdated().split("\n").includes("uv")) {
-      this.reporter.print("🔄 uv is outdated. To update, run: brew upgrade uv");
+      console.info("🔄 uv is outdated. To update, run: brew upgrade uv");
     }
   }
 
   /** Reads `uv --version`, trimmed. */
   private readUvVersion(): string {
-    return this.processRunner
-      .run("uv", ["--version"], { capture: true })
-      .stdout.trim();
+    return this.execution.execute(["uv", "--version"]).stdout.trim();
   }
 
   // 🌎 Public Methods
@@ -86,22 +84,20 @@ export class SoftwarePythonService {
    * where uv is already installed some other way.
    */
   public installPythonThroughUv(): void {
-    this.reporter.print("🔍 Checking for Python 3.14+ installation...");
+    console.info("🔍 Checking for Python 3.14+ installation...");
 
     if (this.hasSupportedPython()) {
-      const version = this.processRunner.run("python3", ["--version"], {
-        capture: true,
-      });
+      const version = this.execution.execute(["python3", "--version"]);
 
-      this.reporter.print(
-        `👍 Python is already installed: ${version.stdout.trim()}`,
-      );
+      console.info(`👍 Python is already installed: ${version.stdout.trim()}`);
 
       return;
     }
 
-    this.reporter.print("📦 Python 3.14+ not found. Installing via uv...");
-    this.processRunner.runOrThrow("uv", ["python", "install", "3.14"]);
-    this.reporter.print("✅ Python installed via uv");
+    console.info("📦 Python 3.14+ not found. Installing via uv...");
+    this.execution.executeOrThrow(["uv", "python", "install", "3.14"], {
+      output: "inherit",
+    });
+    console.info("✅ Python installed via uv");
   }
 }

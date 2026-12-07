@@ -11,7 +11,7 @@ import { TemplatesModule } from "./modules/templates/templates.module";
 import { ValidateModule } from "./modules/validate/validate.module";
 
 /**
- * Root NestJS application module.
+ * Root NestJS application module, named for the project: `ConformetryCliModule`.
  */
 @Module({
   imports: [
@@ -29,4 +29,4 @@ import { ValidateModule } from "./modules/validate/validate.module";
     ValidateModule,
   ],
 })
-export class MainModule {}
+export class ConformetryCliModule {}

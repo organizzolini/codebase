@@ -19,6 +19,8 @@ import type {
   BuiltBundle,
 } from "./application-bundle.types";
 
+// 🌎 Public Functions
+
 /** Builds an application and checks what its image would ship. */
 export function describeApplicationBundle(
   expectations: ApplicationBundleExpectations,
@@ -40,6 +42,8 @@ export function describeApplicationBundle(
     describeInvalidRun(built, entry, invalid);
   });
 }
+
+// 🔏 Private Functions
 
 /** Checks what the build holds and installs beside it. */
 function describeContents(

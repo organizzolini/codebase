@@ -4,11 +4,11 @@ import {
   flagResolutionError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/configuration";
-import {
-  AddressDepthService,
-  ProgramConfigurationError,
-} from "@callidescope/graph";
 import { AddressReportService } from "@callidescope/output";
+import {
+  CallableDepthService,
+  ProgramConfigurationError,
+} from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import {
   afterEach,
@@ -53,7 +53,12 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumDepth: 6,
+      maximumCallableBreadth: undefined,
+      maximumCallableDepth: 6,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
     },
     write: {
       json: undefined,
@@ -81,13 +86,13 @@ function buildLocated(): LocateOutcome {
 /** What the command is built from in every test that builds it. */
 const COMMAND_MODULE: TestingModuleOptions = {
   imports: [ConfigurationModule],
-  mocks: [AddressLookupService, AddressReportService, AddressDepthService],
+  mocks: [AddressLookupService, AddressReportService, CallableDepthService],
 };
 
 describe(DepthCommand, () => {
   let addressLookupService: ReturnType<typeof createMock<AddressLookupService>>;
   let addressReportService: ReturnType<typeof createMock<AddressReportService>>;
-  let addressDepthService: ReturnType<typeof createMock<AddressDepthService>>;
+  let addressDepthService: ReturnType<typeof createMock<CallableDepthService>>;
   let command: DepthCommand;
   let output: CapturedOutput;
   let exitCode: ReturnType<typeof captureExitCode>;
@@ -105,7 +110,7 @@ describe(DepthCommand, () => {
   beforeEach(() => {
     addressLookupService = createMock<AddressLookupService>();
     addressReportService = createMock<AddressReportService>();
-    addressDepthService = createMock<AddressDepthService>();
+    addressDepthService = createMock<CallableDepthService>();
     logger = createMock<LoggerService>();
     // Not a terminal by default, so a test that does not opt into prompting
     // exercises the refusal a scripted run gets.

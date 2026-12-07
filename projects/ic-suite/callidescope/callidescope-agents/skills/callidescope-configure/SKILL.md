@@ -36,8 +36,9 @@ leaves every committed report exactly as it found it.
 | `--exclude`, `--exclude-callees`                                                                                              | Comma-separated globs and callee patterns, overriding the **authored** field. The tool's own default exclusions are folded back in, exactly as they are under a configured `exclude`    |
 | `-f, --format`                                                                                                                | `markdown`, `mermaid`, or `json`, for what it prints. Markdown by default. Anything else is refused rather than rewritten. Command-line only — no configuration field corresponds to it |
 | `--json`, `-m, --markdown`, `--mermaid`                                                                                       | Where each report goes. Overrides the path of that declared `write` destination, and nothing else about it. Needs `--write` or `--check reports`                                        |
-| `--maximum-depth`, `--maximum-breadth`                                                                                        | A number, overriding that limit wherever a project declared it. `--maximum-breadth` is refused against a configuration declaring none, breadth having no default to override            |
-| `--check`, `--write`                                                                                                          | The two decisions above: fail on a comma-separated set drawn from `breadth`, `depth`, and `reports`; write every configured destination                                                 |
+| `--maximum-callable-depth`, `--maximum-callable-breadth`                                                                      | A number, overriding that limit wherever a project declared it. `--maximum-callable-breadth` is refused against a configuration declaring none, breadth having no default to override   |
+| `--check`, `--write`                                                                                                          | Fail on `breadth`, `depth`, `component-depth`, `component-breadth`, `dom-depth`, `dom-breadth`, or `reports`; write configured destinations                                             |
+| React-limit overrides                                                                                                         | `--maximum-component-depth`, `--maximum-component-breadth`, `--maximum-dom-depth`, and `--maximum-dom-breadth` override matching `limits`; none supplies an absent limit                |
 
 **Every configured field has an overriding flag, save one.** `excludeFrom`
 names the ignore files a run _reads_ — no flag corresponds to it. An override
@@ -62,7 +63,7 @@ defaulted or searched for, and chooses the file everything else is resolved
 against, so it has done its whole job before the rest of resolution runs. Every
 other flag is an override, answering a question the configuration already asked: a path flag
 replaces only the `path` of a destination already declared, keeping its
-heading, description, anchors, and hooks; `--maximum-breadth` cannot conjure a
+heading, description, anchors, and hooks; `--maximum-callable-breadth` cannot conjure a
 limit a project's own file left unset, the same way `--json` cannot conjure a
 `write.json` the workspace file never declared. A limit override reaches the
 number each project is really gated by — applied to every project that
@@ -74,11 +75,11 @@ one, so a command line with two mistakes is two mistakes to fix, not two runs.
 
 ### `--check` takes a set, and the set matters
 
-| Value     | What fails the run                                                      |
-| --------- | ----------------------------------------------------------------------- |
-| `depth`   | A call stack deeper than `limits.maximumDepth`                          |
-| `breadth` | A callable calling more callables directly than `limits.maximumBreadth` |
-| `reports` | A configured destination no longer holding what a fresh run would write |
+| Value     | What fails the run                                                              |
+| --------- | ------------------------------------------------------------------------------- |
+| `depth`   | A call stack deeper than `limits.maximumCallableDepth`                          |
+| `breadth` | A callable calling more callables directly than `limits.maximumCallableBreadth` |
+| `reports` | A configured destination no longer holding what a fresh run would write         |
 
 Two refusals to expect, both deliberate:
 
@@ -87,6 +88,9 @@ Two refusals to expect, both deliberate:
   variable unset would pass forever over a stack twice as deep as anything
   allowed — worse than no gate, because it looks like protection.
 - **An unrecognized value is refused**, and the message lists what is accepted.
+
+`limits` holds optional `maximumComponentDepth`, `maximumComponentBreadth`, `maximumDomDepth`, and `maximumDomBreadth`; none has a default.
+Only `entryPoints.addresses` starts React trees; CLI overrides cannot supply an unset threshold. The checks are `component-depth`, `component-breadth`, `dom-depth`, and `dom-breadth`.
 
 ### Why `depth` and `reports` belong on opposite sides of a pull request
 
@@ -106,7 +110,7 @@ infers a `gate` onto each project instead, tracing it with its Nx dependencies
 and failing only on the findings **that project owns**, so `nx affected
 --target=gate` judges what a change touched and nothing else. Depth is gated
 on every project, since it has a default; breadth is gated only on a project
-whose own `callidescope.config.ts` declares `limits.maximumBreadth`. The flag
+whose own `callidescope.config.ts` declares `limits.maximumCallableBreadth`. The flag
 remains the answer without Nx.
 
 **Staleness is not a gate.** A report goes stale whenever the call graph moves
@@ -190,7 +194,7 @@ import { type CallidescopeConfiguration } from "@callidescope/configuration";
 
 const callidescopeConfiguration: CallidescopeConfiguration = {
   excludeFrom: ["configuration/ic-suite/.callidescopeignore"],
-  limits: { maximumDepth: 6 },
+  limits: { maximumCallableDepth: 6 },
   projectConfigurationPath: "configuration/callidescope.config.ts",
   projectTsconfigPath: "tsconfig.json",
 };
@@ -198,29 +202,27 @@ const callidescopeConfiguration: CallidescopeConfiguration = {
 export default callidescopeConfiguration;
 ```
 
-The whole surface is nine top-level keys: `directories`, `entryPoints`,
-`exclude`, `excludeCallees`, `excludeFrom`, `limits`, `write`, and the two
-required paths, `projectConfigurationPath` and `projectTsconfigPath` (workspace
-file only; the Nx plugin's options of the same names must equal them). The
-workspace file also exports `projectDefaults`, a separate binding, for each
-project file to spread.
+The nine top-level keys are `directories`, `entryPoints`, `exclude`,
+`excludeCallees`, `excludeFrom`, `limits`, `write`, `projectConfigurationPath`,
+and `projectTsconfigPath`. The paths are workspace-only and match Nx options;
+the workspace file also exports `projectDefaults` for project files to spread.
 
 ### `limits`
 
-There are two, both per project, both gated.
+There are two call limits and four optional React limits, all per project.
 
-| Limit            | Default  | Meaning                                             |
-| ---------------- | -------- | --------------------------------------------------- |
-| `maximumDepth`   | `6`      | Frames a call stack may hold, entry point inclusive |
-| `maximumBreadth` | **none** | Callables one callable may call directly            |
+| Limit                    | Default  | Meaning                                             |
+| ------------------------ | -------- | --------------------------------------------------- |
+| `maximumCallableDepth`   | `6`      | Frames a call stack may hold, entry point inclusive |
+| `maximumCallableBreadth` | **none** | Callables one callable may call directly            |
 
-**`maximumBreadth` has no default, on purpose.** Until something picks a
+**`maximumCallableBreadth` has no default, on purpose.** Until something picks a
 number, breadth is reported without being gated, and `--check breadth` is
 refused rather than falling back to an unbounded limit that looks exactly like
 passing. It also takes a **project's own** number, never a workspace one alone
 — see [What a project may set](#what-a-project-may-set).
 
-Picking a first `maximumDepth`: run once with no gate, read the deepest stacks,
+Picking a first `maximumCallableDepth`: run once with no gate, read the deepest stacks,
 and set the limit at the shape you want rather than at whatever the code
 currently is — a limit set to today's worst number gates nothing.
 
@@ -233,16 +235,17 @@ the judged project owns — only a gate's verdict knows which findings belong to
 the project.
 
 **A limit is a schema field and nothing else now.** The schema is strict, and
-`limits` accepts only `maximumDepth` and `maximumBreadth`. A retired field —
+`limits` accepts the two call limits and the four React limits listed above.
+A retired field —
 `spreadThreshold`, `directSpreadThreshold`, `minimumCallers`,
 `callerMajorityRatio` — is refused rather than silently stripped. Those four
-limits, the two findings they tuned, and the module-identity concept behind
-them are gone from the tool entirely: callidescope judges depth and breadth only.
+limits, their findings, and module identity are gone entirely. React thresholds are flat fields beside
+`maximumCallableDepth` and `maximumCallableBreadth`, not nested under `react`.
 
 **The implementation-candidate cap is a constant, not a configuration field.**
 It decides where structural interface resolution stops guessing, which is a
 property of the resolution rather than a number any run judges by, so it lives
-in `@callidescope/graph` and is not written anywhere in `callidescope.config.ts`.
+in `@callidescope/trace` and is not written anywhere in `callidescope.config.ts`.
 
 ### `entryPoints`
 
@@ -375,8 +378,8 @@ and the Nx plugin's option of the same name must equal it.
 project with no configuration file at all is refused by name, and so is a file
 that leaves a field out. Completeness is deliberate: an absent field and a
 field set to the value it would have defaulted to look identical in a diff,
-and only one of them was a decision — `maximumBreadth` absent and
-`maximumBreadth: undefined` used to mean "somebody forgot" and "this project
+and only one of them was a decision — `maximumCallableBreadth` absent and
+`maximumCallableBreadth: undefined` used to mean "somebody forgot" and "this project
 gates depth and not breadth" respectively, and per-field fallback could not
 tell them apart.
 
@@ -387,14 +390,15 @@ legitimately sets, so a package needing both keeps two files under two names.
 
 ### What a project may set
 
-| Field                   | What it does                                                         |
-| ----------------------- | -------------------------------------------------------------------- |
-| `entryPoints`           | Which of that project's callables root a stack, `addresses` included |
-| `limits.maximumDepth`   | The depth every stack rooted in that project is judged against       |
-| `limits.maximumBreadth` | The breadth every callable that project declares is judged against   |
-| `exclude`               | Globs naming that project's own files to leave untraced              |
-| `write.markdown`        | Where that project's own published section goes                      |
-| `write.mermaid`         | Where that project's own diagram goes, when it wants one             |
+| Field                           | What it does                                                         |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `entryPoints`                   | Which of that project's callables root a stack, `addresses` included |
+| `limits.maximumCallableDepth`   | The depth every stack rooted in that project is judged against       |
+| `limits.maximumCallableBreadth` | The breadth every callable that project declares is judged against   |
+| React fields in `limits`        | Per-metric React thresholds; set values override workspace defaults  |
+| `exclude`                       | Globs naming that project's own files to leave untraced              |
+| `write.markdown`                | Where that project's own published section goes                      |
+| `write.mermaid`                 | Where that project's own diagram goes, when it wants one             |
 
 **A project's own destinations and `exclude` globs are anchored to that
 project's root**, never to the workspace: `exclude: ["src/generated/**"]` in
@@ -424,11 +428,11 @@ import { projectDefaults } from "../../configuration/callidescope.config.js";
 
 export default {
   ...projectDefaults,
-  limits: { maximumBreadth: undefined, maximumDepth: 10 },
+  limits: { maximumCallableBreadth: undefined, maximumCallableDepth: 10 },
 };
 ```
 
-Both limits are named even though only one is a real number. `maximumBreadth:
+Both limits are named even though only one is a real number. `maximumCallableBreadth:
 undefined` is this project saying outright that it gates depth and not breadth
 — the one statement an absent field could never distinguish from a project that
 forgot. The same holds for `write.mermaid: undefined` and publishing no
@@ -462,8 +466,8 @@ project's callables, so a project that wants the workspace's decorator list
 alongside its own `addresses` has to carry the decorator list across
 explicitly, via `...projectDefaults.entryPoints`.
 
-**Why the other fields cannot vary per project.** `maximumDepth` and
-`maximumBreadth` **judge** a call graph built once, so two projects asking
+**Why the other fields cannot vary per project.** `maximumCallableDepth` and
+`maximumCallableBreadth` **judge** a call graph built once, so two projects asking
 different questions of the same edges is coherent. `excludeCallees`,
 `directories`, `excludeFrom`, and `write.json` are different: they name what a
 run reads, where its own report lands, or how it partitions the workspace, and

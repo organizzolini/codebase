@@ -1,7 +1,7 @@
 import * as fs from "node:fs/promises";
 import path from "node:path";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import * as cheerio from "cheerio";
 import _ from "lodash";
 import YAML from "yaml";
@@ -9,7 +9,7 @@ import YAML from "yaml";
 import { Author, Text, textCollection } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { splitTextAttributes } from "../../library.utilities";
+import { LibraryService } from "../../library.service";
 
 import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
 
@@ -23,6 +23,7 @@ export class PerseusLibraryService {
   constructor(
     private readonly perseusLibraryTextExtractionProvider: PerseusLibraryTextExtractionService,
     private readonly logger: LoggerService,
+    @Inject(LibraryService) private readonly libraryService: LibraryService,
   ) {}
 
   readonly name = "perseus";
@@ -279,7 +280,7 @@ export class PerseusLibraryService {
       relativeSourcePath,
       titleSlug,
     } = args;
-    const { attributes, remaining } = splitTextAttributes(
+    const { attributes, remaining } = this.libraryService.splitTextAttributes(
       textCollection.perseus,
       metadata,
     );

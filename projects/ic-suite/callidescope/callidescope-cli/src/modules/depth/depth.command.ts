@@ -1,6 +1,6 @@
 import { ConfigurationService } from "@callidescope/configuration";
-import { AddressDepthService } from "@callidescope/graph";
 import { AddressReportService } from "@callidescope/output";
+import { CallableDepthService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -30,7 +30,7 @@ export class DepthCommand extends CommandRunner {
   constructor(
     private readonly addressLookupService: AddressLookupService,
     private readonly addressReportService: AddressReportService,
-    private readonly addressDepthService: AddressDepthService,
+    private readonly callableDepthService: CallableDepthService,
     private readonly configurationService: ConfigurationService,
     private readonly logger: LoggerService,
   ) {
@@ -104,12 +104,12 @@ export class DepthCommand extends CommandRunner {
         format: workspace.format,
         reports: identified.map(({ address, id }) => ({
           address,
-          downward: this.addressDepthService.buildDownwardStacks({
+          downward: this.callableDepthService.buildDownwardStacks({
             callablesById: workspace.located.callablesById,
             graph: workspace.located.graph,
             startId: id,
           }),
-          upward: this.addressDepthService.buildUpwardStacks({
+          upward: this.callableDepthService.buildUpwardStacks({
             callablesById: workspace.located.callablesById,
             graph: workspace.located.graph,
             startId: id,

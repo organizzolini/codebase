@@ -1,20 +1,25 @@
 import { describe, expect, it } from "vitest";
 
-import { describeOrigin } from "./reader-lines.utilities";
+import { mergeLines } from "./reader-lines.utilities";
 
-import type { ReaderText } from "./reader-lines.types";
+import type { LineConnection } from "./reader-lines.types";
 
-describe(describeOrigin, () => {
-  const book = {
-    parentText: { slug: "vergil-aeneid", title: "Aeneid" },
-    title: "Book 1",
-  } as ReaderText;
+describe("reader-lines", () => {
+  describe(mergeLines, () => {
+    it("appends a later page of lines and takes its page info", () => {
+      const loaded = {
+        edges: [{ node: { index: 0 } }],
+        pageInfo: { endCursor: "a", hasNextPage: true },
+      } as LineConnection;
+      const next = {
+        edges: [{ node: { index: 1 } }],
+        pageInfo: { endCursor: "b", hasNextPage: false },
+      } as LineConnection;
 
-  it("names the parent work before the text", () => {
-    expect(describeOrigin(book)).toBe("Aeneid, Book 1");
-  });
-
-  it("names a text without a parent by its own title", () => {
-    expect(describeOrigin({ ...book, parentText: null })).toBe("Book 1");
+      expect(mergeLines(loaded, next)).toStrictEqual({
+        edges: [{ node: { index: 0 } }, { node: { index: 1 } }],
+        pageInfo: { endCursor: "b", hasNextPage: false },
+      });
+    });
   });
 });

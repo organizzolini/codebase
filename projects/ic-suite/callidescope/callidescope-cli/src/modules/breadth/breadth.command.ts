@@ -1,6 +1,6 @@
 import { ConfigurationService } from "@callidescope/configuration";
-import { BreadthService } from "@callidescope/graph";
 import { AddressReportService } from "@callidescope/output";
+import { CallableBreadthService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -30,7 +30,7 @@ export class BreadthCommand extends CommandRunner {
   constructor(
     private readonly addressLookupService: AddressLookupService,
     private readonly addressReportService: AddressReportService,
-    private readonly breadthService: BreadthService,
+    private readonly callableBreadthService: CallableBreadthService,
     private readonly configurationService: ConfigurationService,
     private readonly logger: LoggerService,
   ) {
@@ -104,7 +104,7 @@ export class BreadthCommand extends CommandRunner {
 
     return {
       address: args.address,
-      directCalls: this.breadthService.describeDirectCalls({
+      directCalls: this.callableBreadthService.describeDirectCalls({
         callablesById: located.callablesById,
         graph: located.graph,
         id,

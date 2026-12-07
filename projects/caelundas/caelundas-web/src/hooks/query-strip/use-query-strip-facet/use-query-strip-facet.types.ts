@@ -1,0 +1,90 @@
+// 🏷️ Types
+
+import type { FacetMenu } from "../../../components/querying/query-bar/components/query-strip-facet/query-strip-facet.types";
+import type { CascaderNode } from "@codebase/presentation";
+
+/**
+ * What a one-row chip's menu is made from.
+ */
+export interface FacetMenuContext {
+  /**
+   * The values of the branches open at first.
+   */
+  defaultExpanded?: readonly string[] | undefined;
+  /**
+   * What is handed the newly picked row.
+   */
+  onPick: (picked: string) => void;
+  /**
+   * Selection used by branch actions when individual rows pick only one item.
+   */
+  relationSelection?:
+    | undefined
+    | { onValueChange: (value: string[]) => void; value: readonly string[] };
+  /**
+   * Whether a row can be picked.
+   */
+  selectable?: ((node: CascaderNode) => boolean) | undefined;
+  /**
+   * The values the chip holds.
+   */
+  value: readonly string[];
+  /**
+   * What each branch's ellipsis menu does with the tags it takes.
+   */
+  verb?: string | undefined;
+}
+
+/**
+ * What a several-tag chip's menu is made from.
+ */
+export interface TagsMenuContext {
+  /**
+   * The values of the branches open at first.
+   */
+  defaultExpanded?: readonly string[] | undefined;
+  /**
+   * What is handed the rows ticked after a box press.
+   */
+  onPick: (ticked: string[]) => void;
+  /**
+   * Whether a row can be ticked.
+   */
+  selectable?: ((node: CascaderNode) => boolean) | undefined;
+  /**
+   * The values the chip holds.
+   */
+  value: readonly string[];
+  /**
+   * What each branch's ellipsis menu does with the tags it takes.
+   */
+  verb?: string | undefined;
+}
+
+/**
+ * The menus a chip opens.
+ */
+export interface UseQueryStripFacetResult {
+  /**
+   * The menu of a one-row chip, its row picked.
+   */
+  createFacetMenu: (
+    items: readonly CascaderNode[],
+    context: Readonly<FacetMenuContext>,
+  ) => FacetMenu;
+  /**
+   * The menu of a several-tag chip, its tags ticked.
+   */
+  createTagsMenu: (
+    items: readonly CascaderNode[],
+    context: Readonly<TagsMenuContext>,
+  ) => FacetMenu;
+  /**
+   * The values after a change, with earlier ones the list does not offer kept.
+   */
+  keepHiddenValues: (
+    next: readonly string[],
+    previous: readonly string[],
+    items: readonly CascaderNode[],
+  ) => string[];
+}

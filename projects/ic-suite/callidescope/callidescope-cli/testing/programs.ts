@@ -10,11 +10,11 @@ import {
   ProgramService,
   SymbolResolutionService,
   WorkspaceService,
-} from "@callidescope/graph";
+} from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import ts from "typescript";
 
-import type { ProjectProgram } from "@callidescope/graph";
+import type { ProjectProgram } from "@callidescope/trace";
 import type { LoggerService } from "@codebase/observability";
 
 /** Root every in-memory fixture file is written under. */
@@ -85,11 +85,15 @@ export function buildFixtureProgram(
     rootNames,
   });
 
+  const checker = program.getTypeChecker();
+
   return {
-    checker: program.getTypeChecker(),
+    checker,
     ownedFilePaths: new Set(rootNames),
     program,
     project: FIXTURE_PROJECT,
+    release: (): void => undefined,
+    withChecker: (use) => use(checker),
   };
 }
 

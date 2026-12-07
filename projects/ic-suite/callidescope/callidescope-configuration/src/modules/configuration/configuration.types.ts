@@ -41,17 +41,17 @@ export interface CallidescopeJsonOutputConfiguration {
 }
 
 /** Limits a flag overrode; absent members were not supplied. */
-export interface CallidescopeLimitOverrides {
-  maximumBreadth?: number | undefined;
-  maximumDepth?: number | undefined;
+export interface CallidescopeLimitOverrides extends CallidescopeReactLimits {
+  maximumCallableBreadth?: number | undefined;
+  maximumCallableDepth?: number | undefined;
 }
 
-/** Per-project stack depth and callable breadth limits. */
-export interface CallidescopeLimits {
+/** Per-project call-stack, callable-breadth, and React-tree limits. */
+export interface CallidescopeLimits extends CallidescopeReactLimits {
   /** Distinct direct callees a callable may have before it is reported. No default: a project must set it for `--check breadth`. */
-  maximumBreadth?: number | undefined;
+  maximumCallableBreadth?: number | undefined;
   /** Frames a call stack may hold before it is reported. */
-  maximumDepth?: number | undefined;
+  maximumCallableDepth?: number | undefined;
 }
 
 /** Markdown output destination. */
@@ -71,7 +71,7 @@ export interface CallidescopeMarkdownOutputConfiguration {
 /** How a run renders what it found. */
 export type CallidescopeOutputFormat = "json" | "markdown" | "mermaid";
 
-/** A project's own `callidescope.config.ts`, every member required. */
+/** A project's own configuration. */
 export interface CallidescopeProjectConfiguration {
   entryPoints: CallidescopeProjectEntryPoints;
   /** Globs matched against paths relative to this project's own root. */
@@ -89,16 +89,24 @@ export interface CallidescopeProjectEntryPoints {
   includeTests: boolean;
 }
 
-/** Two gate limits. `maximumBreadth` may be `undefined`: no breadth gate. */
-export interface CallidescopeProjectLimits {
-  maximumBreadth: number | undefined;
-  maximumDepth: number;
+/** Call-stack limits are required; React metric limits are optional per project. */
+export interface CallidescopeProjectLimits extends CallidescopeReactLimits {
+  maximumCallableBreadth: number | undefined;
+  maximumCallableDepth: number;
 }
 
 /** Project section and diagram paths, relative to its root. */
 export interface CallidescopeProjectWriteConfiguration {
   markdown: CallidescopeMarkdownOutputConfiguration | undefined;
   mermaid: CallidescopeMarkdownOutputConfiguration | undefined;
+}
+
+/** Four independent React-tree thresholds; omission leaves the metric ungated. */
+export interface CallidescopeReactLimits {
+  maximumComponentBreadth?: number | undefined;
+  maximumComponentDepth?: number | undefined;
+  maximumDomBreadth?: number | undefined;
+  maximumDomDepth?: number | undefined;
 }
 
 /** Where a run writes its findings. */
@@ -162,11 +170,11 @@ export interface MarkdownAnchorHelpers {
 export type ProjectFieldPermission = "forbidden" | "permitted";
 
 /** One project's depth and breadth limits, and their file. */
-export interface ProjectLimits {
+export interface ProjectLimits extends ResolvedCallidescopeReactLimits {
   /** Absent when the project declared no breadth limit, which most do not. */
-  maximumBreadth: number | undefined;
-  maximumDepth: number;
-  /** The file both numbers were written in. Absent when `maximumDepth` was only defaulted, so no file is named for it. */
+  maximumCallableBreadth: number | undefined;
+  maximumCallableDepth: number;
+  /** The file both numbers were written in. Absent when `maximumCallableDepth` was only defaulted. */
   path: string | undefined;
 }
 
@@ -224,10 +232,10 @@ export interface ResolvedCallidescopeJsonOutputConfiguration {
 }
 
 /** Thresholds with defaults applied. */
-export interface ResolvedCallidescopeLimits {
+export interface ResolvedCallidescopeLimits extends ResolvedCallidescopeReactLimits {
   /** Distinct direct callees a callable may have before it is reported. Optional even after resolution, since it has no default. */
-  maximumBreadth?: number | undefined;
-  maximumDepth: number;
+  maximumCallableBreadth?: number | undefined;
+  maximumCallableDepth: number;
 }
 
 /** Markdown destination with defaults applied. Unset `render`/`writeBlock` pick built-ins. */
@@ -240,6 +248,14 @@ export interface ResolvedCallidescopeMarkdownOutputConfiguration {
   render: RenderMarkdownOutput | undefined;
   startMarker: string;
   writeBlock: undefined | WriteMarkdownOutput;
+}
+
+/** React limits with every unset metric made explicit. */
+export interface ResolvedCallidescopeReactLimits {
+  maximumComponentBreadth: number | undefined;
+  maximumComponentDepth: number | undefined;
+  maximumDomBreadth: number | undefined;
+  maximumDomDepth: number | undefined;
 }
 
 /** Output destinations, with defaults applied. Unset means nothing is written. */

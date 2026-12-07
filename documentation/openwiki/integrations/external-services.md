@@ -14,7 +14,7 @@ sources:
   - id: openwiki-source-e84c9845fa1929e0b3fde349
     resource: repo://infrastructure/README.md
   - id: openwiki-source-c9ed018631133e53dc4fa845
-    resource: repo://projects/affirmancy/configuration/searxng.settings.yml
+    resource: repo://projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml
   - id: openwiki-source-aa414ec11f49c0bd0511815c
     resource: repo://projects/affirmancy/project.json
   - id: openwiki-source-65feee223eea8eae1972cca5
@@ -34,7 +34,7 @@ This page documents the external services that the codebase integrates with, inc
 |---------|---------|---------|------------|---------------|
 | **Ollama** | Local LLM inference (`gemma4:e2b`) | Affirmancy | 11434 | `nx run affirmancy:ollama` (host-managed) |
 | **PostgreSQL** | Primary datastore | Lexico, Meanderaw | 5432 | `nx run infrastructure:postgres:up` |
-| **SearxNG** | Metasearch (curated engines) | Affirmancy | 8889 | `nx run infrastructure:searxng:up` + `projects/affirmancy/configuration/searxng.settings.yml` |
+| **SearxNG** | Metasearch (curated engines) | Affirmancy | 8889 | `nx run infrastructure:searxng:up` + `projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml` |
 | **Swiss Ephemeris** | JPL DE431 astronomical data | Caelundas | N/A (local files) | `nx run caelundas-cli:download-ephemeris` |
 | **Open WebUI** | Browser chat interface for Ollama | Affirmancy (manual use) | 3001 | `nx run infrastructure:open-webui:up` |
 
@@ -154,11 +154,11 @@ Runs every 10s with 5s timeout, 5 retries.
 | **Port** | 8889 (maps to container port 8080) |
 | **Image** | `searxng/searxng:latest` |
 | **Container name** | `searxng` |
-| **Settings file** | `projects/affirmancy/configuration/searxng.settings.yml` (mounted read-only) |
+| **Settings file** | `projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml` (mounted read-only) |
 
 ### Configuration Highlights
 
-The settings file (`projects/affirmancy/configuration/searxng.settings.yml`) uses `use_default_settings: true` to inherit SearxNG defaults, overriding only what's needed:
+The settings file (`projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml`) uses `use_default_settings: true` to inherit SearxNG defaults, overriding only what's needed:
 
 #### General
 - **Instance name**: `Affirmancy SearxNG`

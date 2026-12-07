@@ -6,8 +6,8 @@ Call stacks traced through `projects/common/observability`, deepest first. Each 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 26 |
-| Files | 12 |
+| Callables | 28 |
+| Files | 13 |
 | Calls traced | 5 |
 | Call stacks | 1 |
 | Deepest stack | 4 |
@@ -20,8 +20,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumDepth` | 4 |
-| `maximumBreadth` | 2 |
+| `maximumCallableDepth` | 4 |
+| `maximumCallableBreadth` | 2 |
 
 ### Call stacks (depth)
 

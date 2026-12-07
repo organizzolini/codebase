@@ -1,13 +1,20 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { getDataSourceToken } from "@nestjs/typeorm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { refreshMaterializedViews } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DatabaseService } from "./database.service";
-import { METRICS_REFRESH_STATEMENTS } from "./modules/metrics/calendar-event-facts.constants";
+import { TagTree } from "./modules/facets/facets.entities";
+import { CalendarEventTagSet } from "./modules/facts/facts.entities";
 
 import type { EntityManager } from "typeorm";
+
+vi.mock("@codebase/persistence", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  refreshMaterializedViews: vi.fn(),
+}));
 
 describe(DatabaseService, () => {
   const dataSource = { isInitialized: true };
@@ -39,25 +46,14 @@ describe(DatabaseService, () => {
     expect(service.isConnected()).toBe(false);
   });
 
-  it("refreshes the tag trees and the tag sets first, then rebuilds the facts, each through the manager it is given", async () => {
+  it("refreshes the tag trees and the tag sets through the manager it is given", async () => {
     const manager = createMock<EntityManager>();
 
-    await service.refreshMetrics(manager);
+    await service.refreshViews(manager);
 
-    expect(manager.query).toHaveBeenCalledTimes(
-      METRICS_REFRESH_STATEMENTS.length,
-    );
-    expect(manager.query).toHaveBeenNthCalledWith(
-      1,
-      "refresh materialized view concurrently tag_trees",
-    );
-    expect(manager.query).toHaveBeenNthCalledWith(
-      2,
-      "refresh materialized view concurrently calendar_event_tag_sets",
-    );
-
-    for (const [index, statement] of METRICS_REFRESH_STATEMENTS.entries()) {
-      expect(manager.query).toHaveBeenNthCalledWith(index + 1, statement);
-    }
+    expect(refreshMaterializedViews).toHaveBeenCalledExactlyOnceWith(manager, [
+      TagTree,
+      CalendarEventTagSet,
+    ]);
   });
 });

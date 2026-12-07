@@ -13,9 +13,9 @@ import {
 import * as pythonImports from "./python-imports";
 import * as typescriptImports from "./typescript-imports";
 
-import type { ExampleDocument, ExampleJsonExport } from "../types";
+import type { ExampleDocument, ExampleJsonExport } from "../render.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Path segment the shared example workspace sits under, inside `examples/`. */
 const ATLAS_SEGMENT = "graph-levels";

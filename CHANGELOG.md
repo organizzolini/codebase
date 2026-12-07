@@ -2,6 +2,106 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.30.3](https://github.com/organizzolini/codebase/compare/v6.30.2...v6.30.3) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **callidescope,configuration:** 🐛 release type checkers and hash only source for the gate ([#2918](https://github.com/organizzolini/codebase/issues/2918)) ([45b5c48](https://github.com/organizzolini/codebase/commit/45b5c482b157171b7900f5a436ae955eafa4f2b2)), closes [#2917](https://github.com/organizzolini/codebase/issues/2917)
+
+## [6.30.2](https://github.com/organizzolini/codebase/compare/v6.30.1...v6.30.2) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 open an event's hover card from its whole box ([#2894](https://github.com/organizzolini/codebase/issues/2894)) ([8595e11](https://github.com/organizzolini/codebase/commit/8595e11bb27f0fc98f859709b6937d1c0fd60b77)), closes [#2893](https://github.com/organizzolini/codebase/issues/2893)
+
+## [6.30.1](https://github.com/organizzolini/codebase/compare/v6.30.0...v6.30.1) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 match the phone query strips to wider screens and pin the toolbar ([#2892](https://github.com/organizzolini/codebase/issues/2892)) ([8b7eba8](https://github.com/organizzolini/codebase/commit/8b7eba86212457e4113e13f8ae422c9c6dfb05cf)), closes [#2891](https://github.com/organizzolini/codebase/issues/2891) [#2888](https://github.com/organizzolini/codebase/issues/2888)
+
+## [6.30.0](https://github.com/organizzolini/codebase/compare/v6.29.0...v6.30.0) (2026-12-07)
+
+### ✨ Features
+
+* **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/issues/2877)) ([a949be7](https://github.com/organizzolini/codebase/commit/a949be7c706df91abcbcc54497d9af9514f8d971))
+
+## [6.29.0](https://github.com/organizzolini/codebase/compare/v6.28.4...v6.29.0) (2026-12-07)
+
+### ✨ Features
+
+* **caelundas,persistence,configuration:** ✨ unify query menus and local startup ([#2888](https://github.com/organizzolini/codebase/issues/2888)) ([5b82aeb](https://github.com/organizzolini/codebase/commit/5b82aebdb693cf3068ca5f0c2053a41715c1c77a)), closes [#2885](https://github.com/organizzolini/codebase/issues/2885)
+
+## [6.28.4](https://github.com/organizzolini/codebase/compare/v6.28.3...v6.28.4) (2026-12-07)
+
+### ♻️ Code Refactoring
+
+* **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/issues/2839)) ([0dc2942](https://github.com/organizzolini/codebase/commit/0dc294233ad642fe84341813c87f2b54b8c9f817)), closes [#2782](https://github.com/organizzolini/codebase/issues/2782) [#2779](https://github.com/organizzolini/codebase/issues/2779) [#2783](https://github.com/organizzolini/codebase/issues/2783) [#2791](https://github.com/organizzolini/codebase/issues/2791) [#2807](https://github.com/organizzolini/codebase/issues/2807) [#2815](https://github.com/organizzolini/codebase/issues/2815)
+
+## [6.28.3](https://github.com/organizzolini/codebase/compare/v6.28.2...v6.28.3) (2026-12-06)
+
+### ♻️ Code Refactoring
+
+* **infrastructure,caelundas,configuration:** ♻️ centralize terraform provider pins and root modules ([#2881](https://github.com/organizzolini/codebase/issues/2881)) ([91cdb46](https://github.com/organizzolini/codebase/commit/91cdb46510476cab93d9bd32e87552617acde09f)), closes [#2883](https://github.com/organizzolini/codebase/issues/2883) [#2879](https://github.com/organizzolini/codebase/issues/2879) [#2865](https://github.com/organizzolini/codebase/issues/2865) [#2866](https://github.com/organizzolini/codebase/issues/2866) [#2867](https://github.com/organizzolini/codebase/issues/2867) [#2868](https://github.com/organizzolini/codebase/issues/2868) [#2869](https://github.com/organizzolini/codebase/issues/2869) [#2870](https://github.com/organizzolini/codebase/issues/2870)
+
+## [6.28.2](https://github.com/organizzolini/codebase/compare/v6.28.1...v6.28.2) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **lexico,meanderaw:** 🐛 replace graphql typescript enums with const objects ([#2887](https://github.com/organizzolini/codebase/issues/2887)) ([16e2b36](https://github.com/organizzolini/codebase/commit/16e2b361f0dc14d0da0fadf0dd53a95c6a894f01)), closes [#2886](https://github.com/organizzolini/codebase/issues/2886) [#2881](https://github.com/organizzolini/codebase/issues/2881)
+
+## [6.28.1](https://github.com/organizzolini/codebase/compare/v6.28.0...v6.28.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **installation,infrastructure,dependencies:** 🐛 manage dependency skills ([#2880](https://github.com/organizzolini/codebase/issues/2880)) ([9477b44](https://github.com/organizzolini/codebase/commit/9477b444b2d908fcaae84d1df3b5576c6f1655b3)), closes [#2878](https://github.com/organizzolini/codebase/issues/2878)
+
+## [6.28.0](https://github.com/organizzolini/codebase/compare/v6.27.0...v6.28.0) (2026-12-05)
+
+### ✨ Features
+
+* **caelundas:** ✨ remove the compatibility-only queries, names and day counts ([#2848](https://github.com/organizzolini/codebase/issues/2848)) ([f26d246](https://github.com/organizzolini/codebase/commit/f26d246c677d5e663de305fa001be00ee16c27f7)), closes [#2847](https://github.com/organizzolini/codebase/issues/2847) [#2755](https://github.com/organizzolini/codebase/issues/2755) [#2840](https://github.com/organizzolini/codebase/issues/2840)
+
+## [6.27.0](https://github.com/organizzolini/codebase/compare/v6.26.1...v6.27.0) (2026-12-05)
+
+### ✨ Features
+
+* **caelundas:** ✨ align on one query strip vocabulary and serve sort, select and paging from the server ([#2840](https://github.com/organizzolini/codebase/issues/2840)) ([d7e4435](https://github.com/organizzolini/codebase/commit/d7e44352f1cb4531bfc8c36ef7728f801993fac7)), closes [#2848](https://github.com/organizzolini/codebase/issues/2848) [#2758](https://github.com/organizzolini/codebase/issues/2758) [#2755](https://github.com/organizzolini/codebase/issues/2755) [#2848](https://github.com/organizzolini/codebase/issues/2848)
+
+### 📝 Documentation
+
+* **documentation:** 📝 update cross-provider model guidance ([#2875](https://github.com/organizzolini/codebase/issues/2875)) ([93e7171](https://github.com/organizzolini/codebase/commit/93e7171926c0b55f660576df938e7f92a7a4c89c)), closes [#2873](https://github.com/organizzolini/codebase/issues/2873)
+
+## [6.26.1](https://github.com/organizzolini/codebase/compare/v6.26.0...v6.26.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **dependencies,installation:** 🐛 replace license-checker and fix the devcontainer's native build ([#2872](https://github.com/organizzolini/codebase/issues/2872)) ([01b86fd](https://github.com/organizzolini/codebase/commit/01b86fd9ec03d4a04f7d1fc19bf08f4a5244e569)), closes [#2871](https://github.com/organizzolini/codebase/issues/2871)
+
+## [6.26.0](https://github.com/organizzolini/codebase/compare/v6.25.2...v6.26.0) (2026-12-04)
+
+### ✨ Features
+
+* **processes,installation,integration:** ✨ share process execution through a processes package ([#2827](https://github.com/organizzolini/codebase/issues/2827)) ([48cf9cf](https://github.com/organizzolini/codebase/commit/48cf9cfc349b31c63d1a1f4bf2541672e1681d04)), closes [#2661](https://github.com/organizzolini/codebase/issues/2661) [#2660](https://github.com/organizzolini/codebase/issues/2660)
+
+## [6.25.2](https://github.com/organizzolini/codebase/compare/v6.25.1...v6.25.2) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override cross-spawn to its patched 7.1.1, inside the cooldown ([#2862](https://github.com/organizzolini/codebase/issues/2862)) ([36323b3](https://github.com/organizzolini/codebase/commit/36323b3703884c0b78c148748a891328b4660b1b)), closes [#2861](https://github.com/organizzolini/codebase/issues/2861)
+
+## [6.25.1](https://github.com/organizzolini/codebase/compare/v6.25.0...v6.25.1) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **installation:** 🐛 drop the python feature so the devcontainer builds within its timeout ([#2850](https://github.com/organizzolini/codebase/issues/2850)) ([81a8143](https://github.com/organizzolini/codebase/commit/81a8143f863182d672ff10c8267f529cb5a4835b)), closes [#2849](https://github.com/organizzolini/codebase/issues/2849)
+
+## [6.25.0](https://github.com/organizzolini/codebase/compare/v6.24.1...v6.25.0) (2026-12-03)
+
+### ✨ Features
+
+* **affirmancy,inference:** ✨ convert affirmancy to a nestjs cli on openrouter and postgres ([#2753](https://github.com/organizzolini/codebase/issues/2753)) ([2a19145](https://github.com/organizzolini/codebase/commit/2a191455d82ab1da5838c57a7eda87dc5b31e0b7)), closes [#2752](https://github.com/organizzolini/codebase/issues/2752) [#2626](https://github.com/organizzolini/codebase/issues/2626) [#2625](https://github.com/organizzolini/codebase/issues/2625) [#2752](https://github.com/organizzolini/codebase/issues/2752)
+
 ## [6.24.1](https://github.com/organizzolini/codebase/compare/v6.24.0...v6.24.1) (2026-12-03)
 
 ### ♻️ Code Refactoring

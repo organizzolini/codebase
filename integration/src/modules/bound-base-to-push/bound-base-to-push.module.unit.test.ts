@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 import { expectModuleImports } from "@codebase/testing/nestjs";
-
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 
 import { BoundBaseToPushCommand } from "./bound-base-to-push.command";
 import { BoundBaseToPushModule } from "./bound-base-to-push.module";
@@ -18,11 +17,7 @@ describe(BoundBaseToPushModule, () => {
       BoundBaseToPushModule,
     ) as undefined | unknown[];
 
-    expectModuleImports(
-      BoundBaseToPushModule,
-      LoggerModule,
-      ProcessRunnerModule,
-    );
+    expectModuleImports(BoundBaseToPushModule, LoggerModule, ProcessesModule);
 
     expect(providers).toContain(BoundBaseToPushCommand);
     expect(providers).toContain(BoundBaseToPushService);

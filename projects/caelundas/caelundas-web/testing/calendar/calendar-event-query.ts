@@ -1,14 +1,16 @@
 import { vi } from "vitest";
 
-import { EMPTY_EVENT_FILTER } from "../../src/components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.constants";
-import { createEventGroupFields } from "../../src/components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+import { EMPTY_EVENT_FILTER } from "../../src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { createEventGroupFields } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
+import { facet, facetValue } from "./calendar-builders";
+
+import type { CalendarEventRecord } from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventQueryValue } from "../../src/components/events/event-query-menu/event-query-menu.types";
 import type {
-  CalendarEventRecord,
-  EventFacet,
-  EventFacetValue,
-} from "../../src/components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventQueryValue } from "../../src/components/calendar-events/event-query-menu/event-query-menu.types";
+  FacetFieldsFragment,
+  FacetValueFieldsFragment,
+} from "../../src/graphql/generated/operations";
 
 /**
  * A tag of the fixture facets, one level beneath its parent's.
@@ -18,21 +20,21 @@ function createValue(
   name: string,
   depth: number,
   path: string,
-): EventFacetValue {
-  return { count: 1, depth, id, name, path };
+): FacetValueFieldsFragment {
+  return facetValue({ count: 1, depth, id, name, path });
 }
 
 /** Two tag roots: Body with two planets, Aspect down to Conjunct. */
-export const QUERY_FACETS: readonly EventFacet[] = [
-  {
+export const QUERY_FACETS: readonly FacetFieldsFragment[] = [
+  facet({
     id: "root-body",
     name: "Body",
     values: [
       createValue("tag-sun", "Sun", 1, "Sun"),
       createValue("tag-mars", "Mars", 1, "Mars"),
     ],
-  },
-  {
+  }),
+  facet({
     id: "root-aspect",
     name: "Aspect",
     values: [
@@ -40,7 +42,7 @@ export const QUERY_FACETS: readonly EventFacet[] = [
       createValue("tag-major", "Major", 2, "Simple / Major"),
       createValue("tag-conjunct", "Conjunct", 3, "Simple / Major / Conjunct"),
     ],
-  },
+  }),
 ];
 
 /** A Mars conjunction, Wednesday 15:20 New York, ending two days on. */

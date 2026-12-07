@@ -4,18 +4,34 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { runCliCommandLine } from "../../../testing/command-line-runner";
+import { RenderMermaidSectionsService } from "../render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service";
 
+import { PostgresqlErdRenderService } from "./modules/postgresql-erd-render/postgresql-erd-render.service";
+import { PostgresqlErdSectionsService } from "./modules/postgresql-erd-sections/postgresql-erd-sections.service";
 import { PostgresqlErdCommand } from "./postgresql-erd.command";
+import { PostgresqlErdService } from "./postgresql-erd.service";
+
+const options = {
+  providers: [
+    PostgresqlErdRenderService,
+    PostgresqlErdSectionsService,
+    PostgresqlErdService,
+    RenderMermaidSectionsService,
+  ],
+};
 
 describe(PostgresqlErdCommand, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PostgresqlErdCommand);
+    const { instance } = await buildTestingModule(
+      PostgresqlErdCommand,
+      options,
+    );
 
     expect(instance).toBeInstanceOf(PostgresqlErdCommand);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(PostgresqlErdCommand);
+    await expectLoggerContext(PostgresqlErdCommand, options);
   });
 
   describe("validates options before reading entities", () => {
@@ -33,7 +49,7 @@ describe(PostgresqlErdCommand, () => {
         argv: [
           "postgresql-erd",
           "--entities",
-          "testing/fixtures/postgresql-erd/missing.entity.ts",
+          "testing/fixtures/postgresql-erd/missing.entities.ts",
         ],
       });
 

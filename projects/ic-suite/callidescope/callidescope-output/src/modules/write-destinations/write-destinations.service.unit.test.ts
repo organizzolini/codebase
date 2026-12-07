@@ -41,7 +41,13 @@ function buildConfiguration(
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
-    limits: { maximumDepth: 6 },
+    limits: {
+      maximumCallableDepth: 6,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
+    },
     write: buildWrite(write),
   };
 }
@@ -65,8 +71,12 @@ function buildDestination(
 /** A project's own limits, taking the default depth and declaring no breadth. */
 function buildProjectLimits(): ProjectLimits {
   return {
-    maximumBreadth: undefined,
-    maximumDepth: 6,
+    maximumCallableBreadth: undefined,
+    maximumCallableDepth: 6,
+    maximumComponentBreadth: undefined,
+    maximumComponentDepth: undefined,
+    maximumDomBreadth: undefined,
+    maximumDomDepth: undefined,
     path: undefined,
   };
 }

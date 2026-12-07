@@ -123,7 +123,7 @@ const config: KnipConfig = {
   vitest: { config: ["configuration/vitest.config.ts"] },
 
   // identity is the GitHub profile README with no buildable code — skip analysis
-  ignoreWorkspaces: ["projects/identity", "projects/affirmancy"],
+  ignoreWorkspaces: ["projects/identity"],
 
   workspaces: {
     // Root workspace: scripts, base configs, and Nx configuration files
@@ -174,6 +174,14 @@ const config: KnipConfig = {
         config: ["nx.json", "project.json", "configuration/project.json"],
       },
       project: "**/*.{js,ts,mjs,cjs}",
+    },
+
+    // affirmancy-core: the pipeline library the `affirmancy-cli` commands call.
+    "projects/affirmancy/affirmancy-core": {
+      // `AffirmancyThreadsService.listThreads` and `viewThread` are called by
+      // the CLI's `threads` and `thread` commands, a package this workspace
+      // does not import, so no member analysis inside it finds the call.
+      ignoreMembers: ["listThreads", "viewThread"],
     },
 
     // caelundas: Node.js CLI for astronomical calendar generation
@@ -458,7 +466,7 @@ const config: KnipConfig = {
       project:
         "{callidescope.workspace.config.ts,examples/**/*.ts,src/**/*.ts,testing/**/*.ts}",
     },
-    "projects/ic-suite/callidescope/callidescope-graph": {
+    "projects/ic-suite/callidescope/callidescope-trace": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",

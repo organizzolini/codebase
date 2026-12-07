@@ -51,7 +51,7 @@ vi.mock("./codependix-cli.module", () => {
   function MockMainModule(): void {}
 
   return {
-    MainModule: MockMainModule,
+    CodependixCliModule: MockMainModule,
   };
 });
 

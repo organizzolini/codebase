@@ -8,12 +8,10 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../testing/environment";
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReleaseArchivesService } from "../release-archives/release-archives.service";
-import { ReporterService } from "../reporter/reporter.service";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
 import { SoftwareBrewService } from "./modules/platform/software-brew.service";
@@ -30,7 +28,7 @@ import { SoftwareNamedService } from "./modules/tooling/software-named.service";
 import { SoftwareCommand } from "./software.command";
 import { SoftwareService } from "./software.service";
 
-import type { FakeMachine } from "../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../testing/temporary-workspace";
 
 const EVERY_COMMAND = [
@@ -49,6 +47,12 @@ const EVERY_COMMAND = [
   "linode-cli",
   "squawk",
   "pg_dump",
+  "go",
+  "hadolint",
+  "kubeconform",
+  "kube-linter",
+  "pluto",
+  "tflint",
 ];
 
 const PYTHON_CHECK =
@@ -81,7 +85,7 @@ describe(SoftwareCommand, () => {
     commands: string[];
     detached: string[];
   }> => {
-    const { commands, detached, runner } = createFakeProcessRunner(machine);
+    const { commands, detached, providers } = createFakeMachine(machine);
     const { module } = await buildTestingModule(ReleaseArchivesService, {
       providers: [
         SoftwareBrewService,
@@ -98,9 +102,8 @@ describe(SoftwareCommand, () => {
         SoftwarePythonService,
         SoftwareService,
         SshSigningService,
-        ReporterService,
         { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
+        ...providers,
       ],
     });
 
@@ -212,6 +215,11 @@ describe(SoftwareCommand, () => {
         "brew install helm",
         "brew install kubernetes-cli",
         "brew install linode-cli",
+        "brew install go",
+        "brew install go",
+        "brew install go",
+        "brew install go",
+        "brew install hadolint",
         "pnpm add -g squawk-cli",
         "brew install postgresql@18",
         "brew link --force --overwrite postgresql@18",
@@ -391,7 +399,7 @@ describe(SoftwareCommand, () => {
 
       const summary = await summarize({
         "kubectl version --client --short": {
-          output: "Client Version: v1.27.0\nFlag --short has been deprecated\n",
+          stderr: "Flag --short has been deprecated\n",
           stdout: "Client Version: v1.27.0\n",
         },
       });
@@ -458,7 +466,7 @@ describe(SoftwareCommand, () => {
         },
       });
 
-      await expect(subject.run()).rejects.toThrow("`brew --prefix` failed");
+      await expect(subject.run()).rejects.toThrow("❌ brew --prefix exited 1");
 
       expect(
         fs.existsSync(path.join(workspace.home, ".gnupg", "gpg-agent.conf")),
@@ -485,6 +493,31 @@ describe(SoftwareCommand, () => {
   });
 
   describe("named software", () => {
+    it("installs the infrastructure validators on a Mac", async () => {
+      expect.hasAssertions();
+
+      const { command: subject, commands } = await createCommand({
+        platform: "darwin",
+      });
+
+      await subject.run(["infrastructure"]);
+
+      expect(commands).toContain("brew install go");
+      expect(commands).toContain("brew install hadolint");
+      expect(commands).toContain(
+        "go install github.com/terraform-linters/tflint@v0.66.0",
+      );
+      expect(commands).toContain(
+        "go install github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0",
+      );
+      expect(commands).toContain(
+        "go install golang.stackrox.io/kube-linter/cmd/kube-linter@v0.8.3",
+      );
+      expect(commands).toContain(
+        "go install github.com/fairwindsops/pluto/v5/cmd/pluto@v5.24.5",
+      );
+    });
+
     it("installs only what is named, leaving everything else alone", async () => {
       expect.hasAssertions();
 
@@ -533,7 +566,7 @@ describe(SoftwareCommand, () => {
       responses: { "brew install uv": { status: 1 } },
     });
 
-    await expect(subject.run()).rejects.toThrow("`brew install uv` failed");
+    await expect(subject.run()).rejects.toThrow("❌ brew install uv exited 1");
 
     expect(commands).not.toContain(PYTHON_CHECK);
   });

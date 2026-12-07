@@ -1,7 +1,7 @@
 import { neighborhoodService, workspaceGraphService } from "../builders";
 import { fence } from "../document";
 
-import type { ExampleDocument, ExampleSection } from "../types";
+import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
   Neighborhood,
   NxProject,
@@ -34,13 +34,10 @@ interface ExampleProject {
   readonly tags?: string[];
 }
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Root the example workspaces' project roots are resolved against. */
 const WORKSPACE_ROOT = "/atlas";
-
-/** The project every Neighborhood example is centered on. */
-export const SUBJECT_PROJECT_NAME = "atlas-service";
 
 /** The example projects; `readProjects` drops the root, which diagrams omit. */
 const ATLAS_PROJECTS: ExampleProject[] = [
@@ -49,15 +46,6 @@ const ATLAS_PROJECTS: ExampleProject[] = [
   { name: "atlas-service", root: "packages/atlas-service" },
   { name: "atlas-workspace", root: "." },
 ];
-
-/** A three-deep chain: application depends on service depends on core. */
-export const ATLAS_CHAIN: ExampleWorkspace = {
-  dependencies: [
-    { source: "atlas-application", target: "atlas-service", type: "static" },
-    { source: "atlas-service", target: "atlas-core", type: "static" },
-  ],
-  projects: ATLAS_PROJECTS,
-};
 
 /** The same chain, with the application's edge inferred from configuration. */
 const ATLAS_INFERRED: ExampleWorkspace = {
@@ -107,6 +95,20 @@ const ATLAS_UNCONNECTED: ExampleWorkspace = {
 const ATLAS_CHAIN_AFTER_DRIFT: ExampleWorkspace = {
   dependencies: [
     { source: "atlas-application", target: "atlas-core", type: "static" },
+    { source: "atlas-application", target: "atlas-service", type: "static" },
+    { source: "atlas-service", target: "atlas-core", type: "static" },
+  ],
+  projects: ATLAS_PROJECTS,
+};
+
+// 🔑 Public Constants
+
+/** The project every Neighborhood example is centered on. */
+export const SUBJECT_PROJECT_NAME = "atlas-service";
+
+/** A three-deep chain: application depends on service depends on core. */
+export const ATLAS_CHAIN: ExampleWorkspace = {
+  dependencies: [
     { source: "atlas-application", target: "atlas-service", type: "static" },
     { source: "atlas-service", target: "atlas-core", type: "static" },
   ],

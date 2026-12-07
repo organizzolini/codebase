@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import { z } from "zod";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The workspace root, which every path here is relative to. */
 export const WORKSPACE_ROOT = ".";

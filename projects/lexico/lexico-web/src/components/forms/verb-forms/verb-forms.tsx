@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { Frame, FramePanel } from "@codebase/presentation";
 
+import { useVerbForms } from "../../../hooks/forms/use-verb-forms/use-verb-forms";
 import { FormsTable } from "../forms-table/forms-table";
 import { FLUSH_PANEL, FORMS_FRAME } from "../forms-table/forms-table.constants";
 
@@ -12,7 +13,6 @@ import {
   NUMBER_AXES,
   PERSON_AXES,
 } from "./verb-forms.constants";
-import { narrow } from "./verb-forms.utilities";
 
 import type { Selection, VerbFormRow } from "./verb-forms.types";
 import type { ReactNode } from "react";
@@ -38,6 +38,8 @@ export function VerbForms(
   const { className, rows } = properties;
 
   // 🪝 Hooks
+  const { narrow } = useVerbForms();
+
   const [selection, setSelection] = useState<Selection>({
     mood: "indicative",
     tense: "present",

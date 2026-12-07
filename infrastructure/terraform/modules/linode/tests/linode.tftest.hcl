@@ -1,0 +1,33 @@
+mock_provider "linode" {}
+
+override_resource {
+  target = terraform_data.cluster_ready
+}
+
+variables {
+  region                        = "us-east"
+  node_type                     = "g6-standard-2"
+  object_storage_region         = "us-iad-2"
+  nx_cache_bucket_label         = "organizzolini-nx-cache"
+  terraform_state_bucket_label  = "organizzolini-terraform-state"
+  postgres_backups_bucket_label = "organizzolini-postgres-backups"
+}
+
+run "the_cluster_is_in_newark_and_buckets_sit_in_us_iad_2" {
+  command = plan
+
+  assert {
+    condition     = linode_lke_cluster.organizzolini.region == "us-east" && linode_lke_cluster.organizzolini.k8s_version == "1.37"
+    error_message = "The LKE cluster must sit in Newark (us-east) on Kubernetes 1.37."
+  }
+
+  assert {
+    condition     = linode_object_storage_bucket.terraform_state.label == "organizzolini-terraform-state" && linode_object_storage_bucket.terraform_state.region == "us-iad-2"
+    error_message = "The state bucket must be organizzolini-terraform-state in us-iad-2."
+  }
+
+  assert {
+    condition     = linode_object_storage_bucket.nx_cache.label == "organizzolini-nx-cache" && output.postgres_backups_bucket == "organizzolini-postgres-backups"
+    error_message = "The Nx cache and Postgres backups buckets must carry their labels."
+  }
+}

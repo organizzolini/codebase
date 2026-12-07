@@ -3,12 +3,11 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { LocatorService } from "@codebase/processes";
 
 import { DependenciesService } from "../dependencies/dependencies.service";
 import { EnvironmentFilesService } from "../environment-files/environment-files.service";
 import { LocalServicesService } from "../local-services/local-services.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { ReporterService } from "../reporter/reporter.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
 import { SoftwareService } from "../software/software.service";
 
@@ -34,8 +33,7 @@ export class SetupService {
     private readonly localServicesService: LocalServicesService,
     private readonly kubeconfigService: KubeconfigService,
     private readonly remoteCacheService: RemoteCacheService,
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SetupService.name);
@@ -56,18 +54,18 @@ export class SetupService {
       ([name]) => name === shell,
     )?.[1];
 
-    this.reporter.print("");
-    this.reporter.print(
+    console.info("");
+    console.info(
       "🎉 Setup complete! All tools and shell configuration are ready.",
     );
-    this.reporter.print(
+    console.info(
       "   New terminal windows will automatically have all tools available.",
     );
 
     if (startupFile !== undefined) {
-      this.reporter.print("");
-      this.reporter.print("   To activate in this terminal, run:");
-      this.reporter.print(`   source ~/${startupFile}`);
+      console.info("");
+      console.info("   To activate in this terminal, run:");
+      console.info(`   source ~/${startupFile}`);
     }
   }
 
@@ -76,8 +74,8 @@ export class SetupService {
     this.environmentFilesService.createEnvironmentFiles();
     await this.softwareService.installSoftware();
     await this.localServicesService.startLocalServices();
-    this.reporter.print("");
-    this.reporter.print("✅ Linux setup complete.");
+    console.info("");
+    console.info("✅ Linux setup complete.");
   }
 
   /** Sets up a developer's Mac. */
@@ -100,7 +98,7 @@ export class SetupService {
    * @throws Error - When this is neither macOS nor Linux.
    */
   public async setUp(): Promise<void> {
-    const platform = this.processRunner.platform();
+    const platform = this.locator.platform();
 
     if (platform === "darwin") {
       await this.setUpMac();

@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { buildStackFrame } from "../../../testing/mocks";
+import { buildReactResult, buildStackFrame } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
 
 import { MermaidReportService } from "./mermaid-report.service";
@@ -205,5 +205,70 @@ describe(MermaidReportService, () => {
     );
 
     expect(service.renderStacks({ stacks })).toContain("Group0.step0");
+  });
+
+  it("draws render paths with their kind, tag, and source location", () => {
+    const rendered = service.renderReactResults({
+      results: [
+        buildReactResult({
+          frames: [
+            {
+              kind: "component",
+              location: buildSourceLocation({
+                filePath: "src/app.tsx",
+                line: 4,
+              }),
+              tagName: "App",
+            },
+            {
+              kind: "dom-element",
+              location: buildSourceLocation({
+                filePath: "src/app.tsx",
+                line: 5,
+              }),
+              tagName: "main",
+            },
+          ],
+        }),
+        buildReactResult({
+          frames: [
+            {
+              kind: "vendored-component",
+              location: buildSourceLocation({
+                filePath: "src/legacy.tsx",
+                line: 8,
+              }),
+              tagName: "LegacyPanel",
+            },
+            {
+              kind: "dom-element",
+              location: buildSourceLocation({
+                filePath: "src/legacy.tsx",
+                line: 9,
+              }),
+              tagName: "main",
+            },
+          ],
+          isLowerBound: true,
+          limit: 2,
+          metric: "dom-depth",
+          value: 3,
+        }),
+      ],
+    });
+
+    expect(rendered).toMatchSnapshot();
+    expect(rendered).toContain('n0(["component #lt;App#gt; [src/app.tsx:4]"])');
+    expect(rendered).toContain(
+      'n1["dom-element #lt;main#gt; [src/app.tsx:5]"]',
+    );
+    expect(rendered).toContain("n0 --> n1");
+    expect(rendered).toContain(
+      "vendored-component #lt;LegacyPanel#gt; [src/legacy.tsx:8]",
+    );
+  });
+
+  it("says plainly when there are no render paths to draw", () => {
+    expect(service.renderReactResults({ results: [] })).toBe("None.");
   });
 });

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Stands in for an empty limit cell, so none is blank. */
 export const ABSENT_LABEL = "—";
@@ -16,10 +18,20 @@ export const LIMITS_HEADING = "# 🔬 Callidescope Limits";
 
 /** Says what the table holds, so it needs no second reading. */
 export const LIMITS_SUMMARY =
-  "Every project in scope, what it is judged against, and the file each number is written in — which is that project's own `callidescope.config.ts`, every traced project declaring a complete one. The `workspace` row is the starting point those files spread, and the numbers the directory holding this configuration is itself judged by.";
+  "Every project in scope, its call-stack and React limits, and the file each number is written in — which is that project's own `callidescope.config.ts`, every traced project declaring a complete one. The `workspace` row is the starting point those files spread, and the numbers the directory holding this configuration is itself judged by.";
 
 /** Shown when nothing declares the limit, since breadth has no default. */
 export const NO_LIMIT_LABEL = "none";
+
+/** Every limit, in the order each project and the workspace list them. */
+export const LIMIT_NAMES = [
+  "maximumCallableDepth",
+  "maximumCallableBreadth",
+  "maximumComponentBreadth",
+  "maximumComponentDepth",
+  "maximumDomBreadth",
+  "maximumDomDepth",
+] as const;
 
 /** Names the workspace-root project, whose empty root would print blank. */
 export const ROOT_PROJECT_LABEL = ".";

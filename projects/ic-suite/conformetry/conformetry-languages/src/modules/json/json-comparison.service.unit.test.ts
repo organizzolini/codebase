@@ -1,3 +1,4 @@
+import { RenderingService } from "@conformetry/configuration";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -25,7 +26,7 @@ describe(JsonComparisonService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(JsonComparisonService, {
-      providers: [ScoringService],
+      providers: [RenderingService, ScoringService],
     });
 
     service = built.instance;
@@ -33,7 +34,7 @@ describe(JsonComparisonService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(JsonComparisonService, {
-      providers: [ScoringService],
+      providers: [RenderingService, ScoringService],
     });
 
     expect(instance).toBeInstanceOf(JsonComparisonService);

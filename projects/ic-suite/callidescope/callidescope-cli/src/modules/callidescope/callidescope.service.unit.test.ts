@@ -2,19 +2,27 @@ import {
   ConfigurationModule,
   ConfigurationService,
 } from "@callidescope/configuration";
+import { ProjectReportsService } from "@callidescope/output";
 import {
   AddressService,
-  BreadthService,
-  ComponentsService,
+  CallableBreadthService,
+  CallableGraphService,
+  CallablePathsService,
+  ComponentChildrenService,
+  ComponentGraphService,
+  ComponentMeasurementService,
+  ComponentTemplatesService,
+  ComponentTreeService,
   DocumentationService,
+  DomGraphService,
+  DomMeasurementService,
+  DomTreeService,
   EntriesService,
-  GraphAssemblyService,
   GraphDepthService,
   GraphService,
-  PathsService,
   SignaturesService,
-} from "@callidescope/graph";
-import { ProjectReportsService } from "@callidescope/output";
+  StronglyConnectedComponentsService,
+} from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -34,6 +42,7 @@ import type { FixtureServices } from "../../../testing/programs";
 import type {
   CallidescopeLimits,
   LoadedProjectConfiguration,
+  ProjectLimits,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/configuration";
@@ -43,6 +52,7 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 
 /** The real configuration facade, resolved once by `beforeAll` below. */
 let configurationService: ConfigurationService;
+let componentTemplatesService: ComponentTemplatesService;
 
 /** Analyzes in-memory files end to end, short of reading the disk. */
 function analyze(args: {
@@ -60,6 +70,7 @@ function analyze(args: {
 
   return buildSubject({ fixture }).analyze({
     callablesById: collection.byId,
+    collection,
     configuration,
     entryPointsByProject: new Map(),
     fileCount: collection.fileCount,
@@ -90,7 +101,12 @@ function buildConfiguration(
     excludeCallees: [],
     excludeFrom: [],
     limits: {
-      maximumDepth: 2,
+      maximumCallableBreadth: undefined,
+      maximumCallableDepth: 2,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
     },
     write: {
       json: undefined,
@@ -103,26 +119,55 @@ function buildConfiguration(
 
 /** Wires a `CallidescopeService` to fixture collaborators. */
 function buildSubject(args: {
+  entryPointsService?: EntriesService;
   fixture: FixtureServices;
   logger?: DeepMocked<LoggerService>;
 }): CallidescopeService {
+  const stronglyConnectedComponentsService =
+    new StronglyConnectedComponentsService();
+  const depthService = new GraphDepthService();
+  const childrenService = new ComponentChildrenService();
+  const componentGraphService = new ComponentGraphService(
+    depthService,
+    stronglyConnectedComponentsService,
+  );
+  const domGraphService = new DomGraphService(
+    stronglyConnectedComponentsService,
+  );
+
   return new CallidescopeService(
     args.fixture.callables,
     args.fixture.hierarchy,
-    new EntriesService(new AddressService(), createMock<LoggerService>()),
+    args.entryPointsService ??
+      new EntriesService(new AddressService(), createMock<LoggerService>()),
     args.fixture.external,
     args.fixture.fileFilter,
-    new GraphAssemblyService(
-      new BreadthService(),
-      new ComponentsService(),
-      new GraphDepthService(),
+    new GraphService(
+      new CallableGraphService(
+        new CallableBreadthService(),
+        depthService,
+        stronglyConnectedComponentsService,
+      ),
+      componentGraphService,
+      new ComponentMeasurementService(
+        componentGraphService,
+        new ComponentTreeService(childrenService),
+      ),
+      componentTemplatesService,
+      domGraphService,
+      new DomMeasurementService(
+        domGraphService,
+        new DomTreeService(childrenService),
+      ),
       args.fixture.edges,
-      new GraphService(),
     ),
     args.fixture.programService,
     createMock<ConfigurationService>(),
     new ProjectReportsService(
-      new PathsService(new DocumentationService(), new SignaturesService()),
+      new CallablePathsService(
+        new DocumentationService(),
+        new SignaturesService(),
+      ),
       new SignaturesService(),
     ),
     args.fixture.workspace,
@@ -151,18 +196,19 @@ describe(CallidescopeService, () => {
   beforeAll(async () => {
     const built = await buildTestingModule(CallidescopeService, {
       imports: [...ANALYSIS_MODULES, ConfigurationModule],
-      providers: [GraphAssemblyService],
     });
 
     // The real facade, wired by its own module, so `resolveLimits` below runs
     // the tool's own resolver rather than a second copy of its rules.
     configurationService = await built.module.resolve(ConfigurationService);
+    componentTemplatesService = await built.module.resolve(
+      ComponentTemplatesService,
+    );
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(CallidescopeService, {
       imports: [...ANALYSIS_MODULES, ConfigurationModule],
-      providers: [GraphAssemblyService],
     });
 
     expect(instance).toBeInstanceOf(CallidescopeService);
@@ -181,6 +227,7 @@ describe(CallidescopeService, () => {
 
     buildSubject({ fixture, logger }).analyze({
       callablesById: collection.byId,
+      collection,
       configuration: buildConfiguration(),
       entryPointsByProject: new Map(),
       fileCount: collection.fileCount,
@@ -205,7 +252,7 @@ describe(CallidescopeService, () => {
 
   it("names the logged depth for the trace rather than for one project", () => {
     // A scoped run traces its dependency closure, so this number can belong to a
-    // project it was never pointed at. Under a bare `maximumDepth` it would read as
+    // project it was never pointed at. Under a bare `maximumCallableDepth` it would read as
     // that project's limit, which would be headroom. The name is the fix.
     const projectProgram = buildFixtureProgram({
       "packages/example/src/index.ts": `
@@ -222,6 +269,7 @@ describe(CallidescopeService, () => {
 
     buildSubject({ fixture, logger }).analyze({
       callablesById: collection.byId,
+      collection,
       configuration: buildConfiguration(),
       entryPointsByProject: new Map(),
       fileCount: collection.fileCount,
@@ -275,11 +323,11 @@ describe(CallidescopeService, () => {
       projectLimits: resolveLimits({
         projectConfigurations: [
           {
-            authored: { limits: { maximumDepth: 3 } },
+            authored: { limits: { maximumCallableDepth: 3 } },
             configuration: buildConfiguration({
               limits: {
                 ...buildConfiguration().limits,
-                maximumDepth: 3,
+                maximumCallableDepth: 3,
               },
             }),
             path: "packages/example/callidescope.config.ts",
@@ -304,11 +352,11 @@ describe(CallidescopeService, () => {
       projectLimits: resolveLimits({
         projectConfigurations: [
           {
-            authored: { limits: { maximumDepth: 1 } },
+            authored: { limits: { maximumCallableDepth: 1 } },
             configuration: buildConfiguration({
               limits: {
                 ...buildConfiguration().limits,
-                maximumDepth: 1,
+                maximumCallableDepth: 1,
               },
             }),
             path: "packages/example/callidescope.config.ts",
@@ -433,6 +481,7 @@ describe(CallidescopeService, () => {
 
     const { result } = buildSubject({ fixture }).analyze({
       callablesById: collection.byId,
+      collection,
       configuration: buildConfiguration({
         entryPoints: {
           addresses: [
@@ -471,6 +520,7 @@ describe(CallidescopeService, () => {
 
     const { unresolvedAddresses } = buildSubject({ fixture }).analyze({
       callablesById: collection.byId,
+      collection,
       configuration: buildConfiguration({
         entryPoints: {
           addresses: ["packages/example/src/modules/a/a.service.ts#Gone.away"],
@@ -496,5 +546,68 @@ describe(CallidescopeService, () => {
         resolution: { kind: "not-found" },
       },
     ]);
+  });
+
+  it("skips address roots missing from the collected callable set", () => {
+    const projectProgram = buildFixtureProgram({
+      "packages/example/src/index.tsx": `
+        export function Root() { return <Child />; }
+        function Child() { return <div />; }
+      `,
+    });
+    const fixture = buildFixtureServices({ projectProgram });
+    const collection = collectFixtureCallables({
+      projectProgram,
+      services: fixture,
+    });
+    const entryPointsService = createMock<EntriesService>();
+    const emptyLimits: ProjectLimits = {
+      maximumCallableBreadth: undefined,
+      maximumCallableDepth: 2,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
+      path: undefined,
+    };
+
+    entryPointsService.resolve.mockReturnValue({
+      addressCallableIds: [
+        ...collection.byId.keys(),
+        "packages/example/src/missing.ts#0",
+      ],
+      entryPoints: [],
+      unresolvedAddresses: [],
+    });
+
+    const result = buildSubject({
+      entryPointsService,
+      fixture,
+    }).analyze({
+      callablesById: collection.byId,
+      collection,
+      configuration: buildConfiguration(),
+      entryPointsByProject: new Map(),
+      fileCount: collection.fileCount,
+      fileCountByProject: collection.fileCountByProject,
+      projectCount: 1,
+      projectLimits: {
+        byProject: new Map([
+          ["example", emptyLimits],
+          [
+            "other",
+            {
+              ...emptyLimits,
+              maximumComponentDepth: 1,
+            },
+          ],
+        ]),
+        workspace: emptyLimits,
+      },
+      projectNames: ["example"],
+      workspaceRoot: FIXTURE_ROOT,
+    }).result;
+
+    expect(result.reactResults).toStrictEqual([]);
   });
 });

@@ -1,5 +1,5 @@
-import { capturePlaceholderValues } from "@conformetry/configuration";
-import { Injectable } from "@nestjs/common";
+import { RenderingService } from "@conformetry/configuration";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { ScoringService } from "../scoring/scoring.service";
 
@@ -25,7 +25,11 @@ import type { ConformetryDifference } from "@conformetry/core";
 export class JsonComparisonService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly scoringService: ScoringService) {}
+  constructor(
+    private readonly scoringService: ScoringService,
+    @Inject(RenderingService)
+    private readonly renderingService: RenderingService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -71,7 +75,7 @@ export class JsonComparisonService {
       return undefined;
     }
 
-    return capturePlaceholderValues({
+    return this.renderingService.capturePlaceholderValues({
       instanceText: args.instanceValue,
       templateText: args.templateValue,
     });

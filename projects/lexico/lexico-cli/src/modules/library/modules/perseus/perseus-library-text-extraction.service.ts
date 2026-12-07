@@ -1,8 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import * as cheerio from "cheerio";
 import _ from "lodash";
 
-import { formatLineNumber, hasValidTextContent } from "../../library.utilities";
+import { LibraryService } from "../../library.service";
 
 import type { PerseusMarkdownFile } from "../../providers.types";
 import type { AnyNode } from "domhandler";
@@ -12,6 +12,10 @@ import type { AnyNode } from "domhandler";
  */
 @Injectable()
 export class PerseusLibraryTextExtractionService {
+  public constructor(
+    @Inject(LibraryService) private readonly libraryService: LibraryService,
+  ) {}
+
   /**
    * Collects normalized paragraph text from Perseus XML elements.
    */
@@ -35,7 +39,7 @@ export class PerseusLibraryTextExtractionService {
         text = `**${nAttribute}** ${text}`;
       }
 
-      text = formatLineNumber(text);
+      text = this.libraryService.formatLineNumber(text);
       text = text.replaceAll(/\s+/g, " ");
       paragraphs.push(text);
     });
@@ -120,12 +124,17 @@ export class PerseusLibraryTextExtractionService {
 
       let text = $clone.text().trim();
       if (text) {
-        text = formatLineNumber(text).replaceAll(/\s+/g, " ");
+        text = this.libraryService
+          .formatLineNumber(text)
+          .replaceAll(/\s+/g, " ");
         paragraphs.push(text);
       }
     }
 
-    if (paragraphs.length === 0 || !hasValidTextContent(paragraphs)) {
+    if (
+      paragraphs.length === 0 ||
+      !this.libraryService.hasValidTextContent(paragraphs)
+    ) {
       return;
     }
 
@@ -158,7 +167,7 @@ export class PerseusLibraryTextExtractionService {
     );
     if (
       directParagraphs.length === 0 ||
-      !hasValidTextContent(directParagraphs)
+      !this.libraryService.hasValidTextContent(directParagraphs)
     ) {
       return;
     }

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Marks the first frame of a printed call stack. */
 export const ENTRY_FRAME_PREFIX = "🚀";
@@ -64,6 +66,10 @@ export const ROOT_PROJECT_LABEL = ".";
 export const MARKDOWN_PROJECT_INDEX_HEADER =
   "| Project | Deepest | Limit | Headroom | Widest |\n| --- | --- | --- | --- | --- |";
 
+/** Header of the workspace index when React results were measured. */
+export const MARKDOWN_PROJECT_INDEX_REACT_HEADER =
+  "| Project | Deepest | Limit | Headroom | Widest | React results |\n| --- | --- | --- | --- | --- | --- |";
+
 /** Header of the depth-headroom scoreboard. */
 export const MARKDOWN_HEADROOM_HEADER =
   "| Headroom | Projects |\n| --- | --- |";
@@ -81,8 +87,8 @@ export const MARKDOWN_PROJECT_LIMITS_SUMMARY =
 
 /** The two gated limits, in print order: depth, then optional breadth. */
 export const MARKDOWN_PROJECT_LIMIT_NAMES = [
-  "maximumDepth",
-  "maximumBreadth",
+  "maximumCallableDepth",
+  "maximumCallableBreadth",
 ] as const;
 
 /** Shown when nothing declares the limit, since breadth has no default. */

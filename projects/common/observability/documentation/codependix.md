@@ -7,12 +7,14 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
+  affirmancy_cli["affirmancy-cli"]
+  affirmancy_core["affirmancy-core"]
   caelundas_api["caelundas-api"]
   caelundas_cli["caelundas-cli"]
   callidescope_cli["callidescope-cli"]
-  callidescope_graph["callidescope-graph"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
+  callidescope_trace["callidescope-trace"]
   codependix_cli["codependix-cli"]
   codependix_examples["codependix-examples"]
   codependix_nestjs_modules["codependix-nestjs-modules"]
@@ -28,22 +30,25 @@ graph LR
   conformetry_nx["conformetry-nx"]
   deployment["deployment"]
   documentation["documentation"]
+  inference["inference"]
   installation["installation"]
   integration["integration"]
+  interface["interface"]
   lexico_api["lexico-api"]
   lexico_cli["lexico-cli"]
+  meanderaw_api["meanderaw-api"]
   meanderaw_cli["meanderaw-cli"]
   observability["observability"]
   persistence["persistence"]
-  synchronization["synchronization"]
   testing["testing"]
-  validation["validation"]
+  affirmancy_cli --> observability
+  affirmancy_core --> observability
   caelundas_api --> observability
   caelundas_cli --> observability
   callidescope_cli --> observability
-  callidescope_graph --> observability
   callidescope_nx --> observability
   callidescope_output --> observability
+  callidescope_trace --> observability
   codependix_cli --> observability
   codependix_examples --> observability
   codependix_nestjs_modules --> observability
@@ -58,16 +63,17 @@ graph LR
   conformetry_nx --> observability
   deployment --> observability
   documentation --> observability
+  inference --> observability
   installation --> observability
   integration --> observability
+  interface --> observability
   lexico_api --> observability
   lexico_cli --> observability
+  meanderaw_api --> observability
   meanderaw_cli --> observability
   observability --> configuration
   persistence --> observability
-  synchronization --> observability
   testing --> observability
-  validation --> observability
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class observability subject
 ```
@@ -96,6 +102,8 @@ graph LR
   file_src_index_ts["src/index.ts"]
   file_src_lib_conventional_log_message_eslint_rule_ts["src/lib/conventional-log-message.eslint-rule.ts"]
   file_src_lib_conventional_log_message_eslint_rule_unit_test_ts["src/lib/conventional-log-message.eslint-rule.unit.test.ts"]
+  file_src_lib_no_enum_eslint_rule_ts["src/lib/no-enum.eslint-rule.ts"]
+  file_src_lib_no_enum_eslint_rule_unit_test_ts["src/lib/no-enum.eslint-rule.unit.test.ts"]
   file_src_modules_logger_logger_constants_ts["src/modules/logger/logger.constants.ts"]
   file_src_modules_logger_logger_module_ts["src/modules/logger/logger.module.ts"]
   file_src_modules_logger_logger_module_unit_test_ts["src/modules/logger/logger.module.unit.test.ts"]
@@ -108,6 +116,7 @@ graph LR
   file_testing_testing_module_testing_module_utilities_unit_test_ts["testing/testing-module/testing-module.utilities.unit.test.ts"]
   file_src_lib_conventional_log_message_eslint_rule_ts --> file_src_modules_logger_logger_constants_ts
   file_src_lib_conventional_log_message_eslint_rule_unit_test_ts --> file_src_lib_conventional_log_message_eslint_rule_ts
+  file_src_lib_no_enum_eslint_rule_unit_test_ts --> file_src_lib_no_enum_eslint_rule_ts
   file_src_modules_logger_logger_module_ts --> file_src_modules_logger_logger_service_ts
   file_src_modules_logger_logger_module_unit_test_ts --> file_src_modules_logger_logger_module_ts
   file_src_modules_logger_logger_module_unit_test_ts --> file_src_modules_logger_logger_service_ts

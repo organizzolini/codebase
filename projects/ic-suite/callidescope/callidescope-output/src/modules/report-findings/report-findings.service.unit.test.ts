@@ -16,7 +16,11 @@ import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 /** A run mode with every gate off; tests opt into one gate. */
 const CLEAN_MODE: ReportFindingsArguments["mode"] = {
   checksBreadth: false,
+  checksComponentBreadth: false,
+  checksComponentDepth: false,
   checksDepth: false,
+  checksDomBreadth: false,
+  checksDomDepth: false,
   checksReports: false,
   writes: false,
 };
@@ -68,6 +72,8 @@ describe(ReportFindingsService, () => {
             frames: [buildStackFrame({ displayName: "Example.run" })],
             isLowerBound: false,
             limit: 3,
+            metric: "depth",
+            value: 4,
           },
         ],
       }),
@@ -93,6 +99,8 @@ describe(ReportFindingsService, () => {
             frames: [buildStackFrame({ displayName: "Example.run" })],
             isLowerBound: false,
             limit: 3,
+            metric: "depth",
+            value: 4,
           },
         ],
       }),
@@ -117,13 +125,16 @@ describe(ReportFindingsService, () => {
             callees: [],
             displayName: "Example.run",
             id: "packages/example/src/example.ts#0",
+            isLowerBound: false,
             limit: 3,
             location: {
               column: 1,
               filePath: "packages/example/src/example.ts",
               line: 1,
             },
+            metric: "breadth",
             signature: undefined,
+            value: 5,
           },
         ],
       }),
@@ -148,13 +159,16 @@ describe(ReportFindingsService, () => {
             callees: [],
             displayName: "Example.run",
             id: "packages/example/src/example.ts#0",
+            isLowerBound: false,
             limit: 3,
             location: {
               column: 1,
               filePath: "packages/example/src/example.ts",
               line: 1,
             },
+            metric: "breadth",
             signature: undefined,
+            value: 5,
           },
         ],
       }),
@@ -169,6 +183,162 @@ describe(ReportFindingsService, () => {
       "🔬 Found callables calling too much directly",
       undefined,
       { callables: ["Example.run"], count: 1, widest: 5 },
+    );
+  });
+
+  it("fails and names an addressed React result when its metric is checked", () => {
+    service.reportFindings({
+      mode: { ...CLEAN_MODE, checksComponentDepth: true },
+      result: buildTracedCallGraphResult({
+        reactResults: [
+          {
+            frames: [
+              {
+                kind: "component",
+                location: {
+                  column: 1,
+                  filePath: "packages/example/src/root.tsx",
+                  line: 4,
+                },
+                tagName: "Child",
+              },
+            ],
+            isLowerBound: false,
+            limit: 1,
+            metric: "component-depth",
+            projectName: "example",
+            rootId: "packages/example/src/root.tsx#0",
+            value: 2,
+          },
+        ],
+      }),
+      stalePaths: [],
+    });
+
+    expect(exitCode()).toBe(1);
+    expect(logger.error).toHaveBeenCalledWith(
+      "🔬 Found React results past their limits",
+      undefined,
+      {
+        count: 1,
+        findings: [
+          {
+            limit: 1,
+            metric: "component-depth",
+            rootId: "packages/example/src/root.tsx#0",
+            value: 2,
+          },
+        ],
+      },
+    );
+  });
+
+  it("reports unresolved vendor output without failing a DOM gate", () => {
+    service.reportFindings({
+      mode: { ...CLEAN_MODE, checksDomDepth: true },
+      result: buildTracedCallGraphResult({
+        reactResults: [
+          {
+            frames: [],
+            isLowerBound: true,
+            isUnresolved: true,
+            limit: 10,
+            metric: "dom-depth",
+            projectName: "example",
+            rootId: "src/app.tsx#0",
+            value: 0,
+          },
+        ],
+      }),
+      stalePaths: [],
+    });
+
+    expect(exitCode()).toBeUndefined();
+    expect(logger.error).not.toHaveBeenCalledWith(
+      "🔬 Found React results past their limits",
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it.each([
+    ["component-breadth", "checksComponentBreadth"],
+    ["dom-breadth", "checksDomBreadth"],
+    ["dom-depth", "checksDomDepth"],
+  ] as const)(
+    "fails on an addressed %s finding when that metric is checked",
+    (metric, check) => {
+      service.reportFindings({
+        mode: { ...CLEAN_MODE, [check]: true },
+        result: buildTracedCallGraphResult({
+          reactResults: [
+            {
+              frames: [],
+              isLowerBound: false,
+              limit: 1,
+              metric,
+              projectName: "example",
+              rootId: "packages/example/src/root.tsx#0",
+              value: 2,
+            },
+          ],
+        }),
+        stalePaths: [],
+      });
+
+      expect(exitCode()).toBe(1);
+      expect(logger.error).toHaveBeenCalledWith(
+        "🔬 Found React results past their limits",
+        undefined,
+        {
+          count: 1,
+          findings: [
+            {
+              limit: 1,
+              metric,
+              rootId: "packages/example/src/root.tsx#0",
+              value: 2,
+            },
+          ],
+        },
+      );
+    },
+  );
+
+  it("reports an addressed React result without failing when its metric is unchecked", () => {
+    service.reportFindings({
+      mode: CLEAN_MODE,
+      result: buildTracedCallGraphResult({
+        reactResults: [
+          {
+            frames: [],
+            isLowerBound: false,
+            limit: 1,
+            metric: "component-depth",
+            projectName: "example",
+            rootId: "packages/example/src/root.tsx#0",
+            value: 2,
+          },
+        ],
+      }),
+      stalePaths: [],
+    });
+
+    expect(exitCode()).toBeUndefined();
+    expect(logger.error).toHaveBeenCalledWith(
+      "🔬 Found React results past their limits",
+      undefined,
+      {
+        count: 1,
+        findings: [
+          {
+            limit: 1,
+            metric: "component-depth",
+            rootId: "packages/example/src/root.tsx#0",
+            value: 2,
+          },
+        ],
+      },
     );
   });
 

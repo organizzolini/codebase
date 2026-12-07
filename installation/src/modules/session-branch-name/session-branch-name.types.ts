@@ -11,7 +11,7 @@ export interface BranchNameRules {
 export interface GitResult {
   /** False when the `git` executable could not be started at all. */
   readonly available: boolean;
-  readonly status: null | number;
+  readonly status: number;
   readonly stdout: string;
 }
 

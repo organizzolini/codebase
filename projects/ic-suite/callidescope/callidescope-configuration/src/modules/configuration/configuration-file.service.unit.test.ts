@@ -73,32 +73,134 @@ describe(ConfigurationFileService, () => {
     expect(configuration.write.markdown).toBeUndefined();
   });
 
+  it("loads flat call and React limits from a configuration file", async () => {
+    const configurationPath = await writeConfiguration({
+      limits: {
+        maximumCallableBreadth: 8,
+        maximumCallableDepth: 5,
+        maximumComponentDepth: 4,
+        maximumDomBreadth: 7,
+      },
+    });
+
+    const configuration = await service.loadConfiguration({
+      configurationPath,
+    });
+
+    expect(configuration.limits).toMatchObject({
+      maximumCallableBreadth: 8,
+      maximumCallableDepth: 5,
+      maximumComponentDepth: 4,
+      maximumDomBreadth: 7,
+    });
+  });
+
+  it.each([
+    { maximumCallDepth: 3 },
+    { maximumDepth: 3 },
+    { maximumBreadth: 3 },
+    { react: { maximumComponentDepth: 3 } },
+  ])("rejects obsolete limit fields: %o", async (limits) => {
+    const configurationPath = await writeConfiguration({ limits });
+
+    await expect(
+      service.loadConfiguration({ configurationPath }),
+    ).rejects.toThrow(ZodError);
+  });
+
   it("applies every limit default", () => {
     const configuration = service.resolveConfiguration({});
 
     expect(configuration.limits).toStrictEqual({
-      maximumBreadth: undefined,
-      maximumDepth: DEFAULT_MAXIMUM_DEPTH,
+      maximumCallableBreadth: undefined,
+      maximumCallableDepth: DEFAULT_MAXIMUM_DEPTH,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
     });
   });
 
   it("leaves the breadth limit unset when no default exists for it", () => {
     const configuration = service.resolveConfiguration({});
 
-    expect(configuration.limits.maximumBreadth).toBeUndefined();
+    expect(configuration.limits.maximumCallableBreadth).toBeUndefined();
   });
 
   it("keeps an authored breadth limit", () => {
     const configuration = service.resolveConfiguration({
-      limits: { maximumBreadth: 5 },
+      limits: { maximumCallableBreadth: 5 },
     });
 
-    expect(configuration.limits.maximumBreadth).toBe(5);
+    expect(configuration.limits.maximumCallableBreadth).toBe(5);
+  });
+
+  it("resolves React limits alongside call-stack limits", () => {
+    const configuration = service.resolveConfiguration({
+      limits: {
+        maximumCallableBreadth: 8,
+        maximumCallableDepth: 5,
+        maximumComponentBreadth: 8,
+        maximumComponentDepth: 5,
+        maximumDomBreadth: 12,
+        maximumDomDepth: 7,
+      },
+    });
+
+    expect(configuration.limits).toStrictEqual({
+      maximumCallableBreadth: 8,
+      maximumCallableDepth: 5,
+      maximumComponentBreadth: 8,
+      maximumComponentDepth: 5,
+      maximumDomBreadth: 12,
+      maximumDomDepth: 7,
+    });
+  });
+
+  it("leaves every React limit unset without a default", () => {
+    const configuration = service.resolveConfiguration({});
+
+    expect(configuration.limits).toMatchObject({
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
+    });
+  });
+
+  it("rejects a negative React limit", async () => {
+    const configurationPath = await writeConfiguration({
+      limits: { maximumComponentDepth: -1 },
+    });
+
+    await expect(
+      service.loadConfiguration({ configurationPath }),
+    ).rejects.toThrow(ZodError);
+  });
+
+  it("rejects a non-integer React limit", async () => {
+    const configurationPath = await writeConfiguration({
+      limits: { maximumDomDepth: 1.5 },
+    });
+
+    await expect(
+      service.loadConfiguration({ configurationPath }),
+    ).rejects.toThrow(ZodError);
+  });
+
+  it("rejects an unknown React limit", async () => {
+    const configurationPath = await writeConfiguration({
+      limits: { maximumUnknownDepth: 4 },
+    });
+
+    await expect(
+      service.loadConfiguration({ configurationPath }),
+    ).rejects.toThrow(ZodError);
   });
 
   it("rejects a breadth limit that is not a positive integer", async () => {
     const configurationPath = await writeConfiguration({
-      limits: { maximumBreadth: 0 },
+      limits: { maximumCallableBreadth: 0 },
     });
 
     await expect(
@@ -122,11 +224,11 @@ describe(ConfigurationFileService, () => {
 
   it("keeps an authored limit and defaults the rest", () => {
     const configuration = service.resolveConfiguration({
-      limits: { maximumDepth: 12 },
+      limits: { maximumCallableDepth: 12 },
     });
 
-    expect(configuration.limits.maximumDepth).toBe(12);
-    expect(configuration.limits.maximumBreadth).toBeUndefined();
+    expect(configuration.limits.maximumCallableDepth).toBe(12);
+    expect(configuration.limits.maximumCallableBreadth).toBeUndefined();
   });
 
   it("keeps authored callee-exclusion globs", () => {
@@ -372,27 +474,27 @@ describe(ConfigurationFileService, () => {
   it("loads a JSONC configuration, comments included", async () => {
     const configurationPath = await writeConfigurationFile(
       "callidescope.config.jsonc",
-      '{\n  // the limit\n  "limits": { "maximumDepth": 4 }\n}',
+      '{\n  // the limit\n  "limits": { "maximumCallableDepth": 4 }\n}',
     );
 
     const configuration = await service.loadConfiguration({
       configurationPath,
     });
 
-    expect(configuration.limits.maximumDepth).toBe(4);
+    expect(configuration.limits.maximumCallableDepth).toBe(4);
   });
 
   it("loads a TypeScript configuration through its default export", async () => {
     const configurationPath = await writeConfigurationFile(
       "callidescope.config.ts",
-      "export default { limits: { maximumDepth: 3 } };\n",
+      "export default { limits: { maximumCallableDepth: 3 } };\n",
     );
 
     const configuration = await service.loadConfiguration({
       configurationPath,
     });
 
-    expect(configuration.limits.maximumDepth).toBe(3);
+    expect(configuration.limits.maximumCallableDepth).toBe(3);
   });
 
   it("treats a module exporting no object as an empty configuration", async () => {
@@ -405,7 +507,9 @@ describe(ConfigurationFileService, () => {
       configurationPath,
     });
 
-    expect(configuration.limits.maximumDepth).toBe(DEFAULT_MAXIMUM_DEPTH);
+    expect(configuration.limits.maximumCallableDepth).toBe(
+      DEFAULT_MAXIMUM_DEPTH,
+    );
   });
 
   // 🚨 Failures
@@ -429,7 +533,7 @@ describe(ConfigurationFileService, () => {
     const directory = createTemporaryDirectory("callidescope-cwd");
     await writeFile(
       path.join(directory, "callidescope.config.json"),
-      JSON.stringify({ limits: { maximumDepth: 11 } }),
+      JSON.stringify({ limits: { maximumCallableDepth: 11 } }),
       "utf8",
     );
 
@@ -439,7 +543,7 @@ describe(ConfigurationFileService, () => {
       configurationPath: "callidescope.config.json",
     });
 
-    expect(configuration.limits.maximumDepth).toBe(11);
+    expect(configuration.limits.maximumCallableDepth).toBe(11);
   });
 
   it("never falls back to the repository root", async () => {
@@ -451,7 +555,7 @@ describe(ConfigurationFileService, () => {
     );
     await writeFile(
       path.join(repositoryRoot, "callidescope.config.json"),
-      JSON.stringify({ limits: { maximumDepth: 11 } }),
+      JSON.stringify({ limits: { maximumCallableDepth: 11 } }),
       "utf8",
     );
     const nestedDirectory = path.join(repositoryRoot, "packages", "nested");
@@ -469,7 +573,7 @@ describe(ConfigurationFileService, () => {
   it("throws when a configuration file has an unreadable extension", async () => {
     const configurationPath = await writeConfigurationFile(
       "callidescope.config.yaml",
-      "limits:\n  maximumDepth: 6\n",
+      "limits:\n  maximumCallableDepth: 6\n",
     );
 
     await expect(
@@ -479,7 +583,7 @@ describe(ConfigurationFileService, () => {
 
   it("rejects a limit that is not a positive integer", async () => {
     const configurationPath = await writeConfiguration({
-      limits: { maximumDepth: 0 },
+      limits: { maximumCallableDepth: 0 },
     });
 
     await expect(
@@ -505,7 +609,7 @@ describe(ConfigurationFileService, () => {
 
   it("refuses a limit nothing in the tool reads", async () => {
     const configurationPath = await writeConfiguration({
-      limits: { maximumDepth: 6, maximumWidth: 3 },
+      limits: { maximumCallableDepth: 6, maximumWidth: 3 },
     });
 
     await expect(
@@ -577,7 +681,7 @@ describe(ConfigurationFileService, () => {
     // this tool has ever retired — and every one somebody misspells — arrives
     // through this door, so the door is closed.
     const configurationPath = await writeConfiguration({
-      limits: { maximumDepth: 5 },
+      limits: { maximumCallableDepth: 5 },
       unknownFutureOption: true,
     });
 
@@ -623,15 +727,15 @@ describe(ConfigurationFileService, () => {
 
   it("reports the file a configuration came from, and what it authored", async () => {
     const configurationPath = await writeConfiguration({
-      limits: { maximumDepth: 9 },
+      limits: { maximumCallableDepth: 9 },
     });
 
     const loaded = await service.loadConfigurationFile({ configurationPath });
 
     expect(loaded.path).toBe(configurationPath);
-    expect(loaded.authored.limits?.maximumDepth).toBe(9);
+    expect(loaded.authored.limits?.maximumCallableDepth).toBe(9);
     expect(loaded.authored.exclude).toBeUndefined();
-    expect(loaded.configuration.limits.maximumDepth).toBe(9);
+    expect(loaded.configuration.limits.maximumCallableDepth).toBe(9);
   });
 
   it("reports whether a file exists at an exact path", async () => {

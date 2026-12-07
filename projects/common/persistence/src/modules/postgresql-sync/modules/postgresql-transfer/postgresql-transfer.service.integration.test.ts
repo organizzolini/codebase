@@ -10,6 +10,7 @@ import {
 } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -17,6 +18,9 @@ import {
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
 } from "../../../../../testing/fixture-persistence";
+import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
+import { PostgresqlDumpService } from "../../../postgresql-utilities/modules/postgresql-dump/postgresql-dump.service";
+import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
 import { PostgresqlMergeService } from "../postgresql-merge/postgresql-merge.service";
 import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgresql-port-forward.service";
@@ -46,7 +50,14 @@ describe(PostgresqlTransferService, () => {
     ]);
     const built = await buildTestingModule(PostgresqlTransferService, {
       mocks: [PostgresqlPortForwardService],
-      providers: [PostgresqlMergeService, PostgresqlUtilitiesService],
+      providers: [
+        ExecutionService,
+        PostgresqlCredentialsService,
+        PostgresqlDumpService,
+        PostgresqlMergeService,
+        PostgresqlTablesService,
+        PostgresqlUtilitiesService,
+      ],
     });
     service = built.instance;
     portForward = built.mock(PostgresqlPortForwardService);

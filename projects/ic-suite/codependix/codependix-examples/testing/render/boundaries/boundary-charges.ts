@@ -12,7 +12,7 @@ import {
 } from "./boundary-run";
 
 import type { ExampleWorkspace } from "../graphs/nx-graphs";
-import type { ExampleDocument, ExampleSection } from "../types";
+import type { ExampleDocument, ExampleSection } from "../render.types";
 import type { BoundaryRun } from "./boundary-run";
 import type { CodependixBoundaryRule } from "@codependix/configuration";
 
@@ -26,7 +26,7 @@ interface ScenarioArguments {
   readonly judged: readonly string[];
 }
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** A cycle of two projects, plus an app depending on one. */
 const SHOP_CYCLE: ExampleWorkspace = {

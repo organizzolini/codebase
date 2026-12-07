@@ -34,7 +34,6 @@ projects/common/presentation/src/lib/
 # every prose metric under the data payload. `markdownlint` and `cspell` already
 # ignore both for the same reason.
 projects/lexico/lexico-cli/data/
-projects/affirmancy/output/
 projects/meanderaw/meanderaw-cli/output/
 projects/lexico/lexico-cli/src/modules/library/library.constants.ts
 projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.constants.ts
@@ -84,10 +83,12 @@ projects/ic-suite/codometer/codometer-examples/examples/corpus/
 .agents/skills/conformetry-validate/
 .agents/skills/dispatching-parallel-agents/
 .agents/skills/finishing-a-development-branch/
+.agents/skills/getting-started/
 .agents/skills/gh-stack/
 .agents/skills/github-issues/
 .agents/skills/grill-me/
 .agents/skills/grilling/
+.agents/skills/mermaid-diagrams/
 .agents/skills/nx-generate/
 .agents/skills/nx-plugins/
 .agents/skills/nx-run-tasks/
@@ -97,16 +98,21 @@ projects/ic-suite/codometer/codometer-examples/examples/corpus/
 .agents/skills/ponytail-debt/
 .agents/skills/ponytail-review/
 .agents/skills/prototype/
+.agents/skills/react-router/
+.agents/skills/react-start/
 .agents/skills/receiving-code-review/
 .agents/skills/requesting-code-review/
 .agents/skills/research/
 .agents/skills/reui/
+.agents/skills/router-query/
 .agents/skills/subagent-driven-development/
 .agents/skills/systematic-debugging/
+.agents/skills/table-state/
 .agents/skills/test-driven-development/
 .agents/skills/using-git-worktrees/
 .agents/skills/verification-before-completion/
 .agents/skills/wayfinder/
+.agents/skills/write-connector/
 .agents/skills/writing-plans/
 .agents/skills/writing-skills/
 # installed-skills-end

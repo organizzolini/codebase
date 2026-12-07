@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import { z } from "zod";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** A node or graph row: its key and its label, as text. */
 export const RENDER_NODES_ROW_SCHEMA = z.object({

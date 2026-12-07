@@ -5,9 +5,9 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
+import { SoftwareBrewService } from "../platform/software-brew.service";
 
 import type { GoTool } from "../../software.types";
 
@@ -22,8 +22,9 @@ export class SoftwareGoToolsService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly execution: ExecutionService,
+    private readonly locator: LocatorService,
+    private readonly softwareBrewService: SoftwareBrewService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareGoToolsService.name);
@@ -39,28 +40,34 @@ export class SoftwareGoToolsService {
 
   /** Builds the tool unless it is already a command. */
   public install(tool: GoTool): void {
-    this.reporter.print(`🔍 Checking for ${tool.name} installation...`);
+    console.info(`🔍 Checking for ${tool.name} installation...`);
 
     const directory = path.join(os.homedir(), ".local", "bin");
 
     if (
-      this.processRunner.locate(tool.name) !== undefined ||
+      this.locator.locate(tool.name) !== undefined ||
       fs.existsSync(path.join(directory, tool.name))
     ) {
-      this.reporter.print(`👍 ${tool.name} is already installed`);
+      console.info(`👍 ${tool.name} is already installed`);
 
       return;
     }
 
-    this.reporter.print(
-      `📦 ${tool.name} not found. Building ${tool.version}...`,
+    if (this.locator.platform() === "darwin") {
+      this.softwareBrewService.installOrCheck("go");
+    }
+
+    console.info(`📦 ${tool.name} not found. Building ${tool.version}...`);
+    this.execution.executeOrThrow(["mkdir", "-p", directory], {
+      output: "inherit",
+    });
+    this.execution.executeOrThrow(
+      ["go", "install", `${tool.module}@v${tool.version}`],
+      {
+        env: { GOBIN: directory, GOTOOLCHAIN: "auto" },
+        output: "inherit",
+      },
     );
-    this.processRunner.runOrThrow("mkdir", ["-p", directory]);
-    this.processRunner.runOrThrow(
-      "go",
-      ["install", `${tool.module}@v${tool.version}`],
-      { environment: { GOBIN: directory, GOTOOLCHAIN: "auto" } },
-    );
-    this.reporter.print(`✅ ${tool.name} ${tool.version} installed`);
+    console.info(`✅ ${tool.name} ${tool.version} installed`);
   }
 }

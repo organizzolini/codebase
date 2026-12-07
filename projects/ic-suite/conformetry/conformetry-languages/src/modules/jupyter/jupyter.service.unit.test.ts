@@ -1,3 +1,4 @@
+import { RenderingService } from "@conformetry/configuration";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -69,6 +70,7 @@ describe(JupyterService, () => {
   beforeAll(async () => {
     const built = await buildTestingModule(JupyterService, {
       providers: [
+        RenderingService,
         DifferencesService,
         JsonComparisonService,
         JupyterNotebookService,
@@ -86,6 +88,7 @@ describe(JupyterService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(JupyterService, {
       providers: [
+        RenderingService,
         DifferencesService,
         JsonComparisonService,
         JupyterNotebookService,

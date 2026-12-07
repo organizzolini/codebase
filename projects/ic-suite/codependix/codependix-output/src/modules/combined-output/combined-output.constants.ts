@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import {
   FILE_IMPORTS_MARKDOWN_SUBHEADING,
   NESTJS_MODULES_MARKDOWN_SUBHEADING,
@@ -7,6 +5,10 @@ import {
 } from "../graph-run/graph-run.constants";
 
 import type { CodependixGraphType } from "@codependix/configuration";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Anchor and JSON key for the boundary report, unlike graph types. */
 export const BOUNDARIES_KEY = "boundaries";

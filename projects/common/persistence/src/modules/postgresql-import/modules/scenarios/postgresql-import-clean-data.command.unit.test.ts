@@ -11,15 +11,6 @@ import { PostgresReferencedTablesError } from "../../../postgresql-utilities/pos
 import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
 
 import type { SpawnedProcess } from "../../../../../testing/mocks";
-import type * as PostgresMocks from "../../../../../testing/mocks";
-
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockPostgresChildProcess } = await vi.importActual<
-    typeof PostgresMocks
-  >("../../../../../testing/mocks");
-
-  return mockPostgresChildProcess(await importOriginal());
-});
 
 const PASSWORD = "hunter2-secret";
 

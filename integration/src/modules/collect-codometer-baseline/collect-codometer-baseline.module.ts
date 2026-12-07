@@ -1,8 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
+import { ProcessesModule } from "@codebase/processes";
 
 import { CollectCodometerBaselineCommand } from "./collect-codometer-baseline.command";
 import { CollectCodometerBaselineService } from "./collect-codometer-baseline.service";
@@ -11,7 +10,7 @@ import { CollectCodometerBaselineService } from "./collect-codometer-baseline.se
 @Module({
   controllers: [],
   exports: [CollectCodometerBaselineCommand, CollectCodometerBaselineService],
-  imports: [LoggerModule, ProcessRunnerModule],
+  imports: [LoggerModule, ProcessesModule],
   providers: [CollectCodometerBaselineCommand, CollectCodometerBaselineService],
 })
 export class CollectCodometerBaselineModule {}

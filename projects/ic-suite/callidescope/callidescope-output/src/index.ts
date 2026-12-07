@@ -70,7 +70,7 @@ export type {
   FramedStack,
   MermaidDiagram,
   ProjectIndexRow,
-  RenderFindingsArguments,
+  ReactResultsArguments,
   RenderProjectIndexArguments,
   RenderProjectSectionArguments,
   RenderRunArguments,

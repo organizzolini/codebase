@@ -4,9 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { Author } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createLibraryQuery } from "../../../../../testing/mappers";
+
 import { LIBRARY_WORKS_PAGE_SIZE } from "./library.constants";
 import { LibraryResolver } from "./library.resolver";
 import { LibraryService } from "./library.service";
+import { LibraryQueryService } from "./modules/query/library-query.service";
 
 import type { LibraryPageRecord } from "./library.types";
 
@@ -14,6 +17,9 @@ describe(LibraryResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LibraryResolver, {
       mocks: [LibraryService],
+      providers: [
+        { provide: LibraryQueryService, useValue: createLibraryQuery() },
+      ],
     });
 
     expect(instance).toBeInstanceOf(LibraryResolver);
@@ -38,7 +44,10 @@ describe(LibraryResolver, () => {
         .mockResolvedValue(page),
     });
     const { instance } = await buildTestingModule(LibraryResolver, {
-      providers: [{ provide: LibraryService, useValue: service }],
+      providers: [
+        { provide: LibraryService, useValue: service },
+        { provide: LibraryQueryService, useValue: createLibraryQuery() },
+      ],
     });
 
     const result = await instance.library({
@@ -60,7 +69,10 @@ describe(LibraryResolver, () => {
 
     const service = createMock<LibraryService>();
     const { instance } = await buildTestingModule(LibraryResolver, {
-      providers: [{ provide: LibraryService, useValue: service }],
+      providers: [
+        { provide: LibraryService, useValue: service },
+        { provide: LibraryQueryService, useValue: createLibraryQuery() },
+      ],
     });
 
     await expect(instance.library({ page: 0 })).rejects.toThrow("Too small");
@@ -81,7 +93,10 @@ describe(LibraryResolver, () => {
         .mockResolvedValue(facets),
     });
     const { instance } = await buildTestingModule(LibraryResolver, {
-      providers: [{ provide: LibraryService, useValue: service }],
+      providers: [
+        { provide: LibraryService, useValue: service },
+        { provide: LibraryQueryService, useValue: createLibraryQuery() },
+      ],
     });
 
     await expect(instance.libraryFacets()).resolves.toMatchObject(facets);
@@ -96,7 +111,10 @@ describe(LibraryResolver, () => {
         .mockResolvedValue({ pageCount: 0, texts: [], totalCount: 0 }),
     });
     const { instance } = await buildTestingModule(LibraryResolver, {
-      providers: [{ provide: LibraryService, useValue: service }],
+      providers: [
+        { provide: LibraryService, useValue: service },
+        { provide: LibraryQueryService, useValue: createLibraryQuery() },
+      ],
     });
 
     await instance.libraryWorks({ authorId: "author-1" });

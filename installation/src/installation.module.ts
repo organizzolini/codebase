@@ -11,7 +11,6 @@ import { UpdateReuiSkillModule } from "./modules/dependencies/modules/installed-
 import { UpgradeDependenciesModule } from "./modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.module";
 import { EnvironmentFilesModule } from "./modules/environment-files/environment-files.module";
 import { LocalServicesModule } from "./modules/local-services/local-services.module";
-import { ReporterModule } from "./modules/reporter/reporter.module";
 import { SessionBranchNameModule } from "./modules/session-branch-name/session-branch-name.module";
 import { SessionWorktreeNameModule } from "./modules/session-worktree-name/session-worktree-name.module";
 import { KubeconfigModule } from "./modules/setup/modules/kubeconfig/kubeconfig.module";
@@ -41,7 +40,6 @@ import { SoftwareModule } from "./modules/software/software.module";
     LocalServicesModule,
     LoggerModule,
     RemoteCacheModule,
-    ReporterModule,
     SessionBranchNameModule,
     SessionWorktreeNameModule,
     SetupModule,

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Matches a `from <dots><module> import ...` statement, joined onto one line. */
 export const FROM_IMPORT_STATEMENT_PATTERN =

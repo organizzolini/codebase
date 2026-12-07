@@ -1,9 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
 import { INFRASTRUCTURE_TOOLS } from "../../software.constants";
 import { SoftwareBrewService } from "../platform/software-brew.service";
 
@@ -16,8 +15,7 @@ export class SoftwareInfraService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly execution: ExecutionService,
     private readonly softwareBrewService: SoftwareBrewService,
     private readonly logger: LoggerService,
   ) {
@@ -50,7 +48,7 @@ export class SoftwareInfraService {
 
   /** Runs a command and returns its trimmed standard output, or `fallback` when it fails. */
   private read(command: string, args: string[], fallback = ""): string {
-    const result = this.processRunner.run(command, args, { capture: true });
+    const result = this.execution.execute([command, ...args]);
 
     return result.status === 0 ? result.stdout.trim() : fallback;
   }
@@ -65,9 +63,11 @@ export class SoftwareInfraService {
 
   /** Like `read`, with standard error merged in as `2>&1` would. */
   private readMerged(command: string, args: string[], fallback = ""): string {
-    const result = this.processRunner.run(command, args, { capture: true });
+    const result = this.execution.execute([command, ...args]);
 
-    return result.status === 0 ? result.output.trim() : fallback;
+    return result.status === 0
+      ? `${result.stdout}${result.stderr}`.trim()
+      : fallback;
   }
 
   /** Terraform's version from its JSON form, or the first line of its text form. */
@@ -109,11 +109,11 @@ export class SoftwareInfraService {
       this.softwareBrewService.installOrCheck(name, formula);
     }
 
-    this.reporter.print("");
-    this.reporter.print("📋 Installed tool versions:");
+    console.info("");
+    console.info("📋 Installed tool versions:");
 
     for (const line of this.buildVersionLines()) {
-      this.reporter.print(line);
+      console.info(line);
     }
   }
 }

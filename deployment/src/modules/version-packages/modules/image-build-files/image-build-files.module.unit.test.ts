@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { ProcessesModule } from "@codebase/processes";
 import {
   expectModuleImports,
   expectModuleProvides,
 } from "@codebase/testing/nestjs";
 
-import { ProcessRunnerModule } from "../../../process-runner/process-runner.module";
 import { ReleaseGroupModule } from "../../../release-group/release-group.module";
 
 import { ImageBuildFilesModule } from "./image-build-files.module";
@@ -17,7 +17,7 @@ describe(ImageBuildFilesModule, () => {
 
     expectModuleImports(
       ImageBuildFilesModule,
-      ProcessRunnerModule,
+      ProcessesModule,
       ReleaseGroupModule,
     );
     expectModuleProvides(ImageBuildFilesModule, ImageBuildFilesService);

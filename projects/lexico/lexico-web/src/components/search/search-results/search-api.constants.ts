@@ -3,7 +3,9 @@ import * as z from "zod/mini";
 import type { LexemeMatchKind } from "../../lexeme/lexeme-match/lexeme-match.types";
 import type { ResultNode } from "./search.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * Where the lexico API serves GraphQL when `LEXICO_API_URL` is not set.

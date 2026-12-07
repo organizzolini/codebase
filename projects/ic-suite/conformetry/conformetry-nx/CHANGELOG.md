@@ -1,3 +1,119 @@
+## 0.0.126 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.125
+- Updated conformetry-generation to 0.0.125
+- Updated conformetry-validation to 0.0.124
+- Updated conformetry-output to 0.0.124
+
+## 0.0.125 (2026-12-07)
+
+### 🚀 Features
+
+- **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/pull/2877), [#2793](https://github.com/organizzolini/codebase/issues/2793))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.124
+- Updated conformetry-generation to 0.0.124
+- Updated conformetry-validation to 0.0.123
+- Updated conformetry-output to 0.0.123
+
+## 0.0.124 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.123
+- Updated conformetry-generation to 0.0.123
+- Updated conformetry-validation to 0.0.122
+- Updated conformetry-output to 0.0.122
+
+## 0.0.123 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.122
+- Updated conformetry-generation to 0.0.122
+- Updated conformetry-validation to 0.0.121
+- Updated conformetry-output to 0.0.121
+
+## 0.0.122 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.121
+- Updated conformetry-generation to 0.0.121
+- Updated conformetry-validation to 0.0.120
+- Updated conformetry-output to 0.0.120
+
+## 0.0.121 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.120
+- Updated conformetry-generation to 0.0.120
+- Updated conformetry-validation to 0.0.119
+- Updated conformetry-output to 0.0.119
+
+## 0.0.120 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.119
+- Updated conformetry-generation to 0.0.119
+- Updated conformetry-validation to 0.0.118
+- Updated conformetry-output to 0.0.118
+
+## 0.0.119 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.118
+- Updated conformetry-generation to 0.0.118
+- Updated conformetry-validation to 0.0.117
+- Updated conformetry-output to 0.0.117
+
+## 0.0.118 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.117
+- Updated conformetry-generation to 0.0.117
+- Updated conformetry-validation to 0.0.116
+- Updated conformetry-output to 0.0.116
+
+## 0.0.117 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.116
+- Updated conformetry-generation to 0.0.116
+- Updated conformetry-validation to 0.0.115
+- Updated conformetry-output to 0.0.115
+
+## 0.0.116 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.115
+- Updated conformetry-generation to 0.0.115
+- Updated conformetry-validation to 0.0.114
+- Updated conformetry-output to 0.0.114
+
+## 0.0.115 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.114
+- Updated conformetry-generation to 0.0.114
+- Updated conformetry-validation to 0.0.113
+- Updated conformetry-output to 0.0.113
+
 ## 0.0.114 (2026-12-03)
 
 ### 🧱 Updated Dependencies

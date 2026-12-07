@@ -4,10 +4,6 @@ import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 import { WordCandidateType } from "./word-candidate.entities";
 import { WordCandidatesArguments } from "./word-candidates-arguments.entities";
 import { WordCandidatesService } from "./word-candidates.service";
-import {
-  toHeadwordCandidates,
-  toWordCandidates,
-} from "./word-candidates.utilities";
 
 /**
  * GraphQL resolver listing the readings a clicked word can take.
@@ -32,17 +28,9 @@ export class WordCandidatesResolver {
   public async wordCandidates(
     @Arguments() arguments_: WordCandidatesArguments,
   ): Promise<WordCandidateType[]> {
-    const wordForms = await this.wordCandidatesService.findWordFormsForToken(
+    return this.wordCandidatesService.findCandidatesForToken(
       arguments_.tokenId,
     );
-    const wordLexemes =
-      await this.wordCandidatesService.findWordLexemesForToken(
-        arguments_.tokenId,
-      );
-    return [
-      ...toWordCandidates(wordForms),
-      ...toHeadwordCandidates(wordLexemes, wordForms),
-    ];
   }
 
   // 🖋️ Mutations

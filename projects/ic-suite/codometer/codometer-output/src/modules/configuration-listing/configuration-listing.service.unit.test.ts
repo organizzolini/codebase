@@ -7,6 +7,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { RenderFormatService } from "../render/render-format.service";
+
 import { ConfigurationListingService } from "./configuration-listing.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
@@ -58,6 +60,7 @@ function buildDiscovery(files: string[]): DiscoveryResult {
 /** What the ConfigurationListingService is built with. */
 const DEPENDENCIES = {
   mocks: [CodometerConfigurationService, DiscoveryService],
+  providers: [RenderFormatService],
 } satisfies TestingModuleOptions;
 
 describe(ConfigurationListingService, () => {

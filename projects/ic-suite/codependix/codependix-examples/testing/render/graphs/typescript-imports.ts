@@ -4,7 +4,7 @@ import { typescriptService } from "../builders";
 import { fence, table } from "../document";
 import { resolveExample } from "../paths";
 
-import type { ExampleDocument } from "../types";
+import type { ExampleDocument } from "../render.types";
 import type {
   TypescriptImportGraph,
   TypescriptProject,
@@ -24,7 +24,7 @@ type ProgramOutcome =
   | { readonly error: string; readonly outcome: "failed" }
   | { readonly fileCount: number; readonly outcome: "built" };
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Path segment every TypeScript example sits under, inside `examples/`. */
 const TYPESCRIPT_SEGMENT = "typescript-resolution";

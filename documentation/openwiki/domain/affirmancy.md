@@ -12,7 +12,7 @@ sources:
   - id: openwiki-source-834d9e55d27cecb197701e79
     resource: repo://projects/affirmancy/AGENTS.md
   - id: openwiki-source-c9ed018631133e53dc4fa845
-    resource: repo://projects/affirmancy/configuration/searxng.settings.yml
+    resource: repo://projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml
   - id: openwiki-source-aa414ec11f49c0bd0511815c
     resource: repo://projects/affirmancy/project.json
   - id: openwiki-source-65feee223eea8eae1972cca5

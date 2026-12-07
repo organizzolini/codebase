@@ -1,4 +1,4 @@
-import { createPlaceholderValue } from "@conformetry/configuration";
+import { RenderingService } from "@conformetry/configuration";
 import ts from "typescript";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -19,7 +19,7 @@ describe(TypescriptTreeService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(TypescriptTreeService, {
-      providers: [ScoringService, TypescriptNodesService],
+      providers: [RenderingService, ScoringService, TypescriptNodesService],
     });
 
     service = built.instance;
@@ -27,7 +27,7 @@ describe(TypescriptTreeService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TypescriptTreeService, {
-      providers: [ScoringService, TypescriptNodesService],
+      providers: [RenderingService, ScoringService, TypescriptNodesService],
     });
 
     expect(instance).toBeInstanceOf(TypescriptTreeService);
@@ -151,7 +151,7 @@ describe(TypescriptTreeService, () => {
   });
 
   describe("compareTree with placeholder values", () => {
-    const value = createPlaceholderValue();
+    const value = new RenderingService().createPlaceholderValue();
 
     it("captures a string literal a placeholder value stands in for", () => {
       const comparison = service.compareTree({

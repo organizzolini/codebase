@@ -1,8 +1,10 @@
-// ♟️ Constants
-
 import { RELEASE_ARCHIVE_TOOLS } from "../release-archives/release-archives.constants";
 
 import type { GoTool, HelmPlugin, InfrastructureTool } from "./software.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The check that asks Python whether it is new enough. */
 export const PYTHON_VERSION_CHECK =
@@ -90,6 +92,11 @@ export const GO_TOOLS: readonly GoTool[] = [
     name: "pluto",
     version: "5.24.5",
   },
+  {
+    module: "github.com/terraform-linters/tflint",
+    name: "tflint",
+    version: "0.66.0",
+  },
 ];
 
 /** The Helm plugins `helm-test` runs, checked against these checksums. */
@@ -129,7 +136,7 @@ export const ARCHIVE_TOOL_NAMES: ReadonlySet<string> = new Set(
 /** Each project group and the tools its targets need. */
 export const SOFTWARE_GROUPS: Readonly<Record<string, readonly string[]>> = {
   configuration: ["gitleaks", "trivy", "actionlint"],
-  infrastructure: ["kubeconform", "kube-linter", "pluto", "hadolint"],
+  infrastructure: ["kubeconform", "kube-linter", "pluto", "tflint", "hadolint"],
   persistence: [POSTGRES_CLIENT_NAME],
 };
 

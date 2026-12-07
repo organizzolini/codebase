@@ -15,6 +15,8 @@ import type {
   PackedSandboxOptions,
 } from "./packed-sandbox.types";
 
+// 🌎 Public Functions
+
 /** The version of `name` the workspace has installed, so a registry release cannot move a leg. */
 export function installedVersion(workspaceRoot: string, name: string): string {
   const manifest = JSON.parse(
@@ -103,3 +105,5 @@ export function usePackedSandbox(options: PackedSandboxOptions): PackedSandbox {
     },
   };
 }
+
+// 🔏 Private Functions

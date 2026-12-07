@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The relative path to the root package.json file. */
 export const ROOT_PACKAGE_JSON_PATH = "package.json";
@@ -70,7 +72,7 @@ export const PUBLISHABLE_PACKAGE_PROJECTS = [
   "projects/ic-suite/callidescope/callidescope-cli",
   "projects/ic-suite/callidescope/callidescope-configuration",
   "projects/ic-suite/callidescope/callidescope-core",
-  "projects/ic-suite/callidescope/callidescope-graph",
+  "projects/ic-suite/callidescope/callidescope-trace",
   "projects/ic-suite/callidescope/callidescope-nx",
   "projects/ic-suite/callidescope/callidescope-output",
 

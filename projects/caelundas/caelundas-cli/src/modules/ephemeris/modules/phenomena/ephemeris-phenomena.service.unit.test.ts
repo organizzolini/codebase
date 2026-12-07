@@ -48,6 +48,14 @@ describe(EphemerisPhenomenaService, () => {
     vi.mocked(
       constantsService.getSwissEphemerisConstantForBody,
     ).mockReturnValue(0);
+    vi.mocked(constantsService.assertSwissEphemerisResult).mockImplementation(
+      (result, subject) => {
+        new EphemerisConstantsService().assertSwissEphemerisResult(
+          result,
+          subject,
+        );
+      },
+    );
     vi.mocked(timeService.dateToJulianDays).mockReturnValue({
       julianDayEphemerisTime: 2_460_395.5,
       julianDayUniversalTime: 2_460_395.499_306,

@@ -5,7 +5,7 @@ import type { CallableId, SourceLocation } from "@callidescope/core";
 import type {
   CallableDirectCalls,
   CallAddressTreeResult,
-} from "@callidescope/graph";
+} from "@callidescope/trace";
 
 /** One callable's direct callers and callees, without the run-level format. */
 export interface BreadthReport {

@@ -8,7 +8,7 @@ import {
 } from "./report.constants";
 
 import type { FramedStack, MermaidDiagram } from "./report.types";
-import type { StackFrame } from "@callidescope/core";
+import type { ReactFrame, ReactResult, StackFrame } from "@callidescope/core";
 
 /**
  * Draws a set of call stacks as one mermaid flowchart.
@@ -106,6 +106,36 @@ export class MermaidReportService {
     return frame.isCycle ? `${label} (cycle)` : label;
   }
 
+  /** Turns one render path into the stack shape the diagram already draws. */
+  private renderReactResultAsStack(finding: ReactResult): FramedStack {
+    return {
+      frames: finding.frames.map((frame) =>
+        this.renderReactResultFrame({
+          finding,
+          frame,
+        }),
+      ),
+    };
+  }
+
+  /** Gives a render node a stable diagram identity and a source-bearing label. */
+  private renderReactResultFrame(args: {
+    finding: ReactResult;
+    frame: ReactFrame;
+  }): StackFrame {
+    const { finding, frame } = args;
+    const { filePath, line } = frame.location;
+
+    return {
+      displayName: `${frame.kind} <${frame.tagName}> [${filePath}:${String(line)}]`,
+      documentation: undefined,
+      id: `${finding.rootId}#${finding.metric}#${frame.kind}#${filePath}:${String(line)}#${frame.tagName}`,
+      isCycle: false,
+      location: frame.location,
+      signature: undefined,
+    };
+  }
+
   // 🌎 Public Methods
 
   /** Wraps a built diagram in its fence, or says why there is none. */
@@ -128,6 +158,15 @@ export class MermaidReportService {
     return args.omitted === 0
       ? fence
       : `${fence}\n\n_${String(args.omitted)} further call stacks are not drawn: the diagram is at its ${String(MAXIMUM_DIAGRAM_NODES)}-callable limit._`;
+  }
+
+  /** Draws each React result as a stack, sharing nodes at the same source location. */
+  public renderReactResults(args: { results: readonly ReactResult[] }): string {
+    return this.renderStacks({
+      stacks: args.results.map((finding) =>
+        this.renderReactResultAsStack(finding),
+      ),
+    });
   }
 
   /** Draws every stack that fits, deepest first, and says what did not. */

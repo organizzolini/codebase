@@ -44,7 +44,14 @@ describe(FlagResolutionService, () => {
       },
       exclude: ["**/*.generated.ts"],
       excludeCallees: ["LoggerService.*"],
-      limits: { maximumBreadth: 7, maximumDepth: 5 },
+      limits: {
+        maximumCallableBreadth: 7,
+        maximumCallableDepth: 5,
+        maximumComponentBreadth: 8,
+        maximumComponentDepth: 7,
+        maximumDomBreadth: 6,
+        maximumDomDepth: 5,
+      },
       write: {
         json: { indentation: 4, path: "output/report.json" },
         markdown: {
@@ -238,21 +245,21 @@ describe(FlagResolutionService, () => {
     {
       expectation: (resolved): void => {
         expect(resolved.errors).toStrictEqual([]);
-        expect(resolved.configuration.limits.maximumDepth).toBe(9);
+        expect(resolved.configuration.limits.maximumCallableDepth).toBe(9);
         // The neighboring limit is left exactly as the configuration wrote it.
-        expect(resolved.configuration.limits.maximumBreadth).toBe(7);
+        expect(resolved.configuration.limits.maximumCallableBreadth).toBe(7);
       },
-      flag: "--maximum-depth, overriding the configured limit",
-      flags: { maximumDepth: "9" },
+      flag: "--maximum-callable-depth, overriding the configured limit",
+      flags: { maximumCallableDepth: "9" },
     },
     {
       expectation: (resolved): void => {
         expect(resolved.errors).toStrictEqual([]);
-        expect(resolved.configuration.limits.maximumBreadth).toBe(12);
-        expect(resolved.configuration.limits.maximumDepth).toBe(5);
+        expect(resolved.configuration.limits.maximumCallableBreadth).toBe(12);
+        expect(resolved.configuration.limits.maximumCallableDepth).toBe(5);
       },
-      flag: "--maximum-breadth, overriding the configured limit",
-      flags: { maximumBreadth: "12" },
+      flag: "--maximum-callable-breadth, overriding the configured limit",
+      flags: { maximumCallableBreadth: "12" },
     },
     {
       expectation: (resolved): void => {
@@ -268,6 +275,55 @@ describe(FlagResolutionService, () => {
     },
   ])("resolves $flag", ({ expectation, flags }) => {
     expectation(resolve({ flags }));
+  });
+
+  it("resolves all four React-limit flags as project-wide overrides", () => {
+    const configuration = configurationService.resolveConfiguration({
+      limits: {
+        maximumComponentBreadth: 8,
+        maximumComponentDepth: 7,
+        maximumDomBreadth: 6,
+        maximumDomDepth: 5,
+      },
+    });
+
+    const resolved = resolve({
+      configuration,
+      flags: {
+        maximumComponentBreadth: "4",
+        maximumComponentDepth: "3",
+        maximumDomBreadth: "2",
+        maximumDomDepth: "1",
+      },
+    });
+
+    expect(resolved.errors).toStrictEqual([]);
+    expect(resolved.limitOverrides).toStrictEqual({
+      maximumComponentBreadth: 4,
+      maximumComponentDepth: 3,
+      maximumDomBreadth: 2,
+      maximumDomDepth: 1,
+    });
+    expect(resolved.configuration.limits).toMatchObject({
+      maximumComponentBreadth: 4,
+      maximumComponentDepth: 3,
+      maximumDomBreadth: 2,
+      maximumDomDepth: 1,
+    });
+  });
+
+  it("reports only the React limit flags actually supplied", () => {
+    const configuration = configurationService.resolveConfiguration({
+      limits: { maximumComponentDepth: 7 },
+    });
+
+    const resolved = resolve({
+      configuration,
+      flags: { maximumComponentDepth: "3" },
+    });
+
+    expect(resolved.errors).toStrictEqual([]);
+    expect(resolved.limitOverrides).toStrictEqual({ maximumComponentDepth: 3 });
   });
 
   // 🐛 The four defects
@@ -373,37 +429,39 @@ describe(FlagResolutionService, () => {
     expect(resolved.configuration.write.json).toBeUndefined();
   });
 
-  it("refuses --maximum-breadth when the configuration declares no breadth limit", () => {
+  it("refuses --maximum-callable-breadth when the configuration declares no breadth limit", () => {
     const resolved = resolve({
       configuration: bare(),
-      flags: { maximumBreadth: "12" },
+      flags: { maximumCallableBreadth: "12" },
     });
 
     expect(resolved.errors).toStrictEqual([
-      "--maximum-breadth overrides a value the configuration does not declare. " +
-        "Add `limits.maximumBreadth` to the configuration this run reads, then use --maximum-breadth to change it.",
+      "--maximum-callable-breadth overrides a value the configuration does not declare. " +
+        "Add `limits.maximumCallableBreadth` to the configuration this run reads, then use --maximum-callable-breadth to change it.",
     ]);
   });
 
   it("leaves an undeclared breadth limit undeclared rather than supplying one", () => {
     const resolved = resolve({
       configuration: bare(),
-      flags: { maximumBreadth: "12" },
+      flags: { maximumCallableBreadth: "12" },
     });
 
-    expect(resolved.configuration.limits.maximumBreadth).toBeUndefined();
+    expect(
+      resolved.configuration.limits.maximumCallableBreadth,
+    ).toBeUndefined();
   });
 
   // 📏 A limit override is reported, because a limit is enforced per project
 
   it("reports the limits a flag chose, so the override can reach each project", () => {
     const resolved = resolve({
-      flags: { maximumBreadth: "12", maximumDepth: "9" },
+      flags: { maximumCallableBreadth: "12", maximumCallableDepth: "9" },
     });
 
     expect(resolved.limitOverrides).toStrictEqual({
-      maximumBreadth: 12,
-      maximumDepth: 9,
+      maximumCallableBreadth: 12,
+      maximumCallableDepth: 9,
     });
   });
 
@@ -415,7 +473,7 @@ describe(FlagResolutionService, () => {
   });
 
   it("reports no override for a limit flag it refused", () => {
-    const resolved = resolve({ flags: { maximumDepth: "deep" } });
+    const resolved = resolve({ flags: { maximumCallableDepth: "deep" } });
 
     expect(resolved.limitOverrides).toStrictEqual({});
   });
@@ -423,20 +481,20 @@ describe(FlagResolutionService, () => {
   // 🔢 A value nobody can read is refused rather than guessed at
 
   it.each<[string, CallidescopeRunFlags]>([
-    ["--maximum-breadth", { maximumBreadth: "wide" }],
-    ["--maximum-depth", { maximumDepth: "deep" }],
+    ["--maximum-callable-breadth", { maximumCallableBreadth: "wide" }],
+    ["--maximum-callable-depth", { maximumCallableDepth: "deep" }],
   ])("refuses %s when it was not given a whole number", (flag, flags) => {
     const resolved = resolve({ flags });
 
     expect(resolved.errors).toStrictEqual([
-      `${flag} does not accept "${flag === "--maximum-depth" ? "deep" : "wide"}". It takes a positive whole number.`,
+      `${flag} does not accept "${flag === "--maximum-callable-depth" ? "deep" : "wide"}". It takes a positive whole number.`,
     ]);
   });
 
   it("keeps the configured limit while refusing the value it was given", () => {
-    const resolved = resolve({ flags: { maximumDepth: "deep" } });
+    const resolved = resolve({ flags: { maximumCallableDepth: "deep" } });
 
-    expect(resolved.configuration.limits.maximumDepth).toBe(5);
+    expect(resolved.configuration.limits.maximumCallableDepth).toBe(5);
   });
 
   it("reads a switch written with no value as asking for it", () => {

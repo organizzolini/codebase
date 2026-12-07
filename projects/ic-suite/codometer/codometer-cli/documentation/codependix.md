@@ -54,7 +54,7 @@ flowchart LR
   LanguagesModule
   LimitsModule
   LoggerModule([LoggerModule])
-  MainModule
+  CodometerCliModule
   MarkdownModule
   MeasureModule
   PythonModule
@@ -93,14 +93,14 @@ flowchart LR
   LanguagesModule --> TomlModule
   LanguagesModule --> TypescriptModule
   LanguagesModule --> YamlModule
-  MainModule --> ChangesModule
-  MainModule --> ConfigurationModule
-  MainModule --> ConfigurationModule
-  MainModule --> DiscoveryModule
-  MainModule --> DiscoveryModule
-  MainModule --> JsonModule
-  MainModule --> MarkdownModule
-  MainModule --> MeasureModule
+  CodometerCliModule --> ChangesModule
+  CodometerCliModule --> ConfigurationModule
+  CodometerCliModule --> ConfigurationModule
+  CodometerCliModule --> DiscoveryModule
+  CodometerCliModule --> DiscoveryModule
+  CodometerCliModule --> JsonModule
+  CodometerCliModule --> MarkdownModule
+  CodometerCliModule --> MeasureModule
   MeasureModule --> ConfigurationModule
   MeasureModule --> ConfigurationModule
   MeasureModule --> CustomizationModule

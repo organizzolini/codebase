@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 export const ROMAN_VALUES: Record<string, number> = {
   C: 100,

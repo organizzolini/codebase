@@ -86,13 +86,13 @@ The pre-commit hook automatically validates that common fields are in sync whene
 
 The container uses [Dev Container Features](https://containers.dev/features) for modular tool installation:
 
-| Feature                    | Version | Purpose                                        | Config     |
-| -------------------------- | ------- | ---------------------------------------------- | ---------- |
-| `typescript-node:26`       | Base    | Node.js 26 with TypeScript support             | Both       |
-| `docker-in-docker`         | 2       | Isolated Docker daemon inside container (DinD) | Cloud only |
-| `docker-outside-of-docker` | 1       | Mounts host Docker socket (DooD)               | Local only |
-| `github-cli`               | 1       | `gh` command for GitHub operations             | Both       |
-| `kubectl-helm-minikube`    | 1       | kubectl and Helm (minikube disabled)           | Both       |
+| Feature                    | Version | Purpose                                          | Config     |
+| -------------------------- | ------- | ------------------------------------------------ | ---------- |
+| `typescript-node:26`       | Base    | Node.js 26 with TypeScript support               | Both       |
+| `docker-in-docker`         | 2       | Isolated Docker daemon inside container (DinD)   | Cloud only |
+| `docker-outside-of-docker` | 1       | Mounts host Docker socket (DooD)                 | Local only |
+| `github-cli`               | 1       | `gh` command for GitHub operations               | Both       |
+| `kubectl-helm-minikube`    | 1       | kubectl and Helm (minikube disabled)             | Both       |
 | `terraform`                | 1       | Terraform CLI + tflint 0.66.0 for infrastructure | Both       |
 
 ### Custom Installations
@@ -125,26 +125,26 @@ The container auto-installs **66 extensions** organized by category. The full li
 
 Ports are automatically forwarded to your host machine:
 
-| Port  | Service             | Auto-Forward | Notes                     |
-| ----- | ------------------- | ------------ | ------------------------- |
-| 3000  | Lexico Dev Server   | Notify       | TanStack Start dev server |
+| Port | Service           | Auto-Forward | Notes                     |
+| ---- | ----------------- | ------------ | ------------------------- |
+| 3000 | Lexico Dev Server | Notify       | TanStack Start dev server |
 
 ## Lifecycle Scripts
 
-| Hook                | Tasks                                                                         |
-| ------------------- | ----------------------------------------------------------------------------- |
-| `postCreateCommand` | Install dependencies, sync VS Code Machine settings                           |
-| `postAttachCommand` | Verify tool versions (node, pnpm, gh, helm)                         |
+| Hook                | Tasks                                               |
+| ------------------- | --------------------------------------------------- |
+| `postCreateCommand` | Install dependencies, sync VS Code Machine settings |
+| `postAttachCommand` | Verify tool versions (node, pnpm, gh, helm)         |
 
 ## Scripts
 
 The `.devcontainer/scripts` directory contains helper scripts for container setup:
 
-| Script                    | Purpose                                                                                               | Called From         |
-| ------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------- |
-| `post-create-command.sh`  | Enables pnpm, installs dependencies                                                                   | `postCreateCommand` |
-| `post-attach-command.sh`  | Verifies installed tool versions (Node.js, pnpm, gh, helm, etc.)                                  | `postAttachCommand` |
-| `test-devcontainer.sh`    | Validates tool versions and configuration; runnable locally and in CI                                 | Manual / CI         |
+| Script                   | Purpose                                                               | Called From         |
+| ------------------------ | --------------------------------------------------------------------- | ------------------- |
+| `post-create-command.sh` | Enables pnpm, installs dependencies                                   | `postCreateCommand` |
+| `post-attach-command.sh` | Verifies installed tool versions (Node.js, pnpm, gh, helm, etc.)      | `postAttachCommand` |
+| `test-devcontainer.sh`   | Validates tool versions and configuration; runnable locally and in CI | Manual / CI         |
 
 ## Testing
 
@@ -154,10 +154,10 @@ The `test-devcontainer.sh` script in `.devcontainer/scripts/` validates tool ins
 | ----------------------------- | --------------------------------------------------------------------------------------------- |
 | Node.js version               | `node --version` starts with `v26.` (matches `package.json` `engines`)                        |
 | pnpm version                  | `pnpm --version` is exactly `10.20.0` (matches `package.json` `packageManager`)               |
-| Tool availability             | `nx`, `jq`, `yamllint`, `sqlite3` all respond                                     |
+| Tool availability             | `nx`, `jq`, `yamllint`, `sqlite3` all respond                                                 |
 | Container user                | Running as `root`, confirming `containerUser`/`remoteUser`                                    |
 | Environment variables         | `KUBECONFIG`, `NODE_OPTIONS`, `UV_THREADPOOL_SIZE` are set from `remoteEnv`                   |
-| Pinned feature versions       | `gh`, `terraform`, `tflint`, `helm`, `kubectl`, `python3` match `devcontainer.json` pins      |
+| Pinned feature versions       | `gh`, `terraform`, `tflint`, `helm`, `kubectl` match `devcontainer.json` pins                 |
 | Toolchain dependencies        | `pnpm`, `tsx`, `git`, `npm`, `npx` are available                                              |
 | Post-create artifacts         | `node_modules/` and `.nx/graph.json` exist (validates `postCreateCommand` ran)                |
 | Script permissions            | All `.devcontainer/scripts/*.sh` files are executable                                         |
@@ -186,16 +186,16 @@ There is deliberately no separate cache tag. The CLI refuses `--cache-to` for a 
 
 What the cache is worth, measured across the two runs either side of it being seeded:
 
-| | Build | Test | Push | Total |
-| --- | ----- | ---- | ---- | ----- |
-| Cold, no cache | 10m51s | 1m50s | 1m12s | 14m01s |
-| Warm, every feature layer `CACHED` | 1m26s | 2m04s | — | 3m39s |
+|                                    | Build  | Test  | Push  | Total  |
+| ---------------------------------- | ------ | ----- | ----- | ------ |
+| Cold, no cache                     | 10m51s | 1m50s | 1m12s | 14m01s |
+| Warm, every feature layer `CACHED` | 1m26s  | 2m04s | —     | 3m39s  |
 
-Roughly six and a half of those cold minutes are the `python` feature compiling CPython from source under `optimize: true`. That cost is now paid only when a change invalidates that layer.
+Those figures predate removing the `python` feature, which compiled CPython from source and took roughly six and a half of the cold minutes. Python-backed lint tools run through `uv`, which fetches its own interpreter, so the image carries none.
 
-A change under `.devcontainer/**` is cold from whichever feature layer it touches onward, so editing an early feature still costs close to the cold figure while editing a late one does not. The job's twenty-minute timeout is sized for that cold case rather than the common one.
+A change under `.devcontainer/**` is cold from whichever feature layer it touches onward, so editing an early feature still costs close to the cold figure while editing a late one does not. The job's twelve-minute timeout is sized for that cold case rather than the common one.
 
-Note the standing tension: the job only triggers on `.devcontainer/**` changes, which are exactly the changes that invalidate feature layers. The `python` feature is layer 11 of 16, so a change that lands in a later layer still reuses it, while one landing earlier does not.
+Note the standing tension: the job only triggers on `.devcontainer/**` changes, which are exactly the changes that invalidate feature layers.
 
 ## Customization
 

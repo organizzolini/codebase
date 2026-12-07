@@ -1,4 +1,3 @@
-import { Inject } from "@nestjs/common";
 import { Query, Resolver } from "@nestjs/graphql";
 
 import { HealthService } from "./health.service";
@@ -10,9 +9,7 @@ import { HealthService } from "./health.service";
 export class HealthResolver {
   // 🏗 Dependency Injection
 
-  public constructor(
-    @Inject(HealthService) private readonly healthService: HealthService,
-  ) {}
+  public constructor(private readonly healthService: HealthService) {}
 
   // 🔎 Queries
 

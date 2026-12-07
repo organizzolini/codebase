@@ -1,10 +1,10 @@
 import { ConfigService } from "@nestjs/config";
 import { describe, expect, it } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MainTipService } from "../main-tip/main-tip.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 
 import { TagPackagesService } from "./tag-packages.service";
@@ -14,7 +14,7 @@ describe(TagPackagesService, () => {
     mocks: [
       ConfigService,
       MainTipService,
-      ProcessRunnerService,
+      ExecutionService,
       ReleaseGroupService,
     ],
   };

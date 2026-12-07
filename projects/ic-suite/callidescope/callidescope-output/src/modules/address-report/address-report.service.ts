@@ -14,7 +14,7 @@ import type {
   RenderDepthReportsArguments,
 } from "./address-report.types";
 import type { StackFrame } from "@callidescope/core";
-import type { CallableReference, CallAddressStack } from "@callidescope/graph";
+import type { CallableReference, CallAddressStack } from "@callidescope/trace";
 
 /**
  * Renders `depth` and `breadth`'s findings for a terminal.

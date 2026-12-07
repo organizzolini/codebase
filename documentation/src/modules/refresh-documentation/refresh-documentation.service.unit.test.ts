@@ -1,5 +1,3 @@
-import { ChildProcess, spawn, spawnSync } from "node:child_process";
-import { once } from "node:events";
 import {
   appendFileSync,
   lstatSync,
@@ -8,7 +6,6 @@ import {
   symlinkSync,
   unlinkSync,
 } from "node:fs";
-import { Readable } from "node:stream";
 import { setTimeout } from "node:timers/promises";
 
 import { createMock } from "@golevelup/ts-vitest";
@@ -23,20 +20,18 @@ import {
   vi,
 } from "vitest";
 
+import {
+  buildProcessesTestingModule,
+  createProcessesFake,
+} from "@codebase/processes/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RefreshDocumentationService } from "./refresh-documentation.service";
 
-import type * as Testing from "@codebase/testing";
+import type { Command, ExecutionResult } from "@codebase/processes";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { Stats } from "node:fs";
 
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockChildProcess } =
-    await vi.importActual<typeof Testing>("@codebase/testing");
-
-  return mockChildProcess(await importOriginal());
-});
 vi.mock("node:timers/promises", () => ({
   setTimeout: vi.fn<typeof setTimeout>(),
 }));
@@ -49,8 +44,6 @@ vi.mock("node:fs", async () => {
 });
 
 const setTimeoutMock = vi.mocked(setTimeout);
-const spawnMock = vi.mocked(spawn);
-const spawnSyncMock = vi.mocked(spawnSync);
 const appendFileSyncMock = vi.mocked(appendFileSync);
 const rmSyncMock = vi.mocked(rmSync);
 const lstatSyncMock = vi.mocked(lstatSync);
@@ -58,53 +51,39 @@ const renameSyncMock = vi.mocked(renameSync);
 const symlinkSyncMock = vi.mocked(symlinkSync);
 const unlinkSyncMock = vi.mocked(unlinkSync);
 
+const OPENWIKI_LINE = "pnpm exec openwiki code --update --print";
+const GIT_STATUS_COMMAND = [
+  "git",
+  "status",
+  "--porcelain",
+  "--untracked-files=all",
+  "--",
+  "documentation/openwiki",
+  "AGENTS.md",
+] as const;
+const GIT_STATUS_LINE = GIT_STATUS_COMMAND.join(" ");
+
+let fake: Awaited<ReturnType<typeof buildProcessesTestingModule>>["fake"];
+let openwiki: MockInstance<typeof fake.execution.executeAsync>;
+let gitStatus: MockInstance<typeof fake.execution.execute>;
+const stagedRuns: StagedRun[] = [];
+
 /** What a staged OpenWiki run prints and how it ends. */
 interface StagedRun {
-  error?: Error;
-  status?: null | number;
+  failure?: ExecutionResult["failure"];
+  status?: number;
   stderr?: string;
   stdout?: string;
 }
 
 /** Makes `git status` report the given porcelain listing. */
 function stageGitStatus(stdout: string, status = 0): void {
-  spawnSyncMock.mockReturnValue({
-    output: [],
-    pid: 0,
-    signal: null,
-    status,
-    stderr: "",
-    stdout,
-  });
+  fake.script(GIT_STATUS_COMMAND, { status, stdout });
 }
 
-/** Makes the next `spawn` start an OpenWiki run that prints and ends as given. */
-function stageRun({
-  error,
-  status = 0,
-  stderr = "",
-  stdout = "",
-}: StagedRun = {}): void {
-  const child = Object.assign(new ChildProcess(), {
-    exitCode: status,
-    stderr: Readable.from(stderr === "" ? [] : [Buffer.from(stderr)]),
-    stdout: Readable.from(stdout === "" ? [] : [Buffer.from(stdout)]),
-  });
-
-  spawnMock.mockImplementationOnce(() => {
-    void Promise.all([
-      once(child.stdout, "end"),
-      once(child.stderr, "end"),
-    ]).then(() => {
-      if (error === undefined) {
-        child.emit("close", status);
-      } else {
-        child.emit("error", error);
-      }
-    });
-
-    return child;
-  });
+/** Makes the next OpenWiki run print and end as given; one left unstaged succeeds silently. */
+function stageRun(run: StagedRun = {}): void {
+  stagedRuns.push(run);
 }
 
 /** Stages `count` runs that all end the same way. */
@@ -132,14 +111,38 @@ describe(RefreshDocumentationService, () => {
   let standardError: MockInstance<typeof process.stderr.write>;
 
   beforeAll(async () => {
-    const { module } = await buildTestingModule(RefreshDocumentationService);
+    const built = await buildProcessesTestingModule(
+      RefreshDocumentationService,
+    );
 
-    service = await module.resolve(RefreshDocumentationService);
+    ({ fake } = built);
+    service = await built.module.resolve(RefreshDocumentationService);
+    const execute = fake.execution.execute.bind(fake.execution);
+    const executeAsync = fake.execution.executeAsync.bind(fake.execution);
+
+    openwiki = vi
+      .spyOn(fake.execution, "executeAsync")
+      .mockImplementation(async (command: Command) => {
+        const { failure, status, stderr, stdout } = stagedRuns.shift() ?? {};
+
+        fake.script(command, {
+          ...(failure === undefined ? {} : { failure }),
+          status: status ?? 0,
+          stderr: stderr ?? "",
+          stdout: stdout ?? "",
+        });
+
+        return executeAsync(command);
+      });
+    gitStatus = vi
+      .spyOn(fake.execution, "execute")
+      .mockImplementation((command: Command) => execute(command));
   });
 
   beforeEach(() => {
     vi.clearAllMocks();
-    spawnMock.mockReset();
+    stagedRuns.length = 0;
+    fake.commands.length = 0;
     // GitHub Actions sets both, so a test that needs either states it.
     vi.stubEnv("GITHUB_OUTPUT", "");
     vi.stubEnv("GITHUB_STEP_SUMMARY", "");
@@ -158,7 +161,9 @@ describe(RefreshDocumentationService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(RefreshDocumentationService);
+    const { instance } = await buildTestingModule(RefreshDocumentationService, {
+      providers: createProcessesFake().providers,
+    });
 
     expect(instance).toBeInstanceOf(RefreshDocumentationService);
   });
@@ -167,30 +172,19 @@ describe(RefreshDocumentationService, () => {
     stageRun();
 
     await expect(service.refresh()).resolves.toBe(true);
-    expect(spawnMock).toHaveBeenCalledWith(
-      "pnpm",
-      ["exec", "openwiki", "code", "--update", "--print"],
-      { cwd: process.cwd(), stdio: ["inherit", "pipe", "pipe"] },
+    expect(fake.commands).toContain(OPENWIKI_LINE);
+    expect(openwiki).toHaveBeenCalledExactlyOnceWith(
+      ["pnpm", "exec", "openwiki", "code", "--update", "--print"],
+      { output: "tee" },
     );
     expect(rmSyncMock).toHaveBeenCalledWith("CLAUDE.md", { force: true });
-  });
-
-  it("relays what OpenWiki prints as it prints it", async () => {
-    stageRun({ stderr: "a warning\n", stdout: "Planning repository wiki\n" });
-
-    await service.refresh();
-
-    expect(standardOutput).toHaveBeenCalledWith(
-      Buffer.from("Planning repository wiki\n"),
-    );
-    expect(standardError).toHaveBeenCalledWith(Buffer.from("a warning\n"));
   });
 
   it("reports a failing exit status and still removes the leftover file", async () => {
     stageRuns(4, { status: 1 });
 
     await expect(service.refresh()).resolves.toBe(false);
-    expect(spawnMock).toHaveBeenCalledTimes(4);
+    expect(openwiki).toHaveBeenCalledTimes(4);
     expect(setTimeoutMock.mock.calls).toStrictEqual([
       [120_000],
       [240_000],
@@ -204,12 +198,15 @@ describe(RefreshDocumentationService, () => {
     stageRun({ status: 0 });
 
     await expect(service.refresh()).resolves.toBe(true);
-    expect(spawnMock).toHaveBeenCalledTimes(2);
+    expect(openwiki).toHaveBeenCalledTimes(2);
     expect(setTimeoutMock).toHaveBeenCalledExactlyOnceWith(120_000);
   });
 
   it("reports an executable that could not start", async () => {
-    stageRuns(4, { error: new Error("spawn pnpm ENOENT") });
+    stageRuns(4, {
+      failure: { code: "ENOENT", message: "spawn pnpm ENOENT" },
+      status: 1,
+    });
 
     await expect(service.refresh()).resolves.toBe(false);
     expect(standardError).toHaveBeenCalledWith("Error: spawn pnpm ENOENT\n");
@@ -236,7 +233,7 @@ describe(RefreshDocumentationService, () => {
       stageRun({ stdout: skipping(0, 2) });
 
       await expect(service.refresh()).resolves.toBe(true);
-      expect(spawnMock).toHaveBeenCalledTimes(2);
+      expect(openwiki).toHaveBeenCalledTimes(2);
       expect(setTimeoutMock).toHaveBeenCalledExactlyOnceWith(120_000);
     });
 
@@ -244,7 +241,7 @@ describe(RefreshDocumentationService, () => {
       stageRuns(4, { stdout: skipping(3, 3) });
 
       await expect(service.refresh()).resolves.toBe(false);
-      expect(spawnMock).toHaveBeenCalledTimes(4);
+      expect(openwiki).toHaveBeenCalledTimes(4);
     });
 
     it("reports the pages refreshed and skipped in the job summary and step output", async () => {
@@ -299,7 +296,7 @@ describe(RefreshDocumentationService, () => {
       stageRun({ status: 1, stderr: resetting(3_600_000) });
 
       await expect(service.refresh()).resolves.toBe(false);
-      expect(spawnMock).toHaveBeenCalledTimes(1);
+      expect(openwiki).toHaveBeenCalledTimes(1);
       expect(setTimeoutMock).not.toHaveBeenCalled();
     });
   });
@@ -340,7 +337,7 @@ describe(RefreshDocumentationService, () => {
         expect.stringContaining("No attempt succeeded."),
         "utf8",
       );
-      expect(spawnSyncMock).not.toHaveBeenCalled();
+      expect(fake.commands).not.toContain(GIT_STATUS_LINE);
     });
 
     it.each([
@@ -361,18 +358,7 @@ describe(RefreshDocumentationService, () => {
         `wiki-changed=${published}\npages-refreshed=0\npages-total=0\n`,
         "utf8",
       );
-      expect(spawnSyncMock).toHaveBeenCalledWith(
-        "git",
-        [
-          "status",
-          "--porcelain",
-          "--untracked-files=all",
-          "--",
-          "documentation/openwiki",
-          "AGENTS.md",
-        ],
-        { encoding: "utf8" },
-      );
+      expect(fake.commands).toContain(GIT_STATUS_LINE);
     });
 
     it("counts a status it cannot read as a change, so a pull request opens", async () => {
@@ -444,10 +430,10 @@ describe(RefreshDocumentationService, () => {
         "openwiki",
       );
       expect(renameSyncMock.mock.invocationCallOrder[0]).toBeLessThan(
-        spawnMock.mock.invocationCallOrder[0] ?? 0,
+        openwiki.mock.invocationCallOrder[0] ?? 0,
       );
       expect(renameSyncMock.mock.invocationCallOrder[1]).toBeGreaterThan(
-        spawnMock.mock.invocationCallOrder[0] ?? 0,
+        openwiki.mock.invocationCallOrder[0] ?? 0,
       );
     });
 
@@ -460,7 +446,7 @@ describe(RefreshDocumentationService, () => {
       await service.refresh();
 
       expect(symlinkSyncMock.mock.invocationCallOrder[0]).toBeLessThan(
-        spawnSyncMock.mock.invocationCallOrder[0] ?? 0,
+        gitStatus.mock.invocationCallOrder[0] ?? 0,
       );
     });
 
@@ -478,7 +464,7 @@ describe(RefreshDocumentationService, () => {
       expect.hasAssertions();
 
       reportEntry(true);
-      spawnMock.mockImplementation(() => {
+      openwiki.mockImplementationOnce(() => {
         throw new Error("💥 spawn exploded");
       });
 

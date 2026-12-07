@@ -70,6 +70,8 @@
     },
     "spell-check": {},
     "start": {
+      "continuous": true,
+      "dependsOn": ["meanderaw-api:await-health", "meanderaw-api:start"],
       "description": "Start the development server with hot reload",
       "executor": "nx:run-commands",
       "options": {

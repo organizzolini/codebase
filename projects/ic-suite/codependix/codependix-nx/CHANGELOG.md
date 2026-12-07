@@ -1,3 +1,95 @@
+## 0.0.110 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.123
+- Updated codependix-cli to 0.0.124
+
+## 0.0.109 (2026-12-07)
+
+### 🚀 Features
+
+- **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/pull/2877), [#2793](https://github.com/organizzolini/codebase/issues/2793))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.122
+- Updated codependix-cli to 0.0.123
+
+## 0.0.108 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.121
+- Updated codependix-cli to 0.0.122
+
+## 0.0.107 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.120
+- Updated codependix-cli to 0.0.121
+
+## 0.0.106 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.119
+- Updated codependix-cli to 0.0.120
+
+## 0.0.105 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.118
+- Updated codependix-cli to 0.0.119
+
+## 0.0.104 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.117
+- Updated codependix-cli to 0.0.118
+
+## 0.0.103 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.116
+- Updated codependix-cli to 0.0.117
+
+## 0.0.102 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.115
+- Updated codependix-cli to 0.0.116
+
+## 0.0.101 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.114
+- Updated codependix-cli to 0.0.115
+
+## 0.0.100 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.113
+- Updated codependix-cli to 0.0.114
+
+## 0.0.99 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.112
+- Updated codependix-cli to 0.0.113
+
 ## 0.0.98 (2026-12-03)
 
 ### 🧱 Updated Dependencies

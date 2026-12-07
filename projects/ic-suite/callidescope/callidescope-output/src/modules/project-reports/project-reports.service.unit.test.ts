@@ -1,9 +1,10 @@
 import { buildSourceLocation } from "@callidescope/core/testing";
-import { buildDiscoveredCallable } from "@callidescope/graph/testing";
+import { buildDiscoveredCallable } from "@callidescope/trace/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { buildReactResult } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
 
 import { ProjectReportsService } from "./project-reports.service";
@@ -14,7 +15,7 @@ import type {
   ProjectLimitsLookup,
 } from "@callidescope/configuration";
 import type { CallableId, ProjectReport } from "@callidescope/core";
-import type { DiscoveredCallable } from "@callidescope/graph";
+import type { DiscoveredCallable } from "@callidescope/trace";
 
 /**
  * A two-project graph: `alpha` holds a chain of `depth` callables and `beta` one, so stacks exist.
@@ -33,7 +34,7 @@ function buildArguments(depth: number): BuildProjectReportsArguments {
     breadthMeasurement: { byCallable: new Map() },
     callablesById: new Map([...chain, [betaId, betaCallable]]),
     condensed: {
-      componentIdByCallable: new Map(
+      componentIdByNode: new Map(
         [...chainIds, betaId].map((callableId, index) => [callableId, index]),
       ),
       memberIdsByComponent: [...chainIds, betaId].map((callableId) => [
@@ -49,6 +50,7 @@ function buildArguments(depth: number): BuildProjectReportsArguments {
       ],
     },
     entryPoints: {
+      addressCallableIds: [],
       entryPoints: [
         { callableId: chainIds[0] ?? "", kind: "decorated-method" },
         { callableId: betaId, kind: "exported-function" },
@@ -93,8 +95,12 @@ function buildLimits(args: {
   path?: string | undefined;
 }): ProjectLimits {
   return {
-    maximumBreadth: args.breadth,
-    maximumDepth: args.depth ?? Infinity,
+    maximumCallableBreadth: args.breadth,
+    maximumCallableDepth: args.depth ?? Infinity,
+    maximumComponentBreadth: undefined,
+    maximumComponentDepth: undefined,
+    maximumDomBreadth: undefined,
+    maximumDomDepth: undefined,
     path: args.path ?? "callidescope.config.ts",
   };
 }
@@ -151,6 +157,36 @@ describe(ProjectReportsService, () => {
     expect(
       service.build(buildArguments(3)).map((report) => report.projectName),
     ).toStrictEqual(["alpha", "beta"]);
+  });
+
+  it("counts React results by the project that owns their root", () => {
+    const base = buildArguments(3);
+    const callableIds = [...base.callablesById.keys()];
+    const alphaId = callableIds[0] ?? "";
+    const betaId = callableIds.at(-1) ?? "";
+    const reports = service.build({
+      ...base,
+      reactResults: [
+        buildReactResult({ projectName: "alpha", rootId: alphaId }),
+        buildReactResult({
+          metric: "dom-depth",
+          projectName: "alpha",
+          rootId: alphaId,
+        }),
+        buildReactResult({ projectName: "beta", rootId: betaId }),
+        buildReactResult({ rootId: "unknown.ts#0" }),
+      ],
+    });
+
+    expect(
+      reports.map((project) => [
+        project.projectName,
+        project.reactResultCount ?? 0,
+      ]),
+    ).toStrictEqual([
+      ["alpha", 2],
+      ["beta", 1],
+    ]);
   });
 
   it("puts a stack in the project its entry point belongs to", () => {
@@ -525,6 +561,31 @@ describe(ProjectReportsService, () => {
     ).toStrictEqual(["beta0"]);
   });
 
+  it("returns React results only to the project owning their root", () => {
+    const reports = service.build(buildArguments(3));
+    const reactResults = [
+      {
+        ...buildReactResult({ rootId: "apps/storefront/src/index.ts#0" }),
+        projectName: "alpha",
+      },
+      {
+        ...buildReactResult({
+          rootId: "packages/component-library/src/index.ts#0",
+        }),
+        projectName: "beta",
+      },
+    ];
+
+    expect(
+      service.findOwnedFindings({
+        limits: buildLookup({ workspace: buildLimits({ depth: 1 }) }),
+        projectNames: ["alpha"],
+        reactResults,
+        reports,
+      }).reactResults,
+    ).toStrictEqual([reactResults[0]]);
+  });
+
   it("contributes nothing for a named project holding no report", () => {
     expect(
       service.findOwnedFindings({
@@ -603,6 +664,7 @@ describe(ProjectReportsService, () => {
     const reports = service.build({
       ...base,
       entryPoints: {
+        addressCallableIds: [],
         entryPoints: [
           ...base.entryPoints.entryPoints,
           { callableId: "nowhere.ts#0", kind: "orphan-root" },
@@ -618,7 +680,7 @@ describe(ProjectReportsService, () => {
     const base = buildArguments(3);
     const reports = service.build({
       ...base,
-      condensed: { ...base.condensed, componentIdByCallable: new Map() },
+      condensed: { ...base.condensed, componentIdByNode: new Map() },
     });
 
     expect(reports[0]?.stacks).toStrictEqual([]);

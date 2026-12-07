@@ -2,6 +2,11 @@
 
 **Purpose**: A gallery of the meanders `meanderaw-api` serves: each as a card with its drawing, shape, Code and characteristics, in a grid or a list, filtered by a nested AND/OR rule tree over any field, grouped by up to four levels with exact counts, sorted by any field, paged by cursor and virtualized. Reads the API at `VITE_MEANDERAW_API_URL` (default `http://localhost:8367/graphql`); view, sort, group, filter and rows rule live in the URL search params. GraphQL documents are in `src/graphql/operations/`; `nx run meanderaw-web:codegen` regenerates the typed documents from the API's emitted `src/schema.gql`.
 
+`pnpm exec nx run meanderaw-web:start` starts the API and waits for its health
+check; the API starts local Postgres first. Migrations and ingestion are separate.
+When changing the API port, export `MEANDERAW_API_PORT` in the shell for the health
+check and configure the web API URL and CORS origin to match.
+
 ## The Filter UI
 
 Filtering works like ReUI's filters: a small **Filter** button opens a popup, and each filter then shows on the page as a pill.

@@ -1,8 +1,7 @@
 import { PillBadge } from "@codebase/presentation";
 
+import { useMatchedForms } from "../../../hooks/lexeme/use-matched-forms/use-matched-forms";
 import { InflectionTag } from "../../forms/inflection-tag/inflection-tag";
-
-import { collapseMatches } from "./lexeme-matched-forms.utilities";
 
 import type { MatchedForm } from "./lexeme-matched-forms.types";
 import type { ReactNode } from "react";
@@ -30,6 +29,7 @@ export function LexemeMatchedForms(
   const { className, enclitic, matches } = properties;
 
   // 🪝 Hooks
+  const { collapseMatches } = useMatchedForms();
 
   // 🏗 Setup
   const { hidden, shown } = collapseMatches(matches);

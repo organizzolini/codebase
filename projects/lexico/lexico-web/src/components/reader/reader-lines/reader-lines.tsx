@@ -12,7 +12,7 @@ import { ReaderLine } from "../reader-line/reader-line";
 import { getText } from "./reader-lines.constants";
 import { mergeLines } from "./reader-lines.utilities";
 
-import type { WordLookup } from "../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { WordLookup } from "../../../hooks/history/use-lookup-history/use-lookup-history.types";
 import type { LineConnection, ReaderFocus } from "./reader-lines.types";
 import type { ReactNode } from "react";
 

@@ -4,9 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { ReporterService } from "../reporter/reporter.service";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import type {
   ReleaseArchiveTool,
@@ -24,8 +22,8 @@ export class ReleaseArchivesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly execution: ExecutionService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(ReleaseArchivesService.name);
@@ -39,7 +37,9 @@ export class ReleaseArchivesService {
 
   /** Downloads a URL into a file. */
   private download(url: string, file: string): void {
-    this.processRunner.runOrThrow("curl", ["-fsSL", "-o", file, url]);
+    this.execution.executeOrThrow(["curl", "-fsSL", "-o", file, url], {
+      output: "inherit",
+    });
   }
 
   /** Downloads a release, checks it against its published checksum, and unpacks it. */
@@ -73,20 +73,26 @@ export class ReleaseArchivesService {
   private place(tool: ReleaseArchiveTool, download: ReleaseDownload): void {
     const binaryDirectory = path.join(os.homedir(), ".local", "bin");
 
-    this.processRunner.runOrThrow("mkdir", ["-p", binaryDirectory]);
+    this.execution.executeOrThrow(["mkdir", "-p", binaryDirectory], {
+      output: "inherit",
+    });
 
     for (const member of tool.members) {
       const file = this.resolveTemplate(member, tool, download.architecture);
 
-      this.processRunner.runOrThrow("install", [
-        "-m",
-        "0755",
-        path.join(download.directory, file),
-        path.join(
-          binaryDirectory,
-          tool.format === "binary" ? tool.name : path.basename(file),
-        ),
-      ]);
+      this.execution.executeOrThrow(
+        [
+          "install",
+          "-m",
+          "0755",
+          path.join(download.directory, file),
+          path.join(
+            binaryDirectory,
+            tool.format === "binary" ? tool.name : path.basename(file),
+          ),
+        ],
+        { output: "inherit" },
+      );
     }
   }
 
@@ -94,12 +100,9 @@ export class ReleaseArchivesService {
   private resolveArchitecture(tool: ReleaseArchiveTool): string {
     const architecture = tool.architectures[process.arch];
 
-    if (
-      this.processRunner.platform() !== "linux" ||
-      architecture === undefined
-    ) {
+    if (this.locator.platform() !== "linux" || architecture === undefined) {
       throw new Error(
-        `${tool.name} is installed from its release archive on Linux only; this is ${this.processRunner.platform()}/${process.arch}. Use Homebrew instead.`,
+        `${tool.name} is installed from its release archive on Linux only; this is ${this.locator.platform()}/${process.arch}. Use Homebrew instead.`,
       );
     }
 
@@ -122,12 +125,14 @@ export class ReleaseArchivesService {
     const { archive, directory } = download;
 
     if (tool.format === "tar.gz") {
-      this.processRunner.runOrThrow("tar", ["-xzf", archive], {
+      this.execution.executeOrThrow(["tar", "-xzf", archive], {
         cwd: directory,
+        output: "inherit",
       });
     } else if (tool.format === "zip") {
-      this.processRunner.runOrThrow("unzip", ["-q", "-o", archive], {
+      this.execution.executeOrThrow(["unzip", "-q", "-o", archive], {
         cwd: directory,
+        output: "inherit",
       });
     }
   }
@@ -135,16 +140,14 @@ export class ReleaseArchivesService {
   /** Fails unless the downloaded file hashes to what the publisher lists. */
   private verify(tool: ReleaseArchiveTool, download: ReleaseDownload): void {
     const { architecture, archive, directory } = download;
-    const listing = this.processRunner.runOrThrow(
+    const listing = this.execution.executeOrThrow([
       "curl",
-      ["-fsSL", this.resolveTemplate(tool.checksumUrl, tool, architecture)],
-      { capture: true },
-    ).stdout;
+      "-fsSL",
+      this.resolveTemplate(tool.checksumUrl, tool, architecture),
+    ]).stdout;
     const expected = this.findPublishedChecksum(listing, archive);
-    const actual = this.processRunner
-      .runOrThrow("sha256sum", [path.join(directory, archive)], {
-        capture: true,
-      })
+    const actual = this.execution
+      .executeOrThrow(["sha256sum", path.join(directory, archive)])
       .stdout.trim()
       .split(/\s+/u)[0]
       ?.toLowerCase();
@@ -160,10 +163,10 @@ export class ReleaseArchivesService {
 
   /** Installs the tool into `~/.local/bin` unless it is already a command. */
   public install(tool: ReleaseArchiveTool): void {
-    this.reporter.print(`🔍 Checking for ${tool.name} installation...`);
+    console.info(`🔍 Checking for ${tool.name} installation...`);
 
-    if (this.processRunner.locate(tool.name) !== undefined) {
-      this.reporter.print(`👍 ${tool.name} is already installed`);
+    if (this.locator.locate(tool.name) !== undefined) {
+      console.info(`👍 ${tool.name} is already installed`);
 
       return;
     }
@@ -172,22 +175,20 @@ export class ReleaseArchivesService {
     const download: ReleaseDownload = {
       architecture,
       archive: this.resolveTemplate(tool.archiveName, tool, architecture),
-      directory: this.processRunner
-        .runOrThrow("mktemp", ["-d"], { capture: true })
-        .stdout.trim(),
+      directory: this.execution.executeOrThrow(["mktemp", "-d"]).stdout.trim(),
     };
 
-    this.reporter.print(
-      `📦 ${tool.name} not found. Installing ${tool.version}...`,
-    );
+    console.info(`📦 ${tool.name} not found. Installing ${tool.version}...`);
 
     try {
       this.fetch(tool, download);
       this.place(tool, download);
     } finally {
-      this.processRunner.run("rm", ["-rf", download.directory]);
+      this.execution.execute(["rm", "-rf", download.directory], {
+        output: "inherit",
+      });
     }
 
-    this.reporter.print(`✅ ${tool.name} ${tool.version} installed`);
+    console.info(`✅ ${tool.name} ${tool.version} installed`);
   }
 }

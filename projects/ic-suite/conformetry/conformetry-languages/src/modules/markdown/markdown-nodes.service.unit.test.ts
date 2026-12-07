@@ -1,3 +1,4 @@
+import { RenderingService } from "@conformetry/configuration";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -10,13 +11,17 @@ describe(MarkdownNodesService, () => {
   let service: MarkdownNodesService;
 
   beforeAll(async () => {
-    const built = await buildTestingModule(MarkdownNodesService);
+    const built = await buildTestingModule(MarkdownNodesService, {
+      providers: [RenderingService],
+    });
 
     service = built.instance;
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(MarkdownNodesService);
+    const { instance } = await buildTestingModule(MarkdownNodesService, {
+      providers: [RenderingService],
+    });
 
     expect(instance).toBeInstanceOf(MarkdownNodesService);
   });

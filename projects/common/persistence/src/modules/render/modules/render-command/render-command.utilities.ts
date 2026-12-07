@@ -1,6 +1,6 @@
-// 🌎 Utilities
-
 import type { RenderCommandHelpOption } from "./render-command.types";
+
+// 🌎 Public Functions
 
 /** Orders help options by long flag, `--help` last, as a subclass's own options register before inherited ones. */
 export function compareRenderCommandHelpOptions(
@@ -15,3 +15,5 @@ export function compareRenderCommandHelpOptions(
   if (leftLong === rightLong) return 0;
   return leftLong < rightLong ? -1 : 1;
 }
+
+// 🔏 Private Functions

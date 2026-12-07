@@ -1,4 +1,5 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
 import path from "node:path";
 
 import { z } from "zod";
@@ -6,12 +7,6 @@ import { z } from "zod";
 import { aspectBodies } from "../../src/modules/caelundas/caelundas.constants";
 
 import { referenceSourceSchema } from "./reference-fixtures.constants";
-
-/** Where committed reference longitude fixtures live, one `<name>.json` each. */
-export const REFERENCE_LONGITUDES_DIRECTORY = path.join(
-  import.meta.dirname,
-  "reference-longitudes",
-);
 
 const bodySchema = z.enum(aspectBodies);
 const minuteSchema = z.iso.datetime({ offset: false });
@@ -22,6 +17,14 @@ const stelliumEventSchema = z.strictObject({
   start: minuteSchema,
   summary: z.string().min(1),
 });
+
+// 🔑 Public Constants
+
+/** Where committed reference longitude fixtures live, one `<name>.json` each. */
+export const REFERENCE_LONGITUDES_DIRECTORY = path.join(
+  import.meta.dirname,
+  "reference-longitudes",
+);
 
 /** Ecliptic longitudes around each stellium boundary, from Horizons. */
 export const stelliumLongitudeFixtureSchema = z.strictObject({

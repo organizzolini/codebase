@@ -16,7 +16,7 @@ import { ReportService } from "./report.service";
 import { WorkspaceReportService } from "./workspace-report.service";
 
 import type {
-  RenderFindingsArguments,
+  ReactResultsArguments,
   RenderProjectSectionArguments,
   RenderRunArguments,
   RenderStacksArguments,
@@ -25,8 +25,10 @@ import type {
 import type { ProjectLimits } from "@callidescope/configuration";
 import type {
   CallableBreadthReport,
+  CallGraphResult,
   CallGraphSummary,
   CallStack,
+  ReactResult,
   WideCallableFinding,
 } from "@callidescope/core";
 
@@ -60,8 +62,10 @@ export class MarkdownReportService {
     previewCount: number;
     reports: readonly CallableBreadthReport[];
   }): string {
+    const tableCell = (value: string): string =>
+      value.replaceAll(/\s+/gu, " ").replaceAll("|", String.raw`\|`);
     const toRow = (report: CallableBreadthReport): string =>
-      `| \`${report.displayName}\` | ${String(report.breadth)} | ${report.callees.map((callee) => `\`${callee.displayName}\``).join(", ")} | \`${report.location.filePath}:${String(report.location.line)}\` |`;
+      `| \`${tableCell(report.displayName)}\` | ${String(report.breadth)} | ${report.callees.map((callee) => `\`${tableCell(callee.displayName)}\``).join(", ")} | \`${tableCell(report.location.filePath)}:${String(report.location.line)}\` |`;
     const preview = args.reports.slice(0, args.previewCount);
     const remaining = args.reports.slice(args.previewCount);
     const previewTable = this.renderTable({
@@ -107,6 +111,85 @@ export class MarkdownReportService {
         (name) => `| \`${name}\` | ${this.renderLimitCell(limits[name])} |`,
       ),
     ].join("\n");
+  }
+
+  /** Renders a React result's metric and the limit it broke. */
+  private renderReactResultLabel(args: {
+    finding: ReactResult;
+    index: number;
+  }): string {
+    const { finding } = args;
+    const value = finding.isLowerBound
+      ? `≥ ${String(finding.value)}`
+      : String(finding.value);
+    const root =
+      finding.frames.length === 0 ? ` — root \`${finding.rootId}\`` : "";
+
+    if (finding.isUnresolved === true) {
+      return `**${String(args.index + 1)}. \`${finding.metric}\` — unresolved DOM output (floor ${value})${root}**`;
+    }
+
+    return `**${String(args.index + 1)}. \`${finding.metric}\` — ${value} > ${String(finding.limit)}${root}**`;
+  }
+
+  /** Renders React results with the tree or diagram style requested by the destination. */
+  private renderReactResults(args: {
+    rendering: StackRendering;
+    results: readonly ReactResult[];
+  }): string {
+    const labels = args.results.map((finding, index) =>
+      this.renderReactResultLabel({ finding, index }),
+    );
+
+    if (args.rendering === "diagram") {
+      return [
+        labels.join("\n\n"),
+        "",
+        this.mermaidReportService.renderReactResults({
+          results: args.results,
+        }),
+      ].join("\n");
+    }
+
+    return args.results
+      .map((finding, index) =>
+        [
+          this.renderReactResultLabel({ finding, index }),
+          "",
+          "```text",
+          this.reportService.renderRenderStackTree(finding.frames),
+          "```",
+        ].join("\n"),
+      )
+      .join("\n\n");
+  }
+
+  /** Renders the run's breadth section and any React results below it. */
+  private renderRunBreadthAndFindings(args: {
+    previewCount: number;
+    rendering: StackRendering;
+    result: CallGraphResult;
+    subsection: string;
+  }): string[] {
+    return [
+      `${args.subsection} ${MARKDOWN_WIDE_CALLABLES_HEADING} (${String(args.result.wideCallables.length)})`,
+      "",
+      this.renderCallableBreadths({
+        previewCount: args.previewCount,
+        reports: args.result.wideCallables,
+      }),
+      ...(args.result.reactResults.length === 0
+        ? []
+        : [
+            "",
+            `${args.subsection} React results (${String(args.result.reactResults.length)})`,
+            "",
+            this.renderReactResults({
+              rendering: args.rendering,
+              results: args.result.reactResults,
+            }),
+          ]),
+    ];
   }
 
   /** Renders one stack: a labelled heading line and its tree in a fence. */
@@ -197,8 +280,9 @@ export class MarkdownReportService {
    * Renders the two findings a gate weighs, and nothing else, so a failed pipeline shows why it
    * decided.
    */
-  public renderFindings(args: RenderFindingsArguments): string {
+  public renderFindings(args: ReactResultsArguments): string {
     const { deepStacks, wideCallables } = args;
+    const reactResults = args.reactResults ?? [];
 
     return [
       `## ${MARKDOWN_DEEP_STACKS_HEADING} (${String(deepStacks.length)})`,
@@ -211,6 +295,17 @@ export class MarkdownReportService {
       `## ${MARKDOWN_WIDE_CALLABLES_HEADING} (${String(wideCallables.length)})`,
       "",
       this.renderWideCallableLines(wideCallables),
+      ...(reactResults.length === 0
+        ? []
+        : [
+            "",
+            `## React results (${String(reactResults.length)})`,
+            "",
+            this.renderReactResults({
+              rendering: "tree",
+              results: reactResults,
+            }),
+          ]),
     ].join("\n");
   }
 
@@ -290,11 +385,11 @@ export class MarkdownReportService {
         stacks: result.deepStacks,
       }),
       "",
-      `${subsection} ${MARKDOWN_WIDE_CALLABLES_HEADING} (${String(result.wideCallables.length)})`,
-      "",
-      this.renderCallableBreadths({
+      ...this.renderRunBreadthAndFindings({
         previewCount: args.previewCount,
-        reports: result.wideCallables,
+        rendering: args.rendering,
+        result,
+        subsection,
       }),
       "",
     ].join("\n");

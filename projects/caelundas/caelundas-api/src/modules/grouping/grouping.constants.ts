@@ -1,0 +1,103 @@
+import { z } from "zod";
+
+import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
+
+import type { EventGroupLevel } from "./grouping.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
+/** Prefix of a tag root's field id. */
+export const TAG_PREFIX = "tag:";
+
+/** The field that groups by the tags of every root, at a depth. */
+export const ALL_TAGS_FIELD = "tag:*";
+
+/** What the "No ..." group of the all-tags field is named after. */
+export const DEFAULT_GROUP_LABEL = "Tags";
+
+/** The prefix that makes a derived field read an event's end, not its start. */
+export const END_FIELD_PREFIX = "end-";
+
+/** Hours on a twelve-hour clock. */
+export const HOURS_PER_HALF_DAY = 12;
+
+/** The weekdays from Sunday, the numbering of the weekday keys. */
+export const WEEKDAY_NAMES: readonly string[] = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+/** Where events with no value at a level sort: last. */
+export const NO_GROUP_RANK = "￿";
+
+/** Most levels a grouping nests, not counting the color level. */
+export const MAXIMUM_GROUP_LEVELS = 16;
+
+/**
+ * The deepest a tag grouping may reach beneath its root.
+ */
+export const MAXIMUM_GROUP_DEPTH = 16;
+
+/** Most tags one level may pick; keeps queries bounded. */
+export const MAXIMUM_GROUP_TAGS = 256;
+
+/** Longest allowed field id, after its tag prefix. */
+export const MAXIMUM_GROUP_FIELD_LENGTH = 64;
+
+/** Ids of start, end or duration fields; a bare period is the start's. */
+export const CALENDAR_GROUP_IDS = [
+  "year",
+  "month",
+  "week",
+  "day",
+  "weekday",
+  "hour",
+  "end-year",
+  "end-month",
+  "end-week",
+  "end-day",
+  "end-weekday",
+  "end-hour",
+  "duration",
+] as const;
+
+/** Validates one grouping level from GraphQL, with optional nulls. */
+export const eventGroupLevelSchema: z.ZodType<EventGroupLevel> = z.object({
+  depth: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAXIMUM_GROUP_DEPTH)
+    .nullish()
+    .transform((depth) => depth ?? undefined),
+  field: z.string().max(MAXIMUM_GROUP_FIELD_LENGTH),
+  parent: z
+    .string()
+    .regex(UUID_PATTERN)
+    .nullish()
+    .transform((parent) => parent ?? undefined),
+  tags: z
+    .array(z.string())
+    .max(MAXIMUM_GROUP_TAGS)
+    .nullish()
+    .transform((tags) => tags ?? []),
+});
+
+/** Validates a grouping from GraphQL, with at most the maximum levels. */
+export const eventGroupingSchema = z.object({
+  colorBy: eventGroupLevelSchema
+    .nullish()
+    .transform((level) => level ?? undefined),
+  levels: eventGroupLevelSchema
+    .array()
+    .max(MAXIMUM_GROUP_LEVELS)
+    .nullish()
+    .transform((levels) => levels ?? []),
+});

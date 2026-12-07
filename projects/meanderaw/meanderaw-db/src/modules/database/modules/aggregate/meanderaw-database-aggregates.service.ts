@@ -2,15 +2,15 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
-import { Characteristic } from "../characteristic/characteristic.entity";
-import { MeanderCharacteristic } from "../characteristic/meander-characteristic.entity";
-import { Meander } from "../meander/meander.entity";
+import { Characteristic } from "../characteristic/characteristic.entities";
+import { MeanderCharacteristic } from "../characteristic/meander-characteristic.entities";
+import { Meander } from "../meander/meander.entities";
 
-import { AggregateMarker } from "./aggregate-marker.entity";
-import { CharacteristicPairCount } from "./characteristic-pair-count.entity";
-import { CharacteristicShapeCount } from "./characteristic-shape-count.entity";
-import { CharacteristicValueCount } from "./characteristic-value-count.entity";
-import { ShapeCount } from "./shape-count.entity";
+import { AggregateMarker } from "./aggregate-marker.entities";
+import { CharacteristicPairCount } from "./characteristic-pair-count.entities";
+import { CharacteristicShapeCount } from "./characteristic-shape-count.entities";
+import { CharacteristicValueCount } from "./characteristic-value-count.entities";
+import { ShapeCount } from "./shape-count.entities";
 
 import type { EntityManager } from "typeorm";
 

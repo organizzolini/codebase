@@ -26,6 +26,13 @@
     }
   },
   "namedInputs": {
+    "callidescope-source": [
+      "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
+      "{projectRoot}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+      "{projectRoot}/configuration/tsconfig*.json",
+      "{projectRoot}/package.json",
+      "shared-globals"
+    ],
     "default": [
       "!{projectRoot}/.cspell/**",
       "!{projectRoot}/.eslintcache/**",
@@ -72,7 +79,8 @@
       "options": {
         "configurationPath": "configuration/ic-suite/callidescope.config.ts",
         "projectConfigurationPath": "configuration/callidescope.config.ts",
-        "projectTsconfigPath": "configuration/tsconfig.json"
+        "projectTsconfigPath": "configuration/tsconfig.json",
+        "sourceInput": "callidescope-source"
       },
       "plugin": "@callidescope/nx"
     },
@@ -601,7 +609,7 @@
           "{workspaceRoot}/configuration/typescript/knip.config.ts",
           "{workspaceRoot}/integration/executors.json",
           "{workspaceRoot}/integration/src/executors/knip/**/!(*.test.*|*.spec.*)",
-          "{workspaceRoot}/integration/src/modules/process-runner/process-runner.service.ts",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "default",
           {
             "externalDependencies": ["knip", "typescript"]
@@ -1080,7 +1088,7 @@
           "{workspaceRoot}/configuration/lint/cspell.config.yaml",
           "{workspaceRoot}/integration/executors.json",
           "{workspaceRoot}/integration/src/executors/spell-check/**/!(*.test.*|*.spec.*)",
-          "{workspaceRoot}/integration/src/modules/process-runner/process-runner.service.ts",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": ["cspell"]
@@ -1175,6 +1183,15 @@
       }
     ],
     "start": [
+      {
+        "cache": false,
+        "dependsOn": ["persistence:postgres-ensure"],
+        "description": "Ensure the shared local PostgreSQL container is healthy",
+        "executor": "nx:noop",
+        "filter": {
+          "projects": ["tag:generator:nestjs-database-project"]
+        }
+      },
       {
         "cache": false,
         "description": "Start a Nest Commander application",
@@ -1302,22 +1319,22 @@
     "tflint": [
       {
         "cache": true,
-        "description": "Lint the organizzolini Terraform root, and the modules the projects keep under their own infrastructure/terraform folders, with tflint and its bundled terraform ruleset (preset all). Each root or module uses its own .tflint.hcl when it has one, otherwise terraform/.tflint.hcl. The ruleset ships inside the pinned tflint binary, so there is no plugin download and no `tflint --init`, and nothing touches .terraform, so it may run beside the terraform targets. The stale root main.tf is not listed and is never scanned. Part of lint-code. Requires tflint on PATH.",
+        "description": "Lint the infrastructure/terraform root, its nested child modules under modules/, and the modules the projects keep under their own infrastructure/terraform folders, with tflint and its bundled terraform ruleset (preset all). Each root or module uses its own .tflint.hcl when it has one, otherwise terraform/.tflint.hcl. The ruleset ships inside the pinned tflint binary, so there is no plugin download and no `tflint --init`, and nothing touches .terraform, so it may run beside the terraform targets. Part of lint-code. Requires tflint on PATH.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:name:integration"]
         },
         "inputs": [
-          "{workspaceRoot}/infrastructure/terraform/*/.tflint.hcl",
+          "{workspaceRoot}/infrastructure/terraform/**/*.tf",
           "{workspaceRoot}/infrastructure/terraform/.tflint.hcl",
-          "{workspaceRoot}/infrastructure/terraform/organizzolini/**/*.tf",
+          "{workspaceRoot}/infrastructure/terraform/modules/*/.tflint.hcl",
           "{workspaceRoot}/projects/*/*/infrastructure/terraform/**/*.tf",
           {
             "externalDependencies": []
           }
         ],
         "options": {
-          "command": "base=$PWD; for root in organizzolini ../../projects/*/*/infrastructure/terraform/*; do (cd $root && c=$base/.tflint.hcl; [ -f .tflint.hcl ] && c=.tflint.hcl; tflint --config $c) || exit 1; done",
+          "command": "base=$PWD; for root in . modules/* ../../projects/*/*/infrastructure/terraform/*; do (cd $root && c=$base/.tflint.hcl; [ -f .tflint.hcl ] && c=.tflint.hcl; tflint --config $c) || exit 1; done",
           "cwd": "{workspaceRoot}/infrastructure/terraform"
         }
       }

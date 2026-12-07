@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { processFailure, useTemporaryDirectory } from "@codebase/testing";
 
@@ -12,15 +12,6 @@ import {
 } from "../../../../../testing/mocks";
 
 import type { SpawnedProcess } from "../../../../../testing/mocks";
-import type * as PostgresMocks from "../../../../../testing/mocks";
-
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockPostgresChildProcess } = await vi.importActual<
-    typeof PostgresMocks
-  >("../../../../../testing/mocks");
-
-  return mockPostgresChildProcess(await importOriginal());
-});
 
 const PASSWORD = "hunter2-secret";
 const TARGET_URI = `postgresql://fixture_username:${PASSWORD}@database.example.com:6543/fixture_development`;

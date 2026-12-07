@@ -2,7 +2,7 @@ import { Fragment } from "react";
 
 import { WordCard } from "../word-card/word-card";
 
-import type { WordLookup } from "../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { WordLookup } from "../../../hooks/history/use-lookup-history/use-lookup-history.types";
 import type {
   ReaderFocus,
   ReaderLineNode,
