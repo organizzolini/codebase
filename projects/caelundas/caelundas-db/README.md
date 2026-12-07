@@ -201,7 +201,9 @@ renaming the unique indexes and adding one over the id of `tags` and `metric_exp
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
-the other projects' carry, scoped to the migration's transaction with `SET LOCAL`. It ends by setting the caelundas role's default `search_path` to its schema (`ALTER ROLE ... SET search_path`), which PgBouncer would otherwise drop from the startup parameters, and `down` resets it. The seed (the measures, the metrics, their expression trees with the
+the other projects' carry, scoped to the migration's transaction with `SET LOCAL`.
+It ends by setting the caelundas role's default `search_path` to its schema (`ALTER ROLE ... SET search_path`), which PgBouncer would otherwise drop from the startup parameters, and `down` resets it.
+The seed (the measures, the metrics, their expression trees with the
 closure rows, then each metric's `expression_id`) and the two functions `expand_keys` and `expand_tags`
 and the seed of the dimensions, their edges, the `groups` and the table comment are further additions, placed before the view. The `tag_edges_guard` and `tags_root_guard` triggers (no cycle, no repeated name or slug among siblings or roots) are hand edits too, placed before the closure view.
 
