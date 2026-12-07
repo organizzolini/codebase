@@ -5,7 +5,6 @@ import type {
   EventSortLevelInput,
 } from "../../../graphql/generated/operations";
 import type { UseGroupQueryResult } from "../../query/use-group-query/use-group-query.types";
-import type { UseSortQueryResult } from "../../query/use-sort-query/use-sort-query.types";
 import type { UseFilteringResult } from "./hooks/use-filtering/use-filtering.types";
 import type { UseSelectingResult } from "./hooks/use-selecting/use-selecting.types";
 
@@ -63,7 +62,9 @@ export type UseQueryParametersResult = Pick<
     /** Writes a grouping to the link. */
     handleGroupingChange: UseGroupQueryResult["onChange"];
     /** Writes sort levels to the link, none for the default. */
-    handleSortChange: UseSortQueryResult["onChange"];
+    handleSortChange: (
+      sort: readonly EventSortLevelInput[] | undefined,
+    ) => void;
     /** Whether the link names no grouping. */
     isDefaultGrouping: boolean;
     /** The sort levels the link names; none when it names none. */

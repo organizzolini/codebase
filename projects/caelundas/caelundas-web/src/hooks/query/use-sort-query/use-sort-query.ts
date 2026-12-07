@@ -29,16 +29,18 @@ export function useSortQuery(): UseSortQueryResult {
 
   // 💪 Handlers
   const onChange: UseSortQueryResult["onChange"] = (next) => {
+    const sorts = toUrlSorts(next);
+
     void navigate({
       replace: false,
       search: mergeSearch({
         page: undefined,
-        sort: next?.length === 0 ? undefined : toUrlSorts(next),
+        sort: sorts?.length === 0 ? undefined : sorts,
       }),
     });
   };
   const onReset = (): void => {
-    onChange();
+    onChange([]);
   };
 
   // ♻️ Lifecycle

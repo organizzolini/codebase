@@ -6,7 +6,10 @@ import { useSelecting } from "./hooks/use-selecting/use-selecting";
 import { useUnofferedRewrite } from "./hooks/use-unoffered-rewrite/use-unoffered-rewrite";
 
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventSortLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type {
   QueryParameters,
   UseQueryParametersResult,
@@ -35,6 +38,11 @@ export function useQueryParameters(
   // 🏗 Setup
 
   // 💪 Handlers
+  const handleSortChange = (
+    next: readonly EventSortLevelInput[] | undefined,
+  ): void => {
+    sorting.onChange(next ?? []);
+  };
 
   // ♻️ Lifecycle
 
@@ -45,7 +53,7 @@ export function useQueryParameters(
     grouping: grouping.value,
     handleFilterChange,
     handleGroupingChange: grouping.onChange,
-    handleSortChange: sorting.onChange,
+    handleSortChange,
     isDefaultGrouping: grouping.isDefault,
     sort: sorting.isDefault ? undefined : sorting.value,
   };

@@ -352,7 +352,7 @@ describe(useSortStrip, () => {
       expect(
         createLayoutSortItems(
           "table",
-          { ...context, columns: ["NAME"] },
+          { ...context, columns: ["name"] },
           CATALOG,
         ).map((item) => item.value),
       ).not.toContain("START");

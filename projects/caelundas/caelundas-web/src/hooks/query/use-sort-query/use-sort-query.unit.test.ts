@@ -79,6 +79,32 @@ describe(useSortQuery, () => {
     expect(getSearch().page).toBeUndefined();
   });
 
+  it("drops levels that name no key, so no empty sort is written", async () => {
+    const { getSearch, wrapper } = await createSearchWrapper({
+      sort: [{ direction: "asc", key: "name" }],
+    });
+    const { result } = renderHook(() => useSortQuery(), { wrapper });
+
+    await act(async () => {
+      result.current.onChange([{ sortDirection: "ASC" }]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch()).not.toHaveProperty("sort");
+  });
+
+  it("treats a link with an empty sort as the default", async () => {
+    const { wrapper } = await createSearchWrapper({ sort: [] });
+    const { result } = renderHook(() => useSortQuery(), { wrapper });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(result.current.isDefault).toBe(true);
+    expect(result.current.value).toStrictEqual([]);
+  });
+
   it("clears the sort to the default on reset", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({
       fold: "sort",
