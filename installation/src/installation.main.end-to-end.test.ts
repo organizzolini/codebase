@@ -125,8 +125,10 @@ describe("main end-to-end suite", () => {
             CI: "",
             FORCE_COLOR: "0",
             GITHUB_ACTIONS: "",
+            NODE_OPTIONS: "",
             SKILLS_INSTALL_FORCE: "",
             SKIP_SKILLS_INSTALL: "",
+            SWC_NODE_PROJECT: path.join(workspace, "tsconfig.json"),
             ...environment,
           },
           timeout: 120_000,
@@ -213,7 +215,12 @@ describe("main end-to-end suite", () => {
         {
           cwd: directory,
           encoding: "utf8",
-          env: { ...process.env, FORCE_COLOR: "0" },
+          env: {
+            ...process.env,
+            FORCE_COLOR: "0",
+            NODE_OPTIONS: "",
+            SWC_NODE_PROJECT: path.join(directory, "tsconfig.json"),
+          },
           timeout: 120_000,
         },
       );
