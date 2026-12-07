@@ -3,7 +3,10 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { Injectable } from "@nestjs/common";
-import { MODULE_METADATA } from "@nestjs/common/constants";
+import {
+  ENTRY_PROVIDER_WATERMARK,
+  MODULE_METADATA,
+} from "@nestjs/common/constants";
 import { NestFactory } from "@nestjs/core";
 import {
   GRAPHQL_MODULE_OPTIONS,
@@ -12,11 +15,7 @@ import {
   GraphQLSchemaFactory,
 } from "@nestjs/graphql";
 
-import {
-  PRINT_SCHEMA,
-  RESOLVER_METADATA,
-  SORT_SCHEMA,
-} from "./graphql-schema.constants";
+import { PRINT_SCHEMA, SORT_SCHEMA } from "./graphql-schema.constants";
 
 import type {
   Class,
@@ -105,12 +104,13 @@ export class GraphqlSchemaService {
   }
 
   /**
-   * Whether a provider is a resolver, which `@Resolver()` marks even when it
-   * names no type.
+   * Whether a provider is a resolver, which `@Resolver()` marks as an entry
+   * provider even when it names no type.
    */
   private isResolver(provider: unknown): provider is Class {
     return (
-      this.isClass(provider) && Reflect.hasMetadata(RESOLVER_METADATA, provider)
+      this.isClass(provider) &&
+      Reflect.hasMetadata(ENTRY_PROVIDER_WATERMARK, provider)
     );
   }
 
