@@ -1,9 +1,3 @@
-## Start
-
-```bash
-nx run sempientor-cli:start
-```
-
 ## Test
 
 ```bash

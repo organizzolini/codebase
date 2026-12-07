@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@codebase/observability": "workspace:*",
     "@codebase/sempientor-core": "workspace:*",
     "@codebase/sempientor-db": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
@@ -10,7 +11,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@codebase/observability": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",

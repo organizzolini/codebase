@@ -4,6 +4,7 @@ import { DiscoveryModule } from "@nestjs/core";
 
 import { LoggerModule } from "@codebase/observability";
 import { SempientorCoreModule } from "@codebase/sempientor-core";
+// Kept: the CLI depends on sempientor-db directly, though sempientor-core re-imports it.
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
 import { environmentSchema } from "./sempientor-cli.constants";
