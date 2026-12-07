@@ -5,6 +5,7 @@ apikey
 aquasecurity
 attgenerated
 attisdropped
+attnotnull
 bitnami
 borchero
 buildkit
@@ -45,6 +46,11 @@ healthz
 hypopg
 iac
 inbucket
+indexprs
+indisvalid
+indnkeyatts
+indnullsnotdistinct
+indpred
 isready
 kubeconfig
 kubeconform

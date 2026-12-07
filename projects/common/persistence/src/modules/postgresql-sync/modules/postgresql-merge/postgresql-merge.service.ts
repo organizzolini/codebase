@@ -8,10 +8,13 @@ import {
   columnMismatchMessage,
   mergeFailedMessage,
   missingMatchKeyMessage,
+  nullsDistinctNaturalKeyMessage,
   POSTGRES_MERGE_BATCH_ROWS,
   POSTGRES_MERGE_COLUMNS_SCHEMA,
   POSTGRES_MERGE_COLUMNS_SQL,
   POSTGRES_MERGE_FETCH_SCHEMA,
+  POSTGRES_MERGE_NATURAL_KEY_SCHEMA,
+  POSTGRES_MERGE_NATURAL_KEY_SQL,
   POSTGRES_MERGE_REFERENCES_SCHEMA,
   POSTGRES_MERGE_REFERENCES_SQL,
   POSTGRES_MERGE_ROWS_SCHEMA,
@@ -19,6 +22,7 @@ import {
   POSTGRES_MERGE_SEQUENCES_SQL,
   POSTGRES_MERGE_UPSERT_SCHEMA,
   PostgresMergeError,
+  unusableNaturalKeyMessage,
 } from "./postgresql-merge.constants";
 
 import type {
@@ -26,6 +30,7 @@ import type {
   PostgresUriConnection,
 } from "../../../postgresql-utilities/postgresql-utilities.types";
 import type {
+  PostgresMergeColumnRow,
   PostgresMergeColumns,
   PostgresMergeOptions,
   PostgresMergeQueries,
@@ -93,6 +98,31 @@ export class PostgresqlMergeService {
     await target.runner.startTransaction();
   }
 
+  /**
+   * Refuses a `<table>_natural_key` index that cannot match rows.
+   * @throws PostgresMergeError for a partial, expression, invalid, non-unique
+   * or NULL-distinct natural key over nullable columns.
+   */
+  private async checkNaturalKey(
+    query: PostgresQuery,
+    table: string,
+    name: string,
+  ): Promise<void> {
+    const [index] = POSTGRES_MERGE_NATURAL_KEY_SCHEMA.parse(
+      await query(POSTGRES_MERGE_NATURAL_KEY_SQL, [name]),
+    );
+    if (index?.unusable === true) {
+      throw new PostgresMergeError(
+        unusableNaturalKeyMessage(table, index.index_name),
+      );
+    }
+    if (index?.nulls_distinct === true) {
+      throw new PostgresMergeError(
+        nullsDistinctNaturalKeyMessage(table, index.index_name),
+      );
+    }
+  }
+
   /** Releases both queries' connections, then closes both data sources. */
   private async close({
     source,
@@ -119,6 +149,7 @@ export class PostgresqlMergeService {
     const withoutKey: string[] = [];
 
     for (const [table, name] of quoted) {
+      await this.checkNaturalKey(queries.target, table, name);
       const { columns, mismatch } = await this.describe(queries, table, name);
       if (mismatch !== undefined) mismatches.push(mismatch);
       if (columns.key.length === 0) withoutKey.push(table);
@@ -136,11 +167,7 @@ export class PostgresqlMergeService {
 
   /** The names of the columns whose `flag` is set. */
   private columnsWhere(
-    columns: readonly {
-      match_key: boolean;
-      name: string;
-      primary_key: boolean;
-    }[],
+    columns: readonly PostgresMergeColumnRow[],
     flag: "match_key" | "primary_key",
   ): string[] {
     const names: string[] = [];

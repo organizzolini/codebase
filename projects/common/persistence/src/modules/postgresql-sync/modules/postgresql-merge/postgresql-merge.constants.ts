@@ -15,16 +15,40 @@ export const POSTGRES_MERGE_COLUMNS_SQL = `SELECT a.attname AS name, (p.indrelid
 FROM pg_attribute a
 LEFT JOIN pg_index p ON p.indrelid = a.attrelid AND p.indisprimary AND a.attnum = ANY (p.indkey)
 LEFT JOIN LATERAL (
-  SELECT i.indrelid, i.indkey
+  SELECT i.indrelid, i.indkey, i.indnkeyatts
   FROM pg_index i
   JOIN pg_class ic ON ic.oid = i.indexrelid
   JOIN pg_class tc ON tc.oid = i.indrelid
   WHERE i.indrelid = a.attrelid AND i.indisunique AND (i.indisprimary OR ic.relname = tc.relname || '_natural_key')
   ORDER BY i.indisprimary
   LIMIT 1
-) m ON a.attnum = ANY (m.indkey)
+) m ON a.attnum = ANY ((m.indkey::int2[])[0:m.indnkeyatts - 1])
 WHERE a.attrelid = $1::regclass AND a.attnum > 0 AND NOT a.attisdropped AND a.attgenerated = ''
 ORDER BY a.attnum`;
+
+/**
+ * The table's `<table>_natural_key` index, if any: whether it can be a conflict
+ * target, and whether it lets NULLs differ though a key column is nullable.
+ */
+export const POSTGRES_MERGE_NATURAL_KEY_SQL = `SELECT ic.relname AS index_name,
+  (i.indpred IS NOT NULL OR i.indexprs IS NOT NULL OR NOT i.indisvalid OR NOT i.indisunique) AS unusable,
+  (NOT i.indnullsnotdistinct AND EXISTS (
+    SELECT 1 FROM pg_attribute k
+    WHERE k.attrelid = i.indrelid AND k.attnum = ANY ((i.indkey::int2[])[0:i.indnkeyatts - 1]) AND NOT k.attnotnull
+  )) AS nulls_distinct
+FROM pg_index i
+JOIN pg_class ic ON ic.oid = i.indexrelid
+JOIN pg_class tc ON tc.oid = i.indrelid
+WHERE i.indrelid = $1::regclass AND ic.relname = tc.relname || '_natural_key'`;
+
+/** The result rows of {@link POSTGRES_MERGE_NATURAL_KEY_SQL}. */
+export const POSTGRES_MERGE_NATURAL_KEY_SCHEMA = z.array(
+  z.object({
+    index_name: z.string(),
+    nulls_distinct: z.boolean(),
+    unusable: z.boolean(),
+  }),
+);
 
 /** Foreign keys among the selected tables; `$1` holds their quoted names. */
 export const POSTGRES_MERGE_REFERENCES_SQL = `SELECT cn.nspname || '.' || cc.relname AS child, pn.nspname || '.' || pc.relname AS parent
@@ -92,6 +116,20 @@ export const mergeFailedMessage = (detail: string): string =>
 /** Message: tables with neither a natural key nor a primary key, which cannot say which rows exist. */
 export const missingMatchKeyMessage = (tables: readonly string[]): string =>
   `Cannot merge ${tables.join(", ")}: ${tables.length === 1 ? "it has" : "they have"} no natural key and no primary key to match rows by.`;
+
+/** Message: a natural-key index that cannot be an upsert's conflict target. */
+export const unusableNaturalKeyMessage = (
+  table: string,
+  index: string,
+): string =>
+  `Cannot merge ${table}: its natural key ${index} is partial, an expression, invalid, or not unique, so it cannot match rows. Recreate it as a plain unique index.`;
+
+/** Message: a natural key over nullable columns whose index treats NULLs as different. */
+export const nullsDistinctNaturalKeyMessage = (
+  table: string,
+  index: string,
+): string =>
+  `Cannot merge ${table}: its natural key ${index} has nullable columns but is not NULLS NOT DISTINCT, so rows with a NULL would never match. Recreate it with NULLS NOT DISTINCT.`;
 
 /** Message: a table whose columns differ between the source and the target. */
 export const columnMismatchMessage = (
