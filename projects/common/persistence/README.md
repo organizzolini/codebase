@@ -27,11 +27,20 @@ it runs only when the `postgres_data` volume is first created. For a volume that
 already exists, add a new project by hand, naming only that project:
 
 ```bash
-docker exec -e POSTGRES_PROJECTS=affirmancy postgres sh /docker-entrypoint-initdb.d/databases.sh
+docker exec -e POSTGRES_PROJECTS=sempientor -e POSTGRES_EXTENSIONS=sempientor:vector postgres sh /docker-entrypoint-initdb.d/databases.sh
 ```
 
 The script fails if the project's role already exists, so run it once per
 project.
+
+`sempientor` also needs the `vector` extension in its schema. The extension is
+not trusted, so the project role cannot create it: the admin creates it after
+the schema, connected to the project's database. The script above does this
+through `POSTGRES_EXTENSIONS`; to run just that step by hand:
+
+```bash
+docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d sempientor_development -c "CREATE EXTENSION vector SCHEMA sempientor;"'
+```
 
 Key exports and responsibilities:
 

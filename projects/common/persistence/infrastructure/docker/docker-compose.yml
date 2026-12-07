@@ -6,7 +6,10 @@ services:
     env_file: ../../../../../.env
     environment:
       # Every database-backed project: adding one is adding its name here.
-      POSTGRES_PROJECTS: affirmancy caelundas lexico meanderaw
+      POSTGRES_PROJECTS: affirmancy caelundas lexico meanderaw sempientor
+      # Project:extension pairs created in that project's schema as admin,
+      # since an untrusted extension such as vector needs a superuser.
+      POSTGRES_EXTENSIONS: sempientor:vector
     ports:
       - 5432:5432
     volumes:
@@ -44,6 +47,15 @@ configs:
       \connect $${project}_development
       CREATE SCHEMA $${project} AUTHORIZATION $${project}_username;
       SQL
+        for pair in $$POSTGRES_EXTENSIONS; do
+          if [ "$${pair%%:*}" = "$$project" ]; then
+            case "$${pair#*:}" in
+              '' | [!a-z]* | *[!a-z0-9_]*) echo "bad extension: $$pair" >&2; exit 1 ;;
+            esac
+            psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$${project}_development" \
+              -c "CREATE EXTENSION $${pair#*:} SCHEMA $${project};"
+          fi
+        done
       done
 
 volumes:

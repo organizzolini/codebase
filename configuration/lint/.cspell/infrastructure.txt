@@ -40,8 +40,10 @@ gobin
 gojq
 gotoolchain
 gtrgm
+halfvec
 healthcheck
 healthz
+hnsw
 hypopg
 iac
 inbucket
@@ -103,6 +105,7 @@ signups
 stackrox
 STDSTRINGS
 storageclasses
+subvector
 superkey
 textlocal
 tflint
