@@ -402,6 +402,12 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
+    // sempientor-core: Word sense library. Its testing/ folder holds the Vitest
+    // setup, which Vitest reaches by path rather than by import, so only src/ is judged.
+    "projects/sempientor/sempientor-core": {
+      project: "src/**/*.ts",
+    },
+
     // meanderaw-core: Drawing stack library consumed by meanderaw-cli. Its
     // testing/ folder holds the Vitest setup and tile fixtures, which Vitest and
     // the package exports reach by path rather than by import, so only src/ is judged.
