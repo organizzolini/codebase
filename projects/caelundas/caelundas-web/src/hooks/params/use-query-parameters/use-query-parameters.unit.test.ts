@@ -38,16 +38,16 @@ function readWritten(previous: QueryParameters = {}): {
 
 describe(useQueryParameters, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useQueryParameters());
+    const { result } = renderHook(() =>
+      useQueryParameters([], { layout: "table" }),
+    );
 
     expect(result.current).toStrictEqual({
       columns: undefined,
-      filter: undefined,
       grouping: [],
       handleColumnsChange: expect.any(Function),
       handleFilterChange: expect.any(Function),
       handleGroupingChange: expect.any(Function),
-      handleMetricsChange: expect.any(Function),
       handleSortChange: expect.any(Function),
       isDefaultGrouping: true,
       metrics: undefined,
@@ -56,7 +56,9 @@ describe(useQueryParameters, () => {
   });
 
   it("drops an empty grouping or sort from the link, the default standing for none", () => {
-    const { result } = renderHook(() => useQueryParameters());
+    const { result } = renderHook(() =>
+      useQueryParameters([], { layout: "table" }),
+    );
 
     result.current.handleGroupingChange([]);
 
@@ -72,7 +74,9 @@ describe(useQueryParameters, () => {
   });
 
   it("writes no rule for a grouping without picked tags, and one for a level that picks them", () => {
-    const { result } = renderHook(() => useQueryParameters());
+    const { result } = renderHook(() =>
+      useQueryParameters([], { layout: "table" }),
+    );
 
     result.current.handleGroupingChange([{ field: "tag:type" }]);
 
@@ -80,7 +84,9 @@ describe(useQueryParameters, () => {
   });
 
   it("drops a group level's tags when the filter strip removes the rule it owns", () => {
-    const { result } = renderHook(() => useQueryParameters());
+    const { result } = renderHook(() =>
+      useQueryParameters([], { layout: "table" }),
+    );
     const empty = {
       combinator: "and" as const,
       id: "filter",
@@ -115,7 +121,9 @@ describe(useQueryParameters, () => {
   });
 
   it("starts over at the first page when the sort changes, as it decides which rows each page holds", () => {
-    const { result } = renderHook(() => useQueryParameters());
+    const { result } = renderHook(() =>
+      useQueryParameters([], { layout: "table" }),
+    );
 
     result.current.handleSortChange([{ direction: "asc", key: "name" }]);
 
@@ -126,7 +134,10 @@ describe(useQueryParameters, () => {
 
   it("rewrites a link that names a tag the menus leave out, in place", () => {
     renderHook(() =>
-      useQueryParameters([], { unoffered: { sort: undefined } }),
+      useQueryParameters([], {
+        layout: "table",
+        unoffered: { sort: undefined },
+      }),
     );
 
     expect(
@@ -145,7 +156,9 @@ describe(useQueryParameters, () => {
     ] as const;
 
     it("writes them as their own entry", () => {
-      const { result } = renderHook(() => useQueryParameters());
+      const { result } = renderHook(() =>
+        useQueryParameters([], { layout: "table" }),
+      );
 
       result.current.handleColumnsChange(["name", "start"]);
 
@@ -160,7 +173,9 @@ describe(useQueryParameters, () => {
     });
 
     it("takes the sorts of a column no longer shown away in the same entry", () => {
-      const { result } = renderHook(() => useQueryParameters());
+      const { result } = renderHook(() =>
+        useQueryParameters([], { layout: "table" }),
+      );
 
       result.current.handleColumnsChange(["name", "start"]);
 
@@ -172,30 +187,13 @@ describe(useQueryParameters, () => {
     });
 
     it("keeps every sort while every column stays", () => {
-      const { result } = renderHook(() => useQueryParameters());
+      const { result } = renderHook(() =>
+        useQueryParameters([], { layout: "table" }),
+      );
 
       result.current.handleColumnsChange(["name", "duration"]);
 
       expect(readWritten({ sort: SORTS }).search.sort).toStrictEqual(SORTS);
     });
-  });
-
-  it("writes the metrics, dropping an empty list for the layout's defaults", () => {
-    const { result } = renderHook(() => useQueryParameters());
-
-    result.current.handleMetricsChange(["events", "progressive-events"]);
-
-    expect(readWritten()).toStrictEqual({
-      replace: false,
-      search: { "select.metrics": ["events", "progressive-events"] },
-    });
-
-    result.current.handleMetricsChange([]);
-
-    expect(readWritten().search["select.metrics"]).toBeUndefined();
-
-    result.current.handleMetricsChange(undefined);
-
-    expect(readWritten().search["select.metrics"]).toBeUndefined();
   });
 });

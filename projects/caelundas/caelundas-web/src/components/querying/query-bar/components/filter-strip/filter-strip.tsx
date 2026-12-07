@@ -3,10 +3,10 @@ import { useContext, useMemo } from "react";
 import { Filters } from "@codebase/presentation";
 
 import { useEventFilterFields } from "../../../../../hooks/filter-strip/use-event-filter-fields/use-event-filter-fields";
+import { useFilterDraft } from "../../../../../hooks/filter-strip/use-filter-draft/use-filter-draft";
 import { useFilterStrip } from "../../../../../hooks/filter-strip/use-filter-strip/use-filter-strip";
-import { useFiltering } from "../../../../../hooks/params/use-query-parameters/hooks/use-filtering/use-filtering";
-import { useSelecting } from "../../../../../hooks/params/use-query-parameters/hooks/use-selecting/use-selecting";
 import { useSelectStripScope } from "../../../../../hooks/query-strip/use-select-strip-scope/use-select-strip-scope";
+import { useSelectQuery } from "../../../../../hooks/query/use-select-query/use-select-query";
 import { OpenDatePickerContext } from "../../../../page/calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationSlot } from "../../../../page/calendar-navigation-group/calendar-navigation-slot.constants";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
@@ -65,8 +65,11 @@ export function FilterStrip(
   const navigation = useContext(CalendarNavigationSlot);
   const openDatePicker = useContext(OpenDatePickerContext);
 
-  const { handleQueryChange, query } = useFiltering(effectiveFilter, views);
-  const { columns } = useSelecting(facets);
+  const { onQueryChange: handleQueryChange, query } = useFilterDraft({
+    effectiveFilter,
+    views,
+  });
+  const { value: columns } = useSelectQuery(layout, facets);
   const { createEventFilterFields } = useEventFilterFields();
   const { deriveFilterStrip } = useFilterStrip();
   const { getSelectedColumnIds, restrictFilterFields } = useSelectStripScope();

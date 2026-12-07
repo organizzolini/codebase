@@ -10,7 +10,7 @@ import {
   VIEWS,
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.constants";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
-import { useFiltering } from "../../params/use-query-parameters/hooks/use-filtering/use-filtering";
+import { useFilterQuery } from "../../query/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../../query/use-group-query/use-group-query";
 import { useSortQuery } from "../../query/use-sort-query/use-sort-query";
 import { useViewQuery } from "../../query/use-view-query/use-view-query";
@@ -52,7 +52,9 @@ export function useViewStrip(
 
   // 🪝 Hooks
   const views = resolveViews(facets);
-  const { filter } = useFiltering();
+  const { isDefault: isDefaultFilter, value: filter } = useFilterQuery({
+    effectiveFilter,
+  });
   const { isDefault: isDefaultSort, value: sort } = useSortQuery();
   const { isDefault, value: grouping } = useGroupQuery(facets, {
     effectiveFilter,
@@ -64,7 +66,7 @@ export function useViewStrip(
     views,
     toLinkedSelection({
       effectiveFilter,
-      filter,
+      filter: isDefaultFilter ? undefined : filter,
       grouping,
       isDefaultGrouping: isDefault,
       sort: isDefaultSort ? undefined : sort,

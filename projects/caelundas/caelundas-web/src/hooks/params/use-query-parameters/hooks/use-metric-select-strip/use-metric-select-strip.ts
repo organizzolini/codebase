@@ -2,8 +2,8 @@ import { METRIC_BRANCHES } from "../../../../../components/layouts/metrics/metri
 import { parseMetrics } from "../../../../../components/layouts/metrics/metrics.utilities";
 import { useChipMenu } from "../../../../controls/use-chip-menu/use-chip-menu";
 import { useMetricCatalog } from "../../../../layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useSelectQuery } from "../../../../query/use-select-query/use-select-query";
 import { useMetricValues } from "../../../use-metric-values/use-metric-values";
-import { useSelecting } from "../use-selecting/use-selecting";
 
 import type {
   UseMetricSelectStripProperties,
@@ -25,7 +25,9 @@ export function useMetricSelectStrip(
   const { getMetricOptions, resolveMetrics } = useMetricValues();
   const { catalog } = useMetricCatalog();
   const { moveListItem } = useChipMenu();
-  const { handleMetricsChange, metrics: linked } = useSelecting();
+  const { onChange: handleMetricsChange, value: linked } = useSelectQuery(
+    layout ?? "charts",
+  );
   const metrics = resolveMetrics(catalog, layout, linked);
   const items = getMetricOptions(catalog, layout);
 

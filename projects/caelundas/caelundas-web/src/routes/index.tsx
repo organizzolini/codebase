@@ -138,13 +138,15 @@ function IndexPage(): ReactNode {
   const loaded = useCalendarPages(Route.useLoaderData());
   const timeZone = readTimeZone(loaded.dataset);
   const layoutHandlers = useLayoutParameters(timeZone);
+  const isWide = useSyncExternalStore(subscribeToViewport, isWideViewport);
+  const layout = layoutHandlers.params.layout ?? getDefaultLayout(isWide);
   const queryHandlers = useQueryParameters(loaded.facets, {
     effectiveFilter: loaded.filter,
+    layout,
     unoffered: loaded.unoffered,
   });
   const handlers = { ...layoutHandlers, ...queryHandlers };
   const search = handlers.params;
-  const isWide = useSyncExternalStore(subscribeToViewport, isWideViewport);
   // While a reload runs, the notice of why the window was empty waits for the new answer.
   const isReloading = Route.useMatch({
     select: (match) => match.isFetching !== false || loaded.isLoadingMore,
@@ -159,7 +161,6 @@ function IndexPage(): ReactNode {
   );
 
   // 🏗 Setup
-  const layout = search.layout ?? getDefaultLayout(isWide);
   const menu = { className: "contents", layout, timeZone };
 
   // 💪 Handlers

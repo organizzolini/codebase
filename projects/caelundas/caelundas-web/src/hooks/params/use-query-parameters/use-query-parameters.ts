@@ -1,43 +1,44 @@
+import { useFilterQuery } from "../../query/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../../query/use-group-query/use-group-query";
+import { useSelectQuery } from "../../query/use-select-query/use-select-query";
 import { useSortQuery } from "../../query/use-sort-query/use-sort-query";
 
-import { useFiltering } from "./hooks/use-filtering/use-filtering";
-import { useSelecting } from "./hooks/use-selecting/use-selecting";
 import { useUnofferedRewrite } from "./hooks/use-unoffered-rewrite/use-unoffered-rewrite";
 
-import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   EventSortLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
 import type {
-  QueryParameters,
+  UseQueryParametersOptions,
   UseQueryParametersResult,
 } from "./use-query-parameters.types";
 
 // 🧩 Hook
 
 /**
- * Composes the seven operation hooks and rewrites a link naming a tag a menu leaves out.
+ * Composes the operation hooks and rewrites a link naming a tag a menu leaves out.
  */
 export function useQueryParameters(
-  facets: readonly FacetFieldsFragment[] = [],
-  options: Readonly<{
-    effectiveFilter?: EventFilterQuery | undefined;
-    unoffered?: Partial<QueryParameters> | undefined;
-  }> = {},
+  facets: readonly FacetFieldsFragment[],
+  options: Readonly<UseQueryParametersOptions>,
 ): UseQueryParametersResult {
-  const { effectiveFilter, unoffered } = options;
+  const { effectiveFilter, layout, unoffered } = options;
+
   // 🪝 Hooks
   useUnofferedRewrite(unoffered);
-  const { filter, handleFilterChange } = useFiltering(effectiveFilter);
+  const filtering = useFilterQuery({ effectiveFilter });
   const grouping = useGroupQuery(facets, { effectiveFilter });
-  const selecting = useSelecting(facets);
+  const selecting = useSelectQuery(layout, facets);
   const sorting = useSortQuery();
 
   // 🏗 Setup
+  const selected = selecting.isDefault ? undefined : selecting.value;
 
   // 💪 Handlers
+  const handleColumnsChange = (next: readonly string[] | undefined): void => {
+    selecting.onChange(next ?? []);
+  };
   const handleSortChange = (
     next: readonly EventSortLevelInput[] | undefined,
   ): void => {
@@ -48,13 +49,14 @@ export function useQueryParameters(
 
   // 🎁 Result
   return {
-    ...selecting,
-    filter,
+    columns: layout === "table" ? selected : undefined,
     grouping: grouping.value,
-    handleFilterChange,
+    handleColumnsChange,
+    handleFilterChange: filtering.onChange,
     handleGroupingChange: grouping.onChange,
     handleSortChange,
     isDefaultGrouping: grouping.isDefault,
+    metrics: layout === "table" ? undefined : selected,
     sort: sorting.isDefault ? undefined : sorting.value,
   };
 }

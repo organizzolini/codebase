@@ -1,9 +1,6 @@
 import { createElement, useCallback, useMemo } from "react";
 
-import {
-  DEFAULT_COLUMN_IDS,
-  NO_COLUMNS,
-} from "../../../../../components/layouts/table/table.constants";
+import { DEFAULT_COLUMN_IDS } from "../../../../../components/layouts/table/table.constants";
 import { ALL_TAGS_FIELD } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import { createEventGroupFields } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import {
@@ -11,7 +8,7 @@ import {
   SELECT_MENU,
 } from "../../../../../components/querying/query-bar/components/select-strip/select-strip.constants";
 import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
-import { useSelecting } from "../use-selecting/use-selecting";
+import { useSelectQuery } from "../../../../query/use-select-query/use-select-query";
 
 import { useSelectParts } from "./hooks/use-select-parts/use-select-parts";
 
@@ -31,7 +28,10 @@ export function useSelectStrip(
 ): UseSelectStripResult {
   const { createGroupItems, isOfferedRow, moveListItem, resolveColumns } =
     useSelectParts();
-  const { columns = NO_COLUMNS, handleColumnsChange } = useSelecting(facets);
+  const { onChange: handleColumnsChange, value: columns } = useSelectQuery(
+    "table",
+    facets,
+  );
   const { fields, items } = useMemo(() => {
     const all = createEventGroupFields(facets);
 
@@ -120,10 +120,8 @@ function createColumnItems(
 function toColumnIds(
   next: readonly string[],
   previous: readonly string[],
-): string[] | undefined {
+): string[] {
   const kept = previous.filter((id) => next.includes(id));
   const added = next.filter((id) => !previous.includes(id));
-  const ids = [...kept, ...added];
-
-  return ids.length === 0 ? undefined : ids;
+  return [...kept, ...added];
 }

@@ -4,9 +4,9 @@ import type {
   EventGroupLevelInput,
   EventSortLevelInput,
 } from "../../../graphql/generated/operations";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
+import type { UseFilterQueryResult } from "../../query/use-filter-query/use-filter-query.types";
 import type { UseGroupQueryResult } from "../../query/use-group-query/use-group-query.types";
-import type { UseFilteringResult } from "./hooks/use-filtering/use-filtering.types";
-import type { UseSelectingResult } from "./hooks/use-selecting/use-selecting.types";
 
 // 🏷️ Types
 
@@ -50,23 +50,37 @@ export interface QueryParameters {
 }
 
 /**
+ * What the composition needs besides the facets.
+ */
+export interface UseQueryParametersOptions {
+  /** The filter a link naming none stands for. */
+  effectiveFilter?: EventFilterQuery | undefined;
+  /** The layout shown, which picks the Select source: columns or metrics. */
+  layout: LayoutName;
+  /** The link's rewrite when it names a tag a menu leaves out. */
+  unoffered?: Partial<QueryParameters> | undefined;
+}
+
+/**
  * Each operation's state and handlers.
  */
-export type UseQueryParametersResult = Pick<
-  UseFilteringResult,
-  "filter" | "handleFilterChange"
-> &
-  UseSelectingResult & {
-    /** The grouping levels the link names. */
-    grouping: UseGroupQueryResult["value"];
-    /** Writes a grouping to the link. */
-    handleGroupingChange: UseGroupQueryResult["onChange"];
-    /** Writes sort levels to the link, none for the default. */
-    handleSortChange: (
-      sort: readonly EventSortLevelInput[] | undefined,
-    ) => void;
-    /** Whether the link names no grouping. */
-    isDefaultGrouping: boolean;
-    /** The sort levels the link names; none when it names none. */
-    sort: readonly EventSortLevelInput[] | undefined;
-  };
+export interface UseQueryParametersResult {
+  /** The table's columns the link names; none when it names none. */
+  columns: readonly string[] | undefined;
+  /** The grouping levels the link names. */
+  grouping: UseGroupQueryResult["value"];
+  /** Writes the table's columns to the link, none for the defaults. */
+  handleColumnsChange: (columns: readonly string[] | undefined) => void;
+  /** Writes a filter to the link in place. */
+  handleFilterChange: UseFilterQueryResult["onChange"];
+  /** Writes a grouping to the link. */
+  handleGroupingChange: UseGroupQueryResult["onChange"];
+  /** Writes sort levels to the link, none for the default. */
+  handleSortChange: (sort: readonly EventSortLevelInput[] | undefined) => void;
+  /** Whether the link names no grouping. */
+  isDefaultGrouping: boolean;
+  /** The metrics the link names for a metric layout; none when it names none. */
+  metrics: readonly string[] | undefined;
+  /** The sort levels the link names; none when it names none. */
+  sort: readonly EventSortLevelInput[] | undefined;
+}

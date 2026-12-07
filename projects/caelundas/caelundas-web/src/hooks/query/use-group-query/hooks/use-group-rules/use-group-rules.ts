@@ -1,21 +1,21 @@
 import {
   TAG_FIELD_PREFIX,
   TAG_OPERATORS,
-} from "../../../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { ALL_TAGS_FIELD } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
-import { useEventQueryFilterRules } from "../../../../../../filter-strip/use-event-query-filter-rules/use-event-query-filter-rules";
+} from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { ALL_TAGS_FIELD } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
+import { useEventQueryFilterRules } from "../../../../filter-strip/use-event-query-filter-rules/use-event-query-filter-rules";
 import {
   GROUP_RULE_PREFIX,
   OWNED_OPERATORS,
-} from "../../../../use-query-parameters.constants";
+} from "../../../../params/use-query-parameters/use-query-parameters.constants";
 
 import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupField } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
+} from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { UseGroupRulesResult } from "./use-group-rules.types";
 
 // 🧩 Hook
