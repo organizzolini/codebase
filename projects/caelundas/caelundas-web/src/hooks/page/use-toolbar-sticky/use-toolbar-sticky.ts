@@ -7,7 +7,7 @@ import type { UseToolbarStickyResult } from "./use-toolbar-sticky.types";
 // 🧩 Hook
 
 /**
- * Pins the toolbar to the top of the page, no more of it than one strip's height, so the rest scrolls away and a strip is always there to scroll back by; the layout beneath is clipped at the toolbar's edge, leaving only the background behind it.
+ * Pins one strip's height of the toolbar to the top, clipping the layout beneath at its edge.
  */
 export function useToolbarSticky(isEnabled: boolean): UseToolbarStickyResult {
   // 🪝 Hooks

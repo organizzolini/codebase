@@ -3,12 +3,12 @@
 // 🔑 Public Constants
 
 /**
- * One query strip's height in pixels: its 2rem button and the toolbar's 1rem of padding, the least of the toolbar that stays in view.
+ * One strip's height in pixels, the toolbar's least in view.
  */
 export const STRIP_HEIGHT = 48;
 
 /**
- * Pins the toolbar over what scrolls beneath it, with no background of its own; the hook sets how far it rises.
+ * Pins the toolbar, with no background of its own.
  */
 export const STICKY_STYLE = {
   position: "sticky",

@@ -11,8 +11,7 @@ import {
 // 🔑 Public Constants
 
 /**
- * A phone's layout fills the viewport less one query strip (its 2rem button and the toolbar's 1rem of padding),
- * so the page scrolls it to full screen with a strip left on top to scroll back by.
+ * A phone's layout fills the viewport less one strip.
  */
 export const PHONE_LAYOUT_CLASS_NAME = "min-h-[calc(100dvh-3rem)] flex-1";
 
