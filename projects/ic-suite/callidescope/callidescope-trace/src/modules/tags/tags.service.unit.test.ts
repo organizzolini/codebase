@@ -1,11 +1,9 @@
-import path from "node:path";
-
 import ts from "typescript";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { useTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { FIXTURE_ROOT } from "../../../testing/programs";
 import { TagsService as ExportedTagsService } from "../../index";
 
 import { TagsModule } from "./tags.module";
@@ -14,6 +12,16 @@ import { TagsService } from "./tags.service";
 import type { ProjectProgram } from "../program/program.types";
 
 const JSX_DECLARATIONS = `
+  type Awaited<T> = T extends PromiseLike<infer U> ? Awaited<U> : T;
+  interface PromiseLike<T> {
+    then<TResult = T>(
+      onfulfilled?: ((value: T) => TResult | PromiseLike<TResult>) | null,
+    ): PromiseLike<TResult>;
+  }
+  interface Promise<T> extends PromiseLike<T> {}
+  declare const Promise: {
+    resolve<T>(value: T): Promise<T>;
+  };
   declare namespace JSX {
     interface Element {}
     interface IntrinsicElements { div: unknown; }
@@ -105,42 +113,60 @@ const FIXTURE_FILES = {
   `,
 };
 
-/** Builds a real program so each tag is classified through its type checker. */
-function buildProjectProgram(root: string, jsx: ts.JsxEmit): ProjectProgram {
-  writeFileTree(root, {
-    ...FIXTURE_FILES,
-    "tsconfig.json": JSON.stringify({
-      compilerOptions: {
-        jsx,
-        module: "ESNext",
-        moduleResolution: "Bundler",
-        target: "ES2022",
-      },
-      include: ["src/**/*"],
-    }),
-  });
-  const configurationPath = path.join(root, "tsconfig.json");
-  const configuration = ts.readJsonConfigFile(configurationPath, (fileName) =>
-    ts.sys.readFile(fileName),
-  );
-  const parsed = ts.parseJsonSourceFileConfigFileContent(
-    configuration,
-    ts.sys,
-    root,
-    undefined,
-    configurationPath,
+/** Builds an in-memory program so each tag is classified without loading full standard libraries. */
+function buildProjectProgram(jsx: ts.JsxEmit): ProjectProgram {
+  const sources = new Map<string, ts.SourceFile>();
+
+  for (const [name, text] of Object.entries(FIXTURE_FILES)) {
+    const filePath = `${FIXTURE_ROOT}/${name}`;
+    const scriptKind = name.endsWith(".tsx")
+      ? ts.ScriptKind.TSX
+      : ts.ScriptKind.TS;
+    sources.set(
+      filePath,
+      ts.createSourceFile(
+        filePath,
+        text,
+        ts.ScriptTarget.ES2022,
+        true,
+        scriptKind,
+      ),
+    );
+  }
+
+  const host: ts.CompilerHost = {
+    fileExists: (fileName) => sources.has(fileName),
+    getCanonicalFileName: (fileName) => fileName,
+    getCurrentDirectory: () => FIXTURE_ROOT,
+    getDefaultLibFileName: () => "lib.d.ts",
+    getNewLine: () => "\n",
+    getSourceFile: (fileName) => sources.get(fileName),
+    readFile: (fileName) => sources.get(fileName)?.text,
+    useCaseSensitiveFileNames: () => true,
+    writeFile: () => undefined,
+  };
+  const rootNames = [...sources.keys()].filter((filePath) =>
+    filePath.startsWith(`${FIXTURE_ROOT}/src/`),
   );
   const program = ts.createProgram({
-    options: parsed.options,
-    rootNames: parsed.fileNames,
+    host,
+    options: {
+      jsx,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      noLib: true,
+      target: ts.ScriptTarget.ES2022,
+      types: [],
+    },
+    rootNames,
   });
 
   return {
     checker: program.getTypeChecker(),
-    ownedFilePaths: new Set(parsed.fileNames),
+    ownedFilePaths: new Set(rootNames),
     program,
     project: {
-      configurationPath,
+      configurationPath: `${FIXTURE_ROOT}/tsconfig.json`,
       hasPackageManifest: true,
       name: "example",
       root: ".",
@@ -150,10 +176,9 @@ function buildProjectProgram(root: string, jsx: ts.JsxEmit): ProjectProgram {
 
 function findTag(
   program: ts.Program,
-  root: string,
   tagName: string,
 ): ts.JsxFragment | ts.JsxOpeningLikeElement {
-  const sourceFile = program.getSourceFile(path.join(root, "src/index.tsx"));
+  const sourceFile = program.getSourceFile(`${FIXTURE_ROOT}/src/index.tsx`);
 
   if (sourceFile === undefined) {
     throw new Error("The JSX fixture source file was not part of the program");
@@ -189,16 +214,14 @@ describe(TagsService, () => {
   let service: TagsService;
   let fixture: ProjectProgram;
   let reactJsxFixture: ProjectProgram;
-  const preserveRoot = useTemporaryDirectory("callidescope-tags-preserve");
-  const reactJsxRoot = useTemporaryDirectory("callidescope-tags-react-jsx");
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(TagsService, {
       imports: [TagsModule],
     }));
     [fixture, reactJsxFixture] = [
-      buildProjectProgram(preserveRoot(), ts.JsxEmit.Preserve),
-      buildProjectProgram(reactJsxRoot(), ts.JsxEmit.ReactJSX),
+      buildProjectProgram(ts.JsxEmit.Preserve),
+      buildProjectProgram(ts.JsxEmit.ReactJSX),
     ];
   });
 
@@ -214,7 +237,7 @@ describe(TagsService, () => {
   it("classifies an intrinsic tag as a DOM element", () => {
     const result = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), "div"),
+      element: findTag(fixture.program, "div"),
     });
 
     expect(result.kind).toBe("dom-element");
@@ -228,7 +251,7 @@ describe(TagsService, () => {
   ])("classifies the local %s declaration as a component", (tagName, text) => {
     const result = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), tagName),
+      element: findTag(fixture.program, tagName),
     });
 
     expect(result.kind).toBe("component");
@@ -238,7 +261,7 @@ describe(TagsService, () => {
   it("requires a declaration for a classified component", () => {
     const result = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), "Card"),
+      element: findTag(fixture.program, "Card"),
     });
 
     if (result.kind !== "component") {
@@ -253,7 +276,7 @@ describe(TagsService, () => {
   it("classifies a lowercase imported alias as a component", () => {
     const result = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), "card"),
+      element: findTag(fixture.program, "card"),
     });
 
     expect(result.kind).toBe("component");
@@ -263,7 +286,7 @@ describe(TagsService, () => {
   it("classifies a dependency member tag as vendored", () => {
     const result = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), "Dialog.Root"),
+      element: findTag(fixture.program, "Dialog.Root"),
     });
 
     expect(result.kind).toBe("vendored-component");
@@ -272,7 +295,7 @@ describe(TagsService, () => {
   it("classifies an unresolved component as vendored", () => {
     const result = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), "MissingComponent"),
+      element: findTag(fixture.program, "MissingComponent"),
     });
 
     expect(result.kind).toBe("vendored-component");
@@ -281,11 +304,11 @@ describe(TagsService, () => {
   it("classifies fragments as fragments", () => {
     const fragment = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), "<>"),
+      element: findTag(fixture.program, "<>"),
     });
     const reactFragment = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), "React.Fragment"),
+      element: findTag(fixture.program, "React.Fragment"),
     });
 
     expect(fragment.kind).toBe("fragment");
@@ -323,7 +346,7 @@ describe(TagsService, () => {
     ({ declarationText, tagName }) => {
       const result = service.classifyTag({
         checker: fixture.checker,
-        element: findTag(fixture.program, preserveRoot(), tagName),
+        element: findTag(fixture.program, tagName),
       });
 
       expect(result.kind).toBe("component");
@@ -344,7 +367,7 @@ describe(TagsService, () => {
   ])("leaves an unresolved %s as a vendored component", (tagName) => {
     const result = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), tagName),
+      element: findTag(fixture.program, tagName),
     });
 
     expect(result.kind).toBe("vendored-component");
@@ -354,7 +377,7 @@ describe(TagsService, () => {
   it("resolves lazy components nested inside another React wrapper", () => {
     const result = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), "NestedLazyCard"),
+      element: findTag(fixture.program, "NestedLazyCard"),
     });
 
     expect(result.kind).toBe("component");
@@ -366,7 +389,7 @@ describe(TagsService, () => {
   it("keeps local calls to non-React wrappers as component declarations", () => {
     const result = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), "WrappedCard"),
+      element: findTag(fixture.program, "WrappedCard"),
     });
 
     expect(result.kind).toBe("component");
@@ -376,11 +399,11 @@ describe(TagsService, () => {
   it("classifies the same component with each project's JSX setting", () => {
     const preserveResult = service.classifyTag({
       checker: fixture.checker,
-      element: findTag(fixture.program, preserveRoot(), "Card"),
+      element: findTag(fixture.program, "Card"),
     });
     const reactJsxResult = service.classifyTag({
       checker: reactJsxFixture.checker,
-      element: findTag(reactJsxFixture.program, reactJsxRoot(), "Card"),
+      element: findTag(reactJsxFixture.program, "Card"),
     });
 
     expect(preserveResult.kind).toBe("component");
