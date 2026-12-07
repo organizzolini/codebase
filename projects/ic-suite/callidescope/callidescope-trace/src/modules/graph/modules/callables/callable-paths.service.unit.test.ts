@@ -1,5 +1,6 @@
 import { buildSourceLocation } from "@callidescope/core/testing";
-import { describe, expect, it } from "vitest";
+import { createMock } from "@golevelup/ts-vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -16,6 +17,7 @@ import { CallablePathsService } from "./callable-paths.service";
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type { CallableId, CallEdge } from "@callidescope/core";
+import type ts from "typescript";
 
 /** Builds the callable lookup a path reconstruction reads names from. */
 function buildCallables(ids: string[]): Map<CallableId, DiscoveredCallable> {
@@ -312,5 +314,55 @@ describe(CallablePathsService, () => {
     expect(
       buildPath({ entryPointId: "missing", ids: ["a"], pairs: [] }),
     ).toStrictEqual([]);
+  });
+
+  describe("prepareText", () => {
+    const buildService = (): CallablePathsService =>
+      new CallablePathsService(
+        new DocumentationService(),
+        new SignaturesService(),
+      );
+
+    const buildProgram = (): DiscoveredCallable["projectProgram"] => {
+      const projectProgram = createMock<DiscoveredCallable["projectProgram"]>();
+
+      vi.mocked(projectProgram.withChecker).mockImplementation(
+        (use: (checker: ts.TypeChecker) => unknown) =>
+          use(createMock<ts.TypeChecker>()),
+      );
+
+      return projectProgram;
+    };
+
+    it("releases each program once, after reading all of its callables", () => {
+      const first = buildProgram();
+      const second = buildProgram();
+      const callables = [
+        { ...buildDiscoveredCallable({ id: "a" }), projectProgram: first },
+        { ...buildDiscoveredCallable({ id: "b" }), projectProgram: second },
+        { ...buildDiscoveredCallable({ id: "c" }), projectProgram: first },
+      ];
+
+      buildService().prepareText(callables);
+
+      expect(first.withChecker).toHaveBeenCalledTimes(2);
+      expect(first.release).toHaveBeenCalledTimes(1);
+      expect(second.release).toHaveBeenCalledTimes(1);
+    });
+
+    it("reads nothing again for a callable it already remembers", () => {
+      const projectProgram = buildProgram();
+      const callable = {
+        ...buildDiscoveredCallable({ id: "a" }),
+        projectProgram,
+      };
+      const service = buildService();
+
+      service.prepareText([callable]);
+      service.prepareText([callable]);
+
+      expect(projectProgram.withChecker).toHaveBeenCalledTimes(1);
+      expect(projectProgram.release).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -25,11 +25,6 @@ export class ClassesService {
 
   // 🔐 Private Fields
 
-  private readonly checkerByClass = new WeakMap<
-    ts.ClassDeclaration,
-    ts.TypeChecker
-  >();
-
   /** Every traced class that declares a member of a given name. */
   private readonly classesByMemberName = new Map<
     string,
@@ -40,6 +35,11 @@ export class ClassesService {
   private readonly derivedByBaseName = new Map<string, ts.ClassDeclaration[]>();
 
   private readonly lookupCache = new Map<string, ImplementationLookup>();
+
+  private readonly programByClass = new WeakMap<
+    ts.ClassDeclaration,
+    ProjectProgram
+  >();
 
   // 🔑 Public Fields
 
@@ -176,7 +176,7 @@ export class ClassesService {
           continue;
         }
 
-        this.checkerByClass.set(statement, projectProgram.checker);
+        this.programByClass.set(statement, projectProgram);
         this.indexMembers(statement);
         this.indexHeritage(statement);
       }
@@ -218,7 +218,8 @@ export class ClassesService {
             declarations: candidates.flatMap((candidate) =>
               this.readMemberDeclarations({
                 candidate,
-                checker: this.checkerByClass.get(candidate) ?? args.checker,
+                checker:
+                  this.programByClass.get(candidate)?.checker ?? args.checker,
                 memberName: args.memberName,
               }),
             ),

@@ -2,6 +2,9 @@
 
 // 🔑 Public Constants
 
+/** Checker reads before a program's checker is dropped; its type caches grow with every read. */
+export const CHECKER_USE_BUDGET = 512;
+
 /** Dependency directory, never workspace code, so never widens a closure. */
 export const DEPENDENCY_DIRECTORY_NAME = "node_modules";
 

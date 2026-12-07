@@ -85,11 +85,15 @@ export function buildFixtureProgram(
     rootNames,
   });
 
+  const checker = program.getTypeChecker();
+
   return {
-    checker: program.getTypeChecker(),
+    checker,
     ownedFilePaths: new Set(rootNames),
     program,
     project: FIXTURE_PROJECT,
+    release: (): void => undefined,
+    withChecker: (use) => use(checker),
   };
 }
 
