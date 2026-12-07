@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.30.4](https://github.com/organizzolini/codebase/compare/v6.30.3...v6.30.4) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **installation:** 🐛 raise the shell Node heap limit so the callidescope gate fits ([#2921](https://github.com/organizzolini/codebase/issues/2921)) ([81350b9](https://github.com/organizzolini/codebase/commit/81350b93a8c720859889b695ed310ef6e4b7199c)), closes [#2920](https://github.com/organizzolini/codebase/issues/2920) [#2918](https://github.com/organizzolini/codebase/issues/2918)
+
 ## [6.30.3](https://github.com/organizzolini/codebase/compare/v6.30.2...v6.30.3) (2026-12-07)
 
 ### 🐛 Bug Fixes
