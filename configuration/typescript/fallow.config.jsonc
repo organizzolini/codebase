@@ -18,23 +18,6 @@
     "skipLocal": true,
     "threshold": 6,
   },
-  "ignoreDependencyOverrides": [
-    { "package": "axios" },
-    { "package": "brace-expansion" },
-    { "package": "conventional-changelog-conventionalcommits" },
-    { "package": "fast-uri" },
-    { "package": "js-yaml" },
-    { "package": "markdown-it" },
-    { "package": "@graphql-tools/utils" },
-    { "package": "@vitest/mocker" },
-    { "package": "glob" },
-    { "package": "ip-address" },
-    { "package": "minimatch" },
-    { "package": "multer" },
-    { "package": "re2js" },
-    { "package": "undici" },
-    { "package": "ws" },
-  ],
   "entry": [
     "**/scripts/**/*.{js,mjs,ts,sh}",
     "{projects/**,compliance,documentation,installation,integration,deployment}/src/index.ts",
@@ -125,6 +108,15 @@
     "suggestInlineSuppression": false,
     "thresholdOverrides": [],
   },
+  "ignoreBinaries": [
+    "gitleaks",
+    "helm",
+    "kubectl",
+    "terraform",
+    "trivy",
+    "uv",
+    "validate-branch-name",
+  ],
   "ignoreDependencyOverrides": [
     { "package": "axios" },
     { "package": "brace-expansion" },
@@ -201,6 +193,10 @@
     // Both manifests declaring it also carve it out of `@nx/dependency-checks`
     // in their own eslint.config.ts, for this same reason.
     "pg",
+    // Invoked by the configuration project's targets, which sit in a manifest-less Nx project.
+    "fallow",
+    "jscpd",
+    "markdownlint-cli2",
     // Runtime dependency of the inlined logger utility, not directly imported in package source.
     "pino",
     // Pretty-printing transport for pino in development mode, reached only
@@ -208,11 +204,7 @@
     "pino-pretty",
     // Invoked by the squawk target rather than imported.
     "squawk-cli",
-    // Runtime dependency of the inlined @codebase/observability utility.
-    "pino",
-    // Reached only through a runtime transport string in Pino for development-mode
-    // pretty printing, so invisible to static import analysis.
-    "pino-pretty",
+    "syncpack",
     // TypeScript helper library, an implicit runtime dependency of compiled
     // output.
     "tslib",
@@ -315,6 +307,7 @@
     "**/tmp/**",
     "**/vite.config.*.timestamp*",
     "**/vitest.config.*.timestamp*",
+    ".agents/**",
     ".claude/skills/**",
     ".github/copilot-instructions.md",
     ".github/skills/**",
