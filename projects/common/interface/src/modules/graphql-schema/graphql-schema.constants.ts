@@ -6,9 +6,6 @@ import type { lexicographicSortSchema, printSchema } from "graphql";
 
 // 🔑 Public Constants
 
-/** The metadata `@Resolver()` leaves on a class. */
-export const RESOLVER_METADATA = "graphql:resolver_type";
-
 // An ESM import loads a second copy of `graphql`, which refuses the schema
 // NestJS built: "from another module or realm". So both functions below come
 // from the copy NestJS loads.

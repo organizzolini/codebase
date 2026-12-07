@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.29.0](https://github.com/organizzolini/codebase/compare/v6.28.4...v6.29.0) (2026-12-07)
+
+### ✨ Features
+
+* **caelundas,persistence,configuration:** ✨ unify query menus and local startup ([#2888](https://github.com/organizzolini/codebase/issues/2888)) ([5b82aeb](https://github.com/organizzolini/codebase/commit/5b82aebdb693cf3068ca5f0c2053a41715c1c77a)), closes [#2885](https://github.com/organizzolini/codebase/issues/2885)
+
 ## [6.28.4](https://github.com/organizzolini/codebase/compare/v6.28.3...v6.28.4) (2026-12-07)
 
 ### ♻️ Code Refactoring

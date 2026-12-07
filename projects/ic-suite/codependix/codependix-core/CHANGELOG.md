@@ -1,3 +1,7 @@
+## 0.0.119 (2026-12-07)
+
+This was a version bump only for codependix-core to align it with other projects, there were no code changes.
+
 ## 0.0.118 (2026-12-07)
 
 ### 💅 Refactors

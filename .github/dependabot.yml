@@ -55,6 +55,11 @@ updates:
       # ignore rule replaces.
       - dependency-name: eslint-plugin-unicorn
         update-types: [version-update:semver-major]
+      # typescript-eslint 8.72+ adds `no-unsafe-enum-assignment` and
+      # `no-unsafe-class-instance-assignment` to `strictTypeChecked`, rejecting
+      # NestJS, GraphQL, and TypeORM object literals across 700+ call sites.
+      - dependency-name: typescript-eslint
+        update-types: [version-update:semver-minor]
 
   # One lockfile covers every uv workspace member and lives in configuration/python;
   # a directory with no pyproject.toml fails every run with "No files found".
