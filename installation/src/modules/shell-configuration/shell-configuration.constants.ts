@@ -18,11 +18,11 @@ export const LEGACY_PROCESSES_MARKER = "# codebase: shell utility functions";
 /** Deleted script the old block sourced; its line is removed. */
 export const LEGACY_PROCESSES_SCRIPT = "scripts/shell/processes.sh";
 
-/** Exports the Node.js memory limit; the callidescope gate batch needs more than 2 GB. */
+/** Exports the Node.js memory limit, enough for the callidescope gate batch. */
 export const NODE_OPTIONS_BLOCK =
   'export NODE_OPTIONS="--max-old-space-size=8192"';
 
-/** The limit an earlier run wrote, which is upgraded in place when it is still unedited. */
+/** The limit an earlier run wrote, upgraded in place while unedited. */
 export const LEGACY_NODE_OPTIONS_BLOCK =
   'export NODE_OPTIONS="--max-old-space-size=2048"';
 

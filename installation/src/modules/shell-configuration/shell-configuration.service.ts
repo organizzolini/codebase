@@ -156,10 +156,7 @@ export class ShellConfigurationService {
     fs.writeFileSync(file, lines.join("\n"));
   }
 
-  /**
-   * Replaces the memory limit an earlier run wrote, only while the line under the marker
-   * is still exactly that run's. A line the developer changed is theirs.
-   */
+  /** Replaces the limit an earlier run wrote while its line is unedited; a developer's own line stays. */
   private upgradeNodeOptionsBlock(file: string): void {
     const lines = this.readStartupFile(file).split("\n");
     const start = lines.indexOf(MARKERS.nodeOptions);
