@@ -17,6 +17,7 @@ configmap
 confkey
 confrelid
 conkey
+conname
 conrelid
 contype
 cves

@@ -61,10 +61,10 @@ WHERE k.contype = 'f' AND k.conrelid <> k.confrelid
   AND k.conrelid = ANY ($1::regclass[]) AND k.confrelid = ANY ($1::regclass[])`;
 
 /**
- * Single-column foreign keys of the selected tables (`$1`, quoted names), to
- * whatever parent: a parent outside the selection is looked up, not merged.
+ * Foreign keys of the selected tables (`$1`, quoted names), to whatever
+ * parent, a composite one by its first column: a parent outside the selection is looked up, not merged.
  */
-export const POSTGRES_MERGE_FOREIGN_KEYS_SQL = `SELECT cn.nspname || '.' || cc.relname AS child, quote_ident(ca.attname) AS child_column, NOT ca.attnotnull AS nullable, pn.nspname || '.' || pc.relname AS parent, quote_ident(pa.attname) AS parent_column
+export const POSTGRES_MERGE_FOREIGN_KEYS_SQL = `SELECT cn.nspname || '.' || cc.relname AS child, k.conname AS name, cardinality(k.conkey) AS width, quote_ident(ca.attname) AS child_column, NOT ca.attnotnull AS nullable, pn.nspname || '.' || pc.relname AS parent, quote_ident(pa.attname) AS parent_column
 FROM pg_constraint k
 JOIN pg_class cc ON cc.oid = k.conrelid
 JOIN pg_namespace cn ON cn.oid = cc.relnamespace
@@ -72,7 +72,7 @@ JOIN pg_class pc ON pc.oid = k.confrelid
 JOIN pg_namespace pn ON pn.oid = pc.relnamespace
 JOIN pg_attribute ca ON ca.attrelid = k.conrelid AND ca.attnum = k.conkey[1]
 JOIN pg_attribute pa ON pa.attrelid = k.confrelid AND pa.attnum = k.confkey[1]
-WHERE k.contype = 'f' AND cardinality(k.conkey) = 1 AND k.conrelid = ANY ($1::regclass[])
+WHERE k.contype = 'f' AND k.conrelid = ANY ($1::regclass[])
 ORDER BY cc.relname, ca.attname`;
 
 /** The result rows of {@link POSTGRES_MERGE_FOREIGN_KEYS_SQL}. */
@@ -80,9 +80,11 @@ export const POSTGRES_MERGE_FOREIGN_KEYS_SCHEMA = z.array(
   z.object({
     child: z.string(),
     child_column: z.string(),
+    name: z.string(),
     nullable: z.boolean(),
     parent: z.string(),
     parent_column: z.string(),
+    width: z.number(),
   }),
 );
 
@@ -196,3 +198,15 @@ export const keyCollisionMessage = (
   values: readonly string[],
 ): string =>
   `Cannot merge ${table}: new rows have primary keys (${values.join(", ")}) that different rows of the target already use. Rows are matched on the natural key, so give the target's rows other ids first.`;
+
+/** Message: a composite foreign key to a parent whose ids differ between databases. */
+export const compositeKeyMessage = ({
+  child,
+  name,
+  parent,
+}: {
+  child: string;
+  name: string;
+  parent: string;
+}): string =>
+  `Cannot merge ${child}: its foreign key ${name} has several columns and references ${parent}, whose ids are translated between databases, which a composite key cannot be. Merge ${child} without ${parent}, or use a one-column key.`;

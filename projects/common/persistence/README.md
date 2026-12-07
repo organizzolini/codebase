@@ -514,16 +514,20 @@ natural key: the columns of a unique index named `<table>_natural_key`
 (`widgets_natural_key`), else its primary key. The natural key must be a plain,
 valid, unique index, and `NULLS NOT DISTINCT` when a key column is nullable;
 otherwise the table is refused, naming the index. **A matched row keeps the
-target's id.** A new row is inserted with the source's id, so one whose id a
-different target row already holds is refused with a message naming the table.
+target's id.** A new row is inserted with the source's id, so a new row (one
+with no match by natural key) whose id a different target row already holds is
+refused with a message naming the table. A row that matches by natural key is
+updated and its source id is never inserted, so it cannot clash.
 Entities whose natural key is their primary key, such as join tables and
 tables keyed by a natural primary key, have no index to name and match on it.
 
 Because ids can differ between databases, **a foreign key is translated**
 before its row is matched: Postgres reads each source parent id, finds the
 target row for the same natural key, and writes that id into the child. This
-needs a one-column foreign key to the parent's one-column primary key; a
-composite foreign key, or one to another unique column, is copied as it is.
+needs a one-column foreign key to the parent's one-column primary key. A key
+to another unique column is copied as it is, and so is a composite key to a
+parent that is neither merged nor translated; a composite key to a parent the
+merge translates is refused, naming the child, the constraint, and the parent.
 Parents merge first. A parent left out of `--table` is only looked up in the
 target by its natural key, and a child that references a parent the target lacks
 is refused with an error naming the child, the foreign key, and the parent. A
@@ -558,9 +562,12 @@ Some limits to know before a first real run:
 
 - **Materialized views are derived data and are not refreshed**, by either
   mode. Refresh them in the target afterwards.
-- **A self-reference inside the natural key, or a non-null one,** cannot wait
-  for a second pass, so a child on an earlier page than its parent is refused
-  and the merge rolls back; nothing changes.
+- **A self-reference inside the natural key, or a NOT NULL one,** cannot wait
+  for a second pass, so its parent row must have been written by an earlier
+  page, and pages follow the natural key's order. A parent on the same page, or a later one, is refused with an error
+  naming the child, the key, and the parent, and the merge rolls back; a table
+  whose rows all reference themselves is always refused. Make such a key
+  nullable and outside the natural key to merge it.
 - **An interrupted run** (Ctrl-C or a termination signal) closes the forward
   and drops the connections, so a merge's transaction rolls back. A `replace`'s
   temporary dump directory, readable only by its owner, is not removed.

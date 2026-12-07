@@ -38,13 +38,20 @@ export interface PostgresMergeColumns {
   readonly primary: readonly string[];
 }
 
-/** One foreign key of a child table to a parent's primary key, one column wide. */
+/** One foreign key of a child table to a parent, by its first column when it has several. */
 export interface PostgresMergeForeignKey {
   readonly child: string;
   readonly child_column: string;
+
+  /** The constraint's name. */
+  readonly name: string;
+
   readonly nullable: boolean;
   readonly parent: string;
   readonly parent_column: string;
+
+  /** How many columns the key has. */
+  readonly width: number;
 }
 
 /** A child column whose source values are translated to the target's ids of its parent. */

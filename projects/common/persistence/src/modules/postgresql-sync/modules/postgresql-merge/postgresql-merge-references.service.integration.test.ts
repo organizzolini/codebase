@@ -29,6 +29,10 @@ const SCHEMA = [
   "CREATE TABLE fixture.ref_memberships (team_id uuid NOT NULL REFERENCES fixture.ref_teams (id), tag_id uuid NOT NULL REFERENCES fixture.ref_tags (id), PRIMARY KEY (team_id, tag_id))",
   "CREATE TABLE fixture.ref_categories (id uuid PRIMARY KEY, name text NOT NULL, parent_id uuid REFERENCES fixture.ref_categories (id), CONSTRAINT ref_categories_natural_key UNIQUE (name))",
   "CREATE TABLE fixture.ref_slugs (id uuid PRIMARY KEY, code text NOT NULL, CONSTRAINT ref_slugs_natural_key UNIQUE (code))",
+  "CREATE TABLE fixture.ref_serials (id integer PRIMARY KEY, code text NOT NULL, CONSTRAINT ref_serials_natural_key UNIQUE (code))",
+  "CREATE TABLE fixture.ref_pairs (a integer NOT NULL, b integer NOT NULL, PRIMARY KEY (a, b))",
+  "CREATE TABLE fixture.ref_pair_children (id integer PRIMARY KEY, a integer, b integer, FOREIGN KEY (a, b) REFERENCES fixture.ref_pairs (a, b))",
+  "CREATE TABLE fixture.ref_nodes (id uuid PRIMARY KEY, name text NOT NULL, parent_id uuid REFERENCES fixture.ref_nodes (id), CONSTRAINT ref_nodes_natural_key UNIQUE NULLS NOT DISTINCT (name, parent_id))",
 ];
 
 /** The connection a service call takes, from a fixture database's. */
@@ -55,7 +59,7 @@ describe(`${PostgresqlMergeService.name} references`, () => {
   beforeEach(async () => {
     for (const database of [source, target]) {
       await database.query(
-        "DROP TABLE IF EXISTS fixture.ref_memberships, fixture.ref_members, fixture.ref_categories, fixture.ref_slugs, fixture.ref_tags, fixture.ref_teams",
+        "DROP TABLE IF EXISTS fixture.ref_pair_children, fixture.ref_pairs, fixture.ref_nodes, fixture.ref_serials, fixture.ref_memberships, fixture.ref_members, fixture.ref_categories, fixture.ref_slugs, fixture.ref_tags, fixture.ref_teams",
       );
       for (const statement of SCHEMA) await database.query(statement);
     }
@@ -387,6 +391,167 @@ describe(`${PostgresqlMergeService.name} references`, () => {
       await expect(
         target.query("SELECT code FROM fixture.ref_slugs"),
       ).resolves.toStrictEqual([{ code: "old" }]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "merges a source row whose id a target row of another natural key holds, when the row matches another target row",
+    async () => {
+      expect.hasAssertions();
+
+      await source.query("INSERT INTO fixture.ref_serials VALUES (1, 'a')");
+      await target.query(
+        "INSERT INTO fixture.ref_serials VALUES (1, 'b'), (2, 'a')",
+      );
+
+      const results = await merge(["fixture.ref_serials"]);
+
+      expect(results).toStrictEqual([
+        { inserted: 0, table: "fixture.ref_serials", updated: 0 },
+      ]);
+      await expect(
+        target.query("SELECT id, code FROM fixture.ref_serials ORDER BY id"),
+      ).resolves.toStrictEqual([
+        { code: "b", id: 1 },
+        { code: "a", id: 2 },
+      ]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "refuses a composite foreign key to a parent that is merged, naming the child, key and parent",
+    async () => {
+      expect.hasAssertions();
+
+      const failure = await merge([
+        "fixture.ref_pair_children",
+        "fixture.ref_pairs",
+      ]).catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(PostgresMergeError);
+      expect(String(failure)).toMatch(
+        /fixture\.ref_pair_children.*ref_pair_children_a_b_fkey.*fixture\.ref_pairs/su,
+      );
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "copies a composite foreign key to a parent that is not merged and has no id map",
+    async () => {
+      expect.hasAssertions();
+
+      for (const database of [source, target]) {
+        await database.query("INSERT INTO fixture.ref_pairs VALUES (1, 2)");
+      }
+      await source.query(
+        "INSERT INTO fixture.ref_pair_children VALUES (7, 1, 2)",
+      );
+
+      await merge(["fixture.ref_pair_children"]);
+
+      await expect(
+        target.query("SELECT id, a, b FROM fixture.ref_pair_children"),
+      ).resolves.toStrictEqual([{ a: 1, b: 2, id: 7 }]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "lands a child under a parent that the same merge inserts",
+    async () => {
+      expect.hasAssertions();
+
+      await source.query("INSERT INTO fixture.ref_teams VALUES ($1, 'new')", [
+        SOURCE_TEAM,
+      ]);
+      await source.query(
+        "INSERT INTO fixture.ref_members (id, team_id, name) VALUES ($1, $2, 'ada')",
+        [MEMBER, SOURCE_TEAM],
+      );
+
+      await merge(["fixture.ref_members", "fixture.ref_teams"]);
+
+      await expect(
+        target.query("SELECT team_id FROM fixture.ref_members"),
+      ).resolves.toStrictEqual([{ team_id: SOURCE_TEAM }]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "translates every child of a parent merged across several pages",
+    async () => {
+      expect.hasAssertions();
+
+      await seedTeams();
+      await source.query(
+        "INSERT INTO fixture.ref_members (id, team_id, name) VALUES ($1, $3, 'a'), ($2, $3, 'b'), ('019a0000-0000-7000-8000-0000000000a3', $3, 'c')",
+        [MEMBER, OTHER, SOURCE_TEAM],
+      );
+
+      const results = await merge(
+        ["fixture.ref_members", "fixture.ref_teams"],
+        { batchRows: 1 },
+      );
+
+      expect(results.at(-1)?.inserted).toBe(3);
+      await expect(
+        target.query("SELECT DISTINCT team_id FROM fixture.ref_members"),
+      ).resolves.toStrictEqual([{ team_id: TARGET_TEAM }]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "overwrites a live target row with a soft-deleted source row",
+    async () => {
+      expect.hasAssertions();
+
+      await seedTeams();
+      await source.query(
+        "INSERT INTO fixture.ref_members (id, team_id, name, deleted_at) VALUES ($1, $2, 'ada', '2026-02-02T00:00:00Z')",
+        [MEMBER, SOURCE_TEAM],
+      );
+      await target.query(
+        "INSERT INTO fixture.ref_members (id, team_id, name) VALUES ($1, $2, 'ada')",
+        [OTHER, TARGET_TEAM],
+      );
+
+      await merge(["fixture.ref_members", "fixture.ref_teams"]);
+
+      await expect(
+        target.query(
+          "SELECT deleted_at IS NOT NULL AS deleted FROM fixture.ref_members",
+        ),
+      ).resolves.toStrictEqual([{ deleted: true }]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "merges a self-reference inside the natural key when its parent an earlier page wrote, and refuses one on the same page",
+    async () => {
+      expect.hasAssertions();
+
+      const root = "019a0000-0000-7000-8000-0000000000c1";
+      const leaf = "019a0000-0000-7000-8000-0000000000c2";
+      await source.query(
+        "INSERT INTO fixture.ref_nodes VALUES ($1, 'a-root', NULL), ($2, 'b-leaf', $1)",
+        [root, leaf],
+      );
+
+      await expect(
+        merge(["fixture.ref_nodes"], { batchRows: 2 }),
+      ).rejects.toThrow(/fixture\.ref_nodes.*parent_id/su);
+
+      const results = await merge(["fixture.ref_nodes"], { batchRows: 1 });
+
+      expect(results).toStrictEqual([
+        { inserted: 2, table: "fixture.ref_nodes", updated: 0 },
+      ]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

@@ -12,7 +12,8 @@ import type {
 
 /**
  * The SQL that finds a page's rows whose primary key a different target row
- * already holds: the same id, another natural key. `rows` is the page as
+ * already holds, and that has no match by natural key: the same id, another
+ * natural key, so it would be inserted. `rows` is the page as
  * `translatedRowsSql` reads it. Undefined when the key is the primary key.
  */
 export function collisionSql(
@@ -26,18 +27,26 @@ export function collisionSql(
   const same: string[] = [];
   const shown: string[] = [];
   const matching: string[] = [];
+  const found: string[] = [];
   for (const column of primary) {
     same.push(`t.${column} = s.${column}`);
     shown.push(`s.${column}`);
   }
   for (const column of key) {
+    const nullable = columns.nullable.includes(column);
     matching.push(
-      columns.nullable.includes(column)
+      nullable
         ? `t.${column} IS NOT DISTINCT FROM s.${column}`
         : `t.${column} = s.${column}`,
     );
+    found.push(
+      nullable
+        ? `k.${column} IS NOT DISTINCT FROM s.${column}`
+        : `k.${column} = s.${column}`,
+    );
   }
-  return `SELECT concat_ws(', ', ${shown.join(", ")}) AS value FROM (${rows}) AS s JOIN ${name} AS t ON ${same.join(" AND ")} WHERE NOT (${matching.join(" AND ")}) LIMIT 5`;
+  // A source row that matches another target row by key is updated there, so its id is never inserted.
+  return `SELECT concat_ws(', ', ${shown.join(", ")}) AS value FROM (${rows}) AS s JOIN ${name} AS t ON ${same.join(" AND ")} WHERE NOT (${matching.join(" AND ")}) AND NOT EXISTS (SELECT 1 FROM ${name} AS k WHERE ${found.join(" AND ")}) LIMIT 5`;
 }
 
 /**
@@ -98,6 +107,8 @@ export function refreshSql(
   { column, map }: PostgresMergeLink,
 ): string {
   const [id = ""] = columns.primary;
+  // `xmin` is this transaction's id only while the merge opens no nested
+  // transaction: one would stamp rows with another id and break the count.
   return `WITH todo AS (SELECT t.${id} AS id, mp.target_id AS parent, (t.xmin = pg_current_xact_id()::xid) AS touched FROM jsonb_populate_recordset(NULL::${name}, $1::jsonb) AS s JOIN ${map} AS ms ON ms.source_id = s.${id} JOIN ${name} AS t ON t.${id} = ms.target_id LEFT JOIN ${map} AS mp ON mp.source_id = s.${column} WHERE t.${column} IS DISTINCT FROM mp.target_id), changed AS (UPDATE ${name} AS target SET ${column} = todo.parent FROM todo WHERE target.${id} = todo.id RETURNING todo.touched) SELECT touched FROM changed`;
 }
 

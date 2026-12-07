@@ -18,9 +18,11 @@ function tableOf(table: string): PostgresMergeTable {
 const PARENT_KEY = {
   child: "s.child",
   child_column: "parent_id",
+  name: "child_parent_id_fkey",
   nullable: false,
   parent: "s.parent",
   parent_column: "id",
+  width: 1,
 };
 
 describe("postgresql merge utilities", () => {

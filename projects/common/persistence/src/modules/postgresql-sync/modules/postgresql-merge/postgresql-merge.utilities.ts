@@ -9,6 +9,7 @@ import {
   upsertBatchSql,
 } from "./postgresql-merge-sql.utilities";
 import {
+  compositeKeyMessage,
   keyCollisionMessage,
   POSTGRES_MERGE_FETCH_SCHEMA,
   POSTGRES_MERGE_FOREIGN_KEYS_SCHEMA,
@@ -55,8 +56,8 @@ export async function foreignKeysOf(
   );
   const selected = new Set(tables.map(({ table }) => table));
   const outside = new Set<string>();
-  for (const { parent } of keys) {
-    if (!selected.has(parent)) outside.add(parent);
+  for (const { parent, width } of keys) {
+    if (width === 1 && !selected.has(parent)) outside.add(parent);
   }
   return { keys, outside: [...outside] };
 }
@@ -71,7 +72,7 @@ export async function linkTables(
   { source, target }: PostgresMergeQueries,
   { keys, parents, tables }: PostgresMergeLinkInput,
 ): Promise<PostgresMergeTable[]> {
-  const usable = usableKeys(keys, [...tables, ...parents]);
+  const usable = usableKeys({ keys, parents, tables });
   const maps = mapsOf(usable);
   const linked = withLinks(withMaps(tables, maps), usable, maps);
 
@@ -301,17 +302,37 @@ async function upsertPage(
   return { inserted, updated: written.length - inserted };
 }
 
-/** The foreign keys that can be translated: to a one-column primary key of a known table. */
-function usableKeys(
-  keys: readonly PostgresMergeForeignKey[],
-  known: readonly PostgresMergeTable[],
-): PostgresMergeForeignKey[] {
+/**
+ * The foreign keys that can be translated: one column, to a one-column primary
+ * key of a known table.
+ * @throws PostgresMergeError for a composite key to a selected parent, or one
+ * that has an id map.
+ */
+function usableKeys({
+  keys,
+  parents,
+  tables,
+}: PostgresMergeLinkInput): PostgresMergeForeignKey[] {
   const usable: PostgresMergeForeignKey[] = [];
+  const mapped = new Set<string>();
   for (const foreign of keys) {
-    const parent = known.find(({ table }) => table === foreign.parent);
-    const { primary } = parent?.columns ?? { primary: [] };
-    if (primary.length === 1 && primary[0] === foreign.parent_column) {
+    const known = [...tables, ...parents].find(
+      ({ table }) => table === foreign.parent,
+    );
+    const { primary } = known?.columns ?? { primary: [] };
+    if (
+      foreign.width === 1 &&
+      primary.length === 1 &&
+      primary[0] === foreign.parent_column
+    ) {
       usable.push(foreign);
+      mapped.add(foreign.parent);
+    }
+  }
+  for (const foreign of keys) {
+    const selected = tables.some(({ table }) => table === foreign.parent);
+    if (foreign.width > 1 && (selected || mapped.has(foreign.parent))) {
+      throw new PostgresMergeError(compositeKeyMessage(foreign));
     }
   }
   return usable;
