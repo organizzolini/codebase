@@ -64,7 +64,7 @@ export class Pronunciation extends PostgresqlUpdatableEntity {
   })
   word?: Relation<Word>;
 
-  @Column("uuid", { comment: "The word this sense belongs to" })
+  @Column("uuid", { comment: "The word this pronunciation belongs to" })
   wordId!: string;
 }
 
@@ -97,7 +97,7 @@ export class Sense extends PostgresqlUpdatableEntity {
   })
   word?: Relation<Word>;
 
-  @Column("uuid", { comment: "The word this pronunciation belongs to" })
+  @Column("uuid", { comment: "The word this sense belongs to" })
   wordId!: string;
 }
 
