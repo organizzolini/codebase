@@ -26,7 +26,7 @@ export const EVENT_SORT_ARGUMENT_DESCRIPTION =
 export const MILLISECONDS_PER_MINUTE = 60_000;
 
 /** The temporality of an event that starts where it ends. */
-export const INSTANT = "Instant";
+export const INSTANT = "Instant" as const;
 
 /** The temporality of an event that lasts. */
-export const DURATION = "Duration";
+export const DURATION = "Duration" as const;

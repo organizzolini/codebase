@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { ConfigModule } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import moment from "moment-timezone";
@@ -90,7 +91,7 @@ export async function runCalendarCommand(
 
   const context = await NestFactory.createApplicationContext(
     CalendarCommandRunModule,
-    { logger: false },
+    Object.assign(new NestApplicationContextOptions(), { logger: false }),
   );
 
   try {

@@ -7,15 +7,17 @@ import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
 import {
-  AuthorEra,
-  LibrarySortField,
   mockLibraryChildrenQuery,
   mockLibraryFacetsQuery,
   mockLibraryQuery,
   mockLibraryWorksQuery,
   mockTextReaderQuery,
-  TextCollection,
 } from "../graphql/generated/mocks";
+import {
+  AuthorEra,
+  LibrarySortField,
+  TextCollection,
+} from "../graphql/generated/operations";
 import { getRouter } from "../router";
 
 import { Route } from "./library";
@@ -26,7 +28,7 @@ import type {
   LibraryQueryVariables,
   LibraryWorksQueryVariables,
   TextReaderQuery,
-} from "../graphql/generated/mocks";
+} from "../graphql/generated/operations";
 
 type LibraryAuthorRow = LibraryPageResult["authors"][number];
 type LibraryTextRow = LibraryAuthorRow["works"][number];

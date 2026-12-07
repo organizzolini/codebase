@@ -24,10 +24,11 @@ import { VerbInflectionType } from "./verb-inflection.entities";
 function withDatabaseColumns<Entity extends Inflection>(
   inflection: Entity,
 ): Entity {
-  return Object.assign(inflection, {
+  Object.assign(inflection, {
     id: "inflection-1",
     lexeme: new Lexeme(),
   });
+  return inflection;
 }
 
 describe("toInflectionType", () => {

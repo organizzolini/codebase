@@ -1,3 +1,4 @@
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { ConfigService } from "@nestjs/config";
 import { CommandFactory, CommandRunnerService } from "nest-commander";
 import { DataSource } from "typeorm";
@@ -84,10 +85,10 @@ async function expectNoRuns(): Promise<void> {
 async function rows<Row>(query: string): Promise<Row[]> {
   const application = await CommandFactory.createWithoutRunning(
     AffirmancyCliModule,
-    {
+    Object.assign(new NestApplicationContextOptions(), {
       abortOnError: false,
       logger: false,
-    },
+    }),
   );
 
   try {
@@ -108,13 +109,13 @@ async function runGenerate(
   const failures: Error[] = [];
   const application = await CommandFactory.createWithoutRunning(
     AffirmancyCliModule,
-    {
+    Object.assign(new NestApplicationContextOptions(), {
       abortOnError: false,
       logger: false,
-      serviceErrorHandler: (error) => {
+      serviceErrorHandler: (error: Error) => {
         failures.push(error);
       },
-    },
+    }),
   );
 
   try {
@@ -141,10 +142,13 @@ async function runGenerate(
 /** Seeds the grammar and one subject, through an application of its own. */
 async function seedFixtures(): Promise<void> {
   const application: INestApplicationContext =
-    await CommandFactory.createWithoutRunning(AffirmancyCliModule, {
-      abortOnError: false,
-      logger: false,
-    });
+    await CommandFactory.createWithoutRunning(
+      AffirmancyCliModule,
+      Object.assign(new NestApplicationContextOptions(), {
+        abortOnError: false,
+        logger: false,
+      }),
+    );
 
   try {
     const dataSource = application.get(DataSource);

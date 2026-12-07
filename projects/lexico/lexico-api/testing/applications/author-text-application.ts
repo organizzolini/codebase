@@ -1,3 +1,4 @@
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import { z } from "zod";
 
@@ -45,7 +46,7 @@ export async function startAuthorTextApplication(): Promise<AuthorTextApplicatio
     const { LexicoApiModule } = await import("../../src/lexico-api.module");
     const application = await NestFactory.create<INestApplication<Server>>(
       LexicoApiModule,
-      { logger: false },
+      Object.assign(new NestApplicationContextOptions(), { logger: false }),
     );
     await application.listen(0, "127.0.0.1");
     const endpoint = `${await application.getUrl()}/graphql`;

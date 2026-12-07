@@ -10,8 +10,8 @@ import { renderRoute } from "@codebase/testing/react";
 import {
   mockSearchEnglishQuery,
   mockSearchLatinQuery,
-  SearchMatchSource,
 } from "../graphql/generated/mocks";
+import { SearchMatchSource } from "../graphql/generated/operations";
 import { getRouter } from "../router";
 
 import { Route } from "./search";

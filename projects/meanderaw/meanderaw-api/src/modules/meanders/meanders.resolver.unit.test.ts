@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { MeanderEntity } from "./meanders.entities";
 import { MeandersResolver } from "./meanders.resolver";
 import { MeandersService } from "./meanders.service";
 
@@ -48,7 +49,7 @@ describe(MeandersResolver, () => {
     const { instance, mock } = await buildTestingModule(MeandersResolver, {
       mocks: [MeandersService],
     });
-    const meander = {
+    const meander = Object.assign(new MeanderEntity(), {
       code: "01",
       columns: 2,
       id: "i",
@@ -57,7 +58,7 @@ describe(MeandersResolver, () => {
       repeats: 1,
       rows: 1,
       symmetricalCodes: [],
-    };
+    });
     mock(MeandersService).draw.mockReturnValue("<svg/>");
 
     expect(instance.svg(meander, 6)).toBe("<svg/>");

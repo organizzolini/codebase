@@ -7,6 +7,7 @@ import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.
 import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { EventPageInfoEntity } from "../paging/event-page-info.entities";
 import { EventPageEntity } from "../paging/event-page.entities";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
@@ -155,12 +156,16 @@ export class EventsResolver {
           });
     const paged = this.pagingService.apply(events, groups, page);
 
-    return {
+    return Object.assign(new EventPageEntity(), {
       events: this.selectingService.apply(paged.events, selection),
       groups: paged.groups,
-      page: { count: paged.count, number: paged.number, size: paged.size },
+      page: Object.assign(new EventPageInfoEntity(), {
+        count: paged.count,
+        number: paged.number,
+        size: paged.size,
+      }),
       total: paged.total,
-    };
+    });
   }
 
   /**

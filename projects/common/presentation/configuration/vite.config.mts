@@ -9,9 +9,6 @@ import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig(() => ({
   build: {
-    commonjsOptions: {
-      transformMixedEsModules: true,
-    },
     emptyOutDir: true,
     lib: {
       entry: "src/index.ts",

@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 
 import { MainModule } from "../../codometer-nx.module";
@@ -28,10 +29,13 @@ async function resolvePluginContext(): Promise<INestApplicationContext> {
   const globalScope: PluginContextGlobal = globalThis;
 
   globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] ??=
-    NestFactory.createApplicationContext(MainModule, {
-      abortOnError: false,
-      logger: false,
-    });
+    NestFactory.createApplicationContext(
+      MainModule,
+      Object.assign(new NestApplicationContextOptions(), {
+        abortOnError: false,
+        logger: false,
+      }),
+    );
 
   return await globalScope[PLUGIN_CONTEXT_GLOBAL_KEY];
 }

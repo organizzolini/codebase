@@ -23,17 +23,21 @@ export function installViewport(): void {
   viewportWidth = DESKTOP_WIDTH;
   prefersReducedMotion = false;
   listeners.clear();
+  const legacyListeners = {
+    addListener: () => {},
+    removeListener: () => {},
+  };
 
   Object.defineProperty(globalThis, "matchMedia", {
     configurable: true,
     value: (query: string): MediaQueryList => ({
+      ...legacyListeners,
       addEventListener: (
         _type: string,
         listener: EventListenerOrEventListenerObject,
       ) => {
         listeners.add({ listener, query });
       },
-      addListener: () => {},
       dispatchEvent: () => false,
       matches: matchesQuery(query),
       media: query,
@@ -48,7 +52,6 @@ export function installViewport(): void {
           }
         }
       },
-      removeListener: () => {},
     }),
   });
 }

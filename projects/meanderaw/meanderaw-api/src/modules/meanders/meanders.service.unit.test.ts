@@ -11,9 +11,12 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MAXIMUM_SORTS, meandersArgumentsSchema } from "./meanders.constants";
+import { MeanderEntity } from "./meanders.entities";
 import { MeandersService } from "./meanders.service";
 import { MeanderAggregateService } from "./modules/aggregates/meander-aggregate.service";
+import { MeanderCharacteristicValueEntity } from "./modules/characteristics/meander-characteristic-value.entities";
 import { MeanderFilterService } from "./modules/filters/meander-filter.service";
+import { MeanderSortInput } from "./modules/sorting/meander-sort.entities";
 import { SortDirection } from "./modules/sorting/sort-direction.entities";
 
 /** Builds the service over repositories that are never reached. */
@@ -88,16 +91,18 @@ describe(MeandersService, () => {
     mock(DrawingService).render.mockReturnValue("<svg/>");
 
     expect(
-      instance.draw({
-        code: "01",
-        columns: 2,
-        id: "i",
-        isHardcoded: true,
-        lattice: "0",
-        repeats: 1,
-        rows: 1,
-        symmetricalCodes: [],
-      }),
+      instance.draw(
+        Object.assign(new MeanderEntity(), {
+          code: "01",
+          columns: 2,
+          id: "i",
+          isHardcoded: true,
+          lattice: "0",
+          repeats: 1,
+          rows: 1,
+          symmetricalCodes: [],
+        }),
+      ),
     ).toBe("<svg/>");
     expect(mock(CodeService).parse).toHaveBeenCalledWith("01", 1, 2);
     expect(mock(DrawingService).render).toHaveBeenCalledWith(parsed);
@@ -140,10 +145,27 @@ describe(MeandersService, () => {
 
     expect(values).toStrictEqual([
       [
-        { isPattern: true, key: "isChain", name: "Chain", value: 1 },
-        { isPattern: false, key: "junctionCount", name: "Junctions", value: 2 },
+        Object.assign(new MeanderCharacteristicValueEntity(), {
+          isPattern: true,
+          key: "isChain",
+          name: "Chain",
+          value: 1,
+        }),
+        Object.assign(new MeanderCharacteristicValueEntity(), {
+          isPattern: false,
+          key: "junctionCount",
+          name: "Junctions",
+          value: 2,
+        }),
       ],
-      [{ isPattern: false, key: "junctionCount", name: "Junctions", value: 3 }],
+      [
+        Object.assign(new MeanderCharacteristicValueEntity(), {
+          isPattern: false,
+          key: "junctionCount",
+          name: "Junctions",
+          value: 3,
+        }),
+      ],
       [],
     ]);
     expect(catalogFind).toHaveBeenCalledTimes(1);
@@ -170,7 +192,7 @@ describe(MeandersService, () => {
     const parsed = { columns: 2, digits: "01", repeats: 1, rows: 1 };
     mock(CodeService).parse.mockReturnValue(parsed);
     mock(DrawingService).render.mockReturnValue("<svg/>");
-    const meander = {
+    const meander = Object.assign(new MeanderEntity(), {
       code: "01",
       columns: 2,
       id: "i",
@@ -179,7 +201,7 @@ describe(MeandersService, () => {
       repeats: 1,
       rows: 1,
       symmetricalCodes: [],
-    };
+    });
 
     instance.draw(meander, 6);
 
@@ -274,10 +296,12 @@ describe(MeandersService, () => {
 
     await expect(
       service.find({
-        sort: Array.from({ length: 9 }, () => ({
-          direction: SortDirection.ASC,
-          field: "rows",
-        })),
+        sort: Array.from({ length: 9 }, () =>
+          Object.assign(new MeanderSortInput(), {
+            direction: SortDirection.ASC,
+            field: "rows",
+          }),
+        ),
       }),
     ).rejects.toThrow(/too big|<=8|8 element/i);
   });
@@ -291,8 +315,14 @@ describe(MeandersService, () => {
       service.find({
         after: "c",
         sort: [
-          { direction: SortDirection.ASC, field: "rows" },
-          { direction: SortDirection.DESC, field: "columns" },
+          Object.assign(new MeanderSortInput(), {
+            direction: SortDirection.ASC,
+            field: "rows",
+          }),
+          Object.assign(new MeanderSortInput(), {
+            direction: SortDirection.DESC,
+            field: "columns",
+          }),
         ],
       }),
     ).rejects.toThrow(/offset/i);
@@ -347,8 +377,14 @@ describe(MeandersService, () => {
 
     await instance.find({
       sort: [
-        { direction: SortDirection.DESC, field: "rows" },
-        { direction: SortDirection.ASC, field: "junctionCount" },
+        Object.assign(new MeanderSortInput(), {
+          direction: SortDirection.DESC,
+          field: "rows",
+        }),
+        Object.assign(new MeanderSortInput(), {
+          direction: SortDirection.ASC,
+          field: "junctionCount",
+        }),
       ],
     });
 
@@ -419,7 +455,12 @@ describe(MeandersService, () => {
 
     await instance.find({
       after,
-      sort: [{ direction: SortDirection.ASC, field }],
+      sort: [
+        Object.assign(new MeanderSortInput(), {
+          direction: SortDirection.ASC,
+          field,
+        }),
+      ],
     });
 
     expect(andWhere).toHaveBeenCalledExactlyOnceWith(condition, {

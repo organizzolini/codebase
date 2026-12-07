@@ -6,7 +6,9 @@ import {
   CharacteristicValueCount,
 } from "@codebase/meanderaw-db";
 
-import type { CharacteristicEntity } from "./characteristics.entities";
+import { CharacteristicValueCountEntity } from "./characteristic-value-count.entities";
+import { CharacteristicEntity } from "./characteristics.entities";
+
 import type { Repository } from "typeorm";
 
 /** Reads the characteristic catalog and its per-value counts. */
@@ -38,22 +40,29 @@ export class CharacteristicsService {
       order: { value: "ASC" },
     });
 
-    return characteristics.map((characteristic) => ({
-      category: characteristic.category,
-      description: characteristic.description,
-      documentationUrl: characteristic.documentationUrl,
-      formula: characteristic.formula,
-      id: characteristic.id,
-      isPattern: characteristic.isPattern,
-      key: characteristic.key,
-      meanderCount: characteristic.meanderCount,
-      name: characteristic.name,
-      valueCounts: counts
-        .filter(
-          ({ characteristicId }) => characteristicId === characteristic.id,
-        )
-        .map(({ meanderCount, value }) => ({ meanderCount, value })),
-      valueType: characteristic.valueType,
-    }));
+    return characteristics.map((characteristic) =>
+      Object.assign(new CharacteristicEntity(), {
+        category: characteristic.category,
+        description: characteristic.description,
+        documentationUrl: characteristic.documentationUrl,
+        formula: characteristic.formula,
+        id: characteristic.id,
+        isPattern: characteristic.isPattern,
+        key: characteristic.key,
+        meanderCount: characteristic.meanderCount,
+        name: characteristic.name,
+        valueCounts: counts
+          .filter(
+            ({ characteristicId }) => characteristicId === characteristic.id,
+          )
+          .map(({ meanderCount, value }) =>
+            Object.assign(new CharacteristicValueCountEntity(), {
+              meanderCount,
+              value,
+            }),
+          ),
+        valueType: characteristic.valueType,
+      }),
+    );
   }
 }

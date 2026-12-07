@@ -1,3 +1,4 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
 import { createMajorAspectsService } from "./major-aspects.utilities";
@@ -7,7 +8,7 @@ import type { EphemerisService } from "../../src/modules/ephemeris/ephemeris.ser
 describe("major aspects utilities", () => {
   describe(createMajorAspectsService, () => {
     it("wires a service over the given ephemeris", () => {
-      const service = createMajorAspectsService({} as EphemerisService);
+      const service = createMajorAspectsService(createMock<EphemerisService>());
 
       expect(service.constructor.name).toBe("MajorAspectsService");
     });

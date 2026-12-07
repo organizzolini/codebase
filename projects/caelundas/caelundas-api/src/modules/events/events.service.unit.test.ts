@@ -23,6 +23,7 @@ import { SortingService } from "../sorting/sorting.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
+import { CalendarEventTagEntity, EventsDatasetEntity } from "./events.entities";
 import { EventsService } from "./events.service";
 
 import type { CalendarEventRowFields } from "../../../testing/calendar-event-rows";
@@ -127,12 +128,14 @@ describe(EventsService, () => {
         [{ count: "2", end, start }, { timezone: "America/New_York" }],
       );
 
-      await expect(service.describeDataset()).resolves.toStrictEqual({
-        count: 2,
-        end,
-        start,
-        timezone: "America/New_York",
-      });
+      await expect(service.describeDataset()).resolves.toStrictEqual(
+        Object.assign(new EventsDatasetEntity(), {
+          count: 2,
+          end,
+          start,
+          timezone: "America/New_York",
+        }),
+      );
     });
 
     it("describes an empty dataset as null", async () => {
@@ -180,13 +183,13 @@ describe(EventsService, () => {
         timezone: "America/New_York",
       });
       expect(event?.tags).toStrictEqual([
-        {
+        Object.assign(new CalendarEventTagEntity(), {
           depth: 1,
           id: MARS,
           name: "Mars",
           path: "Planet / Mars",
           slug: "mars",
-        },
+        }),
       ]);
     });
 

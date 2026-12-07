@@ -1,5 +1,6 @@
 import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { Module } from "@nestjs/common";
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { ConfigModule } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { GraphQLModule } from "@nestjs/graphql";
@@ -88,7 +89,7 @@ export async function startReadingApplication(): Promise<ReadingApplication> {
     await seedWordCandidates(database.dataSource);
     const server = await NestFactory.create<INestApplication<Server>>(
       readingApplicationModule(),
-      { logger: false },
+      Object.assign(new NestApplicationContextOptions(), { logger: false }),
     );
     await server.listen(0, "127.0.0.1");
     const endpoint = `${await server.getUrl()}/graphql`;

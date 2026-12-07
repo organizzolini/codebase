@@ -1,5 +1,6 @@
 import "reflect-metadata";
 
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import { createLightship } from "lightship";
 
@@ -20,10 +21,10 @@ async function bootstrap(): Promise<void> {
     port: environment.{{nameConstantCase}}_LIGHTSHIP_PORT,
   });
 
-  const application: INestApplication = await NestFactory.create({{namePascalCase}}Module, {
+  const application: INestApplication = await NestFactory.create({{namePascalCase}}Module, Object.assign(new NestApplicationContextOptions(), {
     bufferLogs: true,
     logger,
-  });
+  }));
 
   application.enableCors(
     application.get(CorsService).getOptions(environment.{{nameConstantCase}}_CORS_ORIGINS),

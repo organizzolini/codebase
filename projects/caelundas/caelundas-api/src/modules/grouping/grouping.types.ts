@@ -1,5 +1,6 @@
 import type { EventRecord } from "../events/events.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
+import type { EventGroupNodeEntity } from "./event-group-node.entities";
 
 // 🏷️ Types
 
@@ -33,7 +34,7 @@ export interface GroupLevelContext extends GroupLabels {
 }
 
 /** A group of the tree a grouping makes, with the events it holds. */
-export interface GroupNode {
+export interface GroupNode extends EventGroupNodeEntity {
   children: GroupNode[];
   /** How many distinct events the group holds. */
   count: number;

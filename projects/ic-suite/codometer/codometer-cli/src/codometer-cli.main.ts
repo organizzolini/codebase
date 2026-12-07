@@ -3,6 +3,7 @@
 // package `bin` under bare `node`. Decorator metadata is already in the output
 // (`emitDecoratorMetadata`), and npm and pnpm set the executable bit at install.
 import "reflect-metadata";
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { CommandFactory } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
@@ -25,14 +26,17 @@ async function main(): Promise<void> {
     ...withDefaultCommand(process.argv.slice(2)),
   ];
 
-  await CommandFactory.run(CodometerCliModule, {
-    bufferLogs: true,
-    logger,
-    serviceErrorHandler: (error: Error) => {
-      logger.error(error.message, error.stack);
-      process.exitCode = 1;
-    },
-  });
+  await CommandFactory.run(
+    CodometerCliModule,
+    Object.assign(new NestApplicationContextOptions(), {
+      bufferLogs: true,
+      logger,
+      serviceErrorHandler: (error: Error) => {
+        logger.error(error.message, error.stack);
+        process.exitCode = 1;
+      },
+    }),
+  );
 }
 
 void main();

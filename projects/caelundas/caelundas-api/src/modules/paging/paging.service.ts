@@ -92,6 +92,10 @@ export class PagingService {
       );
     }
 
-    return result.data;
+    return {
+      ...(result.data.flat === undefined ? {} : { flat: result.data.flat }),
+      number: result.data.number,
+      size: result.data.size,
+    };
   }
 }

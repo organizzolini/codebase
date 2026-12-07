@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
+import { EventGroupNodeEntity } from "../../event-group-node.entities";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
@@ -157,8 +158,8 @@ export class GroupingTreeService {
         ? parent.label
         : this.nameLevel(context);
 
-    return {
-      children: [],
+    return Object.assign(new EventGroupNodeEntity(), {
+      children: [] as GroupNode[],
       count: events.length,
       events,
       id: `${parent.id}/${String(context.index)}:${key ?? ""}`,
@@ -169,7 +170,7 @@ export class GroupingTreeService {
           ? NO_GROUP_RANK
           : (groupKey.rank ?? groupKey.path ?? groupKey.key),
       tagPath: groupKey?.path ?? null,
-    };
+    });
   }
 
   // 🌎 Public Methods
@@ -187,7 +188,7 @@ export class GroupingTreeService {
     const roots: GroupNode[] = [];
     // A level at a time rather than by recursion, so the stack stays flat.
     let parents: GroupNode[] = [
-      {
+      Object.assign(new EventGroupNodeEntity(), {
         children: roots,
         count: events.length,
         events: [...events],
@@ -195,7 +196,7 @@ export class GroupingTreeService {
         key: null,
         label: "",
         rank: "",
-      },
+      }),
     ];
 
     for (const [index, level] of levels.entries()) {

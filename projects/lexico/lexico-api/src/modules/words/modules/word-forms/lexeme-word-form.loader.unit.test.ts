@@ -1,18 +1,22 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { Form, Lexeme, WordForm } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { WordsService } from "../../words.service";
 
 import { LexemeWordFormLoader } from "./lexeme-word-form.loader";
 
-import type { WordForm } from "@codebase/lexico-db";
-
 /**
  * Builds a word-form link whose form belongs to the given lexeme.
  */
 function link(id: string, lexemeId: string): WordForm {
-  return { form: { lexeme: { id: lexemeId } }, id } as WordForm;
+  return Object.assign(new WordForm(), {
+    form: Object.assign(new Form(), {
+      lexeme: Object.assign(new Lexeme(), { id: lexemeId }),
+    }),
+    id,
+  });
 }
 
 describe(LexemeWordFormLoader, () => {

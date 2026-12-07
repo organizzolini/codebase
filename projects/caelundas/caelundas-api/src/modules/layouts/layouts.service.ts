@@ -2,9 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { Layout } from "./layout.entities";
 import { COLUMN_MINUTES, DEFAULT_TIMELINE_SCALE } from "./layouts.constants";
+import { LayoutGridEntity } from "./layouts.entities";
 import { TimelineScale } from "./timeline-scale.entities";
-
-import type { LayoutGridEntity } from "./layouts.entities";
 
 /**
  * Works out what a layout draws: the width of a timeline column.
@@ -30,11 +29,11 @@ export class LayoutsService {
     layout: Layout,
     scale: null | TimelineScale | undefined,
   ): LayoutGridEntity {
-    return {
+    return Object.assign(new LayoutGridEntity(), {
       columnMinutes:
         layout === Layout.TIMELINE
           ? COLUMN_MINUTES[scale ?? DEFAULT_TIMELINE_SCALE]
           : null,
-    };
+    });
   }
 }

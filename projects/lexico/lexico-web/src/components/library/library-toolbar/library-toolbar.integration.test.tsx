@@ -7,12 +7,14 @@ import { renderRoute } from "@codebase/testing/react";
 
 import { stubAnimations } from "../../../../testing/animations";
 import {
-  AuthorEra,
-  LibrarySortDirection,
-  LibrarySortField,
   mockLibraryFacetsQuery,
   mockLibraryQuery,
 } from "../../../graphql/generated/mocks";
+import {
+  AuthorEra,
+  LibrarySortDirection,
+  LibrarySortField,
+} from "../../../graphql/generated/operations";
 import { getRouter } from "../../../router";
 import { LIBRARY_SORT_OPTIONS } from "../library-sort/library-sort.constants";
 

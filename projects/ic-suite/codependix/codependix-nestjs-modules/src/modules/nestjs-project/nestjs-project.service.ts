@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { Injectable } from "@nestjs/common";
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { ModulesContainer, NestFactory } from "@nestjs/core";
 
 import { LoggerService } from "@codebase/observability";
@@ -235,11 +236,14 @@ export class NestjsProjectService {
         : await this.loadRootModule(rootModuleFile, rootModuleExport);
     const declaringFiles = await this.discoverModuleDeclaringFiles(project);
 
-    const application = await NestFactory.createApplicationContext(rootModule, {
-      abortOnError: false,
-      logger: false,
-      preview: true,
-    });
+    const application = await NestFactory.createApplicationContext(
+      rootModule,
+      Object.assign(new NestApplicationContextOptions(), {
+        abortOnError: false,
+        logger: false,
+        preview: true,
+      }),
+    );
 
     let tree: NestjsExploredModule[];
 

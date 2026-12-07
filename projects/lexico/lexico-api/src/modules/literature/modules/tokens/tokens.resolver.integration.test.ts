@@ -18,10 +18,10 @@ import {
 import { createLiteratureServices } from "../../../../../testing/literature-services";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 
+import { TokensArguments } from "./tokens-arguments.entities";
 import { TokensResolver } from "./tokens.resolver";
 
 import type { TokenType } from "./token.entities";
-import type { TokensArguments } from "./tokens-arguments.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -64,10 +64,12 @@ describe("tokens resolver integration suite", () => {
     arguments_: Partial<TokensArguments>,
   ): Promise<TokensPage> {
     return summarize(
-      await resolver.tokens({
-        lineId: passageLineAt(passage, 0).id,
-        ...arguments_,
-      }),
+      await resolver.tokens(
+        Object.assign(new TokensArguments(), {
+          lineId: passageLineAt(passage, 0).id,
+          ...arguments_,
+        }),
+      ),
     );
   }
 
@@ -94,9 +96,11 @@ describe("tokens resolver integration suite", () => {
   it("lists a line's tokens in index order and counts them", async () => {
     expect.hasAssertions();
 
-    const connection = await resolver.tokens({
-      lineId: passageLineAt(passage, 0).id,
-    });
+    const connection = await resolver.tokens(
+      Object.assign(new TokensArguments(), {
+        lineId: passageLineAt(passage, 0).id,
+      }),
+    );
 
     expect(
       connection.edges.map((edge) => ({

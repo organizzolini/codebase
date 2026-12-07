@@ -3,6 +3,8 @@ import { Injectable } from "@nestjs/common";
 import { TAG_FIELD_PREFIX } from "../../../filtering/modules/predicates/event-filter-fields.constants";
 import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
 import { MAXIMUM_METRIC_GROUPS } from "../../metrics.constants";
+import { MetricGroupEntity } from "../results/metric-group.entities";
+import { MetricValueEntity } from "../results/metric-value.entities";
 
 import { DURATION_RANKS, RANK_SEPARATOR } from "./metrics-tree.constants";
 
@@ -12,8 +14,6 @@ import type {
   MetricsRow,
   MetricsTreeSource,
 } from "../../metrics.types";
-import type { MetricGroupEntity } from "../results/metric-group.entities";
-import type { MetricValueEntity } from "../results/metric-value.entities";
 
 /**
  * Builds the tree of metric values over the groups of a grouping, with the whole set at its root.
@@ -189,7 +189,7 @@ export class MetricsTreeService {
 
     return {
       current: undefined,
-      entity: {
+      entity: Object.assign(new MetricGroupEntity(), {
         children: [],
         id: row.id,
         isPreview,
@@ -199,7 +199,7 @@ export class MetricsTreeService {
         path: row.path,
         rank: this.rankOf(row, source, level),
         values: [],
-      },
+      }),
       parentId: row.parentId,
       previous: undefined,
     };
@@ -252,11 +252,13 @@ export class MetricsTreeService {
       const empty = this.emptyValue(metric);
       const before = previous === undefined ? empty : (previous[index] ?? null);
 
-      values.push({
-        metric: metric.slug,
-        previous: compare ? before : null,
-        value: current === undefined ? empty : (current[index] ?? null),
-      });
+      values.push(
+        Object.assign(new MetricValueEntity(), {
+          metric: metric.slug,
+          previous: compare ? before : null,
+          value: current === undefined ? empty : (current[index] ?? null),
+        }),
+      );
     }
 
     return values;

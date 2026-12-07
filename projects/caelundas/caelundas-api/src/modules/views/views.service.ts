@@ -2,11 +2,11 @@ import { Injectable } from "@nestjs/common";
 
 import { TAG_FIELD_PREFIX } from "../filtering/modules/predicates/event-filter-fields.constants";
 import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
+import { EventFilterRuleEntity } from "../filtering/modules/rules/event-filter-rule.entities";
+import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 
 import { VIEWS } from "./views.constants";
 
-import type { EventFilterRuleEntity } from "../filtering/modules/rules/event-filter-rule.entities";
-import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type {
   ResolveContext,
@@ -65,7 +65,11 @@ export class ViewsService {
       return null;
     }
 
-    return { combinator: group.combinator, groups, rules };
+    return Object.assign(new EventFilterGroupEntity(), {
+      combinator: group.combinator,
+      groups,
+      rules,
+    });
   }
 
   /**
@@ -102,12 +106,12 @@ export class ViewsService {
       return null;
     }
 
-    return {
+    return Object.assign(new EventFilterRuleEntity(), {
       negated: false,
       operator: rule.operator,
       path: [`${TAG_FIELD_PREFIX}${facet.id}`],
       values: tagIds,
-    };
+    });
   }
 
   // 🌎 Public Methods

@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import { createLightship } from "lightship";
 
@@ -24,10 +25,10 @@ async function bootstrap(): Promise<void> {
 
   const application: INestApplication = await NestFactory.create(
     CaelundasApiModule,
-    {
+    Object.assign(new NestApplicationContextOptions(), {
       bufferLogs: true,
       logger,
-    },
+    }),
   );
 
   application.enableCors(

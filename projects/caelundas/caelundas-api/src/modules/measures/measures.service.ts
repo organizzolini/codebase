@@ -5,6 +5,9 @@ import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 import { METRIC_ALIASES } from "./measures.constants";
 import { CatalogBuilderService } from "./modules/catalog/catalog-builder.service";
+import { MeasureEntity } from "./modules/catalog/measure.entities";
+import { MetricCatalogEntity } from "./modules/catalog/metric-catalog.entities";
+import { MetricEntity } from "./modules/catalog/metric.entities";
 import { METRIC_ORDER } from "./modules/registry/measure-registry.constants";
 
 import type {
@@ -13,9 +16,6 @@ import type {
   ExpressionNode,
   MetricCatalog,
 } from "./measures.types";
-import type { MeasureEntity } from "./modules/catalog/measure.entities";
-import type { MetricCatalogEntity } from "./modules/catalog/metric-catalog.entities";
-import type { MetricEntity } from "./modules/catalog/metric.entities";
 import type { Repository, TreeRepository } from "typeorm";
 
 /**
@@ -67,13 +67,13 @@ export class MeasuresService {
    * A measure as the GraphQL query answers it.
    */
   private toMeasureEntity(measure: CatalogMeasure): MeasureEntity {
-    return {
+    return Object.assign(new MeasureEntity(), {
       icon: measure.icon,
       name: measure.name,
       note: measure.note,
       slug: measure.slug,
       unit: measure.unit,
-    };
+    });
   }
 
   // 🌎 Public Methods
@@ -127,25 +127,27 @@ export class MeasuresService {
     const metrics: MetricEntity[] = [];
 
     for (const metric of this.orderMetrics(catalog)) {
-      metrics.push({
-        additive: metric.additive,
-        icon: metric.icon,
-        measures: this.collectMeasures([metric], catalog).map(
-          ({ slug }) => slug,
-        ),
-        name: metric.name,
-        note: metric.note,
-        slug: metric.slug,
-        unit: metric.unit,
-      });
+      metrics.push(
+        Object.assign(new MetricEntity(), {
+          additive: metric.additive,
+          icon: metric.icon,
+          measures: this.collectMeasures([metric], catalog).map(
+            ({ slug }) => slug,
+          ),
+          name: metric.name,
+          note: metric.note,
+          slug: metric.slug,
+          unit: metric.unit,
+        }),
+      );
     }
 
-    return {
+    return Object.assign(new MetricCatalogEntity(), {
       measures: [...catalog.measures.values()].map((measure) =>
         this.toMeasureEntity(measure),
       ),
       metrics,
-    };
+    });
   }
 
   /**

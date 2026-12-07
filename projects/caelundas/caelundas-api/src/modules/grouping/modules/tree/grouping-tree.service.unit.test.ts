@@ -3,15 +3,20 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../../../testing/event-record";
+import { EventGroupKeyEntity } from "../../event-group-key.entities";
 import { GroupingLabelsService } from "../../modules/labels/grouping-labels.service";
 
 import type { EventRecord } from "../../../events/events.types";
-import type { EventGroupKeyEntity } from "../../event-group-key.entities";
 import type { EventGroupLevel, GroupNode } from "../../grouping.types";
 
 /** A derived group key. */
 function derivedKey(key: string): EventGroupKeyEntity {
-  return { key, label: null, path: null, rank: null };
+  return Object.assign(new EventGroupKeyEntity(), {
+    key,
+    label: null,
+    path: null,
+    rank: null,
+  });
 }
 
 /** An event with a list of group keys for each level. */
@@ -45,7 +50,12 @@ function tagKey(
   path: string,
   rank: null | string = path,
 ): EventGroupKeyEntity {
-  return { key: id, label: path.split(" / ").at(-1) ?? path, path, rank };
+  return Object.assign(new EventGroupKeyEntity(), {
+    key: id,
+    label: path.split(" / ").at(-1) ?? path,
+    path,
+    rank,
+  });
 }
 
 const NAMES = new Map([
@@ -289,12 +299,15 @@ describe(GroupingTreeService, () => {
     it("names a tag group by its key when its key has no label", () => {
       expect.hasAssertions();
 
-      const unlabelled: EventGroupKeyEntity = {
-        key: "mars",
-        label: null,
-        path: "Planet / Mars",
-        rank: "0",
-      };
+      const unlabelled: EventGroupKeyEntity = Object.assign(
+        new EventGroupKeyEntity(),
+        {
+          key: "mars",
+          label: null,
+          path: "Planet / Mars",
+          rank: "0",
+        },
+      );
       const [group] = service.buildGroupTree(
         [event("a", [[unlabelled]])],
         [level("tag:planet")],

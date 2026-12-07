@@ -12,6 +12,7 @@ import { SkyfieldLinesService } from "./modules/drawing/skyfield-lines.service";
 import { SkyfieldStarsService } from "./modules/drawing/skyfield-stars.service";
 import { SkyfieldSvgService } from "./modules/drawing/skyfield-svg.service";
 import { SkyfieldViewService } from "./modules/drawing/skyfield-view.service";
+import { SkyfieldInput } from "./modules/options/skyfield-input.entities";
 import { SkyfieldInputService } from "./modules/options/skyfield-input.service";
 import { SkyfieldOptionsService } from "./modules/options/skyfield-options.service";
 import { SkyfieldResolver } from "./skyfield.resolver";
@@ -61,8 +62,10 @@ describe(SkyfieldResolver, () => {
   it("answers the query with the service's sky", () => {
     expect.hasAssertions();
 
-    expect(resolver.skyfield({ height: 600, width: 800 }).svg).toContain(
-      "<svg",
-    );
+    expect(
+      resolver.skyfield(
+        Object.assign(new SkyfieldInput(), { height: 600, width: 800 }),
+      ).svg,
+    ).toContain("<svg");
   });
 });

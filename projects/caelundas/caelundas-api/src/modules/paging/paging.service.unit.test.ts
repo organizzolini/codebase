@@ -3,7 +3,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
+import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 
+import { EventPageInputEntity } from "./event-page-input.entities";
 import { PagingService } from "./paging.service";
 
 import type { EventRecord } from "../events/events.types";
@@ -14,7 +16,7 @@ function toEvent(id: string): EventRecord {
 }
 
 function toGroup(id: string, events: EventRecord[]): GroupNode {
-  return {
+  return Object.assign(new EventGroupNodeEntity(), {
     children: [],
     count: events.length,
     events,
@@ -22,7 +24,7 @@ function toGroup(id: string, events: EventRecord[]): GroupNode {
     key: id,
     label: id,
     rank: id,
-  };
+  });
 }
 
 const a = toEvent("a");
@@ -55,7 +57,11 @@ describe(PagingService, () => {
     });
 
     it("keeps a page in range", () => {
-      expect(service.sanitize({ number: 3, size: 1000 })).toStrictEqual({
+      expect(
+        service.sanitize(
+          Object.assign(new EventPageInputEntity(), { number: 3, size: 1000 }),
+        ),
+      ).toStrictEqual({
         number: 3,
         size: 1000,
       });
@@ -63,15 +69,21 @@ describe(PagingService, () => {
 
     it("keeps a flat page", () => {
       expect(
-        service.sanitize({ flat: true, number: 1, size: 5 }),
+        service.sanitize(
+          Object.assign(new EventPageInputEntity(), {
+            flat: true,
+            number: 1,
+            size: 5,
+          }),
+        ),
       ).toStrictEqual({ flat: true, number: 1, size: 5 });
     });
 
     it.each([
-      { number: 0, size: 10 },
-      { number: 1, size: 0 },
-      { number: 1, size: 1001 },
-      { number: 1.5, size: 10 },
+      Object.assign(new EventPageInputEntity(), { number: 0, size: 10 }),
+      Object.assign(new EventPageInputEntity(), { number: 1, size: 0 }),
+      Object.assign(new EventPageInputEntity(), { number: 1, size: 1001 }),
+      Object.assign(new EventPageInputEntity(), { number: 1.5, size: 10 }),
     ])("rejects %j", (page) => {
       expect(() => service.sanitize(page)).toThrow("A page starts at 1");
     });

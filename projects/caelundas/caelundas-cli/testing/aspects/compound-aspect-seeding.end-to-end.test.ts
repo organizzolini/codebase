@@ -1,3 +1,4 @@
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -58,7 +59,10 @@ describe(
     beforeAll(async () => {
       context = await NestFactory.createApplicationContext(
         PipelineWindowModule,
-        { abortOnError: false, logger: false },
+        Object.assign(new NestApplicationContextOptions(), {
+          abortOnError: false,
+          logger: false,
+        }),
       );
     });
 

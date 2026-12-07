@@ -197,7 +197,7 @@ describe(WordCandidatesService, () => {
   });
 
   describe("the other form kinds", () => {
-    it.each([
+    it.each<readonly [string, Form, string]>([
       [
         "an adjectival form",
         Object.assign(new AdjectivalForm(), {

@@ -39,7 +39,7 @@ const readPermittedNames = (args: {
 /** Any function: Zod cannot describe callbacks, and parsing wraps them. */
 const callbackSchema = <TCallback>(): z.ZodType<TCallback> =>
   z.custom<TCallback>((value) => typeof value === "function", {
-    message: "Expected a function",
+    error: "Expected a function",
   });
 
 /** The two declarable limits. Strict: unknown limits are refused. */

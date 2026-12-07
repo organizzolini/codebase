@@ -1,16 +1,20 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
-import { GraphqlServerService } from "@codebase/interface";
+import { GraphqlServerService, PageInfo } from "@codebase/interface";
 import { Line, Token } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createLiteratureMapper } from "../../../../../testing/mappers";
+import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import { LiteratureService } from "../../literature.service";
 import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
 import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
+import { SearchLinesArguments } from "../search/search-lines-arguments.entities";
 
+import { LinesArguments } from "./line-arguments.entities";
+import { LinesRangeInput } from "./lines-range-input.entities";
 import { LinesResolver } from "./lines.resolver";
 
 import type { Connection } from "@codebase/interface";
@@ -47,12 +51,12 @@ describe(LinesResolver, () => {
         .fn<LiteratureService["listLinesConnection"]>()
         .mockResolvedValue({
           edges: [{ cursor: "l", node: line }],
-          pageInfo: {
+          pageInfo: Object.assign(new PageInfo(), {
             endCursor: "l",
             hasNextPage: false,
             hasPreviousPage: false,
             startCursor: "l",
-          },
+          }),
           totalCount: 1,
         }),
     });
@@ -65,22 +69,29 @@ describe(LinesResolver, () => {
     );
 
     await expect(
-      linesResolver.lines({
-        after: "cursor-1",
-        before: "cursor-0",
-        first: 10,
-        last: 5,
-        range: { endIndex: 5, startIndex: 1 },
-        textId: "text-1",
-      }),
+      linesResolver.lines(
+        Object.assign(new LinesArguments(), {
+          after: "cursor-1",
+          before: "cursor-0",
+          first: 10,
+          last: 5,
+          range: Object.assign(new LinesRangeInput(), {
+            endIndex: 5,
+            startIndex: 1,
+          }),
+          textId: "text-1",
+        }),
+      ),
     ).resolves.toMatchObject({
       edges: [{ node: toLineType(line) }],
       totalCount: 1,
     });
     await expect(
-      linesResolver.lines({
-        first: 10,
-      }),
+      linesResolver.lines(
+        Object.assign(new LinesArguments(), {
+          first: 10,
+        }),
+      ),
     ).resolves.toMatchObject({
       edges: [{ node: toLineType(line) }],
       totalCount: 1,
@@ -96,12 +107,12 @@ describe(LinesResolver, () => {
     const mockService = createMock<LiteratureService>({
       searchLines: vi.fn<LiteratureService["searchLines"]>().mockResolvedValue({
         edges: [{ cursor: "l", node: line }],
-        pageInfo: {
+        pageInfo: Object.assign(new PageInfo(), {
           endCursor: "l",
           hasNextPage: false,
           hasPreviousPage: false,
           startCursor: "l",
-        },
+        }),
         totalCount: 1,
       }),
     });
@@ -114,20 +125,24 @@ describe(LinesResolver, () => {
     );
 
     await expect(
-      linesResolver.searchLines({
-        after: "c-1",
-        before: "c-0",
-        first: 5,
-        last: 2,
-        query: "arma",
-        textId: "text-1",
-      }),
+      linesResolver.searchLines(
+        Object.assign(new SearchLinesArguments(), {
+          after: "c-1",
+          before: "c-0",
+          first: 5,
+          last: 2,
+          query: "arma",
+          textId: "text-1",
+        }),
+      ),
     ).resolves.toMatchObject({
       edges: [{ node: toLineType(line) }],
       totalCount: 1,
     });
     await expect(
-      linesResolver.searchLines({ first: 5, query: "arma" }),
+      linesResolver.searchLines(
+        Object.assign(new SearchLinesArguments(), { first: 5, query: "arma" }),
+      ),
     ).resolves.toMatchObject({
       edges: [{ node: toLineType(line) }],
       totalCount: 1,
@@ -158,7 +173,10 @@ describe(LinesResolver, () => {
     );
 
     await expect(
-      linesResolver.tokensForLine(toLineType(line), { first: 2 }),
+      linesResolver.tokensForLine(
+        toLineType(line),
+        Object.assign(new PaginationArguments(), { first: 2 }),
+      ),
     ).resolves.toMatchObject({
       edges: [{ cursor: "t", node: toTokenType(token) }],
       totalCount: 1,

@@ -1,3 +1,4 @@
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import moment from "moment-timezone";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -34,10 +35,13 @@ describe("every 2026 primary Moon phase", () => {
   let context: INestApplicationContext;
 
   beforeAll(async () => {
-    context = await NestFactory.createApplicationContext(PipelineWindowModule, {
-      abortOnError: false,
-      logger: false,
-    });
+    context = await NestFactory.createApplicationContext(
+      PipelineWindowModule,
+      Object.assign(new NestApplicationContextOptions(), {
+        abortOnError: false,
+        logger: false,
+      }),
+    );
   });
 
   afterAll(async () => {

@@ -1,3 +1,4 @@
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { CommandFactory, CommandRunnerService } from "nest-commander";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -48,13 +49,13 @@ async function runSeed(
   const failures: Error[] = [];
   const application = await CommandFactory.createWithoutRunning(
     AffirmancyCliModule,
-    {
+    Object.assign(new NestApplicationContextOptions(), {
       abortOnError: false,
       logger: false,
-      serviceErrorHandler: (error) => {
+      serviceErrorHandler: (error: Error) => {
         failures.push(error);
       },
-    },
+    }),
   );
 
   try {

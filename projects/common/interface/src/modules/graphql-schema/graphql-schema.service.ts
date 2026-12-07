@@ -7,6 +7,7 @@ import {
   ENTRY_PROVIDER_WATERMARK,
   MODULE_METADATA,
 } from "@nestjs/common/constants";
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import {
   GRAPHQL_MODULE_OPTIONS,
@@ -183,7 +184,7 @@ export class GraphqlSchemaService {
   ): Promise<string> {
     const application = await NestFactory.createApplicationContext(
       GraphQLSchemaBuilderModule,
-      { logger: false },
+      Object.assign(new NestApplicationContextOptions(), { logger: false }),
     );
 
     try {

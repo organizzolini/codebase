@@ -45,8 +45,8 @@ function build(measures: Measure[]): { calls: Call[]; providers: Provider[] } {
       repository(Group, {
         findOneByOrFail: vi
           .fn<Repository<Group>["findOneByOrFail"]>()
-          .mockResolvedValueOnce({ id: "day" } as Group)
-          .mockResolvedValueOnce({ id: "tag" } as Group),
+          .mockResolvedValueOnce(Object.assign(new Group(), { id: "day" }))
+          .mockResolvedValueOnce(Object.assign(new Group(), { id: "tag" })),
       }),
       repository(Measure),
       repository(CalendarEventFact),
@@ -97,18 +97,18 @@ describe(FactsService, () => {
 
   it("builds each measure's aggregate from its catalog row, guarding the input with its predicate", async () => {
     const { calls, providers } = build([
-      {
+      Object.assign(new Measure(), {
         aggregate: "sum",
         expression: "1",
         id: "events-id",
         predicate: 'e."start" = e."end"',
-      } as Measure,
-      {
+      }),
+      Object.assign(new Measure(), {
         aggregate: "min",
         expression: 'extract(epoch from e."start")',
         id: "first-id",
         predicate: null,
-      } as Measure,
+      }),
     ]);
     const { instance } = await buildTestingModule(FactsService, { providers });
 

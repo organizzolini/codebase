@@ -2,9 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import { TAG_FIELD_PREFIX } from "../../../filtering/modules/predicates/event-filter-fields.constants";
 import { TagsService } from "../../../tags/tags.service";
+import { EventGroupLevelEntity } from "../../event-group-level.entities";
 
 import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
-import type { EventGroupLevelEntity } from "../../event-group-level.entities";
 
 /**
  * Reads the isGroupable and isDefaultGroup flags: it drops, silently, the tags the Group menu leaves out, and offers the rest as group facets.
@@ -76,12 +76,12 @@ export class GroupableService {
 
     return tags.length === 0
       ? undefined
-      : {
+      : Object.assign(new EventGroupLevelEntity(), {
           ...(level.depth === undefined ? {} : { depth: level.depth }),
           field: level.field,
           ...(level.parent === undefined ? {} : { parent: level.parent }),
           tags,
-        };
+        });
   }
 
   /**

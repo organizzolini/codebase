@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   AggregateMarker,
+  Characteristic,
   CharacteristicPairCount,
   CharacteristicValueCount,
   ShapeCount,
@@ -15,7 +16,6 @@ import { MeanderFilterOperator } from "../filters/meander-filter-rule.entities";
 import { MeanderAggregateService } from "./meander-aggregate.service";
 
 import type { CompiledMeanderFilter } from "../filters/meander-filter.types";
-import type { Characteristic } from "@codebase/meanderaw-db";
 
 type Tables = Map<unknown, readonly object[]>;
 
@@ -25,8 +25,14 @@ const SHAPES = [
   { columns: 2, meanderCount: 6, rows: 2 },
 ];
 
-const JUNCTION = { id: 1, valueType: "number" } as Characteristic;
-const CHAIN = { id: 2, valueType: "boolean" } as Characteristic;
+const JUNCTION = Object.assign(new Characteristic(), {
+  id: 1,
+  valueType: "number",
+});
+const CHAIN = Object.assign(new Characteristic(), {
+  id: 2,
+  valueType: "boolean",
+});
 
 /** Builds the service over fake tables read in a fake snapshot. */
 async function buildService(

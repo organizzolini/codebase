@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { EventGroupNodeEntity } from "../../../grouping/event-group-node.entities";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
 import { EVENT_SORT_KEYS, NO_PLACE, SORT_SIGNS } from "../../sorting.constants";
@@ -216,7 +217,9 @@ export class SortingOrderService {
 
       return 0;
     };
-    const sorted = nodes.map((node) => ({ ...node }));
+    const sorted: GroupNode[] = nodes.map((node) =>
+      Object.assign(new EventGroupNodeEntity(), node),
+    );
     // A loop rather than recursion keeps the stack flat however deep it goes.
     const pending = [sorted];
 
@@ -224,7 +227,9 @@ export class SortingOrderService {
       list.sort(compare);
 
       for (const node of list) {
-        node.children = node.children.map((child) => ({ ...child }));
+        node.children = node.children.map((child) =>
+          Object.assign(new EventGroupNodeEntity(), child),
+        );
         pending.push(node.children);
       }
     }

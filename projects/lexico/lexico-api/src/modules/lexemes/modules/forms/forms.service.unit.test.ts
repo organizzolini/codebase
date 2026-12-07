@@ -26,7 +26,7 @@ import { SupineFormType } from "./supine-form.entities";
 
 /** Gives a form entity an id, an audit trail, and its lexeme join. */
 function withDatabaseColumns<Entity extends Form>(form: Entity): Entity {
-  return Object.assign(form, {
+  Object.assign(form, {
     createdAt: new Date("2025-01-01T00:00:00Z"),
     createdBy: "ingestion",
     id: "form-1",
@@ -34,6 +34,7 @@ function withDatabaseColumns<Entity extends Form>(form: Entity): Entity {
     updatedAt: new Date("2025-01-02T00:00:00Z"),
     wordForms: [],
   });
+  return form;
 }
 
 describe("toFormType", () => {
@@ -43,7 +44,11 @@ describe("toFormType", () => {
     ({ instance: service } = await buildTestingModule(FormsService));
   });
 
-  it.each([
+  it.each<{
+    expected: Record<string, unknown>;
+    form: Form;
+    type: new () => object;
+  }>([
     {
       expected: { case: "accusative", number: "plural" },
       form: Object.assign(new NominalForm(), {

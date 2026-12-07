@@ -7,10 +7,10 @@ import {
   TAG_OPERATORS,
 } from "../predicates/event-filter-fields.constants";
 import { EventFilterCombinator } from "../rules/event-filter-combinator.entities";
+import { EventFilterRuleEntity } from "../rules/event-filter-rule.entities";
+import { EventFilterGroupEntity } from "../rules/event-filter.entities";
 
 import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
-import type { EventFilterRuleEntity } from "../rules/event-filter-rule.entities";
-import type { EventFilterGroupEntity } from "../rules/event-filter.entities";
 import type { BranchedPath, TagBranches } from "./filterable.types";
 
 /**
@@ -54,7 +54,11 @@ export class FilterableService {
       groups.push(this.dropBlocked(group, blocked));
     }
 
-    return { combinator: filter.combinator, groups, rules };
+    return Object.assign(new EventFilterGroupEntity(), {
+      combinator: filter.combinator,
+      groups,
+      rules,
+    });
   }
 
   /**
@@ -170,12 +174,12 @@ export class FilterableService {
 
     return kept.length === 0
       ? undefined
-      : {
+      : Object.assign(new EventFilterRuleEntity(), {
           ...(rule.negated === undefined ? {} : { negated: rule.negated }),
           operator: rule.operator,
           path: rule.path,
           values: kept,
-        };
+        });
   }
 
   /**
@@ -199,16 +203,22 @@ export class FilterableService {
       if (parts.length < 2) {
         rules.push(rule);
       } else {
-        groups.push({
-          combinator: EventFilterCombinator.AND,
-          groups: [],
-          rules: parts.map((values) => ({
-            ...(rule.negated === undefined ? {} : { negated: rule.negated }),
-            operator: rule.operator,
-            path: rule.path,
-            values,
-          })),
-        });
+        groups.push(
+          Object.assign(new EventFilterGroupEntity(), {
+            combinator: EventFilterCombinator.AND,
+            groups: [],
+            rules: parts.map((values) =>
+              Object.assign(new EventFilterRuleEntity(), {
+                ...(rule.negated === undefined
+                  ? {}
+                  : { negated: rule.negated }),
+                operator: rule.operator,
+                path: rule.path,
+                values,
+              }),
+            ),
+          }),
+        );
       }
     }
 
@@ -216,7 +226,11 @@ export class FilterableService {
       groups.push(this.splitByBranch(group, branches));
     }
 
-    return { combinator: filter.combinator, groups, rules };
+    return Object.assign(new EventFilterGroupEntity(), {
+      combinator: filter.combinator,
+      groups,
+      rules,
+    });
   }
 
   // 🌎 Public Methods

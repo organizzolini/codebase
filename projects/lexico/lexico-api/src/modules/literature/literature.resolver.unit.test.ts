@@ -17,6 +17,7 @@ import { AuthorsResolver } from "./modules/authors/authors.resolver";
 import { LinesResolver } from "./modules/lines/lines.resolver";
 import { LiteratureMappingService } from "./modules/mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "./modules/relations/literature-relations.loader";
+import { SearchLiteratureArguments } from "./modules/search/search-literature-arguments.entities";
 import { TextsResolver } from "./modules/texts/texts.resolver";
 import { TokensResolver } from "./modules/tokens/tokens.resolver";
 
@@ -81,10 +82,12 @@ describe(LiteratureResolver, () => {
     );
 
     await expect(
-      literatureResolver.searchLiterature({
-        authorId: "author-1",
-        query: "vir",
-      }),
+      literatureResolver.searchLiterature(
+        Object.assign(new SearchLiteratureArguments(), {
+          authorId: "author-1",
+          query: "vir",
+        }),
+      ),
     ).resolves.toMatchObject({
       authors: {
         edges: [{ cursor: "author-1", node: toAuthorType(author) }],
@@ -118,7 +121,9 @@ describe(LiteratureResolver, () => {
       },
     });
     await expect(
-      literatureResolver.searchLiterature({ query: "vir" }),
+      literatureResolver.searchLiterature(
+        Object.assign(new SearchLiteratureArguments(), { query: "vir" }),
+      ),
     ).resolves.toMatchObject({
       authors: {
         edges: [{ cursor: "author-1", node: toAuthorType(author) }],

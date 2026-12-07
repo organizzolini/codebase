@@ -1,4 +1,4 @@
-import { createRouter, type Router } from "@tanstack/react-router";
+import { Router } from "@tanstack/react-router";
 
 import { routeTree } from "./routeTree.gen";
 
@@ -7,7 +7,7 @@ import { routeTree } from "./routeTree.gen";
  * on the server and once on the client.
  */
 export function getRouter(): Router<typeof routeTree> {
-  return createRouter({
+  return new Router({
     defaultPreload: "intent",
     routeTree,
     scrollRestoration: true,

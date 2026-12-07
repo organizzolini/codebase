@@ -1,4 +1,4 @@
-import { createRouter, type Router } from "@tanstack/react-router";
+import { Router } from "@tanstack/react-router";
 
 import { PageNotFound } from "./components/page/page-not-found/page-not-found";
 import { routeTree } from "./routeTree.gen";
@@ -8,7 +8,7 @@ import { routeTree } from "./routeTree.gen";
  * on the server and once on the client.
  */
 export function getRouter(): Router<typeof routeTree, "never", true> {
-  return createRouter({
+  return new Router({
     defaultNotFoundComponent: () => <PageNotFound />,
     defaultPreload: "intent",
     // A page that selects part of the search is rendered again only when that

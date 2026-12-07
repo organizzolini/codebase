@@ -4,6 +4,7 @@ import { DURATION_BUCKETS } from "../filtering/modules/predicates/event-filter-f
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 
+import { EventGroupKeyEntity } from "./event-group-key.entities";
 import {
   CALENDAR_GROUP_IDS,
   END_FIELD_PREFIX,
@@ -15,7 +16,6 @@ import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { TagIndex, TagPath } from "../tags/tags.types";
-import type { EventGroupKeyEntity } from "./event-group-key.entities";
 import type { EventGroupLevel, GroupNode } from "./grouping.types";
 
 /**
@@ -81,7 +81,12 @@ export class GroupingService {
     };
 
     return [
-      { key: keys[period]?.() ?? "", label: null, path: null, rank: null },
+      Object.assign(new EventGroupKeyEntity(), {
+        key: keys[period]?.() ?? "",
+        label: null,
+        path: null,
+        rank: null,
+      }),
     ];
   }
 
@@ -198,12 +203,12 @@ export class GroupingService {
    * One tag at one place, as a group key.
    */
   private toKey(path: TagPath): EventGroupKeyEntity {
-    return {
+    return Object.assign(new EventGroupKeyEntity(), {
       key: path.tagId,
       label: path.name,
       path: path.path,
       rank: path.rankPath,
-    };
+    });
   }
 
   // 🌎 Public Methods

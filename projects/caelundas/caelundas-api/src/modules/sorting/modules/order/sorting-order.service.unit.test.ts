@@ -3,10 +3,15 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../../../testing/event-record";
+import {
+  CalendarEventEntity,
+  CalendarEventTagEntity,
+} from "../../../events/events.entities";
+import { EventGroupKeyEntity } from "../../../grouping/event-group-key.entities";
+import { EventGroupNodeEntity } from "../../../grouping/event-group-node.entities";
 import { GroupingLabelsService } from "../../../grouping/modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "../../../grouping/modules/tree/grouping-tree.service";
 
-import type { CalendarEventEntity } from "../../../events/events.entities";
 import type { EventRecord } from "../../../events/events.types";
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
@@ -29,7 +34,7 @@ function event({ end, start, ...fields }: EventFields): EventRecord {
 function node(fields: Partial<GroupNode> & Pick<GroupNode, "id">): GroupNode {
   const events = fields.events ?? [];
 
-  return {
+  return Object.assign(new EventGroupNodeEntity(), {
     children: [],
     count: events.length,
     events,
@@ -37,12 +42,18 @@ function node(fields: Partial<GroupNode> & Pick<GroupNode, "id">): GroupNode {
     label: fields.id,
     rank: fields.id,
     ...fields,
-  };
+  });
 }
 
 /** A tag an event carries, by id and path. */
 function tag(id: string, path: string): EventRecord["tags"][number] {
-  return { depth: 1, id, name: id, path, slug: id };
+  return Object.assign(new CalendarEventTagEntity(), {
+    depth: 1,
+    id,
+    name: id,
+    path,
+    slug: id,
+  });
 }
 
 const service = new SortingOrderService(new NaturalOrderService());
@@ -268,11 +279,14 @@ describe(SortingOrderService, () => {
       });
 
       it("reads a name or duration the selection left out as empty or none", () => {
-        const unnamed: CalendarEventEntity = {
-          ...event({ id: "a" }),
-          durationMinutes: null,
-          name: null,
-        };
+        const unnamed: CalendarEventEntity = Object.assign(
+          new CalendarEventEntity(),
+          {
+            ...event({ id: "a" }),
+            durationMinutes: null,
+            name: null,
+          },
+        );
         const named = event({ durationMinutes: 5, id: "b", name: "b" });
 
         expect(
@@ -409,7 +423,16 @@ describe(SortingOrderService, () => {
 
         const derived = (key: string): GroupNode["events"] => [
           event({
-            groups: [[{ key, label: null, path: null, rank: null }]],
+            groups: [
+              [
+                Object.assign(new EventGroupKeyEntity(), {
+                  key,
+                  label: null,
+                  path: null,
+                  rank: null,
+                }),
+              ],
+            ],
             id: key,
           }),
         ];

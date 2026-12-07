@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { parentPort } from "node:worker_threads";
 
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 
 import { DrawWorkerModule } from "./modules/draw/modules/pool/draw-worker.module";
@@ -22,9 +23,12 @@ async function bootstrap(): Promise<void> {
     throw new Error("src/worker.ts runs only as a worker thread");
   }
 
-  const context = await NestFactory.createApplicationContext(DrawWorkerModule, {
-    logger: false,
-  });
+  const context = await NestFactory.createApplicationContext(
+    DrawWorkerModule,
+    Object.assign(new NestApplicationContextOptions(), {
+      logger: false,
+    }),
+  );
   const drawWorkerService = context.get(DrawWorkerService);
 
   port.on("message", (task: DrawWorkerTask) => {

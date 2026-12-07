@@ -9,6 +9,7 @@ import { MeasureRegistryService } from "../measures/modules/registry/measure-reg
 import { TagsService } from "../tags/tags.service";
 
 import { DEFAULT_TIMEZONE } from "./metrics.constants";
+import { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
 import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
@@ -19,7 +20,6 @@ import type {
   MetricsRows,
   MetricsSpan,
 } from "./metrics.types";
-import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
 /**
  * Measures the events that meet a filter, whose date rule names the days, over
@@ -184,7 +184,7 @@ export class MetricsService {
             span: spans.previous,
           });
 
-    return {
+    return Object.assign(new MetricsResultEntity(), {
       groups: this.treeService.buildMetricTree({
         children: [
           ...current.rows.children,
@@ -205,6 +205,6 @@ export class MetricsService {
         current: current.total,
         previous: previous?.total,
       }),
-    };
+    });
   }
 }

@@ -10,6 +10,7 @@ import {
   MeanderCharacteristic,
 } from "@codebase/meanderaw-db";
 
+import { MeanderConnection } from "./meander-connection.entities";
 import {
   cursorSchema,
   DEFAULT_SVG_REPEATS,
@@ -19,12 +20,12 @@ import {
   SHAPE_SORT_FIELDS,
   svgRepeatsSchema,
 } from "./meanders.constants";
+import { MeanderEntity } from "./meanders.entities";
 import { MeanderAggregateService } from "./modules/aggregates/meander-aggregate.service";
+import { MeanderCharacteristicValueEntity } from "./modules/characteristics/meander-characteristic-value.entities";
 import { MeanderFilterService } from "./modules/filters/meander-filter.service";
 import { SortDirection } from "./modules/sorting/sort-direction.entities";
 
-import type { MeanderConnection } from "./meander-connection.entities";
-import type { MeanderEntity } from "./meanders.entities";
 import type {
   Cursor,
   MeandersArguments,
@@ -32,7 +33,6 @@ import type {
   SortTarget,
   SortValue,
 } from "./meanders.types";
-import type { MeanderCharacteristicValueEntity } from "./modules/characteristics/meander-characteristic-value.entities";
 import type { CompiledMeanderFilter } from "./modules/filters/meander-filter.types";
 import type { MeanderSortInput } from "./modules/sorting/meander-sort.entities";
 import type { Repository, SelectQueryBuilder } from "typeorm";
@@ -329,39 +329,42 @@ export class MeandersService {
       .getRawAndEntities<{ sort_value0: SortValue }>();
     const [firstOrder] = orders;
 
-    return this.graphqlServerService.createConnection<MeanderEntity>({
-      edges: entities.slice(0, first).map((meander, index) =>
-        this.graphqlServerService.createEdge(
-          {
-            code: meander.code,
-            columns: meander.columns,
-            id: meander.id,
-            isHardcoded: meander.isHardcoded,
-            lattice: meander.lattice,
-            repeats: meander.repeats,
-            rows: meander.rows,
-            symmetricalCodes: meander.symmetricalCodes,
-          },
-          this.graphqlServerService.toCursor({
-            code: meander.code,
-            direction,
-            field: primary?.field ?? "code",
-            filter: filterHash,
-            value:
-              firstOrder === undefined
-                ? null
-                : this.sortValue(
-                    meander,
-                    firstOrder.target,
-                    raw[index]?.sort_value0,
-                  ),
-          }),
+    return Object.assign(
+      new MeanderConnection(),
+      this.graphqlServerService.createConnection<MeanderEntity>({
+        edges: entities.slice(0, first).map((meander, index) =>
+          this.graphqlServerService.createEdge(
+            Object.assign(new MeanderEntity(), {
+              code: meander.code,
+              columns: meander.columns,
+              id: meander.id,
+              isHardcoded: meander.isHardcoded,
+              lattice: meander.lattice,
+              repeats: meander.repeats,
+              rows: meander.rows,
+              symmetricalCodes: meander.symmetricalCodes,
+            }),
+            this.graphqlServerService.toCursor({
+              code: meander.code,
+              direction,
+              field: primary?.field ?? "code",
+              filter: filterHash,
+              value:
+                firstOrder === undefined
+                  ? null
+                  : this.sortValue(
+                      meander,
+                      firstOrder.target,
+                      raw[index]?.sort_value0,
+                    ),
+            }),
+          ),
         ),
-      ),
-      hasNextPage: entities.length > first,
-      hasPreviousPage: (after !== null && after !== undefined) || offset > 0,
-      totalCount: await this.count(filter),
-    });
+        hasNextPage: entities.length > first,
+        hasPreviousPage: (after !== null && after !== undefined) || offset > 0,
+        totalCount: await this.count(filter),
+      }),
+    );
   }
 
   /**
@@ -391,7 +394,16 @@ export class MeandersService {
       catalog.flatMap(({ id, isPattern, key, name }) => {
         const value = values.get(`${id}:${meanderId}`);
 
-        return value === undefined ? [] : [{ isPattern, key, name, value }];
+        return value === undefined
+          ? []
+          : [
+              Object.assign(new MeanderCharacteristicValueEntity(), {
+                isPattern,
+                key,
+                name,
+                value,
+              }),
+            ];
       }),
     );
   }

@@ -28,9 +28,9 @@ export class ViewsResolver {
   private async resolveViews(): Promise<ViewEntity[]> {
     const index = await this.tagsService.index();
 
-    return this.viewsService.resolve(
-      await this.eventsService.findFacets({}, null, index),
-    );
+    return this.viewsService
+      .resolve(await this.eventsService.findFacets({}, null, index))
+      .map((view) => Object.assign(new ViewEntity(), view));
   }
 
   // 🔎 Queries

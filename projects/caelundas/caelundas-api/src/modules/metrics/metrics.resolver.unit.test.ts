@@ -8,23 +8,24 @@ import { FilterableService } from "../filtering/modules/filterable/filterable.se
 import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
+import { EventGroupLevelEntity } from "../grouping/event-group-level.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
 import { MeasuresService } from "../measures/measures.service";
+import { MetricCatalogEntity } from "../measures/modules/catalog/metric-catalog.entities";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { MetricsResolver } from "./metrics.resolver";
 import { MetricsService } from "./metrics.service";
+import { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
+import { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
 import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
-import type { MetricCatalogEntity } from "../measures/modules/catalog/metric-catalog.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { MetricsQuery } from "./metrics.types";
-import type { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
-import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
 const findMetrics =
   vi.fn<(query: MetricsQuery) => Promise<MetricsResultEntity>>();
@@ -37,7 +38,11 @@ const sanitizeFilter =
   >();
 const sanitizeGrouping = vi.fn<(index: unknown, levels: unknown) => unknown>();
 
-const RESULT: MetricsResultEntity = { groups: [], timezone: "UTC", total: [] };
+const RESULT: MetricsResultEntity = Object.assign(new MetricsResultEntity(), {
+  groups: [],
+  timezone: "UTC",
+  total: [],
+});
 
 describe(MetricsResolver, () => {
   let resolver: MetricsResolver;
@@ -90,12 +95,12 @@ describe(MetricsResolver, () => {
   it("measures the filter and levels the tag flags leave", async () => {
     expect.hasAssertions();
 
-    const input: MetricsInputEntity = {
+    const input: MetricsInputEntity = Object.assign(new MetricsInputEntity(), {
       compareToPrevious: true,
-      grouping: [{ field: "year" }],
+      grouping: [Object.assign(new EventGroupLevelEntity(), { field: "year" })],
       metrics: ["events"],
       tagRoot: "root",
-    };
+    });
 
     findMetrics.mockResolvedValue(RESULT);
     sanitizeFilter.mockReturnValue(null);
@@ -124,7 +129,9 @@ describe(MetricsResolver, () => {
     sanitizeFilter.mockReturnValue(null);
     sanitizeGrouping.mockReturnValue({ colorBy: null, levels: undefined });
 
-    await resolver.metrics({ metrics: ["events"] });
+    await resolver.metrics(
+      Object.assign(new MetricsInputEntity(), { metrics: ["events"] }),
+    );
 
     expect(findMetrics).toHaveBeenLastCalledWith({
       compareToPrevious: false,
@@ -139,7 +146,10 @@ describe(MetricsResolver, () => {
   it("answers the catalog the catalog service describes", async () => {
     expect.hasAssertions();
 
-    const catalog: MetricCatalogEntity = { measures: [], metrics: [] };
+    const catalog: MetricCatalogEntity = Object.assign(
+      new MetricCatalogEntity(),
+      { measures: [], metrics: [] },
+    );
 
     describeCatalog.mockReturnValue(catalog);
 

@@ -5,12 +5,12 @@ import { NominalForm, Word, WordForm } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createWordsMapper } from "../../../../../testing/mappers";
+import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme.entities";
 import { WordsService } from "../../words.service";
 
 import { LexemeWordFormLoader } from "./lexeme-word-form.loader";
 import { LexemeWordFormResolver } from "./lexeme-word-form.resolver";
 
-import type { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme.entities";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 describe(LexemeWordFormResolver, () => {
@@ -51,9 +51,11 @@ describe(LexemeWordFormResolver, () => {
     link.word.data = "rosae";
     load.mockResolvedValue([link]);
 
-    const wordForms = await resolver.wordForms({
-      id: "lexeme-1",
-    } as LexemeType);
+    const wordForms = await resolver.wordForms(
+      Object.assign(new LexemeType(), {
+        id: "lexeme-1",
+      }),
+    );
 
     expect(load).toHaveBeenCalledWith("lexeme-1");
     expect(wordForms.edges).toHaveLength(1);

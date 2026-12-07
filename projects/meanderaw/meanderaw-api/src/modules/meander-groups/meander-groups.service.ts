@@ -17,9 +17,9 @@ import {
   KEY_ORDER,
   SHAPE_GROUP_FIELDS,
 } from "./meander-groups.constants";
+import { MeanderGroupEntity } from "./meander-groups.entities";
 
 import type { CompiledMeanderFilter } from "../meanders/modules/filters/meander-filter.types";
-import type { MeanderGroupEntity } from "./meander-groups.entities";
 import type {
   GroupCount,
   GroupLevel,
@@ -133,12 +133,14 @@ export class MeanderGroupsService {
       for (const [depth, value] of row.keys.entries()) {
         path += `\u0000${value}`;
 
-        const node = nodes.get(path) ?? {
-          count: 0,
-          field: fields[depth] ?? "",
-          groups: [],
-          value,
-        };
+        const node =
+          nodes.get(path) ??
+          Object.assign(new MeanderGroupEntity(), {
+            count: 0,
+            field: fields[depth] ?? "",
+            groups: [],
+            value,
+          });
 
         if (!nodes.has(path)) {
           nodes.set(path, node);

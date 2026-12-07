@@ -5,8 +5,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createTagIndex } from "../../../testing/tag-index";
 import { EventsService } from "../events/events.service";
 import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
+import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import { TagsService } from "../tags/tags.service";
 
+import { ViewEntity } from "./view.entities";
 import { ViewsResolver } from "./views.resolver";
 import { ViewsService } from "./views.service";
 
@@ -22,7 +24,11 @@ const resolve = vi.fn<(facets: unknown) => ResolvedView[]>();
 function view(id: string): ResolvedView {
   return {
     description: "Everything notable",
-    filter: { combinator: EventFilterCombinator.AND, groups: [], rules: [] },
+    filter: Object.assign(new EventFilterGroupEntity(), {
+      combinator: EventFilterCombinator.AND,
+      groups: [],
+      rules: [],
+    }),
     id,
     name: id,
   };
@@ -71,7 +77,9 @@ describe(ViewsResolver, () => {
     findFacets.mockResolvedValue(facets);
     resolve.mockReturnValue(resolved);
 
-    await expect(resolver.views()).resolves.toBe(resolved);
+    await expect(resolver.views()).resolves.toStrictEqual(
+      resolved.map((item) => Object.assign(new ViewEntity(), item)),
+    );
     expect(findFacets).toHaveBeenLastCalledWith({}, null, index);
     expect(resolve).toHaveBeenLastCalledWith(facets);
   });
@@ -84,8 +92,12 @@ describe(ViewsResolver, () => {
     findFacets.mockResolvedValue([]);
     resolve.mockReturnValue(resolved);
 
-    await expect(resolver.views()).resolves.toBe(resolved);
-    await expect(resolver.defaultView()).resolves.toBe(resolved[1]);
+    await expect(resolver.views()).resolves.toStrictEqual(
+      resolved.map((item) => Object.assign(new ViewEntity(), item)),
+    );
+    await expect(resolver.defaultView()).resolves.toStrictEqual(
+      Object.assign(new ViewEntity(), resolved[1]),
+    );
   });
 
   it("answers no default view or view when the data cannot serve it", async () => {

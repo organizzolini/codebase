@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { CommandFactory } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
@@ -12,16 +13,19 @@ async function main(): Promise<void> {
   const logger = new LoggerService();
   logger.setContext("CommandFactory");
 
-  await CommandFactory.run(AffirmancyCliModule, {
-    bufferLogs: true,
-    logger,
-    serviceErrorHandler: (error) => {
-      process.exitCode = 1;
-      logger.error("💥 Failed running command", error.stack, {
-        message: error.message,
-      });
-    },
-  });
+  await CommandFactory.run(
+    AffirmancyCliModule,
+    Object.assign(new NestApplicationContextOptions(), {
+      bufferLogs: true,
+      logger,
+      serviceErrorHandler: (error: Error) => {
+        process.exitCode = 1;
+        logger.error("💥 Failed running command", error.stack, {
+          message: error.message,
+        });
+      },
+    }),
+  );
 }
 
 void main();

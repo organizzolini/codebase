@@ -1,5 +1,6 @@
 /* cspell:words amatoria amores carmina FLACCUS Horatius natus nondum nunc omnia oratore Ovidius Poetica poetica Quintus satirae valerius vergil vincit vinum */
 
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -84,7 +85,10 @@ describe("literature search end-to-end suite", () => {
     // ⏳ ConfigModule reads the environment when the module is imported, so
     // the root module is imported only once the database's login is stubbed.
     const { LexicoApiModule } = await import("../../../../lexico-api.module");
-    application = await NestFactory.create(LexicoApiModule, { logger: false });
+    application = await NestFactory.create(
+      LexicoApiModule,
+      Object.assign(new NestApplicationContextOptions(), { logger: false }),
+    );
     await application.listen(0, "127.0.0.1");
     endpoint = `${await application.getUrl()}/graphql`;
   }, DATABASE_TIMEOUT_MILLISECONDS);

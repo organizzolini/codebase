@@ -26,7 +26,10 @@ export class SkyfieldResolver {
   public skyfield(
     @Arguments("input", { type: () => SkyfieldInput }) input: SkyfieldInput,
   ): SkyfieldEntity {
-    return this.skyfieldService.build(input);
+    return Object.assign(
+      new SkyfieldEntity(),
+      this.skyfieldService.build(input),
+    );
   }
 
   // 🖋️ Mutations

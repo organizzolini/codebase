@@ -1,3 +1,4 @@
+import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { Test } from "@nestjs/testing";
 import { CommandFactory } from "nest-commander";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -83,7 +84,10 @@ describe(ConformetryCliModule, () => {
         // Vitest turns into a throw that `CommandFactory` reports on stderr.
         process.argv = ["node", "conformetry", commandName];
 
-        await CommandFactory.run(ConformetryCliModule, { logger: false });
+        await CommandFactory.run(
+          ConformetryCliModule,
+          Object.assign(new NestApplicationContextOptions(), { logger: false }),
+        );
 
         expect(output.stderr()).toContain(
           "error: required option '--config <path>' not specified\n",
@@ -96,7 +100,10 @@ describe(ConformetryCliModule, () => {
 
       process.argv = ["node", "conformetry", "templates", "--config", " "];
 
-      await CommandFactory.run(ConformetryCliModule, { logger: false });
+      await CommandFactory.run(
+        ConformetryCliModule,
+        Object.assign(new NestApplicationContextOptions(), { logger: false }),
+      );
 
       expect(output.stderr()).toContain(
         "A conformetry configuration path is required, but the --config flag is missing or blank.",
