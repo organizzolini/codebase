@@ -1,7 +1,6 @@
 import { useContext } from "react";
 
 import { useEventLabel } from "../../../../../hooks/events/use-event-label/use-event-label";
-import { CalendarEventTooltip } from "../../../../events/calendar-event-tooltip/calendar-event-tooltip";
 import { CalendarSymbolsContext } from "../../../../events/event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../../../../events/event-glyphs/event-glyphs";
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
@@ -22,21 +21,17 @@ export interface EventChipProperties {
    */
   description?: string | undefined;
   event: CalendarEventRecord;
-  /**
-   * Whether to draw the event with no tooltip of its own, for a parent that has one.
-   */
-  plain?: boolean;
 }
 
 // 🧩 Component
 
 /**
- * Draws an event as its glyphs, with a tooltip of its name; a screen reader gets the name and description in full.
+ * Draws an event as its glyphs; a screen reader gets the name and description in full.
  */
 export function EventChip(
   properties: Readonly<EventChipProperties>,
 ): ReactNode {
-  const { className = "min-w-0", description, event, plain } = properties;
+  const { className = "min-w-0", description, event } = properties;
 
   // 🪝 Hooks
   const { getEventLabel } = useEventLabel();
@@ -81,13 +76,7 @@ export function EventChip(
       testId="calendar-event-chip"
     >
       <EventQueryMenu event={event}>
-        {plain ? (
-          symbolsNode
-        ) : (
-          <CalendarEventTooltip event={event}>
-            {symbolsNode}
-          </CalendarEventTooltip>
-        )}
+        {symbolsNode}
         {spoken === undefined ? null : (
           <span className="sr-only">{spoken}</span>
         )}

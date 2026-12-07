@@ -1,6 +1,6 @@
 import { useWeekEdges } from "../../../../../hooks/layout/use-week-edges/use-week-edges";
 import { EventChip } from "../../../../controls/chip/components/event-chip/event-chip";
-import { CalendarEventTooltip } from "../../../../events/calendar-event-tooltip/calendar-event-tooltip";
+import { EventHoverOverlay } from "../../../../events/event-hover-overlay/event-hover-overlay";
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
 import { CalendarGroupBlock } from "../calendar-group-block/calendar-group-block";
 
@@ -96,16 +96,9 @@ export function WeekEvent(
           <EventChip
             description={description}
             event={record}
-            plain
           />
         </span>
-        {/* The hover card's trigger covers the whole block, not only the label. */}
-        <CalendarEventTooltip
-          className="absolute inset-0"
-          event={record}
-        >
-          <span className="block size-full" />
-        </CalendarEventTooltip>
+        <EventHoverOverlay event={record} />
       </span>
     </EventQueryMenu>
   );
