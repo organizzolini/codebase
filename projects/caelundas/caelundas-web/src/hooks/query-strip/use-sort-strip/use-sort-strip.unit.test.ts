@@ -87,7 +87,6 @@ describe(useSortStrip, () => {
         "order",
         "name",
         "count",
-        "first",
         "start",
         "end",
         "duration",
@@ -177,7 +176,7 @@ describe(useSortStrip, () => {
     });
 
     it("offers no derived field, which has no tags to rank by", () => {
-      expect(createSortItems([])).toHaveLength(7);
+      expect(createSortItems([])).toHaveLength(6);
       expect(
         JSON.stringify(createSortItems(FIELDS).map((item) => item.value)),
       ).not.toContain("by:month");
@@ -343,7 +342,7 @@ describe(useSortStrip, () => {
           { ...context, columns: ["name"] },
           CATALOG,
         ).map((item) => item.value),
-      ).not.toContain("first");
+      ).not.toContain("start");
     });
   });
 

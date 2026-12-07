@@ -179,7 +179,7 @@ function getSortMetric(sort: GroupSort): string | undefined {
     return "events";
   }
 
-  if (sort.key === "first" || sort.key === "start") {
+  if (sort.key === "start") {
     return "first-start";
   }
 

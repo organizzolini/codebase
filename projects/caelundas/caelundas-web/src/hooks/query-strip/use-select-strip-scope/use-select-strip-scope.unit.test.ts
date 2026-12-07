@@ -82,7 +82,7 @@ describe(useSelectStripScope, () => {
     const fields = createEventGroupFields(FACETS);
     const NAME = { direction: "asc", key: "name" } as const;
     const DURATION = { direction: "desc", key: "duration" } as const;
-    const FIRST = { direction: "asc", key: "first" } as const;
+    const START = { direction: "asc", key: "start" } as const;
     const ORDER = { direction: "asc", key: "order" } as const;
     const COUNT = { direction: "desc", key: "count" } as const;
     const METRIC = {
@@ -102,10 +102,10 @@ describe(useSelectStripScope, () => {
       expect(dropHiddenSorts(sorts, ["duration"], fields)).toStrictEqual([
         DURATION,
       ]);
-      expect(dropHiddenSorts([FIRST], ["start"], fields)).toStrictEqual([
-        FIRST,
+      expect(dropHiddenSorts([START], ["start"], fields)).toStrictEqual([
+        START,
       ]);
-      expect(dropHiddenSorts([FIRST], ["name"], fields)).toBeUndefined();
+      expect(dropHiddenSorts([START], ["name"], fields)).toBeUndefined();
     });
 
     it("keeps Tags, Event count and metrics, which depend on no column", () => {
@@ -216,18 +216,16 @@ describe(useSelectStripScope, () => {
       expect(restrictSortKeys([])).toStrictEqual(["order", "count"]);
     });
 
-    it("adds each of Name, Start, End and Duration with its column, and First event with Start or End", () => {
+    it("adds each of Name, Start, End and Duration with its column", () => {
       expect(restrictSortKeys(["name", "end"])).toStrictEqual([
         "order",
         "name",
         "count",
-        "first",
         "end",
       ]);
       expect(restrictSortKeys(["duration", "start"])).toStrictEqual([
         "order",
         "count",
-        "first",
         "start",
         "duration",
       ]);

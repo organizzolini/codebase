@@ -240,14 +240,6 @@ describe(useCalendarGroups, () => {
         ]);
       });
 
-      it("orders the groups by their first start when the sort is by first", () => {
-        expect(order([{ direction: "asc", key: "first" }])).toStrictEqual([
-          "Aspect",
-          "Sign",
-          "Body",
-        ]);
-      });
-
       it("lets an earlier event sort win over a later count, and a count win over a later event sort", () => {
         expect(
           order([

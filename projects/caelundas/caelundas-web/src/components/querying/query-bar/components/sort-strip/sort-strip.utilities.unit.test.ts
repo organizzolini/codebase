@@ -17,12 +17,6 @@ describe("sort-strip utilities", () => {
       ]);
     });
 
-    it("writes a sort by first as one by start", () => {
-      expect(
-        toEventSortInput([{ direction: "asc", key: "first" }]),
-      ).toStrictEqual([{ sortDirection: "ASC", sortKey: "START" }]);
-    });
-
     it("writes no levels for no sorts", () => {
       expect(toEventSortInput([])).toStrictEqual([]);
     });

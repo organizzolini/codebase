@@ -63,7 +63,6 @@ export type GroupSortKey =
   | "count"
   | "duration"
   | "end"
-  | "first"
   | "metric"
   | "name"
   | "order"

@@ -201,7 +201,7 @@ describe(useMetricTree, () => {
       ).toStrictEqual(["/0:none", "/0:b", "/0:a"]);
       // No group has a first start, so none is before another.
       expect(
-        ids(sortMetricGroups(TREE, [{ direction: "asc", key: "first" }])),
+        ids(sortMetricGroups(TREE, [{ direction: "asc", key: "start" }])),
       ).toStrictEqual(["/0:b", "/0:a", "/0:none"]);
     });
 

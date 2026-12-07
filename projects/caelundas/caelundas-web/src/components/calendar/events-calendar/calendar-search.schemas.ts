@@ -1,0 +1,240 @@
+import { z } from "zod";
+
+import {
+  parseLayoutName,
+  parseTimelineScale,
+} from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
+import { SKYFIELD_KEYS } from "../../../hooks/params/use-skyfield-parameters/use-skyfield-parameters.constants";
+import { parseCalendarSymbols } from "../../events/event-glyphs/calendar-symbols.utilities";
+import {
+  parseMetrics,
+  toMetricSlug,
+} from "../../layouts/metrics/metrics.utilities";
+import {
+  parseAllDayMode,
+  toAllDaySearch,
+} from "../../layouts/week/components/calendar-all-day/calendar-all-day.utilities";
+import { normalizeEventFilter } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.utilities";
+import {
+  MAXIMUM_GROUP_DEPTH,
+  MAXIMUM_GROUP_LEVELS,
+} from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
+import {
+  parseFoldedStrips,
+  toFoldSearch,
+} from "../../querying/query-bar/components/query-strip-base/query-strip-base.utilities";
+
+// 🔐 Private Constants
+
+const calendarDateSchema = z.iso.date();
+
+// A depth out of range is forgotten rather than the level dropped: the
+// level's depth is brought within its root's tree once the tree is read.
+const groupDepthSchema = z.number().int().min(1).max(MAXIMUM_GROUP_DEPTH);
+
+const filterValueSchema = z.union([
+  z.array(z.union([z.null(), z.number(), z.string()])),
+  z.null(),
+  z.number(),
+  z.string(),
+]);
+
+const filterRuleSchema = z.object({
+  id: z.string(),
+  negated: z.boolean().optional(),
+  operator: z.string(),
+  path: z.array(z.string()),
+  type: z.literal("rule"),
+  value: filterValueSchema.optional(),
+});
+
+const filterGroupSchema = z.object({
+  combinator: z.enum(["and", "or"]),
+  id: z.string(),
+  get rules() {
+    return z.array(z.union([filterRuleSchema, filterGroupSchema]));
+  },
+  type: z.literal("group"),
+});
+
+const groupLevelSchema = z.object({
+  depth: z
+    .unknown()
+    .transform((depth) => groupDepthSchema.safeParse(depth).data)
+    .optional(),
+  field: z.string().min(1),
+  // The tag whose children the level groups by; anything but an id is
+  // forgotten, which groups by the root's own.
+  parent: z
+    .unknown()
+    .transform((parent) => z.string().min(1).safeParse(parent).data)
+    .optional(),
+  // Anything but a list of ids is forgotten, like a depth out of range.
+  tags: z
+    .unknown()
+    .transform((tags) => z.array(z.string()).safeParse(tags).data)
+    .optional(),
+});
+
+const groupSortSchema = z.object({
+  direction: z.enum(["asc", "desc"]),
+  // A saved link's `first` is read as `start`: the API's sort keys have no `first`.
+  key: z
+    .enum([
+      "count",
+      "duration",
+      "end",
+      "first",
+      "metric",
+      "name",
+      "order",
+      "start",
+      "tag",
+    ])
+    .transform((key) => (key === "first" ? "start" : key)),
+  // The metric a `metric` sort orders by, an old name read as its slug; anything but a slug is forgotten.
+  metric: z
+    .unknown()
+    .transform((metric) => toMetricSlug(metric))
+    .optional(),
+  // The tag a `tag` sort ranks by; anything but an id is forgotten.
+  tag: z
+    .unknown()
+    .transform((tag) => z.string().min(1).safeParse(tag).data)
+    .optional(),
+});
+
+const skySearchValueSchema = z.union([z.boolean(), z.number(), z.string()]);
+
+/**
+ * A key read with a parser: what does not parse is forgotten, so a stale link still opens.
+ */
+function forgiving<Output>(
+  parse: (value: unknown) => Output | undefined,
+): z.ZodOptional<z.ZodPipe<z.ZodUnknown, z.ZodTransform<Output | undefined>>> {
+  return z
+    .unknown()
+    .transform((value) => parse(value))
+    .optional();
+}
+
+/**
+ * A key holding one item or a list of them, read as a list; none when it holds none.
+ */
+function listOf<Item>(
+  item: z.ZodType<Item>,
+): ReturnType<typeof forgiving<Item[]>> {
+  return forgiving((value) => {
+    const list = z
+      .array(item)
+      .safeParse(Array.isArray(value) ? value : [value]);
+
+    return list.data === undefined || list.data.length === 0
+      ? undefined
+      : list.data;
+  });
+}
+
+// A whole number of at least one, a number or its text.
+const positiveInteger = forgiving((value) => {
+  const number = typeof value === "string" ? Number(value) : value;
+
+  return typeof number === "number" && Number.isInteger(number) && number >= 1
+    ? number
+    : undefined;
+});
+
+const layoutShape = {
+  layout: forgiving(parseLayoutName),
+  "layout.ad": forgiving((value) =>
+    toAllDaySearch(parseAllDayMode(value) ?? "grouped"),
+  ),
+  "layout.colors": forgiving((value) =>
+    value === false || value === "false" ? false : undefined,
+  ),
+  "layout.compare": forgiving((value) =>
+    value === true || value === "true" ? true : undefined,
+  ),
+  "layout.date": forgiving((value) => calendarDateSchema.safeParse(value).data),
+  "layout.end": forgiving((value) => calendarDateSchema.safeParse(value).data),
+  "layout.scale": forgiving(parseTimelineScale),
+  "layout.symbols": forgiving(parseCalendarSymbols),
+};
+
+const queryShape = {
+  filter: forgiving((value) => {
+    const filter = filterGroupSchema.safeParse(value).data;
+
+    return filter === undefined ? undefined : normalizeEventFilter(filter);
+  }),
+  fold: forgiving((value) => toFoldSearch(parseFoldedStrips(value))),
+  // Unparsable levels are dropped, and a grouping holds at most the levels it nests.
+  group: forgiving((value) => {
+    const levels = z
+      .array(z.unknown())
+      .safeParse(value)
+      .data?.flatMap((level) => groupLevelSchema.safeParse(level).data ?? [])
+      .slice(0, MAXIMUM_GROUP_LEVELS);
+
+    return levels === undefined || levels.length === 0 ? undefined : levels;
+  }),
+  page: positiveInteger,
+  "page.size": positiveInteger,
+  "select.columns": listOf(z.string().min(1)),
+  "select.metrics": forgiving(parseMetrics),
+  sort: listOf(groupSortSchema),
+};
+
+const skyShape = Object.fromEntries(
+  SKYFIELD_KEYS.map((key) => [
+    key,
+    forgiving((value) => skySearchValueSchema.safeParse(value).data),
+  ]),
+);
+
+// 🔑 Public Constants
+
+/**
+ * The layout's keys alone.
+ */
+export const layoutSearchSchema = z.object(layoutShape);
+
+/**
+ * The calendar's own keys, the backdrop's left out, so a sky change does not render the page again.
+ */
+export const pageSearchSchema = z.object({ ...layoutShape, ...queryShape });
+
+/**
+ * Every search key: the layout's, the query strips' and the backdrop's, which fall back to their old `sky` spelling.
+ */
+export const calendarSearchSchema = z.preprocess(
+  (search) => withOldSkyKeys(search),
+  z.object({ ...layoutShape, ...queryShape, ...skyShape }),
+);
+
+// 🔏 Private Functions
+
+/**
+ * The search with each old `sky` key's value under its `skyfield` key, unless that already holds one.
+ */
+function withOldSkyKeys(search: unknown): unknown {
+  if (typeof search !== "object" || search === null) {
+    return search;
+  }
+
+  const old: Record<string, unknown> = { ...search };
+  const next = { ...old };
+
+  for (const key of SKYFIELD_KEYS) {
+    const fallback = old[key.replace(/^skyfield/u, "sky")];
+
+    if (
+      fallback !== undefined &&
+      !skySearchValueSchema.safeParse(old[key]).success
+    ) {
+      next[key] = fallback;
+    }
+  }
+
+  return next;
+}

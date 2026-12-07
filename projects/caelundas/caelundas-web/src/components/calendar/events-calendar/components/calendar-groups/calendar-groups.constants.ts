@@ -11,7 +11,6 @@ import type { CellGroupOrdering } from "./calendar-groups.types";
  */
 export const AGGREGATE_SORT_KEYS: ReadonlySet<string> = new Set([
   "count",
-  "first",
   "order",
 ]);
 

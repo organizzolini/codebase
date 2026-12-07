@@ -16,12 +16,11 @@ export const EVENT_SORT_DIRECTIONS: Readonly<
   Record<GroupSort["direction"], SortDirection>
 > = { asc: "ASC", desc: "DESC" };
 
-/** The API's sort key for each key the link holds; the retired `first` reads as `start`. */
+/** The API's sort key for each key the link holds. */
 export const EVENT_SORT_KEYS: Readonly<Record<GroupSortKey, SortKey>> = {
   count: "COUNT",
   duration: "DURATION",
   end: "END",
-  first: "START",
   metric: "METRIC",
   name: "NAME",
   order: "ORDER",
@@ -56,12 +55,6 @@ export const SORT_OPTIONS = [
     icon: "hash",
     key: "count",
     label: "Event count",
-  },
-  {
-    description: "By the time of the group's first event.",
-    icon: "clock",
-    key: "first",
-    label: "First event",
   },
   {
     description: "By when the event, or the group's first, starts.",

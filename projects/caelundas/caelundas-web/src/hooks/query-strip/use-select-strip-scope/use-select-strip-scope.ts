@@ -183,7 +183,6 @@ function restrictSortKeys(selected: readonly string[]): readonly string[] {
     count: true,
     duration: selected.includes("duration"),
     end: selected.includes("end"),
-    first: selected.includes("start") || selected.includes("end"),
     name: selected.includes("name"),
     order: true,
     start: selected.includes("start"),

@@ -1,9 +1,10 @@
 import { useSearch } from "@tanstack/react-router";
 
+import { layoutSearchSchema } from "../../../components/calendar/events-calendar/calendar-search.schemas";
+
 import { useDateFiltering } from "./hooks/use-date-filtering/use-date-filtering";
 import { useDisplaying } from "./hooks/use-displaying/use-displaying";
 import { useLayout } from "./hooks/use-layout/use-layout";
-import { readLayoutParameters } from "./use-layout-parameters.utilities";
 
 import type { UseLayoutParametersResult } from "./use-layout-parameters.types";
 
@@ -19,7 +20,7 @@ export function useLayoutParameters(
   // Only the layout's keys, shared structurally, so a change to the sky alone does not render the page again.
   const parameters = useSearch({
     from: "/",
-    select: readLayoutParameters,
+    select: (search) => layoutSearchSchema.parse(search),
     structuralSharing: true,
   });
   const dateFiltering = useDateFiltering(timeZone);

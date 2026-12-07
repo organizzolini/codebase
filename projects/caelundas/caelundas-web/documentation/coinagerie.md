@@ -158,6 +158,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pluto**: Dwarf-planet body whose glyph maps to its own SVG icon and appears in event names.
 - **pole**: The north celestial pole at the top of the night-sky view, where altitude equals declination.
 - **predicate**:
+- **preprocess**: Step that rewrites the raw link before the search schema reads it, so an old `sky` key is read as its `skyfield` key.
 - **prograde**: Direction of a planet moving forward through the zodiac, mapped to its own SVG icon.
 - **progressive**:
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
