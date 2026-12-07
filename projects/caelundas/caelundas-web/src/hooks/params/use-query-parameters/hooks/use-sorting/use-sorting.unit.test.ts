@@ -27,7 +27,9 @@ describe(useSorting, () => {
   it("reads its link keys and writes its changes", () => {
     const { result } = renderHook(() => useSorting());
 
-    result.current.handleSortChange([{ direction: "asc", key: "name" }]);
+    result.current.handleSortChange([
+      { sortDirection: "ASC", sortKey: "NAME" },
+    ]);
 
     const [options] = navigate.mock.lastCall ?? [];
 
@@ -37,7 +39,7 @@ describe(useSorting, () => {
       sort: [{ direction: "asc", key: "name" }],
     });
     expect(result.current.sort).toStrictEqual([
-      { direction: "desc", key: "start" },
+      { sortDirection: "DESC", sortKey: "START" },
     ]);
   });
 

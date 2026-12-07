@@ -1,11 +1,9 @@
 import type {
+  EventSortLevelInput,
   SortDirection,
   SortKey,
 } from "../../../../../graphql/generated/operations";
-import type {
-  GroupSort,
-  GroupSortKey,
-} from "../group-strip/components/event-group-tree/event-group-tree.types";
+import type { UrlSort } from "../../../../calendar/events-calendar/calendar-search.schemas";
 
 // 🔐 Private Constants
 
@@ -13,11 +11,16 @@ import type {
 
 /** The API's sort direction for each direction the link holds. */
 export const EVENT_SORT_DIRECTIONS: Readonly<
-  Record<GroupSort["direction"], SortDirection>
+  Record<UrlSort["direction"], SortDirection>
 > = { asc: "ASC", desc: "DESC" };
 
+/** The link's sort direction for each the API holds. */
+export const URL_SORT_DIRECTIONS: Readonly<
+  Record<SortDirection, UrlSort["direction"]>
+> = { ASC: "asc", DESC: "desc" };
+
 /** The API's sort key for each key the link holds. */
-export const EVENT_SORT_KEYS: Readonly<Record<GroupSortKey, SortKey>> = {
+export const EVENT_SORT_KEYS: Readonly<Record<UrlSort["key"], SortKey>> = {
   count: "COUNT",
   duration: "DURATION",
   end: "END",
@@ -26,6 +29,18 @@ export const EVENT_SORT_KEYS: Readonly<Record<GroupSortKey, SortKey>> = {
   order: "ORDER",
   start: "START",
   tag: "TAG",
+};
+
+/** The link's sort key for each key the API holds. */
+export const URL_SORT_KEYS: Readonly<Record<SortKey, UrlSort["key"]>> = {
+  COUNT: "count",
+  DURATION: "duration",
+  END: "end",
+  METRIC: "metric",
+  NAME: "name",
+  ORDER: "order",
+  START: "start",
+  TAG: "tag",
 };
 
 export const TITLE = "Sort";
@@ -86,8 +101,8 @@ export const TAG_SORT_PARENT = `${TAG_SORT_PREFIX}tag:*`;
 export const METRIC_SORT_PREFIX = "metric:";
 
 /** The default sort: each group's tag order, first to last. */
-export const DEFAULT_SORTS: readonly GroupSort[] = [
-  { direction: "asc", key: "order" },
+export const DEFAULT_SORTS: readonly EventSortLevelInput[] = [
+  { sortDirection: "ASC", sortKey: "ORDER" },
 ];
 
 /** The name of the default sort. */

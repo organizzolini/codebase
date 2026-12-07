@@ -3,26 +3,27 @@ import { describe, expect, it, vi } from "vitest";
 
 import { SortBaseButton } from "./sort-base-button";
 
-import type { GroupSort } from "../../../group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../../../../../graphql/generated/operations";
 
 describe(SortBaseButton, () => {
   it("retains a hidden sort when selecting another", async () => {
     expect.hasAssertions();
 
-    const onSortChange = vi.fn<(sorts: GroupSort[] | undefined) => void>();
+    const onSortChange =
+      vi.fn<(sorts: EventSortLevelInput[] | undefined) => void>();
     render(
       <SortBaseButton
         items={[{ label: "Name", value: "name" }]}
         onSortChange={onSortChange}
-        sorts={[{ direction: "desc", key: "count" }]}
+        sorts={[{ sortDirection: "DESC", sortKey: "COUNT" }]}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Sort" }));
     fireEvent.click(await screen.findByText("Name"));
 
     expect(onSortChange).toHaveBeenCalledWith([
-      { direction: "desc", key: "count" },
-      { direction: "asc", key: "name" },
+      { sortDirection: "DESC", sortKey: "COUNT" },
+      { sortDirection: "ASC", sortKey: "NAME" },
     ]);
   });
 });

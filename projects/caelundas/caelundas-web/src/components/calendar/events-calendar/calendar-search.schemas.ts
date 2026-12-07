@@ -104,6 +104,9 @@ const groupSortSchema = z.object({
     .optional(),
 });
 
+/** A sort level as the link holds it. */
+export type UrlSort = z.infer<typeof groupSortSchema>;
+
 const skySearchValueSchema = z.union([z.boolean(), z.number(), z.string()]);
 
 /**

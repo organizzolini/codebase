@@ -1,4 +1,4 @@
-import type { GroupSort } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { UrlSort } from "../../../../calendar/events-calendar/calendar-search.schemas";
 
 // 🔐 Private Constants
 
@@ -7,8 +7,7 @@ import type { GroupSort } from "../../../../querying/query-bar/components/group-
 /**
  * How each way of sorting is said.
  */
-export const SORT_DIRECTIONS: Readonly<Record<GroupSort["direction"], string>> =
-  {
-    asc: "ascending",
-    desc: "descending",
-  };
+export const SORT_DIRECTIONS: Readonly<Record<UrlSort["direction"], string>> = {
+  asc: "ascending",
+  desc: "descending",
+};

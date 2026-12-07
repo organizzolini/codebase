@@ -20,6 +20,7 @@ import { GROUP_COLUMN, NO_COLUMNS, NUMBER_COLUMN } from "./table.constants";
 
 import type {
   EventGroupLevelInput,
+  EventSortLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
 import type {
@@ -28,7 +29,6 @@ import type {
 } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
-import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { ReactNode, UIEvent } from "react";
 
 // 🔖 Type
@@ -65,8 +65,10 @@ export interface TableProperties {
     | undefined;
   onNavigationChange: (navigation: CalendarNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-  onSortChange?: ((sort: GroupSort[] | undefined) => void) | undefined;
-  sort?: readonly GroupSort[] | undefined;
+  onSortChange?:
+    | ((sort: EventSortLevelInput[] | undefined) => void)
+    | undefined;
+  sort?: readonly EventSortLevelInput[] | undefined;
   timeZone: string;
 }
 

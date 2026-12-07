@@ -1,5 +1,5 @@
+import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseGroupQueryResult } from "../../query/use-group-query/use-group-query.types";
 import type { UseFilteringResult } from "./hooks/use-filtering/use-filtering.types";
@@ -44,7 +44,7 @@ export interface QueryParameters {
   /**
    * How the timeline orders its groups, the first sort first; by the first group's name when absent.
    */
-  sort?: readonly GroupSort[] | undefined;
+  sort?: readonly UrlSort[] | undefined;
 }
 
 /**

@@ -2,12 +2,14 @@ import { createElement, useCallback } from "react";
 
 import { parseMetrics } from "../../../components/layouts/metrics/metrics.utilities";
 import {
+  EVENT_SORT_KEYS,
   METRIC_SORT_PREFIX,
   SORT_MENU,
   SORT_OPTIONS,
   TAG_SORT_PARENT,
   TAG_SORT_PREFIX,
 } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
+import { toUrlKey } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useGroupStrip } from "../../group-strip/use-group-strip/use-group-strip";
 import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
@@ -17,8 +19,10 @@ import { useSortParts } from "./hooks/use-sort-parts/use-sort-parts";
 
 import type { StripChipProperties } from "../../../components/controls/chip/components/strip-chip/strip-chip";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventSortLevelInput,
+  MetricFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
 import type { UseGroupStripResult } from "../../group-strip/use-group-strip/use-group-strip.types";
 import type { UseSortStripResult } from "./use-sort-strip.types";
@@ -164,10 +168,16 @@ function createMetricSortItems(
 /**
  * The same sorts with the one at an index turned the other way round.
  */
-function flipSortAt(sorts: readonly GroupSort[], index: number): GroupSort[] {
+function flipSortAt(
+  sorts: readonly EventSortLevelInput[],
+  index: number,
+): EventSortLevelInput[] {
   return sorts.map((sort, position) =>
     position === index
-      ? { ...sort, direction: sort.direction === "asc" ? "desc" : "asc" }
+      ? {
+          ...sort,
+          sortDirection: sort.sortDirection === "ASC" ? "DESC" : "ASC",
+        }
       : sort,
   );
 }
@@ -175,19 +185,19 @@ function flipSortAt(sorts: readonly GroupSort[], index: number): GroupSort[] {
 /**
  * The sort a ticked value names, ascending, or nothing for a stale value.
  */
-function parseSortToken(token: string): GroupSort | undefined {
+function parseSortToken(token: string): EventSortLevelInput | undefined {
   if (token.startsWith(METRIC_SORT_PREFIX)) {
     const metric = parseMetrics(token.slice(METRIC_SORT_PREFIX.length))?.[0];
 
     return metric === undefined
       ? undefined
-      : { direction: "asc", key: "metric", metric };
+      : { metric, sortDirection: "ASC", sortKey: "METRIC" };
   }
 
   if (token.startsWith(TAG_SORT_PREFIX)) {
     return {
-      direction: "asc",
-      key: "tag",
+      sortDirection: "ASC",
+      sortKey: "TAG",
       tag: token.slice(TAG_SORT_PREFIX.length),
     };
   }
@@ -196,7 +206,7 @@ function parseSortToken(token: string): GroupSort | undefined {
 
   return option === undefined
     ? undefined
-    : { direction: "asc", key: option.key };
+    : { sortDirection: "ASC", sortKey: EVENT_SORT_KEYS[option.key] };
 }
 
 /**
@@ -221,22 +231,22 @@ function prefixTagItem(item: CascaderNode): CascaderNode {
  * The sorts after the one at an index is replaced by a picked value, keeping its place and direction.
  */
 function replaceSortAt(
-  sorts: readonly GroupSort[],
+  sorts: readonly EventSortLevelInput[],
   index: number,
   picked: string,
-): GroupSort[] {
+): EventSortLevelInput[] {
   const replacement = parseSortToken(picked);
 
   if (replacement === undefined) {
     return [...sorts];
   }
 
-  const next: GroupSort[] = [];
+  const next: EventSortLevelInput[] = [];
 
   // A loop rather than a callback keeps the call stacks shallow.
   for (const [position, sort] of sorts.entries()) {
     if (position === index) {
-      next.push({ ...replacement, direction: sort.direction });
+      next.push({ ...replacement, sortDirection: sort.sortDirection });
     } else if (toSortToken(sort) !== picked) {
       next.push(sort);
     }
@@ -249,12 +259,12 @@ function replaceSortAt(
  * What a sort's chip does: flip, move left or right, keep only, or remove, where it can.
  */
 function toSortChipActions(
-  sorts: readonly GroupSort[],
+  sorts: readonly EventSortLevelInput[],
   index: number,
   context: Readonly<{
     isDefault: boolean;
     moveListItem: UseChipMenuResult["moveListItem"];
-    onSortChange: (sort: GroupSort[] | undefined) => void;
+    onSortChange: (sort: EventSortLevelInput[] | undefined) => void;
   }>,
 ): Pick<
   StripChipProperties,
@@ -337,11 +347,11 @@ function toSortItems(
 /** The sorts after a list click: sorts still ticked keep their place and direction, newly ticked ones follow, ascending; none means the default. */
 function toSorts(
   next: readonly string[],
-  previous: readonly GroupSort[],
-): GroupSort[] | undefined {
+  previous: readonly EventSortLevelInput[],
+): EventSortLevelInput[] | undefined {
   const kept = previous.filter((sort) => next.includes(toSortToken(sort)));
   const keptTokens = new Set(kept.map((sort) => toSortToken(sort)));
-  const added: GroupSort[] = [];
+  const added: EventSortLevelInput[] = [];
 
   for (const token of next) {
     const sort = keptTokens.has(token) ? undefined : parseSortToken(token);
@@ -359,17 +369,19 @@ function toSorts(
 /**
  * A sort's token in the list: its key, or the tag a tag sort ranks by after a prefix.
  */
-function toSortToken(sort: GroupSort): string {
-  if (sort.key === "metric") {
+function toSortToken(sort: EventSortLevelInput): string {
+  const key = toUrlKey(sort);
+
+  if (key === "metric") {
     return `${METRIC_SORT_PREFIX}${sort.metric ?? ""}`;
   }
 
-  return sort.key === "tag" ? `${TAG_SORT_PREFIX}${sort.tag ?? ""}` : sort.key;
+  return key === "tag" ? `${TAG_SORT_PREFIX}${sort.tag ?? ""}` : (key ?? "");
 }
 
 /**
  * The values ticked for sorts: one for each.
  */
-function toSortValue(sorts: readonly GroupSort[]): string[] {
+function toSortValue(sorts: readonly EventSortLevelInput[]): string[] {
   return sorts.map((sort) => toSortToken(sort));
 }

@@ -3,8 +3,10 @@
 import type { StripChipProperties } from "../../../components/controls/chip/components/strip-chip/strip-chip";
 import type { MetricCatalog } from "../../../components/layouts/metrics/metrics.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventSortLevelInput,
+  MetricFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -39,11 +41,11 @@ export interface UseSortStripResult {
    * What a sort's chip does: flip, move, keep only, or remove.
    */
   createSortChipActions: (
-    sorts: readonly GroupSort[],
+    sorts: readonly EventSortLevelInput[],
     index: number,
     context: Readonly<{
       isDefault: boolean;
-      onSortChange: (sort: GroupSort[] | undefined) => void;
+      onSortChange: (sort: EventSortLevelInput[] | undefined) => void;
     }>,
   ) => Pick<
     StripChipProperties,
@@ -59,7 +61,10 @@ export interface UseSortStripResult {
   /**
    * The same sorts with the one at an index turned the other way round.
    */
-  flipSortAt: (sorts: readonly GroupSort[], index: number) => GroupSort[];
+  flipSortAt: (
+    sorts: readonly EventSortLevelInput[],
+    index: number,
+  ) => EventSortLevelInput[];
   /**
    * Whether a row can be ticked as a sort.
    */
@@ -68,19 +73,19 @@ export interface UseSortStripResult {
    * The sorts after one at an index is replaced by a picked value.
    */
   replaceSortAt: (
-    sorts: readonly GroupSort[],
+    sorts: readonly EventSortLevelInput[],
     index: number,
     picked: string,
-  ) => GroupSort[];
+  ) => EventSortLevelInput[];
   /**
    * The sorts after a list click, or none for the default.
    */
   toSorts: (
     next: readonly string[],
-    previous: readonly GroupSort[],
-  ) => GroupSort[] | undefined;
+    previous: readonly EventSortLevelInput[],
+  ) => EventSortLevelInput[] | undefined;
   /**
    * The values ticked for sorts: one for each.
    */
-  toSortValue: (sorts: readonly GroupSort[]) => string[];
+  toSortValue: (sorts: readonly EventSortLevelInput[]) => string[];
 }

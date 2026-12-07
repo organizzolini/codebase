@@ -3,14 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 
 import { SortFacetButton } from "./sort-facet-button";
 
-import type { GroupSort } from "../../../group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../../../../../graphql/generated/operations";
 
 describe(SortFacetButton, () => {
   it("replaces a sort while preserving its direction", async () => {
     expect.hasAssertions();
 
-    const onSortChange = vi.fn<(sorts: GroupSort[] | undefined) => void>();
-    const current = { direction: "desc", key: "count" } as const;
+    const onSortChange =
+      vi.fn<(sorts: EventSortLevelInput[] | undefined) => void>();
+    const current = { sortDirection: "DESC", sortKey: "COUNT" } as const;
     render(
       <SortFacetButton
         bySlug={new Map()}
@@ -29,7 +30,7 @@ describe(SortFacetButton, () => {
     fireEvent.click(await screen.findByText("Name"));
 
     expect(onSortChange).toHaveBeenCalledWith([
-      { direction: "desc", key: "name" },
+      { sortDirection: "DESC", sortKey: "NAME" },
     ]);
   });
 });

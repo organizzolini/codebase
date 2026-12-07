@@ -9,7 +9,7 @@ import { renderWithSearch } from "../../../../../../testing/render-with-search";
 
 import { SortStrip } from "./sort-strip";
 
-import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
+import type { UrlSort } from "../../../../calendar/events-calendar/calendar-search.schemas";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 
 const FACETS = [
@@ -27,12 +27,12 @@ const FACETS = [
     ],
   }),
 ];
-const NO_SORT = undefined satisfies readonly GroupSort[] | undefined;
-const NAME_ASC: GroupSort = { direction: "asc", key: "name" };
-const COUNT_DESC: GroupSort = { direction: "desc", key: "count" };
+const NO_SORT = undefined satisfies readonly UrlSort[] | undefined;
+const NAME_ASC: UrlSort = { direction: "asc", key: "name" };
+const COUNT_DESC: UrlSort = { direction: "desc", key: "count" };
 
 async function renderStrip(
-  sort: readonly GroupSort[] | undefined,
+  sort: readonly UrlSort[] | undefined,
   options: Readonly<{
     layout?: "charts" | "day" | "month" | "timeline" | "totals" | "week";
     metrics?: readonly string[];
@@ -127,7 +127,7 @@ describe(SortStrip, () => {
   });
 
   it("opens a tag sort's chip on the whole tree, and replaces it with the pick", async () => {
-    const tag: GroupSort = { direction: "asc", key: "tag", tag: "tag:type" };
+    const tag: UrlSort = { direction: "asc", key: "tag", tag: "tag:type" };
     const { getSearch } = await renderWithSearch(
       <SortStrip
         facets={[
@@ -465,7 +465,7 @@ describe(SortStrip, () => {
 
     async function renderFolded(
       isFolded: boolean,
-      sort?: readonly GroupSort[],
+      sort?: readonly UrlSort[],
     ): Promise<StripFold> {
       const fold: StripFold = {
         isFolded,

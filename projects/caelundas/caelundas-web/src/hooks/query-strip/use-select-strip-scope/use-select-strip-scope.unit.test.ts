@@ -80,22 +80,22 @@ describe(useSelectStripScope, () => {
 
   describe("dropHiddenSorts", () => {
     const fields = createEventGroupFields(FACETS);
-    const NAME = { direction: "asc", key: "name" } as const;
-    const DURATION = { direction: "desc", key: "duration" } as const;
-    const START = { direction: "asc", key: "start" } as const;
-    const ORDER = { direction: "asc", key: "order" } as const;
-    const COUNT = { direction: "desc", key: "count" } as const;
+    const NAME = { sortDirection: "ASC", sortKey: "NAME" } as const;
+    const DURATION = { sortDirection: "DESC", sortKey: "DURATION" } as const;
+    const START = { sortDirection: "ASC", sortKey: "START" } as const;
+    const ORDER = { sortDirection: "ASC", sortKey: "ORDER" } as const;
+    const COUNT = { sortDirection: "DESC", sortKey: "COUNT" } as const;
     const METRIC = {
-      direction: "desc",
-      key: "metric",
       metric: "progressive-events",
+      sortDirection: "DESC",
+      sortKey: "METRIC",
     } as const;
 
     it("takes the sorts of an unselected column away, whichever it is", () => {
       const sorts = [
         NAME,
         DURATION,
-        { direction: "asc", key: "start" } as const,
+        { sortDirection: "ASC", sortKey: "START" } as const,
       ];
 
       expect(dropHiddenSorts(sorts, ["name"], fields)).toStrictEqual([NAME]);
@@ -115,8 +115,16 @@ describe(useSelectStripScope, () => {
     });
 
     it("takes a tag sort away with its root's column, and keeps it with the root or the tag", () => {
-      const root = { direction: "asc", key: "tag", tag: "tag:body" } as const;
-      const tag = { direction: "asc", key: "tag", tag: "planet" } as const;
+      const root = {
+        sortDirection: "ASC",
+        sortKey: "TAG",
+        tag: "tag:body",
+      } as const;
+      const tag = {
+        sortDirection: "ASC",
+        sortKey: "TAG",
+        tag: "planet",
+      } as const;
 
       expect(dropHiddenSorts([root, tag], ["name"], fields)).toBeUndefined();
       expect(dropHiddenSorts([root, tag], ["tag:body"], fields)).toStrictEqual([

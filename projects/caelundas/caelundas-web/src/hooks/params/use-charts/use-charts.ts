@@ -7,10 +7,12 @@ import {
   PREVIOUS_SERIES,
   TOOLTIP_ROWS,
 } from "../../../components/layouts/charts/charts.constants";
+import { toUrlDirection } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { useMetricValues } from "../use-metric-values/use-metric-values";
 
 import { useChartColors } from "./hooks/use-chart-colors/use-chart-colors";
 
+import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
 import type {
   ChartBar,
   ChartBarOptions,
@@ -22,8 +24,10 @@ import type {
   MetricGroup,
   MetricNode,
 } from "../../../components/layouts/metrics/metrics.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventSortLevelInput,
+  MetricFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type { UseMetricLayoutResult } from "../../layout/use-metric-layout/use-metric-layout.types";
 import type { UseChartsResult } from "./use-charts.types";
 
@@ -161,21 +165,21 @@ export function useCharts(): UseChartsResult {
  * The sorts after a click on a metric's sort button: appended ascending, then descending, then removed.
  */
 function cycleMetricSort(
-  sorts: readonly GroupSort[] | undefined,
+  sorts: readonly EventSortLevelInput[] | undefined,
   metric: string,
-): GroupSort[] | undefined {
+): EventSortLevelInput[] | undefined {
   const current = sorts ?? [];
   const direction = findMetricSortDirection(sorts, metric);
 
   if (direction === undefined) {
-    return [...current, { direction: "asc", key: "metric", metric }];
+    return [...current, { metric, sortDirection: "ASC", sortKey: "METRIC" }];
   }
 
   const next =
     direction === "asc"
       ? current.map((sort) =>
           isMetricSort(sort, metric)
-            ? { ...sort, direction: "desc" as const }
+            ? { ...sort, sortDirection: "DESC" as const }
             : sort,
         )
       : current.filter((sort) => !isMetricSort(sort, metric));
@@ -214,10 +218,12 @@ function findChartsNotice(
  * The way a metric's sort orders the groups; none when no sort is by it.
  */
 function findMetricSortDirection(
-  sorts: readonly GroupSort[] | undefined,
+  sorts: readonly EventSortLevelInput[] | undefined,
   metric: string,
-): GroupSort["direction"] | undefined {
-  return sorts?.find((sort) => isMetricSort(sort, metric))?.direction;
+): undefined | UrlSort["direction"] {
+  return toUrlDirection(
+    sorts?.find((sort) => isMetricSort(sort, metric))?.sortDirection,
+  );
 }
 
 /**
@@ -255,8 +261,8 @@ function formatShare(ratio: number): string {
 /**
  * Whether a sort orders the groups by a metric.
  */
-function isMetricSort(sort: GroupSort, metric: string): boolean {
-  return sort.key === "metric" && sort.metric === metric;
+function isMetricSort(sort: EventSortLevelInput, metric: string): boolean {
+  return sort.sortKey === "METRIC" && sort.metric === metric;
 }
 
 /**

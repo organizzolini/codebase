@@ -1,8 +1,7 @@
-// 🏷️ Types
-
 import type { EventFilterField } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+// 🏷️ Types
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../graphql/generated/operations";
 
 /**
  * How the selected columns scope the other strips.
@@ -12,10 +11,10 @@ export interface UseSelectStripScopeResult {
    * The sorts left once columns are unselected.
    */
   dropHiddenSorts: (
-    sorts: readonly GroupSort[] | undefined,
+    sorts: readonly EventSortLevelInput[] | undefined,
     selected: readonly string[],
     fields: readonly EventGroupField[],
-  ) => readonly GroupSort[] | undefined;
+  ) => readonly EventSortLevelInput[] | undefined;
   /**
    * The ids of the columns the table shows: the link's, else the defaults.
    */

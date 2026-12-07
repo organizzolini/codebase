@@ -6,8 +6,10 @@ import type {
 } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableRowModel } from "../../../../../components/layouts/table/table.types";
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  EventSortLevelInput,
+} from "../../../../../graphql/generated/operations";
 
 /**
  * The events and how they are grouped, sorted, and ranged.
@@ -29,7 +31,7 @@ export interface UseTableRowsOptions {
    * The last day listed, as `YYYY-MM-DD`; the anchor's whole month when absent.
    */
   lastDay?: string | undefined;
-  sort: readonly GroupSort[] | undefined;
+  sort: readonly EventSortLevelInput[] | undefined;
   timeZone: string;
 }
 

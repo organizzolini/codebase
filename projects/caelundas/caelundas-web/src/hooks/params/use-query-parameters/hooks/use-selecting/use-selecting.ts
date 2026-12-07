@@ -2,6 +2,10 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
 
 import { createEventGroupFields } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import {
+  toSortLevels,
+  toUrlSorts,
+} from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { useSelectStripScope } from "../../../../query-strip/use-select-strip-scope/use-select-strip-scope";
 import { useSearchChange } from "../use-search-change/use-search-change";
 
@@ -80,11 +84,16 @@ function toColumnsSearch(
     ...previous,
     page: undefined,
     "select.columns": columns,
-    sort: scope.dropHiddenSorts(
-      previous.sort,
-      scope.getSelectedColumnIds(columns),
-      fields,
-    ),
+    sort:
+      previous.sort === undefined
+        ? undefined
+        : toUrlSorts(
+            scope.dropHiddenSorts(
+              toSortLevels(previous.sort),
+              scope.getSelectedColumnIds(columns),
+              fields,
+            ),
+          ),
   };
 }
 

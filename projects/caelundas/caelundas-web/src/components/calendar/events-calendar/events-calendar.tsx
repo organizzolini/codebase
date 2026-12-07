@@ -22,6 +22,7 @@ import {
 
 import type {
   EventGroupLevelInput,
+  EventSortLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
 import type {
@@ -32,7 +33,6 @@ import type { DayOpener } from "../../layouts/month/month.types";
 import type { AllDayMode } from "../../layouts/week/components/calendar-all-day/calendar-all-day.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
@@ -130,7 +130,9 @@ export interface EventsCalendarProperties {
   /**
    * Called with the table's new sorts.
    */
-  onSortChange?: ((sort: GroupSort[] | undefined) => void) | undefined;
+  onSortChange?:
+    | ((sort: EventSortLevelInput[] | undefined) => void)
+    | undefined;
   /**
    * The span the timeline shows at once; a month when absent.
    */
@@ -138,7 +140,7 @@ export interface EventsCalendarProperties {
   /**
    * How the timeline orders its groups; as built when absent.
    */
-  sort?: readonly GroupSort[] | undefined;
+  sort?: readonly EventSortLevelInput[] | undefined;
   timeZone: string;
 }
 

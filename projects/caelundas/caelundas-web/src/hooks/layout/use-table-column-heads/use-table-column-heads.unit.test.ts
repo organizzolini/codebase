@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useTableColumnHeads } from "./use-table-column-heads";
 
 import type { TableColumn } from "../../../components/layouts/table/table.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../graphql/generated/operations";
 
 const {
   clearColumnSort,
@@ -23,9 +23,9 @@ const VENUS: TableColumn = {
   prefix: "Venus",
 };
 const NUMBER: TableColumn = { id: "number", kind: "number", label: "#" };
-const SORTS: GroupSort[] = [
-  { direction: "asc", key: "order" },
-  { direction: "desc", key: "name" },
+const SORTS: EventSortLevelInput[] = [
+  { sortDirection: "ASC", sortKey: "ORDER" },
+  { sortDirection: "DESC", sortKey: "NAME" },
 ];
 
 describe(useTableColumnHeads, () => {
@@ -43,11 +43,11 @@ describe(useTableColumnHeads, () => {
 
   describe(getColumnSort, () => {
     it("maps columns to the sorts that order by them", () => {
-      expect(getColumnSort(NAME)).toStrictEqual({ key: "name" });
-      expect(getColumnSort(START)).toStrictEqual({ key: "start" });
+      expect(getColumnSort(NAME)).toStrictEqual({ sortKey: "NAME" });
+      expect(getColumnSort(START)).toStrictEqual({ sortKey: "START" });
       expect(getColumnSort({ ...START, id: "end", kind: "end" })).toStrictEqual(
         {
-          key: "end",
+          sortKey: "END",
         },
       );
       expect(
@@ -56,17 +56,20 @@ describe(useTableColumnHeads, () => {
           kind: "duration",
           label: "Duration",
         }),
-      ).toStrictEqual({ key: "duration" });
-      expect(getColumnSort(VENUS)).toStrictEqual({ key: "tag", tag: "venus" });
+      ).toStrictEqual({ sortKey: "DURATION" });
+      expect(getColumnSort(VENUS)).toStrictEqual({
+        sortKey: "TAG",
+        tag: "venus",
+      });
       expect(getColumnSort(NUMBER)).toBeUndefined();
     });
   });
 
   describe(getSortDirection, () => {
     it("names the direction only for the primary sort", () => {
-      expect(getSortDirection([{ direction: "desc", key: "name" }], NAME)).toBe(
-        "desc",
-      );
+      expect(
+        getSortDirection([{ sortDirection: "DESC", sortKey: "NAME" }], NAME),
+      ).toBe("desc");
       expect(getSortDirection(SORTS, NAME)).toBeUndefined();
       expect(getSortDirection([], NAME)).toBeUndefined();
       expect(getSortDirection(SORTS, NUMBER)).toBeUndefined();
@@ -76,21 +79,21 @@ describe(useTableColumnHeads, () => {
   describe(setColumnSort, () => {
     it("puts the column's sort first, replacing its earlier entry", () => {
       expect(setColumnSort(SORTS, NAME, "asc")).toStrictEqual([
-        { direction: "asc", key: "name" },
-        { direction: "asc", key: "order" },
+        { sortDirection: "ASC", sortKey: "NAME" },
+        { sortDirection: "ASC", sortKey: "ORDER" },
       ]);
     });
 
     it("tells tags apart by their id", () => {
       expect(
         setColumnSort(
-          [{ direction: "asc", key: "tag", tag: "mars" }],
+          [{ sortDirection: "ASC", sortKey: "TAG", tag: "mars" }],
           VENUS,
           "desc",
         ),
       ).toStrictEqual([
-        { direction: "desc", key: "tag", tag: "venus" },
-        { direction: "asc", key: "tag", tag: "mars" },
+        { sortDirection: "DESC", sortKey: "TAG", tag: "venus" },
+        { sortDirection: "ASC", sortKey: "TAG", tag: "mars" },
       ]);
     });
 
@@ -102,13 +105,13 @@ describe(useTableColumnHeads, () => {
   describe(clearColumnSort, () => {
     it("drops the column's sort", () => {
       expect(clearColumnSort(SORTS, NAME)).toStrictEqual([
-        { direction: "asc", key: "order" },
+        { sortDirection: "ASC", sortKey: "ORDER" },
       ]);
     });
 
     it("gives nothing when none are left", () => {
       expect(
-        clearColumnSort([{ direction: "asc", key: "name" }], NAME),
+        clearColumnSort([{ sortDirection: "ASC", sortKey: "NAME" }], NAME),
       ).toBeUndefined();
     });
 
@@ -166,14 +169,14 @@ describe(useTableColumnHeads, () => {
       const actions = createHeaderActions(NAME, {
         ids,
         onSortChange,
-        sort: [{ direction: "asc", key: "name" }],
+        sort: [{ sortDirection: "ASC", sortKey: "NAME" }],
       });
 
       actions.onSort?.("desc");
       actions.onClearSort?.();
 
       expect(onSortChange.mock.calls).toStrictEqual([
-        [[{ direction: "desc", key: "name" }]],
+        [[{ sortDirection: "DESC", sortKey: "NAME" }]],
         [undefined],
       ]);
     });

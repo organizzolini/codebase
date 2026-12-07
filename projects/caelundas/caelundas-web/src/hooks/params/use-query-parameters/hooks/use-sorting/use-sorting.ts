@@ -1,8 +1,13 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useMemo } from "react";
 
+import {
+  toSortLevels,
+  toUrlSorts,
+} from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { useSearchChange } from "../use-search-change/use-search-change";
 
-import type { GroupSort } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { UrlSort } from "../../../../../components/calendar/events-calendar/calendar-search.schemas";
 import type { QueryParameters } from "../../use-query-parameters.types";
 import type { UseSortingResult } from "./use-sorting.types";
 
@@ -15,13 +20,17 @@ export function useSorting(): UseSortingResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
   const { mergeSearch } = useSearchChange();
-  const sort = useSearch({
+  const urlSort = useSearch({
     from: "/",
     select: (search) => search.sort,
     structuralSharing: true,
   });
 
   // 🏗 Setup
+  const sort = useMemo(
+    () => (urlSort === undefined ? undefined : toSortLevels(urlSort)),
+    [urlSort],
+  );
 
   // 💪 Handlers
 
@@ -32,7 +41,7 @@ export function useSorting(): UseSortingResult {
     handleSortChange: (next) => {
       void navigate({
         replace: false,
-        search: mergeSearch(toSortChange(next)),
+        search: mergeSearch(toSortChange(toUrlSorts(next))),
       });
     },
     sort,
@@ -45,7 +54,7 @@ export function useSorting(): UseSortingResult {
  * The link change for a sort: none is the default, and the first page returns.
  */
 function toSortChange(
-  sort: readonly GroupSort[] | undefined,
+  sort: readonly UrlSort[] | undefined,
 ): Partial<QueryParameters> {
   return { page: undefined, sort: sort?.length === 0 ? undefined : sort };
 }

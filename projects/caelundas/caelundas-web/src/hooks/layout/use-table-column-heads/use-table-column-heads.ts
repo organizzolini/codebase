@@ -1,14 +1,17 @@
 import { useCallback } from "react";
 
+import { EVENT_SORT_DIRECTIONS } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
+import { toUrlDirection } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { useChipMenu } from "../../controls/use-chip-menu/use-chip-menu";
 
+import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
 import type {
   HeaderActionContext,
   SortTarget,
 } from "../../../components/layouts/table/components/table-column-heads/table-column-heads.types";
 import type { HeaderActions } from "../../../components/layouts/table/components/table-header-cell/table-header-cell.types";
 import type { TableColumn } from "../../../components/layouts/table/table.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../graphql/generated/operations";
 import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
 import type { UseTableColumnHeadsResult } from "./use-table-column-heads.types";
 
@@ -48,9 +51,9 @@ export function useTableColumnHeads(): UseTableColumnHeadsResult {
  * The sorts without the column's, or nothing when none are left.
  */
 function clearColumnSort(
-  sort: readonly GroupSort[],
+  sort: readonly EventSortLevelInput[],
   column: TableColumn,
-): GroupSort[] | undefined {
+): EventSortLevelInput[] | undefined {
   const target = getColumnSort(column);
   const rest =
     target === undefined
@@ -145,52 +148,52 @@ function createSortActions(
  */
 function getColumnSort(column: TableColumn): SortTarget | undefined {
   if (column.kind === "name") {
-    return { key: "name" };
+    return { sortKey: "NAME" };
   }
 
   if (column.kind === "start" || column.kind === "end") {
-    return { key: column.kind };
+    return { sortKey: column.kind === "start" ? "START" : "END" };
   }
 
   if (column.kind === "duration") {
-    return { key: "duration" };
+    return { sortKey: "DURATION" };
   }
 
-  return column.kind === "tag" ? { key: "tag", tag: column.id } : undefined;
+  return column.kind === "tag" ? { sortKey: "TAG", tag: column.id } : undefined;
 }
 
 /**
  * The direction the column is the primary sort in, or nothing when another sort leads.
  */
 function getSortDirection(
-  sort: readonly GroupSort[],
+  sort: readonly EventSortLevelInput[],
   column: TableColumn,
-): "asc" | "desc" | undefined {
+): undefined | UrlSort["direction"] {
   const target = getColumnSort(column);
   const [primary] = sort;
 
   return target !== undefined &&
     primary !== undefined &&
     isSameTarget(primary, target)
-    ? primary.direction
+    ? toUrlDirection(primary.sortDirection)
     : undefined;
 }
 
 /**
  * Whether a sort orders by the target.
  */
-function isSameTarget(sort: GroupSort, target: SortTarget): boolean {
-  return sort.key === target.key && sort.tag === target.tag;
+function isSameTarget(sort: EventSortLevelInput, target: SortTarget): boolean {
+  return sort.sortKey === target.sortKey && sort.tag === target.tag;
 }
 
 /**
  * The sorts with the column's put first in a direction, replacing its earlier entry.
  */
 function setColumnSort(
-  sort: readonly GroupSort[],
+  sort: readonly EventSortLevelInput[],
   column: TableColumn,
-  direction: "asc" | "desc",
-): GroupSort[] {
+  direction: UrlSort["direction"],
+): EventSortLevelInput[] {
   const target = getColumnSort(column);
 
   if (target === undefined) {
@@ -198,7 +201,7 @@ function setColumnSort(
   }
 
   return [
-    { ...target, direction },
+    { ...target, sortDirection: EVENT_SORT_DIRECTIONS[direction] },
     ...sort.filter((entry) => !isSameTarget(entry, target)),
   ];
 }

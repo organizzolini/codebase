@@ -1,11 +1,11 @@
-import type { GroupSort } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
 
 // 🏷️ Types
 
 /**
- * The link's sort, and the handler that writes it.
+ * The link's sort levels, and the handler that writes them.
  */
 export interface UseSortingResult {
-  handleSortChange: (sort: readonly GroupSort[] | undefined) => void;
-  sort: readonly GroupSort[] | undefined;
+  handleSortChange: (sort: readonly EventSortLevelInput[] | undefined) => void;
+  sort: readonly EventSortLevelInput[] | undefined;
 }

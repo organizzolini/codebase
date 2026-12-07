@@ -43,33 +43,6 @@ export interface GroupParent {
 }
 
 /**
- * How the timeline orders its groups, at every level.
- */
-export interface GroupSort {
-  direction: "asc" | "desc";
-  key: GroupSortKey;
-  /**
-   * For the `metric` key, the name of the metric the metric layouts order by.
-   */
-  metric?: string | undefined;
-  /**
-   * For the `tag` key, the id of the tag root's field or of the tag whose children's order the group's events are ranked by.
-   */
-  tag?: string | undefined;
-}
-
-/** What groups are ordered by: tag order, name, count, time, duration, metric. */
-export type GroupSortKey =
-  | "count"
-  | "duration"
-  | "end"
-  | "metric"
-  | "name"
-  | "order"
-  | "start"
-  | "tag";
-
-/**
  * What describes a level's groups: field, name, parent depth, only group.
  */
 export interface LevelContext {

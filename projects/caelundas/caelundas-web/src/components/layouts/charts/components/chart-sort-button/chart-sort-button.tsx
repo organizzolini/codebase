@@ -4,7 +4,7 @@ import { Button } from "@codebase/presentation";
 
 import { SORT_DIRECTIONS } from "./chart-sort-button.constants";
 
-import type { GroupSort } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { UrlSort } from "../../../../calendar/events-calendar/calendar-search.schemas";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
  * A metric's name, its sort now, and the click.
  */
 export interface ChartSortButtonProperties {
-  direction: GroupSort["direction"] | undefined;
+  direction: undefined | UrlSort["direction"];
   label: string;
   onClick: () => void;
 }

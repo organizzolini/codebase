@@ -13,7 +13,7 @@ import { QueryCascader } from "../../../../../../controls/query-cascader/query-c
 import { FACET_POPOVER_CLASS_NAME } from "../../../../../../controls/query-cascader/query-cascader.constants";
 import { SORT_EXPANDED, TITLE } from "../../sort-strip.constants";
 
-import type { GroupSort } from "../../../group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { CascaderNode } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -22,8 +22,8 @@ import type { ReactNode } from "react";
 /** Sort choices and the active sorts. */
 export interface SortBaseButtonProperties {
   items: CascaderNode[];
-  onSortChange: (sorts: GroupSort[] | undefined) => void;
-  sorts: readonly GroupSort[];
+  onSortChange: (sorts: EventSortLevelInput[] | undefined) => void;
+  sorts: readonly EventSortLevelInput[];
 }
 
 // 🧩 Component

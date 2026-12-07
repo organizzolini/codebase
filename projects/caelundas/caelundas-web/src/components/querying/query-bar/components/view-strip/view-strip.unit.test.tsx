@@ -14,9 +14,11 @@ import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-mode
 
 import { ViewStrip } from "./view-strip";
 
-import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  EventSortLevelInput,
+} from "../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
-import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
 
 const FACETS = [
   facet({
@@ -43,7 +45,7 @@ async function renderStrip(
   query: EventFilterQuery,
   selection?: Readonly<{
     group?: readonly EventGroupLevelInput[] | undefined;
-    sort?: readonly GroupSort[] | undefined;
+    sort?: readonly EventSortLevelInput[] | undefined;
   }>,
 ): ReturnType<typeof renderWithSearch> {
   return renderWithSearch(

@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { toEventFilterInput } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { toUrlSorts } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import {
   CUSTOM_ID,
   CUSTOM_VIEW_ICON,
@@ -14,11 +15,11 @@ import { useSorting } from "../../params/use-query-parameters/hooks/use-sorting/
 import { useGroupQuery } from "../../query/use-group-query/use-group-query";
 import { useViewQuery } from "../../query/use-view-query/use-view-query";
 
+import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
 import type {
   EventFilterNode,
   EventFilterQuery,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type {
   ViewChoice,
   ViewDefinition,
@@ -29,6 +30,7 @@ import type {
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.types";
 import type {
   EventGroupLevelInput,
+  EventSortLevelInput,
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../graphql/generated/operations";
@@ -386,8 +388,8 @@ function resolveRules(
 function resolveSort(
   definition: Readonly<ViewDefinition>,
   facets: readonly FacetFieldsFragment[],
-): GroupSort[] | undefined {
-  const sort: GroupSort[] = [];
+): undefined | UrlSort[] {
+  const sort: UrlSort[] = [];
 
   for (const reference of definition.sort) {
     const found = resolveReference(reference, facets);
@@ -442,13 +444,13 @@ function toLinkedSelection(
     filter: EventFilterQuery | undefined;
     grouping: readonly EventGroupLevelInput[];
     isDefaultGrouping: boolean;
-    sort: readonly GroupSort[] | undefined;
+    sort: readonly EventSortLevelInput[] | undefined;
   }>,
 ): ViewSelection {
   return {
     filter: link.filter ?? link.effectiveFilter,
     group: link.isDefaultGrouping ? undefined : [...link.grouping],
-    sort: link.sort === undefined ? undefined : [...link.sort],
+    sort: toUrlSorts(link.sort),
   };
 }
 

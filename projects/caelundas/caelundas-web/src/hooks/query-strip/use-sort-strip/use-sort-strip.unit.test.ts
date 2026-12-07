@@ -12,7 +12,7 @@ import { TAG_SORT_PARENT } from "../../../components/querying/query-bar/componen
 import { useSortLabels } from "./hooks/use-sort-labels/use-sort-labels";
 import { useSortStrip } from "./use-sort-strip";
 
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../graphql/generated/operations";
 
 const FIELDS = createEventGroupFields([
   facet({
@@ -43,9 +43,16 @@ const FIELDS = createEventGroupFields([
     ],
   }),
 ]);
-const NAME_ASC: GroupSort = { direction: "asc", key: "name" };
-const COUNT_DESC: GroupSort = { direction: "desc", key: "count" };
-const IN_SIMPLE: GroupSort = { direction: "asc", key: "tag", tag: "simple" };
+const NAME_ASC: EventSortLevelInput = { sortDirection: "ASC", sortKey: "NAME" };
+const COUNT_DESC: EventSortLevelInput = {
+  sortDirection: "DESC",
+  sortKey: "COUNT",
+};
+const IN_SIMPLE: EventSortLevelInput = {
+  sortDirection: "ASC",
+  sortKey: "TAG",
+  tag: "simple",
+};
 
 const {
   createKeyItems,
@@ -200,9 +207,9 @@ describe(useSortStrip, () => {
         "by:simple",
       ]);
       expect(toSortValue([])).toStrictEqual([]);
-      expect(toSortValue([{ direction: "asc", key: "tag" }])).toStrictEqual([
-        "by:",
-      ]);
+      expect(
+        toSortValue([{ sortDirection: "ASC", sortKey: "TAG" }]),
+      ).toStrictEqual(["by:"]);
     });
   });
 
@@ -210,7 +217,7 @@ describe(useSortStrip, () => {
     it("adds a sort ticked in the list after the others, ascending", () => {
       expect(toSorts(["name", "count"], [NAME_ASC])).toStrictEqual([
         NAME_ASC,
-        { direction: "asc", key: "count" },
+        { sortDirection: "ASC", sortKey: "COUNT" },
       ]);
       expect(toSorts(["name", "by:simple"], [NAME_ASC])).toStrictEqual([
         NAME_ASC,
@@ -239,10 +246,10 @@ describe(useSortStrip, () => {
   });
 
   describe("metric sorts", () => {
-    const BY_SPANS: GroupSort = {
-      direction: "asc",
-      key: "metric",
+    const BY_SPANS: EventSortLevelInput = {
       metric: "progressive-events",
+      sortDirection: "ASC",
+      sortKey: "METRIC",
     };
 
     it("offers the tag order, the name, then a row for each metric", () => {
@@ -265,16 +272,19 @@ describe(useSortStrip, () => {
       expect(toSortValue([BY_SPANS])).toStrictEqual([
         "metric:progressive-events",
       ]);
-      expect(toSortValue([{ direction: "asc", key: "metric" }])).toStrictEqual([
-        "metric:",
-      ]);
+      expect(
+        toSortValue([{ sortDirection: "ASC", sortKey: "METRIC" }]),
+      ).toStrictEqual(["metric:"]);
       expect(toSorts(["metric:progressive-events"], [])).toStrictEqual([
         BY_SPANS,
       ]);
     });
 
     it("keeps a metric sort's direction, and ignores a metric that is not a slug", () => {
-      const descending: GroupSort = { ...BY_SPANS, direction: "desc" };
+      const descending: EventSortLevelInput = {
+        ...BY_SPANS,
+        sortDirection: "DESC",
+      };
 
       expect(
         toSorts(["metric:progressive-events", "name"], [descending]),
@@ -288,7 +298,7 @@ describe(useSortStrip, () => {
       );
       expect(
         labelSortChip(
-          { direction: "asc", key: "metric" },
+          { sortDirection: "ASC", sortKey: "METRIC" },
           FIELDS,
           CATALOG.bySlug,
         ),
@@ -296,7 +306,7 @@ describe(useSortStrip, () => {
       expect(getSortChipIcon(BY_SPANS, FIELDS, CATALOG.bySlug)).toBeDefined();
       expect(
         getSortChipIcon(
-          { direction: "asc", key: "metric" },
+          { sortDirection: "ASC", sortKey: "METRIC" },
           FIELDS,
           CATALOG.bySlug,
         ),
@@ -308,7 +318,10 @@ describe(useSortStrip, () => {
     });
 
     it("names a metric sort of a metric the catalog lacks plainly", () => {
-      const unknown: GroupSort = { ...BY_SPANS, metric: "unknown-slug" };
+      const unknown: EventSortLevelInput = {
+        ...BY_SPANS,
+        metric: "unknown-slug",
+      };
 
       expect(labelSortChip(unknown, FIELDS, CATALOG.bySlug)).toBe("Metric");
       expect(getSortChipIcon(unknown, FIELDS, CATALOG.bySlug)).toBeUndefined();
@@ -347,31 +360,31 @@ describe(useSortStrip, () => {
   });
 
   describe("replaceSortAt", () => {
-    const SORTS: GroupSort[] = [
-      { direction: "desc", key: "name" },
-      { direction: "asc", key: "count" },
+    const SORTS: EventSortLevelInput[] = [
+      { sortDirection: "DESC", sortKey: "NAME" },
+      { sortDirection: "ASC", sortKey: "COUNT" },
     ];
 
     it("puts the picked sort in the chip's place, keeping its direction", () => {
       expect(replaceSortAt(SORTS, 0, "start")).toStrictEqual([
-        { direction: "desc", key: "start" },
-        { direction: "asc", key: "count" },
+        { sortDirection: "DESC", sortKey: "START" },
+        { sortDirection: "ASC", sortKey: "COUNT" },
       ]);
     });
 
     it("moves a sort another chip holds, leaving no copy", () => {
       expect(replaceSortAt(SORTS, 1, "name")).toStrictEqual([
-        { direction: "asc", key: "name" },
+        { sortDirection: "ASC", sortKey: "NAME" },
       ]);
       expect(replaceSortAt(SORTS, 0, "count")).toStrictEqual([
-        { direction: "desc", key: "count" },
+        { sortDirection: "DESC", sortKey: "COUNT" },
       ]);
     });
 
     it("replaces with a tag sort, and leaves the sorts for a stale value", () => {
       expect(replaceSortAt(SORTS, 0, "by:major")[0]).toStrictEqual({
-        direction: "desc",
-        key: "tag",
+        sortDirection: "DESC",
+        sortKey: "TAG",
         tag: "major",
       });
       expect(replaceSortAt(SORTS, 0, "nonsense")).toStrictEqual(SORTS);
@@ -382,10 +395,10 @@ describe(useSortStrip, () => {
     it("turns only the sort at the index the other way round", () => {
       expect(flipSortAt([NAME_ASC, COUNT_DESC], 1)).toStrictEqual([
         NAME_ASC,
-        { direction: "asc", key: "count" },
+        { sortDirection: "ASC", sortKey: "COUNT" },
       ]);
       expect(flipSortAt([NAME_ASC], 0)).toStrictEqual([
-        { direction: "desc", key: "name" },
+        { sortDirection: "DESC", sortKey: "NAME" },
       ]);
     });
   });

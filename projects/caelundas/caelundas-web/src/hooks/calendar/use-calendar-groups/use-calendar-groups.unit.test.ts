@@ -228,55 +228,49 @@ describe(useCalendarGroups, () => {
       });
 
       it("orders the groups by count when the sort is by count", () => {
-        expect(order([{ direction: "desc", key: "count" }])).toStrictEqual([
-          "Body",
-          "Aspect",
-          "Sign",
-        ]);
-        expect(order([{ direction: "asc", key: "count" }])).toStrictEqual([
-          "Sign",
-          "Aspect",
-          "Body",
-        ]);
+        expect(
+          order([{ sortDirection: "DESC", sortKey: "COUNT" }]),
+        ).toStrictEqual(["Body", "Aspect", "Sign"]);
+        expect(
+          order([{ sortDirection: "ASC", sortKey: "COUNT" }]),
+        ).toStrictEqual(["Sign", "Aspect", "Body"]);
       });
 
       it("lets an earlier event sort win over a later count, and a count win over a later event sort", () => {
         expect(
           order([
-            { direction: "asc", key: "start" },
-            { direction: "desc", key: "count" },
+            { sortDirection: "ASC", sortKey: "START" },
+            { sortDirection: "DESC", sortKey: "COUNT" },
           ]),
         ).toStrictEqual(["Sign", "Aspect", "Body"]);
         expect(
           order([
-            { direction: "desc", key: "count" },
-            { direction: "asc", key: "start" },
+            { sortDirection: "DESC", sortKey: "COUNT" },
+            { sortDirection: "ASC", sortKey: "START" },
           ]),
         ).toStrictEqual(["Body", "Aspect", "Sign"]);
       });
 
       it("keeps the order the events came in when the sort is by an event key", () => {
-        expect(order([{ direction: "asc", key: "start" }])).toStrictEqual([
-          "Sign",
-          "Aspect",
-          "Body",
-        ]);
+        expect(
+          order([{ sortDirection: "ASC", sortKey: "START" }]),
+        ).toStrictEqual(["Sign", "Aspect", "Body"]);
         expect(
           groupCalendarEvents(events.toReversed(), {
             grouping: DEFAULT_GROUPING,
-            ...toGroupSort([{ direction: "asc", key: "start" }], ROOTS),
+            ...toGroupSort([{ sortDirection: "ASC", sortKey: "START" }], ROOTS),
           }).map((group) => group.label),
         ).toStrictEqual(["Body", "Aspect", "Sign"]);
       });
 
       it("reads a sort by count as no event sort, and one by start as one", () => {
         expect(
-          toGroupSort([{ direction: "asc", key: "count" }], ROOTS),
+          toGroupSort([{ sortDirection: "ASC", sortKey: "COUNT" }], ROOTS),
         ).toMatchObject({
           isSorted: false,
         });
         expect(
-          toGroupSort([{ direction: "asc", key: "start" }], ROOTS),
+          toGroupSort([{ sortDirection: "ASC", sortKey: "START" }], ROOTS),
         ).toMatchObject({
           isSorted: true,
         });

@@ -5,6 +5,7 @@ import {
   SORT_OPTIONS,
   TAG_SORT_PREFIX,
 } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
+import { toUrlDirection } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useCalendarFormat } from "../../calendar/use-calendar-format/use-calendar-format";
 import { useEventQueryMenu } from "../../filter-strip/use-event-query-menu/use-event-query-menu";
@@ -80,7 +81,9 @@ export function useEventQuerySort(): UseEventQuerySortResult {
 
             return {
               checked: choice.tokens.includes(token),
-              direction: choice.sorts[choice.tokens.indexOf(token)]?.direction,
+              direction: toUrlDirection(
+                choice.sorts[choice.tokens.indexOf(token)]?.sortDirection,
+              ),
               id: token,
               onSelect: choice.select(token),
             };
@@ -127,7 +130,9 @@ export function useEventQuerySort(): UseEventQuerySortResult {
         items.push({
           checked: choice.tokens.includes(option.key),
           detail,
-          direction: choice.sorts[choice.tokens.indexOf(option.key)]?.direction,
+          direction: toUrlDirection(
+            choice.sorts[choice.tokens.indexOf(option.key)]?.sortDirection,
+          ),
           icon: createElement(TagIcon, { name: option.icon }),
           id: option.key,
           label: option.label,

@@ -5,11 +5,15 @@ import {
   DEFAULT_SORT_LABEL,
   SORT_OPTIONS,
 } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
+import { toUrlKey } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
 
+import type { UrlSort } from "../../../../../components/calendar/events-calendar/calendar-search.schemas";
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
+import type {
+  EventSortLevelInput,
+  MetricFieldsFragment,
+} from "../../../../../graphql/generated/operations";
 import type { UseSortLabelsResult } from "./use-sort-labels.types";
 import type { ReactNode } from "react";
 
@@ -44,7 +48,7 @@ export function useSortLabels(): UseSortLabelsResult {
  * The metric a metric sort orders by, or nothing when the catalog lacks it.
  */
 function findSortMetric(
-  sort: GroupSort,
+  sort: EventSortLevelInput,
   bySlug: ReadonlyMap<string, MetricFieldsFragment>,
 ): MetricFieldsFragment | undefined {
   const slug = parseMetrics(sort.metric)?.[0];
@@ -56,11 +60,11 @@ function findSortMetric(
  * The symbol that leads a sort's chip: a metric's own icon, else the sort's.
  */
 function getSortChipIcon(
-  sort: GroupSort,
+  sort: EventSortLevelInput,
   fields: readonly EventGroupField[],
   bySlug: ReadonlyMap<string, MetricFieldsFragment>,
 ): ReactNode {
-  if (sort.key !== "metric") {
+  if (toUrlKey(sort) !== "metric") {
     return getSortIcon(sort, fields);
   }
 
@@ -75,11 +79,13 @@ function getSortChipIcon(
  * The symbol that leads a sort's chip: its key's icon, or for a tag its row's symbol in the list.
  */
 function getSortIcon(
-  sort: GroupSort,
+  sort: EventSortLevelInput,
   fields: readonly EventGroupField[],
 ): ReactNode {
-  if (sort.key !== "tag") {
-    const option = SORT_OPTIONS.find((candidate) => candidate.key === sort.key);
+  if (toUrlKey(sort) !== "tag") {
+    const option = SORT_OPTIONS.find(
+      (candidate) => candidate.key === toUrlKey(sort),
+    );
 
     return option === undefined
       ? undefined
@@ -102,16 +108,23 @@ function getSortIcon(
 }
 
 /**
+ * The name of a sort option, or the key itself when it is not one.
+ */
+function labelKey(key: undefined | UrlSort["key"]): string {
+  return SORT_OPTIONS.find((option) => option.key === key)?.label ?? key ?? "";
+}
+
+/**
  * The name a sort's chip shows: its key's, or for a tag its root's, then the tag when it is not the root's own.
  */
 function labelSort(
-  sort: GroupSort,
+  sort: EventSortLevelInput,
   fields: readonly EventGroupField[],
 ): string {
-  if (sort.key !== "tag") {
-    return (
-      SORT_OPTIONS.find((option) => option.key === sort.key)?.label ?? sort.key
-    );
+  const key = toUrlKey(sort);
+
+  if (key !== "tag") {
+    return labelKey(key);
   }
 
   for (const field of fields) {
@@ -126,18 +139,18 @@ function labelSort(
     }
   }
 
-  return sort.tag ?? sort.key;
+  return sort.tag ?? key;
 }
 
 /**
  * The name a sort's chip shows: a metric's label, else the sort's.
  */
 function labelSortChip(
-  sort: GroupSort,
+  sort: EventSortLevelInput,
   fields: readonly EventGroupField[],
   bySlug: ReadonlyMap<string, MetricFieldsFragment>,
 ): string {
-  if (sort.key !== "metric") {
+  if (toUrlKey(sort) !== "metric") {
     return labelSort(sort, fields);
   }
 
@@ -148,7 +161,7 @@ function labelSortChip(
  * The names the sorts' chips show, in order; the default sort's is its own.
  */
 function listSortNames(
-  sorts: readonly GroupSort[],
+  sorts: readonly EventSortLevelInput[],
   isDefault: boolean,
   context: Readonly<{
     bySlug: ReadonlyMap<string, MetricFieldsFragment>;
@@ -173,10 +186,10 @@ function listSortNames(
  * The whole name of a tag sort, for its tooltip: its root, then the tag; none for any other sort or a root's own.
  */
 function pathSort(
-  sort: GroupSort,
+  sort: EventSortLevelInput,
   fields: readonly EventGroupField[],
 ): string | undefined {
-  for (const field of sort.key === "tag" ? fields : []) {
+  for (const field of toUrlKey(sort) === "tag" ? fields : []) {
     const node = field.nodes.find((candidate) => candidate.id === sort.tag);
 
     if (node !== undefined) {

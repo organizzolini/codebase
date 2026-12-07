@@ -593,7 +593,10 @@ describe(useTable, () => {
       expect(toResetKey({ ...data, last: "2026-03-30" })).not.toBe(key);
       expect(toResetKey({ ...data, grouping: [] })).not.toBe(key);
       expect(
-        toResetKey({ ...data, sort: [{ direction: "asc", key: "name" }] }),
+        toResetKey({
+          ...data,
+          sort: [{ sortDirection: "ASC", sortKey: "NAME" }],
+        }),
       ).not.toBe(key);
       expect(toResetKey({ ...data, timeZone: "America/New_York" })).not.toBe(
         key,

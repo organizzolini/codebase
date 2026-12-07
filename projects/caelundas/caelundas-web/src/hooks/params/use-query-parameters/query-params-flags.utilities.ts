@@ -1,12 +1,12 @@
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 
+import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
 import type { TagMenuFlag } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventFilterQuery,
   EventFilterRule,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { QueryParameters } from "./use-query-parameters.types";
 
@@ -74,10 +74,10 @@ export function cleanGrouping(
  * The sorts without those by an unoffered tag, none when all went; the same list when none was left out.
  */
 export function cleanSorts(
-  sorts: readonly GroupSort[] | undefined,
+  sorts: readonly UrlSort[] | undefined,
   unoffered: ReadonlySet<string>,
-): readonly GroupSort[] | undefined {
-  const kept: GroupSort[] = [];
+): readonly UrlSort[] | undefined {
+  const kept: UrlSort[] = [];
 
   for (const sort of sorts ?? []) {
     if (!isUnofferedSort(sort, unoffered)) {
@@ -142,7 +142,7 @@ function isSame(left: readonly unknown[], right: readonly unknown[]): boolean {
  * Whether a sort is by a tag the Sort menu leaves out.
  */
 function isUnofferedSort(
-  sort: GroupSort,
+  sort: UrlSort,
   unoffered: ReadonlySet<string>,
 ): boolean {
   return sort.key === "tag" && unoffered.has(sort.tag ?? "");

@@ -1,4 +1,4 @@
-import type { GroupSort } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
 
 // 🏷️ Types
 
@@ -8,9 +8,11 @@ export interface HeaderActionContext {
   onColumnsChange?:
     | ((columns: readonly string[] | undefined) => void)
     | undefined;
-  onSortChange?: ((sort: GroupSort[] | undefined) => void) | undefined;
-  sort: readonly GroupSort[];
+  onSortChange?:
+    | ((sort: EventSortLevelInput[] | undefined) => void)
+    | undefined;
+  sort: readonly EventSortLevelInput[];
 }
 
 /** The key and tag a sort orders by. */
-export type SortTarget = Pick<GroupSort, "key" | "tag">;
+export type SortTarget = Pick<EventSortLevelInput, "sortKey" | "tag">;

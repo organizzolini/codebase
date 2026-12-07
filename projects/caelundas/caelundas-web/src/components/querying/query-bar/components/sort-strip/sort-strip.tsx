@@ -85,7 +85,7 @@ export function SortStrip(
     >
       {sorts.map((current, index) => (
         <SortFacetButton
-          key={`${current.key}|${current.tag ?? ""}`}
+          key={`${current.sortKey ?? ""}|${current.tag ?? ""}`}
           bySlug={catalog.bySlug}
           current={current}
           fields={fields}

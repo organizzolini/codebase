@@ -3,10 +3,13 @@ import { useSortLabels } from "../../../../../../../hooks/query-strip/use-sort-s
 import { useSortStrip } from "../../../../../../../hooks/query-strip/use-sort-strip/use-sort-strip";
 import { StripChip } from "../../../../../../controls/chip/components/strip-chip/strip-chip";
 import { DEFAULT_SORT_LABEL, SORT_EXPANDED } from "../../sort-strip.constants";
+import { toUrlDirection } from "../../sort-strip.utilities";
 
-import type { MetricFieldsFragment } from "../../../../../../../graphql/generated/operations";
+import type {
+  EventSortLevelInput,
+  MetricFieldsFragment,
+} from "../../../../../../../graphql/generated/operations";
 import type { EventGroupField } from "../../../group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../group-strip/components/event-group-tree/event-group-tree.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -15,13 +18,13 @@ import type { ReactNode } from "react";
 /** A sort chip and the tree it edits. */
 export interface SortFacetButtonProperties {
   bySlug: ReadonlyMap<string, MetricFieldsFragment>;
-  current: GroupSort;
+  current: EventSortLevelInput;
   fields: readonly EventGroupField[];
   index: number;
   isDefault: boolean;
   items: CascaderNode[];
-  onSortChange: (sorts: GroupSort[] | undefined) => void;
-  sorts: readonly GroupSort[];
+  onSortChange: (sorts: EventSortLevelInput[] | undefined) => void;
+  sorts: readonly EventSortLevelInput[];
 }
 
 // 🧩 Component
@@ -58,7 +61,7 @@ export function SortFacetButton(
   // 🎨 Markup
   return (
     <StripChip
-      direction={current.direction}
+      direction={toUrlDirection(current.sortDirection)}
       icon={getSortChipIcon(current, fields, bySlug)}
       label={
         isDefault ? DEFAULT_SORT_LABEL : labelSortChip(current, fields, bySlug)

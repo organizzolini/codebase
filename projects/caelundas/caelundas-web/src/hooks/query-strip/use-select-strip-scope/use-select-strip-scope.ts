@@ -1,10 +1,11 @@
 import { DERIVED_FIELD_IDS } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { getSelectedColumnIds } from "../../../components/querying/query-bar/components/select-strip/select-strip-scope.utilities";
 import { SORT_OPTIONS } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
+import { toUrlKey } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.utilities";
 
 import type { EventFilterField } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../graphql/generated/operations";
 import type { UseSelectStripScopeResult } from "./use-select-strip-scope.types";
 
 // 🧩 Hook
@@ -38,17 +39,17 @@ export function useSelectStripScope(): UseSelectStripScopeResult {
  * The sorts left once columns are unselected: Tags, Event count and metrics stay, the rest only with their column; none for the default.
  */
 function dropHiddenSorts(
-  sorts: readonly GroupSort[] | undefined,
+  sorts: readonly EventSortLevelInput[] | undefined,
   selected: readonly string[],
   fields: readonly EventGroupField[],
-): readonly GroupSort[] | undefined {
+): readonly EventSortLevelInput[] | undefined {
   if (sorts === undefined) {
     return undefined;
   }
 
   const keys = restrictSortKeys(selected);
   const roots = restrictGroupFields(fields, selected);
-  const kept: GroupSort[] = [];
+  const kept: EventSortLevelInput[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const sort of sorts) {
@@ -89,16 +90,18 @@ function isDerivedFieldSelected(
  * Whether a sort needs no column, or the one it orders by is among those offered.
  */
 function isSortOfColumn(
-  sort: GroupSort,
+  sort: EventSortLevelInput,
   keys: readonly string[],
   roots: readonly EventGroupField[],
 ): boolean {
-  if (sort.key === "metric") {
+  const key = toUrlKey(sort);
+
+  if (key === "metric") {
     return true;
   }
 
-  if (sort.key !== "tag") {
-    return keys.includes(sort.key);
+  if (key !== "tag") {
+    return key !== undefined && keys.includes(key);
   }
 
   return roots.some(
