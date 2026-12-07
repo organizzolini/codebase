@@ -224,6 +224,9 @@
       "path": "./projects/sempientor/sempientor-core/configuration/tsconfig.json"
     },
     {
+      "path": "./projects/sempientor/sempientor-cli/configuration/tsconfig.json"
+    },
+    {
       "path": "./projects/meanderaw/meanderaw-cli/configuration/tsconfig.json"
     },
     {

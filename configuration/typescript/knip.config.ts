@@ -408,6 +408,13 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
+    // sempientor-cli: Word sense command line. The REPL is the entry its own
+    // target runs, so nothing imports it.
+    "projects/sempientor/sempientor-cli": {
+      entry: ["src/sempientor-cli.main.ts", "src/sempientor-cli.repl.ts"],
+      project: "src/**/*.ts",
+    },
+
     // meanderaw-core: Drawing stack library consumed by meanderaw-cli. Its
     // testing/ folder holds the Vitest setup and tile fixtures, which Vitest and
     // the package exports reach by path rather than by import, so only src/ is judged.
