@@ -8,6 +8,7 @@ import {
   DEFAULT_BREADTH_TARGET_NAME,
   DEFAULT_DEPTH_TARGET_NAME,
   DEFAULT_GATE_TARGET_NAME,
+  DEFAULT_SOURCE_INPUT,
   DEFAULT_TRACE_TARGET_NAME,
   EXECUTOR_CONFIGURATION_SURFACE,
   PLUGIN_CONFIGURATION_SURFACE,
@@ -142,6 +143,9 @@ export class OptionsService {
         DEFAULT_GATE_TARGET_NAME,
       projectConfigurationPath,
       projectTsconfigPath,
+      sourceInput:
+        this.readString({ key: "sourceInput", options: record }) ??
+        DEFAULT_SOURCE_INPUT,
       traceTargetName:
         this.readString({ key: "traceTargetName", options: record }) ??
         DEFAULT_TRACE_TARGET_NAME,

@@ -29,4 +29,16 @@ export interface ProjectProgram {
   readonly ownedFilePaths: ReadonlySet<string>;
   readonly program: ts.Program;
   readonly project: WorkspaceProject;
+  /**
+   * Drops the program and its checker, whose type caches dominate memory.
+   * The next read rebuilds them from the cached source files.
+   */
+  readonly release: () => void;
+  /**
+   * Runs one checker read, then drops the checker once a budget of reads is
+   * spent. Nothing the read returns may be asked of the checker again later.
+   */
+  readonly withChecker: <Result>(
+    use: (checker: ts.TypeChecker) => Result,
+  ) => Result;
 }

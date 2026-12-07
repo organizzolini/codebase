@@ -25,6 +25,11 @@ export class CallablePathsService {
 
   // 🔐 Private Fields
 
+  private readonly textByCallable = new Map<
+    CallableId,
+    Pick<StackFrame, "documentation" | "signature">
+  >();
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
@@ -48,6 +53,30 @@ export class CallablePathsService {
       : [...args.memberIds.slice(index), ...args.memberIds.slice(0, index)];
   }
 
+  /** Reads a callable's documentation and signature once, then remembers them. */
+  private readText(
+    callable: DiscoveredCallable,
+  ): Pick<StackFrame, "documentation" | "signature"> {
+    const cached = this.textByCallable.get(callable.node.id);
+
+    if (cached !== undefined) {
+      return cached;
+    }
+
+    const text = callable.projectProgram.withChecker((checker) => {
+      const source = { checker, declaration: callable.declaration };
+
+      return {
+        documentation: this.documentationService.read(source),
+        signature: this.signaturesService.read(source),
+      };
+    });
+
+    this.textByCallable.set(callable.node.id, text);
+
+    return text;
+  }
+
   // 🌎 Public Methods
 
   /** Walks the deepest chain below one callable and returns its frames. */
@@ -57,7 +86,42 @@ export class CallablePathsService {
     entryPointId: CallableId;
     measurement: DepthMeasurement;
   }): StackFrame[] {
-    const frames: StackFrame[] = [];
+    return this.listDeepestPath(args).map(({ callable, isCycle }) =>
+      this.buildFrame({ callable, isCycle }),
+    );
+  }
+
+  /**
+   * Turns one callable into a frame a report can print. Public so any traversal
+   * renders frames the same way.
+   */
+  public buildFrame(args: {
+    callable: DiscoveredCallable;
+    isCycle: boolean;
+  }): StackFrame {
+    // Read here rather than when the callable was first described: asking the
+    // checker to render a type is the one part of the run that is not cheap, so
+    // each callable is asked once however many stacks pass through it.
+    const text = this.readText(args.callable);
+
+    return {
+      displayName: args.callable.node.displayName,
+      documentation: text.documentation,
+      id: args.callable.node.id,
+      isCycle: args.isCycle,
+      location: args.callable.node.location,
+      signature: text.signature,
+    };
+  }
+
+  /** Lists the callables on the deepest chain below one callable, in frame order. */
+  public listDeepestPath(args: {
+    callablesById: ReadonlyMap<CallableId, DiscoveredCallable>;
+    condensed: CondensedGraph;
+    entryPointId: CallableId;
+    measurement: DepthMeasurement;
+  }): { callable: DiscoveredCallable; isCycle: boolean }[] {
+    const members: { callable: DiscoveredCallable; isCycle: boolean }[] = [];
     const visited = new Set<number>();
 
     let componentId = args.condensed.componentIdByNode.get(args.entryPointId);
@@ -73,7 +137,7 @@ export class CallablePathsService {
         const callable = args.callablesById.get(memberId);
 
         if (callable !== undefined) {
-          frames.push(this.buildFrame({ callable, isCycle }));
+          members.push({ callable, isCycle });
         }
       }
 
@@ -83,32 +147,36 @@ export class CallablePathsService {
       componentId = next;
     }
 
-    return frames;
+    return members;
   }
 
   /**
-   * Turns one callable into a frame a report can print. Public so any traversal
-   * renders frames the same way.
+   * Reads the documentation and signature of every given callable, one program at a
+   * time, dropping each program's checker before the next. Frames built afterwards
+   * find their text remembered instead of waking every project's checker at once.
    */
-  public buildFrame(args: {
-    callable: DiscoveredCallable;
-    isCycle: boolean;
-  }): StackFrame {
-    // Read here rather than when the callable was first described: only the
-    // handful of frames a report prints ever need this, and asking the checker
-    // to render a type is the one part of the run that is not cheap.
-    const source = {
-      checker: args.callable.projectProgram.checker,
-      declaration: args.callable.declaration,
-    };
+  public prepareText(callables: readonly DiscoveredCallable[]): void {
+    const byProgram = new Map<
+      DiscoveredCallable["projectProgram"],
+      DiscoveredCallable[]
+    >();
 
-    return {
-      displayName: args.callable.node.displayName,
-      documentation: this.documentationService.read(source),
-      id: args.callable.node.id,
-      isCycle: args.isCycle,
-      location: args.callable.node.location,
-      signature: this.signaturesService.read(source),
-    };
+    for (const callable of callables) {
+      if (this.textByCallable.has(callable.node.id)) {
+        continue;
+      }
+
+      const group = byProgram.get(callable.projectProgram) ?? [];
+      group.push(callable);
+      byProgram.set(callable.projectProgram, group);
+    }
+
+    for (const [projectProgram, group] of byProgram) {
+      for (const callable of group) {
+        this.readText(callable);
+      }
+
+      projectProgram.release();
+    }
   }
 }
