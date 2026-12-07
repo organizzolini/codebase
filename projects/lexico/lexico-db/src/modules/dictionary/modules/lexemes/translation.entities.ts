@@ -7,7 +7,7 @@ import type { Lexeme } from "./lexeme.entities";
 /**
  * A single English translation linked to a lexeme.
  *
- * Its natural key is its id: a lexeme and its text would identify it, but the ingested data repeats a lexeme's translation text, so no unique index over them can be built.
+ * Its natural key is its id, so a merge matches no translation by content and duplicates them until the data is fixed: a lexeme and its text would identify one, but the ingested data repeats a lexeme's translation text. Clean the duplicates, then make the key (lexeme, data).
  */
 @Entity({
   comment: "An English translation of a Latin dictionary entry",

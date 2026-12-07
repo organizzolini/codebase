@@ -624,4 +624,45 @@ describe("entity integration schema", () => {
 
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
   });
+
+  it("builds the SQL-created natural keys with NULLs equal", async () => {
+    expect.hasAssertions();
+
+    const rows = await integrationDataSource.query<
+      { name: string; nullsNotDistinct: boolean }[]
+    >(
+      `select c.relname as name, i.indnullsnotdistinct as "nullsNotDistinct" from pg_index i join pg_class c on c.oid = i.indexrelid join pg_namespace n on n.oid = c.relnamespace where n.nspname = $1 and c.relname in ('lines_natural_key', 'tokens_natural_key', 'pronunciations_natural_key', 'principal_parts_natural_key') order by c.relname`,
+      [INTEGRATION_SCHEMA_NAME],
+    );
+
+    expect(rows).toStrictEqual(
+      [
+        "lines_natural_key",
+        "principal_parts_natural_key",
+        "pronunciations_natural_key",
+        "tokens_natural_key",
+      ].map((name) => ({ name, nullsNotDistinct: true })),
+    );
+  });
+
+  it("refuses, naming the duplicates, to build a natural key over rows that already collide, and applies once they are gone", async () => {
+    expect.hasAssertions();
+
+    await integrationDataSource.undoLastMigration();
+    await integrationDataSource.query(
+      `insert into "${INTEGRATION_SCHEMA_NAME}"."principal_parts" (name, text) values ('nominative', '[]'), ('nominative', '[]')`,
+    );
+
+    await expect(integrationDataSource.runMigrations()).rejects.toThrow(
+      "Cannot create unique index principal_parts_natural_key on principal_parts (lexeme_id, name): 1 groups of rows share a key",
+    );
+
+    await integrationDataSource.query(
+      `delete from "${INTEGRATION_SCHEMA_NAME}"."principal_parts" where name = 'nominative'`,
+    );
+
+    await expect(integrationDataSource.runMigrations()).resolves.toHaveLength(
+      1,
+    );
+  });
 });

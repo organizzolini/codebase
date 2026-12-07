@@ -8,7 +8,7 @@ import type { WordForm } from "../words/word-form.entities";
 /**
  * Base single-table-inheritance entity for all lexical forms.
  *
- * Its natural key is its id: its lexeme, type and grammatical columns would identify it, but TypeORM gives every subclass the index declared here, and a subclass lacks the others' columns.
+ * Its natural key is its id, so a merge matches no form by content and duplicates them: its lexeme, type and grammatical columns would identify one, but TypeORM gives every subclass the index declared here, and a subclass lacks the others' columns, so the parent cannot name them.
  */
 @Entity({
   comment:
