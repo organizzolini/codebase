@@ -234,6 +234,21 @@
     // Loaded by graphql-code-generator from the plugin name in
     // projects/lexico/lexico-web/configuration/codegen.ts, resolved at runtime rather than imported.
     "graphql-codegen-typescript-validation-schema",
+    // Invoked by configuration/project.json targets from the workspace root, which
+    // fallow skips; knip's Nx plugin reads that file directly.
+    "fallow",
+    // Invoked by the jscpd target in configuration/project.json rather than
+    // imported; knip ignores it for the same reason.
+    "jscpd",
+    // Invoked by the markdown-lint targets rather than imported; knip ignores it
+    // for the same reason.
+    "markdownlint-cli2",
+    // Invoked by configuration/project.json from the workspace root, which fallow
+    // skips; knip's Nx plugin reads that file directly.
+    "syncpack",
+    // Peer of autoprefixer for configuration/postcss.config.cjs, which fallow 3.34
+    // does not credit yet; knip's postcss plugin reads that path.
+    "postcss",
   ],
   "ignoreExports": [
     {
