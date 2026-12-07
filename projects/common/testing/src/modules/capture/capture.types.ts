@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /**
  * What a test wrote to the process's two output streams while captured.
  */

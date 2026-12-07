@@ -5,7 +5,7 @@ import {
 
 import type { Failure, StepReport } from "./upgrade-dependencies.types";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Writes the weekly pull request: skipped steps first, errors and warnings
@@ -88,6 +88,8 @@ export function warningsOf(output: string): string[] {
 
   return [...new Set(lines)].slice(0, WARNING_LIMIT);
 }
+
+// 🔏 Private Functions
 
 /** Text as an inline code span, cut short, with backticks that would end it. */
 function code(text: string): string {

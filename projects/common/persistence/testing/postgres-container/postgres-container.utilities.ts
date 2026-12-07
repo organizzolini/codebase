@@ -19,7 +19,7 @@ import type {
 } from "./postgres-container.types";
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Starts a throwaway Postgres 18 with the local layout and the project's real
@@ -73,6 +73,8 @@ export async function startPostgresContainer({
     },
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * The SQL the image runs on first start: the role, database, and schema the

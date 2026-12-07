@@ -1,3 +1,49 @@
+## 0.0.119 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+## 0.0.118 (2026-12-06)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
+## 0.0.117 (2026-12-06)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
+## 0.0.116 (2026-12-05)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
+## 0.0.115 (2026-12-05)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
+## 0.0.114 (2026-12-05)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
+## 0.0.113 (2026-12-04)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
+## 0.0.112 (2026-12-04)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
+## 0.0.111 (2026-12-03)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
+## 0.0.110 (2026-12-03)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
+## 0.0.109 (2026-12-03)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
 ## 0.0.108 (2026-12-01)
 
 This was a version bump only for callidescope-core to align it with other projects, there were no code changes.

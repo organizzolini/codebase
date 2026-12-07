@@ -5,23 +5,13 @@ import { queryApi } from "../../search/search-results/search.utilities";
 
 import { READER_PAGE_SIZE } from "./reader-lines-api.constants";
 
-import type { TextDraft } from "../../../hooks/use-lookup-history/use-lookup-history.types";
 import type {
   GetTextInput,
   LineConnection,
   ReaderText,
 } from "./reader-lines.types";
 
-// 🔏 Private Functions
-
-/**
- * Names a text for a history entry: its parent work, then its own title.
- */
-export function describeOrigin(text: Readonly<ReaderText>): string {
-  return text.parentText === null
-    ? text.title
-    : `${text.parentText.title}, ${text.title}`;
-}
+// 🌎 Public Functions
 
 /**
  * Makes the router answer not found, for a loader that has no text to show.
@@ -30,8 +20,6 @@ export function failNotFound(): never {
   notFound({ throw: true });
   throw new Error("notFound did not throw");
 }
-
-// 🌎 Public Functions
 
 /**
  * Finds a text and a page of its lines. Given a line, keeps loading forward
@@ -83,17 +71,7 @@ export function mergeLines(
   };
 }
 
-/**
- * What the history keeps of a text the reader opened: its slug, the title
- * naming its parent work, and its author.
- */
-export function textDraft(text: Readonly<ReaderText>): TextDraft {
-  return {
-    authorName: text.author.name,
-    slug: text.slug,
-    title: describeOrigin(text),
-  };
-}
+// 🔏 Private Functions
 
 /**
  * Whether the loaded lines reach the given line index.

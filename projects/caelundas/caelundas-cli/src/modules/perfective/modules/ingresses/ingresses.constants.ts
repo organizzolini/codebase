@@ -1,5 +1,8 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
 import type { Decan, Sign } from "../../../caelundas/caelundas.types";
+
+// 🔑 Public Constants
 
 /** Tag naming each decan, carried by its ingress. */
 export const DECAN_TAG_BY_DECAN: Record<Decan, string> = {

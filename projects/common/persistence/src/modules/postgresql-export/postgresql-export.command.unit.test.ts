@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { createTemporaryDirectory, processFailure } from "@codebase/testing";
@@ -9,20 +9,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { runCliCommandLine } from "../../../testing/command-line-runner";
 import { mockProcesses } from "../../../testing/mocks";
+import { PostgresqlCredentialsService } from "../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
+import { PostgresqlDumpService } from "../postgresql-utilities/modules/postgresql-dump/postgresql-dump.service";
+import { PostgresqlTablesService } from "../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { PostgresqlUtilitiesService } from "../postgresql-utilities/postgresql-utilities.service";
 
 import { PostgresqlExportCommand } from "./postgresql-export.command";
 
 import type { SpawnedProcess } from "../../../testing/mocks";
-import type * as PostgresMocks from "../../../testing/mocks";
-
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockPostgresChildProcess } = await vi.importActual<
-    typeof PostgresMocks
-  >("../../../testing/mocks");
-
-  return mockPostgresChildProcess(await importOriginal());
-});
 
 /** Where successful exports write, so none lands in the working directory. */
 let dumpDirectory = "";
@@ -59,6 +53,11 @@ describe(PostgresqlExportCommand, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PostgresqlExportCommand, {
       mocks: [PostgresqlUtilitiesService],
+      providers: [
+        PostgresqlCredentialsService,
+        PostgresqlDumpService,
+        PostgresqlTablesService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(PostgresqlExportCommand);
@@ -67,6 +66,11 @@ describe(PostgresqlExportCommand, () => {
   it("sets logger context", async () => {
     await expectLoggerContext(PostgresqlExportCommand, {
       mocks: [PostgresqlUtilitiesService],
+      providers: [
+        PostgresqlCredentialsService,
+        PostgresqlDumpService,
+        PostgresqlTablesService,
+      ],
     });
   });
 

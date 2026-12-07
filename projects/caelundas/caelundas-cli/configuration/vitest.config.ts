@@ -12,16 +12,16 @@ export default mergeConfig(
          * only branches are the `emitDecoratorMetadata` fallbacks the
          * compiler adds, and no test can reach them.
          */
-        exclude: ["src/**/*.entity.ts", "src/**/*.test.ts"],
+        exclude: ["src/**/*.entities.ts", "src/**/*.test.ts"],
         include: ["src/**/*.ts"],
       },
       /**
-       * Thirty seconds per test, where Vitest's default is five: ephemeris
-       * tests ran 15 to 30 times slower on a loaded CI runner. Temporary,
-       * until the Caelundas suites run faster there; a heavier test names
-       * its own.
+       * Ten seconds per test, where Vitest's default is five: no test without
+       * its own limit takes more than 0.7 s on a developer's machine, and a
+       * loaded CI runner is about four times slower. A sweep or a search
+       * names its own.
        */
-      testTimeout: 30_000,
+      testTimeout: 10_000,
     },
   }),
 );

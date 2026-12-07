@@ -1,6 +1,8 @@
 import { POSTGRES_MAXIMUM_PARAMETERS } from "../../caelundas-cli.constants";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Columns an upsert binds; the database assigns id and stamps. */
 export const CALENDAR_EVENT_INSERT_COLUMNS = [

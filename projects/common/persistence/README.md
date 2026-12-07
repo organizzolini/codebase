@@ -4,7 +4,7 @@ The shared package every database-backed project connects through, to Postgres, 
 
 ## Purpose
 
-Lexico, meanderaw, and caelundas each keep their tables in Postgres. This
+Affirmancy, Lexico, meanderaw, and caelundas each keep their tables in Postgres. This
 package holds the one way they connect, so the environment variables, the
 connection options, and the naming of each Postgres project's database,
 schema, and role are written once:
@@ -16,6 +16,17 @@ schema, and role are written once:
 
 The schema carries no environment, so a migration generated locally applies
 anywhere unchanged.
+
+The Compose init script creates each project's role, database, and schema, and
+it runs only when the `postgres_data` volume is first created. For a volume that
+already exists, add a new project by hand, naming only that project:
+
+```bash
+docker exec -e POSTGRES_PROJECTS=affirmancy postgres sh /docker-entrypoint-initdb.d/databases.sh
+```
+
+The script fails if the project's role already exists, so run it once per
+project.
 
 Key exports and responsibilities:
 
@@ -118,6 +129,63 @@ GraphQL adds its `@Field` decorators in a thin layer of its own. Nothing
 fills the `*By` columns but the application, so a command-line writer with
 no user identity leaves them empty. No entity names a schema: it comes from
 `<PROJECT>_POSTGRES_SCHEMA`.
+
+### Walking a graph
+
+A `@Graph({ edge, nodes })` node entity gets a repository that walks its generated edge
+table, shaped as TypeORM's `TreeRepository` is. Provide it in place of
+`TypeOrmModule.forFeature` and inject it as usual:
+
+```ts
+GraphRepositoryModule.forFeature([Tag]); // then @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>
+```
+
+Outside Nest, `createGraphRepository(dataSource, Tag)` builds the same. A source is the
+parent and a target the child (`directed: true` only); a walk includes the node it starts
+from, takes a node, a key, or a list of either, and ends on a cycle.
+
+| Method                                                         | Returns                                             |
+| -------------------------------------------------------------- | --------------------------------------------------- |
+| `findRoots`, `findLeaves`                                      | The nodes with no parents, or no children           |
+| `findDescendants`, `findAncestors`                             | Every node beneath or above, the start included     |
+| `findDescendantsTree`, `findAncestorsTree`                     | The node with `children` or `parents` nested        |
+| `countDescendants`, `countAncestors`                           | How many there are                                  |
+| `createDescendantsQueryBuilder`, `createAncestorsQueryBuilder` | A query builder over the walk, to filter or join    |
+| `getParents`, `getChildren`, `getSiblings`                     | One edge up or down, or the parents' other children |
+| `isAncestor`                                                   | Whether one node lies above another                 |
+
+The walk is one recursive common table expression the query builder writes, the only
+raw SQL in the module. `refreshMaterializedViews(manager, [View])` refreshes views
+concurrently, naming each from its entity.
+
+### Shared columns
+
+Six mixins add one column, and the check that guards it, to any abstract
+entity. Each takes the class to extend and returns an abstract class, so
+they compose in a chain and the order of the chain is the order of the
+columns:
+
+| Mixin          | Adds                                                                                  | Options                   |
+| -------------- | ------------------------------------------------------------------------------------- | ------------------------- |
+| `Nameable`     | `name`, a unique Title Case `varchar`                                                 | `length` (128)            |
+| `Sluggable`    | `slug`, a unique kebab case `varchar`, checked by `slug_kebab_case`                   | `length` (128)            |
+| `Emotable`     | `emoji`, a `varchar` of emoji characters, checked by `emoji_characters`               | `length` (32), `required` |
+| `Describable`  | `note`, a `text`                                                                      | `required`                |
+| `Sortable`     | `rank`, a `bigint` read as a number                                                   | none                      |
+| `Symbolizable` | `symbol`, a nullable text glyph of 32 characters, checked by `symbol_text_characters` | none                      |
+
+```ts
+export abstract class Subject extends Sluggable(
+  Sortable(Nameable(Emotable(SymbolicEntity, { required: true }))),
+) {}
+```
+
+`required` types the property as `string` and makes the column not null;
+otherwise it is nullable. The check constraint names and the patterns behind
+them (`EMOJI_CHECK_*`, `SLUG_CHECK_*`, `SYMBOL_CHECK_*`) are exported too, for
+an entity that checks another column against the same pattern. The checks are
+real Postgres constraints, and the integration test runs them against a
+container.
 
 ### Migrations
 
@@ -281,7 +349,7 @@ Mermaid ER diagram Markdown, or both. Each `--entities` glob is repeatable.
 Relative globs and output paths resolve from the persistence project directory:
 
 ```bash
-pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entity.ts' --output-json erd.json --output-markdown README.md"
+pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entities.ts' --output-json erd.json --output-markdown README.md"
 ```
 
 `--output-json` and `--output-markdown` are optional individually, but at least
@@ -290,7 +358,7 @@ appends one after the document's prose. `--check` writes nothing and exits
 non-zero, naming every stale or missing output:
 
 ```bash
-pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entity.ts' --output-markdown README.md --check"
+pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entities.ts' --output-markdown README.md --check"
 ```
 
 The diagram draws every table TypeORM creates for the entities, not only the
@@ -491,9 +559,9 @@ options. Each reads one kind of entity, marked by a decorator:
 | `render-graph-data`                  | a `@Graph` entity's edge rows                | arrows when directed, plain links when undirected | `LR`      |
 
 ```bash
-pnpm exec nx run persistence:start --args="render-tree-data --source-uri postgresql://user:password@localhost:5432/source --schema tags --entities '../<project>/src/**/tag.entity.ts'"
-pnpm exec nx run persistence:start --args="render-directed-acyclic-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema tasks --entities '../<project>/src/**/task-link.entity.ts'"
-pnpm exec nx run persistence:start --args="render-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema routes --entities '../<project>/src/**/route-link.entity.ts'"
+pnpm exec nx run persistence:start --args="render-tree-data --source-uri postgresql://user:password@localhost:5432/source --schema tags --entities '../<project>/src/**/tag.entities.ts'"
+pnpm exec nx run persistence:start --args="render-directed-acyclic-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema tasks --entities '../<project>/src/**/task-link.entities.ts'"
+pnpm exec nx run persistence:start --args="render-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema routes --entities '../<project>/src/**/route-link.entities.ts'"
 ```
 
 For a real `@Graph`, `nx run caelundas-db:render-constellation-graph` draws the
@@ -864,7 +932,7 @@ the whole drawing in one piece.
 ### Example: the Caelundas tag tree
 
 The `render-tag-tree` target in `caelundas-db` runs `render-tree-data` over the
-`tags` table of `tag.entity.ts`, a closure-table tree, with the connection built
+`tags` table of `tag.entities.ts`, a closure-table tree, with the connection built
 from `CAELUNDAS_POSTGRES_*` in the shell:
 
 ```bash

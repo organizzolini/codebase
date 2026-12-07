@@ -1,11 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { useFieldNodes } from "../../../hooks/cascader/use-field-nodes/use-field-nodes";
+
 import { GalleryCascader } from "./gallery-cascader";
-import { createFieldNodes } from "./gallery-cascader.utilities";
 
 import type { GalleryCascaderProperties } from "./gallery-cascader";
 import type { PickerField } from "./gallery-cascader.types";
+const { createFieldNodes } = renderHook(() => useFieldNodes()).result.current;
 
 const FIELDS: PickerField[] = [
   {

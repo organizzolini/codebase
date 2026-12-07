@@ -3254,6 +3254,7 @@ const HOME_WORDS = {
     "trace",
   ],
   infrastructure: ["organizzolini"],
+  processes: ["locator"],
   testing: ["dispose", "sandbox"],
 };
 

@@ -18,6 +18,8 @@ import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/ca
 import type { Input } from "../../src/modules/input/input.types";
 import type { CalendarCommandRun } from "./calendar-command.types";
 
+// 🌎 Public Functions
+
 /** An event the stand-in detector knows about, with its times in UTC. */
 export function detectable(
   summary: string,
@@ -67,21 +69,19 @@ export async function runCalendarCommand(
       {
         provide: PerfectiveService,
         useValue: {
-          detect: (input: Input): DetectedCalendarEvent[] =>
-            detectableEvents.filter(
+          *detectByDay(input: Input): Generator<DetectedCalendarEvent[]> {
+            yield detectableEvents.filter(
               (event) =>
                 event.start.isSameOrAfter(input.start) &&
                 event.start.isBefore(input.end.clone().add(1, "day")),
-            ),
+            );
+          },
         },
       },
       {
         provide: ProgressiveService,
         useValue: {
           detect: (): DetectedCalendarEvent[] => [],
-          withoutSpanBoundaries: (
-            events: DetectedCalendarEvent[],
-          ): DetectedCalendarEvent[] => events,
         },
       },
     ],
@@ -99,3 +99,5 @@ export async function runCalendarCommand(
     await context.close();
   }
 }
+
+// 🔏 Private Functions

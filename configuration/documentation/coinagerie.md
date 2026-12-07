@@ -16,10 +16,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gap**: A missing lexical slot that the lexico gap discovery CLI searches English for, the subject of its gap-finding tooling.
 - **meander**: Greek key or fret border motif that the meanderaw project generates as SVG from composable motif and modifier definitions.
 - **modifier**: A declaration keyword such as `static` or `shorthand` that a configuration rule matches on, as in a codometer symbol selector or an ESLint sort group.
+- **outgrow**: What a staged-file list does when it exceeds the argument-length limit of the Node version that runs the commit hook, which is why lint-staged batches its arguments.
 - **restrict**: Suffix of the callidescope-restrict target, which traces only the callables a project owns and gates them against its own limits.
 - **selector**: Config key naming which code or projects a rule applies to, such as codometer comment selectors and codependix project selectors.
 - **shadow**: Name-hiding check set to error in typescript-eslint so a variable may not reuse an outer scope name.
 - **statistic**: A codometer custom measurement declared with its own label in codometer.config.ts and reported under the custom namespace.
+- **themself**: Appears only inside the word themselves in comments.
 - **trace**: Callidescope step that follows calls from entry points to record each stack depth and each callable breadth.
 - **verb**: Grammatical form a log message must use after its subject, present progressive or past tense, checked by the logger convention rule.
 

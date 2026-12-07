@@ -1,0 +1,564 @@
+import { describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { createEventRecord } from "../../../testing/event-record";
+import { createTagIndex } from "../../../testing/tag-index";
+
+import { FilteringService } from "./filtering.service";
+import { EventFilterCalendarFieldsService } from "./modules/predicates/event-filter-calendar-fields.service";
+import { EventFilterNumbersService } from "./modules/values/event-filter-numbers.service";
+import { EventFilterValuesService } from "./modules/values/event-filter-values.service";
+
+import type { EventRecord } from "../events/events.types";
+import type { TagIndex } from "../tags/tags.types";
+import type { EventFilterGroup, EventFilterRule } from "./filtering.types";
+
+const values = new EventFilterValuesService();
+const service = new FilteringService(
+  new EventFilterCalendarFieldsService(values),
+  new EventFilterNumbersService(values),
+  values,
+);
+
+const MARS = "0199b1a0-0000-7000-8000-000000000001";
+const ROOT = "0199b1a0-0000-7000-8000-000000000002";
+const HARMONIC_6 = "0199b1a0-0000-7000-8000-000000000003";
+const HARMONIC_12 = "0199b1a0-0000-7000-8000-000000000004";
+const SERIES = "0199b1a0-0000-7000-8000-000000000005";
+const TAG_PATH = `tag:${ROOT}`;
+
+/** The graph the tag rules read: a root, Mars under it, and two harmonics. */
+const INDEX: Promise<TagIndex> = createTagIndex([
+  {
+    children: [{ id: MARS, name: "Mars" }],
+    id: ROOT,
+    name: "Planet",
+  },
+  {
+    children: [
+      { id: HARMONIC_6, name: "Harmonic 6" },
+      { id: HARMONIC_12, name: "Harmonic 12" },
+    ],
+    id: SERIES,
+    name: "Series",
+  },
+]);
+
+/** An event carrying the tags, and the fields a test sets. */
+function event(
+  fields: Partial<EventRecord> = {},
+  ...tagIds: string[]
+): EventRecord {
+  return createEventRecord({
+    allTagIds: new Set(tagIds),
+    id: "event",
+    ...fields,
+  });
+}
+
+/** A group of rules, and groups when given. */
+function group(
+  combinator: "and" | "or",
+  rules: EventFilterRule[],
+  groups: EventFilterGroup[] = [],
+): EventFilterGroup {
+  return { combinator, groups, rules };
+}
+
+/** Whether one rule alone passes an event, or null when it compiles to nothing. */
+async function passes(
+  single: EventFilterRule,
+  subject: EventRecord,
+): Promise<boolean | null> {
+  const test = service.compile(group("and", [single]), await INDEX);
+
+  return test === null ? null : test(subject);
+}
+
+/** One finished-or-not rule, with the optional parts defaulted. */
+function rule(
+  path: string,
+  operator: string,
+  ruleValues: string[] = [],
+  negated = false,
+): EventFilterRule {
+  return { negated, operator, path: [path], values: ruleValues };
+}
+
+describe(FilteringService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(FilteringService, {
+      providers: [
+        EventFilterCalendarFieldsService,
+        EventFilterNumbersService,
+        EventFilterValuesService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(FilteringService);
+  });
+
+  describe("compile", () => {
+    it("compiles to nothing for no filter or an empty one", async () => {
+      expect.hasAssertions();
+
+      const index = await INDEX;
+
+      expect(service.compile(undefined, index)).toBeNull();
+      expect(service.compile(null, index)).toBeNull();
+      expect(service.compile(group("and", []), index)).toBeNull();
+      expect(
+        service.compile(group("or", [], [group("and", [])]), index),
+      ).toBeNull();
+    });
+
+    it("joins rules and nested groups under each group's combinator", async () => {
+      expect.hasAssertions();
+
+      const index = await INDEX;
+      const mars = rule(TAG_PATH, "is_any_of", [MARS]);
+      const text = rule("text", "contains", ["retro"]);
+      const both = service.compile(group("and", [mars, text]), index);
+      const either = service.compile(group("or", [mars, text]), index);
+      const nested = service.compile(
+        group("and", [mars], [group("or", [text])]),
+        index,
+      );
+      const marsOnly = event({ name: "x" }, MARS);
+
+      expect(both?.(marsOnly)).toBe(false);
+      expect(either?.(marsOnly)).toBe(true);
+      expect(nested?.(event({ name: "retro" }, MARS))).toBe(true);
+      expect(nested?.(marsOnly)).toBe(false);
+    });
+
+    it("leaves out rules that are not finished, and groups left empty", async () => {
+      expect.hasAssertions();
+
+      const index = await INDEX;
+      const unfinished = [
+        rule(TAG_PATH, "is_any_of"),
+        rule(TAG_PATH, "unknown", [MARS]),
+        rule("text", "contains", [" "]),
+        rule("date", "between", ["2026-03-02"]),
+        rule("weekday", "is_any_of", ["9"]),
+        rule("hour", "between", ["5", "2"]),
+        rule("duration", "is_any_of", ["unknown"]),
+        rule("temporality", "is_any_of"),
+        rule("mystery", "is_any_of", ["x"]),
+        rule("duration-minutes", "gt", ["abc"]),
+      ];
+
+      expect(service.compile(group("and", unfinished), index)).toBeNull();
+      expect(
+        service.compile(
+          group("and", [...unfinished, rule("text", "contains", ["a"])]),
+          index,
+        )?.(event({ name: "a" })),
+      ).toBe(true);
+    });
+
+    describe("tags", () => {
+      it("matches any, all or none of the picked tags", async () => {
+        expect.hasAssertions();
+
+        const marsEvent = event({}, MARS);
+
+        await expect(
+          passes(rule(TAG_PATH, "is_any_of", [MARS, ROOT]), marsEvent),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule(TAG_PATH, "has_all_of", [MARS, ROOT]), marsEvent),
+        ).resolves.toBe(false);
+        await expect(
+          passes(
+            rule(TAG_PATH, "has_all_of", [MARS, ROOT]),
+            event({}, MARS, ROOT),
+          ),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule(TAG_PATH, "is_none_of", [MARS]), marsEvent),
+        ).resolves.toBe(false);
+        await expect(
+          passes(rule(TAG_PATH, "is_none_of", [MARS]), event()),
+        ).resolves.toBe(true);
+      });
+
+      it("matches an event carrying only one of the picks with has_any_of", async () => {
+        expect.hasAssertions();
+
+        await expect(
+          passes(rule(TAG_PATH, "has_any_of", [MARS, ROOT]), event({}, MARS)),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule(TAG_PATH, "has_any_of", [MARS]), event()),
+        ).resolves.toBe(false);
+      });
+
+      it("keeps a pick that is no tag id out of the match but in the count", async () => {
+        expect.hasAssertions();
+
+        await expect(
+          passes(
+            rule(TAG_PATH, "has_all_of", [MARS, "not-an-id"]),
+            event({}, MARS),
+          ),
+        ).resolves.toBe(false);
+        await expect(
+          passes(rule(TAG_PATH, "is_any_of", ["not-an-id"]), event({}, MARS)),
+        ).resolves.toBe(false);
+      });
+
+      it("flips a negated rule", async () => {
+        expect.hasAssertions();
+
+        await expect(
+          passes(rule(TAG_PATH, "is_any_of", [MARS], true), event({}, MARS)),
+        ).resolves.toBe(false);
+      });
+
+      it("compares the numbers its tags are named for", async () => {
+        expect.hasAssertions();
+
+        const path = `tag:${SERIES}`;
+
+        await expect(
+          passes(rule(path, "gt", ["6"]), event({}, HARMONIC_12)),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule(path, "gt", ["6"]), event({}, HARMONIC_6)),
+        ).resolves.toBe(false);
+        await expect(
+          passes(rule(path, "between", ["5", "7"]), event({}, HARMONIC_6)),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule(path, "between", ["5", "7"]), event({}, MARS)),
+        ).resolves.toBe(false);
+      });
+
+      it("flips a range that is not between", async () => {
+        expect.hasAssertions();
+
+        const path = `tag:${SERIES}`;
+
+        await expect(
+          passes(rule(path, "not_between", ["5", "7"]), event({}, HARMONIC_6)),
+        ).resolves.toBe(false);
+        await expect(
+          passes(rule(path, "neq", ["6"]), event({}, HARMONIC_12)),
+        ).resolves.toBe(true);
+      });
+    });
+
+    describe("derived fields", () => {
+      it("reads the local days an event overlaps", async () => {
+        expect.hasAssertions();
+
+        const between = rule("date", "between", ["2026-03-02", "2026-03-04"]);
+        const inside = event({
+          endLocalDay: "2026-03-05",
+          startLocalDay: "2026-03-04",
+        });
+        const outside = event({
+          endLocalDay: "2026-03-01",
+          startLocalDay: "2026-03-01",
+        });
+
+        await expect(passes(between, inside)).resolves.toBe(true);
+        await expect(passes(between, outside)).resolves.toBe(false);
+        await expect(
+          passes(rule("date", "not_between", between.values), outside),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule("date", "nonsense", between.values), outside),
+        ).resolves.toBeNull();
+      });
+
+      it("picks weekdays, whether as numbers or texts, once each", async () => {
+        expect.hasAssertions();
+
+        // 2026-03-01 is a Sunday.
+        const picked = rule("weekday", "is_any_of", ["0", "0", "3"]);
+
+        await expect(passes(picked, event())).resolves.toBe(true);
+        await expect(
+          passes(rule("weekday", "is_none_of", ["0"]), event()),
+        ).resolves.toBe(false);
+        await expect(
+          passes(picked, event({ startLocalDay: "2026-03-02" })),
+        ).resolves.toBe(false);
+      });
+
+      it("compares the local hour, as a range or an ordering", async () => {
+        expect.hasAssertions();
+
+        const nine = event({ startLocalHour: 9 });
+
+        await expect(
+          passes(rule("hour", "between", ["8", "10"]), nine),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule("hour", "not_between", ["8", "10"]), nine),
+        ).resolves.toBe(false);
+        await expect(passes(rule("hour", "gte", ["10"]), nine)).resolves.toBe(
+          false,
+        );
+        await expect(passes(rule("hour", "lt", ["10"]), nine)).resolves.toBe(
+          true,
+        );
+      });
+
+      it("keeps the events whose duration falls in the picked buckets", async () => {
+        expect.hasAssertions();
+
+        const picked = rule("duration", "is_any_of", ["minutes", "hours"]);
+
+        await expect(
+          passes(picked, event({ durationMinutes: 30 })),
+        ).resolves.toBe(true);
+        await expect(
+          passes(picked, event({ durationMinutes: 2000 })),
+        ).resolves.toBe(false);
+        await expect(
+          passes(
+            rule("duration", "is_none_of", ["instant"]),
+            event({ durationMinutes: 0 }),
+          ),
+        ).resolves.toBe(false);
+      });
+
+      it("compares the duration in minutes", async () => {
+        expect.hasAssertions();
+
+        const hour = event({ durationMinutes: 60 });
+
+        await expect(
+          passes(rule("duration-minutes", "eq", ["60"]), hour),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule("duration-minutes", "neq", ["60"]), hour),
+        ).resolves.toBe(false);
+        await expect(
+          passes(rule("duration-minutes", "between", ["1", "59"]), hour),
+        ).resolves.toBe(false);
+      });
+
+      it("picks temporalities", async () => {
+        expect.hasAssertions();
+
+        const instant = rule("temporality", "is_any_of", ["Instant"]);
+
+        await expect(passes(instant, event())).resolves.toBe(true);
+        await expect(
+          passes(instant, event({ temporality: "Duration" })),
+        ).resolves.toBe(false);
+        await expect(
+          passes(
+            rule("temporality", "is_none_of", ["Instant"]),
+            event({ temporality: "Duration" }),
+          ),
+        ).resolves.toBe(true);
+      });
+
+      it("matches text literally in either column, ignoring case", async () => {
+        expect.hasAssertions();
+
+        await expect(
+          passes(
+            rule("text", "contains", ["RETRO"]),
+            event({ name: "Mars retrograde" }),
+          ),
+        ).resolves.toBe(true);
+        await expect(
+          passes(
+            rule("text", "contains", ["RETRO"]),
+            event({ name: "x", note: "a Retro note" }),
+          ),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule("text", "contains", ["%"]), event({ name: "100%" })),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule("text", "not_contains", ["retro"]), event({ name: "x" })),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule("text", "contains", ["a", "b"]), event()),
+        ).resolves.toBeNull();
+      });
+
+      it("flips a negated rule", async () => {
+        expect.hasAssertions();
+
+        await expect(
+          passes(rule("text", "contains", ["x"], true), event({ name: "x" })),
+        ).resolves.toBe(false);
+      });
+    });
+  });
+
+  describe("readDateRange", () => {
+    it("reads the first finished between rule of an and group", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.readDateRange(
+          group("and", [
+            rule("date", "between", ["bad"]),
+            rule("date", "between", ["2026-03-02", "2026-03-09"]),
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-02", "2026-03-09"]);
+    });
+
+    it("reads none from no filter, an or group, a negated rule or another operator", () => {
+      expect.hasAssertions();
+
+      const days = ["2026-03-02", "2026-03-09"];
+
+      expect(service.readDateRange(null)).toBeNull();
+      expect(
+        service.readDateRange(group("or", [rule("date", "between", days)])),
+      ).toBeNull();
+      expect(
+        service.readDateRange(
+          group("and", [rule("date", "between", days, true)]),
+        ),
+      ).toBeNull();
+      expect(
+        service.readDateRange(
+          group("and", [rule("date", "not_between", days)]),
+        ),
+      ).toBeNull();
+    });
+  });
+
+  describe("moveDateRange", () => {
+    it("swaps the days of the date rule and leaves the rest", () => {
+      expect.hasAssertions();
+
+      const text = rule("text", "contains", ["a"]);
+      const filter = group("and", [
+        text,
+        rule("date", "between", ["2026-03-02", "2026-03-09"]),
+        rule("date", "between", ["2026-04-02", "2026-04-09"]),
+      ]);
+
+      expect(
+        service.moveDateRange(filter, ["2026-02-23", "2026-03-02"]),
+      ).toStrictEqual({
+        ...filter,
+        rules: [
+          text,
+          rule("date", "between", ["2026-02-23", "2026-03-02"]),
+          rule("date", "between", ["2026-04-02", "2026-04-09"]),
+        ],
+      });
+    });
+
+    it("returns a filter with no date rule as it is", () => {
+      expect.hasAssertions();
+
+      const filter = group("and", [rule("text", "contains", ["a"])]);
+
+      expect(
+        service.moveDateRange(null, ["2026-02-23", "2026-03-02"]),
+      ).toBeNull();
+      expect(service.moveDateRange(filter, ["2026-02-23", "2026-03-02"])).toBe(
+        filter,
+      );
+    });
+  });
+
+  describe("parse", () => {
+    it("answers null for no filter", () => {
+      expect.hasAssertions();
+
+      expect(service.parse(undefined)).toBeNull();
+      expect(service.parse(null)).toBeNull();
+    });
+
+    it("fills the lists, values and negation a request left out", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.parse({
+          combinator: "or",
+          rules: [{ operator: "contains", path: ["text"] }],
+        }),
+      ).toStrictEqual({
+        combinator: "or",
+        groups: [],
+        rules: [
+          { negated: false, operator: "contains", path: ["text"], values: [] },
+        ],
+      });
+    });
+
+    it("validates the groups nested in a group", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.parse({
+          combinator: "and",
+          groups: [
+            {
+              combinator: "or",
+              groups: null,
+              rules: [
+                {
+                  negated: true,
+                  operator: "is_any_of",
+                  path: ["weekday"],
+                  values: ["1", "2"],
+                },
+              ],
+            },
+          ],
+          rules: null,
+        }),
+      ).toStrictEqual({
+        combinator: "and",
+        groups: [
+          {
+            combinator: "or",
+            groups: [],
+            rules: [
+              {
+                negated: true,
+                operator: "is_any_of",
+                path: ["weekday"],
+                values: ["1", "2"],
+              },
+            ],
+          },
+        ],
+        rules: [],
+      });
+    });
+
+    it("rejects an unknown combinator, even one nested deeply", () => {
+      expect.hasAssertions();
+
+      expect(() =>
+        service.parse({
+          combinator: "and",
+          groups: [{ combinator: "xor", rules: [] }],
+        }),
+      ).toThrow(/combinator/u);
+    });
+
+    it("rejects a rule with no operator", () => {
+      expect.hasAssertions();
+
+      expect(() =>
+        service.parse({
+          combinator: "and",
+          rules: [{ path: ["text"], values: ["mars"] }],
+        }),
+      ).toThrow(/operator/u);
+    });
+  });
+});

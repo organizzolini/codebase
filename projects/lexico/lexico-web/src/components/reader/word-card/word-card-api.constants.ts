@@ -1,6 +1,8 @@
 import * as z from "zod/mini";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The token a word card looks up, validated at the server function boundary. */
 export const getWordCandidatesInputSchema = z.object({

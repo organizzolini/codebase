@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** A node's icon slug and note, by path. */
 export const TAG_METADATA: Readonly<
@@ -31,9 +33,17 @@ export const TAG_METADATA: Readonly<
   "Aspect / Nature / Soft": ["waves", "Easy aspects, such as trines."],
   "Aspect / Phase": [
     "hourglass",
-    "Whether an aspect is the moment it is exact.",
+    "Whether an aspect is forming, exact or dissolving.",
+  ],
+  "Aspect / Phase / Dissolving": [
+    "arrow-up-right",
+    "The moment the aspect leaves orb.",
   ],
   "Aspect / Phase / Exact": ["circle-dot", "The moment the aspect is exact."],
+  "Aspect / Phase / Forming": [
+    "arrow-down-left",
+    "The moment the aspect enters orb.",
+  ],
   "Aspect / Simple": ["triangle", "Aspects between two bodies."],
   "Aspect / Simple / Major": ["star", "The five classical aspects."],
   "Aspect / Simple / Minor": ["sparkle", "Aspects of the second rank."],
@@ -45,21 +55,25 @@ export const TAG_METADATA: Readonly<
     "earth",
     "The planets, by how far they reach and by tradition's fortune.",
   ],
-  "Body / Planet / Benefic": [
-    "smile",
-    "The bodies tradition counts as fortunate: Venus and Jupiter.",
-  ],
   "Body / Planet / Inner": [
     "orbit",
     "The inner planets: the personal and social ones, Mercury to Saturn.",
   ],
   "Body / Planet / Inner / Personal": ["user", "Mercury, Venus and Mars."],
   "Body / Planet / Inner / Social": ["users", "Jupiter and Saturn."],
-  "Body / Planet / Malefic": [
+  "Body / Planet / Outer": ["telescope", "Uranus, Neptune and Pluto."],
+  "Body / Planet / Polarity": [
+    "scale",
+    "Whether tradition counts a planet as fortunate or difficult.",
+  ],
+  "Body / Planet / Polarity / Benefic": [
+    "smile",
+    "The bodies tradition counts as fortunate: Venus and Jupiter.",
+  ],
+  "Body / Planet / Polarity / Malefic": [
     "frown",
     "The bodies tradition counts as difficult: Mars and Saturn.",
   ],
-  "Body / Planet / Outer": ["telescope", "Uranus, Neptune and Pluto."],
   "Body / Point": [
     "map-pin",
     "Calculated points: Lilith, the lunar nodes and apsides.",
@@ -94,19 +108,6 @@ export const TAG_METADATA: Readonly<
     "Where an eclipse is: beginning, maximum or ending.",
   ],
   "Eclipse / Solar": ["sun", "The Moon covers the Sun."],
-  Ingress: [
-    "log-in",
-    "A body entering a sign, and how long it stays: the whole sign, a decan, or half a sign.",
-  ],
-  "Ingress / Decan": ["layers", "The ten-degree third of a sign a body is in."],
-  "Ingress / Peak": [
-    "split",
-    "Which side of a sign's peak, at 15°, a body is on.",
-  ],
-  "Ingress / Stay": [
-    "log-in",
-    "How long a body stays: the whole sign, a decan, or half a sign.",
-  ],
   Lunar: ["moon", "The Moon's month and orbit."],
   "Lunar / Apsides": [
     "orbit",
@@ -117,24 +118,33 @@ export const TAG_METADATA: Readonly<
     "The Moon is farthest from the Earth.",
   ],
   "Lunar / Apsides / Perigee": ["arrow-down", "The Moon is nearest the Earth."],
-  "Lunar / Monthly Cycle": [
-    "moon-star",
-    "The Moon's phases through the month.",
-  ],
+  "Lunar / Phase": ["moon-star", "The Moon's phases through the month."],
   Planetary: ["orbit", "The planets' own cycles."],
   "Planetary / Direction": [
     "compass",
     "A planet's apparent direction against the stars.",
   ],
-  "Planetary / Direction / Direct Period": [
+  "Planetary / Direction / Prograde": [
     "rotate-cw",
     "The span a planet moves forward.",
   ],
-  "Planetary / Direction / Retrograde Period": [
+  "Planetary / Direction / Retrograde": [
     "rotate-ccw",
     "The span a planet moves backward.",
   ],
-  "Planetary / Phase": [
+  "Planetary / Direction / Station": [
+    "circle-dot",
+    "The instant a planet turns from one direction to the other.",
+  ],
+  "Planetary / Direction / Station / Prograde": [
+    "rotate-cw",
+    "The planet turns to move forward.",
+  ],
+  "Planetary / Direction / Station / Retrograde": [
+    "rotate-ccw",
+    "The planet turns to move backward.",
+  ],
+  "Planetary / Synodic": [
     "refresh-cw",
     "The phases of Mercury, Venus and Mars in their cycles with the Sun.",
   ],
@@ -156,7 +166,26 @@ export const TAG_METADATA: Readonly<
     "repeat",
     "The modality of a sign: cardinal, fixed or mutable.",
   ],
-  "Sign / Polarity": ["plus", "The polarity of a sign: positive or negative."],
+  "Sign / Polarity": [
+    "contrast",
+    "The polarity of a sign: positive or negative.",
+  ],
+  "Sign / Transit": [
+    "route",
+    "A body moving through a sign, a decan, or a half, as an instant or a span.",
+  ],
+  "Sign / Transit / Decan": [
+    "layers",
+    "The ten-degree third of a sign a body is in.",
+  ],
+  "Sign / Transit / Full": [
+    "log-in",
+    "A body entering a whole sign or staying in it.",
+  ],
+  "Sign / Transit / Half": [
+    "split",
+    "Which half of a sign, before or after its peak at 15°, a body is in.",
+  ],
   "Sign / Zodiac": ["stars", "The twelve signs of the zodiac, in order."],
   Temporality: [
     "timer",
@@ -183,11 +212,7 @@ export const TAG_METADATA: Readonly<
   ],
   "Temporality / Progressive / Months": [
     "calendar-range",
-    "Thirty days to under ninety-one.",
-  ],
-  "Temporality / Progressive / Quarters": [
-    "calendar-clock",
-    "Ninety-one days to under a year of 365.",
+    "Thirty days to under a year of 365.",
   ],
   "Temporality / Progressive / Weeks": [
     "calendar-days",
@@ -198,18 +223,32 @@ export const TAG_METADATA: Readonly<
     "A year of 365 days to under ten years.",
   ],
   Yearly: ["sun", "The Sun's year."],
-  "Yearly / Cross-Quarter Day": [
+  "Yearly / Eighths": [
     "calendar-check",
-    "Days midway between a solstice and an equinox.",
+    "The four days midway between a solstice and an equinox.",
   ],
-  "Yearly / Equinox": ["equal", "Day and night are of equal length."],
+  "Yearly / Helios": [
+    "sun-dim",
+    "The Earth's distance from the Sun: its nearest and farthest points, and the spans between.",
+  ],
   "Yearly / Hexadecan": ["grid-2x2", "The sixteen divisions of the year."],
   "Yearly / Interval": [
     "ruler",
     "The sixteen spans between the year's points, each after a named point or before the next.",
   ],
+  "Yearly / Quarters": [
+    "calendar-clock",
+    "The four turning points of the year: the solstices and equinoxes.",
+  ],
+  "Yearly / Quarters / Equinox": [
+    "equal",
+    "Day and night are of equal length.",
+  ],
+  "Yearly / Quarters / Solstice": [
+    "sun-medium",
+    "The longest and shortest days.",
+  ],
   "Yearly / Season": ["leaf", "The season of the year."],
-  "Yearly / Solstice": ["sun-medium", "The longest and shortest days."],
 };
 
 /** An icon by a node's last name, when its family's is vague. */

@@ -60,4 +60,13 @@ export class EphemerisTimeService {
       currentMs += 60_000;
     }
   }
+
+  /**
+   * The ISO 8601 UTC string an ephemeris is keyed by, the same as the moment's
+   * `toISOString()` but without the clone and validity check moment makes first,
+   * which a sweep pays millions of times. Throws on an invalid moment.
+   */
+  public toEphemerisTimestamp(minute: Moment): string {
+    return new Date(minute.valueOf()).toISOString();
+  }
 }

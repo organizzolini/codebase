@@ -8,6 +8,7 @@ packages:
   - integration
   - projects/*
   - projects/common/*
+  - projects/affirmancy/*
   - projects/caelundas/*
   - "!projects/caelundas"
   - projects/ic-suite/callidescope/*
@@ -34,18 +35,18 @@ allowBuilds:
   sweph: true
   unrs-resolver: true
 minimumReleaseAge: 10080
-# Versions inside the window that fix an advisory, so remove each once it is a week old: cross-spawn@7.1.0
-# fixes GHSA-ghv9-86vm-4v8m, and tar@8.0.0 fixes GHSA-25mm-r35j-6hgm.
+# Versions inside the window that fix an advisory, so remove each once it is a week old: cross-spawn@7.1.1
+# fixes GHSA-w3gc-668g-rf8f, and tar@8.0.2 fixes GHSA-25mm-r35j-6hgm and GHSA-7c32-79xj-j3jp.
 minimumReleaseAgeExclude:
-  - cross-spawn@7.1.0
-  - tar@8.0.0
+  - cross-spawn@7.1.1
+  - tar@8.0.2
 catalogMode: strict
 cleanupUnusedCatalogs: true
 overrides:
   axios@>=1.15.2 <1.18.0: ^1.18.0
   brace-expansion@>=3.0.0 <5.0.7: ^5.0.7
   conventional-changelog-conventionalcommits: ^9.3.1
-  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
   fast-uri@>=3.0.0 <3.1.9: ^3.1.9
   fast-uri@>=4.0.0 <4.2.3: ^4.2.3
   "@graphql-tools/utils@<=12.0.1": ^12.0.2
@@ -58,7 +59,7 @@ overrides:
   minimatch@>=7.0.0 <11.0.8: ^11.0.8
   multer@<2.5.0: ^2.5.0
   re2js@<2.8.7: ^2.8.7
-  tar@>=7.5.22 <8.0.0: ^8.0.0
+  tar@>=7.5.22 <8.0.2: ^8.0.2
   undici@>=6.0.0 <6.29.1: ^6.29.1
   undici@>=7.0.0 <7.30.1: ^7.30.1
   ws@>=8.0.0 <8.23.0: ^8.23.0
@@ -79,6 +80,11 @@ catalog:
   "@graphql-codegen/typescript-msw": ^5.0.0
   "@graphql-codegen/typescript-operations": ^7.0.0
   "@graphql-typed-document-node/core": ^3.2.0
+  "@langchain/core": ^1.5.1
+  "@langchain/langgraph": ^1.7.5
+  "@langchain/langgraph-checkpoint-postgres": ^1.1.4
+  "@langchain/openrouter": ^0.4.26
+  "@mozilla/readability": ^0.6.0
   "@nestjs/apollo": ^14.0.2
   "@nestjs/common": ^11.1.21 || ^12.0.1
   "@nestjs/config": ^12.0.0
@@ -115,6 +121,7 @@ catalog:
   "@testing-library/react": ^16.3.2
   "@types/cheerio-tableparser": ^1.0.0
   "@types/eslint-plugin-jsx-a11y": ^6.10.1
+  "@types/jsdom": ^30.0.0
   "@types/lodash": ^4.17.24
   "@types/mdast": ^4.0.4
   "@types/mustache": ^4.2.6
@@ -152,7 +159,6 @@ catalog:
   eslint-plugin-tsdoc: ^0.5.2
   eslint-plugin-unicorn: ^64.0.0
   eslint-plugin-yml: ^3.3.2
-  execa: ^10.2.1
   fallow: ^3.24.1
   graphql: ^17.1.0
   husky: ^9.1.7
@@ -165,7 +171,7 @@ catalog:
   jscpd: ^5.0.12
   jsonc-parser: ^3.3.1
   knip: ^6.14.2
-  license-checker: ^25.0.1
+  license-checker-rseidelsohn: ^5.0.1
   lightship: ^9.0.4
   lint-staged: ^17.0.5
   lodash: ^4.18.1
@@ -259,3 +265,8 @@ catalogs:
 patchedDependencies:
   nx@24.0.0: patches/nx@24.0.0.patch
   type-coverage-core@2.30.1: patches/type-coverage-core@2.30.1.patch
+permissions:
+  fallow:
+    skills: false
+skills:
+  dirs: []

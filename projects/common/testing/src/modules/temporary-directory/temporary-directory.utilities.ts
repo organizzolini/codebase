@@ -6,6 +6,8 @@ import { beforeAll, onTestFinished } from "vitest";
 
 import { TEMPORARY_DIRECTORY_PREFIX } from "./temporary-directory.constants";
 
+// 🌎 Public Functions
+
 /**
  * Creates an empty directory for the running test, removed once it finishes.
  * `parent` holds it instead of the system temporary directory.
@@ -66,6 +68,8 @@ export function useTemporaryDirectory(label: string): () => string {
     return directory;
   };
 }
+
+// 🔏 Private Functions
 
 /** Removes a directory and everything in it, if it is still there. */
 function removeDirectory(directory: string): void {

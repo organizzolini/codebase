@@ -4,53 +4,54 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService, GithubService } from "@codebase/processes";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
-  FakeProcessRunner,
   succeeded,
   writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { scriptLines, TEMPORARY_ROOT } from "../../../testing/mocks";
 
 import { CollectCodometerBaselineService } from "./collect-codometer-baseline.service";
 
-import type { CapturedProcess } from "../process-runner/process-runner.types";
+import type { ExecutionResult } from "@codebase/processes";
 
 const FIND =
   'gh api repos/owner/repository/actions/artifacts?name=codometer-reports-main&per_page=30 --jq=[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id';
 
 describe(CollectCodometerBaselineService, () => {
-  const moduleOptions = { mocks: [ConfigService, ProcessRunnerService] };
+  const moduleOptions = {
+    mocks: [ConfigService, ExecutionService, GithubService],
+  };
 
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  /** Builds the service over a scripted runner, as it runs on `main`. */
+  let fake: Awaited<ReturnType<typeof buildProcessesTestingModule>>["fake"];
+
+  /** Builds the service over the scripted processes fake. */
   const build = async (
-    script: Record<string, CapturedProcess> = {},
+    script: Record<string, Partial<ExecutionResult>> = {},
     repository: string | undefined = "owner/repository",
   ): Promise<CollectCodometerBaselineService> => {
     vi.stubEnv("GITHUB_REPOSITORY", repository);
 
-    const { module } = await buildTestingModule(
+    const built = await buildProcessesTestingModule(
       CollectCodometerBaselineService,
       {
-        providers: [
-          { provide: ConfigService, useValue: new ConfigService() },
-          {
-            provide: ProcessRunnerService,
-            useValue: new FakeProcessRunner(script, 0),
-          },
-        ],
+        providers: [{ provide: ConfigService, useValue: new ConfigService() }],
       },
     );
 
-    return await module.resolve(CollectCodometerBaselineService);
+    fake = built.fake;
+    scriptLines(fake, script);
+
+    return await built.module.resolve(CollectCodometerBaselineService);
   };
 
   /** A workspace of project folders, each holding its report. */
@@ -156,8 +157,6 @@ describe(CollectCodometerBaselineService, () => {
   it("carries the earlier baseline forward and lets this run's reports win", async () => {
     expect.hasAssertions();
 
-    vi.stubEnv("GITHUB_REPOSITORY", "owner/repository");
-
     const root = workspace({ "projects/a": "fresh", "projects/b": "kept" });
 
     // What the download leaves behind: an older `a`, and a `b` this run did not build.
@@ -168,22 +167,15 @@ describe(CollectCodometerBaselineService, () => {
     fs.rmSync(path.join(root, "projects/b/codometer-report.json"));
 
     const download = `gh run download 4242 --name=codometer-reports-main --dir=${path.join(root, "codometer-baseline")}`;
-    const runner = new FakeProcessRunner(
-      { [download]: succeeded(""), [FIND]: succeeded("4242\n") },
-      0,
-    );
-    const { module } = await buildTestingModule(
-      CollectCodometerBaselineService,
-      {
-        providers: [
-          { provide: ConfigService, useValue: new ConfigService() },
-          { provide: ProcessRunnerService, useValue: runner },
-        ],
-      },
-    );
-    const subject = await module.resolve(CollectCodometerBaselineService);
+    const subject = await build({
+      [download]: succeeded(""),
+      [FIND]: succeeded("4242\n"),
+    });
 
-    expect(subject.collect(root).lines).toStrictEqual([
+    const { lines } = subject.collect(root);
+
+    expect(fake.commands).toStrictEqual([FIND, download]);
+    expect(lines).toStrictEqual([
       "♻️ Carried 2 reports forward from the earlier baseline",
       "📦 Gathered 1 codometer report into codometer-baseline",
     ]);
@@ -207,28 +199,15 @@ describe(CollectCodometerBaselineService, () => {
     const root = workspace({ "projects/a": "a" });
     const download = `gh run download 5 --name=codometer-reports-main --dir=${path.join(root, "codometer-baseline")}`;
 
-    vi.stubEnv("GITHUB_REPOSITORY", "owner/repository");
     writeFileTree(root, {
       "codometer-baseline/projects/gone/codometer-report.json": "1",
       "codometer-baseline/projects/lost/codometer-report.json": "2",
     });
 
-    const { module } = await buildTestingModule(
-      CollectCodometerBaselineService,
-      {
-        providers: [
-          { provide: ConfigService, useValue: new ConfigService() },
-          {
-            provide: ProcessRunnerService,
-            useValue: new FakeProcessRunner(
-              { [download]: succeeded(""), [FIND]: succeeded("5") },
-              0,
-            ),
-          },
-        ],
-      },
-    );
-    const subject = await module.resolve(CollectCodometerBaselineService);
+    const subject = await build({
+      [download]: succeeded(""),
+      [FIND]: succeeded("5"),
+    });
     const { lines } = subject.collect(root);
 
     expect(lines).toContain(
@@ -241,26 +220,15 @@ describe(CollectCodometerBaselineService, () => {
 
     const root = workspace({ "projects/a": "a" });
     const download = `gh run download 7 --name=codometer-reports-main --dir=${path.join(root, "codometer-baseline")}`;
-    const runner = new FakeProcessRunner(
-      { [download]: succeeded(""), [FIND]: succeeded("7") },
-      0,
-    );
 
-    vi.stubEnv("GITHUB_REPOSITORY", "owner/repository");
     writeFileTree(root, {
       "codometer-baseline/projects/gone/codometer-report.json": "old",
     });
 
-    const { module } = await buildTestingModule(
-      CollectCodometerBaselineService,
-      {
-        providers: [
-          { provide: ConfigService, useValue: new ConfigService() },
-          { provide: ProcessRunnerService, useValue: runner },
-        ],
-      },
-    );
-    const subject = await module.resolve(CollectCodometerBaselineService);
+    const subject = await build({
+      [download]: succeeded(""),
+      [FIND]: succeeded("7"),
+    });
 
     expect(subject.collect(root).lines).toContain(
       "🧹 Dropped 1 report of projects that no longer exist",
@@ -308,6 +276,10 @@ describe(CollectCodometerBaselineService, () => {
 
     const service = await build({}, "");
 
+    service.collect(workspace({}));
+
+    expect(fake.commands).toStrictEqual([]);
+
     expect(service.collect(workspace({})).lines[0]).toContain(
       "No earlier codometer baseline was found",
     );
@@ -319,24 +291,10 @@ describe(CollectCodometerBaselineService, () => {
     const root = workspace({ "projects/a": "a" });
     const download = `gh run download 9 --name=codometer-reports-main --dir=${path.join(root, "codometer-baseline")}`;
 
-    vi.stubEnv("GITHUB_REPOSITORY", "owner/repository");
-
-    const { module } = await buildTestingModule(
-      CollectCodometerBaselineService,
-      {
-        providers: [
-          { provide: ConfigService, useValue: new ConfigService() },
-          {
-            provide: ProcessRunnerService,
-            useValue: new FakeProcessRunner(
-              { [download]: failed("expired"), [FIND]: succeeded("9") },
-              0,
-            ),
-          },
-        ],
-      },
-    );
-    const subject = await module.resolve(CollectCodometerBaselineService);
+    const subject = await build({
+      [download]: failed("expired"),
+      [FIND]: succeeded("9"),
+    });
 
     expect(subject.collect(root).lines[0]).toBe(
       "::warning::Gathering without the earlier codometer baseline: expired",

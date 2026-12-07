@@ -1,10 +1,10 @@
-// 🛠️ Utilities
-
 import path from "node:path";
 
 import { ALL_TEMPLATES_SELECTION } from "../input/input.constants";
 
 import type { z } from "zod";
+
+// 🌎 Public Functions
 
 /**
  * Fails when two generators would answer to the same thing.
@@ -43,6 +43,8 @@ export function assertNoCollisions(
     });
   }
 }
+
+// 🔏 Private Functions
 
 /** Reports every key more than one generator claims. */
 function findDuplicates<Definition extends { name: string }>(args: {

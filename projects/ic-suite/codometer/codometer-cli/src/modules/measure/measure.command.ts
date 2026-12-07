@@ -12,12 +12,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  applyInputsOverride,
-  describeFindings,
-  enforcedFailures,
-  scopeToMode,
-} from "./measure.utilities";
+import { SOURCE_INPUT } from "./measure.constants";
 
 import type {
   MeasureOutcome,
@@ -29,6 +24,7 @@ import type {
 import type {
   MeasureCommandOptions,
   ResolvedCodometerConfiguration,
+  RunMode,
 } from "@codometer/configuration";
 import type { MeasurementResult } from "@codometer/measurement";
 
@@ -78,6 +74,77 @@ export class MeasureCommand extends CommandRunner {
     );
   }
 
+  /** Replaces every configured input with the `--inputs` globs, measured as the `language` analysis with no other input active. */
+  private applyInputsOverride(
+    configuration: ResolvedCodometerConfiguration,
+    globs: string[] | undefined,
+  ): ResolvedCodometerConfiguration {
+    if (globs === undefined) {
+      return configuration;
+    }
+
+    return {
+      ...configuration,
+      inputs: [
+        {
+          analyses: ["language"],
+          compression: "none",
+          directory: ".",
+          exclude: [],
+          include: globs,
+          name: "Command Line",
+        },
+      ],
+    };
+  }
+
+  /** Says what failed a run as plain lines: each failing limit, each part that could not be measured, each stale report. */
+  private describeFindings(args: ReportFindingsArguments): string {
+    const limits = this.enforcedFailures(args).map(
+      (limit) =>
+        `Breached ${limit.metric}: measured ${String(limit.measured)}, limit ${String(limit.limit)}`,
+    );
+    const failures = args.measurement.failures.map(
+      (failure) => `Failed to measure ${failure.subject}: ${failure.reason}`,
+    );
+    const stale = args.stalePaths.map(
+      (stalePath) => `Stale report ${stalePath}`,
+    );
+
+    return [...limits, ...failures, ...stale].join("\n");
+  }
+
+  /** The breached failing limits the run was asked to fail on: `--check limits` takes those on the source tree, `--check weigh` those on every other input. */
+  private enforcedFailures(
+    args: ReportFindingsArguments,
+  ): ReportFindingsArguments["measurement"]["limits"] {
+    return args.measurement.limits.filter(
+      (limit) =>
+        limit.breached &&
+        limit.severity === "fail" &&
+        (limit.target === SOURCE_INPUT
+          ? args.mode.checksLimits
+          : args.mode.checksWeigh),
+    );
+  }
+
+  /** Whether a limit is written against an input: by its name in front of the metric, or unqualified where that input is the default. */
+  private limitTargetsInput(
+    configuration: ResolvedCodometerConfiguration,
+    metric: string,
+    input: string,
+  ): boolean {
+    if (metric.startsWith(`${input}.`)) {
+      return true;
+    }
+
+    const isQualified = configuration.inputs.some((configured) =>
+      metric.startsWith(`${configured.name}.`),
+    );
+
+    return !isQualified && configuration.defaultInput === input;
+  }
+
   /**
    * Measure one directory and say whether the run failed, and why. Sets no
    * exit code, so many directories can be measured in one process.
@@ -119,7 +186,7 @@ export class MeasureCommand extends CommandRunner {
     const findings = { measurement, mode, stalePaths };
     const failed = this.reportFindings(findings);
 
-    return { failed, report: failed ? describeFindings(findings) : "" };
+    return { failed, report: failed ? this.describeFindings(findings) : "" };
   }
 
   /**
@@ -179,7 +246,7 @@ export class MeasureCommand extends CommandRunner {
       });
     }
 
-    return enforcedFailures(args).length > 0;
+    return this.enforcedFailures(args).length > 0;
   }
 
   /**
@@ -251,8 +318,8 @@ export class MeasureCommand extends CommandRunner {
       return loadedConfiguration;
     }
 
-    const configuration = scopeToMode(
-      applyInputsOverride(loadedConfiguration, options.inputs),
+    const configuration = this.scopeToMode(
+      this.applyInputsOverride(loadedConfiguration, options.inputs),
       mode,
     );
     const formatErrors: string[] = [];
@@ -292,6 +359,33 @@ export class MeasureCommand extends CommandRunner {
     });
 
     return workingDirectory;
+  }
+
+  /** Narrows a source-only run, `--check limits` without `--check weigh`, to the `codebase` input, dropping the others and the limits written against them so no build is needed. */
+  private scopeToMode(
+    configuration: ResolvedCodometerConfiguration,
+    mode: RunMode,
+  ): ResolvedCodometerConfiguration {
+    if (!mode.checksLimits || mode.checksWeigh) {
+      return configuration;
+    }
+
+    const dropped = configuration.inputs
+      .map((input) => input.name)
+      .filter((name) => name !== SOURCE_INPUT);
+
+    return {
+      ...configuration,
+      inputs: configuration.inputs.filter(
+        (input) => input.name === SOURCE_INPUT,
+      ),
+      limits: configuration.limits.filter(
+        (limit) =>
+          !dropped.some((input) =>
+            this.limitTargetsInput(configuration, limit.metric, input),
+          ),
+      ),
+    };
   }
 
   // 🌎 Public Methods

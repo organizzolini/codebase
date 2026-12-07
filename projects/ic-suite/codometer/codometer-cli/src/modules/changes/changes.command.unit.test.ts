@@ -5,6 +5,7 @@ import { ConfigurationModule as CodometerConfigurationModule } from "@codometer/
 import {
   ChangesService,
   DocumentsService,
+  RenderFormatService,
   RenderService,
 } from "@codometer/output";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -43,6 +44,7 @@ const DEPENDENCIES = {
   imports: [CodometerConfigurationModule],
   providers: [
     DocumentsService,
+    RenderFormatService,
     RenderService,
     { provide: ChangesService, useValue: { collect } },
   ],

@@ -1,0 +1,102 @@
+import { renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { useVisibleRows } from "./use-visible-rows";
+
+const VIEWPORT_HTML =
+  '<div data-slot="gantt-timeline-pane"><div data-slot="scroll-area-viewport"><div>' +
+  '<div data-gantt-row data-gantt-row-id="a"></div>' +
+  '<div data-gantt-row data-gantt-row-id="b"></div>' +
+  "</div></div></div>";
+
+/**
+ * Lets the observers a change woke run.
+ */
+async function flush(): Promise<void> {
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
+
+describe(useVisibleRows, () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "requestAnimationFrame",
+      (callback: FrameRequestCallback): number => {
+        callback(0);
+
+        return 1;
+      },
+    );
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        public disconnect = vi.fn();
+        public observe = vi.fn();
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reports nothing while the container holds no timeline body", () => {
+    const { result } = renderHook(() => useVisibleRows());
+    const onChange = vi.fn();
+    const container = document.createElement("div");
+    const stop = result.current.watchVisibleRows(container, onChange);
+
+    expect(onChange).not.toHaveBeenCalled();
+
+    stop();
+  });
+
+  it("reports null while the body is not laid out", () => {
+    const { result } = renderHook(() => useVisibleRows());
+    const onChange = vi.fn();
+    const container = document.createElement("div");
+
+    container.innerHTML = VIEWPORT_HTML;
+    document.body.append(container);
+
+    const stop = result.current.watchVisibleRows(container, onChange);
+
+    expect(onChange).toHaveBeenCalledWith(null);
+
+    stop();
+    container.remove();
+  });
+
+  it("finds a body added later, and measures nothing again for bars redrawn in it", async () => {
+    const { result } = renderHook(() => useVisibleRows());
+    const onChange = vi.fn();
+    const container = document.createElement("div");
+
+    document.body.append(container);
+
+    const stop = result.current.watchVisibleRows(container, onChange);
+
+    container.innerHTML = VIEWPORT_HTML;
+    Object.defineProperty(
+      container.querySelector('[data-slot="scroll-area-viewport"]'),
+      "clientHeight",
+      { value: 500 },
+    );
+    await flush();
+
+    expect(onChange).toHaveBeenCalledWith(new Set(["a", "b"]));
+
+    // Redrawn bars in a body already found measure nothing again.
+    const calls = onChange.mock.calls.length;
+
+    container.firstElementChild?.append(document.createElement("span"));
+    await flush();
+
+    expect(onChange).toHaveBeenCalledTimes(calls);
+
+    stop();
+    container.remove();
+  });
+});

@@ -4,12 +4,13 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
+import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
 import { MainTipService } from "../main-tip/main-tip.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { TagPackagesService } from "../tag-packages/tag-packages.service";
 
 import { ImageBuildFilesService } from "./modules/image-build-files/image-build-files.service";
@@ -21,7 +22,6 @@ describe(VersionPackagesService, () => {
       ConfigService,
       ImageBuildFilesService,
       MainTipService,
-      ProcessRunnerService,
       TagPackagesService,
     ],
   };
@@ -33,23 +33,17 @@ describe(VersionPackagesService, () => {
     imageBuildFiles: ImageBuildFilesService;
     service: VersionPackagesService;
   }> => {
-    const { instance, module } = await buildTestingModule(
+    const { fake, instance, module } = await buildProcessesTestingModule(
       VersionPackagesService,
       moduleOptions,
     );
     const configuration = module.get(ConfigService);
     const mainTip = module.get(MainTipService);
-    const processRunner = module.get(ProcessRunnerService);
 
+    scriptCommands(fake, { "env *": { status: releaseStatus } });
     vi.mocked(configuration.get).mockReturnValue("value");
     vi.mocked(mainTip.head).mockReturnValue("abc");
     vi.mocked(mainTip.hasMovedFrom).mockReturnValue(false);
-    vi.mocked(processRunner.capture).mockReturnValue({
-      status: 0,
-      stderr: "",
-      stdout: "",
-    });
-    vi.mocked(processRunner.stream).mockReturnValue(releaseStatus);
     vi.mocked(module.get(TagPackagesService).run).mockResolvedValue(0);
 
     return {
@@ -72,10 +66,9 @@ describe(VersionPackagesService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(
-      VersionPackagesService,
-      moduleOptions,
-    );
+    const { instance } = await buildTestingModule(VersionPackagesService, {
+      mocks: [ExecutionService, ...moduleOptions.mocks],
+    });
 
     expect(instance).toBeInstanceOf(VersionPackagesService);
   });

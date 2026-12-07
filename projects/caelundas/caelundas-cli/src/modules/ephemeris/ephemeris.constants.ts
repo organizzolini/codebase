@@ -1,4 +1,5 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
 import { constants, set_ephe_path } from "sweph";
 
 import {
@@ -13,7 +14,6 @@ import {
   EPHEMERIS_FIRST_YEAR,
   EPHEMERIS_LAST_YEAR,
 } from "./modules/ephemeris-download/ephemeris-download.constants";
-import { resolveEphemerisDirectory } from "./modules/ephemeris-download/ephemeris-download.utilities";
 
 import type { Asteroid, Node, Planet } from "../caelundas/caelundas.types";
 import type {
@@ -21,6 +21,8 @@ import type {
   EphemerisNeeds,
   SwissEphemerisSubject,
 } from "./ephemeris.types";
+
+// 🔑 Public Constants
 
 /** Every body, and every feature's bodies: what a sweep of all families needs. */
 export const allEphemerisNeeds: EphemerisNeeds = {
@@ -30,13 +32,21 @@ export const allEphemerisNeeds: EphemerisNeeds = {
   illuminationBodies,
 };
 
+/**
+ * Timestamps `EphemerisService` keeps by minute: a window reads three
+ * neighboring minutes for each body of each pair, so a few hundred cover a sweep.
+ */
+export const TIMESTAMP_CACHE_LIMIT = 512;
 /** Kilometers in one astronomical unit (IAU 2012). */
 export const KILOMETERS_PER_ASTRONOMICAL_UNIT = 149_597_870.7;
 /** Mean radius of the Sun and Moon, in kilometers. */
 export const radiusKilometersByHorizonBody: Record<
   AzimuthElevationEphemerisBody,
   number
-> = { moon: 1737.4, sun: 695_700 };
+> = {
+  moon: 1737.4,
+  sun: 695_700,
+};
 /**
  * Standard horizon refraction, 34′ as the US Naval Observatory uses it.
  */
@@ -115,6 +125,6 @@ export class EphemerisUnavailableError extends Error {
  * Points the Swiss Ephemeris at its data files at startup. It only sets the
  * path; `EphemerisService.verifyFiles` checks the files exist.
  */
-export function initializeSwissEphemeris(): void {
-  set_ephe_path(resolveEphemerisDirectory());
+export function initializeSwissEphemeris(directory: string): void {
+  set_ephe_path(directory);
 }

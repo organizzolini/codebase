@@ -11,6 +11,7 @@ import {
   runCommandLine,
 } from "../../../../../testing/command-harness";
 import { mockStandardInputTerminal } from "../../../../../testing/mocks";
+import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 
 import { LiteratureWordLinkingService } from "./literature-word-linking.service";
 import { LiteratureCommand } from "./literature.command";
@@ -76,7 +77,7 @@ describe(LiteratureCommand, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(LiteratureCommand, {
-      providers: createProviders(),
+      providers: [...createProviders(), IngestionOptionsService],
     });
 
     command = built.instance;
@@ -90,7 +91,7 @@ describe(LiteratureCommand, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LiteratureCommand, {
-      providers: createProviders(),
+      providers: [...createProviders(), IngestionOptionsService],
     });
 
     expect(instance).toBeInstanceOf(LiteratureCommand);
@@ -98,7 +99,7 @@ describe(LiteratureCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(LiteratureCommand, {
-      providers: createProviders(),
+      providers: [...createProviders(), IngestionOptionsService],
     });
   });
 
@@ -249,6 +250,7 @@ describe(LiteratureCommand, () => {
       await runCommandLine({
         argv: ["literature", ...flags],
         providers: [
+          IngestionOptionsService,
           LiteratureCommand,
           { provide: LoggerService, useValue: createMock<LoggerService>() },
           { provide: LiteratureService, useValue: literatureService },

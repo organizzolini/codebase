@@ -186,7 +186,7 @@
     // SWC runtime helpers, required by @swc-node/register for compiled TS.
     "@swc/helpers",
     // Invoked by the Nx target named after it rather than imported.
-    "license-checker",
+    "license-checker-rseidelsohn",
     // Invoked by the documentation project's refresh-documentation command rather than imported.
     "openwiki",
     // Started by the `@nx/js:verdaccio` executor behind the root
@@ -318,7 +318,6 @@
     ".claude/skills/**",
     ".github/copilot-instructions.md",
     ".github/skills/**",
-    "projects/affirmancy/**",
     "projects/identity/**",
     "**/CHANGELOG.md",
     "CLAUDE.md",
@@ -403,6 +402,35 @@
       "extends": "ConsoleLogger",
       "members": ["debug", "error", "log", "setContext", "verbose", "warn"],
     },
+    {
+      // `SEED_STEPS` in affirmancy-cli holds each seeding service as a class
+      // and calls `service.seed(...)` on the instance Nest resolves, a dynamic
+      // reference no class-member analysis follows. Every service that
+      // `implements SeedingService` is seeded by the `seed` command.
+      "implements": "SeedingService",
+      "members": ["seed"],
+    },
+    {
+      // Every concrete subject entity declares its own `subjectType`. The
+      // subject list reads it as `entity.subjectType` through the shared
+      // `Subject` base, a structural reference no class-member analysis follows.
+      "extends": "Subject",
+      "members": ["subjectType"],
+    },
+    {
+      // `GrammaticalExample.parent` is the one relation every example table
+      // declares for its own parent. Seeding reads it through the indexed type
+      // `GrammaticalExample["parent"]` and the `{ parent: { id } }` where and
+      // create objects, references no class-member analysis follows.
+      "extends": "PostgresqlUpdatableEntity",
+      "members": ["parent"],
+    },
+    // `AffirmancyThreadsService.listThreads` and `viewThread` are the methods
+    // the `affirmancy-cli` `threads` and `thread` commands call. The class has
+    // no heritage clause for a scoped rule to name, and neither name is used
+    // by any other class, so they are listed on their own.
+    "listThreads",
+    "viewThread",
     "ingest",
   ],
 }

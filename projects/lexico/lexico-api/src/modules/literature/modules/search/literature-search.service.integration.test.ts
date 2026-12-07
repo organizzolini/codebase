@@ -2,6 +2,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
 
 import {
@@ -14,6 +15,7 @@ import {
 } from "../../../../../testing/fixtures/literature-search-corpus";
 import { expectLiteratureSearchPagination } from "../../../../../testing/literature-search-pagination";
 import { LiteratureService } from "../../literature.service";
+import { LiteraturePaginationService } from "../pagination/literature-pagination.service";
 
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -53,6 +55,7 @@ describe("literature search service integration suite", () => {
       database.repository(Line),
       database.repository(Text),
       database.repository(Token),
+      new LiteraturePaginationService(new GraphqlServerService()),
     );
     corpus = await seedLiteratureSearchCorpus(database);
   }, DATABASE_TIMEOUT_MILLISECONDS);

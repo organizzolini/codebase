@@ -51,7 +51,7 @@ A group is a set of dimensions (`group_dimensions`). Each is one dimension for n
 
 ## Filters
 
-A filter is a group instantiated, pinning a `period` for a time dimension, an
+A filter is a group instantiated, pinning a `date` for a time dimension, an
 `event_name` for the name dimension or a `tag_id` for the tag dimension.
 
 Filters per group on the 50,113 development events:
@@ -64,9 +64,9 @@ Filters per group on the 50,113 development events:
 A sample, the filters of 14 March 2026 for a few tags: the whole day, then each tag
 beneath its parent tag's filter of that day, or the day's for a root. A tag's name is
 read from `tags` through `tag_id`; the filter stores none, and carries the day's
-`period` as well.
+`date` as well.
 
-| group | period     | tag    | parent         | filter id                            |
+| group | date       | tag    | parent         | filter id                            |
 | ----- | ---------- | ------ | -------------- | ------------------------------------ |
 | tag   | 2026-03-14 | Body   | day 2026-03-14 | 01a218d4-eafa-7a07-bb25-c696ed71e16a |
 | tag   | 2026-03-14 | Mars   | Personal       | 01a218d4-ea9f-795d-912e-ac9ae552172a |
@@ -134,16 +134,16 @@ group by g.id order by g.slug;
 
 select g.slug, count(*) from filters f join "groups" g on g.id = f.group_id group by g.slug order by g.slug;
 
-select g.slug, f.period::text, coalesce(t.name, ''), coalesce(pt.name, case when p.id is not null then 'day ' || p.period::text else 'none' end), f.id::text
+select g.slug, f.date::text, coalesce(t.name, ''), coalesce(pt.name, case when p.id is not null then 'day ' || p.date::text else 'none' end), f.id::text
 from filters f join "groups" g on g.id = f.group_id left join tags t on t.id = f.tag_id
 left join filters p on p.id = f.parent_id left join tags pt on pt.id = p.tag_id
-where f.period = '2026-03-14' and (t.name in ('Body', 'Planet', 'Mars', 'Sun') or t.id is null)
+where f.date = '2026-03-14' and (t.name in ('Body', 'Planet', 'Mars', 'Sun') or t.id is null)
 order by g.slug desc, t.name nulls first;
 
 select slug, name, unit, icon, note from measures order by slug collate "C";
 
-select m.slug, m.name, m.unit, coalesce(t.name, 'whole set'), f.period::text, r.measurement::text
+select m.slug, m.name, m.unit, coalesce(t.name, 'whole set'), f.date::text, r.measurement::text
 from calendar_event_facts r join measures m on m.id = r.measure_id join filters f on f.id = r.filter_id left join tags t on t.id = f.tag_id
-where f.period = '2026-03-14' and (t.name in ('Moon', 'Sun') or t.id is null)
+where f.date = '2026-03-14' and (t.name in ('Moon', 'Sun') or t.id is null)
 order by t.name nulls first, m.slug limit 10;
 ```

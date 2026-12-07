@@ -2,7 +2,7 @@
 
 import { runAddressExecutor } from "../../modules/address/address.utilities";
 
-import type { AddressExecutorOptions } from "../address.types";
+import type { AddressExecutorOptions } from "../../modules/address/address.types";
 import type { ExecutorContext } from "@nx/devkit";
 
 /**

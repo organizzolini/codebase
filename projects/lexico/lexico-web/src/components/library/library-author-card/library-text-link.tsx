@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 
+import { useLibraryAuthorCard } from "../../../hooks/library/use-library-author-card/use-library-author-card";
 import { LibraryHighlight } from "../library-highlight/library-highlight";
 
 import { JOINED_FIELD } from "./library-author-card.constants";
-import { attributeLine, countsOf } from "./library-author-card.utilities";
 
 import type { LibraryTextRow } from "../library-grid/library-grid.types";
 import type { ReactNode } from "react";
@@ -31,6 +31,7 @@ export function LibraryTextLink(
   const { matches, text } = row;
 
   // 🪝 Hooks
+  const { attributeLine, countsOf } = useLibraryAuthorCard();
 
   // 🏗 Setup
   const attributes = attributeLine(row);

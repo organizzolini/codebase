@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Ephemeris files for planets, Moon, asteroids; `18` is the century. */
 export const EPHEMERIS_FILENAMES = [

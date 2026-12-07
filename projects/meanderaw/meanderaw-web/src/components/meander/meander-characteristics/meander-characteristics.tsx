@@ -4,10 +4,7 @@ import {
   HoverCardTrigger,
 } from "@codebase/presentation";
 
-import {
-  listCharacteristics,
-  splitPills,
-} from "./meander-characteristics.utilities";
+import { useMeanderCharacteristics } from "../../../hooks/meander/use-meander-characteristics/use-meander-characteristics";
 
 import type {
   GalleryCharacteristic,
@@ -39,6 +36,7 @@ export function MeanderCharacteristics(
   const { activeKeys, catalog, characteristics, className } = properties;
 
   // 🪝 Hooks
+  const { listCharacteristics, splitPills } = useMeanderCharacteristics();
 
   // 🏗 Setup
   const { hidden, shown } = splitPills(

@@ -1,3 +1,110 @@
+## 0.0.58 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.58
+- Updated coinagerie-vocabulary to 0.0.58
+- Updated coinagerie-output to 0.0.58
+- Updated coinagerie-core to 0.0.58
+
+## 0.0.57 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.57
+- Updated coinagerie-vocabulary to 0.0.57
+- Updated coinagerie-output to 0.0.57
+- Updated coinagerie-core to 0.0.57
+
+## 0.0.56 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.56
+- Updated coinagerie-vocabulary to 0.0.56
+- Updated coinagerie-output to 0.0.56
+- Updated coinagerie-core to 0.0.56
+
+## 0.0.55 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.55
+- Updated coinagerie-vocabulary to 0.0.55
+- Updated coinagerie-output to 0.0.55
+- Updated coinagerie-core to 0.0.55
+
+## 0.0.54 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.54
+- Updated coinagerie-vocabulary to 0.0.54
+- Updated coinagerie-output to 0.0.54
+- Updated coinagerie-core to 0.0.54
+
+## 0.0.53 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.53
+- Updated coinagerie-vocabulary to 0.0.53
+- Updated coinagerie-output to 0.0.53
+- Updated coinagerie-core to 0.0.53
+
+## 0.0.52 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.52
+- Updated coinagerie-vocabulary to 0.0.52
+- Updated coinagerie-output to 0.0.52
+- Updated coinagerie-core to 0.0.52
+
+## 0.0.51 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.51
+- Updated coinagerie-vocabulary to 0.0.51
+- Updated coinagerie-output to 0.0.51
+- Updated coinagerie-core to 0.0.51
+
+## 0.0.50 (2026-12-03)
+
+### 🚀 Features
+
+- **affirmancy,inference:** ✨ convert affirmancy to a nestjs cli on openrouter and postgres ([#2753](https://github.com/organizzolini/codebase/pull/2753), [#2626](https://github.com/organizzolini/codebase/issues/2626), [#2752](https://github.com/organizzolini/codebase/issues/2752))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.50
+- Updated coinagerie-vocabulary to 0.0.50
+- Updated coinagerie-output to 0.0.50
+- Updated coinagerie-core to 0.0.50
+
+## 0.0.49 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.49
+- Updated coinagerie-vocabulary to 0.0.49
+- Updated coinagerie-output to 0.0.49
+- Updated coinagerie-core to 0.0.49
+
+## 0.0.48 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.48
+- Updated coinagerie-vocabulary to 0.0.48
+- Updated coinagerie-output to 0.0.48
+- Updated coinagerie-core to 0.0.48
+
 ## 0.0.47 (2026-12-01)
 
 ### 🧱 Updated Dependencies

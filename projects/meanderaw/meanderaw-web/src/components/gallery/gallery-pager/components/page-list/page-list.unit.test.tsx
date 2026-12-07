@@ -1,12 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { DropdownMenu, DropdownMenuContent } from "@codebase/presentation";
 
+import { usePageOffset } from "../../../../../hooks/gallery/use-page-offset/use-page-offset";
+
 import { PageList } from "./page-list";
-import { startOffset } from "./page-list.utilities";
 
 import type { PageListProperties } from "./page-list";
+const { startOffset } = renderHook(() => usePageOffset()).result.current;
 
 /** Renders the list in an open menu, over 7,600 pages with 25 and 26 showing. */
 function renderOpen(overrides: Partial<PageListProperties> = {}): void {

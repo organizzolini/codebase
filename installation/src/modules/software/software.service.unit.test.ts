@@ -1,10 +1,10 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
+import { LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
 import { SoftwareLinuxService } from "./modules/platform/software-linux.service";
@@ -14,6 +14,7 @@ import { SoftwarePythonService } from "./modules/runtimes/software-python.servic
 import { SoftwareDatabaseService } from "./modules/tooling/software-database.service";
 import { SoftwareGpgService } from "./modules/tooling/software-gpg.service";
 import { SoftwareInfraService } from "./modules/tooling/software-infra.service";
+import { SoftwareNamedService } from "./modules/tooling/software-named.service";
 import { SoftwareService } from "./software.service";
 
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -25,6 +26,7 @@ interface Steps {
   gpg: DeepMocked<SoftwareGpgService>;
   infra: DeepMocked<SoftwareInfraService>;
   linux: DeepMocked<SoftwareLinuxService>;
+  named: DeepMocked<SoftwareNamedService>;
   ollama: DeepMocked<SoftwareOllamaService>;
   python: DeepMocked<SoftwarePythonService>;
   service: SoftwareService;
@@ -38,6 +40,7 @@ async function createSteps(platform: NodeJS.Platform): Promise<Steps> {
   const gpg = createMock<SoftwareGpgService>();
   const linux = createMock<SoftwareLinuxService>();
   const infra = createMock<SoftwareInfraService>();
+  const named = createMock<SoftwareNamedService>();
   const ollama = createMock<SoftwareOllamaService>();
   const python = createMock<SoftwarePythonService>();
   const sshSigning = createMock<SshSigningService>();
@@ -48,13 +51,11 @@ async function createSteps(platform: NodeJS.Platform): Promise<Steps> {
       { provide: SoftwareDockerService, useValue: docker },
       { provide: SoftwareGpgService, useValue: gpg },
       { provide: SoftwareInfraService, useValue: infra },
+      { provide: SoftwareNamedService, useValue: named },
       { provide: SoftwareDatabaseService, useValue: database },
       { provide: SoftwareLinuxService, useValue: linux },
       { provide: SshSigningService, useValue: sshSigning },
-      {
-        provide: ProcessRunnerService,
-        useValue: createFakeProcessRunner({ platform }).runner,
-      },
+      ...createFakeMachine({ platform }).providers,
     ],
   });
 
@@ -64,6 +65,7 @@ async function createSteps(platform: NodeJS.Platform): Promise<Steps> {
     gpg,
     infra,
     linux,
+    named,
     ollama,
     python,
     service: await module.resolve(SoftwareService),
@@ -80,10 +82,11 @@ describe(SoftwareService, () => {
         SoftwareDockerService,
         SoftwareGpgService,
         SoftwareInfraService,
+        SoftwareNamedService,
         SoftwareDatabaseService,
         SoftwareLinuxService,
         SshSigningService,
-        ProcessRunnerService,
+        LocatorService,
       ],
     });
 
@@ -102,6 +105,7 @@ describe(SoftwareService, () => {
     expect(steps.docker.installDocker).toHaveBeenCalledWith();
     expect(steps.gpg.installGpgSigning).toHaveBeenCalledWith();
     expect(steps.infra.installInfrastructureTools).toHaveBeenCalledWith();
+    expect(steps.named.install).toHaveBeenCalledWith(["infrastructure"]);
     expect(steps.database.installDatabaseTools).toHaveBeenCalledWith();
     expect(steps.sshSigning.configureSshSigning).toHaveBeenCalledWith();
     expect(steps.linux.installLinuxTools).not.toHaveBeenCalled();

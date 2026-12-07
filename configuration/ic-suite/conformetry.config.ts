@@ -44,7 +44,9 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
       description: z.string().describe("Application description"),
       name: z.string().describe("Application name in kebab-case"),
     }),
-    instances: [{ patterns: ["projects/affirmancy"] }],
+    // No project uses this template today: affirmancy, the last Python application,
+    // moved to TypeScript. The template stays for the next Python application.
+    instances: [],
     name: "jupyter-notebook-application",
     templatePath:
       "configuration/ic-suite/conformetry-templates/jupyter-notebook-application",
@@ -256,7 +258,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   // generator belongs is stated exactly once.
   {
     description:
-      "A nest-commander command module template — command, module, constants, types, and unit test — for an existing NestJS command-line project",
+      "A nest-commander command module template — command, module, and unit test — for an existing NestJS command-line project",
     inputs: defineInputs({
       name: z.string().describe("Module name in kebab-case"),
       project: z.string().describe("Parent project name in kebab-case"),
@@ -290,7 +292,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A GraphQL module template — resolver, entities, args/input types, factories, constants, and unit test — for an existing NestJS project",
+      "A GraphQL module template — resolver, entities, factories, and unit test — for an existing NestJS project",
     inputs: defineInputs({
       name: z.string().describe("Module name in kebab-case"),
       project: z.string().describe("Parent project name in kebab-case"),
@@ -349,7 +351,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A plain service module template — module, service, constants, types, and unit test — for an existing NestJS project",
+      "A plain service module template — module, service, and unit test — for an existing NestJS project",
     inputs: defineInputs({
       name: z.string().describe("Module name in kebab-case"),
       project: z.string().describe("Parent project name in kebab-case"),
@@ -369,7 +371,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   // test is `.integration.test.tsx` and `index.tsx` fits only its own template.
   {
     description:
-      "A React component folder — the component, its types, constants, and utilities, and its unit test — in a feature folder under src/components of an existing React application",
+      "A React component folder — the component and its unit test — in a feature folder under src/components of an existing React application",
     inputs: defineInputs({
       name: z.string().describe("Component name in kebab-case"),
       project: z.string().describe("Parent project name in kebab-case"),
@@ -409,7 +411,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A React hook folder — the hook, the result type it returns, its constants and utilities, and its unit test — in src/hooks of an existing React application",
+      "A React hook folder — the hook, the result type it returns, and its unit test — in src/hooks of an existing React application, directly or in one grouping folder (src/hooks/<group>/)",
     inputs: defineInputs({
       name: z
         .string()
@@ -419,7 +421,10 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
-        patterns: ["src/hooks/*"],
+        patterns: [
+          "src/hooks/use-+([a-z0-9-])",
+          "src/hooks/*/use-+([a-z0-9-])",
+        ],
         tags: ["framework:react", "type:application"],
       },
     ],
@@ -442,13 +447,111 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
-        patterns: ["src/hooks/*/use-+([a-z0-9-]).ts"],
+        patterns: [
+          "src/hooks/*/use-+([a-z0-9-]).ts",
+          "src/hooks/*/*/use-+([a-z0-9-]).ts",
+        ],
         tags: ["framework:react", "type:application"],
       },
     ],
     name: "react-hook-file",
     templatePath:
       "configuration/ic-suite/conformetry-templates/react-hook-file",
+  },
+  {
+    description:
+      "A types file — the section banner for the types a module, component, hook, or testing folder declares — added to an existing folder",
+    inputs: defineInputs({
+      module: z.string().describe("Folder to add the file to, in kebab-case"),
+      name: z.string().describe("File name stem in kebab-case"),
+      project: z.string().describe("Parent project name in kebab-case"),
+    }),
+    instances: [
+      {
+        exclude: ["**/examples/**"],
+        patterns: ["src/modules/**/*.types.ts", "testing/**/*.types.ts"],
+        tags: ["framework:nestjs"],
+      },
+      {
+        exclude: ["**/examples/**"],
+        patterns: [
+          "src/components/**/*.types.ts",
+          "src/hooks/**/*.types.ts",
+          "testing/**/*.types.ts",
+        ],
+        tags: ["framework:react"],
+      },
+      {
+        patterns: ["projects/common/testing/src/modules/**/*.types.ts"],
+      },
+    ],
+    name: "typescript-types-file",
+    templatePath:
+      "configuration/ic-suite/conformetry-templates/typescript-types-file",
+  },
+  {
+    description:
+      "A constants file — the private then public constants a module, component, hook, or testing folder declares — added to an existing folder",
+    inputs: defineInputs({
+      module: z.string().describe("Folder to add the file to, in kebab-case"),
+      name: z.string().describe("File name stem in kebab-case"),
+      project: z.string().describe("Parent project name in kebab-case"),
+    }),
+    instances: [
+      {
+        exclude: ["**/examples/**"],
+        patterns: [
+          "src/modules/**/*.constants.ts",
+          "testing/**/*.constants.ts",
+        ],
+        tags: ["framework:nestjs"],
+      },
+      {
+        exclude: ["**/examples/**"],
+        patterns: [
+          "src/components/**/*.constants.ts",
+          "src/hooks/**/*.constants.ts",
+          "testing/**/*.constants.ts",
+        ],
+        tags: ["framework:react"],
+      },
+      {
+        patterns: ["projects/common/testing/src/modules/**/*.constants.ts"],
+      },
+    ],
+    name: "typescript-constants-file",
+    templatePath:
+      "configuration/ic-suite/conformetry-templates/typescript-constants-file",
+  },
+  {
+    description:
+      "A utilities file and its unit test — public functions, then private ones — added to an existing module, component, hook, or testing folder",
+    inputs: defineInputs({
+      module: z.string().describe("Folder to add the file to, in kebab-case"),
+      name: z.string().describe("File name stem in kebab-case"),
+      project: z.string().describe("Parent project name in kebab-case"),
+    }),
+    instances: [
+      {
+        exclude: ["**/examples/**"],
+        patterns: ["src/modules/**/*.utilities.ts"],
+        tags: ["framework:nestjs"],
+      },
+      {
+        exclude: ["**/examples/**"],
+        patterns: [
+          "src/components/**/*.utilities.ts",
+          "src/hooks/**/*.utilities.ts",
+        ],
+        tags: ["framework:react"],
+      },
+      {
+        patterns: ["projects/common/testing/src/modules/**/*.utilities.ts"],
+      },
+    ],
+    name: "typescript-utilities-file",
+    templatePath:
+      "configuration/ic-suite/conformetry-templates/typescript-utilities-file",
   },
   {
     description:
@@ -478,7 +581,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A TanStack Start server function module template — GET and POST server functions, the utilities behind them, schemas, types, and unit test — for an existing TanStack Start project",
+      "A TanStack Start server function module template — GET and POST server functions, their schemas, and types — for an existing TanStack Start project",
     inputs: defineInputs({
       name: z.string().describe("Module name in kebab-case"),
       project: z.string().describe("Parent project name in kebab-case"),

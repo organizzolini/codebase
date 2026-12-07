@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Extension a program's root files carry when they are declaration-only. */
 export const DECLARATION_FILE_EXTENSION = ".d.ts";

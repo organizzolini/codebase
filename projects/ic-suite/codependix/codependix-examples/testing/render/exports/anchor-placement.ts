@@ -14,7 +14,7 @@ import {
   SAMPLE_DIAGRAM,
 } from "./export-delivery";
 
-import type { ExampleDocument, ExampleSection } from "../types";
+import type { ExampleDocument, ExampleSection } from "../render.types";
 
 // 🏷️ Types
 
@@ -38,7 +38,7 @@ interface AnchorPlacementCase {
   readonly subheading: string | undefined;
 }
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Anchor the Nx Neighborhood block in every anchor example carries. */
 const NX_ANCHOR = buildExampleAnchor("nx");

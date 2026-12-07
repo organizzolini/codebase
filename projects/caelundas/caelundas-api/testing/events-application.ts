@@ -8,6 +8,7 @@ import {
   CAELUNDAS_PROJECT,
   CaelundasDatabaseModule,
   CaelundasDatabaseService,
+  CalendarEvent,
   CalendarEventTag,
   type Tag,
 } from "@codebase/caelundas-db";
@@ -15,7 +16,13 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/caelundas-api.constants";
 import { EventsModule } from "../src/modules/events/events.module";
+import { FilteringModule } from "../src/modules/filtering/filtering.module";
+import { GroupingModule } from "../src/modules/grouping/grouping.module";
+import { LayoutsModule } from "../src/modules/layouts/layouts.module";
+import { MetricsModule } from "../src/modules/metrics/metrics.module";
+import { ViewsModule } from "../src/modules/views/views.module";
 
+import { toMoment } from "./calendar-event-rows";
 import { tagRepository } from "./tag-repository";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -25,11 +32,37 @@ import type { Server } from "node:http";
 /** Starting Postgres and running the migration takes longer than a test. */
 export const DATABASE_TIMEOUT_MILLISECONDS = 120_000;
 
+/** The filter that holds the events touching the days from the first to the last. */
+export function dateFilter(first: string, last: string): DateFilter {
+  return {
+    combinator: "AND",
+    groups: [],
+    rules: [{ operator: "between", path: ["date"], values: [first, last] }],
+  };
+}
+
+/** The filter that holds the events of March 2026, the month the seed lies in. */
+export const MARCH_FILTER = dateFilter("2026-03-01", "2026-03-31");
+
+/** The filter that holds the events of March 2026 and also meet another filter. */
+export function inMarch(filter: unknown): DateFilter {
+  return filter === null || filter === undefined
+    ? MARCH_FILTER
+    : { ...MARCH_FILTER, groups: [filter] };
+}
+
 /** Validates the body of a GraphQL response. */
 const graphqlResponseSchema = z.object({
   data: z.record(z.string(), z.unknown()).nullish(),
   errors: z.array(z.object({ message: z.string() })).optional(),
 });
+
+/** A filter group as a client sends it, its rules and groups left loose. */
+export interface DateFilter {
+  combinator: string;
+  groups: unknown[];
+  rules: unknown[];
+}
 
 /** The events API served over HTTP from a migrated, seeded test database. */
 export interface EventsApplication {
@@ -43,35 +76,115 @@ export interface EventsApplication {
 
 /** The tags {@link seedFilterTags} adds, by name. */
 export interface FilterTags {
+  readonly aries: Tag;
   readonly aspect: Tag;
   readonly body: Tag;
   readonly direction: Tag;
+  readonly full: Tag;
   readonly harmonic: Tag;
   readonly harmonic2: Tag;
   readonly harmonic6: Tag;
   readonly harmonic12: Tag;
-  readonly ingress: Tag;
   readonly luminary: Tag;
   readonly luminaryMoon: Tag;
   readonly major: Tag;
   readonly moon: Tag;
   readonly planet: Tag;
   readonly planetary: Tag;
-  readonly signStay: Tag;
+  readonly sign: Tag;
   readonly simple: Tag;
-  readonly stay: Tag;
+  readonly taurus: Tag;
+  readonly transit: Tag;
 }
 
 /** The body of a GraphQL response: data, errors, or both. */
 export type GraphqlResponse = z.infer<typeof graphqlResponseSchema>;
 
-/** One event of the fixture, as the entities take it. */
-interface SeedEvent {
+/** One event to insert, its instants written as text. */
+export interface InsertedEvent {
   readonly end: string;
   readonly name: string;
   readonly start: string;
   readonly tags: readonly Tag[];
-  readonly timezone: string;
+  readonly timezone?: string;
+}
+
+/** One event of the fixture, as the entities take it. */
+type SeedEvent = Required<InsertedEvent>;
+
+/**
+ * Inserts an event with its tag links through the repositories. Call
+ * {@link refreshTagViews} after the last one.
+ */
+export async function insertCalendarEvent(
+  database: DatabaseTestingModule,
+  seed: InsertedEvent,
+): Promise<CalendarEvent> {
+  const rows = database.repository(CalendarEvent);
+  const event = await rows.save(
+    rows.create({
+      end: toMoment(seed.end),
+      latitude: "40.7128",
+      longitude: "-74.0060",
+      name: seed.name,
+      note: `${seed.name} description`,
+      start: toMoment(seed.start),
+      timezone: seed.timezone ?? "America/New_York",
+    }),
+  );
+
+  await tagCalendarEvent(database, event, seed.tags);
+
+  return event;
+}
+
+/**
+ * Refreshes the tag trees and tag sets the reads depend on, and rebuilds the
+ * day facts the way `caelundas-cli` does, from the catalog's measure SQL.
+ */
+export async function refreshTagViews(
+  database: DatabaseTestingModule,
+): Promise<void> {
+  const { dataSource } = database;
+
+  await database.module
+    .get(CaelundasDatabaseService)
+    .refreshViews(dataSource.manager);
+  await dataSource.query(
+    `delete from filters where group_id in (select id from "groups" where slug = 'day')`,
+  );
+  await dataSource.query(
+    `insert into filters (group_id, date)
+    select g.id, e.start_local_day from calendar_events e join "groups" g on g.slug = 'day'
+    group by g.id, e.start_local_day`,
+  );
+
+  const measures = await dataSource.query<
+    {
+      aggregate: string;
+      expression: string;
+      id: string;
+      predicate: null | string;
+    }[]
+  >(
+    `select id, "aggregate", expression, predicate from measures where "aggregate" is not null`,
+  );
+
+  for (const { aggregate, expression, id, predicate } of measures) {
+    const input =
+      predicate === null
+        ? expression
+        : `case when ${predicate} then ${expression} end`;
+
+    await dataSource.query(
+      `insert into calendar_event_facts (filter_id, measure_id, measurement)
+      select f.id, $1::uuid, ${aggregate}(${input}) from calendar_events e
+      join filters f on f.date = e.start_local_day
+      join "groups" g on g.id = f.group_id and g.slug = 'day'
+      group by f.id having ${aggregate}(${input}) <> 0`,
+      [id],
+    );
+  }
 }
 
 /**
@@ -135,30 +248,10 @@ export async function seedEvents(
   ];
 
   for (const seed of events) {
-    const [event] = await database.dataSource.query<[{ id: string }]>(
-      `insert into calendar_events
-         (name, note, "start", "end", latitude, longitude, timezone)
-       values ($1, $2, $3, $4, 40.7128, -74.006, $5)
-       returning id`,
-      [
-        seed.name,
-        `${seed.name} description`,
-        seed.start,
-        seed.end,
-        seed.timezone,
-      ],
-    );
-
-    for (const tag of seed.tags) {
-      await database
-        .repository(CalendarEventTag)
-        .insert({ calendarEventId: event.id, tagId: tag.id });
-    }
+    await insertCalendarEvent(database, seed);
   }
 
-  await database.module
-    .get(CaelundasDatabaseService)
-    .refreshMetrics(database.dataSource.manager);
+  await refreshTagViews(database);
 
   return { aspect, conjunct, forming, mars, phase, planet, retrograde };
 }
@@ -189,18 +282,33 @@ export async function seedFilterTags(
   const major = await tags.save(
     tags.create({ name: "Major", parent: simple, slug: "major" }),
   );
-  const ingress = await tags.save(
-    tags.create({ name: "Ingress", slug: "ingress" }),
+  const sign = await tags.save(tags.create({ name: "Sign", slug: "sign" }));
+  const zodiac = await tags.save(
+    tags.create({ name: "Zodiac", parent: sign, slug: "zodiac" }),
   );
-  const stay = await tags.save(
-    tags.create({ name: "Stay", parent: ingress, slug: "stay" }),
+  const aries = await tags.save(
+    tags.create({ name: "Aries", parent: zodiac, slug: "aries" }),
   );
-  const signStay = await tags.save(
-    tags.create({
-      name: "Full Sign",
-      parent: stay,
-      slug: "full-sign",
-    }),
+  const taurus = await tags.save(
+    tags.create({ name: "Taurus", parent: zodiac, slug: "taurus" }),
+  );
+  const transit = await tags.save(
+    tags.create({ name: "Transit", parent: sign, slug: "transit" }),
+  );
+  const full = await tags.save(
+    tags.create({ name: "Full", parent: transit, slug: "full" }),
+  );
+  const decan = await tags.save(
+    tags.create({ name: "Decan", parent: transit, slug: "decan" }),
+  );
+  await tags.save(
+    tags.create({ name: "First Decan", parent: decan, slug: "first-decan" }),
+  );
+  const half = await tags.save(
+    tags.create({ name: "Half", parent: transit, slug: "half" }),
+  );
+  await tags.save(
+    tags.create({ name: "First Half", parent: half, slug: "first-half" }),
   );
   const planetary = await tags.save(
     tags.create({ name: "Planetary", slug: "planetary" }),
@@ -222,46 +330,37 @@ export async function seedFilterTags(
   );
   const given: [string, Tag[]][] = [
     ["Moon Conjunct Mars", [major, moon, luminaryMoon, harmonic2]],
-    ["Sun Enters Aries", [signStay, harmonic12]],
-    ["Mars Retrograde", [direction]],
-    ["Equinox Watch", [harmonic6]],
+    ["Sun Enters Aries", [full, harmonic12, aries]],
+    ["Mars Retrograde", [direction, full, taurus]],
+    ["Equinox Watch", [harmonic6, aries]],
   ];
 
   for (const [name, eventTags] of given) {
-    const [event] = await database.dataSource.query<[{ id: string }]>(
-      `select id from calendar_events where "name" = $1`,
-      [name],
-    );
-
-    for (const tag of eventTags) {
-      await database
-        .repository(CalendarEventTag)
-        .insert({ calendarEventId: event.id, tagId: tag.id });
-    }
+    await tagCalendarEvent(database, name, eventTags);
   }
 
-  await database.module
-    .get(CaelundasDatabaseService)
-    .refreshMetrics(database.dataSource.manager);
+  await refreshTagViews(database);
 
   return {
+    aries,
     aspect,
     body,
     direction,
+    full,
     harmonic,
     harmonic2,
     harmonic6,
     harmonic12,
-    ingress,
     luminary,
     luminaryMoon,
     major,
     moon,
     planet,
     planetary,
-    signStay,
+    sign,
     simple,
-    stay,
+    taurus,
+    transit,
   };
 }
 
@@ -280,6 +379,11 @@ export async function startEventsApplication(): Promise<EventsApplication> {
         playground: false,
       }),
       EventsModule,
+      FilteringModule,
+      GroupingModule,
+      LayoutsModule,
+      MetricsModule,
+      ViewsModule,
     ],
     migrations: [...CAELUNDAS_DATABASE_MIGRATIONS],
     project: CAELUNDAS_PROJECT,
@@ -312,5 +416,25 @@ export async function startEventsApplication(): Promise<EventsApplication> {
   } catch (error) {
     await database.close();
     throw error;
+  }
+}
+
+/** Links tags to an event, the event given or found by its name. */
+export async function tagCalendarEvent(
+  database: DatabaseTestingModule,
+  event: CalendarEvent | string,
+  tags: readonly Tag[],
+): Promise<void> {
+  const found =
+    typeof event === "string"
+      ? await database
+          .repository(CalendarEvent)
+          .findOneByOrFail({ name: event })
+      : event;
+
+  for (const tag of tags) {
+    await database
+      .repository(CalendarEventTag)
+      .insert({ calendarEventId: found.id, tagId: tag.id });
   }
 }

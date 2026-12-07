@@ -25,7 +25,7 @@ and there is no default.
 codependix path project-a project-c --config configuration/ic-suite/codependix.config.ts
 
 # How does one file import another?
-codependix path src/modules/auth/auth.service.ts src/modules/users/user.entity.ts --config configuration/ic-suite/codependix.config.ts
+codependix path src/modules/auth/auth.service.ts src/modules/users/user.entities.ts --config configuration/ic-suite/codependix.config.ts
 
 # What NestJS modules connect two modules in a container?
 codependix path AuthModule DatabaseModule --config configuration/ic-suite/codependix.config.ts

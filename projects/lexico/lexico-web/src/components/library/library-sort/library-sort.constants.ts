@@ -20,11 +20,13 @@ import {
 
 import { LibrarySortField } from "../../../graphql/generated/operations";
 
-import type { LibraryOption } from "../library-toolbar/library-option-menu.types";
+import type { LibraryOption } from "./components/library-option-menu/library-option-menu.types";
 import type { LibrarySortOption } from "./library-sort.types";
 import type { LucideIcon } from "lucide-react";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** One icon per attribute, shared by the filter and sort menus and chips. */
 export const LIBRARY_ATTRIBUTE_ICONS = {
@@ -117,7 +119,7 @@ export const LIBRARY_SORT_FIELDS = new Map<string, LibrarySortField>(
 );
 
 /** The sortable attributes as the menu lists them, one by one. */
-const LIBRARY_SORT_LEAVES = new Map<LibrarySortField, LibraryOption>(
+export const LIBRARY_SORT_LEAVES = new Map<LibrarySortField, LibraryOption>(
   LIBRARY_SORT_OPTIONS.map(({ field, icon, label }) => [
     field,
     { icon, label, value: field },
@@ -125,7 +127,9 @@ const LIBRARY_SORT_LEAVES = new Map<LibrarySortField, LibraryOption>(
 );
 
 /** The leaves of one category, in the order given. */
-const leavesOf = (fields: readonly LibrarySortField[]): LibraryOption[] =>
+export const leavesOf = (
+  fields: readonly LibrarySortField[],
+): LibraryOption[] =>
   fields.flatMap((field) => LIBRARY_SORT_LEAVES.get(field) ?? []);
 
 /** The sortable attributes as the nested menu lists them: Author, Text, and Inscription, each holding its attributes. */

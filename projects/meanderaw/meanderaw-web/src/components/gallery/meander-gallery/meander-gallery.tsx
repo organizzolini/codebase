@@ -1,10 +1,9 @@
+import { useMeanderGallery } from "../../../hooks/gallery/use-meander-gallery/use-meander-gallery";
 import { useElementBox } from "../../../hooks/use-element-box/use-element-box";
 import { Masonry } from "../../layout/masonry/masonry";
 import { MeanderCard } from "../../meander/meander-card/meander-card";
 import { GalleryEmpty } from "../gallery-empty/gallery-empty";
 import { GalleryError } from "../gallery-error/gallery-error";
-
-import { getColumnCount } from "./meander-gallery.utilities";
 
 import type { GalleryView } from "../../../hooks/use-gallery-search/use-gallery-search.types";
 import type {
@@ -53,6 +52,8 @@ export function MeanderGallery(
   } = properties;
 
   // 🪝 Hooks
+  const { getColumnCount } = useMeanderGallery();
+
   const { setElement, width } = useElementBox();
   const columns = getColumnCount(width, view);
 

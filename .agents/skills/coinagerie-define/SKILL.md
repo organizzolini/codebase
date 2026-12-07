@@ -38,6 +38,12 @@ defining by a synonym that is itself undefined.
 
 ## Procedure
 
+Define a new word in the commit that introduces it. The `coinagerie-check` run in
+the pre-commit hook passes with empty definitions, but the bare bullet it
+leaves behind otherwise needs a follow-up commit: run
+`nx run <project>:coinagerie-check:write`, then fill the new bullets here before
+committing.
+
 1. **Pick the gaps.** Bare `- **word**:` bullets in markdown and `""` values in
    JSON are undefined (the `coinagerie-collect` skill lists them). Start with
    the words that carry domain meaning. Plain programming words (`index`,

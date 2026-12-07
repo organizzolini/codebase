@@ -1,4 +1,3 @@
-import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -12,6 +11,7 @@ import {
   vi,
 } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../../../../testing/command-line-runner";
@@ -22,16 +22,9 @@ import {
 } from "../../../../../testing/fixture-persistence";
 
 import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
-import type * as Testing from "@codebase/testing";
 
-// 🎯 The real execFile, wrapped so a test can see whether any client tool
-// was started at all.
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockChildProcess } =
-    await vi.importActual<typeof Testing>("@codebase/testing");
-
-  return mockChildProcess(await importOriginal());
-});
+/** Every client tool the commands start, still run for real. */
+const executions = vi.spyOn(ExecutionService.prototype, "executeAsync");
 
 describe("--schema across export and import", () => {
   let source: FixtureDatabase;
@@ -104,7 +97,7 @@ describe("--schema across export and import", () => {
 
   beforeEach(async () => {
     directory = createTemporaryDirectory("fixture-schema");
-    vi.mocked(execFile).mockClear();
+    executions.mockClear();
     await target.query("TRUNCATE widgets, parts");
   }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
 
@@ -132,7 +125,7 @@ describe("--schema across export and import", () => {
         );
       }
 
-      expect(vi.mocked(execFile)).not.toHaveBeenCalled();
+      expect(executions).not.toHaveBeenCalled();
       expect(fs.existsSync(path.join(directory, "new.dump"))).toBe(false);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,

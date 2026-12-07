@@ -3,7 +3,13 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 
 import { AspectsService } from "../aspects/aspects.service";
-import { MARGIN_MINUTES } from "../caelundas/caelundas.constants";
+import {
+  azimuthElevationBodies,
+  bodies,
+  distanceBodies,
+  illuminationBodies,
+  MARGIN_MINUTES,
+} from "../caelundas/caelundas.constants";
 import { EphemerisService } from "../ephemeris/ephemeris.service";
 import { DatetimeService } from "../ephemeris/modules/datetime/datetime.service";
 
@@ -15,12 +21,16 @@ import { MonthlyLunarCycleService } from "./modules/monthly-lunar-cycle/monthly-
 import { PhasesService } from "./modules/phases/phases.service";
 import { RetrogradesService } from "./modules/retrogrades/retrogrades.service";
 import { TwilightsService } from "./modules/twilights/twilights.service";
-import { detectorFamilies } from "./perfective.constants";
-import { ephemerisNeedsFor } from "./perfective.utilities";
+import { detectorFamilies, familyEphemerisNeeds } from "./perfective.constants";
 
 import type { AspectBodies } from "../aspects/aspects.types";
+import type { Body } from "../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
-import type { Coordinates, Ephemerides } from "../ephemeris/ephemeris.types";
+import type {
+  Coordinates,
+  Ephemerides,
+  EphemerisNeeds,
+} from "../ephemeris/ephemeris.types";
 import type { Input } from "../input/input.types";
 import type { DetectorFamily, PerfectiveOptions } from "./perfective.types";
 import type { Moment } from "moment-timezone";
@@ -77,7 +87,7 @@ export class PerfectiveService {
     const ephemerides = this.ephemerisService.getEphemerides({
       coordinates,
       end: endOfDay.clone().add(MARGIN_MINUTES, "minutes"),
-      needs: ephemerisNeedsFor(families),
+      needs: this.ephemerisNeedsFor(families),
       start: startOfDay.clone().subtract(MARGIN_MINUTES, "minutes"),
       timezone,
     });
@@ -242,11 +252,22 @@ export class PerfectiveService {
     input: Input,
     options: PerfectiveOptions = {},
   ): DetectedCalendarEvent[] {
+    return [...this.detectByDay(input, options)].flat();
+  }
+
+  /**
+   * Detects the perfective events one local day at a time, so a caller can
+   * store each day's events before the next day is computed.
+   */
+  *detectByDay(
+    input: Input,
+    options: PerfectiveOptions = {},
+  ): Generator<DetectedCalendarEvent[]> {
     const { families = new Set(detectorFamilies) } = options;
     const { end, latitude, longitude, start, timezone } = input;
     const coordinates: Coordinates = [longitude, latitude];
     let previousAspectBodies: AspectBodies[] | undefined;
-    const perfectiveEvents: DetectedCalendarEvent[] = [];
+    let events = 0;
     for (const date of this.datetimeService.generateDates(
       start,
       end,
@@ -260,11 +281,51 @@ export class PerfectiveService {
         timezone,
       });
       previousAspectBodies = result.previousAspectBodies;
-      perfectiveEvents.push(...result.events);
+      events += result.events.length;
+      yield result.events;
     }
-    this.logger.info("🔭 Finished a perfective sweep", undefined, {
-      events: perfectiveEvents.length,
-    });
-    return perfectiveEvents;
+    this.logger.info("🔭 Finished a perfective sweep", undefined, { events });
+  }
+
+  /**
+   * The bodies and features a sweep of these families needs ephemerides for, in
+   * the order the full lists keep. Every feature body is also a coordinate body.
+   */
+  public ephemerisNeedsFor(
+    families: ReadonlySet<DetectorFamily>,
+  ): EphemerisNeeds {
+    const needs = detectorFamilies
+      .filter((family) => families.has(family))
+      .map((family) => familyEphemerisNeeds[family]);
+    const azimuthElevation = azimuthElevationBodies.filter((body) =>
+      needs.some((need) => need.azimuthElevation?.includes(body)),
+    );
+    const distance = distanceBodies.filter((body) =>
+      needs.some((need) => need.distance?.includes(body)),
+    );
+    const illumination = illuminationBodies.filter((body) =>
+      needs.some((need) => need.illumination?.includes(body)),
+    );
+    const wantsAllBodies = needs.some((need) => need.coordinate === "all");
+    const featureBodies = new Set<Body>([
+      ...azimuthElevation,
+      ...distance,
+      ...illumination,
+    ]);
+
+    return {
+      azimuthElevationBodies: azimuthElevation,
+      coordinateBodies: bodies.filter(
+        (body) =>
+          wantsAllBodies ||
+          featureBodies.has(body) ||
+          needs.some(
+            (need) =>
+              need.coordinate !== "all" && need.coordinate?.includes(body),
+          ),
+      ),
+      distanceBodies: distance,
+      illuminationBodies: illumination,
+    };
   }
 }

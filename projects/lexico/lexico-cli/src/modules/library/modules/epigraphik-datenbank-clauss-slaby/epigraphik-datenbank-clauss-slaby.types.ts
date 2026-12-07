@@ -1,8 +1,8 @@
-// 🏷️ Types
-
 import type { epigraphikDatenbankRecordSchema } from "./epigraphik-datenbank-clauss-slaby.constants";
 import type { Author, Text } from "@codebase/lexico-db";
 import type { z } from "zod";
+
+// 🏷️ Types
 
 /** Where one run writes, plus its running counts. */
 export interface EdcsRun {

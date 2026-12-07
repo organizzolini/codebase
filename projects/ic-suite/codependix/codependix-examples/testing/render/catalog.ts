@@ -12,7 +12,7 @@ import { buildTypescriptDocuments } from "./graphs/typescript-imports";
 import { buildPathQueriesDocuments } from "./path-queries";
 import { EXAMPLE_ORDER } from "./reading-order";
 
-import type { ExampleDocument } from "./types";
+import type { ExampleDocument } from "./render.types";
 
 // 📇 Collecting
 

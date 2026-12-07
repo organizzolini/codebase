@@ -1,7 +1,8 @@
-import { spawnSync } from "node:child_process";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
+
+import { ExecutionService } from "@codebase/processes";
 
 import {
   FROZEN_INSTALL_ARGUMENTS,
@@ -21,7 +22,7 @@ import type { FrozenInstallResult } from "./lockfile.types";
 export class LockfileService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly execution: ExecutionService) {}
 
   // 🔐 Private Fields
 
@@ -31,11 +32,13 @@ export class LockfileService {
 
   /** Runs one candidate pnpm, merging both of its streams. */
   private runFrozenInstall(packageManagerPath: string): FrozenInstallResult {
-    const completion = spawnSync(packageManagerPath, FROZEN_INSTALL_ARGUMENTS, {
-      encoding: "utf8",
-    });
+    const completion = this.execution.execute([
+      packageManagerPath,
+      ...FROZEN_INSTALL_ARGUMENTS,
+    ]);
 
-    if (completion.error !== undefined) {
+    // A pnpm that never started, or was stopped, fails with a system code; a signal has none.
+    if (completion.failure?.code !== undefined) {
       return { available: false, output: "", succeeded: false };
     }
 

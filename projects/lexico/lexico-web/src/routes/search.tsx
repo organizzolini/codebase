@@ -14,7 +14,7 @@ import {
   getSearch,
   searchSchema,
 } from "../components/search/search-results/search.constants";
-import { useLookupHistory } from "../hooks/use-lookup-history/use-lookup-history";
+import { useLookupHistory } from "../hooks/history/use-lookup-history/use-lookup-history";
 
 import type { LexemeFormRow } from "../components/lexeme/lexeme-forms/lexeme-forms.types";
 import type { SearchParameters } from "../components/search/search-results/search.types";

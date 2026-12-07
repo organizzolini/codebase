@@ -9,10 +9,10 @@ import {
 import { getLibrary } from "../components/library/library-grid/library-grid.constants";
 import { LibraryNoResults } from "../components/library/library-no-results/library-no-results";
 import { LibraryPagination } from "../components/library/library-pagination/library-pagination";
-import { isPastEnd } from "../components/library/library-pagination/library-pagination.utilities";
 import { LibraryPastEnd } from "../components/library/library-past-end/library-past-end";
 import { LibraryToolbar } from "../components/library/library-toolbar/library-toolbar";
 import { getLibraryFacets } from "../components/library/library-toolbar/library-toolbar-api.constants";
+import { useLibraryPagination } from "../hooks/library/use-library-pagination/use-library-pagination";
 
 import type {
   GetLibraryInput,
@@ -66,6 +66,8 @@ export const Route = createFileRoute("/library")({
  */
 function LibraryPage(): ReactNode {
   // 🪝 Hooks
+  const { isPastEnd } = useLibraryPagination();
+
   const navigate = Route.useNavigate();
   const {
     group,

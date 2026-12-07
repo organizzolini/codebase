@@ -4,22 +4,21 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../../../testing/environment";
-import { createFakeProcessRunner } from "../../../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { captureReport } from "../../../../../testing/report";
 import { createTemporaryWorkspace } from "../../../../../testing/temporary-workspace";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
 
 import { RemoteCacheService } from "./remote-cache.service";
 
-import type { FakeMachine } from "../../../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../../../testing/temporary-workspace";
 
 const KEY_LINE =
-  "linode-cli object-storage keys-create --label my-mac-local-nx-cache-read-only --bucket_access.bucket_name organizzolini-codebase-nx-cache --bucket_access.region us-iad-2 --bucket_access.permissions read_only --json";
+  "linode-cli object-storage keys-create --label my-mac-local-nx-cache-read-only --bucket_access.bucket_name organizzolini-nx-cache --bucket_access.region us-iad-2 --bucket_access.permissions read_only --json";
 
 const KEY_RESPONSE = JSON.stringify([
   { access_key: "ACCESS123", id: 42, secret_key: "SECRET456" },
@@ -28,7 +27,7 @@ const KEY_RESPONSE = JSON.stringify([
 describe(RemoteCacheService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RemoteCacheService, {
-      mocks: [ProcessRunnerService, ReporterService],
+      mocks: [LocatorService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(RemoteCacheService);
@@ -43,12 +42,9 @@ describe(RemoteCacheService, () => {
     const build = async (
       machine: FakeMachine,
     ): Promise<{ commands: string[]; subject: RemoteCacheService }> => {
-      const { commands, runner } = createFakeProcessRunner(machine);
+      const { commands, providers } = createFakeMachine(machine);
       const { module } = await buildTestingModule(RemoteCacheService, {
-        providers: [
-          { provide: ProcessRunnerService, useValue: runner },
-          ReporterService,
-        ],
+        providers: [...providers],
       });
 
       return {
@@ -86,7 +82,7 @@ describe(RemoteCacheService, () => {
       expect(fs.readFileSync(environmentFile, "utf8")).toBe(
         [
           "NX_SHARED_CACHE_REMOTE_ENDPOINT=https://us-iad-18.linodeobjects.com",
-          "NX_SHARED_CACHE_REMOTE_BUCKET=organizzolini-codebase-nx-cache",
+          "NX_SHARED_CACHE_REMOTE_BUCKET=organizzolini-nx-cache",
           "NX_SHARED_CACHE_REMOTE_REGION=us-east-1",
           "NX_SHARED_CACHE_REMOTE_ACCESS_KEY_ID=ACCESS123",
           "NX_SHARED_CACHE_REMOTE_SECRET_ACCESS_KEY=SECRET456",
@@ -141,7 +137,7 @@ describe(RemoteCacheService, () => {
     it("skips when linode-cli cannot create the key", async () => {
       const { subject } = await build({
         installed: ["linode-cli"],
-        responses: { [KEY_LINE]: { output: "Not authorized", status: 1 } },
+        responses: { [KEY_LINE]: { status: 1, stderr: "Not authorized" } },
       });
 
       subject.setUpRemoteCache();

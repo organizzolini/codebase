@@ -5,9 +5,8 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
 import {
   PGDG_APT_SOURCE_FILE,
   PGDG_KEY_FILE,
@@ -30,8 +29,8 @@ export class SoftwareDatabaseService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly execution: ExecutionService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareDatabaseService.name);
@@ -58,65 +57,62 @@ export class SoftwareDatabaseService {
       `deb ${PGDG_REPOSITORY_URL} ${codename}-pgdg main\n`,
     );
     // postgresql.org drops the odd connection, so let curl try again.
-    this.processRunner.runOrThrow("curl", [
-      "-fsSL",
-      "--retry",
-      "5",
-      "--retry-all-errors",
-      "--retry-delay",
-      "2",
-      "-o",
-      key,
-      PGDG_KEY_URL,
-    ]);
-    this.processRunner.runOrThrow("gpg", [
-      "--batch",
-      "--yes",
-      "--dearmor",
-      "-o",
-      keyring,
-      key,
-    ]);
+    this.execution.executeOrThrow(
+      [
+        "curl",
+        "-fsSL",
+        "--retry",
+        "5",
+        "--retry-all-errors",
+        "--retry-delay",
+        "2",
+        "-o",
+        key,
+        PGDG_KEY_URL,
+      ],
+      { output: "inherit" },
+    );
+    this.execution.executeOrThrow(
+      ["gpg", "--batch", "--yes", "--dearmor", "-o", keyring, key],
+      { output: "inherit" },
+    );
     this.asRoot("install", ["-m", "644", source, PGDG_APT_SOURCE_FILE]);
     this.asRoot("install", ["-m", "644", keyring, PGDG_KEY_FILE]);
   }
 
   /** Runs a command as root: directly when this process is root, else through `sudo`. */
   private asRoot(command: string, args: string[]): void {
-    if (this.isRoot()) {
-      this.processRunner.runOrThrow(command, args);
-    } else {
-      this.processRunner.runOrThrow("sudo", [command, ...args]);
-    }
+    this.execution.executeOrThrow(
+      this.isRoot() ? [command, ...args] : ["sudo", command, ...args],
+      { output: "inherit" },
+    );
   }
 
   /** Whether `pg_dump` exists and is PostgreSQL 18. */
   private hasPostgres18(): boolean {
     return (
-      this.processRunner.locate("pg_dump") !== undefined &&
-      this.processRunner
-        .run("pg_dump", ["--version"], { capture: true })
-        .stdout.includes("18.")
+      this.locator.locate("pg_dump") !== undefined &&
+      this.execution.execute(["pg_dump", "--version"]).stdout.includes("18.")
     );
   }
 
   /** Installs PostgreSQL 18 on this machine, however its package manager does. */
   private installPostgresClient(): void {
-    if (this.processRunner.platform() === "darwin") {
-      this.processRunner.runOrThrow("brew", ["install", "postgresql@18"]);
-      this.processRunner.runOrThrow("brew", [
-        "link",
-        "--force",
-        "--overwrite",
-        "postgresql@18",
-      ]);
+    if (this.locator.platform() === "darwin") {
+      this.execution.executeOrThrow(["brew", "install", "postgresql@18"], {
+        output: "inherit",
+      });
+      this.execution.executeOrThrow(
+        ["brew", "link", "--force", "--overwrite", "postgresql@18"],
+        { output: "inherit" },
+      );
 
       return;
     }
 
     if (
-      this.processRunner.locate("apt-get") === undefined ||
-      (!this.isRoot() && this.processRunner.locate("sudo") === undefined)
+      this.locator.locate("apt-get") === undefined ||
+      (!this.isRoot() && this.locator.locate("sudo") === undefined)
     ) {
       throw new Error(
         "apt-get is not usable here; install postgresql-client-18 by hand",
@@ -154,24 +150,30 @@ export class SoftwareDatabaseService {
   private linkPostgresTools(): void {
     const binaryDirectory = path.join(os.homedir(), ".local", "bin");
 
-    this.processRunner.runOrThrow("mkdir", ["-p", binaryDirectory]);
+    this.execution.executeOrThrow(["mkdir", "-p", binaryDirectory], {
+      output: "inherit",
+    });
 
     for (const tool of POSTGRES_LINKED_TOOLS) {
-      this.processRunner.runOrThrow("ln", [
-        "-sf",
-        path.join(POSTGRES_APT_BIN_DIRECTORY, tool),
-        path.join(binaryDirectory, tool),
-      ]);
+      this.execution.executeOrThrow(
+        [
+          "ln",
+          "-sf",
+          path.join(POSTGRES_APT_BIN_DIRECTORY, tool),
+          path.join(binaryDirectory, tool),
+        ],
+        { output: "inherit" },
+      );
     }
   }
 
   /** Reads a tool's version for the summary, or says it is not installed. */
   private readVersion(command: string): string {
-    const result = this.processRunner.run(command, ["--version"], {
-      capture: true,
-    });
+    const result = this.execution.execute([command, "--version"]);
 
-    return result.status === 0 ? result.output.trim() : "not installed";
+    return result.status === 0
+      ? `${result.stdout}${result.stderr}`.trim()
+      : "not installed";
   }
 
   // 🌎 Public Methods
@@ -184,21 +186,21 @@ export class SoftwareDatabaseService {
 
   /** Installs PostgreSQL 18 unless its tools are already present. */
   public installPostgres(): void {
-    this.reporter.print(
+    console.info(
       "🔍 Checking for PostgreSQL 18 tools (pg_dump, pg_restore)...",
     );
 
     if (this.hasPostgres18()) {
-      this.reporter.print("👍 PostgreSQL 18 tools are already installed.");
+      console.info("👍 PostgreSQL 18 tools are already installed.");
     } else {
-      this.reporter.print(
+      console.info(
         "📦 PostgreSQL 18 tools not found or incorrect version. Installing...",
       );
       this.installPostgresClient();
-      this.reporter.print("✅ PostgreSQL 18 tools installed.");
+      console.info("✅ PostgreSQL 18 tools installed.");
     }
 
-    this.reporter.print(`   PostgreSQL:  ${this.readVersion("pg_dump")}`);
+    console.info(`   PostgreSQL:  ${this.readVersion("pg_dump")}`);
   }
 
   /**
@@ -206,16 +208,18 @@ export class SoftwareDatabaseService {
    * lint-staged finds a native binary on `PATH`.
    */
   public installSquawk(): void {
-    this.reporter.print("🔍 Checking for squawk installation...");
+    console.info("🔍 Checking for squawk installation...");
 
-    if (this.processRunner.locate("squawk") === undefined) {
-      this.reporter.print("📦 squawk not found. Installing via pnpm...");
-      this.processRunner.runOrThrow("pnpm", ["add", "-g", "squawk-cli"]);
-      this.reporter.print("✅ squawk installed via pnpm.");
+    if (this.locator.locate("squawk") === undefined) {
+      console.info("📦 squawk not found. Installing via pnpm...");
+      this.execution.executeOrThrow(["pnpm", "add", "-g", "squawk-cli"], {
+        output: "inherit",
+      });
+      console.info("✅ squawk installed via pnpm.");
     } else {
-      this.reporter.print("👍 squawk is already installed.");
+      console.info("👍 squawk is already installed.");
     }
 
-    this.reporter.print(`   Squawk:      ${this.readVersion("squawk")}`);
+    console.info(`   Squawk:      ${this.readVersion("squawk")}`);
   }
 }

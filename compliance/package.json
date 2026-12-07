@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@codebase/processes": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",

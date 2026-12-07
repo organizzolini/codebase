@@ -73,10 +73,12 @@ ignorePaths:
   - "**/.agents/skills/conformetry-validate/**"
   - "**/.agents/skills/dispatching-parallel-agents/**"
   - "**/.agents/skills/finishing-a-development-branch/**"
+  - "**/.agents/skills/getting-started/**"
   - "**/.agents/skills/gh-stack/**"
   - "**/.agents/skills/github-issues/**"
   - "**/.agents/skills/grill-me/**"
   - "**/.agents/skills/grilling/**"
+  - "**/.agents/skills/mermaid-diagrams/**"
   - "**/.agents/skills/nx-generate/**"
   - "**/.agents/skills/nx-plugins/**"
   - "**/.agents/skills/nx-run-tasks/**"
@@ -86,16 +88,21 @@ ignorePaths:
   - "**/.agents/skills/ponytail-debt/**"
   - "**/.agents/skills/ponytail-review/**"
   - "**/.agents/skills/prototype/**"
+  - "**/.agents/skills/react-router/**"
+  - "**/.agents/skills/react-start/**"
   - "**/.agents/skills/receiving-code-review/**"
   - "**/.agents/skills/requesting-code-review/**"
   - "**/.agents/skills/research/**"
   - "**/.agents/skills/reui/**"
+  - "**/.agents/skills/router-query/**"
   - "**/.agents/skills/subagent-driven-development/**"
   - "**/.agents/skills/systematic-debugging/**"
+  - "**/.agents/skills/table-state/**"
   - "**/.agents/skills/test-driven-development/**"
   - "**/.agents/skills/using-git-worktrees/**"
   - "**/.agents/skills/verification-before-completion/**"
   - "**/.agents/skills/wayfinder/**"
+  - "**/.agents/skills/write-connector/**"
   - "**/.agents/skills/writing-plans/**"
   - "**/.agents/skills/writing-skills/**"
   # installed-skills-end
@@ -307,7 +314,7 @@ overrides:
     ignoreRegExpList:
       - /\bbool\b|\bcol_offset\b|\bnum_results\b/g
   # `obj` is Argo CD's fixed Lua global for resource health scripts.
-  - filename: "**/infrastructure/terraform/organizzolini/argocd-values.yaml"
+  - filename: "**/infrastructure/terraform/modules/kubernetes/argocd-values.yaml"
     ignoreRegExpList:
       - /\bobj\b/g
   # VS Code and devcontainer configuration is written in VS Code's own vocabulary — the

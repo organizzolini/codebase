@@ -1,13 +1,7 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
+import { RenderFormatService } from "./render-format.service";
 import { HEADING, TABLE_HEADER } from "./render.constants";
-import {
-  formatDelta,
-  formatValue,
-  hasChanged,
-  lacksBaseline,
-  listProjects,
-} from "./render.utilities";
 
 import type { MetricRow, ProjectFailure } from "../changes/changes.types";
 import type { RenderSectionArguments } from "./render.types";
@@ -17,7 +11,10 @@ import type { RenderSectionArguments } from "./render.types";
 export class RenderService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    @Inject(RenderFormatService)
+    private readonly formatService: RenderFormatService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -66,7 +63,7 @@ export class RenderService {
     const rowsByProject = this.groupByProject(args.rows, (row) => row.project);
 
     return [...rowsByProject]
-      .filter(([, rows]) => rows.every((row) => lacksBaseline(row)))
+      .filter(([, rows]) => rows.every((row) => this.lacksBaseline(row)))
       .map(([project]) => project)
       .toSorted();
   }
@@ -101,7 +98,7 @@ export class RenderService {
       ...(lacking.length === 0
         ? []
         : [
-            `_No \`main\` report yet for ${listProjects(lacking)}, so they are not compared._`,
+            `_No \`main\` report yet for ${this.listProjects(lacking)}, so they are not compared._`,
             "",
           ]),
     ];
@@ -133,9 +130,9 @@ export class RenderService {
     failures: readonly ProjectFailure[],
   ): string[] {
     // A project with no report on `main` has nothing to compare, so its rows are listed once above, not tabled.
-    const absent = rows.every((row) => lacksBaseline(row));
+    const absent = rows.every((row) => this.lacksBaseline(row));
     const changed = rows.filter(
-      (row) => hasChanged(row) && !(absent && lacksBaseline(row)),
+      (row) => this.hasChanged(row) && !(absent && this.lacksBaseline(row)),
     );
     if (changed.length === 0 && failures.length === 0) return [];
 
@@ -165,15 +162,48 @@ export class RenderService {
     const cells = [
       this.readStatus(row),
       row.removed ? `~~${row.label}~~` : row.label,
-      row.removed ? "—" : formatValue(row.value, row.unit),
-      row.baseValue === undefined ? "—" : formatValue(row.baseValue, row.unit),
-      formatDelta(delta, row.unit),
+      row.removed ? "—" : this.formatService.formatValue(row.value, row.unit),
+      row.baseValue === undefined
+        ? "—"
+        : this.formatService.formatValue(row.baseValue, row.unit),
+      this.formatService.formatDelta(delta, row.unit),
     ];
 
     return `| ${cells.join(" | ")} |`;
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Whether a metric changed since the baseline, or breaches a limit. A zero-valued metric appearing for the first time is not a change.
+   */
+  public hasChanged(row: MetricRow): boolean {
+    if (row.breach !== undefined) return true;
+    if (row.baseValue === undefined) return row.value !== 0 || row.empty;
+    return row.value !== row.baseValue;
+  }
+
+  /**
+   * Whether a row has nothing to compare with: no value on `main`, and nothing else that makes it worth showing. A breach, an empty target or a removal still shows.
+   */
+  public lacksBaseline(row: MetricRow): boolean {
+    return (
+      row.baseValue === undefined &&
+      row.breach === undefined &&
+      !row.empty &&
+      !row.removed
+    );
+  }
+
+  /** Names up to ten projects, then how many more there are. */
+  public listProjects(projects: readonly string[]): string {
+    const shown = projects.slice(0, 10).map((project) => `\`${project}\``);
+    const more = projects.length - shown.length;
+
+    return more > 0
+      ? `${shown.join(", ")} and ${more} more`
+      : `${projects.length} ${projects.length === 1 ? "project" : "projects"}: ${shown.join(", ")}`;
+  }
 
   /**
    * Renders the report body: its heading, and one block per project with

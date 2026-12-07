@@ -4,7 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { ExecutionService, GithubService, stderrOf } from "@codebase/processes";
 
 import {
   BASELINE_ARTIFACT,
@@ -35,7 +35,8 @@ export class CollectCodometerBaselineService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly github: GithubService,
   ) {}
 
   // 🔐 Private Fields
@@ -127,13 +128,13 @@ export class CollectCodometerBaselineService {
       return NO_PREVIOUS_BASELINE_MESSAGE;
     }
 
-    const listed = this.processRunner.capture(
+    const listed = this.execution.execute([
       "gh",
-      buildFindBaselineArguments(repository),
-    );
+      ...buildFindBaselineArguments(repository),
+    ]);
 
     if (listed.status !== 0) {
-      return previousBaselineSkippedMessage(listed.stderr.trim());
+      return previousBaselineSkippedMessage(stderrOf(listed).trim());
     }
 
     const runId = listed.stdout.trim();
@@ -142,16 +143,14 @@ export class CollectCodometerBaselineService {
       return NO_PREVIOUS_BASELINE_MESSAGE;
     }
 
-    const downloaded = this.processRunner.capture("gh", [
-      "run",
-      "download",
+    const downloaded = this.github.downloadRunArtifact(
       runId,
-      `--name=${BASELINE_ARTIFACT}`,
-      `--dir=${path.join(root, BASELINE_DIRECTORY)}`,
-    ]);
+      BASELINE_ARTIFACT,
+      path.join(root, BASELINE_DIRECTORY),
+    );
 
     if (downloaded.status !== 0) {
-      return previousBaselineSkippedMessage(downloaded.stderr.trim());
+      return previousBaselineSkippedMessage(stderrOf(downloaded).trim());
     }
 
     return restoredMessage(

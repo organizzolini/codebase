@@ -8,7 +8,7 @@ import type {
   ExampleFile,
   ExampleRunMode,
   ExampleRunOutcome,
-} from "./types";
+} from "./render.types";
 
 // 📄 Rendering
 

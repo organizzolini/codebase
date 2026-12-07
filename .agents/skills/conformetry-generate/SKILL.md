@@ -138,7 +138,9 @@ Two steps, both cheap, both catching a whole class of mistake:
    empty, or you overwrote something. See the `conformetry-validate` skill.
 2. **Implement inside the generated files.** Do not build a parallel structure
    beside them. The template's section comments and declarations are the
-   contract; adding to them is always allowed, removing them is what breaks.
+   contract; adding to them is always allowed, removing them is what breaks. A
+generated file the project does not use (an empty `database.utilities.ts`) stays
+anyway, because `conformetry-validate` requires every file the generator emits.
 
 ## When a generator does not exist yet
 

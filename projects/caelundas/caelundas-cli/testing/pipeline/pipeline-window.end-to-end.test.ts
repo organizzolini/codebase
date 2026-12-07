@@ -35,7 +35,7 @@ describe(
       expect(window.input.timezone).toBe("America/New_York");
     });
 
-    it("stores every span, and leaves out the instants a span starts or ends on", async () => {
+    it("stores every span and every instant, the ones a span starts or ends on included", async () => {
       expect.hasAssertions();
 
       const { perfective, progressive, stored } =
@@ -49,16 +49,10 @@ describe(
       expect(
         stored.filter((event) => !event.start.isSame(event.end)),
       ).toHaveLength(progressive.length);
-      // The twilights, the equinox and the ingresses are all span boundaries.
+      expect(storedInstants).toHaveLength(perfective.length);
+      // The twilights are span boundaries, and are stored beside their spans.
       expect(perfective.some((event) => has(event, "Twilight"))).toBe(true);
-      expect(storedInstants.some((event) => has(event, "Twilight"))).toBe(
-        false,
-      );
-      expect(storedInstants.some((event) => has(event, "Ingress"))).toBe(false);
-      expect(storedInstants.some((event) => has(event, "Forming"))).toBe(false);
-      expect(storedInstants.some((event) => has(event, "Dissolving"))).toBe(
-        false,
-      );
+      expect(storedInstants.some((event) => has(event, "Twilight"))).toBe(true);
       // Moonrise and moonset bound the Moon Up and Moon Down spans, and stay beside them.
       expect(stored.some((event) => has(event, "Moon Up"))).toBe(true);
       expect(stored.some((event) => has(event, "Moon Down"))).toBe(true);

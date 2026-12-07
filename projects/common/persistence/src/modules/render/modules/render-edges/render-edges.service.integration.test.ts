@@ -2,14 +2,20 @@ import path from "node:path";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
 import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
 } from "../../../../../testing/fixture-persistence";
+import { RenderEntitiesModule } from "../render-entities/render-entities.module";
 import { RenderEntitiesService } from "../render-entities/render-entities.service";
+import { RenderMermaidModule } from "../render-mermaid/render-mermaid.module";
+import { RenderOptionsModule } from "../render-options/render-options.module";
 import { RenderOptionsService } from "../render-options/render-options.service";
 
+import { RenderEdgesLinksModule } from "./modules/render-edges-links/render-edges-links.module";
 import { RenderEdgesService } from "./render-edges.service";
 
 import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
@@ -18,7 +24,7 @@ import type { GraphEdgesOptions } from "./render-edges.types";
 /** The task edge entity, which reads the `task_links` table. */
 const TASK_GLOB = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/graphs/task-link.entity.ts",
+  "../../../../../testing/fixtures/graphs/task-link.entities.ts",
 );
 
 /** The edge table, with label and weight, created per test. */
@@ -34,9 +40,24 @@ const ROWS = [
 
 describe("graph edges service, read in batches", () => {
   let source: FixtureDatabase;
-  const renderEntities = new RenderEntitiesService();
-  const renderOptions = new RenderOptionsService();
-  const renderEdges = new RenderEdgesService();
+  let renderEntities: RenderEntitiesService;
+  let renderOptions: RenderOptionsService;
+  let renderEdges: RenderEdgesService;
+
+  beforeAll(async () => {
+    const { instance, module } = await buildTestingModule(RenderEdgesService, {
+      imports: [
+        RenderEntitiesModule,
+        RenderOptionsModule,
+        RenderMermaidModule,
+        RenderEdgesLinksModule,
+      ],
+    });
+    renderEdges = instance;
+    renderEntities = module.get(RenderEntitiesService, { strict: false });
+    renderOptions = module.get(RenderOptionsService, { strict: false });
+    source = await startFixtureDatabase();
+  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
 
   /** Reads the directed acyclic graph the task entity describes from the fixture database with `options`. */
   async function loadEdges(
@@ -73,10 +94,6 @@ describe("graph edges service, read in batches", () => {
       await dataSource.destroy();
     }
   }
-
-  beforeAll(async () => {
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     for (const statement of [...DDL, ...ROWS]) {

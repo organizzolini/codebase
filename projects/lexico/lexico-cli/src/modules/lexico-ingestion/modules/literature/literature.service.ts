@@ -2,7 +2,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import * as fs from "node:fs/promises";
 import path from "node:path";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import _ from "lodash";
 import { toString } from "mdast-util-to-string";
@@ -28,12 +28,7 @@ import {
   TOKEN_SEGMENT_PATTERN,
   WORD_TOKEN_PATTERN,
 } from "./literature.constants";
-import {
-  countTokens,
-  mergeAuthor,
-  parseText,
-  removeReplacedTexts,
-} from "./literature.utilities";
+import { LiteratureAttributesService } from "./modules/attributes/literature-attributes.service";
 import { LiteratureLibraryScanService } from "./modules/text-ingestion/literature-library-scan.service";
 import { LiteratureTextIngestionService } from "./modules/text-ingestion/literature-text-ingestion.service";
 
@@ -67,6 +62,8 @@ export class LiteratureService {
     private readonly literatureTextIngestionService: LiteratureTextIngestionService,
     private readonly literatureWordLinkingService: LiteratureWordLinkingService,
     private readonly logger: LoggerService,
+    @Inject(LiteratureAttributesService)
+    private readonly attributes: LiteratureAttributesService,
   ) {
     this.logger.setContext(LiteratureService.name);
     const outputDirectory = path.join(process.cwd(), "output");
@@ -217,7 +214,11 @@ export class LiteratureService {
     const authorEntity = await this.authorRepository.findOneOrFail({
       where: { slug: authorSlug },
     });
-    await removeReplacedTexts(this.textRepository, authorEntity.id, texts);
+    await this.attributes.removeReplacedTexts(
+      this.textRepository,
+      authorEntity.id,
+      texts,
+    );
     const parentTexts = await this.ensureParentTexts(
       authorEntity,
       authorSlug,
@@ -258,7 +259,10 @@ export class LiteratureService {
       tokenEntities.push(...tokens);
     }
     await this.upsertTokens(tokenEntities, text);
-    const counts = countTokens(tokenEntities, savedLines.length);
+    const counts = this.attributes.countTokens(
+      tokenEntities,
+      savedLines.length,
+    );
     await this.textRepository.update({ id: text.id }, counts);
   }
   /**
@@ -273,8 +277,11 @@ export class LiteratureService {
     const ast = remark().use(remarkFrontmatter).use(remarkGfm).parse(content);
     const frontmatterData = this.parseFrontmatter(ast);
     const authorMetadata = frontmatterData["author_metadata"];
-    if (this.isRecord(authorMetadata)) {
-      Object.assign(author, mergeAuthor(author, authorMetadata));
+    if (this.attributes.isRecord(authorMetadata)) {
+      Object.assign(
+        author,
+        this.attributes.mergeAuthor(author, authorMetadata),
+      );
       await this.authorRepository.save(author);
     }
     const text = await this.saveTextToDatabase({
@@ -321,12 +328,6 @@ export class LiteratureService {
     }
   }
   /**
-   * Guards unknown values as non-array records.
-   */
-  private isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
-  /**
    * Parses frontmatter during literature ingestion.
    */
   private parseFrontmatter(ast: Root): Record<string, unknown> {
@@ -334,7 +335,7 @@ export class LiteratureService {
     if (!yamlNode?.value) return {};
     try {
       const parsed: unknown = YAML.parse(yamlNode.value);
-      return this.isRecord(parsed) ? parsed : {};
+      return this.attributes.isRecord(parsed) ? parsed : {};
     } catch {
       return {};
     }
@@ -413,7 +414,8 @@ export class LiteratureService {
     if (parentText) {
       textSaveObject.parentText = { id: parentText.id };
     }
-    const { attributes, invalidFields } = parseText(frontmatterData);
+    const { attributes, invalidFields } =
+      this.attributes.parseText(frontmatterData);
     if (invalidFields.length > 0) {
       this.logger.warn("🏷️ Ignoring invalid text fields", undefined, {
         invalidFields,
@@ -430,7 +432,7 @@ export class LiteratureService {
       where: { slug: textSlug },
     });
 
-    if (this.isRecord(frontmatterData["text_metadata"])) {
+    if (this.attributes.isRecord(frontmatterData["text_metadata"])) {
       textEntity.metadata = frontmatterData["text_metadata"];
       await this.textRepository.save(textEntity);
     }

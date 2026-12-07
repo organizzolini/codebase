@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { CorpusEntry } from "../../corpus.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Part 11 of the historical corpus, extrapolated past its budget. */
 // 🎯 Hexadecimal lattice Codes rather than words, so the dictionaries are

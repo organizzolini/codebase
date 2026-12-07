@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import { PluralSnakeNamingStrategy } from "../../../postgresql/postgresql.constants";
 
 import type {
@@ -9,6 +7,10 @@ import type {
   GraphGeneratedOptionalName,
 } from "./render-entities.types";
 import type { NamingStrategyInterface } from "typeorm";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The command that draws each kind of edge entity. */
 export const COMMAND_OF_KIND: Readonly<Record<GraphEdgeKind, string>> = {

@@ -27,6 +27,7 @@ import { mockStandardInputTerminal } from "../../../../../testing/mocks";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
+import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 
 import { DictionaryCommand } from "./dictionary.command";
 
@@ -89,7 +90,7 @@ describe(DictionaryCommand, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(DictionaryCommand, {
-      providers: createProviders(),
+      providers: [...createProviders(), IngestionOptionsService],
     });
 
     command = built.instance;
@@ -134,7 +135,7 @@ describe(DictionaryCommand, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(DictionaryCommand, {
-      providers: createProviders(),
+      providers: [...createProviders(), IngestionOptionsService],
     });
 
     expect(instance).toBeInstanceOf(DictionaryCommand);
@@ -142,7 +143,7 @@ describe(DictionaryCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(DictionaryCommand, {
-      providers: createProviders(),
+      providers: [...createProviders(), IngestionOptionsService],
     });
   });
 
@@ -156,6 +157,7 @@ describe(DictionaryCommand, () => {
 
     await buildTestingModule(DictionaryCommand, {
       providers: [
+        IngestionOptionsService,
         {
           provide: LexemesService,
           useValue: lexemesService,
@@ -996,6 +998,7 @@ describe(DictionaryCommand, () => {
       await runCommandLine({
         argv: ["dictionary", ...flags],
         providers: [
+          IngestionOptionsService,
           DictionaryCommand,
           { provide: LoggerService, useValue: createMock<LoggerService>() },
           { provide: LexemesService, useValue: lexemesService },

@@ -20,7 +20,7 @@ export async function findDayCell(day: string): Promise<HTMLElement> {
   return waitFor(() => {
     const cell = document.querySelector<HTMLElement>(`[data-day="${day}"]`);
     const chip = document.querySelector(
-      `[data-day="${day}"] [data-testid=calendar-group-chip]`,
+      `[data-day="${day}"] :is([data-testid=calendar-group-chip], [data-testid=calendar-event-chip])`,
     );
 
     if (cell === null || chip === null) {
@@ -187,7 +187,7 @@ export async function findToolbar(): Promise<HTMLElement> {
 /**
  * Picks a calendar view by its label from the Layout menu.
  */
-export async function pickCalendarView(label: string): Promise<void> {
+export async function pickCalendarLayout(label: string): Promise<void> {
   fireEvent.click(await findLayoutOption(label));
 }
 
@@ -253,7 +253,7 @@ export function queryMonthEvents(name: RegExp): HTMLElement[] {
 /**
  * What the toolbar's Layout chip says is shown, such as "Week".
  */
-export async function readCalendarView(): Promise<string> {
+export async function readCalendarLayout(): Promise<string> {
   const group = await within(await findToolbar()).findByRole("group", {
     name: "Layout",
   });

@@ -172,7 +172,7 @@ describe(SessionBranchNameCommand, () => {
   it("prints nothing when git cannot be started", async () => {
     const session = await createCommand(() => ({
       available: false,
-      status: null,
+      status: 1,
       stdout: "",
     }));
 

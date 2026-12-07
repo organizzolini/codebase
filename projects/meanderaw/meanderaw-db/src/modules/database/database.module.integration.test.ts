@@ -14,7 +14,7 @@ import {
 } from "./data-source.constants";
 import { DatabaseModule } from "./database.module";
 import { DatabaseService } from "./database.service";
-import { Meander } from "./modules/meander/meander.entity";
+import { Meander } from "./modules/meander/meander.entities";
 
 // 🧪 Tests
 

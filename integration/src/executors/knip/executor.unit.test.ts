@@ -2,18 +2,28 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import knipExecutor from "./executor";
 
-import type { CapturedProcess } from "../../modules/process-runner/process-runner.types";
 import type { KnipExecutorContext } from "./knip.types";
+import type { Command, ExecutionResult } from "@codebase/processes";
 
-const captureAsync =
-  vi.fn<
-    (executable: string, args: readonly string[]) => Promise<CapturedProcess>
-  >();
+/** What a test has a process print. */
+type Printed = Pick<
+  ExecutionResult,
+  "failure" | "status" | "stderr" | "stdout"
+>;
 
-vi.mock("../../modules/process-runner/process-runner.service", () => ({
-  ProcessRunnerService: class {
-    public captureAsync = captureAsync;
+const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
+
+vi.mock("@codebase/processes", () => ({
+  ExecutionService: class {
+    public executeAsync = executeAsync;
   },
+  stderrOf: ({
+    failure,
+    stderr,
+  }: {
+    failure?: { message: string };
+    stderr: string;
+  }): string => `${stderr}${failure?.message ?? ""}`,
 }));
 
 const CONTEXT: KnipExecutorContext = {
@@ -31,7 +41,7 @@ describe(knipExecutor, () => {
   it("runs knip over the target's own workspace and passes when it exits zero", async () => {
     expect.hasAssertions();
 
-    captureAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
+    executeAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
 
     await expect(
       knipExecutor(
@@ -39,23 +49,21 @@ describe(knipExecutor, () => {
         CONTEXT,
       ),
     ).resolves.toStrictEqual({ success: true });
-    expect(captureAsync).toHaveBeenCalledWith(
+    expect(executeAsync).toHaveBeenCalledWith([
       "/workspace/node_modules/.bin/knip",
-      [
-        "--config",
-        "configuration/typescript/knip.config.ts",
-        "--directory",
-        "/workspace",
-        "--workspace",
-        "projects/a",
-      ],
-    );
+      "--config",
+      "configuration/typescript/knip.config.ts",
+      "--directory",
+      "/workspace",
+      "--workspace",
+      "projects/a",
+    ]);
   });
 
   it("fails, and prints what knip printed, when it exits non-zero", async () => {
     expect.hasAssertions();
 
-    captureAsync.mockResolvedValue({
+    executeAsync.mockResolvedValue({
       status: 1,
       stderr: "",
       stdout: "Unused files (1)",
@@ -75,14 +83,35 @@ describe(knipExecutor, () => {
   it("asks knip to fix when the target is a write configuration", async () => {
     expect.hasAssertions();
 
-    captureAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
+    executeAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
 
     await knipExecutor(
       { configuration: "configuration/typescript/knip.config.ts", fix: true },
       CONTEXT,
     );
 
-    expect(captureAsync.mock.lastCall?.[1]).toContain("--fix");
+    expect(executeAsync.mock.lastCall?.[0].slice(1)).toContain("--fix");
+  });
+
+  it("fails, and prints why knip never ran, when it is not installed", async () => {
+    expect.hasAssertions();
+
+    executeAsync.mockResolvedValue({
+      failure: { code: "ENOENT", message: "spawn knip ENOENT" },
+      status: 1,
+      stderr: "",
+      stdout: "",
+    });
+
+    await expect(
+      knipExecutor(
+        { configuration: "configuration/typescript/knip.config.ts" },
+        CONTEXT,
+      ),
+    ).resolves.toStrictEqual({
+      success: false,
+    });
+    expect(process.stdout.write).toHaveBeenCalledWith("spawn knip ENOENT");
   });
 
   it("refuses a project the graph does not know", async () => {

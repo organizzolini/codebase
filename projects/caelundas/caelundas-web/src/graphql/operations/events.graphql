@@ -1,29 +1,92 @@
 query Events(
-  $period: PeriodInput!
   $filter: EventFilterGroupInput
   $grouping: EventGroupingInput
+  $sort: [EventSortLevelInput!]
+  $select: EventSelectionInput
 ) {
-  events(period: $period, filter: $filter, grouping: $grouping) {
-    note
-    durationMinutes
-    end
-    id
-    start
-    startLocalDay
-    startLocalHour
-    name
-    timezone
-    groups {
-      key
-      label
-      rank
-      path
+  events(filter: $filter, grouping: $grouping, sort: $sort, select: $select) {
+    ...CalendarEventFields
+  }
+}
+
+query EventPage(
+  $filter: EventFilterGroupInput
+  $grouping: EventGroupingInput
+  $sort: [EventSortLevelInput!]
+  $select: EventSelectionInput
+  $page: EventPageInput
+) {
+  eventPage(
+    filter: $filter
+    grouping: $grouping
+    sort: $sort
+    select: $select
+    page: $page
+  ) {
+    total
+    page {
+      ...PageInfoFields
     }
-    tags {
-      depth
-      id
-      name
-      path
+    groups {
+      ...PageGroupNode
+      children {
+        ...PageGroupNode
+        children {
+          ...PageGroupNode
+          children {
+            ...PageGroupNode
+            children {
+              ...PageGroupNode
+            }
+          }
+        }
+      }
+    }
+    events {
+      ...CalendarEventFields
     }
   }
+}
+
+fragment CalendarEventFields on CalendarEvent {
+  note
+  durationMinutes
+  end
+  id
+  start
+  startLocalDay
+  startLocalHour
+  name
+  timezone
+  groups {
+    ...EventGroupKeyFields
+  }
+  tags {
+    ...EventTagFields
+  }
+}
+
+fragment EventGroupKeyFields on EventGroupKey {
+  key
+  label
+  rank
+  path
+}
+
+fragment EventTagFields on CalendarEventTag {
+  depth
+  id
+  name
+  path
+}
+
+fragment PageGroupNode on EventGroupNode {
+  id
+  count
+}
+
+fragment PageInfoFields on EventPageInfo {
+  count
+  number
+  size
 }

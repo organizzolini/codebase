@@ -6,13 +6,13 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 
 | Measure | Value |
 | --- | --- |
-| Callables | 12094 |
-| Files | 3740 |
-| Calls traced | 13053 |
-| Call stacks | 3328 |
+| Callables | 12557 |
+| Files | 3865 |
+| Calls traced | 13507 |
+| Call stacks | 3485 |
 | Deepest stack | 17 |
-| Stacks through recursion | 30 |
-| Unfollowable calls | 890 |
+| Stacks through recursion | 31 |
+| Unfollowable calls | 942 |
 
 ### Projects
 
@@ -24,6 +24,7 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `integration` | 8 | 8 | 0 | 8 |
 | `projects/caelundas/caelundas-cli` | 16 | 16 | 0 | 12 |
 | `projects/caelundas/caelundas-web` | 6 | 6 | 0 | 8 |
+| `projects/common/interface` | 7 | 7 | 0 | 5 |
 | `projects/common/observability` | 4 | 4 | 0 | 2 |
 | `projects/common/persistence` | 7 | 7 | 0 | 7 |
 | `projects/common/testing` | 7 | 7 | 0 | 8 |
@@ -46,13 +47,12 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/ic-suite/coinagerie/coinagerie-configuration` | 2 | 3 | 1 | 3 |
 | `projects/ic-suite/coinagerie/coinagerie-core` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/conformetry/conformetry-core` | 0 | 1 | 1 | 0 |
-| `projects/caelundas/caelundas-db` | 0 | 2 | 2 | 0 |
+| `projects/caelundas/caelundas-db` | 0 | 2 | 2 | 1 |
 | `projects/ic-suite/coinagerie/coinagerie-languages` | 4 | 6 | 2 | 3 |
 | `projects/lexico/lexico-web` | 7 | 9 | 2 | 9 |
 | `projects/common/presentation` | 0 | 3 | 3 | 0 |
 | `projects/ic-suite/codependix/codependix-output` | 11 | 14 | 3 | 7 |
 | `installation` | 13 | 17 | 4 | 8 |
-| `projects/common/interface` | 3 | 7 | 4 | 2 |
 | `projects/ic-suite/callidescope/callidescope-configuration` | 4 | 8 | 4 | 7 |
 | `projects/ic-suite/codependix/codependix-nx-projects` | 0 | 4 | 4 | 8 |
 | `projects/ic-suite/conformetry/conformetry-configuration` | 10 | 14 | 4 | 5 |
@@ -85,10 +85,10 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | Headroom | Projects |
 | --- | --- |
 | over limit | 0 |
-| 0 — at limit | 23 |
+| 0 — at limit | 24 |
 | 1 | 1 |
 | 2–3 | 3 |
-| 4+ | 17 |
+| 4+ | 16 |
 | no stacks | 17 |
 
 ### Call stacks over the depth limit (0)

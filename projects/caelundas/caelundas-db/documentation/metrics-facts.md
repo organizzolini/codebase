@@ -1,7 +1,7 @@
 # Metrics facts: one measure at one filter a row, and the tables beside it
 
 The Charts, Totals, Table and Timeline layouts measure events over a date window,
-optionally grouped by tag nodes, with a previous-period comparison. These tables
+optionally grouped by tag nodes, with a previous-days comparison. These tables
 hold what those queries read without touching every event:
 
 - `calendar_event_facts`: **one measure at one filter a row**, a `filter_id`, a
@@ -15,11 +15,12 @@ hold what those queries read without touching every event:
 `measures`, `metrics` and `metric_expressions` describe what is measured and how a
 metric is composed; the SQL that computes a measure lives in the API.
 
-`CaelundasDatabaseService.refreshMetrics(manager)` refreshes the tag sets
-concurrently, adds the filters the events need, drops the ones they no longer do,
-and brings the facts up to date, all in the caller's transaction when it has one,
-so an ingest needs nothing more. `nx run caelundas-cli:start:refresh-metrics` does
-the same from a shell. The statements are in `calendar-event-facts.constants.ts`.
+`CaelundasDatabaseService.refreshViews(manager)` refreshes the tag trees and tag sets
+concurrently, and `FactsService.refresh(manager)` of `caelundas-cli` then adds the filters
+the events need, drops the ones they no longer do, and brings the facts up to date, all in
+the caller's transaction when it has one, so an ingest needs nothing more.
+`nx run caelundas-cli:start:refresh-metrics` does the same from a shell. The refresh is in
+`caelundas-cli/src/modules/facts`, written with repositories and the query builder.
 
 ## Dimensions, groups and filters
 
@@ -40,28 +41,28 @@ for now. The table stays because a later dimension, such as a place, will not be
 copy of its group.
 
 A **filter** is a group instantiated: it pins a value of its group's dimension, a
-`period` (the first date of the period) for a time dimension, an `event_name` for the
+`date` for a time dimension, an `event_name` for the
 name dimension or a `tag_id` for the tag dimension, and may sit under a parent
 filter. The facts are over every stored event. The tables are in
 [catalog-tables.md](catalog-tables.md).
 
 | Filter               | Group | Pins                   | Parent filter     | Rows (50,113 events) |
 | -------------------- | ----- | ---------------------- | ----------------- | -------------------- |
-| a day, the whole set | `day` | `period`               | none              | 365                  |
-| a tag on a day       | `tag` | `tag_id`, and `period` | that day's filter | 42,368               |
+| a day, the whole set | `day` | `date`                 | none              | 365                  |
+| a tag on a day       | `tag` | `tag_id`, and `date`   | that day's filter | 42,368               |
 
 A fact sits at a day filter, the measures of the whole set on that day, or at a tag
 filter, the measures of the events carrying that tag or a descendant, so a parent's
 figures include its children's. Tag filters are not nested in one another: a tag may
-have several parents (Venus is under Planet / Personal and Planet / Benefic, Aries under Sign and Fire), so one parent filter
+have several parents (Venus is under Planet / Personal and Planet / Polarity / Benefic, Aries under Sign and Fire), so one parent filter
 could not say where it sits, and `tag_trees` gives the ancestry instead. Every tag
-filter is beneath its day's filter, and carries the day's `period` as well, so a window
+filter is beneath its day's filter, and carries the day's `date` as well, so a range
 of days is a range of one index and not a walk up the parents. A shared tag's filter
 and facts are one, counting an event once however many paths lead to it.
 Only the `day` and `tag` groups have filters; the others are catalog rows for filters
 a later change may add, which the edges say roll up. A filter has the audit columns
 of every table, an optional `name`, `icon` and `note` that nothing sets today, and
-the unique key `(group_id, period, tag_id, event_name, slug)` with nulls equal, so a
+the unique key `(group_id, date, tag_id, event_name, slug)` with nulls equal, so a
 day is one filter and a tag on a day is one. A tag removed from `tags` takes its
 filters and facts with it.
 
@@ -122,7 +123,7 @@ tag. Everything else reads the events in one statement.
 - **Whole set.** The day filters `df` whose `period` is in
   the window, their facts pivoted back to columns with one conditional aggregate a
   measure.
-- **Tag level.** The day-and-tag filters `tf` whose `period` is in the window and
+- **Tag level.** The day-and-tag filters `tf` whose `date` is in the window and
   whose `tag_id` is a child of the root.
 - **Events that start before the window and reach into it,** and the events of a
   tag level that carry none of the root's tags, are read from the events as before,
@@ -175,12 +176,14 @@ inline: `duration_minutes` is `floor(extract(epoch from "end" - "start") / 60)`,
 `measures`, `metrics`, `metric_expressions` and `metric_expressions_closure`, like
 `groups`, are reference data the migration seeds, with
 deterministic uuidv7-form ids. They hold the catalog and the composition only:
-**which aggregate, event column or grain a measure uses is not stored.** The API
-keeps a code registry keyed by the measure's `slug`.
+a measure that merges across days carries its `aggregate` (`sum`, `min` or `max`),
+the `expression` each event adds and an optional `predicate`, SQL over `calendar_events`
+as `e`. The refresh builds one `INSERT ... SELECT` per measure and level from them, so
+the facts are computed by the database and a definition is a row, not code.
 
 | Table                        | Columns (besides `id` and the audit stamps)                                               | Keys                                                                                                                                |
 | ---------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `measures`                   | `slug`, `name`, `icon`, `note`, `unit`                                                    | unique `slug`; check `unit in ('count','duration','instant','none')`                                                                |
+| `measures`                   | `slug`, `name`, `icon`, `note`, `unit`, `aggregate`, `expression`, `predicate`            | unique `slug`; check `unit in ('count','duration','instant','none')`; check `aggregate in ('max','min','sum')`                      |
 | `metrics`                    | `slug`, `name`, `icon`, `note`, `unit`, `expression_id`                                   | unique `slug`; unique `expression_id` (null only while seeding); FK to `metric_expressions` `on delete set null`; same `unit` check |
 | `metric_expressions`         | `kind`, `measure_id`, `metric_id`, `operator`, `parent_id`, `position`                    | unique `(parent_id, position)` where parent not null; check on `kind`                                                               |
 | `metric_expressions_closure` | `ancestor_id`, `descendant_id`                                                            | the closure of the tree, kept by TypeORM                                                                                            |
@@ -188,7 +191,7 @@ keeps a code registry keyed by the measure's `slug`.
 | `dimension_edges`            | `source_node`, `target_node` (a `@Graph` edge)                                            | primary key the pair; both FK to `dimensions`, cascade                                                                              |
 | `groups`                     | `slug`, `name`, `icon`, `note`                                                            | unique `slug`                                                                                                                       |
 | `group_dimensions`           | `group_id`, `dimension_id`                                                                | primary key the pair; both FK, cascade                                                                                              |
-| `filters`                    | `group_id`, `parent_id`, `period`, `tag_id`, `event_name`, `slug`, `name`, `icon`, `note` | unique `(group_id, period, tag_id, event_name, slug)` nulls equal; FKs to `groups` (restrict), itself and `tags` (cascade)          |
+| `filters`                    | `group_id`, `parent_id`, `date`, `tag_id`, `event_name`, `slug`, `name`, `icon`, `note`   | unique `(group_id, date, tag_id, event_name, slug)` nulls equal; FKs to `groups` (restrict), itself and `tags` (cascade)            |
 
 A metric's tree is rooted by the metric: `metrics.expression_id` is the root node of
 the tree that computes it. A node is a `measure`, a `metric` (another metric whose
@@ -199,19 +202,18 @@ migration.
 
 ## Refreshing
 
-The statements run in this order, each one set-based over the events:
+The refresh runs in this order:
 
-1. `refresh materialized view concurrently calendar_event_tag_sets`.
-2. Add a day filter for each day with an event and a day-and-tag filter for each tag
-   that day's events carry or descend from, `on conflict do nothing`, so a filter
-   keeps its id; hang each tag filter beneath its parent's of the same day; drop the
-   filters that lost their events, with their facts.
-3. Upsert each cell's measures, writing only those that are new or changed, and
-   delete the ones no cell holds any more. A refresh that finds nothing changed
+1. `refreshViews` refreshes `tag_trees` and `calendar_event_tag_sets` concurrently.
+2. `FactsService` inserts, in SQL, a day filter for each day with an event and a
+   day-and-tag filter for each tag that day's events carry or descend from, beneath its
+   day's, so a filter keeps its id, and drops the filters that lost their events, with
+   their facts.
+3. For each measure a metric's expression tree reads, it runs one `INSERT ... SELECT`
+   per level built from the measure's `aggregate`, `expression` and `predicate`,
+   upserting only the rows that are new or changed, then deletes the facts no filter
+   measures any more. No event or link is loaded; a refresh that finds nothing changed
    writes no row.
-
-The cells are computed in a CTE each statement repeats, about 0.15 seconds, rather
-than in a temporary table, which would not survive a refresh with no transaction.
 
 ## Measured on the development data
 

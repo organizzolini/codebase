@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 import {
   expectModuleImports,
   expectModuleProvides,
 } from "@codebase/testing/nestjs";
 
 import { MainTipModule } from "../main-tip/main-tip.module";
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 import { ReleaseGroupModule } from "../release-group/release-group.module";
 
 import { TagPackagesCommand } from "./tag-packages.command";
@@ -22,7 +22,7 @@ describe(TagPackagesModule, () => {
       TagPackagesModule,
       LoggerModule,
       MainTipModule,
-      ProcessRunnerModule,
+      ProcessesModule,
       ReleaseGroupModule,
     );
     expectModuleProvides(

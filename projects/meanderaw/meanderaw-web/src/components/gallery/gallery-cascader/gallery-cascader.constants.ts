@@ -2,7 +2,9 @@ import { DEFAULT_FILTER_LABELS } from "@codebase/presentation";
 
 import type { CascaderLabels } from "@codebase/presentation";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The cascader's words, those the filters use for their field picker.

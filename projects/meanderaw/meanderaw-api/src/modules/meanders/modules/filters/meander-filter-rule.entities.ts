@@ -3,17 +3,21 @@ import { Field, InputType, registerEnumType } from "@nestjs/graphql";
 // 🧬 Entities
 
 /** What a rule compares a value with. */
-export enum MeanderFilterOperator {
-  BETWEEN = "between",
-  EQ = "eq",
-  GT = "gt",
-  GTE = "gte",
-  IS = "is",
-  IS_NOT = "is_not",
-  LT = "lt",
-  LTE = "lte",
-  NE = "ne",
-}
+export const MeanderFilterOperator = {
+  BETWEEN: "between",
+  EQ: "eq",
+  GT: "gt",
+  GTE: "gte",
+  IS: "is",
+  IS_NOT: "is_not",
+  LT: "lt",
+  LTE: "lte",
+  NE: "ne",
+} as const;
+
+/** One operator of {@link MeanderFilterOperator}. */
+export type MeanderFilterOperator =
+  (typeof MeanderFilterOperator)[keyof typeof MeanderFilterOperator];
 
 registerEnumType(MeanderFilterOperator, {
   description: "How a rule compares; a missing value reads as 0 or false.",

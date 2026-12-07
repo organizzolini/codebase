@@ -5,11 +5,11 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import {
   describeError,
-  requireSuccess,
-} from "../process-runner/process-runner.utilities";
+  ExecutionService,
+  NxService,
+} from "@codebase/processes";
 
 import {
   DEFAULT_NPM_REGISTRY,
@@ -36,7 +36,8 @@ export class ReleaseGroupService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly nx: NxService,
   ) {}
 
   // 🔐 Private Fields
@@ -61,41 +62,16 @@ export class ReleaseGroupService {
   }
 
   /**
-   * Lists the group's members from a written project graph, failing with
-   * Nx's error when Nx cannot name them or locate one.
+   * Lists the named projects with their directories from a written project
+   * graph, failing when the graph cannot locate one.
    */
-  private membersFrom(graphFile: string): ReleaseGroupMember[] {
-    const releaseProjects = (
-      JSON.parse(
-        fs.readFileSync(path.resolve("nx.json"), "utf8"),
-      ) as NxReleaseConfiguration
-    ).release.projects.join(",");
-    requireSuccess(
-      this.processRunner.capture("pnpm", [
-        "exec",
-        "nx",
-        "graph",
-        `--file=${graphFile}`,
-      ]),
-      "pnpm exec nx graph",
-    );
-    const shown = requireSuccess(
-      this.processRunner.capture("pnpm", [
-        "exec",
-        "nx",
-        "show",
-        "projects",
-        "--projects",
-        releaseProjects,
-        "--json",
-      ]),
-      "pnpm exec nx show projects",
-    );
-
+  private membersFrom(
+    graphFile: string,
+    projects: string[],
+  ): ReleaseGroupMember[] {
     const { nodes } = (
       JSON.parse(fs.readFileSync(graphFile, "utf8")) as ProjectGraphFile
     ).graph;
-    const projects = JSON.parse(shown) as string[];
 
     return projects.map((project) => {
       const root = nodes[project]?.data.root;
@@ -108,13 +84,23 @@ export class ReleaseGroupService {
     });
   }
 
+  /** The patterns `nx.json` names for the release group, joined for Nx. */
+  private releasePatterns(): string {
+    return (
+      JSON.parse(
+        fs.readFileSync(path.resolve("nx.json"), "utf8"),
+      ) as NxReleaseConfiguration
+    ).release.projects.join(",");
+  }
+
   // 🌎 Public Methods
 
   /**
    * Reports whether npm already has the given `<name>@<version>`.
    */
   public async isOnNpm(specifier: string): Promise<boolean> {
-    const viewed = await this.processRunner.captureAsync("npm", [
+    const viewed = await this.execution.executeAsync([
+      "npm",
       "view",
       specifier,
       "version",
@@ -154,7 +140,13 @@ export class ReleaseGroupService {
     let members: ReleaseGroupMember[];
 
     try {
-      members = this.membersFrom(path.join(directory, "graph.json"));
+      const graphFile = path.join(directory, "graph.json");
+
+      this.nx.graph(graphFile);
+      members = this.membersFrom(
+        graphFile,
+        this.nx.showProjects(this.releasePatterns()),
+      );
     } catch (error: unknown) {
       throw new Error(`${GROUP_UNREADABLE_MESSAGE}: ${describeError(error)}`, {
         cause: error,

@@ -1,7 +1,9 @@
 import type { TagCategory } from "./inflection-tag.types";
 import type { PillBadgeProps } from "@codebase/presentation";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * One badge color per grammatical category, from the standard ReUI badge

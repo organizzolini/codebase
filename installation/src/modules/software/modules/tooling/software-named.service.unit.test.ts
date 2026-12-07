@@ -5,18 +5,19 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createFakeProcessRunner } from "../../../../../testing/fake-process-runner";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
+import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
+import { SoftwareBrewService } from "../platform/software-brew.service";
 
 import { SoftwareDatabaseService } from "./software-database.service";
 import { SoftwareGoToolsService } from "./software-go-tools.service";
 import { SoftwareHelmPluginsService } from "./software-helm-plugins.service";
 import { SoftwareNamedService } from "./software-named.service";
 
-import type { FakeMachine } from "../../../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../../../testing/fake-machine";
 import type { ReleaseArchiveTool } from "../../../release-archives/release-archives.types";
 
 const BINARY_DIRECTORY = path.join(os.homedir(), ".local", "bin");
@@ -38,11 +39,12 @@ describe(SoftwareNamedService, () => {
       vi.stubEnv(name, value);
     }
 
-    const { runner } = createFakeProcessRunner({
+    const { providers } = createFakeMachine({
       platform: "linux",
       ...machine,
     });
     const { module } = await buildTestingModule(SoftwareNamedService, {
+      mocks: [SoftwareBrewService],
       providers: [
         { provide: ConfigService, useValue: new ConfigService() },
         { provide: ReleaseArchivesService, useValue: { install } },
@@ -55,7 +57,7 @@ describe(SoftwareNamedService, () => {
           provide: SoftwareHelmPluginsService,
           useValue: { install: installHelmPlugin },
         },
-        { provide: ProcessRunnerService, useValue: runner },
+        ...providers,
       ],
     });
 
@@ -86,7 +88,9 @@ describe(SoftwareNamedService, () => {
         SoftwareDatabaseService,
         SoftwareGoToolsService,
         SoftwareHelmPluginsService,
-        ProcessRunnerService,
+        SoftwareBrewService,
+        LocatorService,
+        ExecutionService,
       ],
     });
 
@@ -198,6 +202,7 @@ describe(SoftwareNamedService, () => {
       "kubeconform",
       "kube-linter",
       "pluto",
+      "tflint",
     ]);
   });
 
@@ -278,6 +283,17 @@ describe(SoftwareNamedService, () => {
     expect(fs.readFileSync(pathFile, "utf8")).toBe(`${BINARY_DIRECTORY}\n`);
 
     fs.rmSync(directory, { force: true, recursive: true });
+  });
+
+  it("starts the path from the install directory when PATH is unset", async () => {
+    expect.hasAssertions();
+
+    const subject = await build();
+
+    delete process.env["PATH"];
+    subject.install(["gitleaks"]);
+
+    expect(process.env["PATH"]).toBe(`${BINARY_DIRECTORY}${path.delimiter}`);
   });
 
   it("writes no path file when none is named", async () => {

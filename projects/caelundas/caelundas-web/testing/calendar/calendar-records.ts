@@ -1,7 +1,7 @@
-import type {
-  CalendarEventGroupKey,
-  CalendarEventRecord,
-} from "../../src/components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import { groupKey } from "./calendar-builders";
+
+import type { CalendarEventRecord } from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGroupKeyFieldsFragment } from "../../src/graphql/generated/operations";
 
 /**
  * An event record from its id, its span and the tag roots it falls under, for the views' tests.
@@ -32,6 +32,6 @@ export function createRecord(
 /**
  * A group key of a tag root, as the API returns it for the default grouping.
  */
-export function createRootKey(root: string): CalendarEventGroupKey {
-  return { key: `id-${root}`, label: root, path: root, rank: root };
+export function createRootKey(root: string): EventGroupKeyFieldsFragment {
+  return groupKey({ key: `id-${root}`, label: root, path: root, rank: root });
 }

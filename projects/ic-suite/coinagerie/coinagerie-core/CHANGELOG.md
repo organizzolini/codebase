@@ -1,3 +1,49 @@
+## 0.0.58 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+## 0.0.57 (2026-12-06)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.56 (2026-12-06)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.55 (2026-12-05)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.54 (2026-12-05)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.53 (2026-12-05)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.52 (2026-12-04)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.51 (2026-12-04)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.50 (2026-12-03)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.49 (2026-12-03)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.48 (2026-12-03)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
 ## 0.0.47 (2026-12-01)
 
 This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.

@@ -1,6 +1,6 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
-import { NightSkyBackdropMount } from "../components/calendar-appearance/night-sky-backdrop/night-sky-backdrop-mount";
+import { SkyfieldBackdropMount } from "../components/page/skyfield-backdrop/skyfield-backdrop-mount";
 import applicationCss from "../styles/application.css?url";
 
 import type { ReactNode } from "react";
@@ -41,7 +41,7 @@ function RootDocument(
         <HeadContent />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <NightSkyBackdropMount />
+        <SkyfieldBackdropMount />
         {children}
         <Scripts />
       </body>

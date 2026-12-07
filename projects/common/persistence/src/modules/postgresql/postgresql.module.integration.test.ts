@@ -7,9 +7,9 @@ import { z } from "zod";
 
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
-import { Gadget } from "../../../testing/fixtures/gadget.entity";
+import { Gadget } from "../../../testing/fixtures/gadget.entities";
 import { CreateWidgets1767225600000 } from "../../../testing/fixtures/migrations/1767225600000-create-widgets";
-import { Widget } from "../../../testing/fixtures/widget.entity";
+import { Widget } from "../../../testing/fixtures/widget.entities";
 
 import { PostgresqlModule } from "./postgresql.module";
 import {

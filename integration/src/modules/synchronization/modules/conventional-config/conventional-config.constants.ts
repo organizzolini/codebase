@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Real Markdown files holding the generated `types-*` and `scopes-*` tables. */
 export const SYNC_CONVENTIONAL_CONFIG_MARKDOWN_FILES = [

@@ -1,11 +1,14 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { In, Line, Text, Token } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createRepositoryMock } from "../../../../../testing/mocks";
+import { LiteraturePaginationService } from "../pagination/literature-pagination.service";
 
+import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 import { LiteratureRelationsService } from "./literature-relations.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
@@ -17,6 +20,9 @@ describe(LiteratureRelationsService, () => {
 
   const options = {
     providers: [
+      GraphqlServerService,
+      LiteratureRelationsPagingService,
+      LiteraturePaginationService,
       {
         provide: getRepositoryToken(Line),
         useValue: createRepositoryMock<Line>(),

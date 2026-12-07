@@ -1,6 +1,8 @@
-// ♟️ Constants
+// 🔐 Private Constants
 
 import type { LunarPhase } from "../../../caelundas/caelundas.types";
+
+// 🔑 Public Constants
 
 /** Degrees of the Moon's elongation from one phase to the next. */
 export const DEGREES_PER_LUNAR_PHASE = 45;

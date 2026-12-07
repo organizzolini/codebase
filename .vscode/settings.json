@@ -188,7 +188,7 @@
   "conventionalCommits.promptScopes": true,
   "conventionalCommits.scopes": [
     "ic-suite", // Code measurement and validation toolchains and their shared conventions
-    "affirmancy", // Python Jupyter notebook application for LangGraph affirmation generation
+    "affirmancy", // NestJS CLI and Postgres schema that generate affirmations through OpenRouter
     "caelundas", // Node.js CLI for astronomical calendar generation (NASA JPL ephemeris)
     "configuration", // Workspace root config files (tsconfig, eslint, vitest, nx.json, etc.)
     "compliance", // GitHub issue and pull request metadata, repository governance, and external resource policies
@@ -200,11 +200,13 @@
     "deployments", // GitHub Actions workflows and CI/CD pipeline configuration
     "documentation", // Markdown docs, skills, planning files, and AGENTS.md files
     "identity", // Static GitHub profile README project (markdown and assets)
+    "inference", // Shared OpenRouter inference module
     "infrastructure", // Helm charts, Terraform configs, and Kubernetes resources
     "installation", // Developer-machine setup: environment files, dependencies, shell config, software
     "integration", // CI plumbing: steps around a CI job (affected run, Nx task-cache database)
     "lexico", // TanStack Start SSR Latin dictionary web app
     "presentation", // Shared React/shadcn component library
+    "processes", // Shared Nest package that runs and manages commands and processes
     "lexico-db", // Shared TypeORM entities and GraphQL types
     "lexico-cli", // Data ingestion scripts for Lexico
     "meanderaw", // Greek meander (key/fret) SVG generator CLI and the composable motif/modifier library it reads
@@ -364,16 +366,18 @@
   "editor.suggest.showReferences": false,
   "editor.suggestSelection": "recentlyUsedByPrefix",
   "editor.tabSize": 2,
+  "editor.textMateWebAssembly": true,
   "eslint.codeActionsOnSave.mode": "problems",
   "eslint.enable": true,
   "eslint.format.enable": false,
-  // Each project keeps its flat config in `configuration/`, which ESLint's own lookup never reaches.
-  "eslint.options": { "overrideConfigFile": "configuration/eslint.config.ts" },
   "eslint.nodePath": "/Users/jimmypaolini/.nvm/versions/node/v24.16.0",
+  // Each project keeps its flat config in `configuration/`, which ESLint's own lookup never reaches.
+  "eslint.options": {
+    "overrideConfigFile": "configuration/eslint.config.ts"
+  },
   "eslint.run": "onType",
   "eslint.runtime": "/Users/jimmypaolini/.nvm/versions/node/v24.16.0/bin/node",
   "eslint.useFlatConfig": true,
-  "eslint.workingDirectories": [{ "mode": "auto" }],
   "eslint.validate": [
     "github-actions-workflow",
     "javascript",
@@ -385,6 +389,11 @@
     "typescript",
     "typescriptreact",
     "yaml"
+  ],
+  "eslint.workingDirectories": [
+    {
+      "mode": "auto"
+    }
   ],
   "evenBetterToml.formatter.arrayAutoExpand": true,
   "evenBetterToml.formatter.inlineTableExpand": true,
@@ -727,14 +736,13 @@
     "*.dataloaders.ts": "tree",
     "*.entities.js": "pawn",
     "*.entities.ts": "pawn",
-    "*.entity.js": "pawn",
-    "*.entity.ts": "pawn",
+    "*.entities.js": "pawn",
+    "*.entities.ts": "pawn",
     "*.enum.ts": "lib",
     "*.env.datadog": "tune",
     "*.env.default": "tune",
     "*.env.docker": "tune",
     "*.env.template": "tune",
-    "*.main.ts": "nodejs",
     "*.factories.js": "hardhat",
     "*.factories.ts": "hardhat",
     "*.factory.js": "hardhat",
@@ -746,6 +754,7 @@
     "*.inputs.ts": "installation",
     "*.loader.test.ts": "test-js",
     "*.loader.ts": "tree",
+    "*.main.ts": "nodejs",
     "*.model.js": "chess",
     "*.model.ts": "chess",
     "*.module.ts": "nest",
@@ -795,6 +804,7 @@
     "common": "core",
     "compliance": "guard",
     "datasources": "database",
+    "deployment": "upload",
     "entities": "bloc",
     "executors": "tools",
     "factories": "pipe",
@@ -808,7 +818,6 @@
     "planning": "tasks",
     "presentation": "views",
     "processors": "queue",
-    "deployment": "upload",
     "rbac": "guard",
     "references": "bibliography",
     "routing": "element",
@@ -913,11 +922,11 @@
     "**coverage**": true,
     "**dist**": true,
     "**public**": true,
-    "projects/lexico/lexico-cli/data/library/*/*/**": true,
     "bower_components": true,
     "dist": true,
     "legacy": true,
-    "node_modules": true
+    "node_modules": true,
+    "projects/lexico/lexico-cli/data/library/*/*/**": true
   },
   "search.useIgnoreFiles": true,
   "security.workspace.trust.untrustedFiles": "open",
@@ -1035,5 +1044,5 @@
   "workbench.panel.showLabels": false,
   "workbench.settings.alwaysShowAdvancedSettings": true,
   "workbench.sideBar.location": "right",
-  "workbench.startupEditor": "agentSessionsWelcomePage"
+  "workbench.startupEditor": "welcomePage"
 }

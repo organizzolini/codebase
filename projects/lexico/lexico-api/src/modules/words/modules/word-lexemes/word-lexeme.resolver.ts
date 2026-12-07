@@ -1,7 +1,7 @@
 import { Inject } from "@nestjs/common";
 import { Parent, ResolveField, Resolver } from "@nestjs/graphql";
 
-import { toWordType } from "../../words.utilities";
+import { WordsService } from "../../words.service";
 import { WordType } from "../word-queries/word.entities";
 
 import { WordLexemeType } from "./word-lexeme.entities";
@@ -18,6 +18,7 @@ export class WordLexemeResolver {
 
   public constructor(
     @Inject(WordLinkLoader) private readonly wordLinkLoader: WordLinkLoader,
+    @Inject(WordsService) private readonly wordsService: WordsService,
   ) {}
 
   // 🔎 Queries
@@ -29,7 +30,7 @@ export class WordLexemeResolver {
   /** Resolves the word side of a word-lexeme link, batched per request. */
   @ResolveField(() => WordType, { name: "word" })
   public async word(@Parent() wordLexeme: WordLexemeType): Promise<WordType> {
-    return toWordType(
+    return this.wordsService.toWordType(
       await this.wordLinkLoader.byWordLexemeId.load(wordLexeme.id),
     );
   }

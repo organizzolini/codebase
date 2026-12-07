@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Reported when the configuration declares nothing to list. */
 export const NO_TEMPLATES_MESSAGE =

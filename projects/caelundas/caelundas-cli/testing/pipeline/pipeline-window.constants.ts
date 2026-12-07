@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * Sweep timeout, 240s: the slowest sweep took 101s on a 4 vCPU CI runner, so

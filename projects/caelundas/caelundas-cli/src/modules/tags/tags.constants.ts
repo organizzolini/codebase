@@ -1,4 +1,9 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
+/** The generated edge entity of `Tag`, which has no class to name. */
+export const TAG_EDGE_ENTITY = "TagEdge";
 
 /**
  * Tag tree roots, never nested; keep to about ten.
@@ -8,7 +13,6 @@ export const TAG_ROOT = {
   body: "Body",
   daily: "Daily",
   eclipse: "Eclipse",
-  ingress: "Ingress",
   lunar: "Lunar",
   planetary: "Planetary",
   sign: "Sign",

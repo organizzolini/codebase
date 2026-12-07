@@ -7,7 +7,7 @@ import {
   Button,
 } from "@codebase/presentation";
 
-import { isHintSeen, markHintSeen } from "./reader-hint.utilities";
+import { useReaderHint } from "../../../hooks/reader/use-reader-hint/use-reader-hint";
 
 import type { ReactNode } from "react";
 
@@ -32,6 +32,8 @@ export function ReaderHint(
   const { className } = properties;
 
   // 🪝 Hooks
+  const { isHintSeen, markHintSeen } = useReaderHint();
+
   const [isSeen, setIsSeen] = useState(true);
 
   // 🏗 Setup
@@ -40,12 +42,12 @@ export function ReaderHint(
   const handleDismiss = useCallback((): void => {
     markHintSeen();
     setIsSeen(true);
-  }, []);
+  }, [markHintSeen]);
 
   // ♻️ Lifecycle
   useEffect(() => {
     setIsSeen(isHintSeen());
-  }, []);
+  }, [isHintSeen]);
 
   // 🏁 Early Returns
   if (isSeen) {

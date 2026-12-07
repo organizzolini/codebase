@@ -11,6 +11,8 @@ import type { LoggerServiceContract } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 import type { Type } from "@nestjs/common";
 
+// 🌎 Public Functions
+
 /**
  * Compiles a testing module around the class, with a logger mock and a deep
  * mock per `mocks` class; resolving fails on any unprovided dependency.
@@ -62,3 +64,5 @@ export function mockErrorLogEntries(
 export function setErrorLogFilePath(instance: object, path: string): void {
   Object.assign(instance, { errorLogFilePath: path });
 }
+
+// 🔏 Private Functions

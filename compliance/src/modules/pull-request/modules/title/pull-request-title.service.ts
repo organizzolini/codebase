@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
-
 import { Injectable } from "@nestjs/common";
+
+import { ExecutionService } from "@codebase/processes";
 
 import {
   COMMITLINT_ARGUMENTS,
@@ -17,7 +17,7 @@ import {
 export class PullRequestTitleService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly executionService: ExecutionService) {}
 
   // 🔐 Private Fields
 
@@ -39,13 +39,14 @@ export class PullRequestTitleService {
 
   /** Every commitlint complaint about this title, one line each. */
   private checkCommitlint(title: string): string[] {
-    const completion = spawnSync("npx", [...COMMITLINT_ARGUMENTS], {
-      encoding: "utf8",
-      input: title,
-    });
+    const completion = this.executionService.execute(
+      ["npx", ...COMMITLINT_ARGUMENTS],
+      { input: title },
+    );
 
-    if (completion.error !== undefined) {
-      return [`❌ Unable to run commitlint: ${completion.error.message}`];
+    // A system error code means `npx` never ran; a signal death carries none.
+    if (completion.failure?.code !== undefined) {
+      return [`❌ Unable to run commitlint: ${completion.failure.message}`];
     }
 
     if (completion.status === 0) {

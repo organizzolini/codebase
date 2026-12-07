@@ -5,15 +5,13 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { PostgresqlErdRenderService } from "./modules/postgresql-erd-render/postgresql-erd-render.service";
 import {
   POSTGRESQL_ERD_OPTION_MESSAGES,
   PostgresqlErdCheckError,
   PostgresqlErdOptionsError,
 } from "./postgresql-erd.constants";
-import {
-  readPostgresqlErdModel,
-  splicePostgresqlErdMarkdown,
-} from "./postgresql-erd.utilities";
+import { PostgresqlErdService } from "./postgresql-erd.service";
 
 import type {
   PostgresqlErdCommandOptions,
@@ -30,7 +28,11 @@ import type {
 export class PostgresqlErdCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    private readonly logger: LoggerService,
+    private readonly renderer: PostgresqlErdRenderService,
+    private readonly service: PostgresqlErdService,
+  ) {
     super();
     this.logger.setContext(PostgresqlErdCommand.name);
   }
@@ -142,7 +144,7 @@ export class PostgresqlErdCommand extends CommandRunner {
     options: PostgresqlErdCommandOptions,
   ): Promise<void> {
     const plan = this.plan(options);
-    const model = await readPostgresqlErdModel(plan.entities);
+    const model = await this.service.readModel(plan.entities);
     const files: PostgresqlErdOutputFile[] = [];
 
     if (plan.outputJson !== undefined) {
@@ -157,7 +159,7 @@ export class PostgresqlErdCommand extends CommandRunner {
         ? fs.readFileSync(plan.outputMarkdown, "utf8")
         : undefined;
       files.push({
-        contents: splicePostgresqlErdMarkdown(current, model),
+        contents: this.renderer.splicePostgresqlErdMarkdown(current, model),
         path: plan.outputMarkdown,
       });
     }

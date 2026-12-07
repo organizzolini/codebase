@@ -1,4 +1,5 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
 import _ from "lodash";
 
 import {
@@ -52,6 +53,8 @@ const PATTERN_ENTRIES = COMPOUND_CLASSES.flatMap(
   },
 );
 
+// 🔑 Public Constants
+
 /**
  * Other parents of a tag, by its path, each as a path; events carry the child, so a group counts through it.
  */
@@ -78,7 +81,7 @@ export const TAG_EXTRA_PARENTS: Readonly<
         : []),
       ...(fortune === undefined
         ? []
-        : [[TAG_ROOT.body, "Planet", fortune] as const]),
+        : [[TAG_ROOT.body, "Planet", "Polarity", fortune] as const]),
     ];
 
     return parents.length === 0
@@ -90,7 +93,7 @@ export const TAG_EXTRA_PARENTS: Readonly<
   }),
   ...Object.entries(KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT).map(
     ([name, [kind, season]]): [string, readonly TagPath[]] => [
-      [TAG_ROOT.yearly, kind, name].join(" / "),
+      [TAG_ROOT.yearly, ...kind, name].join(" / "),
       [[TAG_ROOT.yearly, "Season", season]],
     ],
   ),

@@ -1,6 +1,13 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
 import type { Aspect, Body, Sign } from "../caelundas/caelundas.types";
 import type { TagElement } from "./tags.types";
+
+const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+const MINUTES_PER_YEAR = 365 * MINUTES_PER_DAY;
+
+// 🔑 Public Constants
 
 /** Element of each sign, also carried by events in it. */
 export const ELEMENT_BY_SIGN: Record<Sign, TagElement> = {
@@ -42,26 +49,32 @@ export const POLARITY_BY_ELEMENT: Readonly<Record<TagElement, string>> = {
   Water: "Negative",
 };
 
-/** Kind and season of each annual solar cycle point. */
+/** Where beneath Yearly, and in which season, each annual solar cycle point sits. */
 export const KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT: Readonly<
-  Record<string, readonly [string, string]>
+  Record<string, readonly [kind: readonly string[], season: string]>
 > = {
-  "Autumnal Equinox": ["Equinox", "Autumn"],
-  Beltane: ["Cross-Quarter Day", "Spring"],
-  "Eleventh Hexadecan": ["Hexadecan", "Autumn"],
-  "Fifteenth Hexadecan": ["Hexadecan", "Winter"],
-  "Fifth Hexadecan": ["Hexadecan", "Summer"],
-  "First Hexadecan": ["Hexadecan", "Spring"],
-  Imbolc: ["Cross-Quarter Day", "Winter"],
-  Lammas: ["Cross-Quarter Day", "Summer"],
-  "Ninth Hexadecan": ["Hexadecan", "Autumn"],
-  Samhain: ["Cross-Quarter Day", "Autumn"],
-  "Seventh Hexadecan": ["Hexadecan", "Summer"],
-  "Summer Solstice": ["Solstice", "Summer"],
-  "Third Hexadecan": ["Hexadecan", "Spring"],
-  "Thirteenth Hexadecan": ["Hexadecan", "Winter"],
-  "Vernal Equinox": ["Equinox", "Spring"],
-  "Winter Solstice": ["Solstice", "Winter"],
+  "Autumnal Equinox": [["Quarters", "Equinox"], "Autumn"],
+  Beltane: [["Eighths"], "Spring"],
+  "Eleventh Hexadecan": [["Hexadecan"], "Autumn"],
+  "Fifteenth Hexadecan": [["Hexadecan"], "Winter"],
+  "Fifth Hexadecan": [["Hexadecan"], "Summer"],
+  "First Hexadecan": [["Hexadecan"], "Spring"],
+  Imbolc: [["Eighths"], "Winter"],
+  Lammas: [["Eighths"], "Summer"],
+  "Ninth Hexadecan": [["Hexadecan"], "Autumn"],
+  Samhain: [["Eighths"], "Autumn"],
+  "Seventh Hexadecan": [["Hexadecan"], "Summer"],
+  "Summer Solstice": [["Quarters", "Solstice"], "Summer"],
+  "Third Hexadecan": [["Hexadecan"], "Spring"],
+  "Thirteenth Hexadecan": [["Hexadecan"], "Winter"],
+  "Vernal Equinox": [["Quarters", "Equinox"], "Spring"],
+  "Winter Solstice": [["Quarters", "Solstice"], "Winter"],
+};
+
+/** The half of a sign each raw peak tag names. */
+export const HALF_NAME_BY_RAW_TAG: Readonly<Record<string, string>> = {
+  "After Peak": "Second Half",
+  "Before Peak": "First Half",
 };
 
 /** Signs each planet is dignified or debilitated in, strongest first. */
@@ -226,10 +239,6 @@ export const NATURE_AND_HARMONIC_BY_PATTERN: Readonly<
   Yod: ["Neutral", 12],
 };
 
-const MINUTES_PER_HOUR = 60;
-const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
-const MINUTES_PER_YEAR = 365 * MINUTES_PER_DAY;
-
 /**
  * Duration units, shortest first, with the minutes that reach each.
  */
@@ -242,7 +251,6 @@ export const DURATION_UNITS: readonly (readonly [
   ["Days", MINUTES_PER_DAY],
   ["Weeks", 7 * MINUTES_PER_DAY],
   ["Months", 30 * MINUTES_PER_DAY],
-  ["Quarters", 91 * MINUTES_PER_DAY],
   ["Years", MINUTES_PER_YEAR],
   ["Decades", 10 * MINUTES_PER_YEAR],
   ["Centuries", 100 * MINUTES_PER_YEAR],

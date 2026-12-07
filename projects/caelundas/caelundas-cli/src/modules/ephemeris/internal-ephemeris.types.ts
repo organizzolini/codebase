@@ -7,6 +7,8 @@ import type {
 } from "./ephemeris.types";
 import type { Moment } from "moment-timezone";
 
+// 🏷️ Types
+
 /**
  * Minute-by-minute ephemeris data for one body, filled before conversion.
  */

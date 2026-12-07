@@ -2,8 +2,11 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
+import { IngestionOptionsModule } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.module";
+
 import { LibraryCommand } from "./library.command";
 import { LIBRARY_PROVIDERS_TOKEN } from "./library.constants";
+import { LibraryService } from "./library.service";
 import { CorpusScriptorumEcclesiasticorumLatinorumLibraryService } from "./modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service";
 import { EpigraphikDatenbankClaussSlabyLibraryService } from "./modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service";
 import { LatinLibraryBuilderService } from "./modules/latin-library/latin-library-builder.service";
@@ -18,10 +21,11 @@ import type { LibrarySourceProvider } from "./library.types";
  */
 @Module({
   controllers: [],
-  exports: [LibraryCommand],
-  imports: [LoggerModule],
+  exports: [LibraryCommand, LibraryService],
+  imports: [IngestionOptionsModule, LoggerModule],
   providers: [
     LibraryCommand,
+    LibraryService,
     CorpusScriptorumEcclesiasticorumLatinorumLibraryService,
     EpigraphikDatenbankClaussSlabyLibraryService,
     LatinLibraryBuilderService,

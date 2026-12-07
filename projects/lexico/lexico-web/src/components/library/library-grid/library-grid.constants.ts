@@ -5,7 +5,9 @@ import { fetchLibrary } from "./library-grid.utilities";
 
 import type { LibraryPageResult } from "./library-grid.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * Reads one page of the library, narrowed by a search when one is given.

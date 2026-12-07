@@ -9,7 +9,7 @@ import { BatchModule } from "./modules/batch/batch.module";
 import { CollectModule } from "./modules/collect/collect.module";
 
 /**
- * Root NestJS application module.
+ * Root NestJS application module, named for the project: `CoinagerieCliModule`.
  */
 @Module({
   imports: [
@@ -25,4 +25,4 @@ import { CollectModule } from "./modules/collect/collect.module";
     CollectModule,
   ],
 })
-export class MainModule {}
+export class CoinagerieCliModule {}

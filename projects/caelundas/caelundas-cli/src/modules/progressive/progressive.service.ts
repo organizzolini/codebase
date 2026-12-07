@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { AspectsService } from "../aspects/aspects.service";
-import { withEdgeEvents } from "../ephemeris/modules/boundary-search/boundary-search.utilities";
+import { BoundarySearchService } from "../ephemeris/modules/boundary-search/boundary-search.service";
 import { AnnualSolarCycleService } from "../perfective/modules/annual-solar-cycle/annual-solar-cycle.service";
 import { DailyCyclesService } from "../perfective/modules/daily-cycles/daily-cycles.service";
 import { EclipsesService } from "../perfective/modules/eclipses/eclipses.service";
@@ -12,11 +12,7 @@ import { RetrogradesService } from "../perfective/modules/retrogrades/retrograde
 import { TwilightsService } from "../perfective/modules/twilights/twilights.service";
 import { detectorFamilies } from "../perfective/perfective.constants";
 
-import {
-  EDGE_EVENTS_FINDERS_TOKEN,
-  SPAN_BOUNDARY_RULES,
-  SPAN_ONLY_INSTANT_TAGS,
-} from "./progressive.constants";
+import { EDGE_EVENTS_FINDERS_TOKEN } from "./progressive.constants";
 
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
 import type {
@@ -28,7 +24,6 @@ import type {
   DetectorFamily,
   PerfectiveOptions,
 } from "../perfective/perfective.types";
-import type { SpanBoundaryRule } from "./progressive.types";
 
 /**
  * Aggregates progressive event detection from all sub-services.
@@ -46,6 +41,7 @@ export class ProgressiveService {
     private readonly edgeEventsFinders: EdgeEventsFinder[],
     private readonly annualSolarCycleService: AnnualSolarCycleService,
     private readonly aspectsService: AspectsService,
+    private readonly boundarySearchService: BoundarySearchService,
     private readonly dailyCyclesService: DailyCyclesService,
     private readonly eclipsesService: EclipsesService,
     private readonly ingressesService: IngressesService,
@@ -60,23 +56,6 @@ export class ProgressiveService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The minutes the spans of a rule start and end on. */
-  private collectEdges(
-    rule: SpanBoundaryRule,
-    spans: readonly DetectedCalendarEvent[],
-  ): { ends: Set<number>; starts: Set<number> } {
-    const ends = new Set<number>();
-    const starts = new Set<number>();
-    for (const span of spans) {
-      if (!this.isInstant(span) && this.hasAnyTag(span, rule.spans)) {
-        starts.add(span.start.valueOf());
-        ends.add(span.end.valueOf());
-      }
-    }
-
-    return { ends, starts };
-  }
 
   /**
    * The perfective events with the boundary events the finders add outside
@@ -101,7 +80,10 @@ export class ProgressiveService {
       }
     }
 
-    return withEdgeEvents(perfectiveEvents, edgeEvents);
+    return this.boundarySearchService.withEdgeEvents(
+      perfectiveEvents,
+      edgeEvents,
+    );
   }
 
   /**
@@ -113,36 +95,6 @@ export class ProgressiveService {
       end: input.end.clone().tz(input.timezone).endOf("day").startOf("minute"),
       start: input.start.clone().tz(input.timezone).startOf("day"),
     };
-  }
-
-  /** Whether the event carries any of the tags. */
-  private hasAnyTag(
-    event: DetectedCalendarEvent,
-    tags: readonly string[],
-  ): boolean {
-    return tags.some((tag) => event.tags.includes(tag));
-  }
-
-  /** Whether the instant is of the rule's family and sits on an edge of one of its spans. */
-  private isBoundary(
-    instant: DetectedCalendarEvent,
-    rule: SpanBoundaryRule,
-    edges: { ends: Set<number>; starts: Set<number> },
-  ): boolean {
-    if (!this.hasAnyTag(instant, rule.instants)) {
-      return false;
-    }
-    const minute = instant.start.valueOf();
-
-    return (
-      (rule.edge !== "end" && edges.starts.has(minute)) ||
-      (rule.edge !== "start" && edges.ends.has(minute))
-    );
-  }
-
-  /** Whether the event has no duration. */
-  private isInstant(event: DetectedCalendarEvent): boolean {
-    return event.start.valueOf() === event.end.valueOf();
   }
 
   // 🌎 Public Methods
@@ -199,31 +151,5 @@ export class ProgressiveService {
     return window === undefined
       ? spans
       : spans.filter((span) => span.end.isAfter(span.start));
-  }
-
-  /**
-   * The perfective events without instants a span in `spans` starts or ends
-   * on, and without the instants that only build spans; others stay.
-   */
-  withoutSpanBoundaries(
-    perfectiveEvents: readonly DetectedCalendarEvent[],
-    spans: readonly DetectedCalendarEvent[],
-  ): DetectedCalendarEvent[] {
-    const edges = SPAN_BOUNDARY_RULES.map((rule) =>
-      this.collectEdges(rule, spans),
-    );
-
-    return perfectiveEvents.filter(
-      (event) =>
-        !this.isInstant(event) ||
-        (!this.hasAnyTag(event, SPAN_ONLY_INSTANT_TAGS) &&
-          !SPAN_BOUNDARY_RULES.some((rule, index) => {
-            const ruleEdges = edges[index];
-
-            return (
-              ruleEdges !== undefined && this.isBoundary(event, rule, ruleEdges)
-            );
-          })),
-    );
   }
 }

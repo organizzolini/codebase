@@ -3,6 +3,8 @@ import type {
   ScriptedAnswer,
 } from "./fake-process-runner.types";
 
+// 🌎 Public Functions
+
 /** Picks the answer for the given call, the last one repeating. */
 export function answerFor<Result>(
   answer: ScriptedAnswer<Result>,
@@ -61,3 +63,5 @@ export function lookUp<Value>(
 export function succeeded(stdout = ""): FakeProcessResult {
   return { status: 0, stderr: "", stdout };
 }
+
+// 🔏 Private Functions

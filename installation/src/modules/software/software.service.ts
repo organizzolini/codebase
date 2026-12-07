@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { LocatorService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
 import { SoftwareLinuxService } from "./modules/platform/software-linux.service";
@@ -12,6 +12,7 @@ import { SoftwarePythonService } from "./modules/runtimes/software-python.servic
 import { SoftwareDatabaseService } from "./modules/tooling/software-database.service";
 import { SoftwareGpgService } from "./modules/tooling/software-gpg.service";
 import { SoftwareInfraService } from "./modules/tooling/software-infra.service";
+import { SoftwareNamedService } from "./modules/tooling/software-named.service";
 
 /**
  * Installs developer tools after Node, with a different set on each platform.
@@ -30,10 +31,11 @@ export class SoftwareService {
     private readonly softwareDockerService: SoftwareDockerService,
     private readonly softwareGpgService: SoftwareGpgService,
     private readonly softwareInfraService: SoftwareInfraService,
+    private readonly softwareNamedService: SoftwareNamedService,
     private readonly softwareDatabaseService: SoftwareDatabaseService,
     private readonly softwareLinuxService: SoftwareLinuxService,
     private readonly sshSigningService: SshSigningService,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareService.name);
@@ -52,6 +54,7 @@ export class SoftwareService {
     await this.softwareDockerService.installDocker();
     this.softwareGpgService.installGpgSigning();
     this.softwareInfraService.installInfrastructureTools();
+    this.softwareNamedService.install(["infrastructure"]);
     this.softwareDatabaseService.installDatabaseTools();
   }
 
@@ -59,7 +62,7 @@ export class SoftwareService {
 
   /** Installs what this operating system gets, then makes SSH signatures verifiable. */
   public async installSoftware(): Promise<void> {
-    if (this.processRunner.platform() === "darwin") {
+    if (this.locator.platform() === "darwin") {
       await this.installWithHomebrew();
     } else {
       this.softwareLinuxService.installLinuxTools();

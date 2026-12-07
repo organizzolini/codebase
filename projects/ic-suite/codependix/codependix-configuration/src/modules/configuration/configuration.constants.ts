@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import { z } from "zod";
 
 import type {
@@ -7,51 +5,7 @@ import type {
   CodependixGraphType,
 } from "./configuration.types";
 
-/** Raised when the configuration path points to an unsupported file type. */
-export class UnknownConfigurationFileTypeError extends Error {
-  constructor(filePath: string) {
-    super(`Unsupported configuration file type: ${filePath}`);
-    this.name = "UnknownConfigurationFileTypeError";
-  }
-}
-
-/** Graph levels codependix can build. */
-export const CODEPENDIX_GRAPH_TYPES = [
-  "fileImports",
-  "nestjsModules",
-  "nxProjects",
-] as const satisfies readonly CodependixGraphType[];
-
-/** Export targets a graph type may be configured with, per project. */
-export const CODEPENDIX_EXPORT_TARGETS = [
-  "both",
-  "json",
-  "markdown",
-  "none",
-] as const satisfies readonly CodependixExportTarget[];
-
-/** Extensions the configuration loader can read. */
-export const SUPPORTED_CONFIGURATION_EXTENSIONS = new Set([
-  ".cjs",
-  ".cts",
-  ".js",
-  ".json",
-  ".mjs",
-  ".mts",
-  ".ts",
-]);
-
-/** Export target applied to a graph type naming none. */
-export const DEFAULT_EXPORT_TARGET: CodependixExportTarget = "none";
-
-/** Markdown file an anchor-mode destination writes into when it names none. */
-export const DEFAULT_MARKDOWN_PATH = "README.md";
-
-/** Default project list; empty on purpose, never silently widened. */
-export const DEFAULT_INCLUDE_GLOBS = [] as const;
-
-/** Separates the entries of a `--projects` or `--tags` argument. */
-export const SELECTION_SEPARATOR = ",";
+// 🔐 Private Constants
 
 /** Rule selector; empty would silently match every node. */
 const boundarySelectorSchema = z
@@ -105,8 +59,63 @@ const boundariesConfigurationSchema = z.object({
   nxProjects: z.array(boundaryRuleSchema).optional(),
 });
 
+/** Validates how the NestJS module graph finds each application's root module. */
+const nestjsModulesConfigurationSchema = z.object({
+  rootModules: z
+    .record(z.string(), z.object({ export: z.string(), file: z.string() }))
+    .optional(),
+});
+
+// 🔑 Public Constants
+
+/** Raised when the configuration path points to an unsupported file type. */
+export class UnknownConfigurationFileTypeError extends Error {
+  constructor(filePath: string) {
+    super(`Unsupported configuration file type: ${filePath}`);
+    this.name = "UnknownConfigurationFileTypeError";
+  }
+}
+
+/** Graph levels codependix can build. */
+export const CODEPENDIX_GRAPH_TYPES = [
+  "fileImports",
+  "nestjsModules",
+  "nxProjects",
+] as const satisfies readonly CodependixGraphType[];
+
+/** Export targets a graph type may be configured with, per project. */
+export const CODEPENDIX_EXPORT_TARGETS = [
+  "both",
+  "json",
+  "markdown",
+  "none",
+] as const satisfies readonly CodependixExportTarget[];
+
+/** Extensions the configuration loader can read. */
+export const SUPPORTED_CONFIGURATION_EXTENSIONS = new Set([
+  ".cjs",
+  ".cts",
+  ".js",
+  ".json",
+  ".mjs",
+  ".mts",
+  ".ts",
+]);
+
+/** Export target applied to a graph type naming none. */
+export const DEFAULT_EXPORT_TARGET: CodependixExportTarget = "none";
+
+/** Markdown file an anchor-mode destination writes into when it names none. */
+export const DEFAULT_MARKDOWN_PATH = "README.md";
+
+/** Default project list; empty on purpose, never silently widened. */
+export const DEFAULT_INCLUDE_GLOBS = [] as const;
+
+/** Separates the entries of a `--projects` or `--tags` argument. */
+export const SELECTION_SEPARATOR = ",";
+
 /** Validates one graph type's export configuration. */
-const graphOutputSchema = z
+export const graphOutputSchema = z
   .object({
     json: z.object({ path: z.string().min(1) }).optional(),
     markdown: z
@@ -157,17 +166,10 @@ export const codependixProjectConfigurationSchema = z.object({
 });
 
 /** Validates the Workspace Graph's exports; all three graph types accepted. */
-const workspaceConfigurationSchema = z.object({
+export const workspaceConfigurationSchema = z.object({
   fileImports: graphOutputSchema.optional(),
   nestjsModules: graphOutputSchema.optional(),
   nxProjects: graphOutputSchema.optional(),
-});
-
-/** Validates how the NestJS module graph finds each application's root module. */
-const nestjsModulesConfigurationSchema = z.object({
-  rootModules: z
-    .record(z.string(), z.object({ export: z.string(), file: z.string() }))
-    .optional(),
 });
 
 /** Validates a configuration file; unknown keys are stripped, not rejected. */

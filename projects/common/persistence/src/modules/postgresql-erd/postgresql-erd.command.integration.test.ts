@@ -3,15 +3,18 @@ import path from "node:path";
 
 import { afterAll, describe, expect, it } from "vitest";
 
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
 import { runCliCommandLine } from "../../../testing/command-line-runner";
-import { readPostgresqlErdModel } from "../../index";
+
+import { PostgresqlErdService } from "./postgresql-erd.service";
 
 const directory = path.resolve("testing/fixtures/postgresql-erd");
 const jsonOutput = path.join(directory, "command-output.json");
 const markdownOutput = path.join(directory, "command-output.md");
 const entityGlobs = [
-  "testing/fixtures/postgresql-erd/department.entity.ts",
-  "testing/fixtures/postgresql-erd/employee.entity.ts",
+  "testing/fixtures/postgresql-erd/department.entities.ts",
+  "testing/fixtures/postgresql-erd/employee.entities.ts",
 ];
 const entityOptions = entityGlobs.flatMap((glob) => ["--entities", glob]);
 
@@ -64,7 +67,8 @@ describe("postgresql-erd", () => {
 
     expect(generated.exitCode).toBe(0);
 
-    const model = await readPostgresqlErdModel(entityGlobs);
+    const { instance } = await buildTestingModule(PostgresqlErdService);
+    const model = await instance.readModel(entityGlobs);
     const freshJson = `${JSON.stringify(model, null, 2)}\n`;
     const freshMarkdown = fs.readFileSync(markdownOutput, "utf8");
 

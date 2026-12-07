@@ -1,13 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Filters } from "@codebase/presentation";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../../../../testing/meanders-api";
+import { useFilterQueryFields } from "../../../../../hooks/filters/use-filter-query-fields/use-filter-query-fields";
+import { useFilterWriting } from "../../../../../hooks/filters/use-filter-writing/use-filter-writing";
 import { createFilterFields } from "../filter-model/filter-model.utilities";
-import { createFilterQueryFields } from "../filter-query/filter-fields.utilities";
 import { DEFAULT_FILTER_LINK } from "../filter-query/filter-query.constants";
-import { toFilterQuery } from "../filter-query/filter-query.utilities";
 
 import { FilterChipRow } from "./filter-chip-row";
 
@@ -15,6 +15,10 @@ import type {
   GalleryFilterQuery,
   GalleryFilterValue,
 } from "../filter-query/filter-query.types";
+const { toFilterQuery } = renderHook(() => useFilterWriting()).result.current;
+
+const { createFilterQueryFields } = renderHook(() => useFilterQueryFields())
+  .result.current;
 
 const FIELDS = createFilterFields(FIXTURE_CHARACTERISTICS);
 

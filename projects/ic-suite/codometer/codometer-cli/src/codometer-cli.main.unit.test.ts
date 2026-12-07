@@ -51,7 +51,7 @@ vi.mock("./codometer-cli.module", () => {
   function MockMainModule(): void {}
 
   return {
-    MainModule: MockMainModule,
+    CodometerCliModule: MockMainModule,
   };
 });
 

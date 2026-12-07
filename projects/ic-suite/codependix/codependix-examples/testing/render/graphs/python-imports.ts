@@ -4,7 +4,7 @@ import { pythonService } from "../builders";
 import { fence, table } from "../document";
 import { resolveExample } from "../paths";
 
-import type { ExampleDocument } from "../types";
+import type { ExampleDocument } from "../render.types";
 import type {
   PythonImportGraph,
   PythonProject,
@@ -18,7 +18,7 @@ interface ScannerCase {
   readonly file: string;
 }
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Nx tag the Python pass needs to discover a project. */
 const PYTHON_PROJECT_TAG = "language:python";

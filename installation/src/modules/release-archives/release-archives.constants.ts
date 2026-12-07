@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { ReleaseArchiveTool } from "./release-archives.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Linux archive tools a test keeps level with the devcontainer. */
 export const RELEASE_ARCHIVE_TOOLS: readonly ReleaseArchiveTool[] = [
@@ -38,7 +40,7 @@ export const RELEASE_ARCHIVE_TOOLS: readonly ReleaseArchiveTool[] = [
     format: "zip",
     members: ["terraform"],
     name: "terraform",
-    version: "1.14.5",
+    version: "1.17.2",
   },
   {
     architectures: { arm64: "arm64", x64: "x64" },

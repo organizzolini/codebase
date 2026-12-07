@@ -1,7 +1,12 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
 import path from "node:path";
 
 import { z } from "zod";
+
+const instantSchema = z.iso.datetime({ offset: false });
+
+// 🔑 Public Constants
 
 export const MILLISECONDS_PER_MINUTE = 60_000;
 
@@ -10,8 +15,6 @@ export const REFERENCE_FIXTURES_DIRECTORY = path.join(
   import.meta.dirname,
   "reference-fixtures",
 );
-
-const instantSchema = z.iso.datetime({ offset: false });
 
 /** The authority a reference fixture was captured from. */
 export const referenceSourceSchema = z.strictObject({

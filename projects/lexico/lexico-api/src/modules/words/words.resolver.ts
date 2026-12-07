@@ -5,7 +5,6 @@ import { WordArguments } from "./modules/word-queries/word-arguments.entities";
 import { WordType } from "./modules/word-queries/word.entities";
 import { WordsArguments } from "./modules/word-queries/words-arguments.entities";
 import { WordsService } from "./words.service";
-import { toWordType } from "./words.utilities";
 
 /**
  * GraphQL resolver exposing surface-word and morphological lookup queries.
@@ -32,7 +31,7 @@ export class WordsResolver {
     @Arguments() arguments_: WordArguments,
   ): Promise<null | WordType> {
     const word = await this.wordsService.findByData(arguments_.data);
-    return word === null ? null : toWordType(word);
+    return word === null ? null : this.wordsService.toWordType(word);
   }
 
   /**
@@ -46,7 +45,7 @@ export class WordsResolver {
     @Arguments() arguments_: WordsArguments,
   ): Promise<WordType[]> {
     const words = await this.wordsService.findByDataList(arguments_.data);
-    return words.map((word) => toWordType(word));
+    return words.map((word) => this.wordsService.toWordType(word));
   }
 
   // 🖋️ Mutations

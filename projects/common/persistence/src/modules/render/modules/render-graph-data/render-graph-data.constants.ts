@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The command's description, shown in its help. */
 export const RENDER_GRAPH_DATA_DESCRIPTION =

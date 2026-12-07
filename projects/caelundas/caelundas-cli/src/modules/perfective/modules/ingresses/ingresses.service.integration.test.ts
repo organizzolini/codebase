@@ -11,6 +11,7 @@ import {
 } from "../../../caelundas/caelundas.constants";
 import { EphemerisService } from "../../../ephemeris/ephemeris.service";
 import { BoundarySearchService } from "../../../ephemeris/modules/boundary-search/boundary-search.service";
+import { EphemerisDownloadService } from "../../../ephemeris/modules/ephemeris-download/ephemeris-download.service";
 
 import { IngressStaysService } from "./ingress-stays.service";
 import { IngressesComposerService } from "./ingresses-composer.service";
@@ -63,6 +64,7 @@ const ephemerisService = new EphemerisService(
   createMock<EphemerisAggregationService>(),
   createMock<EphemerisCoordinateService>(),
   createMock<EphemerisConstantsService>(),
+  new EphemerisDownloadService(new LoggerService()),
   createMock<EphemerisHorizonService>(),
   createMock<EphemerisPhenomenaService>(),
   createMock<EphemerisTimeService>(),

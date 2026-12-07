@@ -1,4 +1,4 @@
-import { createPlaceholderValue } from "@conformetry/configuration";
+import { RenderingService } from "@conformetry/configuration";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -28,7 +28,7 @@ describe(JsonService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(JsonService, {
-      providers: [JsonComparisonService, ScoringService],
+      providers: [RenderingService, JsonComparisonService, ScoringService],
     });
 
     service = built.instance;
@@ -36,7 +36,7 @@ describe(JsonService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(JsonService, {
-      providers: [JsonComparisonService, ScoringService],
+      providers: [RenderingService, JsonComparisonService, ScoringService],
     });
 
     expect(instance).toBeInstanceOf(JsonService);
@@ -82,7 +82,7 @@ describe(JsonService, () => {
   });
 
   it("captures a value and an array entry a placeholder value stands in for", () => {
-    const value = createPlaceholderValue();
+    const value = new RenderingService().createPlaceholderValue();
     const result = service.validateDocument(
       createDocument({
         instance: '{ "name": "@scope/alpha", "tags": ["scope:alpha"] }',

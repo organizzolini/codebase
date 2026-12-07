@@ -9,7 +9,7 @@ import { MapModule } from "./modules/map/map.module";
 import { PathModule } from "./modules/path/path.module";
 
 /**
- * Root NestJS application module.
+ * Root NestJS application module, named for the project: `CodependixCliModule`.
  */
 @Module({
   imports: [
@@ -25,4 +25,4 @@ import { PathModule } from "./modules/path/path.module";
     PathModule,
   ],
 })
-export class MainModule {}
+export class CodependixCliModule {}

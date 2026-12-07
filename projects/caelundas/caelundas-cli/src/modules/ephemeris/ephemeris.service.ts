@@ -5,11 +5,12 @@ import { typedFromEntries } from "../caelundas/caelundas.types";
 import {
   allEphemerisNeeds,
   initializeSwissEphemeris,
+  TIMESTAMP_CACHE_LIMIT,
 } from "./ephemeris.constants";
 import { EphemerisAggregationService } from "./modules/aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/constants-lookup/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "./modules/coordinates/ephemeris-coordinate.service";
-import { assertEphemerisFilesPresent } from "./modules/ephemeris-download/ephemeris-download.utilities";
+import { EphemerisDownloadService } from "./modules/ephemeris-download/ephemeris-download.service";
 import { EphemerisHorizonService } from "./modules/horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "./modules/phenomena/ephemeris-phenomena.service";
 import { EphemerisTimeService } from "./modules/time/ephemeris-time.service";
@@ -42,14 +43,21 @@ export class EphemerisService {
     private readonly ephemerisAggregationService: EphemerisAggregationService,
     private readonly ephemerisCoordinateService: EphemerisCoordinateService,
     private readonly ephemerisConstantsService: EphemerisConstantsService,
+    private readonly ephemerisDownloadService: EphemerisDownloadService,
     private readonly ephemerisHorizonService: EphemerisHorizonService,
     private readonly ephemerisPhenomenaService: EphemerisPhenomenaService,
     private readonly ephemerisTimeService: EphemerisTimeService,
   ) {
-    initializeSwissEphemeris();
+    initializeSwissEphemeris(
+      this.ephemerisDownloadService.resolveEphemerisDirectory(),
+    );
   }
 
   // 🔐 Private Fields
+
+  /** Timestamps made so far, by the minute's epoch milliseconds. */
+  private readonly timestampByMinute = new Map<number, string>();
+
   // 🔑 Public Fields
   // 🔏 Private Methods
 
@@ -85,6 +93,21 @@ export class EphemerisService {
    */
   private getTimeService(): EphemerisTimeService {
     return this.ephemerisTimeService;
+  }
+
+  /** The ephemeris key of a minute, remembered while a few hundred are in use. */
+  private getTimestamp(minute: Moment): string {
+    const epoch = minute.valueOf();
+    const remembered = this.timestampByMinute.get(epoch);
+    if (remembered !== undefined) {
+      return remembered;
+    }
+    if (this.timestampByMinute.size >= TIMESTAMP_CACHE_LIMIT) {
+      this.timestampByMinute.clear();
+    }
+    const timestamp = this.ephemerisTimeService.toEphemerisTimestamp(minute);
+    this.timestampByMinute.set(epoch, timestamp);
+    return timestamp;
   }
 
   // 🌎 Public Methods
@@ -373,17 +396,17 @@ export class EphemerisService {
     return {
       current: this.getCoordinateFromEphemeris(
         ephemeris,
-        minute.toISOString(),
+        this.getTimestamp(minute),
         "longitude",
       ),
       next: this.getCoordinateFromEphemeris(
         ephemeris,
-        next.toISOString(),
+        this.getTimestamp(next),
         "longitude",
       ),
       previous: this.getCoordinateFromEphemeris(
         ephemeris,
-        previous.toISOString(),
+        this.getTimestamp(previous),
         "longitude",
       ),
     };
@@ -428,6 +451,6 @@ export class EphemerisService {
    * calculation, since the built-in fallback is silently less precise.
    */
   public verifyFiles(): void {
-    assertEphemerisFilesPresent();
+    this.ephemerisDownloadService.assertEphemerisFilesPresent();
   }
 }

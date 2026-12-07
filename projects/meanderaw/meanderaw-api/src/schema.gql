@@ -68,7 +68,7 @@ type MeanderConnection {
   edges: [MeanderEntityEdge!]!
 
   """Information to aid in pagination."""
-  pageInfo: MeanderPageInfo!
+  pageInfo: PageInfo!
 
   """Identifies the total count of items in the connection."""
   totalCount: Int!
@@ -198,8 +198,17 @@ input MeanderGroupLevelInput {
   field: String!
 }
 
+"""A field to sort by and a direction."""
+input MeanderSortInput {
+  """Which way to sort."""
+  direction: SortDirection! = ASC
+
+  """A shape field or a characteristic key."""
+  field: String!
+}
+
 """Information about pagination in a connection."""
-type MeanderPageInfo {
+type PageInfo {
   """When paginating forwards, the cursor to continue."""
   endCursor: String
 
@@ -211,15 +220,6 @@ type MeanderPageInfo {
 
   """When paginating backwards, the cursor to continue."""
   startCursor: String
-}
-
-"""A field to sort by and a direction."""
-input MeanderSortInput {
-  """Which way to sort."""
-  direction: SortDirection! = ASC
-
-  """A shape field or a characteristic key."""
-  field: String!
 }
 
 type Query {

@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import {
   Author,
@@ -12,6 +12,7 @@ import {
   LIBRARY_SORT_COLUMNS,
   LIBRARY_WORKS_PER_AUTHOR,
 } from "./library.constants";
+import { LibraryQueryService } from "./modules/query/library-query.service";
 import {
   andClauses,
   authorFilterClause,
@@ -28,10 +29,6 @@ import {
   textOrderSql,
   textScopeClause,
 } from "./modules/query/library.functions";
-import {
-  matchRangesOf,
-  searchPatternsOf,
-} from "./modules/query/library.utilities";
 import { LibrarySortField } from "./modules/sort/library-sort.entities";
 
 import type { QueryBuilder } from "../../literature.types";
@@ -61,6 +58,8 @@ export class LibraryService {
     private readonly authorRepository: Repository<Author>,
     @InjectRepository(Text)
     private readonly textRepository: Repository<Text>,
+    @Inject(LibraryQueryService)
+    private readonly queryService: LibraryQueryService,
   ) {}
 
   // 🔐 Private Fields
@@ -215,7 +214,7 @@ export class LibraryService {
       }
       records.push({
         childCount: childCounts.get(id) ?? 0,
-        matches: matchRangesOf(
+        matches: this.queryService.matchRangesOf(
           {
             collection: text.collection,
             edition: text.edition,
@@ -240,7 +239,7 @@ export class LibraryService {
     query: ParsedLibraryArguments,
     window: { readonly limit: number; readonly offset: number },
   ): Promise<Map<string, LibraryTextRecord[]>> {
-    const { pattern, term } = searchPatternsOf(query.search);
+    const { pattern, term } = this.queryService.searchPatternsOf(query.search);
     const ranked = this.scopedTexts(authorIds, pattern, query)
       .select("text.id", "id")
       .addSelect("text.author_id", "author_id")
@@ -333,7 +332,7 @@ export class LibraryService {
     query: ParsedLibraryChildrenArguments,
   ): Promise<LibraryTextsPageRecord> {
     const { page, pageSize, parentTextId } = query;
-    const { term } = searchPatternsOf(query.search);
+    const { term } = this.queryService.searchPatternsOf(query.search);
     const base = (): QueryBuilder<Text> =>
       this.textRepository
         .createQueryBuilder("text")
@@ -376,7 +375,7 @@ export class LibraryService {
     query: ParsedLibraryArguments,
   ): Promise<LibraryPageRecord> {
     const { page, pageSize } = query;
-    const { pattern, term } = searchPatternsOf(query.search);
+    const { pattern, term } = this.queryService.searchPatternsOf(query.search);
 
     const scope = this.authorScope(query, pattern);
     const totalCount = await this.authorQuery(scope).getCount();
@@ -402,7 +401,7 @@ export class LibraryService {
 
     const records: LibraryAuthorRecord[] = pageRows.map((author) => ({
       author,
-      matches: matchRangesOf(
+      matches: this.queryService.matchRangesOf(
         { fullName: author.fullName, name: author.name },
         term,
       ),
@@ -426,7 +425,7 @@ export class LibraryService {
     query: ParsedLibraryArguments,
   ): Promise<LibraryTextsPageRecord> {
     const { page, pageSize } = query;
-    const { pattern } = searchPatternsOf(query.search);
+    const { pattern } = this.queryService.searchPatternsOf(query.search);
     const [counts, works] = await Promise.all([
       this.countWorks([authorId], pattern, query),
       this.loadWorks([authorId], query, {

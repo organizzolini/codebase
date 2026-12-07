@@ -12,7 +12,7 @@ import { DepthModule } from "./modules/depth/depth.module";
 import { LimitsModule } from "./modules/limits/limits.module";
 
 /**
- * Root NestJS application module.
+ * Root NestJS application module, named for the project: `CallidescopeCliModule`.
  */
 @Module({
   imports: [
@@ -31,4 +31,4 @@ import { LimitsModule } from "./modules/limits/limits.module";
     ConfigurationModule,
   ],
 })
-export class MainModule {}
+export class CallidescopeCliModule {}

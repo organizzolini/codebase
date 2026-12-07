@@ -2,7 +2,6 @@ import { Test } from "@nestjs/testing";
 import moment from "moment-timezone";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { initializeSwissEphemeris } from "../../ephemeris.constants";
 import { EphemerisModule } from "../../ephemeris.module";
 import { EphemerisService } from "../../ephemeris.service";
 
@@ -46,7 +45,6 @@ describe("ephemerisHorizonService against JPL Horizons", () => {
   let moonEphemeris: AzimuthElevationEphemeris;
 
   beforeAll(async () => {
-    initializeSwissEphemeris();
     const module = await Test.createTestingModule({
       imports: [EphemerisModule],
     }).compile();
@@ -97,7 +95,6 @@ describe("ephemerisHorizonService against JPL Horizons", () => {
     let ephemerides: Record<"moon" | "sun", AzimuthElevationEphemeris>;
 
     beforeAll(async () => {
-      initializeSwissEphemeris();
       const module = await Test.createTestingModule({
         imports: [EphemerisModule],
       }).compile();

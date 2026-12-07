@@ -1,17 +1,54 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+const postgresqlErdColumnSchema = z.object({
+  name: z.string(),
+  nullable: z.boolean(),
+  primaryKey: z.boolean(),
+  type: z.string(),
+});
+
+const postgresqlErdRelationSchema = z.object({
+  cardinality: z.enum([
+    "one-to-one",
+    "one-to-many",
+    "many-to-one",
+    "many-to-many",
+  ]),
+  name: z.string(),
+  target: z.string(),
+});
+
+const postgresqlErdEntityDetailsSchema = z.object({
+  columns: z.array(postgresqlErdColumnSchema),
+  kind: z
+    .enum(["closure-table", "join-table", "materialized-view", "view"])
+    .optional(),
+  name: z.string(),
+  relations: z.array(postgresqlErdRelationSchema),
+  tableName: z.string(),
+});
+
+const postgresqlErdEntityReferenceSchema = z
+  .object({ name: z.string() })
+  .strict();
+
+// 🔑 Public Constants
 
 export const POSTGRESQL_ERD_OPTION_MESSAGES = {
   entities: "--entities is required: specify one or more entity file globs",
   output:
     "--output-json and/or --output-markdown is required: specify at least one output path",
 } as const;
+
 export const POSTGRESQL_ERD_END_ANCHOR = "<!-- postgresql-erd:end -->";
+
 export const POSTGRESQL_ERD_START_ANCHOR = "<!-- postgresql-erd:start -->";
 
 /** The heading of the section that gathers every table with no relation. */
 export const POSTGRESQL_ERD_STANDALONE_TITLE = "Standalone tables";
+
 export const POSTGRESQL_ERD_RELATION_SYMBOLS: Record<
   "many-to-many" | "many-to-one" | "one-to-many" | "one-to-one",
   string
@@ -21,10 +58,12 @@ export const POSTGRESQL_ERD_RELATION_SYMBOLS: Record<
   "one-to-many": "||--o{",
   "one-to-one": "||--||",
 };
+
 export const POSTGRESQL_ERD_VIEW_TITLES: Partial<Record<string, string>> = {
   "materialized-view": "materialized view",
   view: "view",
 };
+
 export const POSTGRESQL_ERD_TYPE_MAP: Record<string, string> = {
   bigint: "int",
   bit: "string",
@@ -60,38 +99,6 @@ export const POSTGRESQL_ERD_TYPE_MAP: Record<string, string> = {
   uuid: "string",
   varchar: "string",
 };
-
-const postgresqlErdColumnSchema = z.object({
-  name: z.string(),
-  nullable: z.boolean(),
-  primaryKey: z.boolean(),
-  type: z.string(),
-});
-
-const postgresqlErdRelationSchema = z.object({
-  cardinality: z.enum([
-    "one-to-one",
-    "one-to-many",
-    "many-to-one",
-    "many-to-many",
-  ]),
-  name: z.string(),
-  target: z.string(),
-});
-
-const postgresqlErdEntityDetailsSchema = z.object({
-  columns: z.array(postgresqlErdColumnSchema),
-  kind: z
-    .enum(["closure-table", "join-table", "materialized-view", "view"])
-    .optional(),
-  name: z.string(),
-  relations: z.array(postgresqlErdRelationSchema),
-  tableName: z.string(),
-});
-
-const postgresqlErdEntityReferenceSchema = z
-  .object({ name: z.string() })
-  .strict();
 
 export const POSTGRESQL_ERD_ENTITY_CLASS_SCHEMA = z.custom<
   (abstract new (...arguments_: never[]) => object) & {

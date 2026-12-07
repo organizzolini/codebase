@@ -7,10 +7,12 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createRepositoryMock } from "../../../../../testing/mocks";
 
 import { LibraryService } from "./library.service";
+import { LibraryQueryService } from "./modules/query/library-query.service";
 
 describe(LibraryService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LibraryService, {
+      mocks: [LibraryQueryService],
       providers: [
         {
           provide: getRepositoryToken(Author),

@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 
-import { quotePostgresTable } from "../../../postgresql-utilities/postgresql-truncate.utilities";
-import { maskPostgresCredentials } from "../../../postgresql-utilities/postgresql-utilities.utilities";
+import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
+import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
 import {
   columnMismatchMessage,
@@ -46,7 +46,10 @@ import type { QueryRunner } from "typeorm";
 export class PostgresqlMergeService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly credentials: PostgresqlCredentialsService,
+    private readonly tableNames: PostgresqlTablesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -196,8 +199,8 @@ export class PostgresqlMergeService {
     const detail = error instanceof Error ? error.message : String(error);
     return new PostgresMergeError(
       mergeFailedMessage(
-        maskPostgresCredentials(
-          maskPostgresCredentials(detail, source.password),
+        this.credentials.maskPostgresCredentials(
+          this.credentials.maskPostgresCredentials(detail, source.password),
           target.password,
         ),
       ),
@@ -322,7 +325,7 @@ export class PostgresqlMergeService {
     };
     const quoted = new Map<string, string>();
     for (const table of options.tables) {
-      quoted.set(table, quotePostgresTable(table));
+      quoted.set(table, this.tableNames.quotePostgresTable(table));
     }
     const ordered = await this.orderOf(
       queries.target,

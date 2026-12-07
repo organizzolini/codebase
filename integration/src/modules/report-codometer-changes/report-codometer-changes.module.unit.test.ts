@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 import {
   expectModuleImports,
   expectModuleProvides,
 } from "@codebase/testing/nestjs";
-
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 
 import { ReportCodometerChangesCommand } from "./report-codometer-changes.command";
 import { ReportCodometerChangesModule } from "./report-codometer-changes.module";
@@ -19,7 +18,7 @@ describe(ReportCodometerChangesModule, () => {
     expectModuleImports(
       ReportCodometerChangesModule,
       LoggerModule,
-      ProcessRunnerModule,
+      ProcessesModule,
     );
     expectModuleProvides(
       ReportCodometerChangesModule,

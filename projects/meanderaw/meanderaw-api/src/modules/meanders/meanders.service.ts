@@ -2,6 +2,7 @@ import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In } from "typeorm";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { CodeService, DrawingService } from "@codebase/meanderaw-core";
 import {
   Characteristic,
@@ -20,12 +21,6 @@ import {
 } from "./meanders.constants";
 import { MeanderAggregateService } from "./modules/aggregates/meander-aggregate.service";
 import { MeanderFilterService } from "./modules/filters/meander-filter.service";
-import {
-  createConnection,
-  createEdge,
-  fromCursor,
-  toCursor,
-} from "./modules/pagination/meanderaw-api.utilities";
 import { SortDirection } from "./modules/sorting/sort-direction.entities";
 
 import type { MeanderConnection } from "./meander-connection.entities";
@@ -60,6 +55,8 @@ export class MeandersService {
     private readonly filterService: MeanderFilterService,
     @Inject(CodeService) private readonly codeService: CodeService,
     @Inject(DrawingService) private readonly drawingService: DrawingService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔐 Private Fields
@@ -161,7 +158,9 @@ export class MeandersService {
     let cursor: Cursor;
 
     try {
-      cursor = fromCursor(after, (value) => cursorSchema.parse(value));
+      cursor = this.graphqlServerService.fromCursor(after, (value) =>
+        cursorSchema.parse(value),
+      );
     } catch {
       throw new BadRequestException("The cursor is not valid.");
     }
@@ -330,9 +329,9 @@ export class MeandersService {
       .getRawAndEntities<{ sort_value0: SortValue }>();
     const [firstOrder] = orders;
 
-    return createConnection<MeanderEntity>({
+    return this.graphqlServerService.createConnection<MeanderEntity>({
       edges: entities.slice(0, first).map((meander, index) =>
-        createEdge(
+        this.graphqlServerService.createEdge(
           {
             code: meander.code,
             columns: meander.columns,
@@ -343,7 +342,7 @@ export class MeandersService {
             rows: meander.rows,
             symmetricalCodes: meander.symmetricalCodes,
           },
-          toCursor({
+          this.graphqlServerService.toCursor({
             code: meander.code,
             direction,
             field: primary?.field ?? "code",
