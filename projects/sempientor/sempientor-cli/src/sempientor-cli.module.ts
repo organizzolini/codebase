@@ -7,12 +7,13 @@ import { SempientorCoreModule } from "@codebase/sempientor-core";
 // Kept: the CLI depends on sempientor-db directly, though sempientor-core re-imports it.
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
+import { IngestModule } from "./modules/ingest/ingest.module";
 import { environmentSchema } from "./sempientor-cli.constants";
 
 /**
  * Root NestJS application module, named for the project: `SempientorCliModule`.
- * Each command will own a module that imports what it needs; this one
- * registers the shared pieces and the `sempientor` database connection.
+ * Each command owns a module that imports what it needs; this one registers
+ * the shared pieces, the `sempientor` database connection and the commands.
  */
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { environmentSchema } from "./sempientor-cli.constants";
     LoggerModule,
     SempientorDatabaseModule,
     SempientorCoreModule,
+    IngestModule,
   ],
 })
 export class SempientorCliModule {}

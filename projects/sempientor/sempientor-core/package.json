@@ -2,9 +2,12 @@
   "dependencies": {
     "@codebase/sempientor-db": "workspace:*",
     "@nestjs/common": "catalog:",
-    "reflect-metadata": "catalog:"
+    "reflect-metadata": "catalog:",
+    "typeorm": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
+    "@codebase/persistence": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",

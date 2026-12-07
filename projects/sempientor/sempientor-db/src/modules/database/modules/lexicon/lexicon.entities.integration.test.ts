@@ -8,7 +8,12 @@ import {
 } from "../../data-source.constants";
 import { DatabaseModule } from "../../database.module";
 
-import { Pronunciation, Sense, Word } from "./lexicon.entities";
+import {
+  IngestionCheckpoint,
+  Pronunciation,
+  Sense,
+  Word,
+} from "./lexicon.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -62,7 +67,7 @@ describe("lexicon entities", () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table pronunciations, senses, words cascade",
+      "truncate table ingestion_checkpoints, pronunciations, senses, words cascade",
     );
   });
 
@@ -232,5 +237,19 @@ describe("lexicon entities", () => {
         "insert into pronunciations (ipa, source) values ('/a/', 'lexicon')",
       ),
     ).rejects.toThrow(/null value/u);
+  });
+
+  it("starts a stream's checkpoint at no committed lines and keeps one per stream", async () => {
+    expect.hasAssertions();
+
+    const checkpoints = database.repository(IngestionCheckpoint);
+    const saved = await checkpoints.save(
+      checkpoints.create({ source: "english.jsonl:7" }),
+    );
+
+    expect(saved.committedLines).toBe(0);
+    await expect(
+      checkpoints.save(checkpoints.create({ source: "english.jsonl:7" })),
+    ).rejects.toThrow(/ingestion_checkpoints_source/u);
   });
 });

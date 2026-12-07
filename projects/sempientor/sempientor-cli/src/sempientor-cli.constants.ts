@@ -1,4 +1,12 @@
 import { z } from "zod";
 
-// 🌱 Add environment schema fields here
-export const environmentSchema = z.object({});
+import { postgresEnvironmentSchema } from "@codebase/persistence";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
+/** The `SEMPIENTOR_POSTGRES_*` connection variables, each defaulted from the project's name. */
+export const environmentSchema = z.object({
+  ...postgresEnvironmentSchema({ project: "sempientor" }),
+});

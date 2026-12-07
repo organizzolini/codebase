@@ -35,6 +35,8 @@ ignorePaths:
   - "**/coverage"
   - "**/dist"
   - "**/projects/lexico/lexico-cli/data/**"
+  # Genuine Wiktionary entries, so their spelling is data, not ours to fix.
+  - "**/projects/sempientor/sempientor-core/testing/fixtures/**"
   - "**/projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.constants.ts"
   - "**/projects/lexico/lexico-cli/src/modules/library/library.constants.ts"
   # Diagrams the persistence render commands draw from database rows, whose

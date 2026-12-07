@@ -10,15 +10,20 @@ describe("sempientor-cli module", () => {
     vi.resetModules();
   });
 
-  it("imports the database and core modules", async () => {
+  it("imports the database, core and ingest modules", async () => {
     const { SempientorCliModule } = await import("./sempientor-cli.module");
+    const { IngestModule } = await import("./modules/ingest/ingest.module");
     const imports: unknown = Reflect.getMetadata(
       "imports",
       SempientorCliModule,
     );
 
     expect(imports).toStrictEqual(
-      expect.arrayContaining([SempientorDatabaseModule, SempientorCoreModule]),
+      expect.arrayContaining([
+        SempientorDatabaseModule,
+        SempientorCoreModule,
+        IngestModule,
+      ]),
     );
   });
 
@@ -29,6 +34,8 @@ describe("sempientor-cli module", () => {
 
     const options = forRootSpy.mock.calls[0]?.[0];
 
-    expect(options?.validate?.({})).toStrictEqual({});
+    expect(options?.validate?.({})).toMatchObject({
+      SEMPIENTOR_POSTGRES_SCHEMA: "sempientor",
+    });
   });
 });

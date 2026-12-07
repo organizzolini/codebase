@@ -11,6 +11,29 @@ import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
 import type { Relation } from "typeorm";
 
+/** How far one lexicon stream has been ingested, so a rerun resumes after its last committed batch. */
+@Entity({
+  comment: "How many lines of one lexicon stream the committed batches covered",
+  name: "ingestion_checkpoints",
+})
+@Unique("ingestion_checkpoints_source", ["source"])
+export class IngestionCheckpoint extends PostgresqlUpdatableEntity {
+  @Column("bigint", {
+    comment: "How many lines of the stream the committed batches covered",
+    default: 0,
+    transformer: {
+      from: Number,
+      to: (value: number): number => value,
+    },
+  })
+  committedLines!: number;
+
+  @Column("text", {
+    comment: "The identity of the lexicon stream the checkpoint belongs to",
+  })
+  source!: string;
+}
+
 /** Where a pronunciation came from, so a backfill never passes for a source entry. */
 export const pronunciationSource = {
   lexicon: "lexicon",

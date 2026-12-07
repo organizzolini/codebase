@@ -8,6 +8,7 @@ export { DATABASE_PROJECT as SEMPIENTOR_PROJECT } from "./modules/database/datab
 export { DatabaseModule as SempientorDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as SempientorDatabaseService } from "./modules/database/database.service";
 export {
+  IngestionCheckpoint,
   Pronunciation,
   pronunciationSource,
   Sense,

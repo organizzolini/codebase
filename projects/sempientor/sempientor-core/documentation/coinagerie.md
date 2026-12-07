@@ -4,7 +4,24 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **abolitionist**: A fixture word whose second sense has a nested gloss, used to test that a parent and child gloss are joined.
+- **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
+- **encyclopaedia**: A fixture word with a hyphenation and an etymology, used to test that both are carried into the database.
+- **enpr**: A pronunciation respelling the lexicon gives some entries beside the IPA, which ingestion does not read.
+- **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
+- **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
+- **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
+- **ingest**: To read a lexicon stream into words, senses and pronunciations, a batch of lines per transaction.
+- **ipa**: The International Phonetic Alphabet transcription of how a word is said.
+- **lexicon**: The Wiktionary-derived dictionary stream ingestion reads, and the source a pronunciation row names.
+- **pie**: A fixture homograph with six numbered etymologies, used to test that each is a separate word.
+- **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.
+- **raptor**: A fixture homograph with two numbered etymologies and a hyphenation.
 - **sempientor**: Domain name of the project that stores and searches word sense embeddings by meaning, and the prefix of the sempientor-core logic library.
+- **sense**: One definition of an attested word, with its examples, kept in the dictionary order.
+- **sound**: An entry of the lexicon that carries an IPA transcription, an audio file or a rhyme; only the IPA is read.
+- **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
+- **winter**: A fixture adjective whose entry has no gloss, used to test that a word with no senses is still written.
 
 <!-- coinagerie:end -->

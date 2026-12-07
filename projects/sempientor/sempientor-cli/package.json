@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/persistence": "workspace:*",
     "@codebase/sempientor-core": "workspace:*",
     "@codebase/sempientor-db": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
@@ -8,6 +9,8 @@
     "@nestjs/core": "catalog:ic-suite",
     "nest-commander": "catalog:",
     "reflect-metadata": "catalog:",
+    "tslib": "catalog:",
+    "vitest": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -18,8 +21,7 @@
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   },
   "type": "module",
   "typeCoverage": {

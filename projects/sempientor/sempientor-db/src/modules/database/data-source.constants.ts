@@ -5,14 +5,24 @@ import path from "node:path";
 import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
-import { Pronunciation, Sense, Word } from "./modules/lexicon/lexicon.entities";
+import {
+  IngestionCheckpoint,
+  Pronunciation,
+  Sense,
+  Word,
+} from "./modules/lexicon/lexicon.entities";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** The attested lexicon: words, their senses and their pronunciations. */
-export const DATABASE_ENTITIES = [Pronunciation, Sense, Word] as const;
+/** The attested lexicon, and how far each lexicon stream has been ingested. */
+export const DATABASE_ENTITIES = [
+  IngestionCheckpoint,
+  Pronunciation,
+  Sense,
+  Word,
+] as const;
 
 // TypeScript in the source tree, JavaScript where a build writes them.
 /** The migrations folder's files. */

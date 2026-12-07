@@ -4,6 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **checkpoint**: The row that records how many lines of one lexicon stream are committed, so ingestion can resume.
 - **db**: Suffix of the sempientor-db library, which owns the sempientor entities, migrations and data source.
 - **dictionary**: The machine-readable English dictionary the ingestion reads, and the pronunciation dictionary that fills the transcriptions it lacks.
 - **gloss**: The definition text of a Sense, such as "To represent in words.", kept apart from its example sentences.
