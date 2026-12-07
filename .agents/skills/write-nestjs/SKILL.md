@@ -23,16 +23,22 @@ nx g conformetry:typescript-utilities-file --name=<domain> --module=<domain> --p
 
 Each domain is a folder `src/modules/<domain>/` holding one file per concern, named `<domain>.<concern>.ts`:
 
-| File                      | Holds                                                                              |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| `<domain>.module.ts`      | The `@Module`: providers, imports, exports, and a JSDoc line on what it owns       |
-| `<domain>.service.ts`     | The domain logic, the only place it lives                                          |
-| `<domain>.constants.ts`   | Regular expressions, enums, Zod schemas, static values: no inline magic values     |
-| `<domain>.types.ts`       | Types and interfaces scoped to this module                                         |
-| `<domain>.utilities.ts`   | Plain functions the service delegates to, with a `<domain>.utilities.unit.test.ts` |
-| `<domain>.<tier>.test.ts` | Tests beside the file, named per [write-tests](../write-tests/SKILL.md)            |
+| File                      | Holds                                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| `<domain>.module.ts`      | The `@Module`: providers, imports, exports, and a JSDoc line on what it owns        |
+| `<domain>.service.ts`     | The domain logic, the only place it lives                                           |
+| `<domain>.constants.ts`   | Regular expressions, enums, Zod schemas, static values: no inline magic values      |
+| `<domain>.types.ts`       | Types and interfaces scoped to this module                                          |
+| `<domain>.utilities.ts`   | Only functions a module-load caller needs, with a `<domain>.utilities.unit.test.ts` |
+| `<domain>.<tier>.test.ts` | Tests beside the file, named per [write-tests](../write-tests/SKILL.md)             |
 
-The constants, types and utilities files are optional: generate one only when the module needs it. A constants file puts non-exported constants under `// 🔐 Private Constants`, ahead of the exported ones under `// 🔑 Public Constants`; a utilities file puts exported functions under `// 🌎 Public Functions` first, then the rest under `// 🔏 Private Functions`.
+The constants, types and utilities files are optional: generate one only when the module needs it. A constants file always carries both banners, non-exported constants under `// 🔐 Private Constants` ahead of the exported ones under `// 🔑 Public Constants`, even when one section is empty; a utilities file puts exported functions under `// 🌎 Public Functions` first, then the rest under `// 🔏 Private Functions`.
+
+> ✅ **Best practice:** Put logic in a service method, never a utilities file: injection is cheap, and a service past 512 lines splits into child services under `modules/`. A utilities file stays only for a caller that cannot inject, such as a function run at module load (a decorator argument or a `*.constants.ts` value), and says so in its header. A dependency cycle is broken by a third service, not by keeping the free function.
+>
+> ✅ **Best practice:** Declare a GraphQL enum as an `as const` object plus a union type of the same name and pass the object to `registerEnumType`; the `no-enum` rule rejects `enum`.
+>
+> ⚠️ **Warning:** Splitting a service changes every test module that provides it: list each new child service as a provider, or `buildTestingModule` fails with an unresolved dependency.
 
 A class file holds its imports and the class, nothing else at top level: helper types go to `.types.ts`, constants to `.constants.ts`, and a type is imported from where it is declared, never re-exported through the class file. One service per module; when a service grows, split a sub-domain into its own module.
 

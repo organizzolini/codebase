@@ -64,6 +64,10 @@ naturally, under its own name, such as `calendar-window.utilities.ts` inside
 constants, types, or utilities file is optional: generate it when the folder
 needs one, and a utilities file comes with its unit test.
 
+> ✅ **Best practice:** Logic a component or hook calls belongs in a hook, with its private helpers inline under `// 🔏 Private Functions`. A utilities file stays only for a caller that cannot call hooks: a function run at module load, a route loader or `validateSearch`, a server function, an Nx executor, or a test helper. Convert a call chain together, since a hook cannot be called from a utility.
+>
+> ⚠️ **Warning:** A hook that returns a function must keep it stable with `useCallback`. A provider that lists that function in an effect's dependencies otherwise re-runs the effect on every render, and the render loop surfaces as integration tests timing out.
+
 The workspace's size and complexity limits — `max-lines`, `max-lines-per-function`,
 `max-statements`, `max-depth`, `max-nested-callbacks`, three parameters, and a
 complexity of eight as an error rather than a warning — hold for every file but
