@@ -153,6 +153,9 @@ function buildRowItems(
     onValueChange: (value: string[]) => void;
     parentBoxes?: boolean | undefined;
     radio?: boolean | undefined;
+    relationSelection?:
+      | undefined
+      | { onValueChange: (value: string[]) => void; value: readonly string[] };
     value: readonly string[];
     verb?: string | undefined;
   }>,

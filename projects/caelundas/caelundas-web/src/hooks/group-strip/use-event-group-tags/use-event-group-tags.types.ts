@@ -39,7 +39,7 @@ export interface UseEventGroupTagsResult {
    * What a chip says of a level's tags.
    */
   summarizeTags: (
-    field: Pick<EventGroupField, "icon" | "label" | "nodes" | "values">,
+    field: Pick<EventGroupField, "icon" | "id" | "label" | "nodes" | "values">,
     ids: readonly string[],
   ) => TagSummary;
 }

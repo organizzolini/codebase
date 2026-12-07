@@ -1,26 +1,19 @@
-import { useContext, useMemo, useState } from "react";
+import { useContext, useMemo } from "react";
 
-import {
-  Filters,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  useMediaQuery,
-} from "@codebase/presentation";
+import { Filters, useMediaQuery } from "@codebase/presentation";
 
 import { useEventFilterFields } from "../../../../../hooks/filter-strip/use-event-filter-fields/use-event-filter-fields";
 import { useFilterStrip } from "../../../../../hooks/filter-strip/use-filter-strip/use-filter-strip";
 import { useFiltering } from "../../../../../hooks/params/use-query-parameters/hooks/use-filtering/use-filtering";
 import { useSelecting } from "../../../../../hooks/params/use-query-parameters/hooks/use-selecting/use-selecting";
 import { useSelectStripScope } from "../../../../../hooks/query-strip/use-select-strip-scope/use-select-strip-scope";
-import { FilterChipRow } from "../../../../controls/chip/components/filter-field-chip/filter-chip-row";
-import { FilterFieldChip } from "../../../../controls/chip/components/filter-field-chip/filter-field-chip";
-import { FilterCascader } from "../../../../controls/query-cascader/components/filter-cascader/filter-cascader";
-import { FACET_POPOVER_CLASS_NAME } from "../../../../controls/query-cascader/query-cascader.constants";
 import { OpenDatePickerContext } from "../../../../page/calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationSlot } from "../../../../page/calendar-navigation-group/calendar-navigation-slot.constants";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
 
+import { FilterBaseButton } from "./components/filter-base-button/filter-base-button";
+import { FilterChipRow } from "./components/filter-facet-buttons/filter-chip-row";
+import { FilterFacetButtons } from "./components/filter-facet-buttons/filter-facet-buttons";
 import { EDITORS, TABLET_QUERY, TITLE } from "./filter-strip.constants";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
@@ -72,13 +65,11 @@ export function FilterStrip(
   const isTablet = useMediaQuery(TABLET_QUERY);
   const navigation = useContext(CalendarNavigationSlot);
   const openDatePicker = useContext(OpenDatePickerContext);
-  const [isOpen, setIsOpen] = useState(false);
 
   const { handleQueryChange, query } = useFiltering(effectiveFilter, views);
   const { columns } = useSelecting(facets);
   const { createEventFilterFields } = useEventFilterFields();
-  const { createDateOpener, deriveFilterStrip, renderFiltersButton } =
-    useFilterStrip();
+  const { deriveFilterStrip } = useFilterStrip();
   const { getSelectedColumnIds, restrictFilterFields } = useSelectStripScope();
   const { fields, offeredFields } = useMemo(() => {
     const all = createEventFilterFields(facets);
@@ -129,28 +120,15 @@ export function FilterStrip(
       testId="filter-strip"
       title={TITLE}
       trigger={
-        <Popover
-          onOpenChange={setIsOpen}
-          open={isOpen}
-        >
-          <PopoverTrigger
-            render={renderFiltersButton(activeCount, isAttached)}
-          />
-          <PopoverContent
-            align="start"
-            aria-label={TITLE}
-            className={FACET_POPOVER_CLASS_NAME}
-            sideOffset={8}
-          >
-            <FilterCascader
-              fields={fields}
-              offered={offeredFields}
-              onDateOpen={createDateOpener(openDatePicker, setIsOpen)}
-              onQueryChange={handleQueryChange}
-              query={query}
-            />
-          </PopoverContent>
-        </Popover>
+        <FilterBaseButton
+          activeCount={activeCount}
+          fields={fields}
+          joined={isAttached}
+          offered={offeredFields}
+          onDateOpen={openDatePicker}
+          onQueryChange={handleQueryChange}
+          query={query}
+        />
       }
     >
       {isTablet ? (
@@ -161,7 +139,7 @@ export function FilterStrip(
           onQueryChange={handleQueryChange}
           query={query}
           renderChip={(rule) => (
-            <FilterFieldChip
+            <FilterFacetButtons
               fields={fields}
               offered={offeredFields}
               onQueryChange={handleQueryChange}

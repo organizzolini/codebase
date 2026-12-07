@@ -119,7 +119,7 @@ function renderTagValue(
   context: FilterValueDisplayContext<EventFilterValue>,
   describeAlsoUnder: UseFilterTagEditorResult["describeAlsoUnder"],
 ): ReactNode {
-  const { labels, options, values } = context;
+  const { field, labels, options, values } = context;
   const [option] = options;
 
   if (values.length === 0) {
@@ -132,12 +132,13 @@ function renderTagValue(
 
   const alsoUnder =
     option === undefined ? undefined : describeAlsoUnder(option);
+  const selected = option ?? rootTagDisplay(field, values[0]);
 
   return createElement(
     "span",
     { className: "flex items-center gap-1.5" },
-    option?.icon,
-    option?.label ?? String(values[0]),
+    selected.icon,
+    selected.label,
     alsoUnder === undefined
       ? null
       : createElement(
@@ -152,6 +153,21 @@ function renderTagValue(
           createElement(Link2, { "aria-hidden": true, className: "size-3" }),
         ),
   );
+}
+
+/** Show a root's name and icon when its own ID is picked. */
+function rootTagDisplay(
+  field: EventFilterField,
+  value: unknown,
+): { icon: ReactNode; label: string } {
+  const root =
+    field.id.startsWith(TAG_FIELD_PREFIX) &&
+    value === field.id.slice(TAG_FIELD_PREFIX.length);
+
+  return {
+    icon: root ? field.icon : undefined,
+    label: root ? field.label : String(value),
+  };
 }
 
 /**
@@ -190,6 +206,7 @@ function toTagField(
     options,
     renderValue: (context): ReactNode =>
       renderTagValue(context, describeAlsoUnder),
+    selectable: facet.isFilterable,
     type: "multiselect",
   };
 }

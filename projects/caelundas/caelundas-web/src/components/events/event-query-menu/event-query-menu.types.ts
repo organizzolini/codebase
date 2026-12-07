@@ -54,6 +54,7 @@ export interface EventQueryPick {
  * One submenu's choices: the event's tags, then its timings.
  */
 export interface EventQuerySections {
+  onTagsChange?: (changes: readonly { checked: boolean; id: string }[]) => void;
   tags: EventQueryItem[];
   timings: EventQueryItem[];
 }

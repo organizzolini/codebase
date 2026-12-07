@@ -240,6 +240,7 @@ describe(useSelectStrip, () => {
     const { result } = renderHook(() => useSelectStrip(FACETS), { wrapper });
 
     expect(result.current).toStrictEqual({
+      handleColumnReplace: ANY_FUNCTION,
       handleColumnsPick: ANY_FUNCTION,
       handleMove: ANY_FUNCTION,
       handleOnly: ANY_FUNCTION,

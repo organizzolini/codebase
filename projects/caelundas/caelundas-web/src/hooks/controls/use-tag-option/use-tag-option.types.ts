@@ -3,6 +3,14 @@ import type { FilterOption } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
+ * The depth and name stored in a tag option's metadata.
+ */
+export interface TagOptionData {
+  depth: number;
+  name: string;
+}
+
+/**
  * What a tag option carries beyond its label.
  */
 export interface UseTagOptionResult {

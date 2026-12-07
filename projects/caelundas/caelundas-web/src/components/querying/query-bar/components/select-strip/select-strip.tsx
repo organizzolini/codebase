@@ -1,9 +1,8 @@
 import { useSelectStrip } from "../../../../../hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip";
-import { StripChip } from "../../../../controls/chip/components/strip-chip/strip-chip";
-import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
 
-import { ColumnPicker } from "./components/column-picker/column-picker";
+import { SelectBaseButton } from "./components/select-base-button/select-base-button";
+import { SelectFacetButton } from "./select-facet-button";
 import { TITLE } from "./select-strip.constants";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
@@ -31,16 +30,8 @@ export function SelectStrip(
   const { className, facets = [], fold, layout } = properties;
 
   // 🪝 Hooks
-  const {
-    handleColumnsPick,
-    handleMove,
-    handleOnly,
-    handleRemove,
-    ids,
-    isColumnChoice,
-    items,
-    shown,
-  } = useSelectStrip(facets);
+  const select = useSelectStrip(facets);
+  const { handleColumnsPick, ids, isColumnChoice, items, shown } = select;
 
   // 🏗 Setup
 
@@ -62,7 +53,7 @@ export function SelectStrip(
       testId="select-strip"
       title={TITLE}
       trigger={
-        <ColumnPicker
+        <SelectBaseButton
           ids={ids}
           isColumnChoice={isColumnChoice}
           items={items}
@@ -71,42 +62,11 @@ export function SelectStrip(
       }
     >
       {shown.map((column, index) => (
-        <StripChip
+        <SelectFacetButton
           key={column.id}
-          icon={
-            <TagLead
-              icon={column.icon}
-              id={column.id}
-              label={column.label}
-            />
-          }
-          label={column.name ?? column.label}
-          onMoveLeft={
-            index === 0
-              ? undefined
-              : () => {
-                  handleMove(index, -1);
-                }
-          }
-          onMoveRight={
-            index === shown.length - 1
-              ? undefined
-              : () => {
-                  handleMove(index, 1);
-                }
-          }
-          onOnly={
-            shown.length === 1
-              ? undefined
-              : () => {
-                  handleOnly(column.id);
-                }
-          }
-          onRemove={() => {
-            handleRemove(index);
-          }}
-          placeholder="Select columns"
-          title={column.label}
+          column={column}
+          index={index}
+          select={select}
         />
       ))}
     </QueryStripBase>

@@ -596,7 +596,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `FilterableService.splitByBranch` | 3 | `FilterableService.isBranchRule`, `FilterableService.groupByBranch`, `FilterableService.map(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:184` |
 | `GroupingTreeService.splitParent` | 3 | `GroupingTreeService.collect`, `GroupingTreeService.toSorted(…)`, `GroupingTreeService.map(…)` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/tree/grouping-tree.service.ts:112` |
 | `GroupingService.pickByDepth` | 3 | `GroupingService.filter(…)`, `GroupingService.byRank`, `GroupingService.find(…)` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:123` |
-| `GroupableService.sanitize` | 3 | `TagsService.findBlocked`, `GroupableService.keepLevel`, `GroupableService.sanitizeLevels` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:89` |
+| `GroupableService.sanitize` | 3 | `TagsService.findBlocked`, `GroupableService.keepLevel`, `GroupableService.sanitizeLevels` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:90` |
 | `SortingOrderService.compareGroups` | 3 | `NaturalOrderService.compareNaturalPaths`, `SortingOrderService.placeGroup`, `SortingOrderService.measureGroup` | `projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:54` |
 | `SortingService.sanitize` | 3 | `SortingService.map(…)`, `SortingService.some(…)`, `TagsService.findBlocked` | `projects/caelundas/caelundas-api/src/modules/sorting/sorting.service.ts:79` |
 | `EventsService.orderEvents` | 3 | `SortingService.orderEvents`, `SortingService.rank`, `EventsService.rankFacets` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:249` |
@@ -713,7 +713,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GroupingService.format` | 1 | `GroupingLabelsService.formatDerivedKey` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:247` |
 | `GroupableService.facets` | 1 | `TagsService.offer` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:44` |
 | `GroupableService.keepLevel` | 1 | `GroupableService.readRoot` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:51` |
-| `GroupableService.sanitizeLevels` | 1 | `GroupableService.keepLevel` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:115` |
+| `GroupableService.sanitizeLevels` | 1 | `GroupableService.keepLevel` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:116` |
 | `PagingService.apply` | 1 | `PagingService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/paging/paging.service.ts:37` |
 | `SelectingService.apply` | 1 | `SelectingService.map(…)` | `projects/caelundas/caelundas-api/src/modules/selecting/selecting.service.ts:60` |
 | `SelectingService.map(…)` | 1 | `SelectingService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/selecting/selecting.service.ts:70` |

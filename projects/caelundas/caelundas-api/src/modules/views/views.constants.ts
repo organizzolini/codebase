@@ -137,7 +137,14 @@ export const VIEWS: readonly View[] = [
       rules: [
         {
           operator: TAG_OPERATORS.isAnyOf,
-          paths: ["Transit"],
+          paths: [
+            "Transit / Full",
+            "Transit / Decan / First Decan",
+            "Transit / Decan / Second Decan",
+            "Transit / Decan / Third Decan",
+            "Transit / Half / First Half",
+            "Transit / Half / Second Half",
+          ],
           root: "Sign",
         },
       ],

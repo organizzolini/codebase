@@ -5,10 +5,11 @@ import { Cascader } from "@codebase/presentation";
 import { useQueryCascaderKeys } from "../../../hooks/cascader/use-query-cascader-keys/use-query-cascader-keys";
 import { useQueryCascaderPress } from "../../../hooks/cascader/use-query-cascader-press/use-query-cascader-press";
 import { useQueryCascader } from "../../../hooks/cascader/use-query-cascader/use-query-cascader";
-import { useScrollExpandedToTop } from "../../../hooks/tags/use-tags/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
+import { useScrollExpandedToTop } from "../../../hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
 
 import { QueryCascaderPanel } from "./components/query-cascader-panel/query-cascader-panel";
 
+import type { QueryCascaderPanelProperties } from "./components/query-cascader-panel/query-cascader-panel";
 import type { CascaderActionItem, CascaderNode } from "@codebase/presentation";
 import type { KeyboardEvent, ReactNode } from "react";
 
@@ -41,6 +42,7 @@ export interface QueryCascaderProperties {
    * Values of the branches open, when the parent keeps them; only as a tree.
    */
   expanded?: readonly string[];
+  inputProps?: QueryCascaderPanelProperties["inputProps"];
   items: readonly CascaderNode[];
   /**
    * Whether branches open beneath their parent, as a tree, or in columns to the right; a tree when absent.
@@ -68,13 +70,17 @@ export interface QueryCascaderProperties {
    * Whether rows draw round radios in place of boxes, for a list picking one row; only when several can be picked.
    */
   radio?: boolean;
+  /** Selection used by branch actions when individual rows pick only one item. */
+  relationSelection?:
+    | undefined
+    | { onValueChange: (value: string[]) => void; value: readonly string[] };
   /** Which rows can be picked; others open their branch when pressed. */
   selectable?: ((node: CascaderNode) => boolean) | undefined;
   value: readonly string[];
   /**
    * What each branch's ellipsis menu does with the tags it takes, such as Group; no menu when absent.
    */
-  verb?: string;
+  verb?: string | undefined;
 }
 
 // 🧩 Component
@@ -94,6 +100,7 @@ export function QueryCascader(
     className,
     defaultExpanded,
     expanded,
+    inputProps,
     items,
     mode = "tree",
     onExpandedChange,
@@ -129,6 +136,7 @@ export function QueryCascader(
   const rows = toRowItems(items, model, properties);
   const panel = (
     <QueryCascaderPanel
+      inputProps={inputProps}
       mode={mode}
       panels={panels}
       placeholder={placeholder}

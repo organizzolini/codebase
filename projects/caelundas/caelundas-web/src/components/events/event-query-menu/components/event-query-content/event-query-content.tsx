@@ -6,7 +6,7 @@ import { useMenuClick } from "../../../../../hooks/events/use-menu-click/use-men
 import { useEventQueryFilter } from "../../../../../hooks/filter-strip/use-event-query-filter/use-event-query-filter";
 import { useEventQueryGroup } from "../../../../../hooks/group-strip/use-event-query-group/use-event-query-group";
 import { useEventQuerySort } from "../../../../../hooks/query-strip/use-event-query-sort/use-event-query-sort";
-import { EventQuerySubmenu } from "../event-query-submenu/event-query-submenu";
+import { QueryMenuOptionSubmenu } from "../query-menu-option-submenu/query-menu-option-submenu";
 
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventQueryValue } from "../../event-query-menu.types";
@@ -54,17 +54,17 @@ export function EventQueryContent(
       data-testid="event-query-content"
       onClick={stopMenuClick}
     >
-      <EventQuerySubmenu
+      <QueryMenuOptionSubmenu
         icon={<ListTree aria-hidden="true" />}
         items={buildGroupSections(event, query)}
         label="Group by"
       />
-      <EventQuerySubmenu
+      <QueryMenuOptionSubmenu
         icon={<ArrowUpDown aria-hidden="true" />}
         items={buildSortSections(event, query)}
         label="Sort by"
       />
-      <EventQuerySubmenu
+      <QueryMenuOptionSubmenu
         icon={<Funnel aria-hidden="true" />}
         items={buildFilterSections(event, query)}
         label="Filter by"
