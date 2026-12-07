@@ -1,6 +1,6 @@
 import { useContext, useMemo } from "react";
 
-import { Filters, useMediaQuery } from "@codebase/presentation";
+import { Filters } from "@codebase/presentation";
 
 import { useEventFilterFields } from "../../../../../hooks/filter-strip/use-event-filter-fields/use-event-filter-fields";
 import { useFilterStrip } from "../../../../../hooks/filter-strip/use-filter-strip/use-filter-strip";
@@ -14,7 +14,7 @@ import { QueryStripBase } from "../query-strip-base/query-strip-base";
 import { FilterBaseButton } from "./components/filter-base-button/filter-base-button";
 import { FilterChipRow } from "./components/filter-facet-buttons/filter-chip-row";
 import { FilterFacetButtons } from "./components/filter-facet-buttons/filter-facet-buttons";
-import { EDITORS, TABLET_QUERY, TITLE } from "./filter-strip.constants";
+import { EDITORS, TITLE } from "./filter-strip.constants";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
@@ -62,7 +62,6 @@ export function FilterStrip(
   } = properties;
 
   // 🪝 Hooks
-  const isTablet = useMediaQuery(TABLET_QUERY);
   const navigation = useContext(CalendarNavigationSlot);
   const openDatePicker = useContext(OpenDatePickerContext);
 
@@ -91,13 +90,11 @@ export function FilterStrip(
   ]);
 
   // 🏗 Setup
-  // The chips are left out below a tablet, so nothing is folded there.
   const { activeCount, folded, hasChipsAfter, names } = deriveFilterStrip(
     query,
     {
       fields,
       fold,
-      isTablet,
     },
   );
   const isAttached =
@@ -131,26 +128,24 @@ export function FilterStrip(
         />
       }
     >
-      {isTablet ? (
-        <Filters<EventFilterValue>
-          editors={EDITORS}
-          fields={[...fields]}
-          onFold={fold?.onFold}
-          onQueryChange={handleQueryChange}
-          query={query}
-          renderChip={(rule) => (
-            <FilterFacetButtons
-              fields={fields}
-              offered={offeredFields}
-              onQueryChange={handleQueryChange}
-              rule={rule}
-            />
-          )}
-          size="sm"
-        >
-          <FilterChipRow isFolded={folded !== undefined} />
-        </Filters>
-      ) : null}
+      <Filters<EventFilterValue>
+        editors={EDITORS}
+        fields={[...fields]}
+        onFold={fold?.onFold}
+        onQueryChange={handleQueryChange}
+        query={query}
+        renderChip={(rule) => (
+          <FilterFacetButtons
+            fields={fields}
+            offered={offeredFields}
+            onQueryChange={handleQueryChange}
+            rule={rule}
+          />
+        )}
+        size="sm"
+      >
+        <FilterChipRow isFolded={folded !== undefined} />
+      </Filters>
     </QueryStripBase>
   );
 }
