@@ -61,15 +61,26 @@
     "markdown-lint": {},
     "oxfmt": {},
     "oxlint": {},
+    "prepare-local-env": {
+      "cache": false,
+      "description": "Create the local API environment from defaults if it is missing",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "test -f configuration/.env || cp configuration/.env.default configuration/.env",
+        "cwd": "{projectRoot}"
+      }
+    },
     "prettier": {},
     "spell-check": {},
     "start": {
       "continuous": true,
+      "dependsOn": ["lexico-db:start", "prepare-local-env"],
       "description": "Start the LexicoApi GraphQL API",
       "executor": "nx:run-commands",
       "options": {
         "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/lexico-api.ts",
-        "cwd": "{projectRoot}"
+        "cwd": "{projectRoot}",
+        "envFile": "{projectRoot}/configuration/.env"
       }
     },
     "stop": {

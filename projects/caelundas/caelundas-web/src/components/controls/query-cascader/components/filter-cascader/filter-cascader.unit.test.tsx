@@ -24,8 +24,32 @@ const FIELDS = createEventFilterFields([
         count: 2,
         depth: 1,
         id: "aspect",
+        isGroupable: false,
+        isSortable: false,
         name: "Aspect",
         path: "Aspect",
+      }),
+      facetValue({
+        count: 1,
+        depth: 2,
+        id: "major",
+        name: "Major",
+        path: "Aspect / Major",
+      }),
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "folder",
+        isFilterable: false,
+        name: "Folder",
+        path: "Folder",
+      }),
+      facetValue({
+        count: 1,
+        depth: 2,
+        id: "minor",
+        name: "Minor",
+        path: "Folder / Minor",
       }),
       facetValue({
         count: 1,
@@ -164,7 +188,7 @@ describe(FilterCascader, () => {
     expect(screen.queryByText("Date")).toBeNull();
   });
 
-  it("never ticks a field from its name, and draws no split button", () => {
+  it("only offers checkboxes for filterable tags", () => {
     const onQueryChange = vi.fn<(query: EventFilterQuery) => void>();
 
     render(
@@ -178,9 +202,105 @@ describe(FilterCascader, () => {
     fireEvent.click(screen.getByText("Type"));
 
     expect(onQueryChange).not.toHaveBeenCalled();
-    expect(screen.queryByRole("checkbox", { name: "Pick Type" })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: "Pick Type" })).toBeDefined();
+    expect(screen.queryByRole("checkbox", { name: "Pick Folder" })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: "Pick Aspect" })).toBeDefined();
+  });
+
+  it("filters by a filterable root and shows it checked", () => {
+    const onQueryChange = vi.fn<(query: EventFilterQuery) => void>();
+    const { rerender } = render(
+      <FilterCascader
+        fields={FIELDS}
+        onQueryChange={onQueryChange}
+        query={EMPTY_EVENT_FILTER}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Pick Type" }));
+
+    const query = onQueryChange.mock.calls[0]?.[0];
+
+    expect(query).toMatchObject({
+      rules: [expect.objectContaining({ path: ["tag:type"], value: ["type"] })],
+    });
+
+    if (query === undefined) {
+      throw new Error("Expected a filter query");
+    }
+
+    rerender(
+      <FilterCascader
+        fields={FIELDS}
+        onQueryChange={onQueryChange}
+        query={query}
+      />,
+    );
+
     expect(
-      document.querySelector("[data-slot=branch-split-button]"),
-    ).toBeNull();
+      screen.getByRole("checkbox", { name: "Pick Type" }).dataset["state"],
+    ).toBe("checked");
+  });
+
+  it("shows a non-filterable root without a checkbox", () => {
+    const fields = createEventFilterFields([
+      facet({
+        id: "type",
+        isFilterable: false,
+        name: "Type",
+        values: [
+          facetValue({
+            count: 1,
+            depth: 1,
+            id: "aspect",
+            name: "Aspect",
+            path: "Aspect",
+          }),
+        ],
+      }),
+    ]);
+
+    render(
+      <FilterCascader
+        fields={fields}
+        onQueryChange={() => {}}
+        query={EMPTY_EVENT_FILTER}
+      />,
+    );
+
+    expect(screen.getByText("Type")).toBeDefined();
+    expect(screen.queryByRole("checkbox", { name: "Pick Type" })).toBeNull();
+  });
+
+  it.each([
+    ["children", ["aspect", "ingress"]],
+    ["descendants", ["aspect", "major", "minor", "ingress"]],
+    ["leaves", ["major", "minor", "ingress"]],
+  ])("filters by %s from a branch menu", async (relation, values) => {
+    expect.hasAssertions();
+
+    const onQueryChange = vi.fn<(query: EventFilterQuery) => void>();
+
+    render(
+      <FilterCascader
+        fields={FIELDS}
+        onQueryChange={onQueryChange}
+        query={EMPTY_EVENT_FILTER}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Filter by tags beneath Type" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", {
+        name: `Filter by ${relation}`,
+      }),
+    );
+
+    expect(onQueryChange).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        rules: [expect.objectContaining({ path: ["tag:type"], value: values })],
+      }),
+    );
   });
 });

@@ -8,6 +8,10 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export interface UseSelectStripResult {
   /**
+   *Replaces one column at its current place, deduplicating if already shown.
+   */
+  handleColumnReplace: (currentId: string, picked: string) => void;
+  /**
    * Writes the columns a click on the list leaves ticked; none means the defaults.
    */
   handleColumnsPick: (next: readonly string[]) => void;

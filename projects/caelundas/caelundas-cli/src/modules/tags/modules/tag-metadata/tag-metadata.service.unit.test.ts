@@ -99,6 +99,27 @@ describe(TagMetadataService, () => {
       );
     });
 
+    it("offers only the leaves of Sign Transit for filtering", () => {
+      for (const path of [
+        ["Sign", "Transit"],
+        ["Sign", "Transit", "Decan"],
+        ["Sign", "Transit", "Half"],
+      ]) {
+        expect(subject.tagMenuFlags(path).isFilterable).toBe(false);
+      }
+
+      for (const path of [
+        ["Sign", "Transit", "Full"],
+        ["Sign", "Transit", "Decan", "First Decan"],
+        ["Sign", "Transit", "Decan", "Second Decan"],
+        ["Sign", "Transit", "Decan", "Third Decan"],
+        ["Sign", "Transit", "Half", "First Half"],
+        ["Sign", "Transit", "Half", "Second Half"],
+      ]) {
+        expect(subject.tagMenuFlags(path).isFilterable).toBe(true);
+      }
+    });
+
     it("keeps Dignity and its values out of the Filter menu, as a dignity belongs to a planet and a sign together, and offers them to Group and Sort", () => {
       const offered = [
         "",
@@ -155,7 +176,6 @@ describe(TagMetadataService, () => {
         ["Planetary", "Synodic"],
         ["Planetary", "Synodic Stage"],
         ["Temporality", "Progressive"],
-        ["Sign", "Transit"],
         ["Sign", "Transit", "Full"],
         ["Yearly", "Quarters"],
         ["Yearly", "Eighths"],

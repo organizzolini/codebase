@@ -134,6 +134,15 @@ describe(GroupableService, () => {
         ).toBeUndefined();
       });
 
+      it("keeps explicitly groupable children of a blocked root", () => {
+        expect(
+          service.keepLevel(
+            { field: "tag:header", tags: ["header", "leaf"] },
+            BLOCKED,
+          ),
+        ).toStrictEqual({ field: "tag:header", tags: ["leaf"] });
+      });
+
       it("keeps a level that names no blocked tag, and a calendar field", () => {
         const level = { field: "tag:root", parent: "leaf" };
 

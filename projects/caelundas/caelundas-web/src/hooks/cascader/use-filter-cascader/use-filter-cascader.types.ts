@@ -46,4 +46,11 @@ export interface UseFilterCascaderResult {
     fields: readonly EventFilterField[],
     query: EventFilterQuery,
   ) => string[];
+  /**
+   * The rows to tick for a field's picked tags.
+   */
+  toPickedValues: (
+    field: EventFilterField,
+    picked: readonly string[],
+  ) => string[];
 }

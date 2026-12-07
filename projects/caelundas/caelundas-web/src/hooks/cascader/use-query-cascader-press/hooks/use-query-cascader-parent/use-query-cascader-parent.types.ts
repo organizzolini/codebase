@@ -43,6 +43,12 @@ export interface UseQueryCascaderParentResult {
         string,
         Readonly<Record<NodeRelation, readonly string[]>>
       >;
+      relationSelection?:
+        | undefined
+        | {
+            onValueChange: (value: string[]) => void;
+            value: readonly string[];
+          };
       value: readonly string[];
       verb: string | undefined;
     }>,
@@ -64,6 +70,12 @@ export interface UseQueryCascaderParentResult {
       model: PickModel;
       onValueChange: (value: string[]) => void;
       parentBoxes?: boolean | undefined;
+      relationSelection?:
+        | undefined
+        | {
+            onValueChange: (value: string[]) => void;
+            value: readonly string[];
+          };
       value: readonly string[];
       verb?: string | undefined;
     }>,

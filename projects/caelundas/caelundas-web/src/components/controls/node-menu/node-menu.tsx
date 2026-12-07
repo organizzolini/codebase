@@ -106,7 +106,6 @@ export function NodeMenu(properties: Readonly<NodeMenuProperties>): ReactNode {
               onPointerDown={keepPress}
               onPointerUp={keepPress}
               size="icon-xs"
-              tabIndex={-1}
               variant="ghost"
             >
               <EllipsisVertical aria-hidden="true" />

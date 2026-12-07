@@ -1,3 +1,29 @@
+## 0.0.121 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-nestjs-modules to 0.0.119
+- Updated codependix-configuration to 0.0.121
+- Updated codependix-file-imports to 0.0.119
+- Updated codependix-nx-projects to 0.0.120
+- Updated codependix-boundaries to 0.0.121
+- Updated codependix-core to 0.0.119
+
+## 0.0.120 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-nestjs-modules to 0.0.118
+- Updated codependix-configuration to 0.0.120
+- Updated codependix-file-imports to 0.0.118
+- Updated codependix-nx-projects to 0.0.119
+- Updated codependix-boundaries to 0.0.120
+- Updated codependix-core to 0.0.118
+
 ## 0.0.119 (2026-12-06)
 
 ### 🧱 Updated Dependencies

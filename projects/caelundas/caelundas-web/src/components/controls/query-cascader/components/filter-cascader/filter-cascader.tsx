@@ -115,6 +115,7 @@ export function FilterCascader(
         placeholder="Filter by..."
         selectable={isValue}
         value={toFilterValue(fields, query)}
+        verb="Filter"
         branchTags
         multiple
         parentBoxes

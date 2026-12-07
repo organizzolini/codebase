@@ -2,6 +2,10 @@
 
 The GraphQL API behind the Lexico web app: dictionary lexeme lookup, search across Latin forms and English translations, word resolution, literature, and macron handling, all read from the Lexico Postgres through `LexicoDatabaseModule` from `@codebase/lexico-db`.
 
+`pnpm exec nx run lexico-api:start` starts local Postgres and waits for it to be
+healthy. It creates a missing `configuration/.env` from the default, without
+overwriting an existing file. Run migrations and ingestion separately.
+
 ## Stack
 
 - **GraphQL server**: Apollo Server via `@nestjs/apollo` (`ApolloDriver`).

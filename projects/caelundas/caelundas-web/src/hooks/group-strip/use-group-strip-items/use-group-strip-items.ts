@@ -7,6 +7,7 @@ import {
   EVENT_COUNT_NOUNS,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import { SHARED_SEPARATOR } from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
 import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
 
@@ -113,10 +114,10 @@ function isOfferedRow(node: Readonly<CascaderNode>): boolean {
 }
 
 /**
- * Whether a row is a pick: a tag or derived period, not a root, the Tags row or a folder.
+ * Whether a row is a pick: a tag or derived period, not the Tags row or a folder.
  */
 function isPickedRow(node: Readonly<CascaderNode>): boolean {
-  return isOfferedRow(node) && !node.value.startsWith(TAG_FIELD_PREFIX);
+  return isOfferedRow(node) && node.value !== ALL_TAGS_FIELD;
 }
 
 /**

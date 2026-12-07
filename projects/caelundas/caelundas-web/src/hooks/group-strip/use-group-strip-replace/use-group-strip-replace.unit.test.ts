@@ -193,27 +193,27 @@ describe(useGroupStripReplace, () => {
         items: [],
       };
 
-      it("ticks the tag roots while the grouping is the default", () => {
+      it("leaves tag boxes empty while the grouping is the default", () => {
         const { rowValues } = createGroupHandlers({
           ...DEFAULT,
           onGroupingChange: vi.fn<() => void>(),
         });
 
-        expect(rowValues).toStrictEqual(["tag:type", "tag:body"]);
+        expect(rowValues).toStrictEqual([]);
       });
 
-      it("replaces the default's roots with a pick, and ignores a press on a root's own box", () => {
+      it("replaces the default with a pick", () => {
         const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
         const { applyValues } = createGroupHandlers({
           ...DEFAULT,
           onGroupingChange,
         });
 
-        applyValues(["tag:type", "tag:body"]);
+        applyValues([]);
 
         expect(onGroupingChange).not.toHaveBeenCalled();
 
-        applyValues(["tag:type", "tag:body", "major"]);
+        applyValues(["major"]);
 
         expect(onGroupingChange).toHaveBeenCalledWith([
           { field: "tag:type", tags: ["major"] },

@@ -193,10 +193,6 @@
     // Both manifests declaring it also carve it out of `@nx/dependency-checks`
     // in their own eslint.config.ts, for this same reason.
     "pg",
-    // Invoked by the configuration project's targets, which sit in a manifest-less Nx project.
-    "fallow",
-    "jscpd",
-    "markdownlint-cli2",
     // Runtime dependency of the inlined logger utility, not directly imported in package source.
     "pino",
     // Pretty-printing transport for pino in development mode, reached only
@@ -204,7 +200,6 @@
     "pino-pretty",
     // Invoked by the squawk target rather than imported.
     "squawk-cli",
-    "syncpack",
     // TypeScript helper library, an implicit runtime dependency of compiled
     // output.
     "tslib",
@@ -226,6 +221,21 @@
     // Loaded by graphql-code-generator from the plugin name in
     // projects/lexico/lexico-web/configuration/codegen.ts, resolved at runtime rather than imported.
     "graphql-codegen-typescript-validation-schema",
+    // Invoked by configuration/project.json targets from the workspace root, which
+    // fallow skips; knip's Nx plugin reads that file directly.
+    "fallow",
+    // Invoked by the jscpd target in configuration/project.json rather than
+    // imported; knip ignores it for the same reason.
+    "jscpd",
+    // Invoked by the markdown-lint targets rather than imported; knip ignores it
+    // for the same reason.
+    "markdownlint-cli2",
+    // Invoked by configuration/project.json from the workspace root, which fallow
+    // skips; knip's Nx plugin reads that file directly.
+    "syncpack",
+    // Peer of autoprefixer for configuration/postcss.config.cjs, which fallow 3.34
+    // does not credit yet; knip's postcss plugin reads that path.
+    "postcss",
   ],
   "ignoreExports": [
     {

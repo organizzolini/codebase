@@ -1,5 +1,6 @@
 import { createElement } from "react";
 
+import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
 
 import type {
@@ -67,6 +68,25 @@ function findCommonPath(rows: readonly FacetValueFieldsFragment[]): string[] {
   }
 
   return common;
+}
+
+/** Include a selected root alongside its selected descendants. */
+function includeRoot(
+  field: Pick<EventGroupField, "icon" | "id" | "label">,
+  ids: readonly string[],
+  summary: TagSummary,
+): TagSummary {
+  if (
+    !field.id.startsWith(TAG_FIELD_PREFIX) ||
+    !ids.includes(field.id.slice(TAG_FIELD_PREFIX.length))
+  ) {
+    return summary;
+  }
+  return {
+    icon: summary.names.length <= 1 ? field.icon : summary.icon,
+    label: [field.label, summary.label].filter(Boolean).join(", "),
+    names: [field.label, ...summary.names],
+  };
 }
 
 /**
@@ -255,7 +275,7 @@ function splitRows(
  * What a chip says of a level's tags: one name, or a count and the nearest shared parent's plural; names for its tooltip.
  */
 function summarizeTags(
-  field: Pick<EventGroupField, "icon" | "label" | "nodes" | "values">,
+  field: Pick<EventGroupField, "icon" | "id" | "label" | "nodes" | "values">,
   ids: readonly string[],
 ): TagSummary {
   const rows = pickShortestRows(field.values, ids);
@@ -263,7 +283,7 @@ function summarizeTags(
   const [only] = rows;
 
   if (only !== undefined && rows.length === 1) {
-    return {
+    return includeRoot(field, ids, {
       icon: createElement(TagLead, {
         icon: only.icon ?? undefined,
         id: only.id,
@@ -271,18 +291,18 @@ function summarizeTags(
       }),
       label: only.name,
       names,
-    };
+    });
   }
 
   const above = findCommonPath(rows).join(" / ");
   const parent = field.values.find((value) => value.path === above);
 
-  return {
+  return includeRoot(field, ids, {
     icon:
       parent === undefined
         ? field.icon
         : field.nodes.find((node) => node.id === parent.id)?.icon,
     label: labelRows(field, rows),
     names,
-  };
+  });
 }

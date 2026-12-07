@@ -68,6 +68,7 @@
     "sqlfluff-format": {},
     "sqlfluff-lint": {},
     "squawk": {},
+    "start": {},
     "sync": {
       "options": {
         "env": {

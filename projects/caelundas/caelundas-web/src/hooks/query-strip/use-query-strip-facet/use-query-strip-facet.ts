@@ -63,8 +63,10 @@ function toFacetMenu(
         context.onPick(picked);
       }
     },
+    relationSelection: context.relationSelection,
     selectable: context.selectable,
     value: context.value,
+    verb: context.verb,
   };
 }
 
@@ -89,5 +91,6 @@ function toTagsMenu(
     onValueChange: context.onPick,
     selectable: context.selectable,
     value: context.value,
+    verb: context.verb,
   };
 }

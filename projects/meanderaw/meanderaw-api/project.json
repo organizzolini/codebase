@@ -14,6 +14,8 @@
   "targets": {
     "await-health": {
       "options": {
+        "expect": "\"__typename\":\"Query\"",
+        "query": "{ __typename }",
         "url": "http://localhost:${MEANDERAW_API_PORT:-8367}/graphql"
       }
     },
@@ -44,15 +46,26 @@
     "markdown-lint": {},
     "oxfmt": {},
     "oxlint": {},
+    "prepare-local-env": {
+      "cache": false,
+      "description": "Create the local API environment from defaults if it is missing",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "test -f configuration/.env || cp configuration/.env.default configuration/.env",
+        "cwd": "{projectRoot}"
+      }
+    },
     "prettier": {},
     "spell-check": {},
     "start": {
       "continuous": true,
+      "dependsOn": ["meanderaw-db:start", "prepare-local-env"],
       "description": "Start the MeanderawApi GraphQL API with restart on change",
       "executor": "nx:run-commands",
       "options": {
         "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --watch --import @swc-node/register/esm-register src/meanderaw-api.ts",
-        "cwd": "{projectRoot}"
+        "cwd": "{projectRoot}",
+        "envFile": "{projectRoot}/configuration/.env"
       }
     },
     "stop": {

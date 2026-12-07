@@ -37,11 +37,18 @@ export function useQueryCascaderParent(): UseQueryCascaderParentResult {
         string,
         Readonly<Record<NodeRelation, readonly string[]>>
       >;
+      relationSelection?:
+        | undefined
+        | {
+            onValueChange: (value: string[]) => void;
+            value: readonly string[];
+          };
       value: readonly string[];
       verb: string | undefined;
     }>,
   ): CascaderNode[] {
     const rows: CascaderNode[] = [];
+    const selection = context.relationSelection ?? context;
 
     // A loop rather than a mapping callback keeps the call stacks shallow.
     for (const node of items) {
@@ -56,20 +63,22 @@ export function useQueryCascaderParent(): UseQueryCascaderParentResult {
           trailing: createElement(
             "span",
             { className: "flex items-center gap-1" },
-            toCountBadge(
-              countPicked(relation.descendants, context.value),
-              relation.descendants.length,
-            ),
+            node.trailing === undefined
+              ? toCountBadge(
+                  countPicked(relation.descendants, selection.value),
+                  relation.descendants.length,
+                )
+              : node.trailing,
             context.verb === undefined
               ? null
               : createElement(NodeMenu, {
                   name: node.label,
                   onSelect: (selected: NodeRelation) => {
-                    context.onValueChange(
-                      toggleNodeValues(context.value, relation[selected]),
+                    selection.onValueChange(
+                      toggleNodeValues(selection.value, relation[selected]),
                     );
                   },
-                  states: toNodeStates(context.value, relation),
+                  states: toNodeStates(selection.value, relation),
                   verb: context.verb,
                 }),
           ),
@@ -90,6 +99,12 @@ export function useQueryCascaderParent(): UseQueryCascaderParentResult {
       model: PickModel;
       onValueChange: (value: string[]) => void;
       parentBoxes?: boolean | undefined;
+      relationSelection?:
+        | undefined
+        | {
+            onValueChange: (value: string[]) => void;
+            value: readonly string[];
+          };
       value: readonly string[];
       verb?: string | undefined;
     }>,
@@ -99,6 +114,7 @@ export function useQueryCascaderParent(): UseQueryCascaderParentResult {
       : toNodeMenuItems(rows, {
           onValueChange: context.onValueChange,
           relations: listBranchRelations(items, context.model.isOffered),
+          relationSelection: context.relationSelection,
           value: context.value,
           verb: context.verb,
         });

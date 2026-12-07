@@ -165,6 +165,60 @@ describe(SelectStrip, () => {
     expect(screen.getByText("Type")).toBeDefined();
   });
 
+  it("selects a tag's children from the Select menu without losing other selections", async () => {
+    const { getSearch } = await renderStrip(["name"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Select by tags beneath Type",
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", {
+        name: "Select by children",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(getSearch()["select.columns"]).toStrictEqual(["name", "aspect"]);
+    });
+  });
+
+  it("replaces a selected facet from its menu while preserving other selections", async () => {
+    const { getSearch } = await renderStrip(["name", "tag:type"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Name" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /Start/u }));
+
+    await waitFor(() => {
+      expect(getSearch()["select.columns"]).toStrictEqual([
+        "start",
+        "tag:type",
+      ]);
+    });
+  });
+
+  it("selects a tag's children from a facet without replacing that facet", async () => {
+    const { getSearch } = await renderStrip(["name"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Name" }));
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Select by tags beneath Type",
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", {
+        name: "Select by children",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(getSearch()["select.columns"]).toStrictEqual(["name", "aspect"]);
+    });
+  });
+
   describe("folding", () => {
     async function renderFolded(isFolded: boolean): Promise<StripFold> {
       const fold: StripFold = {

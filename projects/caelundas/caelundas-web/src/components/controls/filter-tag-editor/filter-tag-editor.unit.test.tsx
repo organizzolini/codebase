@@ -11,46 +11,29 @@ import {
 import type { FilterOption } from "@codebase/presentation";
 
 const ITEMS: FilterOption[] = [
-  {
-    data: { depth: 0, name: "Aspect" },
-    description: "400 events",
-    label: "Aspect",
-    value: "aspect",
-  },
-  {
-    data: { depth: 1, name: "Compound Aspect" },
-    description: "24 events",
-    label: "Compound Aspect",
-    value: "compound",
-  },
-  { description: "3 events", label: "Ingress", value: "ingress" },
+  { data: { depth: 0 }, label: "Aspect", value: "aspect" },
+  { data: { depth: 1 }, label: "Compound Aspect", value: "compound" },
+  { label: "Ingress", value: "ingress" },
 ];
 
-/**
- * The properties the builder hands the editor, with spies for its callbacks.
- */
-function createProperties(
-  value?: unknown,
-  query = "",
-  items: FilterOption[] = ITEMS,
-): Omit<FilterTagEditorProperties, "className"> {
+function createProperties(value?: unknown): FilterTagEditorProperties {
   return {
     autoFocusProps: { autoFocus: false, ref: vi.fn<() => void>() },
     back: vi.fn<() => void>(),
     cancel: vi.fn<() => void>(),
     commit: vi.fn<() => void>(),
-    field: { id: "tag:type", label: "Type" },
-    host: "create",
+    field: { id: "tag:type", label: "Type", options: ITEMS },
+    host: "amend",
     labels: DEFAULT_FILTER_LABELS,
     onValueChange: vi.fn<(value: unknown) => void>(),
-    operator: { label: "is any of", value: "is_any_of" },
+    operator: { label: "is none of", value: "is_none_of" },
     options: {
       error: false,
       hasMore: false,
-      items,
+      items: ITEMS,
       loading: false,
       loadMore: vi.fn<() => void>(),
-      query,
+      query: "",
       resolve: vi.fn<() => undefined>(),
       retry: vi.fn<() => void>(),
       setQuery: vi.fn<() => void>(),
@@ -73,227 +56,133 @@ describe(FilterTagEditor, () => {
     );
   });
 
-  it("opens folded to the first level, each tag by its own name with its events", () => {
-    render(<FilterTagEditor {...createProperties()} />);
+  it("shows a picked parent without ticking its unpicked descendants", () => {
+    render(<FilterTagEditor {...createProperties(["aspect"])} />);
 
-    expect(screen.getAllByRole("option")).toHaveLength(2);
-    expect(screen.queryByText("Compound Aspect")).toBeNull();
-    expect(screen.getByText("400 events")).toBeDefined();
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Pick Aspect" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+    expect(
+      screen
+        .getByRole("treeitem", { name: "Compound Aspect" })
+        .getAttribute("aria-selected"),
+    ).toBe("false");
   });
 
-  it("opens and closes the tags beneath a tag with its handle", () => {
-    render(<FilterTagEditor {...createProperties()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Expand Aspect" }));
-
-    expect(screen.getByText("Compound Aspect")).toBeDefined();
-    expect(screen.getByText("24 events")).toBeDefined();
-
-    fireEvent.click(screen.getByRole("button", { name: "Collapse Aspect" }));
-
-    expect(screen.queryByText("Compound Aspect")).toBeNull();
-  });
-
-  it("does not tick a tag when its handle is pressed", () => {
-    const properties = createProperties();
+  it("picks a child independently and preserves hidden values", () => {
+    const properties = createProperties(["aspect", "hidden"]);
 
     render(<FilterTagEditor {...properties} />);
-    fireEvent.click(screen.getByRole("button", { name: "Expand Aspect" }));
+    fireEvent.click(screen.getByRole("treeitem", { name: "Compound Aspect" }));
 
-    expect(properties.onValueChange).not.toHaveBeenCalled();
-  });
-
-  it("gives only the tags that have tags beneath them a handle", () => {
-    render(<FilterTagEditor {...createProperties()} />);
-
-    expect(screen.getAllByRole("button", { name: /^Expand / })).toHaveLength(1);
-  });
-
-  it("opens already showing the tags the rule holds", () => {
-    render(<FilterTagEditor {...createProperties(["compound"])} />);
-
-    expect(screen.getByText("Compound Aspect")).toBeDefined();
-    expect(
-      screen.getByRole("button", { name: "Collapse Aspect" }),
-    ).toBeDefined();
-  });
-
-  it("says how many of the tags beneath a tag are picked", () => {
-    const { rerender } = render(
-      <FilterTagEditor {...createProperties(["compound"])} />,
+    expect(properties.onValueChange).toHaveBeenCalledWith([
+      "aspect",
+      "hidden",
+      "compound",
+    ]);
+    expect(properties.commit).toHaveBeenCalledWith(
+      ["aspect", "hidden", "compound"],
+      {
+        close: false,
+      },
     );
-
-    fireEvent.click(screen.getByRole("button", { name: "Collapse Aspect" }));
-
-    expect(screen.getByText(/^1\/\d+$/u)).toBeDefined();
-
-    rerender(<FilterTagEditor {...createProperties([])} />);
-
-    expect(screen.queryByText(/^1\/\d+$/u)).toBeNull();
   });
 
-  it("lists every match while searching, folded or not", () => {
-    render(
+  it("updates the checked rows when the value changes elsewhere", () => {
+    const properties = createProperties(["aspect"]);
+    const { rerender } = render(<FilterTagEditor {...properties} />);
+
+    rerender(
       <FilterTagEditor
-        {...createProperties(undefined, "comp", ITEMS.slice(1, 2))}
+        {...properties}
+        value={["compound"]}
       />,
     );
 
-    expect(screen.getByText("Compound Aspect")).toBeDefined();
-    expect(screen.queryByRole("button", { name: /^Expand / })).toBeNull();
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Pick Aspect" })
+        .getAttribute("aria-checked"),
+    ).toBe("false");
+    expect(
+      screen
+        .getByRole("treeitem", { name: "Compound Aspect" })
+        .getAttribute("aria-selected"),
+    ).toBe("true");
   });
 
-  it("ticks the tags the rule holds", () => {
-    render(<FilterTagEditor {...createProperties(["compound"])} />);
+  it("does not offer a checkbox on a non-filterable folder", () => {
+    const properties = createProperties();
+    properties.field.options = [
+      { data: { depth: 0, folder: true }, label: "Folder", value: "folder" },
+      { data: { depth: 1 }, label: "Child", value: "child" },
+    ];
 
-    const [aspect, compound] = screen.getAllByRole("option");
+    render(<FilterTagEditor {...properties} />);
 
-    // The only tag beneath Aspect is picked, so Aspect is picked in full.
-    expect(aspect?.getAttribute("aria-selected")).toBe("true");
-    expect(compound?.getAttribute("aria-selected")).toBe("true");
+    expect(screen.queryByRole("checkbox", { name: "Pick Folder" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Filter by tags beneath Folder" }),
+    ).toBeDefined();
   });
 
-  it("shows a tag with only some of its tags ticked as partly ticked", () => {
-    const items: FilterOption[] = [
-      ...ITEMS.slice(0, 2),
+  it("keeps both paths of a shared tag in sync", () => {
+    const properties = createProperties(["shared"]);
+    properties.field.options = [
+      { data: { depth: 0 }, label: "First parent", value: "first" },
       {
-        data: { depth: 1, name: "Major Aspect" },
-        label: "Major Aspect",
-        value: "major",
+        data: { alsoUnder: ["Second parent"], depth: 1 },
+        keywords: ["Shared", "First parent / Shared"],
+        label: "Shared",
+        value: "shared",
+      },
+      { data: { depth: 0 }, label: "Second parent", value: "second" },
+      {
+        data: { alsoUnder: ["First parent"], depth: 1 },
+        keywords: ["Shared", "Second parent / Shared"],
+        label: "Shared",
+        value: "shared",
       },
     ];
 
-    render(<FilterTagEditor {...createProperties(["compound"], "", items)} />);
-
-    const [aspect] = screen.getAllByRole("option");
-    const box = aspect?.querySelector<HTMLElement>('[data-slot="state-box"]');
-
-    expect(aspect?.getAttribute("aria-selected")).toBe("false");
-    expect(box?.dataset["state"]).toBe("indeterminate");
-  });
-
-  it("ticks everything beneath a tag with it, and clears it all together", () => {
-    const items: FilterOption[] = [
-      ...ITEMS.slice(0, 2),
-      {
-        data: { depth: 1, name: "Major Aspect" },
-        label: "Major Aspect",
-        value: "major",
-      },
-    ];
-    const properties = createProperties(["compound"], "", items);
-
     render(<FilterTagEditor {...properties} />);
-    fireEvent.click(screen.getByText("Aspect"));
+    const rows = screen.getAllByRole("treeitem", { name: /^Shared/u });
 
-    expect(properties.onValueChange).toHaveBeenCalledWith(["aspect"]);
-  });
-
-  it("writes a tag it is ticked on at once, leaving the list open", () => {
-    const properties = createProperties(["ingress"]);
-
-    render(<FilterTagEditor {...properties} />);
-    fireEvent.click(screen.getByRole("button", { name: "Expand Aspect" }));
-    fireEvent.click(screen.getByText("Compound Aspect"));
-
-    // Compound is Aspect's only tag, so ticking it picks Aspect in full.
-    expect(properties.onValueChange).toHaveBeenCalledWith([
-      "aspect",
-      "ingress",
+    expect(rows.map((row) => row.getAttribute("aria-selected"))).toStrictEqual([
+      "true",
+      "true",
     ]);
-    expect(properties.commit).toHaveBeenCalledWith(["aspect", "ingress"], {
-      close: false,
+
+    fireEvent.click(rows[0] ?? document.body);
+
+    expect(properties.commit).toHaveBeenCalledWith([], { close: false });
+  });
+
+  it("offers the field root when it is filterable", () => {
+    const properties = createProperties();
+    properties.field.selectable = true;
+    properties.field.description = "Type description";
+    properties.field.icon = "Type icon";
+
+    render(<FilterTagEditor {...properties} />);
+
+    expect(screen.getByText("Type description")).toBeDefined();
+    expect(screen.getByText("Type icon")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Pick Type" }));
+
+    expect(properties.commit).toHaveBeenCalledWith(["type"], { close: false });
+  });
+
+  it("cancels the editor on Escape", () => {
+    const properties = createProperties();
+    render(<FilterTagEditor {...properties} />);
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Search Type" }), {
+      key: "Escape",
     });
-  });
-
-  it("clears a tag that is ticked again", () => {
-    const properties = createProperties(["ingress", "compound"]);
-
-    render(<FilterTagEditor {...properties} />);
-    fireEvent.click(screen.getByText("Compound Aspect"));
-
-    expect(properties.onValueChange).toHaveBeenCalledWith(["ingress"]);
-  });
-
-  it("toggles a focused row with the keyboard and moves between rows", () => {
-    const properties = createProperties();
-
-    render(<FilterTagEditor {...properties} />);
-
-    const [aspect, ingress] = screen.getAllByRole("option") as [
-      HTMLElement,
-      HTMLElement,
-    ];
-
-    aspect.focus();
-    fireEvent.keyDown(aspect, { key: "ArrowDown" });
-
-    expect(document.activeElement).toBe(ingress);
-
-    fireEvent.keyDown(ingress, { key: " " });
-
-    expect(properties.onValueChange).toHaveBeenCalledWith(["ingress"]);
-
-    fireEvent.keyDown(ingress, { key: "ArrowUp" });
-
-    expect(document.activeElement).toBe(aspect);
-  });
-
-  it("opens and closes a focused tag with the right and left arrows", () => {
-    render(<FilterTagEditor {...createProperties()} />);
-
-    const [aspect] = screen.getAllByRole("option") as [HTMLElement];
-
-    fireEvent.keyDown(aspect, { key: "ArrowRight" });
-
-    expect(screen.getByText("Compound Aspect")).toBeDefined();
-
-    fireEvent.keyDown(aspect, { key: "ArrowLeft" });
-
-    expect(screen.queryByText("Compound Aspect")).toBeNull();
-  });
-
-  it("leaves the arrows alone on a tag with nothing beneath it", () => {
-    render(<FilterTagEditor {...createProperties()} />);
-
-    const ingress = screen.getAllByRole("option").at(1) ?? document.body;
-
-    fireEvent.keyDown(ingress, { key: "ArrowRight" });
-
-    expect(screen.getAllByRole("option")).toHaveLength(2);
-  });
-
-  it("searches through the options it is handed", () => {
-    const properties = createProperties();
-
-    render(<FilterTagEditor {...properties} />);
-    fireEvent.change(screen.getByRole("textbox", { name: "Search Type" }), {
-      target: { value: "comp" },
-    });
-
-    expect(properties.options.setQuery).toHaveBeenCalledWith("comp");
-  });
-
-  it("goes down the list from the search box and cancels on Escape", () => {
-    const properties = createProperties();
-
-    render(<FilterTagEditor {...properties} />);
-
-    const search = screen.getByRole("textbox", { name: "Search Type" });
-
-    fireEvent.keyDown(search, { key: "ArrowDown" });
-
-    expect(document.activeElement).toBe(screen.getAllByRole("option")[0]);
-
-    fireEvent.keyDown(search, { key: "Escape" });
 
     expect(properties.cancel).toHaveBeenCalledTimes(1);
-  });
-
-  it("says when nothing matches", () => {
-    const properties = createProperties(undefined, "zzz", []);
-
-    render(<FilterTagEditor {...properties} />);
-
-    expect(screen.getByText("No matches")).toBeDefined();
   });
 });

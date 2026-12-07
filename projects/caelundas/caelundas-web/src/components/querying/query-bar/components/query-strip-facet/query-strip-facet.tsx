@@ -66,8 +66,10 @@ export function QueryStripFacet(
           onValueChange={menu.onValueChange}
           placeholder={placeholder}
           radio={!many}
+          relationSelection={menu.relationSelection}
           selectable={menu.selectable}
           value={menu.value}
+          verb={menu.verb}
           multiple
           parentBoxes
         />

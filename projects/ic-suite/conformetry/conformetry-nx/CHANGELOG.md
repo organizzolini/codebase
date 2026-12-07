@@ -1,3 +1,25 @@
+## 0.0.124 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.123
+- Updated conformetry-generation to 0.0.123
+- Updated conformetry-validation to 0.0.122
+- Updated conformetry-output to 0.0.122
+
+## 0.0.123 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.122
+- Updated conformetry-generation to 0.0.122
+- Updated conformetry-validation to 0.0.121
+- Updated conformetry-output to 0.0.121
+
 ## 0.0.122 (2026-12-06)
 
 ### 🧱 Updated Dependencies
