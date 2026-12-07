@@ -1,14 +1,24 @@
 import "reflect-metadata";
 
+import path from "node:path";
+
 import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
+import { Pronunciation, Sense, Word } from "./modules/lexicon/lexicon.entities";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-export const DATABASE_ENTITIES = [] as const;
+/** The attested lexicon: words, their senses and their pronunciations. */
+export const DATABASE_ENTITIES = [Pronunciation, Sense, Word] as const;
+
+// TypeScript in the source tree, JavaScript where a build writes them.
+/** The migrations folder's files. */
+export const SEMPIENTOR_DATABASE_MIGRATIONS = [
+  path.join(import.meta.dirname, "../../../migrations/*-migration.{js,ts}"),
+] as const;
 
 export const databaseDataSource = createDataSource({
   entities: [...DATABASE_ENTITIES],

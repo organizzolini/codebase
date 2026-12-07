@@ -1,10 +1,18 @@
 // 📤 Exports
 export {
   DATABASE_ENTITIES as SEMPIENTOR_DATABASE_ENTITIES,
+  SEMPIENTOR_DATABASE_MIGRATIONS,
   databaseDataSource as sempientorDataSource,
 } from "./modules/database/data-source.constants";
 export { DATABASE_PROJECT as SEMPIENTOR_PROJECT } from "./modules/database/database.constants";
 export { DatabaseModule as SempientorDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as SempientorDatabaseService } from "./modules/database/database.service";
+export {
+  Pronunciation,
+  pronunciationSource,
+  Sense,
+  Word,
+} from "./modules/database/modules/lexicon/lexicon.entities";
+export type { PronunciationSource } from "./modules/database/modules/lexicon/lexicon.entities";
 export { InjectRepository, TypeOrmModule } from "@nestjs/typeorm";
 export { DataSource, Repository } from "typeorm";

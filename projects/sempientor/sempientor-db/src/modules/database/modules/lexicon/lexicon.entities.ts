@@ -1,0 +1,158 @@
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  Unique,
+} from "typeorm";
+
+import { PostgresqlUpdatableEntity } from "@codebase/persistence";
+
+import type { Relation } from "typeorm";
+
+/** Where a pronunciation came from, so a backfill never passes for a source entry. */
+export const pronunciationSource = {
+  lexicon: "lexicon",
+  pronunciationDictionary: "pronunciation-dictionary",
+} as const;
+
+/** Union of pronunciation source values. */
+export type PronunciationSource =
+  (typeof pronunciationSource)[keyof typeof pronunciationSource];
+
+/** The pronunciation sources, as the enum column lists them. */
+export const pronunciationSources = Object.values(
+  pronunciationSource,
+) as PronunciationSource[];
+
+/** One transcription of how a word is said, with where it came from. */
+@Entity({
+  comment: "One IPA transcription of a word, from the source or a backfill",
+  name: "pronunciations",
+})
+@Unique("pronunciations_word_source_accent_ipa", [
+  "word",
+  "source",
+  "accent",
+  "ipa",
+])
+export class Pronunciation extends PostgresqlUpdatableEntity {
+  @Column("text", {
+    comment:
+      "The accent the transcription is for, empty when the source names none",
+    default: "",
+  })
+  accent!: string;
+
+  @Column("text", { comment: "The IPA transcription, as the source writes it" })
+  ipa!: string;
+
+  @Column({
+    comment:
+      "Whether it came from the lexicon or a pronunciation-dictionary backfill",
+    enum: pronunciationSources,
+    enumName: "pronunciation_source",
+    type: "enum",
+  })
+  source!: PronunciationSource;
+
+  @JoinColumn({ name: "word_id" })
+  @ManyToOne(() => Word, (word) => word.pronunciations, {
+    nullable: false,
+    onDelete: "CASCADE",
+  })
+  word?: Relation<Word>;
+}
+
+/** One definition of a word, in the order the dictionary lists it. */
+@Entity({
+  comment: "One definition of an attested word, with its examples",
+  name: "senses",
+})
+@Unique("senses_word_position", ["word", "position"])
+export class Sense extends PostgresqlUpdatableEntity {
+  @Column("text", {
+    array: true,
+    comment: "Example sentences of the sense, empty when the source has none",
+    default: () => "'{}'",
+  })
+  examples!: string[];
+
+  @Column("text", { comment: "The definition text of the sense" })
+  gloss!: string;
+
+  @Column("smallint", {
+    comment: "Zero-based place of the sense among its word's senses",
+  })
+  position!: number;
+
+  @JoinColumn({ name: "word_id" })
+  @ManyToOne(() => Word, (word) => word.senses, {
+    nullable: false,
+    onDelete: "CASCADE",
+  })
+  word?: Relation<Word>;
+}
+
+/**
+ * One attested dictionary entry: a spelling in a language with one part of speech under one etymology.
+ *
+ * The natural key is the language, lemma, part of speech and etymology number, so re-ingesting an entry updates it in place.
+ */
+@Entity({
+  comment:
+    "An attested dictionary entry: a lemma in a language with one part of speech and etymology",
+  name: "words",
+})
+@Unique("words_natural_key", [
+  "language",
+  "lemma",
+  "partOfSpeech",
+  "etymologyNumber",
+])
+export class Word extends PostgresqlUpdatableEntity {
+  @Column("text", {
+    comment:
+      "The etymology section of the entry, null when the source has none",
+    nullable: true,
+  })
+  etymology?: null | string;
+
+  @Column("smallint", {
+    comment: "Which numbered etymology the entry sits under, 0 when unnumbered",
+    default: 0,
+  })
+  etymologyNumber!: number;
+
+  @Column("text", {
+    array: true,
+    comment: "The syllable breaks of the lemma, null when the source has none",
+    nullable: true,
+  })
+  hyphenation?: null | string[];
+
+  @Column("text", {
+    comment: "The language code of the entry, such as en",
+    default: "en",
+  })
+  language!: string;
+
+  @Column("text", { comment: "The headword as the dictionary spells it" })
+  lemma!: string;
+
+  @Column("text", {
+    comment: "The part of speech of the entry, such as noun or suffix",
+  })
+  partOfSpeech!: string;
+
+  /** The entry's pronunciations, from the source and from the backfill. */
+  @OneToMany(() => Pronunciation, (pronunciation) => pronunciation.word, {
+    cascade: true,
+  })
+  pronunciations!: Pronunciation[];
+
+  /** The entry's senses in dictionary order. */
+  @OneToMany(() => Sense, (sense) => sense.word, { cascade: true })
+  senses!: Sense[];
+}
