@@ -1,3 +1,17 @@
+## 0.0.123 (2026-12-07)
+
+### 🚀 Features
+
+- **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/pull/2877), [#2793](https://github.com/organizzolini/codebase/issues/2793))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.122
+- Updated callidescope-output to 0.0.121
+- Updated callidescope-trace to 0.0.121
+- Updated callidescope-core to 0.0.121
+- Updated callidescope-cli to 0.0.122
+
 ## 0.0.122 (2026-12-07)
 
 ### 🧱 Updated Dependencies

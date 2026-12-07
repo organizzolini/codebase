@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.30.0](https://github.com/organizzolini/codebase/compare/v6.29.0...v6.30.0) (2026-12-07)
+
+### ✨ Features
+
+* **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/issues/2877)) ([a949be7](https://github.com/organizzolini/codebase/commit/a949be7c706df91abcbcc54497d9af9514f8d971))
+
 ## [6.29.0](https://github.com/organizzolini/codebase/compare/v6.28.4...v6.29.0) (2026-12-07)
 
 ### ✨ Features

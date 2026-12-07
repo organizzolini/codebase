@@ -1,3 +1,14 @@
+## 0.0.60 (2026-12-07)
+
+### 🚀 Features
+
+- **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/pull/2877), [#2793](https://github.com/organizzolini/codebase/issues/2793))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.60
+- Updated coinagerie-languages to 0.0.60
+
 ## 0.0.59 (2026-12-07)
 
 ### 🧱 Updated Dependencies

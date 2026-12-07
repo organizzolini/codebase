@@ -1,3 +1,16 @@
+## 0.0.125 (2026-12-07)
+
+### 🚀 Features
+
+- **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/pull/2877), [#2793](https://github.com/organizzolini/codebase/issues/2793))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.124
+- Updated conformetry-generation to 0.0.124
+- Updated conformetry-validation to 0.0.123
+- Updated conformetry-output to 0.0.123
+
 ## 0.0.124 (2026-12-07)
 
 ### 🧱 Updated Dependencies

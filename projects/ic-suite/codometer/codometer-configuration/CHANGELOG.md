@@ -1,3 +1,13 @@
+## 0.0.121 (2026-12-07)
+
+### 🚀 Features
+
+- **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/pull/2877), [#2793](https://github.com/organizzolini/codebase/issues/2793))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-core to 0.0.121
+
 ## 0.0.120 (2026-12-07)
 
 ### 🧱 Updated Dependencies
