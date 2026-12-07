@@ -1,10 +1,12 @@
 import { listKeys } from "../../calendar-skeleton.utilities";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 const WEEKS = 6;
 
 const DAYS_PER_WEEK = 7;
+
+// 🔑 Public Constants
 
 /**
  * The widths of the event bars a day holds, in turn.

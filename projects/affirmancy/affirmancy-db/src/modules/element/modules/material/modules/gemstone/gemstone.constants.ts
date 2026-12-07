@@ -1,5 +1,9 @@
 import type { GemstoneSeed } from "../../../../element.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 12 gemstones; the rank is the birth month. */
 export const GEMSTONE_SEEDS: readonly GemstoneSeed[] = [
   {

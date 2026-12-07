@@ -1,9 +1,11 @@
 import { createContext } from "react";
 
-import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { DatePickerMode } from "./calendar-date-picker.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** What the Filter list calls to open the picker. */
 export const OpenDatePickerContext = createContext<(() => void) | null>(null);

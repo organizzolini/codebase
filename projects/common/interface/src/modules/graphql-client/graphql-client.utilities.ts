@@ -7,6 +7,8 @@ import {
 import type { GraphqlCodegenOptions } from "./graphql-client.types";
 import type { CodegenConfig } from "@graphql-codegen/cli";
 
+// 🌎 Public Functions
+
 /**
  * Code generator configuration shared by web clients: typed operations, Zod
  * validators, and MSW handlers. A client passes its API's schema.
@@ -63,3 +65,5 @@ export function createGraphqlCodegenConfig(
     schema,
   };
 }
+
+// 🔏 Private Functions

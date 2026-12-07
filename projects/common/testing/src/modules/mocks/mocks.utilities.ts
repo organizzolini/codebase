@@ -13,6 +13,8 @@ import type {
 import type * as ChildProcess from "node:child_process";
 import type { ExecException } from "node:child_process";
 
+// 🌎 Public Functions
+
 /**
  * Queues the answers the next `prompts` calls resolve with, one object per
  * call, and drops any left unused once the running test finishes.
@@ -117,3 +119,5 @@ export function stubFetch(
 
   return fetchMock;
 }
+
+// 🔏 Private Functions

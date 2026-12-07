@@ -1,3 +1,7 @@
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 // 🔖 Constants
 
 /**

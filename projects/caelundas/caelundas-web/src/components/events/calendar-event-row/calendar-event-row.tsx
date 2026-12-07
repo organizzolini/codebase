@@ -1,13 +1,9 @@
 import { useContext } from "react";
 
-import {
-  formatDuration,
-  formatEventSpan,
-  formatEventTime,
-} from "../../calendar/events-calendar/components/calendar-format/calendar-format.utilities";
+import { useCalendarFormat } from "../../../hooks/calendar/use-calendar-format/use-calendar-format";
+import { useEventLabel } from "../../../hooks/events/use-event-label/use-event-label";
 import { TagChips } from "../../controls/chip/components/tag-chips/tag-chips";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
-import { getEventLabel } from "../event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { EventQueryMenu } from "../event-query-menu/event-query-menu";
 
@@ -41,6 +37,9 @@ export function CalendarEventRow(
   const { className, ongoing = false, record, timeZone } = properties;
 
   // 🪝 Hooks
+  const { formatDuration, formatEventSpan, formatEventTime } =
+    useCalendarFormat();
+  const { getEventLabel } = useEventLabel();
   const symbols = useContext(CalendarSymbolsContext);
 
   // 🏗 Setup

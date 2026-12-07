@@ -127,7 +127,7 @@ the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
 read, as for an unknown constellation name; `toSkyfieldInput` turns them into
 the query's input. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, and `skyfield.ecliptic` with its three style keys
-the ecliptic, both drawn by the API. the skyfield controls (`src/hooks/use-skyfield/hooks/use-skyfield-controls/`)
+the ecliptic, both drawn by the API. the skyfield controls (`src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/`)
 are in the toolbar's Display menu (`calendar-display-menu`), with no headings: each control's label says what
 it sets ("Skyfield top color", "Star drift speed", "Ecliptic line width"), and
 `SkyfieldSection` names its group with a hidden legend. Four columns on a wide
@@ -161,7 +161,7 @@ Page, Select, Group, Sort and Filter, each a labelled row of facet chips (the
 Layout strip lists the layouts). The menus' triggers carry an icon and no arrow. Times render in the zone the dataset's events carry.
 
 - The layouts are month, week, day, timeline, table, charts and totals, listed in
-  `src/hooks/use-layout-params/layout-names.constants.ts`; the app owns that list, so a
+  `src/hooks/layout/use-layout-params/layout-names.constants.ts`; the app owns that list, so a
   layout is added or cut there. The `layout` search parameter holds the one picked.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
@@ -479,7 +479,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 count, and `alsoUnder` naming its other parents) is a row under each, with a small link
 mark and "also Benefic" under its name; ticking it anywhere ticks it everywhere, a
 parent's partial and full states count it once, and the rule's chip carries the same
-link mark. Event pills show it once. The Filter menu's tree (`filter-cascader.utilities.ts`) gives a shared tag the same `id@@path` row values, a click on any row ticking or clearing it everywhere and its parents showing partly ticked, and gives every branch above tags it offers, a field, a folder (a tag Filter leaves out) or a parent tag, a box (`branchBoxes` on `QueryCascader`) that ticks or clears all of them at once, ticked, partly or empty by how many are ticked; pressing its caret opens it instead. The branch's own value is never a pick, so the rule holds only the tags that have none beneath them (`createPickModel`), and a parent tag already picked, as a view writes it, reads as all its tags. A folder's count stays. The Group menu lists the groupable tags, leaves too,
+link mark. Event pills show it once. The Filter menu's tree (`use-filter-cascader.ts`) gives a shared tag the same `id@@path` row values, a click on any row ticking or clearing it everywhere and its parents showing partly ticked, and gives every branch above tags it offers, a field, a folder (a tag Filter leaves out) or a parent tag, a box (`branchBoxes` on `QueryCascader`) that ticks or clears all of them at once, ticked, partly or empty by how many are ticked; pressing its caret opens it instead. The branch's own value is never a pick, so the rule holds only the tags that have none beneath them (`createPickModel`), and a parent tag already picked, as a view writes it, reads as all its tags. A folder's count stays. The Group menu lists the groupable tags, leaves too,
 and a shared tag is a row under each parent with "also Benefic" in its description and one id
 (the cascader holds one row to a value, so a shared row's value is `id@@path` and
 `toTaggedIds` and `toRowValues` make a click on any row tick or clear the tag everywhere).
@@ -525,7 +525,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
 - The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
-  by the schemas in `src/hooks/use-query-params/use-query-params.constants.ts`; one that does not parse is
+  by the schemas in `src/hooks/params/use-query-params/use-query-params.constants.ts`; one that does not parse is
   dropped. `toEventFilterInput` in `src/components/querying/query-bar/components/filter-strip/components/event-filter-model/` turns it into the
   query's filter input, leaving out unfinished rules, and a
   month the filters empty says so apart from one with no events at all.
@@ -560,7 +560,7 @@ a drawer on a tablet, and a bottom sheet on a phone.
 
 No view is withheld at any width. One that stops working at some width is
 cut by deleting it from `LAYOUT_NAMES` and the records keyed by it in
-`src/hooks/use-layout-params/layout-names.constants.ts`, which the compiler then follows to
+`src/hooks/layout/use-layout-params/layout-names.constants.ts`, which the compiler then follows to
 every other place that names it. Not checked: the "+N more" list of a busy
 month, as the seeded data holds no busy day, and keyboard-only scrolling of the
 table and the timeline in browsers that do not make a scrollable region

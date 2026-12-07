@@ -5,7 +5,9 @@ import {
 
 import type { ResolvedMarkdownDestination } from "./destinations.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Console fallback markdown destination, rendering the same badges. */
 export const DEFAULT_MARKDOWN_DESTINATION: ResolvedMarkdownDestination = {

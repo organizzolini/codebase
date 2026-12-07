@@ -1,22 +1,20 @@
 import { useMemo } from "react";
 
-import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
-import { useFolding } from "../../../hooks/use-query-params/hooks/use-folding/use-folding";
+import { isMetricLayout } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
+import { useFolding } from "../../../hooks/params/use-query-parameters/hooks/use-folding/use-folding";
+import { useQueryStripBase } from "../../../hooks/query-strip/use-query-strip-base/use-query-strip-base";
 
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
-import {
-  createStripFolds,
-  parseFoldedStrips,
-} from "./components/query-strip-base/query-strip-base.utilities";
+import { parseFoldedStrips } from "./components/query-strip-base/query-strip-base.utilities";
 import { MetricSelectStrip } from "./components/select-strip/components/metric-select-strip/metric-select-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
-import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { PageData } from "../../calendar/events-calendar/components/events-api/events-api.types";
 import type { EventFilterQuery } from "./components/filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "./components/view-strip/components/views/views.types";
@@ -61,9 +59,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
 
   // 🪝 Hooks
   const { fold, handleFoldChange } = useFolding();
+  const { createStripFolds } = useQueryStripBase();
   const folds = useMemo(
     () => createStripFolds(parseFoldedStrips(fold), handleFoldChange),
-    [fold, handleFoldChange],
+    [createStripFolds, fold, handleFoldChange],
   );
 
   // 🏗 Setup

@@ -1,5 +1,9 @@
 import type { SinSeed } from "../../christianity.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The seven deadly sins, each paired with the virtue that opposes it. */
 export const SIN_SEEDS: readonly SinSeed[] = [
   {

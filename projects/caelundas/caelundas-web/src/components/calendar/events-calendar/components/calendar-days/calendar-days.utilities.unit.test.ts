@@ -1,15 +1,18 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  getLayoutDays,
+import { useCalendarDays } from "../../../../../hooks/calendar/use-calendar-days/use-calendar-days";
+
+import { getLayoutDays, parseCalendarDate } from "./calendar-days.utilities";
+
+const {
   getRangeDates,
   getZonedMidnight,
   isDayShown,
   isWholeMonth,
-  parseCalendarDate,
   shiftDayRange,
   toTodayRange,
-} from "./calendar-days.utilities";
+} = renderHook(() => useCalendarDays()).result.current;
 
 const THURSDAY = parseCalendarDate("2026-10-22", new Date());
 

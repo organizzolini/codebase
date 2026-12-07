@@ -1,7 +1,7 @@
+import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
+import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
 import { Chip } from "../../../../controls/chip/chip";
-import { getTagChipProperties } from "../../../../controls/chip/chip.utilities";
 import { PILL_CLASS_NAME } from "../../table.constants";
-import { getTagCellEntries } from "../../table.utilities";
 
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -26,6 +26,8 @@ export function TableTagCell(
   const { className, prefix, record } = properties;
 
   // 🪝 Hooks
+  const { getTagCellEntries } = useTable();
+  const { getTagChipProperties } = useChip();
 
   // 🏗 Setup
   const entries = getTagCellEntries(record, prefix);

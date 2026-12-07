@@ -1,14 +1,24 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../../../testing/calendar/calendar-records";
-import { groupCalendarEvents } from "../../calendar-groups.utilities";
+import { useCalendarGroups } from "../../../../../../../hooks/calendar/use-calendar-groups/use-calendar-groups";
+import { useOpenGroups } from "../../../../../../../hooks/events/use-open-groups/use-open-groups";
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
-import { getSubGroups } from "./calendar-open-groups.utilities";
 
 import type { EventGrouping } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
+
+const { groupCalendarEvents } = renderHook(() => useCalendarGroups()).result
+  .current;
+const { getSubGroups } = renderHook(() => useOpenGroups()).result.current;
 
 const DAY = "2026-03-03T10:00:00Z";
 // A grouping the link names: two levels, the second by sign.

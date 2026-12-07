@@ -1,6 +1,6 @@
 import { Link2 } from "lucide-react";
 
-import { describeAlsoUnder } from "./filter-tag-editor.utilities";
+import { useFilterTagEditor } from "../../../hooks/controls/use-filter-tag-editor/use-filter-tag-editor";
 
 import type { FilterOption } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -27,6 +27,7 @@ export function TagRowDetail(
   const { className, item, note } = properties;
 
   // 🪝 Hooks
+  const { describeAlsoUnder } = useFilterTagEditor();
 
   // 🏗 Setup
   const alsoUnder = describeAlsoUnder(item);

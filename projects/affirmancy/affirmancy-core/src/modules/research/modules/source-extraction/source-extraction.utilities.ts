@@ -11,6 +11,8 @@ import {
   WHITESPACE_RUN,
 } from "./source-extraction.constants";
 
+// 🌎 Public Functions
+
 /**
  * Renders a node as plain text, one line per block, so table cells, list items
  * and headings stay apart.
@@ -21,6 +23,8 @@ export function renderNodeAsText(node: Node): string {
     .replaceAll(BLANK_LINE_RUN, "\n")
     .trim();
 }
+
+// 🔏 Private Functions
 
 /** Whether the element breaks the text around it: any block, and inside a cell a row or cell too. */
 function breaksText(name: string, separator: " " | "\n"): boolean {

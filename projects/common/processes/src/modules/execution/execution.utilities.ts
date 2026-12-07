@@ -8,6 +8,8 @@ import type {
 } from "./execution.types";
 import type { StdioOptions } from "node:child_process";
 
+// 🌎 Public Functions
+
 /** Assembles a result, reporting a process that never started or was signalled as status 1. */
 export function buildResult(finished: {
   failure?: ExecutionFailure | undefined;
@@ -131,3 +133,5 @@ export function stderrOf(
 ): string {
   return `${result.stderr}${result.failure?.message ?? ""}`;
 }
+
+// 🔏 Private Functions

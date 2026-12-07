@@ -1,7 +1,11 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { NominalForm, Word, WordForm } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { createWordsMapper } from "../../../../../testing/mappers";
+import { WordsService } from "../../words.service";
 
 import { LexemeWordFormLoader } from "./lexeme-word-form.loader";
 import { LexemeWordFormResolver } from "./lexeme-word-form.resolver";
@@ -15,6 +19,8 @@ describe(LexemeWordFormResolver, () => {
 
   const options = {
     providers: [
+      GraphqlServerService,
+      { provide: WordsService, useValue: createWordsMapper() },
       { provide: LexemeWordFormLoader, useValue: { byLexemeId: { load } } },
     ],
   } satisfies TestingModuleOptions;

@@ -1,7 +1,7 @@
 import { Input } from "@codebase/presentation";
 
-import { useScrollExpandedToTop } from "../../../hooks/use-tags/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
-import { useTags } from "../../../hooks/use-tags/use-tags";
+import { useScrollExpandedToTop } from "../../../hooks/tags/use-tags/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
+import { useTags } from "../../../hooks/tags/use-tags/use-tags";
 
 import { TagRow } from "./tag-row";
 

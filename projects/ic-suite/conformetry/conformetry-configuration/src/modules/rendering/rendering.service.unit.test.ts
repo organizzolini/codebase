@@ -218,4 +218,59 @@ describe(RenderingService, () => {
       }),
     ).toBe("class MyWidgetService {}");
   });
+
+  describe("createPlaceholderValue", () => {
+    it("creates a distinct identifier-safe value each time", () => {
+      const first = service.createPlaceholderValue();
+
+      expect(first).toMatch(/^[a-z][0-9a-z]+$/);
+      expect(service.createPlaceholderValue()).not.toBe(first);
+    });
+  });
+
+  describe("capturePlaceholderValues", () => {
+    const value = new RenderingService().createPlaceholderValue();
+
+    it("captures what a placeholder value stands for", () => {
+      expect(
+        service.capturePlaceholderValues({
+          instanceText: "/word/$id",
+          templateText: value,
+        }),
+      ).toStrictEqual({ [value]: "/word/$id" });
+    });
+
+    it("matches the literal text around a value exactly", () => {
+      expect(
+        service.capturePlaceholderValues({
+          instanceText: "GenerateCommand",
+          templateText: `${value}Command`,
+        }),
+      ).toStrictEqual({ [value]: "Generate" });
+      expect(
+        service.capturePlaceholderValues({
+          instanceText: "GenerateService",
+          templateText: `${value}Command`,
+        }),
+      ).toBeUndefined();
+    });
+
+    it("never captures an empty value", () => {
+      expect(
+        service.capturePlaceholderValues({
+          instanceText: "Command",
+          templateText: `${value}Command`,
+        }),
+      ).toBeUndefined();
+    });
+
+    it("captures nothing from text holding no placeholder value", () => {
+      expect(
+        service.capturePlaceholderValues({
+          instanceText: "alpha",
+          templateText: "alpha",
+        }),
+      ).toBeUndefined();
+    });
+  });
 });

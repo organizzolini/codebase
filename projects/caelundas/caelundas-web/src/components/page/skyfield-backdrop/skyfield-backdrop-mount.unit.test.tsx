@@ -3,12 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import { SkyfieldBackdropMount } from "./skyfield-backdrop-mount";
 
-vi.mock(import("../../../hooks/use-skyfield/use-skyfield"), () => ({
+vi.mock(import("../../../hooks/skyfield/use-skyfield/use-skyfield"), () => ({
   useSkyfield: () => ({ sky: '<svg role="img"><circle r="1"/></svg>' }),
 }));
 
 vi.mock(
-  import("../../../hooks/use-skyfield/hooks/use-skyfield-opacity/use-skyfield-opacity"),
+  import("../../../hooks/skyfield/use-skyfield/hooks/use-skyfield-opacity/use-skyfield-opacity"),
   () => ({
     useSkyfieldOpacity: () => ({ skyOpacity: 0.4 }),
   }),

@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author, type Text } from "@codebase/lexico-db";
 
+import { LibraryService } from "../../library.service";
+
 import { CorpusScriptorumEcclesiasticorumLatinorumLibraryService } from "./corpus-scriptorum-ecclesiasticorum-latinorum-library.service";
 
 import type { LoggerService } from "@codebase/observability";
@@ -28,7 +30,10 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
   const logger: DeepMocked<LoggerService> = createMock<LoggerService>();
 
   const corpusScriptorumEcclesiasticorumLatinorumLibraryProvider =
-    new CorpusScriptorumEcclesiasticorumLatinorumLibraryService(logger);
+    new CorpusScriptorumEcclesiasticorumLatinorumLibraryService(
+      logger,
+      new LibraryService(),
+    );
 
   beforeEach(() => {
     vi.restoreAllMocks();

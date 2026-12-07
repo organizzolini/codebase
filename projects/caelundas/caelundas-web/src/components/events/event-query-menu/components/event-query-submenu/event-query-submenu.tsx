@@ -8,14 +8,14 @@ import {
   ContextMenuSubTrigger,
 } from "@codebase/presentation";
 
-import { toCountBadge } from "../../../../controls/node-menu/node-menu.utilities";
+import { useNodeMenu } from "../../../../../hooks/controls/use-node-menu/use-node-menu";
+import { useMenuClick } from "../../../../../hooks/events/use-menu-click/use-menu-click";
 import { SUBMENU_CLASS_NAME } from "../../event-query-menu.constants";
 
 import {
   DIRECTION_MARKS,
   SECTION_LABELS,
 } from "./event-query-submenu.constants";
-import { stopMenuClick } from "./event-query-submenu.utilities";
 
 import type {
   EventQueryItem,
@@ -44,6 +44,8 @@ export function EventQuerySubmenu(
   const { className, icon, items, label } = properties;
 
   // 🪝 Hooks
+  const { toCountBadge } = useNodeMenu();
+  const { stopMenuClick } = useMenuClick();
 
   // 🏗 Setup
   const sections = [

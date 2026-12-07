@@ -1,6 +1,8 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The sort items of a header's menu, one for each direction.

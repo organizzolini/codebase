@@ -9,8 +9,9 @@ import {
   Spinner,
 } from "@codebase/presentation";
 
+import { useDebounce } from "../../../hooks/search/use-debounce/use-debounce";
+
 import { SEARCH_DEBOUNCE_MILLISECONDS } from "./search-bar.constants";
-import { debounce } from "./search-bar.utilities";
 
 import type { ReactNode, SyntheticEvent } from "react";
 
@@ -43,12 +44,14 @@ export function SearchBar(
   } = properties;
 
   // 🪝 Hooks
+  const { debounce } = useDebounce();
+
   const [query, setQuery] = useState(initialQuery);
 
   // 🏗 Setup
   const debouncedSearch = useMemo(
     () => debounce(onSearch, SEARCH_DEBOUNCE_MILLISECONDS),
-    [onSearch],
+    [debounce, onSearch],
   );
 
   // 💪 Handlers

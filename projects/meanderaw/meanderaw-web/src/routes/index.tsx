@@ -28,11 +28,11 @@ import { resolveSorts } from "../components/gallery/gallery-sort/gallery-sort.ut
 import { GalleryView as GalleryViewControl } from "../components/gallery/gallery-view/gallery-view";
 import { GroupedGallery } from "../components/gallery/grouped-gallery/grouped-gallery";
 import { MeanderGallery } from "../components/gallery/meander-gallery/meander-gallery";
-import { listActiveKeys } from "../components/gallery/meander-gallery/meander-gallery.utilities";
 import {
   findCharacteristics,
   findGallery,
 } from "../components/gallery/meander-gallery/meanders-api.utilities";
+import { useMeanderGallery } from "../hooks/gallery/use-meander-gallery/use-meander-gallery";
 import { useEndReached } from "../hooks/use-end-reached/use-end-reached";
 import { useGallerySearch } from "../hooks/use-gallery-search/use-gallery-search";
 import {
@@ -145,6 +145,8 @@ function GalleryBody(
     view: GalleryView;
   }>,
 ): ReactNode {
+  const { listActiveKeys } = useMeanderGallery();
+
   const {
     catalog,
     fields,

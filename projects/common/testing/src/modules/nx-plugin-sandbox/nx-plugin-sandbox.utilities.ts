@@ -27,6 +27,8 @@ import type {
 } from "./nx-plugin-sandbox.types";
 import type { Server } from "node:http";
 
+// 🌎 Public Functions
+
 /** Starts an ephemeral Verdaccio registry on a free local port. */
 export async function startVerdaccioPluginRunner(
   options: VerdaccioPluginRunnerOptions = {},
@@ -78,6 +80,8 @@ export async function startVerdaccioPluginRunner(
     throw error;
   }
 }
+
+// 🔏 Private Functions
 
 /** Closes a server, dropping any connection still open. */
 async function closeServer(server: Server): Promise<void> {

@@ -1,5 +1,5 @@
-import { capturePlaceholderValues } from "@conformetry/configuration";
-import { Injectable } from "@nestjs/common";
+import { RenderingService } from "@conformetry/configuration";
+import { Inject, Injectable } from "@nestjs/common";
 import { toString } from "mdast-util-to-string";
 
 import { SKIPPED_TYPES } from "./markdown.constants";
@@ -17,7 +17,10 @@ import type { MarkdownNode } from "./markdown.types";
 export class MarkdownNodesService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    @Inject(RenderingService)
+    private readonly renderingService: RenderingService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -124,7 +127,7 @@ export class MarkdownNodesService {
     }
 
     return templateNode.depth === instanceNode.depth
-      ? capturePlaceholderValues({
+      ? this.renderingService.capturePlaceholderValues({
           instanceText: this.readText(instanceNode),
           templateText: this.readText(templateNode),
         })

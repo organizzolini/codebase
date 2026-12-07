@@ -1,20 +1,33 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createEmptyConnection } from "../../literature.utilities";
+import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
 
+import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 import { LiteratureRelationsLoader } from "./literature-relations.loader";
 import { LiteratureRelationsService } from "./literature-relations.service";
+
+import type { Connection } from "@codebase/interface";
+
+const pagination = new LiteraturePaginationService(new GraphqlServerService());
+const createEmptyConnection = <T>(): Connection<T> =>
+  pagination.createEmptyConnection<T>();
 
 /** Resolves a fresh loader over a stubbed relations service. */
 async function createLoader(
   service: LiteratureRelationsService,
 ): Promise<LiteratureRelationsLoader> {
   const { instance } = await buildTestingModule(LiteratureRelationsLoader, {
-    providers: [{ provide: LiteratureRelationsService, useValue: service }],
+    providers: [
+      GraphqlServerService,
+      { provide: LiteratureRelationsService, useValue: service },
+      LiteratureRelationsPagingService,
+      LiteraturePaginationService,
+    ],
   });
   return instance;
 }

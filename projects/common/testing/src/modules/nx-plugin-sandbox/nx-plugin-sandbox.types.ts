@@ -1,6 +1,8 @@
 import type { Command, CommandResult } from "../command/command.types";
 import type { TarballSandboxOptions } from "./modules/tarball-sandbox/tarball-sandbox.types";
 
+// 🏷️ Types
+
 /** A clean Nx consumer workspace whose installs resolve from the registry. */
 export interface ConsumerWorkspace {
   /** Starts a command in the workspace; its installed binaries are on `PATH`. */

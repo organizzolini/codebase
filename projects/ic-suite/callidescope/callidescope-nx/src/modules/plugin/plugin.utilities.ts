@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import {
   resolveOptionsService,
   resolvePluginService,
@@ -7,6 +5,8 @@ import {
 
 import type { ExecutorScopeOptions, ResolvedTraceScope } from "./plugin.types";
 import type { ExecutorContext } from "@nx/devkit";
+
+// 🌎 Public Functions
 
 /**
  * Resolves what one executor invocation covers, throwing on anything the workspace does not have,
@@ -48,3 +48,5 @@ export async function resolveExecutorScope(args: {
 
   return scope;
 }
+
+// 🔏 Private Functions

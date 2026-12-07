@@ -18,10 +18,18 @@ import {
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
 } from "../../../../../testing/fixture-persistence";
-import { renderGraphMermaid } from "../render-mermaid/render-mermaid.utilities";
+import { RenderMermaidFlowchartService } from "../render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service";
+import { RenderMermaidSectionsService } from "../render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service";
+import { RenderMermaidService } from "../render-mermaid/render-mermaid.service";
 
 import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
 import type { GraphModel } from "../render-mermaid/render-mermaid.types";
+
+/** Draws the expected diagram the commands are compared with. */
+const renderer = new RenderMermaidService(
+  new RenderMermaidFlowchartService(),
+  new RenderMermaidSectionsService(),
+);
 
 /** The edge entity files, one glob each, and all of them. */
 const GRAPHS = path.join(
@@ -635,9 +643,9 @@ describe("render-directed-acyclic-graph-data", () => {
 
         const model = JSON.parse(fs.readFileSync(json, "utf8")) as GraphModel;
 
-        expect(renderGraphMermaid(model, { direction: "TB" }).diagram).toBe(
-          drawnDiagram(DIAMOND_LINES).trimEnd(),
-        );
+        expect(
+          renderer.renderGraphMermaid(model, { direction: "TB" }).diagram,
+        ).toBe(drawnDiagram(DIAMOND_LINES).trimEnd());
       },
       INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
     );

@@ -11,9 +11,9 @@ import {
   useFilterState,
 } from "@codebase/presentation";
 
-import { isRequiredFilterRule } from "../../../../querying/query-bar/components/filter-strip/filter-strip.utilities";
+import { useFilterFieldChip } from "../../../../../hooks/controls/use-filter-field-chip/use-filter-field-chip";
+import { useFilterStrip } from "../../../../../hooks/filter-strip/use-filter-strip/use-filter-strip";
 
-import { findRuleOperator } from "./filter-field-chip.utilities";
 import { FilterFieldKebab } from "./filter-field-kebab";
 import { FilterFieldName } from "./filter-field-name";
 import { FilterFieldValue } from "./filter-field-value";
@@ -53,6 +53,7 @@ export function FilterFieldChip(
   const { fields, offered, onQueryChange, rule } = properties;
 
   // 🪝 Hooks
+  const { isRequiredFilterRule } = useFilterStrip();
   const actions = useFilterActions<EventFilterValue>();
   const { query } = useFilterState<EventFilterValue>();
   const focusStore = useFilterFocusStore();
@@ -60,7 +61,11 @@ export function FilterFieldChip(
   const isFocusEmpty = useFilterFocusEmpty();
 
   const field = fields.find((candidate) => candidate.id === rule.path[0]);
-  const operator = findRuleOperator(actions.resolveOperators, field, rule);
+  const operator = useFilterFieldChip().findRuleOperator(
+    actions.resolveOperators,
+    field,
+    rule,
+  );
   const display = useFilterRuleDisplay<EventFilterValue, unknown>(
     rule,
     field,

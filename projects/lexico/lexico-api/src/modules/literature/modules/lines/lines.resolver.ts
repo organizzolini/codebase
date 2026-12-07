@@ -7,15 +7,15 @@ import {
   Resolver,
 } from "@nestjs/graphql";
 
-import { mapConnection } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import { LiteratureService } from "../../literature.service";
-import { toLineType, toTokenType } from "../../literature.utilities";
 import {
   LineConnectionType,
   TokenConnectionType,
 } from "../connections/literature-connection.entities";
+import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
 import { SearchLinesArguments } from "../search/search-lines-arguments.entities";
 
@@ -37,6 +37,10 @@ export class LinesResolver {
     private readonly literatureService: LiteratureService,
     @Inject(LiteratureRelationsLoader)
     private readonly literatureRelationsLoader: LiteratureRelationsLoader,
+    @Inject(LiteratureMappingService)
+    private readonly mappingService: LiteratureMappingService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔎 Queries
@@ -56,7 +60,9 @@ export class LinesResolver {
       },
       arguments_,
     );
-    return mapConnection(lines, toLineType);
+    return this.graphqlServerService.mapConnection(lines, (value) =>
+      this.mappingService.toLineType(value),
+    );
   }
 
   /** Searches lines by content. */
@@ -69,7 +75,9 @@ export class LinesResolver {
       arguments_.textId,
       arguments_,
     );
-    return mapConnection(lines, toLineType);
+    return this.graphqlServerService.mapConnection(lines, (value) =>
+      this.mappingService.toLineType(value),
+    );
   }
 
   // 🖋️ Mutations
@@ -88,6 +96,8 @@ export class LinesResolver {
       pagination: arguments_,
       parentId: line.id,
     });
-    return mapConnection(tokens, toTokenType);
+    return this.graphqlServerService.mapConnection(tokens, (value) =>
+      this.mappingService.toTokenType(value),
+    );
   }
 }

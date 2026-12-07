@@ -21,24 +21,7 @@ import type {
   RowsFilter,
 } from "./filter-model.types";
 
-// 🔏 Private Functions
-
-/**
- * Counts the rules in a tree, however deeply nested.
- */
-export function countRules(group: FilterGroup): number {
-  let count = 0;
-
-  for (const node of group.rules) {
-    if ("rules" in node) {
-      count += countRules(node);
-    } else if (isFinished(node)) {
-      count += 1;
-    }
-  }
-
-  return count;
-}
+// 🌎 Public Functions
 
 /**
  * Builds the picker's fields: the shape fields, then the catalog.
@@ -64,7 +47,12 @@ export function createFilterFields(
   return fields;
 }
 
-// 🌎 Public Functions
+/**
+ * Whether a rule is complete; a lattice rule awaiting its text is kept, yet neither counts nor reaches the API.
+ */
+export function isFinished(rule: FilterRule): boolean {
+  return typeof rule.value !== "string" || rule.value.trim() !== "";
+}
 
 /**
  * Drops from a filter a link carried every rule the catalog cannot answer,
@@ -103,6 +91,8 @@ export function toFilterInput(
   };
 }
 
+// 🔏 Private Functions
+
 /**
  * Whether every number a rule carries is finite, and whole where the field
  * takes whole numbers only.
@@ -118,13 +108,6 @@ function hasSoundNumbers(rule: FilterRule, field: FilterField): boolean {
   return numbers.every((number) =>
     field.isInteger ? Number.isSafeInteger(number) : Number.isFinite(number),
   );
-}
-
-/**
- * Whether a rule is complete; a lattice rule awaiting its text is kept, yet neither counts nor reaches the API.
- */
-function isFinished(rule: FilterRule): boolean {
-  return typeof rule.value !== "string" || rule.value.trim() !== "";
 }
 
 /**

@@ -25,7 +25,7 @@ import type {
   TokenUsage,
 } from "@codebase/inference";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /** The texts a thread wrote, titled by what its kind calls them. */
 export function documentsOf(
@@ -167,6 +167,8 @@ export function toThreadRow(thread: ThreadSummary): ThreadRow | undefined {
         totalTokens: (parsed.state.tokenUsage ?? NO_TOKEN_USAGE).totalTokens,
       };
 }
+
+// 🔏 Private Functions
 
 /** One verdict as `ok` or the reason it failed. */
 function describeVerdict(verdict: {

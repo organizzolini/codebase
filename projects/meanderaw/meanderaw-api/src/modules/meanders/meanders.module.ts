@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { GraphqlServerModule } from "@codebase/interface";
 import { CodeModule, DrawingModule } from "@codebase/meanderaw-core";
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 
@@ -18,7 +19,12 @@ import { MeanderFilterService } from "./modules/filters/meander-filter.service";
 @Module({
   controllers: [],
   exports: [MeanderAggregateService, MeanderFilterService, MeandersService],
-  imports: [CodeModule, DrawingModule, MeanderawDatabaseModule],
+  imports: [
+    CodeModule,
+    DrawingModule,
+    GraphqlServerModule,
+    MeanderawDatabaseModule,
+  ],
   providers: [
     MeanderCharacteristicsLoader,
     MeanderCharacteristicsResolver,

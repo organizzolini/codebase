@@ -15,12 +15,7 @@ import { CalendarError } from "../components/calendar/events-calendar/components
 import { loadedKeys } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
 import { loadCalendar } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities";
 import { CalendarSkeleton } from "../components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton";
-import {
-  isWideViewport,
-  subscribeToViewport,
-} from "../components/calendar/events-calendar/components/calendar-viewport/calendar-viewport.utilities";
 import { EventsCalendar } from "../components/calendar/events-calendar/events-calendar";
-import { readTimeZone } from "../components/calendar/events-calendar/events-calendar.utilities";
 import {
   CalendarSymbolsContext,
   DEFAULT_CALENDAR_SYMBOLS,
@@ -36,18 +31,18 @@ import { LayoutStrip } from "../components/querying/query-bar/components/layout-
 import { getFirstPosition } from "../components/querying/query-bar/components/page-strip/page-strip.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
-import { useCalendarPages } from "../hooks/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages";
-import { LAYOUT_PERIODS } from "../hooks/use-layout-params/layout-names.constants";
-import { getDefaultLayout } from "../hooks/use-layout-params/layout-names.utilities";
-import { useLayoutParams as useLayoutParameters } from "../hooks/use-layout-params/use-layout-params";
-import { dropUnofferedTags } from "../hooks/use-query-params/query-params-flags.utilities";
-import { useQueryParams as useQueryParameters } from "../hooks/use-query-params/use-query-params";
+import { useCalendarPages } from "../hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages";
+import { useIndexParts } from "../hooks/calendar/use-calendar-viewport/hooks/use-index-parts/use-index-parts";
+import { LAYOUT_PERIODS } from "../hooks/layout/use-layout-parameters/layout-names.constants";
+import { useLayoutParameters } from "../hooks/layout/use-layout-parameters/use-layout-parameters";
+import { dropUnofferedTags } from "../hooks/params/use-query-parameters/query-params-flags.utilities";
+import { useQueryParameters } from "../hooks/params/use-query-parameters/use-query-parameters";
 
 import type { PageData } from "../components/calendar/events-calendar/components/events-api/events-api.types";
 import type { EventFilterQuery } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
-import type { LayoutName } from "../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../hooks/layout/use-layout-parameters/layout-names.types";
 
 // 🧭 Route
 
@@ -134,6 +129,12 @@ function IndexLoadingMore(
 // The calendar fills the viewport in the data's zone; the layout the link names wins, else a phone opens on the table, wider on month.
 function IndexPage(): ReactNode {
   // 🪝 Hooks
+  const {
+    getDefaultLayout,
+    isWideViewport,
+    readTimeZone,
+    subscribeToViewport,
+  } = useIndexParts();
   const loaded = useCalendarPages(Route.useLoaderData());
   const timeZone = readTimeZone(loaded.dataset);
   const layoutHandlers = useLayoutParameters(timeZone);

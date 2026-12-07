@@ -1,4 +1,4 @@
-// 🗄️ Types
+// 🏷️ Types
 
 /**
  * TODO: Document the {{namePascalCase}} type.

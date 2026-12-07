@@ -3,7 +3,9 @@ import { CornerDownRight, Leaf, Network } from "lucide-react";
 import type { NodeRelation } from "./node-menu.types";
 import type { LucideIcon } from "lucide-react";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The tags a node menu takes: descendants, then children and leaves nested. */
 export const NODE_RELATIONS: readonly {

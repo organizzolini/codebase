@@ -1,10 +1,10 @@
-// 🏷️ Types
-
 import type {
   clustersResponseSchema,
   kubeconfigResponseSchema,
 } from "./kubeconfig.constants";
 import type { z } from "zod";
+
+// 🏷️ Types
 
 /** The clusters `linode-cli` listed. */
 export type ClustersResponse = z.infer<typeof clustersResponseSchema>;

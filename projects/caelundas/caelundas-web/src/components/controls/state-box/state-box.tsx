@@ -1,6 +1,6 @@
 import { Check, Minus } from "lucide-react";
 
-import { toBoxClassName } from "./state-box.utilities";
+import { useStateBox } from "../../../hooks/controls/use-state-box/use-state-box";
 
 import type { BoxState } from "./state-box.types";
 import type { ReactNode } from "react";
@@ -29,6 +29,7 @@ export function StateBox(properties: Readonly<StateBoxProperties>): ReactNode {
   const { className = "contents", radio = false, state } = properties;
 
   // 🪝 Hooks
+  const { className: boxClassName } = useStateBox(state, radio);
 
   // 🏗 Setup
 
@@ -46,7 +47,7 @@ export function StateBox(properties: Readonly<StateBoxProperties>): ReactNode {
     >
       <span
         aria-hidden="true"
-        className={toBoxClassName(state, radio)}
+        className={boxClassName}
         data-slot="state-box"
         data-state={state}
         data-testid="state-box-mark"

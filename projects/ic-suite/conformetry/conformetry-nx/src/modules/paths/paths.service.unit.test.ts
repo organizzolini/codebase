@@ -489,4 +489,74 @@ describe(PathsService, () => {
       ).resolves.toBe(path.join(workspaceRoot, "packages/widgets/src/alpha"));
     });
   });
+
+  describe("matchesDirectoryPattern", () => {
+    it("lets a wildcard stand for exactly one folder", () => {
+      expect(
+        service.matchesDirectoryPattern({
+          directory: "projects/caelundas",
+          pattern: "projects/*",
+        }),
+      ).toBe(true);
+      expect(
+        service.matchesDirectoryPattern({
+          directory: "projects/a/b",
+          pattern: "projects/*",
+        }),
+      ).toBe(false);
+    });
+
+    it("lets a double wildcard stand for any number of folders, none included", () => {
+      for (const directory of [
+        "projects",
+        "projects/caelundas",
+        "projects/ic-suite/conformetry",
+      ]) {
+        expect(
+          service.matchesDirectoryPattern({
+            directory,
+            pattern: "projects/**",
+          }),
+        ).toBe(true);
+      }
+
+      expect(
+        service.matchesDirectoryPattern({
+          directory: "packages",
+          pattern: "projects/**",
+        }),
+      ).toBe(false);
+    });
+
+    it("matches a literal pattern only against itself", () => {
+      expect(
+        service.matchesDirectoryPattern({
+          directory: "projects",
+          pattern: "projects",
+        }),
+      ).toBe(true);
+      expect(
+        service.matchesDirectoryPattern({
+          directory: "packages",
+          pattern: "projects",
+        }),
+      ).toBe(false);
+    });
+
+    it("treats regular-expression characters in a segment literally", () => {
+      expect(
+        service.matchesDirectoryPattern({
+          directory: "projectsX",
+          pattern: "projects.",
+        }),
+      ).toBe(false);
+    });
+  });
+
+  describe("staticDirectoryPrefix", () => {
+    it("stops at the first wildcard segment", () => {
+      expect(service.staticDirectoryPrefix("projects/*/*")).toBe("projects");
+      expect(service.staticDirectoryPrefix("projects")).toBe("projects");
+    });
+  });
 });

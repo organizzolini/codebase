@@ -1,5 +1,9 @@
 import type { SubjectSeed } from "../../../../../subject/subject.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The two nodes; `subjects.py` defines them outside its `SUBJECTS` list. */
 export const ASTROLOGY_NODE_SEEDS: readonly SubjectSeed[] = [
   {

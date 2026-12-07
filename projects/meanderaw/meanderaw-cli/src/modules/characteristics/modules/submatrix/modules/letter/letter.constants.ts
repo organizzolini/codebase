@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Sixteen orientation names: each corner, turned zero to three quarters. */
 export const LETTER_ORIENTATION_NAMES = [

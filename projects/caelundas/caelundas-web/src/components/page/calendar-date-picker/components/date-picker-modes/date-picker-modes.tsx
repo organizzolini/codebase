@@ -1,9 +1,9 @@
 import { Button } from "@codebase/presentation";
 
+import { useCalendarDatePicker } from "../../../../../hooks/page/use-calendar-date-picker/use-calendar-date-picker";
 import { DATE_PICKER_MODES } from "../../calendar-date-picker.constants";
-import { listOfferedModes } from "../../calendar-date-picker.utilities";
 
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { DatePickerMode } from "../../calendar-date-picker.types";
 import type { ReactNode } from "react";
 
@@ -33,6 +33,7 @@ export function DatePickerModes(
   const { className, layout = "table", mode, onModeChange } = properties;
 
   // 🪝 Hooks
+  const { listOfferedModes } = useCalendarDatePicker();
 
   // 🏗 Setup
   const offered = listOfferedModes(layout);

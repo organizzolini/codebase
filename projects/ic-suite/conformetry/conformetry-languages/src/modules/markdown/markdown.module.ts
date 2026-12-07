@@ -1,3 +1,4 @@
+import { RenderingModule } from "@conformetry/configuration";
 import { Module } from "@nestjs/common";
 
 import { ScoringModule } from "../scoring/scoring.module";
@@ -15,7 +16,7 @@ import { MarkdownService } from "./markdown.service";
 @Module({
   controllers: [],
   exports: [MarkdownService],
-  imports: [ScoringModule],
+  imports: [RenderingModule, ScoringModule],
   providers: [MarkdownNodesService, MarkdownService, MarkdownTreeService],
 })
 export class MarkdownModule {}

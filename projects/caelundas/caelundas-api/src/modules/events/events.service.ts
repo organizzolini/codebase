@@ -7,7 +7,7 @@ import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 import { FilteringService } from "../filtering/filtering.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { SortingService } from "../sorting/sorting.service";
-import { compareText } from "../tags/modules/natural-order/natural-order.utilities";
+import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { DURATION, INSTANT, MILLISECONDS_PER_MINUTE } from "./events.constants";
@@ -38,6 +38,7 @@ export class EventsService {
     private readonly links: Repository<CalendarEventTag>,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
+    private readonly naturalOrder: NaturalOrderService,
     private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
@@ -94,7 +95,9 @@ export class EventsService {
     const end = row.end.toDate();
     const tags = direct
       .flatMap((id) => index.paths.get(id) ?? [])
-      .toSorted((left, right) => compareText(left.path, right.path))
+      .toSorted((left, right) =>
+        this.naturalOrder.compareText(left.path, right.path),
+      )
       .map((path) => ({
         depth: path.depth,
         id: path.tagId,
@@ -191,8 +194,8 @@ export class EventsService {
       .toSorted(
         (left, right) =>
           left.start.getTime() - right.start.getTime() ||
-          compareText(left.name, right.name) ||
-          compareText(left.id, right.id),
+          this.naturalOrder.compareText(left.name, right.name) ||
+          this.naturalOrder.compareText(left.id, right.id),
       );
 
     this.groupingService.annotate(events, grouping, index);

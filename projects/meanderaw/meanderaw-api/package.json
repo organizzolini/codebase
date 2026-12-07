@@ -2,6 +2,7 @@
   "dependencies": {
     "@apollo/server": "catalog:",
     "@as-integrations/express5": "catalog:",
+    "@codebase/interface": "workspace:*",
     "@codebase/meanderaw-core": "workspace:*",
     "@codebase/meanderaw-db": "workspace:*",
     "@codebase/observability": "workspace:*",

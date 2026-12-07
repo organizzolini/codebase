@@ -1,16 +1,19 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
   facet,
   facetValue,
 } from "../../../../../../testing/calendar/calendar-builders";
-import { createEventFilterFields } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
+import { useEventFilterFields } from "../../../../../hooks/filter-strip/use-event-filter-fields/use-event-filter-fields";
 import { EMPTY_EVENT_FILTER } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 
 import { FilterCascader } from "./filter-cascader";
 
 import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+
+const { createEventFilterFields } = renderHook(() => useEventFilterFields())
+  .result.current;
 
 const FIELDS = createEventFilterFields([
   facet({

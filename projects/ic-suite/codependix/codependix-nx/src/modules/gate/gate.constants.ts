@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** CLI loader: `tsx` and esbuild omit decorator metadata; use swc. */
 export const LOADER_SPECIFIER = "@codependix/nx/loader";

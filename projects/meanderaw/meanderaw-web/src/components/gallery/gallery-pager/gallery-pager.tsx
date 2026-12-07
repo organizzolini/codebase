@@ -9,12 +9,12 @@ import {
   DropdownMenuTrigger,
 } from "@codebase/presentation";
 
+import { usePagerRange } from "../../../hooks/gallery/use-pager-range/use-pager-range";
 import { STRIP_CLASS } from "../gallery-cascader/components/gallery-segment/gallery-segment.constants";
 
 import { PageList } from "./components/page-list/page-list";
 import { PageSizes } from "./components/page-sizes/page-sizes";
 import { RANGE_SEGMENT } from "./gallery-pager.constants";
-import { describeRange } from "./gallery-pager.utilities";
 
 import type { ReactNode } from "react";
 
@@ -59,6 +59,7 @@ export function GalleryPager(
   } = properties;
 
   // 🪝 Hooks
+  const { describeRange } = usePagerRange();
 
   // 🏗 Setup
 

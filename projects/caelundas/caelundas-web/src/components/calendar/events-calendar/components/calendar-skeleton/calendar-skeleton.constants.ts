@@ -1,10 +1,12 @@
 import { listKeys } from "./calendar-skeleton.utilities";
 
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 const DAYS_PER_WEEK = 7;
+
+// 🔑 Public Constants
 
 export const COLUMN_COUNTS = {
   day: 1,

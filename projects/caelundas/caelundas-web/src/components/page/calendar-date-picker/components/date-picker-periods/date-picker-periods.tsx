@@ -3,12 +3,7 @@ import { useState } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import {
-  formatGridCursor,
-  getGridCursor,
-  listPeriodCells,
-  shiftGridCursor,
-} from "../../calendar-date-picker.utilities";
+import { useCalendarDatePicker } from "../../../../../hooks/page/use-calendar-date-picker/use-calendar-date-picker";
 
 import type {
   DateRangeValue,
@@ -39,6 +34,8 @@ export function DatePickerPeriods(
   const { className, mode, onSelect, range } = properties;
 
   // 🪝 Hooks
+  const { formatGridCursor, getGridCursor, listPeriodCells, shiftGridCursor } =
+    useCalendarDatePicker();
   const [cursor, setCursor] = useState(() => getGridCursor(mode, range));
 
   // 🏗 Setup

@@ -1,11 +1,11 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
+import { useFilterTagEditor } from "../../../hooks/controls/use-filter-tag-editor/use-filter-tag-editor";
+import { useNodeMenu } from "../../../hooks/controls/use-node-menu/use-node-menu";
 import { NodeMenu } from "../node-menu/node-menu";
-import { toCountBadge } from "../node-menu/node-menu.utilities";
 import { StateBox } from "../state-box/state-box";
 
 import { INDENT_REM, TAG_NOTE } from "./filter-tag-editor.constants";
-import { describeHandle, toBoxState } from "./filter-tag-editor.utilities";
 import { TagRowDetail } from "./tag-row-detail";
 
 import type { NodeRelation } from "../node-menu/node-menu.types";
@@ -36,6 +36,8 @@ export function TagRow(properties: Readonly<TagRowProperties>): ReactNode {
     properties;
 
   // 🪝 Hooks
+  const { describeHandle, toBoxState } = useFilterTagEditor();
+  const { toCountBadge } = useNodeMenu();
 
   // 🏗 Setup
   const { item } = row;

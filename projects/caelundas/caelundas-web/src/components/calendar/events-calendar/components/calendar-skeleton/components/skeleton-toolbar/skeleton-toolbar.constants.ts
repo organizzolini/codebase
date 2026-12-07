@@ -1,6 +1,8 @@
-import type { LayoutName } from "../../../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The toolbar's tablet height: four rows with a Select strip, else three.

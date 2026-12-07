@@ -12,7 +12,6 @@ import { NumeralsService } from "../numerals/numerals.service";
 
 import { MANUAL_LEXEMES_TO_DELETE } from "./manual.constants";
 import { ManualService } from "./manual.service";
-import * as manualUtilities from "./manual.utilities";
 
 import type { ManualDeletionLexeme } from "./manual.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
@@ -103,7 +102,7 @@ describe(ManualService, () => {
 
     it("handles templates without principal parts and inflection in praenomen builder", () => {
       vi.spyOn(
-        manualUtilities,
+        service,
         "buildPraenomenAbbreviationTemplate",
       ).mockImplementation(() => {
         const lexeme = new Lexeme();
@@ -124,7 +123,7 @@ describe(ManualService, () => {
 
     it("handles templates with inflection object that has no gender field", () => {
       vi.spyOn(
-        manualUtilities,
+        service,
         "buildPraenomenAbbreviationTemplate",
       ).mockImplementation(() => {
         const lexeme = new Lexeme();
@@ -145,14 +144,12 @@ describe(ManualService, () => {
     });
 
     it("skips principal-part assignment when roman template has no primary part", async () => {
-      vi.spyOn(manualUtilities, "buildRomanNumeralTemplate").mockImplementation(
-        () => {
-          const lexeme = new Lexeme();
-          lexeme.partOfSpeech = "numeral";
-          lexeme.principalParts = [];
-          return lexeme;
-        },
-      );
+      vi.spyOn(service, "buildRomanNumeralTemplate").mockImplementation(() => {
+        const lexeme = new Lexeme();
+        lexeme.partOfSpeech = "numeral";
+        lexeme.principalParts = [];
+        return lexeme;
+      });
 
       await expect(
         (service as unknown as ManualServiceInstance).ingestRomanNumerals(),
@@ -313,7 +310,7 @@ describe(ManualService, () => {
       const lexeme = new Lexeme();
       lexeme.lemma = "omnis";
       lexeme.disambiguator = 100;
-      lexeme.forms = manualUtilities.buildAdjectivalForms({
+      lexeme.forms = service.buildAdjectivalForms({
         masculine: { nominative: { plural: ["omnēs"], singular: ["omnis"] } },
       });
       lexemesRepository.save.mockResolvedValue(lexeme);
@@ -333,7 +330,7 @@ describe(ManualService, () => {
 
   describe("buildAdjectivalForms", () => {
     it("returns empty array when values are empty", () => {
-      const forms = manualUtilities.buildAdjectivalForms({
+      const forms = service.buildAdjectivalForms({
         masculine: {
           nominative: {
             singular: [],

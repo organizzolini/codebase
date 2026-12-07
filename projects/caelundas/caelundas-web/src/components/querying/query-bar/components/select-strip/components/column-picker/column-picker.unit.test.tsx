@@ -5,6 +5,7 @@ import { ColumnPicker } from "./column-picker";
 
 import type { CascaderNode } from "@codebase/presentation";
 
+const isColumnChoice = (): boolean => true;
 const ITEMS: CascaderNode[] = [
   { label: "Name", value: "name" },
   { label: "Start", value: "start" },
@@ -20,10 +21,9 @@ describe(ColumnPicker, () => {
     render(
       <ColumnPicker
         ids={["name"]}
+        isColumnChoice={isColumnChoice}
         items={ITEMS}
-        onColumnsChange={vi.fn<
-          (columns: readonly string[] | undefined) => void
-        >()}
+        onColumnsPick={vi.fn<(next: readonly string[]) => void>()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
@@ -38,20 +38,20 @@ describe(ColumnPicker, () => {
     ).toBe("false");
   });
 
-  it("hands the columns ticked to the change handler", async () => {
-    const onColumnsChange =
-      vi.fn<(columns: readonly string[] | undefined) => void>();
+  it("hands the list ticked to the pick handler", async () => {
+    const onColumnsPick = vi.fn<(next: readonly string[]) => void>();
 
     render(
       <ColumnPicker
         ids={["name"]}
+        isColumnChoice={isColumnChoice}
         items={ITEMS}
-        onColumnsChange={onColumnsChange}
+        onColumnsPick={onColumnsPick}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     fireEvent.click(await screen.findByRole("treeitem", { name: /Start/u }));
 
-    expect(onColumnsChange).toHaveBeenCalledWith(["name", "start"]);
+    expect(onColumnsPick).toHaveBeenCalledWith(["name", "start"]);
   });
 });

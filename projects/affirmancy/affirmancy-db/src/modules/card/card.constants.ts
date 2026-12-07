@@ -1,11 +1,13 @@
-// ♟️ Constants
-
 import type {
   CardDeckSeed,
   CardRankSeed,
   CardSuitSeed,
   PlayingCardSuitSeed,
 } from "./card.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The two decks. */
 export const CARD_DECK_SEEDS: readonly CardDeckSeed[] = [

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Dependency directory, never workspace code, so never widens a closure. */
 export const DEPENDENCY_DIRECTORY_NAME = "node_modules";

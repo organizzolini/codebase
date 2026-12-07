@@ -7,6 +7,8 @@ import type { SelectedSubject } from "../input/input.types";
 import type { FailedSubject } from "./generate-affirmations.types";
 import type { AffirmationGraphRun } from "@codebase/affirmancy-core";
 
+// 🌎 Public Functions
+
 /** The subject as `<type>/<subject>`, with the thread id when the failure came from a started thread. */
 export function describeFailedSubject(
   subject: SelectedSubject,
@@ -37,3 +39,5 @@ export function summarizeResult(result: AffirmationGraphRun): {
     ),
   };
 }
+
+// 🔏 Private Functions

@@ -2,12 +2,11 @@ import { ArrowUpDown, Funnel, ListTree } from "lucide-react";
 
 import { ContextMenuContent } from "@codebase/presentation";
 
+import { useMenuClick } from "../../../../../hooks/events/use-menu-click/use-menu-click";
+import { useEventQueryFilter } from "../../../../../hooks/filter-strip/use-event-query-filter/use-event-query-filter";
+import { useEventQueryGroup } from "../../../../../hooks/group-strip/use-event-query-group/use-event-query-group";
+import { useEventQuerySort } from "../../../../../hooks/query-strip/use-event-query-sort/use-event-query-sort";
 import { EventQuerySubmenu } from "../event-query-submenu/event-query-submenu";
-import { stopMenuClick } from "../event-query-submenu/event-query-submenu.utilities";
-
-import { buildFilterSections } from "./components/event-query-filter/event-query-filter.utilities";
-import { buildGroupSections } from "./components/event-query-group/event-query-group.utilities";
-import { buildSortSections } from "./components/event-query-sort/event-query-sort.utilities";
 
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventQueryValue } from "../../event-query-menu.types";
@@ -35,6 +34,10 @@ export function EventQueryContent(
   const { className, event, query } = properties;
 
   // 🪝 Hooks
+  const { buildFilterSections } = useEventQueryFilter();
+  const { stopMenuClick } = useMenuClick();
+  const { buildGroupSections } = useEventQueryGroup();
+  const { buildSortSections } = useEventQuerySort();
 
   // 🏗 Setup
 

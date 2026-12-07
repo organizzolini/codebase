@@ -1,4 +1,4 @@
-import { isMetricLayout } from "../../../../../hooks/use-layout-params/layout-names.utilities";
+import { isMetricLayout } from "../../../../../hooks/layout/use-layout-parameters/layout-names.utilities";
 import { toEventFilterInput } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import {
   createEventGroupFields,
@@ -55,6 +55,8 @@ import type {
   EventsDataset,
   GroupOrder,
 } from "./calendar-records.types";
+
+// 🌎 Public Functions
 
 /**
  * Explains why the view's days hold no events. A one-row probe runs only when
@@ -136,6 +138,8 @@ export async function loadCalendar(
     views,
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Explains empty days from the load alone, unless pages follow or the layout is a metric one.

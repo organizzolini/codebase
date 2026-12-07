@@ -29,6 +29,10 @@ import {
   Star,
 } from "./modules/skyfield/skyfield.entities";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** Tables and views shared by every caelundas-schema app. */
 export const DATABASE_ENTITIES = [
   CalendarEvent,

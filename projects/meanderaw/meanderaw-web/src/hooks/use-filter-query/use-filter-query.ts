@@ -1,11 +1,9 @@
 import { useState } from "react";
 
-import {
-  ensureRequiredRules,
-  fromFilterQuery,
-  isSameFilterLink,
-  toFilterQuery,
-} from "../../components/gallery/gallery-filters/components/filter-query/filter-query.utilities";
+import { useFilterChecks } from "../filters/use-filter-checks/use-filter-checks";
+import { useFilterReading } from "../filters/use-filter-reading/use-filter-reading";
+import { useFilterWriting } from "../filters/use-filter-writing/use-filter-writing";
+import { useRequiredRules } from "../filters/use-required-rules/use-required-rules";
 
 import type { FilterField } from "../../components/gallery/gallery-filters/components/filter-model/filter-model.types";
 import type {
@@ -25,6 +23,14 @@ export function useFilterQuery(
   onLinkChange: (link: FilterLink) => void,
 ): UseFilterQueryResult {
   // 🪝 Hooks
+  const { toFilterQuery } = useFilterWriting();
+
+  const { isSameFilterLink } = useFilterChecks();
+
+  const { fromFilterQuery } = useFilterReading();
+
+  const { ensureRequiredRules } = useRequiredRules();
+
   const [query, setQuery] = useState(() => toFilterQuery(link, fields));
   const [seenLink, setSeenLink] = useState(link);
 

@@ -6,8 +6,9 @@ import {
   TooltipTrigger,
 } from "@codebase/presentation";
 
+import { useLexemeMatch } from "../../../hooks/lexeme/use-lexeme-match/use-lexeme-match";
+
 import { KINDS, LANGUAGES, TYPES } from "./lexeme-match.constants";
-import { describeExtent } from "./lexeme-match.utilities";
 
 import type { LexemeMatchInfo } from "./lexeme-match.types";
 import type { ReactNode } from "react";
@@ -33,6 +34,7 @@ export function LexemeMatch(
   const { className, match } = properties;
 
   // 🪝 Hooks
+  const { describeExtent } = useLexemeMatch();
 
   // 🏗 Setup
   const { hint, language, type } = KINDS[match.kind];

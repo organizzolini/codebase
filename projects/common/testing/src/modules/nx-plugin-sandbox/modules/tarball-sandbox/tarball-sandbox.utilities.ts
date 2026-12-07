@@ -15,6 +15,8 @@ import type {
   TarballSandboxRunner,
 } from "./tarball-sandbox.types";
 
+// 🌎 Public Functions
+
 /**
  * Installs packed tarballs from files into a fresh temporary project, so a
  * test runs them exactly as a consumer would. Call `dispose` when done.
@@ -104,6 +106,8 @@ export function findTarballs(
     return newest;
   });
 }
+
+// 🔏 Private Functions
 
 /**
  * Throws when a tarball needs an unnamed package of a scope the sandbox

@@ -1,5 +1,9 @@
 import type { SubjectSeed } from "../../../../../subject/subject.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 12 houses, named as `subjects.py` names them. */
 export const ASTROLOGY_HOUSE_SEEDS: readonly SubjectSeed[] = [
   {

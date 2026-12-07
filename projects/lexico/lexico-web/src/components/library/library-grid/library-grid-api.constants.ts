@@ -7,13 +7,7 @@ import {
   LibrarySortField,
 } from "../../../graphql/generated/operations";
 
-// ♟️ Constants
-
-/** The authors-per-page choices the Page menu offers. */
-export const LIBRARY_LIMITS: readonly number[] = [10, 25, 50, 100];
-
-/** Authors on one library page unless the URL asks for another limit. */
-export const LIBRARY_PAGE_SIZE = 25;
+// 🔐 Private Constants
 
 /** One whole-number bound of a range filter; anything else is dropped. */
 const bound = z.catch(z.optional(z.int()), (): undefined => undefined);
@@ -23,6 +17,20 @@ const textList = z.catch(
   z.optional(z.array(z.string().check(z.minLength(1))).check(z.minLength(1))),
   (): undefined => undefined,
 );
+
+/** One sort the URL carries: an attribute and its direction. */
+const librarySortEntrySchema = z.object({
+  direction: z.enum(LibrarySortDirection),
+  field: z.enum(LibrarySortField),
+});
+
+// 🔑 Public Constants
+
+/** The authors-per-page choices the Page menu offers. */
+export const LIBRARY_LIMITS: readonly number[] = [10, 25, 50, 100];
+
+/** Authors on one library page unless the URL asks for another limit. */
+export const LIBRARY_PAGE_SIZE = 25;
 
 /** The filters the library URL carries, flat, with a bad value dropped to no filter. */
 export const libraryFilterShape = {
@@ -47,12 +55,6 @@ export const libraryFilterShape = {
 
 /** Validates the filters alone, dropping each bad one. */
 export const libraryFilterSchema = z.object(libraryFilterShape);
-
-/** One sort the URL carries: an attribute and its direction. */
-const librarySortEntrySchema = z.object({
-  direction: z.enum(LibrarySortDirection),
-  field: z.enum(LibrarySortField),
-});
 
 /** Validates the search parameters the library URL carries; a bad value falls back to its default. */
 export const librarySearchSchema = z.object({

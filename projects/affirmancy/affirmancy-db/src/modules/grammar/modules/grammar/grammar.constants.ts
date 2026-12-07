@@ -1,5 +1,9 @@
 import type { GrammarSeed } from "../../grammar.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 16 affirmation grammars, exported from `grammars.py`, in their original order. */
 export const GRAMMAR_SEEDS: readonly GrammarSeed[] = [
   {

@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import path from "node:path";
 
 import {
@@ -8,8 +6,10 @@ import {
 } from "../plugin/plugin-context.utilities";
 import { resolveExecutorScope } from "../plugin/plugin.utilities";
 
-import type { AddressExecutorOptions } from "../../executors/address.types";
+import type { AddressExecutorOptions } from "./address.types";
 import type { ExecutorContext } from "@nx/devkit";
+
+// 🌎 Public Functions
 
 /**
  * Runs the address lookup for the `depth` or `breadth` executor, which differ only in one call.
@@ -61,3 +61,5 @@ export async function runAddressExecutor(args: {
 
   return { success: result.ok };
 }
+
+// 🔏 Private Functions

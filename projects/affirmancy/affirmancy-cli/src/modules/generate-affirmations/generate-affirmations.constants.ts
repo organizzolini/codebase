@@ -1,6 +1,8 @@
 import type { FailedSubject } from "./generate-affirmations.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** One or more subjects failed; the others finished, and each failed thread is saved in its checkpoints. */
 export class GenerationFailedError extends Error {

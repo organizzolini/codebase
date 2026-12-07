@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import { existsSync, realpathSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -21,6 +19,8 @@ import type {
   ResolveTsconfigInputsArguments,
   ToolInputsLogger,
 } from "./plugin.types";
+
+// 🌎 Public Functions
 
 /**
  * Cache inputs for the compiler options the loader reads: the root `tsconfig.json` and every
@@ -53,6 +53,8 @@ export function resolveTsconfigInputs(
     return [WORKSPACE_TSCONFIG_INPUT];
   }
 }
+
+// 🔏 Private Functions
 
 /** Why a base no input can cover was skipped, as a warning phrases it. */
 function describeSkippedBase(

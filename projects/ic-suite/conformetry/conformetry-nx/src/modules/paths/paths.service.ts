@@ -17,10 +17,6 @@ import {
   PROJECT_INPUT_NAME,
   TYPE_INPUT_NAME,
 } from "./paths.constants";
-import {
-  matchesDirectoryPattern,
-  staticDirectoryPrefix,
-} from "./paths.utilities";
 
 import type {
   AllowedDirectories,
@@ -68,7 +64,7 @@ export class PathsService {
 
     if (
       args.allowedDirectories.patterns.some((pattern) => {
-        return matchesDirectoryPattern({
+        return this.matchesDirectoryPattern({
           directory: relativeDirectory,
           pattern,
         });
@@ -79,6 +75,44 @@ export class PathsService {
 
     throw new InputError(
       `Generator ${args.generatorName} cannot generate into ${relativeDirectory === "" ? "the workspace root" : relativeDirectory}. Allowed directories: ${args.allowedDirectories.patterns.join(", ")}.`,
+    );
+  }
+
+  /** Matches directory segments against pattern segments, honouring `**`. */
+  private matchesSegments(args: {
+    directorySegments: string[];
+    patternSegments: string[];
+  }): boolean {
+    const [segment, ...restPattern] = args.patternSegments;
+
+    if (segment === undefined) {
+      return args.directorySegments.length === 0;
+    }
+
+    if (segment === "**") {
+      return (
+        args.directorySegments.some((_, skipped) => {
+          return this.matchesSegments({
+            directorySegments: args.directorySegments.slice(skipped),
+            patternSegments: restPattern,
+          });
+        }) ||
+        this.matchesSegments({
+          directorySegments: [],
+          patternSegments: restPattern,
+        })
+      );
+    }
+
+    const [first, ...restDirectory] = args.directorySegments;
+
+    return (
+      first !== undefined &&
+      this.toSegmentExpression(segment).test(first) &&
+      this.matchesSegments({
+        directorySegments: restDirectory,
+        patternSegments: restPattern,
+      })
     );
   }
 
@@ -227,7 +261,7 @@ export class PathsService {
     if (args.type === undefined && firstAllowed !== undefined) {
       return path.resolve(
         args.workspaceRoot,
-        staticDirectoryPrefix(firstAllowed),
+        this.staticDirectoryPrefix(firstAllowed),
       );
     }
 
@@ -324,7 +358,32 @@ export class PathsService {
     return undefined;
   }
 
+  /** Escapes a segment so only `*` acts as a wildcard in it. */
+  private toSegmentExpression(segment: string): RegExp {
+    const escaped = segment
+      .split("*")
+      .map((part) => part.replaceAll(/[$()+.?[\\\]^{|}]/g, String.raw`\$&`))
+      .join("[^/]*");
+
+    return new RegExp(`^${escaped}$`);
+  }
+
   // 🌎 Public Methods
+
+  /**
+   * Whether a workspace-relative directory is one a pattern admits.
+   *
+   * `*` matches part of one folder name, while `**` matches any number of folders.
+   */
+  public matchesDirectoryPattern(args: {
+    directory: string;
+    pattern: string;
+  }): boolean {
+    return this.matchesSegments({
+      directorySegments: path.posix.normalize(args.directory).split("/"),
+      patternSegments: args.pattern.split("/"),
+    });
+  }
 
   /**
    * Resolves the directory a generator's template tree is laid over.
@@ -388,5 +447,15 @@ export class PathsService {
       instances,
       projectRootPath,
     });
+  }
+
+  /** The folder a pattern points at before its first wildcard segment. */
+  public staticDirectoryPrefix(pattern: string): string {
+    const segments = pattern.split("/");
+    const globIndex = segments.findIndex((segment) => segment.includes("*"));
+
+    return (globIndex === -1 ? segments : segments.slice(0, globIndex)).join(
+      "/",
+    );
   }
 }

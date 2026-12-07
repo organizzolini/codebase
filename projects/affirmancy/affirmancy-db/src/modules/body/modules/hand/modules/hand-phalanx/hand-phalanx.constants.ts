@@ -1,5 +1,9 @@
 import type { HandPhalanxSeed } from "../../hand.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 15 phalanges, thumb first, with position 1 at the fingertip. */
 export const HAND_PHALANX_SEEDS: readonly HandPhalanxSeed[] = [
   {

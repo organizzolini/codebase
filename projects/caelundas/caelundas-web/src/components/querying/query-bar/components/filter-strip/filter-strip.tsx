@@ -8,8 +8,11 @@ import {
   useMediaQuery,
 } from "@codebase/presentation";
 
-import { useFiltering } from "../../../../../hooks/use-query-params/hooks/use-filtering/use-filtering";
-import { useSelecting } from "../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
+import { useEventFilterFields } from "../../../../../hooks/filter-strip/use-event-filter-fields/use-event-filter-fields";
+import { useFilterStrip } from "../../../../../hooks/filter-strip/use-filter-strip/use-filter-strip";
+import { useFiltering } from "../../../../../hooks/params/use-query-parameters/hooks/use-filtering/use-filtering";
+import { useSelecting } from "../../../../../hooks/params/use-query-parameters/hooks/use-selecting/use-selecting";
+import { useSelectStripScope } from "../../../../../hooks/query-strip/use-select-strip-scope/use-select-strip-scope";
 import { FilterChipRow } from "../../../../controls/chip/components/filter-field-chip/filter-chip-row";
 import { FilterFieldChip } from "../../../../controls/chip/components/filter-field-chip/filter-field-chip";
 import { FilterCascader } from "../../../../controls/query-cascader/components/filter-cascader/filter-cascader";
@@ -17,21 +20,11 @@ import { FACET_POPOVER_CLASS_NAME } from "../../../../controls/query-cascader/qu
 import { OpenDatePickerContext } from "../../../../page/calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationSlot } from "../../../../page/calendar-navigation-group/calendar-navigation-slot.constants";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
-import {
-  getSelectedColumnIds,
-  restrictFilterFields,
-} from "../select-strip/select-strip-scope.utilities";
 
-import { createEventFilterFields } from "./components/event-filter-model/event-filter-fields.utilities";
 import { EDITORS, TABLET_QUERY, TITLE } from "./filter-strip.constants";
-import {
-  createDateOpener,
-  deriveFilterStrip,
-  renderFiltersButton,
-} from "./filter-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ResolvedView } from "../view-strip/components/views/views.types";
 import type {
@@ -83,6 +76,10 @@ export function FilterStrip(
 
   const { handleQueryChange, query } = useFiltering(effectiveFilter, views);
   const { columns } = useSelecting(facets);
+  const { createEventFilterFields } = useEventFilterFields();
+  const { createDateOpener, deriveFilterStrip, renderFiltersButton } =
+    useFilterStrip();
+  const { getSelectedColumnIds, restrictFilterFields } = useSelectStripScope();
   const { fields, offeredFields } = useMemo(() => {
     const all = createEventFilterFields(facets);
 
@@ -93,7 +90,14 @@ export function FilterStrip(
           ? restrictFilterFields(all, getSelectedColumnIds(columns))
           : all,
     };
-  }, [columns, facets, layout]);
+  }, [
+    columns,
+    createEventFilterFields,
+    facets,
+    getSelectedColumnIds,
+    layout,
+    restrictFilterFields,
+  ]);
 
   // 🏗 Setup
   // The chips are left out below a tablet, so nothing is folded there.

@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -16,6 +14,8 @@ import type {
   ToolInputsLogger,
   WorkspacePackages,
 } from "./plugin.types";
+
+// 🌎 Public Functions
 
 /**
  * Whether a real path sits in the workspace rather than an install: under its
@@ -80,6 +80,8 @@ export function resolveToolInputs(
     return [];
   }
 }
+
+// 🔏 Private Functions
 
 /**
  * Collects a workspace package and every workspace package it reaches. One that cannot be

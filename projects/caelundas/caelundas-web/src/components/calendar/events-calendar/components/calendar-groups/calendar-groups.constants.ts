@@ -2,7 +2,9 @@ import { createContext } from "react";
 
 import type { CellGroupOrdering } from "./calendar-groups.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The sort keys that measure a group, which the cell orders.

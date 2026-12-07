@@ -1,10 +1,10 @@
 import { Inject } from "@nestjs/common";
 import { Parent, ResolveField, Resolver } from "@nestjs/graphql";
 
-import { mapRelationConnection } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme.entities";
-import { toLexemeWordFormType } from "../../words.utilities";
+import { WordsService } from "../../words.service";
 import { LexemeWordFormConnectionType } from "../word-queries/word-connection.entities";
 
 import { LexemeWordFormType } from "./lexeme-word-form.entities";
@@ -24,6 +24,9 @@ export class LexemeWordFormResolver {
   public constructor(
     @Inject(LexemeWordFormLoader)
     private readonly lexemeWordFormLoader: LexemeWordFormLoader,
+    @Inject(WordsService) private readonly wordsService: WordsService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔎 Queries
@@ -47,7 +50,10 @@ export class LexemeWordFormResolver {
     const wordForms = await this.lexemeWordFormLoader.byLexemeId.load(
       lexeme.id,
     );
-    const connection = mapRelationConnection(wordForms, toLexemeWordFormType);
+    const connection = this.graphqlServerService.mapRelationConnection(
+      wordForms,
+      (value) => this.wordsService.toLexemeWordFormType(value),
+    );
     if (connection === undefined) {
       throw new Error(
         `Expected word forms to be loaded for lexeme ${lexeme.id}`,

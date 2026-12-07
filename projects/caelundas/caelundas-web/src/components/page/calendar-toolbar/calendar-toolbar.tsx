@@ -1,10 +1,9 @@
 import { useState } from "react";
 
+import { useCalendarToolbar } from "../../../hooks/page/use-calendar-toolbar/use-calendar-toolbar";
 import { OpenDatePickerContext } from "../calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationGroup } from "../calendar-navigation-group/calendar-navigation-group";
 import { CalendarNavigationSlot } from "../calendar-navigation-group/calendar-navigation-slot.constants";
-
-import { hasContent } from "./calendar-toolbar.utilities";
 
 import type {
   CalendarDatePickerBinding,
@@ -46,7 +45,7 @@ export function CalendarToolbar(
   const { className, compact, datePicker, filters, navigation } = properties;
 
   // 🪝 Hooks
-
+  const { hasContent } = useCalendarToolbar();
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   // 🏗 Setup

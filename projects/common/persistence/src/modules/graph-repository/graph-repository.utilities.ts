@@ -40,7 +40,7 @@ import type {
   SelectQueryBuilder,
 } from "typeorm";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * A `@Graph` node entity's repository with `TreeRepository`'s walks, plus `getParents`, `getChildren`, `getSiblings` and `isAncestor`.
@@ -57,6 +57,8 @@ export function createGraphRepository<Node extends ObjectLiteral>(
 
   return repository.extend(navigationOf(context));
 }
+
+// 🔏 Private Functions
 
 /** The keys one edge from `keys`, each once. */
 async function adjacent<Node extends ObjectLiteral>(

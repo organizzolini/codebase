@@ -5,7 +5,9 @@ import type { ModelCall } from "./research-graph-call.types";
 import type { SubjectType } from "@codebase/affirmancy-db";
 import type { TokenUsage } from "@codebase/inference";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The node that researches the subject, as the Python pipeline named it. */
 export const SEARCH_SOURCES_NODE = "search_sources";

@@ -1,3 +1,4 @@
+import { RenderingModule } from "@conformetry/configuration";
 import { Module } from "@nestjs/common";
 
 import { TextService } from "./text.service";
@@ -8,7 +9,7 @@ import { TextService } from "./text.service";
 @Module({
   controllers: [],
   exports: [TextService],
-  imports: [],
+  imports: [RenderingModule],
   providers: [TextService],
 })
 export class TextModule {}

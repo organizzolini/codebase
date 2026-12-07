@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { readDepth } from "../../../../../../controls/filter-tag-editor/event-filter-tag-tree.utilities";
+import { OPTION_DEPTH } from "../../../../../../controls/query-cascader/components/filter-cascader/filter-cascader.constants";
 import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
 import { TagLead } from "../../../../../../tags/tag-lead/tag-lead";
 import {
@@ -25,6 +25,8 @@ import type {
   GroupNodeOption,
   ResolvedGroupLevel,
 } from "./event-groups.types";
+
+// 🌎 Public Functions
 
 /**
  * The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each event.
@@ -96,7 +98,7 @@ export function getDefaultGrouping(
       roots.push(field.id.slice(TAG_FIELD_PREFIX.length));
 
       for (const option of field.options) {
-        const depth = readDepth(option);
+        const depth = readOptionDepth(option.data);
 
         beneath[depth] = [...(beneath[depth] ?? []), option.value];
       }
@@ -117,24 +119,6 @@ export function getDefaultGrouping(
 }
 
 /**
- * Every tag root as a level of its own, in order: what the Group menu ticks while the link names none.
- */
-export function getRootGrouping(
-  fields: readonly EventGroupField[],
-): EventGrouping {
-  const grouping: EventGroupLevel[] = [];
-
-  // A loop rather than a filter callback keeps the call stacks shallow.
-  for (const field of fields) {
-    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
-      grouping.push({ field: field.id });
-    }
-  }
-
-  return grouping;
-}
-
-/**
  * Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
  */
 export function resolveEventGrouping(
@@ -144,8 +128,15 @@ export function resolveEventGrouping(
   const resolved: EventGroupLevel[] = [];
 
   for (const level of grouping) {
-    const field = fields.find((candidate) => candidate.id === level.field);
-    const next = field === undefined ? undefined : resolveLevel(level, field);
+    let next: ResolvedGroupLevel | undefined;
+
+    // A loop rather than `find` keeps the call stack shallow.
+    for (const field of fields) {
+      if (field.id === level.field) {
+        next = resolveLevel(level, field);
+        break;
+      }
+    }
 
     if (next !== undefined && isAllowed(next, resolved)) {
       resolved.push(next.level);
@@ -155,14 +146,7 @@ export function resolveEventGrouping(
   return resolved;
 }
 
-/**
- * A field's first level: a tag root's children, or the derived value.
- */
-export function toGroupLevel(field: EventGroupField): EventGroupLevel {
-  return field.levels.length === 0
-    ? { field: field.id }
-    : { depth: 1, field: field.id };
-}
+// 🔏 Private Functions
 
 /**
  * Whether a level may follow those kept: not a repeat, and a field used before only straight after itself.
@@ -228,6 +212,13 @@ function listGroupNodes(
   }
 
   return nodes;
+}
+
+/**
+ * How deep an option sits beneath its root: none when its data names no depth.
+ */
+function readOptionDepth(data: unknown): number {
+  return OPTION_DEPTH.safeParse(data).data?.depth ?? 0;
 }
 
 /**

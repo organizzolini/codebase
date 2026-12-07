@@ -1,10 +1,16 @@
-// ♟️ Constants
-
 import type {
   ManualDeletionLexeme,
   ManualPraenomenAbbreviation,
 } from "./manual.types";
 import type { Form } from "@codebase/lexico-db";
+
+// 🔐 Private Constants
+
+const CAESO_ABBREVIATION = "k";
+
+const MINO_ABBREVIATION = "min";
+
+// 🔑 Public Constants
 
 export const MANUAL_LEXEMES_TO_DELETE: readonly ManualDeletionLexeme[] = [
   { disambiguator: 0, lemma: "qui" },
@@ -14,9 +20,6 @@ export const MANUAL_LEXEMES_TO_DELETE: readonly ManualDeletionLexeme[] = [
   { disambiguator: 1, lemma: "ille" },
   { disambiguator: 0, lemma: "omnis" },
 ];
-
-const CAESO_ABBREVIATION = "k";
-const MINO_ABBREVIATION = "min";
 
 export const PRAENOMEN_ABBREVIATIONS: Readonly<
   Record<string, ManualPraenomenAbbreviation>

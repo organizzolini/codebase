@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { JsonResult } from "./json.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 export const EMPTY_JSON_RESULT: JsonResult = {
   arrays: 0,

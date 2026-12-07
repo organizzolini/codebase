@@ -5,19 +5,15 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { dumpedTables } from "../postgresql-utilities/postgresql-dump.utilities";
+import { PostgresqlCredentialsService } from "../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
+import { PostgresqlDumpService } from "../postgresql-utilities/modules/postgresql-dump/postgresql-dump.service";
+import { PostgresqlTablesService } from "../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import {
   PostgresClientError,
   PostgresReferencedTablesError,
   PostgresTruncateError,
 } from "../postgresql-utilities/postgresql-utilities.constants";
 import { PostgresqlUtilitiesService } from "../postgresql-utilities/postgresql-utilities.service";
-import {
-  describePostgresContent,
-  maskPostgresCredentials,
-  parsePostgresUri,
-  qualifyTableNames,
-} from "../postgresql-utilities/postgresql-utilities.utilities";
 
 import {
   dryRunMessages,
@@ -61,6 +57,9 @@ export class PostgresqlImportCommand extends CommandRunner {
   constructor(
     private readonly logger: LoggerService,
     private readonly postgresClient: PostgresqlUtilitiesService,
+    private readonly credentials: PostgresqlCredentialsService,
+    private readonly dumps: PostgresqlDumpService,
+    private readonly tableNames: PostgresqlTablesService,
   ) {
     super();
     this.logger.setContext(PostgresqlImportCommand.name);
@@ -96,7 +95,7 @@ export class PostgresqlImportCommand extends CommandRunner {
     contents: readonly PostgresDumpEntry[],
   ): void {
     const missing = (kind: "data" | "table"): string[] => {
-      const dumped = dumpedTables(contents, kind);
+      const dumped = this.dumps.dumpedTables(contents, kind);
       return tables.filter((table) => !dumped.has(table));
     };
     const data = content.data ? missing("data") : [];
@@ -117,15 +116,18 @@ export class PostgresqlImportCommand extends CommandRunner {
     plan: PostgresqlImportPlan,
     contents: readonly PostgresDumpEntry[],
   ): void {
-    const data = dumpedTables(contents, "data");
-    const ddl = dumpedTables(contents, "table");
+    const data = this.dumps.dumpedTables(contents, "data");
+    const ddl = this.dumps.dumpedTables(contents, "table");
     const held = new Map(
       plan.tables.map((table) => [
         table,
         { data: data.has(table), ddl: ddl.has(table) },
       ]),
     );
-    for (const line of dryRunMessages(plan, held)) this.logger.log(line);
+    for (const line of dryRunMessages(plan, held, (content) =>
+      this.dumps.describePostgresContent(content),
+    ))
+      this.logger.log(line);
   }
 
   /**
@@ -147,7 +149,10 @@ export class PostgresqlImportCommand extends CommandRunner {
       POSTGRESQL_IMPORT_OPTION_MESSAGES.file,
     );
 
-    const connection = parsePostgresUri(targetUri, "--target-uri");
+    const connection = this.credentials.parsePostgresUri(
+      targetUri,
+      "--target-uri",
+    );
 
     // A directory-format dump is a directory, which pg_restore reads too.
     if (!fs.existsSync(file)) {
@@ -160,8 +165,13 @@ export class PostgresqlImportCommand extends CommandRunner {
       content,
       file,
       // One table named twice, once resolved in --schema, is restored once.
-      tables: [...new Set(qualifyTableNames(tables, options.schema))],
-      target: maskPostgresCredentials(targetUri, connection.password),
+      tables: [
+        ...new Set(this.tableNames.qualifyTableNames(tables, options.schema)),
+      ],
+      target: this.credentials.maskPostgresCredentials(
+        targetUri,
+        connection.password,
+      ),
     };
   }
 
@@ -343,7 +353,7 @@ export class PostgresqlImportCommand extends CommandRunner {
       return;
     }
 
-    const content = describePostgresContent(plan.content);
+    const content = this.dumps.describePostgresContent(plan.content);
     this.logger.log(
       `📥 Importing ${content} of ${plan.tables.join(", ")} from ${plan.file} into ${plan.target}`,
     );

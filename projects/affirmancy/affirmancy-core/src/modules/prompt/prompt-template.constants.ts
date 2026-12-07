@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The web search query, one `{subjectName}` and `{typeName}` away from a subject. */
 export const SEARCH_SOURCES_QUERY_TEMPLATE =

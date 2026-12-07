@@ -1,5 +1,9 @@
 import type { GrammaticalAxisSeed } from "../../../../grammar.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 8 grammatical number values, exported from `grammars.py`. */
 export const GRAMMATICAL_NUMBER_SEEDS: readonly GrammaticalAxisSeed[] = [
   {

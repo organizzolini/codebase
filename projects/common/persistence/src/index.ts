@@ -18,12 +18,6 @@ export type {
   PostgresqlErdEntityDetails,
   PostgresqlErdModel,
 } from "./modules/postgresql-erd/postgresql-erd.types";
-export {
-  isPostgresqlErdMarkdownCurrent,
-  readPostgresqlErdModel,
-  renderPostgresqlErdModel,
-  splicePostgresqlErdMarkdown,
-} from "./modules/postgresql-erd/postgresql-erd.utilities";
 export { PostgresqlCreatableEntity } from "./modules/postgresql/modules/base-entities/creatable.entities";
 export { PostgresqlDeletableEntity } from "./modules/postgresql/modules/base-entities/deletable.entities";
 export { PostgresqlIdentifiableEntity } from "./modules/postgresql/modules/base-entities/identifiable.entities";

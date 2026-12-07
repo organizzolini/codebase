@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** How a measure's rows combine. */
 export const AGGREGATE_KINDS = [

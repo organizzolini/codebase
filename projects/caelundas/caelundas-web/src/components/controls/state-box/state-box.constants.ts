@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The box at rest: its size, border and centered mark. */
 export const BOX_CLASS_NAME =

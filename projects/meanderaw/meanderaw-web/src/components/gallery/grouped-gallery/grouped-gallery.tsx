@@ -1,12 +1,12 @@
 import { useMemo } from "react";
 
+import { useGroupIndex } from "../../../hooks/gallery/use-group-index/use-group-index";
+import { useGroupedItems } from "../../../hooks/gallery/use-grouped-items/use-grouped-items";
+import { useMeanderGallery } from "../../../hooks/gallery/use-meander-gallery/use-meander-gallery";
 import { useElementBox } from "../../../hooks/use-element-box/use-element-box";
 import { GalleryEmpty } from "../gallery-empty/gallery-empty";
 import { GalleryError } from "../gallery-error/gallery-error";
 import { GroupedItem } from "../grouped-item/grouped-item";
-import { getColumnCount } from "../meander-gallery/meander-gallery.utilities";
-
-import { buildGroupedItems, indexGroups } from "./grouped-gallery.utilities";
 
 import type { GalleryView } from "../../../hooks/use-gallery-search/use-gallery-search.types";
 import type { GroupField } from "../gallery-group-by/gallery-group-by.types";
@@ -70,12 +70,18 @@ export function GroupedGallery(
   } = properties;
 
   // 🪝 Hooks
+  const { getColumnCount } = useMeanderGallery();
+
+  const { buildGroupedItems } = useGroupedItems();
+
+  const { indexGroups } = useGroupIndex();
+
   const { setElement, width } = useElementBox();
   const columns = getColumnCount(width, view);
-  const extents = useMemo(() => indexGroups(groups), [groups]);
+  const extents = useMemo(() => indexGroups(groups), [groups, indexGroups]);
   const items = useMemo(
     () => buildGroupedItems(meanders, { extents, fields, grouping, offset }),
-    [extents, fields, grouping, meanders, offset],
+    [buildGroupedItems, extents, fields, grouping, meanders, offset],
   );
 
   // 🏗 Setup

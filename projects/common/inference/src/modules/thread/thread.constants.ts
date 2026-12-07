@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The pending-write channel LangGraph records a failed task under. */
 export const ERROR_CHANNEL = "__error__";

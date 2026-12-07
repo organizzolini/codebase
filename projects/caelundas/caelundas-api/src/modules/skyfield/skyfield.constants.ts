@@ -1,8 +1,24 @@
-// ♟️ Constants
+// 🔐 Private Constants
 
 import type { ColorSegment } from "./skyfield.types";
 
 // 🌍 Astronomy
+
+// 🔭 Defaults
+
+// 📏 Input
+
+// 📐 Geometry
+
+// ✨ Stars
+
+// 🎨 Color
+
+// ☀️ Ecliptic
+
+// 🖼 Markup
+
+// 🔑 Public Constants
 
 /**
  * Earth's sidereal rotation rate, in radians per second.
@@ -25,8 +41,6 @@ export const UNIX_EPOCH_JULIAN_DAY = 2_440_587.5;
 
 export const J2000_JULIAN_DAY = 2_451_545;
 
-// 🔭 Defaults
-
 export const DEFAULT_OPTIONS = {
   backgroundBottomColor: "#0d1533",
   backgroundTopColor: "#04060f",
@@ -46,8 +60,6 @@ export const DEFAULT_OPTIONS = {
   verticalFieldOfViewDegrees: 90,
 } as const;
 
-// 📏 Input
-
 /** Most pixels a query may ask the sky to span. */
 export const MAXIMUM_SIZE_PIXELS = 8192;
 
@@ -60,8 +72,6 @@ export const SKYFIELD_CACHE_SIZE = 64;
 /** Milliseconds a time snaps down to; a quarter degree of turn. */
 export const MILLISECONDS_PER_MINUTE = 60_000;
 
-// 📐 Geometry
-
 /** Extra pixels beyond the star ring, so edge dots survive. */
 export const RING_MARGIN = 24;
 
@@ -71,8 +81,6 @@ export const RING_MARGIN = 24;
 export const POLE_MARGIN_DEGREES = 1;
 
 export const MINIMUM_FIELD_OF_VIEW_DEGREES = 2;
-
-// ✨ Stars
 
 export const STAR_RADIUS_BASE = 2.9;
 
@@ -93,8 +101,6 @@ export const GLOW_RADIUS_FACTOR = 4.2;
 export const DEBUG_STAR_FACTOR = 2.4;
 
 export const DEBUG_MARGIN = 30;
-
-// 🎨 Color
 
 // Three or six hexadecimal digits, with or without the leading `#`, which a
 // link can only carry as `%23`.
@@ -135,8 +141,6 @@ export const CONSTELLATION_SEGMENT_STEPS = 8;
 export const CONSTELLATION_LINE_ATTRIBUTES =
   'fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"';
 
-// ☀️ Ecliptic
-
 /** Earth's axial tilt at J2000: the ecliptic against the equator. */
 export const OBLIQUITY_DEGREES = 23.44;
 
@@ -146,8 +150,6 @@ export const ECLIPTIC_STEP_DEGREES = 5;
 /** Dashed, so the ecliptic reads as a path, not a figure. */
 export const ECLIPTIC_ATTRIBUTES =
   'fill="none" stroke-dasharray="6 4" stroke-linecap="round" vector-effect="non-scaling-stroke"';
-
-// 🖼 Markup
 
 export const STAR_GLOW_DEFINITION =
   '<radialGradient id="star-glow">' +

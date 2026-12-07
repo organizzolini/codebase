@@ -22,6 +22,14 @@ describe(NaturalOrderService, () => {
     expect(instance).toBeInstanceOf(NaturalOrderService);
   });
 
+  describe("compareText", () => {
+    it("orders by code unit, negative, zero or positive", () => {
+      expect(service.compareText("a", "b")).toBe(-1);
+      expect(service.compareText("b", "a")).toBe(1);
+      expect(service.compareText("a", "a")).toBe(0);
+    });
+  });
+
   describe("compareRankedPaths", () => {
     it("counts digits as numbers", () => {
       expect(

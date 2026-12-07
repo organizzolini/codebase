@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import {
   RenderEntitiesEdgeError,
   renderEntitiesEdgeRecords,
@@ -12,6 +10,8 @@ import type {
   GraphEdgeRole,
   GraphEntity,
 } from "./render-entities.types";
+
+// 🌎 Public Functions
 
 /** `entity` and each class it extends, nearest first, up to the first class with no base. */
 export function classChain(entity: GraphEntity): object[] {
@@ -92,3 +92,5 @@ export function singleEdgeProperty(
   }
   return only;
 }
+
+// 🔏 Private Functions

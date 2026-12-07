@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { MeanderSortInput } from "../../graphql/generated/operations";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Reads a link's sorts: a list, each field once and capped; or a lone field
@@ -39,8 +39,6 @@ export function readSorts(
   return entries.slice(0, maximum);
 }
 
-// 🌎 Public Functions
-
 /**
  * Words a link's sorts as the API's sort argument.
  */
@@ -52,6 +50,8 @@ export function toSortInput(
     field,
   }));
 }
+
+// 🔏 Private Functions
 
 /**
  * Reads one sort of a link: a field and a direction, ascending when it is no

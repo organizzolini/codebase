@@ -16,7 +16,9 @@ import {
 
 import type { SeedStep } from "./seed.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Every seeding service in dependency order; later steps read earlier rows. */
 export const SEED_STEPS: readonly SeedStep[] = [

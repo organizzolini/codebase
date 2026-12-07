@@ -11,6 +11,8 @@ import { ProgressiveUtilitiesService } from "../../src/modules/progressive/progr
 
 import type { EphemerisService } from "../../src/modules/ephemeris/ephemeris.service";
 
+// 🌎 Public Functions
+
 /**
  * A `MajorAspectsService` wired by hand from real collaborators over the given ephemeris mock, without booting Nest.
  */
@@ -31,3 +33,5 @@ export function createMajorAspectsService(
     ),
   );
 }
+
+// 🔏 Private Functions

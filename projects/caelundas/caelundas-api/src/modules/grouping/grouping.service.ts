@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { DURATION_BUCKETS } from "../filtering/modules/predicates/event-filter-fields.constants";
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
-import { compareText } from "../tags/modules/natural-order/natural-order.utilities";
+import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 
 import {
   CALENDAR_GROUP_IDS,
@@ -28,6 +28,7 @@ export class GroupingService {
 
   constructor(
     private readonly labelsService: GroupingLabelsService,
+    private readonly naturalOrder: NaturalOrderService,
     private readonly treeService: GroupingTreeService,
   ) {}
 
@@ -42,7 +43,7 @@ export class GroupingService {
    */
   private byRank(index: TagIndex, id: string): TagPath[] {
     return (index.paths.get(id) ?? []).toSorted((left, right) =>
-      compareText(left.rankPath, right.rankPath),
+      this.naturalOrder.compareText(left.rankPath, right.rankPath),
     );
   }
 
@@ -187,7 +188,9 @@ export class GroupingService {
     }
 
     return picked
-      .toSorted((left, right) => compareText(left.path, right.path))
+      .toSorted((left, right) =>
+        this.naturalOrder.compareText(left.path, right.path),
+      )
       .map((path) => this.toKey(path));
   }
 

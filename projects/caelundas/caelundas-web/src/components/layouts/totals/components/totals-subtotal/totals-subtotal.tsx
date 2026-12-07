@@ -1,13 +1,13 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
+import { useMetricCompact } from "../../../../../hooks/params/use-metric-compact/use-metric-compact";
+import { useMetricValues } from "../../../../../hooks/params/use-metric-values/use-metric-values";
+import { useTotalsSubtotal } from "../../../../../hooks/params/use-totals-subtotal/use-totals-subtotal";
 import { TagLead } from "../../../../tags/tag-lead/tag-lead";
-import { formatMetricValueCompact } from "../../../metrics/components/calendar-metrics-compact/calendar-metrics-compact.utilities";
-import { formatMetricValue } from "../../../metrics/metrics.utilities";
 import { TotalsChange } from "../totals-change/totals-change";
 
 import { TotalsShareBar } from "./totals-share-bar";
 import { NEUTRAL_COLOR } from "./totals-subtotal.constants";
-import { readRowFigures } from "./totals-subtotal.utilities";
 
 import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { MetricNode } from "../../../metrics/metrics.types";
@@ -55,6 +55,9 @@ export function TotalsSubtotal(
   const { group, isExpandable } = node;
 
   // 🪝 Hooks
+  const { formatMetricValueCompact } = useMetricCompact();
+  const { formatMetricValue } = useMetricValues();
+  const { readRowFigures } = useTotalsSubtotal();
 
   // 🏗 Setup
   const { previous, share, value } = readRowFigures(group, metric, whole);

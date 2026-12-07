@@ -65,6 +65,13 @@ export class NaturalOrderService {
   }
 
   /**
+   * The order of two texts by code unit: negative, zero or positive.
+   */
+  public compareText(left: string, right: string): number {
+    return Number(left > right) - Number(left < right);
+  }
+
+  /**
    * Each level of a rank path beneath the root, with its place among its siblings, so siblings sort as intended.
    */
   public toRankedLevels(rankPath: string): RankedName[] {

@@ -1,4 +1,4 @@
-// 🛠️ Utilities
+// 🌎 Public Functions
 
 /**
  * Prefixes `measure` when no command is named, since Commander will not infer one.
@@ -18,3 +18,5 @@ export function withDefaultCommand(argv: readonly string[]): string[] {
 
   return ["measure", ...argv];
 }
+
+// 🔏 Private Functions

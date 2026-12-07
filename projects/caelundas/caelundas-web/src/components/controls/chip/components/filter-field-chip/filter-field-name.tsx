@@ -2,13 +2,12 @@ import { useMemo } from "react";
 
 import { Button, ButtonGroupText } from "@codebase/presentation";
 
+import { useFilterFieldChip } from "../../../../../hooks/controls/use-filter-field-chip/use-filter-field-chip";
+import { useQueryStripFacet } from "../../../../../hooks/query-strip/use-query-strip-facet/use-query-strip-facet";
 import { DERIVED_FIELD_IDS } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { QueryStripFacet } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet";
-import { createFacetMenu } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet.utilities";
 import { TAG_PARENT_VALUE } from "../../../query-cascader/components/filter-cascader/filter-cascader.constants";
 import { CHIP_CLASS_NAME } from "../../chip.constants";
-
-import { createFieldItems, moveRuleField } from "./filter-field-chip.utilities";
 
 import type {
   EventFilterField,
@@ -43,12 +42,17 @@ export function FilterFieldName(
   const { display, field, offered, onQueryChange, query, rule } = properties;
 
   // 🪝 Hooks
+  const { createFieldItems, moveRuleField } = useFilterFieldChip();
+  const { createFacetMenu } = useQueryStripFacet();
   const choices = useMemo(
     () =>
       offered.filter((candidate) => candidate.id !== DERIVED_FIELD_IDS.date),
     [offered],
   );
-  const items = useMemo(() => createFieldItems(choices), [choices]);
+  const items = useMemo(
+    () => createFieldItems(choices),
+    [choices, createFieldItems],
+  );
 
   // 🏗 Setup
   const ids = new Set(choices.map((candidate) => candidate.id));

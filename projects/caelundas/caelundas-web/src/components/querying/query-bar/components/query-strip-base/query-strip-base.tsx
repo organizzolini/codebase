@@ -1,6 +1,7 @@
 import { ButtonGroup } from "@codebase/presentation";
 
-import { useStripLines } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines";
+import { useStripLines } from "../../../../../hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines";
+import { useQueryStripBase } from "../../../../../hooks/query-strip/use-query-strip-base/use-query-strip-base";
 
 import { StripFoldButton } from "./components/strip-fold-button/strip-fold-button";
 import {
@@ -9,7 +10,6 @@ import {
   STRIP_HEAD_CLASS_NAME,
   StripFoldContext,
 } from "./query-strip-base.constants";
-import { isStripAttached, toFoldedStrip } from "./query-strip-base.utilities";
 
 import type { StripFold } from "./query-strip-base.types";
 import type { ReactNode } from "react";
@@ -65,6 +65,7 @@ export function QueryStripBase(
 
   // 🪝 Hooks
   const { reference } = useStripLines();
+  const { isStripAttached, toFoldedStrip } = useQueryStripBase();
 
   // 🏗 Setup
   const folded = toFoldedStrip(fold, names.length);

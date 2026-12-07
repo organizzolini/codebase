@@ -1,6 +1,8 @@
 import type { Command } from "@codebase/processes";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The notebook template pyproject whose `requires-python` states the Python

@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 
@@ -12,6 +10,8 @@ import { PluginService } from "./plugin.service";
 
 import type { PluginContextGlobal } from "./plugin.types";
 import type { INestApplicationContext } from "@nestjs/common";
+
+// 🌎 Public Functions
 
 /** Resolves the service behind the gate executor's batch implementation. */
 export async function resolveBatchService(): Promise<BatchService> {
@@ -33,6 +33,8 @@ export async function resolvePluginService(): Promise<PluginService> {
 
   return context.get(PluginService);
 }
+
+// 🔏 Private Functions
 
 /**
  * Builds, or returns, the process's application context. Cached on `globalThis`, so the

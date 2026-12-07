@@ -13,7 +13,7 @@ import type {
 import type { TestingModule } from "@nestjs/testing";
 import type { EntityTarget, ObjectLiteral, Repository } from "typeorm";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Starts a migrated Postgres for `project` and a Nest testing module connected
@@ -71,6 +71,8 @@ export async function startDatabaseTestingModule({
     ): Repository<Entity> => dataSource.getRepository(entity),
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Sets `environment` on `process.env`, and returns what restores the whole

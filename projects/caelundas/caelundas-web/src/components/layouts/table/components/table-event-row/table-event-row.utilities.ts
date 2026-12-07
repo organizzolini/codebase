@@ -1,8 +1,4 @@
-import { INDENT_REM } from "../../table.constants";
-
 import type { EventRowComparison } from "./table-event-row.types";
-
-// 🔏 Private Functions
 
 // 🌎 Public Functions
 
@@ -22,9 +18,4 @@ export function areEventRowsEqual(
   );
 }
 
-/**
- * How far in from the left an event's first cell is padded, as a CSS length: its group's indent and a half rem more.
- */
-export function getEventIndent(depth: number): string {
-  return `${String(depth * INDENT_REM + 0.5)}rem`;
-}
+// 🔏 Private Functions

@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
 import { CalendarSymbolsContext } from "../../../../events/event-glyphs/calendar-symbols.constants";
 import { TagIconsContext } from "../../../../tags/tag-lead/tag-lead-icons.constants";
 import { Chip } from "../../chip";
-import { getTagChipProperties } from "../../chip.utilities";
 
 import type { ReactNode } from "react";
 
@@ -12,6 +12,7 @@ function TagPill(
   properties: Readonly<{ className?: string; id: string; label: string }>,
 ): ReactNode {
   const { className, id, label } = properties;
+  const { getTagChipProperties } = useChip();
 
   return (
     <Chip

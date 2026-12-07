@@ -1,5 +1,9 @@
 import type { AngelicChoirSeed } from "../../christianity.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The nine angelic choirs, ordered 9 (Seraphim) down to 1 (Angels). */
 export const ANGELIC_CHOIR_SEEDS: readonly AngelicChoirSeed[] = [
   {

@@ -1,6 +1,8 @@
 import { Calendar, CalendarDays, CalendarRange } from "lucide-react";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The levels a day's menu opens, with their icons.

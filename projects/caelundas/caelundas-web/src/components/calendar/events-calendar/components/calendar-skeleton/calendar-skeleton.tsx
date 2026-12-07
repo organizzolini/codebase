@@ -1,17 +1,14 @@
 import { useSyncExternalStore } from "react";
 
-import { getDefaultLayout } from "../../../../../hooks/use-layout-params/layout-names.utilities";
-import {
-  isWideViewport,
-  subscribeToViewport,
-} from "../calendar-viewport/calendar-viewport.utilities";
+import { useCalendarViewport } from "../../../../../hooks/calendar/use-calendar-viewport/use-calendar-viewport";
+import { useLayoutNames } from "../../../../../hooks/layout/use-layout-names/use-layout-names";
+import { useSkeletonWidth } from "../../../../../hooks/page/use-skeleton-width/use-skeleton-width";
 
 import { LAYOUTS, REDUCED_MOTION } from "./calendar-skeleton.constants";
-import { isWideOnServer } from "./calendar-skeleton.utilities";
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";
 import { SkeletonBody } from "./skeleton-body";
 
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -35,6 +32,8 @@ export function CalendarSkeleton(
   const { className, layout } = properties;
 
   // 🪝 Hooks
+  const { isWideViewport, subscribeToViewport } = useCalendarViewport();
+  const { isWideOnServer } = useSkeletonWidth();
   // The skeleton is the pending component, so the build's shell page renders
   // it with no window to measure; it is drawn wide there, and settles on the
   // real width once it hydrates.
@@ -43,6 +42,8 @@ export function CalendarSkeleton(
     isWideViewport,
     isWideOnServer,
   );
+
+  const { getDefaultLayout } = useLayoutNames();
 
   // 🏗 Setup
   const shown = layout ?? getDefaultLayout(isWide);

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The lowest MIDI note number, C-1. */
 export const LOWEST_MIDI_NOTE_NUMBER = 0;

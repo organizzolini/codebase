@@ -9,7 +9,7 @@ import type { ESLint, Rule } from "eslint";
 // cspell:ignore quasis — ESTree's own name for a `TemplateLiteral`'s static
 // text chunks (the parts between interpolations); not a coined abbreviation.
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Method names on a logger field this rule inspects. */
 const LOGGER_METHOD_NAMES = new Set([

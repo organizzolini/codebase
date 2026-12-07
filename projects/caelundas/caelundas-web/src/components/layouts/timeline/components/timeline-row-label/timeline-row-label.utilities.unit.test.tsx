@@ -1,7 +1,10 @@
-import { render } from "@testing-library/react";
+import { render, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { createRowCaret, getRowPill } from "./timeline-row-label.utilities";
+import { useRowLabel } from "../../../../../hooks/skyfield/use-row-label/use-row-label";
+
+const { createRowCaret, getRowPill } = renderHook(() => useRowLabel()).result
+  .current;
 
 describe("timeline row label utilities", () => {
   it("draws a caret, right when closed and down when open", () => {

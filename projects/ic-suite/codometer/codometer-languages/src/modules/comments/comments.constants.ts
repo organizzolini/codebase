@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Identifying prose for a block, short enough to fit one line. */
 export const COMMENT_EXCERPT_LENGTH = 48;

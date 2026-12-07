@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
 
+import { PostgresqlCredentialsModule } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.module";
+import { PostgresqlTablesModule } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.module";
+
 import { PostgresqlMergeService } from "./postgresql-merge.service";
 
 /**
@@ -9,7 +12,7 @@ import { PostgresqlMergeService } from "./postgresql-merge.service";
 @Module({
   controllers: [],
   exports: [PostgresqlMergeService],
-  imports: [],
+  imports: [PostgresqlCredentialsModule, PostgresqlTablesModule],
   providers: [PostgresqlMergeService],
 })
 export class PostgresqlMergeModule {}

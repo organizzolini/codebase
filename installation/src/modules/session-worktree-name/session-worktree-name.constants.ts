@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Lowercase kebab-case, which may also hold dots. */
 export const WORKTREE_DIRECTORY_NAME_PATTERN = /^[a-z0-9][a-z0-9.-]*$/u;

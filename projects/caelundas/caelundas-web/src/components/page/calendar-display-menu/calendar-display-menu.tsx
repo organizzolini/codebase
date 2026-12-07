@@ -9,7 +9,8 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useCalendarDisplay } from "../../../hooks/use-calendar-display/use-calendar-display";
+import { useCalendarDisplay } from "../../../hooks/calendar/use-calendar-display/use-calendar-display";
+import { useCalendarDisplayMenu } from "../../../hooks/page/use-calendar-display-menu/use-calendar-display-menu";
 import { CHIP_CLASS_NAME } from "../../controls/chip/chip.constants";
 import { QueryCascader } from "../../controls/query-cascader/query-cascader";
 
@@ -19,15 +20,8 @@ import {
   SYMBOLS_BRANCH,
   TREE_CLASS_NAME,
 } from "./calendar-display-menu.constants";
-import {
-  applyDisplayLeaf,
-  createDisplayItems,
-  findToggledLeaf,
-  isDisplayChoice,
-  toDisplayValue,
-} from "./calendar-display-menu.utilities";
 
-import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -50,6 +44,13 @@ export function CalendarDisplayMenu(
   // 🪝 Hooks
   const { change, constellations, handlers, sky, state } =
     useCalendarDisplay(timeZone);
+  const {
+    applyDisplayLeaf,
+    createDisplayItems,
+    findToggledLeaf,
+    isDisplayChoice,
+    toDisplayValue,
+  } = useCalendarDisplayMenu();
   const [isOpen, setIsOpen] = useState(false);
   const [opened, setOpened] = useState<string[]>([SYMBOLS_BRANCH]);
 

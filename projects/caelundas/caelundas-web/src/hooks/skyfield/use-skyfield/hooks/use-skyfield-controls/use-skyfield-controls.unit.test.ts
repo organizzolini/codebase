@@ -1,0 +1,162 @@
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { useSkyfieldControls } from "./use-skyfield-controls";
+
+import type { ConstellationListing } from "../../skyfield.types";
+import type { UseSkyfieldControlsResult } from "./use-skyfield-controls.types";
+
+const LISTING: readonly ConstellationListing[] = [
+  { name: "Aries", zodiac: true },
+  { name: "Leo", zodiac: true },
+  { name: "Orion", zodiac: false },
+  { name: "Ursa Major", zodiac: false },
+];
+
+function controls(): UseSkyfieldControlsResult {
+  return renderHook(() => useSkyfieldControls()).result.current;
+}
+
+describe(useSkyfieldControls, () => {
+  it("returns its result", () => {
+    expect(controls()).toStrictEqual({
+      listShownFigures: expect.any(Function),
+      roundToStep: expect.any(Function),
+      toConstellationsChange: expect.any(Function),
+      toEclipticChange: expect.any(Function),
+      toggleFigure: expect.any(Function),
+      toResetChange: expect.any(Function),
+      toSkyParameterChange: expect.any(Function),
+      toVisibilityChange: expect.any(Function),
+    });
+  });
+
+  describe("roundToStep", () => {
+    it("rounds to the decimals of the step", () => {
+      expect(controls().roundToStep(0.1 * 3, 0.1)).toBe(0.3);
+      expect(controls().roundToStep(12.4, 1)).toBe(12);
+    });
+  });
+
+  describe("toConstellationsChange", () => {
+    it("removes all, the default, writes the zodiac and none, and joins the rest", () => {
+      expect(controls().toConstellationsChange(["all"])).toStrictEqual({
+        "skyfield.constellations": undefined,
+      });
+      expect(controls().toConstellationsChange(["zodiac"])).toStrictEqual({
+        "skyfield.constellations": "zodiac",
+      });
+      expect(controls().toConstellationsChange([])).toStrictEqual({
+        "skyfield.constellations": "none",
+      });
+      expect(
+        controls().toConstellationsChange(["zodiac", "ursa_major"]),
+      ).toStrictEqual({
+        "skyfield.constellations": "zodiac,ursa_major",
+      });
+    });
+  });
+
+  describe("listShownFigures", () => {
+    it("lists the names a choice of figures draws", () => {
+      expect([...controls().listShownFigures(["all"], LISTING)]).toHaveLength(
+        4,
+      );
+      expect([
+        ...controls().listShownFigures(["zodiac"], LISTING),
+      ]).toStrictEqual(["Aries", "Leo"]);
+      expect([
+        ...controls().listShownFigures(["ursa_major"], LISTING),
+      ]).toStrictEqual(["Ursa Major"]);
+      expect([...controls().listShownFigures([], LISTING)]).toStrictEqual([]);
+    });
+  });
+
+  describe("toggleFigure", () => {
+    it("hides one figure of all, naming the zodiac when it is what is left whole", () => {
+      expect(controls().toggleFigure(["all"], LISTING, "Orion")).toStrictEqual([
+        "zodiac",
+        "ursa_major",
+      ]);
+    });
+
+    it("hides a zodiac figure, naming each of the rest", () => {
+      expect(controls().toggleFigure(["all"], LISTING, "Leo")).toStrictEqual([
+        "aries",
+        "orion",
+        "ursa_major",
+      ]);
+    });
+
+    it("shows a hidden figure, saying all once every one shows", () => {
+      expect(
+        controls().toggleFigure(["zodiac", "orion"], LISTING, "Ursa Major"),
+      ).toStrictEqual(["all"]);
+    });
+
+    it("shows a figure among none", () => {
+      expect(controls().toggleFigure([], LISTING, "Orion")).toStrictEqual([
+        "orion",
+      ]);
+    });
+  });
+
+  describe("toEclipticChange", () => {
+    it("removes the key to draw the ecliptic and writes false to hide it", () => {
+      expect(controls().toEclipticChange(true)).toStrictEqual({
+        "skyfield.ecliptic": undefined,
+      });
+      expect(controls().toEclipticChange(false)).toStrictEqual({
+        "skyfield.ecliptic": false,
+      });
+    });
+  });
+
+  describe("toVisibilityChange", () => {
+    it("removes sky to show the sky and writes off to hide it", () => {
+      expect(controls().toVisibilityChange(true)).toStrictEqual({
+        skyfield: undefined,
+      });
+      expect(controls().toVisibilityChange(false)).toStrictEqual({
+        skyfield: "off",
+      });
+    });
+  });
+
+  describe("toSkyParameterChange", () => {
+    it("writes a setting, and removes it when it is set back to its default", () => {
+      expect(controls().toSkyParameterChange("skyfield.lat", 45)).toStrictEqual(
+        {
+          "skyfield.lat": 45,
+        },
+      );
+      expect(controls().toSkyParameterChange("skyfield.lat", 90)).toStrictEqual(
+        {
+          "skyfield.lat": undefined,
+        },
+      );
+      expect(
+        controls().toSkyParameterChange("skyfield.top", "#04060F"),
+      ).toStrictEqual({
+        "skyfield.top": undefined,
+      });
+      expect(
+        controls().toSkyParameterChange("skyfield.top", "#ffffff"),
+      ).toStrictEqual({
+        "skyfield.top": "#ffffff",
+      });
+    });
+  });
+
+  describe("toResetChange", () => {
+    it("removes every key the controls set", () => {
+      const change = controls().toResetChange();
+
+      expect(Object.values(change).every((value) => value === undefined)).toBe(
+        true,
+      );
+      expect(Object.keys(change)).toContain("skyfield.constellations");
+      expect(Object.keys(change)).toContain("skyfield.lat");
+    });
+  });
+});

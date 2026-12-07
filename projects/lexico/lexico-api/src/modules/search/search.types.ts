@@ -1,8 +1,8 @@
-// 🏷️ Types
-
 import type { SearchMatchSource } from "./modules/search-results/search.entities";
 import type { Connection } from "@codebase/interface";
 import type { Lexeme } from "@codebase/lexico-db";
+
+// 🏷️ Types
 
 /**
  * Result of Latin enclitic decomposition.

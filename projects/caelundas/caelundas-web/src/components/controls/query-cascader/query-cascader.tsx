@@ -2,19 +2,12 @@ import { useState } from "react";
 
 import { Cascader } from "@codebase/presentation";
 
-import { useScrollExpandedToTop } from "../../../hooks/use-tags/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
+import { useQueryCascaderKeys } from "../../../hooks/cascader/use-query-cascader-keys/use-query-cascader-keys";
+import { useQueryCascaderPress } from "../../../hooks/cascader/use-query-cascader-press/use-query-cascader-press";
+import { useQueryCascader } from "../../../hooks/cascader/use-query-cascader/use-query-cascader";
+import { useScrollExpandedToTop } from "../../../hooks/tags/use-tags/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
 
 import { QueryCascaderPanel } from "./components/query-cascader-panel/query-cascader-panel";
-import {
-  createPressHandlers,
-  toPickModel,
-  toRowItems,
-  toSharedProperties,
-} from "./query-cascader-press.utilities";
-import {
-  closeParentOnLeft,
-  listOpenBranches,
-} from "./query-cascader.utilities";
 
 import type { CascaderActionItem, CascaderNode } from "@codebase/presentation";
 import type { KeyboardEvent, ReactNode } from "react";
@@ -115,6 +108,10 @@ export function QueryCascader(
   // 🪝 Hooks
   const [query, setQuery] = useState("");
   const { reference } = useScrollExpandedToTop();
+  const { listOpenBranches } = useQueryCascader();
+  const { closeParentOnLeft } = useQueryCascaderKeys();
+  const { createPressHandlers, toPickModel, toRowItems, toSharedProperties } =
+    useQueryCascaderPress();
   // A tree keeps its open branches here, so Left can close a parent.
   const [open, setOpen] = useState<readonly string[]>(() =>
     listOpenBranches(expanded, defaultExpanded),

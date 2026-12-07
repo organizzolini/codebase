@@ -3,7 +3,9 @@ import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
 import type { MetricDirection } from "../../../metrics/metrics.types";
 import type { LucideIcon } from "lucide-react";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The arrow that shows each way a metric moved.

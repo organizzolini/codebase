@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The columns an event has that a selection may name. */
 export const EVENT_COLUMNS = ["name", "start", "end", "duration"] as const;

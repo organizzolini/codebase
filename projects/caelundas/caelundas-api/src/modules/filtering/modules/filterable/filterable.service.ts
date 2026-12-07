@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { compareText } from "../../../tags/modules/natural-order/natural-order.utilities";
+import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
 import {
   TAG_FIELD_PREFIX,
@@ -20,7 +20,10 @@ import type { BranchedPath, TagBranches } from "./filterable.types";
 export class FilterableService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly tagsService: TagsService) {}
+  constructor(
+    private readonly naturalOrder: NaturalOrderService,
+    private readonly tagsService: TagsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -75,7 +78,7 @@ export class FilterableService {
       for (const path of placed) {
         if (
           path.depth === shortest.depth &&
-          compareText(path.rankPath, best.rankPath) < 0
+          this.naturalOrder.compareText(path.rankPath, best.rankPath) < 0
         ) {
           best = path;
         }

@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /** What `createFileTree` adds around the files it writes. */
 export interface FileTreeOptions {
   /** Creates an empty `.git` directory, so the root reads as a repository. */

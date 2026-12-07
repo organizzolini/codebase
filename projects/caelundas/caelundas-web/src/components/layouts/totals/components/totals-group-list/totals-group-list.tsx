@@ -1,4 +1,4 @@
-import { findGroupColor, findGroupValue } from "../../totals.utilities";
+import { useTotals } from "../../../../../hooks/params/use-totals/use-totals";
 import { TotalsSubtotal } from "../totals-subtotal/totals-subtotal";
 
 import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
@@ -52,6 +52,7 @@ export function TotalsGroupList(
   } = properties;
 
   // 🪝 Hooks
+  const { findGroupColor, findGroupValue } = useTotals();
 
   // 🏗 Setup
   const cards: ReactNode[] = [];

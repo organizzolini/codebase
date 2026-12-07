@@ -11,13 +11,14 @@ import {
   ContextMenuTrigger,
 } from "@codebase/presentation";
 
+import { useAllDay } from "../../../../../hooks/layout/use-all-day/use-all-day";
+
 import {
   ALL_DAY_LABELS,
   ALL_DAY_MODE_ICONS,
   ALL_DAY_MODES,
   ALL_DAY_NAME,
 } from "./calendar-all-day.constants";
-import { getNextAllDayMode } from "./calendar-all-day.utilities";
 
 import type { AllDayMode } from "./calendar-all-day.types";
 import type { ReactNode } from "react";
@@ -58,6 +59,7 @@ export function CalendarAllDayControl(
   } = properties;
 
   // 🪝 Hooks
+  const { getNextAllDayMode } = useAllDay();
 
   // 🏗 Setup
   const next = getNextAllDayMode(mode);

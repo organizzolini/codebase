@@ -66,6 +66,7 @@ export type {
   MeasurementScope,
   TargetSize,
 } from "./modules/markdown/markdown.types";
+export { RenderFormatService } from "./modules/render/render-format.service";
 export {
   CODOMETER_MARKERS,
   HEADING,
@@ -74,12 +75,5 @@ export {
 export { RenderModule } from "./modules/render/render.module";
 export { RenderService } from "./modules/render/render.service";
 export type { RenderSectionArguments } from "./modules/render/render.types";
-export {
-  formatBytes,
-  formatCount,
-  formatDelta,
-  formatValue,
-  hasChanged,
-} from "./modules/render/render.utilities";
 export { ReportModule } from "./modules/report/report.module";
 export { ReportService } from "./modules/report/report.service";

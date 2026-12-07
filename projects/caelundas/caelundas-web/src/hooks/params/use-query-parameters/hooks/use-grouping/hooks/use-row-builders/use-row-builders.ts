@@ -1,0 +1,48 @@
+import { useCalendarDays } from "../../../../../../calendar/use-calendar-days/use-calendar-days";
+import { useEventGroupTree } from "../../../../../../group-strip/use-event-group-tree/use-event-group-tree";
+import { useTableGroupsState } from "../../../../../../skyfield/use-table-groups-state/use-table-groups-state";
+import { useTableGroups } from "../../../../../../skyfield/use-table-groups/use-table-groups";
+import { useTable } from "../../../../../../skyfield/use-table/use-table";
+
+import type { UseRowBuildersResult } from "./use-row-builders.types";
+
+// 🧩 Hook
+
+/**
+ * Gives the row builders functions.
+ */
+export function useRowBuilders(): UseRowBuildersResult {
+  // 🪝 Hooks
+  const { getRangeDates } = useCalendarDays();
+  const { reduceTableGroups } = useTableGroupsState();
+  const {
+    getLevelIcons,
+    keepListedGroups,
+    listFirstPath,
+    listGroupIds,
+    listGroupLevels,
+    toResetKey,
+  } = useTableGroups();
+  const { toTableRows } = useTable();
+  const { orderEventGroups } = useEventGroupTree();
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return {
+    getLevelIcons,
+    getRangeDates,
+    keepListedGroups,
+    listFirstPath,
+    listGroupIds,
+    listGroupLevels,
+    orderEventGroups,
+    reduceTableGroups,
+    toResetKey,
+    toTableRows,
+  };
+}

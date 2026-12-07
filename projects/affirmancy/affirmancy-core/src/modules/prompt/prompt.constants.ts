@@ -2,7 +2,9 @@ import { z } from "zod";
 
 import type { PromptGrammarAxis } from "./prompt.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** A `{name}` slot in a prompt template. */
 export const PLACEHOLDER = /\{(?<name>[A-Za-z]+)\}/gu;

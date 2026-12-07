@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import {
   existsSync,
   lstatSync,
@@ -25,6 +23,8 @@ import {
 } from "./generator.constants";
 
 import type { EmittedFile } from "./generator.types";
+
+// 🌎 Public Functions
 
 /**
  * Emits the generator plugin and links it for Nx.
@@ -78,6 +78,8 @@ export async function runBootstrapCli(workspaceRoot: string): Promise<void> {
     console.warn(error instanceof Error ? error.message : error);
   }
 }
+
+// 🔏 Private Functions
 
 /**
  * Whether a path resolves to the emitted plugin, and so is ours to replace.

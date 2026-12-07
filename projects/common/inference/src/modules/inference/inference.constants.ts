@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Sampling temperature per tier, from the strictest check to the loosest draft. */
 export const INFERENCE_TIER_TEMPERATURES = {

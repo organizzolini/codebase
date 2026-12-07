@@ -1,8 +1,10 @@
-// ♟️ Constants
-
 import { NUMBER_RULE } from "../scanner/scanner.constants";
 
 import type { LexicalGrammar } from "../scanner/scanner.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The extensions SQL scripts are written with. */
 export const SQL_EXTENSIONS: readonly string[] = [".sql"];

@@ -1,13 +1,9 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  getOptionText,
-  requireChoice,
-  selectChoice,
-} from "../../lexico-ingestion.utilities";
+import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 
 import { LiteratureWordLinkingService } from "./literature-word-linking.service";
 import { LiteratureService } from "./literature.service";
@@ -37,6 +33,8 @@ export class LiteratureCommand extends CommandRunner {
     private readonly helper: LiteratureService,
     private readonly authorEraService: LiteratureAuthorEraService,
     private readonly wordLinkingService: LiteratureWordLinkingService,
+    @Inject(IngestionOptionsService)
+    private readonly optionsService: IngestionOptionsService,
   ) {
     super();
     this.logger.setContext(LiteratureCommand.name);
@@ -201,16 +199,20 @@ export class LiteratureCommand extends CommandRunner {
     message,
     value,
   }: LiteratureFilterArguments): Promise<string | undefined> {
-    const text = getOptionText(value);
+    const text = this.optionsService.getOptionText(value);
     if (text) {
-      return requireChoice(
+      return this.optionsService.requireChoice(
         text,
         choices,
         `${label} "${text}" not found in the dataset.`,
       );
     }
 
-    return selectChoice({ choices, message, noSelectionTitle: "All" });
+    return this.optionsService.selectChoice({
+      choices,
+      message,
+      noSelectionTitle: "All",
+    });
   }
 
   /**

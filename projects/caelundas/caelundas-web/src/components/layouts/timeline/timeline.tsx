@@ -1,19 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Gantt, GanttView } from "@codebase/presentation";
 
-import { useBarDialog } from "../../../hooks/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog";
-import { useTimelineGroups } from "../../../hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
-import { useTimelineTree } from "../../../hooks/use-timeline-tree/use-timeline-tree";
+import { useTimelineLanes } from "../../../hooks/layout/use-timeline-lanes/use-timeline-lanes";
+import { useBarDialog } from "../../../hooks/layout/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog";
+import { useTimelineGroups } from "../../../hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
+import { useTimelineTree } from "../../../hooks/layout/use-timeline-tree/use-timeline-tree";
+import { useVisibleBars } from "../../../hooks/layout/use-timeline/hooks/use-visible-bars/use-visible-bars";
+import { useTimeline } from "../../../hooks/layout/use-timeline/use-timeline";
 import { VENDORED_SURFACE_CLASS_NAMES } from "../../calendar/events-calendar/calendar-surfaces.constants";
-import { createEventGroupFields } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
-import { createTimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.utilities";
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
-import {
-  isSameRowSet,
-  windowTimelineBars,
-} from "./components/timeline-window/calendar-timeline-window.utilities";
 import {
   COMPACT_TREE,
   DAY_VIEW_CLASS,
@@ -28,21 +25,15 @@ import {
   TREE_PANE_FIT,
   ZOOM,
 } from "./timeline.constants";
-import {
-  toCountColumns,
-  toTimelineRows,
-  watchVisibleRows,
-} from "./timeline.utilities";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
-import type { TimelineScale } from "../../../hooks/use-layout-params/layout-names.types";
+import type { TimelineScale } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
 } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
 import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { TimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.types";
 import type { TimelineBar } from "./timeline.types";
 import type { ReactNode } from "react";
 
@@ -114,40 +105,36 @@ export function Timeline(properties: Readonly<TimelineProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
+  const { createTimelineLayout } = useTimelineLanes();
+  const { toCountColumns, toTimelineRows } = useTimeline();
   // The zoom belongs to the scale it was set at; another starts at rest.
   const [zoomed, setZoomed] = useState({ scale, zoom: 1 });
-  // The rows on screen, which alone are handed their bars, as last measured
-  // for the rows then laid out; `null` until the body is laid out.
-  const [measured, setMeasured] = useState<{
-    layout: null | TimelineLayout;
-    visible: null | ReadonlySet<string>;
-  }>({ layout: null, visible: null });
-  const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const { dialog, handleEventClick } = useBarDialog(timeZone);
   const zoom = zoomed.scale === scale ? zoomed.zoom : 1;
-  const rows = useMemo(
-    () =>
-      toTimelineRows(events, grouping, {
-        fields: createEventGroupFields(facets),
-        groupOrder,
-        tagColors: groupColors,
-      }),
-    [events, facets, groupColors, groupOrder, grouping],
-  );
+  const { columns, rows } = useMemo(() => {
+    const laid = toTimelineRows(events, grouping, {
+      facets,
+      groupOrder,
+      tagColors: groupColors,
+    });
+
+    return { columns: toCountColumns(laid.counts), rows: laid };
+  }, [
+    events,
+    facets,
+    groupColors,
+    groupOrder,
+    grouping,
+    toCountColumns,
+    toTimelineRows,
+  ]);
   const groups = useTimelineGroups(rows, grouping);
   // Overlapping bars are moved into lanes, so nothing is drawn over anything.
   const layout = useMemo(
     () => createTimelineLayout(rows, { scale, zoom }),
-    [rows, scale, zoom],
+    [rows, scale, zoom, createTimelineLayout],
   );
-  // A measure of other rows, such as before a regrouping, would leave the
-  // new rows bare, so every row counts as visible until they are measured.
-  const visibleRows = measured.layout === layout ? measured.visible : null;
-  const shownBars = useMemo(
-    () => windowTimelineBars(layout.bars, visibleRows),
-    [layout, visibleRows],
-  );
-  const columns = useMemo(() => toCountColumns(rows.counts), [rows]);
+  const { setContainer, shownBars } = useVisibleBars(layout);
   // The names column fits the widest row showing, so it follows every open and close.
   const tree = useTimelineTree(
     layout.resources,
@@ -160,22 +147,6 @@ export function Timeline(properties: Readonly<TimelineProperties>): ReactNode {
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // The Gantt draws every bar it is handed, so only rows in view get theirs; rows keep one track each.
-  // The body is measured on scroll and resize, which also catches a group collapsing or expanding.
-  useEffect(
-    () =>
-      container === null
-        ? undefined
-        : watchVisibleRows(container, (visible) => {
-            setMeasured((previous) =>
-              previous.layout === layout &&
-              isSameRowSet(previous.visible, visible)
-                ? previous
-                : { layout, visible },
-            );
-          }),
-    [container, layout],
-  );
 
   // 🏁 Early Returns
 

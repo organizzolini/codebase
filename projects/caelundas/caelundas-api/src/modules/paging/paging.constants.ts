@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Rows a page holds by default; mirrors the web's DEFAULT_PAGE_SIZE. */
 export const DEFAULT_PAGE_SIZE = 100;

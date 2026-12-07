@@ -3,7 +3,9 @@ import { MetricUnit } from "../catalog/metric-unit.entities";
 import type { AggregateKind, ExpressionOperator } from "../../measures.types";
 import type { EmptyValue, MeasureSpec } from "./measure-registry.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The picker's order by metric slug; others follow by slug. */
 export const METRIC_ORDER: readonly string[] = [

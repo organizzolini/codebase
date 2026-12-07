@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createConnection, createEdge } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 
 import { AuthorArguments } from "../authors/author-argument.entities";
 import { AuthorLookupInput } from "../authors/author-lookup-input.entities";
@@ -25,6 +25,8 @@ import {
   TextConnectionType,
   TokenConnectionType,
 } from "./literature-connection.entities";
+
+const graphqlServerService = new GraphqlServerService();
 
 describe("literature arguments and entities suite", () => {
   it("constructs and instantiates all argument and input classes", () => {
@@ -170,20 +172,20 @@ describe("literature arguments and entities suite", () => {
     const line = new LineType();
     const text = new TextType();
     const searchResult = new LiteratureSearchResult();
-    searchResult.authors = createConnection({
-      edges: [createEdge(author, "author-1")],
+    searchResult.authors = graphqlServerService.createConnection({
+      edges: [graphqlServerService.createEdge(author, "author-1")],
       hasNextPage: false,
       hasPreviousPage: false,
       totalCount: 1,
     });
-    searchResult.texts = createConnection({
-      edges: [createEdge(text, "text-1")],
+    searchResult.texts = graphqlServerService.createConnection({
+      edges: [graphqlServerService.createEdge(text, "text-1")],
       hasNextPage: false,
       hasPreviousPage: false,
       totalCount: 1,
     });
-    searchResult.lines = createConnection({
-      edges: [createEdge(line, "line-1")],
+    searchResult.lines = graphqlServerService.createConnection({
+      edges: [graphqlServerService.createEdge(line, "line-1")],
       hasNextPage: false,
       hasPreviousPage: false,
       totalCount: 1,

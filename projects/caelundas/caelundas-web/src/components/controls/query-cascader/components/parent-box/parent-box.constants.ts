@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The button frame around the shared box: its focus ring. */
 export const BOX_BUTTON_CLASS_NAME =

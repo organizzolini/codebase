@@ -6,7 +6,6 @@ import { graphDrawDryRunMessages } from "../../render.constants";
 import { RenderService } from "../../render.service";
 import { RenderEntitiesService } from "../render-entities/render-entities.service";
 import { RenderNodesService } from "../render-nodes/render-nodes.service";
-import { graphOutputDryRunMessages } from "../render-options/render-options-outputs.utilities";
 import {
   RENDER_DRY_RUN_OPTION,
   RENDER_ENTITIES_OPTION,
@@ -74,7 +73,7 @@ export abstract class RenderCommand extends CommandRunner {
     const files = this.renderEntities.resolveFiles(plan.entities);
     return [
       ...graphDrawDryRunMessages(plan, files, this.decorator),
-      ...graphOutputDryRunMessages(plan.outputs),
+      ...this.renderOptions.graphOutputDryRunMessages(plan.outputs),
     ];
   }
 

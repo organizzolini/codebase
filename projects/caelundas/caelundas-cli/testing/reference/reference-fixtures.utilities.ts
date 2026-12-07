@@ -16,6 +16,8 @@ import type {
   ReferenceFixture,
 } from "./reference-fixtures.types";
 
+// 🌎 Public Functions
+
 /**
  * Fails the test unless every reference event pairs with a detected event within tolerance and every `absent` and `counts` check holds.
  */
@@ -114,6 +116,8 @@ export function loadReferenceFixture(
 
   return referenceFixtureSchema.parse(JSON.parse(contents));
 }
+
+// 🔏 Private Functions
 
 /** Renders one failed comparison as the lines a failing test prints. */
 function describeFailure(comparison: ReferenceComparison): string {

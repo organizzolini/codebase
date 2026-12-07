@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -6,13 +12,16 @@ import {
   serveCalendarApi,
 } from "../../../../../../testing/calendar/calendar-api";
 import { CATALOG } from "../../../../../../testing/metrics/metric-catalog";
-import { useMetricCatalog } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricCatalog } from "../../../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useCatalogStatus } from "../../../../../hooks/params/use-catalog-status/use-catalog-status";
 
 import { MetricCatalogProvider } from "./metric-catalog-provider";
 import { CATALOG_CACHE } from "./metric-catalog-provider.constants";
-import { readMetricCatalog } from "./metric-catalog-provider.utilities";
 
 import type { ReactNode } from "react";
+
+const { readMetricCatalog } = renderHook(() => useCatalogStatus()).result
+  .current;
 
 function Reader(): ReactNode {
   const { catalog, error, retry, status } = useMetricCatalog();

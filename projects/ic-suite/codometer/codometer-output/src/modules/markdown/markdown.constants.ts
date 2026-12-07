@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Heading over rendered statistics, so it never drifts from figures. */
 export const CODOMETER_SECTION_HEADING = "## ⏲️ Codometer";

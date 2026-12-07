@@ -5,6 +5,8 @@ import type {
   TarballSandboxRunner,
 } from "../tarball-sandbox/tarball-sandbox.types";
 
+// 🏷️ Types
+
 /** A registry whose setup and teardown the harness owns. */
 export interface PackedRegistry {
   readonly runner: VerdaccioPluginRunner;

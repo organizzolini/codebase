@@ -1,5 +1,7 @@
 import type { CodeStatisticsResult } from "../../src";
 
+// 🌎 Public Functions
+
 /**
  * Builds a zeroed statistics report, so tests asserting on the whole report survive new statistics.
  */
@@ -181,3 +183,5 @@ export function buildCodeStatistics(
     ...overrides,
   };
 }
+
+// 🔏 Private Functions
