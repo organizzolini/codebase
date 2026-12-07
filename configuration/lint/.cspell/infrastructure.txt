@@ -104,6 +104,7 @@ resolv
 retag
 rhysd
 SEARCHPATH
+schemaname
 seccomp
 sendgrid
 setval

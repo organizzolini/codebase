@@ -227,4 +227,37 @@ describe(DatabaseModule, () => {
 
     await expect(events.countBy({ name: "two places" })).resolves.toBe(2);
   });
+
+  it("names the natural key of every surrogate-id table, and the last migration reverses and reapplies cleanly", async () => {
+    expect.hasAssertions();
+
+    const naturalKeys = async (): Promise<string[]> => {
+      const rows = await database.dataSource.query<{ name: string }[]>(
+        String.raw`select indexname as name from pg_indexes where schemaname = current_schema() and indexname like '%\_natural\_key' order by indexname`,
+      );
+      return rows.map(({ name }) => name);
+    };
+    const expected = [
+      "calendar_events_natural_key",
+      "dimensions_natural_key",
+      "filters_natural_key",
+      "groups_natural_key",
+      "measures_natural_key",
+      "metric_expressions_natural_key",
+      "metrics_natural_key",
+      "tags_natural_key",
+    ];
+
+    await expect(naturalKeys()).resolves.toStrictEqual(expected);
+
+    await database.dataSource.undoLastMigration();
+
+    await expect(naturalKeys()).resolves.toStrictEqual([
+      "calendar_events_natural_key",
+    ]);
+
+    await database.dataSource.runMigrations();
+
+    await expect(naturalKeys()).resolves.toStrictEqual(expected);
+  });
 });

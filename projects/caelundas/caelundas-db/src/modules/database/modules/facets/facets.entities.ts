@@ -60,7 +60,7 @@ export abstract class CatalogEntity extends FacetEntity {
  */
 @Entity()
 @Graph({ directed: true, edge: "DimensionEdge", nodes: () => Dimension })
-@Index("dimensions_slug", ["slug"], { unique: true })
+@Index("dimensions_natural_key", ["slug"], { unique: true })
 export class Dimension extends CatalogEntity {
   /** The edges to the finer dimensions this one rolls up. */
   @GraphOutgoingEdges("DimensionEdge")
@@ -77,17 +77,18 @@ export class Dimension extends CatalogEntity {
  * Reference data the migration seeds; `group_dimensions` lists the dimensions of each. A filter instantiates one group by pinning a value for each of its dimensions.
  */
 @Entity()
-@Index("groups_slug", ["slug"], { unique: true })
+@Index("groups_natural_key", ["slug"], { unique: true })
 export class Group extends CatalogEntity {}
 
 /**
  * One node of the `tags` graph: a label an event can carry, under any number of parents.
  *
- * `tag_edges` holds parent to child and `tag_trees` every ancestor; a tag with no parent is a root. The `is_*` flags only shape menus. A name and slug are unique among siblings.
+ * `tag_edges` holds parent to child and `tag_trees` every ancestor; a tag with no parent is a root. The `is_*` flags only shape menus. A name and slug are unique among siblings, not overall, so no column identifies a tag: its natural key is its id.
  */
 @Entity()
 @Graph({ directed: true, edge: "TagEdge", nodes: () => Tag })
 @Index("tags_slug", ["slug"])
+@Index("tags_natural_key", ["id"], { unique: true })
 export class Tag extends FacetEntity {
   /** The edges to the tags this one refines into. */
   @GraphOutgoingEdges("TagEdge")
@@ -132,9 +133,13 @@ export class Tag extends FacetEntity {
  * A day filter pins a `date`; a tag filter pins a `tag_id` and sits beneath its day's filter, never another tag's, since a tag may have several parents.
  */
 @Entity()
-@Index("filters_key", ["groupId", "date", "tagId", "eventName", "slug"], {
-  unique: true,
-})
+@Index(
+  "filters_natural_key",
+  ["groupId", "date", "tagId", "eventName", "slug"],
+  {
+    unique: true,
+  },
+)
 @Index("filters_parent_id", ["parentId"])
 export class Filter extends PostgresqlUpdatableEntity {
   /** The day it pins, or the day of the filter it narrows. */
