@@ -52,7 +52,7 @@ comment on column senses.updated_by is 'Identifier of the user or process that l
 comment on column senses.examples is 'Example sentences of the sense, empty when the source has none';
 comment on column senses.gloss is 'The definition text of the sense';
 comment on column senses."position" is 'Zero-based place of the sense among its word''s senses';
-comment on column senses.word_id is 'Primary key, a uuidv7 the database assigns on insert';
+comment on column senses.word_id is 'The word this sense belongs to';
 
 comment on table senses is 'One definition of an attested word, with its examples';
 
@@ -79,7 +79,7 @@ comment on column pronunciations.updated_by is 'Identifier of the user or proces
 comment on column pronunciations.accent is 'The accent the transcription is for, empty when the source names none';
 comment on column pronunciations.ipa is 'The IPA transcription, as the source writes it';
 comment on column pronunciations."source" is 'Whether it came from the lexicon or a pronunciation-dictionary backfill';
-comment on column pronunciations.word_id is 'Primary key, a uuidv7 the database assigns on insert';
+comment on column pronunciations.word_id is 'The word this pronunciation belongs to';
 
 comment on table pronunciations is 'One IPA transcription of a word, from the source or a backfill';
 

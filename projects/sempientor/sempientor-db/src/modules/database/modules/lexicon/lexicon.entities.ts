@@ -63,6 +63,9 @@ export class Pronunciation extends PostgresqlUpdatableEntity {
     onDelete: "CASCADE",
   })
   word?: Relation<Word>;
+
+  @Column("uuid", { comment: "The word this sense belongs to" })
+  wordId!: string;
 }
 
 /** One definition of a word, in the order the dictionary lists it. */
@@ -93,6 +96,9 @@ export class Sense extends PostgresqlUpdatableEntity {
     onDelete: "CASCADE",
   })
   word?: Relation<Word>;
+
+  @Column("uuid", { comment: "The word this pronunciation belongs to" })
+  wordId!: string;
 }
 
 /**

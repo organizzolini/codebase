@@ -227,5 +227,10 @@ describe("lexicon entities", () => {
         "insert into senses (gloss, position) values ('Orphan.', 0)",
       ),
     ).rejects.toThrow(/null value/u);
+    await expect(
+      database.dataSource.query(
+        "insert into pronunciations (ipa, source) values ('/a/', 'lexicon')",
+      ),
+    ).rejects.toThrow(/null value/u);
   });
 });
