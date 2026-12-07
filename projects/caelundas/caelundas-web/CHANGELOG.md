@@ -1,3 +1,9 @@
+## 0.0.21 (2026-12-07)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 match the phone query strips to wider screens and pin the toolbar ([#2892](https://github.com/organizzolini/codebase/pull/2892), [#2891](https://github.com/organizzolini/codebase/issues/2891))
+
 ## 0.0.20 (2026-12-07)
 
 ### 🚀 Features

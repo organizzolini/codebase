@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.30.1](https://github.com/organizzolini/codebase/compare/v6.30.0...v6.30.1) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 match the phone query strips to wider screens and pin the toolbar ([#2892](https://github.com/organizzolini/codebase/issues/2892)) ([8b7eba8](https://github.com/organizzolini/codebase/commit/8b7eba86212457e4113e13f8ae422c9c6dfb05cf)), closes [#2891](https://github.com/organizzolini/codebase/issues/2891) [#2888](https://github.com/organizzolini/codebase/issues/2888)
+
 ## [6.30.0](https://github.com/organizzolini/codebase/compare/v6.29.0...v6.30.0) (2026-12-07)
 
 ### ✨ Features
