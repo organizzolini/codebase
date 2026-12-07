@@ -1,3 +1,9 @@
+## 0.0.121 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-core to 0.0.120
+
 ## 0.0.120 (2026-12-07)
 
 ### 💅 Refactors

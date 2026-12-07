@@ -1,3 +1,12 @@
+## 0.0.122 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.121
+- Updated codependix-boundaries to 0.0.121
+- Updated codependix-output to 0.0.121
+- Updated codependix-core to 0.0.119
+
 ## 0.0.121 (2026-12-07)
 
 ### 💅 Refactors
