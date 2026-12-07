@@ -24,7 +24,11 @@ run migrations or ingest data. Docker must be running.
 
 The Compose init script creates each project's role, database, and schema, and
 it runs only when the `postgres_data` volume is first created. For a volume that
-already exists, add a new project by hand, naming only that project:
+already exists, first recreate the container on the new image with
+`docker compose up -d`, or `vector.control` is missing and `CREATE EXTENSION`
+fails. The swap moves the same data directory from Alpine (musl) to Debian
+(glibc) collation, so run `REINDEX DATABASE` per database or recreate the
+volume. Then add a new project by hand, naming only that project:
 
 ```bash
 docker exec -e POSTGRES_PROJECTS=sempientor -e POSTGRES_EXTENSIONS=sempientor:vector postgres sh /docker-entrypoint-initdb.d/databases.sh

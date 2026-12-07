@@ -47,7 +47,7 @@ configs:
       \connect $${project}_development
       CREATE SCHEMA $${project} AUTHORIZATION $${project}_username;
       SQL
-        for pair in $$POSTGRES_EXTENSIONS; do
+        for pair in $${POSTGRES_EXTENSIONS:-}; do
           if [ "$${pair%%:*}" = "$$project" ]; then
             case "$${pair#*:}" in
               '' | [!a-z]* | *[!a-z0-9_]*) echo "bad extension: $$pair" >&2; exit 1 ;;
