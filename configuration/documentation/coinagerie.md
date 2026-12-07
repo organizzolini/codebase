@@ -19,6 +19,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **outgrow**: What a staged-file list does when it exceeds the argument-length limit of the Node version that runs the commit hook, which is why lint-staged batches its arguments.
 - **restrict**: Suffix of the callidescope-restrict target, which traces only the callables a project owns and gates them against its own limits.
 - **selector**: Config key naming which code or projects a rule applies to, such as codometer comment selectors and codependix project selectors.
+- **sempientor**: Domain name of the project that stores and searches word sense embeddings by meaning, and the prefix of its sempientor-db library and SEMPIENTOR_POSTGRES_* variables.
 - **shadow**: Name-hiding check set to error in typescript-eslint so a variable may not reuse an outer scope name.
 - **statistic**: A codometer custom measurement declared with its own label in codometer.config.ts and reported under the custom namespace.
 - **themself**: Appears only inside the word themselves in comments.

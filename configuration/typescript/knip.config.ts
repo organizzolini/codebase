@@ -367,6 +367,19 @@ const config: KnipConfig = {
       project: ["src/**/*.ts", "migrations/**/*.ts"],
     },
 
+    // sempientor-db: Shared TypeORM entities, migrations, and data source
+    "projects/sempientor/sempientor-db": {
+      // The data source is read by the TypeORM command line the `migration`
+      // target runs, by path rather than by import.
+      entry: ["src/modules/database/data-source.constants.ts"],
+      ignoreDependencies: [
+        // The Postgres driver TypeORM loads by name at connection time, so
+        // no import reaches it.
+        "pg",
+      ],
+      project: ["src/**/*.ts"],
+    },
+
     // meanderaw: Greek meander (key/fret) SVG generator CLI
     "projects/meanderaw/meanderaw-cli": {
       // The CLI, the REPL its own target runs, and the sweep's worker
