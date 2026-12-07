@@ -1,3 +1,16 @@
+## 0.0.121 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.119
+- Updated codometer-measurement to 0.0.119
+- Updated codometer-output to 0.0.120
+- Updated codometer-core to 0.0.119
+
 ## 0.0.120 (2026-12-06)
 
 ### 🧱 Updated Dependencies
