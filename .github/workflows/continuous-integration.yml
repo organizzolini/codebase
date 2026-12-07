@@ -61,6 +61,9 @@ jobs:
             targets: typecheck-code,format-code,lint-code,deprecate-code
             name: Static
             emoji: 🧑‍⚕️
+            # Cold runs across all projects exceed the 12-minute default when
+            # linter or lockfile upgrades invalidate the cache.
+            timeout-minutes: 20
           # A leg of its own, since with Static these took past the default limit.
           # Keep `targets` equal to `guard-code`'s `dependsOn` in `nx.json`, less
           # the gates with legs below: a gate named in no leg is checked by nothing.
