@@ -8,3 +8,9 @@ output "refresh_documentation_key_hash" {
   description = "Resolved hash of the refresh-documentation OpenRouter key."
   value       = local.refresh_documentation_key_hash
 }
+
+output "sempientor_preset_model_id" {
+  description = "Model identifier (@preset/<slug>) for sempientor, ordered after its preset exists."
+  value       = "@preset/${var.sempientor_preset_slug}"
+  depends_on  = [terraform_data.sempientor_preset]
+}

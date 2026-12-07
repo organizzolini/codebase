@@ -153,3 +153,12 @@ run "the_documentation_workflow_calls_the_preset" {
     error_message = "OPENWIKI_MODEL_ID must be the refresh-documentation preset."
   }
 }
+
+run "the_sempientor_workflow_calls_its_preset_and_embedding_model" {
+  command = plan
+
+  assert {
+    condition     = module.github.sempientor_model_id_variable == "@preset/sempientor"
+    error_message = "SEMPIENTOR_MODEL_ID must be the sempientor preset."
+  }
+}

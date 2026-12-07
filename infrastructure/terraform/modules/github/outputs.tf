@@ -8,6 +8,11 @@ output "openwiki_model_id_variable" {
   value       = github_actions_variable.openwiki_model_id.value
 }
 
+output "sempientor_model_id_variable" {
+  description = "Value written to the SEMPIENTOR_MODEL_ID Actions variable."
+  value       = github_actions_variable.sempientor_model_id.value
+}
+
 output "kubeconfig_secret_name" {
   description = "Name of the Actions secret holding the cluster kubeconfig."
   value       = github_actions_secret.kubeconfig.secret_name

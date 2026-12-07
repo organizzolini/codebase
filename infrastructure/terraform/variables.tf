@@ -159,6 +159,67 @@ variable "preset_slug" {
   default     = "refresh-documentation"
 }
 
+variable "sempientor_models" {
+  description = "Ranked :free models the sempientor preset routes text generation to, in the same fallback order as models. Only :free models are allowed, to keep requests free."
+  type        = list(string)
+  default = [
+    "google/gemma-4-31b-it:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+  ]
+
+  validation {
+    condition     = length(var.sempientor_models) > 0 && alltrue([for model in var.sempientor_models : endswith(model, ":free")])
+    error_message = "List at least one :free model, so requests stay free."
+  }
+}
+
+variable "sempientor_guardrail_allowed_models" {
+  description = "Models the sempientor guardrail permits beside sempientor_models: the free embedding model nvidia/nemotron-3.5-embed-8b:free (4096 native dimensions), the 1b embedding model, and gemma-4-26b, in dated and undated slugs."
+  type        = list(string)
+  default = [
+    "nvidia/nemotron-3.5-embed-8b:free",
+    "nvidia/nemotron-3.5-embed-8b-20261021:free",
+    "nvidia/nemotron-3.5-embed-1b:free",
+    "nvidia/nemotron-3.5-embed-1b-20261021:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "google/gemma-4-26b-a4b-it-20260403:free",
+  ]
+
+  validation {
+    condition     = alltrue([for model in var.sempientor_guardrail_allowed_models : endswith(model, ":free")])
+    error_message = "List only :free models, so requests stay free."
+  }
+}
+
+variable "sempientor_limit_usd" {
+  description = "Monthly spend cap in USD for the sempientor guardrail."
+  type        = number
+  default     = 5
+}
+
+variable "sempientor_embedding_model" {
+  description = "Free embedding model sempientor calls through /api/v1/embeddings. It must be in sempientor_guardrail_allowed_models, or the guardrail answers 404 model-ignored-by-guardrail."
+  type        = string
+  default     = "nvidia/nemotron-3.5-embed-8b:free"
+
+  validation {
+    condition     = endswith(var.sempientor_embedding_model, ":free")
+    error_message = "Use a :free embedding model, so requests stay free."
+  }
+}
+
+variable "sempientor_embedding_dimensions" {
+  description = "Output dimensions of sempientor_embedding_model. 4096 is its native size, so the pgvector column must match it."
+  type        = number
+  default     = 4096
+}
+
+variable "sempientor_preset_slug" {
+  description = "Slug of the preset sempientor calls as @preset/<slug>."
+  type        = string
+  default     = "sempientor"
+}
+
 variable "ghcr_pull_username" {
   description = "GitHub login that owns ghcr_pull_token."
   type        = string

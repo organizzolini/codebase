@@ -30,6 +30,17 @@ resource "openrouter_guardrail" "refresh_documentation" {
   reset_interval = "monthly"
 }
 
+# Sempientor gets its own guardrail, key, and preset, so its daily free-request
+# count is separate from the refresh-documentation job's. Its embedding model is
+# allowed beside its generation models; the preset itself only routes text.
+resource "openrouter_guardrail" "sempientor" {
+  name           = "sempientor"
+  workspace_id   = openrouter_workspace.codebase.id
+  allowed_models = distinct(concat(var.sempientor_models, var.sempientor_guardrail_allowed_models))
+  limit_usd      = var.sempientor_limit_usd
+  reset_interval = "monthly"
+}
+
 # The key the refresh-documentation job already uses, imported by hash rather than created,
 # so its value stays as it is in the `OPENROUTER_API_KEY` secret. `limit` and `limit_reset`
 # are left out on purpose: an undeclared setting keeps the value the key already has.
@@ -78,6 +89,42 @@ resource "terraform_data" "refresh_documentation_preset" {
       PRESET_BODY = jsonencode({
         model        = var.models[0]
         models       = var.models
+        workspace_id = openrouter_workspace.codebase.id
+      })
+    }
+  }
+}
+
+resource "openrouter_api_key" "sempientor" {
+  name         = var.sempientor_key_name
+  workspace_id = openrouter_workspace.codebase.id
+}
+
+resource "openrouter_guardrail_key_assignment" "sempientor" {
+  guardrail_id = openrouter_guardrail.sempientor.id
+  key_hash     = openrouter_api_key.sempientor.hash
+}
+
+# Same preset endpoint as refresh-documentation, with sempientor's own slug and
+# ranked list.
+resource "terraform_data" "sempientor_preset" {
+  triggers_replace = [var.sempientor_models, var.sempientor_preset_slug]
+
+  provisioner "local-exec" {
+    command = <<-EOT
+      curl --fail-with-body --silent --show-error \
+        --request POST "https://openrouter.ai/api/v1/presets/$PRESET_SLUG/chat/completions" \
+        --header "Authorization: Bearer $OPENROUTER_MANAGEMENT_KEY" \
+        --header "Content-Type: application/json" \
+        --data "$PRESET_BODY"
+    EOT
+
+    environment = {
+      PRESET_SLUG               = var.sempientor_preset_slug
+      OPENROUTER_MANAGEMENT_KEY = var.management_key
+      PRESET_BODY = jsonencode({
+        model        = var.sempientor_models[0]
+        models       = var.sempientor_models
         workspace_id = openrouter_workspace.codebase.id
       })
     }

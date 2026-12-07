@@ -17,6 +17,26 @@ resource "github_actions_variable" "openwiki_model_id" {
   value         = var.openwiki_model_id
 }
 
+# The sempientor application's OpenRouter preset and its embedding model, read as
+# SEMPIENTOR_MODEL_ID, SEMPIENTOR_EMBEDDING_MODEL, and SEMPIENTOR_EMBEDDING_DIMENSIONS.
+resource "github_actions_variable" "sempientor_model_id" {
+  repository    = var.repository
+  variable_name = "SEMPIENTOR_MODEL_ID"
+  value         = var.sempientor_model_id
+}
+
+resource "github_actions_variable" "sempientor_embedding_model" {
+  repository    = var.repository
+  variable_name = "SEMPIENTOR_EMBEDDING_MODEL"
+  value         = var.sempientor_embedding_model
+}
+
+resource "github_actions_variable" "sempientor_embedding_dimensions" {
+  repository    = var.repository
+  variable_name = "SEMPIENTOR_EMBEDDING_DIMENSIONS"
+  value         = tostring(var.sempientor_embedding_dimensions)
+}
+
 # Where the shared Nx cache lives, read by CI as NX_SHARED_CACHE_REMOTE_*.
 resource "github_actions_variable" "nx_cache_bucket" {
   repository    = var.repository
