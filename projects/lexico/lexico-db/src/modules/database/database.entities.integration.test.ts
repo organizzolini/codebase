@@ -588,4 +588,40 @@ describe("entity integration schema", () => {
       true,
     );
   });
+
+  it("names the natural key of every surrogate-id table, and the last migration reverses and reapplies cleanly", async () => {
+    expect.hasAssertions();
+
+    const naturalKeys = async (): Promise<string[]> => {
+      const rows = await integrationDataSource.query<{ name: string }[]>(
+        String.raw`select indexname as name from pg_indexes where schemaname = $1 and indexname like '%\_natural\_key' order by indexname`,
+        [INTEGRATION_SCHEMA_NAME],
+      );
+      return rows.map(({ name }) => name);
+    };
+    const expected = [
+      "authors_natural_key",
+      "forms_natural_key",
+      "lexemes_natural_key",
+      "lines_natural_key",
+      "principal_parts_natural_key",
+      "pronunciations_natural_key",
+      "texts_natural_key",
+      "tokens_natural_key",
+      "translations_natural_key",
+      "word_forms_natural_key",
+      "word_lexemes_natural_key",
+      "words_natural_key",
+    ];
+
+    await expect(naturalKeys()).resolves.toStrictEqual(expected);
+
+    await integrationDataSource.undoLastMigration();
+
+    await expect(naturalKeys()).resolves.toStrictEqual([]);
+
+    await integrationDataSource.runMigrations();
+
+    await expect(naturalKeys()).resolves.toStrictEqual(expected);
+  });
 });

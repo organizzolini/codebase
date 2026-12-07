@@ -19,7 +19,7 @@ import { Translation } from "./translation.entities";
     "A dictionary entry representing a Latin word form with its translations, principal parts, pronunciation, and inflection data",
   name: "lexemes",
 })
-@Unique(["lemma", "disambiguator"])
+@Unique("lexemes_natural_key", ["lemma", "disambiguator"])
 export class Lexeme extends PostgresqlDeletableEntity {
   @Column("bigint", {
     comment:

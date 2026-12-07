@@ -1,9 +1,12 @@
+import { BaseEntity } from "typeorm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { postgresEnvironmentKeys } from "@codebase/persistence";
+import { expectNaturalKeys } from "@codebase/persistence/testing";
 import { overrideEnvironment } from "@codebase/testing";
 
-import type { DataSourceOptions } from "typeorm";
+import { Form } from "../dictionary/modules/forms/form.entities";
+import { Inflection } from "../dictionary/modules/inflections/inflection.entities";
 
 /**
  * Loads TypeORM, the postgres driver, and every entity once while the file is
@@ -11,7 +14,9 @@ import type { DataSourceOptions } from "typeorm";
  * module after `vi.resetModules()`, which costs milliseconds once warm; a
  * cold first import took 4–6s on the saturated CI runner.
  */
-import "./data-source.constants";
+import { DATABASE_ENTITIES } from "./data-source.constants";
+
+import type { DataSourceOptions } from "typeorm";
 
 type PostgresDataSourceOptions = Extract<
   DataSourceOptions,
@@ -31,6 +36,11 @@ async function loadDataSourceOptions(): Promise<PostgresDataSourceOptions> {
 
   return options;
 }
+
+/** The `forms` subclasses share Form's table and its key, and name no table of their own. */
+const SINGLE_TABLE_CHILDREN = DATABASE_ENTITIES.filter(
+  (entity) => entity.prototype instanceof Form,
+);
 
 describe("lexico data source", () => {
   beforeEach(() => {
@@ -96,5 +106,23 @@ describe("lexico data source", () => {
     expect(
       options.namingStrategy?.joinTableName("words", "lexemes", "", ""),
     ).toBe("lexemes_words");
+  });
+
+  it("gives every entity with a surrogate id a natural key, bar the forms subclasses", () => {
+    expect(() => {
+      expectNaturalKeys(
+        DATABASE_ENTITIES.filter(
+          (entity) => !SINGLE_TABLE_CHILDREN.includes(entity),
+        ),
+      );
+    }).not.toThrow();
+  });
+
+  it("leaves the subclasses of Form to Form, their single table", () => {
+    expect(SINGLE_TABLE_CHILDREN).toHaveLength(8);
+  });
+
+  it("leaves Inflection out: it extends TypeORM's BaseEntity, not the persistence chain", () => {
+    expect(Object.getPrototypeOf(Inflection)).toBe(BaseEntity);
   });
 });

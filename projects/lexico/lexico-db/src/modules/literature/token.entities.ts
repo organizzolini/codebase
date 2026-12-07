@@ -11,14 +11,14 @@ import type { Text } from "./text.entities";
 import type { Relation } from "typeorm";
 
 /**
- * Represents a single token (word or punctuation) parsed from a line of text.
+ * Represents a single token (word or punctuation) parsed from a line of text. Its natural key is its line and index.
  */
 @Entity({
   comment:
     "A single parsed token (word or punctuation) from a line of literature",
   name: "tokens",
 })
-@Index(["line", "index"], { unique: true })
+@Index("tokens_natural_key", ["line", "index"], { unique: true })
 @Index(["text", "index"])
 export class Token extends PostgresqlDeletableEntity {
   @Index()
