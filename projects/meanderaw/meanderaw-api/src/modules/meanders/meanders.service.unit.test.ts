@@ -1,6 +1,7 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { CodeService, DrawingService } from "@codebase/meanderaw-core";
 import {
   Characteristic,
@@ -13,7 +14,6 @@ import { MAXIMUM_SORTS, meandersArgumentsSchema } from "./meanders.constants";
 import { MeandersService } from "./meanders.service";
 import { MeanderAggregateService } from "./modules/aggregates/meander-aggregate.service";
 import { MeanderFilterService } from "./modules/filters/meander-filter.service";
-import { toCursor } from "./modules/pagination/meanderaw-api.utilities";
 import { SortDirection } from "./modules/sorting/sort-direction.entities";
 
 /** Builds the service over repositories that are never reached. */
@@ -26,6 +26,7 @@ async function buildService(): Promise<MeandersService> {
       MeanderFilterService,
     ],
     providers: [
+      GraphqlServerService,
       { provide: getRepositoryToken(Meander), useValue: {} },
       { provide: getRepositoryToken(Characteristic), useValue: {} },
       { provide: getRepositoryToken(MeanderCharacteristic), useValue: {} },
@@ -45,6 +46,7 @@ describe(MeandersService, () => {
         MeanderFilterService,
       ],
       providers: [
+        GraphqlServerService,
         { provide: getRepositoryToken(Meander), useValue: {} },
         { provide: getRepositoryToken(Characteristic), useValue: {} },
         { provide: getRepositoryToken(MeanderCharacteristic), useValue: {} },
@@ -75,6 +77,7 @@ describe(MeandersService, () => {
         MeanderFilterService,
       ],
       providers: [
+        GraphqlServerService,
         { provide: getRepositoryToken(Meander), useValue: {} },
         { provide: getRepositoryToken(Characteristic), useValue: {} },
         { provide: getRepositoryToken(MeanderCharacteristic), useValue: {} },
@@ -120,6 +123,7 @@ describe(MeandersService, () => {
         MeanderFilterService,
       ],
       providers: [
+        GraphqlServerService,
         { provide: getRepositoryToken(Meander), useValue: {} },
         {
           provide: getRepositoryToken(Characteristic),
@@ -157,6 +161,7 @@ describe(MeandersService, () => {
         MeanderFilterService,
       ],
       providers: [
+        GraphqlServerService,
         { provide: getRepositoryToken(Meander), useValue: {} },
         { provide: getRepositoryToken(Characteristic), useValue: {} },
         { provide: getRepositoryToken(MeanderCharacteristic), useValue: {} },
@@ -220,6 +225,7 @@ describe(MeandersService, () => {
         MeanderFilterService,
       ],
       providers: [
+        GraphqlServerService,
         {
           provide: getRepositoryToken(Meander),
           useValue: { createQueryBuilder: () => builder },
@@ -320,6 +326,7 @@ describe(MeandersService, () => {
         MeanderFilterService,
       ],
       providers: [
+        GraphqlServerService,
         {
           provide: getRepositoryToken(Meander),
           useValue: { createQueryBuilder: () => builder },
@@ -390,6 +397,7 @@ describe(MeandersService, () => {
         MeanderFilterService,
       ],
       providers: [
+        GraphqlServerService,
         {
           provide: getRepositoryToken(Meander),
           useValue: { createQueryBuilder: () => builder },
@@ -401,7 +409,7 @@ describe(MeandersService, () => {
 
     mock(MeanderAggregateService).total.mockResolvedValue(0);
 
-    const after = toCursor({
+    const after = new GraphqlServerService().toCursor({
       code: "01x01y3",
       direction: SortDirection.ASC,
       field,

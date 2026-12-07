@@ -8,7 +8,9 @@ import type {
   IdentifiedGrammar,
 } from "./affirmation-graph.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Injection token for the wait between a grammar's attempts. */
 export const AFFIRMATION_RETRY_DELAY = Symbol("AFFIRMATION_RETRY_DELAY");

@@ -1,12 +1,5 @@
-import type { NodeRelation } from "../node-menu/node-menu.types";
 // 🏷️ Types
 import type { CascaderNode } from "@codebase/presentation";
-
-/** The row values beneath each branch, by relation. */
-export type BranchRelations = ReadonlyMap<
-  string,
-  Readonly<Record<NodeRelation, readonly string[]>>
->;
 
 /** A branch's state: all rows ticked, none can be, or some not. */
 export type BranchState = "full" | "none" | "open";

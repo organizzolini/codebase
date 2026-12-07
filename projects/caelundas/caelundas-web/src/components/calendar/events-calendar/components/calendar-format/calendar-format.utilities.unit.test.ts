@@ -1,14 +1,17 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
+import { useCalendarFormat } from "../../../../../hooks/calendar/use-calendar-format/use-calendar-format";
+
+import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
+
+const {
   formatDuration,
   formatEventRange,
   formatEventSpan,
   formatEventStamp,
   formatEventWhen,
-} from "./calendar-format.utilities";
-
-import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
+} = renderHook(() => useCalendarFormat()).result.current;
 
 const START = new Date("2026-03-04T10:00:00.000Z");
 const EVENT: CalendarEventRecord = {

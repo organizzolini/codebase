@@ -1,4 +1,4 @@
-import { toGlyphParts } from "./components/calendar-icons/calendar-icons.utilities";
+import { useCalendarIcons } from "../../../hooks/events/use-calendar-icons/use-calendar-icons";
 
 import type { ReactNode } from "react";
 
@@ -27,6 +27,7 @@ export function EventGlyphs(
   const { className = "inline", glyphs, name } = properties;
 
   // 🪝 Hooks
+  const { toGlyphParts } = useCalendarIcons();
 
   // 🏗 Setup
   const parts = toGlyphParts(glyphs, name);

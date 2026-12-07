@@ -11,9 +11,7 @@ import { ALL_TAGS_FIELD } from "./event-group-fields.constants";
 import {
   createEventGroupFields,
   getDefaultGrouping,
-  getRootGrouping,
   resolveEventGrouping,
-  toGroupLevel,
 } from "./event-group-fields.utilities";
 
 let fields: ReturnType<typeof createEventGroupFields> = [];
@@ -149,18 +147,6 @@ describe("event group fields", () => {
     });
   });
 
-  describe(toGroupLevel, () => {
-    it("starts a tag root at its first depth and a derived field plain", () => {
-      expect(toGroupLevel({ ...fieldOf("tag:tag-aspect") })).toStrictEqual({
-        depth: 1,
-        field: "tag:tag-aspect",
-      });
-      expect(toGroupLevel({ ...fieldOf("month") })).toStrictEqual({
-        field: "month",
-      });
-    });
-  });
-
   describe(getDefaultGrouping, () => {
     it("opens on the tag roots, then each depth of tags beneath them", () => {
       const grouping = getDefaultGrouping(fields);
@@ -184,16 +170,6 @@ describe("event group fields", () => {
 
     it("is no grouping when the data has no tag root", () => {
       expect(getDefaultGrouping([])).toStrictEqual([]);
-    });
-  });
-
-  describe(getRootGrouping, () => {
-    it("lists every tag root as a level of its own, in order", () => {
-      const listRoots = fields
-        .filter((field) => field.id.startsWith("tag:"))
-        .map((field) => ({ field: field.id }));
-
-      expect(getRootGrouping(fields)).toStrictEqual(listRoots);
     });
   });
 

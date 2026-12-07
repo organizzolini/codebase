@@ -16,9 +16,9 @@ import {
   TableHead,
 } from "@codebase/presentation";
 
+import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
 import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { PILL_CLASS_NAME } from "../../table.constants";
-import { isPositionColumn } from "../../table.utilities";
 
 import { SORT_ITEMS } from "./table-header-cell.constants";
 
@@ -55,6 +55,7 @@ export function TableHeaderCell(
   } = properties;
 
   // 🪝 Hooks
+  const { isPositionColumn } = useTable();
 
   // 🏗 Setup
   const SortIcon = sortDirection === "asc" ? ArrowUp : ArrowDown;

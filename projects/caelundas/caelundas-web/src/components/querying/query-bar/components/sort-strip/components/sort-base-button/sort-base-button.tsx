@@ -7,11 +7,11 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useQueryCascader } from "../../../../../../../hooks/cascader/use-query-cascader/use-query-cascader";
+import { useSortStrip } from "../../../../../../../hooks/query-strip/use-sort-strip/use-sort-strip";
 import { QueryCascader } from "../../../../../../controls/query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../../../../../../controls/query-cascader/query-cascader.constants";
-import { keepHiddenValues } from "../../../../../../controls/query-cascader/query-cascader.utilities";
 import { SORT_EXPANDED, TITLE } from "../../sort-strip.constants";
-import { isSortChoice, toSorts, toSortValue } from "../../sort-strip.utilities";
 
 import type { GroupSort } from "../../../group-strip/components/event-group-tree/event-group-tree.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -35,6 +35,8 @@ export function SortBaseButton(
   const { items, onSortChange, sorts } = properties;
 
   // 🪝 Hooks
+  const { keepHiddenValues } = useQueryCascader();
+  const { isSortChoice, toSorts, toSortValue } = useSortStrip();
   // 🏗 Setup
   // 💪 Handlers
   // ♻️ Lifecycle

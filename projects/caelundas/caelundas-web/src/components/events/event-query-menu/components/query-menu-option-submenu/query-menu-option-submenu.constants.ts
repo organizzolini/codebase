@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The arrow after a sorted choice's value.

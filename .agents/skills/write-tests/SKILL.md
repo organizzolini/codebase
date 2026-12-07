@@ -54,6 +54,7 @@ List each package a test imports as a development dependency. Domain fixture bui
 - **Real over mocked.** Write to a directory from `createTemporaryDirectory` and assert what is on disk; render through the real router; boot the real module when wiring is the question. Mock the file system only for a case a real directory cannot produce, such as a permission error, and then through `mockFileSystem`.
 - **Mock collaborators, not the subject.** `buildTestingModule`'s `mocks` gives every named class a typed deep mock. Never hand-write a stub object.
 - **One factory per module.** `vi.mock` is hoisted and cannot be wrapped, so its factory returns a shared helper's result — `mockChildProcess(await importOriginal())`, `mockPartially(...)` — rather than a module written out per file.
+- **Moving code moves its tests.** Deleting a utilities file with its test, as when it becomes a service method or a hook, drops branch coverage below the 96% gate. Port each case to the new home and run `nx run <project>:vitest --configuration=coverage` before pushing, since `vitest:unit` does not enforce the threshold.
 - **Assert behavior.** Check what the code returned, wrote, printed, or called with, not that a mock exists. A dependency nothing provides already fails `buildTestingModule`, so do not add an "is defined" test.
 
 ## Writing the Test

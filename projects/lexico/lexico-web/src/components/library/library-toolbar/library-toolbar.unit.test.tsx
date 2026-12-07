@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { createFilterQuery, createFilterRule } from "@codebase/presentation";
@@ -8,16 +8,14 @@ import {
   AuthorEra,
   LibraryGroupField,
 } from "../../../graphql/generated/operations";
+import { useLibraryToolbar } from "../../../hooks/library/use-library-toolbar/use-library-toolbar";
 
 import { LibraryToolbar } from "./library-toolbar";
-import {
-  createLibraryFilterFields,
-  toFilterParameters,
-  toFilterQuery,
-} from "./library-toolbar.utilities";
 
 import type { LibraryToolbarProperties } from "./library-toolbar";
 import type { FilterRule } from "@codebase/presentation";
+const { createLibraryFilterFields, toFilterParameters, toFilterQuery } =
+  renderHook(() => useLibraryToolbar()).result.current;
 
 stubAnimations();
 

@@ -1,15 +1,11 @@
 import { useMemo, useState } from "react";
 
-import { formatCalendarDate } from "../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../../hooks/calendar/use-calendar-days/use-calendar-days";
+import { useMonth } from "../../../hooks/layout/use-month/use-month";
 
 import { CalendarMonthBand } from "./components/calendar-month-band/calendar-month-band";
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
 import { MONTH_CLASS_NAME } from "./month.constants";
-import {
-  getMonthGrid,
-  getWeekNumber,
-  indexMonthEvents,
-} from "./month.utilities";
 
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGrouping } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -57,10 +53,12 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
-  const grid = useMemo(() => getMonthGrid(anchor), [anchor]);
+  const { formatCalendarDate } = useCalendarDays();
+  const { getMonthGrid, getWeekNumber, indexMonthEvents } = useMonth();
+  const grid = useMemo(() => getMonthGrid(anchor), [anchor, getMonthGrid]);
   const index = useMemo(
     () => indexMonthEvents(events, grid, timeZone),
-    [events, grid, timeZone],
+    [events, grid, timeZone, indexMonthEvents],
   );
 
   const [barModes, setBarModes] = useState<ReadonlyMap<string, AllDayMode>>(

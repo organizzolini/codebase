@@ -1,5 +1,9 @@
 import type { VirtueSeed } from "../../christianity.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The seven virtues, in the order of the sins they oppose. */
 export const VIRTUE_SEEDS: readonly VirtueSeed[] = [
   {

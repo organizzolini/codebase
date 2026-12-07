@@ -1,5 +1,9 @@
 import type { BodyRegionSeed } from "./body.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 12 body regions of the zodiac man. */
 export const BODY_REGION_SEEDS: readonly BodyRegionSeed[] = [
   {

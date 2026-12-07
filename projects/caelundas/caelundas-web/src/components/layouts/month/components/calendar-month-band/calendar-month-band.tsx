@@ -1,7 +1,7 @@
 import { use, useMemo } from "react";
 
+import { useCalendarGroups } from "../../../../../hooks/calendar/use-calendar-groups/use-calendar-groups";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
 import { CalendarAllDayControl } from "../../../week/components/calendar-all-day/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../week/components/calendar-all-day/calendar-all-day-icons";
@@ -66,6 +66,7 @@ export function CalendarMonthBand(
   } = properties;
 
   // 🪝 Hooks
+  const { groupCalendarEvents } = useCalendarGroups();
   const { aggregates, isSorted, roots } = use(CellGroupOrderingContext);
   const groups = useMemo(
     () =>
@@ -76,7 +77,15 @@ export function CalendarMonthBand(
         isSorted,
         roots,
       }),
-    [aggregates, events, groupColors, grouping, isSorted, roots],
+    [
+      aggregates,
+      events,
+      groupColors,
+      grouping,
+      isSorted,
+      roots,
+      groupCalendarEvents,
+    ],
   );
 
   // 🏗 Setup

@@ -1,6 +1,6 @@
 import { Button } from "@codebase/presentation";
 
-import { pastEndMessage } from "../library-pagination/library-pagination.utilities";
+import { useLibraryPagination } from "../../../hooks/library/use-library-pagination/use-library-pagination";
 
 import type { ReactNode } from "react";
 
@@ -28,6 +28,7 @@ export function LibraryPastEnd(
   const { className, onLastPage, page, pageCount } = properties;
 
   // 🪝 Hooks
+  const { pastEndMessage } = useLibraryPagination();
 
   // 🏗 Setup
 

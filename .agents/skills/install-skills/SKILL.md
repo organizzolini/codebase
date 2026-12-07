@@ -40,7 +40,16 @@ A new agent harness gets a symlink of its own to the same targets, never a copy.
 pnpm exec skills update
 ```
 
-## Skills Without a GitHub Source
+pnpm's own skill linking is disabled with `skills.dirs: []`: install dependency-provided skills with `skills` as well, so they are committed and updated through the same workflow.
+The `.agents/react-router` symlink preserves the vendored `router-query` skill's upstream relative link after its folder is copied into `.agents/skills/`.
+
+## Skills Needing Their Own Update
+
+TanStack Table publishes same-named skills for several frameworks, so `skills update` skips the React copies as ambiguous. The weekly workflow refreshes them from the React-specific directory; run the same command after changing them:
+
+```bash
+pnpm exec skills add https://github.com/TanStack/table/tree/main/packages/react-table/skills --skill getting-started table-state --agent github-copilot --copy --yes
+```
 
 The IC-suite skills this repository authors do not ride it: `skills update` searches only five folders down from the repository root, and they sit six down, so it reported each as deleted upstream and never refreshed it. Their lock entries are `local`, pointing at the `skills/<name>` folder inside each `*-agents` package. The weekly workflow refreshes them with `skills add ./projects/ic-suite/<toolchain>/<toolchain>-agents/skills/<name> -y`, which copies the folder and re-pins its hash; run the same command after editing one of those skills.
 

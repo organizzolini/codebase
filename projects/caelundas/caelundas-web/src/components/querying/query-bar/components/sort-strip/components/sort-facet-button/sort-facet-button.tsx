@@ -1,17 +1,8 @@
+import { useQueryStripFacet } from "../../../../../../../hooks/query-strip/use-query-strip-facet/use-query-strip-facet";
+import { useSortLabels } from "../../../../../../../hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels";
+import { useSortStrip } from "../../../../../../../hooks/query-strip/use-sort-strip/use-sort-strip";
 import { StripChip } from "../../../../../../controls/chip/components/strip-chip/strip-chip";
-import { keepHiddenValues } from "../../../../../../controls/query-cascader/query-cascader.utilities";
-import { createFacetMenu } from "../../../query-strip-facet/query-strip-facet.utilities";
 import { DEFAULT_SORT_LABEL, SORT_EXPANDED } from "../../sort-strip.constants";
-import {
-  createSortChipActions,
-  getSortChipIcon,
-  isSortChoice,
-  labelSortChip,
-  pathSort,
-  replaceSortAt,
-  toSorts,
-  toSortValue,
-} from "../../sort-strip.utilities";
 
 import type { MetricFieldsFragment } from "../../../../../../../graphql/generated/operations";
 import type { EventGroupField } from "../../../group-strip/components/event-group-model/event-groups.types";
@@ -51,6 +42,15 @@ export function SortFacetButton(
   } = properties;
 
   // 🪝 Hooks
+  const { createFacetMenu, keepHiddenValues } = useQueryStripFacet();
+  const { getSortChipIcon, labelSortChip, pathSort } = useSortLabels();
+  const {
+    createSortChipActions,
+    isSortChoice,
+    replaceSortAt,
+    toSorts,
+    toSortValue,
+  } = useSortStrip();
   // 🏗 Setup
   // 💪 Handlers
   // ♻️ Lifecycle

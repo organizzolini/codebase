@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import {
   formCaseValues,
   formGerundCaseValues,
@@ -13,6 +11,8 @@ import {
   type PartOfSpeech,
   partOfSpeechEnumValues,
 } from "@codebase/lexico-db";
+
+// 🔐 Private Constants
 
 const isNormalizableStringArray = (
   values: readonly (number | string)[] | Readonly<Record<string, never>>,
@@ -29,6 +29,8 @@ const normalizeStringArray = (
     (value): value is string => typeof value === "string" && value.length > 0,
   );
 };
+
+// 🔑 Public Constants
 
 export const adjectivalPartOfSpeechSet: ReadonlySet<PartOfSpeech> =
   new Set<PartOfSpeech>(["adjective", "numeral", "participle", "suffix"]);

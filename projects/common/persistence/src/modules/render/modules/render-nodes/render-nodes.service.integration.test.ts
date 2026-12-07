@@ -10,12 +10,16 @@ import {
   vi,
 } from "vitest";
 
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
 import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
 } from "../../../../../testing/fixture-persistence";
+import { RenderEntitiesModule } from "../render-entities/render-entities.module";
 import { RenderEntitiesService } from "../render-entities/render-entities.service";
+import { RenderOptionsModule } from "../render-options/render-options.module";
 import { RenderOptionsService } from "../render-options/render-options.service";
 
 import { RenderNodesService } from "./render-nodes.service";
@@ -39,9 +43,19 @@ const STATION_COUNT = 1200;
 
 describe("render nodes service, reading labels", () => {
   let source: FixtureDatabase;
-  const renderEntities = new RenderEntitiesService();
-  const renderOptions = new RenderOptionsService();
-  const renderNodes = new RenderNodesService();
+  let renderEntities: RenderEntitiesService;
+  let renderOptions: RenderOptionsService;
+  let renderNodes: RenderNodesService;
+
+  beforeAll(async () => {
+    const { instance, module } = await buildTestingModule(RenderNodesService, {
+      imports: [RenderEntitiesModule, RenderOptionsModule],
+    });
+    renderNodes = instance;
+    renderEntities = module.get(RenderEntitiesService, { strict: false });
+    renderOptions = module.get(RenderOptionsService, { strict: false });
+    source = await startFixtureDatabase();
+  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
 
   /** Runs `read` over a data source for the station entity, then closes it. */
   async function withStations<Result>(
@@ -63,10 +77,6 @@ describe("render nodes service, reading labels", () => {
       await dataSource.destroy();
     }
   }
-
-  beforeAll(async () => {
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await source.query("DROP TABLE IF EXISTS stations CASCADE");

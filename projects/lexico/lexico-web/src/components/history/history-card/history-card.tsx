@@ -10,15 +10,12 @@ import {
   CardTitle,
 } from "@codebase/presentation";
 
-import {
-  entryDetail,
-  entryTitle,
-} from "../history-list/history-list.utilities";
+import { useHistoryCard } from "../../../hooks/history/use-history-card/use-history-card";
+import { useHistoryList } from "../../../hooks/history/use-history-list/use-history-list";
 
 import { KIND_DISPLAY } from "./history-card.constants";
-import { cardSummary, formatRecordedAt } from "./history-card.utilities";
 
-import type { HistoryEntry } from "../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../../../hooks/history/use-lookup-history/use-lookup-history.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -45,6 +42,9 @@ export function HistoryCard(
   const { className, entry, onOpen } = properties;
 
   // 🪝 Hooks
+  const { entryDetail, entryTitle } = useHistoryList();
+
+  const { cardSummary, formatRecordedAt } = useHistoryCard();
 
   // 🏗 Setup
   const { icon: Icon, label } = KIND_DISPLAY[entry.kind];

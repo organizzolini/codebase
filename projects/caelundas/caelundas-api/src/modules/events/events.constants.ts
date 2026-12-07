@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** What a filter argument keeps, written once for both queries. */
 export const EVENT_FILTER_ARGUMENT_DESCRIPTION =

@@ -14,6 +14,10 @@ import { Characteristic } from "./modules/characteristic/characteristic.entities
 import { MeanderCharacteristic } from "./modules/characteristic/meander-characteristic.entities";
 import { Meander } from "./modules/meander/meander.entities";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** Tables shared by every meanderaw-schema app. */
 export const DATABASE_ENTITIES = [
   AggregateMarker,

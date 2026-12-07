@@ -10,7 +10,7 @@ export const MeanderFilterCombinator = {
   OR: "or",
 } as const;
 
-/** A supported filter group join. */
+/** One combinator of {@link MeanderFilterCombinator}. */
 export type MeanderFilterCombinator =
   (typeof MeanderFilterCombinator)[keyof typeof MeanderFilterCombinator];
 

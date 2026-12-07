@@ -1,8 +1,10 @@
-// ♟️ Constants
-
 import { InputError } from "@codependix/configuration";
 
 import type { ResolvedCodependixSelection } from "@codependix/configuration";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Unmatched `--projects` or `--tags` selection; refused, not run. */
 export const emptySelectionError = (

@@ -1,6 +1,6 @@
 import { DynamicIcon } from "lucide-react/dynamic";
 
-import { isIconName } from "./tag-icon.utilities";
+import { useIconName } from "../../../hooks/tags/use-icon-name/use-icon-name";
 
 import type { ReactNode } from "react";
 
@@ -23,6 +23,7 @@ export function TagIcon(properties: Readonly<TagIconProperties>): ReactNode {
   const { className = "size-4 shrink-0", name } = properties;
 
   // 🪝 Hooks
+  const { iconName } = useIconName(name);
 
   // 🏗 Setup
 
@@ -31,7 +32,7 @@ export function TagIcon(properties: Readonly<TagIconProperties>): ReactNode {
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (!isIconName(name)) {
+  if (iconName === undefined) {
     return null;
   }
 
@@ -45,7 +46,7 @@ export function TagIcon(properties: Readonly<TagIconProperties>): ReactNode {
       <DynamicIcon
         aria-hidden="true"
         className={className}
-        name={name}
+        name={iconName}
       />
     </div>
   );

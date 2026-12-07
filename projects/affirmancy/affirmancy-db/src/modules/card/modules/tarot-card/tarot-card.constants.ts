@@ -6,6 +6,10 @@ import { TAROT_WANDS_SEEDS } from "./tarot-wands.constants";
 
 import type { TarotCardSeed } from "../../card.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 78 tarot cards in `subjects.py` order. */
 export const TAROT_CARD_SEEDS: readonly TarotCardSeed[] = [
   ...TAROT_MAJOR_ARCANA_SEEDS,

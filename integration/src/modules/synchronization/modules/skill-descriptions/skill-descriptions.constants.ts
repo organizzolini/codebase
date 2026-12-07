@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Most words one skill description may hold. */
 export const MAXIMUM_DESCRIPTION_WORDS = 128;

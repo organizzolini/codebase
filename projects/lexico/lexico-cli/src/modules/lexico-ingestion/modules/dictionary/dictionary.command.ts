@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { Lexeme, Translation } from "@codebase/lexico-db";
@@ -10,11 +10,7 @@ import { LoggerService } from "@codebase/observability";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
-import {
-  getOptionText,
-  requireChoice,
-  selectChoice,
-} from "../../lexico-ingestion.utilities";
+import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 
 import { CAPITALIZED_TWIN_DISAMBIGUATOR_OFFSET } from "./dictionary.constants";
 
@@ -42,6 +38,8 @@ export class DictionaryCommand extends CommandRunner {
     private readonly lexemesService: LexemesService,
     private readonly translationsService: TranslationsService,
     private readonly manualService: ManualService,
+    @Inject(IngestionOptionsService)
+    private readonly optionsService: IngestionOptionsService,
   ) {
     super();
     this.logger.setContext(DictionaryCommand.name);
@@ -332,9 +330,9 @@ export class DictionaryCommand extends CommandRunner {
     const choices = this.getLemmaChoices().filter(
       (choice) => !startLemma || choice.value >= startLemma,
     );
-    const text = getOptionText(endLemma);
+    const text = this.optionsService.getOptionText(endLemma);
     if (text) {
-      return requireChoice(
+      return this.optionsService.requireChoice(
         text,
         choices,
         `End lemma "${text}" not found in the dataset.`,
@@ -342,7 +340,7 @@ export class DictionaryCommand extends CommandRunner {
     }
     if (endLemma !== true) return undefined;
 
-    return selectChoice({
+    return this.optionsService.selectChoice({
       choices,
       message: "Select the ending lemma",
       noSelectionTitle: "None",
@@ -356,9 +354,9 @@ export class DictionaryCommand extends CommandRunner {
     startLemma: CommandOptionValue,
   ): Promise<string | undefined> {
     const choices = this.getLemmaChoices();
-    const text = getOptionText(startLemma);
+    const text = this.optionsService.getOptionText(startLemma);
     if (text) {
-      return requireChoice(
+      return this.optionsService.requireChoice(
         text,
         choices,
         `Start lemma "${text}" not found in the dataset.`,
@@ -366,7 +364,7 @@ export class DictionaryCommand extends CommandRunner {
     }
     if (startLemma !== true) return undefined;
 
-    return selectChoice({
+    return this.optionsService.selectChoice({
       choices,
       message: "Select the starting lemma",
       noSelectionTitle: "None",

@@ -1,5 +1,9 @@
 import type { RuneSeed } from "../../rune.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 24 Elder Futhark runes in `subjects.py` order. */
 export const RUNE_SEEDS: readonly RuneSeed[] = [
   {

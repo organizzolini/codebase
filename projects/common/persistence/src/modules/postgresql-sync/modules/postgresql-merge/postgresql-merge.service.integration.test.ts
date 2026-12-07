@@ -5,6 +5,8 @@ import {
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
 } from "../../../../../testing/fixture-persistence";
+import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
+import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
 import { PostgresMergeError } from "./postgresql-merge.constants";
 import { PostgresqlMergeService } from "./postgresql-merge.service";
@@ -26,7 +28,10 @@ function connectionOf({ connection }: FixtureDatabase): PostgresUriConnection {
 describe(PostgresqlMergeService, () => {
   let source: FixtureDatabase;
   let target: FixtureDatabase;
-  const service = new PostgresqlMergeService();
+  const service = new PostgresqlMergeService(
+    new PostgresqlCredentialsService(),
+    new PostgresqlTablesService(),
+  );
 
   beforeAll(async () => {
     [source, target] = await Promise.all([

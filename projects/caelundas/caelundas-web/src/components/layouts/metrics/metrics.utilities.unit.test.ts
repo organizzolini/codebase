@@ -1,20 +1,22 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CATALOG, getMetric } from "../../../../testing/metrics/metric-catalog";
+import { useMetricValues } from "../../../hooks/params/use-metric-values/use-metric-values";
 
 import { EMPTY_CATALOG } from "./components/metric-catalog-provider/metric-catalog-provider.constants";
 import { METRIC_BRANCHES, OLD_METRIC_ALIASES } from "./metrics.constants";
-import {
+import { parseMetrics, toMetricSlug } from "./metrics.utilities";
+
+const {
   findMetricValue,
   formatMetricChange,
   formatMetricValue,
   getMetricOptions,
   isInstantMetric,
   listChartMetrics,
-  parseMetrics,
   resolveMetrics,
-  toMetricSlug,
-} from "./metrics.utilities";
+} = renderHook(() => useMetricValues()).result.current;
 
 const MINUTE = 1;
 const HOUR = 60 * MINUTE;

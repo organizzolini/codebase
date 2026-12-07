@@ -5,9 +5,9 @@ import {
   DEFAULT_EXCLUDE_GLOBS,
 } from "@codometer/configuration";
 import { DiscoveryService } from "@codometer/measurement";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
-import { formatBytes, formatCount } from "../render/render.utilities";
+import { RenderFormatService } from "../render/render-format.service";
 
 import {
   ABSENT_LABEL,
@@ -35,6 +35,8 @@ export class ConfigurationListingService {
   constructor(
     private readonly configurationService: CodometerConfigurationService,
     private readonly discoveryService: DiscoveryService,
+    @Inject(RenderFormatService)
+    private readonly formatService: RenderFormatService,
   ) {}
 
   // 🔐 Private Fields
@@ -78,8 +80,8 @@ export class ConfigurationListingService {
    */
   private formatLimitValue(metric: string, value: number): string {
     return metric.endsWith(SIZE_METRIC_SUFFIX)
-      ? formatBytes(value)
-      : formatCount(value);
+      ? this.formatService.formatBytes(value)
+      : this.formatService.formatCount(value);
   }
 
   /**

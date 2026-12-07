@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Reported when the configured globs find nothing. */
 export const NO_INSTANCES_MESSAGE =

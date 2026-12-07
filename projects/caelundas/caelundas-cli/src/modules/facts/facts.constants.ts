@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The slug of the group of one local day's filters. */
 export const FACTS_DAY_GROUP = "day";

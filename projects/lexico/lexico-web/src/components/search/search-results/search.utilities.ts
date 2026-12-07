@@ -175,6 +175,8 @@ export function toLexemeResult(node: ResultNode, query: string): LexemeResult {
   };
 }
 
+// 🔏 Private Functions
+
 /**
  * Orders nodes best score first; the sort is stable, so ties keep their order.
  */

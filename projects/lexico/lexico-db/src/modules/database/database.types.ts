@@ -21,6 +21,7 @@ import type {
 } from "./database.constants";
 
 // 🏷️ Types
+
 /** Declension class of a Latin adjective (first/second or third). */
 export type AdjectiveDeclension =
   (typeof adjectiveDeclension)[keyof typeof adjectiveDeclension];

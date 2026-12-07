@@ -1,6 +1,8 @@
-// ♟️ Constants
+// 🔐 Private Constants
 
 import type { TableColumn } from "./table.types";
+
+// 🔑 Public Constants
 
 /**
  * The columns every event has.

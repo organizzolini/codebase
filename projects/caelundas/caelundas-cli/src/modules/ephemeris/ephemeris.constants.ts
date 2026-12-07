@@ -1,4 +1,5 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
 import { constants, set_ephe_path } from "sweph";
 
 import {
@@ -21,6 +22,8 @@ import type {
   SwissEphemerisSubject,
 } from "./ephemeris.types";
 
+// 🔑 Public Constants
+
 /** Every body, and every feature's bodies: what a sweep of all families needs. */
 export const allEphemerisNeeds: EphemerisNeeds = {
   azimuthElevationBodies,
@@ -40,7 +43,10 @@ export const KILOMETERS_PER_ASTRONOMICAL_UNIT = 149_597_870.7;
 export const radiusKilometersByHorizonBody: Record<
   AzimuthElevationEphemerisBody,
   number
-> = { moon: 1737.4, sun: 695_700 };
+> = {
+  moon: 1737.4,
+  sun: 695_700,
+};
 /**
  * Standard horizon refraction, 34′ as the US Naval Observatory uses it.
  */

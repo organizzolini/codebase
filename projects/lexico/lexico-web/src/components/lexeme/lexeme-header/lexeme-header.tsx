@@ -1,6 +1,6 @@
 import { CardDescription, CardHeader, CardTitle } from "@codebase/presentation";
 
-import { describeInflection } from "./lexeme-header.utilities";
+import { useLexemeHeader } from "../../../hooks/lexeme/use-lexeme-header/use-lexeme-header";
 
 import type { LexemeInflection } from "./lexeme-header.types";
 import type { ReactNode } from "react";
@@ -30,6 +30,7 @@ export function LexemeHeader(
     properties;
 
   // 🪝 Hooks
+  const { describeInflection } = useLexemeHeader();
 
   // 🏗 Setup
   const title = principalParts.length === 0 ? lemma : principalParts.join(", ");

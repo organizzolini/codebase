@@ -1,16 +1,18 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
+import { useChip } from "../../../hooks/controls/use-chip/use-chip";
 import { Chip } from "../../controls/chip/chip";
-import { getTagChipProperties } from "../../controls/chip/chip.utilities";
 
 import { TagIconsProvider } from "./tag-icons-provider";
 
 describe(TagIconsProvider, () => {
+  const { getTagChipProperties } = renderHook(() => useChip()).result.current;
+
   it("applies its class name", () => {
     render(
       <TagIconsProvider

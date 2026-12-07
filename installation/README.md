@@ -12,6 +12,13 @@ the checked-out branch and worktree. See [AGENTS.md](AGENTS.md).
 nx run installation:start
 ```
 
+On macOS, setup installs the infrastructure validators, including Go when
+needed. To install only these tools, run:
+
+```bash
+nx run installation:start:software -- infrastructure
+```
+
 ## Test
 
 ```bash

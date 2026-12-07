@@ -5,7 +5,9 @@ import type {
   TableGroupsValue,
 } from "./table-groups-provider.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * Nothing known yet: no groups, none open, no list loaded further.

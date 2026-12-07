@@ -4,8 +4,8 @@ import {
   useFilterState,
 } from "@codebase/presentation";
 
+import { useFilterStrip } from "../../../../../../../hooks/filter-strip/use-filter-strip/use-filter-strip";
 import { TITLE } from "../../filter-strip.constants";
-import { isRequiredFilterRule } from "../../filter-strip.utilities";
 
 import type { EventFilterValue } from "../event-filter-model/event-filters.types";
 import type { ReactNode } from "react";
@@ -31,6 +31,7 @@ export function FilterChipRow(
   const { className, isFolded = false } = properties;
 
   // 🪝 Hooks
+  const { isRequiredFilterRule } = useFilterStrip();
   const { query } = useFilterState<EventFilterValue>();
 
   // 🏗 Setup

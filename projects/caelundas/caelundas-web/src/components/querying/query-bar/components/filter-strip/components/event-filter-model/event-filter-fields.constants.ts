@@ -14,6 +14,40 @@ import {
 import type { EventFilterField } from "./event-filters.types";
 import type { FilterOperator } from "@codebase/presentation";
 
+// 🔐 Private Constants
+
+const SET_OPERATORS: FilterOperator[] = [
+  {
+    arity: "many",
+    inverse: DERIVED_OPERATORS.isNoneOf,
+    label: "is any of",
+    value: DERIVED_OPERATORS.isAnyOf,
+  },
+  {
+    arity: "many",
+    inverse: DERIVED_OPERATORS.isAnyOf,
+    label: "is none of",
+    value: DERIVED_OPERATORS.isNoneOf,
+  },
+];
+
+const RANGE_OPERATORS: FilterOperator[] = [
+  {
+    arity: "range",
+    inverse: DERIVED_OPERATORS.notBetween,
+    label: "is between",
+    value: DERIVED_OPERATORS.between,
+  },
+  {
+    arity: "range",
+    inverse: DERIVED_OPERATORS.between,
+    label: "is not between",
+    value: DERIVED_OPERATORS.notBetween,
+  },
+];
+
+// 🔑 Public Constants
+
 export const NUMERIC_TAG_NAME = /\d$/u;
 
 export const EVENT_COUNT_FORMAT = new Intl.PluralRules("en-US");
@@ -46,21 +80,6 @@ export const TAG_FIELD_OPERATORS: FilterOperator[] = [
     inverse: TAG_OPERATORS.isAnyOf,
     label: "is none of",
     value: TAG_OPERATORS.isNoneOf,
-  },
-];
-
-const SET_OPERATORS: FilterOperator[] = [
-  {
-    arity: "many",
-    inverse: DERIVED_OPERATORS.isNoneOf,
-    label: "is any of",
-    value: DERIVED_OPERATORS.isAnyOf,
-  },
-  {
-    arity: "many",
-    inverse: DERIVED_OPERATORS.isAnyOf,
-    label: "is none of",
-    value: DERIVED_OPERATORS.isNoneOf,
   },
 ];
 
@@ -109,21 +128,6 @@ export const NUMBER_FIELD_OPERATORS: FilterOperator[] = [
     inverse: NUMBER_OPERATORS.between,
     label: "is not between",
     value: NUMBER_OPERATORS.notBetween,
-  },
-];
-
-const RANGE_OPERATORS: FilterOperator[] = [
-  {
-    arity: "range",
-    inverse: DERIVED_OPERATORS.notBetween,
-    label: "is between",
-    value: DERIVED_OPERATORS.between,
-  },
-  {
-    arity: "range",
-    inverse: DERIVED_OPERATORS.between,
-    label: "is not between",
-    value: DERIVED_OPERATORS.notBetween,
   },
 ];
 

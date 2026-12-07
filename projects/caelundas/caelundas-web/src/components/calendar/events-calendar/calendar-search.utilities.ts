@@ -1,8 +1,10 @@
-import { readLayoutParameters } from "../../../hooks/use-layout-params/use-layout-params.utilities";
-import { readQueryParameters } from "../../../hooks/use-query-params/query-params-read.utilities";
-import { readSkyfieldParameters } from "../../../hooks/use-skyfield-params/use-skyfield-params.utilities";
+import { readLayoutParameters } from "../../../hooks/layout/use-layout-parameters/use-layout-parameters.utilities";
+import { readQueryParameters } from "../../../hooks/params/use-query-parameters/query-params-read.utilities";
+import { readSkyfieldParameters } from "../../../hooks/params/use-skyfield-parameters/use-skyfield-parameters.utilities";
 
 import type { CalendarSearch } from "./calendar-search.types";
+
+// 🌎 Public Functions
 
 /**
  * The route reloads for a calendar's search change, not a sky, metrics or folded-strips one, which the layouts and strips read themselves.
@@ -36,3 +38,5 @@ export function validateCalendarSearch(
 ): CalendarSearch {
   return { ...readCalendarSearch(search), ...readSkyfieldParameters(search) };
 }
+
+// 🔏 Private Functions

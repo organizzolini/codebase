@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import {
   ConfigurationPathRequiredError,
   InputError,
@@ -7,6 +5,10 @@ import {
 import { ProgramConfigurationError } from "@callidescope/graph";
 
 import { isRefusedProjectConfiguration } from "../address-lookup/address-lookup.constants";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Whether a `new` expression pushes a frame; constructors do real work. */
 export const INCLUDE_CONSTRUCTOR_EDGES = true;

@@ -1,6 +1,6 @@
+import { useWeekEdges } from "../../../../../hooks/layout/use-week-edges/use-week-edges";
 import { EventChip } from "../../../../controls/chip/components/event-chip/event-chip";
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
-import { isEdgeId } from "../calendar-edges/calendar-edges.utilities";
 import { CalendarGroupBlock } from "../calendar-group-block/calendar-group-block";
 
 import type { CalendarGroupReference } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
@@ -54,6 +54,7 @@ export function WeekEvent(
   } = properties;
 
   // 🪝 Hooks
+  const { isEdgeId } = useWeekEdges();
 
   // 🏗 Setup
   // 💪 Handlers

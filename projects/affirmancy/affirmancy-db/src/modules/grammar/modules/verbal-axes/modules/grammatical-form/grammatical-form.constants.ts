@@ -1,5 +1,9 @@
 import type { GrammaticalAxisSeed } from "../../../../grammar.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 5 grammatical form values, exported from `grammars.py`. */
 export const GRAMMATICAL_FORM_SEEDS: readonly GrammaticalAxisSeed[] = [
   {

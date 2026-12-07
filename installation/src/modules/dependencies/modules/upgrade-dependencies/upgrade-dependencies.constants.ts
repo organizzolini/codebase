@@ -1,7 +1,18 @@
 import type { UpgradeStep } from "./upgrade-dependencies.types";
 import type { Command } from "@codebase/processes";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+/** Formats upgrades, so the commit hook does not reformat them. */
+const FORMAT_UPGRADED_FILES: Command = [
+  "pnpm",
+  "exec",
+  "nx",
+  "run",
+  "configuration:oxfmt:write",
+];
+
+// 🔑 Public Constants
 
 /** How many of a failed step's last lines the pull request quotes. */
 export const TAIL_LINES = 20;
@@ -31,15 +42,6 @@ export const LINE_CHARACTERS = 160;
 
 /** What the pull request says the ReUI step did. */
 export const REUI_SUMMARY = "ReUI skill refreshed";
-
-/** Formats upgrades, so the commit hook does not reformat them. */
-const FORMAT_UPGRADED_FILES: Command = [
-  "pnpm",
-  "exec",
-  "nx",
-  "run",
-  "configuration:oxfmt:write",
-];
 
 /** Printed when skipped steps are all the run shows. */
 export const NOTHING_SHIPPED_MESSAGE =
@@ -90,6 +92,26 @@ export const UPGRADE_STEPS: readonly UpgradeStep[] = [
       ["rm", "-rf", "agent/"],
     ],
     label: "Upgrade skills",
+  },
+  {
+    // Framework variants share names, so `skills update` skips these as ambiguous.
+    commands: [
+      [
+        "pnpm",
+        "exec",
+        "skills",
+        "add",
+        "https://github.com/TanStack/table/tree/main/packages/react-table/skills",
+        "--skill",
+        "getting-started",
+        "table-state",
+        "--agent",
+        "github-copilot",
+        "--copy",
+        "--yes",
+      ],
+    ],
+    label: "Upgrade React Table skills",
   },
   // `skills update` skips ReUI's JSON bundle, so it is refreshed on its own.
   { label: "Upgrade ReUI skill", task: "reui" },

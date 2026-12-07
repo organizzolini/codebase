@@ -43,10 +43,15 @@ import { LoggerService } from "@codebase/observability";
 
 import type { INestApplicationContext } from "@nestjs/common";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Builders wired by hand as `@codependix/cli` does; see `getConfigurationService`. */
 const logger = new LoggerService();
+
+/** Shared booted `ConfigurationModule`, or `undefined` until first asked. */
+let configurationContextPromise: Promise<INestApplicationContext> | undefined;
+
+// 🔑 Public Constants
 
 /** Reads the Nx project graph and renders a one-hop Neighborhood. */
 export const neighborhoodService = new NeighborhoodService();
@@ -83,9 +88,6 @@ export const pythonService = new PythonService(
   pythonProjectService,
 );
 
-/** Shared booted `ConfigurationModule`, or `undefined` until first asked. */
-let configurationContextPromise: Promise<INestApplicationContext> | undefined;
-
 /**
  * Closes the container `getConfigurationService` booted. Called once the run is over; an open context holds the process open.
  */
@@ -104,7 +106,9 @@ export async function closeConfigurationService(): Promise<void> {
 export async function getConfigurationService(): Promise<ConfigurationService> {
   configurationContextPromise ??= NestFactory.createApplicationContext(
     ConfigurationModule,
-    { logger: false },
+    {
+      logger: false,
+    },
   );
 
   const context = await configurationContextPromise;

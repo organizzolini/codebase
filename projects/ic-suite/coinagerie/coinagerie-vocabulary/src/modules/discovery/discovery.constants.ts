@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The folder git keeps its own state in, never scanned. */
 export const GIT_DIRECTORY_NAME = ".git";

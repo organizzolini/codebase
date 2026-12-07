@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { setViewportWidth } from "../../../../../../testing/viewport";
 
 import { CalendarSkeleton } from "./calendar-skeleton";
+import { SkeletonBody } from "./skeleton-body";
+import { SkeletonCards } from "./skeleton-cards";
 
 describe(CalendarSkeleton, () => {
   it("applies its class name", () => {
@@ -100,5 +102,84 @@ describe(CalendarSkeleton, () => {
     expect(screen.getByRole("status").className).toContain(
       "motion-reduce:[&_[data-slot=skeleton]]:animate-none",
     );
+  });
+
+  describe(SkeletonBody, () => {
+    it("applies its class name", () => {
+      render(
+        <SkeletonBody
+          className="skeleton-body"
+          layout="month"
+        />,
+      );
+
+      expect(screen.getByTestId("skeleton-body").className).toBe(
+        "skeleton-body",
+      );
+    });
+
+    it("draws six weeks of seven days for the month", () => {
+      render(<SkeletonBody layout="month" />);
+
+      expect(screen.getAllByTestId("skeleton-month-day")).toHaveLength(42);
+    });
+
+    it.each([
+      ["table", "skeleton-table"],
+      ["timeline", "skeleton-timeline"],
+      ["charts", "skeleton-bars"],
+      ["totals", "skeleton-cards"],
+      ["week", "skeleton-columns"],
+      ["day", "skeleton-columns"],
+    ] as const)("draws the %s layout's own stand-in", (layout, testId) => {
+      render(<SkeletonBody layout={layout} />);
+
+      expect(screen.getByTestId(testId)).toBeDefined();
+    });
+  });
+
+  describe(SkeletonCards, () => {
+    it("applies its class name", () => {
+      render(<SkeletonCards className="skeleton-cards" />);
+
+      expect(screen.getByTestId("skeleton-cards").className).toBe(
+        "skeleton-cards",
+      );
+    });
+
+    it("holds no box of its own", () => {
+      render(<SkeletonCards />);
+
+      expect(screen.getByTestId("skeleton-cards").style.display).toBe(
+        "contents",
+      );
+    });
+
+    it("draws six cards in the columns the Totals have", () => {
+      render(<SkeletonCards />);
+
+      const [grid] = screen.getByTestId("skeleton-cards").children;
+
+      expect(grid?.children).toHaveLength(6);
+      expect(grid?.className).toContain(
+        "grid-cols-1 gap-4 overflow-hidden p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
+      );
+    });
+
+    it("hides its blocks from a screen reader and names what is loading", () => {
+      render(<SkeletonCards />);
+
+      const [grid, label] = screen.getByTestId("skeleton-cards").children;
+
+      expect(grid?.getAttribute("aria-hidden")).toBe("true");
+      expect(label?.textContent).toBe("Loading totals");
+      expect(label?.className).toBe("sr-only");
+    });
+
+    it("gives its announcement the id it is handed", () => {
+      render(<SkeletonCards labelId="totals-label" />);
+
+      expect(screen.getByText("Loading totals").id).toBe("totals-label");
+    });
   });
 });

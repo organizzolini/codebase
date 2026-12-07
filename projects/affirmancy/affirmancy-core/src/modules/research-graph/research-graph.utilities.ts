@@ -1,5 +1,7 @@
 import { ThreadFailedError } from "./research-graph.constants";
 
+// 🌎 Public Functions
+
 /** Runs the graph invocation; a failure leaves as a `ThreadFailedError` naming the thread, with the original as its cause. */
 export async function invokeThread<Result>(
   threadId: string,
@@ -11,3 +13,5 @@ export async function invokeThread<Result>(
     throw new ThreadFailedError(threadId, error);
   }
 }
+
+// 🔏 Private Functions

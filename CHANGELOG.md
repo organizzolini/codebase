@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.28.3](https://github.com/organizzolini/codebase/compare/v6.28.2...v6.28.3) (2026-12-06)
+
+### ♻️ Code Refactoring
+
+* **infrastructure,caelundas,configuration:** ♻️ centralize terraform provider pins and root modules ([#2881](https://github.com/organizzolini/codebase/issues/2881)) ([91cdb46](https://github.com/organizzolini/codebase/commit/91cdb46510476cab93d9bd32e87552617acde09f)), closes [#2883](https://github.com/organizzolini/codebase/issues/2883) [#2879](https://github.com/organizzolini/codebase/issues/2879) [#2865](https://github.com/organizzolini/codebase/issues/2865) [#2866](https://github.com/organizzolini/codebase/issues/2866) [#2867](https://github.com/organizzolini/codebase/issues/2867) [#2868](https://github.com/organizzolini/codebase/issues/2868) [#2869](https://github.com/organizzolini/codebase/issues/2869) [#2870](https://github.com/organizzolini/codebase/issues/2870)
+
+## [6.28.2](https://github.com/organizzolini/codebase/compare/v6.28.1...v6.28.2) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **lexico,meanderaw:** 🐛 replace graphql typescript enums with const objects ([#2887](https://github.com/organizzolini/codebase/issues/2887)) ([16e2b36](https://github.com/organizzolini/codebase/commit/16e2b361f0dc14d0da0fadf0dd53a95c6a894f01)), closes [#2886](https://github.com/organizzolini/codebase/issues/2886) [#2881](https://github.com/organizzolini/codebase/issues/2881)
+
+## [6.28.1](https://github.com/organizzolini/codebase/compare/v6.28.0...v6.28.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **installation,infrastructure,dependencies:** 🐛 manage dependency skills ([#2880](https://github.com/organizzolini/codebase/issues/2880)) ([9477b44](https://github.com/organizzolini/codebase/commit/9477b444b2d908fcaae84d1df3b5576c6f1655b3)), closes [#2878](https://github.com/organizzolini/codebase/issues/2878)
+
 ## [6.28.0](https://github.com/organizzolini/codebase/compare/v6.27.0...v6.28.0) (2026-12-05)
 
 ### ✨ Features

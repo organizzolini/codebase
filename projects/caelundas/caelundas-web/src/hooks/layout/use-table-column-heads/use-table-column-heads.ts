@@ -1,0 +1,204 @@
+import { useCallback } from "react";
+
+import { useChipMenu } from "../../controls/use-chip-menu/use-chip-menu";
+
+import type {
+  HeaderActionContext,
+  SortTarget,
+} from "../../../components/layouts/table/components/table-column-heads/table-column-heads.types";
+import type { HeaderActions } from "../../../components/layouts/table/components/table-header-cell/table-header-cell.types";
+import type { TableColumn } from "../../../components/layouts/table/table.types";
+import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
+import type { UseTableColumnHeadsResult } from "./use-table-column-heads.types";
+
+// 🧩 Hook
+
+/**
+ * Gives what a table's column heads read and write of its sorts, and the actions of each header's menu.
+ */
+export function useTableColumnHeads(): UseTableColumnHeadsResult {
+  // 🪝 Hooks
+  const { moveListItem } = useChipMenu();
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+  const createActions = useCallback(
+    (column: TableColumn, context: Readonly<HeaderActionContext>) =>
+      createHeaderActions(column, context, moveListItem),
+    [moveListItem],
+  );
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return {
+    clearColumnSort,
+    createHeaderActions: createActions,
+    getColumnSort,
+    getSortDirection,
+    setColumnSort,
+  };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The sorts without the column's, or nothing when none are left.
+ */
+function clearColumnSort(
+  sort: readonly GroupSort[],
+  column: TableColumn,
+): GroupSort[] | undefined {
+  const target = getColumnSort(column);
+  const rest =
+    target === undefined
+      ? [...sort]
+      : sort.filter((entry) => !isSameTarget(entry, target));
+
+  return rest.length === 0 ? undefined : rest;
+}
+
+/**
+ * The column's move and remove actions, each left out when it cannot apply.
+ */
+function createColumnActions(
+  column: TableColumn,
+  context: Readonly<HeaderActionContext>,
+  moveListItem: UseChipMenuResult["moveListItem"],
+): HeaderActions {
+  const { ids, onColumnsChange } = context;
+  const index = ids.indexOf(column.id);
+
+  if (onColumnsChange === undefined || index === -1) {
+    return {};
+  }
+
+  return {
+    onMoveLeft:
+      index === 0
+        ? undefined
+        : () => {
+            onColumnsChange(moveListItem(ids, index, -1));
+          },
+    onMoveRight:
+      index === ids.length - 1
+        ? undefined
+        : () => {
+            onColumnsChange(moveListItem(ids, index, 1));
+          },
+    onRemove:
+      ids.length < 2
+        ? undefined
+        : () => {
+            onColumnsChange(ids.filter((id) => id !== column.id));
+          },
+  };
+}
+
+/**
+ * What a header's menu does: sort, move, and deselect the column, each left out when it cannot apply.
+ */
+function createHeaderActions(
+  column: TableColumn,
+  context: Readonly<HeaderActionContext>,
+  moveListItem: UseChipMenuResult["moveListItem"],
+): HeaderActions {
+  return {
+    ...createColumnActions(column, context, moveListItem),
+    ...createSortActions(column, context),
+  };
+}
+
+/**
+ * The column's sort actions, each left out when it cannot apply.
+ */
+function createSortActions(
+  column: TableColumn,
+  context: Readonly<HeaderActionContext>,
+): HeaderActions {
+  const { onSortChange, sort } = context;
+  const target = getColumnSort(column);
+
+  if (onSortChange === undefined || target === undefined) {
+    return {};
+  }
+
+  const [primary] = sort;
+  const isPrimary = primary !== undefined && isSameTarget(primary, target);
+
+  return {
+    onClearSort: isPrimary
+      ? () => {
+          onSortChange(clearColumnSort(sort, column));
+        }
+      : undefined,
+    onSort: (direction) => {
+      onSortChange(setColumnSort(sort, column, direction));
+    },
+  };
+}
+
+/**
+ * The sort a column orders by: name, start, end, duration or its tag; none for a column that cannot sort.
+ */
+function getColumnSort(column: TableColumn): SortTarget | undefined {
+  if (column.kind === "name") {
+    return { key: "name" };
+  }
+
+  if (column.kind === "start" || column.kind === "end") {
+    return { key: column.kind };
+  }
+
+  if (column.kind === "duration") {
+    return { key: "duration" };
+  }
+
+  return column.kind === "tag" ? { key: "tag", tag: column.id } : undefined;
+}
+
+/**
+ * The direction the column is the primary sort in, or nothing when another sort leads.
+ */
+function getSortDirection(
+  sort: readonly GroupSort[],
+  column: TableColumn,
+): "asc" | "desc" | undefined {
+  const target = getColumnSort(column);
+  const [primary] = sort;
+
+  return target !== undefined &&
+    primary !== undefined &&
+    isSameTarget(primary, target)
+    ? primary.direction
+    : undefined;
+}
+
+/**
+ * Whether a sort orders by the target.
+ */
+function isSameTarget(sort: GroupSort, target: SortTarget): boolean {
+  return sort.key === target.key && sort.tag === target.tag;
+}
+
+/**
+ * The sorts with the column's put first in a direction, replacing its earlier entry.
+ */
+function setColumnSort(
+  sort: readonly GroupSort[],
+  column: TableColumn,
+  direction: "asc" | "desc",
+): GroupSort[] {
+  const target = getColumnSort(column);
+
+  if (target === undefined) {
+    return [...sort];
+  }
+
+  return [
+    { ...target, direction },
+    ...sort.filter((entry) => !isSameTarget(entry, target)),
+  ];
+}

@@ -33,7 +33,9 @@ import { Pitch } from "../music/modules/pitch/pitch.entities";
 import { Solfeggio } from "../music/modules/solfeggio/solfeggio.entities";
 import { Rune } from "../rune/modules/rune/rune.entities";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Every kind of subject: one concrete entity, so one table, each. */
 export const SUBJECT_ENTITIES = [

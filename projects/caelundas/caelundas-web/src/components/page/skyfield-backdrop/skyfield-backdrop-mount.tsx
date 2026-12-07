@@ -1,5 +1,5 @@
-import { useSkyfieldOpacity } from "../../../hooks/use-skyfield/hooks/use-skyfield-opacity/use-skyfield-opacity";
-import { useSkyfield } from "../../../hooks/use-skyfield/use-skyfield";
+import { useSkyfieldOpacity } from "../../../hooks/skyfield/use-skyfield/hooks/use-skyfield-opacity/use-skyfield-opacity";
+import { useSkyfield } from "../../../hooks/skyfield/use-skyfield/use-skyfield";
 
 import { SkyfieldBackdrop } from "./skyfield-backdrop";
 import { BACKDROP_CLASS_NAME } from "./skyfield-backdrop.constants";

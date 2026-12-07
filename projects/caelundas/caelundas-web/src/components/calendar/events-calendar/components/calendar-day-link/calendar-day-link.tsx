@@ -5,7 +5,7 @@ import {
   ContextMenuTrigger,
 } from "@codebase/presentation";
 
-import { listDayLevelItems } from "./calendar-day-link.utilities";
+import { useDayLevels } from "../../../../../hooks/page/use-day-levels/use-day-levels";
 
 import type {
   DayLevel,
@@ -67,6 +67,7 @@ export function CalendarDayLink(
   } = properties;
 
   // 🪝 Hooks
+  const { listDayLevelItems } = useDayLevels();
 
   // 🏗 Setup
   const classes = `hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 cursor-pointer rounded-lg no-underline outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${className}`;

@@ -5,6 +5,8 @@ import { createTemporaryDirectory } from "../temporary-directory/temporary-direc
 
 import type { FileTreeOptions } from "./file-tree.types";
 
+// 🌎 Public Functions
+
 /** Creates a temporary directory holding `files`, keyed by relative path, and returns its root, removed once the test finishes. */
 export function createFileTree(
   files: Readonly<Record<string, string>>,
@@ -44,3 +46,5 @@ export function writeFileTree(
     fs.writeFileSync(absolutePath, contents);
   }
 }
+
+// 🔏 Private Functions

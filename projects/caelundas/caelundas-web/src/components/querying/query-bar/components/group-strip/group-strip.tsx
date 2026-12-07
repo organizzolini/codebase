@@ -1,6 +1,10 @@
 import { use, useMemo } from "react";
 
-import { useGrouping } from "../../../../../hooks/use-query-params/hooks/use-grouping/use-grouping";
+import { useEventGroupFields } from "../../../../../hooks/group-strip/use-event-group-fields/use-event-group-fields";
+import { useGroupStripReplace } from "../../../../../hooks/group-strip/use-group-strip-replace/use-group-strip-replace";
+import { useGroupStripRuns } from "../../../../../hooks/group-strip/use-group-strip-runs/use-group-strip-runs";
+import { useGroupStrip } from "../../../../../hooks/group-strip/use-group-strip/use-group-strip";
+import { useGrouping } from "../../../../../hooks/params/use-query-parameters/hooks/use-grouping/use-grouping";
 import { PickedGroupChips } from "../../../../controls/chip/components/strip-chip/components/picked-group-chips/picked-group-chips";
 import { TableGroupsContext } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
@@ -8,22 +12,14 @@ import { QueryStripBase } from "../query-strip-base/query-strip-base";
 import {
   createEventGroupFields,
   getDefaultGrouping,
-  getRootGrouping,
   resolveEventGrouping,
 } from "./components/event-group-model/event-group-fields.utilities";
 import { GroupBaseButton } from "./components/group-base-button/group-base-button";
 import { GroupFacetButtons } from "./components/group-facet-buttons/group-facet-buttons";
-import { createGroupHandlers } from "./components/group-strip-replace/group-strip-replace.utilities";
-import {
-  listGroupChipNames,
-  toGroupRuns,
-  toRunLevels,
-} from "./components/group-strip-runs/group-strip-runs.utilities";
 import { TITLE } from "./group-strip.constants";
-import { createGroupItems, getGroupHint } from "./group-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
@@ -58,6 +54,10 @@ export function GroupStrip(
     handleGroupingChange: onGroupingChange,
     isDefault: isDefaultGrouping,
   } = useGrouping(facets, { effectiveFilter });
+  const { getRootGrouping } = useEventGroupFields();
+  const { createGroupItems, getGroupHint } = useGroupStrip();
+  const { listGroupChipNames, toGroupRuns, toRunLevels } = useGroupStripRuns();
+  const { createGroupHandlers } = useGroupStripReplace();
   const { defaultLevels, fields, grouping } = useMemo(() => {
     const all = createEventGroupFields(facets);
 
@@ -68,7 +68,7 @@ export function GroupStrip(
         ? getRootGrouping(all)
         : resolveEventGrouping(levels, all),
     };
-  }, [facets, isDefaultGrouping, levels]);
+  }, [facets, getRootGrouping, isDefaultGrouping, levels]);
 
   // 🏗 Setup
   const { items, runLevels, runs } = useMemo(() => {
@@ -79,7 +79,7 @@ export function GroupStrip(
       runLevels: toRunLevels(grouped),
       runs: grouped,
     };
-  }, [fields, grouping]);
+  }, [createGroupItems, fields, grouping, toGroupRuns, toRunLevels]);
   // Read here, not in a memo callback, which would add a frame to every stack beneath.
   const names = listGroupChipNames({
     fields,

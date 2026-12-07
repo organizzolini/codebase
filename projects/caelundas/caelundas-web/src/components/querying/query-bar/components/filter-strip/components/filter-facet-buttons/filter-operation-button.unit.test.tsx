@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Filters } from "@codebase/presentation";
@@ -7,7 +7,7 @@ import {
   fieldRule,
   filterGroup,
 } from "../../../../../../../../testing/event-filters";
-import { createEventFilterFields } from "../event-filter-model/event-filter-fields.utilities";
+import { useEventFilterFields } from "../../../../../../../hooks/filter-strip/use-event-filter-fields/use-event-filter-fields";
 
 import { FilterOperationButton } from "./filter-operation-button";
 
@@ -15,6 +15,9 @@ import type {
   EventFilterQuery,
   EventFilterValue,
 } from "../event-filter-model/event-filters.types";
+
+const { createEventFilterFields } = renderHook(() => useEventFilterFields())
+  .result.current;
 
 describe(FilterOperationButton, () => {
   it("opens the rule's operator choices", async () => {

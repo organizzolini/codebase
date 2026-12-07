@@ -12,7 +12,9 @@ import type { TimelineBar } from "./timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 export const INTERACTIONS = { drag: false, resize: false, selectSlot: false };
 

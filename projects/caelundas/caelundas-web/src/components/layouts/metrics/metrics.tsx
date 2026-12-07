@@ -1,11 +1,11 @@
-import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricCatalog } from "../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricValues } from "../../../hooks/params/use-metric-values/use-metric-values";
 import { Charts } from "../charts/charts";
 import { Totals } from "../totals/totals";
 
 import { MetricsPending } from "./components/metrics-pending/metrics-pending";
-import { resolveMetrics } from "./metrics.utilities";
 
-import type { MetricLayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { MetricLayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { MetricLayoutProperties } from "./metrics-layout.types";
 import type { ReactNode } from "react";
 
@@ -39,6 +39,7 @@ export function Metrics(properties: Readonly<MetricsProperties>): ReactNode {
   const { className, compare = false, layout, metrics, ...rest } = properties;
 
   // 🪝 Hooks
+  const { resolveMetrics } = useMetricValues();
   const { catalog, error, retry, status } = useMetricCatalog();
 
   // 🏗 Setup

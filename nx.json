@@ -1311,22 +1311,22 @@
     "tflint": [
       {
         "cache": true,
-        "description": "Lint the organizzolini Terraform root, and the modules the projects keep under their own infrastructure/terraform folders, with tflint and its bundled terraform ruleset (preset all). Each root or module uses its own .tflint.hcl when it has one, otherwise terraform/.tflint.hcl. The ruleset ships inside the pinned tflint binary, so there is no plugin download and no `tflint --init`, and nothing touches .terraform, so it may run beside the terraform targets. The stale root main.tf is not listed and is never scanned. Part of lint-code. Requires tflint on PATH.",
+        "description": "Lint the infrastructure/terraform root, its nested child modules under modules/, and the modules the projects keep under their own infrastructure/terraform folders, with tflint and its bundled terraform ruleset (preset all). Each root or module uses its own .tflint.hcl when it has one, otherwise terraform/.tflint.hcl. The ruleset ships inside the pinned tflint binary, so there is no plugin download and no `tflint --init`, and nothing touches .terraform, so it may run beside the terraform targets. Part of lint-code. Requires tflint on PATH.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:name:integration"]
         },
         "inputs": [
-          "{workspaceRoot}/infrastructure/terraform/*/.tflint.hcl",
+          "{workspaceRoot}/infrastructure/terraform/**/*.tf",
           "{workspaceRoot}/infrastructure/terraform/.tflint.hcl",
-          "{workspaceRoot}/infrastructure/terraform/organizzolini/**/*.tf",
+          "{workspaceRoot}/infrastructure/terraform/modules/*/.tflint.hcl",
           "{workspaceRoot}/projects/*/*/infrastructure/terraform/**/*.tf",
           {
             "externalDependencies": []
           }
         ],
         "options": {
-          "command": "base=$PWD; for root in organizzolini ../../projects/*/*/infrastructure/terraform/*; do (cd $root && c=$base/.tflint.hcl; [ -f .tflint.hcl ] && c=.tflint.hcl; tflint --config $c) || exit 1; done",
+          "command": "base=$PWD; for root in . modules/* ../../projects/*/*/infrastructure/terraform/*; do (cd $root && c=$base/.tflint.hcl; [ -f .tflint.hcl ] && c=.tflint.hcl; tflint --config $c) || exit 1; done",
           "cwd": "{workspaceRoot}/infrastructure/terraform"
         }
       }

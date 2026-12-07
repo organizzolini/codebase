@@ -14,9 +14,11 @@ import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 import type { EventRecord } from "../events/events.types";
 import type { EventGroupLevel } from "./grouping.types";
 
+const naturalOrder = new NaturalOrderService();
 const service = new GroupingService(
   new GroupingLabelsService(),
-  new GroupingTreeService(new NaturalOrderService()),
+  naturalOrder,
+  new GroupingTreeService(naturalOrder),
 );
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";

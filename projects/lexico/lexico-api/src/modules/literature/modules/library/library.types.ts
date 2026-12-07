@@ -4,6 +4,8 @@ import type {
 } from "./modules/sort/library-sort.entities";
 import type { Author, AuthorEra, Text } from "@codebase/lexico-db";
 
+// 🏷️ Types
+
 /** An author card: the author, matches, and top-level works. */
 export interface LibraryAuthorRecord {
   readonly author: Author;

@@ -1,32 +1,21 @@
 import { Tags } from "lucide-react";
 import { Fragment, use } from "react";
 
-import { moveListItem } from "../../../../../../controls/chip/components/chip-menu/chip-menu.utilities";
+import { useEventGroupFields } from "../../../../../../../hooks/group-strip/use-event-group-fields/use-event-group-fields";
+import { useGroupStripItems } from "../../../../../../../hooks/group-strip/use-group-strip-items/use-group-strip-items";
+import { useGroupStripReplace } from "../../../../../../../hooks/group-strip/use-group-strip-replace/use-group-strip-replace";
+import { useGroupStripRuns } from "../../../../../../../hooks/group-strip/use-group-strip-runs/use-group-strip-runs";
+import { useQueryStripFacet } from "../../../../../../../hooks/query-strip/use-query-strip-facet/use-query-strip-facet";
 import { TableGroupsContext } from "../../../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
-import { createTagsMenu } from "../../../query-strip-facet/query-strip-facet.utilities";
-import { getCollapseHandlers, toGroupValue } from "../../group-strip.utilities";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
 } from "../event-group-model/event-group-fields.constants";
-import { getRootGrouping } from "../event-group-model/event-group-fields.utilities";
-import {
-  isPickedRow,
-  toRowValues,
-  toTaggedIds,
-} from "../group-strip-items/group-strip-items.utilities";
-import { replaceGroupRun } from "../group-strip-replace/group-strip-replace.utilities";
-import {
-  flattenGroupRuns,
-  iconGroupRun,
-  labelGroupRun,
-  pathGroupRun,
-} from "../group-strip-runs/group-strip-runs.utilities";
 
 import { GroupFacetButton } from "./group-facet-button";
 import { FIRST_CHIP_KEY } from "./group-facet-buttons.constants";
 
-import type { LayoutName } from "../../../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { FacetMenu } from "../../../query-strip-facet/query-strip-facet.types";
 import type { GroupRun } from "../../group-strip.types";
 import type {
@@ -79,7 +68,20 @@ export function GroupFacetButtons(
   } = properties;
 
   // 🪝 Hooks
+  const { createTagsMenu } = useQueryStripFacet();
   const tableGroups = use(TableGroupsContext);
+  const { getRootGrouping } = useEventGroupFields();
+  const { isPickedRow, toRowValues, toTaggedIds } = useGroupStripItems();
+  const { replaceGroupRun } = useGroupStripReplace();
+  const {
+    flattenGroupRuns,
+    getCollapseHandlers,
+    iconGroupRun,
+    labelGroupRun,
+    moveListItem,
+    pathGroupRun,
+    toGroupValue,
+  } = useGroupStripRuns();
 
   // 🏗 Setup
   const grouping = flattenGroupRuns(runs);
@@ -117,6 +119,9 @@ export function GroupFacetButtons(
     });
 
   // 💪 Handlers
+  const toMove = (index: number, step: -1 | 1) => (): void => {
+    onGroupingChange(flattenGroupRuns(moveListItem(runs, index, step)));
+  };
 
   // ♻️ Lifecycle
 
@@ -148,24 +153,8 @@ export function GroupFacetButtons(
             toRowValues(toGroupValue(run.levels, fields), fields),
           )}
           {...getCollapseHandlers(layout, tableGroups, runLevels[index] ?? [])}
-          onMoveLeft={
-            index === 0
-              ? undefined
-              : () => {
-                  onGroupingChange(
-                    flattenGroupRuns(moveListItem(runs, index, -1)),
-                  );
-                }
-          }
-          onMoveRight={
-            index === runs.length - 1
-              ? undefined
-              : () => {
-                  onGroupingChange(
-                    flattenGroupRuns(moveListItem(runs, index, 1)),
-                  );
-                }
-          }
+          onMoveLeft={index === 0 ? undefined : toMove(index, -1)}
+          onMoveRight={index === runs.length - 1 ? undefined : toMove(index, 1)}
           onOnly={
             runs.length === 1
               ? undefined

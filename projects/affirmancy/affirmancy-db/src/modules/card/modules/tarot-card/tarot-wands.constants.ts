@@ -1,5 +1,9 @@
 import type { TarotCardSeed } from "../../card.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 14 cards of the suit of Wands. */
 export const TAROT_WANDS_SEEDS: readonly TarotCardSeed[] = [
   {

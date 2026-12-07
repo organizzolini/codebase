@@ -1,12 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { RenderMermaidService } from "./modules/render-mermaid/render-mermaid.service";
-import { renderGraphPagesMarkdown } from "./modules/render-mermaid/render-mermaid.utilities";
-import {
-  renderGraphJson,
-  writeGraphOutputs,
-} from "./modules/render-options/render-options-outputs.utilities";
-import { maskedError } from "./modules/render-options/render-options.utilities";
+import { RenderOptionsService } from "./modules/render-options/render-options.service";
 import { graphRenderWroteMessage } from "./render.constants";
 
 import type {
@@ -29,7 +24,10 @@ import type { GraphDrawing, GraphPages } from "./render.types";
 export class RenderService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly renderMermaid: RenderMermaidService) {}
+  constructor(
+    private readonly renderMermaid: RenderMermaidService,
+    private readonly renderOptions: RenderOptionsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -47,7 +45,10 @@ export class RenderService {
     const files: GraphOutputFile[] = [];
     if (markdown !== undefined) {
       files.push({
-        content: renderGraphPagesMarkdown(renderings, headings),
+        content: this.renderMermaid.renderGraphPagesMarkdown(
+          renderings,
+          headings,
+        ),
         path: markdown,
       });
     }
@@ -55,7 +56,7 @@ export class RenderService {
       const [only] = graphs;
       const content =
         graphs.length === 1 && only !== undefined
-          ? renderGraphJson(only)
+          ? this.renderOptions.renderGraphJson(only)
           : `${JSON.stringify(graphs, null, 2)}\n`;
       files.push({ content, path: json });
     }
@@ -64,7 +65,9 @@ export class RenderService {
       const diagrams = renderings.map(({ diagram }) => diagram);
       process.stdout.write(`${diagrams.join("\n\n")}\n`);
     }
-    writeGraphOutputs(files, { overwrite: plan.outputs.overwrite });
+    this.renderOptions.writeGraphOutputs(files, {
+      overwrite: plan.outputs.overwrite,
+    });
     for (const { warnings } of renderings) {
       for (const warning of warnings) process.stderr.write(`⚠️ ${warning}\n`);
     }
@@ -131,7 +134,7 @@ export class RenderService {
       }
       return this.emit(plan, pages, renderings);
     } catch (error) {
-      throw maskedError(error, plan.connection.password);
+      throw this.renderOptions.maskedError(error, plan.connection.password);
     } finally {
       if (dataSource.isInitialized) await dataSource.destroy();
     }

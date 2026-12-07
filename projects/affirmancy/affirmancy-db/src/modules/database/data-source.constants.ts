@@ -76,6 +76,10 @@ import { Rune } from "../rune/modules/rune/rune.entities";
 
 import { DATABASE_PROJECT } from "./database.constants";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 export const DATABASE_ENTITIES = [
   GrammaticalAspect,
   GrammaticalAspectExample,

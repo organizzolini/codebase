@@ -1,18 +1,19 @@
 import { useMemo } from "react";
 
-import { useMetricCatalog } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useSelecting } from "../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
-import { useSorting } from "../../../../../hooks/use-query-params/hooks/use-sorting/use-sorting";
+import { useMetricCatalog } from "../../../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useSelecting } from "../../../../../hooks/params/use-query-parameters/hooks/use-selecting/use-selecting";
+import { useSorting } from "../../../../../hooks/params/use-query-parameters/hooks/use-sorting/use-sorting";
+import { useSortLabels } from "../../../../../hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels";
+import { useSortStrip } from "../../../../../hooks/query-strip/use-sort-strip/use-sort-strip";
 import { createEventGroupFields } from "../group-strip/components/event-group-model/event-group-fields.utilities";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
 
 import { SortBaseButton } from "./components/sort-base-button/sort-base-button";
 import { SortFacetButton } from "./components/sort-facet-button/sort-facet-button";
 import { DEFAULT_SORTS, TITLE } from "./sort-strip.constants";
-import { createLayoutSortItems, listSortNames } from "./sort-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
 
@@ -37,6 +38,8 @@ export function SortStrip(
 
   // 🪝 Hooks
   const { catalog } = useMetricCatalog();
+  const { createLayoutSortItems } = useSortStrip();
+  const { listSortNames } = useSortLabels();
   const { handleSortChange, sort } = useSorting();
   const { columns, metrics } = useSelecting(facets);
   const { fields, items } = useMemo(() => {
@@ -50,7 +53,7 @@ export function SortStrip(
         catalog,
       ),
     };
-  }, [catalog, columns, facets, metrics, layout]);
+  }, [catalog, columns, createLayoutSortItems, facets, metrics, layout]);
 
   // 🏗 Setup
   const sorts = sort === undefined || sort.length === 0 ? DEFAULT_SORTS : sort;

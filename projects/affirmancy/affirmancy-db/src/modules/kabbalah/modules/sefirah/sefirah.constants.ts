@@ -1,5 +1,9 @@
 import type { SefirahSeed } from "../../kabbalah.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 10 Sefirot, each with a world, a color and a chakra. */
 export const SEFIRAH_SEEDS: readonly SefirahSeed[] = [
   {

@@ -1,4 +1,4 @@
-// ♟️ Constants
+// 🔐 Private Constants
 
 import type { TagMenuFlag } from "./tag-metadata.types";
 
@@ -112,6 +112,8 @@ const DIGNITY_VALUES: readonly string[] = [
   "Sign / Dignity / Fall",
   "Sign / Dignity / Peregrine",
 ];
+
+// 🔑 Public Constants
 
 /** Tags that Group and Sort offer and Filter does not. */
 export const GROUPED_ONLY_TAGS: ReadonlySet<string> = new Set([

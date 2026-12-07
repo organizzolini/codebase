@@ -1,5 +1,9 @@
 import type { WeekdaySeed } from "../../../../astrology.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 7 weekdays, each ruled by a classical planet. */
 export const WEEKDAY_SEEDS: readonly WeekdaySeed[] = [
   {

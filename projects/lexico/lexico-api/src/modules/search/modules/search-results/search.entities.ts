@@ -26,7 +26,7 @@ export const SearchMatchSource = {
   WORD_EXACT: "WORD_EXACT",
 } as const;
 
-/** A supported search match classification. */
+/** One source of {@link SearchMatchSource}. */
 export type SearchMatchSource =
   (typeof SearchMatchSource)[keyof typeof SearchMatchSource];
 

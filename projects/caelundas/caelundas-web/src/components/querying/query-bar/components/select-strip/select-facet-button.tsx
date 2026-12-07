@@ -1,13 +1,9 @@
-import {
-  isColumnChoice,
-  toColumnIds,
-} from "../../../../../hooks/use-query-params/hooks/use-select-strip/use-select-strip.utilities";
+import { useQueryStripFacet } from "../../../../../hooks/query-strip/use-query-strip-facet/use-query-strip-facet";
 import { StripChip } from "../../../../controls/chip/components/strip-chip/strip-chip";
 import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { ALL_TAGS_FIELD } from "../group-strip/components/event-group-model/event-group-fields.constants";
-import { createFacetMenu } from "../query-strip-facet/query-strip-facet.utilities";
 
-import type { UseSelectStripResult } from "../../../../../hooks/use-query-params/hooks/use-select-strip/use-select-strip.types";
+import type { UseSelectStripResult } from "../../../../../hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.types";
 import type { TableColumn } from "../../../../layouts/table/table.types";
 import type { ReactNode } from "react";
 
@@ -34,14 +30,17 @@ export function SelectFacetButton(
   const { className, column, index, select } = properties;
 
   // 🪝 Hooks
+  const { createFacetMenu } = useQueryStripFacet();
 
   // 🏗 Setup
   const {
-    handleColumnsChange,
+    handleColumnReplace,
+    handleColumnsPick,
     handleMove,
     handleOnly,
     handleRemove,
     ids,
+    isColumnChoice,
     items,
     shown,
   } = select;
@@ -67,13 +66,11 @@ export function SelectFacetButton(
       menu={createFacetMenu(items, {
         defaultExpanded: [ALL_TAGS_FIELD],
         onPick: (picked) => {
-          handleColumnsChange([
-            ...new Set(ids.map((id) => (id === column.id ? picked : id))),
-          ]);
+          handleColumnReplace(column.id, picked);
         },
         relationSelection: {
           onValueChange: (next) => {
-            handleColumnsChange(toColumnIds(next, ids));
+            handleColumnsPick(next);
           },
           value: ids,
         },

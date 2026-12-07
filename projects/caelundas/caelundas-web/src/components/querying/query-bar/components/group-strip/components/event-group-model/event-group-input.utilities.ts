@@ -4,6 +4,8 @@ import type {
 } from "../../../../../../../graphql/generated/operations";
 import type { EventGrouping, EventGroupLevel } from "./event-groups.types";
 
+// 🌎 Public Functions
+
 /**
  * Writes the grouping as the API's grouping input, or `null` when there is none.
  */
@@ -23,6 +25,8 @@ export function toEventGroupingInput(
 
   return { levels };
 }
+
+// 🔏 Private Functions
 
 /**
  * Writes one level: the field, and for a tag root the tags it picks or else

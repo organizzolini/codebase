@@ -1,5 +1,9 @@
 import type { HebrewLetterSeed } from "../../kabbalah.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 22 Hebrew letters: class, governed row and path Sefirot. */
 export const HEBREW_LETTER_SEEDS: readonly HebrewLetterSeed[] = [
   {

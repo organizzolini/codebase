@@ -1,12 +1,8 @@
 import { TableRow } from "@codebase/presentation";
 
-import { isPositionColumn } from "../../table.utilities";
+import { useTableColumnHeads } from "../../../../../hooks/layout/use-table-column-heads/use-table-column-heads";
+import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
 import { TableHeaderCell } from "../table-header-cell/table-header-cell";
-
-import {
-  createHeaderActions,
-  getSortDirection,
-} from "./table-column-heads.utilities";
 
 import type { GroupSort } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { TableColumn } from "../../table.types";
@@ -42,6 +38,8 @@ export function TableColumnHeads(
   } = properties;
 
   // 🪝 Hooks
+  const { isPositionColumn } = useTable();
+  const { createHeaderActions, getSortDirection } = useTableColumnHeads();
 
   // 🏗 Setup
   const ids = columns

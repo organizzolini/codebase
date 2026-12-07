@@ -1,11 +1,11 @@
 import { boundariesService, boundaryReportService } from "../builders";
 import { fence } from "../document";
 
-import type { ExampleDocument, ExampleSection } from "../types";
+import type { ExampleDocument, ExampleSection } from "../render.types";
 import type { BoundaryGraph } from "@codependix/boundaries";
 import type { CodependixBoundaryRule } from "@codependix/configuration";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** A four-project graph with an edge every rule shape judges. */
 const ATLAS_PROJECTS: BoundaryGraph = {

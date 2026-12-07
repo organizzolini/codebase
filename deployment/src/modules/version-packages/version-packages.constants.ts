@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Versions the release group, uncommitted; `NX_DAEMON=false` avoids stale graphs. */
 export const NX_RELEASE = [

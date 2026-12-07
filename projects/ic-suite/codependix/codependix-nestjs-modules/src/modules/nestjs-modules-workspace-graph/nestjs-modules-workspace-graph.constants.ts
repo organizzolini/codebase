@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Placeholder diagram for a workspace with no NestJS modules. */
 export const NESTJS_MODULES_WORKSPACE_GRAPH_UNCONNECTED =

@@ -5,8 +5,6 @@ import {
 
 import type { FilterGroup, FilterRule } from "./filter-model.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -58,3 +56,5 @@ export function normalizeRule(rule: FilterRule): FilterRule {
     ? { ...rule, value: [value[1], value[0]] }
     : rule;
 }
+
+// 🔏 Private Functions

@@ -6,18 +6,18 @@ import { describe, expect, it, vi } from "vitest";
 import { Word } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createWordsMapper } from "../../../../../testing/mappers";
+import { WordsService } from "../../words.service";
 import { WordLinkLoader } from "../word-lexemes/word-link.loader";
 import { WordType } from "../word-queries/word.entities";
 
 import { WordFormType } from "./word-form.entities";
 import { WordFormResolver } from "./word-form.resolver";
 
-import type { WordsService } from "../../words.service";
-
 describe(WordFormResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(WordFormResolver, {
-      mocks: [WordLinkLoader],
+      mocks: [WordsService, WordLinkLoader],
     });
 
     expect(instance).toBeInstanceOf(WordFormResolver);
@@ -29,7 +29,7 @@ describe(WordFormResolver, () => {
     const word = Object.assign(new Word(), { data: "amo", id: "word-1" });
     const loader = new WordLinkLoader(createMock<WordsService>());
     vi.spyOn(loader.byWordFormId, "load").mockResolvedValue(word);
-    const wordFormResolver = new WordFormResolver(loader);
+    const wordFormResolver = new WordFormResolver(loader, createWordsMapper());
 
     const resolved = await wordFormResolver.word(
       Object.assign(new WordFormType(), { id: "word-form-1" }),

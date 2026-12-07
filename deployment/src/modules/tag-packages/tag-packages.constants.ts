@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The most refs GitHub accepts in one push to this repository. */
 export const REFS_PER_PUSH = 6;

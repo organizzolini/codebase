@@ -1,14 +1,13 @@
 import { Tags } from "lucide-react";
 import { Fragment, use } from "react";
 
+import { usePickedGroupChips } from "../../../../../../../hooks/controls/use-picked-group-chips/use-picked-group-chips";
+import { useGroupStrip } from "../../../../../../../hooks/group-strip/use-group-strip/use-group-strip";
 import { TableGroupsContext } from "../../../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 import { GROUP_PLACEHOLDER } from "../../../../../../querying/query-bar/components/group-strip/group-strip.constants";
-import { hasGroupRows } from "../../../../../../querying/query-bar/components/group-strip/group-strip.utilities";
 import { StripChip } from "../../strip-chip";
 
-import { listPickedGroups } from "./picked-group-chips.utilities";
-
-import type { LayoutName } from "../../../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -31,6 +30,8 @@ export function PickedGroupChips(
   const { layout } = properties;
 
   // 🪝 Hooks
+  const { listPickedGroups } = usePickedGroupChips();
+  const { hasGroupRows } = useGroupStrip();
   const { dispatch, state } = use(TableGroupsContext);
 
   // 🏗 Setup

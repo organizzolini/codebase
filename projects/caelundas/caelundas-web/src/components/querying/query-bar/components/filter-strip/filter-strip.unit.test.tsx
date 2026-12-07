@@ -219,7 +219,9 @@ describe(FilterStrip, () => {
           facets={FACETS}
           layout="month"
         />,
-        { filter: QUERY },
+        {
+          filter: QUERY,
+        },
       );
       const [chip] = await screen.findAllByRole("button", {
         name: /filter options/u,

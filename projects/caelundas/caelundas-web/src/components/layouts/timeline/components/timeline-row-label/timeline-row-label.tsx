@@ -1,6 +1,5 @@
+import { useRowLabel } from "../../../../../hooks/skyfield/use-row-label/use-row-label";
 import { TagLead } from "../../../../tags/tag-lead/tag-lead";
-
-import { createRowCaret, getRowPill } from "./timeline-row-label.utilities";
 
 import type { ReactNode } from "react";
 
@@ -58,6 +57,7 @@ export function TimelineRowLabel(
   } = properties;
 
   // 🪝 Hooks
+  const { createRowCaret, getRowPill } = useRowLabel();
 
   // 🏗 Setup
   const { className: pillClassName, style: tint } = getRowPill(fallback, color);

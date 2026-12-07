@@ -18,7 +18,7 @@ export const LibrarySortField = {
   TEXT_WORD_COUNT: "TEXT_WORD_COUNT",
 } as const;
 
-/** A supported library ordering attribute. */
+/** One attribute of {@link LibrarySortField}. */
 export type LibrarySortField =
   (typeof LibrarySortField)[keyof typeof LibrarySortField];
 
@@ -32,7 +32,7 @@ export const LibraryGroupField = {
   ERA: "ERA",
 } as const;
 
-/** A supported author grouping attribute. */
+/** One attribute of {@link LibraryGroupField}. */
 export type LibraryGroupField =
   (typeof LibraryGroupField)[keyof typeof LibraryGroupField];
 
@@ -47,7 +47,7 @@ export const LibrarySortDirection = {
   DESC: "DESC",
 } as const;
 
-/** A supported library ordering direction. */
+/** One direction of {@link LibrarySortDirection}. */
 export type LibrarySortDirection =
   (typeof LibrarySortDirection)[keyof typeof LibrarySortDirection];
 

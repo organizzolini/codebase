@@ -14,6 +14,8 @@ import type {
   WikiChange,
 } from "./refresh-documentation.types";
 
+// 🌎 Public Functions
+
 /** Whether changes touch the wiki's pages, only its bookkeeping files, or nothing. */
 export function classifyChanges(paths: readonly string[]): WikiChange {
   if (paths.length === 0) {
@@ -148,6 +150,8 @@ export function scanOutput(
 
   return { pages, rateLimitResetAt, skipped, total };
 }
+
+// 🔏 Private Functions
 
 /** How one attempt ended, as the job summary words it. */
 function attemptResult(attempt: OpenWikiAttempt): string {

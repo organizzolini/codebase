@@ -1,0 +1,56 @@
+import { GraphqlServerService } from "@codebase/interface";
+
+import { LexemesService } from "../src/modules/lexemes/lexemes.service";
+import { FormsService } from "../src/modules/lexemes/modules/forms/forms.service";
+import { InflectionsService } from "../src/modules/lexemes/modules/inflections/inflections.service";
+import { LibraryQueryService } from "../src/modules/literature/modules/library/modules/query/library-query.service";
+import { LiteratureMappingService } from "../src/modules/literature/modules/mapping/literature-mapping.service";
+import { SearchMatchingService } from "../src/modules/search/modules/matching/search-matching.service";
+import { WordsService } from "../src/modules/words/words.service";
+
+import { createRepositoryMock } from "./mocks";
+
+import type { Lexeme, Word, WordForm, WordLexeme } from "@codebase/lexico-db";
+
+/** A lexemes service whose repository is a mock, for its mapping alone. */
+export function createLexemesMapper(): LexemesService {
+  return new LexemesService(
+    createRepositoryMock<Lexeme>(),
+    new FormsService(),
+    new InflectionsService(),
+    new GraphqlServerService(),
+  );
+}
+
+/** A library query service over a literature mapper. */
+export function createLibraryQuery(): LibraryQueryService {
+  return new LibraryQueryService(createLiteratureMapper());
+}
+
+/** A literature mapping service over a words service whose repositories are mocks. */
+export function createLiteratureMapper(): LiteratureMappingService {
+  return new LiteratureMappingService(
+    createWordsMapper(),
+    new GraphqlServerService(),
+  );
+}
+
+/** A search matching service over a lexemes mapper. */
+export function createSearchMatcher(): SearchMatchingService {
+  return new SearchMatchingService(
+    createLexemesMapper(),
+    new GraphqlServerService(),
+  );
+}
+
+/** A words service whose repositories are mocks, for its mapping alone. */
+export function createWordsMapper(): WordsService {
+  return new WordsService(
+    createRepositoryMock<Word>(),
+    createRepositoryMock<WordForm>(),
+    createRepositoryMock<WordLexeme>(),
+    createLexemesMapper(),
+    new FormsService(),
+    new GraphqlServerService(),
+  );
+}

@@ -1,6 +1,6 @@
 import { TableHead, TableHeader, TableRow } from "@codebase/presentation";
 
-import { getColumnWidth } from "../../table.utilities";
+import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
 
 import type { TableColumn } from "../../table.types";
 import type { ReactNode } from "react";
@@ -24,6 +24,7 @@ export function TableSizer(
   const { className, columns } = properties;
 
   // 🪝 Hooks
+  const { getColumnWidth } = useTable();
 
   // 🏗 Setup
 

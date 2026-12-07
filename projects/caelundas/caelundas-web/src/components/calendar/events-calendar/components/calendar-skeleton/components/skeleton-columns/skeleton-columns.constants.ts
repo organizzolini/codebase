@@ -2,7 +2,9 @@ import { listKeys } from "../../calendar-skeleton.utilities";
 
 import type { SkeletonSlot } from "./skeleton-columns.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The height of an hour, in rem.

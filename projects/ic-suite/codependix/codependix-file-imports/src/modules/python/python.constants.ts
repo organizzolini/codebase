@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** File name a directory carries when it is itself an importable package. */
 export const PYTHON_PACKAGE_INIT_FILE_NAME = "__init__.py";

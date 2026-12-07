@@ -1,7 +1,7 @@
 import * as fs from "node:fs/promises";
 import path from "node:path";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import * as cheerio from "cheerio";
 import cheerioTableParser from "cheerio-tableparser";
 import _ from "lodash";
@@ -9,11 +9,7 @@ import _ from "lodash";
 import { Author, Text } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import {
-  hasValidTextContent,
-  toBoundedSlug,
-  toBoundedTitle,
-} from "../../library.utilities";
+import { LibraryService } from "../../library.service";
 
 import { LatinLibraryBuilderService } from "./latin-library-builder.service";
 
@@ -27,6 +23,7 @@ export class LatinLibraryService {
   constructor(
     private readonly builder: LatinLibraryBuilderService,
     private readonly logger: LoggerService,
+    @Inject(LibraryService) private readonly libraryService: LibraryService,
   ) {}
 
   readonly name = "thelatinlibrary";
@@ -63,8 +60,8 @@ export class LatinLibraryService {
     if (!bookText) {
       bookText = new Text();
       bookText.type = "book";
-      bookText.title = toBoundedTitle(book);
-      bookText.slug = toBoundedSlug(book);
+      bookText.title = this.libraryService.toBoundedTitle(book);
+      bookText.slug = this.libraryService.toBoundedSlug(book);
       bookText.childTexts = [];
       booksMap.set(book, bookText);
       author.texts.push(bookText);
@@ -327,9 +324,9 @@ export class LatinLibraryService {
     workBook: string | undefined;
   }): Promise<void> {
     const { authorPath, markdown, work, workBook } = args;
-    const safeTitle = toBoundedSlug(work.title);
+    const safeTitle = this.libraryService.toBoundedSlug(work.title);
     if (workBook) {
-      const safeBook = toBoundedSlug(workBook);
+      const safeBook = this.libraryService.toBoundedSlug(workBook);
       const bookPath = path.join(authorPath, safeBook);
       await fs.mkdir(bookPath, { recursive: true });
       await fs.writeFile(
@@ -400,7 +397,7 @@ export class LatinLibraryService {
     const workHtml = await this.readSourceCacheFile(workPath, host);
     const $work = cheerio.load(workHtml);
     const paragraphs = this.builder.parseWorkParagraphs($work);
-    if (!hasValidTextContent(paragraphs)) {
+    if (!this.libraryService.hasValidTextContent(paragraphs)) {
       this.logger.warn("📜 Skipping empty or invalid text", undefined, {
         slug: work.slug,
       });

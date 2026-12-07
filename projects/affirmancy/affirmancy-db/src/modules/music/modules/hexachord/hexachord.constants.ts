@@ -1,5 +1,9 @@
 import type { HexachordSeed } from "../../music.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The three hexachords: Natural on C, Hard on G, Soft on F. */
 export const HEXACHORD_SEEDS: readonly HexachordSeed[] = [
   {

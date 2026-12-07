@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import {
   useCallback,
   useEffect,
@@ -12,14 +11,10 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useWordCard } from "../../../hooks/reader/use-word-card/use-word-card";
+
+import { WordDetail } from "./components/word-detail/word-detail";
 import { getWordCandidates } from "./word-card.constants";
-import {
-  chooseCandidate,
-  describeStatus,
-  highlightProperties,
-  listReadings,
-  summarizeLookup,
-} from "./word-card.utilities";
 
 import type {
   WordCandidate,
@@ -56,6 +51,8 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
   const isSuppressed = properties.isHistoryOpen === true;
 
   // 🪝 Hooks
+  const word = useWordCard();
+
   const [candidates, setCandidates] = useState<null | WordCandidate[]>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const [chosen, setChosen] = useState<null | number>(null);
@@ -63,8 +60,8 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
   const root = useReference<HTMLDivElement>(null);
 
   // 🏗 Setup
-  const status = describeStatus(candidates, hasFailed);
-  const selected = chooseCandidate(candidates, chosen);
+  const status = word.describeStatus(candidates, hasFailed);
+  const selected = word.chooseCandidate(candidates, chosen);
 
   // 💪 Handlers
   const handleOpenChange = useCallback(
@@ -74,7 +71,7 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
         return;
       }
       if (candidates !== null) {
-        onLookup?.(summarizeLookup(candidates, false, chosen));
+        onLookup?.(word.summarizeLookup(candidates, false, chosen));
         return;
       }
 
@@ -82,15 +79,15 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
       getWordCandidates({ data: { tokenId: token.id } }).then(
         (found) => {
           setCandidates(found);
-          onLookup?.(summarizeLookup(found, false, null));
+          onLookup?.(word.summarizeLookup(found, false, null));
         },
         () => {
           setHasFailed(true);
-          onLookup?.(summarizeLookup(null, true, null));
+          onLookup?.(word.summarizeLookup(null, true, null));
         },
       );
     },
-    [candidates, chosen, isSuppressed, onLookup, token.id],
+    [candidates, chosen, isSuppressed, onLookup, token.id, word],
   );
 
   // ♻️ Lifecycle
@@ -114,7 +111,7 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
         open={isOpen}
       >
         <PopoverTrigger
-          {...highlightProperties(isHighlighted === true)}
+          {...word.highlightProperties(isHighlighted === true)}
           data-testid="reader-token"
           render={<button type="button" />}
         >
@@ -128,52 +125,27 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
           {status === null ? null : <p role="status">{status.text}</p>}
           {candidates !== null && candidates.length > 1 ? (
             <ul className="space-y-1">
-              {listReadings(candidates).map(({ candidate, key, position }) => (
-                <li key={key}>
-                  <button
-                    className="w-full rounded-md p-2 text-left hover:bg-accent"
-                    onClick={() => {
-                      setChosen(position);
-                      onLookup?.(summarizeLookup(candidates, false, position));
-                    }}
-                    type="button"
-                  >
-                    {candidate.lemma}, {candidate.description}
-                  </button>
-                </li>
-              ))}
+              {word
+                .listReadings(candidates)
+                .map(({ candidate, key, position }) => (
+                  <li key={key}>
+                    <button
+                      className="w-full rounded-md p-2 text-left hover:bg-accent"
+                      onClick={() => {
+                        setChosen(position);
+                        onLookup?.(
+                          word.summarizeLookup(candidates, false, position),
+                        );
+                      }}
+                      type="button"
+                    >
+                      {candidate.lemma}, {candidate.description}
+                    </button>
+                  </li>
+                ))}
             </ul>
           ) : null}
-          {selected === undefined ? null : (
-            <div className="space-y-1">
-              <p className="font-medium">
-                {selected.lemma}{" "}
-                <span className="font-normal text-muted-foreground">
-                  {selected.partOfSpeech}
-                </span>
-              </p>
-              <p className="text-muted-foreground">{selected.description}</p>
-              {selected.translations.length === 0 ? null : (
-                <ol
-                  aria-label="Translations"
-                  className="max-h-48 list-decimal space-y-0.5 overflow-y-auto pl-5"
-                >
-                  {selected.translations.map((translation, position) => (
-                    <li key={`${String(position)}-${translation}`}>
-                      {translation}
-                    </li>
-                  ))}
-                </ol>
-              )}
-              <Link
-                className="underline"
-                search={{ query: selected.lemma }}
-                to="/search"
-              >
-                Full entry
-              </Link>
-            </div>
-          )}
+          {selected === undefined ? null : <WordDetail candidate={selected} />}
         </PopoverContent>
       </Popover>
     </div>

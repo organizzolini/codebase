@@ -1,5 +1,7 @@
 import { graphqlMockServer } from "./graphql-mock-server.constants";
 
+// 🌎 Public Functions
+
 /**
  * Drops the handlers a test added, leaving the server as it started. Call it
  * from the project's Vitest `afterEach`.
@@ -22,3 +24,5 @@ export function startGraphqlMockServer(): void {
 export function stopGraphqlMockServer(): void {
   graphqlMockServer.close();
 }
+
+// 🔏 Private Functions

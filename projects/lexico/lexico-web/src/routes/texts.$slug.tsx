@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { HistoryIcon } from "lucide-react";
 import {
   useCallback,
@@ -14,27 +14,16 @@ import {
   DEFAULT_FONT_SIZE,
   FONT_SIZE_CLASSES,
 } from "../components/reader/font-size-control/font-size-control.constants";
-import {
-  readFontSize,
-  writeFontSize,
-} from "../components/reader/font-size-control/font-size-control.utilities";
 import { ReaderHeader } from "../components/reader/reader-header/reader-header";
 import { ReaderHint } from "../components/reader/reader-hint/reader-hint";
 import { ReaderHistory } from "../components/reader/reader-history/reader-history";
 import { ReaderLines } from "../components/reader/reader-lines/reader-lines";
 import { readerSearchSchema } from "../components/reader/reader-lines/reader-lines-api.constants";
 import { getText } from "../components/reader/reader-lines/reader-lines.constants";
-import {
-  describeOrigin,
-  failNotFound,
-  textDraft,
-} from "../components/reader/reader-lines/reader-lines.utilities";
+import { failNotFound } from "../components/reader/reader-lines/reader-lines.utilities";
 import { ReaderNavigation } from "../components/reader/reader-navigation/reader-navigation";
-import { useLookupHistory } from "../hooks/use-lookup-history/use-lookup-history";
-import {
-  isLookupEntry,
-  isTextEntry,
-} from "../hooks/use-lookup-history/use-lookup-history.utilities";
+import { useFontSize } from "../hooks/reader/use-font-size/use-font-size";
+import { useReaderHistory } from "../hooks/reader/use-reader-history/use-reader-history";
 
 import type { FontSize } from "../components/reader/font-size-control/font-size-control.types";
 import type {
@@ -42,10 +31,6 @@ import type {
   ReaderSearch,
   ReaderText,
 } from "../components/reader/reader-lines/reader-lines.types";
-import type {
-  HistoryEntry,
-  WordLookup,
-} from "../hooks/use-lookup-history/use-lookup-history.types";
 import type { ReactNode } from "react";
 
 // 🧭 Route
@@ -97,20 +82,24 @@ function Reader(properties: Readonly<{ text: ReaderText }>): ReactNode {
   const { text } = properties;
 
   // 🪝 Hooks
+  const { readFontSize, writeFontSize } = useFontSize();
   const { line } = Route.useSearch();
   const [fontSize, setFontSize] = useState<FontSize>(DEFAULT_FONT_SIZE);
   const [focus, setFocus] = useState<null | ReaderFocus>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const { clear, entries, record, recordText } = useLookupHistory();
-  const navigate = useNavigate();
+  const { clear, entries, handleFocusEntry, handleLookup, handleOpenEntry } =
+    useReaderHistory({ setFocus, text });
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const handleFontSize = useCallback((size: FontSize): void => {
-    setFontSize(size);
-    writeFontSize(size);
-  }, []);
+  const handleFontSize = useCallback(
+    (size: FontSize): void => {
+      setFontSize(size);
+      writeFontSize(size);
+    },
+    [writeFontSize],
+  );
 
   const handleCloseHistory = useCallback((): void => {
     setIsHistoryOpen(false);
@@ -122,51 +111,10 @@ function Reader(properties: Readonly<{ text: ReaderText }>): ReactNode {
     setFocus(null);
   }, []);
 
-  const handleLookup = useCallback(
-    (lookup: WordLookup): void => {
-      record({ ...lookup, slug: text.slug, title: describeOrigin(text) });
-    },
-    [record, text],
-  );
-
-  const handleFocusEntry = useCallback(
-    (entry: HistoryEntry | null): void => {
-      setFocus(
-        entry !== null && isLookupEntry(entry) && entry.slug === text.slug
-          ? { line: entry.line, token: entry.token, word: entry.word }
-          : null,
-      );
-    },
-    [text.slug],
-  );
-
-  const handleOpenEntry = useCallback(
-    (entry: HistoryEntry): void => {
-      if (isTextEntry(entry)) {
-        void navigate({ params: { slug: entry.slug }, to: "/texts/$slug" });
-      } else if (!isLookupEntry(entry)) {
-        void navigate({ search: { query: entry.query }, to: "/search" });
-      } else if (entry.slug === text.slug) {
-        document.querySelector(`#line-${entry.line}`)?.scrollIntoView();
-      } else {
-        void navigate({
-          params: { slug: entry.slug },
-          search: { line: entry.line },
-          to: "/texts/$slug",
-        });
-      }
-    },
-    [navigate, text.slug],
-  );
-
   // ♻️ Lifecycle
   useEffect(() => {
     setFontSize(readFontSize() ?? DEFAULT_FONT_SIZE);
-  }, []);
-  // After the hook's own load of the history, so the opening joins it.
-  useEffect(() => {
-    recordText(textDraft(text));
-  }, [recordText, text]);
+  }, [readFontSize]);
 
   // 🏁 Early Returns
 

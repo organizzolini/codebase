@@ -1,7 +1,7 @@
+import { useMetricValues } from "../../../../../hooks/params/use-metric-values/use-metric-values";
+import { useTotals } from "../../../../../hooks/params/use-totals/use-totals";
 import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
-import { formatMetricValue } from "../../../metrics/metrics.utilities";
 import { FULL_PERCENT } from "../../totals.constants";
-import { getSharePercent } from "../../totals.utilities";
 import { TotalsChange } from "../totals-change/totals-change";
 import { TotalsGroupList } from "../totals-group-list/totals-group-list";
 
@@ -52,6 +52,8 @@ export function TotalsCard(
   const { previous, value } = total;
 
   // 🪝 Hooks
+  const { formatMetricValue } = useMetricValues();
+  const { getSharePercent } = useTotals();
 
   // 🏗 Setup
   const meter =

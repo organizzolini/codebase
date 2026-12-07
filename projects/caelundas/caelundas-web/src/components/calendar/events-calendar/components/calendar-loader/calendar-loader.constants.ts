@@ -6,6 +6,10 @@ import type { EventFilterQuery } from "../../../../querying/query-bar/components
 import type { ResolvedView } from "../../../../querying/query-bar/components/view-strip/components/views/views.types";
 import type { EventsDataset, GroupOrder } from "./calendar-records.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 export const CONSTANTS_CACHE = new Map<
   string,
   Promise<{

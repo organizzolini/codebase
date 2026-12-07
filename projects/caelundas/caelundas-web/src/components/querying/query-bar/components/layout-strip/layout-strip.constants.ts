@@ -13,10 +13,12 @@ import {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../../../hooks/use-layout-params/layout-names.types";
+} from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { LucideIcon } from "lucide-react";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 export const LAYOUT_MENU_TITLE = "Layout";
 

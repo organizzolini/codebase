@@ -192,3 +192,5 @@ export async function queryApi<
 
   return z.custom<TResult>().parse(body.data);
 }
+
+// 🔏 Private Functions

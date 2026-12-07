@@ -112,4 +112,19 @@ describe(CalendarEventRow, () => {
         .textContent,
     ).toContain("10:20 AM – Mar 4, 11:50 AM");
   });
+
+  it("says Ongoing in place of the time for an event that began before the list", () => {
+    render(
+      <CalendarEventRow
+        record={symbolic}
+        timeZone="America/New_York"
+        ongoing
+      />,
+    );
+
+    expect(screen.getByText("Ongoing").textContent).toBe("Ongoing");
+    expect(
+      screen.getByRole("article", { name: /ongoing$/u }).textContent,
+    ).toContain("Ongoing");
+  });
 });

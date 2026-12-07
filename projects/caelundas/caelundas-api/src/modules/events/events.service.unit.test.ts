@@ -106,6 +106,7 @@ describe(EventsService, () => {
         { provide: getRepositoryToken(CalendarEventTag), useValue: {} },
         { provide: FilteringService, useValue: {} },
         { provide: GroupingService, useValue: {} },
+        { provide: NaturalOrderService, useValue: {} },
         { provide: SortingService, useValue: {} },
         { provide: TagsService, useValue: {} },
       ],

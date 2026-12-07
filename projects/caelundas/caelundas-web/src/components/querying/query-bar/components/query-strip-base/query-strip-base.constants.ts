@@ -1,6 +1,12 @@
 import { createContext } from "react";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// Items share one border, pulled over the toolbar's gap, with square joints
+// and rounded first and last corners. A chip starting a line keeps its left
+// border. An open menu adds guard spans, so :has(~[data-slot]) finds a last segment.
+
+// 🔑 Public Constants
 
 /** The strips that fold, in the order the link lists them. */
 export const FOLDABLE_STRIPS = ["select", "group", "sort", "filter"] as const;
@@ -9,10 +15,6 @@ export const FOLDABLE_STRIPS = ["select", "group", "sort", "filter"] as const;
 export const StripFoldContext = createContext<(() => void) | undefined>(
   undefined,
 );
-
-// Items share one border, pulled over the toolbar's gap, with square joints
-// and rounded first and last corners. A chip starting a line keeps its left
-// border. An open menu adds guard spans, so :has(~[data-slot]) finds a last segment.
 
 /** The button, the date navigator and the chips as one strip. */
 export const STRIP_CLASS_NAME = [

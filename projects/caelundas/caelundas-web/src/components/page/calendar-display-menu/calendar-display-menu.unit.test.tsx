@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { CalendarDisplayMenu } from "./calendar-display-menu";
@@ -14,10 +14,11 @@ const display = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../hooks/use-calendar-display/use-calendar-display"),
+  import("../../../hooks/calendar/use-calendar-display/use-calendar-display"),
   async () => {
-    const { readSkyfieldOverrides } =
-      await import("../../../hooks/use-skyfield/use-skyfield.utilities");
+    const { useSkyfieldOverrides } =
+      await import("../../../hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides");
+    const { readSkyfieldOverrides } = useSkyfieldOverrides();
 
     return {
       useCalendarDisplay: () =>
@@ -84,6 +85,19 @@ describe(CalendarDisplayMenu, () => {
     fireEvent.click(screen.getByRole("button", { name: "Glyphs" }));
 
     await expect(screen.findByTestId("query-cascader")).resolves.toBeDefined();
+  });
+
+  it("closes its list when the button is pressed again", async () => {
+    render(<CalendarDisplayMenu {...PROPERTIES} />);
+    fireEvent.click(screen.getByRole("button", { name: "Display" }));
+    await screen.findByTestId("query-cascader");
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: "Escape",
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByTestId("query-cascader")).toBeNull();
+    });
   });
 
   it("lists Symbols, Colors and Skyfield, and no Crowded days or Layout", async () => {

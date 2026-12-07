@@ -1,37 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { getPageRange, getShownRange } from "./page-strip.utilities";
+import { getFirstPosition } from "./page-strip.utilities";
 
 describe("page-strip utilities", () => {
-  describe(getPageRange, () => {
-    it("names the rows a page covers", () => {
-      expect(getPageRange(1, 25, 90)).toBe("1–25");
-      expect(getPageRange(2, 25, 90)).toBe("26–50");
+  describe(getFirstPosition, () => {
+    it("places the first row of a page in the whole list", () => {
+      expect(
+        getFirstPosition({ count: 4, number: 1, size: 25, total: 90 }),
+      ).toBe(1);
+      expect(
+        getFirstPosition({ count: 4, number: 3, size: 25, total: 90 }),
+      ).toBe(51);
     });
 
-    it("ends the last page where the list does", () => {
-      expect(getPageRange(4, 25, 90)).toBe("76–90");
-    });
-
-    it("never ends before it starts, for an empty list", () => {
-      expect(getPageRange(1, 25, 0)).toBe("1–1");
-    });
-  });
-
-  describe(getShownRange, () => {
-    it("says the first row, the last and how many there are", () => {
-      expect(getShownRange({ count: 4, number: 2, size: 25, total: 90 })).toBe(
-        "26 to 50 of 90",
-      );
-      expect(getShownRange({ count: 4, number: 4, size: 25, total: 90 })).toBe(
-        "76 to 90 of 90",
-      );
-    });
-
-    it("starts at 0 for an empty list", () => {
-      expect(getShownRange({ count: 1, number: 1, size: 25, total: 0 })).toBe(
-        "0 to 0 of 0",
-      );
+    it("gives none without a page", () => {
+      expect(getFirstPosition(null)).toBeUndefined();
     });
   });
 });

@@ -1,5 +1,9 @@
 import type { TarotCardSeed } from "../../card.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 22 major arcana, with their Hebrew letters. */
 export const TAROT_MAJOR_ARCANA_SEEDS: readonly TarotCardSeed[] = [
   {

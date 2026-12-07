@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Tags the data lists beside Zodiac that a facet menu draws inside it. */
 export const ZODIAC_DIMENSIONS: readonly string[] = [

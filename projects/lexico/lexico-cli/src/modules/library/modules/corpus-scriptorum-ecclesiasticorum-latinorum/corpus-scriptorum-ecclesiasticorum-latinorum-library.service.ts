@@ -1,7 +1,7 @@
 import * as fs from "node:fs/promises";
 import path from "node:path";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import * as cheerio from "cheerio";
 import _ from "lodash";
 import YAML from "yaml";
@@ -9,18 +9,17 @@ import YAML from "yaml";
 import { Author, Text, textCollection } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import {
-  formatLineNumber,
-  hasValidTextContent,
-  splitTextAttributes,
-} from "../../library.utilities";
+import { LibraryService } from "../../library.service";
 
 /**
  * Service for ingesting CSEL (Corpus Scriptorum Ecclesiasticorum Latinorum) texts.
  */
 @Injectable()
 export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
-  constructor(private readonly logger: LoggerService) {}
+  constructor(
+    private readonly logger: LoggerService,
+    @Inject(LibraryService) private readonly libraryService: LibraryService,
+  ) {}
 
   readonly name = "corpus-scriptorum-ecclesiasticorum-latinorum";
 
@@ -36,8 +35,8 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
   }): null | string {
     const { authorSlug, metadata, paragraphs, rawTitle, relativeSourcePath } =
       args;
-    if (!hasValidTextContent(paragraphs)) return null;
-    const { attributes, remaining } = splitTextAttributes(
+    if (!this.libraryService.hasValidTextContent(paragraphs)) return null;
+    const { attributes, remaining } = this.libraryService.splitTextAttributes(
       textCollection.csel,
       metadata,
     );
@@ -139,7 +138,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
           text = `**${nAttribute}** ${text}`;
         }
 
-        text = formatLineNumber(text);
+        text = this.libraryService.formatLineNumber(text);
         paragraphs.push(text);
       });
     return paragraphs;

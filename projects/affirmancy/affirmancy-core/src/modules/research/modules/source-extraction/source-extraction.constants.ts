@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Elements that start and end a line of text. */
 export const BLOCK_ELEMENT_NAMES: ReadonlySet<string> = new Set([

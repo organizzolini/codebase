@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
+import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
+
 import { PostgresMergeError } from "./postgresql-merge.constants";
 import { PostgresqlMergeService } from "./postgresql-merge.service";
 
@@ -18,7 +21,9 @@ const CONNECTION: PostgresUriConnection = {
 
 /** Merges one table between two connections that no database answers. */
 async function mergeUnreachable(): Promise<unknown> {
-  const { instance } = await buildTestingModule(PostgresqlMergeService);
+  const { instance } = await buildTestingModule(PostgresqlMergeService, {
+    providers: [PostgresqlCredentialsService, PostgresqlTablesService],
+  });
   return instance.merge({
     dryRun: false,
     source: CONNECTION,
@@ -33,7 +38,9 @@ describe(PostgresqlMergeService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PostgresqlMergeService);
+    const { instance } = await buildTestingModule(PostgresqlMergeService, {
+      providers: [PostgresqlCredentialsService, PostgresqlTablesService],
+    });
 
     expect(instance).toBeInstanceOf(PostgresqlMergeService);
   });
@@ -61,7 +68,10 @@ describe(PostgresqlMergeService, () => {
   });
 
   describe("orderParentsFirst", () => {
-    const service = new PostgresqlMergeService();
+    const service = new PostgresqlMergeService(
+      new PostgresqlCredentialsService(),
+      new PostgresqlTablesService(),
+    );
 
     it("puts a parent before its child whatever order they are named in", () => {
       expect(
@@ -113,7 +123,10 @@ describe(PostgresqlMergeService, () => {
   });
 
   describe("declareCursorSql", () => {
-    const service = new PostgresqlMergeService();
+    const service = new PostgresqlMergeService(
+      new PostgresqlCredentialsService(),
+      new PostgresqlTablesService(),
+    );
 
     it("reads in key order through one cursor", () => {
       expect(
@@ -139,7 +152,10 @@ describe(PostgresqlMergeService, () => {
   });
 
   describe("upsertBatchSql", () => {
-    const service = new PostgresqlMergeService();
+    const service = new PostgresqlMergeService(
+      new PostgresqlCredentialsService(),
+      new PostgresqlTablesService(),
+    );
 
     it("updates only the non-key columns, and only when one differs", () => {
       const sql = service.upsertBatchSql('"s"."t"', {

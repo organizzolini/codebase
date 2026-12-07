@@ -4,7 +4,7 @@ import { moduleGraphService, nestjsProjectService } from "../builders";
 import { fence } from "../document";
 import { resolveExample } from "../paths";
 
-import type { ExampleDocument, ExampleSection } from "../types";
+import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
   NestjsModuleGraph,
   NestjsProject,
@@ -29,7 +29,7 @@ type Exploration =
       readonly outcome: "explored";
     };
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Container holding four modules, one of them `@Global()`. */
 const GLOBAL_CONTAINER: ContainerPath = ["ambient-modules", "global-container"];
@@ -49,19 +49,6 @@ const EMPTY_CONTAINER: ContainerPath = ["ambient-modules", "empty-container"];
 /** Container whose options factory refuses to run if it is ever called. */
 const PREVIEW_CONTAINER: ContainerPath = ["preview-mode", "container"];
 
-/** Boot root module per app; absent projects are libraries. */
-export const EXAMPLE_ROOT_MODULES: Readonly<Record<string, NestjsRootModule>> =
-  {
-    "rooted-application": {
-      export: "MainModule",
-      file: "src/rooted-application.module.ts",
-    },
-    "storefront-api": {
-      export: "MainModule",
-      file: "src/storefront-api.module.ts",
-    },
-  };
-
 /** Project that bootstraps a real `src/rooted-application.module.ts`. */
 const ROOTED_APPLICATION: ContainerPath = [
   "container-rooting",
@@ -76,6 +63,21 @@ const FAILING_CONTAINER: ContainerPath = [
   "container-rooting",
   "failing-container",
 ];
+
+// 🔑 Public Constants
+
+/** Boot root module per app; absent projects are libraries. */
+export const EXAMPLE_ROOT_MODULES: Readonly<Record<string, NestjsRootModule>> =
+  {
+    "rooted-application": {
+      export: "MainModule",
+      file: "src/rooted-application.module.ts",
+    },
+    "storefront-api": {
+      export: "MainModule",
+      file: "src/storefront-api.module.ts",
+    },
+  };
 
 // 🕸️ Graphs
 

@@ -13,7 +13,7 @@ import type { IdentifiedGrammar } from "./affirmation-graph.types";
 import type { Grammar } from "@codebase/affirmancy-db";
 import type { TokenUsage } from "@codebase/inference";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Trims a written affirmation as the Python pipeline did: leading symbols go, and so
@@ -119,6 +119,8 @@ export function toIdentifiedGrammar(
     voice: toGrammarValue(grammar.voice),
   };
 }
+
+// 🔏 Private Functions
 
 /** Keeps the name and rule of an axis value, so the saved state holds no row. */
 function toGrammarValue(

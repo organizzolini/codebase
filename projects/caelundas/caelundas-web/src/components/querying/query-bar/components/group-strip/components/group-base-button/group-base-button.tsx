@@ -7,11 +7,11 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useGroupStripItems } from "../../../../../../../hooks/group-strip/use-group-strip-items/use-group-strip-items";
 import { QueryCascader } from "../../../../../../controls/query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../../../../../../controls/query-cascader/query-cascader.constants";
 import { TITLE } from "../../group-strip.constants";
 import { ALL_TAGS_FIELD } from "../event-group-model/event-group-fields.constants";
-import { isPickedRow } from "../group-strip-items/group-strip-items.utilities";
 
 import type { CascaderNode } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -35,6 +35,7 @@ export function GroupBaseButton(
   const { hint, items, onValueChange, value } = properties;
 
   // 🪝 Hooks
+  const { isPickedRow } = useGroupStripItems();
   // 🏗 Setup
   // 💪 Handlers
   // ♻️ Lifecycle

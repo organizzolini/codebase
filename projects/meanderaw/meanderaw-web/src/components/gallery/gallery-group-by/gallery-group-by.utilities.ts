@@ -6,8 +6,6 @@ import type { SortEntry } from "../../../hooks/use-gallery-search/use-gallery-se
 import type { GalleryCharacteristic } from "../meander-gallery/meanders-api.types";
 import type { GroupField } from "./gallery-group-by.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -68,3 +66,5 @@ export function toSequenceSorts(
     ...sorts.filter(({ field }) => !grouping.includes(field)),
   ];
 }
+
+// 🔏 Private Functions

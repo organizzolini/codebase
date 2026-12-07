@@ -1,4 +1,4 @@
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /** The `major.minor` an application's `requires-python` starts at. */
 export function currentVersion(pyproject: string): string {
@@ -42,3 +42,5 @@ export function withToolVersions(pyproject: string, version: string): string {
     )
     .replace(/^pythonVersion = "3\.\d+/mu, `pythonVersion = "${version}`);
 }
+
+// 🔏 Private Functions

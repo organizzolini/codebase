@@ -5,6 +5,7 @@ import { SelectBaseButton } from "./select-base-button";
 
 import type { CascaderNode } from "@codebase/presentation";
 
+const isColumnChoice = (): boolean => true;
 const ITEMS: CascaderNode[] = [
   { label: "Name", value: "name" },
   { label: "Start", value: "start" },
@@ -20,10 +21,9 @@ describe(SelectBaseButton, () => {
     render(
       <SelectBaseButton
         ids={["name"]}
+        isColumnChoice={isColumnChoice}
         items={ITEMS}
-        onSelectChange={vi.fn<
-          (values: readonly string[] | undefined) => void
-        >()}
+        onColumnsPick={vi.fn<(next: readonly string[]) => void>()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
@@ -38,20 +38,20 @@ describe(SelectBaseButton, () => {
     ).toBe("false");
   });
 
-  it("hands the selections to the change handler", async () => {
-    const onSelectChange =
-      vi.fn<(values: readonly string[] | undefined) => void>();
+  it("hands the list ticked to the pick handler", async () => {
+    const onColumnsPick = vi.fn<(next: readonly string[]) => void>();
 
     render(
       <SelectBaseButton
         ids={["name"]}
+        isColumnChoice={isColumnChoice}
         items={ITEMS}
-        onSelectChange={onSelectChange}
+        onColumnsPick={onColumnsPick}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     fireEvent.click(await screen.findByRole("treeitem", { name: /Start/u }));
 
-    expect(onSelectChange).toHaveBeenCalledWith(["name", "start"]);
+    expect(onColumnsPick).toHaveBeenCalledWith(["name", "start"]);
   });
 });

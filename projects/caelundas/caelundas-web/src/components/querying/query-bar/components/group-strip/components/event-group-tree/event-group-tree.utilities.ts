@@ -1,17 +1,14 @@
-import { formatDerivedKey } from "../event-group-labels/event-group-labels.utilities";
+import { KEY_FORMATS_BY_FIELD } from "../event-group-labels/event-group-labels.constants";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
 } from "../event-group-model/event-group-fields.constants";
-import { compareNatural } from "../event-group-order/event-group-order.utilities";
+import { NATURAL_COLLATOR } from "../event-group-order/event-group-order.constants";
 
 import { NO_GROUP_RANK, PATH_SEPARATOR } from "./event-group-tree.constants";
 
 import type { EventGroupKeyFieldsFragment } from "../../../../../../../graphql/generated/operations";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGroupField,
   EventGrouping,
@@ -26,6 +23,8 @@ import type {
   LevelContext,
   RankedGroupNode,
 } from "./event-group-tree.types";
+
+// 🌎 Public Functions
 
 /**
  * Groups events into a tree, a level each; an event falls in every group it has a key for.
@@ -49,7 +48,7 @@ export function buildEventGroups(
         // Ordered here rather than where the groups are made, which would
         // put the comparison one frame deeper.
         const split = splitParent(parent, level, context).toSorted(
-          (left, right) => compareNatural(left.rank, right.rank),
+          compareRanked,
         );
 
         promoteGroups(split, parent, next);
@@ -64,39 +63,7 @@ export function buildEventGroups(
   return roots;
 }
 
-/**
- * Orders each level of a group tree by the API's order, by id; unlisted groups go last.
- */
-export function orderEventGroups(
-  nodes: EventGroupNode[],
-  order: null | readonly GroupOrder[] | undefined,
-): EventGroupNode[] {
-  if (order === undefined || order === null) {
-    return nodes;
-  }
-
-  const places = new Map<string, number>();
-  const queue = [...order];
-
-  // A loop rather than recursion keeps the stack flat however deep it goes.
-  for (let entry = queue.shift(); entry !== undefined; entry = queue.shift()) {
-    places.set(entry.id, places.size);
-    queue.push(...(entry.children ?? []));
-  }
-
-  const compare = (left: EventGroupNode, right: EventGroupNode): number =>
-    (places.get(left.id) ?? Number.MAX_SAFE_INTEGER) -
-    (places.get(right.id) ?? Number.MAX_SAFE_INTEGER);
-  const sorted = nodes.toSorted(compare);
-  const pending = [...sorted];
-
-  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
-    node.children = node.children.toSorted(compare);
-    pending.push(...node.children);
-  }
-
-  return sorted;
-}
+// 🔏 Private Functions
 
 /**
  * Gathers the events of one level into a bucket per key, each event once.
@@ -135,6 +102,32 @@ function collectGroups(
 }
 
 /**
+ * Orders text alphanumerically a name at a time along a path, so parents precede children.
+ */
+function compareRanked(
+  { rank: left }: RankedGroupNode,
+  { rank: right }: RankedGroupNode,
+): number {
+  const rightNames = right.split(PATH_SEPARATOR);
+
+  for (const [index, name] of left.split(PATH_SEPARATOR).entries()) {
+    const other = rightNames[index];
+
+    if (other === undefined) {
+      return 1;
+    }
+
+    const result = NATURAL_COLLATOR.compare(name, other);
+
+    if (result !== 0) {
+      return result;
+    }
+  }
+
+  return left.split(PATH_SEPARATOR).length === rightNames.length ? 0 : -1;
+}
+
+/**
  * Describes a group for one key: a tag's name and path, a derived value's heading, or the "No …" group.
  */
 function describeGroup(
@@ -167,8 +160,23 @@ function describeLevel(
   current: EventGroupLevel,
   fields: readonly EventGroupField[],
 ): LevelContext {
-  const field = fields.find((candidate) => candidate.id === current.field);
-  const parent = field?.nodes.find((node) => node.id === current.parent);
+  let field: EventGroupField | undefined;
+  let parent: EventGroupField["nodes"][number] | undefined;
+
+  // Loops rather than `find` keep the call stack shallow.
+  for (const candidate of fields) {
+    if (candidate.id === current.field) {
+      field = candidate;
+      break;
+    }
+  }
+
+  for (const node of field?.nodes ?? []) {
+    if (node.id === current.parent) {
+      parent = node;
+      break;
+    }
+  }
 
   return {
     field: current.field,
@@ -177,6 +185,15 @@ function describeLevel(
     scoped: current.field === ALL_TAGS_FIELD && current.depth !== undefined,
     skip: skipLevel(parent, current),
   };
+}
+
+/**
+ * Writes a derived group key as a heading reads it; other keys as they are.
+ */
+function formatDerivedKey(field: string, key: string): string {
+  const format = KEY_FORMATS_BY_FIELD.get(field);
+
+  return format === undefined ? key : format(key);
 }
 
 /**

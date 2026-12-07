@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /** What `runSourceCommand` runs, and where. */
 export interface SourceCommandOptions {
   /** Extra arguments after the entry file. */

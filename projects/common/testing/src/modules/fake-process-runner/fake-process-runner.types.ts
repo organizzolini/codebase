@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /** A finished process, shaped like the runners' own result. */
 export interface FakeProcessResult {
   status: number;

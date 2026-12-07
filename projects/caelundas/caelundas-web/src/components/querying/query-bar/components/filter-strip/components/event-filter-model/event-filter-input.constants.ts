@@ -1,6 +1,8 @@
 import { DERIVED_OPERATORS } from "./event-filters.constants";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * Range operators; a rule holding fewer ends is unfinished.

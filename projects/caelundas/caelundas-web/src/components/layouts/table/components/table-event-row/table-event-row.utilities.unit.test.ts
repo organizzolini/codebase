@@ -1,8 +1,13 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { areEventRowsEqual, getEventIndent } from "./table-event-row.utilities";
+import { useEventIndent } from "../../../../../hooks/skyfield/use-event-indent/use-event-indent";
+
+import { areEventRowsEqual } from "./table-event-row.utilities";
 
 import type { EventRowComparison } from "./table-event-row.types";
+
+const { getEventIndent } = renderHook(() => useEventIndent()).result.current;
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
 const RECORD = {

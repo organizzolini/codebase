@@ -3,10 +3,7 @@ import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-c
 
 import type { View, ViewGroup, ViewRule } from "./views.types";
 
-// ♟️ Constants
-
-/** View the calendar opens on when its link names none. */
-export const DEFAULT_VIEW_ID = "highlights";
+// 🔐 Private Constants
 
 /** Tags a Moon-free view drops, since lunar aspects change often. */
 const WITHOUT_THE_MOON: ViewRule = {
@@ -50,6 +47,11 @@ const SIGN_STAYS: ViewRule = {
   paths: ["Transit / Full"],
   root: "Sign",
 };
+
+// 🔑 Public Constants
+
+/** View the calendar opens on when its link names none. */
+export const DEFAULT_VIEW_ID = "highlights";
 
 /** Views in menu order; missing tags are skipped, not fatal. */
 export const VIEWS: readonly View[] = [

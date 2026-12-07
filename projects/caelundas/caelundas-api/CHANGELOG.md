@@ -1,3 +1,13 @@
+## 0.0.18 (2026-12-06)
+
+### 💅 Refactors
+
+- **infrastructure,caelundas,configuration:** ♻️ centralize terraform provider pins and root modules ([#2881](https://github.com/organizzolini/codebase/pull/2881), [#2879](https://github.com/organizzolini/codebase/issues/2879))
+
+## 0.0.17 (2026-12-06)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
 ## 0.0.16 (2026-12-05)
 
 ### 🚀 Features

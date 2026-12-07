@@ -206,9 +206,9 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
           ...RESTRICTED_SYNTAX,
           {
             message:
-              "A hook file holds its imports and one exported hook. Move types, constants, and helpers to its sibling *.types.ts, *.constants.ts, and *.utilities.ts files.",
+              "A hook file holds its imports, one exported hook, and the private helper functions below it. Move types and constants to its sibling *.types.ts and *.constants.ts files.",
             selector:
-              "Program > :not(ImportDeclaration):not(ExportNamedDeclaration[declaration.type='FunctionDeclaration'][declaration.id.name=/^use[A-Z]/])",
+              "Program > :not(ImportDeclaration):not(FunctionDeclaration):not(ExportNamedDeclaration[declaration.type='FunctionDeclaration'][declaration.id.name=/^use[A-Z]/])",
           },
           {
             message:
@@ -1374,10 +1374,6 @@ export default [
   // Utility files should expose only imports plus top-level functions.
   {
     files: ["**/*.utilities.ts"],
-    ignores: [
-      "**/projects/caelundas/caelundas-cli/testing/aspect-test.utilities.ts",
-      "**/testing/aspect-test.utilities.ts",
-    ],
     rules: {
       "no-restricted-syntax": [
         "error",

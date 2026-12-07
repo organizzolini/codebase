@@ -1,5 +1,9 @@
 import type { GrammaticalAxisSeed } from "../../../../grammar.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 9 grammatical deixis values, exported from `grammars.py`. */
 export const GRAMMATICAL_DEIXIS_SEEDS: readonly GrammaticalAxisSeed[] = [
   {

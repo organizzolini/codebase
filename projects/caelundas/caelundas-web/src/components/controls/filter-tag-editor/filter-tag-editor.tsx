@@ -1,15 +1,8 @@
-import { toTaggedIds } from "../../querying/query-bar/components/group-strip/components/group-strip-items/group-strip-items.utilities";
+import { useFilterCascader } from "../../../hooks/cascader/use-filter-cascader/use-filter-cascader";
+import { useQueryCascader } from "../../../hooks/cascader/use-query-cascader/use-query-cascader";
+import { useGroupStripItems } from "../../../hooks/group-strip/use-group-strip-items/use-group-strip-items";
 import { VALUE_SEPARATOR } from "../query-cascader/components/filter-cascader/filter-cascader.constants";
-import {
-  createFilterItems,
-  isValue,
-  toPickedValues,
-} from "../query-cascader/components/filter-cascader/filter-cascader.utilities";
 import { QueryCascader } from "../query-cascader/query-cascader";
-import {
-  findAncestorValues,
-  keepHiddenValues,
-} from "../query-cascader/query-cascader.utilities";
 
 import type { EventFilterField } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterEditorProps } from "@codebase/presentation";
@@ -44,6 +37,9 @@ export function FilterTagEditor(
   } = properties;
 
   // 🪝 Hooks
+  const { createFilterItems, isValue, toPickedValues } = useFilterCascader();
+  const { findAncestorValues, keepHiddenValues } = useQueryCascader();
+  const { toTaggedIds } = useGroupStripItems();
 
   // 🏗 Setup
   const offered: EventFilterField = {

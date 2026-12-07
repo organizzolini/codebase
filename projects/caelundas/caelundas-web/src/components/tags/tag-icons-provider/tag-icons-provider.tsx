@@ -1,7 +1,5 @@
-import { useMemo } from "react";
-
+import { useTagIcons } from "../../../hooks/tags/use-tag-icons/use-tag-icons";
 import { TagIconsContext } from "../tag-lead/tag-lead-icons.constants";
-import { createTagIcons } from "../tag-lead/tag-lead-icons.utilities";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type { ReactNode } from "react";
@@ -26,7 +24,7 @@ export function TagIconsProvider(
   const { children, className, facets } = properties;
 
   // 🪝 Hooks
-  const icons = useMemo(() => createTagIcons(facets), [facets]);
+  const { icons } = useTagIcons(facets);
 
   // 🏗 Setup
 

@@ -1,6 +1,8 @@
 import type { DurationUnit } from "./charts.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The scale of a share, which a bar of 100 fills.

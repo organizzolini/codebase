@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { RenderMermaidFlowchartModule } from "./modules/render-mermaid-flowchart/render-mermaid-flowchart.module";
+import { RenderMermaidSectionsModule } from "./modules/render-mermaid-sections/render-mermaid-sections.module";
 import { RenderMermaidService } from "./render-mermaid.service";
 
 /**
@@ -7,8 +9,8 @@ import { RenderMermaidService } from "./render-mermaid.service";
  */
 @Module({
   controllers: [],
-  exports: [RenderMermaidService],
-  imports: [],
+  exports: [RenderMermaidSectionsModule, RenderMermaidService],
+  imports: [RenderMermaidFlowchartModule, RenderMermaidSectionsModule],
   providers: [RenderMermaidService],
 })
 export class RenderMermaidModule {}

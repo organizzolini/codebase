@@ -5,7 +5,9 @@ import { searchDictionary } from "./search.utilities";
 
 import type { LexemeResult } from "../../lexeme/lexeme-card/lexeme-card.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * Validates the search parameters the route's URL carries.

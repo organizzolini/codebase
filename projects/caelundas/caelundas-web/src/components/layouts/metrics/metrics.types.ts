@@ -4,7 +4,7 @@ import type {
   MetricGroupFieldsFragment,
   MetricValueFieldsFragment,
 } from "../../../graphql/generated/operations";
-import type { MetricLayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { MetricLayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
 

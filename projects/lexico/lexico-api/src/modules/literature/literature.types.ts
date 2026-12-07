@@ -1,7 +1,7 @@
-// 🏷️ Types
-
 import type { PaginationArguments } from "../search/modules/search-arguments/pagination-arguments.entities";
 import type { Repository, Text } from "@codebase/lexico-db";
+
+// 🏷️ Types
 
 /** A text's ancestor link: origin, ancestor, and distance. */
 export interface AncestorLink {

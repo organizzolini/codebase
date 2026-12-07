@@ -4,7 +4,9 @@ import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.co
 
 import type { EventGroupLevel } from "./grouping.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Prefix of a tag root's field id. */
 export const TAG_PREFIX = "tag:";

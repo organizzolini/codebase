@@ -22,7 +22,7 @@ import {
 } from "./components/metric-catalog-provider/metric-catalog-provider.constants";
 import { Metrics } from "./metrics";
 
-import type { UseMetricCatalogResult } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
+import type { UseMetricCatalogResult } from "../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
 import type { MetricsProperties } from "./metrics";
 import type { ReactNode } from "react";
 

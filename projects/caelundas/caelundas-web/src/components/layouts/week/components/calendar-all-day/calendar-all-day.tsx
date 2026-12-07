@@ -1,17 +1,14 @@
 import { use, useMemo } from "react";
 
-import { formatCalendarDate } from "../../../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../../../../hooks/calendar/use-calendar-days/use-calendar-days";
+import { useCalendarGroups } from "../../../../../hooks/calendar/use-calendar-groups/use-calendar-groups";
+import { useAllDay } from "../../../../../hooks/layout/use-all-day/use-all-day";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
 
 import { CalendarAllDayControl } from "./calendar-all-day-control";
 import { CalendarAllDayIcons } from "./calendar-all-day-icons";
 import { ALL_DAY_MAX_HEIGHT } from "./calendar-all-day.constants";
-import {
-  formatAllDayLabel,
-  getAllDayRecords,
-} from "./calendar-all-day.utilities";
 
 import type { CalendarEventGroup } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
@@ -56,6 +53,9 @@ export function CalendarAllDay(
   } = properties;
 
   // 🪝 Hooks
+  const { formatCalendarDate } = useCalendarDays();
+  const { groupCalendarEvents } = useCalendarGroups();
+  const { formatAllDayLabel, getAllDayRecords } = useAllDay();
   const { aggregates, isSorted, roots } = use(CellGroupOrderingContext);
   const columns = useMemo(() => {
     const byDay = getAllDayRecords(segments);
@@ -90,6 +90,9 @@ export function CalendarAllDay(
     segments,
     roots,
     timeZone,
+    getAllDayRecords,
+    groupCalendarEvents,
+    formatCalendarDate,
   ]);
 
   // 🏗 Setup

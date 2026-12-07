@@ -1,7 +1,6 @@
+import { useCalendarTagColors } from "../../../../../hooks/controls/use-calendar-tag-colors/use-calendar-tag-colors";
+import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
 import { Chip } from "../../chip";
-import { getTagChipProperties } from "../../chip.utilities";
-
-import { getTagColor } from "./calendar-tag-colors.utilities";
 
 import type { EventTagFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { CSSProperties, ReactNode } from "react";
@@ -25,6 +24,8 @@ export function TagChips(properties: Readonly<TagChipsProperties>): ReactNode {
   const { className, tags = [] } = properties;
 
   // 🪝 Hooks
+  const { getTagColor } = useCalendarTagColors();
+  const { getTagChipProperties } = useChip();
 
   // 🏗 Setup
   // A tag under two parents arrives once a path but is one pill.

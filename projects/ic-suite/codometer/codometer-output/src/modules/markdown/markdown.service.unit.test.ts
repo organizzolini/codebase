@@ -7,6 +7,10 @@ import { LoggerService } from "@codebase/observability";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { RenderFormatService } from "../render/render-format.service";
+
+import { MarkdownBadgeService } from "./markdown-badge.service";
+import { MarkdownGroupsService } from "./markdown-groups.service";
 import { MissingMarkdownPathError } from "./markdown.constants";
 import { MarkdownService } from "./markdown.service";
 
@@ -61,7 +65,13 @@ describe(MarkdownService, () => {
   let loggerService: DeepMocked<LoggerService>;
 
   beforeAll(async () => {
-    const { instance, module } = await buildTestingModule(MarkdownService);
+    const { instance, module } = await buildTestingModule(MarkdownService, {
+      providers: [
+        MarkdownBadgeService,
+        MarkdownGroupsService,
+        RenderFormatService,
+      ],
+    });
 
     service = instance;
     loggerService = await module.resolve(LoggerService);
@@ -261,7 +271,13 @@ describe(MarkdownService, () => {
   };
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(MarkdownService);
+    const { instance } = await buildTestingModule(MarkdownService, {
+      providers: [
+        MarkdownBadgeService,
+        MarkdownGroupsService,
+        RenderFormatService,
+      ],
+    });
 
     expect(instance).toBeInstanceOf(MarkdownService);
   });

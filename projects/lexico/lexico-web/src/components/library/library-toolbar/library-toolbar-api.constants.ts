@@ -4,7 +4,9 @@ import { fetchLibraryFacets } from "./library-toolbar-api.utilities";
 
 import type { LibraryFacetsResult } from "./library-toolbar.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * Reads the provinces, inscription types, and materials the library offers.

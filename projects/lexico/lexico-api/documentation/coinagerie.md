@@ -21,6 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **inscription**: Text recording one EDCS inscription, a child of its province book with its own find-spot and dates.
 - **lexeme**: Dictionary entry for a Latin word, the core entity of the lexicon carrying its lemma, translations, forms, and pronunciation.
 - **literature**: Domain module for authors, texts, lines, tokens, and passages, the largest area of the lexico API's resolvers and services.
+- **mapper**:
 - **material**: Inscription attribute naming what the stone is made of, such as marble, searched by the library.
 - **medieval**: Era label for authors of the Middle Ages, the period after the late antique era.
 - **neo**: Part of the Neo-Latin era label, for Latin written after the Middle Ages.

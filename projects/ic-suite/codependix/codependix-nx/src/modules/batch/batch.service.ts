@@ -13,11 +13,7 @@ import {
   MAX_PARALLEL_RUNS,
   MAX_PROJECTS_ARGUMENT_BYTES,
 } from "./batch.constants";
-import {
-  describeError,
-  readChargedProjects,
-  splitProjects,
-} from "./batch.utilities";
+import { describeError } from "./batch.utilities";
 
 import type { GateSelection } from "../gate/gate.types";
 import type {
@@ -119,6 +115,20 @@ export class BatchService {
     };
   }
 
+  /**
+   * Picks the report out of standard output, from a bare `{` line to the next bare `}`; other
+   * lines are left behind.
+   */
+  private extractReportText(standardOutput: string): string {
+    const lines = standardOutput.split("\n");
+    const first = lines.indexOf("{");
+    const last = lines.indexOf("}", first);
+
+    return first === -1 || last === -1
+      ? standardOutput
+      : lines.slice(first, last + 1).join("\n");
+  }
+
   /** A failed result for every task, for a run that gave no verdict at all. */
   private failAll(
     judged: readonly JudgedTask[],
@@ -181,6 +191,16 @@ export class BatchService {
     }
   }
 
+  /** Whether a parsed JSON value is a list, of items not yet checked. */
+  private isList(value: unknown): value is unknown[] {
+    return Array.isArray(value);
+  }
+
+  /** Whether a parsed JSON value is an object rather than a scalar or array. */
+  private isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
+
   /**
    * Judges one run's tasks from one boundary check. A task fails only when a finding names
    * its own project; unreadable output fails them all.
@@ -200,7 +220,7 @@ export class BatchService {
       return this.failAll(args.judged, captured.error);
     }
 
-    const charged = readChargedProjects(captured.standardOutput);
+    const charged = this.readChargedProjects(captured.standardOutput);
 
     if (charged === undefined) {
       return this.failAll(
@@ -244,7 +264,7 @@ export class BatchService {
     const { group, workspaceRoot } = args;
     const shares: { argv: string[]; judged: JudgedTask[] }[] = [];
 
-    for (const projects of splitProjects(
+    for (const projects of this.splitProjects(
       group.tasks.map((task) => task.project),
       MAX_PROJECTS_ARGUMENT_BYTES,
       args.concurrency,
@@ -334,6 +354,48 @@ export class BatchService {
   // 🌎 Public Methods
 
   /**
+   * Reads which projects a `--format json` boundary run charged a finding to. Returns
+   * `undefined` when there is no report, so callers fail.
+   */
+  public readChargedProjects(standardOutput: string): Set<string> | undefined {
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(this.extractReportText(standardOutput));
+    } catch {
+      return undefined;
+    }
+
+    const report = this.isRecord(parsed) ? parsed["boundaries"] : undefined;
+
+    if (
+      !this.isRecord(report) ||
+      !this.isList(report["failures"]) ||
+      !this.isList(report["violations"])
+    ) {
+      return undefined;
+    }
+
+    const charged = new Set<string>();
+
+    for (const finding of [...report["failures"], ...report["violations"]]) {
+      const projects = this.isRecord(finding) ? finding["projects"] : undefined;
+
+      if (!this.isList(projects)) {
+        return undefined;
+      }
+
+      for (const project of projects) {
+        if (typeof project === "string") {
+          charged.add(project);
+        }
+      }
+    }
+
+    return charged;
+  }
+
+  /**
    * Judges every task of a batch by its own project, from as few runs as possible.
    * Own-project tasks share runs.
    */
@@ -370,5 +432,33 @@ export class BatchService {
     }
 
     return results;
+  }
+
+  /**
+   * Splits project names into runs that start together, within a byte budget.
+   * Dealt round-robin; a name over budget still gets a run.
+   */
+  public splitProjects(
+    names: readonly string[],
+    budget: number,
+    runs: number,
+  ): string[][] {
+    for (
+      let count = Math.max(1, Math.min(runs, names.length));
+      count <= names.length;
+      count += 1
+    ) {
+      const chunks = Array.from({ length: count }, (): string[] => []);
+
+      for (const [index, name] of names.entries()) {
+        chunks[index % count]?.push(name);
+      }
+
+      if (chunks.every((chunk) => chunk.join(",").length <= budget)) {
+        return chunks;
+      }
+    }
+
+    return names.map((name) => [name]);
   }
 }

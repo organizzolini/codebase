@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import { z } from "zod";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The workflow event that carries one issue. */
 export const ISSUES_EVENT = "issues";

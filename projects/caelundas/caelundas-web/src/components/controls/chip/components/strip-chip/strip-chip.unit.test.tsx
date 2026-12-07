@@ -1,11 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { createTagsMenu } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet.utilities";
+import { useQueryStripFacet } from "../../../../../hooks/query-strip/use-query-strip-facet/use-query-strip-facet";
 
 import { StripChip } from "./strip-chip";
 
 import type { FacetMenu } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet.types";
+
+const { createTagsMenu } = renderHook(() => useQueryStripFacet()).result
+  .current;
 
 const MENU: FacetMenu = {
   items: [{ label: "Planet", value: "planet" }],

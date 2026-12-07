@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** A node entity that cannot be walked: it declares no generated `@Graph` edge, or an undirected one. */
 export class GraphRepositoryError extends Error {

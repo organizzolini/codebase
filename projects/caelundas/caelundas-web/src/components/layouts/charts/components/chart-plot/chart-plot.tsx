@@ -9,20 +9,9 @@ import {
 
 import { ChartContainer, ChartTooltip } from "@codebase/presentation";
 
-import {
-  buildChartAxis,
-  findChartMaximum,
-  formatChartTick,
-} from "../../charts-axis.utilities";
+import { useChartsAxis } from "../../../../../hooks/params/use-charts-axis/use-charts-axis";
+import { useCharts } from "../../../../../hooks/params/use-charts/use-charts";
 import { PREVIOUS_SERIES } from "../../charts.constants";
-import {
-  findChartSegment,
-  findPreviousPaint,
-  findSeriesPaint,
-  isMonochrome,
-  listChartSeries,
-  truncateChartLabel,
-} from "../../charts.utilities";
 import { ChartBarTooltip } from "../chart-bar-tooltip/chart-bar-tooltip";
 
 import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
@@ -57,6 +46,15 @@ export function ChartPlot(
   const { bars, metric, onOpen, onToggle } = properties;
 
   // 🪝 Hooks
+  const { buildChartAxis, findChartMaximum, formatChartTick } = useChartsAxis();
+  const {
+    findChartSegment,
+    findPreviousPaint,
+    findSeriesPaint,
+    isMonochrome,
+    listChartSeries,
+    truncateChartLabel,
+  } = useCharts();
 
   // 🏗 Setup
   const config: ChartConfig = {};

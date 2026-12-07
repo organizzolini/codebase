@@ -5,7 +5,6 @@ import { Tag } from "@codebase/caelundas-db";
 
 import { FacetsService } from "./modules/facets/facets.service";
 import { NaturalOrderService } from "./modules/natural-order/natural-order.service";
-import { compareText } from "./modules/natural-order/natural-order.utilities";
 import {
   FACET_FLAGS,
   PATH_SEPARATOR,
@@ -241,7 +240,7 @@ export class TagsService {
       const [first] = paths.toSorted(
         (left, right) =>
           left.depth - right.depth ||
-          compareText(left.rankPath, right.rankPath),
+          this.naturalOrder.compareText(left.rankPath, right.rankPath),
       );
 
       if (first !== undefined) {
@@ -378,7 +377,7 @@ export class TagsService {
       const leftPath = `${left.rootId}${left.pathBelowRoot}`;
       const rightPath = `${right.rootId}${right.pathBelowRoot}`;
 
-      return compareText(leftPath, rightPath);
+      return this.naturalOrder.compareText(leftPath, rightPath);
     });
   }
 

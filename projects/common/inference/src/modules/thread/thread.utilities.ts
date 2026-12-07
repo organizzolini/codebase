@@ -10,7 +10,7 @@ import {
 import type { ThreadStatus } from "./thread.types";
 import type { CheckpointTuple } from "@langchain/langgraph";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /** The failed task's message, if the checkpoint has a recorded error. */
 export function errorMessageOf(tuple: CheckpointTuple): string | undefined {
@@ -92,3 +92,5 @@ export function statusOf(tuple: CheckpointTuple): ThreadStatus {
 
   return hasNextTask(tuple) ? "incomplete" : "completed";
 }
+
+// 🔏 Private Functions

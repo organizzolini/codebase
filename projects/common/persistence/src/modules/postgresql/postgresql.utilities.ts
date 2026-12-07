@@ -28,7 +28,7 @@ import type {
 } from "./postgresql.types";
 import type { DataSourceOptions, EntityManager, EntityTarget } from "typeorm";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Throws, naming each missing variable, unless `shape` has a key for every
@@ -310,6 +310,8 @@ export function withGeneratedEntities(
     ? [...entities, ...generatedEntitiesOf(entities)]
     : entities;
 }
+
+// 🔏 Private Functions
 
 /**
  * Refuses a schema name that could not be written unquoted in a search path.

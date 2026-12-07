@@ -8,6 +8,8 @@ import { makeDirectory } from "../../../temporary-directory/temporary-directory.
 
 import type { GuideGapOptions, StageExampleOptions } from "./example-run.types";
 
+// 🌎 Public Functions
+
 /** Names what is missing from one example's guide: its README, and its link in the package guide's index. */
 export function findGuideGaps(
   exampleName: string,
@@ -72,3 +74,5 @@ export function stageExample(options: StageExampleOptions): string {
 
   return root;
 }
+
+// 🔏 Private Functions

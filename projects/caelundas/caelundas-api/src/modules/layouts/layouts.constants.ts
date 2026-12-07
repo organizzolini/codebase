@@ -1,8 +1,10 @@
 import { TimelineScale } from "./timeline-scale.entities";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 const DAY_MINUTES = 1440;
+
+// 🔑 Public Constants
 
 /** Minutes per timeline column, at each scale. */
 export const COLUMN_MINUTES: Readonly<Record<TimelineScale, number>> = {

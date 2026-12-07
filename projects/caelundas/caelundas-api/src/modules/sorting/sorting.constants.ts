@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The directions a sort level orders in. */
 export const SORT_DIRECTIONS = ["asc", "desc"] as const;

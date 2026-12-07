@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef as useReference } from "react";
 
 import {
   ContextMenuGroup,
@@ -9,16 +9,12 @@ import {
   ContextMenuSubTrigger,
 } from "@codebase/presentation";
 
+import { useMenuClick } from "../../../../../hooks/events/use-menu-click/use-menu-click";
+import { useQueryMenuOptionSubmenu } from "../../../../../hooks/events/use-query-menu-option-submenu/use-query-menu-option-submenu";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 import { SUBMENU_CLASS_NAME } from "../../event-query-menu.constants";
 
 import { SECTION_LABELS } from "./query-menu-option-submenu.constants";
-import {
-  renderTimingItem,
-  stopMenuClick,
-  toEventTagChanges,
-  toEventTagTree,
-} from "./query-menu-option-submenu.utilities";
 
 import type { EventQuerySections } from "../../event-query-menu.types";
 import type { ReactNode } from "react";
@@ -44,8 +40,11 @@ export function QueryMenuOptionSubmenu(
   const { className, icon, items, label } = properties;
 
   // 🪝 Hooks
-  const searchReference = useRef<HTMLInputElement>(null);
-  const openedByKeyboard = useRef(false);
+  const searchReference = useReference<HTMLInputElement>(null);
+  const openedByKeyboard = useReference(false);
+  const { stopMenuClick } = useMenuClick();
+  const { renderTimingItem, toEventTagChanges, toEventTagTree } =
+    useQueryMenuOptionSubmenu();
 
   // 🏗 Setup
   const sections = [

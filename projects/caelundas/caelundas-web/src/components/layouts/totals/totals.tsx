@@ -2,12 +2,12 @@ import { useId } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useMetricLayout } from "../../../hooks/use-metric-layout/use-metric-layout";
+import { useMetricCatalog } from "../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricLayout } from "../../../hooks/layout/use-metric-layout/use-metric-layout";
+import { useTotals } from "../../../hooks/params/use-totals/use-totals";
 import { SkeletonCards } from "../../calendar/events-calendar/components/calendar-skeleton/skeleton-cards";
 
 import { TotalsCard } from "./components/totals-card/totals-card";
-import { toTotalsCards } from "./totals.utilities";
 
 import type { MetricLayoutProperties } from "../metrics/metrics-layout.types";
 import type { ReactNode } from "react";
@@ -30,6 +30,7 @@ export function Totals(properties: Readonly<TotalsProperties>): ReactNode {
   const { className, compare, groupColors, timeZone } = properties;
 
   // 🪝 Hooks
+  const { toTotalsCards } = useTotals();
   const { catalog } = useMetricCatalog();
   const layout = useMetricLayout({ ...properties, rootsUntilTouched: true });
   const labelId = useId();

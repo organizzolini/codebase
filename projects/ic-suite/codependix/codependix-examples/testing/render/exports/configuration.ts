@@ -10,7 +10,7 @@ import { getConfigurationService } from "../builders";
 import { fence, fenceJson, table } from "../document";
 import { resolveExample } from "../paths";
 
-import type { ExampleDocument, ExampleSection } from "../types";
+import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
   CodependixGraphType,
   CodependixProjectConfiguration,
@@ -18,7 +18,7 @@ import type {
   ResolvedCodependixConfiguration,
 } from "@codependix/configuration";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Path segment every configuration example sits under, inside `examples/`. */
 const CONFIGURATION_SEGMENT = "configuration-resolution";

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
 
 import {
@@ -15,6 +16,7 @@ import {
   seedReadingPassage,
 } from "../../../../../testing/fixtures/reading-passage";
 import { createLiteratureServices } from "../../../../../testing/literature-services";
+import { createLiteratureMapper } from "../../../../../testing/mappers";
 
 import { TokensResolver } from "./tokens.resolver";
 
@@ -78,7 +80,11 @@ describe("tokens resolver integration suite", () => {
       Word,
     ]);
     passage = await seedReadingPassage(database.dataSource);
-    resolver = new TokensResolver(createLiteratureServices(database).service);
+    resolver = new TokensResolver(
+      createLiteratureServices(database).service,
+      createLiteratureMapper(),
+      new GraphqlServerService(),
+    );
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {

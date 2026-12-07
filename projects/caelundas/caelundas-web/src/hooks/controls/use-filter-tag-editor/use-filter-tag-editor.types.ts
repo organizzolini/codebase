@@ -1,0 +1,27 @@
+import type { FilterOption } from "@codebase/presentation";
+
+// 🏷️ Types
+
+/**
+ * A tag under several parents: a note and a title.
+ */
+export interface AlsoUnder {
+  /**
+   * The short note, such as "also Benefic".
+   */
+  text: string;
+  /**
+   * The full paths, for the note's title.
+   */
+  title: string;
+}
+
+/**
+ * What a tag's row needs to describe itself.
+ */
+export interface UseFilterTagEditorResult {
+  /**
+   * Describes where else a tag under several parents sits; none otherwise.
+   */
+  describeAlsoUnder: (item: FilterOption) => AlsoUnder | undefined;
+}

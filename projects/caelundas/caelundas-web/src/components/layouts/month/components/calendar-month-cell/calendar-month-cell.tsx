@@ -6,10 +6,10 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useCalendarFormat } from "../../../../../hooks/calendar/use-calendar-format/use-calendar-format";
+import { useCalendarGroups } from "../../../../../hooks/calendar/use-calendar-groups/use-calendar-groups";
 import { CalendarDayLink } from "../../../../calendar/events-calendar/components/calendar-day-link/calendar-day-link";
-import { formatDayHeading } from "../../../../calendar/events-calendar/components/calendar-format/calendar-format.utilities";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
 import { CalendarOverflowList } from "../../../../events/calendar-overflow-list/calendar-overflow-list";
 import { DAY_CHIP_CLASS_NAME, MONTH_GROUP_CAP } from "../../month.constants";
@@ -57,6 +57,8 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
+  const { formatDayHeading } = useCalendarFormat();
+  const { groupCalendarEvents } = useCalendarGroups();
   const { aggregates, isSorted, roots } = use(CellGroupOrderingContext);
   const groups = useMemo(
     () =>
@@ -67,7 +69,15 @@ export function CalendarMonthCell(
         isSorted,
         roots,
       }),
-    [aggregates, events, groupColors, grouping, isSorted, roots],
+    [
+      aggregates,
+      events,
+      groupColors,
+      grouping,
+      isSorted,
+      roots,
+      groupCalendarEvents,
+    ],
   );
 
   // 🏗 Setup

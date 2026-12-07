@@ -1,14 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { useFontSize } from "../../../hooks/reader/use-font-size/use-font-size";
+
 import { FontSizeControl } from "./font-size-control";
-import {
-  readFontSize,
-  stepFontSize,
-  writeFontSize,
-} from "./font-size-control.utilities";
 
 import type { FontSize } from "./font-size-control.types";
+const { readFontSize, stepFontSize, writeFontSize } = renderHook(() =>
+  useFontSize(),
+).result.current;
 
 describe(FontSizeControl, () => {
   it("applies its class name", () => {

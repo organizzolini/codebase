@@ -1,4 +1,4 @@
-import { useSelectStrip } from "../../../../../hooks/use-query-params/hooks/use-select-strip/use-select-strip";
+import { useSelectStrip } from "../../../../../hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
 
 import { SelectBaseButton } from "./components/select-base-button/select-base-button";
@@ -6,7 +6,7 @@ import { SelectFacetButton } from "./select-facet-button";
 import { TITLE } from "./select-strip.constants";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
 
@@ -31,7 +31,7 @@ export function SelectStrip(
 
   // 🪝 Hooks
   const select = useSelectStrip(facets);
-  const { handleColumnsChange, ids, items, shown } = select;
+  const { handleColumnsPick, ids, isColumnChoice, items, shown } = select;
 
   // 🏗 Setup
 
@@ -55,8 +55,9 @@ export function SelectStrip(
       trigger={
         <SelectBaseButton
           ids={ids}
+          isColumnChoice={isColumnChoice}
           items={items}
-          onSelectChange={handleColumnsChange}
+          onColumnsPick={handleColumnsPick}
         />
       }
     >

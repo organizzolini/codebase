@@ -1,5 +1,9 @@
 import type { AstrologySignSeed } from "../../../../astrology.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 13 signs, in `subjects.py` order; Ophiuchus, the 13th, has no links. */
 export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {

@@ -1,5 +1,7 @@
 import type { CalendarEventGroup } from "../../calendar-groups.types";
 
+// 🏷️ Types
+
 // 🔖 Type
 
 /**

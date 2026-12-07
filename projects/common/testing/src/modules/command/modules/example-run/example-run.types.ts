@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /** What `findGuideGaps` reads. */
 export interface GuideGapOptions {
   /** The folder holding one folder per example. */

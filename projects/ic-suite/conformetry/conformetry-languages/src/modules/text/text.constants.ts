@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { LanguageValidatorDescriptor } from "@conformetry/core";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Extensions the text validator claims. */
 export const TEXT_VALIDATOR_FILE_EXTENSIONS = [".txt"];

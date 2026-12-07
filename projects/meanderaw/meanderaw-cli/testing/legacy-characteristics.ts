@@ -4,7 +4,7 @@
  * Each entry holds one line per fixture, its values space-separated in {@link LEGACY_FIELD_KEYS} order.
  */
 
-// ♟️ Constants
+// 🔑 Public Constants
 
 /** Retired fields under new keys; `tileCrossing` replaces `crossesTheSeam`. */
 export const LEGACY_FIELD_KEYS = [

@@ -9,19 +9,21 @@ describe(SelectFacetButton, () => {
   });
 
   it("does not duplicate a selection already present when replacing a facet", async () => {
-    const handleColumnsChange =
-      vi.fn<(values: readonly string[] | undefined) => void>();
+    const handleColumnReplace =
+      vi.fn<(currentId: string, picked: string) => void>();
 
     render(
       <SelectFacetButton
         column={{ id: "name", kind: "name", label: "Name" }}
         index={0}
         select={{
-          handleColumnsChange,
+          handleColumnReplace,
+          handleColumnsPick: vi.fn<(next: readonly string[]) => void>(),
           handleMove: vi.fn<(index: number, step: -1 | 1) => void>(),
           handleOnly: vi.fn<(id: string) => void>(),
           handleRemove: vi.fn<(index: number) => void>(),
           ids: ["name", "start"],
+          isColumnChoice: () => true,
           items: [
             { label: "Name", value: "name" },
             { label: "Start", value: "start" },
@@ -36,6 +38,6 @@ describe(SelectFacetButton, () => {
     fireEvent.click(screen.getByRole("button", { name: "Name" }));
     fireEvent.click(await screen.findByRole("treeitem", { name: "Start" }));
 
-    expect(handleColumnsChange).toHaveBeenCalledWith(["start"]);
+    expect(handleColumnReplace).toHaveBeenCalledWith("name", "start");
   });
 });

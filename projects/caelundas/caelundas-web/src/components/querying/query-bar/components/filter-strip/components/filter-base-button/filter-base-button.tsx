@@ -6,13 +6,10 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useFilterStrip } from "../../../../../../../hooks/filter-strip/use-filter-strip/use-filter-strip";
 import { FilterCascader } from "../../../../../../controls/query-cascader/components/filter-cascader/filter-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../../../../../../controls/query-cascader/query-cascader.constants";
 import { TITLE } from "../../filter-strip.constants";
-import {
-  createDateOpener,
-  renderFiltersButton,
-} from "../../filter-strip.utilities";
 
 import type {
   EventFilterField,
@@ -51,6 +48,7 @@ export function FilterBaseButton(
 
   // 🪝 Hooks
   const [isOpen, setIsOpen] = useState(false);
+  const { createDateOpener, renderFiltersButton } = useFilterStrip();
   // 🏗 Setup
   // 💪 Handlers
   // ♻️ Lifecycle

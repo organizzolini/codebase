@@ -1,5 +1,9 @@
 import { affirmancyEnvironmentSchema } from "@codebase/affirmancy-core";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** Start-up validation: database, SearxNG, and optional OpenRouter settings. */
 export const environmentSchema = affirmancyEnvironmentSchema.partial({
   OPENROUTER_API_KEY: true,

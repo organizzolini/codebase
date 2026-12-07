@@ -5,6 +5,8 @@ import type {
   SourceCommandResult,
 } from "./source-command.types";
 
+// 🌎 Public Functions
+
 /** Runs a TypeScript entry through swc in a child process, with color off and a sanitized environment; it never throws. */
 export async function runSourceCommand(
   options: SourceCommandOptions,
@@ -33,3 +35,5 @@ export async function runSourceCommand(
     stdout: result.stdout,
   };
 }
+
+// 🔏 Private Functions

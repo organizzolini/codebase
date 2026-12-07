@@ -29,9 +29,6 @@ src/
   meanderaw-api.module.ts     # Root module
   meanderaw-api.constants.ts  # environmentSchema
   cors.service.ts             # The CORS options the bootstrap enables
-  meanderaw-api.entities.ts   # PageInfo
-  meanderaw-api.types.ts      # Connection and Edge types
-  meanderaw-api.utilities.ts  # Paginated mixin, createConnection, cursor encoding
   modules/
     characteristics/          # `characteristics`: the catalog with per-value counts
     meanders/                 # `meanders` and `Meander.svg`

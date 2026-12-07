@@ -13,13 +13,10 @@ import {
   TabsTrigger,
 } from "@codebase/presentation";
 
-import {
-  isLookupEntry,
-  isTextEntry,
-} from "../../../hooks/use-lookup-history/use-lookup-history.utilities";
+import { useEntryKind } from "../../../hooks/history/use-entry-kind/use-entry-kind";
 import { HistoryList } from "../../history/history-list/history-list";
 
-import type { HistoryEntry } from "../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../../../hooks/history/use-lookup-history/use-lookup-history.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -61,6 +58,7 @@ export function ReaderHistory(
   } = properties;
 
   // 🪝 Hooks
+  const { isLookupEntry, isTextEntry } = useEntryKind();
 
   // 🏗 Setup
   const lookupsAndSearches = entries.filter((entry) => !isTextEntry(entry));

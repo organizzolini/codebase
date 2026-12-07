@@ -1,3 +1,11 @@
+## 0.0.118 (2026-12-06)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
+## 0.0.117 (2026-12-06)
+
+This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
+
 ## 0.0.116 (2026-12-05)
 
 This was a version bump only for callidescope-core to align it with other projects, there were no code changes.
