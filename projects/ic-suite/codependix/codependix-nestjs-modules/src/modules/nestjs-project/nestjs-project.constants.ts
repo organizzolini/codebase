@@ -11,6 +11,7 @@ export const NESTJS_PROJECT_MODULE_FILE_SUFFIX = ".module.ts";
 /** Framework modules skipped by name, since NestJS versions differ. */
 export const NESTJS_PROJECT_IGNORED_MODULES: RegExp[] = [
   /^ConfigHostModule$/,
+  /^ConfigLoadedModule$/,
   /^InternalCoreModule$/,
   /^SyntheticRootModule$/,
   /^TypeOrmCoreModule$/,
