@@ -1,8 +1,8 @@
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
+import type { UseGroupQueryResult } from "../../query/use-group-query/use-group-query.types";
 import type { UseFilteringResult } from "./hooks/use-filtering/use-filtering.types";
-import type { UseGroupingResult } from "./hooks/use-grouping/use-grouping.types";
 import type { UseSelectingResult } from "./hooks/use-selecting/use-selecting.types";
 import type { UseSortingResult } from "./hooks/use-sorting/use-sorting.types";
 
@@ -50,10 +50,16 @@ export interface QueryParameters {
 /**
  * Each operation's state and handlers.
  */
-export type UseQueryParametersResult = Omit<UseGroupingResult, "isDefault"> &
-  Pick<UseFilteringResult, "filter" | "handleFilterChange"> &
+export type UseQueryParametersResult = Pick<
+  UseFilteringResult,
+  "filter" | "handleFilterChange"
+> &
   UseSelectingResult &
   UseSortingResult & {
+    /** The grouping levels the link names. */
+    grouping: UseGroupQueryResult["value"];
+    /** Writes a grouping to the link. */
+    handleGroupingChange: UseGroupQueryResult["onChange"];
     /** Whether the link names no grouping. */
     isDefaultGrouping: boolean;
   };

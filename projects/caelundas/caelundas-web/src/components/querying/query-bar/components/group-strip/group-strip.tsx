@@ -4,7 +4,7 @@ import { useEventGroupFields } from "../../../../../hooks/group-strip/use-event-
 import { useGroupStripReplace } from "../../../../../hooks/group-strip/use-group-strip-replace/use-group-strip-replace";
 import { useGroupStripRuns } from "../../../../../hooks/group-strip/use-group-strip-runs/use-group-strip-runs";
 import { useGroupStrip } from "../../../../../hooks/group-strip/use-group-strip/use-group-strip";
-import { useGrouping } from "../../../../../hooks/params/use-query-parameters/hooks/use-grouping/use-grouping";
+import { useGroupQuery } from "../../../../../hooks/query/use-group-query/use-group-query";
 import { PickedGroupChips } from "../../../../controls/chip/components/strip-chip/components/picked-group-chips/picked-group-chips";
 import { TableGroupsContext } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
@@ -50,10 +50,10 @@ export function GroupStrip(
   // 🪝 Hooks
   const { state } = use(TableGroupsContext);
   const {
-    grouping: levels,
-    handleGroupingChange: onGroupingChange,
     isDefault: isDefaultGrouping,
-  } = useGrouping(facets, { effectiveFilter });
+    onChange: onGroupingChange,
+    value: levels,
+  } = useGroupQuery(facets, { effectiveFilter });
   const { getRootGrouping } = useEventGroupFields();
   const { createGroupItems, getGroupHint } = useGroupStrip();
   const { listGroupChipNames, toGroupRuns, toRunLevels } = useGroupStripRuns();

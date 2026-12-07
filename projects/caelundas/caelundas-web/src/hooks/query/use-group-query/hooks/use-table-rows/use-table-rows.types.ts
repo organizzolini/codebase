@@ -3,11 +3,11 @@
 import type {
   CalendarEventRecord,
   GroupOrder,
-} from "../../../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TableRowModel } from "../../../../../../../components/layouts/table/table.types";
-import type { EventGroupField } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
+} from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { TableRowModel } from "../../../../../components/layouts/table/table.types";
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 
 /**
  * The events and how they are grouped, sorted, and ranged.

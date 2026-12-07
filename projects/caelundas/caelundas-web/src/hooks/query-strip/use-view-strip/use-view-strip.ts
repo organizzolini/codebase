@@ -10,8 +10,8 @@ import {
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.constants";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useFiltering } from "../../params/use-query-parameters/hooks/use-filtering/use-filtering";
-import { useGrouping } from "../../params/use-query-parameters/hooks/use-grouping/use-grouping";
 import { useSorting } from "../../params/use-query-parameters/hooks/use-sorting/use-sorting";
+import { useGroupQuery } from "../../query/use-group-query/use-group-query";
 import { useViewQuery } from "../../query/use-view-query/use-view-query";
 
 import type {
@@ -52,7 +52,9 @@ export function useViewStrip(
   const views = resolveViews(facets);
   const { filter } = useFiltering();
   const { sort } = useSorting();
-  const { grouping, isDefault } = useGrouping(facets, { effectiveFilter });
+  const { isDefault, value: grouping } = useGroupQuery(facets, {
+    effectiveFilter,
+  });
   const { onChange: handleViewSelect } = useViewQuery();
 
   // 🏗 Setup

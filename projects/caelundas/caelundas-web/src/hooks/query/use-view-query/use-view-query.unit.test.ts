@@ -104,4 +104,21 @@ describe(useViewQuery, () => {
     expect(search.page).toBeUndefined();
     expect(search.fold).toBe("group");
   });
+
+  it("adds a history entry for a view", async () => {
+    const { getHistoryLength, wrapper } = await createSearchWrapper();
+    const { result } = renderHook(() => useViewQuery(), { wrapper });
+    const before = getHistoryLength();
+
+    await act(async () => {
+      result.current.onChange({
+        filter: EMPTY_EVENT_FILTER,
+        group: [{ field: "tag:type" }],
+        sort: undefined,
+      });
+      await Promise.resolve();
+    });
+
+    expect(getHistoryLength()).toBe(before + 1);
+  });
 });

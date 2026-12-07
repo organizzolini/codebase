@@ -71,4 +71,17 @@ describe(useFoldQuery, () => {
 
     expect(getSearch().fold).toBeUndefined();
   });
+
+  it("replaces the history entry for a fold", async () => {
+    const { getHistoryLength, wrapper } = await createSearchWrapper();
+    const { result } = renderHook(() => useFoldQuery(), { wrapper });
+    const before = getHistoryLength();
+
+    await act(async () => {
+      result.current.onChange(["select"]);
+      await Promise.resolve();
+    });
+
+    expect(getHistoryLength()).toBe(before);
+  });
 });

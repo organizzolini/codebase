@@ -1,5 +1,6 @@
+import { useGroupQuery } from "../../query/use-group-query/use-group-query";
+
 import { useFiltering } from "./hooks/use-filtering/use-filtering";
-import { useGrouping } from "./hooks/use-grouping/use-grouping";
 import { useSelecting } from "./hooks/use-selecting/use-selecting";
 import { useSorting } from "./hooks/use-sorting/use-sorting";
 import { useUnofferedRewrite } from "./hooks/use-unoffered-rewrite/use-unoffered-rewrite";
@@ -27,7 +28,7 @@ export function useQueryParameters(
   // 🪝 Hooks
   useUnofferedRewrite(unoffered);
   const { filter, handleFilterChange } = useFiltering(effectiveFilter);
-  const grouping = useGrouping(facets, { effectiveFilter });
+  const grouping = useGroupQuery(facets, { effectiveFilter });
   const selecting = useSelecting(facets);
   const sorting = useSorting();
 
@@ -42,9 +43,9 @@ export function useQueryParameters(
     ...selecting,
     ...sorting,
     filter,
-    grouping: grouping.grouping,
+    grouping: grouping.value,
     handleFilterChange,
-    handleGroupingChange: grouping.handleGroupingChange,
+    handleGroupingChange: grouping.onChange,
     isDefaultGrouping: grouping.isDefault,
   };
 }

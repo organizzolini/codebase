@@ -7,7 +7,7 @@ import {
 
 import { Table as TableRoot } from "@codebase/presentation";
 
-import { useTableRows } from "../../../hooks/params/use-query-parameters/hooks/use-grouping/hooks/use-table-rows/use-table-rows";
+import { useTableRows } from "../../../hooks/query/use-group-query/hooks/use-table-rows/use-table-rows";
 import { useTableGroupRow } from "../../../hooks/skyfield/use-table-group-row/use-table-group-row";
 import { useTableSticky } from "../../../hooks/skyfield/use-table-sticky/use-table-sticky";
 import { useTable } from "../../../hooks/skyfield/use-table/use-table";

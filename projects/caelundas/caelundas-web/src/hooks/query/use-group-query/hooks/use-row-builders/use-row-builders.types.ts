@@ -1,8 +1,8 @@
-import type { UseCalendarDaysResult } from "../../../../../../calendar/use-calendar-days/use-calendar-days.types";
-import type { UseEventGroupTreeResult } from "../../../../../../group-strip/use-event-group-tree/use-event-group-tree.types";
-import type { UseTableGroupsStateResult } from "../../../../../../skyfield/use-table-groups-state/use-table-groups-state.types";
-import type { UseTableGroupsResult } from "../../../../../../skyfield/use-table-groups/use-table-groups.types";
-import type { UseTableResult } from "../../../../../../skyfield/use-table/use-table.types";
+import type { UseCalendarDaysResult } from "../../../../calendar/use-calendar-days/use-calendar-days.types";
+import type { UseEventGroupTreeResult } from "../../../../group-strip/use-event-group-tree/use-event-group-tree.types";
+import type { UseTableGroupsStateResult } from "../../../../skyfield/use-table-groups-state/use-table-groups-state.types";
+import type { UseTableGroupsResult } from "../../../../skyfield/use-table-groups/use-table-groups.types";
+import type { UseTableResult } from "../../../../skyfield/use-table/use-table.types";
 
 // 🏷️ Types
 

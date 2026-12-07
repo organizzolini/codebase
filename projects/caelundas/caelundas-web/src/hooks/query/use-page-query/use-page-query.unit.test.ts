@@ -99,4 +99,17 @@ describe(usePageQuery, () => {
     expect(getSearch().page).toBeUndefined();
     expect(getSearch()["page.size"]).toBeUndefined();
   });
+
+  it("adds a history entry for a page", async () => {
+    const { getHistoryLength, wrapper } = await createSearchWrapper();
+    const { result } = renderHook(() => usePageQuery(), { wrapper });
+    const before = getHistoryLength();
+
+    await act(async () => {
+      result.current.onChange({ page: 2 });
+      await Promise.resolve();
+    });
+
+    expect(getHistoryLength()).toBe(before + 1);
+  });
 });
