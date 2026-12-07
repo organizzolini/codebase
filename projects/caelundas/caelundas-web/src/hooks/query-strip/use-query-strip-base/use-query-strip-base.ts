@@ -1,5 +1,4 @@
 import { FOLDABLE_STRIPS } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.constants";
-import { toFoldSearch } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.utilities";
 
 import type {
   FoldableStrip,
@@ -33,7 +32,7 @@ export function useQueryStripBase(): UseQueryStripBaseResult {
  */
 function createStripFolds(
   folded: readonly FoldableStrip[],
-  onChange: ((fold: string | undefined) => void) | undefined,
+  onChange: ((folded: readonly FoldableStrip[]) => void) | undefined,
 ): Record<FoldableStrip, StripFold | undefined> {
   const folds: Record<FoldableStrip, StripFold | undefined> = {
     filter: undefined,
@@ -50,10 +49,8 @@ function createStripFolds(
     const isFolded = folded.includes(strip);
     const write = (next: boolean): void => {
       onChange(
-        toFoldSearch(
-          FOLDABLE_STRIPS.filter((other) =>
-            other === strip ? next : folded.includes(other),
-          ),
+        FOLDABLE_STRIPS.filter((other) =>
+          other === strip ? next : folded.includes(other),
         ),
       );
     };

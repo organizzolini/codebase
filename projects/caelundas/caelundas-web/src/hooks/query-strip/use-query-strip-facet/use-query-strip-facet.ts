@@ -1,7 +1,7 @@
-import { useQueryCascader } from "../../cascader/use-query-cascader/use-query-cascader";
+import { useQueryCascader } from "../../query/use-query-cascader/use-query-cascader";
 
 import type { FacetMenu } from "../../../components/querying/query-bar/components/query-strip-facet/query-strip-facet.types";
-import type { UseQueryCascaderResult } from "../../cascader/use-query-cascader/use-query-cascader.types";
+import type { UseQueryCascaderResult } from "../../query/use-query-cascader/use-query-cascader.types";
 import type {
   FacetMenuContext,
   TagsMenuContext,

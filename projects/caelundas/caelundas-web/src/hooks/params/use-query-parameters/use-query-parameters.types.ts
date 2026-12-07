@@ -2,12 +2,9 @@ import type { EventFilterQuery } from "../../../components/querying/query-bar/co
 import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseFilteringResult } from "./hooks/use-filtering/use-filtering.types";
-import type { UseFoldingResult } from "./hooks/use-folding/use-folding.types";
 import type { UseGroupingResult } from "./hooks/use-grouping/use-grouping.types";
-import type { UsePagingResult } from "./hooks/use-paging/use-paging.types";
 import type { UseSelectingResult } from "./hooks/use-selecting/use-selecting.types";
 import type { UseSortingResult } from "./hooks/use-sorting/use-sorting.types";
-import type { UseViewingResult } from "./hooks/use-viewing/use-viewing.types";
 
 // 🏷️ Types
 
@@ -55,11 +52,8 @@ export interface QueryParameters {
  */
 export type UseQueryParametersResult = Omit<UseGroupingResult, "isDefault"> &
   Pick<UseFilteringResult, "filter" | "handleFilterChange"> &
-  UseFoldingResult &
-  UsePagingResult &
   UseSelectingResult &
-  UseSortingResult &
-  UseViewingResult & {
+  UseSortingResult & {
     /** Whether the link names no grouping. */
     isDefaultGrouping: boolean;
   };

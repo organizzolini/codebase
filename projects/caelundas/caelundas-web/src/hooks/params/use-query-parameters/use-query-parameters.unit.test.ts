@@ -43,21 +43,14 @@ describe(useQueryParameters, () => {
     expect(result.current).toStrictEqual({
       columns: undefined,
       filter: undefined,
-      fold: undefined,
       grouping: [],
       handleColumnsChange: expect.any(Function),
       handleFilterChange: expect.any(Function),
-      handleFoldChange: expect.any(Function),
       handleGroupingChange: expect.any(Function),
       handleMetricsChange: expect.any(Function),
-      handlePageChange: expect.any(Function),
-      handlePageSizeChange: expect.any(Function),
       handleSortChange: expect.any(Function),
-      handleViewSelect: expect.any(Function),
       isDefaultGrouping: true,
       metrics: undefined,
-      page: undefined,
-      size: undefined,
       sort: undefined,
     });
   });
@@ -121,59 +114,6 @@ describe(useQueryParameters, () => {
     });
   });
 
-  it("writes a view's filter, group and sort in one entry, leaving the rest of the link", () => {
-    const { result } = renderHook(() => useQueryParameters());
-    const filter = {
-      combinator: "and" as const,
-      id: "filter",
-      rules: [],
-      type: "group" as const,
-    };
-
-    result.current.handleViewSelect({
-      filter,
-      group: [{ field: "tag:type" }],
-      sort: undefined,
-    });
-
-    expect(readWritten({ fold: "group" })).toStrictEqual({
-      replace: false,
-      search: {
-        filter,
-        fold: "group",
-        group: [{ field: "tag:type" }],
-        page: undefined,
-        sort: undefined,
-      },
-    });
-  });
-
-  it("goes to a page, dropping the first, which the link leaves to its default", () => {
-    const { result } = renderHook(() => useQueryParameters());
-
-    result.current.handlePageChange(3);
-
-    expect(readWritten({ fold: "group" }).search).toStrictEqual({
-      fold: "group",
-      page: 3,
-    });
-
-    result.current.handlePageChange(1);
-
-    expect(readWritten({ page: 3 }).search.page).toBeUndefined();
-  });
-
-  it("starts over at the first page with a new page size", () => {
-    const { result } = renderHook(() => useQueryParameters());
-
-    result.current.handlePageSizeChange(500);
-
-    expect(readWritten({ page: 4 }).search).toStrictEqual({
-      page: undefined,
-      "page.size": 500,
-    });
-  });
-
   it("starts over at the first page when the sort changes, as it decides which rows each page holds", () => {
     const { result } = renderHook(() => useQueryParameters());
 
@@ -182,21 +122,6 @@ describe(useQueryParameters, () => {
     expect(readWritten({ page: 4 }).search).toMatchObject({
       page: undefined,
     });
-  });
-
-  it("writes the folded strips in place, dropping them when none is folded", () => {
-    const { result } = renderHook(() => useQueryParameters());
-
-    result.current.handleFoldChange("select,group");
-
-    expect(readWritten()).toStrictEqual({
-      replace: true,
-      search: { fold: "select,group" },
-    });
-
-    result.current.handleFoldChange(undefined);
-
-    expect(readWritten().search.fold).toBeUndefined();
   });
 
   it("rewrites a link that names a tag the menus leave out, in place", () => {

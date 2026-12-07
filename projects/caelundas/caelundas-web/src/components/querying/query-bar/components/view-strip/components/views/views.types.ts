@@ -4,7 +4,7 @@ import type { EventFilterQuery } from "../../../filter-strip/components/event-fi
 // 🏷️ Types
 
 /**
- * A named filter set as the API answers it, its filter resolved against the data into the client's filter tree.
+ * A view with its filter as the client's tree.
  */
 export type ResolvedView = Omit<ViewFieldsFragment, "filter"> & {
   filter: EventFilterQuery;

@@ -8,10 +8,10 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useStripLines } from "../../../../../hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines";
-import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.constants";
-import { usePaging } from "../../../../../hooks/params/use-query-parameters/hooks/use-paging/use-paging";
 import { usePageStrip } from "../../../../../hooks/query-strip/use-page-strip/use-page-strip";
+import { useStripLines } from "../../../../../hooks/query/use-fold-query/hooks/use-strip-lines/use-strip-lines";
+import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/query/use-fold-query/hooks/use-strip-lines/use-strip-lines.constants";
+import { usePageQuery } from "../../../../../hooks/query/use-page-query/use-page-query";
 
 import { PageMenu } from "./components/page-menu/page-menu";
 import { TITLE } from "./page-strip.constants";
@@ -40,12 +40,18 @@ export function PageStrip(
 
   // 🪝 Hooks
   const { reference } = useStripLines(layout === "table");
-  const { handlePageChange, handlePageSizeChange } = usePaging();
+  const { onChange } = usePageQuery();
   const { getShownRange } = usePageStrip();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  const handlePageChange = (next: number): void => {
+    onChange({ page: next });
+  };
+  const handlePageSizeChange = (next: number): void => {
+    onChange({ size: next });
+  };
 
   // ♻️ Lifecycle
 

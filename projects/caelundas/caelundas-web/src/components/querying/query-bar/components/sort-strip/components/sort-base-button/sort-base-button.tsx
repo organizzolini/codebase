@@ -7,8 +7,8 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useQueryCascader } from "../../../../../../../hooks/cascader/use-query-cascader/use-query-cascader";
 import { useSortStrip } from "../../../../../../../hooks/query-strip/use-sort-strip/use-sort-strip";
+import { useQueryCascader } from "../../../../../../../hooks/query/use-query-cascader/use-query-cascader";
 import { QueryCascader } from "../../../../../../controls/query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../../../../../../controls/query-cascader/query-cascader.constants";
 import { SORT_EXPANDED, TITLE } from "../../sort-strip.constants";

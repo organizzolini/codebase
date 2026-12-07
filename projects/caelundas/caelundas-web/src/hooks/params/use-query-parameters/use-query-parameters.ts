@@ -1,11 +1,8 @@
 import { useFiltering } from "./hooks/use-filtering/use-filtering";
-import { useFolding } from "./hooks/use-folding/use-folding";
 import { useGrouping } from "./hooks/use-grouping/use-grouping";
-import { usePaging } from "./hooks/use-paging/use-paging";
 import { useSelecting } from "./hooks/use-selecting/use-selecting";
 import { useSorting } from "./hooks/use-sorting/use-sorting";
 import { useUnofferedRewrite } from "./hooks/use-unoffered-rewrite/use-unoffered-rewrite";
-import { useViewing } from "./hooks/use-viewing/use-viewing";
 
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
@@ -30,12 +27,9 @@ export function useQueryParameters(
   // 🪝 Hooks
   useUnofferedRewrite(unoffered);
   const { filter, handleFilterChange } = useFiltering(effectiveFilter);
-  const folding = useFolding();
   const grouping = useGrouping(facets, { effectiveFilter });
-  const paging = usePaging();
   const selecting = useSelecting(facets);
   const sorting = useSorting();
-  const viewing = useViewing();
 
   // 🏗 Setup
 
@@ -45,11 +39,8 @@ export function useQueryParameters(
 
   // 🎁 Result
   return {
-    ...folding,
-    ...paging,
     ...selecting,
     ...sorting,
-    ...viewing,
     filter,
     grouping: grouping.grouping,
     handleFilterChange,

@@ -1,5 +1,5 @@
-import { useParentBox } from "../../../../../hooks/cascader/use-parent-box/use-parent-box";
 import { useNodeMenu } from "../../../../../hooks/controls/use-node-menu/use-node-menu";
+import { useParentBox } from "../../../../../hooks/query/use-parent-box/use-parent-box";
 import { StateBox } from "../../../state-box/state-box";
 
 import type { MouseEvent, ReactNode } from "react";

@@ -7,7 +7,7 @@ import type { FilterOperator } from "../../../../../../../graphql/generated/oper
 // 🔑 Public Constants
 
 /**
- * The API's operator for each operator name the filter tree and the link hold.
+ * The API's operator for each operator name.
  */
 export const FILTER_OPERATORS: Readonly<Record<string, FilterOperator>> = {
   between: "BETWEEN",

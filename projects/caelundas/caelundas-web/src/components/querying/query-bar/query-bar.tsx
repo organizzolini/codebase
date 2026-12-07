@@ -1,13 +1,12 @@
 import { useMemo } from "react";
 
 import { isMetricLayout } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
-import { useFolding } from "../../../hooks/params/use-query-parameters/hooks/use-folding/use-folding";
 import { useQueryStripBase } from "../../../hooks/query-strip/use-query-strip-base/use-query-strip-base";
+import { useFoldQuery } from "../../../hooks/query/use-fold-query/use-fold-query";
 
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
-import { parseFoldedStrips } from "./components/query-strip-base/query-strip-base.utilities";
 import { MetricSelectStrip } from "./components/select-strip/components/metric-select-strip/metric-select-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
@@ -58,11 +57,11 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
-  const { fold, handleFoldChange } = useFolding();
+  const { onChange, value } = useFoldQuery();
   const { createStripFolds } = useQueryStripBase();
   const folds = useMemo(
-    () => createStripFolds(parseFoldedStrips(fold), handleFoldChange),
-    [createStripFolds, fold, handleFoldChange],
+    () => createStripFolds(value, onChange),
+    [createStripFolds, onChange, value],
   );
 
   // 🏗 Setup

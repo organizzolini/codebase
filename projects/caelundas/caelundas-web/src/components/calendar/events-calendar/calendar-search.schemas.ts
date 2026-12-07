@@ -200,12 +200,12 @@ const skyShape = Object.fromEntries(
 export const layoutSearchSchema = z.object(layoutShape);
 
 /**
- * The calendar's own keys, the backdrop's left out, so a sky change does not render the page again.
+ * The calendar's own keys, without the backdrop's.
  */
 export const pageSearchSchema = z.object({ ...layoutShape, ...queryShape });
 
 /**
- * Every search key: the layout's, the query strips' and the backdrop's, which fall back to their old `sky` spelling.
+ * Every search key, old `sky` spellings included.
  */
 export const calendarSearchSchema = z.preprocess(
   (search) => withOldSkyKeys(search),

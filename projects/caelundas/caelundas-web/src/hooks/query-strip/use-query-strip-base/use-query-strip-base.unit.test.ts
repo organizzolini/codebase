@@ -54,7 +54,7 @@ describe(useQueryStripBase, () => {
     });
 
     it("writes the strips folded after one is folded or unfolded", () => {
-      const onChange = vi.fn<(fold: string | undefined) => void>();
+      const onChange = vi.fn<(folded: readonly string[]) => void>();
       const folds = createStripFolds(["select"], onChange);
 
       folds.group?.onFold();
@@ -62,8 +62,8 @@ describe(useQueryStripBase, () => {
 
       expect(folds.select?.isFolded).toBe(true);
       expect(folds.sort?.isFolded).toBe(false);
-      expect(onChange).toHaveBeenNthCalledWith(1, "select,group");
-      expect(onChange).toHaveBeenNthCalledWith(2, undefined);
+      expect(onChange).toHaveBeenNthCalledWith(1, ["select", "group"]);
+      expect(onChange).toHaveBeenNthCalledWith(2, []);
     });
   });
 

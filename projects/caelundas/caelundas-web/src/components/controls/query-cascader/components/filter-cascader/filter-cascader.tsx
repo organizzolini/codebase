@@ -1,9 +1,9 @@
 import { CalendarDays } from "lucide-react";
 import { useMemo } from "react";
 
-import { useFilterCascader } from "../../../../../hooks/cascader/use-filter-cascader/use-filter-cascader";
-import { useQueryCascader } from "../../../../../hooks/cascader/use-query-cascader/use-query-cascader";
 import { useGroupStripItems } from "../../../../../hooks/group-strip/use-group-strip-items/use-group-strip-items";
+import { useFilterCascader } from "../../../../../hooks/query/use-filter-cascader/use-filter-cascader";
+import { useQueryCascader } from "../../../../../hooks/query/use-query-cascader/use-query-cascader";
 import { QueryCascader } from "../../query-cascader";
 
 import { TAG_PARENT_VALUE } from "./filter-cascader.constants";

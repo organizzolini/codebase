@@ -15,7 +15,7 @@ export interface UseQueryStripBaseResult {
    */
   createStripFolds: (
     folded: readonly FoldableStrip[],
-    onChange: ((fold: string | undefined) => void) | undefined,
+    onChange: ((folded: readonly FoldableStrip[]) => void) | undefined,
   ) => Record<FoldableStrip, StripFold | undefined>;
   /**
    * The count button's text, singular for one facet.
