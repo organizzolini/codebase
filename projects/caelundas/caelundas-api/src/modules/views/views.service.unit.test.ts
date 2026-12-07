@@ -119,6 +119,30 @@ describe(ViewsService, () => {
     ]);
   });
 
+  it("resolves planet-sign events to filterable Transit leaves", () => {
+    const sign = facet("sign", "Sign", [
+      "Transit",
+      "Transit / Full",
+      "Transit / Decan / First Decan",
+      "Transit / Decan / Second Decan",
+      "Transit / Decan / Third Decan",
+      "Transit / Half / First Half",
+      "Transit / Half / Second Half",
+    ]);
+    const view = service
+      .resolve([sign])
+      .find(({ id }) => id === "planet-sign-events");
+
+    expect(view?.filter.rules?.[0]?.values).toStrictEqual([
+      "sign:Transit / Full",
+      "sign:Transit / Decan / First Decan",
+      "sign:Transit / Decan / Second Decan",
+      "sign:Transit / Decan / Third Decan",
+      "sign:Transit / Half / First Half",
+      "sign:Transit / Half / Second Half",
+    ]);
+  });
+
   it("leaves out an and whose condition the data cannot name", () => {
     expect.hasAssertions();
 

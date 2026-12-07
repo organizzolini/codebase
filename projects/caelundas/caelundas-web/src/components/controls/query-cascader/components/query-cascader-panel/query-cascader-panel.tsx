@@ -12,7 +12,7 @@ import {
   useCascaderState,
 } from "@codebase/presentation";
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 // 🔖 Type
 
@@ -20,6 +20,7 @@ import type { ReactNode } from "react";
  * The search prompt, and how branches open.
  */
 export interface QueryCascaderPanelProperties {
+  inputProps?: ComponentProps<typeof CascaderInput> | undefined;
   mode: "columns" | "drill" | "tree";
   /**
    * Content drawn in place of the list when its branch is the one open, by the branch's value.
@@ -36,7 +37,7 @@ export interface QueryCascaderPanelProperties {
 export function QueryCascaderPanel(
   properties: Readonly<QueryCascaderPanelProperties>,
 ): ReactNode {
-  const { mode, panels = {}, placeholder } = properties;
+  const { inputProps, mode, panels = {}, placeholder } = properties;
 
   // 🪝 Hooks
   const { path, query } = useCascaderState();
@@ -65,7 +66,10 @@ export function QueryCascaderPanel(
   return (
     <CascaderPanel>
       <CascaderNav>
-        <CascaderInput placeholder={placeholder} />
+        <CascaderInput
+          {...inputProps}
+          placeholder={placeholder}
+        />
       </CascaderNav>
       <CascaderBreadcrumb />
       <CascaderEmpty />

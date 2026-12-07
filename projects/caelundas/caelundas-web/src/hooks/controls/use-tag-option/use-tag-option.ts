@@ -3,8 +3,7 @@ import {
   TAG_FOLDER,
 } from "../../../components/controls/filter-tag-editor/filter-tag-editor.constants";
 
-import type { TagOptionData } from "../../../components/controls/filter-tag-editor/event-filter-tag-tree.types";
-import type { UseTagOptionResult } from "./use-tag-option.types";
+import type { TagOptionData, UseTagOptionResult } from "./use-tag-option.types";
 import type { FilterOption } from "@codebase/presentation";
 
 // 🧩 Hook

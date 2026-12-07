@@ -24,6 +24,46 @@ index af0e4c3a456ca9e650f0796ed378ae3eb8535ca7..8522c3ce495a923c2f1089f0b56d19f8
      if (!matcher) {
          throw new Error('Invalid glob pattern: ' + combinedGlob);
      }
+diff --git a/dist/src/tasks-runner/cache.js b/dist/src/tasks-runner/cache.js
+index 02b4d14fca9314d8f4f277aa0aa1cb5b3c9736c8..c86869e4a0e9f0f9f3192ccb2e948fe279454006 100644
+--- a/dist/src/tasks-runner/cache.js
++++ b/dist/src/tasks-runner/cache.js
+@@ -153,19 +153,23 @@ class DbCache {
+                 remoteMisses.push(task);
+             }
+         }
+-        // 2. Remote: parallel HTTP retrievals for anything the local SQL missed.
+-        //    The RemoteCache interface has no batch endpoint, so this is just
+-        //    Promise.all over individual retrieve() calls.
++        // 2. Remote: bounded parallel HTTP retrievals for anything the local
++        //    SQL missed so large graphs do not overflow loopback accept queues.
+         if (remoteMisses.length > 0) {
+-            await Promise.all(remoteMisses.map(async (task) => {
+-                const res = await this.remoteCache.retrieve(task.hash, this.cache.cacheDirectory);
+-                if (res) {
+-                    this.applyRemoteCacheResults(task.hash, res, task.outputs);
+-                    results.set(task.hash, {
+-                        ...res,
+-                        terminalOutput: res.terminalOutput ?? '',
+-                        remote: true,
+-                    });
++            let nextIndex = 0;
++            const concurrency = Math.min(remoteMisses.length, 32);
++            await Promise.all(Array.from({ length: concurrency }, async () => {
++                while (nextIndex < remoteMisses.length) {
++                    const task = remoteMisses[nextIndex++];
++                    const res = await this.remoteCache.retrieve(task.hash, this.cache.cacheDirectory);
++                    if (res) {
++                        this.applyRemoteCacheResults(task.hash, res, task.outputs);
++                        results.set(task.hash, {
++                            ...res,
++                            terminalOutput: res.terminalOutput ?? '',
++                            remote: true,
++                        });
++                    }
+                 }
+             }));
+         }
 diff --git a/dist/src/utils/find-matching-projects.js b/dist/src/utils/find-matching-projects.js
 index b4438447ac6918372b60502006795ef061519d83..243a44e01072abd707b798238374390b51b1d0f6 100644
 --- a/dist/src/utils/find-matching-projects.js

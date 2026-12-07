@@ -61,6 +61,19 @@ export function useEventQuerySort(): UseEventQuerySortResult {
       };
 
       return {
+        onTagsChange: (changes) => {
+          const next = new Set(tokens);
+
+          for (const change of changes) {
+            if (change.checked) {
+              next.add(change.id);
+            } else {
+              next.delete(change.id);
+            }
+          }
+
+          query.onSortChange(toSorts([...next], sorts));
+        },
         tags: buildTagItems(listEventTags(event, query.fields), {
           describe: (tag) => {
             const token = `${TAG_SORT_PREFIX}${tag.id}`;

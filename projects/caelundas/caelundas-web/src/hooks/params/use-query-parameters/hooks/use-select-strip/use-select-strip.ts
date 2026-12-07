@@ -49,6 +49,11 @@ export function useSelectStrip(
   const order = shown.map((entry) => entry.id);
 
   // 💪 Handlers
+  const handleColumnReplace = (currentId: string, picked: string): void => {
+    handleColumnsChange([
+      ...new Set(ids.map((id) => (id === currentId ? picked : id))),
+    ]);
+  };
   const handleColumnsPick = (next: readonly string[]): void => {
     handleColumnsChange(toColumnIds(next, ids));
   };
@@ -71,6 +76,7 @@ export function useSelectStrip(
 
   // 🎁 Result
   return {
+    handleColumnReplace,
     handleColumnsPick,
     handleMove,
     handleOnly,
@@ -104,7 +110,7 @@ function createColumnItems(
     ...createGroupItems(
       fields.filter((field) => field.levels.length > 0),
       SELECT_MENU,
-    ),
+    ).filter((item) => item.value === ALL_TAGS_FIELD),
   ];
 }
 

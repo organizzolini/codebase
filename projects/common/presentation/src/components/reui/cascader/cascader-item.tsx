@@ -684,7 +684,7 @@ const CascaderItem = React.memo(function CascaderItem({
         </span>
       ) : null}
 
-      {branch && mode === "tree" && node.trailing !== undefined ? (
+      {mode === "tree" && node.trailing !== undefined ? (
         node.trailing
       ) : null}
 

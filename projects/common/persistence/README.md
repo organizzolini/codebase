@@ -17,6 +17,11 @@ schema, and role are written once:
 The schema carries no environment, so a migration generated locally applies
 anywhere unchanged.
 
+Run `pnpm exec nx run <project>-db:start` to start the shared local PostgreSQL
+container and wait for it to be healthy. This creates a missing workspace `.env`
+from `.env.default`, preserves existing containers and volumes, and does not
+run migrations or ingest data. Docker must be running.
+
 The Compose init script creates each project's role, database, and schema, and
 it runs only when the `postgres_data` volume is first created. For a volume that
 already exists, add a new project by hand, naming only that project:

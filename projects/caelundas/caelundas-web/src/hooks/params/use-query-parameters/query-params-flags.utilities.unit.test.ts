@@ -140,6 +140,36 @@ describe("link tags the menus leave out", () => {
   });
 
   describe(dropUnofferedTags, () => {
+    it("keeps offered children of a blocked root and removes the blocked root pick", () => {
+      const fields = createEventGroupFields([
+        facet({
+          id: "root",
+          isFilterable: false,
+          isGroupable: false,
+          name: "Root",
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "shown",
+              name: "Shown",
+              path: "Shown",
+            }),
+          ],
+        }),
+      ]);
+
+      expect(
+        dropUnofferedTags(
+          {
+            filter: filterOf("root", "shown"),
+            group: [{ field: "tag:root", tags: ["shown"] }],
+          },
+          fields,
+        ),
+      ).toStrictEqual({ filter: filterOf("shown") });
+    });
+
     it("names only what changed, by each menu's flag", () => {
       expect(
         dropUnofferedTags(

@@ -16,6 +16,12 @@ export interface FacetMenuContext {
    */
   onPick: (picked: string) => void;
   /**
+   * Selection used by branch actions when individual rows pick only one item.
+   */
+  relationSelection?:
+    | undefined
+    | { onValueChange: (value: string[]) => void; value: readonly string[] };
+  /**
    * Whether a row can be picked.
    */
   selectable?: ((node: CascaderNode) => boolean) | undefined;
@@ -23,6 +29,10 @@ export interface FacetMenuContext {
    * The values the chip holds.
    */
   value: readonly string[];
+  /**
+   * What each branch's ellipsis menu does with the tags it takes.
+   */
+  verb?: string | undefined;
 }
 
 /**
@@ -45,6 +55,10 @@ export interface TagsMenuContext {
    * The values the chip holds.
    */
   value: readonly string[];
+  /**
+   * What each branch's ellipsis menu does with the tags it takes.
+   */
+  verb?: string | undefined;
 }
 
 /**

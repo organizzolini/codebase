@@ -1,6 +1,7 @@
 import { createElement, useCallback } from "react";
 
 import { listOfferedValues } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
+import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import {
   DERIVED_EDGES,
   TEMPORALITY_ROOT,
@@ -71,6 +72,13 @@ export function useGroupStrip(): UseGroupStripResult {
         const item = toFieldItem(field, children, menu.flag);
 
         if (item !== undefined) {
+          if (
+            menu.flag === "isGroupable" &&
+            field.id.startsWith(TAG_FIELD_PREFIX)
+          ) {
+            item.value = field.id.slice(TAG_FIELD_PREFIX.length);
+          }
+
           (field.edge === undefined ? roots : edges[field.edge]).push(item);
         }
       }

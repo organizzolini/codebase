@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { resolveEventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 
@@ -89,6 +90,14 @@ function pickTags(
   ticked: ReadonlySet<string>,
 ): string[] {
   const tags: string[] = [];
+
+  if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+    const root = field.id.slice(TAG_FIELD_PREFIX.length);
+
+    if (ticked.has(root)) {
+      tags.push(root);
+    }
+  }
 
   // A loop rather than a callback keeps the call stacks shallow.
   for (const value of field.values) {

@@ -86,6 +86,8 @@
     },
     "spell-check": {},
     "start": {
+      "continuous": true,
+      "dependsOn": ["caelundas-api:await-health", "caelundas-api:start"],
       "description": "Start the development server with hot reload",
       "executor": "nx:run-commands",
       "options": {
