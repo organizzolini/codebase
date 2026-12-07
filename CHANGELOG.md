@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.28.4](https://github.com/organizzolini/codebase/compare/v6.28.3...v6.28.4) (2026-12-07)
+
+### ♻️ Code Refactoring
+
+* **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/issues/2839)) ([0dc2942](https://github.com/organizzolini/codebase/commit/0dc294233ad642fe84341813c87f2b54b8c9f817)), closes [#2782](https://github.com/organizzolini/codebase/issues/2782) [#2779](https://github.com/organizzolini/codebase/issues/2779) [#2783](https://github.com/organizzolini/codebase/issues/2783) [#2791](https://github.com/organizzolini/codebase/issues/2791) [#2807](https://github.com/organizzolini/codebase/issues/2807) [#2815](https://github.com/organizzolini/codebase/issues/2815)
+
 ## [6.28.3](https://github.com/organizzolini/codebase/compare/v6.28.2...v6.28.3) (2026-12-06)
 
 ### ♻️ Code Refactoring

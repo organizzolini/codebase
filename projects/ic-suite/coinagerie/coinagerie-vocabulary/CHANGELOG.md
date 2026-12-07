@@ -1,3 +1,14 @@
+## 0.0.58 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.58
+- Updated coinagerie-languages to 0.0.58
+
 ## 0.0.57 (2026-12-06)
 
 ### 🧱 Updated Dependencies
