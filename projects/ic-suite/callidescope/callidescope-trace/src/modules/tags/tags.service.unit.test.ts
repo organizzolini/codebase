@@ -161,8 +161,10 @@ function buildProjectProgram(jsx: ts.JsxEmit): ProjectProgram {
     rootNames,
   });
 
+  const checker = program.getTypeChecker();
+
   return {
-    checker: program.getTypeChecker(),
+    checker,
     ownedFilePaths: new Set(rootNames),
     program,
     project: {
@@ -171,6 +173,8 @@ function buildProjectProgram(jsx: ts.JsxEmit): ProjectProgram {
       name: "example",
       root: ".",
     },
+    release: (): void => undefined,
+    withChecker: (use) => use(checker),
   };
 }
 
