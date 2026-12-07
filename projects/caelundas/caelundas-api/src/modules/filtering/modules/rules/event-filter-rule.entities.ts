@@ -76,7 +76,7 @@ export class EventFilterRuleEntity {
 export class EventFilterRuleInputEntity {
   @Field(() => FilterOperator, {
     description:
-      "The operator, one of the FilterOperator values. Use this or operator.",
+      "The operator, one of the FilterOperator values. Use this or operator; this wins when both are sent.",
     nullable: true,
   })
   filterOperator?: FilterOperator | null;

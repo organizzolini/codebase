@@ -65,14 +65,15 @@ export class EventSortLevelEntity {
   metric?: null | string;
 
   @Field(() => SortDirection, {
-    description: "Which way to order, asc or desc. Use this or direction.",
+    description:
+      "Which way to order, asc or desc. Use this or direction; this wins when both are sent.",
     nullable: true,
   })
   sortDirection?: null | SortDirection;
 
   @Field(() => SortKey, {
     description:
-      "What to order by, as the key field does, but without first. Use this or key.",
+      "What to order by, as the key field does, but without first. Use this or key; this wins when both are sent.",
     nullable: true,
   })
   sortKey?: null | SortKey;

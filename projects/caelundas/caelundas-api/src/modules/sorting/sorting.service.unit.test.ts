@@ -110,9 +110,43 @@ describe(SortingService, () => {
           [{ sortDirection: SortDirection.DESC, sortKey: SortKey.START }],
           index,
         ),
-      ).toStrictEqual(
+      ).toStrictEqual([
+        { direction: "desc", key: "start", metric: undefined, tag: undefined },
+      ]);
+      expect(
         service.sanitize([{ direction: "desc", key: "start" }], index),
-      );
+      ).toStrictEqual([
+        { direction: "desc", key: "start", metric: undefined, tag: undefined },
+      ]);
+    });
+
+    it("reads the enum sort key over the string one when both are sent", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const index = await createTagIndex([]);
+
+      expect(
+        service.sanitize(
+          [{ direction: "asc", key: "name", sortKey: SortKey.COUNT }],
+          index,
+        ),
+      ).toStrictEqual([
+        { direction: "asc", key: "count", metric: undefined, tag: undefined },
+      ]);
+    });
+
+    it("defaults the direction to ascending for an enum key alone", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const index = await createTagIndex([]);
+
+      expect(
+        service.sanitize([{ sortKey: SortKey.COUNT }], index),
+      ).toStrictEqual([
+        { direction: "asc", key: "count", metric: undefined, tag: undefined },
+      ]);
     });
 
     it("rejects a level with neither a sort key nor a key", async () => {

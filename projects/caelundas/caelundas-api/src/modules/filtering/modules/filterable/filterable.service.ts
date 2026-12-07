@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
@@ -209,7 +209,7 @@ export class FilterableService {
   }
 
   /**
-   * The filter with each rule's operator read from its typed filterOperator, or its string operator when none is typed; a rule with neither has none, so it is left out.
+   * The filter with each rule's operator read from its typed filterOperator, which wins over the string operator when both are sent; a rule with neither is a bad request.
    */
   private withOperators(
     filter: EventFilterGroupInputEntity,
@@ -217,10 +217,17 @@ export class FilterableService {
     return {
       combinator: filter.combinator,
       groups: (filter.groups ?? []).map((group) => this.withOperators(group)),
-      rules: (filter.rules ?? []).map(({ filterOperator, ...rule }) => ({
-        ...rule,
-        operator: filterOperator ?? rule.operator ?? "",
-      })),
+      rules: (filter.rules ?? []).map(({ filterOperator, ...rule }) => {
+        const operator = filterOperator ?? rule.operator;
+
+        if (operator === undefined || operator === null) {
+          throw new BadRequestException(
+            "A filter rule names its operator with filterOperator, one of the FilterOperator values, or operator.",
+          );
+        }
+
+        return { ...rule, operator };
+      }),
     };
   }
 

@@ -205,7 +205,9 @@ type EventFilterRule {
 }
 
 input EventFilterRuleInput {
-  """The operator, one of the FilterOperator values. Use this or operator."""
+  """
+  The operator, one of the FilterOperator values. Use this or operator; this wins when both are sent.
+  """
   filterOperator: FilterOperator
 
   """Keeps the events the condition does not hold for instead."""
@@ -374,11 +376,13 @@ input EventSortLevelInput {
   """For the metric key, the slug of the metric."""
   metric: String
 
-  """Which way to order, asc or desc. Use this or direction."""
+  """
+  Which way to order, asc or desc. Use this or direction; this wins when both are sent.
+  """
   sortDirection: SortDirection
 
   """
-  What to order by, as the key field does, but without first. Use this or key.
+  What to order by, as the key field does, but without first. Use this or key; this wins when both are sent.
   """
   sortKey: SortKey
 
