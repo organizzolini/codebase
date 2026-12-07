@@ -526,8 +526,9 @@ before its row is matched: Postgres reads each source parent id, finds the
 target row for the same natural key, and writes that id into the child. This
 needs a one-column foreign key to the parent's one-column primary key. A key
 to another unique column is copied as it is, and so is a composite key to a
-parent that is neither merged nor translated; a composite key to a parent the
-merge translates is refused, naming the child, the constraint, and the parent.
+parent whose ids are not translated (one with a composite primary key, say); a
+composite key to a parent that has an id map is refused, naming the child, the
+constraint, and the parent.
 Parents merge first. A parent left out of `--table` is only looked up in the
 target by its natural key, and a child that references a parent the target lacks
 is refused with an error naming the child, the foreign key, and the parent. A

@@ -305,8 +305,7 @@ async function upsertPage(
 /**
  * The foreign keys that can be translated: one column, to a one-column primary
  * key of a known table.
- * @throws PostgresMergeError for a composite key to a selected parent, or one
- * that has an id map.
+ * @throws PostgresMergeError for a composite key to a parent that has an id map.
  */
 function usableKeys({
   keys,
@@ -330,8 +329,7 @@ function usableKeys({
     }
   }
   for (const foreign of keys) {
-    const selected = tables.some(({ table }) => table === foreign.parent);
-    if (foreign.width > 1 && (selected || mapped.has(foreign.parent))) {
+    if (foreign.width > 1 && mapped.has(foreign.parent)) {
       throw new PostgresMergeError(compositeKeyMessage(foreign));
     }
   }

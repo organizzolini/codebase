@@ -30,6 +30,8 @@ const SCHEMA = [
   "CREATE TABLE fixture.ref_categories (id uuid PRIMARY KEY, name text NOT NULL, parent_id uuid REFERENCES fixture.ref_categories (id), CONSTRAINT ref_categories_natural_key UNIQUE (name))",
   "CREATE TABLE fixture.ref_slugs (id uuid PRIMARY KEY, code text NOT NULL, CONSTRAINT ref_slugs_natural_key UNIQUE (code))",
   "CREATE TABLE fixture.ref_serials (id integer PRIMARY KEY, code text NOT NULL, CONSTRAINT ref_serials_natural_key UNIQUE (code))",
+  "CREATE TABLE fixture.ref_owners (id uuid PRIMARY KEY, code text NOT NULL, UNIQUE (id, code))",
+  "CREATE TABLE fixture.ref_owner_notes (id integer PRIMARY KEY, owner_id uuid, owner_code text, FOREIGN KEY (owner_id) REFERENCES fixture.ref_owners (id), FOREIGN KEY (owner_id, owner_code) REFERENCES fixture.ref_owners (id, code))",
   "CREATE TABLE fixture.ref_pairs (a integer NOT NULL, b integer NOT NULL, PRIMARY KEY (a, b))",
   "CREATE TABLE fixture.ref_pair_children (id integer PRIMARY KEY, a integer, b integer, FOREIGN KEY (a, b) REFERENCES fixture.ref_pairs (a, b))",
   "CREATE TABLE fixture.ref_nodes (id uuid PRIMARY KEY, name text NOT NULL, parent_id uuid REFERENCES fixture.ref_nodes (id), CONSTRAINT ref_nodes_natural_key UNIQUE NULLS NOT DISTINCT (name, parent_id))",
@@ -59,7 +61,7 @@ describe(`${PostgresqlMergeService.name} references`, () => {
   beforeEach(async () => {
     for (const database of [source, target]) {
       await database.query(
-        "DROP TABLE IF EXISTS fixture.ref_pair_children, fixture.ref_pairs, fixture.ref_nodes, fixture.ref_serials, fixture.ref_memberships, fixture.ref_members, fixture.ref_categories, fixture.ref_slugs, fixture.ref_tags, fixture.ref_teams",
+        "DROP TABLE IF EXISTS fixture.ref_owner_notes, fixture.ref_owners, fixture.ref_pair_children, fixture.ref_pairs, fixture.ref_nodes, fixture.ref_serials, fixture.ref_memberships, fixture.ref_members, fixture.ref_categories, fixture.ref_slugs, fixture.ref_tags, fixture.ref_teams",
       );
       for (const statement of SCHEMA) await database.query(statement);
     }
@@ -421,19 +423,42 @@ describe(`${PostgresqlMergeService.name} references`, () => {
   );
 
   it(
-    "refuses a composite foreign key to a parent that is merged, naming the child, key and parent",
+    "refuses a composite foreign key to a parent with an id map, naming the child, key and parent",
     async () => {
       expect.hasAssertions();
 
       const failure = await merge([
-        "fixture.ref_pair_children",
-        "fixture.ref_pairs",
+        "fixture.ref_owner_notes",
+        "fixture.ref_owners",
       ]).catch((error: unknown) => error);
 
       expect(failure).toBeInstanceOf(PostgresMergeError);
       expect(String(failure)).toMatch(
-        /fixture\.ref_pair_children.*ref_pair_children_a_b_fkey.*fixture\.ref_pairs/su,
+        /fixture\.ref_owner_notes.*ref_owner_notes_owner_id_owner_code_fkey.*fixture\.ref_owners/su,
       );
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "copies a composite foreign key to a merged parent whose primary key is composite",
+    async () => {
+      expect.hasAssertions();
+
+      await source.query("INSERT INTO fixture.ref_pairs VALUES (1, 2)");
+      await source.query(
+        "INSERT INTO fixture.ref_pair_children VALUES (7, 1, 2)",
+      );
+
+      const results = await merge([
+        "fixture.ref_pair_children",
+        "fixture.ref_pairs",
+      ]);
+
+      expect(results.map(({ inserted }) => inserted)).toStrictEqual([1, 1]);
+      await expect(
+        target.query("SELECT id, a, b FROM fixture.ref_pair_children"),
+      ).resolves.toStrictEqual([{ a: 1, b: 2, id: 7 }]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
