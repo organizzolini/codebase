@@ -1,4 +1,15 @@
+import type { EventTagRootEntity } from "../tags/modules/facets/event-facet.entities";
+
 // 🔐 Private Constants
+
+const DERIVED_TAG_ROOT_FLAGS = {
+  isDefaultGroup: false,
+  isDerived: true,
+  isFilterable: true,
+  isGroupable: true,
+  isSelectable: true,
+  isSortable: true,
+};
 
 // 🔑 Public Constants
 
@@ -30,3 +41,63 @@ export const INSTANT = "Instant";
 
 /** The temporality of an event that lasts. */
 export const DURATION = "Duration";
+
+/** The fields derived from each event's times, under the ids group links use. */
+export const DERIVED_TAG_ROOTS: readonly EventTagRootEntity[] = [
+  {
+    description: "The year an event starts in",
+    icon: "calendar",
+    id: "year",
+    name: "Start / Year",
+  },
+  {
+    description: "The month an event starts in",
+    icon: "calendar-days",
+    id: "month",
+    name: "Start / Month",
+  },
+  {
+    description: "The month an event ends in",
+    icon: "calendar-days",
+    id: "end-month",
+    name: "End / Month",
+  },
+  {
+    description: "The week, Sunday to Saturday, an event starts in",
+    icon: "calendar-clock",
+    id: "week",
+    name: "Start / Week",
+  },
+  {
+    description: "The day an event starts on",
+    icon: "calendar-1",
+    id: "day",
+    name: "Start / Day",
+  },
+  {
+    description: "The day of the week an event starts on",
+    icon: "calendar-check",
+    id: "weekday",
+    name: "Start / Weekday",
+  },
+  {
+    description: "The hour of the day an event starts in",
+    icon: "clock",
+    id: "hour",
+    name: "Start / Hour",
+  },
+  {
+    description: "How long an event lasts",
+    icon: "timer",
+    id: "duration",
+    name: "Duration",
+  },
+].map(({ description, icon, id, name }) => ({
+  ...DERIVED_TAG_ROOT_FLAGS,
+  icon,
+  id,
+  name,
+  note: description,
+  slug: id,
+  values: [],
+}));

@@ -313,12 +313,13 @@ describe(EventsResolver, () => {
     expect(findFacets).toHaveBeenLastCalledWith({ dates: null }, null, index);
   });
 
-  it("answers the tagRoots query with the same roots as facets", async () => {
+  it("answers the tagRoots query over the same filter as facets", async () => {
     expect.hasAssertions();
 
     findFacets.mockResolvedValue([]);
 
-    await expect(resolver.tagRoots(DATE_FILTER)).resolves.toStrictEqual([]);
+    await resolver.tagRoots(DATE_FILTER);
+
     expect(findFacets).toHaveBeenLastCalledWith(
       RANGE,
       PARSED_DATE_FILTER,
@@ -328,6 +329,28 @@ describe(EventsResolver, () => {
     await resolver.tagRoots();
 
     expect(findFacets).toHaveBeenLastCalledWith({ dates: null }, null, index);
+  });
+
+  it("adds the derived group fields to tagRoots under the ids group links use, and not to facets", async () => {
+    expect.hasAssertions();
+
+    findFacets.mockResolvedValue([]);
+
+    const roots = await resolver.tagRoots();
+
+    expect(roots.map(({ id }) => id)).toStrictEqual([
+      "year",
+      "month",
+      "end-month",
+      "week",
+      "day",
+      "weekday",
+      "hour",
+      "duration",
+    ]);
+    expect(roots.every(({ isDerived }) => isDerived)).toBe(true);
+    expect(roots.every(({ isGroupable }) => isGroupable)).toBe(true);
+    await expect(resolver.facets()).resolves.toStrictEqual([]);
   });
 
   it("orders the events by the sort, and leaves them as read without one", async () => {

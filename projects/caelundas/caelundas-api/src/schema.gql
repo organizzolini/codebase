@@ -402,6 +402,11 @@ type EventTagRoot {
   """
   isDefaultGroup: Boolean!
 
+  """
+  Whether the field is derived from each event's times, such as its year or duration, rather than a root of its tags.
+  """
+  isDerived: Boolean!
+
   """Whether the Filter menu offers the root as a value."""
   isFilterable: Boolean!
 
@@ -757,7 +762,7 @@ type Query {
   skyfield(input: SkyfieldInput!): Skyfield!
 
   """
-  Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given.
+  Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given, then the fields derived from each event's times.
   """
   tagRoots(
     """

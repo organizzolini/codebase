@@ -17,7 +17,10 @@ import {
 } from "../tags/modules/facets/event-facet.entities";
 import { TagsService } from "../tags/tags.service";
 
-import { EVENT_FILTER_ARGUMENT_DESCRIPTION } from "./events.constants";
+import {
+  DERIVED_TAG_ROOTS,
+  EVENT_FILTER_ARGUMENT_DESCRIPTION,
+} from "./events.constants";
 import { CalendarEventEntity, EventsDatasetEntity } from "./events.entities";
 import { EventPageArguments, EventsArguments } from "./events.inputs";
 import { EventsService } from "./events.service";
@@ -77,7 +80,7 @@ export class EventsResolver {
    */
   private async readTagRoots(
     filter: GraphQLData<EventFilterGroupInputEntity> | null | undefined,
-  ): Promise<GraphQLData<EventTagRootEntity>[]> {
+  ): Promise<GraphQLData<EventFacetEntity>[]> {
     const index = await this.tagsService.index();
     const read = this.readFilter({ filter }, index, { required: false });
 
@@ -242,7 +245,7 @@ export class EventsResolver {
    */
   @Query(() => [EventTagRootEntity], {
     description:
-      "Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given.",
+      "Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given, then the fields derived from each event's times.",
     name: "tagRoots",
   })
   public async tagRoots(
@@ -253,7 +256,14 @@ export class EventsResolver {
     })
     filter?: GraphQLData<EventFilterGroupInputEntity> | null,
   ): Promise<GraphQLData<EventTagRootEntity>[]> {
-    return this.readTagRoots(filter);
+    const roots = await this.readTagRoots(filter);
+
+    return [
+      ...roots.map((root) =>
+        Object.assign(new EventTagRootEntity(), root, { isDerived: false }),
+      ),
+      ...DERIVED_TAG_ROOTS,
+    ];
   }
 
   // 🖋️ Mutations
