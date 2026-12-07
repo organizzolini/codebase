@@ -25,6 +25,14 @@ resource "github_actions_variable" "sempientor_model_id" {
   value         = var.sempientor_model_id
 }
 
+# The sempientor application's OpenRouter key, created here, so its value reaches GitHub
+# as a secret rather than being copied by hand.
+resource "github_actions_secret" "sempientor_openrouter_api_key" {
+  repository      = var.repository
+  secret_name     = "SEMPIENTOR_OPENROUTER_API_KEY"
+  plaintext_value = var.sempientor_openrouter_api_key
+}
+
 resource "github_actions_variable" "sempientor_embedding_model" {
   repository    = var.repository
   variable_name = "SEMPIENTOR_EMBEDDING_MODEL"

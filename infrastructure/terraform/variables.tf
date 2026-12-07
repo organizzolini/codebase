@@ -174,9 +174,11 @@ variable "sempientor_models" {
 }
 
 variable "sempientor_guardrail_allowed_models" {
-  description = "Models the sempientor guardrail permits beside sempientor_models: the free embedding model nvidia/nemotron-3.5-embed-8b:free (4096 native dimensions), the 1b embedding model, and gemma-4-26b, in dated and undated slugs."
+  description = "Models the sempientor guardrail permits beside sempientor_models: the dated slugs of its text models, the free embedding model nvidia/nemotron-3.5-embed-8b:free (4096 native dimensions), the 1b embedding model, and gemma-4-26b, in dated and undated slugs."
   type        = list(string)
   default = [
+    "google/gemma-4-31b-it-20260402:free",
+    "nvidia/nemotron-3-ultra-550b-a55b-20260604:free",
     "nvidia/nemotron-3.5-embed-8b:free",
     "nvidia/nemotron-3.5-embed-8b-20261021:free",
     "nvidia/nemotron-3.5-embed-1b:free",

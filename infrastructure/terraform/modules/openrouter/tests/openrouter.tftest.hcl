@@ -20,6 +20,8 @@ variables {
     "nvidia/nemotron-3-ultra-550b-a55b:free",
   ]
   sempientor_guardrail_allowed_models = [
+    "google/gemma-4-31b-it-20260402:free",
+    "nvidia/nemotron-3-ultra-550b-a55b-20260604:free",
     "nvidia/nemotron-3.5-embed-8b:free",
     "nvidia/nemotron-3.5-embed-8b-20261021:free",
     "nvidia/nemotron-3.5-embed-1b:free",
@@ -58,8 +60,13 @@ run "sempientor_gets_its_own_guardrail_key_and_preset" {
   }
 
   assert {
-    condition     = contains(openrouter_guardrail.sempientor.allowed_models, "google/gemma-4-31b-it:free") && contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3.5-embed-8b:free") && contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3.5-embed-8b-20261021:free")
-    error_message = "The sempientor guardrail must allow its preset models and the embedding model, dated and undated."
+    condition     = contains(openrouter_guardrail.sempientor.allowed_models, "google/gemma-4-31b-it:free") && contains(openrouter_guardrail.sempientor.allowed_models, "google/gemma-4-31b-it-20260402:free") && contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3-ultra-550b-a55b:free") && contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3-ultra-550b-a55b-20260604:free")
+    error_message = "The sempientor guardrail must allow its preset models, dated and undated."
+  }
+
+  assert {
+    condition     = contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3.5-embed-8b:free") && contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3.5-embed-8b-20261021:free")
+    error_message = "The sempientor guardrail must allow the embedding model, dated and undated."
   }
 
   assert {

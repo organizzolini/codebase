@@ -13,6 +13,11 @@ output "sempientor_model_id_variable" {
   value       = github_actions_variable.sempientor_model_id.value
 }
 
+output "sempientor_openrouter_api_key_secret_name" {
+  description = "Name of the Actions secret holding the sempientor OpenRouter key."
+  value       = github_actions_secret.sempientor_openrouter_api_key.secret_name
+}
+
 output "kubeconfig_secret_name" {
   description = "Name of the Actions secret holding the cluster kubeconfig."
   value       = github_actions_secret.kubeconfig.secret_name

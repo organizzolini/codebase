@@ -197,6 +197,7 @@ module "github" {
   github_token                          = var.github_token
   openwiki_model_id                     = module.openrouter.preset_model_id
   sempientor_model_id                   = module.openrouter.sempientor_preset_model_id
+  sempientor_openrouter_api_key         = module.openrouter.sempientor_api_key
   sempientor_embedding_model            = var.sempientor_embedding_model
   sempientor_embedding_dimensions       = var.sempientor_embedding_dimensions
   nx_cache_bucket                       = module.linode.nx_cache_bucket
