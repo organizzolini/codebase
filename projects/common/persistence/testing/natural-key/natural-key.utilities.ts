@@ -25,7 +25,7 @@ export function expectNaturalKeys(entities: readonly NaturalKeyEntity[]): void {
   }
 }
 
-/** The unique constraints and unique indexes TypeORM records on the entity itself. */
+/** The uniques TypeORM records on the entity itself; those inherited from a parent class are not read. */
 function declaredConstraints(entity: NaturalKeyEntity): NaturalKeyConstraint[] {
   const storage = getMetadataArgsStorage();
   return [

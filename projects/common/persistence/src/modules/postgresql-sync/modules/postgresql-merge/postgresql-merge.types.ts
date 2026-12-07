@@ -58,7 +58,7 @@ export interface PostgresMergeForeignKey {
 export interface PostgresMergeLink {
   readonly column: string;
 
-  /** Written in a second pass: a self-reference the rows of one page cannot all resolve. */
+  /** Written in a second pass: a self-reference or cycle key no earlier page can resolve. */
   readonly deferred: boolean;
 
   /** The temporary table mapping the parent's source ids to its target ids. */
@@ -66,6 +66,15 @@ export interface PostgresMergeLink {
 
   /** The schema-qualified parent, as it is reported. */
   readonly parent: string;
+}
+
+/** The foreign keys that translate, which of them close a cycle, and the id maps. */
+export interface PostgresMergeLinkContext {
+  /** Keys between selected tables that a path of keys leads back to. */
+  readonly cyclic: ReadonlySet<PostgresMergeForeignKey>;
+
+  readonly keys: readonly PostgresMergeForeignKey[];
+  readonly maps: ReadonlyMap<string, string>;
 }
 
 /** What `linkTables` links: the foreign keys, and the tables they join. */
@@ -144,6 +153,10 @@ export interface PostgresMergeResult {
 /** One side of a merge: its connection and open transaction. */
 export interface PostgresMergeSession {
   readonly dataSource: DataSource;
+
+  /** Runs a statement in the open transaction. */
+  readonly query: PostgresQuery;
+
   readonly runner: QueryRunner;
 }
 

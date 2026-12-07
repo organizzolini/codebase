@@ -32,6 +32,12 @@ const SCHEMA = [
   "CREATE TABLE fixture.ref_serials (id integer PRIMARY KEY, code text NOT NULL, CONSTRAINT ref_serials_natural_key UNIQUE (code))",
   "CREATE TABLE fixture.ref_owners (id uuid PRIMARY KEY, code text NOT NULL, UNIQUE (id, code))",
   "CREATE TABLE fixture.ref_owner_notes (id integer PRIMARY KEY, owner_id uuid, owner_code text, FOREIGN KEY (owner_id) REFERENCES fixture.ref_owners (id), FOREIGN KEY (owner_id, owner_code) REFERENCES fixture.ref_owners (id, code))",
+  "CREATE TABLE fixture.ref_metrics (id uuid PRIMARY KEY, name text NOT NULL, expression_id uuid, CONSTRAINT ref_metrics_natural_key UNIQUE (name))",
+  "CREATE TABLE fixture.ref_exprs (id uuid PRIMARY KEY, metric_id uuid NOT NULL REFERENCES fixture.ref_metrics (id), kind text NOT NULL, CONSTRAINT ref_exprs_natural_key UNIQUE (metric_id, kind))",
+  "ALTER TABLE fixture.ref_metrics ADD CONSTRAINT ref_metrics_expression_fkey FOREIGN KEY (expression_id) REFERENCES fixture.ref_exprs (id)",
+  "CREATE TABLE fixture.ref_cycle_a (id uuid PRIMARY KEY, name text NOT NULL, b_id uuid NOT NULL, CONSTRAINT ref_cycle_a_natural_key UNIQUE (name))",
+  "CREATE TABLE fixture.ref_cycle_b (id uuid PRIMARY KEY, name text NOT NULL, a_id uuid NOT NULL REFERENCES fixture.ref_cycle_a (id) DEFERRABLE INITIALLY DEFERRED, CONSTRAINT ref_cycle_b_natural_key UNIQUE (name))",
+  "ALTER TABLE fixture.ref_cycle_a ADD CONSTRAINT ref_cycle_a_b_fkey FOREIGN KEY (b_id) REFERENCES fixture.ref_cycle_b (id) DEFERRABLE INITIALLY DEFERRED",
   "CREATE TABLE fixture.ref_pairs (a integer NOT NULL, b integer NOT NULL, PRIMARY KEY (a, b))",
   "CREATE TABLE fixture.ref_pair_children (id integer PRIMARY KEY, a integer, b integer, FOREIGN KEY (a, b) REFERENCES fixture.ref_pairs (a, b))",
   "CREATE TABLE fixture.ref_nodes (id uuid PRIMARY KEY, name text NOT NULL, parent_id uuid REFERENCES fixture.ref_nodes (id), CONSTRAINT ref_nodes_natural_key UNIQUE NULLS NOT DISTINCT (name, parent_id))",
@@ -61,7 +67,7 @@ describe(`${PostgresqlMergeService.name} references`, () => {
   beforeEach(async () => {
     for (const database of [source, target]) {
       await database.query(
-        "DROP TABLE IF EXISTS fixture.ref_owner_notes, fixture.ref_owners, fixture.ref_pair_children, fixture.ref_pairs, fixture.ref_nodes, fixture.ref_serials, fixture.ref_memberships, fixture.ref_members, fixture.ref_categories, fixture.ref_slugs, fixture.ref_tags, fixture.ref_teams",
+        "DROP TABLE IF EXISTS fixture.ref_cycle_a, fixture.ref_cycle_b, fixture.ref_exprs, fixture.ref_metrics, fixture.ref_owner_notes, fixture.ref_owners, fixture.ref_pair_children, fixture.ref_pairs, fixture.ref_nodes, fixture.ref_serials, fixture.ref_memberships, fixture.ref_members, fixture.ref_categories, fixture.ref_slugs, fixture.ref_tags, fixture.ref_teams",
       );
       for (const statement of SCHEMA) await database.query(statement);
     }
@@ -577,6 +583,96 @@ describe(`${PostgresqlMergeService.name} references`, () => {
       expect(results).toStrictEqual([
         { inserted: 2, table: "fixture.ref_nodes", updated: 0 },
       ]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  /** One metric and its expression, which point at each other. */
+  async function seedCycle(
+    database: FixtureDatabase,
+    [metric, expression]: readonly [string, string],
+  ): Promise<void> {
+    await database.query(
+      "INSERT INTO fixture.ref_metrics (id, name) VALUES ($1, 'm')",
+      [metric],
+    );
+    await database.query(
+      "INSERT INTO fixture.ref_exprs (id, metric_id, kind) VALUES ($1, $2, 'metric')",
+      [expression, metric],
+    );
+    await database.query(
+      "UPDATE fixture.ref_metrics SET expression_id = $1 WHERE id = $2",
+      [expression, metric],
+    );
+  }
+
+  const CYCLE_TABLES = ["fixture.ref_exprs", "fixture.ref_metrics"];
+  const SOURCE_IDS = [SOURCE_TEAM, SOURCE_TAG] as const;
+  const TARGET_IDS = [TARGET_TEAM, TARGET_TAG] as const;
+
+  it(
+    "merges a nullable foreign-key cycle between two selected tables into an empty target",
+    async () => {
+      expect.hasAssertions();
+
+      await seedCycle(source, SOURCE_IDS);
+
+      const dry = await merge(CYCLE_TABLES, { dryRun: true });
+      const results = await merge(CYCLE_TABLES);
+
+      expect(results).toStrictEqual(dry);
+      expect(results).toStrictEqual([
+        { inserted: 1, table: "fixture.ref_metrics", updated: 0 },
+        { inserted: 1, table: "fixture.ref_exprs", updated: 0 },
+      ]);
+      await expect(
+        target.query("SELECT id, expression_id FROM fixture.ref_metrics"),
+      ).resolves.toStrictEqual([
+        { expression_id: SOURCE_TAG, id: SOURCE_TEAM },
+      ]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it.each([
+    ["the same ids", SOURCE_IDS],
+    ["different ids", TARGET_IDS],
+  ])(
+    "leaves a nullable foreign-key cycle as it is when both databases hold it with %s",
+    async (_name, targetIds) => {
+      expect.hasAssertions();
+
+      await seedCycle(source, SOURCE_IDS);
+      await seedCycle(target, targetIds);
+
+      const results = await merge(CYCLE_TABLES);
+
+      expect(results).toStrictEqual([
+        { inserted: 0, table: "fixture.ref_metrics", updated: 0 },
+        { inserted: 0, table: "fixture.ref_exprs", updated: 0 },
+      ]);
+      await expect(
+        target.query("SELECT id, expression_id FROM fixture.ref_metrics"),
+      ).resolves.toStrictEqual([
+        { expression_id: targetIds[1], id: targetIds[0] },
+      ]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "refuses a cycle whose every foreign key is required, naming the table and key",
+    async () => {
+      expect.hasAssertions();
+
+      await source.query(
+        "WITH a AS (INSERT INTO fixture.ref_cycle_a VALUES ($1, 'a', $2)) INSERT INTO fixture.ref_cycle_b VALUES ($2, 'b', $1)",
+        [SOURCE_TEAM, SOURCE_TAG],
+      );
+
+      await expect(
+        merge(["fixture.ref_cycle_a", "fixture.ref_cycle_b"]),
+      ).rejects.toThrow(/fixture\.ref_cycle_[ab].*foreign key [ab]_id/su);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

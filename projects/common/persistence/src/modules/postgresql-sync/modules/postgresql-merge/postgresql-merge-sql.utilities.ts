@@ -98,18 +98,18 @@ export function quoteIdentifier(identifier: string): string {
 }
 
 /**
- * The SQL that writes one deferred self-reference of a page of source rows
- * (`$1`, JSON text) once every row has an id in the map. It returns, per row
+ * The SQL that writes one deferred reference of a page of source rows
+ * (`$1`, JSON text) once every table has its ids in the maps. It returns, per row
  * it changed, whether the first pass had already written that row.
  */
 export function refreshSql(
-  { columns, name }: PostgresMergeTable,
+  { columns, map: own = "", name }: PostgresMergeTable,
   { column, map }: PostgresMergeLink,
 ): string {
   const [id = ""] = columns.primary;
   // `xmin` is this transaction's id only while the merge opens no nested
   // transaction: one would stamp rows with another id and break the count.
-  return `WITH todo AS (SELECT t.${id} AS id, mp.target_id AS parent, (t.xmin = pg_current_xact_id()::xid) AS touched FROM jsonb_populate_recordset(NULL::${name}, $1::jsonb) AS s JOIN ${map} AS ms ON ms.source_id = s.${id} JOIN ${name} AS t ON t.${id} = ms.target_id LEFT JOIN ${map} AS mp ON mp.source_id = s.${column} WHERE t.${column} IS DISTINCT FROM mp.target_id), changed AS (UPDATE ${name} AS target SET ${column} = todo.parent FROM todo WHERE target.${id} = todo.id RETURNING todo.touched) SELECT touched FROM changed`;
+  return `WITH todo AS (SELECT t.${id} AS id, mp.target_id AS parent, (t.xmin = pg_current_xact_id()::xid) AS touched FROM jsonb_populate_recordset(NULL::${name}, $1::jsonb) AS s JOIN ${own} AS ms ON ms.source_id = s.${id} JOIN ${name} AS t ON t.${id} = ms.target_id LEFT JOIN ${map} AS mp ON mp.source_id = s.${column} WHERE t.${column} IS DISTINCT FROM mp.target_id), changed AS (UPDATE ${name} AS target SET ${column} = todo.parent FROM todo WHERE target.${id} = todo.id RETURNING todo.touched) SELECT touched FROM changed`;
 }
 
 /**

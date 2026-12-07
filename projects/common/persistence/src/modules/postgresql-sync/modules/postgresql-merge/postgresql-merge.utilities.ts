@@ -25,6 +25,7 @@ import type { PostgresQuery } from "../../../postgresql-utilities/postgresql-uti
 import type {
   PostgresMergeForeignKey,
   PostgresMergeLink,
+  PostgresMergeLinkContext,
   PostgresMergeLinkInput,
   PostgresMergePage,
   PostgresMergePages,
@@ -40,6 +41,22 @@ import type {
 //
 // The call-depth gate leaves four frames under `PostgresqlMergeService.merge`'s
 // `transfer`: each exported function calls helpers, and those call none.
+
+/**
+ * Writes the table's deferred references, which need every table's ids, and
+ * adds the rows that changed to its result.
+ */
+export async function finishDeferred(
+  work: PostgresMergeTableWork,
+  result: PostgresMergeResult,
+): Promise<PostgresMergeResult> {
+  const statements = {
+    ...readStatementsOf(work.details, work.cursor),
+    ...referenceStatementsOf(work.details),
+  };
+  const changed = await writeDeferred(work, statements);
+  return { ...result, updated: result.updated + changed };
+}
 
 /**
  * The single-column foreign keys of `tables`, and the parents they reference
@@ -73,11 +90,17 @@ export async function linkTables(
   { keys, parents, tables }: PostgresMergeLinkInput,
 ): Promise<PostgresMergeTable[]> {
   const usable = usableKeys({ keys, parents, tables });
-  const maps = mapsOf(usable);
-  const linked = withLinks(withMaps(tables, maps), usable, maps);
+  const cyclic = cyclicKeys(usable, tables);
+  const maps = mapsOf(usable, cyclic);
+  const linked = withLinks(tables, {
+    cyclic,
+    keys: usable,
+    maps,
+  });
 
-  for (const entry of [...linked, ...withMaps(parents, maps)]) {
-    await createMap(target, entry);
+  for (const entry of linked) await createMap(target, entry);
+  for (const parent of parents) {
+    await createMap(target, { ...parent, map: maps.get(parent.table) });
   }
   for (const child of linked) {
     for (const link of child.links) {
@@ -94,7 +117,7 @@ export async function linkTables(
 
 /**
  * Merges one table: reads it from the source a page at a time, translates and
- * upserts each page, then writes its deferred self-references.
+ * upserts each page; its deferred references wait for `finishDeferred`.
  */
 export async function mergeRows({
   batchRows,
@@ -126,15 +149,38 @@ export async function mergeRows({
     counts.updated += written.updated;
   }
 
-  const refreshed = await writeDeferred(
-    { batchRows, cursor, details, queries },
-    statements,
-  );
   return {
     inserted: counts.inserted,
     table: details.table,
-    updated: counts.updated + refreshed,
+    updated: counts.updated,
   };
+}
+
+/**
+ * `references` less each pair of tables whose every key is deferred: a table
+ * need not wait for a parent it only refers to in a second pass.
+ */
+export function withoutDeferred(
+  references: readonly { child: string; parent: string }[],
+  tables: readonly PostgresMergeTable[],
+): { child: string; parent: string }[] {
+  const deferred = new Map<string, number>();
+  const counts = new Map<string, number>();
+  for (const { links, table } of tables) {
+    for (const link of links) {
+      const pair = `${table} ${link.parent}`;
+      if (link.deferred) deferred.set(pair, (deferred.get(pair) ?? 0) + 1);
+    }
+  }
+  for (const { child, parent } of references) {
+    const pair = `${child} ${parent}`;
+    counts.set(pair, (counts.get(pair) ?? 0) + 1);
+  }
+  return references.filter(
+    ({ child, parent }) =>
+      (deferred.get(`${child} ${parent}`) ?? 0) <
+      (counts.get(`${child} ${parent}`) ?? 0),
+  );
 }
 
 // 🔏 Private Functions
@@ -150,6 +196,32 @@ async function createMap(
     `CREATE TEMP TABLE ${map} ON COMMIT DROP AS SELECT ${id} AS source_id, ${id} AS target_id FROM ${name} WITH NO DATA`,
   );
   await query(`ALTER TABLE ${map} ADD PRIMARY KEY (source_id)`);
+}
+
+/**
+ * The keys between two selected tables that close a cycle: the parent leads
+ * back to the child through other keys.
+ */
+function cyclicKeys(
+  keys: readonly PostgresMergeForeignKey[],
+  tables: readonly PostgresMergeTable[],
+): Set<PostgresMergeForeignKey> {
+  const selected = new Set(tables.map(({ table }) => table));
+  const among = keys.filter(
+    ({ child, parent }) =>
+      child !== parent && selected.has(child) && selected.has(parent),
+  );
+  const cyclic = new Set<PostgresMergeForeignKey>();
+  for (const foreign of among) {
+    const reached = new Set([foreign.parent]);
+    for (const table of reached) {
+      for (const { child, parent } of among) {
+        if (child === table) reached.add(parent);
+      }
+    }
+    if (reached.has(foreign.child)) cyclic.add(foreign);
+  }
+  return cyclic;
 }
 
 /** The ids, or key values, a check found, as text. */
@@ -170,8 +242,7 @@ async function findValues(
 /** The links of `entry`: its foreign keys to a parent that has an id map. */
 function linksOf(
   { columns, table }: PostgresMergeTable,
-  keys: readonly PostgresMergeForeignKey[],
-  maps: ReadonlyMap<string, string>,
+  { cyclic, keys, maps }: PostgresMergeLinkContext,
 ): PostgresMergeLink[] {
   const links: PostgresMergeLink[] = [];
   for (const foreign of keys) {
@@ -179,9 +250,9 @@ function linksOf(
     if (foreign.child !== table || map === undefined) continue;
     links.push({
       column: foreign.child_column,
-      // A self-reference may point at a row of a later page, so it waits.
+      // A self-reference or cycle key may point at a row no page has written yet, so it waits.
       deferred:
-        foreign.parent === table &&
+        (foreign.parent === table || cyclic.has(foreign)) &&
         foreign.nullable &&
         columns.primary.length === 1 &&
         !columns.key.includes(foreign.child_column),
@@ -192,12 +263,19 @@ function linksOf(
   return links;
 }
 
-/** A temporary id map for each parent that a foreign key is translated to. */
-function mapsOf(keys: readonly PostgresMergeForeignKey[]): Map<string, string> {
+/** A temporary id map for each parent a key is translated to, and each child of a cycle. */
+function mapsOf(
+  keys: readonly PostgresMergeForeignKey[],
+  cyclic: ReadonlySet<PostgresMergeForeignKey>,
+): Map<string, string> {
   const maps = new Map<string, string>();
-  for (const { parent } of keys) {
-    if (!maps.has(parent)) {
-      maps.set(parent, `pg_temp.merge_map_${String(maps.size)}`);
+  for (const foreign of keys) {
+    for (const table of cyclic.has(foreign)
+      ? [foreign.parent, foreign.child]
+      : [foreign.parent]) {
+      if (!maps.has(table)) {
+        maps.set(table, `pg_temp.merge_map_${String(maps.size)}`);
+      }
     }
   }
   return maps;
@@ -368,35 +446,26 @@ async function verifyPage({
   }
 }
 
-/** `tables`, each with the links its foreign keys translate through. */
+/** `tables`, each with its id map and the links its foreign keys translate through. */
 function withLinks(
   tables: readonly PostgresMergeTable[],
-  keys: readonly PostgresMergeForeignKey[],
-  maps: ReadonlyMap<string, string>,
+  context: PostgresMergeLinkContext,
 ): PostgresMergeTable[] {
   const linked: PostgresMergeTable[] = [];
   for (const entry of tables) {
-    linked.push({ ...entry, links: linksOf(entry, keys, maps) });
+    linked.push({
+      ...entry,
+      links: linksOf(entry, context),
+      map: context.maps.get(entry.table),
+    });
   }
   return linked;
 }
 
-/** `entries`, each with the id map this run made for it, if any. */
-function withMaps(
-  entries: readonly PostgresMergeTable[],
-  maps: ReadonlyMap<string, string>,
-): PostgresMergeTable[] {
-  const mapped: PostgresMergeTable[] = [];
-  for (const entry of entries) {
-    mapped.push({ ...entry, map: maps.get(entry.table) });
-  }
-  return mapped;
-}
-
-/** Writes the deferred self-references once every row has an id in the map. */
+/** Writes the deferred references, counting the rows they change. */
 async function writeDeferred(
   { batchRows, cursor, queries }: PostgresMergeTableWork,
-  statements: PostgresMergeStatements,
+  statements: Pick<PostgresMergeStatements, "deferred" | "refreshes">,
 ): Promise<number> {
   let changed = 0;
   if (statements.refreshes.length === 0) return changed;

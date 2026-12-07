@@ -520,6 +520,9 @@ refused with a message naming the table. A row that matches by natural key is
 updated and its source id is never inserted, so it cannot clash.
 Entities whose natural key is their primary key, such as join tables and
 tables keyed by a natural primary key, have no index to name and match on it.
+`expectNaturalKeys` checks only that an entity declares the name and that its
+columns exist; it does not check uniqueness or `NULLS NOT DISTINCT`, which the
+merge refuses at run time.
 
 Because ids can differ between databases, **a foreign key is translated**
 before its row is matched: Postgres reads each source parent id, finds the
@@ -534,6 +537,12 @@ target by its natural key, and a child that references a parent the target lacks
 is refused with an error naming the child, the foreign key, and the parent. A
 nullable self-reference outside the natural key is written in a second pass
 after every row exists, so a child may sit on an earlier page than its parent.
+Two selected tables may also reference each other, as `metrics` and
+`metric_expressions` do: the nullable key outside the natural key that closes
+the cycle is written as NULL first and patched in the same second pass, once
+every table's ids are known, and the other table merges first. A cycle whose
+every key is NOT NULL or in the natural key cannot be written in any order, and
+is refused naming the table, the key, and the parent.
 
 Each table is read from the source through one cursor, so a large table
 costs one pass, and rows travel as JSON text that Postgres writes and reads, so
@@ -545,7 +554,9 @@ messages name the table, and the second names the columns, so run the
 migrations on the side that is behind. The whole merge is one transaction, so a
 row the target refuses rolls every table back. A real merge then moves each identity or serial counter past the
 rows it copied, never back, so the target's next insert does not collide; a
-dry run leaves counters alone. `--dry-run` runs the merge and rolls it back,
+dry run leaves counters alone. Counters move table by table before the commit,
+so a failure on a later table leaves earlier counters advanced, which is
+harmless: a counter ahead of its rows only skips numbers. `--dry-run` runs the merge and rolls it back,
 reporting rows inserted and updated per table.
 
 `replace` drops the tables and creates them again from the source's

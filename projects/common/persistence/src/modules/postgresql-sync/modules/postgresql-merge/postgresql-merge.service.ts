@@ -24,9 +24,11 @@ import {
   unusableNaturalKeyMessage,
 } from "./postgresql-merge.constants";
 import {
+  finishDeferred,
   foreignKeysOf,
   linkTables,
   mergeRows,
+  withoutDeferred,
 } from "./postgresql-merge.utilities";
 
 import type {
@@ -42,6 +44,7 @@ import type {
   PostgresMergeSession,
   PostgresMergeSessions,
   PostgresMergeTable,
+  PostgresMergeTableWork,
 } from "./postgresql-merge.types";
 import type { QueryRunner } from "typeorm";
 
@@ -199,7 +202,8 @@ export class PostgresqlMergeService {
       type: "postgres",
       username,
     });
-    return { dataSource, runner: dataSource.createQueryRunner() };
+    const runner = dataSource.createQueryRunner();
+    return { dataSource, query: this.queryOn(runner), runner };
   }
 
   /** A table's columns as the target has them, and how they differ from the source's, if they do. */
@@ -300,7 +304,7 @@ export class PostgresqlMergeService {
     );
     const order = this.orderParentsFirst(
       details.map(({ table }) => table),
-      references,
+      withoutDeferred(references, details),
     );
     return details.toSorted(
       (left, right) => order.indexOf(left.table) - order.indexOf(right.table),
@@ -320,30 +324,33 @@ export class PostgresqlMergeService {
     options: PostgresMergeOptions,
     { source, target }: PostgresMergeSessions,
   ): Promise<PostgresMergeResult[]> {
-    const queries = {
-      source: this.queryOn(source.runner),
-      target: this.queryOn(target.runner),
-    };
+    const queries = { source: source.query, target: target.query };
     const tables = await this.columnsOf(queries, options.tables);
     const { keys, outside } = await foreignKeysOf(queries.target, tables);
     const parents = await this.columnsOf(queries, outside);
     const linked = await linkTables(queries, { keys, parents, tables });
-    let results: PostgresMergeResult[] = [];
+    const merged: {
+      result: PostgresMergeResult;
+      work: PostgresMergeTableWork;
+    }[] = [];
 
     for (const details of await this.orderOf(queries.target, linked)) {
-      results = [
-        ...results,
-        await mergeRows({
-          batchRows: options.batchRows ?? POSTGRES_MERGE_BATCH_ROWS,
-          cursor: `merge_cursor_${String(results.length)}`,
-          details,
-          queries,
-        }),
-      ];
+      const work = {
+        batchRows: options.batchRows ?? POSTGRES_MERGE_BATCH_ROWS,
+        cursor: `merge_cursor_${String(merged.length)}`,
+        details,
+        queries,
+      };
+      merged.push({ result: await mergeRows(work), work });
       // Sequences are not transactional, so a dry run must not move them.
       if (!options.dryRun) {
         await this.advanceSequences(queries.target, details.name);
       }
+    }
+    // A cycle's deferred keys point at rows of tables merged after their own.
+    const results: PostgresMergeResult[] = [];
+    for (const { result, work } of merged) {
+      results.push(await finishDeferred(work, result));
     }
     return results;
   }
