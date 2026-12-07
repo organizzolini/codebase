@@ -1,5 +1,9 @@
 import type { SubjectSeed } from "../../../../../subject/subject.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The three ten-degree decans of a sign. */
 export const ASTROLOGY_DECAN_SEEDS: readonly SubjectSeed[] = [
   {

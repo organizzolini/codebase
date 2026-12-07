@@ -2,7 +2,6 @@ import { Injectable } from "@nestjs/common";
 import { pheno_ut } from "sweph";
 
 import { SWISS_EPHEMERIS_FLAGS } from "../../ephemeris.constants";
-import { assertSwissEphemerisResult } from "../../ephemeris.utilities";
 import { EphemerisConstantsService } from "../constants-lookup/ephemeris-constants.service";
 import { EphemerisTimeService } from "../time/ephemeris-time.service";
 
@@ -64,7 +63,10 @@ export class EphemerisPhenomenaService {
         swissEphemerisConstant,
         SWISS_EPHEMERIS_FLAGS,
       );
-      assertSwissEphemerisResult(result, { body, tool: "pheno_ut" });
+      this.constants.assertSwissEphemerisResult(result, {
+        body,
+        tool: "pheno_ut",
+      });
       ephemeris[timestamp] = {
         illumination: result.data[1] * 100,
         magnitude: result.data[4],
@@ -99,7 +101,10 @@ export class EphemerisPhenomenaService {
       swissEphemerisConstant,
       SWISS_EPHEMERIS_FLAGS,
     );
-    assertSwissEphemerisResult(result, { body, tool: "pheno_ut" });
+    this.constants.assertSwissEphemerisResult(result, {
+      body,
+      tool: "pheno_ut",
+    });
     if (needsIllumination)
       illuminationEphemeris[timestamp] = {
         illumination: result.data[1] * 100,

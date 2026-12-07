@@ -1,0 +1,33 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { WordDetail } from "./word-detail";
+
+import type { WordCandidate } from "../../word-card.types";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children }: Readonly<{ children: string }>) => (
+    <a href="/">{children}</a>
+  ),
+}));
+
+const ARMA: WordCandidate = {
+  definition: "arms",
+  description: "nominative plural",
+  lemma: "arma",
+  lexemeId: "lexeme-arma",
+  partOfSpeech: "noun",
+  translations: ["arms", "weapons"],
+};
+
+describe(WordDetail, () => {
+  it("lists the lemma, form, translations, and an entry link", () => {
+    render(<WordDetail candidate={ARMA} />);
+
+    expect(screen.getByTestId("word-detail").textContent).toContain(
+      "arma noun",
+    );
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByText("Full entry")).toBeDefined();
+  });
+});

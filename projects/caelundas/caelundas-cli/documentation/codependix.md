@@ -31,12 +31,13 @@ flowchart LR
   AnnualSolarCycleModule
   AspectsModule
   AspectsUtilitiesModule
-  CaelundasDatabaseModule
+  BoundarySearchModule
   CaelundasModule
   CalendarEventsModule
   CalendarModule
   ConfigModule([ConfigModule])
   DailyCyclesModule
+  DatabaseModule
   DatetimeModule
   DiscoveryModule
   EclipsesModule
@@ -47,9 +48,9 @@ flowchart LR
   MainModule
   MajorAspectsModule
   MathModule
+  MetricExpressionsModule
   MinorAspectsModule
   MonthlyLunarCycleModule
-  NightSkyModule
   PerfectiveModule
   PhasesModule
   PostgresqlModule
@@ -57,16 +58,22 @@ flowchart LR
   ProgressiveUtilitiesModule
   QuadrupleAspectsModule
   QuintupleAspectsModule
+  RefreshMetricsModule
   RetrogradesModule
   SextupleAspectsModule
+  SkyfieldModule
   SpecialtyAspectsModule
   StelliumModule
   TagsModule
   TripleAspectsModule
   TwilightsModule
   TypeOrmModule
+  AnnualSolarCycleModule --> BoundarySearchModule
   AnnualSolarCycleModule --> EphemerisModule
   AnnualSolarCycleModule --> ProgressiveUtilitiesModule
+  AspectsModule --> AspectsUtilitiesModule
+  AspectsModule --> BoundarySearchModule
+  AspectsModule --> EphemerisModule
   AspectsModule --> MajorAspectsModule
   AspectsModule --> MinorAspectsModule
   AspectsModule --> QuadrupleAspectsModule
@@ -77,14 +84,11 @@ flowchart LR
   AspectsModule --> TripleAspectsModule
   AspectsUtilitiesModule --> EphemerisModule
   AspectsUtilitiesModule --> MathModule
-  CaelundasDatabaseModule --> PostgresqlModule
-  CaelundasDatabaseModule --> TypeOrmModule
   CaelundasModule --> AnnualSolarCycleModule
   CaelundasModule --> AspectsModule
-  CaelundasModule --> CaelundasDatabaseModule
   CaelundasModule --> CalendarEventsModule
-  CaelundasModule --> CalendarModule
   CaelundasModule --> DailyCyclesModule
+  CaelundasModule --> DatabaseModule
   CaelundasModule --> EclipsesModule
   CaelundasModule --> EphemerisModule
   CaelundasModule --> IngressesModule
@@ -104,28 +108,36 @@ flowchart LR
   CaelundasModule --> StelliumModule
   CaelundasModule --> TripleAspectsModule
   CaelundasModule --> TwilightsModule
-  CalendarEventsModule --> CaelundasDatabaseModule
+  CalendarEventsModule --> DatabaseModule
   CalendarEventsModule --> TagsModule
+  DailyCyclesModule --> BoundarySearchModule
   DailyCyclesModule --> CalendarModule
   DailyCyclesModule --> EphemerisModule
   DailyCyclesModule --> MathModule
+  DatabaseModule --> PostgresqlModule
+  DatabaseModule --> TypeOrmModule
+  EclipsesModule --> BoundarySearchModule
   EclipsesModule --> EphemerisModule
   EclipsesModule --> MathModule
   EclipsesModule --> ProgressiveUtilitiesModule
   EphemerisModule --> MathModule
+  IngressesModule --> BoundarySearchModule
   IngressesModule --> EphemerisModule
   MainModule --> CaelundasModule
   MainModule --> DiscoveryModule
-  MainModule --> NightSkyModule
+  MainModule --> MetricExpressionsModule
+  MainModule --> RefreshMetricsModule
+  MainModule --> SkyfieldModule
   MajorAspectsModule --> AspectsUtilitiesModule
   MajorAspectsModule --> EphemerisModule
   MajorAspectsModule --> ProgressiveUtilitiesModule
+  MetricExpressionsModule --> DatabaseModule
   MinorAspectsModule --> AspectsUtilitiesModule
   MinorAspectsModule --> EphemerisModule
   MinorAspectsModule --> ProgressiveUtilitiesModule
+  MonthlyLunarCycleModule --> BoundarySearchModule
   MonthlyLunarCycleModule --> CalendarModule
   MonthlyLunarCycleModule --> EphemerisModule
-  NightSkyModule --> CaelundasDatabaseModule
   PerfectiveModule --> AnnualSolarCycleModule
   PerfectiveModule --> AspectsModule
   PerfectiveModule --> DailyCyclesModule
@@ -137,12 +149,14 @@ flowchart LR
   PerfectiveModule --> PhasesModule
   PerfectiveModule --> RetrogradesModule
   PerfectiveModule --> TwilightsModule
+  PhasesModule --> BoundarySearchModule
   PhasesModule --> EphemerisModule
   PhasesModule --> MathModule
   PhasesModule --> ProgressiveUtilitiesModule
   PostgresqlModule --> TypeOrmModule
   ProgressiveModule --> AnnualSolarCycleModule
   ProgressiveModule --> AspectsModule
+  ProgressiveModule --> DailyCyclesModule
   ProgressiveModule --> EclipsesModule
   ProgressiveModule --> IngressesModule
   ProgressiveModule --> MonthlyLunarCycleModule
@@ -154,12 +168,15 @@ flowchart LR
   QuintupleAspectsModule --> AspectsUtilitiesModule
   QuintupleAspectsModule --> MathModule
   QuintupleAspectsModule --> ProgressiveUtilitiesModule
+  RefreshMetricsModule --> DatabaseModule
+  RetrogradesModule --> BoundarySearchModule
   RetrogradesModule --> EphemerisModule
   RetrogradesModule --> MathModule
   RetrogradesModule --> ProgressiveUtilitiesModule
   SextupleAspectsModule --> AspectsUtilitiesModule
   SextupleAspectsModule --> MathModule
   SextupleAspectsModule --> ProgressiveUtilitiesModule
+  SkyfieldModule --> DatabaseModule
   SpecialtyAspectsModule --> AspectsUtilitiesModule
   SpecialtyAspectsModule --> EphemerisModule
   SpecialtyAspectsModule --> ProgressiveUtilitiesModule
@@ -167,6 +184,7 @@ flowchart LR
   StelliumModule --> ProgressiveUtilitiesModule
   TripleAspectsModule --> AspectsUtilitiesModule
   TripleAspectsModule --> ProgressiveUtilitiesModule
+  TwilightsModule --> BoundarySearchModule
   TwilightsModule --> EphemerisModule
   TwilightsModule --> MathModule
   TwilightsModule --> ProgressiveUtilitiesModule
@@ -185,6 +203,7 @@ graph LR
   file_configuration_codometer_config_ts["configuration/codometer.config.ts"]
   file_configuration_coinagerie_config_ts["configuration/coinagerie.config.ts"]
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
+  file_configuration_rolldown_config_ts["configuration/rolldown.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_caelundas_cli_constants_ts["src/caelundas-cli.constants.ts"]
   file_src_caelundas_cli_main_end_to_end_test_ts["src/caelundas-cli.main.end-to-end.test.ts"]
@@ -201,6 +220,9 @@ graph LR
   file_src_modules_aspects_aspects_types_ts["src/modules/aspects/aspects.types.ts"]
   file_src_modules_aspects_modules_calculation_aspect_calculation_support_service_ts["src/modules/aspects/modules/calculation/aspect-calculation-support.service.ts"]
   file_src_modules_aspects_modules_calculation_aspect_calculation_support_service_unit_test_ts["src/modules/aspects/modules/calculation/aspect-calculation-support.service.unit.test.ts"]
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts["src/modules/aspects/modules/calculation/aspect-edges.service.ts"]
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts["src/modules/aspects/modules/calculation/aspect-edges.service.unit.test.ts"]
+  file_src_modules_aspects_modules_calculation_aspect_edges_types_ts["src/modules/aspects/modules/calculation/aspect-edges.types.ts"]
   file_src_modules_aspects_modules_calculation_aspect_ephemeris_service_ts["src/modules/aspects/modules/calculation/aspect-ephemeris.service.ts"]
   file_src_modules_aspects_modules_calculation_aspect_ephemeris_service_unit_test_ts["src/modules/aspects/modules/calculation/aspect-ephemeris.service.unit.test.ts"]
   file_src_modules_aspects_modules_calculation_aspect_graph_service_ts["src/modules/aspects/modules/calculation/aspect-graph.service.ts"]
@@ -323,6 +345,13 @@ graph LR
   file_src_modules_ephemeris_internal_ephemeris_types_ts["src/modules/ephemeris/internal-ephemeris.types.ts"]
   file_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_ts["src/modules/ephemeris/modules/aggregation/ephemeris-aggregation.service.ts"]
   file_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_unit_test_ts["src/modules/ephemeris/modules/aggregation/ephemeris-aggregation.service.unit.test.ts"]
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_constants_ts["src/modules/ephemeris/modules/boundary-search/boundary-search.constants.ts"]
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts["src/modules/ephemeris/modules/boundary-search/boundary-search.module.ts"]
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts["src/modules/ephemeris/modules/boundary-search/boundary-search.service.ts"]
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_unit_test_ts["src/modules/ephemeris/modules/boundary-search/boundary-search.service.unit.test.ts"]
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts["src/modules/ephemeris/modules/boundary-search/boundary-search.types.ts"]
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_ts["src/modules/ephemeris/modules/boundary-search/boundary-search.utilities.ts"]
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_unit_test_ts["src/modules/ephemeris/modules/boundary-search/boundary-search.utilities.unit.test.ts"]
   file_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_ts["src/modules/ephemeris/modules/constants-lookup/ephemeris-constants.service.ts"]
   file_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_unit_test_ts["src/modules/ephemeris/modules/constants-lookup/ephemeris-constants.service.unit.test.ts"]
   file_src_modules_ephemeris_modules_coordinates_ephemeris_coordinate_service_ts["src/modules/ephemeris/modules/coordinates/ephemeris-coordinate.service.ts"]
@@ -358,16 +387,8 @@ graph LR
   file_src_modules_input_input_service_ts["src/modules/input/input.service.ts"]
   file_src_modules_input_input_service_unit_test_ts["src/modules/input/input.service.unit.test.ts"]
   file_src_modules_input_input_types_ts["src/modules/input/input.types.ts"]
-  file_src_modules_night_sky_night_sky_command_ts["src/modules/night-sky/night-sky.command.ts"]
-  file_src_modules_night_sky_night_sky_command_unit_test_ts["src/modules/night-sky/night-sky.command.unit.test.ts"]
-  file_src_modules_night_sky_night_sky_constants_ts["src/modules/night-sky/night-sky.constants.ts"]
-  file_src_modules_night_sky_night_sky_module_ts["src/modules/night-sky/night-sky.module.ts"]
-  file_src_modules_night_sky_night_sky_service_integration_test_ts["src/modules/night-sky/night-sky.service.integration.test.ts"]
-  file_src_modules_night_sky_night_sky_service_ts["src/modules/night-sky/night-sky.service.ts"]
-  file_src_modules_night_sky_night_sky_service_unit_test_ts["src/modules/night-sky/night-sky.service.unit.test.ts"]
-  file_src_modules_night_sky_night_sky_types_ts["src/modules/night-sky/night-sky.types.ts"]
-  file_src_modules_night_sky_night_sky_utilities_ts["src/modules/night-sky/night-sky.utilities.ts"]
-  file_src_modules_night_sky_night_sky_utilities_unit_test_ts["src/modules/night-sky/night-sky.utilities.unit.test.ts"]
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_integration_test_ts["src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle-edges.service.integration.test.ts"]
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts["src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle-edges.service.ts"]
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts["src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle-events.service.ts"]
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_unit_test_ts["src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle-events.service.unit.test.ts"]
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts["src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle.constants.ts"]
@@ -377,6 +398,8 @@ graph LR
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_types_ts["src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle.types.ts"]
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_ts["src/modules/perfective/modules/daily-cycles/daily-cycles-builder.service.ts"]
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_unit_test_ts["src/modules/perfective/modules/daily-cycles/daily-cycles-builder.service.unit.test.ts"]
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_integration_test_ts["src/modules/perfective/modules/daily-cycles/daily-cycles-edges.service.integration.test.ts"]
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts["src/modules/perfective/modules/daily-cycles/daily-cycles-edges.service.ts"]
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_constants_ts["src/modules/perfective/modules/daily-cycles/daily-cycles.constants.ts"]
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts["src/modules/perfective/modules/daily-cycles/daily-cycles.module.ts"]
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts["src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts"]
@@ -384,6 +407,9 @@ graph LR
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_types_ts["src/modules/perfective/modules/daily-cycles/daily-cycles.types.ts"]
   file_src_modules_perfective_modules_eclipses_eclipse_event_service_ts["src/modules/perfective/modules/eclipses/eclipse-event.service.ts"]
   file_src_modules_perfective_modules_eclipses_eclipse_event_service_unit_test_ts["src/modules/perfective/modules/eclipses/eclipse-event.service.unit.test.ts"]
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_integration_test_ts["src/modules/perfective/modules/eclipses/eclipses-edges.service.integration.test.ts"]
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts["src/modules/perfective/modules/eclipses/eclipses-edges.service.ts"]
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts["src/modules/perfective/modules/eclipses/eclipses-edges.service.unit.test.ts"]
   file_src_modules_perfective_modules_eclipses_eclipses_constants_ts["src/modules/perfective/modules/eclipses/eclipses.constants.ts"]
   file_src_modules_perfective_modules_eclipses_eclipses_module_ts["src/modules/perfective/modules/eclipses/eclipses.module.ts"]
   file_src_modules_perfective_modules_eclipses_eclipses_service_ts["src/modules/perfective/modules/eclipses/eclipses.service.ts"]
@@ -397,6 +423,8 @@ graph LR
   file_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_geometry_service_unit_test_ts["src/modules/perfective/modules/eclipses/modules/geometry/eclipse-geometry.service.unit.test.ts"]
   file_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_ts["src/modules/perfective/modules/eclipses/modules/geometry/eclipse-topocentric.service.ts"]
   file_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_unit_test_ts["src/modules/perfective/modules/eclipses/modules/geometry/eclipse-topocentric.service.unit.test.ts"]
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts["src/modules/perfective/modules/ingresses/ingress-stays.service.ts"]
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts["src/modules/perfective/modules/ingresses/ingress-stays.service.unit.test.ts"]
   file_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts["src/modules/perfective/modules/ingresses/ingresses-composer.service.ts"]
   file_src_modules_perfective_modules_ingresses_ingresses_composer_service_unit_test_ts["src/modules/perfective/modules/ingresses/ingresses-composer.service.unit.test.ts"]
   file_src_modules_perfective_modules_ingresses_ingresses_constants_ts["src/modules/perfective/modules/ingresses/ingresses.constants.ts"]
@@ -405,8 +433,12 @@ graph LR
   file_src_modules_perfective_modules_ingresses_ingresses_service_ts["src/modules/perfective/modules/ingresses/ingresses.service.ts"]
   file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts["src/modules/perfective/modules/ingresses/ingresses.service.unit.test.ts"]
   file_src_modules_perfective_modules_ingresses_ingresses_types_ts["src/modules/perfective/modules/ingresses/ingresses.types.ts"]
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_ts["src/modules/perfective/modules/ingresses/sign-transits.service.ts"]
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts["src/modules/perfective/modules/ingresses/sign-transits.service.unit.test.ts"]
   file_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts["src/modules/perfective/modules/monthly-lunar-cycle/lunar-apsides.service.ts"]
   file_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_unit_test_ts["src/modules/perfective/modules/monthly-lunar-cycle/lunar-apsides.service.unit.test.ts"]
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_integration_test_ts["src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle-edges.service.integration.test.ts"]
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts["src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle-edges.service.ts"]
   file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_constants_ts["src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle.constants.ts"]
   file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts["src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle.module.ts"]
   file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_integration_test_ts["src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle.service.integration.test.ts"]
@@ -416,12 +448,16 @@ graph LR
   file_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_integration_test_ts["src/modules/perfective/modules/phases/modules/calculation/phase-calculation.service.integration.test.ts"]
   file_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts["src/modules/perfective/modules/phases/modules/calculation/phase-calculation.service.ts"]
   file_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_unit_test_ts["src/modules/perfective/modules/phases/modules/calculation/phase-calculation.service.unit.test.ts"]
+  file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts["src/modules/perfective/modules/phases/modules/elongation/elongation-spans.service.ts"]
+  file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_unit_test_ts["src/modules/perfective/modules/phases/modules/elongation/elongation-spans.service.unit.test.ts"]
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts["src/modules/perfective/modules/phases/modules/martian/martian-phase.service.ts"]
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts["src/modules/perfective/modules/phases/modules/martian/martian-phase.service.unit.test.ts"]
   file_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts["src/modules/perfective/modules/phases/modules/mercurian/mercurian-phase.service.ts"]
   file_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_unit_test_ts["src/modules/perfective/modules/phases/modules/mercurian/mercurian-phase.service.unit.test.ts"]
   file_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_ts["src/modules/perfective/modules/phases/modules/venusian/venusian-phase.service.ts"]
   file_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_unit_test_ts["src/modules/perfective/modules/phases/modules/venusian/venusian-phase.service.unit.test.ts"]
+  file_src_modules_perfective_modules_phases_phases_edges_service_integration_test_ts["src/modules/perfective/modules/phases/phases-edges.service.integration.test.ts"]
+  file_src_modules_perfective_modules_phases_phases_edges_service_ts["src/modules/perfective/modules/phases/phases-edges.service.ts"]
   file_src_modules_perfective_modules_phases_phases_constants_ts["src/modules/perfective/modules/phases/phases.constants.ts"]
   file_src_modules_perfective_modules_phases_phases_module_ts["src/modules/perfective/modules/phases/phases.module.ts"]
   file_src_modules_perfective_modules_phases_phases_service_integration_test_ts["src/modules/perfective/modules/phases/phases.service.integration.test.ts"]
@@ -434,6 +470,8 @@ graph LR
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts["src/modules/perfective/modules/retrogrades/retrogrades.service.ts"]
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts["src/modules/perfective/modules/retrogrades/retrogrades.service.unit.test.ts"]
   file_src_modules_perfective_modules_retrogrades_retrogrades_types_ts["src/modules/perfective/modules/retrogrades/retrogrades.types.ts"]
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_integration_test_ts["src/modules/perfective/modules/twilights/modules/edges/twilights-edges.service.integration.test.ts"]
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts["src/modules/perfective/modules/twilights/modules/edges/twilights-edges.service.ts"]
   file_src_modules_perfective_modules_twilights_twilights_builder_service_ts["src/modules/perfective/modules/twilights/twilights-builder.service.ts"]
   file_src_modules_perfective_modules_twilights_twilights_builder_service_unit_test_ts["src/modules/perfective/modules/twilights/twilights-builder.service.unit.test.ts"]
   file_src_modules_perfective_modules_twilights_twilights_composer_service_ts["src/modules/perfective/modules/twilights/twilights-composer.service.ts"]
@@ -450,6 +488,8 @@ graph LR
   file_src_modules_perfective_perfective_service_ts["src/modules/perfective/perfective.service.ts"]
   file_src_modules_perfective_perfective_service_unit_test_ts["src/modules/perfective/perfective.service.unit.test.ts"]
   file_src_modules_perfective_perfective_types_ts["src/modules/perfective/perfective.types.ts"]
+  file_src_modules_perfective_perfective_utilities_ts["src/modules/perfective/perfective.utilities.ts"]
+  file_src_modules_perfective_perfective_utilities_unit_test_ts["src/modules/perfective/perfective.utilities.unit.test.ts"]
   file_src_modules_progressive_progressive_aspect_service_ts["src/modules/progressive/progressive-aspect.service.ts"]
   file_src_modules_progressive_progressive_aspect_service_unit_test_ts["src/modules/progressive/progressive-aspect.service.unit.test.ts"]
   file_src_modules_progressive_progressive_utilities_module_ts["src/modules/progressive/progressive-utilities.module.ts"]
@@ -461,6 +501,40 @@ graph LR
   file_src_modules_progressive_progressive_service_ts["src/modules/progressive/progressive.service.ts"]
   file_src_modules_progressive_progressive_service_unit_test_ts["src/modules/progressive/progressive.service.unit.test.ts"]
   file_src_modules_progressive_progressive_types_ts["src/modules/progressive/progressive.types.ts"]
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts["src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.command.ts"]
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_unit_test_ts["src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.command.unit.test.ts"]
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts["src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.constants.ts"]
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_module_ts["src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.module.ts"]
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_integration_test_ts["src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.integration.test.ts"]
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts["src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts"]
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_unit_test_ts["src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.unit.test.ts"]
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_types_ts["src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.types.ts"]
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts["src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.utilities.ts"]
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_unit_test_ts["src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.utilities.unit.test.ts"]
+  file_src_modules_refresh_metrics_refresh_metrics_command_ts["src/modules/refresh-metrics/refresh-metrics.command.ts"]
+  file_src_modules_refresh_metrics_refresh_metrics_command_unit_test_ts["src/modules/refresh-metrics/refresh-metrics.command.unit.test.ts"]
+  file_src_modules_refresh_metrics_refresh_metrics_constants_ts["src/modules/refresh-metrics/refresh-metrics.constants.ts"]
+  file_src_modules_refresh_metrics_refresh_metrics_module_ts["src/modules/refresh-metrics/refresh-metrics.module.ts"]
+  file_src_modules_refresh_metrics_refresh_metrics_types_ts["src/modules/refresh-metrics/refresh-metrics.types.ts"]
+  file_src_modules_skyfield_skyfield_command_ts["src/modules/skyfield/skyfield.command.ts"]
+  file_src_modules_skyfield_skyfield_command_unit_test_ts["src/modules/skyfield/skyfield.command.unit.test.ts"]
+  file_src_modules_skyfield_skyfield_constants_ts["src/modules/skyfield/skyfield.constants.ts"]
+  file_src_modules_skyfield_skyfield_module_ts["src/modules/skyfield/skyfield.module.ts"]
+  file_src_modules_skyfield_skyfield_service_integration_test_ts["src/modules/skyfield/skyfield.service.integration.test.ts"]
+  file_src_modules_skyfield_skyfield_service_ts["src/modules/skyfield/skyfield.service.ts"]
+  file_src_modules_skyfield_skyfield_service_unit_test_ts["src/modules/skyfield/skyfield.service.unit.test.ts"]
+  file_src_modules_skyfield_skyfield_types_ts["src/modules/skyfield/skyfield.types.ts"]
+  file_src_modules_skyfield_skyfield_utilities_ts["src/modules/skyfield/skyfield.utilities.ts"]
+  file_src_modules_skyfield_skyfield_utilities_unit_test_ts["src/modules/skyfield/skyfield.utilities.unit.test.ts"]
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_flags_constants_ts["src/modules/tags/modules/tag-metadata/tag-metadata-flags.constants.ts"]
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts["src/modules/tags/modules/tag-metadata/tag-metadata-notes.constants.ts"]
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts["src/modules/tags/modules/tag-metadata/tag-metadata-parents.constants.ts"]
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_unit_test_ts["src/modules/tags/modules/tag-metadata/tag-metadata-parents.constants.unit.test.ts"]
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_rank_constants_ts["src/modules/tags/modules/tag-metadata/tag-metadata-rank.constants.ts"]
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_constants_ts["src/modules/tags/modules/tag-metadata/tag-metadata.constants.ts"]
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_types_ts["src/modules/tags/modules/tag-metadata/tag-metadata.types.ts"]
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts["src/modules/tags/modules/tag-metadata/tag-metadata.utilities.ts"]
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts["src/modules/tags/modules/tag-metadata/tag-metadata.utilities.unit.test.ts"]
   file_src_modules_tags_tag_dimensions_constants_ts["src/modules/tags/tag-dimensions.constants.ts"]
   file_src_modules_tags_tag_map_constants_ts["src/modules/tags/tag-map.constants.ts"]
   file_src_modules_tags_tag_map_constants_unit_test_ts["src/modules/tags/tag-map.constants.unit.test.ts"]
@@ -478,6 +552,7 @@ graph LR
   file_testing_aspects_major_aspects_utilities_ts["testing/aspects/major-aspects.utilities.ts"]
   file_testing_aspects_stellium_cliques_unit_test_ts["testing/aspects/stellium-cliques.unit.test.ts"]
   file_testing_aspects_stellium_reference_unit_test_ts["testing/aspects/stellium-reference.unit.test.ts"]
+  file_testing_caelundas_cli_workflow_integration_test_ts["testing/caelundas-cli-workflow.integration.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_pipeline_moon_phases_reference_end_to_end_test_ts["testing/pipeline/moon-phases-reference.end-to-end.test.ts"]
   file_testing_pipeline_pipeline_reference_1_end_to_end_test_ts["testing/pipeline/pipeline-reference-1.end-to-end.test.ts"]
@@ -499,34 +574,39 @@ graph LR
   file_testing_reference_reference_fixtures_utilities_ts["testing/reference/reference-fixtures.utilities.ts"]
   file_testing_reference_reference_fixtures_utilities_unit_test_ts["testing/reference/reference-fixtures.utilities.unit.test.ts"]
   file_testing_reference_reference_longitudes_constants_ts["testing/reference/reference-longitudes.constants.ts"]
+  file_testing_rolldown_application_bundle_integration_test_ts["testing/rolldown-application-bundle.integration.test.ts"]
   file_testing_support_calendar_command_types_ts["testing/support/calendar-command.types.ts"]
   file_testing_support_calendar_command_utilities_ts["testing/support/calendar-command.utilities.ts"]
   file_testing_support_database_ts["testing/support/database.ts"]
   file_testing_support_eclipse_test_constants_ts["testing/support/eclipse-test.constants.ts"]
   file_testing_support_eclipse_test_utilities_ts["testing/support/eclipse-test.utilities.ts"]
+  file_testing_support_stored_events_types_ts["testing/support/stored-events.types.ts"]
+  file_testing_support_stored_events_utilities_ts["testing/support/stored-events.utilities.ts"]
+  file_testing_support_tag_repository_ts["testing/support/tag-repository.ts"]
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_src_caelundas_cli_constants_ts
-  file_src_caelundas_cli_main_end_to_end_test_ts --> file_src_modules_calendar_calendar_service_ts
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_src_modules_input_input_constants_ts
-  file_src_caelundas_cli_main_end_to_end_test_ts --> file_src_modules_input_input_types_ts
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_src_modules_perfective_modules_ingresses_ingresses_service_ts
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_testing_aspects_major_aspects_utilities_ts
-  file_src_caelundas_cli_main_end_to_end_test_ts --> file_testing_support_calendar_command_types_ts
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_testing_support_calendar_command_utilities_ts
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_testing_support_database_ts
   file_src_caelundas_cli_main_ts --> file_src_caelundas_cli_module_ts
   file_src_caelundas_cli_main_unit_test_ts --> file_src_caelundas_cli_module_ts
   file_src_caelundas_cli_module_ts --> file_src_caelundas_cli_constants_ts
   file_src_caelundas_cli_module_ts --> file_src_modules_caelundas_caelundas_module_ts
-  file_src_caelundas_cli_module_ts --> file_src_modules_night_sky_night_sky_module_ts
+  file_src_caelundas_cli_module_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_module_ts
+  file_src_caelundas_cli_module_ts --> file_src_modules_refresh_metrics_refresh_metrics_module_ts
+  file_src_caelundas_cli_module_ts --> file_src_modules_skyfield_skyfield_module_ts
   file_src_caelundas_cli_repl_ts --> file_src_caelundas_cli_module_ts
   file_src_ephemeris_download_cli_main_ts --> file_src_ephemeris_download_cli_module_ts
   file_src_ephemeris_download_cli_module_ts --> file_src_modules_ephemeris_modules_ephemeris_download_ephemeris_download_module_ts
+  file_src_modules_aspects_aspects_constants_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_aspects_aspects_module_ts --> file_src_modules_aspects_aspects_constants_ts
   file_src_modules_aspects_aspects_module_ts --> file_src_modules_aspects_aspects_service_ts
   file_src_modules_aspects_aspects_module_ts --> file_src_modules_aspects_aspects_types_ts
+  file_src_modules_aspects_aspects_module_ts --> file_src_modules_aspects_modules_calculation_aspect_edges_service_ts
   file_src_modules_aspects_aspects_module_ts --> file_src_modules_aspects_modules_major_aspects_major_aspects_module_ts
   file_src_modules_aspects_aspects_module_ts --> file_src_modules_aspects_modules_major_aspects_major_aspects_service_ts
   file_src_modules_aspects_aspects_module_ts --> file_src_modules_aspects_modules_minor_aspects_minor_aspects_module_ts
@@ -543,15 +623,21 @@ graph LR
   file_src_modules_aspects_aspects_module_ts --> file_src_modules_aspects_modules_stellium_stellium_service_ts
   file_src_modules_aspects_aspects_module_ts --> file_src_modules_aspects_modules_triple_aspects_triple_aspects_module_ts
   file_src_modules_aspects_aspects_module_ts --> file_src_modules_aspects_modules_triple_aspects_triple_aspects_service_ts
+  file_src_modules_aspects_aspects_module_ts --> file_src_modules_aspects_modules_utilities_aspects_utilities_module_ts
+  file_src_modules_aspects_aspects_module_ts --> file_src_modules_ephemeris_ephemeris_module_ts
+  file_src_modules_aspects_aspects_module_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_src_modules_aspects_aspects_service_ts --> file_src_modules_aspects_aspects_constants_ts
   file_src_modules_aspects_aspects_service_ts --> file_src_modules_aspects_aspects_types_ts
+  file_src_modules_aspects_aspects_service_ts --> file_src_modules_aspects_modules_calculation_aspect_edges_service_ts
   file_src_modules_aspects_aspects_service_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_src_modules_aspects_aspects_service_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_aspects_aspects_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_aspects_aspects_service_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_aspects_aspects_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_aspects_aspects_constants_ts
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_aspects_aspects_service_ts
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_aspects_aspects_types_ts
+  file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_aspects_modules_calculation_aspect_edges_service_ts
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_aspects_modules_calculation_aspect_ephemeris_service_ts
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_aspects_modules_calculation_aspect_graph_service_ts
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_aspects_modules_compound_phases_compound_phase_service_ts
@@ -585,6 +671,7 @@ graph LR
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_module_ts
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_progressive_progressive_aspect_service_ts
   file_src_modules_aspects_aspects_service_unit_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
@@ -598,6 +685,27 @@ graph LR
   file_src_modules_aspects_modules_calculation_aspect_calculation_support_service_unit_test_ts --> file_src_modules_aspects_modules_calculation_aspect_calculation_support_service_ts
   file_src_modules_aspects_modules_calculation_aspect_calculation_support_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_src_modules_aspects_modules_calculation_aspect_calculation_support_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_src_modules_aspects_aspects_constants_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_src_modules_aspects_aspects_types_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_src_modules_aspects_modules_calculation_aspect_edges_types_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_src_modules_aspects_modules_utilities_aspects_utilities_service_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_src_modules_caelundas_caelundas_constants_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_src_modules_aspects_aspects_types_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_src_modules_aspects_modules_calculation_aspect_edges_service_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_src_modules_aspects_modules_utilities_aspects_utilities_service_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
+  file_src_modules_aspects_modules_calculation_aspect_edges_types_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_aspects_modules_calculation_aspect_ephemeris_service_ts --> file_src_modules_aspects_modules_calculation_aspect_calculation_support_service_ts
   file_src_modules_aspects_modules_calculation_aspect_ephemeris_service_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_src_modules_aspects_modules_calculation_aspect_ephemeris_service_unit_test_ts --> file_src_modules_aspects_modules_calculation_aspect_ephemeris_service_ts
@@ -1062,7 +1170,6 @@ graph LR
   file_src_modules_aspects_modules_utilities_aspects_utilities_service_unit_test_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_aspects_modules_utilities_aspects_utilities_service_unit_test_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
   file_src_modules_caelundas_caelundas_command_ts --> file_src_modules_calendar_events_calendar_events_service_ts
-  file_src_modules_caelundas_caelundas_command_ts --> file_src_modules_calendar_calendar_service_ts
   file_src_modules_caelundas_caelundas_command_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_src_modules_caelundas_caelundas_command_ts --> file_src_modules_input_input_service_ts
   file_src_modules_caelundas_caelundas_command_ts --> file_src_modules_perfective_perfective_service_ts
@@ -1070,7 +1177,6 @@ graph LR
   file_src_modules_caelundas_caelundas_command_unit_test_ts --> file_src_modules_caelundas_caelundas_command_ts
   file_src_modules_caelundas_caelundas_command_unit_test_ts --> file_src_modules_calendar_events_calendar_events_service_ts
   file_src_modules_caelundas_caelundas_command_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
-  file_src_modules_caelundas_caelundas_command_unit_test_ts --> file_src_modules_calendar_calendar_service_ts
   file_src_modules_caelundas_caelundas_command_unit_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_src_modules_caelundas_caelundas_command_unit_test_ts --> file_src_modules_input_input_service_ts
   file_src_modules_caelundas_caelundas_command_unit_test_ts --> file_src_modules_input_input_types_ts
@@ -1089,7 +1195,6 @@ graph LR
   file_src_modules_caelundas_caelundas_module_ts --> file_src_modules_aspects_modules_triple_aspects_triple_aspects_module_ts
   file_src_modules_caelundas_caelundas_module_ts --> file_src_modules_caelundas_caelundas_command_ts
   file_src_modules_caelundas_caelundas_module_ts --> file_src_modules_calendar_events_calendar_events_module_ts
-  file_src_modules_caelundas_caelundas_module_ts --> file_src_modules_calendar_calendar_module_ts
   file_src_modules_caelundas_caelundas_module_ts --> file_src_modules_ephemeris_ephemeris_module_ts
   file_src_modules_caelundas_caelundas_module_ts --> file_src_modules_ephemeris_modules_math_math_module_ts
   file_src_modules_caelundas_caelundas_module_ts --> file_src_modules_input_input_module_ts
@@ -1116,8 +1221,11 @@ graph LR
   file_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_src_modules_calendar_events_calendar_events_module_ts
   file_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_src_modules_calendar_events_calendar_events_service_ts
   file_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_src_modules_tags_tags_service_ts
+  file_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_src_modules_tags_tags_utilities_ts
   file_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_testing_support_database_ts
-  file_src_modules_calendar_events_calendar_events_service_ts --> file_src_caelundas_cli_constants_ts
+  file_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_testing_support_stored_events_utilities_ts
+  file_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_testing_support_tag_repository_ts
   file_src_modules_calendar_events_calendar_events_service_ts --> file_src_modules_calendar_events_calendar_events_constants_ts
   file_src_modules_calendar_events_calendar_events_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_calendar_events_calendar_events_service_ts --> file_src_modules_tags_tags_service_ts
@@ -1129,12 +1237,9 @@ graph LR
   file_src_modules_calendar_events_calendar_events_service_unit_test_ts --> file_src_modules_tags_tags_utilities_ts
   file_src_modules_calendar_calendar_module_ts --> file_src_modules_calendar_calendar_service_ts
   file_src_modules_calendar_calendar_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
-  file_src_modules_calendar_calendar_service_ts --> file_src_modules_calendar_calendar_constants_ts
   file_src_modules_calendar_calendar_service_ts --> file_src_modules_calendar_calendar_types_ts
-  file_src_modules_calendar_calendar_service_ts --> file_src_modules_input_input_types_ts
-  file_src_modules_calendar_calendar_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_calendar_calendar_service_unit_test_ts --> file_src_modules_calendar_calendar_service_ts
-  file_src_modules_calendar_calendar_types_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_ephemeris_ephemeris_constants_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_src_modules_ephemeris_ephemeris_constants_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_ephemeris_ephemeris_constants_ts --> file_src_modules_ephemeris_ephemeris_types_ts
   file_src_modules_ephemeris_ephemeris_constants_ts --> file_src_modules_ephemeris_modules_ephemeris_download_ephemeris_download_constants_ts
@@ -1148,10 +1253,10 @@ graph LR
   file_src_modules_ephemeris_ephemeris_module_ts --> file_src_modules_ephemeris_modules_math_math_module_ts
   file_src_modules_ephemeris_ephemeris_module_ts --> file_src_modules_ephemeris_modules_phenomena_ephemeris_phenomena_service_ts
   file_src_modules_ephemeris_ephemeris_module_ts --> file_src_modules_ephemeris_modules_time_ephemeris_time_service_ts
-  file_src_modules_ephemeris_ephemeris_service_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_src_modules_ephemeris_ephemeris_service_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_ephemeris_ephemeris_service_ts --> file_src_modules_ephemeris_ephemeris_constants_ts
   file_src_modules_ephemeris_ephemeris_service_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_ephemeris_ephemeris_service_ts --> file_src_modules_ephemeris_ephemeris_utilities_ts
   file_src_modules_ephemeris_ephemeris_service_ts --> file_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_ts
   file_src_modules_ephemeris_ephemeris_service_ts --> file_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_ts
   file_src_modules_ephemeris_ephemeris_service_ts --> file_src_modules_ephemeris_modules_coordinates_ephemeris_coordinate_service_ts
@@ -1192,6 +1297,19 @@ graph LR
   file_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_unit_test_ts --> file_src_modules_ephemeris_modules_horizon_ephemeris_horizon_service_ts
   file_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_unit_test_ts --> file_src_modules_ephemeris_modules_phenomena_ephemeris_phenomena_service_ts
   file_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_unit_test_ts --> file_src_modules_ephemeris_modules_time_ephemeris_time_service_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_constants_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts --> file_src_modules_input_input_constants_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_unit_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts --> file_src_modules_input_input_types_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts --> file_src_modules_perfective_perfective_types_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_unit_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_ts
   file_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_ts --> file_src_modules_ephemeris_ephemeris_constants_ts
@@ -1261,34 +1379,22 @@ graph LR
   file_src_modules_input_input_service_unit_test_ts --> file_src_modules_input_input_types_ts
   file_src_modules_input_input_types_ts --> file_src_caelundas_cli_constants_ts
   file_src_modules_input_input_types_ts --> file_src_modules_input_input_constants_ts
-  file_src_modules_night_sky_night_sky_command_ts --> file_src_modules_night_sky_night_sky_constants_ts
-  file_src_modules_night_sky_night_sky_command_ts --> file_src_modules_night_sky_night_sky_service_ts
-  file_src_modules_night_sky_night_sky_command_ts --> file_src_modules_night_sky_night_sky_types_ts
-  file_src_modules_night_sky_night_sky_command_unit_test_ts --> file_src_modules_night_sky_night_sky_command_ts
-  file_src_modules_night_sky_night_sky_command_unit_test_ts --> file_src_modules_night_sky_night_sky_constants_ts
-  file_src_modules_night_sky_night_sky_command_unit_test_ts --> file_src_modules_night_sky_night_sky_service_ts
-  file_src_modules_night_sky_night_sky_module_ts --> file_src_modules_night_sky_night_sky_command_ts
-  file_src_modules_night_sky_night_sky_module_ts --> file_src_modules_night_sky_night_sky_service_ts
-  file_src_modules_night_sky_night_sky_service_integration_test_ts --> file_src_modules_night_sky_night_sky_module_ts
-  file_src_modules_night_sky_night_sky_service_integration_test_ts --> file_src_modules_night_sky_night_sky_service_ts
-  file_src_modules_night_sky_night_sky_service_integration_test_ts --> file_src_modules_night_sky_night_sky_types_ts
-  file_src_modules_night_sky_night_sky_service_integration_test_ts --> file_testing_support_database_ts
-  file_src_modules_night_sky_night_sky_service_ts --> file_src_caelundas_cli_constants_ts
-  file_src_modules_night_sky_night_sky_service_ts --> file_src_modules_night_sky_night_sky_types_ts
-  file_src_modules_night_sky_night_sky_service_ts --> file_src_modules_night_sky_night_sky_utilities_ts
-  file_src_modules_night_sky_night_sky_service_unit_test_ts --> file_src_caelundas_cli_constants_ts
-  file_src_modules_night_sky_night_sky_service_unit_test_ts --> file_src_modules_night_sky_night_sky_service_ts
-  file_src_modules_night_sky_night_sky_service_unit_test_ts --> file_src_modules_night_sky_night_sky_types_ts
-  file_src_modules_night_sky_night_sky_utilities_ts --> file_src_modules_night_sky_night_sky_constants_ts
-  file_src_modules_night_sky_night_sky_utilities_ts --> file_src_modules_night_sky_night_sky_types_ts
-  file_src_modules_night_sky_night_sky_utilities_unit_test_ts --> file_src_modules_night_sky_night_sky_constants_ts
-  file_src_modules_night_sky_night_sky_utilities_unit_test_ts --> file_src_modules_night_sky_night_sky_types_ts
-  file_src_modules_night_sky_night_sky_utilities_unit_test_ts --> file_src_modules_night_sky_night_sky_utilities_ts
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_integration_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_integration_test_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_integration_test_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_service_ts
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_types_ts
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_unit_test_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_src_modules_ephemeris_ephemeris_module_ts
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
+  file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_service_ts
   file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_src_modules_progressive_progressive_utilities_module_ts
@@ -1316,15 +1422,30 @@ graph LR
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_unit_test_ts --> file_src_modules_calendar_calendar_service_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_unit_test_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_integration_test_ts --> file_src_modules_input_input_types_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_integration_test_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_integration_test_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_src_modules_input_input_types_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_constants_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_src_modules_calendar_calendar_module_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_src_modules_ephemeris_ephemeris_module_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_src_modules_ephemeris_modules_math_math_module_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts --> file_src_modules_ephemeris_ephemeris_types_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_ts
+  file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_unit_test_ts --> file_src_modules_calendar_calendar_service_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_module_ts
   file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_types_ts
@@ -1339,10 +1460,32 @@ graph LR
   file_src_modules_perfective_modules_eclipses_eclipse_event_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_eclipses_eclipse_event_service_unit_test_ts --> file_src_modules_perfective_modules_eclipses_eclipse_event_service_ts
   file_src_modules_perfective_modules_eclipses_eclipse_event_service_unit_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_integration_test_ts --> file_src_modules_input_input_types_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_integration_test_ts --> file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_integration_test_ts --> file_src_modules_perfective_modules_eclipses_eclipses_module_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_src_modules_input_input_types_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_src_modules_perfective_modules_eclipses_eclipses_constants_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_src_modules_perfective_modules_eclipses_eclipses_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_src_modules_perfective_modules_eclipses_modules_calculation_eclipse_calculation_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_geometry_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_src_modules_input_input_types_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_src_modules_perfective_modules_eclipses_eclipses_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_src_modules_perfective_modules_eclipses_modules_calculation_eclipse_calculation_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_geometry_service_ts
   file_src_modules_perfective_modules_eclipses_eclipses_constants_ts --> file_src_modules_perfective_modules_eclipses_eclipses_types_ts
   file_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_src_modules_ephemeris_ephemeris_module_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_src_modules_ephemeris_modules_math_math_module_ts
   file_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_src_modules_perfective_modules_eclipses_eclipse_event_service_ts
+  file_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts
   file_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_src_modules_perfective_modules_eclipses_eclipses_service_ts
   file_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_src_modules_perfective_modules_eclipses_modules_calculation_eclipse_calculation_service_ts
   file_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_src_modules_perfective_modules_eclipses_modules_calculation_eclipse_classification_service_ts
@@ -1413,6 +1556,20 @@ graph LR
   file_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_unit_test_ts --> file_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_geometry_service_ts
   file_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_unit_test_ts --> file_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_ts
   file_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_unit_test_ts --> file_testing_support_eclipse_test_utilities_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_src_modules_caelundas_caelundas_constants_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_src_modules_caelundas_symbol_caelundas_constants_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_src_modules_perfective_modules_ingresses_ingresses_constants_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_src_modules_perfective_modules_ingresses_ingresses_types_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_src_modules_perfective_modules_ingresses_sign_transits_service_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_src_modules_caelundas_caelundas_constants_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts
+  file_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_src_modules_perfective_modules_ingresses_sign_transits_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts --> file_src_modules_caelundas_symbol_caelundas_constants_ts
@@ -1424,34 +1581,56 @@ graph LR
   file_src_modules_perfective_modules_ingresses_ingresses_composer_service_unit_test_ts --> file_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_constants_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_src_modules_ephemeris_ephemeris_module_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_src_modules_perfective_modules_ingresses_ingresses_service_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_src_modules_perfective_modules_ingresses_sign_transits_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_ephemeris_ephemeris_types_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_ephemeris_modules_coordinates_ephemeris_coordinate_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_ephemeris_modules_horizon_ephemeris_horizon_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_ephemeris_modules_phenomena_ephemeris_phenomena_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_ephemeris_modules_time_ephemeris_time_service_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_perfective_modules_ingresses_ingresses_service_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_src_modules_perfective_modules_ingresses_sign_transits_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_src_modules_perfective_modules_ingresses_sign_transits_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_module_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_src_modules_perfective_modules_ingresses_ingress_stays_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts
   file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_src_modules_perfective_modules_ingresses_ingresses_service_ts
+  file_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_src_modules_perfective_modules_ingresses_sign_transits_service_ts
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_ts --> file_src_modules_perfective_modules_ingresses_ingresses_constants_ts
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts --> file_src_modules_perfective_modules_ingresses_sign_transits_service_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts --> file_src_modules_calendar_calendar_service_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts --> file_src_modules_ephemeris_ephemeris_types_ts
@@ -1460,10 +1639,21 @@ graph LR
   file_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_unit_test_ts --> file_src_modules_calendar_calendar_service_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_types_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_unit_test_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_integration_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_integration_test_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_integration_test_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_constants_ts
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_constants_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_src_modules_calendar_calendar_module_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_src_modules_ephemeris_ephemeris_module_ts
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts
+  file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_integration_test_ts --> file_src_modules_calendar_calendar_service_ts
   file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_integration_test_ts --> file_src_modules_ephemeris_ephemeris_module_ts
@@ -1507,20 +1697,24 @@ graph LR
   file_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_unit_test_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
   file_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_unit_test_ts --> file_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts
+  file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts --> file_src_modules_perfective_modules_phases_phases_constants_ts
+  file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts --> file_src_modules_perfective_modules_phases_phases_types_ts
+  file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts --> file_src_modules_progressive_progressive_utilities_service_ts
+  file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_unit_test_ts --> file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts
+  file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_unit_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_src_modules_caelundas_symbol_caelundas_constants_ts
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_src_modules_perfective_modules_phases_phases_constants_ts
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_src_modules_perfective_modules_phases_phases_types_ts
-  file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_src_modules_progressive_progressive_utilities_service_ts
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_src_modules_caelundas_symbol_caelundas_constants_ts
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts
-  file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_src_modules_perfective_modules_phases_phases_constants_ts
   file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_src_modules_perfective_modules_phases_phases_types_ts
-  file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
   file_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts --> file_src_modules_caelundas_symbol_caelundas_constants_ts
   file_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
@@ -1549,37 +1743,58 @@ graph LR
   file_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_unit_test_ts --> file_src_modules_perfective_modules_phases_phases_constants_ts
   file_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_unit_test_ts --> file_src_modules_perfective_modules_phases_phases_types_ts
   file_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_unit_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_integration_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_integration_test_ts --> file_src_modules_input_input_types_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_integration_test_ts --> file_src_modules_perfective_modules_phases_phases_edges_service_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_integration_test_ts --> file_src_modules_perfective_modules_phases_phases_module_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_src_modules_input_input_types_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_src_modules_perfective_modules_phases_phases_constants_ts
+  file_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_src_modules_perfective_modules_phases_phases_service_ts
   file_src_modules_perfective_modules_phases_phases_module_ts --> file_src_modules_ephemeris_ephemeris_module_ts
+  file_src_modules_perfective_modules_phases_phases_module_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_src_modules_perfective_modules_phases_phases_module_ts --> file_src_modules_ephemeris_modules_math_math_module_ts
   file_src_modules_perfective_modules_phases_phases_module_ts --> file_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts
+  file_src_modules_perfective_modules_phases_phases_module_ts --> file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts
   file_src_modules_perfective_modules_phases_phases_module_ts --> file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts
   file_src_modules_perfective_modules_phases_phases_module_ts --> file_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts
   file_src_modules_perfective_modules_phases_phases_module_ts --> file_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_ts
+  file_src_modules_perfective_modules_phases_phases_module_ts --> file_src_modules_perfective_modules_phases_phases_edges_service_ts
   file_src_modules_perfective_modules_phases_phases_module_ts --> file_src_modules_perfective_modules_phases_phases_service_ts
   file_src_modules_perfective_modules_phases_phases_module_ts --> file_src_modules_progressive_progressive_utilities_module_ts
   file_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
   file_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts
+  file_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts
   file_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts
   file_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts
   file_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_ts
   file_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_src_modules_perfective_modules_phases_phases_service_ts
   file_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
   file_src_modules_perfective_modules_phases_phases_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_phases_phases_service_ts --> file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts
   file_src_modules_perfective_modules_phases_phases_service_ts --> file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts
   file_src_modules_perfective_modules_phases_phases_service_ts --> file_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts
   file_src_modules_perfective_modules_phases_phases_service_ts --> file_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_ts
   file_src_modules_perfective_modules_phases_phases_service_ts --> file_src_modules_perfective_modules_phases_phases_constants_ts
   file_src_modules_perfective_modules_phases_phases_service_ts --> file_src_modules_perfective_modules_phases_phases_types_ts
   file_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts
   file_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts
   file_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts
   file_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_ts
   file_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_src_modules_perfective_modules_phases_phases_service_ts
   file_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_src_modules_perfective_modules_phases_phases_types_ts
   file_src_modules_perfective_modules_phases_phases_types_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_perfective_modules_phases_phases_types_ts --> file_src_modules_perfective_modules_phases_phases_constants_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_module_ts --> file_src_modules_ephemeris_ephemeris_module_ts
+  file_src_modules_perfective_modules_retrogrades_retrogrades_module_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_module_ts --> file_src_modules_ephemeris_modules_math_math_module_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_module_ts --> file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_module_ts --> file_src_modules_progressive_progressive_utilities_module_ts
@@ -1587,6 +1802,7 @@ graph LR
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_src_modules_ephemeris_ephemeris_module_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
@@ -1596,16 +1812,33 @@ graph LR
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
+  file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_src_modules_perfective_modules_retrogrades_retrogrades_constants_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_src_modules_progressive_progressive_utilities_service_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_module_ts
+  file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
+  file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_src_modules_ephemeris_modules_math_math_service_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_integration_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_integration_test_ts --> file_src_modules_input_input_types_ts
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_integration_test_ts --> file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_integration_test_ts --> file_src_modules_perfective_modules_twilights_twilights_module_ts
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_src_modules_input_input_types_ts
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_src_modules_perfective_modules_twilights_twilights_constants_ts
+  file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_src_modules_perfective_modules_twilights_twilights_service_ts
   file_src_modules_perfective_modules_twilights_twilights_builder_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_twilights_twilights_builder_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_perfective_modules_twilights_twilights_builder_service_unit_test_ts --> file_src_modules_perfective_modules_twilights_twilights_builder_service_ts
@@ -1626,7 +1859,9 @@ graph LR
   file_src_modules_perfective_modules_twilights_twilights_detector_service_unit_test_ts --> file_src_modules_perfective_modules_twilights_twilights_builder_service_ts
   file_src_modules_perfective_modules_twilights_twilights_detector_service_unit_test_ts --> file_src_modules_perfective_modules_twilights_twilights_detector_service_ts
   file_src_modules_perfective_modules_twilights_twilights_module_ts --> file_src_modules_ephemeris_ephemeris_module_ts
+  file_src_modules_perfective_modules_twilights_twilights_module_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_src_modules_perfective_modules_twilights_twilights_module_ts --> file_src_modules_ephemeris_modules_math_math_module_ts
+  file_src_modules_perfective_modules_twilights_twilights_module_ts --> file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts
   file_src_modules_perfective_modules_twilights_twilights_module_ts --> file_src_modules_perfective_modules_twilights_twilights_builder_service_ts
   file_src_modules_perfective_modules_twilights_twilights_module_ts --> file_src_modules_perfective_modules_twilights_twilights_composer_service_ts
   file_src_modules_perfective_modules_twilights_twilights_module_ts --> file_src_modules_perfective_modules_twilights_twilights_detector_service_ts
@@ -1648,6 +1883,7 @@ graph LR
   file_src_modules_perfective_modules_twilights_twilights_service_unit_test_ts --> file_src_modules_perfective_modules_twilights_twilights_detector_service_ts
   file_src_modules_perfective_modules_twilights_twilights_service_unit_test_ts --> file_src_modules_perfective_modules_twilights_twilights_service_ts
   file_src_modules_perfective_modules_twilights_twilights_service_unit_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
+  file_src_modules_perfective_perfective_constants_ts --> file_src_modules_ephemeris_ephemeris_types_ts
   file_src_modules_perfective_perfective_module_ts --> file_src_modules_aspects_aspects_module_ts
   file_src_modules_perfective_perfective_module_ts --> file_src_modules_ephemeris_ephemeris_module_ts
   file_src_modules_perfective_perfective_module_ts --> file_src_modules_ephemeris_modules_datetime_datetime_module_ts
@@ -1678,6 +1914,7 @@ graph LR
   file_src_modules_perfective_perfective_service_ts --> file_src_modules_perfective_modules_twilights_twilights_service_ts
   file_src_modules_perfective_perfective_service_ts --> file_src_modules_perfective_perfective_constants_ts
   file_src_modules_perfective_perfective_service_ts --> file_src_modules_perfective_perfective_types_ts
+  file_src_modules_perfective_perfective_service_ts --> file_src_modules_perfective_perfective_utilities_ts
   file_src_modules_perfective_perfective_service_unit_test_ts --> file_src_modules_aspects_aspects_service_ts
   file_src_modules_perfective_perfective_service_unit_test_ts --> file_src_modules_aspects_aspects_types_ts
   file_src_modules_perfective_perfective_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
@@ -1695,6 +1932,15 @@ graph LR
   file_src_modules_perfective_perfective_service_unit_test_ts --> file_src_modules_perfective_modules_twilights_twilights_service_ts
   file_src_modules_perfective_perfective_service_unit_test_ts --> file_src_modules_perfective_perfective_service_ts
   file_src_modules_perfective_perfective_types_ts --> file_src_modules_perfective_perfective_constants_ts
+  file_src_modules_perfective_perfective_utilities_ts --> file_src_modules_caelundas_caelundas_constants_ts
+  file_src_modules_perfective_perfective_utilities_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_src_modules_perfective_perfective_utilities_ts --> file_src_modules_ephemeris_ephemeris_types_ts
+  file_src_modules_perfective_perfective_utilities_ts --> file_src_modules_perfective_perfective_constants_ts
+  file_src_modules_perfective_perfective_utilities_ts --> file_src_modules_perfective_perfective_types_ts
+  file_src_modules_perfective_perfective_utilities_unit_test_ts --> file_src_modules_caelundas_caelundas_constants_ts
+  file_src_modules_perfective_perfective_utilities_unit_test_ts --> file_src_modules_perfective_perfective_constants_ts
+  file_src_modules_perfective_perfective_utilities_unit_test_ts --> file_src_modules_perfective_perfective_types_ts
+  file_src_modules_perfective_perfective_utilities_unit_test_ts --> file_src_modules_perfective_perfective_utilities_ts
   file_src_modules_progressive_progressive_aspect_service_ts --> file_src_modules_aspects_aspects_constants_ts
   file_src_modules_progressive_progressive_aspect_service_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_progressive_progressive_aspect_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
@@ -1706,33 +1952,56 @@ graph LR
   file_src_modules_progressive_progressive_utilities_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_progressive_progressive_utilities_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_src_modules_progressive_progressive_utilities_service_unit_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
+  file_src_modules_progressive_progressive_constants_ts --> file_src_modules_progressive_progressive_types_ts
   file_src_modules_progressive_progressive_module_ts --> file_src_modules_aspects_aspects_module_ts
+  file_src_modules_progressive_progressive_module_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts
   file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts
+  file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts
+  file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts
+  file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts
   file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_eclipses_eclipses_module_ts
   file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_ingresses_ingresses_module_ts
+  file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts
   file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts
+  file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_phases_phases_edges_service_ts
   file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_phases_phases_module_ts
   file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_retrogrades_retrogrades_module_ts
+  file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts
   file_src_modules_progressive_progressive_module_ts --> file_src_modules_perfective_modules_twilights_twilights_module_ts
+  file_src_modules_progressive_progressive_module_ts --> file_src_modules_progressive_progressive_constants_ts
   file_src_modules_progressive_progressive_module_ts --> file_src_modules_progressive_progressive_service_ts
   file_src_modules_progressive_progressive_service_integration_test_ts --> file_src_modules_aspects_modules_major_aspects_major_aspect_event_service_ts
+  file_src_modules_progressive_progressive_service_integration_test_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_progressive_progressive_service_integration_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_progressive_progressive_service_integration_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_src_modules_progressive_progressive_service_integration_test_ts --> file_src_modules_input_input_constants_ts
   file_src_modules_progressive_progressive_service_integration_test_ts --> file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_src_modules_progressive_progressive_service_integration_test_ts --> file_src_modules_perfective_modules_twilights_twilights_service_ts
   file_src_modules_progressive_progressive_service_integration_test_ts --> file_src_modules_progressive_progressive_module_ts
   file_src_modules_progressive_progressive_service_integration_test_ts --> file_src_modules_progressive_progressive_service_ts
   file_src_modules_progressive_progressive_service_ts --> file_src_modules_aspects_aspects_service_ts
   file_src_modules_progressive_progressive_service_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_progressive_progressive_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_src_modules_progressive_progressive_service_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_ts
+  file_src_modules_progressive_progressive_service_ts --> file_src_modules_input_input_types_ts
   file_src_modules_progressive_progressive_service_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_service_ts
+  file_src_modules_progressive_progressive_service_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts
   file_src_modules_progressive_progressive_service_ts --> file_src_modules_perfective_modules_eclipses_eclipses_service_ts
   file_src_modules_progressive_progressive_service_ts --> file_src_modules_perfective_modules_ingresses_ingresses_service_ts
   file_src_modules_progressive_progressive_service_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_ts
   file_src_modules_progressive_progressive_service_ts --> file_src_modules_perfective_modules_phases_phases_service_ts
   file_src_modules_progressive_progressive_service_ts --> file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_src_modules_progressive_progressive_service_ts --> file_src_modules_perfective_modules_twilights_twilights_service_ts
+  file_src_modules_progressive_progressive_service_ts --> file_src_modules_perfective_perfective_constants_ts
+  file_src_modules_progressive_progressive_service_ts --> file_src_modules_perfective_perfective_types_ts
+  file_src_modules_progressive_progressive_service_ts --> file_src_modules_progressive_progressive_constants_ts
+  file_src_modules_progressive_progressive_service_ts --> file_src_modules_progressive_progressive_types_ts
   file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_aspects_aspects_service_ts
   file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
   file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_service_ts
+  file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts
   file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_perfective_modules_eclipses_eclipses_service_ts
   file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_perfective_modules_ingresses_ingresses_service_ts
   file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_ts
@@ -1740,12 +2009,87 @@ graph LR
   file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_perfective_modules_twilights_twilights_service_ts
   file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_progressive_progressive_utilities_service_ts
+  file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_progressive_progressive_constants_ts
   file_src_modules_progressive_progressive_service_unit_test_ts --> file_src_modules_progressive_progressive_service_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_types_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_unit_test_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_unit_test_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_unit_test_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_module_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_module_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_integration_test_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_module_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_integration_test_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_integration_test_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_integration_test_ts --> file_testing_support_database_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_types_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_unit_test_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_unit_test_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_types_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_unit_test_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_unit_test_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_types_ts
+  file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_unit_test_ts --> file_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts
+  file_src_modules_refresh_metrics_refresh_metrics_command_unit_test_ts --> file_src_modules_refresh_metrics_refresh_metrics_command_ts
+  file_src_modules_refresh_metrics_refresh_metrics_module_ts --> file_src_modules_refresh_metrics_refresh_metrics_command_ts
+  file_src_modules_skyfield_skyfield_command_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_skyfield_command_ts --> file_src_modules_skyfield_skyfield_service_ts
+  file_src_modules_skyfield_skyfield_command_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_skyfield_command_unit_test_ts --> file_src_modules_skyfield_skyfield_command_ts
+  file_src_modules_skyfield_skyfield_command_unit_test_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_skyfield_command_unit_test_ts --> file_src_modules_skyfield_skyfield_service_ts
+  file_src_modules_skyfield_skyfield_module_ts --> file_src_modules_skyfield_skyfield_command_ts
+  file_src_modules_skyfield_skyfield_module_ts --> file_src_modules_skyfield_skyfield_service_ts
+  file_src_modules_skyfield_skyfield_service_integration_test_ts --> file_src_modules_skyfield_skyfield_module_ts
+  file_src_modules_skyfield_skyfield_service_integration_test_ts --> file_src_modules_skyfield_skyfield_service_ts
+  file_src_modules_skyfield_skyfield_service_integration_test_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_skyfield_service_integration_test_ts --> file_testing_support_database_ts
+  file_src_modules_skyfield_skyfield_service_ts --> file_src_caelundas_cli_constants_ts
+  file_src_modules_skyfield_skyfield_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_skyfield_service_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_skyfield_service_ts --> file_src_modules_skyfield_skyfield_utilities_ts
+  file_src_modules_skyfield_skyfield_service_unit_test_ts --> file_src_caelundas_cli_constants_ts
+  file_src_modules_skyfield_skyfield_service_unit_test_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_skyfield_service_unit_test_ts --> file_src_modules_skyfield_skyfield_service_ts
+  file_src_modules_skyfield_skyfield_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_skyfield_utilities_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_skyfield_utilities_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_skyfield_utilities_unit_test_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_skyfield_utilities_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_skyfield_utilities_unit_test_ts --> file_src_modules_skyfield_skyfield_utilities_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_flags_constants_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_types_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts --> file_src_modules_caelundas_caelundas_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts --> file_src_modules_tags_tag_dimensions_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_src_modules_caelundas_caelundas_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_src_modules_tags_tag_dimensions_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_src_modules_tags_tag_map_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_src_modules_tags_tag_map_functions_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_src_modules_tags_tags_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_src_modules_tags_tags_types_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_unit_test_ts --> file_src_modules_caelundas_caelundas_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_unit_test_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_rank_constants_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_flags_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_types_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_flags_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts --> file_src_modules_tags_tag_dimensions_constants_ts
+  file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts --> file_src_modules_tags_tag_map_constants_ts
   file_src_modules_tags_tag_dimensions_constants_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_src_modules_tags_tag_dimensions_constants_ts --> file_src_modules_tags_tags_types_ts
   file_src_modules_tags_tag_map_constants_ts --> file_src_modules_aspects_modules_stellium_stellium_constants_ts
   file_src_modules_tags_tag_map_constants_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_src_modules_tags_tag_map_constants_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_src_modules_tags_tag_map_constants_ts --> file_src_modules_caelundas_symbol_caelundas_constants_ts
+  file_src_modules_tags_tag_map_constants_ts --> file_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts
   file_src_modules_tags_tag_map_constants_ts --> file_src_modules_perfective_modules_eclipses_eclipses_constants_ts
   file_src_modules_tags_tag_map_constants_ts --> file_src_modules_perfective_modules_ingresses_ingresses_constants_ts
   file_src_modules_tags_tag_map_constants_ts --> file_src_modules_tags_tag_dimensions_constants_ts
@@ -1757,6 +2101,7 @@ graph LR
   file_src_modules_tags_tag_map_constants_unit_test_ts --> file_src_modules_caelundas_symbol_caelundas_constants_ts
   file_src_modules_tags_tag_map_constants_unit_test_ts --> file_src_modules_perfective_modules_eclipses_eclipses_constants_ts
   file_src_modules_tags_tag_map_constants_unit_test_ts --> file_src_modules_perfective_modules_ingresses_ingresses_constants_ts
+  file_src_modules_tags_tag_map_constants_unit_test_ts --> file_src_modules_tags_tag_map_functions_ts
   file_src_modules_tags_tag_map_constants_unit_test_ts --> file_src_modules_tags_tags_constants_ts
   file_src_modules_tags_tag_map_constants_unit_test_ts --> file_src_modules_tags_tags_types_ts
   file_src_modules_tags_tag_map_constants_unit_test_ts --> file_src_modules_tags_tags_utilities_ts
@@ -1765,11 +2110,15 @@ graph LR
   file_src_modules_tags_tag_map_functions_ts --> file_src_modules_tags_tags_constants_ts
   file_src_modules_tags_tag_map_functions_ts --> file_src_modules_tags_tags_types_ts
   file_src_modules_tags_tags_module_ts --> file_src_modules_tags_tags_service_ts
+  file_src_modules_tags_tags_service_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts
   file_src_modules_tags_tags_service_ts --> file_src_modules_tags_tags_types_ts
   file_src_modules_tags_tags_service_ts --> file_src_modules_tags_tags_utilities_ts
   file_src_modules_tags_tags_service_unit_test_ts --> file_src_modules_tags_tags_service_ts
   file_src_modules_tags_tags_types_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_src_modules_tags_tags_types_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_types_ts
   file_src_modules_tags_tags_utilities_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_src_modules_tags_tags_utilities_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts
+  file_src_modules_tags_tags_utilities_ts --> file_src_modules_tags_modules_tag_metadata_tag_metadata_rank_constants_ts
   file_src_modules_tags_tags_utilities_ts --> file_src_modules_tags_tag_dimensions_constants_ts
   file_src_modules_tags_tags_utilities_ts --> file_src_modules_tags_tag_map_constants_ts
   file_src_modules_tags_tags_utilities_ts --> file_src_modules_tags_tags_constants_ts
@@ -1786,11 +2135,13 @@ graph LR
   file_testing_aspects_compound_aspect_seeding_end_to_end_test_ts --> file_src_modules_caelundas_caelundas_types_ts
   file_testing_aspects_compound_aspect_seeding_end_to_end_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_testing_aspects_compound_aspect_seeding_end_to_end_test_ts --> file_src_modules_ephemeris_ephemeris_service_ts
+  file_testing_aspects_compound_aspect_seeding_end_to_end_test_ts --> file_src_modules_perfective_perfective_types_ts
   file_testing_aspects_compound_aspect_seeding_end_to_end_test_ts --> file_testing_pipeline_pipeline_window_constants_ts
   file_testing_aspects_compound_aspect_seeding_end_to_end_test_ts --> file_testing_pipeline_pipeline_window_functions_ts
   file_testing_aspects_compound_aspect_seeding_end_to_end_test_ts --> file_testing_pipeline_pipeline_window_module_ts
   file_testing_aspects_compound_aspects_end_to_end_test_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_testing_aspects_compound_aspects_end_to_end_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
+  file_testing_aspects_compound_aspects_end_to_end_test_ts --> file_src_modules_perfective_perfective_types_ts
   file_testing_aspects_compound_aspects_end_to_end_test_ts --> file_testing_pipeline_pipeline_window_constants_ts
   file_testing_aspects_compound_aspects_end_to_end_test_ts --> file_testing_pipeline_pipeline_window_functions_ts
   file_testing_aspects_major_aspects_utilities_ts --> file_src_modules_aspects_modules_calculation_aspect_ephemeris_service_ts
@@ -1832,8 +2183,12 @@ graph LR
   file_testing_pipeline_pipeline_reference_functions_ts --> file_testing_reference_reference_families_utilities_ts
   file_testing_pipeline_pipeline_reference_functions_ts --> file_testing_reference_reference_fixture_names_constants_ts
   file_testing_pipeline_pipeline_reference_functions_ts --> file_testing_reference_reference_fixtures_utilities_ts
+  file_testing_pipeline_pipeline_window_end_to_end_test_ts --> file_src_modules_caelundas_caelundas_constants_ts
+  file_testing_pipeline_pipeline_window_end_to_end_test_ts --> file_src_modules_caelundas_caelundas_types_ts
+  file_testing_pipeline_pipeline_window_end_to_end_test_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_testing_pipeline_pipeline_window_end_to_end_test_ts --> file_testing_pipeline_pipeline_window_constants_ts
   file_testing_pipeline_pipeline_window_end_to_end_test_ts --> file_testing_pipeline_pipeline_window_functions_ts
+  file_testing_pipeline_pipeline_window_functions_ts --> file_src_modules_calendar_events_calendar_events_types_ts
   file_testing_pipeline_pipeline_window_functions_ts --> file_src_modules_input_input_constants_ts
   file_testing_pipeline_pipeline_window_functions_ts --> file_src_modules_perfective_perfective_service_ts
   file_testing_pipeline_pipeline_window_functions_ts --> file_src_modules_progressive_progressive_service_ts
@@ -1860,11 +2215,11 @@ graph LR
   file_testing_reference_reference_fixtures_utilities_unit_test_ts --> file_testing_reference_reference_fixtures_utilities_ts
   file_testing_reference_reference_longitudes_constants_ts --> file_src_modules_caelundas_caelundas_constants_ts
   file_testing_reference_reference_longitudes_constants_ts --> file_testing_reference_reference_fixtures_constants_ts
+  file_testing_rolldown_application_bundle_integration_test_ts --> file_configuration_rolldown_config_ts
   file_testing_support_calendar_command_utilities_ts --> file_src_caelundas_cli_constants_ts
   file_testing_support_calendar_command_utilities_ts --> file_src_modules_caelundas_caelundas_command_ts
   file_testing_support_calendar_command_utilities_ts --> file_src_modules_calendar_events_calendar_events_module_ts
   file_testing_support_calendar_command_utilities_ts --> file_src_modules_calendar_events_calendar_events_types_ts
-  file_testing_support_calendar_command_utilities_ts --> file_src_modules_calendar_calendar_module_ts
   file_testing_support_calendar_command_utilities_ts --> file_src_modules_ephemeris_ephemeris_service_ts
   file_testing_support_calendar_command_utilities_ts --> file_src_modules_input_input_module_ts
   file_testing_support_calendar_command_utilities_ts --> file_src_modules_input_input_types_ts
@@ -1874,5 +2229,6 @@ graph LR
   file_testing_support_database_ts --> file_src_caelundas_cli_constants_ts
   file_testing_support_eclipse_test_utilities_ts --> file_src_modules_perfective_modules_eclipses_eclipses_types_ts
   file_testing_support_eclipse_test_utilities_ts --> file_testing_support_eclipse_test_constants_ts
+  file_testing_support_stored_events_utilities_ts --> file_testing_support_stored_events_types_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

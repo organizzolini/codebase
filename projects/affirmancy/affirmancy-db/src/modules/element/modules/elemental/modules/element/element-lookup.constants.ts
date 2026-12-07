@@ -1,5 +1,9 @@
 import type { LookupSeed } from "../../../../../subject/subject.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The four seasons and the four festival seasons. */
 export const SEASON_SEEDS: readonly LookupSeed[] = [
   {

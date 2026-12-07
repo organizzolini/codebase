@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { AspectsService } from "../aspects/aspects.service";
-import { withEdgeEvents } from "../ephemeris/modules/boundary-search/boundary-search.utilities";
+import { BoundarySearchService } from "../ephemeris/modules/boundary-search/boundary-search.service";
 import { AnnualSolarCycleService } from "../perfective/modules/annual-solar-cycle/annual-solar-cycle.service";
 import { DailyCyclesService } from "../perfective/modules/daily-cycles/daily-cycles.service";
 import { EclipsesService } from "../perfective/modules/eclipses/eclipses.service";
@@ -41,6 +41,7 @@ export class ProgressiveService {
     private readonly edgeEventsFinders: EdgeEventsFinder[],
     private readonly annualSolarCycleService: AnnualSolarCycleService,
     private readonly aspectsService: AspectsService,
+    private readonly boundarySearchService: BoundarySearchService,
     private readonly dailyCyclesService: DailyCyclesService,
     private readonly eclipsesService: EclipsesService,
     private readonly ingressesService: IngressesService,
@@ -79,7 +80,10 @@ export class ProgressiveService {
       }
     }
 
-    return withEdgeEvents(perfectiveEvents, edgeEvents);
+    return this.boundarySearchService.withEdgeEvents(
+      perfectiveEvents,
+      edgeEvents,
+    );
   }
 
   /**

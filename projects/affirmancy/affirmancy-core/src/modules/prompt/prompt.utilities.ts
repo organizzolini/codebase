@@ -8,7 +8,7 @@ import {
 
 import type { GrammarDescription, PromptGrammar } from "./prompt.types";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Builds the name, specifiers and rules a grammar prompt quotes; the name is
@@ -54,6 +54,8 @@ export function renderTemplate(
     return value;
   });
 }
+
+// 🔏 Private Functions
 
 /** The rules a grammar sets, then its person's: the Python `specifier_descriptions`. */
 function grammarRules(grammar: PromptGrammar): string[] {

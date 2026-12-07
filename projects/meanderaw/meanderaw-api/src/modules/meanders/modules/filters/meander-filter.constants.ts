@@ -8,37 +8,7 @@ import type {
   MeanderFilterRule,
 } from "./meander-filter.types";
 
-// ♟️ Constants
-
-/** The most rules and groups a whole filter may hold. */
-export const MEANDER_FILTER_MAXIMUM_ENTRIES = 128;
-
-/** The longest field key or text a rule may carry. */
-export const MEANDER_FILTER_MAXIMUM_TEXT_LENGTH = 64;
-
-/** How deep groups may nest. */
-export const MEANDER_FILTER_MAXIMUM_DEPTH = 6;
-
-/** The shape fields a rule may name, and the kind each holds. */
-export const SHAPE_FILTER_FIELDS: ReadonlyMap<string, MeanderFilterKind> =
-  new Map([
-    ["columns", "number"],
-    ["isHardcoded", "boolean"],
-    ["lattice", "text"],
-    ["repeats", "number"],
-    ["rows", "number"],
-  ]);
-
-/** SQL for each comparison operator. */
-export const COMPARISON_SQL: ReadonlyMap<MeanderFilterOperator, string> =
-  new Map([
-    [MeanderFilterOperator.EQ, "="],
-    [MeanderFilterOperator.GT, ">"],
-    [MeanderFilterOperator.GTE, ">="],
-    [MeanderFilterOperator.LT, "<"],
-    [MeanderFilterOperator.LTE, "<="],
-    [MeanderFilterOperator.NE, "<>"],
-  ]);
+// 🔐 Private Constants
 
 /** What a rule's operator needs; null when it has it. */
 const describeProblem = (rule: MeanderFilterRule): null | string => {
@@ -83,6 +53,38 @@ const describeProblem = (rule: MeanderFilterRule): null | string => {
     ? null
     : `${operator} takes exactly one number`;
 };
+
+// 🔑 Public Constants
+
+/** The most rules and groups a whole filter may hold. */
+export const MEANDER_FILTER_MAXIMUM_ENTRIES = 128;
+
+/** The longest field key or text a rule may carry. */
+export const MEANDER_FILTER_MAXIMUM_TEXT_LENGTH = 64;
+
+/** How deep groups may nest. */
+export const MEANDER_FILTER_MAXIMUM_DEPTH = 6;
+
+/** The shape fields a rule may name, and the kind each holds. */
+export const SHAPE_FILTER_FIELDS: ReadonlyMap<string, MeanderFilterKind> =
+  new Map([
+    ["columns", "number"],
+    ["isHardcoded", "boolean"],
+    ["lattice", "text"],
+    ["repeats", "number"],
+    ["rows", "number"],
+  ]);
+
+/** SQL for each comparison operator. */
+export const COMPARISON_SQL: ReadonlyMap<MeanderFilterOperator, string> =
+  new Map([
+    [MeanderFilterOperator.EQ, "="],
+    [MeanderFilterOperator.GT, ">"],
+    [MeanderFilterOperator.GTE, ">="],
+    [MeanderFilterOperator.LT, "<"],
+    [MeanderFilterOperator.LTE, "<="],
+    [MeanderFilterOperator.NE, "<>"],
+  ]);
 
 /** Validates a rule's operator payload and shape number range. */
 export const meanderFilterRuleSchema = z

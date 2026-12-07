@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author } from "@codebase/lexico-db";
 
+import { LibraryService } from "../../library.service";
+
 import { PerseusLibraryService } from "./perseus-library.service";
 
 import type { PerseusMarkdownFile } from "../../providers.types";
@@ -47,6 +49,7 @@ describe(PerseusLibraryService, () => {
   const perseusLibraryProvider = new PerseusLibraryService(
     perseusLibraryTextExtractionProvider,
     logger,
+    new LibraryService(),
   );
 
   beforeEach(() => {

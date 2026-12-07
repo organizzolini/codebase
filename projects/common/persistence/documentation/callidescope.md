@@ -6,13 +6,13 @@ Call stacks traced through `projects/common/persistence`, deepest first. Each fr
 
 | Measure | Value |
 | --- | --- |
-| Callables | 793 |
-| Files | 135 |
-| Calls traced | 929 |
-| Call stacks | 28 |
+| Callables | 871 |
+| Files | 142 |
+| Calls traced | 1005 |
+| Call stacks | 48 |
 | Deepest stack | 7 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 62 |
+| Unfollowable calls | 70 |
 
 ### Limits
 
@@ -28,35 +28,35 @@ What this project is judged against, as declared in its own `callidescope.config
 **1. `PostgresqlErdCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
-🚀 PostgresqlErdCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:140]
+🚀 PostgresqlErdCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:142]
    ↳ Generates selected outputs, or checks them without writing.
-  └─> readPostgresqlErdModel(fileGlobs: string[]): Promise<PostgresqlErdModel> [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:43]
+  └─> PostgresqlErdService.readModel(fileGlobs: string[]): Promise<PostgresqlErdModel> [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:330]
      ↳ Imports matched files and returns validated entity metadata, adding external relation targets as name-only entities.
-    └─> map(…)(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; name: string; relations: { cardinality: "one-to-one" | "one-to-many" | "many-to-one" | "many-to-many"; name: string; target: string; }[]; tableName: string; kind?: "view" | ... 3 more ... | undefined; } [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:61]
-      └─> getEntityModel(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; name: string; relations: { cardinality: "one-to-one" | "one-to-many" | "many-to-one" | "many-to-many"; name: string; target: string; }[]; tableName: string; kind?: "view" | ... 3 more ... | undefined; } [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:277]
+    └─> PostgresqlErdService.map(…)(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; name: string; relations: { cardinality: "one-to-one" | "one-to-many" | "many-to-one" | "many-to-many"; name: string; target: string; }[]; tableName: string; kind?: "view" | ... 3 more ... | undefined; } [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:346]
+      └─> PostgresqlErdService.getEntityModel(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; name: string; relations: { cardinality: "one-to-one" | "one-to-many" | "many-to-one" | "many-to-many"; name: string; target: string; }[]; tableName: string; kind?: "view" | ... 3 more ... | undefined; } [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:142]
          ↳ Builds one entity record from TypeORM's decorator metadata.
-        └─> getEntityColumns(…): { name: string; nullable: boolean; primaryKey: boolean; type: string; }[] [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:237]
+        └─> PostgresqlErdService.getEntityColumns(…): { name: string; nullable: boolean; primaryKey: boolean; type: string; }[] [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:101]
            ↳ Reads column options or emitted property types across an entity's bases.
-          └─> map(…)(…): { name: string; nullable: boolean; primaryKey: boolean; type: string; } [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:247]
-            └─> isEntityClass(value: unknown): value is PostgresqlErdEntityClass [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:386]
+          └─> PostgresqlErdService.map(…)(…): { name: string; nullable: boolean; primaryKey: boolean; type: string; } [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:112]
+            └─> PostgresqlErdService.isEntityClass(value: unknown): value is PostgresqlErdEntityClass [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:252]
                ↳ Narrows decorator targets to class constructors.
 ```
 
 **2. `PostgresqlImportCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
-🚀 PostgresqlImportCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:336]
+🚀 PostgresqlImportCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:346]
    ↳ Checks the dump, applies any `--clean`, then restores the tables in one transaction. `--dry-run` stops before any…
-  └─> PostgresqlImportCommand.truncate(…): Promise<boolean> [projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:225]
+  └─> PostgresqlImportCommand.truncate(…): Promise<boolean> [projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:235]
      ↳ Empties the plan's tables before a `--clean --data` restore, unless `--ddl` drops and recreates them.
-    └─> PostgresqlUtilitiesService.truncate({ connection, tables, }: PostgresTruncateOptions): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:265]
+    └─> PostgresqlUtilitiesService.truncate({ connection, tables, }: PostgresTruncateOptions): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:288]
        ↳ Empties tables through the `pg` driver, since `pg_restore` cannot do data-only restores. Commits on its own.
-      └─> truncatePostgresTables(query: PostgresQuery, tables: readonly string[]): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-truncate.utilities.ts:28]
+      └─> PostgresqlUtilitiesService.truncatePostgresTables(query: PostgresQuery, tables: readonly string[]): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:318]
          ↳ Empties exactly `tables` in one `TRUNCATE` without `CASCADE`, which fails if an outside table references them.
-        └─> map(…)(table: string): string [projects/common/persistence/src/modules/postgresql-utilities/postgresql-truncate.utilities.ts:32]
-          └─> quotePostgresTable(table: string): string [projects/common/persistence/src/modules/postgresql-utilities/postgresql-truncate.utilities.ts:16]
+        └─> PostgresqlUtilitiesService.map(…)(table: string): string [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:322]
+          └─> PostgresqlTablesService.quotePostgresTable(table: string): string [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:43]
              ↳ Quotes a schema-qualified `table` as `"schema"."table"`, doubling any quote inside either part.
-            └─> map(…)(part: string): string [projects/common/persistence/src/modules/postgresql-utilities/postgresql-truncate.utilities.ts:19]
+            └─> PostgresqlTablesService.map(…)(part: string): string [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:46]
 ```
 
 **3. `PostgresqlSyncCommand.run`** — depth ≥ 7 · decorated-method
@@ -64,9 +64,9 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 PostgresqlSyncCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:148]
    ↳ Syncs the project's tables from the source to the target.
-  └─> PostgresqlTransferService.run(plan: PostgresqlTransferPlan): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:193]
+  └─> PostgresqlTransferService.run(plan: PostgresqlTransferPlan): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:194]
      ↳ Syncs the plan's tables from source to target, closing the forward however it ends.
-    └─> PostgresqlTransferService.connect(plan: PostgresqlTransferPlan): Promise<PostgresqlTransferSession> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:85]
+    └─> PostgresqlTransferService.connect(plan: PostgresqlTransferPlan): Promise<PostgresqlTransferSession> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:86]
        ↳ Opens the forward, then reads the source and target as the plan names them.
       └─> PostgresqlPortForwardService.open({ project, }: PostgresqlPortForwardOptions): Promise<PostgresqlPortForward> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:209]
          ↳ Opens a forward to the cluster's Postgres, which the caller closes; it also stops at process exit.
@@ -77,7 +77,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>25 more call stacks</summary>
+<summary>45 more call stacks</summary>
 
 **4. `TypeormMigrationSqlCommand.run`** — depth 7 · decorated-method
 
@@ -86,91 +86,145 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Runs the typeorm-migration-sql sync command in check or write mode.
   └─> TypeormMigrationSqlCommand.synchronize(…): Promise<boolean> [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql.command.ts:120]
      ↳ Checks or writes extracted migration SQL and reports success without exiting.
-    └─> TypeormMigrationSqlExtractorService.synchronize(…): Promise<boolean> [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:389]
+    └─> TypeormMigrationSqlExtractorService.synchronize(…): Promise<boolean> [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:410]
        ↳ Synchronizes extracted SQL in check or write mode.
-      └─> TypeormMigrationSqlExtractorService.targets(…): Promise<TypeormMigrationProjectTarget[]> [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:444]
+      └─> TypeormMigrationSqlExtractorService.targets(…): Promise<TypeormMigrationProjectTarget[]> [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:465]
          ↳ Every configured migration target in the workspace or one explicit target.
-        └─> TypeormMigrationSqlExtractorService.projectJsonPaths(): Promise<string[]> [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:161]
+        └─> TypeormMigrationSqlExtractorService.projectJsonPaths(): Promise<string[]> [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:162]
            ↳ Every project.json one or two levels under the workspace projects/ directory.
-          └─> TypeormMigrationSqlExtractorService.childDirectories(directoryPath: string): Promise<string[]> [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:55]
+          └─> TypeormMigrationSqlExtractorService.childDirectories(directoryPath: string): Promise<string[]> [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:56]
              ↳ Full paths of the directories directly inside one directory.
-            └─> TypeormMigrationSqlExtractorService.map(…)(entry: Dirent<string>): string [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:59]
+            └─> TypeormMigrationSqlExtractorService.map(…)(entry: Dirent<string>): string [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:60]
 ```
 
-**5. `PostgresqlErdService.readModel`** — depth ≥ 7 · orphan-root
+**5. `findAncestorsTree`** — depth ≥ 7 · orphan-root
 
 ```text
-🚀 PostgresqlErdService.readModel(fileGlobs: string[]): Promise<PostgresqlErdModel> [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:23]
-   ↳ Reads TypeORM entity metadata from each matching file.
-  └─> readPostgresqlErdModel(fileGlobs: string[]): Promise<PostgresqlErdModel> [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:43]
-     ↳ Imports matched files and returns validated entity metadata, adding external relation targets as name-only entities.
-    └─> map(…)(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; name: string; relations: { cardinality: "one-to-one" | "one-to-many" | "many-to-one" | "many-to-many"; name: string; target: string; }[]; tableName: string; kind?: "view" | ... 3 more ... | undefined; } [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:61]
-      └─> getEntityModel(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; name: string; relations: { cardinality: "one-to-one" | "one-to-many" | "many-to-one" | "many-to-many"; name: string; target: string; }[]; tableName: string; kind?: "view" | ... 3 more ... | undefined; } [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:277]
-         ↳ Builds one entity record from TypeORM's decorator metadata.
-        └─> getEntityColumns(…): { name: string; nullable: boolean; primaryKey: boolean; type: string; }[] [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:237]
-           ↳ Reads column options or emitted property types across an entity's bases.
-          └─> map(…)(…): { name: string; nullable: boolean; primaryKey: boolean; type: string; } [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:247]
-            └─> isEntityClass(value: unknown): value is PostgresqlErdEntityClass [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:386]
-               ↳ Narrows decorator targets to class constructors.
+🚀 findAncestorsTree(…): Promise<GraphAncestorsTree<Node>> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:382]
+  └─> tree(…): Promise<Shape> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:404]
+     ↳ `node` with what `step` reaches nested beneath it, a node under several parents once under each, a cycle ended.
+    └─> find(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:143]
+       ↳ Every node `step` reaches from `nodes`, themselves included.
+      └─> walk(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435]
+         ↳ A query of the nodes `step` reaches from `nodes`, themselves included.
+        └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+           ↳ The keys of one node, a key, or a list of either.
+          └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+            └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+               ↳ The key of a node row or of a key.
 ```
 
-**6. `RenderCommand.run`** — depth ≥ 7 · orphan-root
+**6. `findDescendantsTree`** — depth ≥ 7 · orphan-root
 
 ```text
-🚀 RenderCommand.run(_passedParameters: string[], options: GraphCommandOptions): Promise<void> [projects/common/persistence/src/modules/render/modules/render-command/render-command.command.ts:137]
+🚀 findDescendantsTree(…): Promise<GraphDescendantsTree<Node>> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:390]
+  └─> tree(…): Promise<Shape> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:404]
+     ↳ `node` with what `step` reaches nested beneath it, a node under several parents once under each, a cycle ended.
+    └─> find(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:143]
+       ↳ Every node `step` reaches from `nodes`, themselves included.
+      └─> walk(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435]
+         ↳ A query of the nodes `step` reaches from `nodes`, themselves included.
+        └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+           ↳ The keys of one node, a key, or a list of either.
+          └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+            └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+               ↳ The key of a node row or of a key.
+```
+
+**7. `GraphRepositoryService.create`** — depth ≥ 7 · orphan-root
+
+```text
+🚀 GraphRepositoryService.create<Node extends ObjectLiteral>(entity: EntityTarget<Node>): GraphRepository<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.service.ts:28]
+   ↳ The repository of `entity` on the application's data source, with the walks added.
+  └─> createGraphRepository(…): GraphRepository<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:49]
+     ↳ A `@Graph` node entity's repository with `TreeRepository`'s walks, plus `getParents`, `getChildren`, `getSiblings` and…
+    └─> getGraphEdgeMetadata(source: GraphEntity): GraphEdgeMetadata [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:130]
+       ↳ Describes `source` by its decorators, or its generated edge's.
+      └─> requiredEdgeProperty(entity: GraphEntity, role: GraphEdgeRole): string [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:331]
+         ↳ The one property under `role`, which an edge must have.
+        └─> singleEdgeProperty(entity: GraphEntity, role: GraphEdgeRole): string | undefined [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:82]
+           ↳ The one property under `role`, or `undefined` when none is marked.
+          └─> edgePropertiesOf(entity: GraphEntity, role: GraphEdgeRole): string[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:45]
+             ↳ The property names marked under `role` up the class chain, nearest class first and without repeats, so a redeclared…
+            └─> classChain(entity: GraphEntity): object[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:17]
+               ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
+```
+
+**8. `GraphRepositoryModule.useFactory`** — depth ≥ 7 · orphan-root
+
+```text
+🚀 GraphRepositoryModule.useFactory(dataSource: DataSource): GraphRepository<object> [projects/common/persistence/src/modules/graph-repository/graph-repository.module.ts:33]
+  └─> createGraphRepository(…): GraphRepository<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:49]
+     ↳ A `@Graph` node entity's repository with `TreeRepository`'s walks, plus `getParents`, `getChildren`, `getSiblings` and…
+    └─> getGraphEdgeMetadata(source: GraphEntity): GraphEdgeMetadata [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:130]
+       ↳ Describes `source` by its decorators, or its generated edge's.
+      └─> requiredEdgeProperty(entity: GraphEntity, role: GraphEdgeRole): string [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:331]
+         ↳ The one property under `role`, which an edge must have.
+        └─> singleEdgeProperty(entity: GraphEntity, role: GraphEdgeRole): string | undefined [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:82]
+           ↳ The one property under `role`, or `undefined` when none is marked.
+          └─> edgePropertiesOf(entity: GraphEntity, role: GraphEdgeRole): string[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:45]
+             ↳ The property names marked under `role` up the class chain, nearest class first and without repeats, so a redeclared…
+            └─> classChain(entity: GraphEntity): object[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:17]
+               ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
+```
+
+**9. `PostgresqlErdRenderService.isPostgresqlErdMarkdownCurrent`** — depth ≥ 7 · orphan-root
+
+```text
+🚀 PostgresqlErdRenderService.isPostgresqlErdMarkdownCurrent(content: string, model: PostgresqlErdModel): boolean [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:188]
+   ↳ Returns whether the current markdown exactly matches the generated block.
+  └─> PostgresqlErdRenderService.splicePostgresqlErdMarkdown(content: string | undefined, model: PostgresqlErdModel): string [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:239]
+     ↳ Splices a fenced Mermaid diagram into its marker block, or appends the block when the markdown has no anchors.
+    └─> PostgresqlErdRenderService.renderPostgresqlErdSections(…)(…): string [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:246]
+      └─> PostgresqlErdRenderService.renderPostgresqlErdModel(model: PostgresqlErdModel): string [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:196]
+         ↳ Renders the validated model as Mermaid ER diagram source.
+        └─> PostgresqlErdRenderService.renderEntityDefinition(entity: PostgresqlErdEntityDetails): string [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:124]
+           ↳ Renders the attribute block for a full entity record.
+          └─> PostgresqlErdRenderService.map(…)(…): string [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:136]
+            └─> PostgresqlErdRenderService.renderColumn(column: PostgresqlErdEntityDetails["columns"][number]): string [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:106]
+               ↳ Adds Mermaid's key marker and explicit nullability comment to one column.
+```
+
+**10. `RenderCommand.run`** — depth ≥ 7 · orphan-root
+
+```text
+🚀 RenderCommand.run(_passedParameters: string[], options: GraphCommandOptions): Promise<void> [projects/common/persistence/src/modules/render/modules/render-command/render-command.command.ts:136]
    ↳ Validates the options, then draws the picked entity. `--dry-run` stops after the entity files resolve, before any…
-  └─> RenderEntitiesService.prepareTree(plan: GraphPlan): Promise<GraphTreeTarget> [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:151]
+  └─> RenderEntitiesService.prepareTree(plan: GraphPlan): Promise<GraphTreeTarget> [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:262]
      ↳ Imports the entities, picks the `@Tree` entity to draw, and checks its columns, before any connection opens.
-    └─> RenderEntitiesService.load(globs: readonly string[]): Promise<GraphEntity[]> [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:84]
+    └─> RenderEntitiesService.load(globs: readonly string[]): Promise<GraphEntity[]> [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:192]
        ↳ Imports the files the globs name and returns the entity classes they define.
       └─> importEntityClasses(files: readonly string[]): Promise<GraphEntity[]> [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:180]
          ↳ The entity classes `files` define, imported through the module loader, whose swc hook compiles TypeScript.
         └─> filter(…)(value: unknown): value is GraphEntity [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:188]
-          └─> isEntityClass(value: unknown): value is GraphEntity [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:314]
+          └─> isEntityClass(value: unknown): value is GraphEntity [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:316]
              ↳ Whether `value` is a class carrying `@Entity`, which TypeORM registers.
-            └─> some(…)(table: TableMetadataArgs): boolean [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:316]
+            └─> some(…)(table: TableMetadataArgs): boolean [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:318]
 ```
 
-**7. `RenderCommand.read`** — depth ≥ 7 · orphan-root
+**11. `RenderCommand.read`** — depth ≥ 7 · orphan-root
 
 ```text
-🚀 RenderCommand.read(paging: GraphPaging | undefined): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-command/render-command.command.ts:159]
-  └─> RenderEdgesService.load(…): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:37]
+🚀 RenderCommand.read(paging: GraphPaging | undefined): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-command/render-command.command.ts:158]
+  └─> RenderEdgesService.load(…): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:361]
      ↳ Reads a `@DirectedAcyclicGraph` entity's edges as a graph, filtered, sorted, paged, then capped.
-    └─> loadEdgesGraph(…): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-edges/render-edges-readers.utilities.ts:75]
+    └─> RenderEdgesService.loadEdgesGraph(…): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:158]
        ↳ Reads the edges `view` keeps, batch by batch, as a graph. NULL endpoints are warned about and not drawn.
-      └─> buildEdgeGraph(…): GraphModel [projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:18]
+      └─> RenderEdgesLinksService.buildEdgeGraph(…): GraphModel [projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:89]
          ↳ Builds nodes in first-seen order; a directed graph's roots are unpointed-at nodes, a `@Graph` then roots unreached…
-        └─> distinctLinks(rows: readonly GraphEdgesEdge[]): GraphEdgesEdge[] [projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:109]
+        └─> RenderEdgesLinksService.distinctLinks(rows: readonly GraphEdgesEdge[]): GraphEdgesEdge[] [projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:31]
            ↳ An undirected link's first row in sort order; a row naming the same link from its other end is dropped.
-          └─> filter(…)({ source, target }: GraphEdgesEdge): boolean [projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:111]
-            └─> edgeKey(directed: boolean, source: string, target: string): string [projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:49]
+          └─> RenderEdgesLinksService.filter(…)({ source, target }: GraphEdgesEdge): boolean [projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:33]
+            └─> RenderEdgesLinksService.edgeKey(directed: boolean, source: string, target: string): string [projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:119]
                ↳ A key naming an edge: undirected, it is the same from either end.
 ```
 
-**8. `isPostgresqlErdMarkdownCurrent`** — depth ≥ 6 · orphan-root
-
-```text
-🚀 isPostgresqlErdMarkdownCurrent(content: string, model: PostgresqlErdModel): boolean [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:32]
-   ↳ Returns whether the current markdown exactly matches the generated block.
-  └─> splicePostgresqlErdMarkdown(content: string | undefined, model: PostgresqlErdModel): string [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:125]
-     ↳ Splices a fenced Mermaid diagram into its marker block, or appends the block when the markdown has no anchors.
-    └─> renderPostgresqlErdSections(…): string[] [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-sections.utilities.ts:15]
-       ↳ One fenced diagram, or an index and a diagram per group of related tables.
-      └─> groupPostgresqlErdTables(model: PostgresqlErdModel): PostgresqlErdGroup[] [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-sections.utilities.ts:74]
-         ↳ Splits the tables into groups joined by relations, in model order, with the tables that have no relation gathered in…
-        └─> connectTables(…): { degree: Map<string, number>; groupOf: (table: string) => string; } [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-sections.utilities.ts:40]
-           ↳ Joins the tables each relation connects: the table that represents a table's group, and how many relations touch each…
-          └─> tableOf(entity: PostgresqlErdModel["entities"][number]): string [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-sections.utilities.ts:135]
-             ↳ The name an entity's relations are drawn against: its table name, else its name.
-```
-
-**9. `createDataSource`** — depth 6 · orphan-root
+**12. `createDataSource`** — depth 6 · orphan-root
 
 ```text
 🚀 createDataSource(…): DataSource [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:61]
    ↳ The `DataSource` a project's TypeORM command-line entry exports, built from the same options as…
-  └─> withGeneratedEntities(…): NonNullable<MixedList<string | Function | EntitySchema<any>> | undefined> [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:287]
+  └─> withGeneratedEntities(…): NonNullable<MixedList<string | Function | EntitySchema<any>> | undefined> [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:306]
      ↳ `entities` plus the edge, node, and graph entities that each `@Graph` or `@DirectedAcyclicGraph` among them generates,…
     └─> generatedEntitiesOf(entities: readonly unknown[]): GraphEntity[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:55]
        ↳ The edge, node, and graph entities of each generated edge whose graph is among `entities`, other than those `entities`…
@@ -182,32 +236,15 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**10. `PostgresqlService.createTypeOrmOptions`** — depth 6 · orphan-root
+**13. `anonymous`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 PostgresqlService.createTypeOrmOptions(): TypeOrmModuleOptions [projects/common/persistence/src/modules/postgresql/postgresql.service.ts:78]
-   ↳ TypeORM's options for the project's connection, with the migrations it was given, if any.
-  └─> withGeneratedEntities(…): NonNullable<MixedList<string | Function | EntitySchema<any>> | undefined> [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:287]
-     ↳ `entities` plus the edge, node, and graph entities that each `@Graph` or `@DirectedAcyclicGraph` among them generates,…
-    └─> generatedEntitiesOf(entities: readonly unknown[]): GraphEntity[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:55]
-       ↳ The edge, node, and graph entities of each generated edge whose graph is among `entities`, other than those `entities`…
-      └─> withGeneratedEdges(entities: readonly GraphEntity[]): GraphEntity[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:126]
-         ↳ `entities` plus the edge, node, and graph entities of each generated edge in them, once each.
-        └─> generatedEdgeOf(entity: GraphEntity): GraphGeneratedEdge | undefined [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:41]
-           ↳ The edge entity `entity`, or a class it extends, generated, or is one.
-          └─> classChain(entity: GraphEntity): object[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:17]
-             ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
-```
-
-**11. `anonymous`** — depth ≥ 6 · orphan-root
-
-```text
-🚀 anonymous(target: object): void [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:293]
+🚀 anonymous(target: object): void [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:295]
   └─> generateEdgeEntity(…): GraphGeneratedEdge [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:89]
      ↳ Generates the edge entity, as `@Tree` does its closure table, and registers it with TypeORM.
-    └─> planEdge(…): GraphGeneratedPlan [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:322]
+    └─> planEdge(…): GraphGeneratedPlan [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:324]
        ↳ Checks the entities can be joined, then names the edge's columns and table.
-      └─> assertOwnEndpointsUnmarked(graph: GraphEntity, edge: string): void [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:173]
+      └─> assertOwnEndpointsUnmarked(graph: GraphEntity, edge: string): void [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:175]
          ↳ Passes unless `graph` marks endpoints of its own, which a generated edge replaces.
         └─> edgePropertiesOf(entity: GraphEntity, role: GraphEdgeRole): string[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:45]
            ↳ The property names marked under `role` up the class chain, nearest class first and without repeats, so a redeclared…
@@ -215,48 +252,178 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**12. `PostgresqlExportCommand.run`** — depth ≥ 5 · decorated-method
+**14. `getAncestors`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 PostgresqlExportCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:232]
+🚀 getAncestors(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:311]
+  └─> find(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:143]
+     ↳ Every node `step` reaches from `nodes`, themselves included.
+    └─> walk(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435]
+       ↳ A query of the nodes `step` reaches from `nodes`, themselves included.
+      └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+         ↳ The keys of one node, a key, or a list of either.
+        └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+          └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+             ↳ The key of a node row or of a key.
+```
+
+**15. `getDescendants`** — depth ≥ 6 · orphan-root
+
+```text
+🚀 getDescendants(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:323]
+  └─> find(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:143]
+     ↳ Every node `step` reaches from `nodes`, themselves included.
+    └─> walk(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435]
+       ↳ A query of the nodes `step` reaches from `nodes`, themselves included.
+      └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+         ↳ The keys of one node, a key, or a list of either.
+        └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+          └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+             ↳ The key of a node row or of a key.
+```
+
+**16. `findAncestors`** — depth ≥ 6 · orphan-root
+
+```text
+🚀 findAncestors(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:380]
+  └─> find(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:143]
+     ↳ Every node `step` reaches from `nodes`, themselves included.
+    └─> walk(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435]
+       ↳ A query of the nodes `step` reaches from `nodes`, themselves included.
+      └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+         ↳ The keys of one node, a key, or a list of either.
+        └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+          └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+             ↳ The key of a node row or of a key.
+```
+
+**17. `findDescendants`** — depth ≥ 6 · orphan-root
+
+```text
+🚀 findDescendants(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:388]
+  └─> find(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:143]
+     ↳ Every node `step` reaches from `nodes`, themselves included.
+    └─> walk(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435]
+       ↳ A query of the nodes `step` reaches from `nodes`, themselves included.
+      └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+         ↳ The keys of one node, a key, or a list of either.
+        └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+          └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+             ↳ The key of a node row or of a key.
+```
+
+**18. `PostgresqlService.createTypeOrmOptions`** — depth 6 · orphan-root
+
+```text
+🚀 PostgresqlService.createTypeOrmOptions(): TypeOrmModuleOptions [projects/common/persistence/src/modules/postgresql/postgresql.service.ts:78]
+   ↳ TypeORM's options for the project's connection, with the migrations it was given, if any.
+  └─> withGeneratedEntities(…): NonNullable<MixedList<string | Function | EntitySchema<any>> | undefined> [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:306]
+     ↳ `entities` plus the edge, node, and graph entities that each `@Graph` or `@DirectedAcyclicGraph` among them generates,…
+    └─> generatedEntitiesOf(entities: readonly unknown[]): GraphEntity[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:55]
+       ↳ The edge, node, and graph entities of each generated edge whose graph is among `entities`, other than those `entities`…
+      └─> withGeneratedEdges(entities: readonly GraphEntity[]): GraphEntity[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:126]
+         ↳ `entities` plus the edge, node, and graph entities of each generated edge in them, once each.
+        └─> generatedEdgeOf(entity: GraphEntity): GraphGeneratedEdge | undefined [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:41]
+           ↳ The edge entity `entity`, or a class it extends, generated, or is one.
+          └─> classChain(entity: GraphEntity): object[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:17]
+             ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
+```
+
+**19. `PostgresqlExportCommand.run`** — depth ≥ 5 · decorated-method
+
+```text
+🚀 PostgresqlExportCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:243]
    ↳ Validates the options, then dumps the selected tables to `--file`, which a failed dump leaves untouched. `--dry-run`…
-  └─> PostgresqlExportCommand.logDryRun(plan: PostgresqlExportPlan): void [projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:79]
-     ↳ Logs what the export would do, the `--dry-run` plan: the source, the tables, what is exported of them, and what happens…
-    └─> dryRunMessages(…): string[] [projects/common/persistence/src/modules/postgresql-export/postgresql-export.constants.ts:54]
-       ↳ Dry-run lines, no password, each opening with an emoji and verb.
-      └─> map(…)(table: string): string [projects/common/persistence/src/modules/postgresql-export/postgresql-export.constants.ts:65]
-        └─> describePostgresContent({ data, ddl, }: PostgresContent): string [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.utilities.ts:22]
-           ↳ Names `content` for a log line: `data`, `DDL`, or `data and DDL`.
+  └─> PostgresqlUtilitiesService.dump({ connection, content, file, tables, }: PostgresDumpOptions): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:130]
+     ↳ Dumps exactly `tables` to a custom-format `file`; `--strict-names` makes a missing table an error.
+    └─> PostgresqlUtilitiesService.run(…): Promise<PostgresClientOutput> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:102]
+       ↳ Runs `tool` with its connection in the environment, resolving its output once it exits zero.
+      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:229]
+         ↳ Runs a command to completion without blocking. Never rejects.
+        └─> ExecutionService.openOutput(options: ExecutionOptions): number | undefined [projects/common/processes/src/modules/execution/execution.service.ts:101]
+           ↳ Opens the file a `{ file }` output writes to, or returns nothing for the other modes.
 ```
 
-**13. `renderPostgresqlErdModel`** — depth 5 · orphan-root
+**20. `countAncestors`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 renderPostgresqlErdModel(model: PostgresqlErdModel): string [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:96]
-   ↳ Renders the validated model as Mermaid ER diagram source.
-  └─> flatMap(…)(…): string[] [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:105]
-    └─> map(…)(…): string [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:106]
-      └─> renderRelationship(…): string [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:457]
-         ↳ Renders a relation with table-name endpoints and Mermaid cardinality marks.
-        └─> renderMermaidEntityName(name: string): string [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:439]
-           ↳ Quotes entity names with spaces or Mermaid syntax characters.
+🚀 countAncestors(nodes: GraphNodes<Node>): Promise<number> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:265]
+  └─> walk(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435]
+     ↳ A query of the nodes `step` reaches from `nodes`, themselves included.
+    └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+       ↳ The keys of one node, a key, or a list of either.
+      └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+        └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+           ↳ The key of a node row or of a key.
 ```
 
-**14. `PostgresqlModule.dataSourceFactory`** — depth 5 · orphan-root
+**21. `countDescendants`** — depth ≥ 5 · orphan-root
+
+```text
+🚀 countDescendants(nodes: GraphNodes<Node>): Promise<number> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:271]
+  └─> walk(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435]
+     ↳ A query of the nodes `step` reaches from `nodes`, themselves included.
+    └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+       ↳ The keys of one node, a key, or a list of either.
+      └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+        └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+           ↳ The key of a node row or of a key.
+```
+
+**22. `createAncestorsQueryBuilder`** — depth ≥ 5 · orphan-root
+
+```text
+🚀 createAncestorsQueryBuilder(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:277]
+  └─> walk(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435]
+     ↳ A query of the nodes `step` reaches from `nodes`, themselves included.
+    └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+       ↳ The keys of one node, a key, or a list of either.
+      └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+        └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+           ↳ The key of a node row or of a key.
+```
+
+**23. `createDescendantsQueryBuilder`** — depth ≥ 5 · orphan-root
+
+```text
+🚀 createDescendantsQueryBuilder(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:279]
+  └─> walk(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435]
+     ↳ A query of the nodes `step` reaches from `nodes`, themselves included.
+    └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+       ↳ The keys of one node, a key, or a list of either.
+      └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+        └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+           ↳ The key of a node row or of a key.
+```
+
+**24. `isAncestor`** — depth ≥ 5 · orphan-root
+
+```text
+🚀 isAncestor(ancestor: GraphKey | Node, descendant: GraphKey | Node): Promise<boolean> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:350]
+  └─> walk(…): SelectQueryBuilder<Node> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435]
+     ↳ A query of the nodes `step` reaches from `nodes`, themselves included.
+    └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+       ↳ The keys of one node, a key, or a list of either.
+      └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+        └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+           ↳ The key of a node row or of a key.
+```
+
+**25. `PostgresqlModule.dataSourceFactory`** — depth 5 · orphan-root
 
 ```text
 🚀 PostgresqlModule.dataSourceFactory(dataSourceOptions: DataSourceOptions | undefined): Promise<DataSource> [projects/common/persistence/src/modules/postgresql/postgresql.module.ts:37]
   └─> openDataSource(options: DataSourceOptions): Promise<DataSource> [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:77]
      ↳ Opens a data source and applies its pending migrations.
-    └─> runMigrationsLocked(dataSource: DataSource): Promise<void> [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:252]
+    └─> runMigrationsLocked(dataSource: DataSource): Promise<void> [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:271]
        ↳ Applies pending migrations in one transaction holding an advisory lock, so instances starting together migrate one at a…
       └─> postgresSetLocalSearchPath(schema: string): string [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:222]
          ↳ Sets a transaction's `search_path` to `schema` alone.
-        └─> assertUnquotedSchema(schema: string): void [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:298]
+        └─> assertUnquotedSchema(schema: string): void [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:319]
            ↳ Refuses a schema name that could not be written unquoted in a search path.
 ```
 
-**15. `postgresEnvironmentSchema`** — depth 4 · orphan-root
+**26. `postgresEnvironmentSchema`** — depth 4 · orphan-root
 
 ```text
 🚀 postgresEnvironmentSchema(…): PostgresEnvironmentShape<Project> [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:193]
@@ -269,7 +436,84 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
 ```
 
-**16. `PostgresqlPortForwardService.close`** — depth ≥ 4 · orphan-root
+**27. `getChildren`** — depth 4 · orphan-root
+
+```text
+🚀 getChildren(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:317]
+  └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+     ↳ The keys of one node, a key, or a list of either.
+    └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+      └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+         ↳ The key of a node row or of a key.
+```
+
+**28. `getLeaves`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 getLeaves(options: GraphFindOptions<Node> | undefined): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:329]
+  └─> withoutEdge(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:461]
+     ↳ The nodes that are never the `end` of an edge.
+    └─> andWhere(…)(builder: SelectQueryBuilder<Node>): string [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:469]
+      └─> edgeColumn(…): string [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:119]
+         ↳ The quoted database name of an edge property.
+```
+
+**29. `getParents`** — depth 4 · orphan-root
+
+```text
+🚀 getParents(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:331]
+  └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+     ↳ The keys of one node, a key, or a list of either.
+    └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+      └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+         ↳ The key of a node row or of a key.
+```
+
+**30. `getRoots`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 getRoots(options: GraphFindOptions<Node> | undefined): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:337]
+  └─> withoutEdge(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:461]
+     ↳ The nodes that are never the `end` of an edge.
+    └─> andWhere(…)(builder: SelectQueryBuilder<Node>): string [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:469]
+      └─> edgeColumn(…): string [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:119]
+         ↳ The quoted database name of an edge property.
+```
+
+**31. `getSiblings`** — depth 4 · orphan-root
+
+```text
+🚀 getSiblings(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:339]
+  └─> keysOf(…): GraphKey[] [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185]
+     ↳ The keys of one node, a key, or a list of either.
+    └─> map(…)(node: GraphKey | Node): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190]
+      └─> keyOf(…): GraphKey [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:174]
+         ↳ The key of a node row or of a key.
+```
+
+**32. `findLeaves`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 findLeaves(options: GraphFindOptions<Node> | undefined): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:396]
+  └─> withoutEdge(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:461]
+     ↳ The nodes that are never the `end` of an edge.
+    └─> andWhere(…)(builder: SelectQueryBuilder<Node>): string [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:469]
+      └─> edgeColumn(…): string [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:119]
+         ↳ The quoted database name of an edge property.
+```
+
+**33. `findRoots`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 findRoots(options: GraphFindOptions<Node> | undefined): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:398]
+  └─> withoutEdge(…): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:461]
+     ↳ The nodes that are never the `end` of an edge.
+    └─> andWhere(…)(builder: SelectQueryBuilder<Node>): string [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:469]
+      └─> edgeColumn(…): string [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:119]
+         ↳ The quoted database name of an edge property.
+```
+
+**34. `PostgresqlPortForwardService.close`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 PostgresqlPortForwardService.close(): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:218]
@@ -279,65 +523,65 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> PostgresqlPortForwardService.once(…)(): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:195]
 ```
 
-**17. `DirectedAcyclicGraph`** — depth ≥ 3 · orphan-root
+**35. `DirectedAcyclicGraph`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 DirectedAcyclicGraph(names?: Partial<GraphGeneratedNames>): ClassDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:67]
    ↳ Marks a directed acyclic graph. With `edge` and `nodes`, it generates the edge entity.
   └─> generatedNamesOf(…): GraphGeneratedNames | undefined [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:67]
      ↳ The names `options` carries, or `undefined` when it asks for no generation.
-    └─> RenderEntitiesEdgeError.constructor(message: string): RenderEntitiesEdgeError [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.constants.ts:107]
+    └─> RenderEntitiesEdgeError.constructor(message: string): RenderEntitiesEdgeError [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.constants.ts:109]
 ```
 
-**18. `Graph`** — depth ≥ 3 · orphan-root
+**36. `Graph`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 Graph(options?: GraphEdgeOptions | GraphGeneratedOptions): ClassDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:147]
    ↳ Marks a graph, directed unless `directed` is false. With `edge` and `nodes`, it generates the edge entity.
   └─> generatedNamesOf(…): GraphGeneratedNames | undefined [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:67]
      ↳ The names `options` carries, or `undefined` when it asks for no generation.
-    └─> RenderEntitiesEdgeError.constructor(message: string): RenderEntitiesEdgeError [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.constants.ts:107]
+    └─> RenderEntitiesEdgeError.constructor(message: string): RenderEntitiesEdgeError [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.constants.ts:109]
 ```
 
-**19. `TypeormMigrationSqlExtractorService.visit`** — depth 3 · orphan-root
+**37. `TypeormMigrationSqlExtractorService.visit`** — depth 3 · orphan-root
 
 ```text
-🚀 TypeormMigrationSqlExtractorService.visit(node: ts.Node): void [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:282]
-  └─> TypeormMigrationSqlExtractorService.sqlFromQueryCall(…): string | undefined [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:209]
+🚀 TypeormMigrationSqlExtractorService.visit(node: ts.Node): void [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:283]
+  └─> TypeormMigrationSqlExtractorService.sqlFromQueryCall(…): string | undefined [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:210]
      ↳ One migration SQL statement text extracted from a query call node.
-    └─> TypeormMigrationSqlExtractorService.sqlLiteral(…): string | undefined [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:232]
+    └─> TypeormMigrationSqlExtractorService.sqlLiteral(…): string | undefined [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:233]
        ↳ SQL text from a query argument literal.
 ```
 
-**20. `TypeormMigrationSqlExtractorService.visit`** — depth 3 · orphan-root
+**38. `TypeormMigrationSqlExtractorService.visit`** — depth 3 · orphan-root
 
 ```text
-🚀 TypeormMigrationSqlExtractorService.visit(node: ts.Node): void [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:304]
-  └─> TypeormMigrationSqlExtractorService.statementsFromClass(…): MigrationSqlStatements | undefined [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:251]
+🚀 TypeormMigrationSqlExtractorService.visit(node: ts.Node): void [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:305]
+  └─> TypeormMigrationSqlExtractorService.statementsFromClass(…): MigrationSqlStatements | undefined [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:252]
      ↳ SQL statements extracted from a migration class declaration node.
-    └─> TypeormMigrationSqlExtractorService.statementsFromMethod(…): string[] [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:276]
+    └─> TypeormMigrationSqlExtractorService.statementsFromMethod(…): string[] [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:277]
        ↳ SQL statements extracted from one migration method body.
 ```
 
-**21. `GraphIncomingEdges`** — depth 2 · orphan-root
+**39. `GraphIncomingEdges`** — depth 2 · orphan-root
 
 ```text
 🚀 GraphIncomingEdges(edge: string): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:108]
    ↳ Marks a property of a node entity that lists the edge rows of the generated entity `edge` that end at the node.
-  └─> reverseRelation(edge: string, inverse: "source" | "target"): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:442]
+  └─> reverseRelation(edge: string, inverse: "source" | "target"): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:444]
      ↳ Registers the one-to-many side of edge `edge`'s `inverse` relation by name, as its class does not yet exist.
 ```
 
-**22. `GraphOutgoingEdges`** — depth 2 · orphan-root
+**40. `GraphOutgoingEdges`** — depth 2 · orphan-root
 
 ```text
 🚀 GraphOutgoingEdges(edge: string): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:116]
    ↳ Marks a property of a node entity that lists the edge rows of the generated entity `edge` that start at the node.
-  └─> reverseRelation(edge: string, inverse: "source" | "target"): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:442]
+  └─> reverseRelation(edge: string, inverse: "source" | "target"): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:444]
      ↳ Registers the one-to-many side of edge `edge`'s `inverse` relation by name, as its class does not yet exist.
 ```
 
-**23. `postgresEnvironment`** — depth 2 · orphan-root
+**41. `postgresEnvironment`** — depth 2 · orphan-root
 
 ```text
 🚀 postgresEnvironment({ connection, project, }: PostgresEnvironmentSource): Record<string, string> [projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:146]
@@ -346,48 +590,63 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
 ```
 
-**24. `GraphLabel`** — depth 2 · orphan-root
+**42. `GraphLabel`** — depth 2 · orphan-root
 
 ```text
 🚀 GraphLabel(): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:157]
    ↳ Marks a property as the label of each edge, optionally.
-  └─> edgePropertyDecorator(role: GraphEdgeRole): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:302]
+  └─> edgePropertyDecorator(role: GraphEdgeRole): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:304]
      ↳ A property decorator that names the property under `role` on its class.
 ```
 
-**25. `GraphSource`** — depth 2 · orphan-root
+**43. `GraphSource`** — depth 2 · orphan-root
 
 ```text
 🚀 GraphSource(): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:162]
    ↳ Marks a property as the source endpoint of each edge.
-  └─> edgePropertyDecorator(role: GraphEdgeRole): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:302]
+  └─> edgePropertyDecorator(role: GraphEdgeRole): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:304]
      ↳ A property decorator that names the property under `role` on its class.
 ```
 
-**26. `GraphTarget`** — depth 2 · orphan-root
+**44. `GraphTarget`** — depth 2 · orphan-root
 
 ```text
 🚀 GraphTarget(): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:167]
    ↳ Marks a property as the target endpoint of each edge.
-  └─> edgePropertyDecorator(role: GraphEdgeRole): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:302]
+  └─> edgePropertyDecorator(role: GraphEdgeRole): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:304]
      ↳ A property decorator that names the property under `role` on its class.
 ```
 
-**27. `GraphWeight`** — depth 2 · orphan-root
+**45. `GraphWeight`** — depth 2 · orphan-root
 
 ```text
 🚀 GraphWeight(): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:172]
    ↳ Marks a property as the weight of each edge, optionally.
-  └─> edgePropertyDecorator(role: GraphEdgeRole): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:302]
+  └─> edgePropertyDecorator(role: GraphEdgeRole): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:304]
      ↳ A property decorator that names the property under `role` on its class.
 ```
 
-**28. `anonymous`** — depth 2 · orphan-root
+**46. `anonymous`** — depth 2 · orphan-root
 
 ```text
-🚀 anonymous(target: object, propertyKey: string | symbol): void [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:303]
+🚀 anonymous(target: object, propertyKey: string | symbol): void [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:305]
   └─> edgeRecordOf(target: object): GraphEdgeRecord [projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:61]
      ↳ The edge record for `target`, created empty on its first decorator.
+```
+
+**47. `anonymous`** — depth 2 · orphan-root
+
+```text
+🚀 anonymous(path: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:286]
+  └─> map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:289]
+```
+
+**48. `GraphRepositoryModule.forFeature`** — depth 2 · orphan-root
+
+```text
+🚀 GraphRepositoryModule.forFeature(entities: readonly GraphEntity[]): DynamicModule [projects/common/persistence/src/modules/graph-repository/graph-repository.module.ts:29]
+   ↳ Provides and exports a graph repository for each of `entities`.
+  └─> GraphRepositoryModule.map(…)(…): { inject: (string | Function | Type<DataSource>)[]; provide: string | Function; useFactory: (dataSource: DataSource) => GraphRepository<object>; } [projects/common/persistence/src/modules/graph-repository/graph-repository.module.ts:30]
 ```
 
 </details>
@@ -396,149 +655,150 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `readPostgresqlErdModel` | 7 | `findEntityFiles`, `importEntityFiles`, `map(…)`, `readPostgresqlErdDerivedTables`, `map(…)`, `flatMap(…)`, `map(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:43` |
-| `PostgresqlErdCommand.run` | 7 | `PostgresqlErdCommand.plan`, `readPostgresqlErdModel`, `splicePostgresqlErdMarkdown`, `PostgresqlErdCommand.staleFiles`, `PostgresqlErdCheckError.constructor`, `PostgresqlErdCommand.outputPaths`, `PostgresqlErdCommand.writeFiles` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:140` |
 | `pickTreeCandidate` | 7 | `filter(…)`, `map(…)`, `RenderEntitiesError.constructor`, `renderEntitiesNoTreeMessage`, `renderEntitiesNoTableMessage`, `renderEntitiesSeveralTreesMessage`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:215` |
+| `RenderMermaidFlowchartService.drawFlowchart` | 7 | `RenderMermaidFlowchartService.fanOut`, `RenderMermaidFlowchartService.trails`, `RenderMermaidFlowchartService.trailsOf`, `RenderMermaidFlowchartService.loneNodes`, `RenderMermaidFlowchartService.subgraphLines`, `RenderMermaidFlowchartService.gridRows`, `RenderMermaidFlowchartService.flowchartText` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:299` |
+| `RenderMermaidService.renderGraphMermaid` | 7 | `RenderMermaidFlowchartService.flowchartContext`, `RenderMermaidSectionsService.packNeighborhoods`, `RenderMermaidSectionsService.findNeighborhoods`, `RenderMermaidFlowchartService.drawFlowchart`, `RenderMermaidService.map(…)`, `RenderMermaidService.groupWarnings`, `RenderMermaidService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:294` |
 
 <details>
-<summary>326 more callables</summary>
+<summary>365 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `drawFlowchart` | 7 | `fanOut`, `trails`, `trailsOf`, `loneNodes`, `subgraphLines`, `gridRows`, `flowchartText` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-flowchart.utilities.ts:28` |
-| `renderGraphMermaid` | 7 | `flowchartContext`, `packNeighborhoods`, `findNeighborhoods`, `drawFlowchart`, `map(…)`, `groupWarnings`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.utilities.ts:52` |
-| `PostgresqlExportCommand.plan` | 7 | `PostgresqlExportCommand.requireOption`, `PostgresqlExportCommand.selectContent`, `parsePostgresUri`, `PostgresqlExportOptionsError.constructor`, `existingFileMessage`, `maskPostgresCredentials`, `qualifyTableNames` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:89` |
-| `PostgresqlImportCommand.plan` | 7 | `PostgresqlImportCommand.requireOption`, `PostgresqlImportCommand.selectContent`, `parsePostgresUri`, `PostgresqlImportOptionsError.constructor`, `missingFileMessage`, `qualifyTableNames`, `maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:135` |
-| `PostgresqlMergeService.describe` | 7 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)`, `PostgresqlMergeService.filter(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)`, `columnMismatchMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:156` |
-| `PostgresqlMergeService.transfer` | 7 | `PostgresqlMergeService.queryOn`, `quotePostgresTable`, `PostgresqlMergeService.orderOf`, `PostgresqlMergeService.columnsOf`, `PostgresqlMergeService.mergeTable`, `PostgresqlMergeService.declareCursorSql`, `PostgresqlMergeService.upsertBatchSql` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:315` |
-| `PostgresqlMergeService.merge` | 7 | `PostgresqlMergeService.open`, `PostgresqlMergeService.begin`, `PostgresqlMergeService.transfer`, `PostgresqlMergeService.finish`, `PostgresqlMergeService.abort`, `PostgresqlMergeService.explain`, `PostgresqlMergeService.close` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:373` |
-| `PostgresqlMergeService.upsertBatchSql` | 7 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:421` |
-| `buildEdgeGraph` | 7 | `distinctLinks`, `flatMap(…)`, `startIds`, `map(…)`, `map(…)`, `map(…)`, `findEdgesCycles` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:18` |
-| `labelSql` | 7 | `isEntityClass`, `singleEdgeProperty`, `find(…)`, `RenderEntitiesEdgeError.constructor`, `renderNodesColumnMessage`, `map(…)`, `escapeName` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.utilities.ts:45` |
-| `RenderOptionsService.plan` | 7 | `requireGraphOptions`, `parseGraphSource`, `parseGraphRows`, `parseGraphDrawing`, `resolveGraphOutputs`, `parseGraphPaging`, `RenderOptionsService.tableName` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:62` |
-| `loadTreeGraph` | 7 | `treeTable`, `treeSql`, `loadTreeRows`, `keepMatchingRows`, `orderByRank`, `pageTreeRows`, `buildTreeGraph` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-readers.utilities.ts:36` |
-| `renderGraphFileTree` | 6 | `indexNodes`, `packNeighborhoods`, `findNeighborhoods`, `fileTreeLines`, `map(…)`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-file-tree.utilities.ts:32` |
-| `PostgresqlExportCommand.run` | 6 | `PostgresqlExportCommand.plan`, `PostgresqlUtilitiesService.ensureTool`, `PostgresqlExportCommand.logDryRun`, `describePostgresContent`, `PostgresqlUtilitiesService.dump`, `PostgresqlExportCommand.explain` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:232` |
-| `PostgresqlTransferService.run` | 6 | `PostgresqlTransferService.connect`, `PostgresqlTransferService.tablesOf`, `PostgresqlTransferService.announce`, `PostgresqlMergeService.merge`, `PostgresqlTransferService.replaceTables`, `PostgresqlTransferService.conclude` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:193` |
-| `checkOutputFile` | 6 | `RenderOptionsError.constructor`, `renderOptionsOutputDirectoryMessage`, `renderOptionsOutputExistsMessage`, `nearestExistingFolder`, `isWritable`, `renderOptionsOutputParentMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-outputs.utilities.ts:110` |
-| `pageEdgesGraph` | 6 | `rootIds`, `renderEdgesPageMessage`, `reachableFrom`, `graphLinks`, `filter(…)`, `filter(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-limits.utilities.ts:46` |
-| `loadEdgesGraph` | 6 | `edgeReadSql`, `edgeTable`, `selectPages`, `flatMap(…)`, `buildEdgeGraph`, `renderEdgesIgnoredMessage` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-readers.utilities.ts:75` |
-| `drawnEdge` | 6 | `filter(…)`, `RenderEntitiesError.constructor`, `renderEntitiesEdgeWrongKindMessage`, `tableNames`, `renderEntitiesSeveralEdgesMessage`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-edges.utilities.ts:65` |
-| `RenderCommand.run` | 6 | `RenderOptionsService.plan`, `RenderCommand.dryRun`, `RenderEntitiesService.prepareTree`, `RenderEntitiesService.prepareEdge`, `RenderEntitiesService.describeEdge`, `RenderService.render` | `projects/common/persistence/src/modules/render/modules/render-command/render-command.command.ts:137` |
-| `pageTreeRows` | 6 | `map(…)`, `map(…)`, `filter(…)`, `renderTreesPageMessage`, `keepRowsIn`, `subtreeIds` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.utilities.ts:183` |
-| `keepMatchingRows` | 6 | `filterClause`, `selectPages`, `map(…)`, `matchedAncestors`, `matchedSubtrees`, `keepRowsIn` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-readers.utilities.ts:81` |
-| `planEdge` | 5 | `assertSingleGeneration`, `assertOwnEndpointsUnmarked`, `edgeEndpoints`, `discardStaleEdge`, `assertNoCollision` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:322` |
-| `neighborhoodTitle` | 5 | `map(…)`, `filter(…)`, `filter(…)`, `map(…)`, `find(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-sections.utilities.ts:192` |
-| `importEntityFiles` | 5 | `isGraphEntity`, `some(…)`, `toSorted(…)`, `map(…)`, `withGeneratedEdges` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:356` |
-| `PostgresqlUtilitiesService.run` | 5 | `ExecutionService.executeAsync`, `postgresProcessEnvironment`, `PostgresClientError.constructor`, `maskPostgresCredentials`, `describePostgresFailure` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:89` |
-| `PostgresqlUtilitiesService.truncate` | 5 | `PostgresqlUtilitiesService.dataSource`, `PostgresqlUtilitiesService.truncatePostgresTables(…)`, `truncatePostgresTables`, `PostgresTruncateError.constructor`, `maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:265` |
-| `PostgresqlImportCommand.run` | 5 | `PostgresqlImportCommand.check`, `PostgresqlImportCommand.logDryRun`, `describePostgresContent`, `PostgresqlImportCommand.truncate`, `PostgresqlImportCommand.restore` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:336` |
-| `PostgresqlTransferService.replaceTables` | 5 | `PostgresqlUtilitiesService.ensureTool`, `replaceDryRunMessage`, `PostgresqlUtilitiesService.dump`, `PostgresqlUtilitiesService.restore`, `PostgresqlUtilitiesService.list` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:124` |
-| `RenderService.emit` | 5 | `renderGraphPagesMarkdown`, `renderGraphJson`, `RenderService.map(…)`, `writeGraphOutputs`, `RenderService.map(…)` | `projects/common/persistence/src/modules/render/render.service.ts:41` |
-| `findEdgesCycles` | 5 | `vertexOf`, `enterVertex`, `stepFrame`, `toSorted(…)`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-cycles.utilities.ts:14` |
-| `startIds` | 5 | `map(…)`, `filter(…)`, `filter(…)`, `linksOf`, `reachableFrom` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:138` |
-| `limitEdgesGraph` | 5 | `graphLinks`, `rootIds`, `withoutHidden`, `reachableFrom`, `walkEdges` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-limits.utilities.ts:22` |
-| `withoutHidden` | 5 | `filter(…)`, `truncationParts`, `map(…)`, `filter(…)`, `filter(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-limits.utilities.ts:191` |
-| `columnOf` | 5 | `find(…)`, `RenderEntitiesEdgeError.constructor`, `renderEdgesColumnMessage`, `map(…)`, `escapeName` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-readers.utilities.ts:36` |
-| `RenderEdgesService.load` | 5 | `resolveGraphView`, `graphColumns`, `loadEdgesGraph`, `limitEdgesGraph`, `pageEdgesGraph` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:37` |
-| `namedEdges` | 5 | `filter(…)`, `RenderEntitiesError.constructor`, `renderEntitiesNoEdgeMessage`, `renderEntitiesNoEdgeTableMessage`, `tableNames` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-edges.utilities.ts:96` |
-| `RenderNodesService.relabel` | 5 | `joinedMetadata`, `relabelGraph`, `RenderNodesService.labels`, `nodeIds`, `edgeLabels` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:55` |
-| `limitTreeGraph` | 5 | `capTree`, `truncationParts`, `map(…)`, `filter(…)`, `filter(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.utilities.ts:69` |
-| `capTree` | 5 | `childrenByParent`, `map(…)`, `filter(…)`, `walkTree`, `filter(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.utilities.ts:220` |
-| `readLevels` | 5 | `selectPages`, `rowsSql`, `admitRows`, `chunkIds`, `filter(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-batches.utilities.ts:105` |
-| `treeTable` | 5 | `graphTreeEdge`, `requireTreeMetadata`, `find(…)`, `escapeName`, `fieldColumn` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-sql.utilities.ts:47` |
-| `RenderTreesService.load` | 5 | `graphColumns`, `resolveGraphView`, `RenderTreesService.sortsOf`, `loadTreeGraph`, `limitTreeGraph` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:66` |
-| `TypeormMigrationSqlExtractorService.synchronize` | 5 | `TypeormMigrationSqlExtractorService.targets`, `TypeormMigrationSqlExtractorService.migrationFiles`, `TypeormMigrationSqlExtractorService.migrationOption`, `TypeormMigrationSqlExtractorService.synchronizeMigration`, `TypeormMigrationSqlExtractorService.migrationSqlPaths` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:389` |
-| `TypeormMigrationSqlExtractorService.targets` | 5 | `TypeormMigrationSqlExtractorService.explicitTarget`, `TypeormMigrationSqlExtractorService.projectJsonPaths`, `TypeormMigrationSqlExtractorService.map(…)`, `TypeormMigrationSqlExtractorService.filter(…)`, `TypeormMigrationSqlExtractorService.map(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:444` |
+| `PostgresqlErdService.readModel` | 7 | `PostgresqlErdService.findEntityFiles`, `PostgresqlErdService.importEntityFiles`, `PostgresqlErdService.map(…)`, `PostgresqlErdService.readDerivedTables`, `PostgresqlErdService.map(…)`, `PostgresqlErdService.flatMap(…)`, `PostgresqlErdService.map(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:330` |
+| `PostgresqlErdCommand.run` | 7 | `PostgresqlErdCommand.plan`, `PostgresqlErdService.readModel`, `PostgresqlErdRenderService.splicePostgresqlErdMarkdown`, `PostgresqlErdCommand.staleFiles`, `PostgresqlErdCheckError.constructor`, `PostgresqlErdCommand.outputPaths`, `PostgresqlErdCommand.writeFiles` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:142` |
+| `PostgresqlExportCommand.plan` | 7 | `PostgresqlExportCommand.requireOption`, `PostgresqlExportCommand.selectContent`, `PostgresqlCredentialsService.parsePostgresUri`, `PostgresqlExportOptionsError.constructor`, `existingFileMessage`, `PostgresqlCredentialsService.maskPostgresCredentials`, `PostgresqlTablesService.qualifyTableNames` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:92` |
+| `PostgresqlImportCommand.plan` | 7 | `PostgresqlImportCommand.requireOption`, `PostgresqlImportCommand.selectContent`, `PostgresqlCredentialsService.parsePostgresUri`, `PostgresqlImportOptionsError.constructor`, `missingFileMessage`, `PostgresqlTablesService.qualifyTableNames`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:137` |
+| `PostgresqlMergeService.describe` | 7 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)`, `PostgresqlMergeService.filter(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)`, `columnMismatchMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:159` |
+| `PostgresqlMergeService.transfer` | 7 | `PostgresqlMergeService.queryOn`, `PostgresqlTablesService.quotePostgresTable`, `PostgresqlMergeService.orderOf`, `PostgresqlMergeService.columnsOf`, `PostgresqlMergeService.mergeTable`, `PostgresqlMergeService.declareCursorSql`, `PostgresqlMergeService.upsertBatchSql` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:318` |
+| `PostgresqlMergeService.merge` | 7 | `PostgresqlMergeService.open`, `PostgresqlMergeService.begin`, `PostgresqlMergeService.transfer`, `PostgresqlMergeService.finish`, `PostgresqlMergeService.abort`, `PostgresqlMergeService.explain`, `PostgresqlMergeService.close` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:376` |
+| `PostgresqlMergeService.upsertBatchSql` | 7 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:424` |
+| `RenderOptionsService.plan` | 7 | `RenderOptionsParserService.requireGraphOptions`, `RenderOptionsParserService.parseGraphSource`, `RenderOptionsParserService.parseGraphRows`, `RenderOptionsParserService.parseGraphDrawing`, `RenderOptionsService.resolveGraphOutputs`, `RenderOptionsParserService.parseGraphPaging`, `RenderOptionsService.tableName` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:149` |
+| `RenderEdgesLinksService.buildEdgeGraph` | 7 | `RenderEdgesLinksService.distinctLinks`, `RenderEdgesLinksService.flatMap(…)`, `RenderEdgesLinksService.startIds`, `RenderEdgesLinksService.map(…)`, `RenderEdgesLinksService.map(…)`, `RenderEdgesLinksService.map(…)`, `RenderEdgesCyclesService.findEdgesCycles` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:89` |
+| `RenderNodesService.labelSql` | 7 | `RenderNodesService.isEntityClass`, `singleEdgeProperty`, `RenderNodesService.find(…)`, `RenderEntitiesEdgeError.constructor`, `renderNodesColumnMessage`, `RenderNodesService.map(…)`, `RenderOptionsSqlService.escapeName` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:59` |
+| `RenderTreesService.loadTreeGraph` | 7 | `RenderTreesService.treeTable`, `RenderTreesService.treeSql`, `RenderTreesBatchesService.loadTreeRows`, `RenderTreesService.keepMatchingRows`, `RenderTreesService.orderByRank`, `RenderTreesGraphService.pageTreeRows`, `RenderTreesGraphService.buildTreeGraph` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:135` |
+| `RenderMermaidService.renderGraphFileTree` | 6 | `RenderMermaidService.indexNodes`, `RenderMermaidSectionsService.packNeighborhoods`, `RenderMermaidSectionsService.findNeighborhoods`, `RenderMermaidService.fileTreeLines`, `RenderMermaidService.map(…)`, `RenderMermaidService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:215` |
+| `PostgresqlExportCommand.run` | 6 | `PostgresqlExportCommand.plan`, `PostgresqlUtilitiesService.ensureTool`, `PostgresqlExportCommand.logDryRun`, `PostgresqlDumpService.describePostgresContent`, `PostgresqlUtilitiesService.dump`, `PostgresqlExportCommand.explain` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:243` |
+| `PostgresqlTransferService.run` | 6 | `PostgresqlTransferService.connect`, `PostgresqlTransferService.tablesOf`, `PostgresqlTransferService.announce`, `PostgresqlMergeService.merge`, `PostgresqlTransferService.replaceTables`, `PostgresqlTransferService.conclude` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:194` |
+| `RenderOptionsService.checkOutputFile` | 6 | `RenderOptionsError.constructor`, `renderOptionsOutputDirectoryMessage`, `renderOptionsOutputExistsMessage`, `RenderOptionsService.nearestExistingFolder`, `RenderOptionsService.isWritable`, `renderOptionsOutputParentMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:51` |
+| `RenderEdgesService.loadEdgesGraph` | 6 | `RenderEdgesService.edgeReadSql`, `RenderEdgesService.edgeTable`, `RenderOptionsSqlService.selectPages`, `RenderEdgesService.flatMap(…)`, `RenderEdgesLinksService.buildEdgeGraph`, `renderEdgesIgnoredMessage` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:158` |
+| `RenderEdgesService.pageEdgesGraph` | 6 | `RenderEdgesService.rootIds`, `renderEdgesPageMessage`, `RenderEdgesLinksService.reachableFrom`, `RenderEdgesLinksService.graphLinks`, `RenderEdgesService.filter(…)`, `RenderEdgesService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:388` |
+| `RenderEntitiesService.drawnEdge` | 6 | `RenderEntitiesService.filter(…)`, `RenderEntitiesError.constructor`, `renderEntitiesEdgeWrongKindMessage`, `RenderEntitiesService.tableNames`, `renderEntitiesSeveralEdgesMessage`, `RenderEntitiesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:66` |
+| `RenderCommand.run` | 6 | `RenderOptionsService.plan`, `RenderCommand.dryRun`, `RenderEntitiesService.prepareTree`, `RenderEntitiesService.prepareEdge`, `RenderEntitiesService.describeEdge`, `RenderService.render` | `projects/common/persistence/src/modules/render/modules/render-command/render-command.command.ts:136` |
+| `RenderTreesGraphService.pageTreeRows` | 6 | `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.filter(…)`, `renderTreesPageMessage`, `RenderTreesGraphService.keepRowsIn`, `RenderTreesGraphService.subtreeIds` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:338` |
+| `RenderTreesService.keepMatchingRows` | 6 | `RenderOptionsSqlService.filterClause`, `RenderOptionsSqlService.selectPages`, `RenderTreesService.map(…)`, `RenderTreesGraphService.matchedAncestors`, `RenderTreesGraphService.matchedSubtrees`, `RenderTreesGraphService.keepRowsIn` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:103` |
+| `planEdge` | 5 | `assertSingleGeneration`, `assertOwnEndpointsUnmarked`, `edgeEndpoints`, `discardStaleEdge`, `assertNoCollision` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:324` |
+| `tree` | 5 | `find`, `map(…)`, `linksOf`, `build`, `keyOf` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:404` |
+| `RenderMermaidSectionsService.neighborhoodTitle` | 5 | `RenderMermaidSectionsService.map(…)`, `RenderMermaidSectionsService.filter(…)`, `RenderMermaidSectionsService.filter(…)`, `RenderMermaidSectionsService.map(…)`, `RenderMermaidSectionsService.find(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:82` |
+| `PostgresqlErdRenderService.renderPostgresqlErdModel` | 5 | `PostgresqlErdRenderService.filter(…)`, `PostgresqlErdRenderService.renderRelationship`, `PostgresqlErdRenderService.isEntityDetails`, `PostgresqlErdRenderService.renderEntityDefinition`, `PostgresqlErdRenderService.renderMermaidEntityName` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:196` |
+| `PostgresqlErdRenderService.splicePostgresqlErdMarkdown` | 5 | `PostgresqlErdRenderService.renderPostgresqlErdSections(…)`, `PostgresqlErdSectionsService.renderPostgresqlErdSections`, `PostgresqlErdRenderService.findAnchorRange`, `PostgresqlErdRenderService.appendAnchoredBlock`, `PostgresqlErdRenderService.replaceAnchoredBlock` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:239` |
+| `PostgresqlErdService.importEntityFiles` | 5 | `PostgresqlErdService.isGraphEntity`, `PostgresqlErdService.some(…)`, `PostgresqlErdService.toSorted(…)`, `PostgresqlErdService.map(…)`, `withGeneratedEdges` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:222` |
+| `PostgresqlUtilitiesService.run` | 5 | `ExecutionService.executeAsync`, `PostgresqlCredentialsService.postgresProcessEnvironment`, `PostgresClientError.constructor`, `PostgresqlCredentialsService.maskPostgresCredentials`, `PostgresqlCredentialsService.describePostgresFailure` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:102` |
+| `PostgresqlUtilitiesService.truncate` | 5 | `PostgresqlUtilitiesService.dataSource`, `PostgresqlUtilitiesService.truncatePostgresTables(…)`, `PostgresqlUtilitiesService.truncatePostgresTables`, `PostgresTruncateError.constructor`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:288` |
+| `PostgresqlImportCommand.run` | 5 | `PostgresqlImportCommand.check`, `PostgresqlImportCommand.logDryRun`, `PostgresqlDumpService.describePostgresContent`, `PostgresqlImportCommand.truncate`, `PostgresqlImportCommand.restore` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:346` |
+| `PostgresqlTransferService.replaceTables` | 5 | `PostgresqlUtilitiesService.ensureTool`, `replaceDryRunMessage`, `PostgresqlUtilitiesService.dump`, `PostgresqlUtilitiesService.restore`, `PostgresqlUtilitiesService.list` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:125` |
+| `RenderService.emit` | 5 | `RenderMermaidService.renderGraphPagesMarkdown`, `RenderOptionsService.renderGraphJson`, `RenderService.map(…)`, `RenderOptionsService.writeGraphOutputs`, `RenderService.map(…)` | `projects/common/persistence/src/modules/render/render.service.ts:39` |
+| `RenderEdgesCyclesService.findEdgesCycles` | 5 | `RenderEdgesCyclesService.vertexOf`, `RenderEdgesCyclesService.enterVertex`, `RenderEdgesCyclesService.stepFrame`, `RenderEdgesCyclesService.toSorted(…)`, `RenderEdgesCyclesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-cycles/render-edges-cycles.service.ts:92` |
+| `RenderEdgesLinksService.startIds` | 5 | `RenderEdgesLinksService.map(…)`, `RenderEdgesLinksService.filter(…)`, `RenderEdgesLinksService.filter(…)`, `RenderEdgesLinksService.linksOf`, `RenderEdgesLinksService.reachableFrom` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:60` |
+| `RenderEdgesService.columnOf` | 5 | `RenderEdgesService.find(…)`, `RenderEntitiesEdgeError.constructor`, `renderEdgesColumnMessage`, `RenderEdgesService.map(…)`, `RenderOptionsSqlService.escapeName` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:96` |
+| `RenderEdgesService.withoutHidden` | 5 | `RenderEdgesService.filter(…)`, `RenderMermaidService.truncationParts`, `RenderEdgesService.map(…)`, `RenderEdgesService.filter(…)`, `RenderEdgesService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:303` |
+| `RenderEdgesService.limitEdgesGraph` | 5 | `RenderEdgesLinksService.graphLinks`, `RenderEdgesService.rootIds`, `RenderEdgesService.withoutHidden`, `RenderEdgesLinksService.reachableFrom`, `RenderEdgesService.walkEdges` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:343` |
+| `RenderEdgesService.load` | 5 | `RenderOptionsColumnsService.resolveGraphView`, `RenderOptionsColumnsService.graphColumns`, `RenderEdgesService.loadEdgesGraph`, `RenderEdgesService.limitEdgesGraph`, `RenderEdgesService.pageEdgesGraph` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:361` |
+| `RenderEntitiesService.namedEdges` | 5 | `RenderEntitiesService.filter(…)`, `RenderEntitiesError.constructor`, `renderEntitiesNoEdgeMessage`, `renderEntitiesNoEdgeTableMessage`, `RenderEntitiesService.tableNames` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:113` |
+| `RenderNodesService.relabel` | 5 | `RenderNodesService.joinedMetadata`, `RenderNodesService.relabelGraph`, `RenderNodesService.labels`, `RenderNodesService.nodeIds`, `RenderNodesService.edgeLabels` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:149` |
+| `RenderTreesGraphService.capTree` | 5 | `RenderTreesGraphService.childrenByParent`, `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.filter(…)`, `RenderTreesGraphService.walkTree`, `RenderTreesGraphService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:38` |
+| `RenderTreesGraphService.limitTreeGraph` | 5 | `RenderTreesGraphService.capTree`, `RenderMermaidService.truncationParts`, `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.filter(…)`, `RenderTreesGraphService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:227` |
+| `RenderTreesBatchesService.readLevels` | 5 | `RenderOptionsSqlService.selectPages`, `RenderTreesBatchesService.rowsSql`, `RenderTreesBatchesService.admitRows`, `RenderTreesBatchesService.chunkIds`, `RenderTreesBatchesService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-batches/render-trees-batches.service.ts:86` |
+| `RenderTreesService.treeTable` | 5 | `RenderTreesService.graphTreeEdge`, `RenderTreesGraphService.requireTreeMetadata`, `RenderTreesService.find(…)`, `RenderOptionsSqlService.escapeName`, `RenderTreesService.fieldColumn` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:305` |
+| `RenderTreesService.load` | 5 | `RenderOptionsColumnsService.graphColumns`, `RenderOptionsColumnsService.resolveGraphView`, `RenderTreesService.sortsOf`, `RenderTreesService.loadTreeGraph`, `RenderTreesGraphService.limitTreeGraph` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:363` |
+| `TypeormMigrationSqlExtractorService.synchronize` | 5 | `TypeormMigrationSqlExtractorService.targets`, `TypeormMigrationSqlExtractorService.migrationFiles`, `TypeormMigrationSqlExtractorService.migrationOption`, `TypeormMigrationSqlExtractorService.synchronizeMigration`, `TypeormMigrationSqlExtractorService.migrationSqlPaths` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:410` |
+| `TypeormMigrationSqlExtractorService.targets` | 5 | `TypeormMigrationSqlExtractorService.explicitTarget`, `TypeormMigrationSqlExtractorService.projectJsonPaths`, `TypeormMigrationSqlExtractorService.map(…)`, `TypeormMigrationSqlExtractorService.filter(…)`, `TypeormMigrationSqlExtractorService.map(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:465` |
 | `generateEdgeEntity` | 4 | `resolveNodes`, `planEdge`, `buildEdge`, `rememberEdge` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:89` |
-| `buildEdge` | 4 | `namedClass`, `registerEdge`, `registerIndices`, `recordEdge` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:196` |
-| `readPostgresqlErdDerivedTables` | 4 | `withRelationTargets`, `toSorted(…)`, `map(…)`, `filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-metadata.utilities.ts:26` |
-| `renderPostgresqlErdSections` | 4 | `groupPostgresqlErdTables`, `fencedBlock`, `slugger`, `markdownText` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-sections.utilities.ts:15` |
-| `groupPostgresqlErdTables` | 4 | `connectTables`, `indexTables`, `tableOf`, `groupTitle` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-sections.utilities.ts:74` |
-| `splicePostgresqlErdMarkdown` | 4 | `renderPostgresqlErdSections`, `findAnchorRange`, `appendAnchoredBlock`, `replaceAnchoredBlock` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:125` |
-| `getEntityModel` | 4 | `getEntityTargets`, `find(…)`, `getEntityColumns`, `getEntityRelations` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:277` |
-| `PostgresqlService.connection` | 4 | `PostgresqlService.databaseOptions`, `postgresConnection`, `PostgresqlService.map(…)`, `postgresEnvironmentKeys` | `projects/common/persistence/src/modules/postgresql/postgresql.service.ts:63` |
-| `PostgresqlService.createTypeOrmOptions` | 4 | `PostgresqlService.databaseOptions`, `postgresDataSourceOptions`, `PostgresqlService.connection`, `withGeneratedEntities` | `projects/common/persistence/src/modules/postgresql/postgresql.service.ts:78` |
+| `buildEdge` | 4 | `namedClass`, `registerEdge`, `registerIndices`, `recordEdge` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:198` |
 | `getGraphEdgeDeclaration` | 4 | `edgeDeclarationsOf`, `RenderEntitiesEdgeError.constructor`, `renderEntitiesEdgeNoKindMessage`, `renderEntitiesEdgeKindsMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:109` |
 | `getGraphEdgeMetadata` | 4 | `generatedEdgeOf`, `getGraphEdgeDeclaration`, `singleEdgeProperty`, `requiredEdgeProperty` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:130` |
-| `selectPostgresDumpEntries` | 4 | `map(…)`, `every(…)`, `filter(…)`, `every(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-dump.utilities.ts:79` |
-| `truncatePostgresTables` | 4 | `map(…)`, `postgresErrorCode`, `map(…)`, `PostgresReferencedTablesError.constructor` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-truncate.utilities.ts:28` |
-| `PostgresqlUtilitiesService.ensureTool` | 4 | `ExecutionService.executeAsync`, `PostgresClientToolError.constructor`, `describePostgresFailure`, `parsePostgresMajorVersion` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:141` |
-| `PostgresqlUtilitiesService.listTables` | 4 | `PostgresqlUtilitiesService.dataSource`, `PostgresqlUtilitiesService.map(…)`, `PostgresListTablesError.constructor`, `maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:189` |
-| `PostgresqlUtilitiesService.restore` | 4 | `PostgresqlUtilitiesService.map(…)`, `selectPostgresDumpEntries`, `PostgresqlUtilitiesService.run`, `postgresContentFlags` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:219` |
-| `PostgresqlImportCommand.check` | 4 | `PostgresqlImportCommand.plan`, `PostgresqlUtilitiesService.ensureTool`, `PostgresqlUtilitiesService.list`, `PostgresqlImportCommand.ensureContents` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:79` |
-| `PostgresqlImportCommand.restore` | 4 | `PostgresqlUtilitiesService.restore`, `PostgresqlImportRestoreError.constructor`, `truncatedMessage`, `rolledBackMessage` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:185` |
-| `PostgresqlImportCommand.truncate` | 4 | `PostgresqlUtilitiesService.truncate`, `PostgresqlImportCleanError.constructor`, `referencedTablesMessage`, `notTruncatedMessage` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:225` |
-| `PostgresqlMergeService.orderOf` | 4 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.orderParentsFirst`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.toSorted(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:283` |
+| `createGraphRepository` | 4 | `edgeEntityOf`, `getGraphEdgeMetadata`, `describeGraph`, `navigationOf` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:49` |
+| `describeGraph` | 4 | `graphRepositoryUndirectedMessage`, `keyColumnOf`, `quoter`, `graphRepositoryNoKeyMessage` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:91` |
+| `getSiblings` | 4 | `keysOf`, `adjacent`, `nodesOf`, `filter(…)` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:339` |
+| `PostgresqlErdSectionsService.groupPostgresqlErdTables` | 4 | `PostgresqlErdSectionsService.connectTables`, `PostgresqlErdSectionsService.indexTables`, `PostgresqlErdSectionsService.tableOf`, `PostgresqlErdSectionsService.groupTitle` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-sections/postgresql-erd-sections.service.ts:65` |
+| `PostgresqlErdSectionsService.renderPostgresqlErdSections` | 4 | `PostgresqlErdSectionsService.groupPostgresqlErdTables`, `RenderMermaidSectionsService.fencedBlock`, `RenderMermaidSectionsService.slugger`, `RenderMermaidSectionsService.markdownText` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-sections/postgresql-erd-sections.service.ts:136` |
+| `PostgresqlErdService.getEntityModel` | 4 | `PostgresqlErdService.getEntityTargets`, `PostgresqlErdService.find(…)`, `PostgresqlErdService.getEntityColumns`, `PostgresqlErdService.getEntityRelations` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:142` |
+| `PostgresqlErdService.readDerivedTables` | 4 | `PostgresqlErdService.withRelationTargets`, `PostgresqlErdService.toSorted(…)`, `PostgresqlErdService.map(…)`, `PostgresqlErdService.filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:277` |
+| `PostgresqlService.connection` | 4 | `PostgresqlService.databaseOptions`, `postgresConnection`, `PostgresqlService.map(…)`, `postgresEnvironmentKeys` | `projects/common/persistence/src/modules/postgresql/postgresql.service.ts:63` |
+| `PostgresqlService.createTypeOrmOptions` | 4 | `PostgresqlService.databaseOptions`, `postgresDataSourceOptions`, `PostgresqlService.connection`, `withGeneratedEntities` | `projects/common/persistence/src/modules/postgresql/postgresql.service.ts:78` |
+| `PostgresqlDumpService.selectPostgresDumpEntries` | 4 | `PostgresqlDumpService.map(…)`, `PostgresqlDumpService.every(…)`, `PostgresqlDumpService.filter(…)`, `PostgresqlDumpService.every(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:148` |
+| `PostgresqlUtilitiesService.ensureTool` | 4 | `ExecutionService.executeAsync`, `PostgresClientToolError.constructor`, `PostgresqlCredentialsService.describePostgresFailure`, `PostgresqlUtilitiesService.parsePostgresMajorVersion` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:154` |
+| `PostgresqlUtilitiesService.listTables` | 4 | `PostgresqlUtilitiesService.dataSource`, `PostgresqlUtilitiesService.map(…)`, `PostgresListTablesError.constructor`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:202` |
+| `PostgresqlUtilitiesService.restore` | 4 | `PostgresqlUtilitiesService.map(…)`, `PostgresqlDumpService.selectPostgresDumpEntries`, `PostgresqlUtilitiesService.run`, `PostgresqlDumpService.postgresContentFlags` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:241` |
+| `PostgresqlUtilitiesService.truncatePostgresTables` | 4 | `PostgresqlUtilitiesService.map(…)`, `PostgresqlUtilitiesService.postgresErrorCode`, `PostgresqlUtilitiesService.map(…)`, `PostgresReferencedTablesError.constructor` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:318` |
+| `PostgresqlImportCommand.check` | 4 | `PostgresqlImportCommand.plan`, `PostgresqlUtilitiesService.ensureTool`, `PostgresqlUtilitiesService.list`, `PostgresqlImportCommand.ensureContents` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:78` |
+| `PostgresqlImportCommand.logDryRun` | 4 | `PostgresqlDumpService.dumpedTables`, `PostgresqlImportCommand.map(…)`, `PostgresqlImportCommand.dryRunMessages(…)`, `dryRunMessages` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:115` |
+| `PostgresqlImportCommand.restore` | 4 | `PostgresqlUtilitiesService.restore`, `PostgresqlImportRestoreError.constructor`, `truncatedMessage`, `rolledBackMessage` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:195` |
+| `PostgresqlImportCommand.truncate` | 4 | `PostgresqlUtilitiesService.truncate`, `PostgresqlImportCleanError.constructor`, `referencedTablesMessage`, `notTruncatedMessage` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:235` |
+| `PostgresqlMergeService.orderOf` | 4 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.orderParentsFirst`, `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.toSorted(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:286` |
 | `PostgresqlPortForwardService.start` | 4 | `PostgresqlPortForwardService.on(…)`, `PostgresqlPortForwardService.anonymous`, `PostgresPortForwardError.constructor`, `forwardFailureMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:143` |
 | `PostgresqlPortForwardService.anonymous` | 4 | `PostgresqlPortForwardService.setTimeout(…)`, `PostgresqlPortForwardService.on(…)`, `PostgresqlPortForwardService.once(…)`, `PostgresqlPortForwardService.once(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:162` |
 | `PostgresqlPortForwardService.open` | 4 | `PostgresqlPortForwardService.readRole`, `PostgresqlPortForwardService.freePort`, `PostgresqlPortForwardService.start`, `PostgresqlPortForwardService.guard` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:209` |
-| `PostgresqlTransferService.tablesOf` | 4 | `PostgresqlUtilitiesService.listTables`, `qualifyTableNames`, `PostgresqlTransferError.constructor`, `noTablesMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:170` |
-| `RenderService.render` | 4 | `RenderService.readPages`, `RenderMermaidService.render`, `RenderService.emit`, `maskedError` | `projects/common/persistence/src/modules/render/render.service.ts:117` |
-| `assertComparable` | 4 | `RenderOptionsError.constructor`, `renderOptionsComparisonKindMessage`, `renderOptionsNumberValueMessage`, `renderOptionsDateValueMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-columns.utilities.ts:105` |
-| `edgeReadSql` | 4 | `filterClause`, `sortClause`, `map(…)`, `edgeColumnsSql` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-readers.utilities.ts:121` |
-| `edgeCandidates` | 4 | `listGraphEdgeEntities`, `generatedEdgeOf`, `getGraphEdgeDeclaration`, `entityTableName` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-edges.utilities.ts:27` |
-| `RenderEntitiesService.prepareEdge` | 4 | `RenderEntitiesService.load`, `RenderEntitiesService.createDataSource`, `RenderEntitiesService.pickEdge`, `RenderEntitiesService.assertColumns` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:126` |
-| `RenderEntitiesService.prepareTree` | 4 | `RenderEntitiesService.load`, `RenderEntitiesService.createDataSource`, `RenderEntitiesService.pickTree`, `RenderEntitiesService.assertColumns` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:151` |
-| `RenderCommand.read` | 4 | `RenderEdgesService.load`, `RenderTreesService.load`, `RunConfigurationService.load`, `RenderNodesService.relabel` | `projects/common/persistence/src/modules/render/modules/render-command/render-command.command.ts:159` |
-| `loadTreeRows` | 4 | `assertBatchSize`, `rankIds`, `readLevels`, `orderRowsByRank` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-batches.utilities.ts:38` |
-| `graphTreeEdge` | 4 | `isGraphEntity`, `generatedEdgeOf`, `escapeName`, `column` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-sql.utilities.ts:104` |
-| `orderByRank` | 4 | `selectPages`, `sortClause`, `orderRowsByRank`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-readers.utilities.ts:110` |
-| `TypeormMigrationSqlExtractorService.synchronizeMigration` | 4 | `TypeormMigrationSqlExtractorService.statementsFromMigrationFile`, `TypeormMigrationSqlExtractorService.renderSql`, `TypeormMigrationSqlExtractorService.writeExtractedSql`, `TypeormMigrationSqlExtractorService.checkExtractedSql` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:321` |
+| `PostgresqlTransferService.tablesOf` | 4 | `PostgresqlUtilitiesService.listTables`, `PostgresqlTablesService.qualifyTableNames`, `PostgresqlTransferError.constructor`, `noTablesMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:171` |
+| `RenderOptionsColumnsService.assertComparable` | 4 | `RenderOptionsError.constructor`, `renderOptionsComparisonKindMessage`, `renderOptionsNumberValueMessage`, `renderOptionsDateValueMessage` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-columns/render-options-columns.service.ts:46` |
+| `RenderService.render` | 4 | `RenderService.readPages`, `RenderMermaidService.render`, `RenderService.emit`, `RenderOptionsService.maskedError` | `projects/common/persistence/src/modules/render/render.service.ts:120` |
+| `RenderEdgesService.edgeReadSql` | 4 | `RenderOptionsSqlService.filterClause`, `RenderOptionsSqlService.sortClause`, `RenderEdgesService.map(…)`, `RenderEdgesService.edgeColumnsSql` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:71` |
+| `RenderEntitiesService.edgeCandidates` | 4 | `listGraphEdgeEntities`, `generatedEdgeOf`, `getGraphEdgeDeclaration`, `entityTableName` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:94` |
+| `RenderEntitiesService.prepareEdge` | 4 | `RenderEntitiesService.load`, `RenderEntitiesService.createDataSource`, `RenderEntitiesService.pickEdge`, `RenderEntitiesService.assertColumns` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:237` |
+| `RenderEntitiesService.prepareTree` | 4 | `RenderEntitiesService.load`, `RenderEntitiesService.createDataSource`, `RenderEntitiesService.pickTree`, `RenderEntitiesService.assertColumns` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:262` |
+| `RenderCommand.read` | 4 | `RenderEdgesService.load`, `RenderTreesService.load`, `RunConfigurationService.load`, `RenderNodesService.relabel` | `projects/common/persistence/src/modules/render/modules/render-command/render-command.command.ts:158` |
+| `RenderTreesBatchesService.loadTreeRows` | 4 | `RenderTreesBatchesService.assertBatchSize`, `RenderTreesBatchesService.rankIds`, `RenderTreesBatchesService.readLevels`, `RenderTreesGraphService.orderRowsByRank` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-batches/render-trees-batches.service.ts:152` |
+| `RenderTreesService.graphTreeEdge` | 4 | `isGraphEntity`, `generatedEdgeOf`, `RenderOptionsSqlService.escapeName`, `RenderTreesService.column` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:69` |
+| `RenderTreesService.orderByRank` | 4 | `RenderOptionsSqlService.selectPages`, `RenderOptionsSqlService.sortClause`, `RenderTreesGraphService.orderRowsByRank`, `RenderTreesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:186` |
+| `TypeormMigrationSqlExtractorService.synchronizeMigration` | 4 | `TypeormMigrationSqlExtractorService.statementsFromMigrationFile`, `TypeormMigrationSqlExtractorService.renderSql`, `TypeormMigrationSqlExtractorService.writeExtractedSql`, `TypeormMigrationSqlExtractorService.checkExtractedSql` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:322` |
 | `singleEdgeProperty` | 3 | `edgePropertiesOf`, `RenderEntitiesEdgeError.constructor`, `renderEntitiesEdgeSeveralMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:82` |
 | `generatedNamesOf` | 3 | `RenderEntitiesEdgeError.constructor`, `renderEntitiesGeneratedPartialMessage`, `definedNames` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:67` |
-| `assertNoCollision` | 3 | `some(…)`, `RenderEntitiesEdgeError.constructor`, `renderEntitiesGeneratedCollisionMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:147` |
-| `assertOwnEndpointsUnmarked` | 3 | `edgePropertiesOf`, `RenderEntitiesEdgeError.constructor`, `renderEntitiesGeneratedBothMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:173` |
-| `singleKey` | 3 | `classChain`, `RenderEntitiesEdgeError.constructor`, `renderEntitiesGeneratedKeyMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:463` |
-| `renderSectionsMarkdown` | 3 | `slugger`, `pageParts`, `warningLines` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-sections.utilities.ts:87` |
-| `map(…)` | 3 | `isEntityDetails`, `renderEntityDefinition`, `renderMermaidEntityName` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:110` |
-| `getEntityColumns` | 3 | `toSorted(…)`, `map(…)`, `filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:237` |
-| `getEntityRelations` | 3 | `toSorted(…)`, `map(…)`, `filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:298` |
+| `assertNoCollision` | 3 | `some(…)`, `RenderEntitiesEdgeError.constructor`, `renderEntitiesGeneratedCollisionMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:149` |
+| `assertOwnEndpointsUnmarked` | 3 | `edgePropertiesOf`, `RenderEntitiesEdgeError.constructor`, `renderEntitiesGeneratedBothMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:175` |
+| `singleKey` | 3 | `classChain`, `RenderEntitiesEdgeError.constructor`, `renderEntitiesGeneratedKeyMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:465` |
 | `createDataSource` | 3 | `postgresDataSourceOptions`, `postgresConnection`, `withGeneratedEntities` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:61` |
 | `postgresEnvironmentSchema` | 3 | `postgresSettingsSchema`, `postgresEnvironmentKey`, `assertPostgresEnvironmentKeys` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:193` |
 | `treeCandidates` | 3 | `flatMap(…)`, `filter(…)`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:266` |
-| `anonymous` | 3 | `edgeRecordOf`, `isClass`, `generateEdgeEntity` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:293` |
-| `requiredEdgeProperty` | 3 | `singleEdgeProperty`, `RenderEntitiesEdgeError.constructor`, `renderEntitiesEdgeMissingMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:329` |
-| `fanOut` | 3 | `escapeMermaidText`, `edgeText`, `mention` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-flowchart.utilities.ts:123` |
-| `trails` | 3 | `escapeMermaidText`, `edgeText`, `mention` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-flowchart.utilities.ts:277` |
-| `renderGraphPagesMarkdown` | 3 | `sectionCount`, `renderSectionsMarkdown`, `renderGraphMarkdown` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.utilities.ts:79` |
-| `qualifyTableNames` | 3 | `filter(…)`, `PostgresTableNameError.constructor`, `map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.utilities.ts:134` |
-| `PostgresqlUtilitiesService.dump` | 3 | `PostgresqlUtilitiesService.run`, `postgresContentFlags`, `PostgresqlUtilitiesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:117` |
-| `PostgresqlExportCommand.explain` | 3 | `missingDumpTables`, `PostgresqlExportTableError.constructor`, `missingTablesMessage` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:67` |
-| `PostgresqlImportCommand.ensureContents` | 3 | `PostgresqlImportCommand.missing`, `PostgresqlImportContentsError.constructor`, `missingContentsMessage` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:94` |
-| `PostgresqlImportCommand.logDryRun` | 3 | `dumpedTables`, `PostgresqlImportCommand.map(…)`, `dryRunMessages` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:116` |
-| `PostgresqlMergeService.columnsOf` | 3 | `PostgresqlMergeService.describe`, `PostgresMergeError.constructor`, `missingPrimaryKeyMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:110` |
-| `PostgresqlMergeService.explain` | 3 | `PostgresMergeError.constructor`, `mergeFailedMessage`, `maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:191` |
-| `PostgresqlMergeService.mergeTable` | 3 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)`, `PostgresqlMergeService.advanceSequences` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:221` |
+| `anonymous` | 3 | `edgeRecordOf`, `isClass`, `generateEdgeEntity` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:295` |
+| `requiredEdgeProperty` | 3 | `singleEdgeProperty`, `RenderEntitiesEdgeError.constructor`, `renderEntitiesEdgeMissingMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:331` |
+| `edgeEntityOf` | 3 | `isGraphEntity`, `generatedEdgeOf`, `graphRepositoryNoEdgeMessage` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:130` |
+| `keysOf` | 3 | `isNodeList`, `map(…)`, `keyOf` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:185` |
+| `navigationOf` | 3 | `queriesOf`, `searchesOf`, `relativesOf` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:213` |
+| `getChildren` | 3 | `nodesOf`, `adjacent`, `keysOf` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:317` |
+| `getParents` | 3 | `nodesOf`, `adjacent`, `keysOf` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:331` |
+| `build` | 3 | `graphRepositoryNotFoundMessage`, `filter(…)`, `map(…)` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:414` |
+| `RenderMermaidFlowchartService.fanOut` | 3 | `RenderMermaidFlowchartService.escapeMermaidText`, `RenderMermaidFlowchartService.edgeText`, `RenderMermaidFlowchartService.mention` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:75` |
+| `RenderMermaidFlowchartService.trails` | 3 | `RenderMermaidFlowchartService.escapeMermaidText`, `RenderMermaidFlowchartService.edgeText`, `RenderMermaidFlowchartService.mention` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:234` |
+| `RenderMermaidSectionsService.renderSectionsMarkdown` | 3 | `RenderMermaidSectionsService.slugger`, `RenderMermaidSectionsService.pageParts`, `RenderMermaidSectionsService.warningLines` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:216` |
+| `RenderMermaidService.renderGraphPagesMarkdown` | 3 | `RenderMermaidSectionsService.sectionCount`, `RenderMermaidSectionsService.renderSectionsMarkdown`, `RenderMermaidService.renderGraphMarkdown` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:330` |
+| `PostgresqlErdService.getEntityColumns` | 3 | `PostgresqlErdService.toSorted(…)`, `PostgresqlErdService.map(…)`, `PostgresqlErdService.filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:101` |
+| `PostgresqlErdService.getEntityRelations` | 3 | `PostgresqlErdService.toSorted(…)`, `PostgresqlErdService.map(…)`, `PostgresqlErdService.filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:163` |
+| `PostgresqlTablesService.qualifyTableNames` | 3 | `PostgresqlTablesService.filter(…)`, `PostgresTableNameError.constructor`, `PostgresqlTablesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:26` |
+| `PostgresqlUtilitiesService.dump` | 3 | `PostgresqlUtilitiesService.run`, `PostgresqlDumpService.postgresContentFlags`, `PostgresqlUtilitiesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:130` |
+| `PostgresqlExportCommand.explain` | 3 | `PostgresqlDumpService.missingDumpTables`, `PostgresqlExportTableError.constructor`, `missingTablesMessage` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:66` |
+| `PostgresqlImportCommand.ensureContents` | 3 | `PostgresqlImportCommand.missing`, `PostgresqlImportContentsError.constructor`, `missingContentsMessage` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:93` |
+| `PostgresqlMergeService.columnsOf` | 3 | `PostgresqlMergeService.describe`, `PostgresMergeError.constructor`, `missingPrimaryKeyMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:113` |
+| `PostgresqlMergeService.explain` | 3 | `PostgresMergeError.constructor`, `mergeFailedMessage`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:194` |
+| `PostgresqlMergeService.mergeTable` | 3 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)`, `PostgresqlMergeService.advanceSequences` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:224` |
 | `PostgresqlPortForwardService.freePort` | 3 | `PostgresqlPortForwardService.anonymous`, `PostgresqlPortForwardService.anonymous`, `PostgresPortForwardError.constructor` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:47` |
 | `PostgresqlPortForwardService.readRole` | 3 | `PostgresqlPortForwardService.anonymous`, `PostgresPortForwardError.constructor`, `secretUnreadableMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:92` |
 | `PostgresqlSyncCommand.plan` | 3 | `PostgresqlSyncOptionsError.constructor`, `PostgresqlSyncCommand.map(…)`, `PostgresqlSyncCommand.localOf` | `projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:65` |
-| `resolveGraphOutputs` | 3 | `RenderOptionsError.constructor`, `renderOptionsOutputSameFileMessage`, `checkOutputFile` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-outputs.utilities.ts:47` |
-| `writeGraphOutputs` | 3 | `map(…)`, `RenderOptionsError.constructor`, `renderOptionsOutputExistsMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-outputs.utilities.ts:75` |
-| `parseGraphDrawing` | 3 | `parseGraphDiagram`, `parseGraphFields`, `positiveIntegerFlag` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:60` |
-| `parseGraphPaging` | 3 | `map(…)`, `positiveIntegerFlag`, `RenderOptionsError.constructor` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:126` |
-| `edgeTable` | 3 | `escapeName`, `map(…)`, `columnOf` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-readers.utilities.ts:31` |
-| `RenderCommand.dryRun` | 3 | `RenderEntitiesService.resolveFiles`, `graphDrawDryRunMessages`, `graphOutputDryRunMessages` | `projects/common/persistence/src/modules/render/modules/render-command/render-command.command.ts:73` |
-| `buildTreeGraph` | 3 | `map(…)`, `map(…)`, `flatMap(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.utilities.ts:24` |
-| `flatMap(…)` | 3 | `map(…)`, `filter(…)`, `parentIdsOf` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.utilities.ts:44` |
-| `subtreeIds` | 3 | `map(…)`, `flatMap(…)`, `childrenByParent` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.utilities.ts:303` |
-| `flatMap(…)` | 3 | `map(…)`, `filter(…)`, `parentIdsOf` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.utilities.ts:308` |
-| `parentKeySql` | 3 | `firstParentSql`, `escapeName`, `requireTreeMetadata` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-sql.utilities.ts:141` |
-| `RenderTreesService.sortsOf` | 3 | `RenderTreesService.some(…)`, `RenderTreesService.some(…)`, `RenderTreesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:39` |
-| `TypeormMigrationSqlExtractorService.migrationFiles` | 3 | `TypeormMigrationSqlExtractorService.singleMigrationFile`, `TypeormMigrationSqlExtractorService.sortedMigrationEntries`, `TypeormMigrationSqlExtractorService.map(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:93` |
+| `RenderOptionsParserService.parseGraphDrawing` | 3 | `RenderOptionsParserService.parseGraphDiagram`, `RenderOptionsParserService.parseGraphFields`, `RenderOptionsParserService.positiveIntegerFlag` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:71` |
+| `RenderOptionsParserService.parseGraphPaging` | 3 | `RenderOptionsParserService.map(…)`, `RenderOptionsParserService.positiveIntegerFlag`, `RenderOptionsError.constructor` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:145` |
+| `RenderOptionsService.resolveGraphOutputs` | 3 | `RenderOptionsError.constructor`, `renderOptionsOutputSameFileMessage`, `RenderOptionsService.checkOutputFile` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:214` |
+| `RenderOptionsService.writeGraphOutputs` | 3 | `RenderOptionsService.map(…)`, `RenderOptionsError.constructor`, `renderOptionsOutputExistsMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:242` |
+| `RenderEdgesService.edgeTable` | 3 | `RenderOptionsSqlService.escapeName`, `RenderEdgesService.map(…)`, `RenderEdgesService.columnOf` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:91` |
+| `RenderCommand.dryRun` | 3 | `RenderEntitiesService.resolveFiles`, `graphDrawDryRunMessages`, `RenderOptionsService.graphOutputDryRunMessages` | `projects/common/persistence/src/modules/render/modules/render-command/render-command.command.ts:72` |
+| `RenderTreesGraphService.subtreeIds` | 3 | `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.flatMap(…)`, `RenderTreesGraphService.childrenByParent` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:121` |
+| `RenderTreesGraphService.flatMap(…)` | 3 | `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.filter(…)`, `RenderTreesGraphService.parentIdsOf` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:126` |
+| `RenderTreesGraphService.buildTreeGraph` | 3 | `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.flatMap(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:180` |
+| `RenderTreesGraphService.flatMap(…)` | 3 | `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.filter(…)`, `RenderTreesGraphService.parentIdsOf` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:202` |
+| `RenderTreesService.parentKeySql` | 3 | `RenderTreesService.firstParentSql`, `RenderOptionsSqlService.escapeName`, `RenderTreesGraphService.requireTreeMetadata` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:217` |
+| `RenderTreesService.sortsOf` | 3 | `RenderTreesService.some(…)`, `RenderTreesService.some(…)`, `RenderTreesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:257` |
+| `TypeormMigrationSqlExtractorService.migrationFiles` | 3 | `TypeormMigrationSqlExtractorService.singleMigrationFile`, `TypeormMigrationSqlExtractorService.sortedMigrationEntries`, `TypeormMigrationSqlExtractorService.map(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:94` |
 | `generatedEntitiesOf` | 2 | `filter(…)`, `withGeneratedEdges` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:55` |
-| `assertSingleGeneration` | 2 | `RenderEntitiesEdgeError.constructor`, `renderEntitiesEdgeKindsMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:187` |
-| `edgeEndpoints` | 2 | `singleKey`, `endpointOf` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:271` |
-| `resolveNodes` | 2 | `RenderEntitiesEdgeError.constructor`, `renderEntitiesGeneratedNodesMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:423` |
-| `derivedTable` | 2 | `map(…)`, `map(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-metadata.utilities.ts:53` |
-| `findNeighborhoods` | 2 | `groupMembers`, `neighborhoodTitle` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-sections.utilities.ts:32` |
-| `groupMembers` | 2 | `map(…)`, `findGroup` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-sections.utilities.ts:160` |
-| `pageParts` | 2 | `markdownText`, `fencedBlock` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-sections.utilities.ts:217` |
-| `connectTables` | 2 | `tableOf`, `groupOf` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-sections.utilities.ts:40` |
-| `renderPostgresqlErdModel` | 2 | `flatMap(…)`, `map(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:96` |
-| `renderEntityDefinition` | 2 | `renderMermaidEntityName`, `map(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:421` |
-| `renderRelationship` | 2 | `renderMermaidEntityName`, `renderMermaidLabel` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:457` |
-| `PostgresqlErdCommand.staleFiles` | 2 | `PostgresqlErdCommand.map(…)`, `PostgresqlErdCommand.filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:82` |
+| `assertSingleGeneration` | 2 | `RenderEntitiesEdgeError.constructor`, `renderEntitiesEdgeKindsMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:189` |
+| `edgeEndpoints` | 2 | `singleKey`, `endpointOf` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:273` |
+| `resolveNodes` | 2 | `RenderEntitiesEdgeError.constructor`, `renderEntitiesGeneratedNodesMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:425` |
 | `openDataSource` | 2 | `runMigrationsLocked`, `catch(…)` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:77` |
 | `postgresConnection` | 2 | `postgresEnvironmentKey`, `postgresSettingsSchema` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:102` |
 | `createGraphDataSource` | 2 | `postgresDataSourceOptions`, `withGeneratedEdges` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:54` |
@@ -547,61 +807,74 @@ What this project is judged against, as declared in its own `callidescope.config
 | `importEntityClasses` | 2 | `isRecord`, `filter(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:180` |
 | `listGraphEdgeEntities` | 2 | `generatedEdgeOf`, `edgeDeclarationsOf` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:200` |
 | `resolveEntityFiles` | 2 | `RenderEntitiesError.constructor`, `renderEntitiesGlobMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:248` |
-| `fileTreeLines` | 2 | `placeNodes`, `drawNode` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-file-tree.utilities.ts:91` |
-| `placeNodes` | 2 | `linkNodes`, `place` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-file-tree.utilities.ts:148` |
-| `flowchartContext` | 2 | `declareNodes`, `sharedNodes` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-flowchart.utilities.ts:78` |
-| `declareNodes` | 2 | `escapeMermaidText`, `nodeDetail` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-flowchart.utilities.ts:91` |
-| `flowchartText` | 2 | `styledNodes`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-flowchart.utilities.ts:150` |
-| `subgraphLines` | 2 | `escapeMermaidText`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-flowchart.utilities.ts:264` |
-| `trailsOf` | 2 | `incidentEdges`, `walkTrail` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-flowchart.utilities.ts:301` |
-| `limitWarnings` | 2 | `limitWarning`, `filter(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.utilities.ts:31` |
-| `renderGraphMarkdown` | 2 | `fencedBlock`, `warningLines` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.utilities.ts:40` |
-| `groupWarnings` | 2 | `map(…)`, `limitWarnings` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.utilities.ts:99` |
-| `RenderMermaidService.render` | 2 | `renderGraphFileTree`, `renderGraphMermaid` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:33` |
-| `parsePostgresDumpContents` | 2 | `describeEntry`, `dependencyIds` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-dump.utilities.ts:46` |
-| `parsePostgresUri` | 2 | `PostgresUriError.constructor`, `postgresUriProblem` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.utilities.ts:70` |
-| `PostgresqlUtilitiesService.list` | 2 | `PostgresqlUtilitiesService.run`, `parsePostgresDumpContents` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:175` |
-| `dryRunMessages` | 2 | `describePostgresContent`, `map(…)` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.constants.ts:54` |
-| `dryRunMessages` | 2 | `describePostgresContent`, `map(…)` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.constants.ts:103` |
-| `PostgresqlImportCommand.missing` | 2 | `dumpedTables`, `PostgresqlImportCommand.filter(…)` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:98` |
-| `PostgresqlMergeService.close` | 2 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:94` |
-| `PostgresqlMergeService.declareCursorSql` | 2 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:358` |
-| `forwardFailureMessage` | 2 | `forwardTimeoutMessage`, `forwardExitedMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.constants.ts:66` |
-| `PostgresqlTransferService.conclude` | 2 | `mergedTableMessage`, `transferDoneMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:70` |
-| `PostgresqlTransferService.connect` | 2 | `PostgresqlPortForwardService.open`, `PostgresqlTransferService.endpoint` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:85` |
+| `otherThan` | 2 | `keysOf`, `filter(…)` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:241` |
+| `getAncestors` | 2 | `otherThan`, `find` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:311` |
+| `getDescendants` | 2 | `otherThan`, `find` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:323` |
+| `isAncestor` | 2 | `keyOf`, `walk` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:350` |
+| `walk` | 2 | `keysOf`, `closureSql` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:435` |
+| `GraphRepositoryModule.forFeature` | 2 | `GraphRepositoryModule.map(…)`, `GraphRepositoryModule.map(…)` | `projects/common/persistence/src/modules/graph-repository/graph-repository.module.ts:29` |
+| `RenderMermaidFlowchartService.declareNodes` | 2 | `RenderMermaidFlowchartService.escapeMermaidText`, `RenderMermaidFlowchartService.nodeDetail` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:41` |
+| `RenderMermaidFlowchartService.flowchartText` | 2 | `RenderMermaidFlowchartService.styledNodes`, `RenderMermaidFlowchartService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:106` |
+| `RenderMermaidFlowchartService.subgraphLines` | 2 | `RenderMermaidFlowchartService.escapeMermaidText`, `RenderMermaidFlowchartService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:221` |
+| `RenderMermaidFlowchartService.trailsOf` | 2 | `RenderMermaidFlowchartService.incidentEdges`, `RenderMermaidFlowchartService.walkTrail` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:258` |
+| `RenderMermaidFlowchartService.flowchartContext` | 2 | `RenderMermaidFlowchartService.declareNodes`, `RenderMermaidFlowchartService.sharedNodes` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:349` |
+| `RenderMermaidSectionsService.groupMembers` | 2 | `RenderMermaidSectionsService.map(…)`, `RenderMermaidSectionsService.findGroup` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:47` |
+| `RenderMermaidSectionsService.pageParts` | 2 | `RenderMermaidSectionsService.markdownText`, `RenderMermaidSectionsService.fencedBlock` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:107` |
+| `RenderMermaidSectionsService.findNeighborhoods` | 2 | `RenderMermaidSectionsService.groupMembers`, `RenderMermaidSectionsService.neighborhoodTitle` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:161` |
+| `RenderMermaidService.fileTreeLines` | 2 | `RenderMermaidService.placeNodes`, `RenderMermaidService.drawNode` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:82` |
+| `RenderMermaidService.groupWarnings` | 2 | `RenderMermaidService.map(…)`, `RenderMermaidService.limitWarnings` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:120` |
+| `RenderMermaidService.placeNodes` | 2 | `RenderMermaidService.linkNodes`, `RenderMermaidService.place` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:180` |
+| `RenderMermaidService.limitWarnings` | 2 | `RenderMermaidService.limitWarning`, `RenderMermaidService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:254` |
+| `RenderMermaidService.render` | 2 | `RenderMermaidService.renderGraphFileTree`, `RenderMermaidService.renderGraphMermaid` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:272` |
+| `RenderMermaidService.renderGraphMarkdown` | 2 | `RenderMermaidSectionsService.fencedBlock`, `RenderMermaidSectionsService.warningLines` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:282` |
+| `PostgresqlErdSectionsService.connectTables` | 2 | `PostgresqlErdSectionsService.tableOf`, `PostgresqlErdSectionsService.groupOf` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-sections/postgresql-erd-sections.service.ts:31` |
+| `PostgresqlErdRenderService.renderEntityDefinition` | 2 | `PostgresqlErdRenderService.renderMermaidEntityName`, `PostgresqlErdRenderService.map(…)` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:124` |
+| `PostgresqlErdRenderService.renderRelationship` | 2 | `PostgresqlErdRenderService.renderMermaidEntityName`, `PostgresqlErdRenderService.renderMermaidLabel` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:160` |
+| `PostgresqlErdService.derivedTable` | 2 | `PostgresqlErdService.map(…)`, `PostgresqlErdService.map(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:45` |
+| `PostgresqlErdCommand.staleFiles` | 2 | `PostgresqlErdCommand.map(…)`, `PostgresqlErdCommand.filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:84` |
+| `PostgresqlCredentialsService.parsePostgresUri` | 2 | `PostgresUriError.constructor`, `PostgresqlCredentialsService.postgresUriProblem` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service.ts:73` |
+| `PostgresqlDumpService.parsePostgresDumpContents` | 2 | `PostgresqlDumpService.describeEntry`, `PostgresqlDumpService.dependencyIds` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:106` |
+| `PostgresqlUtilitiesService.list` | 2 | `PostgresqlUtilitiesService.run`, `PostgresqlDumpService.parsePostgresDumpContents` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:188` |
+| `PostgresqlExportCommand.logDryRun` | 2 | `PostgresqlExportCommand.dryRunMessages(…)`, `dryRunMessages` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:78` |
+| `PostgresqlImportCommand.missing` | 2 | `PostgresqlDumpService.dumpedTables`, `PostgresqlImportCommand.filter(…)` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:97` |
+| `PostgresqlMergeService.close` | 2 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:97` |
+| `PostgresqlMergeService.declareCursorSql` | 2 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.map(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:361` |
+| `forwardFailureMessage` | 2 | `forwardTimeoutMessage`, `forwardExitedMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.constants.ts:68` |
+| `PostgresqlTransferService.conclude` | 2 | `mergedTableMessage`, `transferDoneMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:71` |
+| `PostgresqlTransferService.connect` | 2 | `PostgresqlPortForwardService.open`, `PostgresqlTransferService.endpoint` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:86` |
 | `PostgresqlSyncCommand.localOf` | 2 | `postgresConnection`, `PostgresqlSyncOptionsError.constructor` | `projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:50` |
 | `PostgresqlSyncCommand.run` | 2 | `PostgresqlTransferService.run`, `PostgresqlSyncCommand.plan` | `projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:148` |
-| `graphOutputDryRunMessages` | 2 | `map(…)`, `graphOutputPaths` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-outputs.utilities.ts:23` |
-| `parseGraphDiagram` | 2 | `RenderOptionsError.constructor`, `renderOptionsDiagramMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:48` |
-| `parseGraphFilter` | 2 | `RenderOptionsError.constructor`, `renderOptionsFilterSyntaxMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:109` |
-| `parseGraphRows` | 2 | `map(…)`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:152` |
-| `parseGraphSort` | 2 | `RenderOptionsError.constructor`, `renderOptionsSortSyntaxMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:166` |
-| `parseGraphSource` | 2 | `parsePostgresUri`, `maskPostgresCredentials` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:183` |
-| `positiveIntegerFlag` | 2 | `RenderOptionsError.constructor`, `renderOptionsPositiveIntegerMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:198` |
-| `RenderService.readPages` | 2 | `RenderService.readEveryPage`, `RenderService.map(…)` | `projects/common/persistence/src/modules/render/render.service.ts:94` |
-| `resolveGraphView` | 2 | `resolvePredicate`, `resolveOrder` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-columns.utilities.ts:74` |
-| `assertNamed` | 2 | `RenderOptionsError.constructor`, `renderOptionsUnknownColumnMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-columns.utilities.ts:127` |
-| `resolveColumn` | 2 | `RenderOptionsError.constructor`, `renderOptionsUnknownColumnMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-columns.utilities.ts:163` |
-| `resolvePredicate` | 2 | `resolveColumn`, `assertComparable` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-columns.utilities.ts:195` |
-| `graphColumns` | 2 | `graphColumnKind`, `escapeName` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-reads.utilities.ts:15` |
-| `stepFrame` | 2 | `leaveVertex`, `enterVertex` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-cycles.utilities.ts:104` |
-| `linksOf` | 2 | `link`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:68` |
-| `rootIds` | 2 | `map(…)`, `filter(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-limits.utilities.ts:113` |
-| `walkParent` | 2 | `openChildren`, `edgeKey` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-limits.utilities.ts:153` |
-| `pickEdgeCandidate` | 2 | `namedEdges`, `drawnEdge` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-edges.utilities.ts:43` |
-| `RenderEntitiesService.assertColumns` | 2 | `assertGraphColumnNames`, `entityColumnNames` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:59` |
-| `RenderEntitiesService.load` | 2 | `importEntityClasses`, `resolveEntityFiles` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:84` |
-| `RenderEntitiesService.pickEdge` | 2 | `pickEdgeCandidate`, `edgeCandidates` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:89` |
-| `RenderEntitiesService.pickTree` | 2 | `pickTreeCandidate`, `treeCandidates` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:109` |
-| `RenderNodesService.labels` | 2 | `labelSql`, `readLabels` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:40` |
-| `RenderOptionsService.tableName` | 2 | `RenderOptionsError.constructor`, `renderOptionsTableSchemaMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:39` |
-| `rankIds` | 2 | `selectPages`, `map(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-batches.utilities.ts:93` |
-| `treeSql` | 2 | `parentKeySql`, `otherParentsSql` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-sql.utilities.ts:21` |
-| `fieldColumn` | 2 | `find(…)`, `escapeName` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-sql.utilities.ts:75` |
-| `column` | 2 | `escapeName`, `requireTreeMetadata` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-sql.utilities.ts:115` |
-| `TypeormMigrationSqlExtractorService.checkExtractedSql` | 2 | `TypeormMigrationSqlExtractorService.maybeFile`, `normalizeSql` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:37` |
-| `TypeormMigrationSqlExtractorService.childDirectories` | 2 | `TypeormMigrationSqlExtractorService.map(…)`, `TypeormMigrationSqlExtractorService.filter(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:55` |
-| `TypeormMigrationSqlExtractorService.projectJsonPaths` | 2 | `TypeormMigrationSqlExtractorService.childDirectories`, `TypeormMigrationSqlExtractorService.catch(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:161` |
+| `RenderOptionsColumnsService.assertNamed` | 2 | `RenderOptionsError.constructor`, `renderOptionsUnknownColumnMessage` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-columns/render-options-columns.service.ts:68` |
+| `RenderOptionsColumnsService.resolveColumn` | 2 | `RenderOptionsError.constructor`, `renderOptionsUnknownColumnMessage` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-columns/render-options-columns.service.ts:89` |
+| `RenderOptionsColumnsService.resolvePredicate` | 2 | `RenderOptionsColumnsService.resolveColumn`, `RenderOptionsColumnsService.assertComparable` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-columns/render-options-columns.service.ts:121` |
+| `RenderOptionsColumnsService.graphColumns` | 2 | `RenderOptionsColumnsService.graphColumnKind`, `RenderOptionsSqlService.escapeName` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-columns/render-options-columns.service.ts:157` |
+| `RenderOptionsColumnsService.resolveGraphView` | 2 | `RenderOptionsColumnsService.resolvePredicate`, `RenderOptionsColumnsService.resolveOrder` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-columns/render-options-columns.service.ts:177` |
+| `RenderOptionsParserService.parseGraphDiagram` | 2 | `RenderOptionsError.constructor`, `renderOptionsDiagramMessage` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:59` |
+| `RenderOptionsParserService.parseGraphFilter` | 2 | `RenderOptionsError.constructor`, `renderOptionsFilterSyntaxMessage` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:126` |
+| `RenderOptionsParserService.parseGraphRows` | 2 | `RenderOptionsParserService.map(…)`, `RenderOptionsParserService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:173` |
+| `RenderOptionsParserService.parseGraphSort` | 2 | `RenderOptionsError.constructor`, `renderOptionsSortSyntaxMessage` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:187` |
+| `RenderOptionsParserService.parseGraphSource` | 2 | `PostgresqlCredentialsService.parsePostgresUri`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:204` |
+| `RenderOptionsParserService.positiveIntegerFlag` | 2 | `RenderOptionsError.constructor`, `renderOptionsPositiveIntegerMessage` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:225` |
+| `RenderOptionsService.tableName` | 2 | `RenderOptionsError.constructor`, `renderOptionsTableSchemaMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:98` |
+| `RenderOptionsService.graphOutputDryRunMessages` | 2 | `RenderOptionsService.map(…)`, `RenderOptionsService.graphOutputPaths` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:118` |
+| `RenderService.readPages` | 2 | `RenderService.readEveryPage`, `RenderService.map(…)` | `projects/common/persistence/src/modules/render/render.service.ts:97` |
+| `RenderEdgesCyclesService.stepFrame` | 2 | `RenderEdgesCyclesService.leaveVertex`, `RenderEdgesCyclesService.enterVertex` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-cycles/render-edges-cycles.service.ts:68` |
+| `RenderEdgesLinksService.linksOf` | 2 | `RenderEdgesLinksService.link`, `RenderEdgesLinksService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:134` |
+| `RenderEdgesService.rootIds` | 2 | `RenderEdgesService.map(…)`, `RenderEdgesService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:207` |
+| `RenderEdgesService.walkParent` | 2 | `RenderEdgesService.openChildren`, `RenderEdgesLinksService.edgeKey` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:265` |
+| `RenderEntitiesService.pickEdgeCandidate` | 2 | `RenderEntitiesService.namedEdges`, `RenderEntitiesService.drawnEdge` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:133` |
+| `RenderEntitiesService.assertColumns` | 2 | `RenderOptionsColumnsService.assertGraphColumnNames`, `entityColumnNames` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:163` |
+| `RenderEntitiesService.load` | 2 | `importEntityClasses`, `resolveEntityFiles` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:192` |
+| `RenderEntitiesService.pickEdge` | 2 | `RenderEntitiesService.pickEdgeCandidate`, `RenderEntitiesService.edgeCandidates` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:197` |
+| `RenderEntitiesService.pickTree` | 2 | `pickTreeCandidate`, `treeCandidates` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:220` |
+| `RenderNodesService.labels` | 2 | `RenderNodesService.labelSql`, `RenderNodesService.readLabels` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:125` |
+| `RenderTreesBatchesService.rankIds` | 2 | `RenderOptionsSqlService.selectPages`, `RenderTreesBatchesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-batches/render-trees-batches.service.ts:74` |
+| `RenderTreesService.column` | 2 | `RenderOptionsSqlService.escapeName`, `RenderTreesGraphService.requireTreeMetadata` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:82` |
+| `RenderTreesService.treeSql` | 2 | `RenderTreesService.parentKeySql`, `RenderTreesService.otherParentsSql` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:278` |
+| `RenderTreesService.fieldColumn` | 2 | `RenderTreesService.find(…)`, `RenderOptionsSqlService.escapeName` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:336` |
+| `TypeormMigrationSqlExtractorService.checkExtractedSql` | 2 | `TypeormMigrationSqlExtractorService.maybeFile`, `TypeormMigrationSqlExtractorService.normalizeSql` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:37` |
+| `TypeormMigrationSqlExtractorService.childDirectories` | 2 | `TypeormMigrationSqlExtractorService.map(…)`, `TypeormMigrationSqlExtractorService.filter(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:56` |
+| `TypeormMigrationSqlExtractorService.projectJsonPaths` | 2 | `TypeormMigrationSqlExtractorService.childDirectories`, `TypeormMigrationSqlExtractorService.catch(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:162` |
 | `TypeormMigrationSqlCommand.run` | 2 | `TypeormMigrationSqlCommand.resolveMode`, `TypeormMigrationSqlCommand.synchronize` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql.command.ts:108` |
 | `edgeDeclarationsOf` | 1 | `classChain` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:30` |
 | `edgePropertiesOf` | 1 | `classChain` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-records.utilities.ts:45` |
@@ -610,39 +883,16 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GraphIncomingEdges` | 1 | `reverseRelation` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:108` |
 | `GraphOutgoingEdges` | 1 | `reverseRelation` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:116` |
 | `withGeneratedEdges` | 1 | `generatedEdgeOf` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:126` |
-| `recordEdge` | 1 | `edgeRecordOf` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:343` |
-| `registerEdge` | 1 | `copiedKeyOptions` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:361` |
-| `map(…)` | 1 | `derivedTable` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-metadata.utilities.ts:48` |
-| `isListedOrInherited` | 1 | `some(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-metadata.utilities.ts:81` |
-| `withRelationTargets` | 1 | `isListedOrInherited` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-metadata.utilities.ts:93` |
-| `packNeighborhoods` | 1 | `map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-sections.utilities.ts:54` |
-| `groupTitle` | 1 | `tableOf` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-sections.utilities.ts:107` |
-| `indexTables` | 1 | `tableOf` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd-sections.utilities.ts:125` |
-| `isPostgresqlErdMarkdownCurrent` | 1 | `splicePostgresqlErdMarkdown` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:32` |
-| `map(…)` | 1 | `getEntityModel` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:61` |
-| `flatMap(…)` | 1 | `map(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:105` |
-| `map(…)` | 1 | `renderRelationship` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:106` |
-| `appendAnchoredBlock` | 1 | `findLineBreak` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:152` |
-| `findAnchorIndexes` | 1 | `flatMap(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:166` |
-| `findAnchorRange` | 1 | `findAnchorIndexes` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:173` |
-| `findLineBreak` | 1 | `find(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:227` |
-| `map(…)` | 1 | `isEntityClass` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:247` |
-| `map(…)` | 1 | `getRelationTarget` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:308` |
-| `getEntityTargets` | 1 | `isEntityClass` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:319` |
-| `map(…)` | 1 | `renderColumn` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:433` |
-| `replaceAnchoredBlock` | 1 | `findLineBreak` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.utilities.ts:468` |
-| `PostgresqlErdCommand.outputPaths` | 1 | `PostgresqlErdCommand.filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:45` |
-| `PostgresqlErdCommand.plan` | 1 | `PostgresqlErdOptionsError.constructor` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:52` |
-| `PostgresqlErdService.readModel` | 1 | `readPostgresqlErdModel` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:23` |
+| `recordEdge` | 1 | `edgeRecordOf` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:345` |
+| `registerEdge` | 1 | `copiedKeyOptions` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-generated.utilities.ts:363` |
 | `assertPostgresEnvironmentKeys` | 1 | `postgresEnvironmentKeys` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:37` |
 | `postgresDataSourceOptions` | 1 | `postgresSearchPathOption` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:120` |
 | `postgresEnvironment` | 1 | `postgresEnvironmentKey` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:146` |
 | `postgresEnvironmentKeys` | 1 | `postgresEnvironmentKey` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:179` |
 | `postgresSearchPathOption` | 1 | `assertUnquotedSchema` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:212` |
 | `postgresSetLocalSearchPath` | 1 | `assertUnquotedSchema` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:222` |
-| `runMigrationsLocked` | 1 | `postgresSetLocalSearchPath` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:252` |
-| `withGeneratedEntities` | 1 | `generatedEntitiesOf` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:287` |
-| `PostgresqlModule.dataSourceFactory` | 1 | `openDataSource` | `projects/common/persistence/src/modules/postgresql/postgresql.module.ts:37` |
+| `runMigrationsLocked` | 1 | `postgresSetLocalSearchPath` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:271` |
+| `withGeneratedEntities` | 1 | `generatedEntitiesOf` | `projects/common/persistence/src/modules/postgresql/postgresql.utilities.ts:306` |
 | `entityColumnNames` | 1 | `isClass` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:81` |
 | `GraphLabel` | 1 | `edgePropertyDecorator` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:157` |
 | `GraphSource` | 1 | `edgePropertyDecorator` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:162` |
@@ -652,84 +902,132 @@ What this project is judged against, as declared in its own `callidescope.config
 | `flatMap(…)` | 1 | `find(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:270` |
 | `filter(…)` | 1 | `generatedEdgeOf` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:274` |
 | `map(…)` | 1 | `entityTableName` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:279` |
-| `anonymous` | 1 | `edgeRecordOf` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:303` |
-| `isEntityClass` | 1 | `some(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:314` |
-| `drawNode` | 1 | `fileTreeText` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-file-tree.utilities.ts:62` |
-| `loneNodes` | 1 | `mention` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-flowchart.utilities.ts:197` |
-| `dumpedTables` | 1 | `flatMap(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-dump.utilities.ts:21` |
-| `missingDumpTables` | 1 | `map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-dump.utilities.ts:36` |
-| `dependencyIds` | 1 | `filter(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-dump.utilities.ts:106` |
-| `describeEntry` | 1 | `tableEntry` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-dump.utilities.ts:114` |
-| `quotePostgresTable` | 1 | `map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-truncate.utilities.ts:16` |
-| `map(…)` | 1 | `quotePostgresTable` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-truncate.utilities.ts:32` |
-| `postgresProcessEnvironment` | 1 | `filter(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.utilities.ts:108` |
-| `map(…)` | 1 | `describePostgresContent` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.constants.ts:65` |
-| `PostgresqlExportCommand.logDryRun` | 1 | `dryRunMessages` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:79` |
-| `PostgresqlExportCommand.requireOption` | 1 | `PostgresqlExportOptionsError.constructor` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:124` |
-| `PostgresqlExportCommand.selectContent` | 1 | `PostgresqlExportOptionsError.constructor` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:137` |
+| `anonymous` | 1 | `edgeRecordOf` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:305` |
+| `isEntityClass` | 1 | `some(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:316` |
+| `adjacent` | 1 | `flatMap(…)` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:64` |
+| `closureSql` | 1 | `edgeColumn` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:79` |
+| `find` | 1 | `walk` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:143` |
+| `keyColumnOf` | 1 | `graphRepositoryNoKeyMessage` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:161` |
+| `map(…)` | 1 | `keyOf` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:190` |
+| `filter(…)` | 1 | `keyOf` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:248` |
+| `countAncestors` | 1 | `walk` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:265` |
+| `countDescendants` | 1 | `walk` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:271` |
+| `createAncestorsQueryBuilder` | 1 | `walk` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:277` |
+| `createDescendantsQueryBuilder` | 1 | `walk` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:279` |
+| `anonymous` | 1 | `map(…)` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:286` |
+| `getLeaves` | 1 | `withoutEdge` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:329` |
+| `getRoots` | 1 | `withoutEdge` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:337` |
+| `findAncestors` | 1 | `find` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:380` |
+| `findAncestorsTree` | 1 | `tree` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:382` |
+| `findDescendants` | 1 | `find` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:388` |
+| `findDescendantsTree` | 1 | `tree` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:390` |
+| `findLeaves` | 1 | `withoutEdge` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:396` |
+| `findRoots` | 1 | `withoutEdge` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:398` |
+| `map(…)` | 1 | `keyOf` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:411` |
+| `map(…)` | 1 | `build` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:427` |
+| `withoutEdge` | 1 | `andWhere(…)` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:461` |
+| `andWhere(…)` | 1 | `edgeColumn` | `projects/common/persistence/src/modules/graph-repository/graph-repository.utilities.ts:469` |
+| `GraphRepositoryService.create` | 1 | `createGraphRepository` | `projects/common/persistence/src/modules/graph-repository/graph-repository.service.ts:28` |
+| `GraphRepositoryModule.useFactory` | 1 | `createGraphRepository` | `projects/common/persistence/src/modules/graph-repository/graph-repository.module.ts:33` |
+| `RenderMermaidFlowchartService.loneNodes` | 1 | `RenderMermaidFlowchartService.mention` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:154` |
+| `RenderMermaidSectionsService.packNeighborhoods` | 1 | `RenderMermaidSectionsService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:183` |
+| `RenderMermaidService.drawNode` | 1 | `RenderMermaidService.fileTreeText` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:53` |
+| `RenderMermaidService.truncationParts` | 1 | `RenderMermaidService.truncationId` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:353` |
+| `PostgresqlErdSectionsService.groupTitle` | 1 | `PostgresqlErdSectionsService.tableOf` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-sections/postgresql-erd-sections.service.ts:101` |
+| `PostgresqlErdSectionsService.indexTables` | 1 | `PostgresqlErdSectionsService.tableOf` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-sections/postgresql-erd-sections.service.ts:119` |
+| `PostgresqlErdRenderService.appendAnchoredBlock` | 1 | `PostgresqlErdRenderService.findLineBreak` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:34` |
+| `PostgresqlErdRenderService.findAnchorIndexes` | 1 | `PostgresqlErdRenderService.flatMap(…)` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:48` |
+| `PostgresqlErdRenderService.findAnchorRange` | 1 | `PostgresqlErdRenderService.findAnchorIndexes` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:55` |
+| `PostgresqlErdRenderService.findLineBreak` | 1 | `PostgresqlErdRenderService.find(…)` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:90` |
+| `PostgresqlErdRenderService.map(…)` | 1 | `PostgresqlErdRenderService.renderColumn` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:136` |
+| `PostgresqlErdRenderService.replaceAnchoredBlock` | 1 | `PostgresqlErdRenderService.findLineBreak` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:171` |
+| `PostgresqlErdRenderService.isPostgresqlErdMarkdownCurrent` | 1 | `PostgresqlErdRenderService.splicePostgresqlErdMarkdown` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:188` |
+| `PostgresqlErdRenderService.filter(…)` | 1 | `PostgresqlErdRenderService.isEntityDetails` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:197` |
+| `PostgresqlErdRenderService.renderPostgresqlErdSections(…)` | 1 | `PostgresqlErdRenderService.renderPostgresqlErdModel` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:246` |
+| `PostgresqlErdService.map(…)` | 1 | `PostgresqlErdService.isEntityClass` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:112` |
+| `PostgresqlErdService.map(…)` | 1 | `PostgresqlErdService.getRelationTarget` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:174` |
+| `PostgresqlErdService.getEntityTargets` | 1 | `PostgresqlErdService.isEntityClass` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:185` |
+| `PostgresqlErdService.isListedOrInherited` | 1 | `PostgresqlErdService.some(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:262` |
+| `PostgresqlErdService.map(…)` | 1 | `PostgresqlErdService.derivedTable` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:299` |
+| `PostgresqlErdService.withRelationTargets` | 1 | `PostgresqlErdService.isListedOrInherited` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:304` |
+| `PostgresqlErdService.map(…)` | 1 | `PostgresqlErdService.getEntityModel` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.service.ts:346` |
+| `PostgresqlErdCommand.outputPaths` | 1 | `PostgresqlErdCommand.filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:47` |
+| `PostgresqlErdCommand.plan` | 1 | `PostgresqlErdOptionsError.constructor` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:54` |
+| `PostgresqlModule.dataSourceFactory` | 1 | `openDataSource` | `projects/common/persistence/src/modules/postgresql/postgresql.module.ts:37` |
+| `PostgresqlCredentialsService.postgresProcessEnvironment` | 1 | `PostgresqlCredentialsService.filter(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service.ts:97` |
+| `PostgresqlDumpService.dependencyIds` | 1 | `PostgresqlDumpService.filter(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:35` |
+| `PostgresqlDumpService.describeEntry` | 1 | `PostgresqlDumpService.tableEntry` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:43` |
+| `PostgresqlDumpService.dumpedTables` | 1 | `PostgresqlDumpService.flatMap(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:81` |
+| `PostgresqlDumpService.missingDumpTables` | 1 | `PostgresqlDumpService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:96` |
+| `PostgresqlTablesService.quotePostgresTable` | 1 | `PostgresqlTablesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:43` |
+| `PostgresqlUtilitiesService.map(…)` | 1 | `PostgresqlTablesService.quotePostgresTable` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:322` |
+| `dryRunMessages` | 1 | `map(…)` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.constants.ts:55` |
+| `PostgresqlExportCommand.dryRunMessages(…)` | 1 | `PostgresqlDumpService.describePostgresContent` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:82` |
+| `PostgresqlExportCommand.requireOption` | 1 | `PostgresqlExportOptionsError.constructor` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:135` |
+| `PostgresqlExportCommand.selectContent` | 1 | `PostgresqlExportOptionsError.constructor` | `projects/common/persistence/src/modules/postgresql-export/postgresql-export.command.ts:148` |
 | `referencedTablesMessage` | 1 | `map(…)` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.constants.ts:84` |
-| `map(…)` | 1 | `describePostgresContent` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.constants.ts:118` |
-| `PostgresqlImportCommand.requireOption` | 1 | `PostgresqlImportOptionsError.constructor` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:172` |
-| `PostgresqlImportCommand.selectContent` | 1 | `PostgresqlImportOptionsError.constructor` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:207` |
-| `PostgresqlMergeService.advanceSequences` | 1 | `PostgresqlMergeService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:65` |
-| `PostgresqlMergeService.open` | 1 | `PostgresqlMergeService.connect` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:275` |
-| `PostgresqlMergeService.map(…)` | 1 | `PostgresqlMergeService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:363` |
-| `PostgresqlMergeService.map(…)` | 1 | `PostgresqlMergeService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:364` |
-| `PostgresqlMergeService.orderParentsFirst` | 1 | `PostgresqlMergeService.nextIndex` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:393` |
-| `PostgresqlMergeService.map(…)` | 1 | `PostgresqlMergeService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:422` |
-| `PostgresqlMergeService.map(…)` | 1 | `PostgresqlMergeService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:423` |
+| `dryRunMessages` | 1 | `map(…)` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.constants.ts:103` |
+| `PostgresqlImportCommand.dryRunMessages(…)` | 1 | `PostgresqlDumpService.describePostgresContent` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:127` |
+| `PostgresqlImportCommand.requireOption` | 1 | `PostgresqlImportOptionsError.constructor` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:182` |
+| `PostgresqlImportCommand.selectContent` | 1 | `PostgresqlImportOptionsError.constructor` | `projects/common/persistence/src/modules/postgresql-import/postgresql-import.command.ts:217` |
+| `PostgresqlMergeService.advanceSequences` | 1 | `PostgresqlMergeService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:68` |
+| `PostgresqlMergeService.open` | 1 | `PostgresqlMergeService.connect` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:278` |
+| `PostgresqlMergeService.map(…)` | 1 | `PostgresqlMergeService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:366` |
+| `PostgresqlMergeService.map(…)` | 1 | `PostgresqlMergeService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:367` |
+| `PostgresqlMergeService.orderParentsFirst` | 1 | `PostgresqlMergeService.nextIndex` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:396` |
+| `PostgresqlMergeService.map(…)` | 1 | `PostgresqlMergeService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:425` |
 | `PostgresqlMergeService.map(…)` | 1 | `PostgresqlMergeService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:426` |
+| `PostgresqlMergeService.map(…)` | 1 | `PostgresqlMergeService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:429` |
 | `PostgresqlPortForwardService.anonymous` | 1 | `PostgresqlPortForwardService.close(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:53` |
 | `PostgresqlPortForwardService.guard` | 1 | `PostgresqlPortForwardService.map(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:66` |
 | `PostgresqlPortForwardService.anonymous` | 1 | `PostgresqlPortForwardService.execFile(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:100` |
 | `PostgresqlPortForwardService.stop` | 1 | `PostgresqlPortForwardService.anonymous` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:192` |
 | `PostgresqlPortForwardService.anonymous` | 1 | `PostgresqlPortForwardService.once(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:194` |
 | `PostgresqlPortForwardService.close` | 1 | `PostgresqlPortForwardService.stop` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:218` |
-| `PostgresqlTransferService.announce` | 1 | `transferStartMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:61` |
-| `graphOutputPaths` | 1 | `filter(…)` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-outputs.utilities.ts:31` |
-| `maskedError` | 1 | `maskPostgresCredentials` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:37` |
-| `parseGraphFields` | 1 | `namedField` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:90` |
-| `map(…)` | 1 | `positiveIntegerFlag` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:132` |
-| `map(…)` | 1 | `parseGraphFilter` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:157` |
-| `map(…)` | 1 | `parseGraphSort` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:158` |
-| `requireGraphOptions` | 1 | `RenderOptionsError.constructor` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.utilities.ts:215` |
-| `graphDrawDryRunMessages` | 1 | `map(…)` | `projects/common/persistence/src/modules/render/render.constants.ts:10` |
-| `RenderService.map(…)` | 1 | `graphRenderWroteMessage` | `projects/common/persistence/src/modules/render/render.service.ts:71` |
-| `RenderService.readEveryPage` | 1 | `RenderService.map(…)` | `projects/common/persistence/src/modules/render/render.service.ts:75` |
-| `assertGraphColumnNames` | 1 | `assertNamed` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-columns.utilities.ts:30` |
-| `filterClause` | 1 | `comparisonSql` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-columns.utilities.ts:43` |
-| `resolveOrder` | 1 | `resolveColumn` | `projects/common/persistence/src/modules/render/modules/render-options/render-options-columns.utilities.ts:184` |
-| `truncationParts` | 1 | `truncationId` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid-truncations.utilities.ts:13` |
-| `toSorted(…)` | 1 | `compareText` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-cycles.utilities.ts:56` |
-| `map(…)` | 1 | `modelEdge` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:29` |
-| `map(…)` | 1 | `renderEdgesCycleMessage` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:35` |
-| `graphLinks` | 1 | `linksOf` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:60` |
-| `reachableFrom` | 1 | `childrenOf` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:93` |
-| `distinctLinks` | 1 | `filter(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:109` |
-| `filter(…)` | 1 | `edgeKey` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.utilities.ts:111` |
-| `keepEdge` | 1 | `edgeKey` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-limits.utilities.ts:79` |
-| `walkEdges` | 1 | `flatMap(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-limits.utilities.ts:120` |
-| `flatMap(…)` | 1 | `walkParent` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-limits.utilities.ts:134` |
-| `filter(…)` | 1 | `keepEdge` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-limits.utilities.ts:212` |
-| `map(…)` | 1 | `escapeName` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-readers.utilities.ts:59` |
-| `flatMap(…)` | 1 | `rowEdge` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges-readers.utilities.ts:99` |
-| `tableNames` | 1 | `map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities-edges.utilities.ts:116` |
-| `RenderEntitiesService.createDataSource` | 1 | `createGraphDataSource` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:68` |
-| `RenderEntitiesService.describeEdge` | 1 | `getGraphEdgeMetadata` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:79` |
-| `RenderEntitiesService.resolveFiles` | 1 | `resolveEntityFiles` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:168` |
-| `joinedMetadata` | 1 | `find(…)` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.utilities.ts:32` |
-| `find(…)` | 1 | `some(…)` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.utilities.ts:36` |
-| `matchedAncestors` | 1 | `parentIdsOf` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.utilities.ts:106` |
-| `matchedSubtrees` | 1 | `parentIdsOf` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.utilities.ts:128` |
-| `walkTree` | 1 | `childrenToShow` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.utilities.ts:330` |
-| `otherParentsSql` | 1 | `firstParentSql` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees-sql.utilities.ts:136` |
-| `TypeormMigrationSqlExtractorService.maybeFile` | 1 | `TypeormMigrationSqlExtractorService.catch(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:88` |
-| `TypeormMigrationSqlExtractorService.sortedMigrationEntries` | 1 | `TypeormMigrationSqlExtractorService.filter(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:197` |
-| `TypeormMigrationSqlExtractorService.sqlFromQueryCall` | 1 | `TypeormMigrationSqlExtractorService.sqlLiteral` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:209` |
-| `TypeormMigrationSqlExtractorService.statementsFromClass` | 1 | `TypeormMigrationSqlExtractorService.statementsFromMethod` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:251` |
-| `TypeormMigrationSqlExtractorService.visit` | 1 | `TypeormMigrationSqlExtractorService.sqlFromQueryCall` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:282` |
-| `TypeormMigrationSqlExtractorService.visit` | 1 | `TypeormMigrationSqlExtractorService.statementsFromClass` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:304` |
-| `TypeormMigrationSqlExtractorService.map(…)` | 1 | `TypeormMigrationSqlExtractorService.parsedProjectTarget` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:452` |
+| `PostgresqlTransferService.announce` | 1 | `transferStartMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:62` |
+| `RenderOptionsSqlService.filterClause` | 1 | `RenderOptionsSqlService.comparisonSql` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-sql/render-options-sql.service.ts:53` |
+| `RenderOptionsColumnsService.resolveOrder` | 1 | `RenderOptionsColumnsService.resolveColumn` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-columns/render-options-columns.service.ts:110` |
+| `RenderOptionsColumnsService.assertGraphColumnNames` | 1 | `RenderOptionsColumnsService.assertNamed` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-columns/render-options-columns.service.ts:139` |
+| `RenderOptionsParserService.parseGraphFields` | 1 | `RenderOptionsParserService.namedField` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:107` |
+| `RenderOptionsParserService.map(…)` | 1 | `RenderOptionsParserService.positiveIntegerFlag` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:152` |
+| `RenderOptionsParserService.map(…)` | 1 | `RenderOptionsParserService.parseGraphFilter` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:178` |
+| `RenderOptionsParserService.map(…)` | 1 | `RenderOptionsParserService.parseGraphSort` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:179` |
+| `RenderOptionsParserService.requireGraphOptions` | 1 | `RenderOptionsError.constructor` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-parser/render-options-parser.service.ts:242` |
+| `RenderOptionsService.graphOutputPaths` | 1 | `RenderOptionsService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:126` |
+| `RenderOptionsService.maskedError` | 1 | `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:136` |
+| `graphDrawDryRunMessages` | 1 | `map(…)` | `projects/common/persistence/src/modules/render/render.constants.ts:12` |
+| `RenderService.map(…)` | 1 | `graphRenderWroteMessage` | `projects/common/persistence/src/modules/render/render.service.ts:74` |
+| `RenderService.readEveryPage` | 1 | `RenderService.map(…)` | `projects/common/persistence/src/modules/render/render.service.ts:78` |
+| `RenderEdgesCyclesService.toSorted(…)` | 1 | `RenderEdgesCyclesService.compareText` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-cycles/render-edges-cycles.service.ts:134` |
+| `RenderEdgesLinksService.distinctLinks` | 1 | `RenderEdgesLinksService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:31` |
+| `RenderEdgesLinksService.filter(…)` | 1 | `RenderEdgesLinksService.edgeKey` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:33` |
+| `RenderEdgesLinksService.map(…)` | 1 | `RenderEdgesLinksService.modelEdge` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:100` |
+| `RenderEdgesLinksService.map(…)` | 1 | `renderEdgesCycleMessage` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:108` |
+| `RenderEdgesLinksService.graphLinks` | 1 | `RenderEdgesLinksService.linksOf` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:126` |
+| `RenderEdgesLinksService.reachableFrom` | 1 | `RenderEdgesLinksService.childrenOf` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:159` |
+| `RenderEdgesService.map(…)` | 1 | `RenderOptionsSqlService.escapeName` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:119` |
+| `RenderEdgesService.keepEdge` | 1 | `RenderEdgesLinksService.edgeKey` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:135` |
+| `RenderEdgesService.flatMap(…)` | 1 | `RenderEdgesService.rowEdge` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:182` |
+| `RenderEdgesService.walkEdges` | 1 | `RenderEdgesService.flatMap(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:232` |
+| `RenderEdgesService.flatMap(…)` | 1 | `RenderEdgesService.walkParent` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:246` |
+| `RenderEdgesService.filter(…)` | 1 | `RenderEdgesService.keepEdge` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:324` |
+| `RenderEntitiesService.tableNames` | 1 | `RenderEntitiesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:152` |
+| `RenderEntitiesService.createDataSource` | 1 | `createGraphDataSource` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:176` |
+| `RenderEntitiesService.describeEdge` | 1 | `getGraphEdgeMetadata` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:187` |
+| `RenderEntitiesService.resolveFiles` | 1 | `resolveEntityFiles` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:279` |
+| `RenderNodesService.joinedMetadata` | 1 | `RenderNodesService.find(…)` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:46` |
+| `RenderNodesService.find(…)` | 1 | `RenderNodesService.some(…)` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:50` |
+| `RenderTreesGraphService.walkTree` | 1 | `RenderTreesGraphService.childrenToShow` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:148` |
+| `RenderTreesGraphService.matchedAncestors` | 1 | `RenderTreesGraphService.parentIdsOf` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:261` |
+| `RenderTreesGraphService.matchedSubtrees` | 1 | `RenderTreesGraphService.parentIdsOf` | `projects/common/persistence/src/modules/render/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:283` |
+| `RenderTreesService.otherParentsSql` | 1 | `RenderTreesService.firstParentSql` | `projects/common/persistence/src/modules/render/modules/render-trees/render-trees.service.ts:212` |
+| `TypeormMigrationSqlExtractorService.maybeFile` | 1 | `TypeormMigrationSqlExtractorService.catch(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:89` |
+| `TypeormMigrationSqlExtractorService.sortedMigrationEntries` | 1 | `TypeormMigrationSqlExtractorService.filter(…)` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:198` |
+| `TypeormMigrationSqlExtractorService.sqlFromQueryCall` | 1 | `TypeormMigrationSqlExtractorService.sqlLiteral` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:210` |
+| `TypeormMigrationSqlExtractorService.statementsFromClass` | 1 | `TypeormMigrationSqlExtractorService.statementsFromMethod` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:252` |
+| `TypeormMigrationSqlExtractorService.visit` | 1 | `TypeormMigrationSqlExtractorService.sqlFromQueryCall` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:283` |
+| `TypeormMigrationSqlExtractorService.visit` | 1 | `TypeormMigrationSqlExtractorService.statementsFromClass` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:305` |
+| `TypeormMigrationSqlExtractorService.map(…)` | 1 | `TypeormMigrationSqlExtractorService.parsedProjectTarget` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:473` |
 | `TypeormMigrationSqlCommand.synchronize` | 1 | `TypeormMigrationSqlExtractorService.synchronize` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql.command.ts:120` |
 
 </details>

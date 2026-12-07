@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/codometer/codometer-measurement`, 
 | Measure | Value |
 | --- | --- |
 | Callables | 125 |
-| Files | 39 |
+| Files | 38 |
 | Calls traced | 143 |
 | Call stacks | 0 |
 | Deepest stack | 0 |

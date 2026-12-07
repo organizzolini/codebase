@@ -1,5 +1,9 @@
 import type { LenormandCardSeed } from "../../card.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The Lenormand cards Garden to Cross, orders 20 to 38. */
 export const LENORMAND_SECOND_SEEDS: readonly LenormandCardSeed[] = [
   {

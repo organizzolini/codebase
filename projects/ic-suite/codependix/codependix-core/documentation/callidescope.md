@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/codependix/codependix-core`, deepe
 | Measure | Value |
 | --- | --- |
 | Callables | 1 |
-| Files | 12 |
+| Files | 11 |
 | Calls traced | 0 |
 | Call stacks | 0 |
 | Deepest stack | 0 |

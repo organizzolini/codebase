@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 
@@ -11,12 +9,16 @@ import { PluginService } from "./plugin.service";
 import type { PluginContextGlobal } from "./plugin.types";
 import type { INestApplicationContext } from "@nestjs/common";
 
+// 🌎 Public Functions
+
 /** Resolves the service backing target inference. */
 export async function resolvePluginService(): Promise<PluginService> {
   const context = await resolvePluginContext();
 
   return context.get(PluginService);
 }
+
+// 🔏 Private Functions
 
 /**
  * Returns this process's Nest context, cached on `globalThis`. Stores the

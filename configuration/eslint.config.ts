@@ -29,6 +29,7 @@ import eslintPluginYml from "eslint-plugin-yml";
 import tseslint from "typescript-eslint";
 
 import { conventionalLogMessagePlugin } from "@codebase/observability/eslint";
+import { noEnumPlugin } from "@codebase/observability/eslint/no-enum";
 
 import type { ConfigWithExtends } from "typescript-eslint";
 
@@ -205,9 +206,9 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
           ...RESTRICTED_SYNTAX,
           {
             message:
-              "A hook file holds its imports and one exported hook. Move types, constants, and helpers to its sibling *.types.ts, *.constants.ts, and *.utilities.ts files.",
+              "A hook file holds its imports, one exported hook, and the private helper functions below it. Move types and constants to its sibling *.types.ts and *.constants.ts files.",
             selector:
-              "Program > :not(ImportDeclaration):not(ExportNamedDeclaration[declaration.type='FunctionDeclaration'][declaration.id.name=/^use[A-Z]/])",
+              "Program > :not(ImportDeclaration):not(FunctionDeclaration):not(ExportNamedDeclaration[declaration.type='FunctionDeclaration'][declaration.id.name=/^use[A-Z]/])",
           },
           {
             message:
@@ -688,9 +689,11 @@ export default [
     ],
     plugins: {
       "logger-convention": conventionalLogMessagePlugin,
+      "no-enum": noEnumPlugin,
     },
     rules: {
       "logger-convention/conventional-log-message": "error",
+      "no-enum/no-enum": "error",
     },
   },
 
@@ -1357,14 +1360,20 @@ export default [
     },
   },
 
+  // 🧩 Entity and Input Files
+  // An entities or inputs file declares the TypeORM entities or the GraphQL object and
+  // input types of one module, so several classes belong in it; the module's name, not the class count, bounds it.
+  {
+    files: ["**/*.entities.ts", "**/*.inputs.ts"],
+    rules: {
+      "max-classes-per-file": "off",
+    },
+  },
+
   // 🛠️ Utility File Shape
   // Utility files should expose only imports plus top-level functions.
   {
     files: ["**/*.utilities.ts"],
-    ignores: [
-      "**/projects/caelundas/caelundas-cli/testing/aspect-test.utilities.ts",
-      "**/testing/aspect-test.utilities.ts",
-    ],
     rules: {
       "no-restricted-syntax": [
         "error",

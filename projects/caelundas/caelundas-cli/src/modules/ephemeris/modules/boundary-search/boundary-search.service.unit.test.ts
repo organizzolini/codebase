@@ -13,6 +13,11 @@ const origin = moment.utc("2026-01-01T00:00:00Z");
 const at = (minutes: number): Moment =>
   moment.utc(origin.valueOf() + minutes * MINUTE);
 
+const eventAt = (minute: number, tags: string[]): DetectedCalendarEvent => {
+  const start = moment.utc("2026-01-01T00:00:00Z").add(minute, "minutes");
+  return { description: "d", end: start, start, summary: "s", tags };
+};
+
 describe(BoundarySearchService, () => {
   /** A state that holds through `last` minutes after the origin. */
   const holdsThrough =
@@ -306,6 +311,32 @@ describe(BoundarySearchService, () => {
           stepMinutes: 1440,
         }),
       ).toBeUndefined();
+    });
+  });
+
+  describe("withEdgeEvents", () => {
+    const subject = new BoundarySearchService();
+
+    it("adds an edge event the sweep did not detect", () => {
+      const edge = eventAt(-5, ["A"]);
+
+      expect(subject.withEdgeEvents([eventAt(1, ["A"])], [edge])).toContain(
+        edge,
+      );
+    });
+
+    it("skips an edge event the sweep detected, whatever order its tags came in", () => {
+      const events = [eventAt(0, ["A", "B"])];
+
+      expect(
+        subject.withEdgeEvents(events, [eventAt(0, ["B", "A"])]),
+      ).toHaveLength(1);
+    });
+
+    it("counts a repeated edge event once", () => {
+      expect(
+        subject.withEdgeEvents([], [eventAt(3, ["A"]), eventAt(3, ["A"])]),
+      ).toHaveLength(1);
     });
   });
 });

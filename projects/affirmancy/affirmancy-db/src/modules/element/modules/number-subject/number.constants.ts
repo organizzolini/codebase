@@ -1,5 +1,9 @@
 import type { SubjectSeed } from "../../../subject/subject.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 32 numbers. */
 export const NUMBER_SEEDS: readonly SubjectSeed[] = [
   {

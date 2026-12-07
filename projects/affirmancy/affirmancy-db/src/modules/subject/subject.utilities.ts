@@ -1,5 +1,3 @@
-// 🔧 Utilities
-
 import { slugify } from "../database/database.utilities";
 
 import { SUBJECT_ENTITIES } from "./subject.constants";
@@ -9,8 +7,10 @@ import type {
   SubjectReference,
   SubjectType,
 } from "./modules/subject/subject-type.types";
-import type { Subject } from "./modules/subject/subject.entity";
+import type { Subject } from "./modules/subject/subject.entities";
 import type { DataSource } from "typeorm";
+
+// 🌎 Public Functions
 
 /** Throws, naming the repeats, when two seeds of one table share a name or a slug. */
 export function assertDistinct(
@@ -96,6 +96,8 @@ export function subjectEntityOf(subjectType: SubjectType): SubjectEntity {
 
   return entity;
 }
+
+// 🔏 Private Functions
 
 /** Reads a relation as the id of the row it points to, and any other value as itself. */
 function comparable(value: unknown): unknown {

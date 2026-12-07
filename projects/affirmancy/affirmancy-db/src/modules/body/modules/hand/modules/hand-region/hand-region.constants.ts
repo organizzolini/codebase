@@ -1,5 +1,9 @@
 import type { HandRegionSeed } from "../../hand.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The eight hand regions: five mounts, Side, Palm and Back. */
 export const HAND_REGION_SEEDS: readonly HandRegionSeed[] = [
   {

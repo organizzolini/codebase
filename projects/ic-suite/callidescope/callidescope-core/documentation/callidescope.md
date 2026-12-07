@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-core`, d
 | Measure | Value |
 | --- | --- |
 | Callables | 1 |
-| Files | 12 |
+| Files | 11 |
 | Calls traced | 0 |
 | Call stacks | 0 |
 | Deepest stack | 0 |

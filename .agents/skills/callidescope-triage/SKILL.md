@@ -133,6 +133,27 @@ the callable's address to see the direct callees and callers side by side
 before deciding where the seam goes — the `callidescope-trace` skill covers
 reading that.
 
+## A React gate that failed
+
+A React result means the static JSX tree rooted at a configured
+`entryPoints.addresses` exceeded one of `limits.maximumComponentDepth`,
+`maximumComponentBreadth`, `maximumDomDepth`, or `maximumDomBreadth`. Only
+addresses add React roots; decorator, export, and orphan rules do not. An
+inferred root also starts a React measurement when explicitly addressed. Read
+the result's metric and JSX source frames to see which tree crossed the
+threshold, then refactor that tree rather than raising the limit just to pass.
+
+The metrics are separate: component depth and breadth count rendered
+components, while DOM depth and breadth count rendered DOM elements. Fragments
+count as neither. `callidescope limits --config <path>` shows each project's
+effective React limits and where each value was declared.
+
+When a React result prints `≥ n`, treat it as a lower bound. A
+`vendored-component` is counted as one opaque component, but its internal tree
+is not expanded; a finding path that reaches one can continue past the visible
+frames. A component whose passed `children` cannot be placed in its collected
+JSX slot can also make the measurement a lower bound.
+
 ## A gate that read nothing of its own
 
 ```text

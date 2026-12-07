@@ -1,4 +1,4 @@
-// ♟️ Constants
+// 🔑 Public Constants
 
 /** Folder grouping each example under `examples/`, in reading order. */
 export const EXAMPLE_GROUPS = {

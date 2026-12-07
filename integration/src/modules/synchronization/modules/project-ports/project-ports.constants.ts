@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { PortSource } from "./project-ports.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The directory every project lives under, directly or one domain folder down. */
 export const PROJECTS_DIRECTORY = "projects";

@@ -24,7 +24,7 @@ conformetry validate --config configuration/ic-suite/conformetry.config.ts
 ## Why
 
 Scaffolding tools stop caring the moment the files are written. A month later
-a module has lost its `constants.ts`, a service dropped its section comments,
+a module has lost its `<name>.module.ts`, a service dropped its section comments,
 and nobody notices until someone reads it. Linters can't help — the convention
 isn't a rule about syntax, it's a rule about the shape of a template that only
 exists in a generator's output directory.
@@ -366,11 +366,9 @@ named `{{nameKebabCase}}` becomes `billing` and a file named
 ```text
 templates/nestjs-service-module/
 └── {{nameKebabCase}}/
-    ├── {{nameKebabCase}}.constants.ts
     ├── {{nameKebabCase}}.module.ts
     ├── {{nameKebabCase}}.service.ts
-    ├── {{nameKebabCase}}.service.unit.test.ts
-    └── {{nameKebabCase}}.types.ts
+    └── {{nameKebabCase}}.service.unit.test.ts
 ```
 
 Every generator's `name` input is expanded into four case variants

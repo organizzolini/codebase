@@ -1,5 +1,9 @@
 import type { TarotCardSeed } from "../../card.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 14 cards of the suit of Pentacles. */
 export const TAROT_PENTACLES_SEEDS: readonly TarotCardSeed[] = [
   {

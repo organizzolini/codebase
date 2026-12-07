@@ -7,6 +7,8 @@ import type {
   ProcessResult,
 } from "./installed-skills.types";
 
+// 🌎 Public Functions
+
 /**
  * Fakes `git`, `pnpm`, and `skills` over a workspace on disk. A successful
  * restore installs the skills the lockfile declares.
@@ -94,3 +96,5 @@ export function lockSkills(workspace: string, skillNames: string[]): void {
     }),
   );
 }
+
+// 🔏 Private Functions

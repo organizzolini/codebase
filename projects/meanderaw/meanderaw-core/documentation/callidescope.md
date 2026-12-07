@@ -7,7 +7,7 @@ Call stacks traced through `projects/meanderaw/meanderaw-core`, deepest first. E
 | Measure | Value |
 | --- | --- |
 | Callables | 105 |
-| Files | 35 |
+| Files | 34 |
 | Calls traced | 124 |
 | Call stacks | 8 |
 | Deepest stack | 9 |
@@ -70,7 +70,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Refuses one point whose bits disagree with its neighbors'. Called only from {@link assertWellFormed}.
     └─> TileService.assertPointJoinsBelow(point: Directions, below: Directions | undefined, at: TilePoint): void [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:58]
        ↳ Refuses one point whose southward bit the point below does not answer, or whose north is claimed where the cap tick…
-      └─> MalformedTileError.constructor(reason: string): MalformedTileError [projects/meanderaw/meanderaw-core/src/modules/tile/tile.constants.ts:19]
+      └─> MalformedTileError.constructor(reason: string): MalformedTileError [projects/meanderaw/meanderaw-core/src/modules/tile/tile.constants.ts:21]
 ```
 
 <details>

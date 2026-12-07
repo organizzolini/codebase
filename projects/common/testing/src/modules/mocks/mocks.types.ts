@@ -2,6 +2,8 @@ import type * as ChildProcess from "node:child_process";
 import type { ExecException } from "node:child_process";
 import type { Mock } from "vitest";
 
+// 🏷️ Types
+
 /** `node:child_process` with process starters replaced by pass-through spies. */
 export type ChildProcessMock = Omit<typeof ChildProcess, ProcessStarter> & {
   readonly [Name in ProcessStarter]: Mock<(typeof ChildProcess)[Name]>;

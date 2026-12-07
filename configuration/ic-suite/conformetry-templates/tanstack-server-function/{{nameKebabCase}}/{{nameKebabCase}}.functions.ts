@@ -1,14 +1,10 @@
-{{! A GET reads for a route loader; a POST writes for a component, which calls it through useServerFn and then invalidates the router. }}
+{{! A GET reads for a route loader; a POST writes for a component, which calls it through useServerFn and then invalidates the router. Logic that outgrows a handler moves to a utilities file, so a unit test can run it without the Start runtime. }}
 import { createServerFn as createServerFunction } from "@tanstack/react-start";
 
 import {
   get{{namePascalCase}}InputSchema,
   post{{namePascalCase}}InputSchema,
 } from "./{{nameKebabCase}}.constants";
-import {
-  find{{namePascalCase}},
-  save{{namePascalCase}},
-} from "./{{nameKebabCase}}.utilities";
 
 import type { {{namePascalCase}} } from "./{{nameKebabCase}}.types";
 
@@ -20,7 +16,8 @@ import type { {{namePascalCase}} } from "./{{nameKebabCase}}.types";
 export const get{{namePascalCase}} = createServerFunction({ method: "GET" })
   .validator(get{{namePascalCase}}InputSchema)
   .handler(({ data }): {{namePascalCase}} => {
-    return find{{namePascalCase}}(data);
+    // TODO: Read the record from its data source.
+    return { id: data.id, title: "" };
   });
 
 /**
@@ -29,5 +26,6 @@ export const get{{namePascalCase}} = createServerFunction({ method: "GET" })
 export const post{{namePascalCase}} = createServerFunction({ method: "POST" })
   .validator(post{{namePascalCase}}InputSchema)
   .handler(({ data }): {{namePascalCase}} => {
-    return save{{namePascalCase}}(data);
+    // TODO: Write the record to its data source.
+    return { id: data.id, title: data.title };
   });

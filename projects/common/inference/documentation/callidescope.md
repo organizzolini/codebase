@@ -85,8 +85,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ThreadService.renderThread` | 2 | `ThreadService.getWholeThread`, `ThreadService.toMarkdown` | `projects/common/inference/src/modules/thread/thread.service.ts:191` |
 | `anonymous` | 1 | `filter(…)` | `projects/common/inference/src/modules/checkpointer/checkpointer.utilities.ts:19` |
 | `CheckpointerService.saver` | 1 | `CheckpointerService.open` | `projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:133` |
-| `isTransientCause` | 1 | `isTransientFailure` | `projects/common/inference/src/modules/inference/inference.utilities.ts:58` |
-| `statusOf` | 1 | `find(…)` | `projects/common/inference/src/modules/inference/inference.utilities.ts:75` |
+| `isTransientCause` | 1 | `isTransientFailure` | `projects/common/inference/src/modules/inference/inference.utilities.ts:60` |
+| `statusOf` | 1 | `find(…)` | `projects/common/inference/src/modules/inference/inference.utilities.ts:77` |
 | `errorMessageOf` | 1 | `find(…)` | `projects/common/inference/src/modules/thread/thread.utilities.ts:16` |
 | `fenced` | 1 | `map(…)` | `projects/common/inference/src/modules/thread/thread.utilities.ts:26` |
 | `hasNextTask` | 1 | `some(…)` | `projects/common/inference/src/modules/thread/thread.utilities.ts:41` |

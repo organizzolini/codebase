@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { LookupSeed } from "../subject/subject.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The three aettir of the Elder Futhark. */
 export const RUNE_AETT_SEEDS: readonly LookupSeed[] = [

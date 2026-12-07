@@ -1,5 +1,9 @@
 import type { LenormandCardSeed } from "../../card.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The Lenormand cards Rider to Tower, orders 1 to 19. */
 export const LENORMAND_FIRST_SEEDS: readonly LenormandCardSeed[] = [
   {

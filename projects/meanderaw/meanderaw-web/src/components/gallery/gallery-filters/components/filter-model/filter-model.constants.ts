@@ -10,7 +10,9 @@ import type {
   RowsFilter,
 } from "./filter-model.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The two ways a group joins what is in it.

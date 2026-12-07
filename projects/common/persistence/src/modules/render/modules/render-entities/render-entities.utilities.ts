@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import { globSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -46,6 +44,8 @@ import type {
   GraphTreeCandidate,
 } from "./render-entities.types";
 import type { NamingStrategyInterface } from "typeorm";
+
+// 🌎 Public Functions
 
 /**
  * A data source over `entities`, with the connection's schema on its search
@@ -281,6 +281,8 @@ export function treeCandidates(
     tableName: entityTableName(entity, namingStrategy),
   }));
 }
+
+// 🔏 Private Functions
 
 /**
  * A class decorator that records `declaration` on the decorated class, then

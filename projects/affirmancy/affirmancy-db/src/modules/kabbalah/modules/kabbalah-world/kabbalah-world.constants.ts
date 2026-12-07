@@ -1,5 +1,9 @@
 import type { SubjectSeed } from "../../../subject/subject.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 4 Kabbalah worlds. */
 export const KABBALAH_WORLD_SEEDS: readonly SubjectSeed[] = [
   {

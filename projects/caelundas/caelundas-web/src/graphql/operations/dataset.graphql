@@ -1,8 +1,12 @@
 query Dataset {
   dataset {
-    count
-    end
-    start
-    timezone
+    ...DatasetFields
   }
+}
+
+fragment DatasetFields on EventsDataset {
+  count
+  end
+  start
+  timezone
 }

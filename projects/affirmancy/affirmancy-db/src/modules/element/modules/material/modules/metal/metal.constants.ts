@@ -1,5 +1,9 @@
 import type { SubjectSeed } from "../../../../../subject/subject.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 7 metals. */
 export const METAL_SEEDS: readonly SubjectSeed[] = [
   {

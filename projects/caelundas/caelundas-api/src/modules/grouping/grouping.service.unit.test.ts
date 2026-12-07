@@ -1,0 +1,305 @@
+import { describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { createEventRecord } from "../../../testing/event-record";
+import { createTagIndex } from "../../../testing/tag-index";
+import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
+
+import { MAXIMUM_GROUP_LEVELS } from "./grouping.constants";
+import { GroupingService } from "./grouping.service";
+import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
+import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
+
+import type { EventRecord } from "../events/events.types";
+import type { EventGroupLevel } from "./grouping.types";
+
+const naturalOrder = new NaturalOrderService();
+const service = new GroupingService(
+  new GroupingLabelsService(),
+  naturalOrder,
+  new GroupingTreeService(naturalOrder),
+);
+
+const ROOT = "0199b1a0-0000-7000-8000-000000000002";
+const PLANET = "0199b1a0-0000-7000-8000-000000000003";
+const MARS = "0199b1a0-0000-7000-8000-000000000001";
+const RETROGRADE = "0199b1a0-0000-7000-8000-000000000004";
+
+/** The graph the tag levels read: Planet / Mars / Retrograde. */
+const INDEX = createTagIndex([
+  {
+    children: [
+      {
+        children: [
+          {
+            children: [{ id: RETROGRADE, name: "Retrograde" }],
+            id: MARS,
+            name: "Mars",
+          },
+        ],
+        id: PLANET,
+        name: "Planet",
+      },
+    ],
+    id: ROOT,
+    name: "Body",
+  },
+]);
+
+/** An event carrying the tags put on it, and the fields a test sets. */
+function event(
+  fields: Partial<EventRecord> = {},
+  ...tagIds: string[]
+): EventRecord {
+  return createEventRecord({
+    allTagIds: new Set(tagIds),
+    directTagIds: tagIds,
+    id: "event",
+    ...fields,
+  });
+}
+
+/** The keys of the event's first level once annotated. */
+async function keysOf(
+  subject: EventRecord,
+  grouping: EventGroupLevel,
+): Promise<string[]> {
+  service.annotate([subject], [grouping], await INDEX);
+
+  return (subject.groups[0] ?? []).map(({ key }) => key);
+}
+
+/** One level with the optional parts defaulted. */
+function level(
+  field: string,
+  rest: Partial<EventGroupLevel> = {},
+): EventGroupLevel {
+  return { field, tags: [], ...rest };
+}
+
+describe(GroupingService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(GroupingService, {
+      providers: [
+        GroupingLabelsService,
+        GroupingTreeService,
+        NaturalOrderService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(GroupingService);
+  });
+
+  describe("annotate", () => {
+    it("reads the calendar fields from the start, and the end- fields from the end", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        endLocalDay: "2026-04-09",
+        endLocalHour: 7,
+        startLocalDay: "2026-03-01",
+        startLocalHour: 9,
+      });
+
+      // 2026-03-01 is a Sunday.
+      await expect(keysOf(subject, level("year"))).resolves.toStrictEqual([
+        "2026",
+      ]);
+      await expect(keysOf(subject, level("month"))).resolves.toStrictEqual([
+        "2026-03",
+      ]);
+      await expect(keysOf(subject, level("week"))).resolves.toStrictEqual([
+        "2026-03-01",
+      ]);
+      await expect(keysOf(subject, level("day"))).resolves.toStrictEqual([
+        "2026-03-01",
+      ]);
+      await expect(keysOf(subject, level("weekday"))).resolves.toStrictEqual([
+        "0",
+      ]);
+      await expect(keysOf(subject, level("hour"))).resolves.toStrictEqual([
+        "09",
+      ]);
+      await expect(keysOf(subject, level("end-month"))).resolves.toStrictEqual([
+        "2026-04",
+      ]);
+      await expect(keysOf(subject, level("end-hour"))).resolves.toStrictEqual([
+        "07",
+      ]);
+    });
+
+    it("writes the Sunday a week starts on and the duration bucket", async () => {
+      expect.hasAssertions();
+
+      // 2026-03-04 is a Wednesday.
+      const subject = event({
+        durationMinutes: 90,
+        startLocalDay: "2026-03-04",
+      });
+
+      await expect(keysOf(subject, level("week"))).resolves.toStrictEqual([
+        "2026-03-01",
+      ]);
+      await expect(keysOf(subject, level("duration"))).resolves.toStrictEqual([
+        "hours",
+      ]);
+    });
+
+    it("answers no key for a field the calendar does not know", async () => {
+      expect.hasAssertions();
+
+      await expect(keysOf(event(), level("nonsense"))).resolves.toStrictEqual(
+        [],
+      );
+    });
+
+    it("reads a tag root's children by default, down to the depth asked for", async () => {
+      expect.hasAssertions();
+
+      const subject = event({}, ROOT, PLANET, MARS, RETROGRADE);
+
+      await expect(
+        keysOf(subject, level(`tag:${ROOT}`)),
+      ).resolves.toStrictEqual([PLANET]);
+      await expect(
+        keysOf(subject, level(`tag:${ROOT}`, { depth: 2 })),
+      ).resolves.toStrictEqual([MARS]);
+    });
+
+    it("reads no key for a tag the graph lacks", async () => {
+      expect.hasAssertions();
+
+      const stray = "0199b1a0-0000-7000-8000-0000000000ff";
+
+      await expect(
+        keysOf(event({}, stray), level(`tag:${ROOT}`)),
+      ).resolves.toStrictEqual([]);
+      await expect(
+        keysOf(event({}, stray), level(`tag:${ROOT}`, { parent: PLANET })),
+      ).resolves.toStrictEqual([]);
+    });
+
+    it("keeps a shallower tag only when nothing deeper was put on the event", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keysOf(
+          event({ directTagIds: [PLANET] }, ROOT, PLANET),
+          level(`tag:${ROOT}`, { depth: 2 }),
+        ),
+      ).resolves.toStrictEqual([PLANET]);
+      await expect(
+        keysOf(
+          event({ directTagIds: [MARS] }, ROOT, PLANET, MARS),
+          level(`tag:${ROOT}`, { depth: 3 }),
+        ),
+      ).resolves.toStrictEqual([MARS]);
+    });
+
+    it("reads a tag's children with the parent named", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keysOf(
+          event({}, ROOT, PLANET, MARS),
+          level(`tag:${ROOT}`, { parent: PLANET }),
+        ),
+      ).resolves.toStrictEqual([MARS]);
+    });
+
+    it("groups by the picked tags alone, dropping what is no tag id or not carried", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keysOf(
+          event({}, MARS),
+          level(`tag:${ROOT}`, { tags: [MARS, "not-a-tag", RETROGRADE] }),
+        ),
+      ).resolves.toStrictEqual([MARS]);
+    });
+
+    it("annotates every event, one list of keys a level", async () => {
+      expect.hasAssertions();
+
+      const first = event({}, PLANET);
+      const second = event({ startLocalDay: "2026-04-01" });
+
+      service.annotate(
+        [first, second],
+        [level("year"), level("month")],
+        await INDEX,
+      );
+
+      expect(
+        first.groups.map((keys) => keys.map(({ key }) => key)),
+      ).toStrictEqual([["2026"], ["2026-03"]]);
+      expect(second.groups[1]?.[0]?.key).toBe("2026-04");
+    });
+  });
+
+  describe("tree", () => {
+    it("groups the annotated events into a tree, a level each", async () => {
+      expect.hasAssertions();
+
+      const subject = event({ id: "a" });
+
+      service.annotate([subject], [level("year")], await INDEX);
+
+      expect(
+        service.tree([subject], [level("year")], new Map())[0],
+      ).toMatchObject({ count: 1, key: "2026", label: "2026" });
+    });
+  });
+
+  describe("parse", () => {
+    it("answers no levels for no grouping and no color", () => {
+      expect.hasAssertions();
+
+      expect(service.parse(null)).toStrictEqual([]);
+      expect(service.parse(undefined)).toStrictEqual([]);
+    });
+
+    it("fills the optional parts and puts the color level after the grouping", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.parse({
+          colorBy: { depth: 2, field: `tag:${ROOT}` },
+          levels: [{ field: "year" }],
+        }),
+      ).toStrictEqual([
+        { field: "year", tags: [] },
+        { depth: 2, field: `tag:${ROOT}`, tags: [] },
+      ]);
+    });
+
+    it("allows up to the most levels of grouping, and one more for the color", () => {
+      expect.hasAssertions();
+
+      const most = Array.from({ length: MAXIMUM_GROUP_LEVELS }, () => ({
+        field: "year",
+      }));
+
+      expect(
+        service.parse({ colorBy: { field: "hour" }, levels: most }),
+      ).toHaveLength(MAXIMUM_GROUP_LEVELS + 1);
+      expect(() =>
+        service.parse({ levels: [...most, { field: "hour" }] }),
+      ).toThrow("too_big");
+    });
+
+    it("refuses a depth beyond the deepest a grouping may reach", () => {
+      expect.hasAssertions();
+
+      expect(() =>
+        service.parse({ levels: [{ depth: 17, field: `tag:${ROOT}` }] }),
+      ).toThrow("depth");
+      expect(() =>
+        service.parse({ levels: [{ depth: 0, field: `tag:${ROOT}` }] }),
+      ).toThrow("depth");
+    });
+  });
+});

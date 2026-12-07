@@ -1,6 +1,9 @@
 import { Module } from "@nestjs/common";
 
+import { GraphqlServerModule } from "@codebase/interface";
 import { TypeOrmModule, Word, WordForm, WordLexeme } from "@codebase/lexico-db";
+
+import { LexemesModule } from "../lexemes/lexemes.module";
 
 import { LexemeWordFormLoader } from "./modules/word-forms/lexeme-word-form.loader";
 import { LexemeWordFormResolver } from "./modules/word-forms/lexeme-word-form.resolver";
@@ -16,7 +19,11 @@ import { WordsService } from "./words.service";
 @Module({
   controllers: [],
   exports: [WordsService],
-  imports: [TypeOrmModule.forFeature([Word, WordForm, WordLexeme])],
+  imports: [
+    GraphqlServerModule,
+    LexemesModule,
+    TypeOrmModule.forFeature([Word, WordForm, WordLexeme]),
+  ],
   providers: [
     LexemeWordFormLoader,
     LexemeWordFormResolver,

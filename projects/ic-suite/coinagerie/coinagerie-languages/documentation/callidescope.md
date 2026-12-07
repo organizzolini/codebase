@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-languages`, 
 | Measure | Value |
 | --- | --- |
 | Callables | 38 |
-| Files | 52 |
+| Files | 43 |
 | Calls traced | 22 |
 | Call stacks | 11 |
 | Deepest stack | 4 |
@@ -145,8 +145,8 @@ What this project is judged against, as declared in its own `callidescope.config
 **10. `reduce(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 reduce(…)(sorted: string[], keyword: string): string[] [projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts:36]
-  └─> findIndex(…)(existing: string): boolean [projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts:39]
+🚀 reduce(…)(sorted: string[], keyword: string): string[] [projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts:38]
+  └─> findIndex(…)(existing: string): boolean [projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts:41]
 ```
 
 **11. `LanguagesService.constructor`** — depth ≥ 2 · orphan-root
@@ -179,7 +179,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ShellService.tokenize` | 1 | `ScannerService.scan` | `projects/ic-suite/coinagerie/coinagerie-languages/src/modules/shell/shell.service.ts:33` |
 | `SqlService.tokenize` | 1 | `ScannerService.scan` | `projects/ic-suite/coinagerie/coinagerie-languages/src/modules/sql/sql.service.ts:33` |
 | `TomlService.tokenize` | 1 | `ScannerService.scan` | `projects/ic-suite/coinagerie/coinagerie-languages/src/modules/toml/toml.service.ts:33` |
-| `reduce(…)` | 1 | `findIndex(…)` | `projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts:36` |
+| `reduce(…)` | 1 | `findIndex(…)` | `projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts:38` |
 | `TypescriptService.readIdentifier` | 1 | `TypescriptService.isQuotedName` | `projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts:46` |
 | `TypescriptService.tokenize` | 1 | `TypescriptService.visit` | `projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts:63` |
 | `TypescriptService.visit` | 1 | `TypescriptService.readIdentifier` | `projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts:73` |

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+// 🔐 Private Constants
+
 /** Where Nx keeps its task-result database unless told otherwise. */
 const DEFAULT_DATA_DIRECTORY = ".nx/workspace-data";
 
@@ -8,6 +10,8 @@ const DEFAULT_CACHE_DIRECTORY = ".nx/cache";
 
 /** Linux files Nx reads the machine id from, in order. */
 const DEFAULT_MACHINE_ID_FILES = "/var/lib/dbus/machine-id /etc/machine-id";
+
+// 🔑 Public Constants
 
 /** Input variables read by integration commands; each is optional. */
 export const environmentSchema = z.object({

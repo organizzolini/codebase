@@ -4,12 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 import { FIXTURE_CHARACTERISTICS } from "../../../testing/meanders-api";
 import { createFilterFields } from "../../components/gallery/gallery-filters/components/filter-model/filter-model.utilities";
 import { DEFAULT_FILTER_LINK } from "../../components/gallery/gallery-filters/components/filter-query/filter-query.constants";
-import { toFilterQuery } from "../../components/gallery/gallery-filters/components/filter-query/filter-query.utilities";
+import { useFilterWriting } from "../filters/use-filter-writing/use-filter-writing";
 
 import { useFilterQuery } from "./use-filter-query";
 
 import type { FilterGroup } from "../../components/gallery/gallery-filters/components/filter-model/filter-model.types";
 import type { FilterLink } from "../../components/gallery/gallery-filters/components/filter-query/filter-query.types";
+const { toFilterQuery } = renderHook(() => useFilterWriting()).result.current;
 
 const FIELDS = createFilterFields(FIXTURE_CHARACTERISTICS);
 const FILTER: FilterGroup = {

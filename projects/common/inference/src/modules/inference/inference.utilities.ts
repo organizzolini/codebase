@@ -10,7 +10,7 @@ import {
 
 import type { FailureShape, TokenUsage } from "./inference.types";
 
-// 🧰 Utilities
+// 🌎 Public Functions
 
 /** Sums two token counts. */
 export function addUsage(first: TokenUsage, second: TokenUsage): TokenUsage {
@@ -43,6 +43,8 @@ export function isTransientFailure(error: unknown): boolean {
 
   return isNetworkFailure(failure) || isTransientCause(failure, error);
 }
+
+// 🔏 Private Functions
 
 /** Whether the error's code or name says the network or a timeout failed. */
 function isNetworkFailure(failure: FailureShape): boolean {

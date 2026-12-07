@@ -6,8 +6,8 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
-import { qualifyTableNames } from "../../../postgresql-utilities/postgresql-utilities.utilities";
 import { PostgresqlMergeService } from "../postgresql-merge/postgresql-merge.service";
 import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgresql-port-forward.service";
 
@@ -46,6 +46,7 @@ export class PostgresqlTransferService {
     private readonly merge: PostgresqlMergeService,
     private readonly portForward: PostgresqlPortForwardService,
     private readonly postgresClient: PostgresqlUtilitiesService,
+    private readonly tableNames: PostgresqlTablesService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(PostgresqlTransferService.name);
@@ -176,7 +177,7 @@ export class PostgresqlTransferService {
     const tables =
       plan.tables === undefined
         ? await this.postgresClient.listTables({ connection: source, schema })
-        : [...new Set(qualifyTableNames(plan.tables, schema))];
+        : [...new Set(this.tableNames.qualifyTableNames(plan.tables, schema))];
 
     if (tables.length === 0) {
       throw new PostgresqlTransferError(noTablesMessage(schema, label));

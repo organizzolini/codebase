@@ -8,10 +8,10 @@ import {
   MEANDER_READ_BATCH_SIZE,
   UnknownCharacteristicError,
 } from "./database.constants";
-import { AggregateMarker } from "./modules/aggregate/aggregate-marker.entity";
-import { Characteristic } from "./modules/characteristic/characteristic.entity";
-import { MeanderCharacteristic } from "./modules/characteristic/meander-characteristic.entity";
-import { Meander } from "./modules/meander/meander.entity";
+import { AggregateMarker } from "./modules/aggregate/aggregate-marker.entities";
+import { Characteristic } from "./modules/characteristic/characteristic.entities";
+import { MeanderCharacteristic } from "./modules/characteristic/meander-characteristic.entities";
+import { Meander } from "./modules/meander/meander.entities";
 
 import type {
   CharacteristicRecord,

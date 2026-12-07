@@ -1,19 +1,15 @@
 import { ListTree } from "lucide-react";
 
+import { useLibraryGroup } from "../../../hooks/library/use-library-group/use-library-group";
+import { useMoveValue } from "../../../hooks/library/use-move-value/use-move-value";
 import { LibraryChip } from "../../library-strip/library-chip/library-chip";
-import { moveValue } from "../../library-strip/library-chip/library-chip.utilities";
-import { LibraryOptionMenu } from "../library-toolbar/library-option-menu";
+import { LibraryOptionMenu } from "../library-sort/components/library-option-menu/library-option-menu";
 
 import {
   LIBRARY_GROUP_DETAILS,
   LIBRARY_GROUP_FIELDS,
   LIBRARY_GROUP_MENU_OPTIONS,
 } from "./library-group.constants";
-import {
-  describeGroup,
-  reorderGroups,
-  toggleGroup,
-} from "./library-group.utilities";
 
 import type { LibraryGroupField } from "../../../graphql/generated/operations";
 import type { ReactNode } from "react";
@@ -40,6 +36,9 @@ export function LibraryGroup(
   const { className, groups = [], onGroups } = properties;
 
   // 🪝 Hooks
+  const { describeGroup, reorderGroups, toggleGroup } = useLibraryGroup();
+
+  const { moveValue } = useMoveValue();
 
   // 🏗 Setup
 

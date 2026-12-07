@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
-import { Color } from "../element/modules/material/modules/color/color.entity";
+import { Color } from "../element/modules/material/modules/color/color.entities";
 
 import {
   assertDistinct,
@@ -9,7 +9,7 @@ import {
   subjectEntityOf,
 } from "./subject.utilities";
 
-import type { Subject } from "./modules/subject/subject.entity";
+import type { Subject } from "./modules/subject/subject.entities";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 import type { DataSource, Repository } from "typeorm";
 

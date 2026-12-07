@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-cli`, deepes
 | Measure | Value |
 | --- | --- |
 | Callables | 41 |
-| Files | 25 |
+| Files | 24 |
 | Calls traced | 40 |
 | Call stacks | 2 |
 | Deepest stack | 13 |
@@ -30,9 +30,9 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BatchCommand.run(directories: string[], options?: BatchCommandOptions): Promise<void> [projects/ic-suite/coinagerie/coinagerie-cli/src/modules/batch/batch.command.ts:68]
    ↳ Judges or rewrites each named project, then prints every verdict.
-  └─> CheckService.run(args: RunCheckArguments): Promise<CheckVerdict> [projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.service.ts:68]
+  └─> CheckService.run(args: RunCheckArguments): Promise<CheckVerdict> [projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.service.ts:112]
      ↳ Runs one project's check or write, failing with the reason on any fault.
-    └─> CheckService.deliver(…): CheckVerdict [projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.service.ts:38]
+    └─> CheckService.deliver(…): CheckVerdict [projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.service.ts:42]
        ↳ Checks or writes every destination against the collected words.
       └─> DeliveryService.write(args: DeliverArguments): DeliveryResult[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:106]
          ↳ Rewrites every destination to exactly the vocabulary, keeping definitions still in use.
@@ -50,7 +50,7 @@ What this project is judged against, as declared in its own `callidescope.config
                        ↳ Reads one bullet, starting a new word.
                       └─> MarkdownService.fail(state: Pick<BlockParserState, "filePath">, line: number, reason: string): never [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:46]
                          ↳ Fails a parse, naming the file and the one-indexed line.
-                        └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts:47]
+                        └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts:49]
 ```
 
 **2. `CollectCommand.run`** — depth ≥ 13 · decorated-method
@@ -78,7 +78,7 @@ What this project is judged against, as declared in its own `callidescope.config
                        ↳ Reads one bullet, starting a new word.
                       └─> MarkdownService.fail(state: Pick<BlockParserState, "filePath">, line: number, reason: string): never [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:46]
                          ↳ Fails a parse, naming the file and the one-indexed line.
-                        └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts:47]
+                        └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts:49]
 ```
 
 ### Breadth
@@ -86,7 +86,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `CollectCommand.run` | 5 | `CollectCommand.selectMode`, `CollectCommand.loadConfiguration`, `CollectCommand.collectWords`, `CollectCommand.print`, `CollectCommand.deliver` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/collect/collect.command.ts:337` |
-| `CheckService.deliver` | 4 | `reportWritten`, `DeliveryService.write`, `judgeDifferences`, `DeliveryService.check` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.service.ts:38` |
+| `CheckService.deliver` | 4 | `CheckService.reportWritten`, `DeliveryService.write`, `CheckService.judgeDifferences`, `DeliveryService.check` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.service.ts:42` |
 | `CollectCommand.loadConfiguration` | 4 | `CollectCommand.fail`, `ConfigurationPathRequiredError.constructor`, `ConfigurationService.loadConfiguration`, `CollectCommand.overridesFrom` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/collect/collect.command.ts:144` |
 
 <details>
@@ -94,13 +94,13 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `CheckService.run` | 3 | `ConfigurationService.loadConfiguration`, `VocabularyService.collect`, `CheckService.deliver` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.service.ts:68` |
+| `CheckService.run` | 3 | `ConfigurationService.loadConfiguration`, `VocabularyService.collect`, `CheckService.deliver` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.service.ts:112` |
 | `BatchCommand.run` | 3 | `ConfigurationPathRequiredError.constructor`, `CheckService.run`, `BatchCommand.every(…)` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/batch/batch.command.ts:68` |
 | `CollectCommand.check` | 3 | `CollectCommand.filter(…)`, `DeliveryService.check`, `CollectCommand.fail` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/collect/collect.command.ts:65` |
 | `CollectCommand.deliver` | 3 | `CollectCommand.fail`, `CollectCommand.check`, `CollectCommand.write` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/collect/collect.command.ts:108` |
 | `CollectCommand.print` | 3 | `ComparisonService.reconcile`, `JsonService.render`, `MarkdownService.render` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/collect/collect.command.ts:183` |
-| `judgeDifferences` | 2 | `filter(…)`, `map(…)` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.utilities.ts:13` |
-| `reportWritten` | 2 | `map(…)`, `filter(…)` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.utilities.ts:33` |
+| `CheckService.judgeDifferences` | 2 | `CheckService.filter(…)`, `CheckService.map(…)` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.service.ts:73` |
+| `CheckService.reportWritten` | 2 | `CheckService.map(…)`, `CheckService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/check/check.service.ts:93` |
 | `CollectCommand.collectWords` | 2 | `VocabularyService.collect`, `CollectCommand.fail` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/collect/collect.command.ts:92` |
 | `CollectCommand.selectMode` | 2 | `CollectCommand.rejectionOf`, `CollectCommand.fail` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/collect/collect.command.ts:210` |
 | `CollectCommand.write` | 2 | `DeliveryService.write`, `CollectCommand.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/collect/collect.command.ts:226` |

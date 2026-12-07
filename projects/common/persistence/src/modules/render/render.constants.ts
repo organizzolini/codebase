@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { GraphPlan } from "./modules/render-options/render-options.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The log line naming a file a render wrote. */
 export const graphRenderWroteMessage = (file: string): string =>

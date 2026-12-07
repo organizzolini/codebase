@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-nx`, dee
 | Measure | Value |
 | --- | --- |
 | Callables | 89 |
-| Files | 44 |
+| Files | 38 |
 | Calls traced | 133 |
 | Call stacks | 7 |
 | Deepest stack | 17 |
@@ -217,7 +217,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Loads a configuration, returning the authored object and the file it came from.
             └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts:95]
                ↳ Resolves a configuration path against the working directory, and nothing else.
-              └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:261]
+              └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:263]
 ```
 
 **7. `resolveProjectsService`** — depth 2 · orphan-root
@@ -225,7 +225,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 resolveProjectsService(): Promise<ProjectsService> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin-context.utilities.ts:39]
    ↳ Resolves the service that reads the workspace's Nx project graph.
-  └─> resolvePluginContext(): Promise<INestApplicationContext> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin-context.utilities.ts:49]
+  └─> resolvePluginContext(): Promise<INestApplicationContext> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin-context.utilities.ts:51]
      ↳ Builds or returns this process's NestJS context, caching the pending promise on `globalThis` so concurrent callers…
 ```
 
@@ -264,7 +264,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `resolveTask` | 3 | `resolveOptionsService`, `resolveExecutorScope`, `OptionsService.readConfiguration` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/gate/batch-executor.ts:107` |
 | `AddressService.identify` | 2 | `AddressLookupService.resolve`, `AddressLookupService.describeProblem` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/address/address.service.ts:43` |
 | `AddressService.locate` | 2 | `AddressLookupService.locate`, `AddressService.identify` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/address/address.service.ts:67` |
-| `AddressService.map(…)` | 2 | `AddressDepthService.buildDownwardStacks`, `AddressDepthService.buildUpwardStacks` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/address/address.service.ts:158` |
+| `AddressService.map(…)` | 2 | `CallableDepthService.buildDownwardStacks`, `CallableDepthService.buildUpwardStacks` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/address/address.service.ts:158` |
 | `OptionsService.readLookupOptions` | 2 | `OptionsService.readConfiguration`, `OptionsService.readFormat` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:80` |
 | `ProjectsService.readTags` | 2 | `ProjectsService.toSorted(…)`, `ProjectsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:29` |
 | `ProjectsService.resolveTaggedNames` | 2 | `ProjectsService.filter(…)`, `ProjectsService.map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:39` |
@@ -274,7 +274,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `OptionsService.readConfiguration` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:59` |
 | `OptionsService.readFormat` | 1 | `OptionsService.find(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:70` |
 | `RunConfigurationService.load` | 1 | `ConfigurationService.loadConfigurationFile` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/run-configuration/run-configuration.service.ts:35` |
-| `reportUnreadProjects` | 1 | `map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.constants.ts:42` |
+| `reportUnreadProjects` | 1 | `map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.constants.ts:44` |
 | `VerdictService.explain` | 1 | `reportUnreadProjects` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/verdict/verdict.service.ts:36` |
 | `PluginService.loadWorkspaceConfiguration` | 1 | `ConfigurationService.loadConfigurationFile` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:208` |
 | `PluginService.describeRefusedScope` | 1 | `PluginService.filter(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:260` |

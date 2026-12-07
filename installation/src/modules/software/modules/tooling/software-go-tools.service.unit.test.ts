@@ -8,6 +8,7 @@ import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../../../testing/fake-machine";
+import { SoftwareBrewService } from "../platform/software-brew.service";
 
 import { SoftwareGoToolsService } from "./software-go-tools.service";
 
@@ -36,6 +37,7 @@ describe(SoftwareGoToolsService, () => {
 
     const fake = createFakeMachine({ platform: "linux", ...machine });
     const { module } = await buildTestingModule(SoftwareGoToolsService, {
+      mocks: [SoftwareBrewService],
       providers: [...fake.providers],
     });
 
@@ -55,7 +57,7 @@ describe(SoftwareGoToolsService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SoftwareGoToolsService, {
-      mocks: [LocatorService, ExecutionService],
+      mocks: [LocatorService, ExecutionService, SoftwareBrewService],
     });
 
     expect(instance).toBeInstanceOf(SoftwareGoToolsService);

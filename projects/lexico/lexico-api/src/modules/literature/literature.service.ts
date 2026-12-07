@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import {
   Author,
@@ -10,7 +10,7 @@ import {
   Token,
 } from "@codebase/lexico-db";
 
-import { createEmptyConnection, paginateQuery } from "./literature.utilities";
+import { LiteraturePaginationService } from "./modules/pagination/literature-pagination.service";
 
 import type { PaginationArguments } from "../search/modules/search-arguments/pagination-arguments.entities";
 import type { Connection } from "@codebase/interface";
@@ -31,6 +31,8 @@ export class LiteratureService {
     private readonly textRepository: Repository<Text>,
     @InjectRepository(Token)
     private readonly tokenRepository: Repository<Token>,
+    @Inject(LiteraturePaginationService)
+    private readonly paginationService: LiteraturePaginationService,
   ) {}
 
   // 🔐 Private Fields
@@ -87,7 +89,7 @@ export class LiteratureService {
   public async listAuthorsConnection(
     pagination?: PaginationArguments,
   ): Promise<Connection<Author>> {
-    return paginateQuery(
+    return this.paginationService.paginateQuery(
       {
         filter: () => this.authorRepository.createQueryBuilder("author"),
         load: async (ids) => this.authorRepository.findBy({ id: In(ids) }),
@@ -109,10 +111,10 @@ export class LiteratureService {
     pagination?: PaginationArguments,
   ): Promise<Connection<Line>> {
     if (!textId) {
-      return createEmptyConnection<Line>();
+      return this.paginationService.createEmptyConnection<Line>();
     }
 
-    return paginateQuery(
+    return this.paginationService.paginateQuery(
       {
         filter: () => {
           const query = this.lineRepository
@@ -149,7 +151,7 @@ export class LiteratureService {
     parentTextId?: null | string,
     pagination?: PaginationArguments,
   ): Promise<Connection<Text>> {
-    return paginateQuery(
+    return this.paginationService.paginateQuery(
       {
         filter: () => {
           const query = this.textRepository.createQueryBuilder("text");
@@ -181,7 +183,7 @@ export class LiteratureService {
     lineId: string,
     pagination?: PaginationArguments,
   ): Promise<Connection<Token>> {
-    return paginateQuery(
+    return this.paginationService.paginateQuery(
       {
         filter: () =>
           this.tokenRepository
@@ -205,10 +207,10 @@ export class LiteratureService {
   ): Promise<Connection<Author>> {
     const clean = query.trim();
     if (clean.length === 0) {
-      return createEmptyConnection<Author>();
+      return this.paginationService.createEmptyConnection<Author>();
     }
 
-    return paginateQuery(
+    return this.paginationService.paginateQuery(
       {
         filter: () =>
           this.authorRepository
@@ -232,10 +234,10 @@ export class LiteratureService {
   ): Promise<Connection<Line>> {
     const clean = query.trim();
     if (clean.length === 0) {
-      return createEmptyConnection<Line>();
+      return this.paginationService.createEmptyConnection<Line>();
     }
 
-    return paginateQuery(
+    return this.paginationService.paginateQuery(
       {
         filter: () => {
           const lines = this.lineRepository
@@ -267,15 +269,15 @@ export class LiteratureService {
     const clean = query.trim();
     const authors =
       clean.length === 0
-        ? createEmptyConnection<Author>()
+        ? this.paginationService.createEmptyConnection<Author>()
         : await this.searchAuthors(clean);
     const texts =
       clean.length === 0
-        ? createEmptyConnection<Text>()
+        ? this.paginationService.createEmptyConnection<Text>()
         : await this.searchTexts(clean, authorId);
     const lines =
       clean.length === 0
-        ? createEmptyConnection<Line>()
+        ? this.paginationService.createEmptyConnection<Line>()
         : await this.searchLines(clean);
 
     return { authors, lines, texts };
@@ -289,10 +291,10 @@ export class LiteratureService {
   ): Promise<Connection<Text>> {
     const clean = query.trim();
     if (clean.length === 0) {
-      return createEmptyConnection<Text>();
+      return this.paginationService.createEmptyConnection<Text>();
     }
 
-    return paginateQuery(
+    return this.paginationService.paginateQuery(
       {
         filter: () => {
           const texts = this.textRepository

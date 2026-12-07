@@ -8,8 +8,8 @@ import {
   Label,
 } from "@codebase/presentation";
 
+import { useDebounce } from "../../../hooks/search/use-debounce/use-debounce";
 import { SEARCH_DEBOUNCE_MILLISECONDS } from "../../search/search-bar/search-bar.constants";
-import { debounce } from "../../search/search-bar/search-bar.utilities";
 
 import type { ReactNode, SubmitEvent } from "react";
 
@@ -36,6 +36,8 @@ export function LibrarySearch(
   const { className, onSearch, search } = properties;
 
   // 🪝 Hooks
+  const { debounce } = useDebounce();
+
   const [draft, setDraft] = useState(search);
   const [seenSearch, setSeenSearch] = useState(search);
   const [sentSearch, setSentSearch] = useState(search);
@@ -56,7 +58,7 @@ export function LibrarySearch(
         setSentSearch(value.trim());
         onSearch(value.trim());
       }, SEARCH_DEBOUNCE_MILLISECONDS),
-    [onSearch],
+    [debounce, onSearch],
   );
 
   // 💪 Handlers

@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /** The stubbed members of a file-system module, by name. */
 export type FileSystemFunctions = Readonly<Record<string, unknown>>;
 

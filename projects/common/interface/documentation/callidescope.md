@@ -6,10 +6,10 @@ Call stacks traced through `projects/common/interface`, deepest first. Each fram
 
 | Measure | Value |
 | --- | --- |
-| Callables | 64 |
-| Files | 27 |
-| Calls traced | 42 |
-| Call stacks | 7 |
+| Callables | 61 |
+| Files | 26 |
+| Calls traced | 39 |
+| Call stacks | 5 |
 | Deepest stack | 7 |
 | Stacks through recursion | 1 |
 | Unfollowable calls | 10 |
@@ -42,68 +42,46 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Whether an import names a module: a class or a dynamic module.
 ```
 
-**2. `GraphqlServerService.decodeOffsetCursor`** — depth ≥ 4 · orphan-root
+**2. `GraphqlServerService.decodeOffsetCursor`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 GraphqlServerService.decodeOffsetCursor(cursor?: null | string, defaultOffset?: number): number [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:40]
+🚀 GraphqlServerService.decodeOffsetCursor(cursor?: null | string, defaultOffset?: number): number [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:58]
    ↳ Reads the offset an opaque cursor encodes, or the default for none.
-  └─> decodeOffsetCursor(cursor?: null | string, defaultOffset?: number): number [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:74]
-     ↳ Decodes an offset-based cursor, returning the specified default offset if missing or invalid.
-    └─> fromCursorSafe<T = unknown>(cursor?: null | string, parse?: (value: unknown) => T): null | T [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:116]
-       ↳ Safely decodes a cursor string, returning null if invalid, null, or undefined.
-      └─> fromCursor<T = unknown>(cursor: string, parse?: (value: unknown) => T): T [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:102]
-         ↳ Decodes an opaque Base64 cursor string into structured data.
+  └─> GraphqlServerService.fromCursorSafe<T = unknown>(cursor?: null | string, parse?: (value: unknown) => T): null | T [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:88]
+     ↳ Decodes a cursor, returning null if it is invalid, null, or undefined.
+    └─> GraphqlServerService.fromCursor<T = unknown>(cursor: string, parse?: (value: unknown) => T): T [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:76]
+       ↳ Decodes an opaque Base64 cursor string into structured data.
 ```
 
-**3. `mapNullableRelations`** — depth ≥ 3 · orphan-root
+**3. `GraphqlServerService.mapNullableRelations`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 mapNullableRelations(…): Mapped[] | null | undefined [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:171]
-   ↳ Maps a nullable to-many relation to its GraphQL types, keeping `null`, and leaving one its query did not join unset, as…
-  └─> mapRelations(…): Mapped[] | undefined [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:214]
-     ↳ Maps each row of a to-many relation, leaving unjoined relations unset as {@link mapRelation} does.
-    └─> map(…)(relation: Entity): Mapped [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:218]
+🚀 GraphqlServerService.mapNullableRelations(…): Mapped[] | null | undefined [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:141]
+   ↳ Maps a nullable to-many relation, keeping `null` and leaving one its query did not join unset.
+  └─> GraphqlServerService.mapRelations(…): Mapped[] | undefined [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:176]
+     ↳ Maps each row of a to-many relation, leaving unjoined ones unset.
+    └─> GraphqlServerService.map(…)(relation: Entity): Mapped [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:180]
 ```
 
 <details>
-<summary>4 more call stacks</summary>
+<summary>2 more call stacks</summary>
 
 **4. `Paginated`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 Paginated(…): ClassConstructor<Connection<T>> [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:225]
+🚀 Paginated(…): ClassConstructor<Connection<T>> [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:44]
    ↳ Mixin producing a Relay Connection ObjectType, named after the node's GraphQL type, which defaults to its class name.
-  └─> createEdgeType(…): ClassConstructor<Edge<T>> [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:48]
+  └─> createEdgeType(…): ClassConstructor<Edge<T>> [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:17]
      ↳ Mixin type factory producing a Relay Edge ObjectType for GraphQL schema generation, named after the node's GraphQL type…
-    └─> Field(…)(): StringConstructor [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:59]
+    └─> Field(…)(): StringConstructor [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:28]
 ```
 
-**5. `GraphqlServerService.encodeOffsetCursor`** — depth 3 · orphan-root
-
-```text
-🚀 GraphqlServerService.encodeOffsetCursor(offset: number): string [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:48]
-   ↳ Encodes an offset as an opaque cursor.
-  └─> encodeOffsetCursor(offset: number): string [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:95]
-     ↳ Encodes an offset-based integer cursor.
-    └─> toCursor(data: unknown): string [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:254]
-       ↳ Encodes structured data into an opaque Base64 cursor string.
-```
-
-**6. `GraphqlServerService.createConnection`** — depth 2 · orphan-root
-
-```text
-🚀 GraphqlServerService.createConnection(…): Connection<T> [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:30]
-   ↳ Creates a Relay connection from its edges, page flags, and total count.
-  └─> createConnection(…): Connection<T> [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:16]
-     ↳ Creates a Relay Connection containing edges, page info, and total count.
-```
-
-**7. `GraphqlClientService.createCodegenConfig`** — depth 2 · orphan-root
+**5. `GraphqlClientService.createCodegenConfig`** — depth 2 · orphan-root
 
 ```text
 🚀 GraphqlClientService.createCodegenConfig(options: Readonly<GraphqlCodegenOptions>): CodegenConfig [projects/common/interface/src/modules/graphql-client/graphql-client.service.ts:27]
    ↳ Builds the code generator configuration for an API's schema.
-  └─> createGraphqlCodegenConfig(options: Readonly<GraphqlCodegenOptions>): CodegenConfig [projects/common/interface/src/modules/graphql-client/graphql-client.utilities.ts:14]
+  └─> createGraphqlCodegenConfig(options: Readonly<GraphqlCodegenOptions>): CodegenConfig [projects/common/interface/src/modules/graphql-client/graphql-client.utilities.ts:16]
      ↳ Code generator configuration shared by web clients: typed operations, Zod validators, and MSW handlers.
 ```
 
@@ -118,27 +96,24 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GraphqlSchemaService.findSettings` | 3 | `GraphqlSchemaService.find(…)`, `GraphqlSchemaService.collectProviders`, `GraphqlSchemaService.isOptionsProvider` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:143` |
 
 <details>
-<summary>26 more callables</summary>
+<summary>23 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `createEdgeType` | 2 | `Field(…)`, `Field(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:48` |
-| `mapRelationConnection` | 2 | `createConnection`, `map(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:192` |
-| `map(…)` | 2 | `createEdge`, `encodeOffsetCursor` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:201` |
+| `GraphqlServerService.mapRelationConnection` | 2 | `GraphqlServerService.createConnection`, `GraphqlServerService.map(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:157` |
+| `GraphqlServerService.map(…)` | 2 | `GraphqlServerService.createEdge`, `GraphqlServerService.encodeOffsetCursor` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:166` |
+| `createEdgeType` | 2 | `Field(…)`, `Field(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:17` |
 | `GraphqlSchemaService.findResolvers` | 2 | `GraphqlSchemaService.filter(…)`, `GraphqlSchemaService.collectProviders` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:133` |
-| `decodeOffsetCursor` | 1 | `fromCursorSafe` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:74` |
-| `encodeOffsetCursor` | 1 | `toCursor` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:95` |
-| `fromCursorSafe` | 1 | `fromCursor` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:116` |
-| `mapConnection` | 1 | `map(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:133` |
-| `map(…)` | 1 | `createEdge` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:138` |
-| `mapNullableRelation` | 1 | `mapRelation` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:150` |
-| `mapNullableRelationConnection` | 1 | `mapRelationConnection` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:160` |
-| `mapNullableRelations` | 1 | `mapRelations` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:171` |
-| `mapRelations` | 1 | `map(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:214` |
-| `Paginated` | 1 | `createEdgeType` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:225` |
-| `GraphqlServerService.createConnection` | 1 | `createConnection` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:30` |
-| `GraphqlServerService.decodeOffsetCursor` | 1 | `decodeOffsetCursor` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:40` |
-| `GraphqlServerService.encodeOffsetCursor` | 1 | `encodeOffsetCursor` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:48` |
+| `GraphqlServerService.decodeOffsetCursor` | 1 | `GraphqlServerService.fromCursorSafe` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:58` |
+| `GraphqlServerService.encodeOffsetCursor` | 1 | `GraphqlServerService.toCursor` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:71` |
+| `GraphqlServerService.fromCursorSafe` | 1 | `GraphqlServerService.fromCursor` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:88` |
+| `GraphqlServerService.mapConnection` | 1 | `GraphqlServerService.map(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:103` |
+| `GraphqlServerService.map(…)` | 1 | `GraphqlServerService.createEdge` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:108` |
+| `GraphqlServerService.mapNullableRelation` | 1 | `GraphqlServerService.mapRelation` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:120` |
+| `GraphqlServerService.mapNullableRelationConnection` | 1 | `GraphqlServerService.mapRelationConnection` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:128` |
+| `GraphqlServerService.mapNullableRelations` | 1 | `GraphqlServerService.mapRelations` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:141` |
+| `GraphqlServerService.mapRelations` | 1 | `GraphqlServerService.map(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:176` |
+| `Paginated` | 1 | `createEdgeType` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:44` |
 | `GraphqlClientService.createCodegenConfig` | 1 | `createGraphqlCodegenConfig` | `projects/common/interface/src/modules/graphql-client/graphql-client.service.ts:27` |
 | `GraphqlSchemaService.filter(…)` | 1 | `GraphqlSchemaService.isModuleReference` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:59` |
 | `GraphqlSchemaService.flatMap(…)` | 1 | `GraphqlSchemaService.collectProviders` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:64` |

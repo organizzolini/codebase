@@ -1,4 +1,4 @@
-import { createPlaceholderValue } from "@conformetry/configuration";
+import { RenderingService } from "@conformetry/configuration";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -41,7 +41,12 @@ describe(MarkdownService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(MarkdownService, {
-      providers: [MarkdownNodesService, MarkdownTreeService, ScoringService],
+      providers: [
+        RenderingService,
+        MarkdownNodesService,
+        MarkdownTreeService,
+        ScoringService,
+      ],
     });
 
     service = built.instance;
@@ -49,7 +54,12 @@ describe(MarkdownService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(MarkdownService, {
-      providers: [MarkdownNodesService, MarkdownTreeService, ScoringService],
+      providers: [
+        RenderingService,
+        MarkdownNodesService,
+        MarkdownTreeService,
+        ScoringService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(MarkdownService);
@@ -173,7 +183,7 @@ describe(MarkdownService, () => {
   });
 
   it("captures a heading a placeholder value stands in for", () => {
-    const value = createPlaceholderValue();
+    const value = new RenderingService().createPlaceholderValue();
     const result = service.validateDocument(
       createDocument({
         instance: "# Intro\n\n## Alpha Widget\n",

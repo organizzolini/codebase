@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { Badge } from "@codebase/presentation";
 
-import { describeFacts } from "./reader-header.utilities";
+import { useReaderHeader } from "../../../hooks/reader/use-reader-header/use-reader-header";
 
 import type { ReaderText } from "../reader-lines/reader-lines.types";
 import type { ReactNode } from "react";
@@ -30,6 +30,7 @@ export function ReaderHeader(
   const { author, parentText } = text;
 
   // 🪝 Hooks
+  const { describeFacts } = useReaderHeader();
 
   // 🏗 Setup
   const facts = describeFacts(text);

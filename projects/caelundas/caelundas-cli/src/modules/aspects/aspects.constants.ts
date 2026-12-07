@@ -1,5 +1,8 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
 import type { Body } from "../caelundas/caelundas.types";
+
+// 🔑 Public Constants
 
 /** Probe step, in minutes, of an aspect search with a fast body. */
 export const ASPECT_SEARCH_FAST_STEP_MINUTES = 360;

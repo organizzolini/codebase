@@ -6,10 +6,8 @@ import {
   readProjects,
 } from "./graphs/nx-graphs";
 
-import type { ExampleDocument, ExampleSection } from "./types";
+import type { ExampleDocument, ExampleSection } from "./render.types";
 import type { GraphRunContext } from "@codependix/boundaries";
-
-// ♟️ Constants
 
 /** Builds the path-queries example document. */
 export async function buildPathQueriesDocuments(): Promise<ExampleDocument[]> {

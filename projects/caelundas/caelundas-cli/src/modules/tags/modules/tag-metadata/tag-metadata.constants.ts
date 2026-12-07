@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** A node's icon slug and note, by path. */
 export const TAG_METADATA: Readonly<
@@ -210,11 +212,7 @@ export const TAG_METADATA: Readonly<
   ],
   "Temporality / Progressive / Months": [
     "calendar-range",
-    "Thirty days to under ninety-one.",
-  ],
-  "Temporality / Progressive / Quarters": [
-    "calendar-clock",
-    "Ninety-one days to under a year of 365.",
+    "Thirty days to under a year of 365.",
   ],
   "Temporality / Progressive / Weeks": [
     "calendar-days",

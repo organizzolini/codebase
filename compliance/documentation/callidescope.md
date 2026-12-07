@@ -7,7 +7,7 @@ Call stacks traced through `compliance`, deepest first. Each frame shows what it
 | Measure | Value |
 | --- | --- |
 | Callables | 348 |
-| Files | 77 |
+| Files | 76 |
 | Calls traced | 402 |
 | Call stacks | 6 |
 | Deepest stack | 8 |

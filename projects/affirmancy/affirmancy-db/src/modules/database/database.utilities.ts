@@ -1,6 +1,6 @@
 import { TITLE_CASE_MINOR_WORDS } from "./database.constants";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /** Turns a name into its kebab-case slug: ASCII, lower case, hyphen separated. */
 export function slugify(name: string): string {
@@ -27,6 +27,8 @@ export function toTitleCase(name: string): string {
     })
     .join(" ");
 }
+
+// 🔏 Private Functions
 
 /** Capitalizes the first lower-case letter of each hyphen-joined part of a word. */
 function capitalizeWord(word: string): string {

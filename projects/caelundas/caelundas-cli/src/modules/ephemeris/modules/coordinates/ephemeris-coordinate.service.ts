@@ -8,7 +8,6 @@ import {
   swissEphemerisConstantByNode,
   TOPOCENTRIC_EPHEMERIS_FLAGS,
 } from "../../ephemeris.constants";
-import { assertSwissEphemerisResult } from "../../ephemeris.utilities";
 import { EphemerisConstantsService } from "../constants-lookup/ephemeris-constants.service";
 import { MathService } from "../math/math.service";
 import { EphemerisTimeService } from "../time/ephemeris-time.service";
@@ -55,7 +54,10 @@ export class EphemerisCoordinateService {
     const swissEphemerisConstant =
       this.ephemerisConstantsService.getSwissEphemerisConstantForBody(body);
     const result = calc(julianDayEphemerisTime, swissEphemerisConstant, flags);
-    assertSwissEphemerisResult(result, { body, tool: "calc" });
+    this.ephemerisConstantsService.assertSwissEphemerisResult(result, {
+      body,
+      tool: "calc",
+    });
     return {
       distance: result.data[2],
       distanceSpeed: result.data[5],
@@ -120,7 +122,10 @@ export class EphemerisCoordinateService {
       swissEphemerisConstant,
       SWISS_EPHEMERIS_FLAGS,
     );
-    assertSwissEphemerisResult(result, { body: node, tool: "calc" });
+    this.ephemerisConstantsService.assertSwissEphemerisResult(result, {
+      body: node,
+      tool: "calc",
+    });
     const longitude =
       node === "south lunar node"
         ? this.mathService.normalizeDegrees(result.data[0] + 180)

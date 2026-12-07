@@ -34,16 +34,16 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Loads a configuration, returning the authored object and the file it came from.
     └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts:95]
        ↳ Resolves a configuration path against the working directory, and nothing else.
-      └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:261]
+      └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:263]
 ```
 
 **2. `flatMap(…)`** — depth 3 · orphan-root
 
 ```text
-🚀 flatMap(…)(…): string[] [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:140]
-  └─> readPermittedNames(…): string[] [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:96]
+🚀 flatMap(…)(…): string[] [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:197]
+  └─> readPermittedNames(…): string[] [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:26]
      ↳ Names a field adds; member fields are dotted, as `write.markdown`.
-    └─> map(…)([member]: [string, ProjectFieldPermission]): string [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:106]
+    └─> map(…)([member]: [string, ProjectFieldPermission]): string [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:36]
 ```
 
 **3. `InputService.suggest`** — depth 3 · orphan-root
@@ -72,9 +72,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **5. `callbackSchema`** — depth 2 · orphan-root
 
 ```text
-🚀 callbackSchema<TCallback>(): z.ZodType<TCallback> [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:186]
+🚀 callbackSchema<TCallback>(): z.ZodType<TCallback> [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:40]
    ↳ Any function: Zod cannot describe callbacks, and parsing wraps them.
-  └─> custom(…)(value: unknown): value is Function [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:187]
+  └─> custom(…)(value: unknown): value is Function [projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:41]
 ```
 
 **6. `ConfigurationService.configurationFileExists`** — depth 2 · orphan-root
@@ -107,7 +107,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ConfigurationFileService.loadConfigurationFile` | 4 | `ConfigurationFileService.resolveConfigurationPath`, `UnknownConfigurationFileTypeError.constructor`, `ConfigurationFileService.loadConfigurationModule`, `ConfigurationFileService.resolveConfiguration` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration-file.service.ts:206` |
 | `RunPlanService.selectMode` | 3 | `RunPlanService.readCheckNames`, `RunPlanService.filter(…)`, `RunPlanService.map(…)` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/run-plan/run-plan.service.ts:229` |
 | `ProjectConfigurationService.resolveLimits` | 3 | `ProjectConfigurationService.buildWorkspaceLimits`, `ProjectConfigurationService.map(…)`, `ProjectConfigurationService.map(…)` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts:382` |
-| `readPermittedNames` | 2 | `map(…)`, `filter(…)` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:96` |
+| `readPermittedNames` | 2 | `map(…)`, `filter(…)` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:26` |
 | `InputService.assertCanPrompt` | 2 | `InputService.isAtTerminal`, `missingInputError` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:40` |
 | `InputService.suggest` | 2 | `InputService.map(…)`, `InputService.completeSuggestions` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:108` |
 | `InputService.requireConfigurationPath` | 2 | `InputService.parseOptionalOption`, `ConfigurationPathRequiredError.constructor` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:179` |
@@ -124,14 +124,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ProjectConfigurationService.buildWorkspaceLimits` | 2 | `ProjectConfigurationService.hasReactLimits`, `ProjectConfigurationService.buildReactLimits` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts:145` |
 | `ProjectConfigurationService.findForbiddenField` | 2 | `ProjectConfigurationService.findForbiddenMember`, `ProjectConfigurationService.readForbiddenField` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/project-configuration.service.ts:174` |
 | `ConfigurationService.resolveFormatOption` | 2 | `InputService.isAtTerminal`, `ConfigurationService.promptForSelect` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.service.ts:157` |
-| `flatMap(…)` | 1 | `readPermittedNames` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:140` |
-| `callbackSchema` | 1 | `custom(…)` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:186` |
-| `missingInputError` | 1 | `InputError.constructor` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.constants.ts:57` |
-| `promptCancelledError` | 1 | `InputError.constructor` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.constants.ts:63` |
+| `callbackSchema` | 1 | `custom(…)` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:40` |
+| `flatMap(…)` | 1 | `readPermittedNames` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/configuration/configuration.constants.ts:197` |
+| `missingInputError` | 1 | `InputError.constructor` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.constants.ts:59` |
+| `promptCancelledError` | 1 | `InputError.constructor` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.constants.ts:65` |
 | `InputService.completeSuggestions` | 1 | `InputService.filter(…)` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:50` |
 | `InputService.parseCommaDelimitedOption` | 1 | `InputService.map(…)` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/input/input.service.ts:77` |
-| `buildUnknownFormatMessage` | 1 | `map(…)` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/flag-resolution/flag-resolution.constants.ts:13` |
-| `flagResolutionError` | 1 | `InputError.constructor` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/flag-resolution/flag-resolution.constants.ts:47` |
+| `buildUnknownFormatMessage` | 1 | `map(…)` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/flag-resolution/flag-resolution.constants.ts:15` |
+| `flagResolutionError` | 1 | `InputError.constructor` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/flag-resolution/flag-resolution.constants.ts:49` |
 | `FlagResolutionService.resolveDestination` | 1 | `buildUndeclaredDestinationMessage` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/flag-resolution/flag-resolution.service.ts:87` |
 | `FlagResolutionService.resolveLimitOverrides` | 1 | `FlagResolutionService.resolveCount` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/flag-resolution/flag-resolution.service.ts:198` |
 | `FlagResolutionService.resolveLimits` | 1 | `FlagResolutionService.resolveReactLimits` | `projects/ic-suite/callidescope/callidescope-configuration/src/modules/flag-resolution/flag-resolution.service.ts:278` |

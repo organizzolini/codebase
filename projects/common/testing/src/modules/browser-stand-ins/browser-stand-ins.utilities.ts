@@ -1,5 +1,7 @@
 import type { ServerFunctionBuilder } from "./browser-stand-ins.types";
 
+// 🌎 Public Functions
+
 /**
  * Stands in for TanStack Start's `createServerFn`, which only runs in the Start
  * server, so a route test swaps it in via `vi.mock`.
@@ -31,6 +33,8 @@ export function matchMediaStandIn(query: string): MediaQueryList {
     removeListener: ignore,
   };
 }
+
+// 🔏 Private Functions
 
 /** Does nothing, as a listener registration the stand-in never acts on. */
 function ignore(): void {}

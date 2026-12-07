@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-output`, dee
 | Measure | Value |
 | --- | --- |
 | Callables | 53 |
-| Files | 24 |
+| Files | 22 |
 | Calls traced | 69 |
 | Call stacks | 0 |
 | Deepest stack | 0 |

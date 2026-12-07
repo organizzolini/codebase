@@ -5,41 +5,10 @@ import { PageInfo } from "./graphql-server.entities";
 import type {
   ClassConstructor,
   Connection,
-  DeletableEntityFields,
-  DeletableFields,
   Edge,
 } from "./graphql-server.types";
 
-/**
- * Creates a Relay Connection containing edges, page info, and total count.
- */
-export function createConnection<T>(parameters: {
-  edges: Edge<T>[];
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-  totalCount: number;
-}): Connection<T> {
-  const pageInfo = new PageInfo();
-  pageInfo.hasNextPage = parameters.hasNextPage;
-  pageInfo.hasPreviousPage = parameters.hasPreviousPage;
-  pageInfo.startCursor =
-    parameters.edges.length > 0 ? parameters.edges[0]?.cursor : undefined;
-  pageInfo.endCursor =
-    parameters.edges.length > 0 ? parameters.edges.at(-1)?.cursor : undefined;
-
-  return {
-    edges: parameters.edges,
-    pageInfo,
-    totalCount: parameters.totalCount,
-  };
-}
-
-/**
- * Creates a Relay Edge from a node and an encoded cursor string.
- */
-export function createEdge<T>(node: T, cursor: string): Edge<T> {
-  return { cursor, node };
-}
+// 🌎 Public Functions
 
 /**
  * Mixin type factory producing a Relay Edge ObjectType for GraphQL schema generation,
@@ -66,156 +35,6 @@ export function createEdgeType<T>(
   ObjectType(`${name}Edge`)(EdgeType);
 
   return EdgeType;
-}
-
-/**
- * Decodes an offset-based cursor, returning the specified default offset if missing or invalid.
- */
-export function decodeOffsetCursor(
-  cursor?: null | string,
-  defaultOffset = 0,
-): number {
-  if (cursor === undefined || cursor === null || cursor.length === 0) {
-    return defaultOffset;
-  }
-  const decoded = fromCursorSafe<{ offset?: number }>(cursor);
-  if (
-    decoded !== null &&
-    typeof decoded.offset === "number" &&
-    decoded.offset >= 0
-  ) {
-    return decoded.offset;
-  }
-  return defaultOffset;
-}
-
-/**
- * Encodes an offset-based integer cursor.
- */
-export function encodeOffsetCursor(offset: number): string {
-  return toCursor({ offset: Math.max(0, offset) });
-}
-
-/**
- * Decodes an opaque Base64 cursor string into structured data.
- */
-export function fromCursor<T = unknown>(
-  cursor: string,
-  parse?: (value: unknown) => T,
-): T {
-  const jsonString = Buffer.from(cursor, "base64url").toString("utf8");
-  if (parse !== undefined) {
-    return parse(JSON.parse(jsonString));
-  }
-  return JSON.parse(jsonString) as T;
-}
-
-/**
- * Safely decodes a cursor string, returning null if invalid, null, or undefined.
- */
-export function fromCursorSafe<T = unknown>(
-  cursor?: null | string,
-  parse?: (value: unknown) => T,
-): null | T {
-  if (cursor === undefined || cursor === null || cursor.length === 0) {
-    return null;
-  }
-  try {
-    return fromCursor<T>(cursor, parse);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Maps each node of a connection, keeping its cursors and page information.
- */
-export function mapConnection<Node, Mapped>(
-  connection: Connection<Node>,
-  map: (node: Node) => Mapped,
-): Connection<Mapped> {
-  return {
-    edges: connection.edges.map((edge) =>
-      createEdge(map(edge.node), edge.cursor),
-    ),
-    pageInfo: connection.pageInfo,
-    totalCount: connection.totalCount,
-  };
-}
-
-/**
- * Maps a nullable to-one relation to its GraphQL type, keeping `null`, and
- * leaving one its query did not join unset, as {@link mapRelation} does.
- */
-export function mapNullableRelation<Entity extends object, Mapped>(
-  relation: Entity | null | undefined,
-  map: (relation: Entity) => Mapped,
-): Mapped | null | undefined {
-  return relation === null ? null : mapRelation(relation, map);
-}
-
-/**
- * Maps a nullable to-many relation to a Relay connection, keeping `null`.
- */
-export function mapNullableRelationConnection<Entity extends object, Mapped>(
-  relations: null | readonly Entity[] | undefined,
-  map: (relation: Entity) => Mapped,
-): Connection<Mapped> | null | undefined {
-  return relations === null ? null : mapRelationConnection(relations, map);
-}
-
-/**
- * Maps a nullable to-many relation to its GraphQL types, keeping `null`, and
- * leaving one its query did not join unset, as {@link mapRelations} does.
- */
-export function mapNullableRelations<Entity extends object, Mapped>(
-  relations: null | readonly Entity[] | undefined,
-  map: (relation: Entity) => Mapped,
-): Mapped[] | null | undefined {
-  return relations === null ? null : mapRelations(relations, map);
-}
-
-/**
- * Maps a to-one relation to its GraphQL type. A relation the query did not
- * join stays `undefined` rather than failing the mapping.
- */
-export function mapRelation<Entity extends object, Mapped>(
-  relation: Entity | undefined,
-  map: (relation: Entity) => Mapped,
-): Mapped | undefined {
-  return relation === undefined ? undefined : map(relation);
-}
-
-/**
- * Maps a to-many relation to a Relay connection with stable offset cursors.
- */
-export function mapRelationConnection<Entity extends object, Mapped>(
-  relations: readonly Entity[] | undefined,
-  map: (relation: Entity) => Mapped,
-): Connection<Mapped> | undefined {
-  if (relations === undefined) {
-    return undefined;
-  }
-
-  return createConnection({
-    edges: relations.map((relation, index) =>
-      createEdge(map(relation), encodeOffsetCursor(index)),
-    ),
-    hasNextPage: false,
-    hasPreviousPage: false,
-    totalCount: relations.length,
-  });
-}
-
-/**
- * Maps each row of a to-many relation, leaving unjoined relations unset as
- * {@link mapRelation} does.
- */
-export function mapRelations<Entity extends object, Mapped>(
-  relations: readonly Entity[] | undefined,
-  map: (relation: Entity) => Mapped,
-): Mapped[] | undefined {
-  return relations?.map((relation) => map(relation));
 }
 
 /**
@@ -248,26 +67,4 @@ export function Paginated<T>(
   return ConnectionType;
 }
 
-/**
- * Encodes structured data into an opaque Base64 cursor string.
- */
-export function toCursor(data: unknown): string {
-  return Buffer.from(JSON.stringify(data), "utf8").toString("base64url");
-}
-
-/**
- * Copies the shared base columns every soft-deletable entity exposes.
- */
-export function toDeletableFields(
-  entity: DeletableEntityFields,
-): DeletableFields {
-  return {
-    createdAt: entity.createdAt,
-    createdBy: entity.createdBy,
-    deletedAt: entity.deletedAt,
-    deletedBy: entity.deletedBy,
-    id: entity.id,
-    updatedAt: entity.updatedAt,
-    updatedBy: entity.updatedBy,
-  };
-}
+// 🔏 Private Functions

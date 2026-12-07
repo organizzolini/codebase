@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Two point rows: the shallowest holding a southward edge. */
 export const DRAW_MINIMUM_ROWS = 2;

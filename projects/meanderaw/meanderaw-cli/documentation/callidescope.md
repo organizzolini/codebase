@@ -7,7 +7,7 @@ Call stacks traced through `projects/meanderaw/meanderaw-cli`, deepest first. Ea
 | Measure | Value |
 | --- | --- |
 | Callables | 695 |
-| Files | 220 |
+| Files | 217 |
 | Calls traced | 578 |
 | Call stacks | 104 |
 | Deepest stack | 16 |
@@ -57,7 +57,7 @@ What this project is judged against, as declared in its own `callidescope.config
                              ↳ Parses a self-contained code string match into a `CodeObject`.
                             └─> CodeService.validateDigits(digits: string, rows: number, columns: number): void [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:100]
                                ↳ Validates that digits match expected length for the shape and are valid hexadecimal.
-                              └─> InvalidCodeLengthError.constructor(code: string, rows: number, columns: number): InvalidCodeLengthError [projects/meanderaw/meanderaw-core/src/modules/code/code.constants.ts:47]
+                              └─> InvalidCodeLengthError.constructor(code: string, rows: number, columns: number): InvalidCodeLengthError [projects/meanderaw/meanderaw-core/src/modules/code/code.constants.ts:49]
 ```
 
 **2. `AinArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
@@ -556,7 +556,7 @@ What this project is judged against, as declared in its own `callidescope.config
                        ↳ Parses a self-contained code string match into a `CodeObject`.
                       └─> CodeService.validateDigits(digits: string, rows: number, columns: number): void [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:100]
                          ↳ Validates that digits match expected length for the shape and are valid hexadecimal.
-                        └─> InvalidCodeLengthError.constructor(code: string, rows: number, columns: number): InvalidCodeLengthError [projects/meanderaw/meanderaw-core/src/modules/code/code.constants.ts:47]
+                        └─> InvalidCodeLengthError.constructor(code: string, rows: number, columns: number): InvalidCodeLengthError [projects/meanderaw/meanderaw-core/src/modules/code/code.constants.ts:49]
 ```
 
 **21. `DeltaGreekLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
@@ -2238,7 +2238,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 DrawPoolService.onMessage(reply: DrawWorkerReply): void [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:71]
-  └─> DrawWorkerError.constructor(message: string): DrawWorkerError [projects/meanderaw/meanderaw-cli/src/modules/draw/draw.constants.ts:15]
+  └─> DrawWorkerError.constructor(message: string): DrawWorkerError [projects/meanderaw/meanderaw-cli/src/modules/draw/draw.constants.ts:17]
 ```
 
 </details>

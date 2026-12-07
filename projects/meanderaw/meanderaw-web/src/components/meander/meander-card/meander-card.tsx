@@ -1,13 +1,9 @@
 import { useEffect, useState } from "react";
 
+import { useMeanderCard } from "../../../hooks/meander/use-meander-card/use-meander-card";
 import { MeanderCharacteristics } from "../meander-characteristics/meander-characteristics";
 
 import { COPIED_MILLISECONDS, COPY_LABELS } from "./meander-card.constants";
-import {
-  formatCode,
-  readDrawingSize,
-  toSvgDataUri,
-} from "./meander-card.utilities";
 
 import type {
   GalleryCharacteristic,
@@ -41,6 +37,8 @@ export function MeanderCard(
   const { activeKeys, catalog, className, meander, repeats } = properties;
 
   // 🪝 Hooks
+  const { formatCode, readDrawingSize, toSvgDataUri } = useMeanderCard();
+
   const [copy, setCopy] = useState<"copied" | "failed" | "idle">("idle");
 
   // 🏗 Setup

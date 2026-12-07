@@ -1,17 +1,21 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
 import { Token } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { LiteratureService } from "../../literature.service";
+import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 
 import { TokensResolver } from "./tokens.resolver";
 
 describe(TokensResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TokensResolver, {
-      mocks: [LiteratureService],
+      mocks: [LiteratureMappingService, LiteratureService],
+      providers: [GraphqlServerService],
     });
 
     expect(instance).toBeInstanceOf(TokensResolver);
@@ -38,7 +42,11 @@ describe(TokensResolver, () => {
         }),
     });
 
-    const tokensResolver = new TokensResolver(mockService);
+    const tokensResolver = new TokensResolver(
+      mockService,
+      createLiteratureMapper(),
+      new GraphqlServerService(),
+    );
 
     await expect(
       tokensResolver.tokens({

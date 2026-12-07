@@ -11,7 +11,7 @@ import { meanderRecord } from "../../../testing/meanders";
 import { MEANDERAW_DATABASE_MIGRATIONS } from "./data-source.constants";
 import { DatabaseModule } from "./database.module";
 import { DatabaseService } from "./database.service";
-import { Meander } from "./modules/meander/meander.entity";
+import { Meander } from "./modules/meander/meander.entities";
 
 // 🧪 Tests
 

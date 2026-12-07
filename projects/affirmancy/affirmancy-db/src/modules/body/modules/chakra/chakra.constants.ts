@@ -1,5 +1,9 @@
 import type { ChakraSeed } from "./chakra.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 7 chakras with color, element and Solfeggio tone. */
 export const CHAKRA_SEEDS: readonly ChakraSeed[] = [
   {

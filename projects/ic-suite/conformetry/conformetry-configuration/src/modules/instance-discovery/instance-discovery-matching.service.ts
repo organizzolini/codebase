@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import { RenderingService } from "../rendering/rendering.service";
-import { createPlaceholderValue } from "../rendering/rendering.utilities";
 import { TemplateDiscoveryService } from "../template-discovery/template-discovery.service";
 
 import {
@@ -70,7 +69,7 @@ export class InstanceDiscoveryMatchingService {
     const placeholderValues = Object.fromEntries(
       (args.template.placeholderNames ?? [])
         .filter((name) => !Object.hasOwn(args.substitutions, name))
-        .map((name) => [name, createPlaceholderValue()]),
+        .map((name) => [name, this.renderingService.createPlaceholderValue()]),
     );
 
     return {

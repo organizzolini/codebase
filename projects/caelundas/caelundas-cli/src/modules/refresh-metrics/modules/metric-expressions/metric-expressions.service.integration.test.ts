@@ -9,7 +9,6 @@ import {
 
 import { MetricExpressionsModule } from "./metric-expressions.module";
 import { MetricExpressionsService } from "./metric-expressions.service";
-import { infixOf } from "./metric-expressions.utilities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -45,8 +44,8 @@ describe(MetricExpressionsService, () => {
     const trees = await service.read();
     const percent = trees.find(({ slug }) => slug === "total-time-percent");
 
-    expect(percent === undefined ? "" : infixOf(percent.expression)).toBe(
-      "clipped-duration % of period-length",
-    );
+    expect(
+      percent === undefined ? "" : service.infixOf(percent.expression),
+    ).toBe("clipped-duration % of period-length");
   });
 });

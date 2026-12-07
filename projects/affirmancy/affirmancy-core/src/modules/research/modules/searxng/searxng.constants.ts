@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The command that starts the SearxNG container. */
 export const SEARXNG_START_COMMAND = "nx run infrastructure:searxng:up";

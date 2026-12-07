@@ -7,7 +7,7 @@ Call stacks traced through `integration`, deepest first. Each frame shows what i
 | Measure | Value |
 | --- | --- |
 | Callables | 388 |
-| Files | 138 |
+| Files | 128 |
 | Calls traced | 430 |
 | Call stacks | 29 |
 | Deepest stack | 8 |
@@ -555,7 +555,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SynchronizationMarkersService.locateMarkers` | 2 | `SynchronizationMarkersService.getStartMarker`, `SynchronizationMarkersService.getEndMarker` | `integration/src/modules/synchronization/synchronization-markers.service.ts:24` |
 | `SynchronizationCommand.run` | 2 | `SynchronizationService.resolveSynchronizationModeOrExit`, `SynchronizationCommand.synchronize` | `integration/src/modules/synchronization/synchronization.command.ts:86` |
 | `attributeIssues` | 2 | `readIssueFiles`, `ownerOf` | `integration/src/executors/knip/knip.utilities.ts:9` |
-| `ownerOf` | 2 | `toSorted(…)`, `filter(…)` | `integration/src/executors/knip/knip.utilities.ts:57` |
+| `ownerOf` | 2 | `toSorted(…)`, `filter(…)` | `integration/src/executors/knip/knip.utilities.ts:59` |
 | `spellCheckBatchExecutor` | 2 | `judgeGroup`, `printFailures` | `integration/src/executors/spell-check/batch-executor.ts:16` |
 | `BoundBaseToPushCommand.run` | 1 | `BoundBaseToPushService.bound` | `integration/src/modules/bound-base-to-push/bound-base-to-push.command.ts:40` |
 | `TaskDatabaseService.countCachedResults` | 1 | `TaskDatabaseService.query` | `integration/src/modules/task-database/task-database.service.ts:140` |
@@ -628,7 +628,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MergeTaskCacheCommand.run` | 1 | `TaskDatabaseService.merge` | `integration/src/modules/task-database/modules/merge-task-cache/merge-task-cache.command.ts:44` |
 | `VerifyTaskDatabaseCommand.run` | 1 | `TaskDatabaseService.verify` | `integration/src/modules/task-database/modules/verify-task-database/verify-task-database.command.ts:39` |
 | `buildKnipArguments` | 1 | `flatMap(…)` | `integration/src/executors/knip/knip.utilities.ts:36` |
-| `readIssueFiles` | 1 | `isRecord` | `integration/src/executors/knip/knip.utilities.ts:67` |
+| `readIssueFiles` | 1 | `isRecord` | `integration/src/executors/knip/knip.utilities.ts:69` |
 | `explain` | 1 | `runKnip` | `integration/src/executors/knip/batch-executor.ts:67` |
 | `failAll` | 1 | `map(…)` | `integration/src/executors/knip/batch-executor.ts:91` |
 | `runAlone` | 1 | `runKnip` | `integration/src/executors/knip/batch-executor.ts:162` |

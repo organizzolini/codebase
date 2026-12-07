@@ -3,7 +3,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { toCursor } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import {
   expectedPage,
   type PageRequest,
@@ -27,6 +27,8 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startLexicoDatabaseTestingModule,
 } from "../../../testing/database";
+import { createSearchMatcher } from "../../../testing/mappers";
+import { LiteraturePaginationService } from "../literature/modules/pagination/literature-pagination.service";
 import { MacronsService } from "../macrons/macrons.service";
 
 import { SearchMatchSource } from "./modules/search-results/search.entities";
@@ -36,6 +38,8 @@ import type { LexemeSearchMatch } from "./search.types";
 import type { Connection } from "@codebase/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+const graphqlServerService = new GraphqlServerService();
 
 /** One lemma to seed, with the English senses it translates to. */
 interface SeededLexeme {
@@ -117,7 +121,10 @@ describe("search service integration suite", () => {
       database.repository(Word),
       database.repository(Translation),
       new MacronsService(),
+      createSearchMatcher(),
+      new LiteraturePaginationService(new GraphqlServerService()),
       createMock<LoggerService>(),
+      new GraphqlServerService(),
     );
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -468,7 +475,7 @@ describe("search service integration suite", () => {
         all.edges.map((edge) => [edge.node.lexeme.id, edge.node.score]),
       );
       const cursorOf = (id: string): string =>
-        toCursor({ id, score: scores.get(id) ?? 0 });
+        graphqlServerService.toCursor({ id, score: scores.get(id) ?? 0 });
 
       for (const pagination of paginationMatrix(ids, outsiderId, {
         cursorOf,

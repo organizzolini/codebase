@@ -56,14 +56,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `RefreshDocumentationService.classifyWikiChanges` | 3 | `ExecutionService.execute`, `classifyChanges`, `parseChangedPaths` | `documentation/src/modules/refresh-documentation/refresh-documentation.service.ts:79` |
-| `countPages` | 2 | `map(…)`, `findLast(…)` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:32` |
-| `madeProgress` | 2 | `countPages`, `some(…)` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:47` |
-| `parseChangedPaths` | 2 | `map(…)`, `filter(…)` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:57` |
-| `renderSummary` | 2 | `map(…)`, `countPages` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:65` |
+| `countPages` | 2 | `map(…)`, `findLast(…)` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:34` |
+| `madeProgress` | 2 | `countPages`, `some(…)` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:49` |
+| `parseChangedPaths` | 2 | `map(…)`, `filter(…)` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:59` |
+| `renderSummary` | 2 | `map(…)`, `countPages` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:67` |
 | `RefreshDocumentationService.run` | 2 | `ExecutionService.executeAsync`, `scanOutput` | `documentation/src/modules/refresh-documentation/refresh-documentation.service.ts:140` |
-| `classifyChanges` | 1 | `every(…)` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:18` |
-| `map(…)` | 1 | `attemptResult` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:70` |
-| `scanOutput` | 1 | `map(…)` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:124` |
+| `classifyChanges` | 1 | `every(…)` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:20` |
+| `map(…)` | 1 | `attemptResult` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:72` |
+| `scanOutput` | 1 | `map(…)` | `documentation/src/modules/refresh-documentation/refresh-documentation.utilities.ts:126` |
 | `RefreshDocumentationCommand.run` | 1 | `RefreshDocumentationService.refresh` | `documentation/src/modules/refresh-documentation/refresh-documentation.command.ts:39` |
 
 </details>

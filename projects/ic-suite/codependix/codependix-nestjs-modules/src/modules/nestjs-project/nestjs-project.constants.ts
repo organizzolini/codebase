@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Nx project tag that marks a project as one this package graphs. */
 export const NESTJS_PROJECT_TAG = "framework:nestjs";

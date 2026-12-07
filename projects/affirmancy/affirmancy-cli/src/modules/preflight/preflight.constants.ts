@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The settings every command that calls the model needs. */
 export const INFERENCE_SETTING_NAMES = [

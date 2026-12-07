@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/conformetry/conformetry-validation
 | Measure | Value |
 | --- | --- |
 | Callables | 58 |
-| Files | 19 |
+| Files | 18 |
 | Calls traced | 61 |
 | Call stacks | 0 |
 | Deepest stack | 0 |

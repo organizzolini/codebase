@@ -19,8 +19,8 @@ import {
 } from "./database.constants";
 import { DatabaseModule } from "./database.module";
 import { DatabaseService } from "./database.service";
-import { Characteristic } from "./modules/characteristic/characteristic.entity";
-import { Meander } from "./modules/meander/meander.entity";
+import { Characteristic } from "./modules/characteristic/characteristic.entities";
+import { Meander } from "./modules/meander/meander.entities";
 
 import type { MeanderRecord } from "./database.types";
 

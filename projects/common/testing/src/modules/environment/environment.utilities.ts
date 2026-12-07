@@ -1,5 +1,7 @@
 import { onTestFinished } from "vitest";
 
+// 🌎 Public Functions
+
 /**
  * Sets environment variables for the running test, removing any given as
  * `undefined`, and restores each to its prior value afterwards.
@@ -16,6 +18,8 @@ export function overrideEnvironment(
     setVariable(name, value);
   }
 }
+
+// 🔏 Private Functions
 
 /** Sets one environment variable, or removes it for `undefined`. */
 function setVariable(name: string, value: string | undefined): void {

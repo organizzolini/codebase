@@ -6,9 +6,13 @@ import { VocabularyService } from "@coinagerie/vocabulary";
 import { Injectable } from "@nestjs/common";
 
 import { REPORT_MARK } from "./check.constants";
-import { judgeDifferences, reportWritten } from "./check.utilities";
 
-import type { CheckVerdict, RunCheckArguments } from "./check.types";
+import type {
+  CheckVerdict,
+  Difference,
+  RunCheckArguments,
+  Written,
+} from "./check.types";
 import type { ResolvedCoinagerieConfiguration } from "@coinagerie/configuration";
 
 /**
@@ -52,14 +56,54 @@ export class CheckService {
     }
 
     return mode === "write"
-      ? reportWritten({
+      ? this.reportWritten({
           results: this.deliveryService.write({ destinations, words }),
           workspaceRoot,
         })
-      : judgeDifferences({
+      : this.judgeDifferences({
           differences: this.deliveryService.check({ destinations, words }),
           workspaceRoot,
         });
+  }
+
+  /**
+   * Judges a check: it passes when no destination has a missing or stale word,
+   * and otherwise names each destination that has, with its words.
+   */
+  private judgeDifferences(args: {
+    differences: readonly Difference[];
+    workspaceRoot: string;
+  }): CheckVerdict {
+    const disagreeing = args.differences.filter(
+      ({ missing, stale }) => missing.length > 0 || stale.length > 0,
+    );
+
+    return {
+      ok: disagreeing.length === 0,
+      report: disagreeing
+        .map(
+          ({ missing, path: file, stale }) =>
+            `${REPORT_MARK} Found a glossary out of step with the code: ${path.relative(args.workspaceRoot, file)}\n  missing: ${missing.join(", ")}\n  stale: ${stale.join(", ")}`,
+        )
+        .join("\n"),
+    };
+  }
+
+  /** Reports a write, naming only the files it changed. A write cannot fail. */
+  private reportWritten(args: {
+    results: readonly Written[];
+    workspaceRoot: string;
+  }): CheckVerdict {
+    return {
+      ok: true,
+      report: args.results
+        .filter(({ written }) => written)
+        .map(
+          ({ path: file }) =>
+            `${REPORT_MARK} Wrote the glossary: ${path.relative(args.workspaceRoot, file)}`,
+        )
+        .join("\n"),
+    };
   }
 
   // 🌎 Public Methods

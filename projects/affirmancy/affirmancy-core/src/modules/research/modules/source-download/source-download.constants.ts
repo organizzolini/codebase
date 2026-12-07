@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** How long a page may take to arrive, headers and body together. */
 export const SOURCE_DOWNLOAD_TIMEOUT_MILLISECONDS = 15_000;

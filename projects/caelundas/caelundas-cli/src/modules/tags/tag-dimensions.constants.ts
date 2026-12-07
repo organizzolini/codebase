@@ -1,6 +1,13 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
 import type { Aspect, Body, Sign } from "../caelundas/caelundas.types";
 import type { TagElement } from "./tags.types";
+
+const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+const MINUTES_PER_YEAR = 365 * MINUTES_PER_DAY;
+
+// 🔑 Public Constants
 
 /** Element of each sign, also carried by events in it. */
 export const ELEMENT_BY_SIGN: Record<Sign, TagElement> = {
@@ -232,10 +239,6 @@ export const NATURE_AND_HARMONIC_BY_PATTERN: Readonly<
   Yod: ["Neutral", 12],
 };
 
-const MINUTES_PER_HOUR = 60;
-const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
-const MINUTES_PER_YEAR = 365 * MINUTES_PER_DAY;
-
 /**
  * Duration units, shortest first, with the minutes that reach each.
  */
@@ -248,7 +251,6 @@ export const DURATION_UNITS: readonly (readonly [
   ["Days", MINUTES_PER_DAY],
   ["Weeks", 7 * MINUTES_PER_DAY],
   ["Months", 30 * MINUTES_PER_DAY],
-  ["Quarters", 91 * MINUTES_PER_DAY],
   ["Years", MINUTES_PER_YEAR],
   ["Decades", 10 * MINUTES_PER_YEAR],
   ["Centuries", 100 * MINUTES_PER_YEAR],

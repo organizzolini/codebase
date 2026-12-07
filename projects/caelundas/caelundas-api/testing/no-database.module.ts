@@ -1,21 +1,22 @@
 import { Global, Module } from "@nestjs/common";
-import { getEntityManagerToken } from "@nestjs/typeorm";
+import { getDataSourceToken } from "@nestjs/typeorm";
 
-import { NO_DATABASE_ENTITY_MANAGER } from "./no-database.constants";
+import { NO_DATABASE_DATA_SOURCE } from "./no-database.constants";
 
 /**
  * Stands in for `CaelundasDatabaseModule` in a test that boots the whole
- * root module without a reachable Postgres. It provides the entity manager
- * the services inject, answering a read of stars and of figure lines from a
- * few fixtures and any other read with no rows.
+ * root module without a reachable Postgres. It provides the data source the
+ * repositories are made from, answering a read of stars and of figure lines
+ * from a few fixtures and any other read with no rows. A graph repository
+ * needs the entity metadata, so a test overrides the tag repository itself.
  */
 @Global()
 @Module({
-  exports: [getEntityManagerToken()],
+  exports: [getDataSourceToken()],
   providers: [
     {
-      provide: getEntityManagerToken(),
-      useValue: NO_DATABASE_ENTITY_MANAGER,
+      provide: getDataSourceToken(),
+      useValue: NO_DATABASE_DATA_SOURCE,
     },
   ],
 })

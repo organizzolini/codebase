@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Non-word characters: `_`, `-`, `.`, spaces, and other separators. */
 export const SEPARATOR_PATTERN = /[^\p{L}\p{M}\p{N}]+/u;

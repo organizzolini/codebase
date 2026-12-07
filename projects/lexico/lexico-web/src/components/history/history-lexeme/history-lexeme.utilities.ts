@@ -11,8 +11,6 @@ import type { LexemeResult } from "../../lexeme/lexeme-card/lexeme-card.types";
 import type { ResultNode } from "../../search/search-results/search.types";
 import type { HistoryLexemeInput } from "./history-lexeme.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -48,3 +46,5 @@ export async function findHistoryLexeme(
     word.toLowerCase(),
   );
 }
+
+// 🔏 Private Functions

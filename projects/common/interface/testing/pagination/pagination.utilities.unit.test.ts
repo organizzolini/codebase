@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toCursor } from "../../src/modules/graphql-server/graphql-server.utilities";
+import { GraphqlServerService } from "../../src/modules/graphql-server/graphql-server.service";
 
 import {
   expectedPage,
@@ -10,6 +10,8 @@ import {
 } from "./pagination.utilities";
 
 // 🧪 Tests
+
+const graphqlServer = new GraphqlServerService();
 
 /** The ids of the members a matrix test pages over. */
 const IDS = ["a", "b", "c", "d", "e"];
@@ -168,13 +170,16 @@ describe("pagination, the oracle SQL paging agrees with", () => {
   describe(expectedPage, () => {
     it("summarizes the page in-memory slicing gives, cursors encoded as { id }", () => {
       expect(
-        expectedPage(IDS, { after: toCursor({ id: "b" }), first: 2 }),
+        expectedPage(IDS, {
+          after: graphqlServer.toCursor({ id: "b" }),
+          first: 2,
+        }),
       ).toStrictEqual({
-        endCursor: toCursor({ id: "d" }),
+        endCursor: graphqlServer.toCursor({ id: "d" }),
         hasNextPage: true,
         hasPreviousPage: true,
         ids: ["c", "d"],
-        startCursor: toCursor({ id: "c" }),
+        startCursor: graphqlServer.toCursor({ id: "c" }),
         totalCount: 5,
       });
     });
@@ -206,12 +211,12 @@ describe("pagination, the oracle SQL paging agrees with", () => {
       expect(matrix).toHaveLength((1 + 7 + 7 + 4) * 8);
       expect(matrix).toContainEqual({ after: "not-a-cursor", first: 2 });
       expect(matrix).toContainEqual({
-        before: toCursor({ id: "z" }),
+        before: graphqlServer.toCursor({ id: "z" }),
         last: -1,
       });
       expect(matrix).toContainEqual({
-        after: toCursor({ id: "e" }),
-        before: toCursor({ id: "a" }),
+        after: graphqlServer.toCursor({ id: "e" }),
+        before: graphqlServer.toCursor({ id: "a" }),
         first: 2,
         last: 1,
       });
@@ -221,7 +226,10 @@ describe("pagination, the oracle SQL paging agrees with", () => {
       const matrix = paginationMatrix(IDS, "z", { quick: true });
 
       expect(matrix).toHaveLength((1 + 2 + 2 + 1) * 3);
-      expect(matrix).toContainEqual({ after: toCursor({ id: "c" }), last: 2 });
+      expect(matrix).toContainEqual({
+        after: graphqlServer.toCursor({ id: "c" }),
+        last: 2,
+      });
     });
 
     it("encodes member cursors the way it is told", () => {
@@ -235,8 +243,8 @@ describe("pagination, the oracle SQL paging agrees with", () => {
 
     it("still builds a matrix over no members at all", () => {
       expect(paginationMatrix([], "z", { quick: true })).toContainEqual({
-        after: toCursor({ id: undefined }),
-        before: toCursor({ id: undefined }),
+        after: graphqlServer.toCursor({ id: undefined }),
+        before: graphqlServer.toCursor({ id: undefined }),
       });
     });
   });

@@ -7,10 +7,10 @@ Call stacks traced through `installation`, deepest first. Each frame shows what 
 | Measure | Value |
 | --- | --- |
 | Callables | 358 |
-| Files | 128 |
-| Calls traced | 508 |
+| Files | 122 |
+| Calls traced | 513 |
 | Call stacks | 19 |
-| Deepest stack | 13 |
+| Deepest stack | 14 |
 | Stacks through recursion | 0 |
 | Unfollowable calls | 19 |
 
@@ -25,7 +25,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `SetupCommand.run`** — depth ≥ 13 · decorated-method
+**1. `SetupCommand.run`** — depth ≥ 14 · decorated-method
 
 ```text
 🚀 SetupCommand.run(): Promise<void> [installation/src/modules/setup/setup.command.ts:40]
@@ -34,53 +34,57 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs the steps for this operating system, stopping at the first that fails.
     └─> SetupService.setUpMac(): Promise<void> [installation/src/modules/setup/setup.service.ts:82]
        ↳ Sets up a developer's Mac.
-      └─> SoftwareService.installSoftware(): Promise<void> [installation/src/modules/software/software.service.ts:61]
+      └─> SoftwareService.installSoftware(): Promise<void> [installation/src/modules/software/software.service.ts:64]
          ↳ Installs what this operating system gets, then makes SSH signatures verifiable.
-        └─> SoftwareService.installWithHomebrew(): Promise<void> [installation/src/modules/software/software.service.ts:49]
+        └─> SoftwareService.installWithHomebrew(): Promise<void> [installation/src/modules/software/software.service.ts:51]
            ↳ Installs what a Mac with Homebrew gets, in order.
-          └─> SoftwareDatabaseService.installDatabaseTools(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:182]
-             ↳ Installs squawk and the PostgreSQL 18 tools.
-            └─> SoftwareDatabaseService.installPostgres(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:188]
-               ↳ Installs PostgreSQL 18 unless its tools are already present.
-              └─> SoftwareDatabaseService.installPostgresClient(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:100]
-                 ↳ Installs PostgreSQL 18 on this machine, however its package manager does.
-                └─> SoftwareDatabaseService.installPostgresWithApt(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:126]
-                   ↳ Installs PostgreSQL 18 from the PostgreSQL apt repository, as root or through `sudo`.
-                  └─> SoftwareDatabaseService.addAptRepository(codename: string): void [installation/src/modules/software/modules/tooling/software-database.service.ts:49]
-                     ↳ Adds the PostgreSQL apt source and its signing key.
-                    └─> SoftwareDatabaseService.asRoot(command: string, args: string[]): void [installation/src/modules/software/modules/tooling/software-database.service.ts:84]
-                       ↳ Runs a command as root: directly when this process is root, else through `sudo`.
-                      └─> ExecutionService.executeOrThrow(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:293]
-                         ↳ Runs a command and throws unless it exits 0, as `set -e` would.
-                        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
-                           ↳ Runs a command to completion, returning its output and exit code.
+          └─> SoftwareNamedService.install(names: readonly string[]): void [installation/src/modules/software/modules/tooling/software-named.service.ts:129]
+             ↳ Installs the named software, a project group standing for its tools, in the order named, and puts it on `PATH` for…
+            └─> SoftwareNamedService.installPostgresClient(): void [installation/src/modules/software/modules/tooling/software-named.service.ts:71]
+               ↳ Installs PostgreSQL 18's client and checks that it is the one found first.
+              └─> SoftwareDatabaseService.installPostgres(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:188]
+                 ↳ Installs PostgreSQL 18 unless its tools are already present.
+                └─> SoftwareDatabaseService.installPostgresClient(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:100]
+                   ↳ Installs PostgreSQL 18 on this machine, however its package manager does.
+                  └─> SoftwareDatabaseService.installPostgresWithApt(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:126]
+                     ↳ Installs PostgreSQL 18 from the PostgreSQL apt repository, as root or through `sudo`.
+                    └─> SoftwareDatabaseService.addAptRepository(codename: string): void [installation/src/modules/software/modules/tooling/software-database.service.ts:49]
+                       ↳ Adds the PostgreSQL apt source and its signing key.
+                      └─> SoftwareDatabaseService.asRoot(command: string, args: string[]): void [installation/src/modules/software/modules/tooling/software-database.service.ts:84]
+                         ↳ Runs a command as root: directly when this process is root, else through `sudo`.
+                        └─> ExecutionService.executeOrThrow(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:293]
+                           ↳ Runs a command and throws unless it exits 0, as `set -e` would.
+                          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
+                             ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**2. `SoftwareCommand.run`** — depth ≥ 11 · decorated-method
+**2. `SoftwareCommand.run`** — depth ≥ 12 · decorated-method
 
 ```text
 🚀 SoftwareCommand.run(names?: readonly string[]): Promise<void> [installation/src/modules/software/software.command.ts:43]
    ↳ Installs the named software, or all of it when none is named.
-  └─> SoftwareService.installSoftware(): Promise<void> [installation/src/modules/software/software.service.ts:61]
+  └─> SoftwareService.installSoftware(): Promise<void> [installation/src/modules/software/software.service.ts:64]
      ↳ Installs what this operating system gets, then makes SSH signatures verifiable.
-    └─> SoftwareService.installWithHomebrew(): Promise<void> [installation/src/modules/software/software.service.ts:49]
+    └─> SoftwareService.installWithHomebrew(): Promise<void> [installation/src/modules/software/software.service.ts:51]
        ↳ Installs what a Mac with Homebrew gets, in order.
-      └─> SoftwareDatabaseService.installDatabaseTools(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:182]
-         ↳ Installs squawk and the PostgreSQL 18 tools.
-        └─> SoftwareDatabaseService.installPostgres(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:188]
-           ↳ Installs PostgreSQL 18 unless its tools are already present.
-          └─> SoftwareDatabaseService.installPostgresClient(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:100]
-             ↳ Installs PostgreSQL 18 on this machine, however its package manager does.
-            └─> SoftwareDatabaseService.installPostgresWithApt(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:126]
-               ↳ Installs PostgreSQL 18 from the PostgreSQL apt repository, as root or through `sudo`.
-              └─> SoftwareDatabaseService.addAptRepository(codename: string): void [installation/src/modules/software/modules/tooling/software-database.service.ts:49]
-                 ↳ Adds the PostgreSQL apt source and its signing key.
-                └─> SoftwareDatabaseService.asRoot(command: string, args: string[]): void [installation/src/modules/software/modules/tooling/software-database.service.ts:84]
-                   ↳ Runs a command as root: directly when this process is root, else through `sudo`.
-                  └─> ExecutionService.executeOrThrow(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:293]
-                     ↳ Runs a command and throws unless it exits 0, as `set -e` would.
-                    └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
-                       ↳ Runs a command to completion, returning its output and exit code.
+      └─> SoftwareNamedService.install(names: readonly string[]): void [installation/src/modules/software/modules/tooling/software-named.service.ts:129]
+         ↳ Installs the named software, a project group standing for its tools, in the order named, and puts it on `PATH` for…
+        └─> SoftwareNamedService.installPostgresClient(): void [installation/src/modules/software/modules/tooling/software-named.service.ts:71]
+           ↳ Installs PostgreSQL 18's client and checks that it is the one found first.
+          └─> SoftwareDatabaseService.installPostgres(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:188]
+             ↳ Installs PostgreSQL 18 unless its tools are already present.
+            └─> SoftwareDatabaseService.installPostgresClient(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:100]
+               ↳ Installs PostgreSQL 18 on this machine, however its package manager does.
+              └─> SoftwareDatabaseService.installPostgresWithApt(): void [installation/src/modules/software/modules/tooling/software-database.service.ts:126]
+                 ↳ Installs PostgreSQL 18 from the PostgreSQL apt repository, as root or through `sudo`.
+                └─> SoftwareDatabaseService.addAptRepository(codename: string): void [installation/src/modules/software/modules/tooling/software-database.service.ts:49]
+                   ↳ Adds the PostgreSQL apt source and its signing key.
+                  └─> SoftwareDatabaseService.asRoot(command: string, args: string[]): void [installation/src/modules/software/modules/tooling/software-database.service.ts:84]
+                     ↳ Runs a command as root: directly when this process is root, else through `sudo`.
+                    └─> ExecutionService.executeOrThrow(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:293]
+                       ↳ Runs a command and throws unless it exits 0, as `set -e` would.
+                      └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:134]
+                         ↳ Runs a command to completion, returning its output and exit code.
 ```
 
 **3. `InstalledSkillsCommand.run`** — depth 10 · decorated-method
@@ -303,10 +307,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **16. `run`** — depth 4 · orphan-root
 
 ```text
-🚀 run(command: ProcessCommand): ProcessResult [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:65]
-  └─> answerGit(args: readonly string[]): ProcessResult [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:56]
-    └─> isDirty(args: readonly string[]): boolean [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:42]
-      └─> isLockfileDirty(): boolean [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:38]
+🚀 run(command: ProcessCommand): ProcessResult [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:67]
+  └─> answerGit(args: readonly string[]): ProcessResult [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:58]
+    └─> isDirty(args: readonly string[]): boolean [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:44]
+      └─> isLockfileDirty(): boolean [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:40]
 ```
 
 **17. `VscodeSettingsCommand.run`** — depth 3 · decorated-method
@@ -331,9 +335,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **19. `lockSkills`** — depth 2 · orphan-root
 
 ```text
-🚀 lockSkills(workspace: string, skillNames: string[]): void [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:86]
+🚀 lockSkills(workspace: string, skillNames: string[]): void [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:88]
    ↳ Writes a lockfile declaring exactly these skills.
-  └─> map(…)(name: string): [string, { source: string; }] [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:91]
+  └─> map(…)(name: string): [string, { source: string; }] [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:93]
 ```
 
 </details>
@@ -343,23 +347,23 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `renderPullRequestBody` | 8 | `flatMap(…)`, `filter(…)`, `map(…)`, `map(…)`, `filter(…)`, `map(…)`, `map(…)`, `flatMap(…)` | `installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.utilities.ts:14` |
+| `SoftwareNamedService.installTool` | 8 | `LocatorService.platform`, `SoftwareBrewService.installOrCheck`, `SoftwareNamedService.filter(…)`, `ReleaseArchivesService.install`, `SoftwareNamedService.filter(…)`, `SoftwareGoToolsService.install`, `SoftwareNamedService.filter(…)`, `SoftwareHelmPluginsService.install` | `installation/src/modules/software/modules/tooling/software-named.service.ts:82` |
 | `UpgradeDependenciesService.attempt` | 7 | `UpgradeDependenciesService.snapshot`, `UpgradeDependenciesService.work`, `UpgradeDependenciesService.git`, `warningsOf`, `UpgradeDependenciesService.undo`, `unrestoredMessage`, `UpgradeDependenciesService.tail` | `installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.service.ts:181` |
-| `ReleaseArchivesService.install` | 7 | `LocatorService.locate`, `ReleaseArchivesService.resolveArchitecture`, `ReleaseArchivesService.resolveTemplate`, `ExecutionService.executeOrThrow`, `ReleaseArchivesService.fetch`, `ReleaseArchivesService.place`, `ExecutionService.execute` | `installation/src/modules/release-archives/release-archives.service.ts:165` |
 
 <details>
 <summary>187 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `ReleaseArchivesService.install` | 7 | `LocatorService.locate`, `ReleaseArchivesService.resolveArchitecture`, `ReleaseArchivesService.resolveTemplate`, `ExecutionService.executeOrThrow`, `ReleaseArchivesService.fetch`, `ReleaseArchivesService.place`, `ExecutionService.execute` | `installation/src/modules/release-archives/release-archives.service.ts:165` |
 | `SoftwareLinuxService.installLinuxTools` | 7 | `SoftwareLinuxService.attempt(…)`, `SoftwareLinuxService.attempt`, `SoftwareLinuxService.attempt(…)`, `SoftwareLinuxService.attempt(…)`, `SoftwareLinuxService.attempt(…)`, `SoftwareLinuxService.attempt(…)`, `SoftwareLinuxService.attempt(…)` | `installation/src/modules/software/modules/platform/software-linux.service.ts:52` |
+| `SoftwareService.installWithHomebrew` | 7 | `SoftwarePythonService.installPython`, `SoftwareOllamaService.installOllama`, `SoftwareDockerService.installDocker`, `SoftwareGpgService.installGpgSigning`, `SoftwareInfraService.installInfrastructureTools`, `SoftwareNamedService.install`, `SoftwareDatabaseService.installDatabaseTools` | `installation/src/modules/software/software.service.ts:51` |
 | `SetupService.setUpMac` | 7 | `ShellConfigurationService.configureShell`, `SoftwareService.installSoftware`, `EnvironmentFilesService.createEnvironmentFiles`, `RemoteCacheService.setUpRemoteCache`, `KubeconfigService.downloadKubeconfig`, `DependenciesService.installDependencies`, `SetupService.printCompletion` | `installation/src/modules/setup/setup.service.ts:82` |
 | `InstalledSkillsService.restoreSkills` | 6 | `InstalledSkillsService.git`, `InstalledSkillsService.hasChanges`, `InstalledSkillsService.findCleanSkillFolders`, `InstalledSkillsService.runRestore`, `InstalledSkillsService.revertTrackedChanges`, `InstalledSkillsService.verifyRestoration` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills.service.ts:188` |
 | `UpgradePythonService.upgrade` | 6 | `UpgradePythonService.newest`, `currentVersion`, `withRequiredVersion`, `withToolVersions`, `SupervisorService.sequence`, `stderrOf` | `installation/src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-python/upgrade-python.service.ts:80` |
 | `RemoteCacheService.setUpRemoteCache` | 6 | `RemoteCacheService.environmentFile`, `alreadyConfiguredMessage`, `LocatorService.locate`, `RemoteCacheService.createKey`, `RemoteCacheService.writeEnvironmentFile`, `keyCreatedMessage` | `installation/src/modules/setup/modules/remote-cache/remote-cache.service.ts:137` |
 | `ShellConfigurationService.configureStartupFile` | 6 | `ShellConfigurationService.appendBlock`, `ShellConfigurationService.buildNvmBlock`, `ShellConfigurationService.findNvmPrefix`, `ShellConfigurationService.appendCompletions`, `ShellConfigurationService.appendTerraformCompletion`, `ShellConfigurationService.removeProcessesBlock` | `installation/src/modules/shell-configuration/shell-configuration.service.ts:97` |
-| `SoftwareNamedService.installTool` | 6 | `SoftwareNamedService.filter(…)`, `ReleaseArchivesService.install`, `SoftwareNamedService.filter(…)`, `SoftwareGoToolsService.install`, `SoftwareNamedService.filter(…)`, `SoftwareHelmPluginsService.install` | `installation/src/modules/software/modules/tooling/software-named.service.ts:80` |
-| `SoftwareNamedService.validate` | 6 | `SoftwareNamedService.filter(…)`, `unknownNamesMessage`, `LocatorService.platform`, `SoftwareNamedService.find(…)`, `SoftwareNamedService.expand`, `archiveToolOnMacMessage` | `installation/src/modules/software/modules/tooling/software-named.service.ts:99` |
-| `SoftwareService.installWithHomebrew` | 6 | `SoftwarePythonService.installPython`, `SoftwareOllamaService.installOllama`, `SoftwareDockerService.installDocker`, `SoftwareGpgService.installGpgSigning`, `SoftwareInfraService.installInfrastructureTools`, `SoftwareDatabaseService.installDatabaseTools` | `installation/src/modules/software/software.service.ts:49` |
+| `SoftwareNamedService.validate` | 6 | `SoftwareNamedService.filter(…)`, `unknownNamesMessage`, `LocatorService.platform`, `SoftwareNamedService.find(…)`, `SoftwareNamedService.expand`, `archiveToolOnMacMessage` | `installation/src/modules/software/modules/tooling/software-named.service.ts:107` |
 | `UpdateReuiSkillService.refresh` | 5 | `UpdateReuiSkillService.fetchBundle`, `UpdateReuiSkillService.readLock`, `UpdateReuiSkillService.hashFiles`, `UpdateReuiSkillService.readInstalledFiles`, `UpdateReuiSkillService.install` | `installation/src/modules/dependencies/modules/installed-skills/modules/update-reui-skill/update-reui-skill.service.ts:147` |
 | `UpgradeDependenciesService.work` | 5 | `SupervisorService.sequence`, `stderrOf`, `UpgradeNodeService.upgrade`, `UpgradePnpmService.upgrade`, `UpgradePythonService.upgrade` | `installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.service.ts:154` |
 | `SharedNxCacheStorageService.evict` | 5 | `SharedNxCacheStorageService.measure`, `SharedNxCacheStorageService.toSorted(…)`, `SharedNxCacheStorageService.filter(…)`, `SharedNxCacheStorageService.reduce(…)`, `SharedNxCacheStorageService.map(…)` | `installation/src/modules/setup/modules/shared-nx-cache/shared-nx-cache-storage.service.ts:121` |
@@ -384,9 +388,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ReleaseArchivesService.fetch` | 4 | `ReleaseArchivesService.download`, `ReleaseArchivesService.resolveTemplate`, `ReleaseArchivesService.verify`, `ReleaseArchivesService.unpack` | `installation/src/modules/release-archives/release-archives.service.ts:46` |
 | `SoftwarePythonService.installUv` | 4 | `LocatorService.locate`, `ExecutionService.executeOrThrow`, `SoftwarePythonService.readUvVersion`, `SoftwareBrewService.listOutdated` | `installation/src/modules/software/modules/runtimes/software-python.service.ts:45` |
 | `SoftwareDockerService.startDaemon` | 4 | `ExecutionService.executeOrThrow`, `SoftwareDockerService.isRunning`, `SupervisorService.wait`, `SoftwareDockerService.readVersion` | `installation/src/modules/software/modules/runtimes/software-docker.service.ts:48` |
+| `SoftwareGoToolsService.install` | 4 | `LocatorService.locate`, `LocatorService.platform`, `SoftwareBrewService.installOrCheck`, `ExecutionService.executeOrThrow` | `installation/src/modules/software/modules/tooling/software-go-tools.service.ts:42` |
 | `SoftwareGpgService.installGpgSigning` | 4 | `SoftwareGpgService.installGpg`, `SoftwareGpgService.configureAgent`, `SoftwareGpgService.findSigningKeyId`, `SoftwareGpgService.configureSigning` | `installation/src/modules/software/modules/tooling/software-gpg.service.ts:130` |
-| `SoftwareNamedService.install` | 4 | `SoftwareNamedService.validate`, `SoftwareNamedService.expand`, `SoftwareNamedService.installPostgresClient`, `SoftwareNamedService.installTool` | `installation/src/modules/software/modules/tooling/software-named.service.ts:121` |
-| `SoftwareService.installSoftware` | 4 | `LocatorService.platform`, `SoftwareService.installWithHomebrew`, `SoftwareLinuxService.installLinuxTools`, `SshSigningService.configureSshSigning` | `installation/src/modules/software/software.service.ts:61` |
+| `SoftwareNamedService.install` | 4 | `SoftwareNamedService.validate`, `SoftwareNamedService.expand`, `SoftwareNamedService.installPostgresClient`, `SoftwareNamedService.installTool` | `installation/src/modules/software/modules/tooling/software-named.service.ts:129` |
+| `SoftwareService.installSoftware` | 4 | `LocatorService.platform`, `SoftwareService.installWithHomebrew`, `SoftwareLinuxService.installLinuxTools`, `SshSigningService.configureSshSigning` | `installation/src/modules/software/software.service.ts:64` |
 | `InstalledSkillsService.findCleanSkillFolders` | 3 | `InstalledSkillsService.filter(…)`, `InstalledSkillsService.map(…)`, `InstalledSkillsService.readLockedSkillNames` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills.service.ts:48` |
 | `InstalledSkillsCommand.check` | 3 | `InstalledSkillsService.findMissingSkills`, `InstalledSkillsCommand.print`, `InstalledSkillsCommand.isCloudAgent` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills.command.ts:67` |
 | `UpdateReuiSkillService.fetchBundle` | 3 | `UpdateReuiSkillService.map(…)`, `UpdateReuiSkillService.find(…)`, `UpdateReuiSkillService.some(…)` | `installation/src/modules/dependencies/modules/installed-skills/modules/update-reui-skill/update-reui-skill.service.ts:48` |
@@ -417,7 +422,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `UpdateReuiSkillService.readInstalledFiles` | 2 | `UpdateReuiSkillService.map(…)`, `UpdateReuiSkillService.filter(…)` | `installation/src/modules/dependencies/modules/installed-skills/modules/update-reui-skill/update-reui-skill.service.ts:113` |
 | `UpgradePythonService.newest` | 2 | `ExecutionService.execute`, `stderrOf` | `installation/src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-python/upgrade-python.service.ts:51` |
 | `warningsOf` | 2 | `filter(…)`, `map(…)` | `installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.utilities.ts:83` |
-| `skippedBullet` | 2 | `code`, `reasonOf` | `installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.utilities.ts:126` |
+| `skippedBullet` | 2 | `code`, `reasonOf` | `installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.utilities.ts:128` |
 | `UpgradeDependenciesService.snapshot` | 2 | `UpgradeDependenciesService.git`, `stderrOf` | `installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.service.ts:95` |
 | `UpgradeDependenciesService.finish` | 2 | `UpgradeDependenciesService.git`, `renderPullRequestBody` | `installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.service.ts:233` |
 | `EnvironmentFilesService.findTargets` | 2 | `ExecutionService.execute`, `EnvironmentFilesService.map(…)` | `installation/src/modules/environment-files/environment-files.service.ts:83` |
@@ -445,15 +450,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SoftwareDatabaseService.hasPostgres18` | 2 | `LocatorService.locate`, `ExecutionService.execute` | `installation/src/modules/software/modules/tooling/software-database.service.ts:92` |
 | `SoftwareDatabaseService.installDatabaseTools` | 2 | `SoftwareDatabaseService.installSquawk`, `SoftwareDatabaseService.installPostgres` | `installation/src/modules/software/modules/tooling/software-database.service.ts:182` |
 | `SoftwareOllamaService.waitUntilReady` | 2 | `SoftwareOllamaService.isRunning`, `SupervisorService.wait` | `installation/src/modules/software/modules/runtimes/software-ollama.service.ts:63` |
-| `SoftwareGoToolsService.install` | 2 | `LocatorService.locate`, `ExecutionService.executeOrThrow` | `installation/src/modules/software/modules/tooling/software-go-tools.service.ts:39` |
 | `SoftwareGpgService.configureSigning` | 2 | `GitService.getConfig`, `GitService.setGlobalConfig` | `installation/src/modules/software/modules/tooling/software-gpg.service.ts:72` |
 | `SoftwareGpgService.findSigningKeyId` | 2 | `ExecutionService.execute`, `SoftwareGpgService.find(…)` | `installation/src/modules/software/modules/tooling/software-gpg.service.ts:89` |
 | `SoftwareHelmPluginsService.fetch` | 2 | `ExecutionService.executeOrThrow`, `SoftwareHelmPluginsService.dropInstallHook` | `installation/src/modules/software/modules/tooling/software-helm-plugins.service.ts:46` |
 | `SoftwareHelmPluginsService.isInstalled` | 2 | `SoftwareHelmPluginsService.some(…)`, `ExecutionService.execute` | `installation/src/modules/software/modules/tooling/software-helm-plugins.service.ts:84` |
 | `SoftwareInfraService.installInfrastructureTools` | 2 | `SoftwareBrewService.installOrCheck`, `SoftwareInfraService.buildVersionLines` | `installation/src/modules/software/modules/tooling/software-infra.service.ts:107` |
-| `SoftwareNamedService.installPostgresClient` | 2 | `SoftwareDatabaseService.installPostgres`, `ExecutionService.execute` | `installation/src/modules/software/modules/tooling/software-named.service.ts:69` |
+| `SoftwareNamedService.installPostgresClient` | 2 | `SoftwareDatabaseService.installPostgres`, `ExecutionService.execute` | `installation/src/modules/software/modules/tooling/software-named.service.ts:71` |
 | `SoftwareCommand.run` | 2 | `SoftwareNamedService.install`, `SoftwareService.installSoftware` | `installation/src/modules/software/software.command.ts:43` |
-| `run` | 2 | `answerGit`, `restore` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:65` |
+| `run` | 2 | `answerGit`, `restore` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:67` |
 | `DependenciesService.resetNxCache` | 1 | `ExecutionService.executeOrThrow` | `installation/src/modules/dependencies/dependencies.service.ts:36` |
 | `DependenciesCommand.run` | 1 | `DependenciesService.installDependencies` | `installation/src/modules/dependencies/dependencies.command.ts:39` |
 | `InstalledSkillsProcessService.run` | 1 | `ExecutionService.execute` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-process.service.ts:32` |
@@ -530,14 +534,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SoftwareInfraService.readMerged` | 1 | `ExecutionService.execute` | `installation/src/modules/software/modules/tooling/software-infra.service.ts:65` |
 | `SoftwareInfraService.readTerraformVersion` | 1 | `SoftwareInfraService.read` | `installation/src/modules/software/modules/tooling/software-infra.service.ts:74` |
 | `SoftwareInfraService.readTrivyVersion` | 1 | `SoftwareInfraService.readMerged` | `installation/src/modules/software/modules/tooling/software-infra.service.ts:96` |
-| `SoftwareNamedService.expand` | 1 | `SoftwareNamedService.flatMap(…)` | `installation/src/modules/software/modules/tooling/software-named.service.ts:62` |
+| `SoftwareNamedService.expand` | 1 | `SoftwareNamedService.flatMap(…)` | `installation/src/modules/software/modules/tooling/software-named.service.ts:64` |
 | `SetupService.printCompletion` | 1 | `SetupService.find(…)` | `installation/src/modules/setup/setup.service.ts:49` |
 | `SetupCommand.run` | 1 | `SetupService.setUp` | `installation/src/modules/setup/setup.command.ts:40` |
 | `VscodeSettingsCommand.run` | 1 | `VscodeSettingsCommand.synchronize` | `installation/src/modules/shell-configuration/modules/vscode-settings/vscode-settings.command.ts:87` |
-| `restore` | 1 | `installSkill` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:21` |
-| `isDirty` | 1 | `isLockfileDirty` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:42` |
-| `answerGit` | 1 | `isDirty` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:56` |
-| `lockSkills` | 1 | `map(…)` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:86` |
+| `restore` | 1 | `installSkill` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:23` |
+| `isDirty` | 1 | `isLockfileDirty` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:44` |
+| `answerGit` | 1 | `isDirty` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:58` |
+| `lockSkills` | 1 | `map(…)` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:88` |
 
 </details>
 <!-- callidescope:end -->

@@ -251,9 +251,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GraphService.assembleCallables` | 2 | `CallableGraphService.assemble`, `EdgesService.build` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/graph.service.ts:50` |
 | `CallablePathsService.buildDeepestPath` | 2 | `CallablePathsService.orderMembers`, `CallablePathsService.buildFrame` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/callable-paths.service.ts:54` |
 | `CallablePathsService.buildFrame` | 2 | `DocumentationService.read`, `SignaturesService.read` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/callable-paths.service.ts:93` |
-| `AddressDepthService.toStack` | 2 | `CallablePathsService.buildFrame`, `AddressDepthService.isLowerBound` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/address-depth.service.ts:99` |
-| `AddressDepthService.buildDownwardStacks` | 2 | `AddressDepthService.traverse`, `AddressDepthService.map(…)` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/address-depth.service.ts:164` |
-| `AddressDepthService.buildUpwardStacks` | 2 | `AddressDepthService.traverse`, `AddressDepthService.map(…)` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/address-depth.service.ts:187` |
+| `CallableDepthService.toStack` | 2 | `CallablePathsService.buildFrame`, `CallableDepthService.isLowerBound` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/callable-depth.service.ts:99` |
+| `CallableDepthService.buildDownwardStacks` | 2 | `CallableDepthService.traverse`, `CallableDepthService.map(…)` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/callable-depth.service.ts:164` |
+| `CallableDepthService.buildUpwardStacks` | 2 | `CallableDepthService.traverse`, `CallableDepthService.map(…)` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/callable-depth.service.ts:187` |
 | `AddressService.toCandidates` | 1 | `AddressService.map(…)` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/callables/address.service.ts:131` |
 | `AddressService.map(…)` | 1 | `AddressService.toAddress` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/callables/address.service.ts:196` |
 | `CallableIdentityService.isExported` | 1 | `CallableIdentityService.findAncestor(…)` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/callables/callable-identity.service.ts:99` |
@@ -311,11 +311,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `DomGraphService.collect` | 1 | `DomGraphService.addEdge` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/dom/dom-graph.service.ts:45` |
 | `DomTreeService.prependFrame` | 1 | `DomTreeService.map(…)` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/dom/dom-tree.service.ts:301` |
 | `DomMeasurementService.toFindings` | 1 | `DomMeasurementService.filter(…)` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/dom/dom-measurement.service.ts:31` |
-| `AddressDepthService.isLowerBound` | 1 | `AddressDepthService.some(…)` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/address-depth.service.ts:65` |
-| `AddressDepthService.step` | 1 | `AddressDepthService.follow` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/address-depth.service.ts:73` |
-| `AddressDepthService.traverse` | 1 | `AddressDepthService.step` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/address-depth.service.ts:135` |
-| `AddressDepthService.map(…)` | 1 | `AddressDepthService.toStack` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/address-depth.service.ts:174` |
-| `AddressDepthService.map(…)` | 1 | `AddressDepthService.toStack` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/address-depth.service.ts:197` |
+| `CallableDepthService.isLowerBound` | 1 | `CallableDepthService.some(…)` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/callable-depth.service.ts:65` |
+| `CallableDepthService.step` | 1 | `CallableDepthService.follow` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/callable-depth.service.ts:73` |
+| `CallableDepthService.traverse` | 1 | `CallableDepthService.step` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/callable-depth.service.ts:135` |
+| `CallableDepthService.map(…)` | 1 | `CallableDepthService.toStack` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/callable-depth.service.ts:174` |
+| `CallableDepthService.map(…)` | 1 | `CallableDepthService.toStack` | `projects/ic-suite/callidescope/callidescope-trace/src/modules/graph/modules/callables/callable-depth.service.ts:197` |
 
 </details>
 <!-- callidescope:end -->

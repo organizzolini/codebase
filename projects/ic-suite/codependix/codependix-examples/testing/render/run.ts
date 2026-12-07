@@ -3,9 +3,9 @@ import { collectDocuments } from "./catalog";
 import { deliverDocuments } from "./document";
 import { EXAMPLES_DIRECTORY } from "./paths";
 
-import type { ExampleRunMode } from "./types";
+import type { ExampleRunMode } from "./render.types";
 
-// ♟️ Constants
+// 🔑 Public Constants
 
 /** Usage message shown when the command line names neither or both modes. */
 export const USAGE_MESSAGE =

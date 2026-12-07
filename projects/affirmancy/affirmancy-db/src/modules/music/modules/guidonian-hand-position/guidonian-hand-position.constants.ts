@@ -1,5 +1,9 @@
 import type { GuidonianHandPositionSeed } from "../../music.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 20 Guidonian hand positions, G2 to E5. */
 export const GUIDONIAN_HAND_POSITION_SEEDS: readonly GuidonianHandPositionSeed[] =
   [

@@ -2,7 +2,7 @@
 
 ## Database source
 
-- Keep one TypeORM entity per `*.entity.ts` file under `src/`.
+- Keep TypeORM entities in `<module>.entities.ts` files under `src/`, several per file.
 - Register entities in `DATABASE_ENTITIES` in
   `src/modules/database/data-source.constants.ts`.
 - Keep project migrations under `migrations/`; the runtime never runs or
@@ -93,7 +93,7 @@ the entities would change anything.
 
 A subject is a thing the affirmations are about: a tarot card, a rune, a chakra.
 Every kind of subject is its own table (TypeORM concrete table inheritance):
-the abstract `Subject` in `src/modules/subject/modules/subject/subject.entity.ts`
+the abstract `Subject` in `src/modules/subject/modules/subject/subject.entities.ts`
 is not an entity, it only declares the shared columns (`name`, `rank`, `slug`,
 and the symbolic ones, one of which, `emoji`, is required), and each kind extends it with `@Entity` and adds
 only its own columns and links. There is no `subjects` table and no categories
@@ -153,7 +153,7 @@ disagree.
   U+1FAFF (null passes); ASCII letters and digits stay legal, because aspect symbols
   such as `N2` and the number symbols are ASCII. A bare default-emoji code point such
   as U+2648 without U+FE0E is not caught by the check, only by the seeded symbol test.
-  `symbolic.entity.integration.test.ts` inserts accepted and rejected values.
+  `symbolic.entities.integration.test.ts` inserts accepted and rejected values.
 - Seed through `SubjectService`, never with a second helper. A module's seed
   builds its rows and calls, inside the caller's transaction:
   - `seedSubjects(entityManager, SubjectEntity, seeds, columnsOf)` with

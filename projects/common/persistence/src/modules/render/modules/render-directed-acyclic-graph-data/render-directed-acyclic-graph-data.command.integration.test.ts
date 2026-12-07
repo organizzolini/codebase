@@ -18,20 +18,28 @@ import {
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
 } from "../../../../../testing/fixture-persistence";
-import { renderGraphMermaid } from "../render-mermaid/render-mermaid.utilities";
+import { RenderMermaidFlowchartService } from "../render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service";
+import { RenderMermaidSectionsService } from "../render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service";
+import { RenderMermaidService } from "../render-mermaid/render-mermaid.service";
 
 import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
 import type { GraphModel } from "../render-mermaid/render-mermaid.types";
+
+/** Draws the expected diagram the commands are compared with. */
+const renderer = new RenderMermaidService(
+  new RenderMermaidFlowchartService(),
+  new RenderMermaidSectionsService(),
+);
 
 /** The edge entity files, one glob each, and all of them. */
 const GRAPHS = path.join(
   import.meta.dirname,
   "../../../../../testing/fixtures/graphs",
 );
-const TASK_GLOB = path.join(GRAPHS, "task-link.entity.ts");
-const GRAPH_LINK_GLOB = path.join(GRAPHS, "graph-link.entity.ts");
-const ALL_GLOB = path.join(GRAPHS, "*.entity.ts");
-const BROKEN_GLOB = path.join(GRAPHS, "invalid", "*.entity.ts");
+const TASK_GLOB = path.join(GRAPHS, "task-link.entities.ts");
+const GRAPH_LINK_GLOB = path.join(GRAPHS, "graph-link.entities.ts");
+const ALL_GLOB = path.join(GRAPHS, "*.entities.ts");
+const BROKEN_GLOB = path.join(GRAPHS, "invalid", "*.entities.ts");
 
 /** The tables the edge fixtures read, created per test. */
 const DIRECTED_ACYCLIC_GRAPH_DDL = [
@@ -635,9 +643,9 @@ describe("render-directed-acyclic-graph-data", () => {
 
         const model = JSON.parse(fs.readFileSync(json, "utf8")) as GraphModel;
 
-        expect(renderGraphMermaid(model, { direction: "TB" }).diagram).toBe(
-          drawnDiagram(DIAMOND_LINES).trimEnd(),
-        );
+        expect(
+          renderer.renderGraphMermaid(model, { direction: "TB" }).diagram,
+        ).toBe(drawnDiagram(DIAMOND_LINES).trimEnd());
       },
       INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
     );
@@ -717,7 +725,7 @@ describe("render-directed-acyclic-graph-data", () => {
         expect(result.logs.join("\n")).toContain(
           "Planning to draw the one @DirectedAcyclicGraph",
         );
-        expect(result.logs.join("\n")).toContain("task-link.entity.ts");
+        expect(result.logs.join("\n")).toContain("task-link.entities.ts");
         expect(result.logs.join("\n")).not.toContain(secret);
       },
       INTEGRATION_TEST_TIMEOUT_MILLISECONDS,

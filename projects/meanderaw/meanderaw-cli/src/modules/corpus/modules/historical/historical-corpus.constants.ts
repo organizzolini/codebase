@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import { HISTORICAL_CORPUS_1 } from "./historical-corpus-1.constants";
 import { HISTORICAL_CORPUS_2 } from "./historical-corpus-2.constants";
 import { HISTORICAL_CORPUS_3 } from "./historical-corpus-3.constants";
@@ -13,6 +11,10 @@ import { HISTORICAL_CORPUS_10 } from "./historical-corpus-10.constants";
 import { HISTORICAL_CORPUS_11 } from "./historical-corpus-11.constants";
 
 import type { CorpusEntry } from "../../corpus.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Every drawing the repository committed, one entry per Code. */
 export const HISTORICAL_CORPUS: readonly CorpusEntry[] = [

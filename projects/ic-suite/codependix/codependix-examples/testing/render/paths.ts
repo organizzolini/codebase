@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { exampleDirectory } from "./reading-order";
 
-// ♟️ Constants
+// 🔑 Public Constants
 
 /** This package's root, resolved from this file, not the cwd. */
 export const PROJECT_ROOT_DIRECTORY = path.resolve(

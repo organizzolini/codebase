@@ -1,3 +1,49 @@
+## 0.0.107 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.120
+- Updated codependix-cli to 0.0.121
+
+## 0.0.106 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.119
+- Updated codependix-cli to 0.0.120
+
+## 0.0.105 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.118
+- Updated codependix-cli to 0.0.119
+
+## 0.0.104 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.117
+- Updated codependix-cli to 0.0.118
+
+## 0.0.103 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.116
+- Updated codependix-cli to 0.0.117
+
+## 0.0.102 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.115
+- Updated codependix-cli to 0.0.116
+
 ## 0.0.101 (2026-12-04)
 
 ### 🧱 Updated Dependencies

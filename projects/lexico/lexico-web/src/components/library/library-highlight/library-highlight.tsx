@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-import { highlightSegments } from "./library-highlight.utilities";
+import { useLibraryHighlight } from "../../../hooks/library/use-library-highlight/use-library-highlight";
 
 import type { LibraryMatchRow } from "../library-grid/library-grid.types";
 import type { ReactNode } from "react";
@@ -30,6 +30,7 @@ export function LibraryHighlight(
   const { as = "span", className, field, matches, value } = properties;
 
   // 🪝 Hooks
+  const { highlightSegments } = useLibraryHighlight();
 
   // 🏗 Setup
   const segments = highlightSegments(value, field, matches);

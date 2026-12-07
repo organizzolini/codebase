@@ -2,9 +2,9 @@
 
 import { performance } from "node:perf_hooks";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
-import { mapConnection, toCursor } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import {
   InjectRepository,
   Lexeme,
@@ -14,12 +14,10 @@ import {
 } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import {
-  createEmptyConnection,
-  paginateQuery,
-} from "../literature/literature.utilities";
+import { LiteraturePaginationService } from "../literature/modules/pagination/literature-pagination.service";
 import { MacronsService } from "../macrons/macrons.service";
 
+import { SearchMatchingService } from "./modules/matching/search-matching.service";
 import { SearchMatchSource } from "./modules/search-results/search.entities";
 import {
   ENGLISH_MATCH_SCORE_EXPRESSION,
@@ -32,16 +30,6 @@ import {
   SCORE_PREFIX,
   SCORE_WORD_EXACT,
 } from "./search.constants";
-import {
-  decomposeEnclitic,
-  formatFormIdentifier,
-  fuzzyScoreToDistance,
-  maximumFuzzyDistance,
-  readSearchCursor,
-  toEnglishMatchSource,
-  toLatinMatchSource,
-  toRankedScore,
-} from "./search.utilities";
 
 import type {
   EncliticDecompositionResult,
@@ -72,7 +60,13 @@ export class SearchService {
     @InjectRepository(Translation)
     private readonly translationRepository: Repository<Translation>,
     private readonly macronsService: MacronsService,
+    @Inject(SearchMatchingService)
+    private readonly matchingService: SearchMatchingService,
+    @Inject(LiteraturePaginationService)
+    private readonly paginationService: LiteraturePaginationService,
     private readonly logger: LoggerService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {
     this.logger.setContext(SearchService.name);
   }
@@ -135,7 +129,9 @@ export class SearchService {
         for (const { lexeme } of word.wordLexemes) {
           const wordIdentifiers = word.wordForms
             .filter((wordForm) => wordForm.form.lexeme.id === lexeme.id)
-            .map((wordForm) => formatFormIdentifier(wordForm.form))
+            .map((wordForm) =>
+              this.matchingService.formatFormIdentifier(wordForm.form),
+            )
             .filter((identifier) => typeof identifier === "string");
           const merged = identifiers.get(lexeme.id) ?? new Set<string>();
           wordIdentifiers.forEach((identifier) => merged.add(identifier));
@@ -153,11 +149,11 @@ export class SearchService {
     ]);
 
     return scored.map(({ lexeme, score }) => {
-      const source = toLatinMatchSource(score);
+      const source = this.matchingService.toLatinMatchSource(score);
       return {
         distance:
           source === SearchMatchSource.FUZZY
-            ? fuzzyScoreToDistance(score)
+            ? this.matchingService.fuzzyScoreToDistance(score)
             : null,
         enclitic: hostMatched.has(lexeme.id) ? enclitic : null,
         identifiers: [...(identifiers.get(lexeme.id) ?? [])],
@@ -217,14 +213,17 @@ export class SearchService {
       scored: ScoredLexeme[],
     ) => LexemeSearchMatch[] | Promise<LexemeSearchMatch[]>,
   ): Promise<Connection<LexemeSearchMatch>> {
-    const connection = await paginateQuery<RankedLexemeMatch, Lexeme>(
+    const connection = await this.paginationService.paginateQuery<
+      RankedLexemeMatch,
+      Lexeme
+    >(
       {
         cursor: {
-          decode: readSearchCursor,
+          decode: (value) => this.matchingService.readSearchCursor(value),
           encode: (position) =>
-            toCursor({
+            this.graphqlServerService.toCursor({
               id: position.id,
-              score: toRankedScore(position.key),
+              score: this.matchingService.toRankedScore(position.key),
             } satisfies SearchCursorPayload),
         },
         filter: () =>
@@ -243,7 +242,7 @@ export class SearchService {
           const matches = await describe(
             lexemes.map((lexeme) => ({
               lexeme,
-              score: toRankedScore(keys.get(lexeme.id)),
+              score: this.matchingService.toRankedScore(keys.get(lexeme.id)),
             })),
           );
           return matches.map((match) => ({ ...match, id: match.lexeme.id }));
@@ -258,7 +257,7 @@ export class SearchService {
       },
     );
 
-    return mapConnection(
+    return this.graphqlServerService.mapConnection(
       connection,
       ({ distance, enclitic, identifiers, lexeme, score, source }) => ({
         distance,
@@ -367,7 +366,7 @@ export class SearchService {
       tiers.push(
         this.rankLemmaPattern(`latinPrefix${String(index)}`, SCORE_PREFIX),
       );
-      const maximumDistance = maximumFuzzyDistance(term);
+      const maximumDistance = this.matchingService.maximumFuzzyDistance(term);
       if (maximumDistance > 0) {
         parameters[`latinFuzzy${String(index)}`] = term;
         parameters[`latinFuzzy${String(index)}Maximum`] = maximumDistance;
@@ -418,7 +417,7 @@ export class SearchService {
     const startTime = performance.now();
     const cleanQuery = query.trim().toLowerCase();
     if (cleanQuery.length === 0) {
-      return createEmptyConnection<LexemeSearchMatch>();
+      return this.paginationService.createEmptyConnection<LexemeSearchMatch>();
     }
 
     const connection = await this.paginateRankedLexemes(
@@ -431,7 +430,7 @@ export class SearchService {
           identifiers: [],
           lexeme,
           score,
-          source: toEnglishMatchSource(score),
+          source: this.matchingService.toEnglishMatchSource(score),
         })),
     );
     this.logSearch({ connection, language: "english", query, startTime });
@@ -451,10 +450,10 @@ export class SearchService {
       .trim()
       .toLowerCase();
     if (cleanQuery.length === 0) {
-      return createEmptyConnection<LexemeSearchMatch>();
+      return this.paginationService.createEmptyConnection<LexemeSearchMatch>();
     }
 
-    const decomposition = decomposeEnclitic(cleanQuery);
+    const decomposition = this.matchingService.decomposeEnclitic(cleanQuery);
     const terms = [
       ...new Set([cleanQuery, decomposition.host].filter(Boolean)),
     ];

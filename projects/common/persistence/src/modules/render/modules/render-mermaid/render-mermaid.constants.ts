@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Mermaid's maximum number of edges in one diagram. */
 export const RENDER_MERMAID_MAXIMUM_EDGES = 500;

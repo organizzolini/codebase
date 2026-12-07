@@ -7,7 +7,7 @@ Call stacks traced through `projects/meanderaw/meanderaw-db`, deepest first. Eac
 | Measure | Value |
 | --- | --- |
 | Callables | 50 |
-| Files | 23 |
+| Files | 22 |
 | Calls traced | 62 |
 | Call stacks | 0 |
 | Deepest stack | 0 |

@@ -34,12 +34,12 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Measures every task of a batch, one process per distinct measurement.
     └─> runGroup(…): Promise<Record<string, MeasureBatchTaskResult>> [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:109]
        ↳ Measures a group in one run, judging each project by its verdict; a lone project is judged by its exit code.
-      └─> runAlone(…): Promise<MeasureBatchTaskResult> [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:196]
+      └─> runAlone(…): Promise<MeasureBatchTaskResult> [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:198]
          ↳ Measures one project from its own root, judged by the exit code alone.
         └─> buildCommand(…): string [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:22]
            ↳ The shell command of one measurement: directories first, then the flags, the bare `--output-*` ones last so they take…
           └─> map(…)(directory: string): string [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:31]
-            └─> quote(argument: string): string [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:191]
+            └─> quote(argument: string): string [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:193]
                ↳ Quotes one argument for the shell the command line is started through.
 ```
 
@@ -65,12 +65,12 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Measures one project and fails the task when codometer says the run failed. Runs when batching is off.
   └─> runGroup(…): Promise<Record<string, MeasureBatchTaskResult>> [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:109]
      ↳ Measures a group in one run, judging each project by its verdict; a lone project is judged by its exit code.
-    └─> runAlone(…): Promise<MeasureBatchTaskResult> [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:196]
+    └─> runAlone(…): Promise<MeasureBatchTaskResult> [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:198]
        ↳ Measures one project from its own root, judged by the exit code alone.
       └─> buildCommand(…): string [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:22]
          ↳ The shell command of one measurement: directories first, then the flags, the bare `--output-*` ones last so they take…
         └─> map(…)(directory: string): string [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:31]
-          └─> quote(argument: string): string [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:191]
+          └─> quote(argument: string): string [projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:193]
              ↳ Quotes one argument for the shell the command line is started through.
 ```
 
@@ -88,12 +88,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `anonymous` | 3 | `resolvePluginService`, `PluginService.inferTargets`, `flatMap(…)` | `projects/ic-suite/codometer/codometer-nx/src/index.ts:35` |
-| `runProcess` | 3 | `on(…)`, `on(…)`, `anonymous` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:217` |
+| `runProcess` | 3 | `on(…)`, `on(…)`, `anonymous` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:219` |
 | `OptionsService.readInputs` | 2 | `OptionsService.isUnknownArray`, `OptionsService.flatMap(…)` | `projects/ic-suite/codometer/codometer-nx/src/modules/options/options.service.ts:44` |
 | `buildCommand` | 2 | `map(…)`, `quote` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:22` |
 | `runBatch` | 2 | `groupTasks`, `runGroup` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:89` |
-| `parseVerdicts` | 2 | `filter(…)`, `isVerdictList` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:178` |
-| `runAlone` | 2 | `runProcess`, `buildCommand` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:196` |
+| `parseVerdicts` | 2 | `filter(…)`, `isVerdictList` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:180` |
+| `runAlone` | 2 | `runProcess`, `buildCommand` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:198` |
 | `measureBatchExecutor` | 2 | `runBatch`, `printFailures` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/batch-executor.ts:14` |
 | `OptionsService.flatMap(…)` | 1 | `OptionsService.isInputObject` | `projects/ic-suite/codometer/codometer-nx/src/modules/options/options.service.ts:51` |
 | `PluginService.isProject` | 1 | `PluginService.isNamedPackage` | `projects/ic-suite/codometer/codometer-nx/src/modules/plugin/plugin.service.ts:115` |
@@ -101,8 +101,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `map(…)` | 1 | `quote` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:31` |
 | `groupTasks` | 1 | `describeOptions` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:55` |
 | `map(…)` | 1 | `find(…)` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:132` |
-| `isVerdictList` | 1 | `every(…)` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:167` |
-| `every(…)` | 1 | `isVerdict` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:170` |
+| `isVerdictList` | 1 | `every(…)` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:169` |
+| `every(…)` | 1 | `isVerdict` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.utilities.ts:172` |
 | `measureExecutor` | 1 | `runGroup` | `projects/ic-suite/codometer/codometer-nx/src/executors/measure/executor.ts:14` |
 
 </details>

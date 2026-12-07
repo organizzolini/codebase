@@ -1,5 +1,7 @@
 import type { Command } from "../../../command/command.types";
 
+// 🏷️ Types
+
 /** The fields of a tarball's `package.json` the sandbox reads. */
 export interface Manifest {
   readonly dependencies?: Readonly<Record<string, string>>;

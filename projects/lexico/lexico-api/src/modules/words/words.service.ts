@@ -1,5 +1,6 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
+import { GraphqlServerService } from "@codebase/interface";
 import {
   In,
   InjectRepository,
@@ -9,7 +10,21 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
+import { LexemesService } from "../lexemes/lexemes.service";
+import { FormsService } from "../lexemes/modules/forms/forms.service";
+
+import { LexemeWordFormType } from "./modules/word-forms/lexeme-word-form.entities";
+import { WordFormType } from "./modules/word-forms/word-form.entities";
+import { WordLexemeType } from "./modules/word-lexemes/word-lexeme.entities";
+import { WordType } from "./modules/word-queries/word.entities";
 import { WORD_RELATIONS } from "./words.constants";
+
+import type {
+  WordFormRelationField,
+  WordLexemeRelationField,
+  WordRelationField,
+} from "./words.types";
+import type { MappedFields } from "@codebase/interface";
 
 /**
  * Service for resolving surface Latin words and their lexical/morphological mapping.
@@ -25,6 +40,10 @@ export class WordsService {
     private readonly wordFormRepository: Repository<WordForm>,
     @InjectRepository(WordLexeme)
     private readonly wordLexemeRepository: Repository<WordLexeme>,
+    @Inject(LexemesService) private readonly lexemesService: LexemesService,
+    @Inject(FormsService) private readonly formsService: FormsService,
+    @Inject(GraphqlServerService)
+    private readonly graphqlServerService: GraphqlServerService,
   ) {}
 
   // 🔐 Private Fields
@@ -154,5 +173,54 @@ export class WordsService {
       relations: { word: WORD_RELATIONS },
       where: { id: In(ids) },
     });
+  }
+
+  /**
+   * Maps a word-form link, with its form and word joined, to the type a lexeme
+   * exposes it as.
+   */
+  public toLexemeWordFormType(wordForm: WordForm): LexemeWordFormType {
+    return Object.assign(new LexemeWordFormType(), {
+      form: this.formsService.toFormType(wordForm.form),
+      id: wordForm.id,
+      word: wordForm.word.data,
+    });
+  }
+
+  /** Maps a word-form link, and the form it loaded, to its GraphQL type. */
+  public toWordFormType(wordForm: WordForm): WordFormType {
+    return Object.assign(new WordFormType(), {
+      ...this.graphqlServerService.toDeletableFields(wordForm),
+      form: this.graphqlServerService.mapRelation(wordForm.form, (value) =>
+        this.formsService.toFormType(value),
+      ),
+    } satisfies MappedFields<WordFormType, WordFormRelationField>);
+  }
+
+  /** Maps a word-lexeme link, and the lexeme it loaded, to its GraphQL type. */
+  public toWordLexemeType(wordLexeme: WordLexeme): WordLexemeType {
+    return Object.assign(new WordLexemeType(), {
+      ...this.graphqlServerService.toDeletableFields(wordLexeme),
+      lexeme: this.graphqlServerService.mapRelation(
+        wordLexeme.lexeme,
+        (value) => this.lexemesService.toLexemeType(value),
+      ),
+    } satisfies MappedFields<WordLexemeType, WordLexemeRelationField>);
+  }
+
+  /** Maps a word, and each link it loaded, to its GraphQL type. */
+  public toWordType(word: Word): WordType {
+    return Object.assign(new WordType(), {
+      ...this.graphqlServerService.toDeletableFields(word),
+      data: word.data,
+      wordForms: this.graphqlServerService.mapRelationConnection(
+        word.wordForms,
+        (value) => this.toWordFormType(value),
+      ),
+      wordLexemes: this.graphqlServerService.mapRelationConnection(
+        word.wordLexemes,
+        (value) => this.toWordLexemeType(value),
+      ),
+    } satisfies MappedFields<WordType, WordRelationField>);
   }
 }

@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/codometer/codometer-cli`, deepest 
 | Measure | Value |
 | --- | --- |
 | Callables | 58 |
-| Files | 26 |
+| Files | 24 |
 | Calls traced | 66 |
 | Call stacks | 11 |
 | Deepest stack | 15 |
@@ -28,9 +28,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **1. `MeasureCommand.run`** — depth ≥ 15 · decorated-method
 
 ```text
-🚀 MeasureCommand.run(directories: string[], options: MeasureCommandOptions): Promise<void> [projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:373]
+🚀 MeasureCommand.run(directories: string[], options: MeasureCommandOptions): Promise<void> [projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:467]
    ↳ Measure the working directory, or each named directory, and fail on any failed run.
-  └─> MeasureCommand.measureDirectory(…): Promise<MeasureOutcome> [projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:85]
+  └─> MeasureCommand.measureDirectory(…): Promise<MeasureOutcome> [projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:152]
      ↳ Measure one directory and say whether the run failed, and why.
     └─> MeasureService.measure(args: MeasureArguments): MeasurementResult [projects/ic-suite/codometer/codometer-measurement/src/modules/measure/measure.service.ts:275]
        ↳ Measures every declared input in declaration order.
@@ -61,11 +61,11 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 ConfigurationCommand.run(…): Promise<void> [projects/ic-suite/codometer/codometer-cli/src/modules/configuration/configuration.command.ts:97]
    ↳ Lists the configuration beneath the directory to standard output, since the listing is read or piped, not a report.
-  └─> ConfigurationListingService.describeConfigurations(args: DescribeConfigurationsArguments): Promise<ConfiguredTree> [projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/configuration-listing.service.ts:116]
+  └─> ConfigurationListingService.describeConfigurations(args: DescribeConfigurationsArguments): Promise<ConfiguredTree> [projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/configuration-listing.service.ts:118]
      ↳ Resolves the configuration each file in a tree answers with, by its own path, matching a run given that file.
-    └─> ConfigurationListingService.findConfigurationFiles(args: DescribeConfigurationsArguments): Promise<DiscoveredConfigurationFiles> [projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/configuration-listing.service.ts:138]
+    └─> ConfigurationListingService.findConfigurationFiles(args: DescribeConfigurationsArguments): Promise<DiscoveredConfigurationFiles> [projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/configuration-listing.service.ts:140]
        ↳ Finds every file beneath a directory named like the given configuration, using the same gitignore-aware walk as a…
-      └─> ConfigurationListingService.resolveWalkExclusions(args: DescribeConfigurationsArguments): Promise<WalkExclusions> [projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/configuration-listing.service.ts:88]
+      └─> ConfigurationListingService.resolveWalkExclusions(args: DescribeConfigurationsArguments): Promise<WalkExclusions> [projects/ic-suite/codometer/codometer-output/src/modules/configuration-listing/configuration-listing.service.ts:90]
          ↳ Resolves the walk's exclusions, falling back to the built-in ones and reporting the failure rather than throwing.
         └─> ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedConfiguration> [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration.service.ts:55]
            ↳ Loads a configuration and returns the absolute path of the file that answered, for attribution.
@@ -80,7 +80,7 @@ What this project is judged against, as declared in its own `callidescope.config
                      ↳ Reads a limit's value, in decimal units when written as text. Anything unreadable is refused, not coerced to zero.
                     └─> ConfigurationResolverService.parseLimitValueText(metric: string, text: string): number [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/modules/resolver/configuration-resolver.service.ts:97]
                        ↳ Reads a limit written as text, unit included. The rounding keeps `"0.1 KB"` from arriving as a float artifact.
-                      └─> InvalidLimitValueError.constructor(metric: string, value: string): InvalidLimitValueError [projects/ic-suite/codometer/codometer-core/src/modules/codometer-core/codometer-core.constants.ts:33]
+                      └─> InvalidLimitValueError.constructor(metric: string, value: string): InvalidLimitValueError [projects/ic-suite/codometer/codometer-core/src/modules/codometer-core/codometer-core.constants.ts:31]
 ```
 
 **3. `ChangesCommand.run`** — depth ≥ 11 · decorated-method
@@ -211,8 +211,8 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `MeasureCommand.measureDirectory` | 9 | `MeasureCommand.resolveRunPlan`, `DestinationsService.listOutputPaths`, `MeasureCommand.announceOutputPaths`, `MeasureService.measure`, `ReportService.build`, `DeliveryService.deliver`, `DestinationsService.selectScope`, `MeasureCommand.reportFindings`, `describeFindings` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:85` |
-| `MeasureCommand.resolveRunPlan` | 8 | `ConfigurationService.selectMode`, `MeasureCommand.rejectCommandLine`, `MeasureCommand.readConfiguration`, `scopeToMode`, `applyInputsOverride`, `ConfigurationService.resolveFormat`, `DestinationsService.resolveDestinations`, `DestinationsService.resolveConsoleMarkdown` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:237` |
+| `MeasureCommand.measureDirectory` | 9 | `MeasureCommand.resolveRunPlan`, `DestinationsService.listOutputPaths`, `MeasureCommand.announceOutputPaths`, `MeasureService.measure`, `ReportService.build`, `DeliveryService.deliver`, `DestinationsService.selectScope`, `MeasureCommand.reportFindings`, `MeasureCommand.describeFindings` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:152` |
+| `MeasureCommand.resolveRunPlan` | 8 | `ConfigurationService.selectMode`, `MeasureCommand.rejectCommandLine`, `MeasureCommand.readConfiguration`, `MeasureCommand.scopeToMode`, `MeasureCommand.applyInputsOverride`, `ConfigurationService.resolveFormat`, `DestinationsService.resolveDestinations`, `DestinationsService.resolveConsoleMarkdown` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:304` |
 | `ChangesCommand.run` | 5 | `ConfigurationService.parseOptionalOption`, `ConfigurationService.parseDirectoryOption`, `ChangesService.collect`, `RenderService.renderSection`, `DocumentsService.emit` | `projects/ic-suite/codometer/codometer-cli/src/modules/changes/changes.command.ts:95` |
 
 <details>
@@ -221,12 +221,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `ConfigurationCommand.run` | 5 | `ConfigurationService.requireConfigurationPath`, `ConfigurationListingService.describeConfigurations`, `ConfigurationCommand.filter(…)`, `RenderConfigurationService.render`, `ConfigurationListingService.toLimitRows` | `projects/ic-suite/codometer/codometer-cli/src/modules/configuration/configuration.command.ts:97` |
-| `describeFindings` | 4 | `map(…)`, `enforcedFailures`, `map(…)`, `map(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.utilities.ts:40` |
-| `scopeToMode` | 4 | `filter(…)`, `map(…)`, `filter(…)`, `filter(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.utilities.ts:72` |
-| `MeasureCommand.reportBreaches` | 4 | `MeasureCommand.filter(…)`, `MeasureCommand.filter(…)`, `MeasureCommand.filter(…)`, `enforcedFailures` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:165` |
-| `MeasureCommand.reportFindings` | 4 | `MeasureCommand.reportFailures`, `MeasureCommand.reportStaleness`, `MeasureCommand.reportBreaches`, `MeasureCommand.filter(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:207` |
-| `MeasureCommand.run` | 4 | `MeasureCommand.measureDirectory`, `MeasureCommand.resolveWorkingDirectory`, `MeasureCommand.map(…)`, `MeasureCommand.catch(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:373` |
-| `MeasureCommand.readConfiguration` | 2 | `ConfigurationService.requireConfigurationPath`, `ConfigurationService.loadConfiguration` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:129` |
+| `MeasureCommand.describeFindings` | 4 | `MeasureCommand.map(…)`, `MeasureCommand.enforcedFailures`, `MeasureCommand.map(…)`, `MeasureCommand.map(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:102` |
+| `MeasureCommand.reportBreaches` | 4 | `MeasureCommand.filter(…)`, `MeasureCommand.filter(…)`, `MeasureCommand.filter(…)`, `MeasureCommand.enforcedFailures` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:232` |
+| `MeasureCommand.reportFindings` | 4 | `MeasureCommand.reportFailures`, `MeasureCommand.reportStaleness`, `MeasureCommand.reportBreaches`, `MeasureCommand.filter(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:274` |
+| `MeasureCommand.scopeToMode` | 4 | `MeasureCommand.filter(…)`, `MeasureCommand.map(…)`, `MeasureCommand.filter(…)`, `MeasureCommand.filter(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:365` |
+| `MeasureCommand.run` | 4 | `MeasureCommand.measureDirectory`, `MeasureCommand.resolveWorkingDirectory`, `MeasureCommand.map(…)`, `MeasureCommand.catch(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:467` |
+| `MeasureCommand.readConfiguration` | 2 | `ConfigurationService.requireConfigurationPath`, `ConfigurationService.loadConfiguration` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:196` |
 | `ChangesCommand.parseBaseline` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/changes/changes.command.ts:50` |
 | `ChangesCommand.parseBaselineUrl` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/changes/changes.command.ts:59` |
 | `ChangesCommand.parseDirectory` | 1 | `ConfigurationService.parseDirectoryOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/changes/changes.command.ts:68` |
@@ -234,10 +234,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ChangesCommand.parseOutput` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/changes/changes.command.ts:86` |
 | `ConfigurationCommand.parseDirectory` | 1 | `ConfigurationService.parseDirectoryOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/configuration/configuration.command.ts:65` |
 | `ConfigurationCommand.parseFormat` | 1 | `ConfigurationService.parseDefaultedOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/configuration/configuration.command.ts:74` |
-| `enforcedFailures` | 1 | `filter(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.utilities.ts:56` |
-| `filter(…)` | 1 | `some(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.utilities.ts:88` |
-| `some(…)` | 1 | `limitTargetsInput` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.utilities.ts:89` |
-| `limitTargetsInput` | 1 | `some(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.utilities.ts:99` |
+| `MeasureCommand.enforcedFailures` | 1 | `MeasureCommand.filter(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:118` |
+| `MeasureCommand.limitTargetsInput` | 1 | `MeasureCommand.some(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:132` |
+| `MeasureCommand.filter(…)` | 1 | `MeasureCommand.some(…)` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:383` |
+| `MeasureCommand.some(…)` | 1 | `MeasureCommand.limitTargetsInput` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:384` |
 | `main` | 1 | `withDefaultCommand` | `projects/ic-suite/codometer/codometer-cli/src/codometer-cli.main.ts:17` |
 
 </details>

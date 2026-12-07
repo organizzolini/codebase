@@ -70,10 +70,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **4. `findProjectRoots`** — depth 3 · orphan-root
 
 ```text
-🚀 findProjectRoots(tags: readonly string[]): string[] [configuration/eslint.config.ts:60]
+🚀 findProjectRoots(tags: readonly string[]): string[] [configuration/eslint.config.ts:61]
    ↳ The absolute root of every project whose `project.json` carries all of `tags`.
-  └─> filter(…)(file: string): boolean [configuration/eslint.config.ts:66]
-    └─> every(…)(tag: string): boolean [configuration/eslint.config.ts:71]
+  └─> filter(…)(file: string): boolean [configuration/eslint.config.ts:67]
+    └─> every(…)(tag: string): boolean [configuration/eslint.config.ts:72]
 ```
 
 **5. `resolveId`** — depth 3 · orphan-root
@@ -139,7 +139,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `declaredDependencies` | 3 | `filter(…)`, `map(…)`, `filter(…)` | `configuration/typescript/rolldown.application.config.ts:341` |
-| `findProjectRoots` | 2 | `map(…)`, `filter(…)` | `configuration/eslint.config.ts:60` |
+| `findProjectRoots` | 2 | `map(…)`, `filter(…)` | `configuration/eslint.config.ts:61` |
 | `bodyCoAuthoredOnly` | 2 | `filter(…)`, `every(…)` | `configuration/repository/commitlint.config.ts:30` |
 | `footerCoAuthoredOnly` | 2 | `filter(…)`, `every(…)` | `configuration/repository/commitlint.config.ts:48` |
 | `getStagedRevisionFlags` | 2 | `runGit`, `getStagedFilesFlags` | `configuration/repository/lint-staged.config.ts:43` |
@@ -149,7 +149,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `writeBundle` | 2 | `map(…)`, `copyProductionModules` | `configuration/typescript/rolldown.application.config.ts:109` |
 | `map(…)` | 2 | `locatePackage`, `flatMap(…)` | `configuration/typescript/rolldown.application.config.ts:111` |
 | `words` | 1 | `flatMap(…)` | `configuration/ic-suite/coinagerie.config.ts:3274` |
-| `filter(…)` | 1 | `every(…)` | `configuration/eslint.config.ts:66` |
+| `filter(…)` | 1 | `every(…)` | `configuration/eslint.config.ts:67` |
 | `selectAllLabels` | 1 | `map(…)` | `configuration/ic-suite/codometer.config.ts:109` |
 | `getStagedFilesFlags` | 1 | `map(…)` | `configuration/repository/lint-staged.config.ts:33` |
 | `anonymous` | 1 | `getStagedChangeFlags` | `configuration/repository/lint-staged.config.ts:150` |

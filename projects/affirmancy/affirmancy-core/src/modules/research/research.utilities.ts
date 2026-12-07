@@ -1,5 +1,7 @@
 import { TRACKING_PARAMETER_PATTERN } from "./research.constants";
 
+// 🌎 Public Functions
+
 /**
  * An address without fragment, tracking parameters or trailing slash;
  * unparsable ones stay as written.
@@ -23,3 +25,5 @@ export function normalizeAddress(address: string): string {
     return address;
   }
 }
+
+// 🔏 Private Functions

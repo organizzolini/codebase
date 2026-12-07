@@ -6,9 +6,9 @@ import { assertDistinct, differsFrom } from "../subject/subject.utilities";
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
 import { describeGrammarName, describeGrammarSlug } from "./grammar.utilities";
-import { GrammarExample } from "./modules/grammar/grammar-example.entity";
+import { GrammarExample } from "./modules/grammar/grammar-example.entities";
 import { GRAMMAR_SEEDS } from "./modules/grammar/grammar.constants";
-import { Grammar } from "./modules/grammar/grammar.entity";
+import { Grammar } from "./modules/grammar/grammar.entities";
 
 import type { SeedingService } from "../database/database.types";
 import type {
@@ -18,8 +18,8 @@ import type {
   GrammaticalAxisKey,
   GrammaticalAxisRows,
 } from "./grammar.types";
-import type { GrammaticalAxis } from "./modules/grammatical-axis/grammatical-axis.entity";
-import type { GrammaticalExample } from "./modules/grammatical-axis/grammatical-example.entity";
+import type { GrammaticalAxis } from "./modules/grammatical-axis/grammatical-axis.entities";
+import type { GrammaticalExample } from "./modules/grammatical-axis/grammatical-example.entities";
 import type { EntityManager, Repository } from "typeorm";
 
 /** Seeds the nine axes and the grammars that choose among them. */

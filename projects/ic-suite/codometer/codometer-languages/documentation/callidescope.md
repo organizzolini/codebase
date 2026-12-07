@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/codometer/codometer-languages`, de
 | Measure | Value |
 | --- | --- |
 | Callables | 207 |
-| Files | 69 |
+| Files | 68 |
 | Calls traced | 204 |
 | Call stacks | 17 |
 | Deepest stack | 5 |

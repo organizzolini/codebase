@@ -2,6 +2,8 @@ import { type Mock, vi } from "vitest";
 
 import { Constellation, Star } from "@codebase/caelundas-db";
 
+// 🔐 Private Constants
+
 // 🌟 Stars
 
 const VEGA: Star = {
@@ -56,15 +58,18 @@ const LYRA: Constellation = {
   name: "Lyra",
 };
 
-// 🗄️ Entity manager
+// 🗄️ Data source
 
 const READS = new Map<unknown, unknown[]>([
   [Constellation, [LYRA]],
   [Star, STARS],
 ]);
 
+// 🔑 Public Constants
+
 /** Answers reads without a database: stars, and one constellation. */
-export const NO_DATABASE_ENTITY_MANAGER = {
+export const NO_DATABASE_DATA_SOURCE = {
+  entityMetadatas: [],
   getRepository: (
     target: unknown,
   ): { find: Mock<() => Promise<unknown[]>> } => ({
@@ -72,4 +77,5 @@ export const NO_DATABASE_ENTITY_MANAGER = {
       .fn<() => Promise<unknown[]>>()
       .mockResolvedValue(READS.get(target) ?? []),
   }),
+  options: { type: "postgres" },
 };

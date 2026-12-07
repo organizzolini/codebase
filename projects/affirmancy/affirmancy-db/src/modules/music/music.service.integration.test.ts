@@ -9,10 +9,10 @@ import { HandService } from "../body/modules/hand/hand.service";
 import { ElementService } from "../element/element.service";
 import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 
-import { GuidonianHandPositionSyllable } from "./modules/guidonian-hand-position-syllable/guidonian-hand-position-syllable.entity";
-import { GuidonianHandPosition } from "./modules/guidonian-hand-position/guidonian-hand-position.entity";
-import { Hexachord } from "./modules/hexachord/hexachord.entity";
-import { Pitch } from "./modules/pitch/pitch.entity";
+import { GuidonianHandPositionSyllable } from "./modules/guidonian-hand-position-syllable/guidonian-hand-position-syllable.entities";
+import { GuidonianHandPosition } from "./modules/guidonian-hand-position/guidonian-hand-position.entities";
+import { Hexachord } from "./modules/hexachord/hexachord.entities";
+import { Pitch } from "./modules/pitch/pitch.entities";
 import { SolfeggioService } from "./modules/solfeggio/solfeggio.service";
 import { MusicService } from "./music.service";
 

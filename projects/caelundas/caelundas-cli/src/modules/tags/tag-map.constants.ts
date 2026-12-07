@@ -1,4 +1,5 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
 import _ from "lodash";
 
 import { MINIMUM_STELLIUM_BODIES } from "../aspects/modules/stellium/stellium.constants";
@@ -71,21 +72,6 @@ const ASPECT_CLASSES = [
   ["Specialty Aspect", specialtyAspects],
 ] as const;
 
-/** The class of compound aspect each compound pattern name belongs to. */
-export const COMPOUND_CLASSES = [
-  ["Triple Aspect", Object.keys(symbolByTripleAspect)],
-  ["Quadruple Aspect", Object.keys(symbolByQuadrupleAspect)],
-  ["Quintuple Aspect", Object.keys(symbolByQuintupleAspect)],
-  ["Sextuple Aspect", Object.keys(symbolBySextupleAspect)],
-  [
-    "Stellium",
-    Array.from(
-      { length: MAXIMUM_STELLIUM_BODIES - MINIMUM_STELLIUM_BODIES + 1 },
-      (_value, index) => `${String(index + MINIMUM_STELLIUM_BODIES)}-body`,
-    ),
-  ],
-] as const;
-
 /** The lunar month's node, with its phases beneath it. */
 const LUNAR_PHASE: TagPath = [TAG_ROOT.lunar, "Phase"];
 
@@ -106,9 +92,6 @@ const TWILIGHT_NAMES = [
   "Nautical Dusk",
   "Nautical Twilight",
 ];
-
-/** The kinds of eclipse, as the eclipse detector tags them. */
-export const ECLIPSE_TYPE_NAMES = Object.values(eclipseTypeLabelByType);
 
 /** The daily cycles, with each point's raw tag and node. */
 const DAILY_CYCLES = [
@@ -134,43 +117,6 @@ const DAILY_CYCLES = [
   ],
 ] as const;
 
-/** Raw tags with one meaning everywhere, such as bodies. */
-export const SHARED_TAG_MAP: TagMap = {
-  ...mapNone(UNCLASSIFIED_RAW_TAGS),
-  ...Object.fromEntries(
-    bodies.map((body): [string, readonly TagPath[]] => [
-      bodyDisplayName(body),
-      bodyPaths(body),
-    ]),
-  ),
-  ...Object.fromEntries(
-    signs.map((sign): [string, readonly TagPath[]] => [
-      _.startCase(sign),
-      signPaths(sign),
-    ]),
-  ),
-  ...mapEach(Object.values(DECAN_TAG_BY_DECAN), (name) => [
-    TAG_ROOT.sign,
-    "Transit",
-    "Decan",
-    name,
-  ]),
-  ...Object.fromEntries(
-    Object.entries(HALF_NAME_BY_RAW_TAG).map(
-      ([rawTag, name]): [string, readonly TagPath[]] => [
-        rawTag,
-        one([TAG_ROOT.sign, "Transit", "Half", name]),
-      ],
-    ),
-  ),
-  ...mapEach(
-    BODY_NAMES.map((name) => `${name} Focal`),
-    (name) => [...COMPOUND_ASPECT, "Focal Body", name],
-  ),
-  // Which sphere an event is in is its root's job now, not a tag's.
-  ...mapNone(["Lunar", "Solar"]),
-};
-
 /** An aspect's phase: forming and dissolving bound its span, exact is the moment it peaks. */
 const ASPECT_PHASE_TAG_MAP: TagMap = {
   Dissolving: one([TAG_ROOT.aspect, "Phase", "Dissolving"]),
@@ -193,12 +139,27 @@ const SIMPLE_ASPECT_TAG_MAP: TagMap = mergeTagMaps(
   ),
 );
 
+/** Each compound class with the pattern names it holds. */
+const COMPOUND_CLASS_ENTRIES = [
+  ["Triple Aspect", Object.keys(symbolByTripleAspect)],
+  ["Quadruple Aspect", Object.keys(symbolByQuadrupleAspect)],
+  ["Quintuple Aspect", Object.keys(symbolByQuintupleAspect)],
+  ["Sextuple Aspect", Object.keys(symbolBySextupleAspect)],
+  [
+    "Stellium",
+    Array.from(
+      { length: MAXIMUM_STELLIUM_BODIES - MINIMUM_STELLIUM_BODIES + 1 },
+      (_value, index) => `${String(index + MINIMUM_STELLIUM_BODIES)}-body`,
+    ),
+  ],
+] as const;
+
 /** Compound aspects by class and name, with phase, nature, harmonic. */
 const COMPOUND_ASPECT_TAG_MAP: TagMap = mergeTagMaps(
   ASPECT_PHASE_TAG_MAP,
   {
     "Compound Aspect": one(COMPOUND_ASPECT),
-    ...mapClasses(COMPOUND_ASPECT, COMPOUND_CLASSES),
+    ...mapClasses(COMPOUND_ASPECT, COMPOUND_CLASS_ENTRIES),
   },
   Object.fromEntries(
     Object.entries(NATURE_AND_HARMONIC_BY_PATTERN).map(
@@ -253,6 +214,51 @@ const PLANETARY_PHASE_TAG_MAPS: Readonly<Record<string, TagMap>> = {
     planet: "Venus",
     planetPaths: bodyPaths("venus"),
   }),
+};
+
+// 🔑 Public Constants
+
+/** The class of compound aspect each compound pattern name belongs to. */
+export const COMPOUND_CLASSES = COMPOUND_CLASS_ENTRIES;
+
+/** The kinds of eclipse, as the eclipse detector tags them. */
+export const ECLIPSE_TYPE_NAMES = Object.values(eclipseTypeLabelByType);
+
+/** Raw tags with one meaning everywhere, such as bodies. */
+export const SHARED_TAG_MAP: TagMap = {
+  ...mapNone(UNCLASSIFIED_RAW_TAGS),
+  ...Object.fromEntries(
+    bodies.map((body): [string, readonly TagPath[]] => [
+      bodyDisplayName(body),
+      bodyPaths(body),
+    ]),
+  ),
+  ...Object.fromEntries(
+    signs.map((sign): [string, readonly TagPath[]] => [
+      _.startCase(sign),
+      signPaths(sign),
+    ]),
+  ),
+  ...mapEach(Object.values(DECAN_TAG_BY_DECAN), (name) => [
+    TAG_ROOT.sign,
+    "Transit",
+    "Decan",
+    name,
+  ]),
+  ...Object.fromEntries(
+    Object.entries(HALF_NAME_BY_RAW_TAG).map(
+      ([rawTag, name]): [string, readonly TagPath[]] => [
+        rawTag,
+        one([TAG_ROOT.sign, "Transit", "Half", name]),
+      ],
+    ),
+  ),
+  ...mapEach(
+    BODY_NAMES.map((name) => `${name} Focal`),
+    (name) => [...COMPOUND_ASPECT, "Focal Body", name],
+  ),
+  // Which sphere an event is in is its root's job now, not a tag's.
+  ...mapNone(["Lunar", "Solar"]),
 };
 
 /** Raw tags whose meaning depends on event kind. */

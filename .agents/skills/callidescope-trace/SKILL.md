@@ -7,8 +7,10 @@ license: MIT
 # Running callidescope and reading what it says
 
 Callidescope builds one call graph for a TypeScript workspace and measures the
-shape of it. It follows calls through **injected dependencies** — the hop from
-`this.someService.load()` into `SomeService.load` — which is the edge no
+shape of it. When configured, it also measures static React trees below
+explicitly addressed components. It follows calls through **injected
+dependencies** — the hop from `this.someService.load()` into
+`SomeService.load` — which is the edge no
 file-at-a-time tool can see, and where most of a framework codebase's control
 flow actually lives.
 
@@ -31,7 +33,9 @@ reading the result.
 
 ## `callidescope`: the whole workspace
 
-Reports two findings, both per project.
+Reports call-stack depth and callable breadth findings per project. When React
+limits are configured, it also reports React results for explicitly addressed
+component roots.
 
 **Deep call stacks.** The single deepest path below each entry point, when it
 exceeds `limits.maximumCallableDepth`. Only one path per entry point is ever built, so
@@ -127,6 +131,30 @@ The sibling `trace` target prints the whole report instead — the summary, a
 `Projects` index with one row per project against **its own** limit, and a
 `Depth headroom` scoreboard. Reach for `trace` to understand a project, and
 read a `gate` to understand why a pipeline is red.
+
+## Reading a React result
+
+The whole-workspace `callidescope` command measures static JSX beneath
+callables named by `entryPoints.addresses`. Decorator, export, and orphan rules
+do not add React roots; an inferred root also starts a React measurement when
+explicitly addressed. A React result appears only when its configured
+threshold is exceeded; it names the metric and limit, then prints the JSX
+frames and source locations that establish the measurement.
+
+| Metric | What it counts |
+| --- | --- |
+| `component-depth` | Component layers on the deepest rendered path, including the addressed root |
+| `component-breadth` | Rendered component siblings at one level |
+| `dom-depth` | DOM element layers on the deepest rendered path |
+| `dom-breadth` | Rendered DOM element siblings at one level |
+
+These are separate measures: DOM elements do not add to component counts,
+components do not add to DOM counts, and fragments count as neither. An
+`≥ n` value is a floor, not a complete measurement. In particular,
+`vendored-component` frames are opaque leaves: the vendored component counts
+as a component, but its implementation is not expanded, so any metric path
+that reaches one may continue beyond the reported value. Unresolved placement
+of passed `children` can also make a measurement a lower bound.
 
 ## Reading a committed project block
 

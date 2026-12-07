@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import * as cheerio from "cheerio";
 import { type AnyNode, isTag, isText } from "domhandler";
 import _ from "lodash";
@@ -7,13 +7,7 @@ import YAML from "yaml";
 import { Author, Text, textCollection } from "@codebase/lexico-db";
 
 import { authorIdToName } from "../../../lexico-ingestion/modules/literature/literature.constants";
-import {
-  cleanBoilerplate,
-  formatLineNumber,
-  isEnglishBoilerplate,
-  toBoundedSlug,
-  toBoundedTitle,
-} from "../../library.utilities";
+import { LibraryService } from "../../library.service";
 
 /**
  * Normalizes Latin Library HTML into `Author`/`Text` entities and markdown-ready
@@ -23,7 +17,9 @@ import {
 export class LatinLibraryBuilderService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    @Inject(LibraryService) private readonly libraryService: LibraryService,
+  ) {}
 
   // 🔏 Private Methods
 
@@ -74,7 +70,9 @@ export class LatinLibraryBuilderService {
     ) {
       return [];
     }
-    const pText = cleanBoilerplate($paragraph.text().trim());
+    const pText = this.libraryService.cleanBoilerplate(
+      $paragraph.text().trim(),
+    );
     if (pText.length === 0) {
       return [];
     }
@@ -91,8 +89,8 @@ export class LatinLibraryBuilderService {
     const result: string[] = [];
     let pendingNumber = "";
     for (let line of lines) {
-      line = cleanBoilerplate(line);
-      if (!line || isEnglishBoilerplate(line)) {
+      line = this.libraryService.cleanBoilerplate(line);
+      if (!line || this.libraryService.isEnglishBoilerplate(line)) {
         continue;
       }
       const numberMatch = /^[[(*]*(\d+[a-zA-Z]*|[MDCLXVI]+)[\])*]*\.?$/.exec(
@@ -106,7 +104,7 @@ export class LatinLibraryBuilderService {
         line = `${pendingNumber} ${line.trim()}`;
         pendingNumber = "";
       }
-      result.push(formatLineNumber(line));
+      result.push(this.libraryService.formatLineNumber(line));
     }
     return result;
   }
@@ -208,11 +206,11 @@ export class LatinLibraryBuilderService {
   ): Text {
     const rawTitle = $(anchor).text().trim().toLowerCase();
     const fullTitle = rawTitle ? _.startCase(rawTitle) : "";
-    const title = toBoundedTitle(fullTitle);
+    const title = this.libraryService.toBoundedTitle(fullTitle);
     const textEntity = new Text();
     textEntity.type = "text";
     textEntity.title = title;
-    textEntity.slug = toBoundedSlug(fullTitle);
+    textEntity.slug = this.libraryService.toBoundedSlug(fullTitle);
     textEntity.metadata =
       title === fullTitle
         ? { sourceUrl: absoluteUrl }
@@ -329,9 +327,9 @@ export class LatinLibraryBuilderService {
    */
   getTextSlug(work: Text, author: Author): string {
     const workBook = this.getMetadataString(work.metadata, "book");
-    const safeTitle = toBoundedSlug(work.title);
+    const safeTitle = this.libraryService.toBoundedSlug(work.title);
     return workBook
-      ? `${author.slug}/${toBoundedSlug(workBook)}/${safeTitle}`
+      ? `${author.slug}/${this.libraryService.toBoundedSlug(workBook)}/${safeTitle}`
       : `${author.slug}/${safeTitle}`;
   }
 

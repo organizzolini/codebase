@@ -19,7 +19,7 @@ import {
 
 import type { HexachordSyllable, PitchSeed } from "./music.types";
 
-// 🔧 Utilities
+// 🌎 Public Functions
 
 /** Builds the pitch of one MIDI note number, from C-1 (0) to G9 (127). */
 export function buildPitchSeed(midiNoteNumber: number): PitchSeed {
@@ -119,6 +119,8 @@ export function listMidiNoteNumbers(): number[] {
     (_unused, offset) => LOWEST_MIDI_NOTE_NUMBER + offset,
   );
 }
+
+// 🔏 Private Functions
 
 /** One sentence on what the pitch is, with a standard role where it has one. */
 function describePitch({

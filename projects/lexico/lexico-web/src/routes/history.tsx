@@ -4,14 +4,11 @@ import { useCallback } from "react";
 import { Button } from "@codebase/presentation";
 
 import { HistoryCard } from "../components/history/history-card/history-card";
-import { entryKey } from "../components/history/history-list/history-list.utilities";
-import { useLookupHistory } from "../hooks/use-lookup-history/use-lookup-history";
-import {
-  isLookupEntry,
-  isTextEntry,
-} from "../hooks/use-lookup-history/use-lookup-history.utilities";
+import { useEntryKind } from "../hooks/history/use-entry-kind/use-entry-kind";
+import { useHistoryList } from "../hooks/history/use-history-list/use-history-list";
+import { useLookupHistory } from "../hooks/history/use-lookup-history/use-lookup-history";
 
-import type { HistoryEntry } from "../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../hooks/history/use-lookup-history/use-lookup-history.types";
 import type { ReactNode } from "react";
 
 // 🧭 Route
@@ -38,6 +35,10 @@ export const Route = createFileRoute("/history")({
  */
 function HistoryPage(): ReactNode {
   // 🪝 Hooks
+  const { entryKey } = useHistoryList();
+
+  const { isLookupEntry, isTextEntry } = useEntryKind();
+
   const navigate = Route.useNavigate();
   const { clear, entries } = useLookupHistory();
 
@@ -58,7 +59,7 @@ function HistoryPage(): ReactNode {
         void navigate({ search: { query: entry.query }, to: "/search" });
       }
     },
-    [navigate],
+    [isLookupEntry, isTextEntry, navigate],
   );
 
   // ♻️ Lifecycle

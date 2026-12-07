@@ -6,13 +6,13 @@ Call stacks traced through `projects/caelundas/caelundas-api`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 599 |
-| Files | 118 |
-| Calls traced | 502 |
-| Call stacks | 16 |
-| Deepest stack | 12 |
+| Callables | 716 |
+| Files | 139 |
+| Calls traced | 540 |
+| Call stacks | 43 |
+| Deepest stack | 11 |
 | Stacks through recursion | 1 |
-| Unfollowable calls | 2 |
+| Unfollowable calls | 20 |
 
 ### Limits
 
@@ -25,250 +25,520 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `EventMetricsResolver.eventMetrics`** — depth ≥ 12 · decorated-method
+**1. `MetricsResolver.metrics`** — depth ≥ 11 · decorated-method
 
 ```text
-🚀 EventMetricsResolver.eventMetrics(input: EventMetricsInputEntity): Promise<EventMetricsResultEntity> [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.resolver.ts:46]
+🚀 MetricsResolver.metrics(input: MetricsInputEntity): Promise<MetricsResultEntity> [projects/caelundas/caelundas-api/src/modules/metrics/metrics.resolver.ts:76]
    ↳ The metrics over the whole set and each group.
-  └─> EventMetricsService.findMetrics(input: EventMetricsInputEntity): Promise<EventMetricsResultEntity> [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:238]
+  └─> MetricsService.findMetrics(query: MetricsQuery): Promise<MetricsResultEntity> [projects/caelundas/caelundas-api/src/modules/metrics/metrics.service.ts:154]
      ↳ The metrics over every matching event and over each group of the tree.
-    └─> EventMetricsService.measure(request: EventMetricsQueryRequest, zone: null | string): Promise<MeasuredRows> [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:114]
-       ↳ Measures the whole set and every level: with the facts in one statement, else with a statement each over the rollups or…
-      └─> EventMetricsService.map(…)(_: EventGroupLevel, level: number): Promise<EventMetricsRow[]> [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:141]
-        └─> EventMetricsService.readRows(…): Promise<EventMetricsRow[]> [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:188]
-           ↳ Runs one metrics statement, over the rollups where they answer it and over the events where not, and reads each row's…
-          └─> EventMetricsQueryService.compile(request: EventMetricsQueryRequest): CompiledEventMetricsQuery [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:260]
-             ↳ Compiles the statement for one level, or for the whole set when the request names none.
-            └─> EventFilterService.compile(…): CompiledEventFilter | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:153]
-               ↳ Compiles the filter tree to boolean SQL after `offset`, reading tags from `tagsMatching` if given.
-              └─> EventFilterService.compileGroup(group: EventFilterGroup, parameters: EventFilterParameters): null | string [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:44]
-                 ↳ Joins a group's compiled parts under its combinator; `null` when empty.
-                └─> EventFilterService.compileRule(rule: EventFilterRule, parameters: EventFilterParameters): null | string [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:76]
-                   ↳ Compiles one rule by its field, flipping it when the rule is negated.
-                  └─> EventFilterNumbersService.compileTagNumberRule(…): string | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:115]
-                     ↳ Compiles a numeric rule on a number-named tag root: events with a tag beneath it meeting the comparison; `neq` and…
-                    └─> EventFilterNumbersService.compileNumberCondition(…): NumberCondition | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:67]
-                       ↳ Compiles a numeric comparison over a SQL expression. Answers `null` for unusable operands.
-                      └─> EventFilterNumbersService.isRangeOperator(operator: string): boolean [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:162]
-                         ↳ Whether an operator compares a number with a range of two.
+    └─> MetricsService.measureSpan(…): Promise<{ rows: MetricsRows; total: (null | number)[]; }> [projects/caelundas/caelundas-api/src/modules/metrics/metrics.service.ts:102]
+       ↳ Reads the events of one span and measures the whole set and every group.
+      └─> EventsService.findEvents(…): Promise<EventRecord[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:171]
+         ↳ Events in the range and meeting the filter, earliest first, with their tags and group keys.
+        └─> FilteringService.compile(…): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:152]
+           ↳ The filter as a test of an event. Unfinished rules drop; an empty tree is `null`.
+          └─> FilteringService.compileGroup(group: EventFilterGroup, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:47]
+             ↳ Joins a group's tests under its combinator; none when it holds none.
+            └─> FilteringService.compileRule(rule: EventFilterRule, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:83]
+               ↳ Compiles one rule by its field, flipping it when the rule is negated.
+              └─> EventFilterCalendarFieldsService.compileCalendarRule(rule: EventFilterRule): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:201]
+                 ↳ A rule on a derived field as a test of an event, or none when the rule is unfinished.
+                └─> EventFilterCalendarFieldsService.compileDurationRule(operator: string, bucketValues: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:71]
+                   ↳ The picked duration buckets, as a test of an event's whole minutes.
+                  └─> EventFilterCalendarFieldsService.choose(…)(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:89]
+                    └─> EventFilterCalendarFieldsService.some(…)(bucket: { maximum: number; minimum: number; value: string; }): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:91]
 ```
 
-**2. `EventMetricsResolver.eventMetricCatalog`** — depth ≥ 10 · decorated-method
+**2. `ViewsResolver.defaultView`** — depth ≥ 11 · decorated-method
 
 ```text
-🚀 EventMetricsResolver.eventMetricCatalog(): Promise<EventMetricCatalogEntity> [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.resolver.ts:34]
-   ↳ The measures and the metrics a metrics query may name.
-  └─> EventMetricsCatalogService.describe(): Promise<EventMetricCatalogEntity> [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.service.ts:69]
-     ↳ The catalog as the GraphQL query answers it.
-    └─> EventMetricsCatalogService.getCatalog(): Promise<MetricCatalog> [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.service.ts:77]
-       ↳ The catalog, loaded on first use and kept; a load that failed is tried again on the next call.
-      └─> EventMetricsCatalogService.load(): Promise<MetricCatalog> [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.service.ts:49]
-         ↳ Reads the measures, metrics and expression trees, and builds the catalog.
-        └─> buildCatalog(rows: MetricCatalogRows): MetricCatalog [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:44]
-           ↳ Builds the catalog from the table rows and the code registry.
-          └─> buildMetrics(…): Map<string, CatalogMetric> [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:235]
-             ↳ Every metric of the rows, each with the tree its `expression_id` roots, its derived parts not yet set.
-            └─> buildNode(row: ExpressionRow, context: ExpressionContext): ExpressionNode (cycle) [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:270]
-               ↳ One node of a tree and everything beneath it.
-              └─> buildOperator(row: ExpressionRow, context: ExpressionContext): ExpressionNode (cycle) [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:292]
-                 ↳ An operator node and its operands, checked to be as many as it takes.
-                └─> map(…)(child: ExpressionRow): ExpressionNode (cycle) [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:300]
-                  └─> lookup(slugs: ReadonlyMap<string, string>, id: null | string): string [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:398]
-                     ↳ The slug an id stands for, or a throw when no row has the id.
+🚀 ViewsResolver.defaultView(): Promise<null | ViewEntity> [projects/caelundas/caelundas-api/src/modules/views/views.resolver.ts:41]
+   ↳ The view the calendar opens on.
+  └─> ViewsResolver.resolveViews(): Promise<ViewEntity[]> [projects/caelundas/caelundas-api/src/modules/views/views.resolver.ts:28]
+     ↳ The views the data can serve, in menu order.
+    └─> EventsService.findFacets(…): Promise<EventFacetEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:209]
+       ↳ Every tag root and its tags, counting events in the range and filter.
+      └─> EventsService.findEvents(…): Promise<EventRecord[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:171]
+         ↳ Events in the range and meeting the filter, earliest first, with their tags and group keys.
+        └─> FilteringService.compile(…): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:152]
+           ↳ The filter as a test of an event. Unfinished rules drop; an empty tree is `null`.
+          └─> FilteringService.compileGroup(group: EventFilterGroup, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:47]
+             ↳ Joins a group's tests under its combinator; none when it holds none.
+            └─> FilteringService.compileRule(rule: EventFilterRule, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:83]
+               ↳ Compiles one rule by its field, flipping it when the rule is negated.
+              └─> EventFilterCalendarFieldsService.compileCalendarRule(rule: EventFilterRule): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:201]
+                 ↳ A rule on a derived field as a test of an event, or none when the rule is unfinished.
+                └─> EventFilterCalendarFieldsService.compileDurationRule(operator: string, bucketValues: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:71]
+                   ↳ The picked duration buckets, as a test of an event's whole minutes.
+                  └─> EventFilterCalendarFieldsService.choose(…)(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:89]
+                    └─> EventFilterCalendarFieldsService.some(…)(bucket: { maximum: number; minimum: number; value: string; }): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:91]
 ```
 
-**3. `EventsResolver.defaultPreset`** — depth 9 · decorated-method
+**3. `ViewsResolver.views`** — depth ≥ 11 · decorated-method
 
 ```text
-🚀 EventsResolver.defaultPreset(): Promise<null | PresetEntity> [projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:56]
-   ↳ The preset the calendar opens on.
-  └─> EventsService.findPresets(): Promise<ResolvedPreset[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:284]
-     ↳ The named presets resolved against the tags the whole dataset has, in menu order.
-    └─> EventsService.findFacets(…): Promise<EventFacetEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:261]
-       ↳ Every tag root and its tags, counting events in the period and filter.
-      └─> EventFilterService.compile(…): CompiledEventFilter | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:153]
-         ↳ Compiles the filter tree to boolean SQL after `offset`, reading tags from `tagsMatching` if given.
-        └─> EventFilterService.compileGroup(group: EventFilterGroup, parameters: EventFilterParameters): null | string [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:44]
-           ↳ Joins a group's compiled parts under its combinator; `null` when empty.
-          └─> EventFilterService.compileRule(rule: EventFilterRule, parameters: EventFilterParameters): null | string [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:76]
-             ↳ Compiles one rule by its field, flipping it when the rule is negated.
-            └─> EventFilterNumbersService.compileTagNumberRule(…): string | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:115]
-               ↳ Compiles a numeric rule on a number-named tag root: events with a tag beneath it meeting the comparison; `neq` and…
-              └─> EventFilterNumbersService.compileNumberCondition(…): NumberCondition | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:67]
-                 ↳ Compiles a numeric comparison over a SQL expression. Answers `null` for unusable operands.
-                └─> EventFilterNumbersService.isRangeOperator(operator: string): boolean [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:162]
-                   ↳ Whether an operator compares a number with a range of two.
+🚀 ViewsResolver.views(): Promise<ViewEntity[]> [projects/caelundas/caelundas-api/src/modules/views/views.resolver.ts:56]
+   ↳ The saved named queries.
+  └─> ViewsResolver.resolveViews(): Promise<ViewEntity[]> [projects/caelundas/caelundas-api/src/modules/views/views.resolver.ts:28]
+     ↳ The views the data can serve, in menu order.
+    └─> EventsService.findFacets(…): Promise<EventFacetEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:209]
+       ↳ Every tag root and its tags, counting events in the range and filter.
+      └─> EventsService.findEvents(…): Promise<EventRecord[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:171]
+         ↳ Events in the range and meeting the filter, earliest first, with their tags and group keys.
+        └─> FilteringService.compile(…): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:152]
+           ↳ The filter as a test of an event. Unfinished rules drop; an empty tree is `null`.
+          └─> FilteringService.compileGroup(group: EventFilterGroup, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:47]
+             ↳ Joins a group's tests under its combinator; none when it holds none.
+            └─> FilteringService.compileRule(rule: EventFilterRule, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:83]
+               ↳ Compiles one rule by its field, flipping it when the rule is negated.
+              └─> EventFilterCalendarFieldsService.compileCalendarRule(rule: EventFilterRule): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:201]
+                 ↳ A rule on a derived field as a test of an event, or none when the rule is unfinished.
+                └─> EventFilterCalendarFieldsService.compileDurationRule(operator: string, bucketValues: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:71]
+                   ↳ The picked duration buckets, as a test of an event's whole minutes.
+                  └─> EventFilterCalendarFieldsService.choose(…)(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:89]
+                    └─> EventFilterCalendarFieldsService.some(…)(bucket: { maximum: number; minimum: number; value: string; }): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:91]
 ```
 
 <details>
-<summary>13 more call stacks</summary>
+<summary>40 more call stacks</summary>
 
-**4. `EventsResolver.presets`** — depth 9 · decorated-method
+**4. `EventsResolver.eventGroups`** — depth ≥ 10 · decorated-method
 
 ```text
-🚀 EventsResolver.presets(): Promise<PresetEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:139]
-   ↳ The named presets.
-  └─> EventsService.findPresets(): Promise<ResolvedPreset[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:284]
-     ↳ The named presets resolved against the tags the whole dataset has, in menu order.
-    └─> EventsService.findFacets(…): Promise<EventFacetEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:261]
-       ↳ Every tag root and its tags, counting events in the period and filter.
-      └─> EventFilterService.compile(…): CompiledEventFilter | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:153]
-         ↳ Compiles the filter tree to boolean SQL after `offset`, reading tags from `tagsMatching` if given.
-        └─> EventFilterService.compileGroup(group: EventFilterGroup, parameters: EventFilterParameters): null | string [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:44]
-           ↳ Joins a group's compiled parts under its combinator; `null` when empty.
-          └─> EventFilterService.compileRule(rule: EventFilterRule, parameters: EventFilterParameters): null | string [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:76]
+🚀 EventsResolver.eventGroups(query: EventsArguments): Promise<EventGroupNodeEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:89]
+   ↳ The groups the events fall in, in order.
+  └─> EventsService.findGroups(…): Promise<GroupNode[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:224]
+     ↳ The groups the events in a range fall in, as a tree a level each, with every level ordered by the sort; each group…
+    └─> EventsService.findEvents(…): Promise<EventRecord[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:171]
+       ↳ Events in the range and meeting the filter, earliest first, with their tags and group keys.
+      └─> FilteringService.compile(…): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:152]
+         ↳ The filter as a test of an event. Unfinished rules drop; an empty tree is `null`.
+        └─> FilteringService.compileGroup(group: EventFilterGroup, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:47]
+           ↳ Joins a group's tests under its combinator; none when it holds none.
+          └─> FilteringService.compileRule(rule: EventFilterRule, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:83]
              ↳ Compiles one rule by its field, flipping it when the rule is negated.
-            └─> EventFilterNumbersService.compileTagNumberRule(…): string | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:115]
-               ↳ Compiles a numeric rule on a number-named tag root: events with a tag beneath it meeting the comparison; `neq` and…
-              └─> EventFilterNumbersService.compileNumberCondition(…): NumberCondition | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:67]
-                 ↳ Compiles a numeric comparison over a SQL expression. Answers `null` for unusable operands.
-                └─> EventFilterNumbersService.isRangeOperator(operator: string): boolean [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:162]
-                   ↳ Whether an operator compares a number with a range of two.
+            └─> EventFilterCalendarFieldsService.compileCalendarRule(rule: EventFilterRule): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:201]
+               ↳ A rule on a derived field as a test of an event, or none when the rule is unfinished.
+              └─> EventFilterCalendarFieldsService.compileDurationRule(operator: string, bucketValues: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:71]
+                 ↳ The picked duration buckets, as a test of an event's whole minutes.
+                └─> EventFilterCalendarFieldsService.choose(…)(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:89]
+                  └─> EventFilterCalendarFieldsService.some(…)(bucket: { maximum: number; minimum: number; value: string; }): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:91]
 ```
 
-**5. `NightSkyResolver.nightSky`** — depth 9 · decorated-method
+**5. `EventsResolver.facets`** — depth ≥ 10 · decorated-method
 
 ```text
-🚀 NightSkyResolver.nightSky(input: NightSkyInput): NightSkyEntity [projects/caelundas/caelundas-api/src/modules/night-sky/night-sky.resolver.ts:24]
-   ↳ The night sky for a place and a window size.
-  └─> NightSkyService.build(input: NightSkyInput): NightSky [projects/caelundas/caelundas-api/src/modules/night-sky/night-sky.service.ts:84]
+🚀 EventsResolver.facets(filter?: EventFilterGroupEntity | null): Promise<EventFacetEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:204]
+   ↳ The tag facets, counted over the events that meet the filter.
+  └─> EventsService.findFacets(…): Promise<EventFacetEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:209]
+     ↳ Every tag root and its tags, counting events in the range and filter.
+    └─> EventsService.findEvents(…): Promise<EventRecord[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:171]
+       ↳ Events in the range and meeting the filter, earliest first, with their tags and group keys.
+      └─> FilteringService.compile(…): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:152]
+         ↳ The filter as a test of an event. Unfinished rules drop; an empty tree is `null`.
+        └─> FilteringService.compileGroup(group: EventFilterGroup, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:47]
+           ↳ Joins a group's tests under its combinator; none when it holds none.
+          └─> FilteringService.compileRule(rule: EventFilterRule, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:83]
+             ↳ Compiles one rule by its field, flipping it when the rule is negated.
+            └─> EventFilterCalendarFieldsService.compileCalendarRule(rule: EventFilterRule): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:201]
+               ↳ A rule on a derived field as a test of an event, or none when the rule is unfinished.
+              └─> EventFilterCalendarFieldsService.compileDurationRule(operator: string, bucketValues: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:71]
+                 ↳ The picked duration buckets, as a test of an event's whole minutes.
+                └─> EventFilterCalendarFieldsService.choose(…)(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:89]
+                  └─> EventFilterCalendarFieldsService.some(…)(bucket: { maximum: number; minimum: number; value: string; }): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:91]
+```
+
+**6. `MetricsResolver.metricCatalog`** — depth ≥ 10 · decorated-method
+
+```text
+🚀 MetricsResolver.metricCatalog(): Promise<MetricCatalogEntity> [projects/caelundas/caelundas-api/src/modules/metrics/metrics.resolver.ts:64]
+   ↳ The measures and the metrics a metrics query may name.
+  └─> MeasuresService.describe(): Promise<MetricCatalogEntity> [projects/caelundas/caelundas-api/src/modules/measures/measures.service.ts:118]
+     ↳ The catalog as the GraphQL query answers it.
+    └─> MeasuresService.getCatalog(): Promise<MetricCatalog> [projects/caelundas/caelundas-api/src/modules/measures/measures.service.ts:155]
+       ↳ The catalog, loaded on first use and kept; a load that failed is tried again on the next call.
+      └─> MeasuresService.load(): Promise<MetricCatalog> [projects/caelundas/caelundas-api/src/modules/measures/measures.service.ts:52]
+         ↳ Reads the measures, metrics and expression trees, and builds the catalog.
+        └─> CatalogBuilderService.buildCatalog(rows: MetricCatalogRows): MetricCatalog [projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:311]
+           ↳ Builds the catalog from the table rows and the code registry.
+          └─> CatalogBuilderService.buildMetrics(…): Map<string, CatalogMetric> [projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:74]
+             ↳ Every metric of the rows, each with the tree its `expression_id` roots, its derived parts not yet set.
+            └─> CatalogBuilderService.buildNode(row: MetricExpression, context: ExpressionContext): ExpressionNode (cycle) [projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:109]
+               ↳ One node of a tree and everything beneath it.
+              └─> CatalogBuilderService.buildOperator(row: MetricExpression, context: ExpressionContext): ExpressionNode (cycle) [projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:137]
+                 ↳ An operator node and its operands, checked to be as many as it takes.
+                └─> CatalogBuilderService.map(…)(child: MetricExpression): ExpressionNode (cycle) [projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:145]
+                  └─> CatalogBuilderService.lookup(slugs: ReadonlyMap<string, string>, id: null | string | undefined): string [projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:233]
+                     ↳ The slug an id stands for, or a throw when no row has the id.
+```
+
+**7. `EventsResolver.eventPage`** — depth ≥ 9 · decorated-method
+
+```text
+🚀 EventsResolver.eventPage(query: EventPageArguments): Promise<EventPageEntity> [projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:117]
+   ↳ One page of the list, counting its top-level rows.
+  └─> EventsService.findEvents(…): Promise<EventRecord[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:171]
+     ↳ Events in the range and meeting the filter, earliest first, with their tags and group keys.
+    └─> FilteringService.compile(…): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:152]
+       ↳ The filter as a test of an event. Unfinished rules drop; an empty tree is `null`.
+      └─> FilteringService.compileGroup(group: EventFilterGroup, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:47]
+         ↳ Joins a group's tests under its combinator; none when it holds none.
+        └─> FilteringService.compileRule(rule: EventFilterRule, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:83]
+           ↳ Compiles one rule by its field, flipping it when the rule is negated.
+          └─> EventFilterCalendarFieldsService.compileCalendarRule(rule: EventFilterRule): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:201]
+             ↳ A rule on a derived field as a test of an event, or none when the rule is unfinished.
+            └─> EventFilterCalendarFieldsService.compileDurationRule(operator: string, bucketValues: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:71]
+               ↳ The picked duration buckets, as a test of an event's whole minutes.
+              └─> EventFilterCalendarFieldsService.choose(…)(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:89]
+                └─> EventFilterCalendarFieldsService.some(…)(bucket: { maximum: number; minimum: number; value: string; }): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:91]
+```
+
+**8. `EventsResolver.events`** — depth ≥ 9 · decorated-method
+
+```text
+🚀 EventsResolver.events(query: EventsArguments): Promise<CalendarEventEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:169]
+   ↳ The events that meet a filter, with what is selected.
+  └─> EventsService.findEvents(…): Promise<EventRecord[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:171]
+     ↳ Events in the range and meeting the filter, earliest first, with their tags and group keys.
+    └─> FilteringService.compile(…): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:152]
+       ↳ The filter as a test of an event. Unfinished rules drop; an empty tree is `null`.
+      └─> FilteringService.compileGroup(group: EventFilterGroup, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:47]
+         ↳ Joins a group's tests under its combinator; none when it holds none.
+        └─> FilteringService.compileRule(rule: EventFilterRule, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:83]
+           ↳ Compiles one rule by its field, flipping it when the rule is negated.
+          └─> EventFilterCalendarFieldsService.compileCalendarRule(rule: EventFilterRule): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:201]
+             ↳ A rule on a derived field as a test of an event, or none when the rule is unfinished.
+            └─> EventFilterCalendarFieldsService.compileDurationRule(operator: string, bucketValues: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:71]
+               ↳ The picked duration buckets, as a test of an event's whole minutes.
+              └─> EventFilterCalendarFieldsService.choose(…)(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:89]
+                └─> EventFilterCalendarFieldsService.some(…)(bucket: { maximum: number; minimum: number; value: string; }): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:91]
+```
+
+**9. `SkyfieldResolver.skyfield`** — depth 9 · decorated-method
+
+```text
+🚀 SkyfieldResolver.skyfield(input: SkyfieldInput): SkyfieldEntity [projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.resolver.ts:21]
+   ↳ The skyfield for a place and a window size.
+  └─> SkyfieldService.build(input: SkyfieldInput): Skyfield [projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.service.ts:86]
      ↳ Builds the sky for a query from memory, caching by snapped input.
-    └─> NightSkyService.draw(input: ParsedNightSkyInput): NightSky [projects/caelundas/caelundas-api/src/modules/night-sky/night-sky.service.ts:49]
+    └─> SkyfieldService.draw(input: ParsedSkyfieldInput): Skyfield [projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.service.ts:51]
        ↳ Draws the sky for a snapped input.
-      └─> NightSkySvgService.build(options: NightSkyOptions): NightSky [projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-svg.service.ts:102]
+      └─> SkyfieldSvgService.build(options: SkyfieldOptions): Skyfield [projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-svg.service.ts:102]
          ↳ Builds the sky for a place and moment; the stars turn as one group about the celestial pole.
-        └─> NightSkyStarsService.select(geometry: SkyGeometry, options: ResolvedNightSkyOptions): SelectedStars [projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-stars.service.ts:179]
+        └─> SkyfieldStarsService.select(geometry: SkyGeometry, options: ResolvedSkyfieldOptions): SelectedStars [projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-stars.service.ts:179]
            ↳ Draws the stars bright enough and on rings that cross the window.
-          └─> NightSkyStarsService.map(…)(star: StarRow): RenderedStar | undefined [projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-stars.service.ts:187]
-            └─> NightSkyStarsService.renderStar(…): RenderedStar | undefined [projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-stars.service.ts:94]
+          └─> SkyfieldStarsService.map(…)(star: StarRow): RenderedStar | undefined [projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-stars.service.ts:187]
+            └─> SkyfieldStarsService.renderStar(…): RenderedStar | undefined [projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-stars.service.ts:94]
                ↳ Draws one star, or returns nothing when its ring never crosses the window.
-              └─> NightSkyProjectionService.project(…): ProjectedPoint [projects/caelundas/caelundas-api/src/modules/night-sky/modules/astronomy/night-sky-projection.service.ts:55]
+              └─> SkyfieldProjectionService.project(…): ProjectedPoint [projects/caelundas/caelundas-api/src/modules/skyfield/modules/astronomy/skyfield-projection.service.ts:52]
                  ↳ Projects a point of the sky about the north celestial pole with a stereographic projection.
-                └─> NightSkyProjectionService.tangentOfHalfAngle(degrees: number): number [projects/caelundas/caelundas-api/src/modules/night-sky/modules/astronomy/night-sky-projection.service.ts:96]
+                └─> SkyfieldProjectionService.tangentOfHalfAngle(degrees: number): number [projects/caelundas/caelundas-api/src/modules/skyfield/modules/astronomy/skyfield-projection.service.ts:93]
                    ↳ The tangent of half an angle given in degrees, as the projection needs.
 ```
 
-**6. `EventsResolver.events`** — depth 8 · decorated-method
+**10. `FilterableService.facets`** — depth 5 · orphan-root
 
 ```text
-🚀 EventsResolver.events(…): Promise<CalendarEventEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:71]
-   ↳ The events that overlap a period and meet a filter.
-  └─> EventsService.findEvents(…): Promise<CalendarEventEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:216]
-     ↳ Events overlapping the period and meeting the filter, earliest first, with their tags and group keys.
-    └─> EventFilterService.compile(…): CompiledEventFilter | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:153]
-       ↳ Compiles the filter tree to boolean SQL after `offset`, reading tags from `tagsMatching` if given.
-      └─> EventFilterService.compileGroup(group: EventFilterGroup, parameters: EventFilterParameters): null | string [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:44]
-         ↳ Joins a group's compiled parts under its combinator; `null` when empty.
-        └─> EventFilterService.compileRule(rule: EventFilterRule, parameters: EventFilterParameters): null | string [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:76]
-           ↳ Compiles one rule by its field, flipping it when the rule is negated.
-          └─> EventFilterNumbersService.compileTagNumberRule(…): string | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:115]
-             ↳ Compiles a numeric rule on a number-named tag root: events with a tag beneath it meeting the comparison; `neq` and…
-            └─> EventFilterNumbersService.compileNumberCondition(…): NumberCondition | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:67]
-               ↳ Compiles a numeric comparison over a SQL expression. Answers `null` for unusable operands.
-              └─> EventFilterNumbersService.isRangeOperator(operator: string): boolean [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:162]
-                 ↳ Whether an operator compares a number with a range of two.
+🚀 FilterableService.facets(rows: readonly FacetRow[]): Facet[] [projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:227]
+   ↳ The filter facets: the tag roots the flag offers, with the tags beneath them.
+  └─> TagsService.offer(rows: readonly FacetRow[], operation: FacetOperation): Facet[] [projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:273]
+     ↳ The facets of one operation: each tag root a row offers, with the tags one step beneath it that a row offers, Element,…
+    └─> TagsService.toSorted(…)(left: FacetRow, right: FacetRow): number [projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:293]
+      └─> NaturalOrderService.toRankedLevels(rankPath: string): RankedName[] [projects/caelundas/caelundas-api/src/modules/tags/modules/natural-order/natural-order.service.ts:77]
+         ↳ Each level of a rank path beneath the root, with its place among its siblings, so siblings sort as intended.
+        └─> NaturalOrderService.map(…)(level: string): { name: string; rank: number; } [projects/caelundas/caelundas-api/src/modules/tags/modules/natural-order/natural-order.service.ts:81]
 ```
 
-**7. `EventsResolver.facets`** — depth 8 · decorated-method
+**11. `GroupableService.defaultFacets`** — depth 5 · orphan-root
 
 ```text
-🚀 EventsResolver.facets(…): Promise<EventFacetEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:113]
-   ↳ The tag facets, counted over a period.
-  └─> EventsService.findFacets(…): Promise<EventFacetEntity[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:261]
-     ↳ Every tag root and its tags, counting events in the period and filter.
-    └─> EventFilterService.compile(…): CompiledEventFilter | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:153]
-       ↳ Compiles the filter tree to boolean SQL after `offset`, reading tags from `tagsMatching` if given.
-      └─> EventFilterService.compileGroup(group: EventFilterGroup, parameters: EventFilterParameters): null | string [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:44]
-         ↳ Joins a group's compiled parts under its combinator; `null` when empty.
-        └─> EventFilterService.compileRule(rule: EventFilterRule, parameters: EventFilterParameters): null | string [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:76]
-           ↳ Compiles one rule by its field, flipping it when the rule is negated.
-          └─> EventFilterNumbersService.compileTagNumberRule(…): string | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:115]
-             ↳ Compiles a numeric rule on a number-named tag root: events with a tag beneath it meeting the comparison; `neq` and…
-            └─> EventFilterNumbersService.compileNumberCondition(…): NumberCondition | null [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:67]
-               ↳ Compiles a numeric comparison over a SQL expression. Answers `null` for unusable operands.
-              └─> EventFilterNumbersService.isRangeOperator(operator: string): boolean [projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:162]
-                 ↳ Whether an operator compares a number with a range of two.
+🚀 GroupableService.defaultFacets(rows: readonly FacetRow[]): Facet[] [projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:34]
+   ↳ The facets an event is grouped by when no level is picked.
+  └─> TagsService.offer(rows: readonly FacetRow[], operation: FacetOperation): Facet[] [projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:273]
+     ↳ The facets of one operation: each tag root a row offers, with the tags one step beneath it that a row offers, Element,…
+    └─> TagsService.toSorted(…)(left: FacetRow, right: FacetRow): number [projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:293]
+      └─> NaturalOrderService.toRankedLevels(rankPath: string): RankedName[] [projects/caelundas/caelundas-api/src/modules/tags/modules/natural-order/natural-order.service.ts:77]
+         ↳ Each level of a rank path beneath the root, with its place among its siblings, so siblings sort as intended.
+        └─> NaturalOrderService.map(…)(level: string): { name: string; rank: number; } [projects/caelundas/caelundas-api/src/modules/tags/modules/natural-order/natural-order.service.ts:81]
 ```
 
-**8. `EventsResolver.windows`** — depth 5 · decorated-method
+**12. `GroupableService.facets`** — depth 5 · orphan-root
 
 ```text
-🚀 EventsResolver.windows(args: WindowsArguments): WindowsEntity [projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:151]
-   ↳ The days a view shows and the period to read events for.
-  └─> EventsService.findWindows(args: WindowsArguments): Windows [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:292]
-     ↳ The days a calendar view or a timeline scale shows around a day, and the period of events to read for them.
-    └─> WindowsService.getWindows(…): Windows [projects/caelundas/caelundas-api/src/modules/events/modules/windows/windows.service.ts:145]
-       ↳ The days a view shows, and the period read for them, with a day's buffer either side.
-      └─> WindowsService.getTimelineDays(scale: TimelineScale, anchor: Date): Period [projects/caelundas/caelundas-api/src/modules/events/modules/windows/windows.service.ts:29]
-         ↳ The timeline axis span at a scale, with quarters widened to whole weeks.
-        └─> WindowsService.startOfDay(anchor: Date): Date [projects/caelundas/caelundas-api/src/modules/events/modules/windows/windows.service.ts:131]
-           ↳ The UTC midnight that starts the day an instant falls on.
+🚀 GroupableService.facets(rows: readonly FacetRow[]): Facet[] [projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:44]
+   ↳ The group facets: the tag roots the flag offers, with the tags beneath them.
+  └─> TagsService.offer(rows: readonly FacetRow[], operation: FacetOperation): Facet[] [projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:273]
+     ↳ The facets of one operation: each tag root a row offers, with the tags one step beneath it that a row offers, Element,…
+    └─> TagsService.toSorted(…)(left: FacetRow, right: FacetRow): number [projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:293]
+      └─> NaturalOrderService.toRankedLevels(rankPath: string): RankedName[] [projects/caelundas/caelundas-api/src/modules/tags/modules/natural-order/natural-order.service.ts:77]
+         ↳ Each level of a rank path beneath the root, with its place among its siblings, so siblings sort as intended.
+        └─> NaturalOrderService.map(…)(level: string): { name: string; rank: number; } [projects/caelundas/caelundas-api/src/modules/tags/modules/natural-order/natural-order.service.ts:81]
 ```
 
-**9. `EventsResolver.dataset`** — depth 4 · decorated-method
+**13. `SelectingService.facets`** — depth 5 · orphan-root
 
 ```text
-🚀 EventsResolver.dataset(): Promise<EventsDatasetEntity | null> [projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:43]
-   ↳ The span and zone of the whole dataset.
-  └─> EventsService.describeDataset(): Promise<EventsDatasetEntity | null> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:206]
-     ↳ The span and zone of the whole dataset, or null when it holds no event.
-    └─> EventsService.select(…): Promise<Row[]> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:303]
-       ↳ Runs one statement and parses each row with `schema`, failing on unexpected shapes.
-      └─> EventsService.map(…)(row: unknown): Row [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:310]
+🚀 SelectingService.facets(rows: readonly FacetRow[]): Facet[] [projects/caelundas/caelundas-api/src/modules/selecting/selecting.service.ts:96]
+   ↳ The select facets: the tag roots the flag offers, with the tags beneath them.
+  └─> TagsService.offer(rows: readonly FacetRow[], operation: FacetOperation): Facet[] [projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:273]
+     ↳ The facets of one operation: each tag root a row offers, with the tags one step beneath it that a row offers, Element,…
+    └─> TagsService.toSorted(…)(left: FacetRow, right: FacetRow): number [projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:293]
+      └─> NaturalOrderService.toRankedLevels(rankPath: string): RankedName[] [projects/caelundas/caelundas-api/src/modules/tags/modules/natural-order/natural-order.service.ts:77]
+         ↳ Each level of a rank path beneath the root, with its place among its siblings, so siblings sort as intended.
+        └─> NaturalOrderService.map(…)(level: string): { name: string; rank: number; } [projects/caelundas/caelundas-api/src/modules/tags/modules/natural-order/natural-order.service.ts:81]
 ```
 
-**10. `NightSkyService.onModuleInit`** — depth 3 · lifecycle
+**14. `SortingService.facets`** — depth 5 · orphan-root
 
 ```text
-🚀 NightSkyService.onModuleInit(): Promise<void> [projects/caelundas/caelundas-api/src/modules/night-sky/night-sky.service.ts:111]
+🚀 SortingService.facets(rows: readonly FacetRow[]): Facet[] [projects/caelundas/caelundas-api/src/modules/sorting/sorting.service.ts:41]
+   ↳ The sort facets: the tag roots the flag offers, with the tags beneath them.
+  └─> TagsService.offer(rows: readonly FacetRow[], operation: FacetOperation): Facet[] [projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:273]
+     ↳ The facets of one operation: each tag root a row offers, with the tags one step beneath it that a row offers, Element,…
+    └─> TagsService.toSorted(…)(left: FacetRow, right: FacetRow): number [projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:293]
+      └─> NaturalOrderService.toRankedLevels(rankPath: string): RankedName[] [projects/caelundas/caelundas-api/src/modules/tags/modules/natural-order/natural-order.service.ts:77]
+         ↳ Each level of a rank path beneath the root, with its place among its siblings, so siblings sort as intended.
+        └─> NaturalOrderService.map(…)(level: string): { name: string; rank: number; } [projects/caelundas/caelundas-api/src/modules/tags/modules/natural-order/natural-order.service.ts:81]
+```
+
+**15. `SortingOrderService.compare`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 SortingOrderService.compare(left: GroupNode, right: GroupNode): number [projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:208]
+  └─> SortingOrderService.compareGroups(…): number [projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:54]
+     ↳ How two groups order under one level.
+    └─> SortingOrderService.placeGroup(node: GroupNode, prefix: string | undefined, ranks: TagRanks): number [projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:112]
+       ↳ Where a group falls by a tag: the lowest place of any tag its events carry beneath it.
+      └─> SortingOrderService.placeTags(…): number [projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:125]
+         ↳ Where tags fall by a sort's tag: the lowest place of any beneath it, or past every one, so untagged ones come last…
+```
+
+**16. `SkyfieldService.onModuleInit`** — depth 3 · lifecycle
+
+```text
+🚀 SkyfieldService.onModuleInit(): Promise<void> [projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.service.ts:113]
    ↳ Reads the stars and constellation figures from the database, and sorts the stars brightest first, which is the order…
-  └─> NightSkyService.flatMap(…)(…): { from: [number, number]; name: string; to: [number, number]; zodiac: boolean; }[] [projects/caelundas/caelundas-api/src/modules/night-sky/night-sky.service.ts:120]
-    └─> NightSkyService.flatMap(…)(…): { from: [number, number]; name: string; to: [number, number]; zodiac: boolean; }[] [projects/caelundas/caelundas-api/src/modules/night-sky/night-sky.service.ts:121]
+  └─> SkyfieldService.flatMap(…)(…): { from: [number, number]; name: string; to: [number, number]; zodiac: boolean; }[] [projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.service.ts:122]
+    └─> SkyfieldService.flatMap(…)(…): { from: [number, number]; name: string; to: [number, number]; zodiac: boolean; }[] [projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.service.ts:123]
 ```
 
-**11. `EventMetricsQueryService.resolve`** — depth 3 · orphan-root
+**17. `FilteringService.anonymous`** — depth 3 · orphan-root
 
 ```text
-🚀 EventMetricsQueryService.resolve(measure: CatalogMeasure): string [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:153]
-  └─> compileEventAggregate(measure: CatalogMeasure, alias: string, tagRoot?: string): string [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.utilities.ts:31]
-     ↳ The aggregate of a measure over the event rows `alias` names; `tagRoot` limits the tags counted.
-    └─> replaceAll(…)(): string [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.utilities.ts:50]
+🚀 FilteringService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:138]
+  └─> FilteringService.matched(event: Parameters<EventPredicate>[0]): number [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:134]
+    └─> FilteringService.filter(…)(tagId: string): boolean [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:135]
 ```
 
-**12. `HealthResolver.health`** — depth 2 · decorated-method
+**18. `FilteringService.anonymous`** — depth 3 · orphan-root
 
 ```text
-🚀 HealthResolver.health(): boolean [projects/caelundas/caelundas-api/src/modules/health/health.resolver.ts:22]
+🚀 FilteringService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:143]
+  └─> FilteringService.matched(event: Parameters<EventPredicate>[0]): number [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:134]
+    └─> FilteringService.filter(…)(tagId: string): boolean [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:135]
+```
+
+**19. `FilteringService.anonymous`** — depth 3 · orphan-root
+
+```text
+🚀 FilteringService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:144]
+  └─> FilteringService.matched(event: Parameters<EventPredicate>[0]): number [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:134]
+    └─> FilteringService.filter(…)(tagId: string): boolean [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:135]
+```
+
+**20. `GroupingService.format`** — depth 3 · orphan-root
+
+```text
+🚀 GroupingService.format(field: string, key: string): string [projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:247]
+  └─> GroupingLabelsService.formatDerivedKey(field: string, key: string): string [projects/caelundas/caelundas-api/src/modules/grouping/modules/labels/grouping-labels.service.ts:39]
+     ↳ Writes a derived group key as the web's heading reads it, such as "Q1 2026" or "3 PM"; other keys as they are.
+    └─> GroupingLabelsService.writeDay(day: string, options: Intl.DateTimeFormatOptions): string [projects/caelundas/caelundas-api/src/modules/grouping/modules/labels/grouping-labels.service.ts:27]
+       ↳ Writes a `YYYY-MM-DD` day, read as noon UTC so any zone gives that day.
+```
+
+**21. `MeasureRegistryService.anonymous`** — depth 3 · orphan-root
+
+```text
+🚀 MeasureRegistryService.anonymous(…): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:63]
+  └─> MeasureRegistryService.sum(values: readonly number[]): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:163]
+     ↳ The sum of numbers; 0 for none.
+    └─> MeasureRegistryService.reduce(…)(total: number, value: number): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:164]
+```
+
+**22. `MeasureRegistryService.anonymous`** — depth 3 · orphan-root
+
+```text
+🚀 MeasureRegistryService.anonymous(…): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:70]
+  └─> MeasureRegistryService.unionMinutes(spans: readonly (readonly [number, number])[]): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:170]
+     ↳ The minutes the spans cover, the overlaps counted once.
+    └─> MeasureRegistryService.toSorted(…)(left: readonly [number, number], right: readonly [number, number]): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:175]
+```
+
+**23. `MeasureRegistryService.anonymous`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 MeasureRegistryService.anonymous(…): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:72]
+  └─> MeasureRegistryService.map(…)(event: EventRecord): string | number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:73]
+    └─> MeasureRegistryService.readerOf(read: EventReader | null): EventReader [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:152]
+       ↳ The reader of a measure that reads each event's value, else a throw.
+```
+
+**24. `MeasureRegistryService.maximum`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 MeasureRegistryService.maximum(…): number | null [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:92]
+  └─> MeasureRegistryService.map(…)(event: EventRecord): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:96]
+    └─> MeasureRegistryService.readerOf(read: EventReader | null): EventReader [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:152]
+       ↳ The reader of a measure that reads each event's value, else a throw.
+```
+
+**25. `MeasureRegistryService.minimum`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 MeasureRegistryService.minimum(…): number | null [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:100]
+  └─> MeasureRegistryService.map(…)(event: EventRecord): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:104]
+    └─> MeasureRegistryService.readerOf(read: EventReader | null): EventReader [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:152]
+       ↳ The reader of a measure that reads each event's value, else a throw.
+```
+
+**26. `MeasureRegistryService.anonymous`** — depth 3 · orphan-root
+
+```text
+🚀 MeasureRegistryService.anonymous(events: readonly EventRecord[]): number | null [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:110]
+  └─> MeasureRegistryService.listDurations(events: readonly EventRecord[]): number[] [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:142]
+     ↳ The durations of the events that last, ascending, in minutes.
+    └─> MeasureRegistryService.toSorted(…)(left: number, right: number): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:146]
+```
+
+**27. `MeasureRegistryService.anonymous`** — depth 3 · orphan-root
+
+```text
+🚀 MeasureRegistryService.anonymous(events: readonly EventRecord[]): number | null [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:111]
+  └─> MeasureRegistryService.listDurations(events: readonly EventRecord[]): number[] [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:142]
+     ↳ The durations of the events that last, ascending, in minutes.
+    └─> MeasureRegistryService.toSorted(…)(left: number, right: number): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:146]
+```
+
+**28. `MeasureRegistryService.anonymous`** — depth 3 · orphan-root
+
+```text
+🚀 MeasureRegistryService.anonymous(…): number | null [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:112]
+  └─> MeasureRegistryService.listDurations(events: readonly EventRecord[]): number[] [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:142]
+     ↳ The durations of the events that last, ascending, in minutes.
+    └─> MeasureRegistryService.toSorted(…)(left: number, right: number): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:146]
+```
+
+**29. `MeasureRegistryService.sum`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 MeasureRegistryService.sum(…): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:128]
+  └─> MeasureRegistryService.sum(values: readonly number[]): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:163]
+     ↳ The sum of numbers; 0 for none.
+    └─> MeasureRegistryService.reduce(…)(total: number, value: number): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:164]
+```
+
+**30. `MeasureRegistryService.union`** — depth 3 · orphan-root
+
+```text
+🚀 MeasureRegistryService.union(events: readonly EventRecord[]): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:132]
+  └─> MeasureRegistryService.unionMinutes(spans: readonly (readonly [number, number])[]): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:170]
+     ↳ The minutes the spans cover, the overlaps counted once.
+    └─> MeasureRegistryService.toSorted(…)(left: readonly [number, number], right: readonly [number, number]): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:175]
+```
+
+**31. `HealthResolver.health`** — depth 2 · decorated-method
+
+```text
+🚀 HealthResolver.health(): boolean [projects/caelundas/caelundas-api/src/modules/health/health.resolver.ts:19]
    ↳ Health check query.
   └─> HealthService.isHealthy(): boolean [projects/caelundas/caelundas-api/src/modules/health/health.service.ts:23]
      ↳ Returns true if the service is operational.
 ```
 
-**13. `transform(…)`** — depth 2 · orphan-root
+**32. `EventsResolver.dataset`** — depth 2 · decorated-method
+
+```text
+🚀 EventsResolver.dataset(): Promise<EventsDatasetEntity | null> [projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:76]
+   ↳ The span and zone of the whole dataset.
+  └─> EventsService.describeDataset(): Promise<EventsDatasetEntity | null> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:136]
+     ↳ The span and zone of the whole dataset, or null when it holds no event.
+```
+
+**33. `LayoutsResolver.layout`** — depth 2 · decorated-method
+
+```text
+🚀 LayoutsResolver.layout(layout: Layout, scale?: null | TimelineScale): LayoutGridEntity [projects/caelundas/caelundas-api/src/modules/layouts/layouts.resolver.ts:22]
+   ↳ What a layout draws beyond its days.
+  └─> LayoutsService.findGrid(layout: Layout, scale: null | TimelineScale | undefined): LayoutGridEntity [projects/caelundas/caelundas-api/src/modules/layouts/layouts.service.ts:29]
+     ↳ What a layout draws beyond its days: a timeline column's length.
+```
+
+**34. `transform(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 transform(…)(origins: string): string[] [projects/caelundas/caelundas-api/src/caelundas-api.constants.ts:11]
   └─> filter(…)(origin: string): boolean [projects/caelundas/caelundas-api/src/caelundas-api.constants.ts:15]
 ```
 
-**14. `anyOf`** — depth 2 · orphan-root
+**35. `EventFilterNumbersService.anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 anyOf(root: string, paths: readonly string[]): PresetRule[] [projects/caelundas/caelundas-api/src/modules/events/modules/presets/presets.utilities.ts:10]
-   ↳ The listed paths of a root as alternatives, one rule each for an "or" group to join, since the paths of one rule on…
-  └─> map(…)(path: string): PresetRule [projects/caelundas/caelundas-api/src/modules/events/modules/presets/presets.utilities.ts:11]
+🚀 EventFilterNumbersService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-numbers.service.ts:64]
+  └─> EventFilterNumbersService.read(event: EventRecord): number [projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-numbers.service.ts:59]
 ```
 
-**15. `compareGroups`** — depth 2 · orphan-root
+**36. `EventFilterNumbersService.anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 compareGroups(left: EventMetricGroupEntity, right: EventMetricGroupEntity): number [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/tree/event-metrics-tree.utilities.ts:134]
-   ↳ Orders two groups by their ranks, the group with no rank last.
-  └─> compareRanks(left: string, right: string): number [projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/tree/event-metrics-tree.utilities.ts:151]
-     ↳ Orders ranks a name at a time with digits as numbers, parents before children.
+🚀 EventFilterNumbersService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-numbers.service.ts:115]
+  └─> EventFilterNumbersService.readTagNumber(name: string | undefined): null | number [projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-numbers.service.ts:38]
+     ↳ The number a tag's name ends in, such as 6 for Harmonic 6, or none.
 ```
 
-**16. `bootstrap`** — depth 2 · orphan-root
+**37. `FilteringService.anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 FilteringService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:76]
+  └─> FilteringService.every(…)(part: EventPredicate): boolean [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:76]
+```
+
+**38. `FilteringService.anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 FilteringService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:77]
+  └─> FilteringService.some(…)(part: EventPredicate): boolean [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:77]
+```
+
+**39. `GroupingService.duration`** — depth 2 · orphan-root
+
+```text
+🚀 GroupingService.duration(): string [projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:67]
+  └─> GroupingService.find(…)(bucket: { maximum: number; minimum: number; value: string; }): boolean [projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:69]
+```
+
+**40. `SortingOrderService.duration`** — depth 2 · orphan-root
+
+```text
+🚀 SortingOrderService.duration(): number [projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:97]
+  └─> SortingOrderService.reduce(…)(sum: number, event: EventRecord): number [projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:98]
+```
+
+**41. `SortingOrderService.end`** — depth 2 · orphan-root
+
+```text
+🚀 SortingOrderService.end(): number [projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:99]
+  └─> SortingOrderService.reduce(…)(least: number, event: EventRecord): number [projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:101]
+```
+
+**42. `MeasureRegistryService.anonymous`** — depth 2 · orphan-root
+
+```text
+🚀 MeasureRegistryService.anonymous(events: readonly EventRecord[]): number [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:74]
+  └─> MeasureRegistryService.map(…)(event: EventRecord): string [projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:75]
+```
+
+**43. `bootstrap`** — depth 2 · orphan-root
 
 ```text
 🚀 bootstrap(): Promise<void> [projects/caelundas/caelundas-api/src/caelundas-api.ts:16]
@@ -283,215 +553,261 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `EventMetricsFactsService.compile` | 20 | `EventMetricsFactsService.compileLevels`, `EventMetricsFactsService.compilePeriods`, `EventFilterService.compile`, `collectMeasures`, `EventMetricsFactsService.compileTagsWhere`, `EventMetricsFactsService.compileDimension`, `EventMetricsFactsService.some(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:378` |
-| `EventMetricsQueryService.compile` | 18 | `EventMetricsQueryService.compilePeriods`, `EventFilterService.compile`, `EventMetricsQueryService.describeStatement`, `EventMetricsQueryService.compileLevels`, `EventMetricsQueryService.compileMetrics`, `EventMetricsQueryService.replace(…)`, `EventMetricsQueryService.replace(…)`, `EventMetricsQueryService.replace(…)`, `EventMetricsQueryService.replace(…)`, `EventMetricsQueryService.replaceAll(…)`, `EventMetricsQueryService.replaceAll(…)`, `EventMetricsQueryService.replace(…)`, `EventMetricsQueryService.replace(…)`, `EventMetricsQueryService.replace(…)`, `EventMetricsQueryService.replace(…)`, `EventMetricsQueryService.replace(…)`, `EventMetricsQueryService.replace(…)`, `EventMetricsQueryService.replace(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:260` |
-| `EventMetricsService.findMetrics` | 13 | `EventMetricsCatalogService.getCatalog`, `resolveMetrics`, `EventGroupingService.parse`, `EventMetricsService.toPeriods`, `EventFilterService.parse`, `EventMetricsService.findZone`, `EventMetricsService.measure`, `EventMetricsService.readNames`, `EventsService.describeDataset`, `buildMetricTree`, `toMetricValues`, `EventMetricsService.find(…)`, `EventMetricsService.find(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:238` |
+| `EventsResolver.eventPage` | 12 | `TagsService.index`, `SortingService.sanitize`, `SelectingService.sanitize`, `EventsResolver.readFilter`, `GroupableService.sanitize`, `PagingService.sanitize`, `GroupingService.parse`, `EventsService.findEvents`, `EventsService.orderEvents`, `EventsService.orderGroups`, `PagingService.apply`, `SelectingService.apply` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:117` |
+| `FactsService.measure` | 12 | `MeasuresService.collectMeasures`, `FactsService.flatMap(…)`, `FactsService.map(…)`, `FactsService.map(…)`, `FactsService.partOfFacts`, `FactsService.map(…)`, `FactsService.map(…)`, `FactsService.map(…)`, `FactsService.map(…)`, `FactsService.selectValues`, `FactsService.readValues`, `FactsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/facts/facts.service.ts:195` |
+| `EventFilterCalendarFieldsService.compileCalendarRule` | 10 | `EventFilterCalendarFieldsService.compileDateRule`, `EventFilterValuesService.readDateRange`, `EventFilterCalendarFieldsService.compileDurationRule`, `EventFilterValuesService.readTexts`, `EventFilterCalendarFieldsService.compileHourRule`, `EventFilterValuesService.readIntegerRange`, `EventFilterCalendarFieldsService.compileTemporalityRule`, `EventFilterCalendarFieldsService.compileTextRule`, `EventFilterCalendarFieldsService.compileWeekdayRule`, `EventFilterValuesService.readIntegers` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:201` |
 
 <details>
-<summary>200 more callables</summary>
+<summary>246 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `EventMetricsFactsService.compileAggregates` | 11 | `EventMetricsFactsService.compileMeasures`, `EventMetricsFactsService.filter(…)`, `EventMetricsFactsService.listKeys`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replaceAll(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:65` |
-| `EventFilterCalendarFieldsService.compileCalendarRule` | 10 | `EventFilterCalendarFieldsService.compileDateRule`, `EventFilterValuesService.readDateRange`, `EventFilterCalendarFieldsService.compileDurationRule`, `EventFilterValuesService.readTexts`, `EventFilterCalendarFieldsService.compileHourRule`, `EventFilterValuesService.readIntegerRange`, `EventFilterCalendarFieldsService.compileTemporalityRule`, `EventFilterCalendarFieldsService.compileTextRule`, `EventFilterCalendarFieldsService.compileWeekdayRule`, `EventFilterValuesService.readIntegers` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/query-building/event-filter-calendar-fields.service.ts:200` |
-| `TagFlagsService.sanitize` | 8 | `TagFlagsService.some(…)`, `TagFlagsService.findBlocked`, `sanitizeFilter`, `keepLevel`, `hasBranchRule`, `splitByBranch`, `TagFlagsService.findBranches`, `sanitizeLevels` | `projects/caelundas/caelundas-api/src/modules/events/modules/tag-flags/tag-flags.service.ts:75` |
-| `buildCatalog` | 8 | `checkRegistry`, `map(…)`, `buildMetrics`, `groupChildren`, `map(…)`, `map(…)`, `checkReferences`, `deriveMetrics` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:44` |
-| `NightSkySvgService.build` | 8 | `NightSkyOptionsService.withDefaults`, `NightSkyViewService.computeGeometry`, `NightSkyStarsService.select`, `NightSkyViewService.computeMotion`, `NightSkyViewService.buildViewport`, `NightSkyLinesService.formatConstellationLines`, `NightSkySvgService.assemble`, `NightSkyEclipticService.formatEcliptic` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-svg.service.ts:102` |
-| `EventFilterService.compileRule` | 7 | `EventFilterNumbersService.isNumberOperator`, `EventFilterNumbersService.compileTagNumberRule`, `EventFilterService.compileTagRule`, `EventFilterValuesService.readTexts`, `EventFilterNumbersService.isCalendarNumberRule`, `EventFilterNumbersService.compileCalendarNumberRule`, `EventFilterCalendarFieldsService.compileCalendarRule` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:76` |
-| `EventsService.toFacets` | 7 | `EventsService.collectParents`, `EventsService.toSorted(…)`, `EventsService.filter(…)`, `EventsService.toFacetRoot`, `EventsService.toRankedLevels`, `EventsService.toFacetValue`, `EventsService.sort(…)` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:103` |
-| `EventsService.findEvents` | 7 | `EventFilterService.compile`, `EventGroupingService.compile`, `EventsService.select`, `EventsService.replace(…)`, `EventsService.replace(…)`, `EventsService.toIsoString`, `EventsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:216` |
-| `compileEventAggregate` | 7 | `replaceAll(…)`, `replaceAll(…)`, `replaceAll(…)`, `replaceAll(…)`, `replaceAll(…)`, `replaceAll(…)`, `toUnit` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.utilities.ts:31` |
-| `compileRollupRead` | 7 | `findRollupTarget`, `bindPeriods`, `bind`, `collectMeasures`, `fill`, `compileColumns`, `compileMetricColumns` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts:52` |
-| `EventGroupingService.compileGroupLevel` | 6 | `EventGroupingService.replace(…)`, `EventGroupingService.filter(…)`, `EventGroupingService.replace(…)`, `EventFilterParametersService.bind`, `EventGroupingService.find(…)`, `EventGroupingService.replace(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/grouping/event-grouping.service.ts:41` |
-| `EventMetricsService.measure` | 6 | `EventMetricsService.compileFacts`, `EventsService.select`, `toMeasuredRows`, `EventMetricsService.some(…)`, `EventMetricsService.readRows`, `EventMetricsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:114` |
-| `EventsService.findFacets` | 5 | `EventFilterService.compile`, `EventsService.select`, `EventsService.replace(…)`, `EventsService.toIsoString`, `EventsService.toFacets` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:261` |
-| `describeCatalog` | 5 | `orderMetrics`, `map(…)`, `collectMeasures`, `toUnit`, `map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:99` |
-| `EventFilterNumbersService.compileNumberCondition` | 4 | `EventFilterNumbersService.isRangeOperator`, `EventFilterValuesService.readNumberRange`, `EventFilterValuesService.readSingleNumber`, `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:67` |
-| `EventFilterNumbersService.compileTagNumberRule` | 4 | `EventFilterNumbersService.compileNumberCondition`, `EventFilterParametersService.bind`, `EventFilterNumbersService.replace(…)`, `EventFilterNumbersService.replace(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:115` |
-| `WindowsService.getWindows` | 4 | `WindowsService.joinPeriods`, `WindowsService.getTimelineDays`, `WindowsService.getVisibleDays`, `WindowsService.shiftDays` | `projects/caelundas/caelundas-api/src/modules/events/modules/windows/windows.service.ts:145` |
-| `EventsResolver.events` | 4 | `TagFlagsService.sanitize`, `EventsService.findEvents`, `EventFilterService.parse`, `EventGroupingService.parse` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:71` |
-| `EventMetricsFactsService.compileLevel` | 4 | `EventGroupingService.compileSources`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.filter(…)`, `EventMetricsFactsService.replace(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:161` |
-| `EventMetricsQueryService.compileMetrics` | 4 | `EventMetricsQueryService.some(…)`, `collectMeasures`, `EventFilterParametersService.bind`, `compileMetricColumns` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:132` |
-| `buildMetricTree` | 4 | `collectGroups`, `collectChildren`, `toMetricValues`, `limit` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/tree/event-metrics-tree.utilities.ts:22` |
-| `EventMetricsService.readRows` | 4 | `compileRollupRead`, `EventMetricsQueryService.compile`, `EventsService.select`, `EventMetricsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:188` |
-| `NightSkyEclipticService.formatEcliptic` | 4 | `NightSkyProjectionService.splitIntoRuns`, `NightSkyEclipticService.trace`, `NightSkyColorsService.readColor`, `NightSkyEclipticService.map(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/astronomy/night-sky-ecliptic.service.ts:46` |
-| `NightSkyLinesService.formatConstellationLines` | 4 | `NightSkyLinesService.filter(…)`, `NightSkyLinesService.map(…)`, `NightSkyLinesService.formatStroke`, `NightSkyLinesService.map(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-lines.service.ts:108` |
-| `NightSkyStarsService.renderStar` | 4 | `NightSkyProjectionService.project`, `NightSkyProjectionService.isOnVisibleRing`, `NightSkyStarsService.starRadius`, `NightSkyStarsService.colorBucketOf` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-stars.service.ts:94` |
-| `NightSkyOptionsService.withDefaults` | 4 | `NightSkyOptionsService.fillAppearance`, `NightSkyOptionsService.fillView`, `NightSkyOptionsService.fillLineStyle`, `NightSkyOptionsService.fillEcliptic` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/options/night-sky-options.service.ts:109` |
-| `NightSkySvgService.assemble` | 4 | `NightSkySvgService.formatSpin`, `NightSkyStarsService.formatGlowGroup`, `NightSkyStarsService.formatStarGroups`, `NightSkyColorsService.formatSkyDefinitions` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-svg.service.ts:53` |
-| `EventsResolver.facets` | 3 | `TagFlagsService.sanitize`, `EventsService.findFacets`, `EventFilterService.parse` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:113` |
-| `compileExpression` | 3 | `map(…)`, `replaceAll(…)`, `replaceAll(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.utilities.ts:58` |
-| `compileRolledMeasure` | 3 | `isRolledMeasure`, `replaceAll(…)`, `replaceAll(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.utilities.ts:106` |
-| `orderMetrics` | 3 | `flatMap(…)`, `toSorted(…)`, `filter(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:154` |
-| `resolveMetrics` | 3 | `map(…)`, `map(…)`, `orderMetrics` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:168` |
-| `buildMetrics` | 3 | `map(…)`, `checkSlug`, `buildNode` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:235` |
-| `EventMetricsCatalogService.load` | 3 | `EventsService.select`, `buildCatalog`, `flattenExpressionTrees` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.service.ts:49` |
-| `EventMetricsFactsService.compileDimension` | 3 | `EventMetricsFactsService.flatMap(…)`, `EventMetricsFactsService.replace(…)`, `EventMetricsFactsService.replace(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:114` |
-| `EventMetricsFactsService.compileSteps` | 3 | `EventMetricsFactsService.replaceAll(…)`, `EventMetricsFactsService.replaceAll(…)`, `EventMetricsFactsService.replaceAll(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:280` |
-| `EventMetricsFactsService.compileTagsWhere` | 3 | `EventMetricsFactsService.some(…)`, `EventFilterParametersService.bind`, `EventMetricsFactsService.replaceAll(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:302` |
-| `EventMetricsQueryService.compileColumns` | 3 | `collectMeasures`, `listEventColumns`, `EventMetricsQueryService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:58` |
-| `findRollupTarget` | 3 | `describeChildren`, `describeTag`, `describeCalendar` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts:100` |
-| `EventMetricsService.findZone` | 3 | `isRollupRequest`, `compileRollupGuard`, `EventsService.select` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:93` |
-| `NightSkyProjectionService.splitIntoRuns` | 3 | `NightSkyProjectionService.project`, `NightSkyProjectionService.isOnVisibleRing`, `NightSkyProjectionService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/astronomy/night-sky-projection.service.ts:74` |
-| `NightSkyStarsService.select` | 3 | `NightSkyStarsService.filter(…)`, `NightSkyStarsService.filter(…)`, `NightSkyStarsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-stars.service.ts:179` |
-| `NightSkyInputService.createInputSchema` | 3 | `NightSkyInputService.color`, `NightSkyInputService.transform(…)`, `NightSkyInputService.default(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/options/night-sky-input.service.ts:49` |
-| `NightSkyService.draw` | 3 | `NightSkySvgService.build`, `NightSkyInputService.selectConstellationSegments`, `NightSkySiderealTimeService.startingDegrees` | `projects/caelundas/caelundas-api/src/modules/night-sky/night-sky.service.ts:49` |
-| `NightSkyService.build` | 3 | `NightSkyInputService.snap`, `NightSkyInputService.parse`, `NightSkyService.draw` | `projects/caelundas/caelundas-api/src/modules/night-sky/night-sky.service.ts:84` |
-| `NightSkyService.onModuleInit` | 3 | `NightSkyService.flatMap(…)`, `NightSkyService.toSorted(…)`, `NightSkyService.map(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/night-sky.service.ts:111` |
+| `MetricsService.findMetrics` | 10 | `MeasuresService.getCatalog`, `MeasuresService.resolveMetrics`, `EventsService.describeDataset`, `MetricsRowsService.toSpans`, `FilteringService.readDateRange`, `TagsService.nameTags`, `MetricsService.measureSpan`, `MetricsTreeService.buildMetricTree`, `MetricsService.map(…)`, `MetricsTreeService.toMetricValues` | `projects/caelundas/caelundas-api/src/modules/metrics/metrics.service.ts:154` |
+| `EventsResolver.events` | 9 | `TagsService.index`, `SortingService.sanitize`, `SelectingService.sanitize`, `EventsResolver.readFilter`, `GroupableService.sanitize`, `EventsService.findEvents`, `GroupingService.parse`, `SelectingService.apply`, `EventsService.orderEvents` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:169` |
+| `SkyfieldSvgService.build` | 8 | `SkyfieldOptionsService.withDefaults`, `SkyfieldViewService.computeGeometry`, `SkyfieldStarsService.select`, `SkyfieldViewService.computeMotion`, `SkyfieldViewService.buildViewport`, `SkyfieldLinesService.formatConstellationLines`, `SkyfieldSvgService.assemble`, `SkyfieldEclipticService.formatEcliptic` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-svg.service.ts:102` |
+| `TagsService.toFacets` | 7 | `TagsService.collectParents`, `FacetsService.rankRoots`, `TagsService.filter(…)`, `FacetsService.toFacetRoot`, `NaturalOrderService.toRankedLevels`, `FacetsService.toFacetValue`, `TagsService.sort(…)` | `projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:387` |
+| `FilteringService.compileRule` | 7 | `EventFilterNumbersService.isNumberOperator`, `EventFilterNumbersService.compileTagNumberRule`, `FilteringService.compileTagRule`, `EventFilterValuesService.readTexts`, `EventFilterNumbersService.isCalendarNumberRule`, `EventFilterNumbersService.compileCalendarNumberRule`, `EventFilterCalendarFieldsService.compileCalendarRule` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:83` |
+| `CatalogBuilderService.buildCatalog` | 7 | `CatalogBuilderService.map(…)`, `CatalogBuilderService.buildMetrics`, `CatalogBuilderService.groupChildren`, `CatalogBuilderService.map(…)`, `CatalogBuilderService.map(…)`, `CatalogBuilderService.checkReferences`, `CatalogBuilderService.deriveMetrics` | `projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:311` |
+| `EventsService.findEvents` | 6 | `EventsService.restrict`, `FilteringService.compile`, `EventsService.toSorted(…)`, `EventsService.filter(…)`, `EventsService.map(…)`, `GroupingService.annotate` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:171` |
+| `EventsResolver.eventGroups` | 6 | `TagsService.index`, `SortingService.sanitize`, `EventsResolver.readFilter`, `GroupableService.sanitize`, `EventsService.findGroups`, `GroupingService.parse` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:89` |
+| `MetricsService.measureSpan` | 6 | `MetricsService.measureFacts`, `EventsService.findEvents`, `FilteringService.moveDateRange`, `MetricsRowsService.collectRows`, `GroupingService.tree`, `MetricsService.measure` | `projects/caelundas/caelundas-api/src/modules/metrics/metrics.service.ts:102` |
+| `TagsService.offer` | 5 | `FacetsService.rankRoots`, `TagsService.toSorted(…)`, `TagsService.pair`, `FacetsService.toFacetTag`, `TagsService.nestDimensions` | `projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:273` |
+| `FilterableService.sanitize` | 5 | `FilterableService.dropBlocked`, `TagsService.findBlocked`, `FilterableService.hasBranchRule`, `FilterableService.splitByBranch`, `FilterableService.findBranches` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:234` |
+| `GroupingService.tagKeys` | 5 | `GroupingService.pickBeneath`, `GroupingService.pickNamed`, `GroupingService.pickByDepth`, `GroupingService.map(…)`, `GroupingService.toSorted(…)` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:175` |
+| `SelectingService.sanitize` | 5 | `SelectingService.parseColumns`, `SelectingService.filter(…)`, `SelectingService.map(…)`, `TagsService.findBlocked`, `SelectingService.map(…)` | `projects/caelundas/caelundas-api/src/modules/selecting/selecting.service.ts:105` |
+| `EventsService.toRecord` | 5 | `EventsService.map(…)`, `EventsService.toSorted(…)`, `EventsService.flatMap(…)`, `TagsService.closeIds`, `EventsService.readHour` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:89` |
+| `EventsService.orderGroups` | 5 | `SortingService.orderGroups`, `GroupingService.tree`, `TagsService.nameTags`, `SortingService.rank`, `EventsService.rankFacets` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:264` |
+| `MetricsResolver.toQuery` | 5 | `TagsService.index`, `GroupableService.sanitize`, `FilteringService.parse`, `FilterableService.sanitize`, `GroupingService.parse` | `projects/caelundas/caelundas-api/src/modules/metrics/metrics.resolver.ts:40` |
+| `TagsService.index` | 4 | `TagsService.walk`, `TagsService.toSorted(…)`, `TagsService.map(…)`, `TagsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:204` |
+| `EventsService.findFacets` | 4 | `EventsService.findEvents`, `TagsService.toFacets`, `TagsService.toFacetRows`, `TagsService.countEvents` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:209` |
+| `CatalogBuilderService.buildMetrics` | 4 | `CatalogBuilderService.map(…)`, `CatalogBuilderService.checkSlug`, `CatalogBuilderService.buildNode`, `CatalogBuilderService.toUnit` | `projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:74` |
+| `MeasuresService.describeCatalog` | 4 | `MeasuresService.orderMetrics`, `MeasuresService.map(…)`, `MeasuresService.collectMeasures`, `MeasuresService.map(…)` | `projects/caelundas/caelundas-api/src/modules/measures/measures.service.ts:126` |
+| `MetricsRowsService.collectRows` | 4 | `MetricsRowsService.from(…)`, `MetricsRowsService.map(…)`, `MetricsRowsService.toRow`, `MetricsRowsService.listPreviews` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/rows/metrics-rows.service.ts:133` |
+| `MetricsTreeService.buildMetricTree` | 4 | `MetricsTreeService.collectGroups`, `MetricsTreeService.collectChildren`, `MetricsTreeService.toMetricValues`, `MetricsTreeService.limit` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/tree/metrics-tree.service.ts:214` |
+| `MetricsService.measureFacts` | 4 | `FactsService.readField`, `FactsService.canMeasure`, `FactsService.measure`, `MetricsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/metrics/metrics.service.ts:53` |
+| `SkyfieldEclipticService.formatEcliptic` | 4 | `SkyfieldProjectionService.splitIntoRuns`, `SkyfieldEclipticService.trace`, `SkyfieldColorsService.readColor`, `SkyfieldEclipticService.map(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/astronomy/skyfield-ecliptic.service.ts:46` |
+| `SkyfieldLinesService.formatConstellationLines` | 4 | `SkyfieldLinesService.filter(…)`, `SkyfieldLinesService.map(…)`, `SkyfieldLinesService.formatStroke`, `SkyfieldLinesService.map(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-lines.service.ts:108` |
+| `SkyfieldStarsService.renderStar` | 4 | `SkyfieldProjectionService.project`, `SkyfieldProjectionService.isOnVisibleRing`, `SkyfieldStarsService.starRadius`, `SkyfieldStarsService.colorBucketOf` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-stars.service.ts:94` |
+| `SkyfieldOptionsService.withDefaults` | 4 | `SkyfieldOptionsService.fillAppearance`, `SkyfieldOptionsService.fillView`, `SkyfieldOptionsService.fillLineStyle`, `SkyfieldOptionsService.fillEcliptic` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/options/skyfield-options.service.ts:109` |
+| `SkyfieldSvgService.assemble` | 4 | `SkyfieldSvgService.formatSpin`, `SkyfieldStarsService.formatGlowGroup`, `SkyfieldStarsService.formatStarGroups`, `SkyfieldColorsService.formatSkyDefinitions` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-svg.service.ts:53` |
+| `EventFilterCalendarFieldsService.compileDurationRule` | 3 | `EventFilterCalendarFieldsService.filter(…)`, `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:71` |
+| `EventFilterNumbersService.compileNumberCondition` | 3 | `EventFilterNumbersService.isRangeOperator`, `EventFilterValuesService.readNumberRange`, `EventFilterValuesService.readSingleNumber` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-numbers.service.ts:70` |
+| `FilterableService.findBranches` | 3 | `FilterableService.toSorted(…)`, `FilterableService.filter(…)`, `NaturalOrderService.compareText` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:63` |
+| `FilterableService.splitByBranch` | 3 | `FilterableService.isBranchRule`, `FilterableService.groupByBranch`, `FilterableService.map(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:184` |
+| `GroupingTreeService.splitParent` | 3 | `GroupingTreeService.collect`, `GroupingTreeService.toSorted(…)`, `GroupingTreeService.map(…)` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/tree/grouping-tree.service.ts:112` |
+| `GroupingService.pickByDepth` | 3 | `GroupingService.filter(…)`, `GroupingService.byRank`, `GroupingService.find(…)` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:123` |
+| `GroupableService.sanitize` | 3 | `TagsService.findBlocked`, `GroupableService.keepLevel`, `GroupableService.sanitizeLevels` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:89` |
+| `SortingOrderService.compareGroups` | 3 | `NaturalOrderService.compareNaturalPaths`, `SortingOrderService.placeGroup`, `SortingOrderService.measureGroup` | `projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:54` |
+| `SortingService.sanitize` | 3 | `SortingService.map(…)`, `SortingService.some(…)`, `TagsService.findBlocked` | `projects/caelundas/caelundas-api/src/modules/sorting/sorting.service.ts:79` |
+| `EventsService.orderEvents` | 3 | `SortingService.orderEvents`, `SortingService.rank`, `EventsService.rankFacets` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:249` |
+| `EventsResolver.readFilter` | 3 | `FilteringService.parse`, `FilterableService.sanitize`, `FilteringService.readDateRange` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:50` |
+| `EventsResolver.facets` | 3 | `TagsService.index`, `EventsResolver.readFilter`, `EventsService.findFacets` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:204` |
+| `MeasureRegistryService.anonymous` | 3 | `MeasureRegistryService.sum`, `MeasureRegistryService.map(…)`, `MeasureRegistryService.clip` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:63` |
+| `MeasureRegistryService.listDurations` | 3 | `MeasureRegistryService.toSorted(…)`, `MeasureRegistryService.map(…)`, `MeasureRegistryService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:142` |
+| `CatalogBuilderService.buildMeasure` | 3 | `CatalogBuilderService.checkSlug`, `CatalogBuilderService.toUnit`, `CatalogBuilderService.toStored` | `projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:36` |
+| `MeasuresService.orderMetrics` | 3 | `MeasuresService.flatMap(…)`, `MeasuresService.toSorted(…)`, `MeasuresService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/measures/measures.service.ts:169` |
+| `MeasuresService.resolveMetrics` | 3 | `MeasuresService.map(…)`, `MeasuresService.map(…)`, `MeasuresService.orderMetrics` | `projects/caelundas/caelundas-api/src/modules/measures/measures.service.ts:190` |
+| `SkyfieldProjectionService.splitIntoRuns` | 3 | `SkyfieldProjectionService.project`, `SkyfieldProjectionService.isOnVisibleRing`, `SkyfieldProjectionService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/astronomy/skyfield-projection.service.ts:71` |
+| `SkyfieldStarsService.select` | 3 | `SkyfieldStarsService.filter(…)`, `SkyfieldStarsService.filter(…)`, `SkyfieldStarsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-stars.service.ts:179` |
+| `SkyfieldInputService.createInputSchema` | 3 | `SkyfieldInputService.color`, `SkyfieldInputService.transform(…)`, `SkyfieldInputService.default(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/options/skyfield-input.service.ts:49` |
+| `SkyfieldService.draw` | 3 | `SkyfieldSvgService.build`, `SkyfieldInputService.selectConstellationSegments`, `SkyfieldSiderealTimeService.startingDegrees` | `projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.service.ts:51` |
+| `SkyfieldService.build` | 3 | `SkyfieldInputService.snap`, `SkyfieldInputService.parse`, `SkyfieldService.draw` | `projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.service.ts:86` |
+| `SkyfieldService.onModuleInit` | 3 | `SkyfieldService.flatMap(…)`, `SkyfieldService.toSorted(…)`, `SkyfieldService.map(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.service.ts:113` |
+| `ViewsResolver.resolveViews` | 3 | `TagsService.index`, `ViewsService.resolve`, `EventsService.findFacets` | `projects/caelundas/caelundas-api/src/modules/views/views.resolver.ts:28` |
 | `transform(…)` | 2 | `filter(…)`, `map(…)` | `projects/caelundas/caelundas-api/src/caelundas-api.constants.ts:11` |
-| `EventFilterCalendarFieldsService.compileDurationRule` | 2 | `EventFilterCalendarFieldsService.filter(…)`, `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/query-building/event-filter-calendar-fields.service.ts:65` |
-| `EventFilterService.compileTagRule` | 2 | `EventFilterService.replace(…)`, `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:117` |
-| `EventGroupingService.compile` | 2 | `EventGroupingService.compileSources`, `EventGroupingService.replace(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/grouping/event-grouping.service.ts:87` |
-| `WindowsService.getTimelineDays` | 2 | `WindowsService.startOfDay`, `WindowsService.shiftDays` | `projects/caelundas/caelundas-api/src/modules/events/modules/windows/windows.service.ts:29` |
-| `WindowsService.getVisibleDays` | 2 | `WindowsService.startOfDay`, `WindowsService.shiftDays` | `projects/caelundas/caelundas-api/src/modules/events/modules/windows/windows.service.ts:71` |
-| `EventsService.toFacetValue` | 2 | `EventsService.map(…)`, `EventsService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:151` |
-| `EventsService.findPresets` | 2 | `PresetsService.resolve`, `EventsService.findFacets` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:284` |
-| `splitByBranch` | 2 | `isBranchRule`, `groupByBranch` | `projects/caelundas/caelundas-api/src/modules/events/modules/tag-flags/tag-branches.utilities.ts:41` |
-| `EventsResolver.defaultPreset` | 2 | `EventsService.findPresets`, `EventsResolver.find(…)` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:56` |
-| `collectMeasures` | 2 | `map(…)`, `flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:66` |
-| `buildNode` | 2 | `lookup`, `buildOperator` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:270` |
-| `buildOperator` | 2 | `isOperator`, `map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:292` |
-| `deriveMetrics` | 2 | `deriveAdditive`, `deriveEmptyValue` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:357` |
-| `EventMetricsCatalogService.describe` | 2 | `describeCatalog`, `EventMetricsCatalogService.getCatalog` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.service.ts:69` |
-| `EventMetricsCatalogService.getCatalog` | 2 | `EventMetricsCatalogService.catch(…)`, `EventMetricsCatalogService.load` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.service.ts:77` |
-| `EventMetricsFactsService.compileMeasures` | 2 | `isSideMeasure`, `compileEventAggregate` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:222` |
-| `EventMetricsFactsService.replace(…)` | 2 | `EventMetricsFactsService.map(…)`, `listEventColumns` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:411` |
-| `EventMetricsFactsService.replace(…)` | 2 | `EventMetricsFactsService.map(…)`, `listEventColumns` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:416` |
-| `EventMetricsFactsService.replace(…)` | 2 | `EventMetricsFactsService.listUnions`, `EventMetricsFactsService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:446` |
-| `EventMetricsFactsService.replace(…)` | 2 | `EventMetricsFactsService.replaceAll(…)`, `EventMetricsFactsService.replaceAll(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:454` |
-| `EventMetricsQueryService.compileLevel` | 2 | `EventMetricsQueryService.replace(…)`, `EventMetricsQueryService.replace(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:79` |
-| `EventMetricsQueryService.compileLevels` | 2 | `EventGroupingService.compileSources`, `EventMetricsQueryService.compileLevel` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:109` |
-| `compileRollupGuard` | 2 | `bindPeriods`, `fill` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts:36` |
-| `isRollupRequest` | 2 | `every(…)`, `collectMeasures` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts:126` |
-| `describeCalendar` | 2 | `replaceAll(…)`, `read` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts:189` |
-| `startGroup` | 2 | `nameLevel`, `rankOf` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/tree/event-metrics-tree.utilities.ts:226` |
-| `EventMetricsService.compileFacts` | 2 | `EventMetricsService.every(…)`, `EventMetricsFactsService.compile` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:76` |
-| `EventMetricsService.readNames` | 2 | `EventsService.select`, `EventMetricsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:154` |
-| `EventMetricsResolver.eventMetrics` | 2 | `TagFlagsService.sanitize`, `EventMetricsService.findMetrics` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.resolver.ts:46` |
-| `NightSkyLinesService.interpolate` | 2 | `NightSkyLinesService.toVector`, `NightSkyLinesService.from(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-lines.service.ts:57` |
-| `NightSkyLinesService.map(…)` | 2 | `NightSkyProjectionService.splitIntoRuns`, `NightSkyLinesService.interpolate` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-lines.service.ts:114` |
-| `NightSkyStarsService.colorFromIndex` | 2 | `NightSkyStarsService.find(…)`, `NightSkyStarsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-stars.service.ts:60` |
-| `NightSkyViewService.computeGeometry` | 2 | `NightSkyViewService.limitFieldOfView`, `NightSkyProjectionService.tangentOfHalfAngle` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-view.service.ts:137` |
-| `NightSkyInputService.transform(…)` | 2 | `NightSkyInputService.filter(…)`, `NightSkyInputService.map(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/options/night-sky-input.service.ts:64` |
+| `FacetsService.toFacetValue` | 2 | `FacetsService.map(…)`, `FacetsService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/tags/modules/facets/facets.service.ts:59` |
+| `TagsService.toSorted(…)` | 2 | `NaturalOrderService.compareRankedPaths`, `NaturalOrderService.toRankedLevels` | `projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:293` |
+| `EventFilterCalendarFieldsService.compileDateRule` | 2 | `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:49` |
+| `EventFilterCalendarFieldsService.compileHourRule` | 2 | `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:101` |
+| `EventFilterCalendarFieldsService.compileTemporalityRule` | 2 | `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:123` |
+| `EventFilterCalendarFieldsService.compileTextRule` | 2 | `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:144` |
+| `EventFilterCalendarFieldsService.compileWeekdayRule` | 2 | `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:171` |
+| `FilteringService.moveDateRange` | 2 | `FilteringService.readDateRange`, `FilteringService.map(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:164` |
+| `FilterableService.hasBranchRule` | 2 | `FilterableService.some(…)`, `FilterableService.some(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:132` |
+| `GroupingTreeService.toNode` | 2 | `GroupingTreeService.nameLevel`, `GroupingTreeService.labelGroup` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/tree/grouping-tree.service.ts:146` |
+| `GroupingService.pickBeneath` | 2 | `GroupingService.find(…)`, `GroupingService.byRank` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:100` |
+| `GroupingService.map(…)` | 2 | `GroupingService.tagKeys`, `GroupingService.deriveKeys` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:220` |
+| `GroupableService.defaultFacets` | 2 | `TagsService.offer`, `GroupableService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:34` |
+| `SortingOrderService.placeGroup` | 2 | `SortingOrderService.placeTags`, `SortingOrderService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:112` |
+| `SortingOrderService.orderEvents` | 2 | `SortingOrderService.filter(…)`, `SortingOrderService.toSorted(…)` | `projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:169` |
+| `SortingOrderService.orderGroups` | 2 | `SortingOrderService.map(…)`, `SortingOrderService.map(…)` | `projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:199` |
+| `EventsService.findGroups` | 2 | `EventsService.orderGroups`, `EventsService.findEvents` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:224` |
+| `EventsService.rankFacets` | 2 | `TagsService.toFacets`, `TagsService.toFacetRows` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:289` |
+| `MeasureRegistryService.anonymous` | 2 | `MeasureRegistryService.unionMinutes`, `MeasureRegistryService.clip` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:70` |
+| `MeasureRegistryService.sum` | 2 | `MeasureRegistryService.sum`, `MeasureRegistryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:128` |
+| `MeasureRegistryService.union` | 2 | `MeasureRegistryService.unionMinutes`, `MeasureRegistryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:132` |
+| `MeasureRegistryService.aggregate` | 2 | `MeasureRegistryService.filter(…)`, `MeasureRegistryService.listAggregators` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:191` |
+| `MeasureRegistryService.deriveEmptyValue` | 2 | `MeasureRegistryService.evaluate(…)`, `MeasureRegistryService.evaluate` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:232` |
+| `CatalogBuilderService.buildNode` | 2 | `CatalogBuilderService.lookup`, `CatalogBuilderService.buildOperator` | `projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:109` |
+| `CatalogBuilderService.buildOperator` | 2 | `CatalogBuilderService.isOperator`, `CatalogBuilderService.map(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:137` |
+| `CatalogBuilderService.deriveMetrics` | 2 | `MeasureRegistryService.deriveAdditive`, `MeasureRegistryService.deriveEmptyValue` | `projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:182` |
+| `MeasuresService.load` | 2 | `CatalogBuilderService.buildCatalog`, `CatalogBuilderService.flattenExpressionTrees` | `projects/caelundas/caelundas-api/src/modules/measures/measures.service.ts:52` |
+| `MeasuresService.collectMeasures` | 2 | `MeasuresService.map(…)`, `MeasuresService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/measures/measures.service.ts:84` |
+| `MeasuresService.describe` | 2 | `MeasuresService.describeCatalog`, `MeasuresService.getCatalog` | `projects/caelundas/caelundas-api/src/modules/measures/measures.service.ts:118` |
+| `MeasuresService.getCatalog` | 2 | `MeasuresService.catch(…)`, `MeasuresService.load` | `projects/caelundas/caelundas-api/src/modules/measures/measures.service.ts:155` |
+| `FactsService.compile` | 2 | `FactsService.map(…)`, `FactsService.combine` | `projects/caelundas/caelundas-api/src/modules/facts/facts.service.ts:70` |
+| `FactsService.canMeasure` | 2 | `FactsService.every(…)`, `MeasuresService.collectMeasures` | `projects/caelundas/caelundas-api/src/modules/facts/facts.service.ts:180` |
+| `MetricsRowsService.listPreviews` | 2 | `MetricsRowsService.filter(…)`, `MetricsRowsService.find(…)` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/rows/metrics-rows.service.ts:30` |
+| `MetricsRowsService.spanDays` | 2 | `MetricsRowsService.readZonedStart`, `MetricsRowsService.shiftDay` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/rows/metrics-rows.service.ts:70` |
+| `MetricsTreeService.startGroup` | 2 | `MetricsTreeService.nameLevel`, `MetricsTreeService.rankOf` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/tree/metrics-tree.service.ts:178` |
+| `MetricsService.map(…)` | 2 | `MetricsService.evaluate(…)`, `MeasureRegistryService.evaluate` | `projects/caelundas/caelundas-api/src/modules/metrics/metrics.service.ts:125` |
+| `MetricsResolver.metrics` | 2 | `MetricsService.findMetrics`, `MetricsResolver.toQuery` | `projects/caelundas/caelundas-api/src/modules/metrics/metrics.resolver.ts:76` |
+| `SkyfieldLinesService.interpolate` | 2 | `SkyfieldLinesService.toVector`, `SkyfieldLinesService.from(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-lines.service.ts:57` |
+| `SkyfieldLinesService.map(…)` | 2 | `SkyfieldProjectionService.splitIntoRuns`, `SkyfieldLinesService.interpolate` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-lines.service.ts:114` |
+| `SkyfieldStarsService.colorFromIndex` | 2 | `SkyfieldStarsService.find(…)`, `SkyfieldStarsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-stars.service.ts:60` |
+| `SkyfieldViewService.computeGeometry` | 2 | `SkyfieldViewService.limitFieldOfView`, `SkyfieldProjectionService.tangentOfHalfAngle` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-view.service.ts:137` |
+| `SkyfieldInputService.transform(…)` | 2 | `SkyfieldInputService.filter(…)`, `SkyfieldInputService.map(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/options/skyfield-input.service.ts:64` |
+| `ViewsResolver.defaultView` | 2 | `ViewsResolver.resolveViews`, `ViewsResolver.find(…)` | `projects/caelundas/caelundas-api/src/modules/views/views.resolver.ts:41` |
 | `bootstrap` | 2 | `CorsService.getOptions`, `registerShutdownHandler(…)` | `projects/caelundas/caelundas-api/src/caelundas-api.ts:16` |
-| `HealthResolver.health` | 1 | `HealthService.isHealthy` | `projects/caelundas/caelundas-api/src/modules/health/health.resolver.ts:22` |
-| `EventFilterValuesService.readIntegerRange` | 1 | `EventFilterValuesService.readInteger` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-values.service.ts:45` |
-| `EventFilterValuesService.readIntegers` | 1 | `EventFilterValuesService.readInteger` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-values.service.ts:68` |
-| `EventFilterValuesService.readTexts` | 1 | `EventFilterValuesService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-values.service.ts:124` |
-| `EventFilterCalendarFieldsService.compileDateRule` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/query-building/event-filter-calendar-fields.service.ts:41` |
-| `EventFilterCalendarFieldsService.compileHourRule` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/query-building/event-filter-calendar-fields.service.ts:102` |
-| `EventFilterCalendarFieldsService.compileTemporalityRule` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/query-building/event-filter-calendar-fields.service.ts:125` |
-| `EventFilterCalendarFieldsService.compileTextRule` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/query-building/event-filter-calendar-fields.service.ts:148` |
-| `EventFilterCalendarFieldsService.compileWeekdayRule` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/query-building/event-filter-calendar-fields.service.ts:177` |
-| `EventFilterNumbersService.compileCalendarNumberRule` | 1 | `EventFilterNumbersService.compileNumberCondition` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:45` |
-| `EventFilterNumbersService.isCalendarNumberRule` | 1 | `EventFilterNumbersService.isNumberOperator` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:139` |
-| `EventFilterNumbersService.isNumberOperator` | 1 | `EventFilterNumbersService.isRangeOperator` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/modules/values/event-filter-numbers.service.ts:153` |
-| `EventFilterService.compileGroup` | 1 | `EventFilterService.compileRule` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:44` |
-| `EventFilterService.replace(…)` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:136` |
-| `EventFilterService.compile` | 1 | `EventFilterService.compileGroup` | `projects/caelundas/caelundas-api/src/modules/events/modules/filtering/event-filter.service.ts:153` |
-| `EventGroupingService.replace(…)` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/grouping/event-grouping.service.ts:49` |
-| `EventGroupingService.replace(…)` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/grouping/event-grouping.service.ts:59` |
-| `EventGroupingService.compileSources` | 1 | `EventGroupingService.compileGroupLevel` | `projects/caelundas/caelundas-api/src/modules/events/modules/grouping/event-grouping.service.ts:108` |
-| `anyOf` | 1 | `map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/presets/presets.utilities.ts:10` |
-| `PresetsService.resolveGroup` | 1 | `PresetsService.resolveRule` | `projects/caelundas/caelundas-api/src/modules/events/modules/presets/presets.service.ts:26` |
-| `PresetsService.resolve` | 1 | `PresetsService.resolveGroup` | `projects/caelundas/caelundas-api/src/modules/events/modules/presets/presets.service.ts:106` |
-| `EventsService.sort(…)` | 1 | `compareRankedPaths` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:137` |
-| `EventsService.toRankedLevels` | 1 | `EventsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:187` |
-| `EventsService.describeDataset` | 1 | `EventsService.select` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:206` |
-| `EventsService.map(…)` | 1 | `EventsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:241` |
-| `EventsService.findWindows` | 1 | `WindowsService.getWindows` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:292` |
-| `EventsService.select` | 1 | `EventsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:303` |
-| `hasBranchRule` | 1 | `isBranchRule` | `projects/caelundas/caelundas-api/src/modules/events/modules/tag-flags/tag-branches.utilities.ts:16` |
-| `keepLevel` | 1 | `readRoot` | `projects/caelundas/caelundas-api/src/modules/events/modules/tag-flags/tag-flags.utilities.ts:12` |
-| `sanitizeFilter` | 1 | `keepRule` | `projects/caelundas/caelundas-api/src/modules/events/modules/tag-flags/tag-flags.utilities.ts:50` |
-| `sanitizeLevels` | 1 | `keepLevel` | `projects/caelundas/caelundas-api/src/modules/events/modules/tag-flags/tag-flags.utilities.ts:86` |
-| `EventsResolver.dataset` | 1 | `EventsService.describeDataset` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:43` |
-| `EventsResolver.presets` | 1 | `EventsService.findPresets` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:139` |
-| `EventsResolver.windows` | 1 | `EventsService.findWindows` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:151` |
-| `map(…)` | 1 | `compileExpression` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.utilities.ts:76` |
-| `compileMetricColumns` | 1 | `compileExpression` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.utilities.ts:89` |
-| `deriveEmptyValue` | 1 | `map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.utilities.ts:153` |
-| `map(…)` | 1 | `deriveEmptyValue` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.utilities.ts:171` |
-| `map(…)` | 1 | `buildMeasure` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:48` |
-| `map(…)` | 1 | `toMeasureEntity` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:117` |
-| `buildMeasure` | 1 | `checkSlug` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:199` |
-| `map(…)` | 1 | `buildNode` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:300` |
-| `checkReferences` | 1 | `visit` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:317` |
-| `groupChildren` | 1 | `sort(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:367` |
-| `toMeasureEntity` | 1 | `toUnit` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts:411` |
-| `toMeasuredRows` | 1 | `toRow` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.utilities.ts:24` |
-| `toRow` | 1 | `readKey` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.utilities.ts:66` |
-| `EventMetricsFactsService.filter(…)` | 1 | `isSideMeasure` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:71` |
-| `EventMetricsFactsService.replace(…)` | 1 | `EventMetricsFactsService.compileGroupKey` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:81` |
-| `EventMetricsFactsService.replace(…)` | 1 | `EventMetricsFactsService.compileGroupKey` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:99` |
-| `EventMetricsFactsService.replace(…)` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:122` |
-| `EventMetricsFactsService.replace(…)` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:129` |
-| `EventMetricsFactsService.compileKeys` | 1 | `EventMetricsFactsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:152` |
-| `EventMetricsFactsService.replace(…)` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:190` |
-| `EventMetricsFactsService.compileLevels` | 1 | `EventMetricsFactsService.compileLevel` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:200` |
-| `EventMetricsFactsService.compileNames` | 1 | `EventMetricsFactsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:238` |
-| `EventMetricsFactsService.map(…)` | 1 | `EventMetricsFactsService.read` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:246` |
-| `EventMetricsFactsService.compilePeriods` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:254` |
-| `EventMetricsFactsService.some(…)` | 1 | `isSideMeasure` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:309` |
-| `EventMetricsFactsService.map(…)` | 1 | `readEventColumn` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:413` |
-| `EventMetricsFactsService.replace(…)` | 1 | `EventMetricsFactsService.compileKeys` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:422` |
-| `EventMetricsFactsService.replace(…)` | 1 | `EventMetricsFactsService.compileSteps` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:426` |
-| `EventMetricsFactsService.replace(…)` | 1 | `EventMetricsFactsService.compileAggregates` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:429` |
-| `EventMetricsFactsService.replace(…)` | 1 | `EventMetricsFactsService.compileNames` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:431` |
-| `EventMetricsFactsService.replace(…)` | 1 | `EventMetricsFactsService.from(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:434` |
-| `EventMetricsFactsService.replace(…)` | 1 | `compileMetricColumns` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:440` |
-| `EventMetricsFactsService.filter(…)` | 1 | `isSideMeasure` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts:449` |
-| `EventMetricsQueryService.replace(…)` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:100` |
-| `EventMetricsQueryService.resolve` | 1 | `compileEventAggregate` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:153` |
-| `EventMetricsQueryService.compilePeriod` | 1 | `EventFilterParametersService.bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:161` |
-| `EventMetricsQueryService.compilePeriods` | 1 | `EventMetricsQueryService.compilePeriod` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:175` |
-| `EventMetricsQueryService.describeLevel` | 1 | `EventMetricsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:196` |
-| `EventMetricsQueryService.describeStatement` | 1 | `EventMetricsQueryService.describeLevel` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:214` |
-| `EventMetricsQueryService.replace(…)` | 1 | `EventMetricsQueryService.compileColumns` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:284` |
-| `EventMetricsQueryService.replace(…)` | 1 | `EventMetricsQueryService.listMetricColumns` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts:291` |
-| `every(…)` | 1 | `isRolledMeasure` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts:129` |
-| `bindPeriods` | 1 | `bind` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts:149` |
-| `compileColumns` | 1 | `compileRolledMeasure` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts:172` |
-| `read` | 1 | `replaceAll(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts:196` |
-| `describeChildren` | 1 | `describeTag` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts:212` |
-| `fill` | 1 | `replaceAll(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts:241` |
-| `toMetricValues` | 1 | `emptyValue` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/tree/event-metrics-tree.utilities.ts:50` |
-| `collectChildren` | 1 | `startGroup` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/tree/event-metrics-tree.utilities.ts:78` |
-| `collectGroups` | 1 | `startGroup` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/tree/event-metrics-tree.utilities.ts:107` |
-| `compareGroups` | 1 | `compareRanks` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/modules/tree/event-metrics-tree.utilities.ts:134` |
-| `EventMetricsService.every(…)` | 1 | `findRollupTarget` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:83` |
-| `EventMetricsService.map(…)` | 1 | `EventMetricsService.readRows` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:141` |
-| `EventMetricsService.map(…)` | 1 | `EventMetricsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts:200` |
-| `EventMetricsResolver.eventMetricCatalog` | 1 | `EventMetricsCatalogService.describe` | `projects/caelundas/caelundas-api/src/modules/events/modules/metrics/event-metrics.resolver.ts:34` |
-| `NightSkyColorsService.formatSkyDefinitions` | 1 | `NightSkyColorsService.readColor` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-colors.service.ts:30` |
-| `NightSkyColorsService.readColor` | 1 | `NightSkyColorsService.from(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-colors.service.ts:43` |
-| `NightSkyProjectionService.formatPolyline` | 1 | `NightSkyProjectionService.map(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/astronomy/night-sky-projection.service.ts:35` |
-| `NightSkyProjectionService.project` | 1 | `NightSkyProjectionService.tangentOfHalfAngle` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/astronomy/night-sky-projection.service.ts:55` |
-| `NightSkyEclipticService.map(…)` | 1 | `NightSkyProjectionService.formatPolyline` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/astronomy/night-sky-ecliptic.service.ts:58` |
-| `NightSkyEclipticService.trace` | 1 | `NightSkyEclipticService.from(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/astronomy/night-sky-ecliptic.service.ts:81` |
-| `NightSkyEclipticService.from(…)` | 1 | `NightSkyEclipticService.toPoint` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/astronomy/night-sky-ecliptic.service.ts:82` |
-| `NightSkySiderealTimeService.localDegrees` | 1 | `NightSkySiderealTimeService.greenwichMeanHours` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/astronomy/night-sky-sidereal-time.service.ts:46` |
-| `NightSkySiderealTimeService.startingDegrees` | 1 | `NightSkySiderealTimeService.localDegrees` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/astronomy/night-sky-sidereal-time.service.ts:59` |
-| `NightSkyLinesService.formatStroke` | 1 | `NightSkyColorsService.readColor` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-lines.service.ts:44` |
-| `NightSkyLinesService.from(…)` | 1 | `NightSkyLinesService.toSkyPoint` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-lines.service.ts:63` |
-| `NightSkyLinesService.map(…)` | 1 | `NightSkyProjectionService.formatPolyline` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-lines.service.ts:124` |
-| `NightSkyStarsService.formatGlowGroup` | 1 | `NightSkyStarsService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-stars.service.ts:145` |
-| `NightSkyStarsService.formatStarGroups` | 1 | `NightSkyStarsService.from(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-stars.service.ts:159` |
-| `NightSkyStarsService.from(…)` | 1 | `NightSkyStarsService.colorFromIndex` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-stars.service.ts:171` |
-| `NightSkyStarsService.map(…)` | 1 | `NightSkyStarsService.renderStar` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-stars.service.ts:187` |
-| `NightSkyStarsService.filter(…)` | 1 | `NightSkyStarsService.isRendered` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-stars.service.ts:188` |
-| `NightSkyViewService.debugViewport` | 1 | `NightSkyViewService.formatDebugOverlay` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-view.service.ts:43` |
-| `NightSkyViewService.formatDebugOverlay` | 1 | `NightSkyViewService.formatRing` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-view.service.ts:63` |
-| `NightSkyViewService.buildViewport` | 1 | `NightSkyViewService.debugViewport` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/drawing/night-sky-view.service.ts:118` |
-| `NightSkyInputService.color` | 1 | `NightSkyInputService.transform(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/options/night-sky-input.service.ts:37` |
-| `NightSkyInputService.transform(…)` | 1 | `NightSkyColorsService.readColor` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/options/night-sky-input.service.ts:42` |
-| `NightSkyInputService.map(…)` | 1 | `NightSkyInputService.toSlug` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/options/night-sky-input.service.ts:66` |
-| `NightSkyInputService.parse` | 1 | `NightSkyInputService.createInputSchema` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/options/night-sky-input.service.ts:114` |
-| `NightSkyInputService.selectConstellationSegments` | 1 | `NightSkyInputService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/options/night-sky-input.service.ts:129` |
-| `NightSkyInputService.filter(…)` | 1 | `NightSkyInputService.toSlug` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/options/night-sky-input.service.ts:136` |
-| `NightSkyInputService.snap` | 1 | `NightSkyInputService.bucket` | `projects/caelundas/caelundas-api/src/modules/night-sky/modules/options/night-sky-input.service.ts:146` |
-| `NightSkyService.flatMap(…)` | 1 | `NightSkyService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/night-sky/night-sky.service.ts:120` |
-| `NightSkyResolver.nightSky` | 1 | `NightSkyService.build` | `projects/caelundas/caelundas-api/src/modules/night-sky/night-sky.resolver.ts:24` |
+| `HealthResolver.health` | 1 | `HealthService.isHealthy` | `projects/caelundas/caelundas-api/src/modules/health/health.resolver.ts:19` |
+| `FacetsService.rankRoots` | 1 | `FacetsService.toSorted(…)` | `projects/caelundas/caelundas-api/src/modules/tags/modules/facets/facets.service.ts:21` |
+| `NaturalOrderService.toRankedLevels` | 1 | `NaturalOrderService.map(…)` | `projects/caelundas/caelundas-api/src/modules/tags/modules/natural-order/natural-order.service.ts:77` |
+| `TagsService.nestDimensions` | 1 | `TagsService.findIndex(…)` | `projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:75` |
+| `TagsService.toSorted(…)` | 1 | `NaturalOrderService.compareText` | `projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:241` |
+| `TagsService.nameTags` | 1 | `TagsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:264` |
+| `TagsService.toFacetRows` | 1 | `TagsService.toSorted(…)` | `projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:330` |
+| `TagsService.toSorted(…)` | 1 | `NaturalOrderService.compareText` | `projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:376` |
+| `TagsService.sort(…)` | 1 | `NaturalOrderService.compareRankedPaths` | `projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:410` |
+| `EventFilterValuesService.readIntegerRange` | 1 | `EventFilterValuesService.readInteger` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-values.service.ts:45` |
+| `EventFilterValuesService.readIntegers` | 1 | `EventFilterValuesService.readInteger` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-values.service.ts:68` |
+| `EventFilterValuesService.readTexts` | 1 | `EventFilterValuesService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-values.service.ts:124` |
+| `EventFilterCalendarFieldsService.choose(…)` | 1 | `EventFilterCalendarFieldsService.some(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:89` |
+| `EventFilterCalendarFieldsService.choose(…)` | 1 | `EventFilterCalendarFieldsService.readWeekday` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/predicates/event-filter-calendar-fields.service.ts:185` |
+| `EventFilterNumbersService.compileCalendarNumberRule` | 1 | `EventFilterNumbersService.compileNumberCondition` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-numbers.service.ts:49` |
+| `EventFilterNumbersService.anonymous` | 1 | `EventFilterNumbersService.read` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-numbers.service.ts:64` |
+| `EventFilterNumbersService.compileTagNumberRule` | 1 | `EventFilterNumbersService.compileNumberCondition` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-numbers.service.ts:104` |
+| `EventFilterNumbersService.anonymous` | 1 | `EventFilterNumbersService.readTagNumber` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-numbers.service.ts:115` |
+| `EventFilterNumbersService.isCalendarNumberRule` | 1 | `EventFilterNumbersService.isNumberOperator` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-numbers.service.ts:138` |
+| `EventFilterNumbersService.isNumberOperator` | 1 | `EventFilterNumbersService.isRangeOperator` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/values/event-filter-numbers.service.ts:152` |
+| `FilteringService.compileGroup` | 1 | `FilteringService.compileRule` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:47` |
+| `FilteringService.anonymous` | 1 | `FilteringService.every(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:76` |
+| `FilteringService.anonymous` | 1 | `FilteringService.some(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:77` |
+| `FilteringService.compileTagRule` | 1 | `FilteringService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:125` |
+| `FilteringService.matched` | 1 | `FilteringService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:134` |
+| `FilteringService.anonymous` | 1 | `FilteringService.matched` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:138` |
+| `FilteringService.anonymous` | 1 | `FilteringService.matched` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:143` |
+| `FilteringService.anonymous` | 1 | `FilteringService.matched` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:144` |
+| `FilteringService.compile` | 1 | `FilteringService.compileGroup` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:152` |
+| `FilteringService.map(…)` | 1 | `EventFilterValuesService.readDateRange` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:173` |
+| `FilteringService.readDateRange` | 1 | `EventFilterValuesService.readDateRange` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:202` |
+| `FilterableService.dropBlocked` | 1 | `FilterableService.keepRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:37` |
+| `FilterableService.some(…)` | 1 | `FilterableService.isBranchRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:134` |
+| `FilterableService.some(…)` | 1 | `FilterableService.hasBranchRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:135` |
+| `FilterableService.keepRule` | 1 | `FilterableService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:156` |
+| `FilterableService.facets` | 1 | `TagsService.offer` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:227` |
+| `GroupingLabelsService.formatDerivedKey` | 1 | `GroupingLabelsService.writeDay` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/labels/grouping-labels.service.ts:39` |
+| `GroupingTreeService.collect` | 1 | `GroupingTreeService.listKeys` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/tree/grouping-tree.service.ts:33` |
+| `GroupingTreeService.map(…)` | 1 | `GroupingTreeService.toNode` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/tree/grouping-tree.service.ts:135` |
+| `GroupingTreeService.toSorted(…)` | 1 | `NaturalOrderService.compareNaturalPaths` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/tree/grouping-tree.service.ts:136` |
+| `GroupingTreeService.buildGroupTree` | 1 | `GroupingTreeService.splitParent` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/tree/grouping-tree.service.ts:182` |
+| `GroupingService.byRank` | 1 | `GroupingService.toSorted(…)` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:44` |
+| `GroupingService.toSorted(…)` | 1 | `NaturalOrderService.compareText` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:45` |
+| `GroupingService.deriveKeys` | 1 | `GroupingService.find(…)` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:53` |
+| `GroupingService.duration` | 1 | `GroupingService.find(…)` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:67` |
+| `GroupingService.isLeaf` | 1 | `GroupingService.some(…)` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:91` |
+| `GroupingService.filter(…)` | 1 | `GroupingService.isLeaf` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:134` |
+| `GroupingService.toSorted(…)` | 1 | `NaturalOrderService.compareText` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:191` |
+| `GroupingService.map(…)` | 1 | `GroupingService.toKey` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:194` |
+| `GroupingService.annotate` | 1 | `GroupingService.map(…)` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:214` |
+| `GroupingService.tree` | 1 | `GroupingTreeService.buildGroupTree` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:241` |
+| `GroupingService.format` | 1 | `GroupingLabelsService.formatDerivedKey` | `projects/caelundas/caelundas-api/src/modules/grouping/grouping.service.ts:247` |
+| `GroupableService.facets` | 1 | `TagsService.offer` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:44` |
+| `GroupableService.keepLevel` | 1 | `GroupableService.readRoot` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:51` |
+| `GroupableService.sanitizeLevels` | 1 | `GroupableService.keepLevel` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:115` |
+| `PagingService.apply` | 1 | `PagingService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/paging/paging.service.ts:37` |
+| `SelectingService.apply` | 1 | `SelectingService.map(…)` | `projects/caelundas/caelundas-api/src/modules/selecting/selecting.service.ts:60` |
+| `SelectingService.map(…)` | 1 | `SelectingService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/selecting/selecting.service.ts:70` |
+| `SelectingService.filter(…)` | 1 | `SelectingService.some(…)` | `projects/caelundas/caelundas-api/src/modules/selecting/selecting.service.ts:86` |
+| `SelectingService.facets` | 1 | `TagsService.offer` | `projects/caelundas/caelundas-api/src/modules/selecting/selecting.service.ts:96` |
+| `SortingOrderService.compareEvents` | 1 | `SortingOrderService.placeTags` | `projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:24` |
+| `SortingOrderService.duration` | 1 | `SortingOrderService.reduce(…)` | `projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:97` |
+| `SortingOrderService.end` | 1 | `SortingOrderService.reduce(…)` | `projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:99` |
+| `SortingOrderService.toSorted(…)` | 1 | `SortingOrderService.compareEvents` | `projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:180` |
+| `SortingOrderService.compare` | 1 | `SortingOrderService.compareGroups` | `projects/caelundas/caelundas-api/src/modules/sorting/modules/order/sorting-order.service.ts:208` |
+| `SortingService.facets` | 1 | `TagsService.offer` | `projects/caelundas/caelundas-api/src/modules/sorting/sorting.service.ts:41` |
+| `SortingService.orderEvents` | 1 | `SortingOrderService.orderEvents` | `projects/caelundas/caelundas-api/src/modules/sorting/sorting.service.ts:48` |
+| `SortingService.orderGroups` | 1 | `SortingOrderService.orderGroups` | `projects/caelundas/caelundas-api/src/modules/sorting/sorting.service.ts:59` |
+| `SortingService.rank` | 1 | `SortingOrderService.createTagRanks` | `projects/caelundas/caelundas-api/src/modules/sorting/sorting.service.ts:70` |
+| `EventsService.toSorted(…)` | 1 | `NaturalOrderService.compareText` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:98` |
+| `EventsService.map(…)` | 1 | `EventsService.toRecord` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:192` |
+| `EventsService.toSorted(…)` | 1 | `NaturalOrderService.compareText` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:195` |
+| `EventsResolver.dataset` | 1 | `EventsService.describeDataset` | `projects/caelundas/caelundas-api/src/modules/events/events.resolver.ts:76` |
+| `MeasureRegistryService.clip` | 1 | `MeasureRegistryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:37` |
+| `MeasureRegistryService.isProgressive` | 1 | `MeasureRegistryService.some(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:50` |
+| `MeasureRegistryService.anonymous` | 1 | `MeasureRegistryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:72` |
+| `MeasureRegistryService.map(…)` | 1 | `MeasureRegistryService.readerOf` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:73` |
+| `MeasureRegistryService.anonymous` | 1 | `MeasureRegistryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:74` |
+| `MeasureRegistryService.maximum` | 1 | `MeasureRegistryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:92` |
+| `MeasureRegistryService.map(…)` | 1 | `MeasureRegistryService.readerOf` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:96` |
+| `MeasureRegistryService.minimum` | 1 | `MeasureRegistryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:100` |
+| `MeasureRegistryService.map(…)` | 1 | `MeasureRegistryService.readerOf` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:104` |
+| `MeasureRegistryService.anonymous` | 1 | `MeasureRegistryService.listDurations` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:110` |
+| `MeasureRegistryService.anonymous` | 1 | `MeasureRegistryService.listDurations` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:111` |
+| `MeasureRegistryService.anonymous` | 1 | `MeasureRegistryService.listDurations` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:112` |
+| `MeasureRegistryService.map(…)` | 1 | `MeasureRegistryService.readerOf` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:130` |
+| `MeasureRegistryService.sum` | 1 | `MeasureRegistryService.reduce(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:163` |
+| `MeasureRegistryService.unionMinutes` | 1 | `MeasureRegistryService.toSorted(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:170` |
+| `MeasureRegistryService.filter(…)` | 1 | `MeasureRegistryService.isProgressive` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:197` |
+| `MeasureRegistryService.evaluate` | 1 | `MeasureRegistryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:246` |
+| `MeasureRegistryService.map(…)` | 1 | `MeasureRegistryService.evaluate` | `projects/caelundas/caelundas-api/src/modules/measures/modules/registry/measure-registry.service.ts:265` |
+| `CatalogBuilderService.map(…)` | 1 | `CatalogBuilderService.buildNode` | `projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:145` |
+| `CatalogBuilderService.checkReferences` | 1 | `CatalogBuilderService.visit` | `projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:162` |
+| `CatalogBuilderService.groupChildren` | 1 | `CatalogBuilderService.sort(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:196` |
+| `CatalogBuilderService.toUnit` | 1 | `CatalogBuilderService.find(…)` | `projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:266` |
+| `CatalogBuilderService.map(…)` | 1 | `CatalogBuilderService.buildMeasure` | `projects/caelundas/caelundas-api/src/modules/measures/modules/catalog/catalog-builder.service.ts:313` |
+| `MeasuresService.map(…)` | 1 | `MeasuresService.toMeasureEntity` | `projects/caelundas/caelundas-api/src/modules/measures/measures.service.ts:144` |
+| `FactsService.map(…)` | 1 | `FactsService.compile` | `projects/caelundas/caelundas-api/src/modules/facts/facts.service.ts:76` |
+| `FactsService.readValues` | 1 | `FactsService.from(…)` | `projects/caelundas/caelundas-api/src/modules/facts/facts.service.ts:141` |
+| `FactsService.selectValues` | 1 | `FactsService.compile` | `projects/caelundas/caelundas-api/src/modules/facts/facts.service.ts:153` |
+| `FactsService.map(…)` | 1 | `FactsService.partOfOverlap` | `projects/caelundas/caelundas-api/src/modules/facts/facts.service.ts:214` |
+| `FactsService.map(…)` | 1 | `FactsService.readValues` | `projects/caelundas/caelundas-api/src/modules/facts/facts.service.ts:254` |
+| `FactsService.readField` | 1 | `FactsService.find(…)` | `projects/caelundas/caelundas-api/src/modules/facts/facts.service.ts:267` |
+| `LayoutsResolver.layout` | 1 | `LayoutsService.findGrid` | `projects/caelundas/caelundas-api/src/modules/layouts/layouts.resolver.ts:22` |
+| `MetricsRowsService.readZonedStart` | 1 | `MetricsRowsService.offsetAt` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/rows/metrics-rows.service.ts:171` |
+| `MetricsRowsService.offsetAt` | 1 | `MetricsRowsService.read` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/rows/metrics-rows.service.ts:182` |
+| `MetricsRowsService.read` | 1 | `MetricsRowsService.find(…)` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/rows/metrics-rows.service.ts:184` |
+| `MetricsRowsService.toSpans` | 1 | `MetricsRowsService.spanDays` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/rows/metrics-rows.service.ts:219` |
+| `MetricsTreeService.collectChildren` | 1 | `MetricsTreeService.startGroup` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/tree/metrics-tree.service.ts:32` |
+| `MetricsTreeService.collectGroups` | 1 | `MetricsTreeService.startGroup` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/tree/metrics-tree.service.ts:61` |
+| `MetricsTreeService.compareGroups` | 1 | `MetricsTreeService.compareRanks` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/tree/metrics-tree.service.ts:86` |
+| `MetricsTreeService.limit` | 1 | `MetricsTreeService.toSorted(…)` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/tree/metrics-tree.service.ts:133` |
+| `MetricsTreeService.toSorted(…)` | 1 | `MetricsTreeService.compareGroups` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/tree/metrics-tree.service.ts:135` |
+| `MetricsTreeService.toMetricValues` | 1 | `MetricsTreeService.emptyValue` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/tree/metrics-tree.service.ts:240` |
+| `MetricsService.measure` | 1 | `MetricsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/metrics/metrics.service.ts:124` |
+| `MetricsService.evaluate(…)` | 1 | `MeasureRegistryService.aggregate` | `projects/caelundas/caelundas-api/src/modules/metrics/metrics.service.ts:126` |
+| `MetricsResolver.metricCatalog` | 1 | `MeasuresService.describe` | `projects/caelundas/caelundas-api/src/modules/metrics/metrics.resolver.ts:64` |
+| `SkyfieldColorsService.formatSkyDefinitions` | 1 | `SkyfieldColorsService.readColor` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-colors.service.ts:30` |
+| `SkyfieldColorsService.readColor` | 1 | `SkyfieldColorsService.from(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-colors.service.ts:43` |
+| `SkyfieldProjectionService.formatPolyline` | 1 | `SkyfieldProjectionService.map(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/astronomy/skyfield-projection.service.ts:32` |
+| `SkyfieldProjectionService.project` | 1 | `SkyfieldProjectionService.tangentOfHalfAngle` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/astronomy/skyfield-projection.service.ts:52` |
+| `SkyfieldEclipticService.map(…)` | 1 | `SkyfieldProjectionService.formatPolyline` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/astronomy/skyfield-ecliptic.service.ts:58` |
+| `SkyfieldEclipticService.trace` | 1 | `SkyfieldEclipticService.from(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/astronomy/skyfield-ecliptic.service.ts:81` |
+| `SkyfieldEclipticService.from(…)` | 1 | `SkyfieldEclipticService.toPoint` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/astronomy/skyfield-ecliptic.service.ts:82` |
+| `SkyfieldSiderealTimeService.localDegrees` | 1 | `SkyfieldSiderealTimeService.greenwichMeanHours` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/astronomy/skyfield-sidereal-time.service.ts:46` |
+| `SkyfieldSiderealTimeService.startingDegrees` | 1 | `SkyfieldSiderealTimeService.localDegrees` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/astronomy/skyfield-sidereal-time.service.ts:59` |
+| `SkyfieldLinesService.formatStroke` | 1 | `SkyfieldColorsService.readColor` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-lines.service.ts:44` |
+| `SkyfieldLinesService.from(…)` | 1 | `SkyfieldLinesService.toSkyPoint` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-lines.service.ts:63` |
+| `SkyfieldLinesService.map(…)` | 1 | `SkyfieldProjectionService.formatPolyline` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-lines.service.ts:124` |
+| `SkyfieldStarsService.formatGlowGroup` | 1 | `SkyfieldStarsService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-stars.service.ts:145` |
+| `SkyfieldStarsService.formatStarGroups` | 1 | `SkyfieldStarsService.from(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-stars.service.ts:159` |
+| `SkyfieldStarsService.from(…)` | 1 | `SkyfieldStarsService.colorFromIndex` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-stars.service.ts:171` |
+| `SkyfieldStarsService.map(…)` | 1 | `SkyfieldStarsService.renderStar` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-stars.service.ts:187` |
+| `SkyfieldStarsService.filter(…)` | 1 | `SkyfieldStarsService.isRendered` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-stars.service.ts:188` |
+| `SkyfieldViewService.debugViewport` | 1 | `SkyfieldViewService.formatDebugOverlay` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-view.service.ts:43` |
+| `SkyfieldViewService.formatDebugOverlay` | 1 | `SkyfieldViewService.formatRing` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-view.service.ts:63` |
+| `SkyfieldViewService.buildViewport` | 1 | `SkyfieldViewService.debugViewport` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/drawing/skyfield-view.service.ts:118` |
+| `SkyfieldInputService.color` | 1 | `SkyfieldInputService.transform(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/options/skyfield-input.service.ts:37` |
+| `SkyfieldInputService.transform(…)` | 1 | `SkyfieldColorsService.readColor` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/options/skyfield-input.service.ts:42` |
+| `SkyfieldInputService.map(…)` | 1 | `SkyfieldInputService.toSlug` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/options/skyfield-input.service.ts:66` |
+| `SkyfieldInputService.parse` | 1 | `SkyfieldInputService.createInputSchema` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/options/skyfield-input.service.ts:114` |
+| `SkyfieldInputService.selectConstellationSegments` | 1 | `SkyfieldInputService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/options/skyfield-input.service.ts:129` |
+| `SkyfieldInputService.filter(…)` | 1 | `SkyfieldInputService.toSlug` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/options/skyfield-input.service.ts:136` |
+| `SkyfieldInputService.snap` | 1 | `SkyfieldInputService.bucket` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/options/skyfield-input.service.ts:146` |
+| `SkyfieldService.flatMap(…)` | 1 | `SkyfieldService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.service.ts:122` |
+| `SkyfieldResolver.skyfield` | 1 | `SkyfieldService.build` | `projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.resolver.ts:21` |
+| `ViewsService.resolveGroup` | 1 | `ViewsService.resolveRule` | `projects/caelundas/caelundas-api/src/modules/views/views.service.ts:36` |
+| `ViewsService.resolve` | 1 | `ViewsService.resolveGroup` | `projects/caelundas/caelundas-api/src/modules/views/views.service.ts:118` |
+| `ViewsResolver.views` | 1 | `ViewsResolver.resolveViews` | `projects/caelundas/caelundas-api/src/modules/views/views.resolver.ts:56` |
 
 </details>
 <!-- callidescope:end -->

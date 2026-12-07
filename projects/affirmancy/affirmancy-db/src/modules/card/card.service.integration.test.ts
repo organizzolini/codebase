@@ -6,24 +6,24 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
-import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
-import { AstrologyDecan } from "../astrology/modules/zodiac/modules/astrology-decan/astrology-decan.entity";
-import { AstrologySignDecan } from "../astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entity";
+import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
+import { AstrologyDecan } from "../astrology/modules/zodiac/modules/astrology-decan/astrology-decan.entities";
+import { AstrologySignDecan } from "../astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entities";
 import { ChakraService } from "../body/modules/chakra/chakra.service";
 import { ElementService } from "../element/element.service";
-import { Element } from "../element/modules/elemental/modules/element/element.entity";
+import { Element } from "../element/modules/elemental/modules/element/element.entities";
 import { KabbalahService } from "../kabbalah/kabbalah.service";
 import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
-import { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entity";
+import { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entities";
 import { SolfeggioService } from "../music/modules/solfeggio/solfeggio.service";
 
 import { CardService } from "./card.service";
-import { CardDeck } from "./modules/card-deck/card-deck.entity";
-import { CardRank } from "./modules/card-rank/card-rank.entity";
-import { CardSuit } from "./modules/card-suit/card-suit.entity";
-import { LenormandCard } from "./modules/lenormand-card/lenormand-card.entity";
-import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
-import { TarotCard } from "./modules/tarot-card/tarot-card.entity";
+import { CardDeck } from "./modules/card-deck/card-deck.entities";
+import { CardRank } from "./modules/card-rank/card-rank.entities";
+import { CardSuit } from "./modules/card-suit/card-suit.entities";
+import { LenormandCard } from "./modules/lenormand-card/lenormand-card.entities";
+import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entities";
+import { TarotCard } from "./modules/tarot-card/tarot-card.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

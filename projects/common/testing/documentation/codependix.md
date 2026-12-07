@@ -7,6 +7,9 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
+  affirmancy_cli["affirmancy-cli"]
+  affirmancy_core["affirmancy-core"]
+  affirmancy_db["affirmancy-db"]
   caelundas_api["caelundas-api"]
   caelundas_cli["caelundas-cli"]
   caelundas_db["caelundas-db"]
@@ -16,9 +19,9 @@ graph LR
   callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
-  callidescope_trace["callidescope-trace"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
+  callidescope_trace["callidescope-trace"]
   codependix_agents["codependix-agents"]
   codependix_boundaries["codependix-boundaries"]
   codependix_cli["codependix-cli"]
@@ -37,6 +40,7 @@ graph LR
   codometer_examples["codometer-examples"]
   codometer_languages["codometer-languages"]
   codometer_measurement["codometer-measurement"]
+  codometer_nx["codometer-nx"]
   codometer_output["codometer-output"]
   coinagerie_cli["coinagerie-cli"]
   coinagerie_configuration["coinagerie-configuration"]
@@ -60,6 +64,7 @@ graph LR
   conformetry_validation["conformetry-validation"]
   deployment["deployment"]
   documentation["documentation"]
+  inference["inference"]
   installation["installation"]
   integration["integration"]
   interface["interface"]
@@ -67,13 +72,18 @@ graph LR
   lexico_cli["lexico-cli"]
   lexico_db["lexico-db"]
   lexico_web["lexico-web"]
+  meanderaw_api["meanderaw-api"]
   meanderaw_cli["meanderaw-cli"]
+  meanderaw_core["meanderaw-core"]
+  meanderaw_db["meanderaw-db"]
   meanderaw_web["meanderaw-web"]
   observability["observability"]
   persistence["persistence"]
-  synchronization["synchronization"]
+  processes["processes"]
   testing["testing"]
-  validation["validation"]
+  affirmancy_cli --> testing
+  affirmancy_core --> testing
+  affirmancy_db --> testing
   caelundas_api --> testing
   caelundas_cli --> testing
   caelundas_db --> testing
@@ -83,9 +93,9 @@ graph LR
   callidescope_configuration --> testing
   callidescope_core --> testing
   callidescope_examples --> testing
-  callidescope_trace --> testing
   callidescope_nx --> testing
   callidescope_output --> testing
+  callidescope_trace --> testing
   codependix_agents --> testing
   codependix_boundaries --> testing
   codependix_cli --> testing
@@ -104,6 +114,7 @@ graph LR
   codometer_examples --> testing
   codometer_languages --> testing
   codometer_measurement --> testing
+  codometer_nx --> testing
   codometer_output --> testing
   coinagerie_cli --> testing
   coinagerie_configuration --> testing
@@ -126,6 +137,7 @@ graph LR
   conformetry_validation --> testing
   deployment --> testing
   documentation --> testing
+  inference --> testing
   installation --> testing
   integration --> testing
   interface --> testing
@@ -133,13 +145,15 @@ graph LR
   lexico_cli --> testing
   lexico_db --> testing
   lexico_web --> testing
+  meanderaw_api --> testing
   meanderaw_cli --> testing
+  meanderaw_core --> testing
+  meanderaw_db --> testing
   meanderaw_web --> testing
   persistence --> testing
-  synchronization --> testing
   testing --> configuration
   testing --> observability
-  validation --> testing
+  testing --> processes
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class testing subject
 ```
@@ -183,6 +197,11 @@ graph LR
   file_src_modules_command_modules_source_command_source_command_utilities_unit_test_ts["src/modules/command/modules/source-command/source-command.utilities.unit.test.ts"]
   file_src_modules_environment_environment_utilities_ts["src/modules/environment/environment.utilities.ts"]
   file_src_modules_environment_environment_utilities_unit_test_ts["src/modules/environment/environment.utilities.unit.test.ts"]
+  file_src_modules_fake_process_runner_fake_process_runner_service_ts["src/modules/fake-process-runner/fake-process-runner.service.ts"]
+  file_src_modules_fake_process_runner_fake_process_runner_service_unit_test_ts["src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts"]
+  file_src_modules_fake_process_runner_fake_process_runner_types_ts["src/modules/fake-process-runner/fake-process-runner.types.ts"]
+  file_src_modules_fake_process_runner_fake_process_runner_utilities_ts["src/modules/fake-process-runner/fake-process-runner.utilities.ts"]
+  file_src_modules_fake_process_runner_fake_process_runner_utilities_unit_test_ts["src/modules/fake-process-runner/fake-process-runner.utilities.unit.test.ts"]
   file_src_modules_file_system_mock_file_system_mock_constants_ts["src/modules/file-system-mock/file-system-mock.constants.ts"]
   file_src_modules_file_system_mock_file_system_mock_types_ts["src/modules/file-system-mock/file-system-mock.types.ts"]
   file_src_modules_file_system_mock_file_system_mock_utilities_ts["src/modules/file-system-mock/file-system-mock.utilities.ts"]
@@ -198,6 +217,10 @@ graph LR
   file_src_modules_mocks_mocks_types_ts["src/modules/mocks/mocks.types.ts"]
   file_src_modules_mocks_mocks_utilities_ts["src/modules/mocks/mocks.utilities.ts"]
   file_src_modules_mocks_mocks_utilities_unit_test_ts["src/modules/mocks/mocks.utilities.unit.test.ts"]
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_constants_ts["src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.constants.ts"]
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_types_ts["src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.types.ts"]
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts["src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts"]
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_unit_test_ts["src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.unit.test.ts"]
   file_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_types_ts["src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.types.ts"]
   file_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_utilities_ts["src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts"]
   file_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_utilities_unit_test_ts["src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.unit.test.ts"]
@@ -255,9 +278,16 @@ graph LR
   file_src_modules_command_modules_example_run_example_run_utilities_unit_test_ts --> file_src_modules_file_tree_file_tree_utilities_ts
   file_src_modules_command_modules_source_command_source_command_utilities_ts --> file_src_modules_command_command_utilities_ts
   file_src_modules_command_modules_source_command_source_command_utilities_ts --> file_src_modules_command_modules_source_command_source_command_types_ts
+  file_src_modules_command_modules_source_command_source_command_utilities_unit_test_ts --> file_src_modules_command_command_utilities_ts
   file_src_modules_command_modules_source_command_source_command_utilities_unit_test_ts --> file_src_modules_command_modules_source_command_source_command_utilities_ts
   file_src_modules_command_modules_source_command_source_command_utilities_unit_test_ts --> file_testing_fixtures_report_process_main_ts
   file_src_modules_environment_environment_utilities_unit_test_ts --> file_src_modules_environment_environment_utilities_ts
+  file_src_modules_fake_process_runner_fake_process_runner_service_ts --> file_src_modules_fake_process_runner_fake_process_runner_types_ts
+  file_src_modules_fake_process_runner_fake_process_runner_service_ts --> file_src_modules_fake_process_runner_fake_process_runner_utilities_ts
+  file_src_modules_fake_process_runner_fake_process_runner_service_unit_test_ts --> file_src_modules_fake_process_runner_fake_process_runner_service_ts
+  file_src_modules_fake_process_runner_fake_process_runner_service_unit_test_ts --> file_src_modules_fake_process_runner_fake_process_runner_utilities_ts
+  file_src_modules_fake_process_runner_fake_process_runner_utilities_ts --> file_src_modules_fake_process_runner_fake_process_runner_types_ts
+  file_src_modules_fake_process_runner_fake_process_runner_utilities_unit_test_ts --> file_src_modules_fake_process_runner_fake_process_runner_utilities_ts
   file_src_modules_file_system_mock_file_system_mock_utilities_ts --> file_src_modules_file_system_mock_file_system_mock_constants_ts
   file_src_modules_file_system_mock_file_system_mock_utilities_ts --> file_src_modules_file_system_mock_file_system_mock_types_ts
   file_src_modules_file_system_mock_file_system_mock_utilities_unit_test_ts --> file_src_file_system_ts
@@ -275,6 +305,14 @@ graph LR
   file_src_modules_mocks_mocks_utilities_unit_test_ts --> file_src_modules_mocks_mocks_types_ts
   file_src_modules_mocks_mocks_utilities_unit_test_ts --> file_src_modules_mocks_mocks_utilities_ts
   file_src_modules_mocks_mocks_utilities_unit_test_ts --> file_src_modules_temporary_directory_temporary_directory_utilities_ts
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts --> file_src_modules_file_tree_file_tree_utilities_ts
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts --> file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_constants_ts
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts --> file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_types_ts
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts --> file_src_modules_temporary_directory_temporary_directory_utilities_ts
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_unit_test_ts --> file_src_modules_file_tree_file_tree_utilities_ts
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_unit_test_ts --> file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_constants_ts
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_unit_test_ts --> file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts
+  file_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_unit_test_ts --> file_src_modules_temporary_directory_temporary_directory_utilities_ts
   file_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_types_ts --> file_src_modules_command_command_types_ts
   file_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_types_ts --> file_src_modules_nx_plugin_sandbox_modules_tarball_sandbox_tarball_sandbox_types_ts
   file_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_types_ts --> file_src_modules_nx_plugin_sandbox_nx_plugin_sandbox_types_ts

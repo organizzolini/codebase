@@ -7,7 +7,7 @@ Call stacks traced through `projects/affirmancy/affirmancy-db`, deepest first. E
 | Measure | Value |
 | --- | --- |
 | Callables | 142 |
-| Files | 204 |
+| Files | 201 |
 | Calls traced | 255 |
 | Call stacks | 36 |
 | Deepest stack | 7 |
@@ -39,7 +39,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
            ↳ Whether any field in `values` differs from the same field of `existing`.
           └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -57,7 +57,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
            ↳ Whether any field in `values` differs from the same field of `existing`.
           └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -75,7 +75,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
            ↳ Whether any field in `values` differs from the same field of `existing`.
           └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -96,7 +96,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
            ↳ Whether any field in `values` differs from the same field of `existing`.
           └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -114,7 +114,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
            ↳ Whether any field in `values` differs from the same field of `existing`.
           └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -132,7 +132,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
            ↳ Whether any field in `values` differs from the same field of `existing`.
           └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -150,7 +150,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
            ↳ Whether any field in `values` differs from the same field of `existing`.
           └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+            └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -166,7 +166,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
          ↳ Whether any field in `values` differs from the same field of `existing`.
         └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-          └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+          └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
              ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -182,7 +182,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
          ↳ Whether any field in `values` differs from the same field of `existing`.
         └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-          └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+          └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
              ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -214,7 +214,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
          ↳ Whether any field in `values` differs from the same field of `existing`.
         └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-          └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+          └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
              ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -230,7 +230,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
          ↳ Whether any field in `values` differs from the same field of `existing`.
         └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-          └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+          └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
              ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -246,7 +246,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39]
          ↳ Whether any field in `values` differs from the same field of `existing`.
         └─> some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44]
-          └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:101]
+          └─> comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:103]
              ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
@@ -256,10 +256,10 @@ What this project is judged against, as declared in its own `callidescope.config
 🚀 toTitleCase(name: string): string [projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:16]
    ↳ Puts a name in Title Case, minor words lower except first and last; acronyms, numerals and proper nouns stay as given.
   └─> map(…)(word: string, wordIndex: number): string [projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:21]
-    └─> capitalizeWord(word: string): string [projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:32]
+    └─> capitalizeWord(word: string): string [projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:34]
        ↳ Capitalizes the first lower-case letter of each hyphen-joined part of a word.
-      └─> map(…)(part: string): string [projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:35]
-        └─> replace(…)(_match: string, prefix: string, letter: string): string [projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:38]
+      └─> map(…)(part: string): string [projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:37]
+        └─> replace(…)(_match: string, prefix: string, letter: string): string [projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:40]
 ```
 
 **15. `AstrologyService.columnsOf`** — depth 3 · orphan-root
@@ -345,7 +345,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **23. `map(…)`** — depth 3 · orphan-root
 
 ```text
-🚀 map(…)(midiNoteNumber: number): PitchSeed [projects/affirmancy/affirmancy-db/src/modules/music/modules/pitch/pitch.constants.ts:7]
+🚀 map(…)(midiNoteNumber: number): PitchSeed [projects/affirmancy/affirmancy-db/src/modules/music/modules/pitch/pitch.constants.ts:11]
   └─> buildPitchSeed(midiNoteNumber: number): PitchSeed [projects/affirmancy/affirmancy-db/src/modules/music/music.utilities.ts:25]
      ↳ Builds the pitch of one MIDI note number, from C-1 (0) to G9 (127).
     └─> computeFrequencyHertz(midiNoteNumber: number): number [projects/affirmancy/affirmancy-db/src/modules/music/music.utilities.ts:67]
@@ -511,8 +511,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RuneService.seed` | 2 | `SubjectService.seedLookups`, `SubjectService.seedSubjects` | `projects/affirmancy/affirmancy-db/src/modules/rune/rune.service.ts:33` |
 | `toTitleCase` | 1 | `map(…)` | `projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:16` |
 | `map(…)` | 1 | `capitalizeWord` | `projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:21` |
-| `capitalizeWord` | 1 | `map(…)` | `projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:32` |
-| `map(…)` | 1 | `replace(…)` | `projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:35` |
+| `capitalizeWord` | 1 | `map(…)` | `projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:34` |
+| `map(…)` | 1 | `replace(…)` | `projects/affirmancy/affirmancy-db/src/modules/database/database.utilities.ts:37` |
 | `map(…)` | 1 | `slugify` | `projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:22` |
 | `differsFrom` | 1 | `some(…)` | `projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:39` |
 | `some(…)` | 1 | `comparable` | `projects/affirmancy/affirmancy-db/src/modules/subject/subject.utilities.ts:44` |
@@ -555,7 +555,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SolfeggioService.seed` | 1 | `SubjectService.seedSubjects` | `projects/affirmancy/affirmancy-db/src/modules/music/modules/solfeggio/solfeggio.service.ts:34` |
 | `deriveHexachordSyllables` | 1 | `flatMap(…)` | `projects/affirmancy/affirmancy-db/src/modules/music/music.utilities.ts:80` |
 | `listMidiNoteNumbers` | 1 | `from(…)` | `projects/affirmancy/affirmancy-db/src/modules/music/music.utilities.ts:116` |
-| `map(…)` | 1 | `buildPitchSeed` | `projects/affirmancy/affirmancy-db/src/modules/music/modules/pitch/pitch.constants.ts:7` |
+| `map(…)` | 1 | `buildPitchSeed` | `projects/affirmancy/affirmancy-db/src/modules/music/modules/pitch/pitch.constants.ts:11` |
 | `MusicService.flatMap(…)` | 1 | `requireRow` | `projects/affirmancy/affirmancy-db/src/modules/music/music.service.ts:100` |
 | `RuneService.columnsOf` | 1 | `requireRow` | `projects/affirmancy/affirmancy-db/src/modules/rune/rune.service.ts:43` |
 

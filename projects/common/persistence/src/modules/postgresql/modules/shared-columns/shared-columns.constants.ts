@@ -1,6 +1,6 @@
-// ♟️ Constants
-
 import type { ValueTransformer } from "typeorm";
+
+// 🔐 Private Constants
 
 /** An emoji base: pictograph blocks, but not alchemical symbols. */
 const EMOJI_BASE_PATTERN = String.raw`[\U0001F000-\U0001F6FF\U0001F780-\U0001FAFF\u2600-\u27BF\u2300-\u23FF\u2B00-\u2BFF\u2194-\u2199\u21A9\u21AA\u3030\u303D\u3297\u3299\u00A9\u00AE\u203C\u2049\u2122\u2139\u24C2\u25AA-\u25FE]`;
@@ -10,6 +10,8 @@ const EMOJI_UNIT_PATTERN = String.raw`${EMOJI_BASE_PATTERN}[\uFE0F\U0001F3FB-\U0
 
 /** A keycap: a digit, number sign or asterisk, then U+FE0F and U+20E3. */
 const EMOJI_KEYCAP_PATTERN = String.raw`[0-9#*]\uFE0F\u20E3`;
+
+// 🔑 Public Constants
 
 /** One or more keycap digits or joined emoji, as a Postgres pattern. */
 export const EMOJI_CHECK_PATTERN = String.raw`^(${EMOJI_KEYCAP_PATTERN}|${EMOJI_UNIT_PATTERN}(\u200D${EMOJI_UNIT_PATTERN})*)+$`;

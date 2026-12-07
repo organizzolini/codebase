@@ -8,9 +8,13 @@ import { describe, expect, it, vi } from "vitest";
 import { Word } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createWordsMapper } from "../../../testing/mappers";
+
 import { WordType } from "./modules/word-queries/word.entities";
 import { WordsResolver } from "./words.resolver";
 import { WordsService } from "./words.service";
+
+const mapper = createWordsMapper();
 
 describe(WordsResolver, () => {
   it("resolves with its dependencies", async () => {
@@ -30,6 +34,7 @@ describe(WordsResolver, () => {
 
     const mockService = createMock<WordsService>({
       findByData: vi.fn<WordsService["findByData"]>().mockResolvedValue(word),
+      toWordType: (value: Word) => mapper.toWordType(value),
     });
 
     const resolver = new WordsResolver(mockService);
@@ -55,6 +60,7 @@ describe(WordsResolver, () => {
       findByDataList: vi
         .fn<WordsService["findByDataList"]>()
         .mockResolvedValue(words),
+      toWordType: (value: Word) => mapper.toWordType(value),
     });
 
     const resolver = new WordsResolver(mockService);

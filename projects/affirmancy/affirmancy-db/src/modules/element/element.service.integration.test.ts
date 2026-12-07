@@ -6,22 +6,22 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
-import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
-import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
-import { KabbalahWorld } from "../kabbalah/modules/kabbalah-world/kabbalah-world.entity";
+import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
+import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
+import { KabbalahWorld } from "../kabbalah/modules/kabbalah-world/kabbalah-world.entities";
 import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 
 import { ElementService } from "./element.service";
-import { Direction } from "./modules/cycle/modules/direction/direction.entity";
-import { Season } from "./modules/cycle/modules/season/season.entity";
-import { TimeOfDay } from "./modules/cycle/modules/time-of-day/time-of-day.entity";
-import { ElementComposition } from "./modules/elemental/modules/element-composition/element-composition.entity";
-import { ElementOperator } from "./modules/elemental/modules/element-operator/element-operator.entity";
-import { Element } from "./modules/elemental/modules/element/element.entity";
-import { Color } from "./modules/material/modules/color/color.entity";
-import { Gemstone } from "./modules/material/modules/gemstone/gemstone.entity";
-import { Metal } from "./modules/material/modules/metal/metal.entity";
-import { NumberSubject } from "./modules/number-subject/number-subject.entity";
+import { Direction } from "./modules/cycle/modules/direction/direction.entities";
+import { Season } from "./modules/cycle/modules/season/season.entities";
+import { TimeOfDay } from "./modules/cycle/modules/time-of-day/time-of-day.entities";
+import { ElementComposition } from "./modules/elemental/modules/element-composition/element-composition.entities";
+import { ElementOperator } from "./modules/elemental/modules/element-operator/element-operator.entities";
+import { Element } from "./modules/elemental/modules/element/element.entities";
+import { Color } from "./modules/material/modules/color/color.entities";
+import { Gemstone } from "./modules/material/modules/gemstone/gemstone.entities";
+import { Metal } from "./modules/material/modules/metal/metal.entities";
+import { NumberSubject } from "./modules/number-subject/number-subject.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

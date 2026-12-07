@@ -1,11 +1,8 @@
 import { useEffect, useRef as useReference, useState } from "react";
 
-import {
-  fitsWindow,
-  listMissing,
-  readPage,
-  resolvePaging,
-} from "./use-meanders.utilities";
+import { usePageReader } from "./hooks/use-page-reader/use-page-reader";
+import { usePagingState } from "./hooks/use-paging-state/use-paging-state";
+import { usePagingWindow } from "./hooks/use-paging-window/use-paging-window";
 
 import type { MeandersPage } from "../../components/gallery/meander-gallery/meanders-api.types";
 import type {
@@ -26,6 +23,12 @@ export function useMeanders(
   query: Readonly<PagingQuery>,
 ): UseMeandersResult {
   // 🪝 Hooks
+  const { resolvePaging } = usePagingState();
+
+  const { readPage } = usePageReader();
+
+  const { fitsWindow, listMissing } = usePagingWindow();
+
   const [state, setState] = useState<PagingState>({
     first,
     pages: {},
@@ -83,7 +86,7 @@ export function useMeanders(
   useEffect(() => {
     showing.current = first;
     inFlight.current.clear();
-  }, [first]);
+  }, [first, fitsWindow, listMissing, readPage, resolvePaging]);
 
   // 🎁 Result
   return {

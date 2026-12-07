@@ -1,7 +1,9 @@
-// ♟️ Constants
-
 import type { GraphTypePassOutcome } from "./graph-run.types";
 import type { GraphRunOutcome } from "@codependix/core";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** A pass's outcome when a toggle disabled it; frozen and shared. */
 export const EMPTY_GRAPH_RUN_OUTCOME: GraphRunOutcome = Object.freeze({

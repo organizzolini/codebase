@@ -1,11 +1,16 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
-import { DatabaseModule as PersistenceDatabaseModule } from "@codebase/persistence";
+import {
+  GraphRepositoryModule,
+  DatabaseModule as PersistenceDatabaseModule,
+} from "@codebase/persistence";
 
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
+  GRAPH_ENTITIES,
+  PLAIN_ENTITIES,
 } from "./data-source.constants";
 import { DATABASE_PROJECT } from "./database.constants";
 import { DatabaseService } from "./database.service";
@@ -19,14 +24,15 @@ import { DatabaseService } from "./database.service";
  */
 @Module({
   controllers: [],
-  exports: [DatabaseService, TypeOrmModule],
+  exports: [DatabaseService, GraphRepositoryModule, TypeOrmModule],
   imports: [
     PersistenceDatabaseModule.forRoot({
       entities: [...DATABASE_ENTITIES],
       migrations: [...CAELUNDAS_DATABASE_MIGRATIONS],
       project: DATABASE_PROJECT,
     }),
-    TypeOrmModule.forFeature([...DATABASE_ENTITIES]),
+    TypeOrmModule.forFeature(PLAIN_ENTITIES),
+    GraphRepositoryModule.forFeature(GRAPH_ENTITIES),
   ],
   providers: [DatabaseService],
 })

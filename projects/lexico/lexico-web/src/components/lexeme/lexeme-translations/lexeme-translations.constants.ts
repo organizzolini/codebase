@@ -1,6 +1,8 @@
 import type { SectionState } from "../lexeme-section/lexeme-section.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The state each click moves the translations to: the preview opens fully,

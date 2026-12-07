@@ -6,13 +6,13 @@ Call stacks traced through `projects/meanderaw/meanderaw-api`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 199 |
-| Files | 53 |
-| Calls traced | 142 |
-| Call stacks | 9 |
+| Callables | 184 |
+| Files | 47 |
+| Calls traced | 139 |
+| Call stacks | 8 |
 | Deepest stack | 11 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 5 |
+| Unfollowable calls | 1 |
 
 ### Limits
 
@@ -54,9 +54,9 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeandersResolver.meanders(arguments_: MeandersArguments): Promise<MeanderConnection> [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.resolver.ts:33]
    ↳ A page of meanders.
-  └─> MeandersService.find(arguments_: MeandersArguments): Promise<MeanderConnection> [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:298]
+  └─> MeandersService.find(arguments_: MeandersArguments): Promise<MeanderConnection> [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:297]
      ↳ One page after a cursor, then past an offset, sorted by the sort, then Code; the total is exact.
-    └─> MeandersService.count(filter: CompiledMeanderFilter | null): Promise<number> [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:132]
+    └─> MeandersService.count(filter: CompiledMeanderFilter | null): Promise<number> [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:129]
        ↳ Every meander the filter keeps, counted exactly: from the aggregate tables when they cover it, else from the meanders.
       └─> MeanderAggregateService.total(filter: AggregateFilter): Promise<null | number> [projects/meanderaw/meanderaw-api/src/modules/meanders/modules/aggregates/meander-aggregate.service.ts:274]
          ↳ How many meanders a filter keeps; null when no table covers it. A 0 or false bucket is the total minus the stored rows.
@@ -76,7 +76,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeandersResolver.svg(meander: MeanderEntity, repeats: number): string [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.resolver.ts:56]
    ↳ The drawing, rendered only for a meander whose query selects it.
-  └─> MeandersService.draw(meander: MeanderEntity, repeats?: number): string [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:274]
+  └─> MeandersService.draw(meander: MeanderEntity, repeats?: number): string [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:273]
      ↳ The meander's drawing, the SVG document the CLI draws for its Code, with its tile repeated `repeats` times across, from…
     └─> DrawingService.render(code: CodeObject): string [projects/meanderaw/meanderaw-core/src/modules/drawing/drawing.service.ts:120]
        ↳ Renders a Code to a complete SVG document: `rows` units tall, `columns` units wide, with no repeat since a Code names…
@@ -91,7 +91,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>6 more call stacks</summary>
+<summary>5 more call stacks</summary>
 
 **4. `CharacteristicsResolver.characteristics`** — depth 4 · decorated-method
 
@@ -108,38 +108,28 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 MeanderCharacteristicsLoader.anonymous(meanderIds: readonly string[]): Promise<MeanderCharacteristicValueEntity[][]> [projects/meanderaw/meanderaw-api/src/modules/meanders/modules/characteristics/meander-characteristics.loader.ts:29]
-  └─> MeandersService.findCharacteristicsFor(meanderIds: readonly string[]): Promise<MeanderCharacteristicValueEntity[][]> [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:372]
+  └─> MeandersService.findCharacteristicsFor(meanderIds: readonly string[]): Promise<MeanderCharacteristicValueEntity[][]> [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:371]
      ↳ The non-zero values each meander holds, in the order of the ids, in two reads however many ids: the catalog, then the…
-    └─> MeandersService.map(…)(…): { isPattern: boolean; key: string; name: string; value: number; }[] [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:391]
-      └─> MeandersService.flatMap(…)(…): { isPattern: boolean; key: string; name: string; value: number; }[] [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:392]
+    └─> MeandersService.map(…)(…): { isPattern: boolean; key: string; name: string; value: number; }[] [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:390]
+      └─> MeandersService.flatMap(…)(…): { isPattern: boolean; key: string; name: string; value: number; }[] [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:391]
 ```
 
-**6. `Paginated`** — depth ≥ 3 · orphan-root
+**6. `transform(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 Paginated<T>(classReference: ClassConstructor<T>): ClassConstructor<Connection<T>> [projects/meanderaw/meanderaw-api/src/modules/meanders/modules/pagination/meanderaw-api.utilities.ts:80]
-   ↳ Mixin type factory producing a Relay Connection ObjectType for GraphQL schema generation.
-  └─> createEdgeType<T>(classReference: ClassConstructor<T>): ClassConstructor<Edge<T>> [projects/meanderaw/meanderaw-api/src/modules/meanders/modules/pagination/meanderaw-api.utilities.ts:41]
-     ↳ Mixin type factory producing a Relay Edge ObjectType for GraphQL schema generation.
-    └─> Field(…)(): StringConstructor [projects/meanderaw/meanderaw-api/src/modules/meanders/modules/pagination/meanderaw-api.utilities.ts:51]
+🚀 transform(…)(origins: string): string[] [projects/meanderaw/meanderaw-api/src/meanderaw-api.constants.ts:15]
+  └─> filter(…)(origin: string): boolean [projects/meanderaw/meanderaw-api/src/meanderaw-api.constants.ts:19]
 ```
 
-**7. `transform(…)`** — depth 2 · orphan-root
+**7. `superRefine(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 transform(…)(origins: string): string[] [projects/meanderaw/meanderaw-api/src/meanderaw-api.constants.ts:11]
-  └─> filter(…)(origin: string): boolean [projects/meanderaw/meanderaw-api/src/meanderaw-api.constants.ts:15]
-```
-
-**8. `superRefine(…)`** — depth 2 · orphan-root
-
-```text
-🚀 superRefine(…)(…): void [projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.constants.ts:107]
-  └─> describeProblem(rule: MeanderFilterRule): null | string [projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.constants.ts:44]
+🚀 superRefine(…)(…): void [projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.constants.ts:109]
+  └─> describeProblem(rule: MeanderFilterRule): null | string [projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.constants.ts:14]
      ↳ What a rule's operator needs; null when it has it.
 ```
 
-**9. `bootstrap`** — depth 2 · orphan-root
+**8. `bootstrap`** — depth 2 · orphan-root
 
 ```text
 🚀 bootstrap(): Promise<void> [projects/meanderaw/meanderaw-api/src/meanderaw-api.ts:16]
@@ -154,12 +144,12 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `MeandersService.find` | 7 | `MeanderFilterService.compile`, `MeandersService.decodeCursor`, `MeandersService.resolveOrders`, `MeandersService.buildQuery`, `createConnection`, `MeandersService.map(…)`, `MeandersService.count` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:298` |
+| `MeandersService.find` | 7 | `MeanderFilterService.compile`, `MeandersService.decodeCursor`, `MeandersService.resolveOrders`, `MeandersService.buildQuery`, `GraphqlServerService.createConnection`, `MeandersService.map(…)`, `MeandersService.count` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:297` |
 | `MeanderGroupsService.group` | 7 | `MeanderGroupsService.map(…)`, `MeanderGroupsService.resolveLevels`, `MeanderFilterService.compile`, `MeanderGroupsService.fromTables`, `MeanderGroupsService.map(…)`, `MeanderGroupsService.computed`, `MeanderGroupsService.nest` | `projects/meanderaw/meanderaw-api/src/modules/meander-groups/meander-groups.service.ts:212` |
 | `MeanderAggregateService.snapshot(…)` | 6 | `MeanderAggregateService.sum`, `MeanderAggregateService.filter(…)`, `MeanderAggregateService.reduce(…)`, `MeanderAggregateService.reduce(…)`, `MeanderAggregateService.filter(…)`, `MeanderFilterPlanService.holds` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/aggregates/meander-aggregate.service.ts:281` |
 
 <details>
-<summary>65 more callables</summary>
+<summary>63 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -174,24 +164,22 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MeanderAggregateService.total` | 3 | `MeanderAggregateService.classify`, `MeanderAggregateService.snapshot(…)`, `MeanderAggregateService.snapshot` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/aggregates/meander-aggregate.service.ts:274` |
 | `MeanderFilterService.compileBoolean` | 3 | `MeanderFilterService.bind`, `MeanderFilterService.range`, `MeanderFilterService.probe` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.service.ts:92` |
 | `MeanderFilterService.compileNumber` | 3 | `MeanderFilterService.bind`, `MeanderFilterService.range`, `MeanderFilterService.probe` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.service.ts:125` |
-| `MeandersService.buildQuery` | 3 | `MeandersService.joinSort`, `MeandersService.applyCursor`, `MeandersService.some(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:94` |
-| `MeandersService.map(…)` | 3 | `createEdge`, `toCursor`, `MeandersService.sortValue` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:334` |
-| `MeandersService.findCharacteristicsFor` | 3 | `MeandersService.map(…)`, `MeandersService.map(…)`, `MeandersService.map(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:372` |
+| `MeandersService.buildQuery` | 3 | `MeandersService.joinSort`, `MeandersService.applyCursor`, `MeandersService.some(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:91` |
+| `MeandersService.map(…)` | 3 | `GraphqlServerService.createEdge`, `GraphqlServerService.toCursor`, `MeandersService.sortValue` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:333` |
+| `MeandersService.findCharacteristicsFor` | 3 | `MeandersService.map(…)`, `MeandersService.map(…)`, `MeandersService.map(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:371` |
 | `MeanderGroupsService.resolveLevels` | 3 | `MeanderGroupsService.filter(…)`, `MeanderGroupsService.map(…)`, `MeanderGroupsService.map(…)` | `projects/meanderaw/meanderaw-api/src/modules/meander-groups/meander-groups.service.ts:169` |
 | `bootstrap` | 3 | `CorsService.getOptions`, `CorsService.constructor`, `registerShutdownHandler(…)` | `projects/meanderaw/meanderaw-api/src/meanderaw-api.ts:16` |
-| `transform(…)` | 2 | `filter(…)`, `map(…)` | `projects/meanderaw/meanderaw-api/src/meanderaw-api.constants.ts:11` |
+| `transform(…)` | 2 | `filter(…)`, `map(…)` | `projects/meanderaw/meanderaw-api/src/meanderaw-api.constants.ts:15` |
 | `CharacteristicsService.map(…)` | 2 | `CharacteristicsService.map(…)`, `CharacteristicsService.filter(…)` | `projects/meanderaw/meanderaw-api/src/modules/characteristics/characteristics.service.ts:41` |
-| `createEdgeType` | 2 | `Field(…)`, `Field(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/pagination/meanderaw-api.utilities.ts:41` |
 | `MeanderAggregateService.snapshot(…)` | 2 | `MeanderAggregateService.filter(…)`, `MeanderAggregateService.shapeKey` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/aggregates/meander-aggregate.service.ts:255` |
-| `superRefine(…)` | 2 | `describeProblem`, `every(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.constants.ts:107` |
+| `superRefine(…)` | 2 | `describeProblem`, `every(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.constants.ts:109` |
 | `MeanderFilterService.probe` | 2 | `MeanderFilterService.bridge`, `MeanderFilterService.bind` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.service.ts:247` |
 | `MeanderFilterService.range` | 2 | `MeanderFilterService.bridge`, `MeanderFilterService.bind` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.service.ts:252` |
-| `MeandersService.decodeCursor` | 2 | `MeandersService.fromCursor(…)`, `fromCursor` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:153` |
-| `MeandersService.draw` | 2 | `CodeService.parse`, `DrawingService.render` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:274` |
+| `MeandersService.decodeCursor` | 2 | `MeandersService.fromCursor(…)`, `GraphqlServerService.fromCursor` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:150` |
+| `MeandersService.draw` | 2 | `CodeService.parse`, `DrawingService.render` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:273` |
 | `MeanderGroupsService.ordered` | 2 | `MeanderGroupsService.map(…)`, `MeanderGroupsService.sort(…)` | `projects/meanderaw/meanderaw-api/src/modules/meander-groups/meander-groups.service.ts:157` |
 | `CharacteristicsService.findAll` | 1 | `CharacteristicsService.map(…)` | `projects/meanderaw/meanderaw-api/src/modules/characteristics/characteristics.service.ts:33` |
 | `CharacteristicsResolver.characteristics` | 1 | `CharacteristicsService.findAll` | `projects/meanderaw/meanderaw-api/src/modules/characteristics/characteristics.resolver.ts:21` |
-| `Paginated` | 1 | `createEdgeType` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/pagination/meanderaw-api.utilities.ts:80` |
 | `MeanderFilterPlanService.keptCount` | 1 | `MeanderFilterPlanService.holds` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter-plan.service.ts:29` |
 | `MeanderFilterPlanService.filter(…)` | 1 | `MeanderFilterPlanService.holds` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter-plan.service.ts:60` |
 | `MeanderAggregateService.allValues` | 1 | `MeanderAggregateService.sum` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/aggregates/meander-aggregate.service.ts:51` |
@@ -212,12 +200,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MeanderFilterService.bridge` | 1 | `MeanderFilterService.map(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.service.ts:55` |
 | `MeanderFilterService.compileGroup` | 1 | `MeanderFilterService.compileRule` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.service.ts:109` |
 | `MeanderFilterService.compileText` | 1 | `MeanderFilterService.bind` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/filters/meander-filter.service.ts:174` |
-| `MeandersService.applyCursor` | 1 | `MeandersService.isCode` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:72` |
-| `MeandersService.some(…)` | 1 | `MeandersService.isCode` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:126` |
-| `MeandersService.count` | 1 | `MeanderAggregateService.total` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:132` |
-| `MeandersService.resolveOrders` | 1 | `MeandersService.resolveTarget` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:214` |
-| `MeandersService.resolveTarget` | 1 | `MeandersService.find(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:237` |
-| `MeandersService.map(…)` | 1 | `MeandersService.flatMap(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:391` |
+| `MeandersService.applyCursor` | 1 | `MeandersService.isCode` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:69` |
+| `MeandersService.some(…)` | 1 | `MeandersService.isCode` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:123` |
+| `MeandersService.count` | 1 | `MeanderAggregateService.total` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:129` |
+| `MeandersService.resolveOrders` | 1 | `MeandersService.resolveTarget` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:213` |
+| `MeandersService.resolveTarget` | 1 | `MeandersService.find(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:236` |
+| `MeandersService.map(…)` | 1 | `MeandersService.flatMap(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:390` |
 | `MeandersResolver.meanders` | 1 | `MeandersService.find` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.resolver.ts:33` |
 | `MeandersResolver.svg` | 1 | `MeandersService.draw` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.resolver.ts:56` |
 | `MeanderCharacteristicsLoader.anonymous` | 1 | `MeandersService.findCharacteristicsFor` | `projects/meanderaw/meanderaw-api/src/modules/meanders/modules/characteristics/meander-characteristics.loader.ts:29` |

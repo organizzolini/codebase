@@ -1,5 +1,9 @@
 import type { AstrologySignDecanSeed } from "../../../../astrology.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 36 sign decans in zodiac order, with the Golden Dawn rulers. */
 export const ASTROLOGY_SIGN_DECAN_SEEDS: readonly AstrologySignDecanSeed[] = [
   {

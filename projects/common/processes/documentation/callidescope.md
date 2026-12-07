@@ -7,7 +7,7 @@ Call stacks traced through `projects/common/processes`, deepest first. Each fram
 | Measure | Value |
 | --- | --- |
 | Callables | 43 |
-| Files | 38 |
+| Files | 27 |
 | Calls traced | 31 |
 | Call stacks | 0 |
 | Deepest stack | 0 |

@@ -7,7 +7,7 @@ import {
 } from "../../../../../testing/affirmancy-database.fixture";
 import { SubjectService } from "../../subject.service";
 
-import { LookupBase } from "./lookup-base.entity";
+import { LookupBase } from "./lookup-base.entities";
 
 import type { LookupSeed } from "../../subject.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

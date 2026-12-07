@@ -1,5 +1,7 @@
 import type { CodometerReport } from "../../src";
 
+// 🌎 Public Functions
+
 /**
  * Builds a report with one target and one unlimited metric, enough for tests that only pass a report through.
  */
@@ -28,3 +30,5 @@ export function buildCodometerReport(
     ...overrides,
   };
 }
+
+// 🔏 Private Functions

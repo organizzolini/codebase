@@ -1,3 +1,4 @@
+import { RenderingModule } from "@conformetry/configuration";
 import { Module } from "@nestjs/common";
 
 import { ScoringModule } from "../scoring/scoring.module";
@@ -17,7 +18,7 @@ import { TypescriptService } from "./typescript.service";
 @Module({
   controllers: [],
   exports: [TypescriptService],
-  imports: [ScoringModule],
+  imports: [RenderingModule, ScoringModule],
   providers: [
     TypescriptCommentsService,
     TypescriptNodesService,

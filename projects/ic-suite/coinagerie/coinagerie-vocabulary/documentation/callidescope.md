@@ -7,7 +7,7 @@ Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-vocabulary`,
 | Measure | Value |
 | --- | --- |
 | Callables | 42 |
-| Files | 25 |
+| Files | 20 |
 | Calls traced | 44 |
 | Call stacks | 0 |
 | Deepest stack | 0 |

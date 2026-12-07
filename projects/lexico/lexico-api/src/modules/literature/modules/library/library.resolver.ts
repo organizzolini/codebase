@@ -9,12 +9,7 @@ import { LibraryArguments } from "./modules/filtering/library-arguments.entities
 import { LibraryChildrenArguments } from "./modules/filtering/library-children-arguments.entities";
 import { LibraryFacetsType } from "./modules/filtering/library-facets.entities";
 import { LibraryWorksArguments } from "./modules/filtering/library-works-arguments.entities";
-import {
-  parseLibraryArguments,
-  parseLibraryChildrenArguments,
-  toLibraryPageType,
-  toLibraryTextsPageType,
-} from "./modules/query/library.utilities";
+import { LibraryQueryService } from "./modules/query/library-query.service";
 
 /**
  * GraphQL resolver for the library: author cards, paged and searched.
@@ -26,6 +21,8 @@ export class LibraryResolver {
   public constructor(
     @Inject(LibraryService)
     private readonly libraryService: LibraryService,
+    @Inject(LibraryQueryService)
+    private readonly queryService: LibraryQueryService,
   ) {}
 
   // 🔎 Queries
@@ -35,9 +32,9 @@ export class LibraryResolver {
   public async library(
     @Arguments() arguments_: LibraryArguments,
   ): Promise<LibraryPageType> {
-    return toLibraryPageType(
+    return this.queryService.toLibraryPageType(
       await this.libraryService.listLibraryPage(
-        parseLibraryArguments(arguments_),
+        this.queryService.parseLibraryArguments(arguments_),
       ),
     );
   }
@@ -47,9 +44,9 @@ export class LibraryResolver {
   public async libraryChildren(
     @Arguments() arguments_: LibraryChildrenArguments,
   ): Promise<LibraryTextsPageType> {
-    return toLibraryTextsPageType(
+    return this.queryService.toLibraryTextsPageType(
       await this.libraryService.listLibraryChildren(
-        parseLibraryChildrenArguments(arguments_),
+        this.queryService.parseLibraryChildrenArguments(arguments_),
       ),
     );
   }
@@ -69,10 +66,10 @@ export class LibraryResolver {
     @Arguments() arguments_: LibraryWorksArguments,
   ): Promise<LibraryTextsPageType> {
     const { authorId, ...rest } = arguments_;
-    return toLibraryTextsPageType(
+    return this.queryService.toLibraryTextsPageType(
       await this.libraryService.listLibraryWorks(
         authorId,
-        parseLibraryArguments({
+        this.queryService.parseLibraryArguments({
           ...rest,
           pageSize: rest.pageSize ?? LIBRARY_WORKS_PAGE_SIZE,
         }),

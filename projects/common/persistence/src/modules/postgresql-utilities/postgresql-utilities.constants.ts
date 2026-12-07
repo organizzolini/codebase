@@ -1,11 +1,13 @@
-// ♟️ Constants
-
 import { z } from "zod";
 
 import type {
   PostgresClientFailure,
   PostgresClientTool,
 } from "./postgresql-utilities.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** What a masked password reads as in logs and surfaced errors. */
 export const MASKED_PASSWORD = "****";

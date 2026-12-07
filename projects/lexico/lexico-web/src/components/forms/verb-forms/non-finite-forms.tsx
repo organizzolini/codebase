@@ -1,8 +1,7 @@
 import { Marker, MarkerContent } from "@codebase/presentation";
 
+import { useVerbForms } from "../../../hooks/forms/use-verb-forms/use-verb-forms";
 import { FormsTable } from "../forms-table/forms-table";
-
-import { nonFiniteSections } from "./verb-forms.utilities";
 
 import type { VerbFormRow } from "./verb-forms.types";
 import type { ReactNode } from "react";
@@ -27,6 +26,7 @@ export function NonFiniteForms(
   const { className, rows } = properties;
 
   // 🪝 Hooks
+  const { nonFiniteSections } = useVerbForms();
 
   // 🏗 Setup
   const sections = nonFiniteSections(rows);

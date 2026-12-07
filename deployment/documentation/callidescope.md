@@ -7,7 +7,7 @@ Call stacks traced through `deployment`, deepest first. Each frame shows what it
 | Measure | Value |
 | --- | --- |
 | Callables | 148 |
-| Files | 71 |
+| Files | 65 |
 | Calls traced | 222 |
 | Call stacks | 8 |
 | Deepest stack | 6 |
@@ -72,7 +72,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Lists each project in the Nx release group.
         └─> NxService.graph(file: string): void [projects/common/processes/src/modules/nx/nx.service.ts:27]
            ↳ Writes the project graph to `file`.
-          └─> requireSuccess(result: ExecutionResult, line: string): string [projects/common/processes/src/modules/execution/execution.utilities.ts:69]
+          └─> requireSuccess(result: ExecutionResult, line: string): string [projects/common/processes/src/modules/execution/execution.utilities.ts:71]
              ↳ Returns a finished process's stdout, or throws naming the failed command, as `set -e` did in the shell scripts these…
 ```
 
@@ -92,7 +92,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Lists each project in the Nx release group.
         └─> NxService.graph(file: string): void [projects/common/processes/src/modules/nx/nx.service.ts:27]
            ↳ Writes the project graph to `file`.
-          └─> requireSuccess(result: ExecutionResult, line: string): string [projects/common/processes/src/modules/execution/execution.utilities.ts:69]
+          └─> requireSuccess(result: ExecutionResult, line: string): string [projects/common/processes/src/modules/execution/execution.utilities.ts:71]
              ↳ Returns a finished process's stdout, or throws naming the failed command, as `set -e` did in the shell scripts these…
 ```
 
@@ -109,7 +109,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Pushes one image unless the registry holds it, and on success adds its digest to `subjects`.
         └─> PushImagesService.readVersion(file: string): string [deployment/src/modules/push-images/push-images.service.ts:172]
            ↳ Reads the version of the project a values file belongs to: the `package.json` beside its `infrastructure` folder.
-          └─> invalidVersionMessage(version: string): string [deployment/src/modules/push-images/push-images.constants.ts:49]
+          └─> invalidVersionMessage(version: string): string [deployment/src/modules/push-images/push-images.constants.ts:51]
              ↳ Reports a version that cannot be a release's.
 ```
 
@@ -125,7 +125,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> SemanticReleaseService.describeFailure(error: unknown): string (cycle) [deployment/src/modules/tag-codebase/modules/semantic-release/semantic-release.service.ts:42]
          ↳ Says what failed, listing each failure an aggregate gathers.
         └─> SemanticReleaseService.map(…)(failure: unknown): string (cycle) [deployment/src/modules/tag-codebase/modules/semantic-release/semantic-release.service.ts:47]
-          └─> describeError(error: unknown): string [projects/common/processes/src/modules/execution/execution.utilities.ts:40]
+          └─> describeError(error: unknown): string [projects/common/processes/src/modules/execution/execution.utilities.ts:42]
              ↳ Says what went wrong, from anything a failed step threw.
 ```
 

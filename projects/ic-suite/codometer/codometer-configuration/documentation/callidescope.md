@@ -28,9 +28,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **1. `superRefine(…)`** — depth 3 · orphan-root
 
 ```text
-🚀 superRefine(…)(…): void [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:207]
-  └─> find(…)(…): boolean [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:209]
-    └─> findIndex(…)(…): boolean [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:210]
+🚀 superRefine(…)(…): void [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:209]
+  └─> find(…)(…): boolean [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:211]
+    └─> findIndex(…)(…): boolean [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:212]
 ```
 
 **2. `callbackSchema`** — depth 2 · orphan-root
@@ -54,22 +54,22 @@ What this project is judged against, as declared in its own `callidescope.config
 **4. `refine(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 refine(…)(…): boolean [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:164]
-  └─> map(…)(…): string [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:165]
+🚀 refine(…)(…): boolean [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:166]
+  └─> map(…)(…): string [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:167]
 ```
 
 **5. `refine(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 refine(…)(…): boolean [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:180]
-  └─> map(…)(…): string [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:181]
+🚀 refine(…)(…): boolean [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:182]
+  └─> map(…)(…): string [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:183]
 ```
 
 **6. `superRefine(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 superRefine(…)(…): void [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:225]
-  └─> map(…)(…): string [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:227]
+🚀 superRefine(…)(…): void [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:227]
+  └─> map(…)(…): string [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:229]
 ```
 
 </details>
@@ -97,11 +97,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ConfigurationResolverService.selectCustomStatistics` | 2 | `ConfigurationResolverService.map(…)`, `ConfigurationResolverService.flatMap(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/modules/resolver/configuration-resolver.service.ts:271` |
 | `callbackSchema` | 1 | `custom(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:29` |
 | `superRefine(…)` | 1 | `some(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:114` |
-| `refine(…)` | 1 | `map(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:164` |
-| `refine(…)` | 1 | `map(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:180` |
-| `superRefine(…)` | 1 | `find(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:207` |
-| `find(…)` | 1 | `findIndex(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:209` |
-| `superRefine(…)` | 1 | `map(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:225` |
+| `refine(…)` | 1 | `map(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:166` |
+| `refine(…)` | 1 | `map(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:182` |
+| `superRefine(…)` | 1 | `find(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:209` |
+| `find(…)` | 1 | `findIndex(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:211` |
+| `superRefine(…)` | 1 | `map(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts:227` |
 | `ConfigurationFlagsService.describeAcceptedCheckNames` | 1 | `ConfigurationFlagsService.map(…)` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/modules/flags/configuration-flags.service.ts:38` |
 | `ConfigurationFlagsService.validateCheckNames` | 1 | `ConfigurationFlagsService.describeAcceptedCheckNames` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/modules/flags/configuration-flags.service.ts:77` |
 | `ConfigurationFlagsService.parseDefaultedOption` | 1 | `ConfigurationFlagsService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/modules/flags/configuration-flags.service.ts:99` |

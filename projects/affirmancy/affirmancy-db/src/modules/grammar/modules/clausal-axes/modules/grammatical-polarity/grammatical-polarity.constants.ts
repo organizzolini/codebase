@@ -1,5 +1,9 @@
 import type { GrammaticalAxisSeed } from "../../../../grammar.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 2 grammatical polarity values, exported from `grammars.py`. */
 export const GRAMMATICAL_POLARITY_SEEDS: readonly GrammaticalAxisSeed[] = [
   {

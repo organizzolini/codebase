@@ -5,11 +5,11 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
-import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
+import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
 import { ElementService } from "../element/element.service";
 import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 
-import { BodyRegion } from "./body-region.entity";
+import { BodyRegion } from "./body-region.entities";
 import { BodyService } from "./body.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

@@ -70,4 +70,23 @@ describe(EphemerisTimeService, () => {
       expect(minutes[2]?.toISOString()).toBe("2024-03-21T00:02:00.000Z");
     });
   });
+
+  describe("toEphemerisTimestamp", () => {
+    it.each([
+      moment.utc("2026-03-20T14:46:00.000Z"),
+      moment.tz("2026-03-20T10:46:00", "America/New_York"),
+      moment.tz("2026-11-01T01:30:00", "America/New_York"),
+      moment.tz("2027-12-31T23:59:00", "Pacific/Auckland"),
+      moment.utc("1900-01-01T00:00:00.000Z"),
+      moment.utc("2100-12-31T23:59:00.000Z"),
+    ])("matches the moment's own ISO string for %s", (minute) => {
+      expect(service.toEphemerisTimestamp(minute)).toBe(minute.toISOString());
+    });
+
+    it("throws on an invalid moment, as an ephemeris has no key for it", () => {
+      expect(() => service.toEphemerisTimestamp(moment.invalid())).toThrow(
+        RangeError,
+      );
+    });
+  });
 });

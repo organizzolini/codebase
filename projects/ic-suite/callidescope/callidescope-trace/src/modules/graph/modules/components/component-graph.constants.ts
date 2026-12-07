@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { ReactLimits, ReactNode } from "@callidescope/core";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Stable reporting order for configured component metrics. */
 export const COMPONENT_METRIC_LIMITS = [

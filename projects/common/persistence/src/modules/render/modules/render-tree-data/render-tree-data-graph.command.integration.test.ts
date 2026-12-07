@@ -14,7 +14,7 @@ import type { FixtureDatabase } from "../../../../../testing/fixture-persistence
 /** The entity whose generated `@Graph` edge joins its own rows. */
 const SHELF_GLOB = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/trees/graphed/shelf-tag.entity.ts",
+  "../../../../../testing/fixtures/trees/graphed/shelf-tag.entities.ts",
 );
 
 /** Novels under Fiction and under Classics, a shelf under two parents. */

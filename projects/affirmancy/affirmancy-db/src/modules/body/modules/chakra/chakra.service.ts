@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
-import { Element } from "../../../element/modules/elemental/modules/element/element.entity";
-import { Color } from "../../../element/modules/material/modules/color/color.entity";
-import { Solfeggio } from "../../../music/modules/solfeggio/solfeggio.entity";
+import { Element } from "../../../element/modules/elemental/modules/element/element.entities";
+import { Color } from "../../../element/modules/material/modules/color/color.entities";
+import { Solfeggio } from "../../../music/modules/solfeggio/solfeggio.entities";
 import { SubjectService } from "../../../subject/subject.service";
 import { requireRow } from "../../../subject/subject.utilities";
 
 import { CHAKRA_SEEDS } from "./chakra.constants";
-import { Chakra } from "./chakra.entity";
+import { Chakra } from "./chakra.entities";
 
 import type { SeedingService } from "../../../database/database.types";
 import type { EntityManager } from "typeorm";

@@ -2,9 +2,9 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ClosureTag } from "../../../../../testing/fixtures/trees/closure-tag.entity";
-import { ListTag } from "../../../../../testing/fixtures/trees/list-tag.entity";
-import { Widget } from "../../../../../testing/fixtures/widget.entity";
+import { ClosureTag } from "../../../../../testing/fixtures/trees/closure-tag.entities";
+import { ListTag } from "../../../../../testing/fixtures/trees/list-tag.entities";
+import { Widget } from "../../../../../testing/fixtures/widget.entities";
 import { PluralSnakeNamingStrategy } from "../../../postgresql/postgresql.constants";
 
 import { RenderEntitiesEdgeError } from "./render-entities.constants";
@@ -292,15 +292,15 @@ describe("graph entity utilities", () => {
   describe(resolveEntityFiles, () => {
     it("resolves each glob to its files, sorted and without repeats", () => {
       const files = resolveEntityFiles([
-        `${FIXTURE_TREES}/*.entity.ts`,
-        `${FIXTURE_TREES}/closure-tag.entity.ts`,
+        `${FIXTURE_TREES}/*.entities.ts`,
+        `${FIXTURE_TREES}/closure-tag.entities.ts`,
       ]);
 
       expect(files.map((file) => path.basename(file))).toStrictEqual([
-        "closure-tag.entity.ts",
-        "list-tag.entity.ts",
-        "path-tag.entity.ts",
-        "set-tag.entity.ts",
+        "closure-tag.entities.ts",
+        "list-tag.entities.ts",
+        "path-tag.entities.ts",
+        "set-tag.entities.ts",
       ]);
     });
 

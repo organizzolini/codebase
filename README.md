@@ -196,7 +196,7 @@
 [![Gitleaks](https://img.shields.io/badge/Gitleaks-Secrets-B22222)](https://gitleaks.io/)
 [![Trivy](https://img.shields.io/badge/Trivy-Security-1904DA?logo=trivy)](https://trivy.dev/)
 [![Bandit](https://img.shields.io/badge/Bandit-Python%20Security-FFD43B)](https://bandit.readthedocs.io/)
-[![license-checker](https://img.shields.io/badge/license--checker-Licenses-3DA639)](https://github.com/davglass/license-checker)
+[![license-checker](https://img.shields.io/badge/license--checker-Licenses-3DA639)](https://github.com/RSeidelsohn/license-checker-rseidelsohn)
 [![Husky](https://img.shields.io/badge/Husky-Git%20Hooks-42B983)](https://typicode.github.io/husky/)
 [![lint-staged](https://img.shields.io/badge/lint--staged-Staged%20Files-4B32C3)](https://github.com/lint-staged/lint-staged)
 [![Commitlint](https://img.shields.io/badge/Commitlint-Commits-000000?logo=commitlint)](https://commitlint.js.org/)
