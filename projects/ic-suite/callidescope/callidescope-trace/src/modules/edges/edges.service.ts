@@ -244,7 +244,15 @@ export class EdgesService {
     const edges: CallEdge[] = [];
     const unresolvedCalls: UnresolvedCall[] = [];
 
+    let current: DiscoveredCallable["projectProgram"] | undefined;
+
     for (const caller of args.callablesById.values()) {
+      if (caller.projectProgram !== current) {
+        // Callables arrive grouped by project, so this one is finished.
+        current?.release();
+        current = caller.projectProgram;
+      }
+
       for (const site of this.callSitesService.collect(caller.declaration)) {
         const result = this.buildSiteEdges({
           callablesById: args.callablesById,

@@ -9,6 +9,7 @@ import { WorkspaceService } from "../workspace/workspace.service";
 
 import { CompilerHostService } from "./compiler-host.service";
 import {
+  CHECKER_USE_BUDGET,
   DEPENDENCY_DIRECTORY_NAME,
   ProgramConfigurationError,
 } from "./program.constants";
@@ -108,19 +109,59 @@ export class ProgramService {
       options: parsed.options,
       workspaceRoot: args.workspaceRoot,
     });
-    const program = ts.createProgram({
-      host,
-      options: parsed.options,
-      rootNames: parsed.fileNames,
-    });
+
+    const create = (): ts.Program =>
+      ts.createProgram({
+        host,
+        options: parsed.options,
+        rootNames: parsed.fileNames,
+      });
+
+    let checker: ts.TypeChecker | undefined;
+    let current: ts.Program | undefined = create();
+    let uses = 0;
+    const open = (): ts.Program => {
+      current ??= create();
+
+      return current;
+    };
+    const release = (): void => {
+      current = undefined;
+      checker = undefined;
+      uses = 0;
+    };
 
     return {
-      checker: program.getTypeChecker(),
+      // Created on first read: a checker binds and merges every file the
+      // program pulled in, so building all of them up front held one per project.
+      get checker(): ts.TypeChecker {
+        checker ??= open().getTypeChecker();
+
+        return checker;
+      },
       ownedFilePaths: new Set(
         parsed.fileNames.map((fileName) => this.toRealPath(fileName)),
       ),
-      program,
+      get program(): ts.Program {
+        return open();
+      },
       project: args.project,
+      release,
+      withChecker: <Result>(
+        use: (checker: ts.TypeChecker) => Result,
+      ): Result => {
+        checker ??= open().getTypeChecker();
+
+        const result = use(checker);
+
+        uses += 1;
+
+        if (uses >= CHECKER_USE_BUDGET) {
+          release();
+        }
+
+        return result;
+      },
     };
   }
 

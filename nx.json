@@ -26,6 +26,13 @@
     }
   },
   "namedInputs": {
+    "callidescope-source": [
+      "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
+      "{projectRoot}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+      "{projectRoot}/configuration/tsconfig*.json",
+      "{projectRoot}/package.json",
+      "shared-globals"
+    ],
     "default": [
       "!{projectRoot}/.cspell/**",
       "!{projectRoot}/.eslintcache/**",
@@ -72,7 +79,8 @@
       "options": {
         "configurationPath": "configuration/ic-suite/callidescope.config.ts",
         "projectConfigurationPath": "configuration/callidescope.config.ts",
-        "projectTsconfigPath": "configuration/tsconfig.json"
+        "projectTsconfigPath": "configuration/tsconfig.json",
+        "sourceInput": "callidescope-source"
       },
       "plugin": "@callidescope/nx"
     },

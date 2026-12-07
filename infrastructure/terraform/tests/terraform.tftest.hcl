@@ -42,14 +42,6 @@ override_resource {
 # The root imports these resources, and a mock provider cannot import. Overriding them lets
 # the plan read them as if they already existed.
 override_resource {
-  target = module.linode.linode_object_storage_bucket.state
-}
-
-override_resource {
-  target = module.linode.linode_object_storage_key.state
-}
-
-override_resource {
   target = module.linode.linode_object_storage_key.nx_cache_local_read_only
 }
 

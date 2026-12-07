@@ -258,6 +258,30 @@ describe(PluginService, () => {
       ]);
     });
 
+    it("hashes the named source input for a project and its dependencies", async () => {
+      expect.hasAssertions();
+
+      const targets = await service.inferTargets({
+        options: {
+          configurationPath: CONFIGURATION_PATH,
+          projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+          projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+          sourceInput: "callidescope-source",
+        },
+        projectConfigurationFiles: ["packages/alpha/project.json"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(
+        targets.get("packages/alpha")?.["callidescope-restrict"]?.inputs,
+      ).toStrictEqual([
+        "callidescope-source",
+        "^callidescope-source",
+        `{workspaceRoot}/${CONFIGURATION_PATH}`,
+        `{projectRoot}/${PROJECT_CONFIGURATION_PATH}`,
+      ]);
+    });
+
     it("points each target at its own executor, cached on the configuration", async () => {
       expect.hasAssertions();
 
