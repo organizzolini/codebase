@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { createTags } from "../../../../../testing/tag-index";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
+import { FilterOperator } from "../rules/event-filter-rule.entities";
 
 import { FilterableService } from "./filterable.service";
 
@@ -70,6 +71,55 @@ describe(FilterableService, () => {
       { operator: "is_any_of", path: ["tag:root"], values: ["transit"] },
       { operator: "is_any_of", path: ["tag:root"], values: ["aries"] },
     ]);
+  });
+
+  it("reads the enum filter operator as the string one", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        children: [
+          { id: "transit", name: "Transit", rank: 1 },
+          {
+            children: [{ id: "aries", name: "Aries" }],
+            id: "zodiac",
+            name: "Zodiac",
+            rank: 2,
+          },
+        ],
+        id: "root",
+        name: "Root",
+      },
+    ]);
+    const byString = service.sanitize(
+      {
+        combinator: "and",
+        rules: [
+          {
+            operator: "is_any_of",
+            path: ["tag:root"],
+            values: ["transit", "aries"],
+          },
+        ],
+      },
+      index,
+    );
+    const byEnum = service.sanitize(
+      {
+        combinator: "and",
+        rules: [
+          {
+            filterOperator: FilterOperator.IS_ANY_OF,
+            path: ["tag:root"],
+            values: ["transit", "aries"],
+          },
+        ],
+      },
+      index,
+    );
+
+    expect(byEnum).toStrictEqual(byString);
+    expect(byEnum?.groups?.[0]?.rules).toHaveLength(2);
   });
 
   it("keeps a has-any-of rule whole across branches", async () => {

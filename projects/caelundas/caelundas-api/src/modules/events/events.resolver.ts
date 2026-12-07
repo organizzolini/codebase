@@ -3,7 +3,7 @@ import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
 import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
-import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
+import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-filter.entities";
 import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
@@ -50,7 +50,7 @@ export class EventsResolver {
    */
   private readFilter(
     query: Readonly<{
-      filter?: GraphQLData<EventFilterGroupEntity> | null | undefined;
+      filter?: GraphQLData<EventFilterGroupInputEntity> | null | undefined;
     }>,
     index: TagIndex,
     options: Readonly<{ required: boolean }>,
@@ -214,9 +214,9 @@ export class EventsResolver {
     @Arguments("filter", {
       description: EVENT_FILTER_ARGUMENT_DESCRIPTION,
       nullable: true,
-      type: () => EventFilterGroupEntity,
+      type: () => EventFilterGroupInputEntity,
     })
-    filter?: GraphQLData<EventFilterGroupEntity> | null,
+    filter?: GraphQLData<EventFilterGroupInputEntity> | null,
   ): Promise<GraphQLData<EventFacetEntity>[]> {
     const index = await this.tagsService.index();
     const query = { filter };

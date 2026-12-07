@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createTagIndex, TAGS_PROVIDERS } from "../../../testing/tag-index";
 import { TagsService } from "../tags/tags.service";
 
+import { SortDirection, SortKey } from "./event-sort-level.entities";
 import { SortingOrderService } from "./modules/order/sorting-order.service";
 import { SortingService } from "./sorting.service";
 
@@ -96,6 +97,33 @@ describe(SortingService, () => {
         { direction: "asc", key: "count", metric: undefined, tag: undefined },
         { direction: "desc", key: "name", metric: "events", tag: undefined },
       ]);
+    });
+
+    it("reads the enum sort key and direction as the string ones", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const index = await createTagIndex([]);
+
+      expect(
+        service.sanitize(
+          [{ sortDirection: SortDirection.DESC, sortKey: SortKey.START }],
+          index,
+        ),
+      ).toStrictEqual(
+        service.sanitize([{ direction: "desc", key: "start" }], index),
+      );
+    });
+
+    it("rejects a level with neither a sort key nor a key", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const index = await createTagIndex([]);
+
+      expect(() => service.sanitize([{ direction: "desc" }], index)).toThrow(
+        "orders by one of",
+      );
     });
 
     it("rejects a key or a direction the sort lacks", async () => {
