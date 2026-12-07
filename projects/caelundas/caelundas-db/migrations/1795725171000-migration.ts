@@ -388,23 +388,23 @@ export class Migration1795725171000 implements MigrationInterface {
     // array hides, so the planner estimates the metrics statements honestly. plpgsql, so Postgres
     // keeps the estimate instead of inlining it.
     await queryRunner.query(
-      `CREATE FUNCTION "expand_keys"(keys text[]) RETURNS TABLE (key text) LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE ROWS 2 AS $$ BEGIN IF cardinality(keys) = 0 THEN key := NULL; RETURN NEXT; ELSE RETURN QUERY SELECT unnest(keys); END IF; END $$`,
+      `CREATE OR REPLACE FUNCTION "expand_keys"(keys text[]) RETURNS TABLE (key text) LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE ROWS 2 AS $$ BEGIN IF cardinality(keys) = 0 THEN key := NULL; RETURN NEXT; ELSE RETURN QUERY SELECT unnest(keys); END IF; END $$`,
     );
     // The same for the tags of an event, about six each, which the count of unique tags expands.
     await queryRunner.query(
-      `CREATE FUNCTION "expand_tags"(ids uuid[]) RETURNS TABLE (id uuid) LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE ROWS 6 AS $$ BEGIN RETURN QUERY SELECT unnest(ids); END $$`,
+      `CREATE OR REPLACE FUNCTION "expand_tags"(ids uuid[]) RETURNS TABLE (id uuid) LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE ROWS 6 AS $$ BEGIN RETURN QUERY SELECT unnest(ids); END $$`,
     );
     // A tag edge may not close a cycle, join a tag to itself, or give a parent two children of one name or slug.
     // The same name may repeat elsewhere in the tree, so uniqueness is among siblings only, enforced here.
     await queryRunner.query(
-      `CREATE FUNCTION "tag_edges_guard"() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.source_node = NEW.target_node OR EXISTS (WITH RECURSIVE below AS (SELECT NEW.target_node AS id UNION SELECT e.target_node FROM below AS b INNER JOIN tag_edges AS e ON e.source_node = b.id) SELECT 1 FROM below WHERE id = NEW.source_node) THEN RAISE check_violation USING MESSAGE = format('tag edge %s to %s would make the tag graph cyclic', NEW.source_node, NEW.target_node); END IF; IF EXISTS (SELECT 1 FROM tag_edges AS e INNER JOIN tags AS sibling ON sibling.id = e.target_node INNER JOIN tags AS child ON child.id = NEW.target_node WHERE e.source_node = NEW.source_node AND e.target_node <> NEW.target_node AND (sibling.name = child.name OR sibling.slug = child.slug)) THEN RAISE unique_violation USING MESSAGE = format('tag %s has a sibling with the same name or slug under %s', NEW.target_node, NEW.source_node); END IF; RETURN NEW; END $$`,
+      `CREATE OR REPLACE FUNCTION "tag_edges_guard"() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.source_node = NEW.target_node OR EXISTS (WITH RECURSIVE below AS (SELECT NEW.target_node AS id UNION SELECT e.target_node FROM below AS b INNER JOIN tag_edges AS e ON e.source_node = b.id) SELECT 1 FROM below WHERE id = NEW.source_node) THEN RAISE check_violation USING MESSAGE = format('tag edge %s to %s would make the tag graph cyclic', NEW.source_node, NEW.target_node); END IF; IF EXISTS (SELECT 1 FROM tag_edges AS e INNER JOIN tags AS sibling ON sibling.id = e.target_node INNER JOIN tags AS child ON child.id = NEW.target_node WHERE e.source_node = NEW.source_node AND e.target_node <> NEW.target_node AND (sibling.name = child.name OR sibling.slug = child.slug)) THEN RAISE unique_violation USING MESSAGE = format('tag %s has a sibling with the same name or slug under %s', NEW.target_node, NEW.source_node); END IF; RETURN NEW; END $$`,
     );
     await queryRunner.query(
       `CREATE TRIGGER "tag_edges_guard" BEFORE INSERT OR UPDATE ON "tag_edges" FOR EACH ROW EXECUTE FUNCTION "tag_edges_guard"()`,
     );
     // The roots are the tags no edge ends at, and a tag is saved before its edge, so the rule that two roots may not share a name or slug is checked when the transaction commits.
     await queryRunner.query(
-      `CREATE FUNCTION "tags_root_guard"() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NOT EXISTS (SELECT 1 FROM tag_edges WHERE target_node = NEW.id) AND EXISTS (SELECT 1 FROM tags AS other WHERE other.id <> NEW.id AND (other.name = NEW.name OR other.slug = NEW.slug) AND NOT EXISTS (SELECT 1 FROM tag_edges WHERE target_node = other.id)) THEN RAISE unique_violation USING MESSAGE = format('tag %s shares its name or slug with another root', NEW.id); END IF; RETURN NULL; END $$`,
+      `CREATE OR REPLACE FUNCTION "tags_root_guard"() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NOT EXISTS (SELECT 1 FROM tag_edges WHERE target_node = NEW.id) AND EXISTS (SELECT 1 FROM tags AS other WHERE other.id <> NEW.id AND (other.name = NEW.name OR other.slug = NEW.slug) AND NOT EXISTS (SELECT 1 FROM tag_edges WHERE target_node = other.id)) THEN RAISE unique_violation USING MESSAGE = format('tag %s shares its name or slug with another root', NEW.id); END IF; RETURN NULL; END $$`,
     );
     await queryRunner.query(
       `CREATE CONSTRAINT TRIGGER "tags_root_guard" AFTER INSERT OR UPDATE ON "tags" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "tags_root_guard"()`,
@@ -474,7 +474,7 @@ left join (
     // window, and every grouping level multiplies the error into JIT and disk sorts. plpgsql, so the
     // estimate survives.
     await queryRunner.query(
-      `CREATE FUNCTION "window_events"(p_start timestamptz, p_end timestamptz) RETURNS TABLE (calendar_event_id uuid, "name" text, note text, timezone text, "start" timestamptz, "end" timestamptz, "day" date, end_local_day date, "hour" smallint, duration_minutes integer, tag_ids uuid[], ancestor_tag_ids uuid[]) LANGUAGE plpgsql STABLE PARALLEL SAFE ROWS 1500 AS $$ #variable_conflict use_column BEGIN RETURN QUERY SELECT c.id, c."name", c.note, c.timezone, c."start", c."end", c.start_local_day, c.end_local_day, c.start_local_hour, floor(extract(epoch from c."end" - c."start") / 60)::integer, s.tag_ids, s.ancestor_tag_ids FROM calendar_events c JOIN calendar_event_tag_sets s ON s.calendar_event_id = c.id WHERE c."start" < p_end AND c."end" >= p_start; END $$`,
+      `CREATE OR REPLACE FUNCTION "window_events"(p_start timestamptz, p_end timestamptz) RETURNS TABLE (calendar_event_id uuid, "name" text, note text, timezone text, "start" timestamptz, "end" timestamptz, "day" date, end_local_day date, "hour" smallint, duration_minutes integer, tag_ids uuid[], ancestor_tag_ids uuid[]) LANGUAGE plpgsql STABLE PARALLEL SAFE ROWS 1500 AS $$ #variable_conflict use_column BEGIN RETURN QUERY SELECT c.id, c."name", c.note, c.timezone, c."start", c."end", c.start_local_day, c.end_local_day, c.start_local_hour, floor(extract(epoch from c."end" - c."start") / 60)::integer, s.tag_ids, s.ancestor_tag_ids FROM calendar_events c JOIN calendar_event_tag_sets s ON s.calendar_event_id = c.id WHERE c."start" < p_end AND c."end" >= p_start; END $$`,
     );
     await queryRunner.query(
       `ALTER ROLE caelundas_username SET search_path TO caelundas`,
@@ -485,9 +485,6 @@ left join (
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
     await queryRunner.query(`ALTER ROLE caelundas_username RESET search_path`);
-    await queryRunner.query(
-      `DROP FUNCTION "window_events"(timestamptz, timestamptz)`,
-    );
     await queryRunner.query(
       `DROP INDEX "caelundas"."calendar_event_tag_sets_calendar_event_id"`,
     );
@@ -512,11 +509,7 @@ left join (
     );
     await queryRunner.query(`DROP MATERIALIZED VIEW "tag_trees"`);
     await queryRunner.query(`DROP TRIGGER "tags_root_guard" ON "tags"`);
-    await queryRunner.query(`DROP FUNCTION "tags_root_guard"()`);
     await queryRunner.query(`DROP TRIGGER "tag_edges_guard" ON "tag_edges"`);
-    await queryRunner.query(`DROP FUNCTION "tag_edges_guard"()`);
-    await queryRunner.query(`DROP FUNCTION "expand_keys"(text[])`);
-    await queryRunner.query(`DROP FUNCTION "expand_tags"(uuid[])`);
     await queryRunner.query(`DROP TABLE "calendar_event_facts"`);
     await queryRunner.query(
       `ALTER TABLE "group_dimensions" DROP CONSTRAINT "FK_9dc7962e1301aad95b372b90ba2"`,

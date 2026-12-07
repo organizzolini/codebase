@@ -27,7 +27,5 @@ export class Migration1792000000000 implements MigrationInterface {
     await queryRunner.query(
       `DROP INDEX "lexico"."lexemes_lemma_trigram_index"`,
     );
-    await queryRunner.query(`DROP EXTENSION IF EXISTS "fuzzystrmatch"`);
-    await queryRunner.query(`DROP EXTENSION IF EXISTS "pg_trgm"`);
   }
 }

@@ -4,8 +4,6 @@ set local statement_timeout = '5min';
 
 alter role caelundas_username reset search_path;
 
-drop function window_events(timestamptz, timestamptz);
-
 drop index caelundas.calendar_event_tag_sets_calendar_event_id;
 
 drop index caelundas.calendar_event_tag_sets_tag_ids;
@@ -28,15 +26,7 @@ drop materialized view tag_trees;
 
 drop trigger tags_root_guard on tags;
 
-drop function tags_root_guard();
-
 drop trigger tag_edges_guard on tag_edges;
-
-drop function tag_edges_guard();
-
-drop function expand_keys(text[]);
-
-drop function expand_tags(uuid[]);
 
 drop table calendar_event_facts;
 

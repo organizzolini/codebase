@@ -11,8 +11,6 @@ excluded_rules = [
   "ban-char-field",
   "ban-drop-column",
   "ban-drop-constraint",
-  "ban-drop-extension",
-  "ban-drop-function",
   "ban-drop-table",
   "ban-drop-type",
   "ban-drop-view",
