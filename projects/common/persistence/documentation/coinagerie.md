@@ -7,6 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **acyclic**: The mark of a directed acyclic graph, an edge entity marked `@DirectedAcyclicGraph()`, whose edges run from source to target and form no cycle.
 - **also**:
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
+- **clash**:
 - **clover**:
 - **creatable**: The entity base layer that adds create-time columns, sitting second in the identifiable, creatable, updatable, deletable chain.
 - **db**: A stray fragment for database; this package's code and docs use the full word, so the headword carries no local role.
@@ -51,6 +52,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **subclass**:
 - **subgraph**: The Mermaid block that groups one neighborhood's nodes and edges under a title, written `subgraph nb0["Title"]` and closed by `end`.
 - **symbolizable**:
+- **team**:
 - **texted**:
 - **under**:
 - **undirected**: A graph marked `@Graph({ directed: false })`, whose edges have no direction.
@@ -60,6 +62,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unquoted**: A schema name written bare in SQL, which only names matching `PROJECT_NAME_PATTERN` can be; `postgresSearchPathOption` and `postgresSetLocalSearchPath` refuse any other.
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.
 - **updatable**: The entity base layer that adds update tracking columns, third in the identifiable, creatable, updatable, deletable chain.
+- **usable**:
 - **verb**: The verb in a log message that the export log convention test expects after the subject emoji, such as exists.
 - **vertex**: A node in the cycle search of a directed acyclic graph's edges, which holds its visit order and the nodes its edges reach.
 - **via**: The node a cap walk first reached another node from, kept as `GraphEdgesWalk.via` in `render-edges.types.ts` and set by `walkEdges` in `render-edges-limits.utilities.ts`; roots have none. Everyday "via" means "by way of"; here it is the discovery parent, which an undirected walk uses so a node is not drawn back to where it came from.

@@ -507,18 +507,38 @@ pnpm exec nx run caelundas-db:sync -- --source staging --target production
 | `--dry-run`           | Connect and read, write nothing, and say what would change                                                      |
 
 `merge` inserts the rows the target lacks and updates the ones whose values
-differ, matching by primary key, and never deletes. **The source always wins**:
-a row that differs is overwritten, even when the target's copy was edited
-later. Each table is read from the source through one cursor, so a large table
+differ, and never deletes. **The source always wins**: a row that differs is
+overwritten, even when the target's copy was edited later, and a soft-deleted
+target row takes the source's `deletedAt` too. Rows are matched on a table's
+natural key: the columns of a unique index named `<table>_natural_key`
+(`widgets_natural_key`), else its primary key. The natural key must be a plain,
+valid, unique index, and `NULLS NOT DISTINCT` when a key column is nullable;
+otherwise the table is refused, naming the index. **A matched row keeps the
+target's id.** A new row is inserted with the source's id, so one whose id a
+different target row already holds is refused with a message naming the table.
+Entities whose natural key is their primary key, such as join tables and
+tables keyed by a natural primary key, have no index to name and match on it.
+
+Because ids can differ between databases, **a foreign key is translated**
+before its row is matched: Postgres reads each source parent id, finds the
+target row for the same natural key, and writes that id into the child. This
+needs a one-column foreign key to the parent's one-column primary key; a
+composite foreign key, or one to another unique column, is copied as it is.
+Parents merge first. A parent left out of `--table` is only looked up in the
+target by its natural key, and a child that references a parent the target lacks
+is refused with an error naming the child, the foreign key, and the parent. A
+nullable self-reference outside the natural key is written in a second pass
+after every row exists, so a child may sit on an earlier page than its parent.
+
+Each table is read from the source through one cursor, so a large table
 costs one pass, and rows travel as JSON text that Postgres writes and reads, so
 numbers, dates, byte strings, and arrays keep their values. A `json` column
 (not `jsonb`) arrives in `jsonb` form, with its whitespace and key order
-normalized. Before anything is written, a table with no primary key is
+normalized. Before anything is written, a table with neither a natural key nor a primary key is
 refused, and so is a table whose columns differ between the two databases; both
 messages name the table, and the second names the columns, so run the
 migrations on the side that is behind. The whole merge is one transaction, so a
-row the target refuses (a unique label held by another id, say) rolls every
-table back. A real merge then moves each identity or serial counter past the
+row the target refuses rolls every table back. A real merge then moves each identity or serial counter past the
 rows it copied, never back, so the target's next insert does not collide; a
 dry run leaves counters alone. `--dry-run` runs the merge and rolls it back,
 reporting rows inserted and updated per table.
@@ -538,8 +558,9 @@ Some limits to know before a first real run:
 
 - **Materialized views are derived data and are not refreshed**, by either
   mode. Refresh them in the target afterwards.
-- **A table with a foreign key to itself** can fail when a page of rows holds a
-  child before its parent. The merge rolls back and nothing changes.
+- **A self-reference inside the natural key, or a non-null one,** cannot wait
+  for a second pass, so a child on an earlier page than its parent is refused
+  and the merge rolls back; nothing changes.
 - **An interrupted run** (Ctrl-C or a termination signal) closes the forward
   and drops the connections, so a merge's transaction rolls back. A `replace`'s
   temporary dump directory, readable only by its owner, is not removed.

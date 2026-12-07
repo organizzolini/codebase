@@ -1,0 +1,142 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  collisionSql,
+  declareCursorSql,
+  fillMapSql,
+  quoteIdentifier,
+  translatedRowsSql,
+  upsertBatchSql,
+} from "./postgresql-merge-sql.utilities";
+
+import type {
+  PostgresMergeColumns,
+  PostgresMergeLink,
+  PostgresMergeTable,
+} from "./postgresql-merge.types";
+
+/** A table as the merge describes it, its identifiers quoted as Postgres quotes them. */
+function tableOf(
+  columns: Partial<PostgresMergeColumns> & Pick<PostgresMergeColumns, "all">,
+  links: readonly PostgresMergeLink[] = [],
+  map?: string,
+): PostgresMergeTable {
+  return {
+    columns: { key: ["id"], nullable: [], primary: ["id"], ...columns },
+    links,
+    map,
+    name: '"s"."t"',
+    table: "s.t",
+  };
+}
+
+describe("postgresql merge SQL", () => {
+  describe(declareCursorSql, () => {
+    it("reads in key order through one cursor", () => {
+      expect(
+        declareCursorSql(
+          '"s"."t"',
+          { all: ["id", "name"], key: ["id"] },
+          "merge_cursor_0",
+        ),
+      ).toContain(
+        'DECLARE merge_cursor_0 NO SCROLL CURSOR FOR SELECT to_jsonb(batch)::text AS row FROM (SELECT id, name FROM "s"."t" ORDER BY id) AS batch',
+      );
+    });
+  });
+
+  describe(quoteIdentifier, () => {
+    it("doubles a quote inside an identifier", () => {
+      expect(quoteIdentifier('we"ird')).toBe('"we""ird"');
+    });
+  });
+
+  describe(upsertBatchSql, () => {
+    it("updates only the non-key columns, and only when one differs", () => {
+      const details = tableOf({ all: ["id", "name"] });
+      const sql = upsertBatchSql(details, translatedRowsSql(details));
+
+      expect(sql).toContain(
+        "ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name",
+      );
+      expect(sql).toContain(
+        "WHERE (target.name::text) IS DISTINCT FROM (EXCLUDED.name::text)",
+      );
+    });
+
+    it("keeps the primary key of a row matched on a natural key", () => {
+      const details = tableOf({ all: ["id", "code", "name"], key: ["code"] });
+      const sql = upsertBatchSql(details, translatedRowsSql(details));
+
+      expect(sql).toContain(
+        "ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name WHERE",
+      );
+      expect(sql).not.toContain("id = EXCLUDED");
+    });
+
+    it("does nothing on conflict when every column is part of the key", () => {
+      const details = tableOf({
+        all: ["a", "b"],
+        key: ["a", "b"],
+        primary: ["a", "b"],
+      });
+
+      expect(upsertBatchSql(details, translatedRowsSql(details))).toContain(
+        "ON CONFLICT (a, b) DO NOTHING",
+      );
+    });
+
+    it("translates a linked column through its map, and leaves a deferred one out", () => {
+      const details = tableOf({ all: ["id", "owner_id", "parent_id"] }, [
+        {
+          column: "owner_id",
+          deferred: false,
+          map: "pg_temp.merge_map_0",
+          parent: "s.o",
+        },
+        {
+          column: "parent_id",
+          deferred: true,
+          map: "pg_temp.merge_map_1",
+          parent: "s.t",
+        },
+      ]);
+      const rows = translatedRowsSql(details);
+      const sql = upsertBatchSql(details, rows);
+
+      expect(rows).toContain("m0.target_id AS owner_id");
+      expect(rows).toContain(
+        "LEFT JOIN pg_temp.merge_map_0 AS m0 ON m0.source_id = p.owner_id",
+      );
+      expect(sql).toContain('INSERT INTO "s"."t" AS target (id, owner_id) ');
+    });
+  });
+
+  describe(collisionSql, () => {
+    it("looks for a clash only when the key is not the primary key", () => {
+      const same = tableOf({ all: ["id"] });
+      const natural = tableOf({
+        all: ["id", "code"],
+        key: ["code"],
+        nullable: ["code"],
+      });
+
+      expect(collisionSql(same, translatedRowsSql(same))).toBeUndefined();
+      expect(collisionSql(natural, translatedRowsSql(natural))).toContain(
+        "WHERE NOT (t.code IS NOT DISTINCT FROM s.code)",
+      );
+    });
+  });
+
+  describe(fillMapSql, () => {
+    it("fills a map only for a table something points at", () => {
+      const lone = tableOf({ all: ["id"] });
+      const pointed = tableOf({ all: ["id"] }, [], "pg_temp.merge_map_0");
+
+      expect(fillMapSql(lone, translatedRowsSql(lone))).toBeUndefined();
+      expect(fillMapSql(pointed, translatedRowsSql(pointed))).toContain(
+        "INSERT INTO pg_temp.merge_map_0 (source_id, target_id) SELECT s.id, t.id",
+      );
+    });
+  });
+});

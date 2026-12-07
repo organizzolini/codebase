@@ -14,7 +14,9 @@ bullmq
 burstable
 bytea
 configmap
+confkey
 confrelid
+conkey
 conrelid
 contype
 cves

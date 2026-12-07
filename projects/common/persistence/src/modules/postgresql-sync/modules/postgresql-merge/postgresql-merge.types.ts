@@ -13,6 +13,9 @@ export interface PostgresMergeColumnRow {
 
   readonly name: string;
 
+  /** Whether the column accepts NULL. */
+  readonly nullable: boolean;
+
   /** Whether the column is part of the primary key. */
   readonly primary_key: boolean;
 }
@@ -28,8 +31,44 @@ export interface PostgresMergeColumns {
    */
   readonly key: readonly string[];
 
+  /** The columns that accept NULL. */
+  readonly nullable: readonly string[];
+
   /** The primary key's columns, which a matched row keeps from the target. */
   readonly primary: readonly string[];
+}
+
+/** One foreign key of a child table to a parent's primary key, one column wide. */
+export interface PostgresMergeForeignKey {
+  readonly child: string;
+  readonly child_column: string;
+  readonly nullable: boolean;
+  readonly parent: string;
+  readonly parent_column: string;
+}
+
+/** A child column whose source values are translated to the target's ids of its parent. */
+export interface PostgresMergeLink {
+  readonly column: string;
+
+  /** Written in a second pass: a self-reference the rows of one page cannot all resolve. */
+  readonly deferred: boolean;
+
+  /** The temporary table mapping the parent's source ids to its target ids. */
+  readonly map: string;
+
+  /** The schema-qualified parent, as it is reported. */
+  readonly parent: string;
+}
+
+/** What `linkTables` links: the foreign keys, and the tables they join. */
+export interface PostgresMergeLinkInput {
+  readonly keys: readonly PostgresMergeForeignKey[];
+
+  /** Parents outside the selection, which are only read. */
+  readonly parents: readonly PostgresMergeTable[];
+
+  readonly tables: readonly PostgresMergeTable[];
 }
 
 /** What `PostgresqlMergeService.merge` is given. */
@@ -48,6 +87,33 @@ export interface PostgresMergeOptions {
 
   /** The database to insert new rows into and update existing rows of. */
   readonly target: PostgresUriConnection;
+}
+
+/** One page of source rows as JSON text, and what it is checked against. */
+export interface PostgresMergePage {
+  /** The rows, as a JSON array. */
+  readonly page: string;
+
+  /** Runs a statement on the target. */
+  readonly query: PostgresQuery;
+
+  readonly statements: PostgresMergeStatements;
+  readonly table: string;
+}
+
+/** A cursor to page through on the source. */
+export interface PostgresMergePages {
+  readonly batchRows: number;
+  readonly cursor: string;
+  readonly declare: string;
+  readonly query: PostgresQuery;
+}
+
+/** A parent that is only read, with the child and link that reference it. */
+export interface PostgresMergeParent {
+  readonly child: PostgresMergeTable;
+  readonly link: PostgresMergeLink;
+  readonly parent: PostgresMergeTable;
 }
 
 /** A way to run a statement on each side of a merge. */
@@ -80,14 +146,48 @@ export interface PostgresMergeSessions {
   readonly target: PostgresMergeSession;
 }
 
-/** A table's name as reported, as quoted, and its columns. */
+/** The statements one table is merged with, built once from its columns and links. */
+export interface PostgresMergeStatements {
+  /** Finds new rows whose primary key a different target row holds; none when key and primary key are one. */
+  readonly collision: string | undefined;
+
+  /** Opens the source cursor over the table. */
+  readonly declare: string;
+
+  /** Opens the source cursor over the deferred references. */
+  readonly deferred: string;
+
+  /** Records a page in the table's id map, when another table points at it. */
+  readonly fill: string | undefined;
+
+  /** One per deferred reference: writes it, in the target. */
+  readonly refreshes: readonly string[];
+
+  /** One per translated reference: finds values no parent row answers. */
+  readonly unresolved: readonly {
+    readonly link: PostgresMergeLink;
+    readonly sql: string;
+  }[];
+
+  /** Inserts or updates a page of rows, in the target. */
+  readonly upsert: string;
+}
+
+/** A table's name as reported, as quoted, its columns, and the keys it translates. */
 export interface PostgresMergeTable {
   readonly columns: PostgresMergeColumns;
+
+  /** Foreign keys translated through a parent's id map. */
+  readonly links: readonly PostgresMergeLink[];
+
+  /** The id map of this table's rows, when another table's key points at it. */
+  readonly map: string | undefined;
+
   readonly name: string;
   readonly table: string;
 }
 
-/** One table's statements, and the two ends to run them on. */
+/** One table's rows to merge, and the two ends to run them on. */
 export interface PostgresMergeTableWork {
   /** Rows fetched and upserted at a time. */
   readonly batchRows: number;
@@ -95,24 +195,6 @@ export interface PostgresMergeTableWork {
   /** The source cursor's name, unique within the transaction. */
   readonly cursor: string;
 
-  /** Opens the cursor over the table, in the source. */
-  readonly declare: string;
-
-  /** Read everything, write nothing: sequences stay as they are. */
-  readonly dryRun: boolean;
-
-  /** The quoted table, as the statements name it. */
-  readonly name: string;
-
-  /** Runs a statement on the source. */
-  readonly source: PostgresQuery;
-
-  /** The schema-qualified table, unquoted, as it is reported. */
-  readonly table: string;
-
-  /** Runs a statement on the target. */
-  readonly target: PostgresQuery;
-
-  /** Inserts or updates a page of rows, in the target. */
-  readonly upsert: string;
+  readonly details: PostgresMergeTable;
+  readonly queries: PostgresMergeQueries;
 }

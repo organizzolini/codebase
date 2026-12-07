@@ -8,10 +8,10 @@ import { z } from "zod";
 export const POSTGRES_MERGE_BATCH_ROWS = 2000;
 
 /**
- * A table's fillable columns, which form its primary key, and which the rows
+ * A table's fillable columns, quoted as SQL needs them, which form its primary key, and which the rows
  * are matched on: the `<table>_natural_key` unique index, else the primary key.
  */
-export const POSTGRES_MERGE_COLUMNS_SQL = `SELECT a.attname AS name, (p.indrelid IS NOT NULL) AS primary_key, (m.indrelid IS NOT NULL) AS match_key
+export const POSTGRES_MERGE_COLUMNS_SQL = `SELECT quote_ident(a.attname) AS name, NOT a.attnotnull AS nullable, (p.indrelid IS NOT NULL) AS primary_key, (m.indrelid IS NOT NULL) AS match_key
 FROM pg_attribute a
 LEFT JOIN pg_index p ON p.indrelid = a.attrelid AND p.indisprimary AND a.attnum = ANY (p.indkey)
 LEFT JOIN LATERAL (
@@ -60,6 +60,42 @@ JOIN pg_namespace pn ON pn.oid = pc.relnamespace
 WHERE k.contype = 'f' AND k.conrelid <> k.confrelid
   AND k.conrelid = ANY ($1::regclass[]) AND k.confrelid = ANY ($1::regclass[])`;
 
+/**
+ * Single-column foreign keys of the selected tables (`$1`, quoted names), to
+ * whatever parent: a parent outside the selection is looked up, not merged.
+ */
+export const POSTGRES_MERGE_FOREIGN_KEYS_SQL = `SELECT cn.nspname || '.' || cc.relname AS child, quote_ident(ca.attname) AS child_column, NOT ca.attnotnull AS nullable, pn.nspname || '.' || pc.relname AS parent, quote_ident(pa.attname) AS parent_column
+FROM pg_constraint k
+JOIN pg_class cc ON cc.oid = k.conrelid
+JOIN pg_namespace cn ON cn.oid = cc.relnamespace
+JOIN pg_class pc ON pc.oid = k.confrelid
+JOIN pg_namespace pn ON pn.oid = pc.relnamespace
+JOIN pg_attribute ca ON ca.attrelid = k.conrelid AND ca.attnum = k.conkey[1]
+JOIN pg_attribute pa ON pa.attrelid = k.confrelid AND pa.attnum = k.confkey[1]
+WHERE k.contype = 'f' AND cardinality(k.conkey) = 1 AND k.conrelid = ANY ($1::regclass[])
+ORDER BY cc.relname, ca.attname`;
+
+/** The result rows of {@link POSTGRES_MERGE_FOREIGN_KEYS_SQL}. */
+export const POSTGRES_MERGE_FOREIGN_KEYS_SCHEMA = z.array(
+  z.object({
+    child: z.string(),
+    child_column: z.string(),
+    nullable: z.boolean(),
+    parent: z.string(),
+    parent_column: z.string(),
+  }),
+);
+
+/** Rows of one text value, such as the ids a check found. */
+export const POSTGRES_MERGE_VALUES_SCHEMA = z.array(
+  z.object({ value: z.string() }),
+);
+
+/** Rows saying whether a row the second pass changed was already written. */
+export const POSTGRES_MERGE_TOUCHED_SCHEMA = z.array(
+  z.object({ touched: z.boolean() }),
+);
+
 /** The rows a cursor fetch returns: each one row as JSON text. */
 export const POSTGRES_MERGE_FETCH_SCHEMA = z.array(
   z.object({ row: z.string() }),
@@ -84,6 +120,7 @@ export const POSTGRES_MERGE_COLUMNS_SCHEMA = z.array(
   z.object({
     match_key: z.boolean(),
     name: z.string(),
+    nullable: z.boolean(),
     primary_key: z.boolean(),
   }),
 );
@@ -138,3 +175,24 @@ export const columnMismatchMessage = (
   onlyTarget: readonly string[],
 ): string =>
   `Cannot merge ${table}: its columns differ. Only in the source: ${onlySource.join(", ") || "none"}. Only in the target: ${onlyTarget.join(", ") || "none"}. Run the migrations on the side that is behind.`;
+
+/** Message: foreign-key values whose parent rows the target does not have. */
+export const unresolvedReferenceMessage = ({
+  column,
+  parent,
+  table,
+  values,
+}: {
+  column: string;
+  parent: string;
+  table: string;
+  values: readonly string[];
+}): string =>
+  `Cannot merge ${table}: its foreign key ${column} references ${parent} rows (source ids ${values.join(", ")}) that the target lacks. Merge ${parent} too, or merge it first.`;
+
+/** Message: a new row whose primary key a different target row already holds. */
+export const keyCollisionMessage = (
+  table: string,
+  values: readonly string[],
+): string =>
+  `Cannot merge ${table}: new rows have primary keys (${values.join(", ")}) that different rows of the target already use. Rows are matched on the natural key, so give the target's rows other ids first.`;

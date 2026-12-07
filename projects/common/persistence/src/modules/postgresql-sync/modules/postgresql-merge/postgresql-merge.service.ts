@@ -4,6 +4,7 @@ import { DataSource } from "typeorm";
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
+import { quoteIdentifier } from "./postgresql-merge-sql.utilities";
 import {
   columnMismatchMessage,
   mergeFailedMessage,
@@ -12,7 +13,6 @@ import {
   POSTGRES_MERGE_BATCH_ROWS,
   POSTGRES_MERGE_COLUMNS_SCHEMA,
   POSTGRES_MERGE_COLUMNS_SQL,
-  POSTGRES_MERGE_FETCH_SCHEMA,
   POSTGRES_MERGE_NATURAL_KEY_SCHEMA,
   POSTGRES_MERGE_NATURAL_KEY_SQL,
   POSTGRES_MERGE_REFERENCES_SCHEMA,
@@ -20,10 +20,14 @@ import {
   POSTGRES_MERGE_ROWS_SCHEMA,
   POSTGRES_MERGE_SEQUENCES_SCHEMA,
   POSTGRES_MERGE_SEQUENCES_SQL,
-  POSTGRES_MERGE_UPSERT_SCHEMA,
   PostgresMergeError,
   unusableNaturalKeyMessage,
 } from "./postgresql-merge.constants";
+import {
+  foreignKeysOf,
+  linkTables,
+  mergeRows,
+} from "./postgresql-merge.utilities";
 
 import type {
   PostgresQuery,
@@ -38,7 +42,6 @@ import type {
   PostgresMergeSession,
   PostgresMergeSessions,
   PostgresMergeTable,
-  PostgresMergeTableWork,
 } from "./postgresql-merge.types";
 import type { QueryRunner } from "typeorm";
 
@@ -80,7 +83,7 @@ export class PostgresqlMergeService {
 
     for (const { name: column, sequence } of sequences) {
       await query(
-        `SELECT setval($1::regclass, counted.maximum) FROM (SELECT max(${this.quoteIdentifier(column)}) AS maximum FROM ${name}) AS counted WHERE counted.maximum IS NOT NULL AND counted.maximum > coalesce(pg_sequence_last_value($1::regclass), 0)`,
+        `SELECT setval($1::regclass, counted.maximum) FROM (SELECT max(${quoteIdentifier(column)}) AS maximum FROM ${name}) AS counted WHERE counted.maximum IS NOT NULL AND counted.maximum > coalesce(pg_sequence_last_value($1::regclass), 0)`,
         [sequence],
       );
     }
@@ -142,18 +145,19 @@ export class PostgresqlMergeService {
    */
   private async columnsOf(
     queries: PostgresMergeQueries,
-    quoted: ReadonlyMap<string, string>,
+    names: readonly string[],
   ): Promise<PostgresMergeTable[]> {
     const tables: PostgresMergeTable[] = [];
     const mismatches: string[] = [];
     const withoutKey: string[] = [];
 
-    for (const [table, name] of quoted) {
+    for (const table of names) {
+      const name = this.tableNames.quotePostgresTable(table);
       await this.checkNaturalKey(queries.target, table, name);
       const { columns, mismatch } = await this.describe(queries, table, name);
       if (mismatch !== undefined) mismatches.push(mismatch);
       if (columns.key.length === 0) withoutKey.push(table);
-      tables.push({ columns, name, table });
+      tables.push({ columns, links: [], map: undefined, name, table });
     }
 
     if (mismatches.length > 0) {
@@ -168,7 +172,7 @@ export class PostgresqlMergeService {
   /** The names of the columns whose `flag` is set. */
   private columnsWhere(
     columns: readonly PostgresMergeColumnRow[],
-    flag: "match_key" | "primary_key",
+    flag: "match_key" | "nullable" | "primary_key",
   ): string[] {
     const names: string[] = [];
     for (const column of columns) {
@@ -223,6 +227,7 @@ export class PostgresqlMergeService {
       columns: {
         all: targetNames,
         key: this.columnsWhere(target, "match_key"),
+        nullable: this.columnsWhere(target, "nullable"),
         primary: this.columnsWhere(target, "primary_key"),
       },
       mismatch:
@@ -257,47 +262,6 @@ export class PostgresqlMergeService {
     await (dryRun
       ? target.runner.rollbackTransaction()
       : target.runner.commitTransaction());
-  }
-
-  /**
-   * Reads a table from the source through one cursor, a page at a time, and
-   * upserts each page into the target.
-   */
-  private async mergeTable({
-    batchRows,
-    cursor,
-    declare,
-    dryRun,
-    name,
-    source,
-    table,
-    target,
-    upsert,
-  }: PostgresMergeTableWork): Promise<PostgresMergeResult> {
-    let inserted = 0;
-    let updated = 0;
-    await source(declare);
-
-    for (;;) {
-      const rows = POSTGRES_MERGE_FETCH_SCHEMA.parse(
-        await source(`FETCH FORWARD ${String(batchRows)} FROM ${cursor}`),
-      );
-      if (rows.length > 0) {
-        const page = `[${rows.map(({ row }) => row).join(",")}]`;
-        const written = POSTGRES_MERGE_UPSERT_SCHEMA.parse(
-          await target(upsert, [page]),
-        );
-        const added = written.filter((row) => row.inserted).length;
-        inserted += added;
-        updated += written.length - added;
-      }
-      if (rows.length < batchRows) break;
-    }
-
-    await source(`CLOSE ${cursor}`);
-    // Sequences are not transactional, so a dry run must not move them.
-    if (!dryRun) await this.advanceSequences(target, name);
-    return { inserted, table, updated };
   }
 
   /** The index of the first table with no parent still waiting, else the first. */
@@ -351,11 +315,6 @@ export class PostgresqlMergeService {
       );
   }
 
-  /** Quotes one identifier, doubling any quote inside it. */
-  private quoteIdentifier(identifier: string): string {
-    return `"${identifier.replaceAll('"', '""')}"`;
-  }
-
   /** Merges every table, parents first, inside the open transactions. */
   private async transfer(
     options: PostgresMergeOptions,
@@ -365,50 +324,31 @@ export class PostgresqlMergeService {
       source: this.queryOn(source.runner),
       target: this.queryOn(target.runner),
     };
-    const quoted = new Map<string, string>();
-    for (const table of options.tables) {
-      quoted.set(table, this.tableNames.quotePostgresTable(table));
-    }
-    const ordered = await this.orderOf(
-      queries.target,
-      await this.columnsOf(queries, quoted),
-    );
-    const results: PostgresMergeResult[] = [];
+    const tables = await this.columnsOf(queries, options.tables);
+    const { keys, outside } = await foreignKeysOf(queries.target, tables);
+    const parents = await this.columnsOf(queries, outside);
+    const linked = await linkTables(queries, { keys, parents, tables });
+    let results: PostgresMergeResult[] = [];
 
-    for (const [index, { columns, name, table }] of ordered.entries()) {
-      const cursor = `merge_cursor_${String(index)}`;
-      results.push(
-        await this.mergeTable({
+    for (const details of await this.orderOf(queries.target, linked)) {
+      results = [
+        ...results,
+        await mergeRows({
           batchRows: options.batchRows ?? POSTGRES_MERGE_BATCH_ROWS,
-          cursor,
-          declare: this.declareCursorSql(name, columns, cursor),
-          dryRun: options.dryRun,
-          name,
-          source: queries.source,
-          table,
-          target: queries.target,
-          upsert: this.upsertBatchSql(name, columns),
+          cursor: `merge_cursor_${String(results.length)}`,
+          details,
+          queries,
         }),
-      );
+      ];
+      // Sequences are not transactional, so a dry run must not move them.
+      if (!options.dryRun) {
+        await this.advanceSequences(queries.target, details.name);
+      }
     }
     return results;
   }
 
   // 🌎 Public Methods
-
-  /**
-   * Opens a cursor over `table` in key order, one row of JSON text per
-   * fetch, so one pass reads it all.
-   */
-  declareCursorSql(
-    table: string,
-    { all, key }: PostgresMergeColumns,
-    cursor: string,
-  ): string {
-    const columns = all.map((column) => this.quoteIdentifier(column));
-    const order = key.map((column) => this.quoteIdentifier(column));
-    return `DECLARE ${cursor} NO SCROLL CURSOR FOR SELECT to_jsonb(batch)::text AS row FROM (SELECT ${columns.join(", ")} FROM ${table} ORDER BY ${order.join(", ")}) AS batch`;
-  }
 
   /**
    * Merges `tables` from `source` into `target`, parents first, resolving what
@@ -457,26 +397,5 @@ export class PostgresqlMergeService {
       for (const table of picked) waiting.delete(table);
     }
     return ordered;
-  }
-
-  /**
-   * Inserts a page of rows (`$1`, JSON text), or updates the row with the same
-   * key when a value differs. A matched row keeps its primary key.
-   */
-  upsertBatchSql(
-    table: string,
-    { all, key, primary }: PostgresMergeColumns,
-  ): string {
-    const columns = all.map((column) => this.quoteIdentifier(column));
-    const keys = key.map((column) => this.quoteIdentifier(column));
-    const changing = all
-      .filter((column) => !key.includes(column) && !primary.includes(column))
-      .map((column) => this.quoteIdentifier(column));
-    const conflict =
-      changing.length === 0
-        ? "DO NOTHING"
-        : `DO UPDATE SET ${changing.map((column) => `${column} = EXCLUDED.${column}`).join(", ")} WHERE (${changing.map((column) => `target.${column}::text`).join(", ")}) IS DISTINCT FROM (${changing.map((column) => `EXCLUDED.${column}::text`).join(", ")})`;
-
-    return `INSERT INTO ${table} AS target (${columns.join(", ")}) OVERRIDING SYSTEM VALUE SELECT ${columns.join(", ")} FROM jsonb_populate_recordset(NULL::${table}, $1::jsonb) ON CONFLICT (${keys.join(", ")}) ${conflict} RETURNING (xmax = 0) AS inserted`;
   }
 }
