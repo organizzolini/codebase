@@ -7,10 +7,13 @@ import { NaturalKeyConforming } from "./fixtures/conforming.entities";
 import { NaturalKeyEmptyColumns } from "./fixtures/empty-columns.entities";
 import { NaturalKeyFunctionColumns } from "./fixtures/function-columns.entities";
 import { NaturalKeyIndexUnknownColumn } from "./fixtures/index-unknown-column.entities";
+import { NaturalKeySingleTableChild } from "./fixtures/inheritance/single-table-child.entities";
+import { NaturalKeyKeylessParent } from "./fixtures/inheritance/single-table-keyless-parent.entities";
+import { NaturalKeySingleTableParent } from "./fixtures/inheritance/single-table-parent.entities";
+import { NaturalKeySubclass } from "./fixtures/inheritance/subclass.entities";
 import { NaturalKeyMisnamed } from "./fixtures/misnamed-constraint.entities";
 import { NaturalKeyMissing } from "./fixtures/missing-constraint.entities";
 import { NaturalKeyPrimary } from "./fixtures/natural-primary-key.entities";
-import { NaturalKeySubclass } from "./fixtures/subclass.entities";
 import { NaturalKeyUnknownColumn } from "./fixtures/unknown-column.entities";
 import { NaturalKeyRow } from "./fixtures/unnamed.entities";
 
@@ -77,6 +80,23 @@ describe(expectNaturalKeys, () => {
     expect(() => {
       expectNaturalKeys([NaturalKeySubclass]);
     }).not.toThrow();
+  });
+
+  it("treats a single-table-inheritance child as part of its parent's table", () => {
+    expect(() => {
+      expectNaturalKeys([
+        NaturalKeySingleTableParent,
+        NaturalKeySingleTableChild,
+      ]);
+    }).not.toThrow();
+  });
+
+  it("still fails a single-table-inheritance parent that declares no key", () => {
+    expect(() => {
+      expectNaturalKeys([NaturalKeyKeylessParent]);
+    }).toThrow(
+      /NaturalKeyKeylessParent.*keyless_single_table_rows_natural_key/su,
+    );
   });
 
   it("names an unnamed entity's table by the naming strategy", () => {

@@ -49,9 +49,20 @@ function inheritanceChain(entity: NaturalKeyEntity): NaturalKeyEntity[] {
   return chain;
 }
 
-/** Every violation for one entity, empty when it conforms or needs no natural key. */
+/** Whether TypeORM stores the entity in its parent's table, as a single-table-inheritance child. */
+function isSingleTableChild(entity: NaturalKeyEntity): boolean {
+  return getMetadataArgsStorage().tables.some(
+    (metadata) =>
+      metadata.target === entity && metadata.type === "entity-child",
+  );
+}
+
+/** Every violation for one entity, empty when it conforms, needs no natural key, or shares its parent's table. */
 function naturalKeyViolations(entity: NaturalKeyEntity): string[] {
-  if (!inheritanceChain(entity).includes(PostgresqlIdentifiableEntity)) {
+  if (
+    isSingleTableChild(entity) ||
+    !inheritanceChain(entity).includes(PostgresqlIdentifiableEntity)
+  ) {
     return [];
   }
   const table = tableName(entity);

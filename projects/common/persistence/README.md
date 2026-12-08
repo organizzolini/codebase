@@ -522,7 +522,8 @@ Entities whose natural key is their primary key, such as join tables and
 tables keyed by a natural primary key, have no index to name and match on it.
 `expectNaturalKeys` checks only that an entity declares the name and that its
 columns exist; it does not check uniqueness or `NULLS NOT DISTINCT`, which the
-merge refuses at run time.
+merge refuses at run time. A single-table-inheritance subclass (`@ChildEntity`)
+is part of its parent's table, so the check skips it and reads the parent's key.
 
 Because ids can differ between databases, **a foreign key is translated**
 before its row is matched: Postgres reads each source parent id, finds the
