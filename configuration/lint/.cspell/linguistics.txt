@@ -23,6 +23,8 @@ maksura
 marbuta
 meem
 mieum
+morphemization
+morphemizations
 nieun
 nonword
 phonotactic
@@ -37,5 +39,7 @@ thal
 theh
 tian
 tieut
+undoable
+unmorphemized
 zain
 zhong

@@ -15,5 +15,16 @@ export {
   Word,
 } from "./modules/database/modules/lexicon/lexicon.entities";
 export type { PronunciationSource } from "./modules/database/modules/lexicon/lexicon.entities";
+export {
+  Morpheme,
+  morphemeKind,
+  Morphemization,
+  MorphemizationPart,
+  morphemizationStatus,
+} from "./modules/database/modules/morphemization/morphemization.entities";
+export type {
+  MorphemeKind,
+  MorphemizationStatus,
+} from "./modules/database/modules/morphemization/morphemization.entities";
 export { InjectRepository, TypeOrmModule } from "@nestjs/typeorm";
 export { DataSource, Repository } from "typeorm";

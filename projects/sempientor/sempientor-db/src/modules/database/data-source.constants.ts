@@ -11,14 +11,22 @@ import {
   Sense,
   Word,
 } from "./modules/lexicon/lexicon.entities";
+import {
+  Morpheme,
+  Morphemization,
+  MorphemizationPart,
+} from "./modules/morphemization/morphemization.entities";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** The attested lexicon, and how far each lexicon stream has been ingested. */
+/** The lexicon, its ingestion checkpoints, and the morphemization of its words. */
 export const DATABASE_ENTITIES = [
   IngestionCheckpoint,
+  Morpheme,
+  Morphemization,
+  MorphemizationPart,
   Pronunciation,
   Sense,
   Word,
