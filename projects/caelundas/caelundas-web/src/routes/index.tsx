@@ -21,7 +21,6 @@ import { CalendarEmpty } from "../components/calendar/events-calendar/components
 import { CalendarError } from "../components/calendar/events-calendar/components/calendar-error/calendar-error";
 import { loadedKeys } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
 import { loadCalendar } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities";
-import { dropUnofferedTags } from "../components/calendar/events-calendar/components/calendar-loader/unoffered-tags.utilities";
 import { CalendarSkeleton } from "../components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton";
 import { EventsCalendar } from "../components/calendar/events-calendar/events-calendar";
 import {
@@ -39,6 +38,7 @@ import { useCalendarPages } from "../hooks/calendar/use-calendar-pages/use-calen
 import { useIndexParts } from "../hooks/calendar/use-calendar-viewport/hooks/use-index-parts/use-index-parts";
 import { LAYOUT_PERIODS } from "../hooks/layout/use-layout-parameters/layout-names.constants";
 import { useLayoutParameters } from "../hooks/layout/use-layout-parameters/use-layout-parameters";
+import { useUnofferedTags } from "../hooks/page/use-unoffered-tags/use-unoffered-tags";
 import { useFilterQuery } from "../hooks/query/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../hooks/query/use-group-query/use-group-query";
 import { useSelectQuery } from "../hooks/query/use-select-query/use-select-query";
@@ -83,17 +83,7 @@ export const Route = createFileRoute("/")({
       loadedKeys.current = getCalendarReloadKey(location.search);
     }
 
-    const search = validateCalendarSearch(location.search);
-    const loaded = await loadCalendar(search);
-
-    // What the link names that the menus leave out; the page drops it from the link.
-    return {
-      ...loaded,
-      unoffered: dropUnofferedTags(
-        search,
-        createEventGroupFields(loaded.facets),
-      ),
-    };
+    return loadCalendar(validateCalendarSearch(location.search));
   },
 });
 
@@ -108,12 +98,7 @@ function IndexCalendar(
     isWide: boolean;
     layout: LayoutName;
     layoutHandlers: UseLayoutParametersResult;
-    loaded: UseCalendarPagesResult<
-      CalendarData &
-        Readonly<{
-          unoffered: ReturnType<typeof dropUnofferedTags>;
-        }>
-    >;
+    loaded: UseCalendarPagesResult<CalendarData>;
     timeZone: string;
   }>,
 ): ReactNode {
@@ -293,6 +278,13 @@ function IndexPage(): ReactNode {
     subscribeToViewport,
   } = useIndexParts();
   const loaded = useCalendarPages(Route.useLoaderData());
+  const filter = Route.useSearch({ select: (search) => search.filter });
+  const group = Route.useSearch({ select: (search) => search.group });
+  const columns = Route.useSearch({
+    select: (search) => search["select.columns"],
+  });
+  const sort = Route.useSearch({ select: (search) => search.sort });
+  const { dropUnofferedTags } = useUnofferedTags();
   const timeZone = readTimeZone(loaded.dataset);
   const layoutHandlers = useLayoutParameters(timeZone);
   const isWide = useSyncExternalStore(subscribeToViewport, isWideViewport);
@@ -304,7 +296,15 @@ function IndexPage(): ReactNode {
 
   // 🏗 Setup
   const layout = layoutHandlers.params.layout ?? getDefaultLayout(isWide);
-  const { unoffered } = loaded;
+  // What the link names that the menus leave out; the page drops it from the link.
+  const unoffered = useMemo(
+    () =>
+      dropUnofferedTags(
+        { filter, group, "select.columns": columns, sort },
+        createEventGroupFields(loaded.facets),
+      ),
+    [columns, dropUnofferedTags, filter, group, loaded.facets, sort],
+  );
 
   // 💪 Handlers
 

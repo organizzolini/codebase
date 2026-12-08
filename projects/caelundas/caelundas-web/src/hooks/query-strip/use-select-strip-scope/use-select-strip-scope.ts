@@ -1,4 +1,4 @@
-import { getSelectedColumnIds } from "../../../components/querying/query-bar/components/select-strip/select-strip-scope.utilities";
+import { getSelectedColumnIds } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import { SORT_OPTIONS } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
 
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";

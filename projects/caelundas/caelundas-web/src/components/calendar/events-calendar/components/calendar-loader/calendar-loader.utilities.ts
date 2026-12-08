@@ -1,7 +1,5 @@
 import { isMetricLayout } from "../../../../../hooks/layout/use-layout-parameters/layout-names.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../../querying/query-bar/components/page-strip/page-strip.constants";
-import { toEventSelectInput } from "../../../../querying/query-bar/components/select-strip/select-strip-scope.utilities";
-import { toView } from "../../../../querying/query-bar/components/view-strip/components/views/views.utilities";
 import { toSortLevels } from "../../calendar-search.schemas";
 import {
   createEventGroupFields,
@@ -20,6 +18,8 @@ import {
   findViews,
   toEventFilterInput,
   toEventGroupingInput,
+  toEventSelectInput,
+  toView,
 } from "../events-api/events-api.utilities";
 
 import {

@@ -4,6 +4,7 @@ import {
   createEventGroupFields,
   listOfferedValues,
 } from "../../../components/calendar/events-calendar/calendar-search.utilities";
+import { getSelectedColumnIds } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import { ZODIAC_DIMENSIONS } from "../../../components/events/event-query-menu/event-query-menu.constants";
 import {
   EVENT_COUNT_FORMAT,
@@ -19,7 +20,6 @@ import {
   SHARED_SEPARATOR,
   TAG_PARENT,
 } from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
-import { getSelectedColumnIds } from "../../../components/querying/query-bar/components/select-strip/select-strip-scope.utilities";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
 

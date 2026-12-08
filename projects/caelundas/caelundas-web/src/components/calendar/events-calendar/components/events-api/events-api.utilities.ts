@@ -9,6 +9,10 @@ import {
   ViewsDocument,
 } from "../../../../../graphql/generated/operations";
 import {
+  BASE_COLUMNS,
+  DEFAULT_COLUMN_IDS,
+} from "../../../../layouts/table/table.constants";
+import {
   FILTER_OPERATORS,
   RANGE_OPERATORS,
 } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.constants";
@@ -30,15 +34,20 @@ import type {
   EventGroupingInput,
   EventGroupLevelInput,
   EventPageQuery,
+  EventSelectionInput,
   FacetFieldsFragment,
+  FilterGroupFieldsFragment,
   TagRootsQuery,
+  ViewFieldsFragment,
   ViewsQuery,
 } from "../../../../../graphql/generated/operations";
 import type {
   EventFilterNode,
+  EventFilterQuery,
   EventFilterRule,
   EventFilterValue,
 } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { ResolvedView } from "../../../../querying/query-bar/components/view-strip/components/views/views.types";
 import type {
   CalendarEventRecord,
   EventsDataset,
@@ -143,6 +152,17 @@ export async function findViews(): Promise<ViewsQuery> {
 }
 
 /**
+ * The ids of the columns the table shows: the link's, else the defaults.
+ */
+export function getSelectedColumnIds(
+  columns: readonly string[] | undefined,
+): readonly string[] {
+  return columns === undefined || columns.length === 0
+    ? DEFAULT_COLUMN_IDS
+    : columns;
+}
+
+/**
  * Runs a typed GraphQL operation at `VITE_CAELUNDAS_API_URL`, throwing the
  * first error the API reports.
  */
@@ -223,6 +243,35 @@ export function toEventGroupingInput(
   }
 
   return { levels };
+}
+
+/**
+ * The table's selection: the columns shown and, unless colors read every tag, the tags beneath the tag columns shown.
+ */
+export function toEventSelectInput(
+  columns: readonly string[] | undefined,
+  isColored: boolean,
+): EventSelectionInput {
+  const selected = getSelectedColumnIds(columns);
+  const baseIds = new Set<string>(BASE_COLUMNS.map((column) => column.id));
+  const chosen = selected.filter((id) => baseIds.has(id));
+
+  return isColored
+    ? { columns: chosen }
+    : { columns: chosen, tags: selected.filter((id) => !baseIds.has(id)) };
+}
+
+/**
+ * Reads a view the API answered as the calendar's own ReUI filter tree,
+ * each node given an id from the view's.
+ */
+export function toView(view: ViewFieldsFragment): ResolvedView {
+  return {
+    description: view.description,
+    filter: toGroup(view.filter, view.id, "0"),
+    id: view.id,
+    name: view.name,
+  };
 }
 
 /**
@@ -352,6 +401,44 @@ function toEventRecord(
     start: new Date(event.start),
     tags: event.tags,
     timezone: event.timezone,
+  };
+}
+
+/**
+ * Reads an API filter group as a ReUI group: rules first, then nested groups.
+ * `position` locates it in the view.
+ */
+function toGroup(
+  group: FilterGroupFieldsFragment & {
+    groups?: null | readonly FilterGroupFieldsFragment[];
+  },
+  viewId: string,
+  position: string,
+): EventFilterQuery {
+  const nodes: EventFilterNode[] = [];
+
+  // Loops rather than mapping callbacks, which would add a frame beneath every
+  // view's call stack.
+  for (const rule of group.rules ?? []) {
+    nodes.push({
+      id: `${viewId}-${position}-${String(nodes.length)}`,
+      ...(rule.negated === true ? { negated: true } : {}),
+      operator: rule.operator,
+      path: [...rule.path],
+      type: "rule",
+      value: rule.values ?? [],
+    });
+  }
+
+  for (const child of group.groups ?? []) {
+    nodes.push(toGroup(child, viewId, `${position}-${String(nodes.length)}`));
+  }
+
+  return {
+    combinator: group.combinator === "OR" ? "or" : "and",
+    id: `${viewId}-${position}`,
+    rules: nodes,
+    type: "group",
   };
 }
 

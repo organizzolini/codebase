@@ -15,9 +15,12 @@ import { PAGES_CACHE } from "../calendar-loader/calendar-loader.constants";
 import { DEFAULT_CAELUNDAS_API_URL } from "./events-api.constants";
 import {
   findEventPage,
+  getSelectedColumnIds,
   queryApi,
   toEventFilterInput,
   toEventGroupingInput,
+  toEventSelectInput,
+  toView,
   withDateRule,
 } from "./events-api.utilities";
 
@@ -53,90 +56,92 @@ function answer(body: unknown): ReturnType<typeof stubFetch> {
   return stubFetch(Response.json(body));
 }
 
-describe("graphql client", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
+describe("events api", () => {
+  describe("graphql client", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
 
-  it("calls the local default address when the build variable is empty", async () => {
-    expect.hasAssertions();
-
-    const stub = answer({ data: { dataset: null } });
-    vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
-
-    await queryApi(DatasetDocument, {});
-
-    expect(stub).toHaveBeenCalledWith(
-      DEFAULT_CAELUNDAS_API_URL,
-      expect.anything(),
-    );
-  });
-
-  it("calls the address the build variable gives", async () => {
-    expect.hasAssertions();
-
-    const stub = answer({ data: { dataset: null } });
-    vi.stubEnv("VITE_CAELUNDAS_API_URL", "https://api.example.test/graphql");
-
-    await queryApi(DatasetDocument, {});
-
-    expect(stub).toHaveBeenCalledWith(
-      "https://api.example.test/graphql",
-      expect.anything(),
-    );
-  });
-
-  it("posts the printed document to the API and returns its data", async () => {
-    expect.hasAssertions();
-
-    const data = {
-      dataset: { count: 1, end: "b", start: "a", timezone: "UTC" },
-    };
-    const stub = answer({ data });
-    vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
-
-    await expect(queryApi(DatasetDocument, {})).resolves.toStrictEqual(data);
-    expect(stub).toHaveBeenCalledWith(
-      DEFAULT_CAELUNDAS_API_URL,
-      expect.objectContaining({ method: "POST" }),
-    );
-  });
-
-  it("throws the first error the API reports", async () => {
-    expect.hasAssertions();
-
-    answer({ errors: [{ message: "no window" }] });
-
-    await expect(queryApi(DatasetDocument, {})).rejects.toThrow("no window");
-  });
-
-  describe("the page cache", () => {
-    it("keeps a later read of a query when an earlier one of it fails", async () => {
+    it("calls the local default address when the build variable is empty", async () => {
       expect.hasAssertions();
 
-      answer({ errors: [{ message: "no page" }] });
+      const stub = answer({ data: { dataset: null } });
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const query = {
-        days: ["2026-01-01", "2026-01-31"] as const,
-        page: { number: 1, size: 10 },
+      await queryApi(DatasetDocument, {});
+
+      expect(stub).toHaveBeenCalledWith(
+        DEFAULT_CAELUNDAS_API_URL,
+        expect.anything(),
+      );
+    });
+
+    it("calls the address the build variable gives", async () => {
+      expect.hasAssertions();
+
+      const stub = answer({ data: { dataset: null } });
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "https://api.example.test/graphql");
+
+      await queryApi(DatasetDocument, {});
+
+      expect(stub).toHaveBeenCalledWith(
+        "https://api.example.test/graphql",
+        expect.anything(),
+      );
+    });
+
+    it("posts the printed document to the API and returns its data", async () => {
+      expect.hasAssertions();
+
+      const data = {
+        dataset: { count: 1, end: "b", start: "a", timezone: "UTC" },
       };
-      const failing = findEventPage(query);
-      const [key] = [...PAGES_CACHE.keys()];
-      const later = Promise.resolve({
-        eventPage: {
-          events: [],
-          groups: [],
-          page: { count: 1, number: 1, size: 10 },
-          total: 0,
-        },
+      const stub = answer({ data });
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      await expect(queryApi(DatasetDocument, {})).resolves.toStrictEqual(data);
+      expect(stub).toHaveBeenCalledWith(
+        DEFAULT_CAELUNDAS_API_URL,
+        expect.objectContaining({ method: "POST" }),
+      );
+    });
+
+    it("throws the first error the API reports", async () => {
+      expect.hasAssertions();
+
+      answer({ errors: [{ message: "no window" }] });
+
+      await expect(queryApi(DatasetDocument, {})).rejects.toThrow("no window");
+    });
+
+    describe("the page cache", () => {
+      it("keeps a later read of a query when an earlier one of it fails", async () => {
+        expect.hasAssertions();
+
+        answer({ errors: [{ message: "no page" }] });
+
+        const query = {
+          days: ["2026-01-01", "2026-01-31"] as const,
+          page: { number: 1, size: 10 },
+        };
+        const failing = findEventPage(query);
+        const [key] = [...PAGES_CACHE.keys()];
+        const later = Promise.resolve({
+          eventPage: {
+            events: [],
+            groups: [],
+            page: { count: 1, number: 1, size: 10 },
+            total: 0,
+          },
+        });
+
+        PAGES_CACHE.set(key ?? "", later);
+
+        await expect(failing).rejects.toThrow("no page");
+        expect(PAGES_CACHE.get(key ?? "")).toBe(later);
+
+        PAGES_CACHE.clear();
       });
-
-      PAGES_CACHE.set(key ?? "", later);
-
-      await expect(failing).rejects.toThrow("no page");
-      expect(PAGES_CACHE.get(key ?? "")).toBe(later);
-
-      PAGES_CACHE.clear();
     });
   });
 
@@ -397,6 +402,209 @@ describe("graphql client", () => {
           { field: "tag:tag-body", tags: ["tag-mars", "tag-venus"] },
           { field: "month" },
         ],
+      });
+    });
+  });
+
+  describe("column scope utilities", () => {
+    describe(getSelectedColumnIds, () => {
+      it("is the columns the link names, else the defaults", () => {
+        expect(getSelectedColumnIds(["end"])).toStrictEqual(["end"]);
+        expect(getSelectedColumnIds(undefined)).toStrictEqual([
+          "name",
+          "start",
+          "end",
+        ]);
+        expect(getSelectedColumnIds([])).toStrictEqual([
+          "name",
+          "start",
+          "end",
+        ]);
+      });
+    });
+
+    describe(toEventSelectInput, () => {
+      it("splits the columns shown into event columns and tags", () => {
+        expect(
+          toEventSelectInput(["name", "tag:body", "venus", "duration"], false),
+        ).toStrictEqual({
+          columns: ["name", "duration"],
+          tags: ["tag:body", "venus"],
+        });
+      });
+
+      it("selects the default columns and no tag when the link names none", () => {
+        expect(toEventSelectInput(undefined, false)).toStrictEqual({
+          columns: ["name", "start", "end"],
+          tags: [],
+        });
+      });
+
+      it("leaves the tags whole when colors are on, which read them", () => {
+        expect(toEventSelectInput(["name", "tag:body"], true)).toStrictEqual({
+          columns: ["name"],
+        });
+      });
+    });
+  });
+
+  describe(toView, () => {
+    it("reads a view the API answered as the builder's tree, rules first then groups", () => {
+      const view = toView({
+        description: "Planets and signs.",
+        filter: {
+          combinator: "OR",
+          groups: [
+            {
+              combinator: "AND",
+              groups: null,
+              rules: [
+                {
+                  negated: true,
+                  operator: "is_none_of",
+                  path: ["tag:tag-body"],
+                  values: ["tag-moon"],
+                },
+              ],
+            },
+          ],
+          rules: [
+            {
+              negated: false,
+              operator: "is_any_of",
+              path: ["tag:tag-aspect"],
+              values: ["tag-ingress"],
+            },
+          ],
+        },
+        id: "planet-sign-events",
+        name: "Planet-sign events",
+      });
+
+      expect(view).toStrictEqual({
+        description: "Planets and signs.",
+        filter: {
+          combinator: "or",
+          id: "planet-sign-events-0",
+          rules: [
+            {
+              id: "planet-sign-events-0-0",
+              operator: "is_any_of",
+              path: ["tag:tag-aspect"],
+              type: "rule",
+              value: ["tag-ingress"],
+            },
+            {
+              combinator: "and",
+              id: "planet-sign-events-0-1",
+              rules: [
+                {
+                  id: "planet-sign-events-0-1-0",
+                  negated: true,
+                  operator: "is_none_of",
+                  path: ["tag:tag-body"],
+                  type: "rule",
+                  value: ["tag-moon"],
+                },
+              ],
+              type: "group",
+            },
+          ],
+          type: "group",
+        },
+        id: "planet-sign-events",
+        name: "Planet-sign events",
+      });
+    });
+
+    it("writes back to the input it was read from", () => {
+      const filter = {
+        combinator: "AND" as const,
+        rules: [
+          {
+            negated: false,
+            operator: "is_any_of",
+            path: ["tag:tag-aspect"],
+            values: ["tag-ingress"],
+          },
+        ],
+      };
+
+      expect(
+        toEventFilterInput(
+          toView({
+            description: "",
+            filter: { ...filter, groups: null },
+            id: "any",
+            name: "Any",
+          }).filter,
+        ),
+      ).toStrictEqual({
+        combinator: "AND",
+        rules: [
+          {
+            filterOperator: "IS_ANY_OF",
+            path: ["tag:tag-aspect"],
+            values: ["tag-ingress"],
+          },
+        ],
+      });
+    });
+
+    it("reads a rule with no values as one with none to pick from", () => {
+      const { filter } = toView({
+        description: "",
+        filter: {
+          combinator: "AND",
+          groups: null,
+          rules: [
+            { negated: null, operator: "eq", path: ["text"], values: null },
+          ],
+        },
+        id: "empty",
+        name: "Empty",
+      });
+
+      expect(filter.rules).toStrictEqual([
+        {
+          id: "empty-0-0",
+          operator: "eq",
+          path: ["text"],
+          type: "rule",
+          value: [],
+        },
+      ]);
+    });
+
+    it("reads a group that holds only nested groups", () => {
+      const { filter } = toView({
+        description: "",
+        filter: {
+          combinator: "OR",
+          groups: [
+            {
+              combinator: "AND",
+              groups: null,
+              rules: [
+                {
+                  negated: false,
+                  operator: "is_any_of",
+                  path: ["tag:tag-aspect"],
+                  values: ["tag-ingress"],
+                },
+              ],
+            },
+          ],
+          rules: null,
+        },
+        id: "nested",
+        name: "Nested",
+      });
+
+      expect(filter.rules).toHaveLength(1);
+      expect(filter.rules[0]).toMatchObject({
+        id: "nested-0-0",
+        type: "group",
       });
     });
   });

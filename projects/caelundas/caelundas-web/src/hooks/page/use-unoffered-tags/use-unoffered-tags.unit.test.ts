@@ -1,20 +1,23 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
   facet,
   facetValue,
-} from "../../../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../calendar-search.utilities";
+} from "../../../../testing/calendar/calendar-builders";
+import { createEventGroupFields } from "../../../components/calendar/events-calendar/calendar-search.utilities";
 
-import {
+import { useUnofferedTags } from "./use-unoffered-tags";
+
+import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+
+const {
   cleanColumns,
   cleanFilter,
   cleanGrouping,
   cleanSorts,
   dropUnofferedTags,
-} from "./unoffered-tags.utilities";
-
-import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} = renderHook(() => useUnofferedTags()).result.current;
 
 const FIELDS = createEventGroupFields([
   facet({
@@ -64,7 +67,19 @@ function filterOf(...values: string[]): EventFilterQuery {
   } as unknown as EventFilterQuery;
 }
 
-describe("link tags the menus leave out", () => {
+describe(useUnofferedTags, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useUnofferedTags());
+
+    expect(result.current).toStrictEqual({
+      cleanColumns: expect.any(Function),
+      cleanFilter: expect.any(Function),
+      cleanGrouping: expect.any(Function),
+      cleanSorts: expect.any(Function),
+      dropUnofferedTags: expect.any(Function),
+    });
+  });
+
   describe(cleanFilter, () => {
     it("drops an unoffered pick and keeps the others", () => {
       expect(cleanFilter(filterOf("hidden", "shown"), HIDDEN)).toStrictEqual(
