@@ -1,4 +1,11 @@
 // 📤 Exports
+export { ClusterAffixSensesModule as SempientorClusterAffixSensesModule } from "./modules/cluster-affix-senses/cluster-affix-senses.module";
+export { ClusterAffixSensesService as SempientorClusterAffixSensesService } from "./modules/cluster-affix-senses/cluster-affix-senses.service";
+export type {
+  AffixClustering,
+  ClusterAffixSensesInput,
+  ClusterAffixSensesSummary,
+} from "./modules/cluster-affix-senses/cluster-affix-senses.types";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";
 export { CoreService as SempientorCoreService } from "./modules/core/core.service";
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";

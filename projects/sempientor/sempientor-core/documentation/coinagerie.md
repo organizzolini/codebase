@@ -8,11 +8,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **abolitionist**: A fixture word whose second sense has a nested gloss, used to test that a parent and child gloss are joined.
 - **af**: The short name of the affix template, which an ety shorthand names as :af.
 - **affix**: The template that lists a word's pieces in order, a hyphen marking a prefix, suffix or interfix.
+- **agentive**: Describes the sense of the suffix er that names who or what does the action, such as singer; a test direction for senses of that kind.
 - **ah**: ARPAbet symbol for the vowel of cut, written ʌ in IPA, or ə when unstressed.
 - **angle**: The direction, in radians from the first axis, of a hand-placed test vector, which fixes its cosine rank against the others.
 - **arpabet**: The phone alphabet of the pronunciation dictionary, one or two capital letters per sound with a stress digit on vowels, converted to IPA on the way in.
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
 - **backfilled**: Written by a backfill rather than read from the lexicon, so a lexicon re-ingest leaves it alone.
+- **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
 - **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
 - **coda**: The consonants that close a syllable after its vowel.
 - **con**: The short name of the confix template.
@@ -35,12 +37,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
 - **ih**: ARPAbet symbol for the vowel of bit, written ɪ in IPA.
+- **induce**: To discover an affix's senses from the words that bear it; the induce clusters function groups senses and assigns each occurrence of the affix to a cluster.
 - **infix**: The template that gives a base word and the infix inserted into it.
 - **ingest**: To read a lexicon stream into words, senses and pronunciations, a batch of lines per transaction.
 - **interrupt**: To stop a run partway, as a lost connection does; the embedding run keeps the batches already written and a rerun takes the rest.
 - **ipa**: The International Phonetic Alphabet transcription of how a word is said.
 - **iy**: ARPAbet symbol for the vowel of see, written i in IPA.
 - **jh**: ARPAbet symbol for the consonant of judge, written dʒ in IPA.
+- **leader**: The first sense of a cluster in the opening pass of clustering, which opens a new cluster when no centroid is similar enough.
 - **legal**: Describes a consonant cluster English allows at the start of a syllable, which decides where a converted pronunciation breaks its syllables.
 - **lexicon**: The Wiktionary-derived dictionary stream ingestion reads, and the source a pronunciation row names.
 - **morpheme**: One atomic piece of words, a form of one kind such as root, prefix or suffix.
@@ -50,6 +54,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
 - **onset**: The consonants that open a syllable before its vowel; a conversion gives each syllable the longest legal one.
+- **orthogonal**: Describes two test directions with cosine similarity exactly zero, which join a cluster only when the threshold is zero.
+- **outlier**: A sense left out of every stored cluster, because its cluster had too few words or no occurrence chose it.
 - **ow**: ARPAbet symbol for the vowel of go, written oʊ in IPA.
 - **oy**: ARPAbet symbol for the vowel of boy, written ɔɪ in IPA.
 - **pie**: A fixture homograph with six numbered etymologies, used to test that each is a separate word.
@@ -61,6 +67,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
 - **resumable**: Describes reading a line stream in batches that each commit together with the stream's checkpoint, so a rerun continues after the last committed batch.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
+- **reversive**: Describes the sense of the prefix un that undoes an action, such as undo or unwrap, as Wiktionary labels it.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-core logic library.
 - **sense**: One definition of an attested word, with its examples, kept in the dictionary order.
 - **similar**: Nearest a sense, point or text by cosine similarity, the question the similar senses search answers.
@@ -74,6 +81,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **syllable**: A vowel with the consonants around it, the unit a converted pronunciation is split into with dots.
 - **synonym**: A word the lexicon lists as meaning the same as a sense, whose own senses the quality check expects a query to find.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
+- **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unhappy**: A fixture word that shares the un prefix with undoable, used to test that a morpheme another word uses survives.
 - **unmorphemized**: Describes a word the source states no decomposition for, recorded with no parts.

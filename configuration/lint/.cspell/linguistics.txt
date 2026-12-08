@@ -1,3 +1,4 @@
+agentive
 alef
 arpabet
 bieup
@@ -38,6 +39,7 @@ phonotactic
 pieup
 pseudoword
 rasm
+reversive
 rieul
 sempientor
 sesqui

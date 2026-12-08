@@ -1,0 +1,122 @@
+// 🏷️ Types
+
+import type { clusterAffixSensesInputSchema } from "./cluster-affix-senses.constants";
+import type { z } from "zod";
+
+/** What one affix's clustering did. */
+export interface AffixClustering {
+  /** Occurrences placed in a sense. */
+  readonly assignedParts: number;
+
+  /** Senses the affix has after the run. */
+  readonly clusters: number;
+
+  /** The model whose embeddings were compared, null if none exists. */
+  readonly embeddingModel: null | string;
+
+  /** The affix's spelling, without hyphens. */
+  readonly form: string;
+
+  /** The affix's kind of position. */
+  readonly kind: string;
+
+  /** The affix's morpheme row. */
+  readonly morphemeId: string;
+
+  /** Embedded senses in no sense, too few words or no occurrence. */
+  readonly outlierSenses: number;
+
+  /** Embedded senses of its words that were clustered. */
+  readonly sensesClustered: number;
+
+  /** True when its words have no embedded senses and nothing was changed. */
+  readonly skipped: boolean;
+
+  /** Occurrences whose word has no sense in any kept cluster. */
+  readonly unassignedParts: number;
+
+  /** Stored senses an identical cluster kept, with their definitions. */
+  readonly unchangedClusters: number;
+}
+
+/** An occurrence of the affix in a word. */
+export interface AttestedPart {
+  /** The morphemization part row. */
+  readonly partId: string;
+
+  /** The word the occurrence is in. */
+  readonly wordId: string;
+}
+
+/** A cluster's summed unit vectors and that sum's length. */
+export interface Centroid {
+  readonly label: number;
+  readonly length: number;
+  readonly sum: number[];
+}
+
+/** A run's input after its checks, defaults filled. */
+export type CheckedClusterAffixSensesInput = z.output<
+  typeof clusterAffixSensesInputSchema
+>;
+
+/** What a clustering run may be told. */
+export type ClusterAffixSensesInput = z.input<
+  typeof clusterAffixSensesInputSchema
+>;
+
+/** What a run did, with one entry per affix it clustered. */
+export interface ClusterAffixSensesSummary {
+  /** The affixes in the order they were clustered. */
+  readonly affixes: AffixClustering[];
+}
+
+/** The cosine to join at and the fewest words in a sense. */
+export interface ClusterOptions {
+  readonly minimumWords: number;
+  readonly threshold: number;
+}
+
+/** An embedded sense of a word, as clustering reads it. */
+export interface EmbeddedSense {
+  /** Place of the sense among its word's senses. */
+  readonly position: number;
+
+  /** The sense row. */
+  readonly senseId: string;
+
+  /** The leading slice of the embedding. */
+  readonly vector: readonly number[];
+
+  /** The word the sense belongs to. */
+  readonly wordId: string;
+}
+
+/** One kept cluster: its senses, and the occurrences assigned to it. */
+export interface InducedCluster {
+  /** Occurrence ids in ascending order. */
+  readonly partIds: string[];
+
+  /** The embedded senses in the cluster. */
+  readonly senses: EmbeddedSense[];
+}
+
+/** The kept clusters in position order, and what fell outside them. */
+export interface InducedClusters {
+  readonly clusters: InducedCluster[];
+  readonly outlierSenses: number;
+  readonly unassignedParts: number;
+}
+
+/** A unit vector and the cluster it belongs to. */
+export interface LabelledVector {
+  readonly label: number;
+  readonly unit: readonly number[];
+}
+
+/** A sense a morpheme already has, and the occurrences it holds. */
+export interface StoredSense {
+  readonly id: string;
+  readonly partIds: string[];
+  readonly position: number;
+}

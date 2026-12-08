@@ -1,0 +1,214 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  clusterVectors,
+  induceClusters,
+  unitVector,
+} from "./cluster-affix-senses.utilities";
+
+import type { EmbeddedSense } from "./cluster-affix-senses.types";
+
+/** A sense of a word, in the plane of the first two axes. */
+function sense(
+  senseId: string,
+  wordId: string,
+  position: number,
+  vector: number[],
+): EmbeddedSense {
+  return { position, senseId, vector, wordId };
+}
+
+describe("cluster affix senses utilities", () => {
+  describe(unitVector, () => {
+    it("scales a vector to length one and leaves zero alone", () => {
+      expect(unitVector([3, 4])).toStrictEqual([0.6, 0.8]);
+      expect(unitVector([0, 0])).toStrictEqual([0, 0]);
+    });
+  });
+
+  describe(clusterVectors, () => {
+    it("separates directions and groups what points the same way", () => {
+      const groups = clusterVectors(
+        [
+          [1, 0],
+          [0, 1],
+          [2, 0.1],
+          [0.1, 3],
+        ],
+        0.7,
+      );
+
+      expect(groups).toStrictEqual([
+        [0, 2],
+        [1, 3],
+      ]);
+    });
+
+    it("returns nothing for nothing", () => {
+      expect(clusterVectors([], 0.5)).toStrictEqual([]);
+    });
+
+    it("joins at exactly the threshold and parts just above it", () => {
+      const orthogonal = [
+        [1, 0],
+        [0, 1],
+      ];
+
+      expect(clusterVectors(orthogonal, 0)).toStrictEqual([[0, 1]]);
+      expect(clusterVectors(orthogonal, 0.0001)).toStrictEqual([[0], [1]]);
+    });
+
+    it("merges clusters whose centroids end up at the threshold", () => {
+      // The second vector is too far from the first to join it, so it leads a
+      // cluster the third joins; their centroids then sit at cosine 0.7071.
+      const groups = clusterVectors(
+        [
+          [1, 0],
+          [0.6, 0.8],
+          [0.8, 0.6],
+        ],
+        0.7,
+      );
+
+      expect(groups).toStrictEqual([[0, 1, 2]]);
+    });
+
+    it("counts a missing dimension as zero, whichever vector is shorter", () => {
+      expect(clusterVectors([[1], [1, 0], [0, 1]], 0.7)).toStrictEqual([
+        [0, 1],
+        [2],
+      ]);
+      expect(clusterVectors([[1, 0], [1]], 0.7)).toStrictEqual([[0, 1]]);
+      expect(clusterVectors([[0, 1], [1], [1, 0]], 0.7)).toStrictEqual([
+        [0],
+        [1, 2],
+      ]);
+    });
+
+    it("keeps a zero vector apart from every other at a positive threshold", () => {
+      expect(
+        clusterVectors(
+          [
+            [0, 0],
+            [0, 0],
+            [1, 0],
+          ],
+          0.5,
+        ),
+      ).toStrictEqual([[0, 1], [2]]);
+    });
+
+    it("stops after the passes it is given", () => {
+      expect(
+        clusterVectors(
+          [
+            [1, 0],
+            [0, 1],
+          ],
+          0.5,
+          0,
+        ),
+      ).toStrictEqual([[0], [1]]);
+    });
+
+    it("gives the same groups for the same input every time", () => {
+      const vectors = Array.from({ length: 40 }, (_, index) => [
+        Math.cos(index),
+        Math.sin(index * 3),
+        (index % 5) - 2,
+      ]);
+
+      expect(clusterVectors(vectors, 0.8)).toStrictEqual(
+        clusterVectors(vectors, 0.8),
+      );
+    });
+  });
+
+  describe(induceClusters, () => {
+    const options = { minimumWords: 2, threshold: 0.7 };
+
+    it("orders clusters by words then smallest id, and drops thin ones as outliers", () => {
+      const senses = [
+        sense("a", "w1", 0, [1, 0, 0]),
+        sense("b", "w2", 0, [1, 0.1, 0]),
+        sense("c", "w3", 0, [0, 1, 0]),
+        sense("d", "w4", 0, [0, 1, 0.1]),
+        sense("e", "w5", 0, [0, 1, 0]),
+        sense("f", "w6", 0, [0, 0, 1]),
+      ];
+      const parts = senses.map(({ wordId }, index) => ({
+        partId: `p${index}`,
+        wordId,
+      }));
+      const induced = induceClusters(senses, parts, options);
+
+      expect(induced.clusters.map(({ partIds }) => partIds)).toStrictEqual([
+        ["p2", "p3", "p4"],
+        ["p0", "p1"],
+      ]);
+      expect(induced.outlierSenses).toBe(1);
+      expect(induced.unassignedParts).toBe(1);
+    });
+
+    it("orders clusters of as many words by their smallest sense id", () => {
+      const senses = [
+        sense("d", "w1", 0, [0, 1]),
+        sense("c", "w2", 0, [0, 1]),
+        sense("b", "w3", 0, [1, 0]),
+        sense("a", "w4", 0, [1, 0]),
+      ];
+      const parts = senses.map(({ wordId }) => ({
+        partId: `p-${wordId}`,
+        wordId,
+      }));
+      const { clusters } = induceClusters(senses, parts, options);
+
+      expect(clusters.map(({ partIds }) => partIds)).toStrictEqual([
+        ["p-w3", "p-w4"],
+        ["p-w1", "p-w2"],
+      ]);
+    });
+
+    it("assigns an occurrence to the cluster with most of its word's senses, ties to the earliest sense", () => {
+      const senses = [
+        sense("a", "x", 0, [1, 0]),
+        sense("b", "y", 0, [1, 0]),
+        sense("c", "y", 1, [0, 1]),
+        sense("d", "z", 0, [0, 1]),
+        sense("e", "z", 1, [1, 0]),
+        sense("f", "z", 2, [1, 0]),
+        sense("g", "t", 0, [0, 1]),
+      ];
+      const parts = ["x", "y", "z", "t"].map((wordId) => ({
+        partId: `p-${wordId}`,
+        wordId,
+      }));
+      const { clusters } = induceClusters(senses, parts, {
+        minimumWords: 1,
+        threshold: 0.7,
+      });
+      const clusterOf = (partId: string): number =>
+        clusters.findIndex((cluster) => cluster.partIds.includes(partId));
+
+      expect(clusterOf("p-x")).toBe(clusterOf("p-y"));
+      expect(clusterOf("p-z")).toBe(clusterOf("p-x"));
+      expect(clusterOf("p-t")).not.toBe(clusterOf("p-x"));
+    });
+
+    it("leaves an occurrence unassigned when its word has no embedded sense", () => {
+      const induced = induceClusters(
+        [sense("a", "w1", 0, [1, 0])],
+        [
+          { partId: "p1", wordId: "w1" },
+          { partId: "p2", wordId: "missing" },
+        ],
+        { minimumWords: 1, threshold: 0.7 },
+      );
+
+      expect(induced.unassignedParts).toBe(1);
+      expect(induced.clusters.map(({ partIds }) => partIds)).toStrictEqual([
+        ["p1"],
+      ]);
+    });
+  });
+});

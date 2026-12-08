@@ -54,6 +54,20 @@ prompt alone and does not enforce the 500-text slice rule `embed` documents.
 
 The integration test embeds the genuine senses of the ingestion fixture with the deterministic model, in a real Postgres with pgvector.
 
+## Affix sense clustering
+
+`SempientorClusterAffixSensesService` discovers an affix's distinct senses from the words that bear it. For an affix it takes every embedded sense of every word with a morphemization part of that morpheme, clusters them by cosine similarity, and stores each cluster as a `morpheme_senses` row, recording which cluster each occurrence of the affix realizes in `morpheme_sense_members`. Import `SempientorClusterAffixSensesModule`; it needs only the database and never calls the model, so unlike the embedding modules it needs no OpenRouter variable.
+
+- `clusterAffixSenses({ form, kind, language, limit, minimumWords, threshold, embeddingModel })` names an affix by form and kind, or takes the most attested affixes (prefix, suffix, circumfix, infix, interfix) up to `limit`, 100 by default. Each affix is one transaction, so an interrupted run keeps the affixes it finished and a rerun recomputes the rest.
+- Only senses embedded by one model take part, with 4096 dimensions: `embeddingModel`, or by default the model that embedded most of that affix's senses. The summary names it.
+- The clustering compares the first 1024 dimensions, as the HNSW index does, normalized to unit length. A leader pass in sense id order opens a cluster for a sense whose cosine to every centroid is below `threshold` (0.7 by default, an untuned starting value, not calibrated on real embeddings); senses are then moved to their nearest centroid until none moves, and the closest pair of centroids at or above the threshold merges, repeating until none is. A pair exactly at the threshold merges. Ties go to the lowest cluster, so the same data always gives the same clusters. The cost grows with senses times clusters, and the merge step settles again after every merge.
+- A cluster must hold at least `minimumWords` different words (2 by default). Smaller clusters are outliers, counted in `outlierSenses` and not stored.
+- Each occurrence goes to exactly one cluster: the one holding most of its word's senses, ties to the cluster of the word's earliest sense. An occurrence whose word has no sense in a kept cluster stays unassigned and counts in `unassignedParts`; a cluster no occurrence chose is dropped.
+- Positions order the stored senses by descending word count, then smallest sense id, from 0. A rerun rewrites the affix's whole set in one transaction: a stored sense whose occurrences are exactly a new cluster's occurrences keeps its row, its induced definition and its provenance (moving to the cluster's position if that changed); every other stored sense is deleted and replaced, so a changed cluster starts with no definition and positions above the new count disappear.
+- An affix with no embedded senses is skipped and left as it was.
+
+The integration test clusters genuine Wiktionary entries of `un-` (Wiktionary labels its negative and reversive uses) and `-er`, in a real Postgres with pgvector. Deterministic hash embeddings have no semantic structure, so the test places each real sense at a hand-built vector along a chosen direction; the vectors are test inputs, and the pure clustering function is unit-tested directly. A real model's clusters are not yet validated against the dictionary's own affix entries.
+
 ## Retrieval quality
 
 `SempientorRetrievalQualityService` judges the embedding model by retrieval, the way the 2026-12-02 benchmark did. For each sense that lists synonyms, the query is its gloss alone, and the relevant senses are those headed by a listed synonym, minus the sense itself. It embeds the corpus and queries through the model contract (slices of 500), then scores recall at one, recall at ten and mean reciprocal rank for exact cosine search and for the production funnel: the first 1024 dimensions, the top 100, re-ranked on the full vector.
