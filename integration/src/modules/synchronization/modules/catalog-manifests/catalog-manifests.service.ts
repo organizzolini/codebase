@@ -43,7 +43,11 @@ export class CatalogManifestsService {
     const manifestPaths: string[] = [];
 
     for (const child of readdirSync(directoryPath, { withFileTypes: true })) {
-      if (!child.isDirectory()) {
+      if (
+        !child.isDirectory() ||
+        child.name.startsWith(".") ||
+        child.name === "node_modules"
+      ) {
         continue;
       }
 
