@@ -1,10 +1,14 @@
 import type { SortDirection } from "../../../graphql/generated/operations";
 import type { QueryFacetEllipsisCapabilities } from "../../../hooks/query-strip/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type { QueryMenuTreeProperties } from "../query-menu-tree/query-menu-tree";
+import type { FOLDABLE_STRIPS } from "./query-strip.constants";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
+
+/** A strip that folds. */
+export type FoldableStrip = (typeof FOLDABLE_STRIPS)[number];
 
 /** One facet: its button, its tree and its ellipsis. */
 export interface QueryFacetModel {
@@ -118,4 +122,11 @@ export interface QueryStripModel {
    */
   names: readonly string[];
   title: string;
+}
+
+/** Whether a strip is folded, and how to fold and unfold it. */
+export interface StripFold {
+  isFolded: boolean;
+  onFold: () => void;
+  onUnfold: () => void;
 }

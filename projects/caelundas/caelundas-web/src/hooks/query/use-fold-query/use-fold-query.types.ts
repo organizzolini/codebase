@@ -1,4 +1,4 @@
-import type { FoldableStrip } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
+import type { FoldableStrip } from "../../../components/controls/query-strip/query-strip.types";
 
 // 🏷️ Types
 

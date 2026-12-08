@@ -2,7 +2,7 @@ import { UnfoldHorizontal } from "lucide-react";
 
 import { Button } from "@codebase/presentation";
 
-import { useQueryStripBase } from "../../../../../../../hooks/query-strip/use-query-strip-base/use-query-strip-base";
+import { useQueryStrip } from "../../../../../../../hooks/query-strip/use-query-strip/use-query-strip";
 
 import type { ReactNode } from "react";
 
@@ -33,7 +33,7 @@ export function QueryFacetFoldedButton(
   const { className, names, onUnfold, title } = properties;
 
   // 🪝 Hooks
-  const { formatFoldCount } = useQueryStripBase();
+  const { formatFoldCount } = useQueryStrip();
 
   // 🏗 Setup
   const text = formatFoldCount(names.length);

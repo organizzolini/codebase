@@ -3,8 +3,8 @@ import { QueryStripView } from "../../../../controls/query-strip/query-strip-vie
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { StripFold } from "../../../../controls/query-strip/query-strip.types";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
-import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

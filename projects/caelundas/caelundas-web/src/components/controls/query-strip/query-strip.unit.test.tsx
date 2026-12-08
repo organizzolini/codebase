@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { QueryFacet } from "./components/query-facet/query-facet";
 import { QueryStrip } from "./query-strip";
 
-import type { StripFold } from "../../querying/query-bar/components/query-strip-base/query-strip-base.types";
+import type { StripFold } from "./query-strip.types";
 
 function createFold(isFolded: boolean): StripFold {
   return {

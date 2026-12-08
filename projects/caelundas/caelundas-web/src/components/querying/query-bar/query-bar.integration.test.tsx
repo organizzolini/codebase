@@ -10,17 +10,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   forgetCachedReads,
   readServedApi,
-} from "../../../../../../testing/calendar/calendar-api";
-import { BUILDER_WAIT } from "../../../../../../testing/calendar/calendar-page";
-import {
-  fieldRule,
-  filterGroup,
-} from "../../../../../../testing/event-filters";
-import { renderCalendarRoute } from "../../../../../../testing/render-route";
-import { getRouter } from "../../../../../router";
+} from "../../../../testing/calendar/calendar-api";
+import { BUILDER_WAIT } from "../../../../testing/calendar/calendar-page";
+import { fieldRule, filterGroup } from "../../../../testing/event-filters";
+import { renderCalendarRoute } from "../../../../testing/render-route";
+import { getRouter } from "../../../router";
 
 // The route helper builds its own router, so the one it built is kept to read the link from.
-vi.mock(import("../../../../../router"), async (importOriginal) => {
+vi.mock(import("../../../router"), async (importOriginal) => {
   const original = await importOriginal();
 
   return { ...original, getRouter: vi.fn(original.getRouter) };

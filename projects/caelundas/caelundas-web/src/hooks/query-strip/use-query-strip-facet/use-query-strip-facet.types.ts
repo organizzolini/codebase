@@ -6,12 +6,31 @@ import type {
   QueryFacetSegmentModel,
   QueryMenuModel,
 } from "../../../components/controls/query-strip/query-strip.types";
-import type { FacetMenu } from "../../../components/querying/query-bar/components/query-strip-facet/query-strip-facet.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
+/** The list a facet's menu opens, its facet's rows ticked. */
+export interface FacetMenu {
+  /**
+   * The values of the branches open at first.
+   */
+  defaultExpanded?: readonly string[] | undefined;
+  items: readonly CascaderNode[];
+  /**
+   * Whether the list ticks several tags, else picks one row.
+   */
+  many?: boolean | undefined;
+  onValueChange: (value: string[]) => void;
+  relationSelection?:
+    | undefined
+    | { onValueChange: (value: string[]) => void; value: readonly string[] };
+  selectable?: ((node: CascaderNode) => boolean) | undefined;
+  value: readonly string[];
+  verb?: string | undefined;
+}
+
 /**
- * What a one-row chip's menu is made from.
+ * What a one-row facet's menu is made from.
  */
 export interface FacetMenuContext {
   /**

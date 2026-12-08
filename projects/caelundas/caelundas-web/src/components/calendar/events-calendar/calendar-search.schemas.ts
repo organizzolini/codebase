@@ -5,6 +5,7 @@ import {
   parseTimelineScale,
 } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
 import { SKYFIELD_KEYS } from "../../../hooks/params/use-skyfield-parameters/use-skyfield-parameters.constants";
+import { FOLDABLE_STRIPS } from "../../controls/query-strip/query-strip.constants";
 import { parseCalendarSymbols } from "../../events/event-glyphs/calendar-symbols.utilities";
 import {
   parseMetrics,
@@ -19,16 +20,13 @@ import {
   MAXIMUM_GROUP_DEPTH,
   MAXIMUM_GROUP_LEVELS,
 } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
-import {
-  parseFoldedStrips,
-  toFoldSearch,
-} from "../../querying/query-bar/components/query-strip-base/query-strip-base.utilities";
 
 import type {
   EventSortLevelInput,
   SortDirection,
   SortKey,
 } from "../../../graphql/generated/operations";
+import type { FoldableStrip } from "../../controls/query-strip/query-strip.types";
 
 // 🔐 Private Constants
 
@@ -256,6 +254,28 @@ export const calendarSearchSchema = z.preprocess(
 );
 
 // 🌎 Public Functions
+
+/**
+ * The strips a link lists as folded, as one comma-separated value or a list, in the strips' order; unknown names are ignored.
+ */
+export function parseFoldedStrips(value: unknown): FoldableStrip[] {
+  const names = new Set(
+    (typeof value === "string" ? value.split(",") : []).map((name) =>
+      name.trim(),
+    ),
+  );
+
+  return FOLDABLE_STRIPS.filter((strip) => names.has(strip));
+}
+
+/**
+ * The link's value for the folded strips; none when none are folded.
+ */
+export function toFoldSearch(
+  strips: readonly FoldableStrip[],
+): string | undefined {
+  return strips.length === 0 ? undefined : strips.join(",");
+}
 
 /**
  * The sort levels a link's sorts name, as the API's input, in order.

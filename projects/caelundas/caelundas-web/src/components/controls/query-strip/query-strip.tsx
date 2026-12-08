@@ -1,7 +1,7 @@
 import { ButtonGroup } from "@codebase/presentation";
 
-import { useQueryStripBase } from "../../../hooks/query-strip/use-query-strip-base/use-query-strip-base";
-import { useStripLines } from "../../../hooks/query/use-fold-query/hooks/use-strip-lines/use-strip-lines";
+import { useStripLines } from "../../../hooks/query-strip/use-query-strip/hooks/use-strip-lines/use-strip-lines";
+import { useQueryStrip } from "../../../hooks/query-strip/use-query-strip/use-query-strip";
 
 import { QueryFacetFoldedButton } from "./components/query-facet/components/query-facet-folded-button/query-facet-folded-button";
 import {
@@ -10,7 +10,7 @@ import {
   QUERY_STRIP_HEAD_CLASS_NAME,
 } from "./query-strip.constants";
 
-import type { StripFold } from "../../querying/query-bar/components/query-strip-base/query-strip-base.types";
+import type { StripFold } from "./query-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -54,7 +54,7 @@ export function QueryStrip(
 
   // 🪝 Hooks
   const { reference } = useStripLines();
-  const { isStripAttached, toFoldedStrip } = useQueryStripBase();
+  const { isStripAttached, toFoldedStrip } = useQueryStrip();
 
   // 🏗 Setup
   const folded = toFoldedStrip(fold, names.length);

@@ -9,7 +9,7 @@ import { createSearchWrapper } from "../../../../testing/render-with-search";
 
 import { useSelectStrip } from "./use-select-strip";
 
-import type { StripFold } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
+import type { StripFold } from "../../../components/controls/query-strip/query-strip.types";
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 

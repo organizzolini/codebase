@@ -1,9 +1,11 @@
 // 🏷️ Types
 
-import type { QueryStripModel } from "../../../components/controls/query-strip/query-strip.types";
+import type {
+  QueryStripModel,
+  StripFold,
+} from "../../../components/controls/query-strip/query-strip.types";
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "../../../components/querying/query-bar/components/filter-strip/filter-strip.types";
-import type { StripFold } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
 import type { ResolvedView } from "../../../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";

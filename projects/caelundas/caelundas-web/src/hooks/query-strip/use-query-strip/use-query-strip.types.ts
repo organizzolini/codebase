@@ -3,13 +3,12 @@
 import type {
   FoldableStrip,
   StripFold,
-} from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
-import type { ReactNode } from "react";
+} from "../../../components/controls/query-strip/query-strip.types";
 
 /**
  * The functions that fold the query strips.
  */
-export interface UseQueryStripBaseResult {
+export interface UseQueryStripResult {
   /**
    * The fold of each strip from the folded strips the link lists.
    */
@@ -22,12 +21,11 @@ export interface UseQueryStripBaseResult {
    */
   formatFoldCount: (count: number) => string;
   /**
-   * Whether extras, a fold button or chips follow the strip's button.
+   * Whether a fold button or facets follow the strip's opener.
    */
   isStripAttached: (
     folded: StripFold | undefined,
-    chipsFollow: boolean,
-    extras?: ReactNode,
+    facetsFollow: boolean,
   ) => boolean;
   /**
    * The fold a strip draws: its own while folded with a facet to fold.

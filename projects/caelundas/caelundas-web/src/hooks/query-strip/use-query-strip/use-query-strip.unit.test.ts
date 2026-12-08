@@ -1,16 +1,16 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useQueryStripBase } from "./use-query-strip-base";
+import { useQueryStrip } from "./use-query-strip";
 
-import type { StripFold } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
+import type { StripFold } from "../../../components/controls/query-strip/query-strip.types";
 
 const { createStripFolds, formatFoldCount, isStripAttached, toFoldedStrip } =
-  renderHook(() => useQueryStripBase()).result.current;
+  renderHook(() => useQueryStrip()).result.current;
 
-describe(useQueryStripBase, () => {
+describe(useQueryStrip, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useQueryStripBase());
+    const { result } = renderHook(() => useQueryStrip());
 
     expect(result.current).toStrictEqual({
       createStripFolds: expect.any(Function),
@@ -74,14 +74,12 @@ describe(useQueryStripBase, () => {
       onUnfold: vi.fn<() => void>(),
     };
 
-    it("is attached to extras, a fold button or chips", () => {
-      expect(isStripAttached(undefined, false, "extra")).toBe(true);
+    it("is attached to a fold button or facets", () => {
       expect(isStripAttached(FOLD, false)).toBe(true);
-      expect(isStripAttached(undefined, true, null)).toBe(true);
+      expect(isStripAttached(undefined, true)).toBe(true);
     });
 
-    it("is plain with none of them", () => {
-      expect(isStripAttached(undefined, false, null)).toBe(false);
+    it("is plain with neither", () => {
       expect(isStripAttached(undefined, false)).toBe(false);
     });
   });

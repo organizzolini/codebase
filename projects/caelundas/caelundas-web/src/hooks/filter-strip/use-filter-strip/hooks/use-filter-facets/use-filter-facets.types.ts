@@ -1,12 +1,14 @@
 // 🏷️ Types
 
-import type { QueryFacetModel } from "../../../../../components/controls/query-strip/query-strip.types";
+import type {
+  QueryFacetModel,
+  StripFold,
+} from "../../../../../components/controls/query-strip/query-strip.types";
 import type {
   EventFilterField,
   EventFilterQuery,
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "../../../../../components/querying/query-bar/components/filter-strip/filter-strip.types";
-import type { StripFold } from "../../../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
 import type { UseFilterValueResult } from "../use-filter-value/use-filter-value.types";
 
 /**

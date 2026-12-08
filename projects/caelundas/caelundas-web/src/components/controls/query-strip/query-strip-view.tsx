@@ -16,8 +16,11 @@ import {
   QUERY_STRIP_OPENER_KEY,
 } from "./query-strip.constants";
 
-import type { StripFold } from "../../querying/query-bar/components/query-strip-base/query-strip-base.types";
-import type { QueryMenuModel, QueryStripModel } from "./query-strip.types";
+import type {
+  QueryMenuModel,
+  QueryStripModel,
+  StripFold,
+} from "./query-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

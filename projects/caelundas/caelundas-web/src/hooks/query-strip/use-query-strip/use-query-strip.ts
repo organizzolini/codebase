@@ -1,18 +1,17 @@
-import { FOLDABLE_STRIPS } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.constants";
+import { FOLDABLE_STRIPS } from "../../../components/controls/query-strip/query-strip.constants";
 
 import type {
   FoldableStrip,
   StripFold,
-} from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
-import type { UseQueryStripBaseResult } from "./use-query-strip-base.types";
-import type { ReactNode } from "react";
+} from "../../../components/controls/query-strip/query-strip.types";
+import type { UseQueryStripResult } from "./use-query-strip.types";
 
 // 🧩 Hook
 
 /**
  * Gives how the query strips fold: each strip's fold, the count text, whether a strip is attached and the fold it draws.
  */
-export function useQueryStripBase(): UseQueryStripBaseResult {
+export function useQueryStrip(): UseQueryStripResult {
   // 🪝 Hooks
 
   // 🏗 Setup
@@ -77,18 +76,13 @@ function formatFoldCount(count: number): string {
 }
 
 /**
- * Whether anything follows the strip's button that its edge must join: extras, a fold button or chips.
+ * Whether anything follows the strip's opener that its edge must join: a fold button or facets.
  */
 function isStripAttached(
   folded: StripFold | undefined,
-  chipsFollow: boolean,
-  extras?: ReactNode,
+  facetsFollow: boolean,
 ): boolean {
-  return (
-    (extras !== undefined && extras !== null) ||
-    folded !== undefined ||
-    chipsFollow
-  );
+  return folded !== undefined || facetsFollow;
 }
 
 /**

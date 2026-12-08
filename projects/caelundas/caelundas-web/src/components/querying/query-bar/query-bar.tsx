@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { useQueryStripBase } from "../../../hooks/query-strip/use-query-strip-base/use-query-strip-base";
+import { useQueryStrip } from "../../../hooks/query-strip/use-query-strip/use-query-strip";
 import { useFoldQuery } from "../../../hooks/query/use-fold-query/use-fold-query";
 
 import { DisplayStrip } from "./components/display-strip/display-strip";
@@ -45,7 +45,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
 
   // 🪝 Hooks
   const { onChange, value } = useFoldQuery();
-  const { createStripFolds } = useQueryStripBase();
+  const { createStripFolds } = useQueryStrip();
   const folds = useMemo(
     () => createStripFolds(value, onChange),
     [createStripFolds, onChange, value],

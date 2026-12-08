@@ -6,9 +6,9 @@ import type {
   QueryFacetSegmentModel,
   QueryMenuModel,
 } from "../../../components/controls/query-strip/query-strip.types";
-import type { FacetMenu } from "../../../components/querying/query-bar/components/query-strip-facet/query-strip-facet.types";
 import type { UseQueryMenuItemsResult } from "../../query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items.types";
 import type {
+  FacetMenu,
   FacetMenuContext,
   TagsMenuContext,
   UseQueryStripFacetResult,

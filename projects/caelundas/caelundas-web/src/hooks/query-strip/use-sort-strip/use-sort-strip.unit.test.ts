@@ -5,7 +5,7 @@ import { createSearchWrapper } from "../../../../testing/render-with-search";
 
 import { useSortStrip } from "./use-sort-strip";
 
-import type { StripFold } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
+import type { StripFold } from "../../../components/controls/query-strip/query-strip.types";
 
 describe(useSortStrip, () => {
   it("returns its result", async () => {

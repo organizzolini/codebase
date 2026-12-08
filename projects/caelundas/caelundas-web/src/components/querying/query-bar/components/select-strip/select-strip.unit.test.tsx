@@ -9,7 +9,7 @@ import { renderWithSearch } from "../../../../../../testing/render-with-search";
 
 import { SelectStrip } from "./select-strip";
 
-import type { StripFold } from "../query-strip-base/query-strip-base.types";
+import type { StripFold } from "../../../../controls/query-strip/query-strip.types";
 
 const FACETS = [
   facet({

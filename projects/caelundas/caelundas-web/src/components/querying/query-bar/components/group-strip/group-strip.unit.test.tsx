@@ -16,8 +16,8 @@ import { GroupStrip } from "./group-strip";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { StripFold } from "../../../../controls/query-strip/query-strip.types";
 import type { TableGroupsValue } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
-import type { StripFold } from "../query-strip-base/query-strip-base.types";
 
 const FACETS = [
   facet({

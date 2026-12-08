@@ -13,7 +13,7 @@ import { renderWithSearch } from "../../../../../../testing/render-with-search";
 
 import { FilterStrip } from "./filter-strip";
 
-import type { StripFold } from "../query-strip-base/query-strip-base.types";
+import type { StripFold } from "../../../../controls/query-strip/query-strip.types";
 
 describe(FilterStrip, () => {
   it("applies its class name", async () => {

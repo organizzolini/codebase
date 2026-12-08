@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { createElement } from "react";
 
-import { REVERSE_LABELS } from "../../../components/controls/chip/components/chip-menu/chip-menu.constants";
+import { REVERSE_LABELS } from "./use-chip-menu.constants";
 
 import type { SortDirection } from "../../../graphql/generated/operations";
 import type { ReverseItem, UseChipMenuResult } from "./use-chip-menu.types";
