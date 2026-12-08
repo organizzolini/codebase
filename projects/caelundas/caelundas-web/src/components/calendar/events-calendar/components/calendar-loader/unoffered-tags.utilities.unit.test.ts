@@ -205,5 +205,20 @@ describe("link tags the menus leave out", () => {
         ),
       ).toBeUndefined();
     });
+
+    it("keeps a column named like a derived root, which is no tag", () => {
+      const fields = createEventGroupFields([
+        facet({
+          id: "duration",
+          isDerived: true,
+          isSelectable: false,
+          name: "Duration",
+        }),
+      ]);
+
+      expect(
+        dropUnofferedTags({ "select.columns": ["duration"] }, fields),
+      ).toBeUndefined();
+    });
   });
 });

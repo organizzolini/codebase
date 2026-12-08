@@ -7,6 +7,7 @@ import {
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.constants";
 import { listOfferedValues } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import {
   DERIVED_EDGES,
@@ -50,18 +51,21 @@ export function useFacetTree(
 
   // 🪝 Hooks
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  const items = useMemo(
-    () =>
-      buildTree(
-        listFields(
-          fields,
-          capability,
-          isLimited ? getSelectedColumnIds(selected) : undefined,
-        ),
+  const items = useMemo(() => {
+    const rows = buildTree(
+      listFields(
+        fields,
         capability,
+        isLimited ? getSelectedColumnIds(selected) : undefined,
       ),
-    [capability, fields, isLimited, selected],
-  );
+      capability,
+    );
+
+    // The Sort and Select lists hold only the Tag row; they offer no derived period.
+    return capability === "group"
+      ? rows
+      : rows.filter((row) => row.value === ALL_TAGS_FIELD);
+  }, [capability, fields, isLimited, selected]);
 
   // 🏗 Setup
 
@@ -155,10 +159,7 @@ function buildTree(
     }
   }
 
-  const rows = attachEdgeRows(roots, edges, byLabel.get(TEMPORALITY_ROOT));
-
-  // The Sort and Select lists hold only the Tag row; they offer no derived period.
-  return capability === "group" ? rows : rows.slice(0, 1);
+  return attachEdgeRows(roots, edges, byLabel.get(TEMPORALITY_ROOT));
 }
 
 /**
@@ -246,14 +247,14 @@ function listFields(
 
   // A loop rather than `filter` keeps the call stack shallow.
   for (const field of fields) {
-    if (field.edge === undefined) {
+    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
       if (
         capability === "group" ||
         (field.levels.length > 0 && isSelected(field, selected))
       ) {
         listed.push(field);
       }
-    } else if (field.menus[flag]) {
+    } else if (field.edge !== undefined && field.menus[flag]) {
       listed.push(field);
     }
   }

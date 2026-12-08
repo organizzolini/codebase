@@ -251,11 +251,14 @@ function listUnoffered(
   const unoffered = new Set<string>();
 
   for (const field of fields) {
+    // A derived root is no tag, and its id, such as duration, may name a column.
+    if (!field.id.startsWith(TAG_FIELD_PREFIX)) {
+      continue;
+    }
+
     if (!field.menus[flag]) {
       unoffered.add(field.id);
-      if (field.id.startsWith(TAG_FIELD_PREFIX)) {
-        unoffered.add(field.id.slice(TAG_FIELD_PREFIX.length));
-      }
+      unoffered.add(field.id.slice(TAG_FIELD_PREFIX.length));
     }
 
     for (const value of field.values) {

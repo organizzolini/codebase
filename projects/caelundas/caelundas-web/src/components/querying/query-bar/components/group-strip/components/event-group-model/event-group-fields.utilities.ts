@@ -20,7 +20,6 @@ import type {
   FacetValueFieldsFragment,
 } from "../../../../../../../graphql/generated/operations";
 import type {
-  DerivedGroupDefinition,
   EventGroupField,
   GroupNodeOption,
   ResolvedGroupLevel,
@@ -40,24 +39,17 @@ export function createEventGroupFields(
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const facet of facets) {
     if (facet.isDerived) {
-      const group = findDerivedGroup(facet.id);
-
-      // A derived root the page has no period for is left out: it cannot label its groups.
-      if (group !== undefined) {
-        derivedFields.push({
-          description: describeRoot(facet),
-          edge: group.edge,
-          icon: createElement(TagIcon, { name: facet.icon ?? group.icon }),
-          id: facet.id,
-          label: facet.name,
-          levels: [],
-          menuLabel: group.periodLabel,
-          menus: toMenus(facet),
-          nodes: [],
-          options: [],
-          values: [],
-        });
-      }
+      derivedFields.push({
+        description: describeRoot(facet),
+        ...findDerivedRoot(facet),
+        id: facet.id,
+        label: facet.name,
+        levels: [],
+        menus: toMenus(facet),
+        nodes: [],
+        options: [],
+        values: [],
+      });
 
       continue;
     }
@@ -156,17 +148,23 @@ export function resolveEventGrouping(
 // 🔏 Private Functions
 
 /**
- * The period the page labels a derived root by, or nothing for an id it has none for.
+ * The edge, period label and icon of a derived root; one with no period has no edge.
  */
-function findDerivedGroup(id: string): DerivedGroupDefinition | undefined {
+function findDerivedRoot(
+  facet: FacetFieldsFragment,
+): Pick<EventGroupField, "edge" | "icon" | "menuLabel"> {
   // A loop rather than `find` keeps the call stack shallow.
   for (const group of DERIVED_GROUPS) {
-    if (group.id === id) {
-      return group;
+    if (group.id === facet.id) {
+      return {
+        edge: group.edge,
+        icon: createElement(TagIcon, { name: facet.icon ?? group.icon }),
+        menuLabel: group.periodLabel,
+      };
     }
   }
 
-  return undefined;
+  return { icon: createElement(TagIcon, { name: facet.icon ?? "clock" }) };
 }
 
 /**

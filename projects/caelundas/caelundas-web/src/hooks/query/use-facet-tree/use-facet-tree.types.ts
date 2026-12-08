@@ -32,7 +32,7 @@ export interface UseFacetTreeResult {
    */
   fields: EventGroupField[];
   /**
-   * The Tag row of the roots the flag offers, then Start and End rows.
+   * The Tag row, then Start and End rows.
    */
   items: CascaderNode[];
 }

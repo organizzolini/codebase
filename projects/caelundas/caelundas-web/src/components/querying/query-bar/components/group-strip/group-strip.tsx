@@ -11,7 +11,6 @@ import { TableGroupsContext } from "../../../../layouts/table/components/table-g
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
 
 import {
-  createEventGroupFields,
   getDefaultGrouping,
   resolveEventGrouping,
 } from "./components/event-group-model/event-group-fields.utilities";
@@ -57,20 +56,18 @@ export function GroupStrip(
   } = useGroupQuery(facets, { effectiveFilter });
   const { getRootGrouping } = useEventGroupFields();
   const { getGroupHint } = useGroupStrip();
-  const { items } = useFacetTree({ capability: "group", facets });
+  const { fields, items } = useFacetTree({ capability: "group", facets });
   const { listGroupChipNames, toGroupRuns, toRunLevels } = useGroupStripRuns();
   const { createGroupHandlers } = useGroupStripReplace();
-  const { defaultLevels, fields, grouping } = useMemo(() => {
-    const all = createEventGroupFields(facets);
-
-    return {
-      defaultLevels: [...getDefaultGrouping(all).keys()],
-      fields: all,
+  const { defaultLevels, grouping } = useMemo(
+    () => ({
+      defaultLevels: [...getDefaultGrouping(fields).keys()],
       grouping: isDefaultGrouping
-        ? getRootGrouping(all)
-        : resolveEventGrouping(levels, all),
-    };
-  }, [facets, getRootGrouping, isDefaultGrouping, levels]);
+        ? getRootGrouping(fields)
+        : resolveEventGrouping(levels, fields),
+    }),
+    [fields, getRootGrouping, isDefaultGrouping, levels],
+  );
 
   // 🏗 Setup
   const { runLevels, runs } = useMemo(() => {

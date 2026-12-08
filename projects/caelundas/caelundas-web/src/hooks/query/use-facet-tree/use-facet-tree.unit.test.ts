@@ -7,10 +7,14 @@ import {
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../testing/calendar/calendar-facets";
+import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 
 import { useFacetTree } from "./use-facet-tree";
 
-import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  FacetFieldsFragment,
+  FacetValueFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -411,5 +415,45 @@ describe(useFacetTree, () => {
         "Element",
       ]);
     });
+  });
+
+  it("never lists a tag twice, nor lifts the tags beneath a repeat into the level above", () => {
+    const tag = (
+      depth: number,
+      id: string,
+      path: string,
+    ): FacetValueFieldsFragment =>
+      facetValue({ count: 1, depth, id, name: id.toUpperCase(), path });
+    const planet = facet({
+      id: "planet",
+      name: "Planet",
+      values: [
+        tag(1, "a", "a"),
+        tag(2, "shared", "a / shared"),
+        tag(3, "kid", "a / shared / kid"),
+        tag(4, "leaflet", "a / shared / kid / leaflet"),
+        tag(1, "b", "b"),
+        tag(2, "shared", "b / shared"),
+        tag(3, "kid", "b / shared / kid"),
+        tag(4, "leaflet", "b / shared / kid / leaflet"),
+      ],
+    });
+    const labels = JSON.stringify(outline(build("sort", [planet])));
+
+    expect(labels.match(/"SHARED"/g)).toHaveLength(1);
+    expect(labels.match(/"KID"/g)).toHaveLength(1);
+  });
+
+  it("lists no Tag row without tag roots, Start and End standing alone", () => {
+    const rows = build("group", DERIVED_FACETS);
+
+    expect(rows.map((row) => row.label)).toStrictEqual(["Start", "End"]);
+    expect(rows.map((row) => row.value)).not.toContain(ALL_TAGS_FIELD);
+  });
+
+  it("leaves a derived root the page has no period for out of the Group tree", () => {
+    const rows = build("group", [...fixture, ...DERIVED_FACETS]);
+
+    expect(JSON.stringify(outline(rows))).not.toContain("duration");
   });
 });

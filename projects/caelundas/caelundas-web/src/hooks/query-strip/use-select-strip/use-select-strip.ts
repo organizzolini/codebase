@@ -2,7 +2,6 @@ import { createElement, useCallback, useMemo } from "react";
 
 import { DEFAULT_COLUMN_IDS } from "../../../components/layouts/table/table.constants";
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { COLUMN_OPTIONS } from "../../../components/querying/query-bar/components/select-strip/select-strip.constants";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useFacetTree } from "../../query/use-facet-tree/use-facet-tree";
@@ -24,12 +23,14 @@ export function useSelectStrip(
 ): UseSelectStripResult {
   // 🪝 Hooks
   const { isOfferedRow, moveListItem, resolveColumns } = useSelectParts();
-  const { items: tags } = useFacetTree({ capability: "select", facets });
+  const { fields, items: tags } = useFacetTree({
+    capability: "select",
+    facets,
+  });
   const { onChange: handleColumnsChange, value: columns } = useSelectQuery(
     "table",
     facets,
   );
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const items = useMemo(() => createColumnItems(tags), [tags]);
   const isColumnChoice = useCallback(
     (node: Readonly<CascaderNode>): boolean =>
