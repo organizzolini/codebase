@@ -196,6 +196,58 @@ describe(useQueryMenuTree, () => {
       expect(onValueChange).toHaveBeenCalledWith(["new", "lunar"]);
     });
 
+    it("draws a radio for a row that asks for one, among boxes", () => {
+      const { result } = renderHook(() => useQueryMenuTree());
+      const items: CascaderNode[] = [
+        { label: "All", radio: true, value: "all" },
+        { label: "Colors", value: "colors" },
+      ];
+      const tree = result.current.createTreeModel(items, {
+        cascade: false,
+        multiple: true,
+        onValueChange: vi.fn<(value: string[]) => void>(),
+        value: [],
+      });
+      const rows = result.current.listRows(items, {
+        keep: tree.keep,
+        open: [],
+        query: "",
+      });
+
+      expect(tree.modelOf(rowAt(rows, 0)).control?.isRadio).toBe(true);
+      expect(tree.modelOf(rowAt(rows, 1)).control?.isRadio).toBe(false);
+    });
+
+    it("gives a row its input, and no control or pick", () => {
+      const { result } = renderHook(() => useQueryMenuTree());
+      const items: CascaderNode[] = [{ label: "Opacity", value: "opacity" }];
+      const input = {
+        kind: "color",
+        onValueChange: vi.fn<(value: string) => void>(),
+        value: "#ffffff",
+      } as const;
+      const onValueChange = vi.fn<(value: string[]) => void>();
+      const tree = result.current.createTreeModel(items, {
+        cascade: false,
+        inputs: { opacity: input },
+        multiple: true,
+        onValueChange,
+        value: [],
+      });
+      const rows = result.current.listRows(items, {
+        keep: tree.keep,
+        open: [],
+        query: "",
+      });
+      const model = tree.modelOf(rowAt(rows, 0));
+
+      tree.pressRow(rowAt(rows, 0), vi.fn<() => void>());
+
+      expect(model.input).toBe(input);
+      expect(model.control).toBeUndefined();
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
     it("counts the leaves picked beneath a parent, none when none is", () => {
       const picked = setUp({ parentBoxes: true, value: ["new"] });
       const none = setUp({ parentBoxes: true });

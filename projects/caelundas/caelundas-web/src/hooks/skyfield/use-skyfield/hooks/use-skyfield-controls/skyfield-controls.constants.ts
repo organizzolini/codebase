@@ -65,7 +65,7 @@ export const OPACITY_SLIDER: SkySliderControl = {
   label: "Opacity",
   maximum: OPACITY_RANGE.maximum,
   minimum: OPACITY_RANGE.minimum,
-  step: 0.01,
+  step: 0.05,
   unit: "",
 };
 
@@ -112,7 +112,7 @@ export const LINE_SLIDERS: readonly SkySliderControl[] = [
     label: "Constellation line opacity",
     maximum: LINE_OPACITY_RANGE.maximum,
     minimum: LINE_OPACITY_RANGE.minimum,
-    step: 0.01,
+    step: 0.05,
     unit: "",
   },
   {
@@ -136,7 +136,7 @@ export const ECLIPTIC_SLIDERS: readonly SkySliderControl[] = [
     label: "Ecliptic line opacity",
     maximum: LINE_OPACITY_RANGE.maximum,
     minimum: LINE_OPACITY_RANGE.minimum,
-    step: 0.01,
+    step: 0.05,
     unit: "",
   },
   {

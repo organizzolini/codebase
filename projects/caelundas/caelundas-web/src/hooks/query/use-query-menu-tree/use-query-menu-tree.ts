@@ -238,7 +238,8 @@ function toControl(
   row: QueryMenuRow,
 ): QueryMenuRowModel["control"] {
   const { context, parentContext } = facts;
-  const isRadio = context.radio === true || !context.multiple;
+  const isRadio =
+    context.radio === true || !context.multiple || row.node.radio === true;
 
   if (row.isBranch && context.parentBoxes === true) {
     return parentContext.canPick(row.node)
