@@ -64,6 +64,18 @@ export interface UseQueryMenuPressResult {
     items: readonly CascaderNode[],
   ) => string[];
   /**
+   * Each branch's rows that can be picked: children, descendants and leaves.
+   */
+  listBranchRelations: UseQueryMenuParentResult["listBranchRelations"];
+  /**
+   * A parent's box state: ticked when the parent itself is picked.
+   */
+  toBoxState: UseQueryMenuParentResult["toBoxState"];
+  /**
+   * The picks after a press on a parent's box.
+   */
+  toggleParentBox: UseQueryMenuParentResult["toggleParentBox"];
+  /**
    * How the list reads and settles picks: branch box as tag or leaves, or plain.
    */
   toPickModel: (
