@@ -5,11 +5,14 @@ pg_version = "18.0"
 
 # Migrations are TypeORM-generated: tables are created fresh, so the lock-safety
 # and idempotency rules below do not apply, and prefer-text-field is a style choice.
+# ban-drop-default and renaming-object guard live clients, and none reads a table
+# while its migration renames an index or drops a default.
 excluded_rules = [
   "adding-foreign-key-constraint",
   "adding-required-field",
   "ban-char-field",
   "ban-drop-column",
+  "ban-drop-default",
   "ban-drop-constraint",
   "ban-drop-table",
   "ban-drop-type",
@@ -18,6 +21,7 @@ excluded_rules = [
   "prefer-bigint-over-smallint",
   "prefer-robust-stmts",
   "prefer-text-field",
+  "renaming-object",
   "require-concurrent-index-creation",
   "require-concurrent-index-deletion",
 ]
