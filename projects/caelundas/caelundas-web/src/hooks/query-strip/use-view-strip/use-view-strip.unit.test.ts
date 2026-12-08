@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -16,7 +16,6 @@ import { useViewStrip } from "./use-view-strip";
 
 import type { RenderedSearch } from "../../../../testing/render-with-search";
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { ViewMatch } from "../../../components/querying/query-bar/components/view-strip/view-strip.types";
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type { UseViewStripResult } from "./use-view-strip.types";
 
@@ -73,15 +72,45 @@ const ALL_FACETS: FacetFieldsFragment[] = [
 ];
 
 /**
- * The views the hook resolves over some facets.
+ * What picking a view writes to the link.
+ */
+interface PickedView {
+  filter: EventFilterQuery | undefined;
+  group: ReturnType<RenderedSearch["getSearch"]>["group"];
+  id: string;
+  sort: ReturnType<RenderedSearch["getSearch"]>["sort"];
+}
+
+/**
+ * The views the hook offers over some facets, each as the link it writes when picked.
  */
 async function viewsOf(
   facets: readonly FacetFieldsFragment[],
-): Promise<ViewMatch[]> {
+): Promise<PickedView[]> {
   const { wrapper } = await createSearchWrapper({});
+  const { result } = renderHook(() => useViewStrip({ facets }), { wrapper });
+  const ids = result.current.menu.items.map((item) => item.value);
+  const views: PickedView[] = [];
 
-  return renderHook(() => useViewStrip({ facets }), { wrapper }).result.current
-    .views;
+  for (const id of ids) {
+    const picked = await createSearchWrapper({});
+    const { result: strip } = renderHook(() => useViewStrip({ facets }), {
+      wrapper: picked.wrapper,
+    });
+
+    act(() => {
+      strip.current.menu.onValueChange([id]);
+    });
+    await waitFor(() => {
+      expect(picked.getSearch().filter).toBeDefined();
+    });
+
+    const { filter, group, sort } = picked.getSearch();
+
+    views.push({ filter, group, id, sort });
+  }
+
+  return views;
 }
 
 const [LUNAR] = await viewsOf(FACETS);
@@ -120,6 +149,7 @@ describe(useViewStrip, () => {
     });
 
     expect(result.current).toStrictEqual({
+      closeOnPick: true,
       facets: [
         {
           icon: expect.anything(),
@@ -139,7 +169,6 @@ describe(useViewStrip, () => {
       menu: expect.objectContaining({ items: ANY_ARRAY }),
       names: [ANY_STRING],
       title: "View",
-      views: ANY_ARRAY,
     });
   });
 
@@ -219,7 +248,7 @@ describe(useViewStrip, () => {
   });
 
   describe("the views the data can show", () => {
-    let views: ViewMatch[] = [];
+    let views: PickedView[] = [];
 
     beforeAll(async () => {
       views = await viewsOf(ALL_FACETS);

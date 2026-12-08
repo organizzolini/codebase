@@ -31,3 +31,6 @@ export const QUERY_STRIP_MENU_CLASS_NAME =
 
 /** The opener and extras, which never part across a line. */
 export const QUERY_STRIP_HEAD_CLASS_NAME = "flex shrink-0";
+
+/** Names the opener's menu among the facets'. */
+export const QUERY_STRIP_OPENER_KEY = "opener";

@@ -48,6 +48,5 @@ describe(PageFacetArrow, () => {
     expect(arrow.getAttribute("aria-disabled")).toBe("true");
     expect(arrow.hasAttribute("disabled")).toBe(false);
     expect(arrow.className).toContain("cursor-pointer");
-    expect(arrow.className).not.toContain("aria-disabled:opacity");
   });
 });

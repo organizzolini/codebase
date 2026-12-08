@@ -1,6 +1,5 @@
 import type { QueryStripModel } from "../../../components/controls/query-strip/query-strip.types";
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { ViewMatch } from "../../../components/querying/query-bar/components/view-strip/view-strip.types";
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 
 // 🏷️ Types
@@ -14,11 +13,6 @@ export interface UseViewStripProperties {
 }
 
 /**
- * The View strip's model, with the views its tree lists.
+ * The View strip's model.
  */
-export interface UseViewStripResult extends QueryStripModel {
-  /**
-   * The views the data can show, in menu order.
-   */
-  views: ViewMatch[];
-}
+export type UseViewStripResult = QueryStripModel;

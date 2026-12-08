@@ -99,6 +99,7 @@ export function useViewStrip(
 
   // 🎁 Result
   return {
+    closeOnPick: true,
     facets: [
       {
         icon: createElement(TagIcon, { name: activeIcon }),
@@ -112,7 +113,6 @@ export function useViewStrip(
     menu,
     names: [label],
     title: TITLE,
-    views,
   };
 }
 

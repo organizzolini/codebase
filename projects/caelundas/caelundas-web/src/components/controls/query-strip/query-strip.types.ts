@@ -35,6 +35,10 @@ export type QueryMenuModel = Omit<QueryMenuTreeProperties, "className">;
 /** What a strip's hook gives, which its view only renders. */
 export interface QueryStripModel {
   /**
+   * Whether picking a row closes the menu, as a single-pick strip does.
+   */
+  closeOnPick?: boolean | undefined;
+  /**
    * The facet buttons after the opener, in order.
    */
   facets: readonly QueryFacetModel[];

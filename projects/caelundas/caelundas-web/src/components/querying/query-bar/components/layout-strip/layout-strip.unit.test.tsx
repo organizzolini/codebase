@@ -132,4 +132,12 @@ describe(LayoutStrip, () => {
       expect(getSearch().layout).toBe("table");
     });
   });
+
+  it("keeps the menu open after a layout is picked, as it always has", async () => {
+    await renderStrip("table");
+    fireEvent.click(screen.getByRole("button", { name: "Layout" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Charts/u }));
+
+    expect(screen.queryByLabelText("Layout menu")).not.toBeNull();
+  });
 });

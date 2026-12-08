@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ArrowUpDown } from "lucide-react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -101,5 +101,51 @@ describe(QueryStripView, () => {
 
     expect(screen.queryByTestId("query-facet-ellipsis")).toBeNull();
     expect(screen.getByRole("button", { name: "Fixed" })).toBeDefined();
+  });
+
+  it("keeps the opener's menu open after a pick by default, for a multi-pick strip", async () => {
+    render(<QueryStripView model={createModel()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Sort" }));
+    fireEvent.click(await screen.findByText("Opener row"));
+
+    expect(screen.queryByLabelText("Sort menu")).not.toBeNull();
+  });
+
+  it("closes the opener's menu after a pick when the model says so", async () => {
+    const model = { ...createModel(), closeOnPick: true };
+
+    render(<QueryStripView model={model} />);
+    fireEvent.click(screen.getByRole("button", { name: "Sort" }));
+    fireEvent.click(await screen.findByText("Opener row"));
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText("Sort menu")).toBeNull();
+    });
+
+    expect(model.menu.onValueChange).toHaveBeenCalledWith(["opener"]);
+  });
+
+  it("closes a facet's menu after a pick when the model says so, and keeps it open otherwise", async () => {
+    const closing = render(
+      <QueryStripView model={{ ...createModel(), closeOnPick: true }} />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sorted by Name, ascending" }),
+    );
+    fireEvent.click(await screen.findByText("Pick me"));
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText("Name menu")).toBeNull();
+    });
+
+    closing.unmount();
+    render(<QueryStripView model={createModel()} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sorted by Name, ascending" }),
+    );
+    fireEvent.click(await screen.findByText("Pick me"));
+
+    expect(screen.queryByLabelText("Name menu")).not.toBeNull();
   });
 });

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import {
   Popover,
   PopoverContent,
@@ -9,10 +11,13 @@ import { QueryMenuTree } from "../query-menu-tree/query-menu-tree";
 import { QueryButton } from "./components/query-button/query-button";
 import { QueryFacet } from "./components/query-facet/query-facet";
 import { QueryStrip } from "./query-strip";
-import { QUERY_STRIP_MENU_CLASS_NAME } from "./query-strip.constants";
+import {
+  QUERY_STRIP_MENU_CLASS_NAME,
+  QUERY_STRIP_OPENER_KEY,
+} from "./query-strip.constants";
 
 import type { StripFold } from "../../querying/query-bar/components/query-strip-base/query-strip-base.types";
-import type { QueryStripModel } from "./query-strip.types";
+import type { QueryMenuModel, QueryStripModel } from "./query-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -36,13 +41,29 @@ export function QueryStripView(
   properties: Readonly<QueryStripViewProperties>,
 ): ReactNode {
   const { className = "contents", fold, model } = properties;
-  const { facets, hint, icon: Icon, menu, names, title } = model;
+  const { closeOnPick, facets, hint, icon: Icon, menu, names, title } = model;
 
   // 🪝 Hooks
+  const [openKey, setOpenKey] = useState<string | undefined>();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  const toMenu = (source: QueryMenuModel, key: string): QueryMenuModel => ({
+    ...source,
+    onValueChange: (next) => {
+      source.onValueChange(next);
+
+      if (closeOnPick === true) {
+        setOpenKey((current) => (current === key ? undefined : current));
+      }
+    },
+  });
+  const toOpenChange = (key: string) => (open: boolean) => {
+    setOpenKey((current) =>
+      open ? key : current === key ? undefined : current,
+    );
+  };
 
   // ♻️ Lifecycle
 
@@ -58,7 +79,10 @@ export function QueryStripView(
         fold={fold}
         names={names}
         opener={
-          <Popover>
+          <Popover
+            onOpenChange={toOpenChange(QUERY_STRIP_OPENER_KEY)}
+            open={openKey === QUERY_STRIP_OPENER_KEY}
+          >
             <PopoverTrigger
               render={
                 <QueryButton
@@ -73,7 +97,7 @@ export function QueryStripView(
               aria-label={`${title} menu`}
               className={QUERY_STRIP_MENU_CLASS_NAME}
             >
-              <QueryMenuTree {...menu} />
+              <QueryMenuTree {...toMenu(menu, QUERY_STRIP_OPENER_KEY)} />
             </PopoverContent>
           </Popover>
         }
@@ -95,9 +119,11 @@ export function QueryStripView(
             }
             menu={
               facet.menu === undefined ? undefined : (
-                <QueryMenuTree {...facet.menu} />
+                <QueryMenuTree {...toMenu(facet.menu, facet.key)} />
               )
             }
+            onOpenChange={toOpenChange(facet.key)}
+            open={openKey === facet.key}
           />
         ))}
       </QueryStrip>

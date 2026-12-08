@@ -155,4 +155,12 @@ describe(PageStrip, () => {
       expect(getSearch().page).toBe(5);
     });
   });
+
+  it("keeps the Page menu open after a page is picked, as it always has", async () => {
+    await renderStrip();
+    fireEvent.click(screen.getByRole("button", { name: "Page" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /Page 5/u }));
+
+    expect(screen.queryByLabelText("Page menu")).not.toBeNull();
+  });
 });

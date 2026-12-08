@@ -28,6 +28,11 @@ export interface QueryFacetProperties {
    * What the button opens in a popover; the button is plain when absent.
    */
   menu?: ReactNode;
+  onOpenChange?: ((open: boolean) => void) | undefined;
+  /**
+   * Whether the menu is open, when the caller holds that.
+   */
+  open?: boolean | undefined;
 }
 
 // 🧩 Component
@@ -38,7 +43,7 @@ export interface QueryFacetProperties {
 export function QueryFacet(
   properties: Readonly<QueryFacetProperties>,
 ): ReactNode {
-  const { button, className, ellipsis, menu } = properties;
+  const { button, className, ellipsis, menu, onOpenChange, open } = properties;
 
   // 🪝 Hooks
 
@@ -60,7 +65,10 @@ export function QueryFacet(
       data-testid="query-facet"
     >
       {hasMenu ? (
-        <Popover>
+        <Popover
+          onOpenChange={onOpenChange}
+          open={open}
+        >
           <PopoverTrigger render={<QueryFacetButton {...button} />} />
           <PopoverContent
             align="start"
