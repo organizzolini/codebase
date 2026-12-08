@@ -28,6 +28,8 @@ describe(useQueryStripFacet, () => {
     expect(result.current).toStrictEqual({
       createFacetMenu: expect.any(Function),
       createMenuModel: expect.any(Function),
+      createPanel: expect.any(Function),
+      createSegmentButton: expect.any(Function),
       createTagsMenu: expect.any(Function),
       keepHiddenValues: expect.any(Function),
     });

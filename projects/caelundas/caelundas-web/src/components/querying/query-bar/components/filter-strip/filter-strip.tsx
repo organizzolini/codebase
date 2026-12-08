@@ -9,6 +9,7 @@ import type { LayoutName } from "../../../../../hooks/layout/use-layout-paramete
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ResolvedView } from "../view-strip/components/views/views.types";
 import type { EventFilterQuery } from "./components/event-filter-model/event-filters.types";
+import type { FilterDateRange } from "./filter-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -16,6 +17,8 @@ import type { ReactNode } from "react";
 /** The facets, layout, opening filter and views. */
 export interface FilterStripProperties {
   className?: string;
+  /** The days the layout shows, drawn as the date range facet. */
+  date?: FilterDateRange | undefined;
   /** What a link naming no filter stands for. */
   effectiveFilter?: EventFilterQuery | undefined;
   facets: readonly FacetFieldsFragment[];
@@ -34,12 +37,13 @@ export interface FilterStripProperties {
 export function FilterStrip(
   properties: Readonly<FilterStripProperties>,
 ): ReactNode {
-  const { className, effectiveFilter, facets, fold, layout, views } =
+  const { className, date, effectiveFilter, facets, fold, layout, views } =
     properties;
 
   // 🪝 Hooks
   const navigation = useContext(CalendarNavigationSlot);
   const model = useFilterStrip({
+    date,
     effectiveFilter,
     facets,
     fold,

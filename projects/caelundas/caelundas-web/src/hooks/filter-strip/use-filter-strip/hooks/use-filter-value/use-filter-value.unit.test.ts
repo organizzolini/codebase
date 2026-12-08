@@ -14,7 +14,7 @@ import { useFilterValue } from "./use-filter-value";
 import type { EventFilterField } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 const CASCADER = renderHook(() => useFilterCascader()).result.current;
-const { createValueSegment } = renderHook(() =>
+const { createValueMenu, createValueSegment } = renderHook(() =>
   useFilterValue({ cascader: CASCADER }),
 ).result.current;
 const FIELDS = renderHook(() =>
@@ -55,8 +55,22 @@ describe(useFilterValue, () => {
     const { result } = renderHook(() => useFilterValue({ cascader: CASCADER }));
 
     expect(result.current).toStrictEqual({
+      createValueMenu: expect.any(Function),
       createValueSegment: expect.any(Function),
     });
+  });
+
+  it("makes the tree of a field's values with the picked ones ticked and no rule needed", () => {
+    const apply = vi.fn<(value: unknown) => void>();
+    const menu = createValueMenu(WEEKDAY, ["1"], apply);
+
+    expect(menu.placeholder).toBe("Search weekday...");
+    expect(menu.items).toHaveLength(7);
+    expect(menu.value).toStrictEqual(["weekday|1"]);
+
+    menu.onValueChange(["weekday|1", "weekday|2"]);
+
+    expect(apply).toHaveBeenCalledExactlyOnceWith(["1", "2"]);
   });
 
   it("names a pick, one by its label and several by their count, and asks for one when none", () => {

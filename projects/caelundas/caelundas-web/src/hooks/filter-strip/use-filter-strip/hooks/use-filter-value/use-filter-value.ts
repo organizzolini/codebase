@@ -39,6 +39,39 @@ export function useFilterValue(
   // 🏗 Setup
 
   // 💪 Handlers
+  const createMenu: UseFilterValueResult["createValueMenu"] = (
+    field,
+    values,
+    apply,
+  ) => {
+    const items = createFilterItems([field])[0]?.children ?? [];
+    const picked = toPickedValues(field, values);
+    const prefix = `${field.id}${VALUE_SEPARATOR}`;
+
+    return {
+      branchTags: true,
+      cascade: false,
+      defaultExpanded: [
+        ...items.map((item) => item.value),
+        ...findAncestorValues(items, picked),
+        ...picked,
+      ],
+      items,
+      multiple: true,
+      onValueChange: (next) => {
+        apply(
+          toTaggedIds(keepHiddenValues(next, picked, items), picked).map(
+            (item) => item.slice(prefix.length),
+          ),
+        );
+      },
+      parentBoxes: true,
+      placeholder: `Search ${field.label.toLowerCase()}...`,
+      selectable: isValue,
+      value: picked,
+      verb: "Filter",
+    };
+  };
   const createSegment = (
     rule: Readonly<EventFilterRule>,
     field: Readonly<EventFilterField>,
@@ -67,35 +100,9 @@ export function useFilterValue(
       };
     }
 
-    const items = createFilterItems([field])[0]?.children ?? [];
-    const picked = toPickedValues(field, values);
-    const prefix = `${field.id}${VALUE_SEPARATOR}`;
-
     return {
       ...segment,
-      menu: {
-        branchTags: true,
-        cascade: false,
-        defaultExpanded: [
-          ...items.map((item) => item.value),
-          ...findAncestorValues(items, picked),
-          ...picked,
-        ],
-        items,
-        multiple: true,
-        onValueChange: (next) => {
-          apply(
-            toTaggedIds(keepHiddenValues(next, picked, items), picked).map(
-              (item) => item.slice(prefix.length),
-            ),
-          );
-        },
-        parentBoxes: true,
-        placeholder: `Search ${field.label.toLowerCase()}...`,
-        selectable: isValue,
-        value: picked,
-        verb: "Filter",
-      },
+      menu: createMenu(field, values, apply),
     };
   };
   const createValueSegment: UseFilterValueResult["createValueSegment"] = (
@@ -113,7 +120,7 @@ export function useFilterValue(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { createValueSegment };
+  return { createValueMenu: createMenu, createValueSegment };
 }
 
 // 🔏 Private Functions

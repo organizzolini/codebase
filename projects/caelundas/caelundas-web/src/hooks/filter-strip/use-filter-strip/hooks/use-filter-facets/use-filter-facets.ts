@@ -6,6 +6,7 @@ import { DERIVED_FIELD_IDS } from "../../../../../components/querying/query-bar/
 import { OPERATOR_ICONS } from "../../../../../components/querying/query-bar/components/filter-strip/filter-strip.constants";
 import { useFilterFieldChip } from "../../../../controls/use-filter-field-chip/use-filter-field-chip";
 import { useQueryStripFacet } from "../../../../query-strip/use-query-strip-facet/use-query-strip-facet";
+import { useFilterDateRange } from "../use-filter-date-range/use-filter-date-range";
 import { useFilterRules } from "../use-filter-rules/use-filter-rules";
 
 import type {
@@ -18,9 +19,11 @@ import type {
   EventFilterQuery,
   EventFilterRule,
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { StripFold } from "../../../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
 import type { UseQueryStripFacetResult } from "../../../../query-strip/use-query-strip-facet/use-query-strip-facet.types";
-import type { UseFilterFacetsResult } from "./use-filter-facets.types";
+import type {
+  FilterFacetsContext,
+  UseFilterFacetsResult,
+} from "./use-filter-facets.types";
 import type { CascaderNode, FilterOperator } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -40,6 +43,7 @@ export function useFilterFacets(): UseFilterFacetsResult {
     setOperator,
     setValue,
   } = useFilterRules();
+  const { createDateFacet, createWeekdayMenu } = useFilterDateRange();
 
   // 🏗 Setup
 
@@ -76,31 +80,29 @@ export function useFilterFacets(): UseFilterFacetsResult {
       "Filter by...",
     );
   };
-  const createFilterFacets: UseFilterFacetsResult["createFilterFacets"] = (
-    query,
-    context,
-  ) => {
+  const createRuleFacets = (
+    query: EventFilterQuery,
+    context: Readonly<FilterFacetsContext>,
+  ): QueryFacetModel[] => {
     const { createValueSegment, fields, fold, offered, onChange } = context;
-    const choices = offered.filter(
-      (candidate) => candidate.id !== DERIVED_FIELD_IDS.date,
-    );
+    const choices = offered.filter((candidate) => !isOwnedField(candidate.id));
     const picks = { choices, items: createFieldItems(choices), onChange };
     const facets: QueryFacetModel[] = [];
 
     // A loop rather than a mapping callback keeps the call stacks shallow.
     for (const rule of listRules(query)) {
+      // The date range facet draws the date rule, which stays in the filter.
+      if (isRequiredRule(rule)) {
+        continue;
+      }
+
       const field = fields.find((candidate) => candidate.id === rule.path[0]);
-      const isRequired = isRequiredRule(rule);
       const remove = (): void => {
         onChange(removeRule(query, rule.id));
       };
 
       if (field === undefined) {
-        facets.push({
-          ellipsis: { onRemove: remove },
-          key: rule.id,
-          label: rule.path[0] ?? "",
-        });
+        facets.push(toUnknownFacet(rule, remove));
         continue;
       }
 
@@ -117,18 +119,36 @@ export function useFilterFacets(): UseFilterFacetsResult {
 
       facets.push({
         closeOnPick: true,
-        ellipsis: toEllipsis(isRequired, fold, remove),
+        ellipsis: { onFold: fold?.onFold, onRemove: remove },
         icon: field.icon,
         key: rule.id,
         label: field.label,
-        ...(isRequired
-          ? { pinned: true }
+        // Weekday is picked in the date range facet's menu, so it never moves.
+        ...(isOwnedField(field.id)
+          ? {}
           : { menu: createFieldMenu(rule, query, picks) }),
         segments: value === undefined ? [operation] : [operation, value],
       });
     }
 
     return facets;
+  };
+  const createFilterFacets: UseFilterFacetsResult["createFilterFacets"] = (
+    query,
+    context,
+  ) => {
+    const { createValueMenu, date, fields, onChange } = context;
+    const rules = createRuleFacets(query, context);
+
+    return date === undefined
+      ? rules
+      : [
+          createDateFacet(
+            date,
+            createWeekdayMenu({ createValueMenu, fields, onChange, query }),
+          ),
+          ...rules,
+        ];
   };
 
   // ♻️ Lifecycle
@@ -166,6 +186,13 @@ function createOperatorItems(
 }
 
 /**
+ * Whether the date range facet owns a field: the date itself and the Weekday in its menu.
+ */
+function isOwnedField(id: string): boolean {
+  return id === DERIVED_FIELD_IDS.date || id === DERIVED_FIELD_IDS.weekday;
+}
+
+/**
  * The names a folded strip lists: those of the facets that can be folded.
  */
 function listFacetNames(facets: readonly QueryFacetModel[]): string[] {
@@ -178,19 +205,6 @@ function listFacetNames(facets: readonly QueryFacetModel[]): string[] {
   }
 
   return names;
-}
-
-/**
- * What a facet's ellipsis can do: a required rule can neither fold nor go.
- */
-function toEllipsis(
-  isRequired: boolean,
-  fold: StripFold | undefined,
-  remove: () => void,
-): QueryFacetModel["ellipsis"] {
-  return isRequired
-    ? { onFold: undefined, onRemove: undefined }
-    : { onFold: fold?.onFold, onRemove: remove };
 }
 
 /**
@@ -220,5 +234,19 @@ function toOperationSegment(
       }),
       "Search operations...",
     ),
+  };
+}
+
+/**
+ * The plain button of a rule whose field the data lacks, which can only be removed.
+ */
+function toUnknownFacet(
+  rule: Readonly<EventFilterRule>,
+  remove: () => void,
+): QueryFacetModel {
+  return {
+    ellipsis: { onRemove: remove },
+    key: rule.id,
+    label: rule.path[0] ?? "",
   };
 }

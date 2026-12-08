@@ -1,6 +1,11 @@
 import { useQueryMenuItems } from "../../query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items";
 
-import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
+import type { QueryFacetButtonProperties } from "../../../components/controls/query-strip/components/query-facet/components/query-facet-button/query-facet-button";
+import type {
+  QueryFacetModel,
+  QueryFacetSegmentModel,
+  QueryMenuModel,
+} from "../../../components/controls/query-strip/query-strip.types";
 import type { FacetMenu } from "../../../components/querying/query-bar/components/query-strip-facet/query-strip-facet.types";
 import type { UseQueryMenuItemsResult } from "../../query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items.types";
 import type {
@@ -9,6 +14,7 @@ import type {
   UseQueryStripFacetResult,
 } from "./use-query-strip-facet.types";
 import type { CascaderNode } from "@codebase/presentation";
+import type { ReactNode } from "react";
 
 // 🧩 Hook
 
@@ -37,6 +43,8 @@ export function useQueryStripFacet(): UseQueryStripFacetResult {
   return {
     createFacetMenu,
     createMenuModel: toMenuModel,
+    createPanel: toPanel,
+    createSegmentButton: toSegmentButton,
     createTagsMenu,
     keepHiddenValues,
   };
@@ -96,6 +104,37 @@ function toMenuModel(menu: FacetMenu, placeholder: string): QueryMenuModel {
     selectable: menu.selectable,
     value: menu.value,
     verb: menu.verb,
+  };
+}
+
+/**
+ * What a button opens in place of a tree: a panel as given, or what a function draws once handed a way to close it.
+ */
+function toPanel(
+  panel: QueryFacetSegmentModel["panel"],
+  close: () => void,
+): ReactNode {
+  return typeof panel === "function" ? panel(close) : panel;
+}
+
+/**
+ * The button of a facet or segment: its label, or for an icon-only one the label as its name; a press runs its handler.
+ */
+function toSegmentButton(
+  model: Readonly<
+    Pick<QueryFacetModel, "icon" | "iconOnly" | "label" | "onPress" | "title">
+  >,
+): QueryFacetButtonProperties {
+  const { icon, iconOnly, label, onPress, title } = model;
+
+  return {
+    icon,
+    label: iconOnly === true ? "" : label,
+    title,
+    ...(iconOnly === true
+      ? { "aria-label": label, className: "w-8 px-0", size: "icon-sm" as const }
+      : {}),
+    ...(onPress === undefined ? {} : { onClick: onPress }),
   };
 }
 

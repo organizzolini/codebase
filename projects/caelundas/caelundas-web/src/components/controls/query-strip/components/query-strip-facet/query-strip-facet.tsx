@@ -1,3 +1,4 @@
+import { useQueryStripFacet } from "../../../../../hooks/query-strip/use-query-strip-facet/use-query-strip-facet";
 import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
 import { QueryFacet } from "../query-facet/query-facet";
 
@@ -39,6 +40,7 @@ export function QueryStripFacet(
   const { facet, onOpenChange, openKey, toMenu } = properties;
 
   // 🪝 Hooks
+  const { createPanel, createSegmentButton } = useQueryStripFacet();
 
   // 🏗 Setup
   const segments: QueryFacetSegmentProperties[] = [];
@@ -48,15 +50,13 @@ export function QueryStripFacet(
     const key = `${facet.key}/${segment.key}`;
 
     segments.push({
-      button: {
-        icon: segment.icon,
-        label: segment.label,
-        title: segment.title,
-      },
+      button: createSegmentButton(segment),
       id: segment.key,
       menu:
         segment.menu === undefined ? (
-          segment.panel
+          createPanel(segment.panel, () => {
+            onOpenChange(key)(false);
+          })
         ) : (
           <QueryMenuTree {...toMenu(segment.menu, key, segment.closeOnPick)} />
         ),
@@ -74,12 +74,7 @@ export function QueryStripFacet(
   // 🎨 Markup
   return (
     <QueryFacet
-      button={{
-        direction: facet.direction,
-        icon: facet.icon,
-        label: facet.label,
-        title: facet.title,
-      }}
+      button={{ ...createSegmentButton(facet), direction: facet.direction }}
       ellipsis={
         facet.ellipsis === undefined
           ? undefined

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { QueryStripFacet } from "./query-strip-facet";
@@ -27,5 +27,74 @@ describe(QueryStripFacet, () => {
     );
 
     await expect(screen.findByText("Hours panel")).resolves.toBeDefined();
+  });
+
+  it("hands a panel a way to close itself", () => {
+    const onOpenChange = vi.fn<(open: boolean) => void>();
+
+    render(
+      <QueryStripFacet
+        facet={{
+          key: "date",
+          label: "Previous",
+          segments: [
+            {
+              key: "range",
+              label: "March",
+              panel: (close) => (
+                <button
+                  onClick={close}
+                  type="button"
+                >
+                  Done
+                </button>
+              ),
+            },
+          ],
+        }}
+        onOpenChange={() => onOpenChange}
+        openKey="date/range"
+        toMenu={(source) => source}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it("draws an icon-only button that presses, named by its label, that does not open a menu", () => {
+    const onPress = vi.fn<() => void>();
+
+    render(
+      <QueryStripFacet
+        facet={{
+          icon: <svg data-testid="arrow" />,
+          iconOnly: true,
+          key: "date",
+          label: "Previous",
+          onPress,
+          segments: [
+            {
+              iconOnly: true,
+              key: "next",
+              label: "Next",
+              onPress,
+            },
+          ],
+        }}
+        onOpenChange={toOpenChange}
+        openKey={undefined}
+        toMenu={(source) => source}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Previous" }).textContent).toBe(
+      "",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(onPress).toHaveBeenCalledTimes(2);
   });
 });

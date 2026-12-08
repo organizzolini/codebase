@@ -1,8 +1,14 @@
 // 🏷️ Types
 
-import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
+import type { QueryFacetButtonProperties } from "../../../components/controls/query-strip/components/query-facet/components/query-facet-button/query-facet-button";
+import type {
+  QueryFacetModel,
+  QueryFacetSegmentModel,
+  QueryMenuModel,
+} from "../../../components/controls/query-strip/query-strip.types";
 import type { FacetMenu } from "../../../components/querying/query-bar/components/query-strip-facet/query-strip-facet.types";
 import type { CascaderNode } from "@codebase/presentation";
+import type { ReactNode } from "react";
 
 /**
  * What a one-row chip's menu is made from.
@@ -77,6 +83,21 @@ export interface UseQueryStripFacetResult {
    * A chip's menu as the props of the tree it opens.
    */
   createMenuModel: (menu: FacetMenu, placeholder: string) => QueryMenuModel;
+  /**
+   * What a button opens in place of a tree; a function draws it once handed a way to close.
+   */
+  createPanel: (
+    panel: QueryFacetSegmentModel["panel"],
+    close: () => void,
+  ) => ReactNode;
+  /**
+   * The button of a facet or segment, an icon-only one named by its label.
+   */
+  createSegmentButton: (
+    model: Readonly<
+      Pick<QueryFacetModel, "icon" | "iconOnly" | "label" | "onPress" | "title">
+    >,
+  ) => QueryFacetButtonProperties;
   /**
    * The menu of a several-tag chip, its tags ticked.
    */

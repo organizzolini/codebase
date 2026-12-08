@@ -11,11 +11,14 @@ import { createSearchWrapper } from "../../../../testing/render-with-search";
 import { useFilterStrip } from "./use-filter-strip";
 
 import type { SearchWrapper } from "../../../../testing/render-with-search";
+import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
+import type { FilterDateRange } from "../../../components/querying/query-bar/components/filter-strip/filter-strip.types";
 import type { StripFold } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
 import type {
   UseFilterStripOptions,
   UseFilterStripResult,
 } from "./use-filter-strip.types";
+import type { ReactElement } from "react";
 
 const FACETS = [
   facet({
@@ -42,6 +45,19 @@ const FACETS = [
 const SIGN = fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], {
   id: "sign",
 });
+const RANGE: FilterDateRange = {
+  navigation: {
+    next: () => {},
+    prev: () => {},
+    title: "March 2026",
+    today: () => {},
+  },
+  picker: {
+    onApply: () => {},
+    range: { from: "2026-03-01", to: "2026-03-31" },
+    timeZone: "UTC",
+  },
+};
 const DATE = fieldRule("date", "between", ["2026-03-01", "2026-03-31"], {
   id: "date",
 });
@@ -139,15 +155,12 @@ describe(useFilterStrip, () => {
     });
 
     await run(() => {
-      result.current.facets[0]?.menu?.onValueChange([
-        "tag:tag-sign",
-        "weekday",
-      ]);
+      result.current.facets[0]?.menu?.onValueChange(["tag:tag-sign", "hour"]);
     });
 
     expect(getSearch().filter?.rules).toStrictEqual([]);
-    expect(result.current.facets[0]?.label).toBe("Weekday");
-    expect(result.current.facets[0]?.segments?.[1]?.label).toBe("Select...");
+    expect(result.current.facets[0]?.label).toBe("Hour");
+    expect(result.current.facets[0]?.segments?.[1]?.label).toBe("Enter...");
   });
 
   it("writes the operation picked", async () => {
@@ -212,7 +225,7 @@ describe(useFilterStrip, () => {
     expect(rule?.segments?.[1]?.closeOnPick).toBeUndefined();
   });
 
-  it("pins the date rule, which can be neither folded nor removed", async () => {
+  it("draws the date range as the first, pinned facet, which can be neither folded nor removed", async () => {
     const onFold = vi.fn<() => void>();
     const fold: StripFold = {
       isFolded: false,
@@ -221,17 +234,82 @@ describe(useFilterStrip, () => {
     };
     const { result } = await setup(
       { filter: filterGroup("and", DATE, SIGN) },
-      { fold },
+      { date: RANGE, fold },
     );
-    const [date, sign] = result.current.facets;
+    const [date, sign, ...rest] = result.current.facets;
 
+    expect(rest).toHaveLength(0);
+    expect(date?.key).toBe("date");
     expect(date?.pinned).toBe(true);
-    expect(date?.menu).toBeUndefined();
-    expect(date?.ellipsis?.onFold).toBeUndefined();
-    expect(date?.ellipsis?.onRemove).toBeUndefined();
+    expect(date?.ellipsis).toBeUndefined();
+    expect(date?.segments?.[0]?.label).toBe("March 2026");
     expect(sign?.pinned).toBeUndefined();
     expect(sign?.ellipsis?.onFold).toBe(onFold);
     expect(result.current.names).toStrictEqual(["Sign"]);
+  });
+
+  it("keeps the date rule in the link whatever the facets edit", async () => {
+    const { getSearch, result } = await setup(
+      { filter: filterGroup("and", DATE, SIGN) },
+      { date: RANGE },
+    );
+
+    await run(() => {
+      result.current.facets[1]?.ellipsis?.onRemove?.();
+    });
+
+    expect(getSearch().filter?.rules).toStrictEqual([DATE]);
+  });
+
+  it("draws no date rule of its own when the layout hands no days", async () => {
+    const { result } = await setup({ filter: filterGroup("and", DATE, SIGN) });
+
+    expect(result.current.facets.map((item) => item.key)).toStrictEqual([
+      "sign",
+    ]);
+  });
+
+  it("holds Weekday in the date facet's menu, out of the Filter menu and the field menus", async () => {
+    const { getSearch, result } = await setup(
+      { filter: filterGroup("and", SIGN) },
+      { date: RANGE },
+    );
+    const panel = result.current.facets[0]?.segments?.[0]?.panel;
+    const element = (
+      panel as (close: () => void) => ReactElement<{
+        weekday?: QueryMenuModel;
+      }>
+    )(() => {});
+    const weekday = element.props.weekday;
+
+    expect(result.current.menu.items.map((item) => item.value)).not.toContain(
+      "field|weekday",
+    );
+    expect(weekday?.items).toHaveLength(7);
+
+    await run(() => {
+      weekday?.onValueChange(["weekday|1"]);
+    });
+
+    expect(getSearch().filter?.rules.at(-1)).toMatchObject({
+      operator: "is_any_of",
+      path: ["weekday"],
+      value: ["1"],
+    });
+  });
+
+  it("keeps a weekday rule when the Filter menu writes a pick", async () => {
+    const { getSearch, result } = await setup({
+      filter: filterGroup("and", fieldRule("weekday", "is_any_of", ["1"])),
+    });
+
+    await run(() => {
+      result.current.menu.onValueChange(["tag:tag-sign|tag-aries"]);
+    });
+
+    expect(getSearch().filter?.rules.map((rule) => rule.id)).toContain(
+      "weekday-is_any_of",
+    );
   });
 
   it("offers no fold without one", async () => {

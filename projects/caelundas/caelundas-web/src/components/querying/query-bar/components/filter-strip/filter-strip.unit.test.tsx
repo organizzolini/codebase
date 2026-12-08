@@ -155,6 +155,14 @@ describe(FilterStrip, () => {
   });
 
   describe("folding", () => {
+    const DATE = {
+      navigation: {
+        next: () => {},
+        prev: () => {},
+        title: "2026-03-01 – 2026-03-31",
+        today: () => {},
+      },
+    };
     const FACETS = [
       facet({
         id: "tag-aspect",
@@ -186,6 +194,7 @@ describe(FilterStrip, () => {
 
       await renderWithSearch(
         <FilterStrip
+          date={DATE}
           facets={FACETS}
           fold={fold}
           layout="month"
@@ -196,18 +205,17 @@ describe(FilterStrip, () => {
       return fold;
     }
 
-    it("keeps the required date range drawn while folded, with no menu to fold or remove it", async () => {
+    it("keeps the date range drawn while folded, with no ellipsis to fold or remove it", async () => {
       await renderFolded(true);
 
-      expect(screen.getByText("Date").textContent).toBe("Date");
-
-      fireEvent.click(screen.getByRole("button", { name: /^Date options/u }));
-
-      const fold = await screen.findByRole("menuitem", { name: "Fold" });
-      const remove = await screen.findByRole("menuitem", { name: "Remove" });
-
-      expect(fold.dataset["disabled"]).toBeDefined();
-      expect(remove.dataset["disabled"]).toBeDefined();
+      expect(
+        screen.getByRole("button", { name: "2026-03-01 – 2026-03-31" }),
+      ).toBeDefined();
+      expect(screen.getByRole("button", { name: "Previous" })).toBeDefined();
+      expect(screen.getByRole("button", { name: "Next" })).toBeDefined();
+      expect(
+        screen.queryByRole("button", { name: /^Date options/u }),
+      ).toBeNull();
     });
 
     it("shows the Filter button and a count of the facets it hides", async () => {

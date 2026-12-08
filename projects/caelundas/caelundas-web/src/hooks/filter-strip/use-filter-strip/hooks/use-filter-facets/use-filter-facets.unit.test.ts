@@ -16,6 +16,7 @@ import { useFilterValue } from "../use-filter-value/use-filter-value";
 import { useFilterFacets } from "./use-filter-facets";
 
 import type { EventFilterQuery } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { FilterDateRange } from "../../../../../components/querying/query-bar/components/filter-strip/filter-strip.types";
 import type { StripFold } from "../../../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
 
 const CASCADER = renderHook(() => useFilterCascader()).result.current;
@@ -45,13 +46,19 @@ const FOLD: StripFold = {
 function createFacets(
   query: EventFilterQuery,
   onChange: (next: EventFilterQuery) => void = vi.fn<() => void>(),
+  date?: FilterDateRange,
 ): ReturnType<ReturnType<typeof useFilterFacets>["createFilterFacets"]> {
   const { createFilterFacets } = renderHook(() => useFilterFacets()).result
     .current;
 
+  const { createValueMenu, createValueSegment } = renderHook(() =>
+    useFilterValue({ cascader: CASCADER }),
+  ).result.current;
+
   return createFilterFacets(query, {
-    createValueSegment: renderHook(() => useFilterValue({ cascader: CASCADER }))
-      .result.current.createValueSegment,
+    createValueMenu,
+    createValueSegment,
+    date,
     fields: FIELDS,
     fold: FOLD,
     offered: FIELDS,
@@ -102,8 +109,30 @@ describe(useFilterFacets, () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
-  it("pins the date range and lets it neither fold nor go", () => {
-    const [item] = createFacets(
+  it("draws the date range first, pinned and with no ellipsis, and the rules after it", () => {
+    const facets = createFacets(
+      filterGroup(
+        "and",
+        fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
+      ),
+      vi.fn<() => void>(),
+      {
+        navigation: {
+          next: () => {},
+          prev: () => {},
+          title: "March 2026",
+          today: () => {},
+        },
+      },
+    );
+
+    expect(facets.map((item) => item.key)).toStrictEqual(["date", "sign"]);
+    expect(facets[0]?.pinned).toBe(true);
+    expect(facets[0]?.ellipsis).toBeUndefined();
+  });
+
+  it("leaves the date rule to the date range facet", () => {
+    const facets = createFacets(
       filterGroup(
         "and",
         fieldRule("date", "between", ["2026-03-01", "2026-03-31"], {
@@ -112,10 +141,17 @@ describe(useFilterFacets, () => {
       ),
     );
 
-    expect(item?.pinned).toBe(true);
+    expect(facets).toStrictEqual([]);
+  });
+
+  it("draws a weekday rule with no field menu, as the date range facet holds it", () => {
+    const [item] = createFacets(
+      filterGroup("and", fieldRule("weekday", "is_any_of", ["1"])),
+    );
+
+    expect(item?.label).toBe("Weekday");
     expect(item?.menu).toBeUndefined();
-    expect(item?.ellipsis?.onFold).toBeUndefined();
-    expect(item?.ellipsis?.onRemove).toBeUndefined();
+    expect(item?.ellipsis?.onRemove).toBeDefined();
   });
 
   it("switches an operation and keeps the rule", () => {

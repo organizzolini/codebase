@@ -22,7 +22,14 @@ import type {
 export function useFilterStrip(
   options: Readonly<UseFilterStripOptions>,
 ): UseFilterStripResult {
-  const { effectiveFilter, facets: data, fold, layout, views = [] } = options;
+  const {
+    date,
+    effectiveFilter,
+    facets: data,
+    fold,
+    layout,
+    views = [],
+  } = options;
 
   // 🪝 Hooks
   const { value: columns } = useSelectQuery(layout, data);
@@ -35,12 +42,14 @@ export function useFilterStrip(
   });
   const cascader = useFilterCascader();
   const menu = useFilterOpener({ cascader, fields, offered, onChange, query });
-  const { createValueSegment } = useFilterValue({ cascader });
+  const { createValueMenu, createValueSegment } = useFilterValue({ cascader });
   const { createFilterFacets, listFacetNames } = useFilterFacets();
 
   // 🏗 Setup
   const facets = createFilterFacets(query, {
+    createValueMenu,
     createValueSegment,
+    date,
     fields,
     fold,
     offered,

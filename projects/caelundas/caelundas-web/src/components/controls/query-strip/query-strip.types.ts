@@ -21,12 +21,20 @@ export interface QueryFacetModel {
    */
   ellipsis?: QueryFacetEllipsisCapabilities | undefined;
   icon?: ReactNode;
+  /**
+   * Draws the symbol alone, the label naming the button for a reader.
+   */
+  iconOnly?: boolean | undefined;
   key: string;
   label: string;
   /**
    * The tree the button opens; the button is plain when absent.
    */
   menu?: QueryMenuModel | undefined;
+  /**
+   * What a press does, for a button that opens nothing.
+   */
+  onPress?: (() => void) | undefined;
   /**
    * Stays drawn while the strip is folded, and is not among its names.
    */
@@ -48,6 +56,10 @@ export interface QueryFacetSegmentModel {
    */
   closeOnPick?: boolean | undefined;
   icon?: ReactNode;
+  /**
+   * Draws the symbol alone, the label naming the button for a reader.
+   */
+  iconOnly?: boolean | undefined;
   key: string;
   label: string;
   /**
@@ -55,9 +67,13 @@ export interface QueryFacetSegmentModel {
    */
   menu?: QueryMenuModel | undefined;
   /**
-   * What the button opens in place of a tree, such as a value's input.
+   * What a press does, for a button that opens nothing.
    */
-  panel?: ReactNode;
+  onPress?: (() => void) | undefined;
+  /**
+   * What the button opens in place of a tree; a function is handed a way to close it.
+   */
+  panel?: ((close: () => void) => ReactNode) | ReactNode;
   /**
    * The full text, for the tooltip.
    */

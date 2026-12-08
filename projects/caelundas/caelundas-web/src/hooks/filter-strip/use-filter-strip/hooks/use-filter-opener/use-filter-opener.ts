@@ -1,9 +1,11 @@
 import { useMemo } from "react";
 
 import { TAG_PARENT_VALUE } from "../../../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
+import { DERIVED_FIELD_IDS } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
 import { useQueryMenuItems } from "../../../../query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items";
 
+import type { EventFilterField } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   UseFilterOpenerOptions,
   UseFilterOpenerResult,
@@ -17,7 +19,13 @@ import type {
 export function useFilterOpener(
   options: Readonly<UseFilterOpenerOptions>,
 ): UseFilterOpenerResult {
-  const { cascader, fields, offered, onChange, query } = options;
+  const {
+    cascader,
+    fields: allFields,
+    offered: allOffered,
+    onChange,
+    query,
+  } = options;
 
   // 🪝 Hooks
   const { createFilterItems, isValue, toFilterQuery, toFilterValue } = cascader;
@@ -25,6 +33,9 @@ export function useFilterOpener(
   const { toTaggedIds } = useGroupStripItems();
 
   // 🏗 Setup
+  // Weekday is picked in the date range facet's menu, not in this tree.
+  const fields = useMemo(() => withoutWeekday(allFields), [allFields]);
+  const offered = useMemo(() => withoutWeekday(allOffered), [allOffered]);
   const items = useMemo(
     () => createFilterItems(offered),
     [createFilterItems, offered],
@@ -58,4 +69,23 @@ export function useFilterOpener(
     value: current,
     verb: "Filter",
   };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The fields without the weekday, which the date range facet holds.
+ */
+function withoutWeekday(
+  fields: readonly EventFilterField[],
+): EventFilterField[] {
+  const kept: EventFilterField[] = [];
+
+  for (const field of fields) {
+    if (field.id !== DERIVED_FIELD_IDS.weekday) {
+      kept.push(field);
+    }
+  }
+
+  return kept;
 }
