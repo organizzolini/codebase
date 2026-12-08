@@ -12,10 +12,11 @@ import {
   REMOTE_BUCKET_KEY,
   REMOTE_ENDPOINT_KEY,
   REMOTE_PREFIX,
+  REMOTE_READ_TIMEOUT_MILLISECONDS,
   REMOTE_REGION_KEY,
   REMOTE_SECRET_ACCESS_KEY_KEY,
-  REMOTE_TIMEOUT_MILLISECONDS,
   REMOTE_WRITABLE_KEY,
+  REMOTE_WRITE_TIMEOUT_MILLISECONDS,
 } from "./shared-nx-cache.constants";
 
 import type { RemoteEntry } from "./shared-nx-cache.types";
@@ -43,13 +44,17 @@ export class SharedNxCacheRemoteService {
 
   // 🔏 Private Methods
 
-  /** Sends one signed request, with a time limit. */
+  /** Sends one signed request, with a time limit that suits its method. */
   private async send(
     target: { client: AwsClient; url: string },
     method: "GET" | "HEAD" | "PUT",
     body?: Buffer,
   ): Promise<Response> {
-    const signal = AbortSignal.timeout(REMOTE_TIMEOUT_MILLISECONDS);
+    const signal = AbortSignal.timeout(
+      method === "PUT"
+        ? REMOTE_WRITE_TIMEOUT_MILLISECONDS
+        : REMOTE_READ_TIMEOUT_MILLISECONDS,
+    );
 
     return target.client.fetch(
       target.url,
