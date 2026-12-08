@@ -13,9 +13,9 @@ project's file-level import graph (TypeScript, and Python for projects tagged
 names (a JSON file, a Markdown anchor block spliced into an existing file, or
 both) and judges the graphs against declared boundary rules.
 
-One skill covers all of it, because the same graphs serve every moment: run
-the map, read what it drew, answer a question from it, act on a failure.
-Reviewing whether a change's new edges make sense is `codependix-review`.
+One skill covers all of it: run the map, read what it drew, answer a question
+from it, act on a failure. Reviewing whether a change's new edges make sense is
+`codependix-review`.
 
 ## The configuration decides everything
 
@@ -29,8 +29,6 @@ directory.
 > own, resolves every graph type to `target: "none"` and produces nothing.**
 > The run exits 0 and writes no files. A `--write` that wrote nothing is a
 > configuration question; see `references/failures.md`.
-
-Writing or changing the configuration is `references/configuration.md`.
 
 ## Running it
 
@@ -53,91 +51,13 @@ codependix map --check reports --directory . --config <path>
   naming the flag. A bare `--check` is refused too.
 - `--write --check boundaries` is legal. `--write --check reports` is refused:
   an export cannot be stale in the run that just wrote it.
-- A broken boundary is caused by the branch, so it gates every branch. A stale
-  export moves with the workspace, so gating it fails every branch that
-  changed a project graph.
-- `-d, --directory` is the workspace root every project's path resolves
-  against, not a subtree to scan. Run from the root with `--directory .` and
-  select projects with `include`/`exclude`, `--projects`, or `--tags`.
-- `-f, --format markdown|json` picks what prints to standard output;
-  `--json-output <path>` and `--markdown-output <path>` also write the combined
-  output. Diagnostics go to standard error, so JSON stays parseable.
-- `--no-nx-projects`, `--no-nestjs-modules`, and `--no-file-imports` skip one
-  graph type. **A skipped type also skips its boundary rules**, so a green
-  `--check boundaries` run with one is a weaker gate: local iteration only.
-- Graphs print to standard output only for a run that touches exports
-  (`--check reports` or `--write`), and only for types with a `workspace`
-  destination. `--check reports --format json` prints the current
-  whole-workspace graphs without changing a file; ignore its exit code then.
-
-### Selecting projects
-
-`--projects` (globs against a project's name or workspace-relative root) and
-`--tags` (exact Nx tags) take comma-separated lists. They **widen** what is
-exported (any claim by `include`, `--projects`, or `--tags` participates;
-`exclude` still wins) and **narrow** what is drawn and judged: whole-workspace
-graphs draw only the selection, and `--check boundaries` judges only it. Do
-not `--write` with a selection when a `workspace` destination exists, or the
-narrowed graph overwrites it.
-
-`--check boundaries` builds over the selection plus its transitive
-dependencies. A finding fails the run only when charged to a selected project;
-one charged to a dependency is a non-failing note, "in dependency".
-`--no-dependencies` judges the selection alone: faster, but a cycle closing
-through a dependency goes unseen. A selection matching nothing is refused; one
-matching in part is warned about on stderr.
-
-### The per-project gate
-
-In an Nx workspace the `@codependix/nx` plugin infers a cached
-`codependix-bound` target for every project with a `project.json`:
-
-```bash
-nx run my-project:codependix-bound   # one project
-nx affected -t codependix-bound      # only what a change touched
-```
-
-Each gate fails for findings charged to its own project. A dependent that
-merely builds on a broken project prints a note and passes; reproduce a
-failure by running the gate of the project it names.
-
-## Reading the output
-
-**Boundary report.** A `--check boundaries` run prints findings only when given
-`--format json`, `--json-output`, or `--markdown-output`: a `boundaries` key
-in JSON, a `### Boundaries` section in Markdown. `boundaries.judgedProjects`
-lists the projects that can fail; each entry of `violations` and `failures`
-carries the charged `projects` and a `verdict`. Read the `fail` rows and leave
-`note` rows to the dependency's own gate.
-
-**Mermaid.** A Markdown destination writes a diagram, in anchor mode between
-two comment markers naming the anchor:
-
-````markdown
-<!-- codependix:start name="codependix-nx-projects" -->
-
-```mermaid
-graph LR
-  widgets["widgets"]
-  widgets --> logger
-  class widgets subject
-```
-
-<!-- codependix:end name="codependix-nx-projects" -->
-````
-
-The highlighted `subject` node is the focal project. Node identifiers are
-sanitized, so read the quoted label. A dashed edge is an implicit dependency
-Nx inferred from configuration, not from code.
-
-**JSON.** The graph's own shape: Nx Neighborhood `dependencies`, `dependents`,
-`edges` (each with `implicit`), `projectName`; file imports `fileNames`,
-`edges`, `isolatedFileNames`; NestJS `nodes`, `edges`, `ambientModuleNames`,
-`isolatedModuleNames`; workspace graphs `edges` plus `projectNames`,
-`fileNames`, or `moduleNames`, qualified `project/name`.
-
-**Never hand-edit inside the markers.** The next `--write` replaces the block
-wholesale, so an edited diagram silently disappears.
+- Run from the workspace root with `--directory .`, and select projects with
+  `--projects` or `--tags`. Selection, `--format`, output paths, skipped graph
+  types, and the per-project `codependix-bound` gate are in
+  `references/running.md`.
+- Graphs, boundary findings, Mermaid blocks, and JSON shapes are explained in
+  `references/reading-output.md`. **Never hand-edit inside the anchor
+  markers**: the next `--write` replaces the block wholesale.
 
 ## Answering dependency questions
 
@@ -191,5 +111,13 @@ side to decouple.
 - A stale export is not a conformetry difference, and the anchor markers are
   codependix's own syntax: no generator or conformance check fixes them.
 
-References: `references/failures.md` (a failed or drifting run) and
-`references/configuration.md` (writing the configuration and rules).
+## Which reference to open
+
+| Need                                                         | Open                           |
+| ------------------------------------------------------------ | ------------------------------ |
+| Flags, project selection, the per-project gate command       | `references/running.md`        |
+| Reading boundary reports, Mermaid, and JSON                  | `references/reading-output.md` |
+| A failed, stale, or empty run; a rejected command line       | `references/failures.md`       |
+| Config files, graph types, targets, destinations, globs      | `references/configuration.md`  |
+| Writing `boundaries` rules, selectors, and charging          | `references/boundary-rules.md` |
+| Registering `@codependix/nx` and the gate's executor options | `references/nx-gate.md`        |

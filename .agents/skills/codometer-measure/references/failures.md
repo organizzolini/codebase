@@ -62,7 +62,7 @@ report rather than folded into a metric.
 - **A limit bound to nothing.** The metric path names no measurement: it is
   misspelled, names an analysis its input never ran, or is ambiguous between
   two inputs. Fix the path; see
-  [configuration.md](configuration.md#limits).
+  [limits.md](limits.md).
 - **An input matched no files while carrying a limit.** Declaring a limit
   asserts the files exist, so the glob stopped matching or the build that
   produces them never ran. Check the build before touching the configuration.

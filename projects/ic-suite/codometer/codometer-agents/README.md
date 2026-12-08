@@ -34,7 +34,7 @@ added. Acting on a failure and writing a configuration are part of working with
 the tool, but only needed some of the time, so they are
 [`references/failures.md`](skills/codometer-measure/references/failures.md) and
 [`references/configuration.md`](skills/codometer-measure/references/configuration.md)
-inside `codometer-measure`, loaded on demand to keep the skill itself short.
+inside `codometer-measure`, with topic files beside them, loaded on demand to keep the skill itself short.
 
 ## Why there are no bundled scripts
 

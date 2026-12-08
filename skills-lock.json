@@ -15,12 +15,12 @@
     "callidescope-trace": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace",
       "sourceType": "local",
-      "computedHash": "bacb17b529e55e5ded3aa625a301951a1e35775e42a43d3c30df8f13455f6b14"
+      "computedHash": "4f07ec217f129df08618f3a800dcbdff6313e0a929f09a2bce59767e1d1771ca"
     },
     "codependix-map": {
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-map",
       "sourceType": "local",
-      "computedHash": "dbd123e0b271f66b7274572b2b3ebaa38f0ce2ae31fc0b4e13c8300f9a3ea31f"
+      "computedHash": "4c22e8fbfaab6cc9685627ac8fe6d22dddae9fc2267a9006c0b0f5495b1889e1"
     },
     "codependix-review": {
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-review",
@@ -30,7 +30,7 @@
     "codometer-measure": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-measure",
       "sourceType": "local",
-      "computedHash": "4234279ef426cab0117b2ddd5383865b23b9aa53ddc2a428562ad4b5673855cb"
+      "computedHash": "86afe73c0a68e546cb075433b9ababccb235c29c3d47bbd280cd4aa8027ede45"
     },
     "codometer-review": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-review",
@@ -50,7 +50,7 @@
     "conformetry-generate": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-generate",
       "sourceType": "local",
-      "computedHash": "cd16368034cc87f30558a074eb488f0e12d43642e084bafbec76a7717b53d444"
+      "computedHash": "a24f1b502a50665646e75b93fd017b1689daf1c27ea6825d9b46a3033412d4e9"
     },
     "conformetry-review": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-review",
@@ -60,7 +60,7 @@
     "conformetry-validate": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-validate",
       "sourceType": "local",
-      "computedHash": "2b220ca8b7e1487dab70e0d46cacf22122df6d571d80338e6fb30d319f8cee6e"
+      "computedHash": "e92ad0b58da4cba7aaa3c0aaf18293edce68c375901f4475920e86c65cdb3466"
     },
     "dispatching-parallel-agents": {
       "source": "obra/superpowers",

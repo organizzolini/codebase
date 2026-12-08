@@ -92,8 +92,9 @@ template to make one instance pass; fix the instance. Never ignore or exclude an
 instance to pass a check; raise it to the user.
 
 - [references/templates.md](references/templates.md) — the configuration, a
-  generator's inputs and hooks, writing a template, placeholders, case variants,
-  and refreshing the emitted plugin.
+  generator's inputs and hooks, and refreshing the emitted plugin.
+- [references/placeholders.md](references/placeholders.md) — writing a template:
+  folder layout, placeholders, case variants, and free values.
 - [references/languages.md](references/languages.md) — what a template can
   declare in each file type, and what that pins in every instance.
 

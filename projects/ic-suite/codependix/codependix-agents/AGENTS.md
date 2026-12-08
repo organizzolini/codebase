@@ -71,8 +71,9 @@ through the same command. Export and navigate were merged: "run the export" and
 "what depends on this" differed only in whether the graph was written or read,
 and the names suggested two tools where there is one (`codependix map` writes
 and checks; `codependix path` answers questions from the same graphs). Triage
-and configure are its `references/failures.md` and `references/configuration.md`,
-loaded only when a run fails or a rule is written, so `SKILL.md` stays short.
+and configure are its `references/failures.md` and the configuration topic files
+(`configuration.md`, `boundary-rules.md`, `nx-gate.md`), loaded only when a run
+fails or a rule is written, so `SKILL.md` stays short.
 
 `codependix-review` stays separate: it uses the graphs to review a change for
 sense, the semantic counterpart to the deterministic `--check boundaries` gate.

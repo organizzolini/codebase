@@ -34,7 +34,8 @@ holds, most of which are specific to this workspace.
 a stale check, a failed project, a missing anchor, a NestJS container that
 failed to boot, or a `--write` that produced nothing; its
 `references/configuration.md` covers which graph types run, include/exclude
-globs, the workspace graph, destinations, and boundary rules.
+globs, the workspace graph, and destinations; `references/boundary-rules.md`
+and `references/nx-gate.md` cover boundary rules and the per-project gate.
 
 Exporting and navigating were once separate skills. They are merged because
 both read the same graphs through one command, and the two names suggested two

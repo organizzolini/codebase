@@ -140,11 +140,11 @@ report means codependix was configured to produce nothing. Work down:
 Validation refuses a `"both"` or `"json"` target with no `json` destination, a
 `"both"` or `"markdown"` target with no `markdown` destination, and a
 `markdown` destination naming neither `anchor` nor `path`. See
-`references/configuration.md`.
+[configuration.md](configuration.md).
 
 ## Whose problem the graph is
 
 An export is a description, not a verdict; only a declared rule gates. A
 diagram showing a cycle or a project depending on far more than expected is a
 real finding even when no rule condemns it, and the fix belongs in the code.
-Read what the graph says (SKILL.md) before changing anything.
+Read what the graph says ([reading-output.md](reading-output.md)) before changing anything.

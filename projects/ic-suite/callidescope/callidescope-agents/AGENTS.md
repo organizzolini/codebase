@@ -72,8 +72,10 @@ stacks with `callidescope-trace`'s commands and names its sibling toolchains'
 review skills in prose only.
 
 **Failure and configuration material live in `callidescope-trace/references/`,
-not in skills of their own.** `failures.md` (acting on a failed run) and
-`configuration.md` (flags, `callidescope.config.ts`, per-project files) were
+not in skills of their own.** the failure files (`failures.md` routes to
+`gate-failures.md`, `stale-reports.md`, and `rejected-runs.md`) and the
+configuration files (`flags-and-checks.md`, `workspace-file-and-limits.md`,
+`entry-points-and-exclusions.md`, `outputs.md`, `per-project.md`) were
 once the separate `callidescope-triage` and `callidescope-configure` skills.
 Each is only ever needed after a run, so a third and fourth description
 competing for the shared listing budget bought nothing: the trace description
@@ -87,7 +89,7 @@ nothing and report on no workspace, but reading one callable's callers and
 reading a workspace's stacks are the same act of reading a call graph, and an
 agent asking "what would this rename touch" is asking to read one.
 
-**Every flag lives in `references/configuration.md`, including the ones
+**Every flag lives in `references/flags-and-checks.md`, including the ones
 `depth` and `breadth` accept.** `--check`, `--write`, and `--directories`
 cannot be explained without the configuration fields they read, so splitting
 flags from the file they layer over would leave neither half usable alone.

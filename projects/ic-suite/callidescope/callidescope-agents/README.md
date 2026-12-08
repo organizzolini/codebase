@@ -31,14 +31,16 @@ holds, most of which are specific to this workspace.
 | [callidescope-trace](skills/callidescope-trace/SKILL.md)   | Running `callidescope`, `depth`, or `breadth` and reading the output; a run failed or a report went stale; or setting limits, entry points, and exclusions |
 | [callidescope-review](skills/callidescope-review/SKILL.md) | Reviewing a change: reading its call stacks as sentences to catch bad names, forwarding layers, and misplaced domains                                      |
 
-`callidescope-trace` keeps its failure and configuration guidance in two
-references it opens on demand, so one description covers every moment of using
-the tool without three skills competing for the listing budget:
+`callidescope-trace` keeps its reading, failure, and configuration guidance in
+small references it opens on demand, so one description covers every moment of
+using the tool without three skills competing for the listing budget:
 
 - [`references/failures.md`](skills/callidescope-trace/references/failures.md):
-  a gate failed, a committed report went stale, or a run was refused.
-- [`references/configuration.md`](skills/callidescope-trace/references/configuration.md):
-  the flags, and the `callidescope.config.ts` they read alongside.
+  routes a non-zero exit to gate failures, stale reports, or rejected runs.
+- [`references/flags-and-checks.md`](skills/callidescope-trace/references/flags-and-checks.md):
+  the flags, and the `callidescope.config.ts` files they read alongside.
+- [`references/reading-results.md`](skills/callidescope-trace/references/reading-results.md):
+  how to read a stack, a verdict, and a React result.
 
 `callidescope-review` is the judgment-based counterpart to the gate: it reads
 the stacks a change touched as sentences, as the sibling toolchains' review

@@ -9,8 +9,8 @@ installable by any workspace that uses codometer.
   with optional `references/` files beside it. Two skills: measure (run and read
   a measurement) and review (judge what a change added; the semantic
   counterpart to the limit gate). Measure's failure handling and configuration
-  guidance live in `references/failures.md` and `references/configuration.md`,
-  opened only when a check fails or a configuration is being written, so the
+  guidance live in `references/failures.md`, `references/configuration.md`, and
+  topic files beside them, opened only when a check fails or a configuration is being written, so the
   common run-and-read path stays short in the agent's context.
 - `testing/skills.unit.test.ts` — checks every shipped skill is structurally
   valid and that its links resolve.
