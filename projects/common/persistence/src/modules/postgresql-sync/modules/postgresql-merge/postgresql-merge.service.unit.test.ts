@@ -6,6 +6,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
+import { PostgresqlMergeReferencesService } from "./modules/postgresql-merge-references/postgresql-merge-references.service";
+import { PostgresqlMergeSqlService } from "./modules/postgresql-merge-sql/postgresql-merge-sql.service";
 import { PostgresMergeError } from "./postgresql-merge.constants";
 import { PostgresqlMergeService } from "./postgresql-merge.service";
 
@@ -22,7 +24,12 @@ const CONNECTION: PostgresUriConnection = {
 /** Merges one table between two connections that no database answers. */
 async function mergeUnreachable(): Promise<unknown> {
   const { instance } = await buildTestingModule(PostgresqlMergeService, {
-    providers: [PostgresqlCredentialsService, PostgresqlTablesService],
+    providers: [
+      PostgresqlCredentialsService,
+      PostgresqlMergeReferencesService,
+      PostgresqlMergeSqlService,
+      PostgresqlTablesService,
+    ],
   });
   return instance.merge({
     dryRun: false,
@@ -39,7 +46,12 @@ describe(PostgresqlMergeService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PostgresqlMergeService, {
-      providers: [PostgresqlCredentialsService, PostgresqlTablesService],
+      providers: [
+        PostgresqlCredentialsService,
+        PostgresqlMergeReferencesService,
+        PostgresqlMergeSqlService,
+        PostgresqlTablesService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(PostgresqlMergeService);
@@ -68,8 +80,11 @@ describe(PostgresqlMergeService, () => {
   });
 
   describe("orderParentsFirst", () => {
+    const sql = new PostgresqlMergeSqlService();
     const service = new PostgresqlMergeService(
       new PostgresqlCredentialsService(),
+      new PostgresqlMergeReferencesService(sql),
+      sql,
       new PostgresqlTablesService(),
     );
 

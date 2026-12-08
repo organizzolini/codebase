@@ -4,7 +4,8 @@ import { DataSource } from "typeorm";
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
-import { quoteIdentifier } from "./postgresql-merge-sql.utilities";
+import { PostgresqlMergeReferencesService } from "./modules/postgresql-merge-references/postgresql-merge-references.service";
+import { PostgresqlMergeSqlService } from "./modules/postgresql-merge-sql/postgresql-merge-sql.service";
 import {
   columnMismatchMessage,
   mergeFailedMessage,
@@ -23,13 +24,6 @@ import {
   PostgresMergeError,
   unusableNaturalKeyMessage,
 } from "./postgresql-merge.constants";
-import {
-  finishDeferred,
-  foreignKeysOf,
-  linkTables,
-  mergeRows,
-  withoutDeferred,
-} from "./postgresql-merge.utilities";
 
 import type {
   PostgresQuery,
@@ -59,6 +53,8 @@ export class PostgresqlMergeService {
 
   constructor(
     private readonly credentials: PostgresqlCredentialsService,
+    private readonly references: PostgresqlMergeReferencesService,
+    private readonly sql: PostgresqlMergeSqlService,
     private readonly tableNames: PostgresqlTablesService,
   ) {}
 
@@ -86,7 +82,7 @@ export class PostgresqlMergeService {
 
     for (const { name: column, sequence } of sequences) {
       await query(
-        `SELECT setval($1::regclass, counted.maximum) FROM (SELECT max(${quoteIdentifier(column)}) AS maximum FROM ${name}) AS counted WHERE counted.maximum IS NOT NULL AND counted.maximum > coalesce(pg_sequence_last_value($1::regclass), 0)`,
+        `SELECT setval($1::regclass, counted.maximum) FROM (SELECT max(${this.sql.quoteIdentifier(column)}) AS maximum FROM ${name}) AS counted WHERE counted.maximum IS NOT NULL AND counted.maximum > coalesce(pg_sequence_last_value($1::regclass), 0)`,
         [sequence],
       );
     }
@@ -304,7 +300,7 @@ export class PostgresqlMergeService {
     );
     const order = this.orderParentsFirst(
       details.map(({ table }) => table),
-      withoutDeferred(references, details),
+      this.references.withoutDeferred(references, details),
     );
     return details.toSorted(
       (left, right) => order.indexOf(left.table) - order.indexOf(right.table),
@@ -326,9 +322,16 @@ export class PostgresqlMergeService {
   ): Promise<PostgresMergeResult[]> {
     const queries = { source: source.query, target: target.query };
     const tables = await this.columnsOf(queries, options.tables);
-    const { keys, outside } = await foreignKeysOf(queries.target, tables);
+    const { keys, outside } = await this.references.foreignKeysOf(
+      queries.target,
+      tables,
+    );
     const parents = await this.columnsOf(queries, outside);
-    const linked = await linkTables(queries, { keys, parents, tables });
+    const linked = await this.references.linkTables(queries, {
+      keys,
+      parents,
+      tables,
+    });
     const merged: {
       result: PostgresMergeResult;
       work: PostgresMergeTableWork;
@@ -341,7 +344,7 @@ export class PostgresqlMergeService {
         details,
         queries,
       };
-      merged.push({ result: await mergeRows(work), work });
+      merged.push({ result: await this.references.mergeRows(work), work });
       // Sequences are not transactional, so a dry run must not move them.
       if (!options.dryRun) {
         await this.advanceSequences(queries.target, details.name);
@@ -350,7 +353,7 @@ export class PostgresqlMergeService {
     // A cycle's deferred keys point at rows of tables merged after their own.
     const results: PostgresMergeResult[] = [];
     for (const { result, work } of merged) {
-      results.push(await finishDeferred(work, result));
+      results.push(await this.references.finishDeferred(work, result));
     }
     return results;
   }

@@ -8,6 +8,8 @@ import {
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
+import { PostgresqlMergeReferencesService } from "./modules/postgresql-merge-references/postgresql-merge-references.service";
+import { PostgresqlMergeSqlService } from "./modules/postgresql-merge-sql/postgresql-merge-sql.service";
 import { PostgresMergeError } from "./postgresql-merge.constants";
 import { PostgresqlMergeService } from "./postgresql-merge.service";
 
@@ -52,8 +54,11 @@ function connectionOf({ connection }: FixtureDatabase): PostgresUriConnection {
 describe(`${PostgresqlMergeService.name} references`, () => {
   let source: FixtureDatabase;
   let target: FixtureDatabase;
+  const sql = new PostgresqlMergeSqlService();
   const service = new PostgresqlMergeService(
     new PostgresqlCredentialsService(),
+    new PostgresqlMergeReferencesService(sql),
+    sql,
     new PostgresqlTablesService(),
   );
 

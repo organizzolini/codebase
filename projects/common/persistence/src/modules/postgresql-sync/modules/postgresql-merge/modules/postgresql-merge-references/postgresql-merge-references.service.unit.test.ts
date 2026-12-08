@@ -1,12 +1,12 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import {
-  foreignKeysOf,
-  linkTables,
-  withoutDeferred,
-} from "./postgresql-merge.utilities";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import type { PostgresMergeTable } from "./postgresql-merge.types";
+import { PostgresqlMergeSqlService } from "../postgresql-merge-sql/postgresql-merge-sql.service";
+
+import { PostgresqlMergeReferencesService } from "./postgresql-merge-references.service";
+
+import type { PostgresMergeTable } from "../../postgresql-merge.types";
 
 /** A table with a one-column primary key `id`. */
 function tableOf(table: string): PostgresMergeTable {
@@ -29,14 +29,27 @@ const PARENT_KEY = {
   width: 1,
 };
 
-describe("postgresql merge utilities", () => {
+describe(PostgresqlMergeReferencesService, () => {
+  let service: PostgresqlMergeReferencesService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      PostgresqlMergeReferencesService,
+      { providers: [PostgresqlMergeSqlService] },
+    ));
+  });
+
+  it("resolves with its dependencies", () => {
+    expect(service).toBeInstanceOf(PostgresqlMergeReferencesService);
+  });
+
   it("names the parents outside the selection", async () => {
     expect.hasAssertions();
 
     const query = vi.fn().mockResolvedValue([PARENT_KEY]);
 
     await expect(
-      foreignKeysOf(query, [tableOf("s.child")]),
+      service.foreignKeysOf(query, [tableOf("s.child")]),
     ).resolves.toStrictEqual({
       keys: [PARENT_KEY],
       outside: ["s.parent"],
@@ -57,7 +70,7 @@ describe("postgresql merge utilities", () => {
       },
     ];
 
-    const tables = await linkTables(
+    const tables = await service.linkTables(
       { source: query, target: query },
       { keys, parents: [], tables: [tableOf("s.parent"), tableOf("s.child")] },
     );
@@ -91,7 +104,7 @@ describe("postgresql merge utilities", () => {
       { ...PARENT_KEY, child_column: "code", parent_column: "code" },
     ];
 
-    const tables = await linkTables(
+    const tables = await service.linkTables(
       { source: query, target: query },
       { keys, parents: [tableOf("s.parent")], tables: [tableOf("s.child")] },
     );
@@ -120,7 +133,7 @@ describe("postgresql merge utilities", () => {
       },
     ];
 
-    const tables = await linkTables(
+    const tables = await service.linkTables(
       { source: query, target: query },
       { keys, parents: [], tables: [tableOf("s.parent"), tableOf("s.child")] },
     );
@@ -143,7 +156,7 @@ describe("postgresql merge utilities", () => {
       { ...PARENT_KEY, child: "s.parent", parent: "s.child" },
     ];
 
-    const tables = await linkTables(
+    const tables = await service.linkTables(
       { source: query, target: query },
       { keys, parents: [], tables: [tableOf("s.parent"), tableOf("s.child")] },
     );
@@ -160,10 +173,9 @@ describe("postgresql merge utilities", () => {
     const tables = [{ ...tableOf("s.child"), links: [link] }];
     const reference = { child: "s.child", parent: "s.parent" };
 
-    expect(withoutDeferred([reference], tables)).toStrictEqual([]);
-    expect(withoutDeferred([reference, reference], tables)).toStrictEqual([
-      reference,
-      reference,
-    ]);
+    expect(service.withoutDeferred([reference], tables)).toStrictEqual([]);
+    expect(
+      service.withoutDeferred([reference, reference], tables),
+    ).toStrictEqual([reference, reference]);
   });
 });
