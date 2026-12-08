@@ -101,6 +101,7 @@ rhysd
 schemaname
 SEARCHPATH
 seccomp
+seqscan
 sendgrid
 setval
 signups

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { Inject, Injectable } from "@nestjs/common";
 
+import { EMBEDDING_COLUMN_WIDTH } from "../embed-senses/embed-senses.constants";
 import { senseDocument } from "../embed-senses/embed-senses.utilities";
 import { EMBED_BATCH_SIZE, MODEL } from "../model/model.constants";
 
@@ -46,6 +47,7 @@ export class RetrievalQualityService {
     for (let start = 0; start < texts.length; start += EMBED_BATCH_SIZE) {
       const { output } = await this.model.embed(
         texts.slice(start, start + EMBED_BATCH_SIZE),
+        { dimensions: EMBEDDING_COLUMN_WIDTH },
       );
 
       vectors.push(...output.vectors);

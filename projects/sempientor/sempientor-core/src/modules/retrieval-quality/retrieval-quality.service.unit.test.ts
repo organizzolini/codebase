@@ -89,6 +89,9 @@ describe(RetrievalQualityService, () => {
       SAMPLE_SENSES + SAMPLE_QUERIES - 500,
     ]);
     expect(embed.mock.calls[0]?.[0][0]).toMatch(/^\S.* \([a-z]+\): .+/u);
+    expect(
+      embed.mock.calls.every(([, options]) => options?.dimensions === 4096),
+    ).toBe(true);
   });
 
   it("scores the deterministic vectors the same every time and fails them against the gate", async () => {

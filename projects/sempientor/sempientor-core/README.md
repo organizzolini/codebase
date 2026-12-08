@@ -63,6 +63,15 @@ The integration test embeds the genuine senses of the ingestion fixture with the
 - The scoring and funnel maths are pure functions, tested with hand-made vectors of known ranks; the service is tested with the deterministic model, whose hash vectors carry no meaning, so its tests assert the logic and not the quality.
 - **Open follow-up:** the committed sample is [29 queries over 525 senses](testing/fixtures/README.md), not the production-size sample of about 450. That one needs a larger slice of the kaikki.org extract than the repository holds, and one live run with `nvidia/nemotron-3.5-embed-8b:free` to record its numbers. No live call has been made, so no real MRR has been measured here.
 
+## Similarity search
+
+`SempientorSimilarSensesService.findSimilar` finds the senses nearest a sense, a point or a text. Import `SempientorSimilarSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`; that model is called only for a text query.
+
+- Input is exactly one of `{ senseId }`, `{ point }` (4096 numbers) or `{ text }` (embedded through the model contract), plus `count` (the k of k nearest) from 1 to 100, ten by default. A sense query leaves that sense out; a sense with no embedding by the configured model throws `SenseNotEmbeddedError`.
+- It runs the production funnel in one statement: the HNSW index `senses_embedding_slice` (cosine, first 1024 dimensions) yields 100 candidates, which the full 4096-dimension vectors re-rank, returning the `count` best with their cosine similarity. The statement orders by the index's own expression with the query vector as a bound parameter, so the planner can use the index.
+- Only rows with an embedding by the configured model and dimensions take part, since rows of two models share the index while a re-embed runs. Each search sets `hnsw.ef_search` to 100 and `hnsw.iterative_scan` to `strict_order` for its transaction, so the filters cannot leave the index scan short of 100 rows; the latter needs pgvector 0.8 or later.
+- The integration test runs on a real Postgres with pgvector and the genuine fixture senses, with hand-placed vectors of known cosine ranks. It checks the funnel against exact search, a re-rank that reorders the slice's order, the excluded models and nulls, and that the plan names the index (with sequential scans ruled out, since a table that small is otherwise scanned in order).
+
 ## Test
 
 ```bash

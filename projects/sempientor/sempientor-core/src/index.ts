@@ -47,3 +47,10 @@ export type {
   QualitySample,
   RetrievalMetrics,
 } from "./modules/retrieval-quality/retrieval-quality.types";
+export { SenseNotEmbeddedError as SempientorSenseNotEmbeddedError } from "./modules/similar-senses/similar-senses.constants";
+export { SimilarSensesModule as SempientorSimilarSensesModule } from "./modules/similar-senses/similar-senses.module";
+export { SimilarSensesService as SempientorSimilarSensesService } from "./modules/similar-senses/similar-senses.service";
+export type {
+  SimilarSense,
+  SimilarSensesInput,
+} from "./modules/similar-senses/similar-senses.types";
