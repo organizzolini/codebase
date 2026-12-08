@@ -535,11 +535,11 @@ constraint, and the parent.
 Parents merge first. A parent left out of `--table` is only looked up in the
 target by its natural key, and a child that references a parent the target lacks
 is refused with an error naming the child, the foreign key, and the parent. A
-nullable self-reference outside the natural key is written in a second pass
+nullable self-reference outside the natural key is deferred: written after every table is merged,
 after every row exists, so a child may sit on an earlier page than its parent.
 Two selected tables may also reference each other, as `metrics` and
 `metric_expressions` do: the nullable key outside the natural key that closes
-the cycle is written as NULL first and patched in the same second pass, once
+the cycle is written as NULL first and patched in the same deferred write, once
 every table's ids are known, and the other table merges first. A cycle whose
 every key is NOT NULL or in the natural key cannot be written in any order, and
 is refused naming the table, the key, and the parent.
@@ -575,7 +575,7 @@ Some limits to know before a first real run:
 - **Materialized views are derived data and are not refreshed**, by either
   mode. Refresh them in the target afterwards.
 - **A self-reference inside the natural key, or a NOT NULL one,** cannot wait
-  for a second pass, so its parent row must have been written by an earlier
+  be deferred, so its parent row must have been written by an earlier
   page, and pages follow the natural key's order. A parent on the same page, or a later one, is refused with an error
   naming the child, the key, and the parent, and the merge rolls back; a table
   whose rows all reference themselves is always refused. Make such a key
