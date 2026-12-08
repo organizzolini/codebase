@@ -16,8 +16,8 @@ vi.mock("./affirmancy-cli.module", () => ({
   },
 }));
 
-vi.mock(import("@codebase/observability"), async (importOriginal) => ({
-  ...(await importOriginal()),
+vi.mock("@codebase/observability", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   LoggerService: class MockLoggerService {
     constructor() {
       loggerConstructorMock();
