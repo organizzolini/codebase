@@ -115,6 +115,10 @@ On the command-line host only `--directory` applies, and its absence means
 `generated/<generator-name>` — a scratch location, not your source tree. Always
 pass `--directory` there when you mean to write into the workspace.
 
+End a path-valued flag (`--directory`, `--type`, `--workspaceRelativePrefix`)
+with a trailing slash. The generator concatenates it with the name, so a
+missing slash glues the folder and the name into one segment.
+
 ## Running without a person present
 
 The command-line host prompts whenever stdin is a terminal, and there is no
@@ -138,7 +142,9 @@ Two steps, both cheap, both catching a whole class of mistake:
    empty, or you overwrote something. See the `conformetry-validate` skill.
 2. **Implement inside the generated files.** Do not build a parallel structure
    beside them. The template's section comments and declarations are the
-   contract; adding to them is always allowed, removing them is what breaks.
+   contract; adding to them is always allowed, removing them is what breaks. A
+generated file the project does not use (an empty `database.utilities.ts`) stays
+anyway, because `conformetry-validate` requires every file the generator emits.
 
 ## When a generator does not exist yet
 

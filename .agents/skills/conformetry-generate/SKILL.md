@@ -115,6 +115,10 @@ On the command-line host only `--directory` applies, and its absence means
 `generated/<generator-name>` — a scratch location, not your source tree. Always
 pass `--directory` there when you mean to write into the workspace.
 
+End a path-valued flag (`--directory`, `--type`, `--workspaceRelativePrefix`)
+with a trailing slash. The generator concatenates it with the name, so a
+missing slash glues the folder and the name into one segment.
+
 ## Running without a person present
 
 The command-line host prompts whenever stdin is a terminal, and there is no
