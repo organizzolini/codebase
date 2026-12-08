@@ -2,6 +2,7 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
+import { Sense } from "../lexicon/lexicon.entities";
 import {
   Morpheme,
   MorphemizationPart,
@@ -89,4 +90,15 @@ export class MorphemeSenseMember extends PostgresqlUpdatableEntity {
   @Column("uuid", { comment: "The induced sense the occurrence realizes" })
   @Index("morpheme_sense_members_sense_id")
   senseId!: string;
+
+  @JoinColumn({ name: "word_sense_id" })
+  @ManyToOne(() => Sense, { nullable: true, onDelete: "SET NULL" })
+  wordSense?: Relation<Sense>;
+
+  @Column("uuid", {
+    comment: "The word sense that placed it here, null if unrecorded",
+    nullable: true,
+  })
+  @Index("morpheme_sense_members_word_sense_id")
+  wordSenseId?: null | string;
 }

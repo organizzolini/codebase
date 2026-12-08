@@ -9,7 +9,7 @@ import { AFFIX_KINDS } from "../cluster-affix-senses/cluster-affix-senses.consta
 /** Attested words shown to the model for a sense. */
 export const DEFAULT_EXAMPLE_WORDS = 12;
 
-/** Glosses shown for each attested word. */
+/** Glosses shown for each attested word, from the senses it used. */
 export const MAX_GLOSSES_PER_WORD = 3;
 
 /** Characters kept of each gloss before it is shown. */
@@ -19,7 +19,7 @@ export const MAX_GLOSS_LENGTH = 120;
 export const MAX_DEFINITION_LENGTH = 200;
 
 /** Bump when the prompt text changes, so older definitions are recognizable. */
-export const INDUCTION_PROMPT_VERSION = "prompt-1";
+export const INDUCTION_PROMPT_VERSION = "prompt-2";
 
 /** What an induction run is told. */
 export const induceDefinitionsInputSchema = z.strictObject({
@@ -72,25 +72,27 @@ export const DEFINED_SENSES_SQL = `
      and s.definition is not null`;
 
 // $1 is the sense, $2 the most words to return; the first count is of all its words.
-/** The words in the sense, most occurrences first. */
+/** The sense's words, most occurrences first, with glosses used. */
 export const SENSE_WORDS_SQL = `
+  with used as (
+    select m.word_id, t.word_sense_id
+      from morpheme_sense_members t
+      join morphemization_parts p on p.id = t.morphemization_part_id
+      join morphemizations m on m.id = p.morphemization_id
+     where t.sense_id = $1)
   select w.id, w.lemma, w.part_of_speech as "partOfSpeech",
-         count(*) over () as "totalWords"
-    from morpheme_sense_members t
-    join morphemization_parts p on p.id = t.morphemization_part_id
-    join morphemizations m on m.id = p.morphemization_id
-    join words w on w.id = m.word_id
-   where t.sense_id = $1
+         count(*) over () as "totalWords",
+         coalesce((select array_agg(g.gloss order by g.position)
+                     from (select distinct s.position, s.gloss
+                             from senses s
+                            where s.id in (select u.word_sense_id from used u
+                                            where u.word_id = w.id)) g),
+                  array[]::text[]) as glosses
+    from used o
+    join words w on w.id = o.word_id
    group by w.id, w.lemma, w.part_of_speech
    order by count(*) desc, w.lemma, w.id
    limit $2`;
-
-/** The glosses of the given words, in each word's own order. */
-export const WORD_GLOSSES_SQL = `
-  select word_id as "wordId", gloss
-    from senses
-   where word_id = any($1::uuid[])
-   order by word_id, position`;
 
 /** Why a sense was left without a definition. */
 export const FAILURE_REASONS = {

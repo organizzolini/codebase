@@ -64,14 +64,28 @@ export function induceClusters(
   const wordy = candidates.filter(
     (members) => wordCount(members) >= minimumWords,
   );
-  const { chosen, live } = assignStable({ minimumWords, parts, senses }, wordy);
-  const kept = live.map((members, index) => ({
-    partIds: chosen
-      .filter((choice) => choice.index === index)
-      .map(({ partId }) => partId)
-      .toSorted(),
-    senses: members,
-  }));
+  const stable = assignStable({ minimumWords, parts, senses }, wordy);
+  const { live } = stable;
+  const chosen = nearestClusters(senses, live, stable.chosen);
+  const kept = live.map((members, index) => {
+    const senseOf = new Map(
+      chosen.flatMap(({ index: at, partId, senseId }) =>
+        at === index && senseId !== undefined
+          ? [[partId, senseId] as const]
+          : [],
+      ),
+    );
+    const partIds = [...senseOf.keys()].toSorted();
+
+    return {
+      assignments: partIds.map((partId) => ({
+        partId,
+        wordSenseId: senseOf.get(partId) ?? "",
+      })),
+      partIds,
+      senses: members,
+    };
+  });
 
   return {
     clusters: kept,
@@ -299,6 +313,60 @@ function nearestCentroid(
   }
 
   return best;
+}
+
+// A word with no sense in a kept cluster joins the cluster nearest to any of its
+// senses by cosine to the centroid; one with no embedded sense stays unassigned.
+/** Gives each occurrence its word sense: the one nearest its cluster, or the nearest cluster. */
+function nearestClusters(
+  senses: readonly EmbeddedSense[],
+  live: readonly (readonly EmbeddedSense[])[],
+  chosen: readonly Choice[],
+): Choice[] {
+  const centroids = live.map((members, index) =>
+    centroidOf(
+      index,
+      members.reduce<number[]>(
+        (sum, { vector }) => add(sum, unitVector(vector)),
+        [],
+      ),
+    ),
+  );
+
+  return chosen.map((choice) => {
+    const inCluster = new Set(
+      (live[choice.index ?? -1] ?? []).map(({ senseId }) => senseId),
+    );
+    const own = senses.filter(
+      ({ senseId, wordId }) =>
+        wordId === choice.wordId &&
+        (choice.index === undefined || inCluster.has(senseId)),
+    );
+    const candidates = own.flatMap((sense) =>
+      centroids
+        .filter(
+          ({ label }) => choice.index === undefined || label === choice.index,
+        )
+        .map((centroid) => ({
+          centroid,
+          sense,
+          similarity:
+            centroid.length === 0
+              ? 0
+              : dot(unitVector(sense.vector), centroid.sum) / centroid.length,
+        })),
+    );
+    const [best] = candidates.toSorted(
+      (left, right) =>
+        right.similarity - left.similarity ||
+        left.sense.position - right.sense.position ||
+        left.centroid.label - right.centroid.label,
+    );
+
+    return best === undefined
+      ? choice
+      : { ...choice, index: best.centroid.label, senseId: best.sense.senseId };
+  });
 }
 
 /** Reassigns each vector to its nearest centroid until none moves or the passes run out. */

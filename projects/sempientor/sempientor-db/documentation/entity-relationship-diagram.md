@@ -12,6 +12,7 @@ erDiagram
   morpheme_senses }o--|| morphemes : morpheme
   morpheme_sense_members }o--|| morphemization_parts : morphemizationPart
   morpheme_sense_members }o--|| morpheme_senses : sense
+  morpheme_sense_members }o--|| senses : wordSense
   morphemizations ||--o{ morphemization_parts : parts
   morphemizations }o--|| words : word
   morphemization_parts }o--|| morphemes : morpheme
@@ -51,6 +52,7 @@ erDiagram
     string senseId "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
+    string wordSenseId "nullable"
   }
   morphemizations {
     string id PK "not nullable"

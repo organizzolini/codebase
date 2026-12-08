@@ -48,6 +48,12 @@ export interface AffixClustering {
   readonly unchangedClusters: number;
 }
 
+/** An occurrence and the word sense that placed it. */
+export interface Assignment {
+  readonly partId: string;
+  readonly wordSenseId: string;
+}
+
 /** An occurrence of the affix in a word. */
 export interface AttestedPart {
   /** The morphemization part row. */
@@ -69,10 +75,11 @@ export type CheckedClusterAffixSensesInput = z.output<
   typeof clusterAffixSensesInputSchema
 >;
 
-/** The cluster an occurrence goes to, if any. */
+/** The cluster and word sense chosen for an occurrence. */
 export interface Choice {
   readonly index: number | undefined;
   readonly partId: string;
+  readonly senseId?: string;
   readonly wordId: string;
 }
 
@@ -110,6 +117,9 @@ export interface EmbeddedSense {
 
 /** One kept cluster: its senses, and the occurrences assigned to it. */
 export interface InducedCluster {
+  /** Each occurrence with the word sense that placed it, by occurrence id. */
+  readonly assignments: Assignment[];
+
   /** Occurrence ids in ascending order. */
   readonly partIds: string[];
 

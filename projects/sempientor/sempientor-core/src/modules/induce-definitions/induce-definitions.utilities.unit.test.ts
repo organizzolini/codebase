@@ -21,7 +21,7 @@ describe("induce definitions utilities", () => {
 
   describe(inducedVersion, () => {
     it("appends the prompt version to the model's", () => {
-      expect(inducedVersion("openrouter-v1")).toBe("openrouter-v1+prompt-1");
+      expect(inducedVersion("openrouter-v1")).toBe("openrouter-v1+prompt-2");
     });
   });
 

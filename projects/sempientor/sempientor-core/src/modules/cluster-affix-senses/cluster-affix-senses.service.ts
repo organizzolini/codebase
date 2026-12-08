@@ -18,6 +18,7 @@ import { induceClusters } from "./cluster-affix-senses.utilities";
 
 import type {
   AffixClustering,
+  Assignment,
   AttestedPart,
   CheckedClusterAffixSensesInput as Checked,
   ClusterAffixSensesInput,
@@ -31,7 +32,7 @@ import type { EntityManager } from "typeorm";
 /**
  * Clusters the embedded senses of the words that bear an affix, in the first
  * 1024 dimensions, into the affix's distinct senses, and assigns each
- * occurrence of the affix to one. It never calls the model.
+ * occurrence of the affix to one, recording the word sense that placed it. It never calls the model.
  */
 @Injectable()
 export class ClusterAffixSensesService {
@@ -151,6 +152,27 @@ export class ClusterAffixSensesService {
     }));
   }
 
+  /** Records the chosen word sense of each kept occurrence that differs. */
+  private async refreshWordSenses(
+    manager: EntityManager,
+    assignments: readonly Assignment[],
+  ): Promise<void> {
+    if (assignments.length === 0) {
+      return;
+    }
+
+    await manager.query(
+      `update morpheme_sense_members t set word_sense_id = v.word_sense_id, updated_at = now()
+         from unnest($1::uuid[], $2::uuid[]) as v(part_id, word_sense_id)
+        where t.morphemization_part_id = v.part_id
+          and t.word_sense_id is distinct from v.word_sense_id`,
+      [
+        assignments.map(({ partId }) => partId),
+        assignments.map(({ wordSenseId }) => wordSenseId),
+      ],
+    );
+  }
+
   /** Stores the clusters in order, keeping rows of identical ones; returns how many. */
   private async rewrite(
     manager: EntityManager,
@@ -181,6 +203,12 @@ export class ClusterAffixSensesService {
     await this.movePositions(
       manager,
       kept.filter(({ moved }) => moved),
+    );
+    await this.refreshWordSenses(
+      manager,
+      planned.flatMap(({ cluster, kept: sense }) =>
+        sense === undefined ? [] : cluster.assignments,
+      ),
     );
     await this.writeNew(
       manager,
@@ -244,18 +272,19 @@ export class ClusterAffixSensesService {
     );
 
     const members = fresh.flatMap(({ cluster, position }) =>
-      cluster.partIds.map((partId) => ({ partId, position })),
+      cluster.assignments.map((assignment) => ({ ...assignment, position })),
     );
 
     await manager.query(
-      `insert into morpheme_sense_members (morpheme_id, morphemization_part_id, sense_id)
-       select $1, v.part_id, s.id
-         from unnest($2::uuid[], $3::int[]) as v(part_id, position)
+      `insert into morpheme_sense_members (morpheme_id, morphemization_part_id, sense_id, word_sense_id)
+       select $1, v.part_id, s.id, v.word_sense_id
+         from unnest($2::uuid[], $3::int[], $4::uuid[]) as v(part_id, position, word_sense_id)
          join morpheme_senses s on s.morpheme_id = $1 and s.position = v.position`,
       [
         morphemeId,
         members.map(({ partId }) => partId),
         members.map(({ position }) => position),
+        members.map(({ wordSenseId }) => wordSenseId),
       ],
     );
   }

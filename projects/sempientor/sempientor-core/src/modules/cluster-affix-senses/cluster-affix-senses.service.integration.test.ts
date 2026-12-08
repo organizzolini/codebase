@@ -181,6 +181,38 @@ describe(ClusterAffixSensesService, () => {
     );
   }
 
+  /** Each occurrence of `un-` with the word it is in, the chosen sense's word and its position. */
+  async function assignmentsOfUn(): Promise<
+    {
+      chosenLemma: null | string;
+      chosenPosition: null | number;
+      lemma: string;
+      sensePosition: number;
+    }[]
+  > {
+    return database.dataSource.query(
+      `select w.lemma, ms.position as "sensePosition", cw.lemma as "chosenLemma",
+              cs.position as "chosenPosition"
+         from morpheme_sense_members t
+         join morpheme_senses ms on ms.id = t.sense_id
+         join morphemization_parts p on p.id = t.morphemization_part_id
+         join morphemizations m on m.id = p.morphemization_id
+         join words w on w.id = m.word_id
+         left join senses cs on cs.id = t.word_sense_id
+         left join words cw on cw.id = cs.word_id
+        order by w.lemma`,
+    );
+  }
+
+  /** Gives every sense of a word the same hand-made vector, under the model. */
+  async function placeWord(lemma: string, vector: number[]): Promise<void> {
+    await database.dataSource.query(
+      `update senses set embedding = $2::halfvec(${WIDTH})
+        where word_id = (select id from words where lemma = $1)`,
+      [lemma, vectorLiteral(vector)],
+    );
+  }
+
   beforeAll(async () => {
     const text = await readFile(FIXTURE, "utf8");
 
@@ -390,12 +422,12 @@ describe(ClusterAffixSensesService, () => {
     });
     const after = await storedOf("un", "prefix");
 
-    // The negative cluster is dropped, so unkind falls to its one reversive
-    // sense: the kept cluster's occurrences changed and it is a new row.
+    // The negative cluster is dropped, so its words, outliers now, join the one
+    // kept cluster: its occurrences changed and it is a new row.
     expect(affixes[0]).toMatchObject({
-      assignedParts: 5,
+      assignedParts: UN_PARTS,
       clusters: 1,
-      unassignedParts: 2,
+      unassignedParts: 0,
       unchangedClusters: 0,
     });
     expect(after).toHaveLength(1);
@@ -403,7 +435,9 @@ describe(ClusterAffixSensesService, () => {
     expect(after[0]?.lemmas).toStrictEqual([
       "unclear",
       "undo",
+      "unfair",
       "unfold",
+      "unhappy",
       "unkind",
       "unwrap",
     ]);
@@ -526,6 +560,87 @@ describe(ClusterAffixSensesService, () => {
       skipReason: "no-embedded-senses",
     });
     await expect(storedOf("un", "prefix")).resolves.toStrictEqual(before);
+  });
+
+  it("records the sense of each word that placed it, one of the word's own in its cluster", async () => {
+    expect.hasAssertions();
+
+    await service.clusterAffixSenses({ form: "un" });
+
+    const rows = await assignmentsOfUn();
+
+    expect(rows).toHaveLength(UN_PARTS);
+
+    for (const { chosenLemma, lemma } of rows) {
+      expect(chosenLemma).toBe(lemma);
+    }
+
+    const byLemma = new Map(rows.map((row) => [row.lemma, row]));
+
+    // Each word's chosen sense lies in the direction of the sense it joined.
+    expect(byLemma.get("unkind")?.sensePosition).toBe(1);
+    expect(byLemma.get("unkind")?.chosenPosition).toBeLessThan(2);
+    // Two senses each way tie to the earlier ones: the reversive sense.
+    expect(byLemma.get("unwrap")?.sensePosition).toBe(0);
+    expect(byLemma.get("unwrap")?.chosenPosition).toBeLessThan(2);
+    expect(byLemma.get("unfold")?.chosenPosition).toBeLessThan(2);
+  });
+
+  it("assigns a word whose senses are all outliers to the nearest cluster", async () => {
+    expect.hasAssertions();
+
+    // Alone in its direction, with cosine 0.45 to the negative senses.
+    await placeWord(
+      "unhappy",
+      vectorOf("negative", 0).map((value, index) =>
+        index === AXES.comparative ? 1 : value * 0.5,
+      ),
+    );
+
+    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+    const rows = await assignmentsOfUn();
+    const unhappy = rows.find(({ lemma }) => lemma === "unhappy");
+
+    expect(affixes[0]).toMatchObject({
+      assignedParts: UN_PARTS,
+      unassignedParts: 0,
+    });
+    expect(rows).toHaveLength(UN_PARTS);
+    expect(unhappy?.sensePosition).toBe(1);
+    expect(unhappy?.chosenLemma).toBe("unhappy");
+  });
+
+  it("leaves a word with no embedded sense unassigned, naming no sense for it", async () => {
+    expect.hasAssertions();
+
+    await place((lemma) => (lemma === "undo" ? null : MODEL));
+
+    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+    const rows = await assignmentsOfUn();
+
+    expect(affixes[0]).toMatchObject({
+      assignedParts: UN_PARTS - 1,
+      unassignedParts: 1,
+    });
+    expect(rows.map(({ lemma }) => lemma)).not.toContain("undo");
+    expect(rows).toHaveLength(UN_PARTS - 1);
+  });
+
+  it("restores a missing chosen sense on a rerun without changing the senses", async () => {
+    expect.hasAssertions();
+
+    await service.clusterAffixSenses({ form: "un" });
+
+    const before = await assignmentsOfUn();
+
+    await database.dataSource.query(
+      "update morpheme_sense_members set word_sense_id = null",
+    );
+
+    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+
+    expect(affixes[0]).toMatchObject({ unchangedClusters: 2 });
+    await expect(assignmentsOfUn()).resolves.toStrictEqual(before);
   });
 
   it("refuses input it does not understand", async () => {

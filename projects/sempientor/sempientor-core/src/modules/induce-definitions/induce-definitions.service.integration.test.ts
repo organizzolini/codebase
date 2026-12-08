@@ -182,7 +182,7 @@ describe(InduceDefinitionsService, () => {
     return Readable.from(lines.map((line) => `${line}\n`));
   }
 
-  /** The genuine evidence for an `un-` sense: its words with their first glosses. */
+  /** The genuine evidence for an `un-` sense: its words with the gloss of the sense each used. */
   async function evidenceFor(
     lemmas: string[],
     shown = lemmas.length,
@@ -191,7 +191,11 @@ describe(InduceDefinitionsService, () => {
       { gloss: string; lemma: string; partOfSpeech: string }[]
     >(
       `select w.lemma, w.part_of_speech as "partOfSpeech", s.gloss
-         from senses s join words w on w.id = s.word_id
+         from morpheme_sense_members t
+         join morphemization_parts p on p.id = t.morphemization_part_id
+         join morphemizations m on m.id = p.morphemization_id
+         join words w on w.id = m.word_id
+         join senses s on s.id = t.word_sense_id
         where w.lemma = any($1::text[]) order by w.lemma, s.position`,
       [lemmas],
     );
@@ -204,7 +208,7 @@ describe(InduceDefinitionsService, () => {
         const own = rows.filter((row) => row.lemma === lemma);
 
         return {
-          glosses: own.slice(0, 3).map(({ gloss }) => shortenGloss(gloss)),
+          glosses: own.map(({ gloss }) => shortenGloss(gloss)),
           lemma,
           partOfSpeech: own[0]?.partOfSpeech ?? "",
         };
@@ -331,7 +335,7 @@ describe(InduceDefinitionsService, () => {
       model: "deterministic/replay",
       quotaExhausted: false,
       skipped: 0,
-      version: "deterministic-v1+prompt-1",
+      version: "deterministic-v1+prompt-2",
     });
     expect(
       stored.map(({ definition, inducedModel, inducedVersion }) => [
@@ -343,9 +347,9 @@ describe(InduceDefinitionsService, () => {
       [
         "reverses an action",
         "deterministic/replay",
-        "deterministic-v1+prompt-1",
+        "deterministic-v1+prompt-2",
       ],
-      ["not", "deterministic/replay", "deterministic-v1+prompt-1"],
+      ["not", "deterministic/replay", "deterministic-v1+prompt-2"],
     ]);
 
     // Position 0 is the reversive cluster, asked first; each prompt holds only its own words.
@@ -369,6 +373,30 @@ describe(InduceDefinitionsService, () => {
 
     expect(reversive).toContain("(4 of 4)");
     expect(negative).toContain("(3 of 3)");
+  });
+
+  it("shows each word's glosses from the sense it used, not its first senses", async () => {
+    expect.hasAssertions();
+
+    capture("reverses an action", "not");
+
+    const model = recording();
+
+    await serviceWith(model).induceDefinitions({ form: "un" });
+
+    const [reversive] = model.prompts;
+    const unfold = await database.dataSource.query<
+      { chosen: boolean; gloss: string }[]
+    >(
+      `select s.gloss, s.id in (select t.word_sense_id from morpheme_sense_members t) as chosen
+         from senses s join words w on w.id = s.word_id
+        where w.lemma = 'unfold' order by s.position`,
+    );
+    const used = unfold.find(({ chosen }) => chosen);
+    const unused = unfold.find(({ chosen }) => !chosen);
+
+    expect(reversive).toContain(shortenGloss(used?.gloss ?? ""));
+    expect(reversive).not.toContain(shortenGloss(unused?.gloss ?? ""));
   });
 
   it("skips senses that have a definition, and reports how many", async () => {

@@ -127,7 +127,7 @@ describe("cluster affix senses utilities", () => {
   describe(induceClusters, () => {
     const options = { minimumWords: 2, threshold: 0.7 };
 
-    it("orders clusters by words then smallest id, and drops thin ones as outliers", () => {
+    it("orders clusters by words then smallest id, and gives a thin cluster's word to the nearest", () => {
       const senses = [
         sense("a", "w1", 0, [1, 0, 0]),
         sense("b", "w2", 0, [1, 0.1, 0]),
@@ -143,11 +143,58 @@ describe("cluster affix senses utilities", () => {
       const induced = induceClusters(senses, parts, options);
 
       expect(induced.clusters.map(({ partIds }) => partIds)).toStrictEqual([
-        ["p2", "p3", "p4"],
+        ["p2", "p3", "p4", "p5"],
         ["p0", "p1"],
       ]);
+      // Orthogonal to both, the lone word ties to the first cluster.
       expect(induced.outlierSenses).toBe(1);
-      expect(induced.unassignedParts).toBe(1);
+      expect(induced.unassignedParts).toBe(0);
+    });
+
+    it("records the word sense nearest the centroid, and sends an outlier word to the nearest cluster", () => {
+      const senses = [
+        sense("a", "w1", 0, [1, 0, 0]),
+        sense("b", "w2", 0, [1, 0.1, 0]),
+        sense("c", "w3", 0, [0, 1, 0]),
+        sense("d", "w4", 0, [0.1, 1, 0]),
+        // One sense of each direction: a tie goes to the earliest sense.
+        sense("e", "w5", 0, [0.5, 1, 0]),
+        sense("f", "w5", 1, [1, 0.3, 0]),
+        // An outlier word, nearer the second direction than the first.
+        sense("g", "w6", 0, [0.3, 0.6, 1]),
+      ];
+      const parts = ["w1", "w2", "w3", "w4", "w5", "w6", "w7"].map(
+        (wordId) => ({ partId: `p-${wordId}`, wordId }),
+      );
+      const { clusters, unassignedParts } = induceClusters(
+        senses,
+        parts,
+        options,
+      );
+      const choice = (partId: string): string | undefined =>
+        clusters
+          .flatMap(({ assignments }) => assignments)
+          .find((assignment) => assignment.partId === partId)?.wordSenseId;
+
+      expect(choice("p-w1")).toBe("a");
+      expect(choice("p-w5")).toBe("e");
+      expect(choice("p-w6")).toBe("g");
+      expect(clusters[1]?.partIds).toContain("p-w6");
+      // w7 has no embedded sense, so it stays unassigned.
+      expect(choice("p-w7")).toBeUndefined();
+      expect(unassignedParts).toBe(1);
+    });
+
+    it("assigns nothing when no cluster is kept", () => {
+      const senses = [sense("a", "w1", 0, [1, 0])];
+      const { clusters, unassignedParts } = induceClusters(
+        senses,
+        [{ partId: "p1", wordId: "w1" }],
+        options,
+      );
+
+      expect(clusters).toStrictEqual([]);
+      expect(unassignedParts).toBe(1);
     });
 
     it("orders clusters of as many words by their smallest sense id", () => {

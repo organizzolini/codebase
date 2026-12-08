@@ -18,7 +18,6 @@ import {
   MAX_GLOSSES_PER_WORD,
   PENDING_SENSES_SQL,
   SENSE_WORDS_SQL,
-  WORD_GLOSSES_SQL,
 } from "./induce-definitions.constants";
 import {
   definitionPrompt,
@@ -94,32 +93,29 @@ export class InduceDefinitionsService {
     return Number(rows[0]?.count);
   }
 
-  /** The sense's affix, and up to `exampleWords` of its words with shortened glosses. */
+  /** The sense's affix, and up to `exampleWords` of its words with the glosses of the senses they used. */
   private async evidenceOf(
     sense: PendingMorphemeSense,
     exampleWords: number,
   ): Promise<AffixEvidence> {
     const rows = await this.dataSource.query<
       {
+        glosses: string[];
         id: string;
         lemma: string;
         partOfSpeech: string;
         totalWords: string;
       }[]
     >(SENSE_WORDS_SQL, [sense.id, exampleWords]);
-    const glosses = await this.dataSource.query<
-      { gloss: string; wordId: string }[]
-    >(WORD_GLOSSES_SQL, [rows.map(({ id }) => id)]);
 
     return {
       form: sense.form,
       kind: sense.kind,
       totalWords: Number(rows[0]?.totalWords ?? 0),
-      words: rows.map(({ id, lemma, partOfSpeech }) => ({
+      words: rows.map(({ glosses, lemma, partOfSpeech }) => ({
         glosses: glosses
-          .filter(({ wordId }) => wordId === id)
           .slice(0, MAX_GLOSSES_PER_WORD)
-          .map(({ gloss }) => shortenGloss(gloss)),
+          .map((gloss) => shortenGloss(gloss)),
         lemma,
         partOfSpeech,
       })),
