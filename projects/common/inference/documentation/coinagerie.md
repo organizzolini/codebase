@@ -8,12 +8,17 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **checkpoint**: One saved state of a thread: LangGraph writes one to the `checkpoints` table after each step, with its metadata and channel values, and `ThreadService` reads a thread's newest one to tell how the thread ended.
 - **checkpointer**: The `CheckpointerService` that owns the one `PostgresSaver` an application's graphs save checkpoints with; it opens the saver lazily on first use and ends its connection pool at shutdown.
 - **creative**:
+- **dimension**: The length of an embedding vector; `EmbedOptions.dimensions` asks OpenRouter to truncate to that many numbers, and leaving it out returns the model's full vector.
+- **exhaust**: To spend the whole daily request allowance; `DailyQuotaExhaustedError` is thrown by `RateLimiterService.acquire` once 1,000 requests have gone out in the last 24 hours.
 - **framework**: LangGraph's and LangSmith's own config keys (`langgraph_*`, `ls_*` and `thread_id`), which `FRAMEWORK_METADATA_PATTERN` keeps out of the metadata saved on a checkpoint.
 - **generative**:
 - **how**: The parameter of `runThread` in `thread.service.integration.test.ts` that picks how the test graph ends: `complete`, `fail` or `interrupt`.
 - **interrupt**: To stop a graph before a named node with `interruptBefore`; the thread tests use it to leave an `incomplete` thread.
 - **invoke**:
+- **jitter**: Randomness taken off each embedding retry delay (down to half of it) so concurrent callers do not retry in step; chat retries use none.
 - **langgraph**: The graph library, `@langchain/langgraph`, whose state graphs the checkpointer saves; `ThreadService` reads the channels and pending writes it records.
+- **quota**: The free-model request allowance `RateLimiterService` enforces: 20 requests a minute and 1,000 a day, though the limiter counts only the embedding requests it sees, not the key's generation calls.
+- **refill**: The steady return of one token every three seconds to `RateLimiterService`'s bucket, computed from elapsed time on each `acquire`.
 - **runnable**:
 - **saver**: LangGraph's name for the store that keeps checkpoints; `CheckpointerService.saver()` resolves the `PostgresSaver`, set up once.
 - **temperature**: How freely the model samples, fixed per tier in `INFERENCE_TIER_TEMPERATURES` in `inference.constants.ts`: 0.06 validator, 0.12 analytical, 0.24 generative, 0.48 creative.

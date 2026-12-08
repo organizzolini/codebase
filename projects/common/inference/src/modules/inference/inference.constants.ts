@@ -24,9 +24,33 @@ export const INFERENCE_MINIMUM_DELAY_MILLISECONDS = 1000;
 /** Backoff ceiling in milliseconds. */
 export const INFERENCE_MAXIMUM_DELAY_MILLISECONDS = 10_000;
 
-/** The environment this module reads: the OpenRouter key and model id. */
+/** Attempts per embedding call: enough backoff to outlast a spent minute. */
+export const INFERENCE_EMBEDDING_MAXIMUM_ATTEMPTS = 10;
+
+/** Embedding backoff ceiling in milliseconds: a full minute. */
+export const INFERENCE_EMBEDDING_MAXIMUM_DELAY_MILLISECONDS = 60_000;
+
+/** Texts sent per embedding request before any halving. */
+export const EMBEDDING_BATCH_SIZE = 500;
+
+/** OpenRouter's API root. */
+export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
+
+/** The slice of OpenRouter's embeddings response this module reads. */
+export const embeddingResponseSchema = z.object({
+  data: z.array(
+    z.object({ embedding: z.array(z.number()), index: z.number() }),
+  ),
+  model: z.string().optional(),
+  usage: z
+    .object({ prompt_tokens: z.number(), total_tokens: z.number() })
+    .optional(),
+});
+
+/** The environment this module reads: the OpenRouter key and model ids. */
 export const inferenceEnvironmentSchema = z.object({
   OPENROUTER_API_KEY: z.string().min(1),
+  OPENROUTER_EMBEDDING_MODEL: z.string().min(1).optional(),
   OPENROUTER_MODEL: z.string().min(1),
 });
 
@@ -78,6 +102,17 @@ export const TRANSIENT_ERROR_NAMES: ReadonlySet<string> = new Set([
 /** Messages that say the network or a timeout, not the request, failed. */
 export const NETWORK_MESSAGE_PATTERN =
   /fetch failed|network|timed? ?out|socket/iu;
+
+/** A non-success HTTP response from OpenRouter, carrying its status. */
+export class InferenceHttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "InferenceHttpError";
+  }
+}
 
 /** A response the model gave that is billed but unusable, so worth a retry. */
 export class InferenceMissError extends Error {
