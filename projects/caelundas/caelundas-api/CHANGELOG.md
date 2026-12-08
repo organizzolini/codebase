@@ -1,3 +1,9 @@
+## 0.0.24 (2026-12-08)
+
+### 🩹 Fixes
+
+- **dependencies:** 🔧 bump the minor-and-patch group across 1 directory with 92 updates ([#2876](https://github.com/organizzolini/codebase/pull/2876))
+
 ## 0.0.23 (2026-12-08)
 
 ### 🚀 Features

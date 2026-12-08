@@ -2,6 +2,1136 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.31.1](https://github.com/organizzolini/codebase/compare/v6.31.0...v6.31.1) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+* **dependencies:** in the header (<a
+href="https://redirect.github.com/conventional-changelog/commitlint/issues/5104">#5104</a>)
+(<a
+href="https://github.com/conventional-changelog/commitlint/commit/2229164b28a1e34b4ba6b7c6a735a6bbae206895">2229164</a>)</li>
+</ul>
+<h2><a
+href="https://github.com/conventional-changelog/commitlint/compare/v21.2.3...v21.2.4">21.2.4</a>
+(2026-10-18)</h2>
+<p><strong>Note:</strong> Version bump only for package
+<code>@​commitlint/config-conventional</code></p>
+</blockquote>
+</details>
+<details>
+<summary>Commits</summary>
+<ul>
+<li><a
+href="https://github.com/conventional-changelog/commitlint/commit/c0bce295b8c1fbc4f692ec05fb760c8b157fb708"><code>c0bce29</code></a>
+v21.3.0</li>
+<li><a
+href="https://github.com/conventional-changelog/commitlint/commit/1b8d3293cad79ed27c88eca59cbd07cf59b944d4"><code>1b8d329</code></a>
+feat(ensure): ignore email trailer lines in max-line-length (<a
+href="https://github.com/conventional-changelog/commitlint/tree/HEAD/@commitlint/config-conventional/issues/5160">#5160</a>)</li>
+<li><a
+href="https://github.com/conventional-changelog/commitlint/commit/411e8998ca34bcdbae464cacc5563e873de85ae6"><code>411e899</code></a>
+fix(parse): parse commit types in any script (<a
+href="https://github.com/conventional-changelog/commitlint/tree/HEAD/@commitlint/config-conventional/issues/5137">#5137</a>)</li>
+<li><a
+href="https://github.com/conventional-changelog/commitlint/commit/2229164b28a1e34b4ba6b7c6a735a6bbae206895"><code>2229164</code></a>
+feat(rules): add header-breaking-change to reject BREAKING CHANGE in the
+head...</li>
+<li><a
+href="https://github.com/conventional-changelog/commitlint/commit/d8e36560a485c5e5a0a74ebbb48591b3e2e08ca7"><code>d8e3656</code></a>
+v21.2.4</li>
+<li>See full diff in <a
+href="https://github.com/conventional-changelog/commitlint/commits/v21.3.0/@commitlint/config-conventional">compare
+view</a></li>
+</ul>
+</details>
+<br />
+
+Updates `@commitlint/types` from 21.2.3 to 21.3.0
+<details>
+<summary>Release notes</summary>
+<p><em>Sourced from <a
+href="https://github.com/conventional-changelog/commitlint/releases">@​commitlint/types's
+releases</a>.</em></p>
+<blockquote>
+<h2>v21.3.0</h2>
+<h1><a
+href="https://github.com/conventional-changelog/commitlint/compare/v21.2.4...v21.3.0">21.3.0</a>
+(2026-11-28)</h1>
+<h3>Bug Fixes</h3>
+<ul>
+<li>fix(rules): reject explicit empty scopes with scope-empty always by
+<a href="https://github.com/azizu06"><code>@​azizu06</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5150">conventional-changelog/commitlint#5150</a></li>
+<li>fix(rules): match non-ASCII breaking types by <a
+href="https://github.com/anubhavlal07"><code>@​anubhavlal07</code></a>
+in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5149">conventional-changelog/commitlint#5149</a></li>
+<li>fix(read): handle symlinked .git directories by <a
+href="https://github.com/ajth-in"><code>@​ajth-in</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5157">conventional-changelog/commitlint#5157</a></li>
+<li>fix(config-pnpm-scopes): respect workspace exclusion patterns by <a
+href="https://github.com/yxshee"><code>@​yxshee</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5142">conventional-changelog/commitlint#5142</a></li>
+<li>fix(lint): preserve original spacing in commit message by <a
+href="https://github.com/RYEmber07"><code>@​RYEmber07</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5091">conventional-changelog/commitlint#5091</a></li>
+<li>fix(cli): read core.commentString and handle core.commentChar=auto
+in edit mode by <a
+href="https://github.com/chinmayajha"><code>@​chinmayajha</code></a> in
+<a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5101">conventional-changelog/commitlint#5101</a></li>
+<li>fix(rules): check subject-case when the subject starts with
+whitespace by <a
+href="https://github.com/chinmayajha"><code>@​chinmayajha</code></a> in
+<a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5103">conventional-changelog/commitlint#5103</a></li>
+<li>fix(load): keep every local plugin instead of only the last one by
+<a href="https://github.com/chinmayajha"><code>@​chinmayajha</code></a>
+in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5114">conventional-changelog/commitlint#5114</a></li>
+<li>fix(is-ignored): only match merge commits on the first line by <a
+href="https://github.com/yxshee"><code>@​yxshee</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5117">conventional-changelog/commitlint#5117</a></li>
+<li>fix(read): keep leading whitespace of the last commit message by <a
+href="https://github.com/yxshee"><code>@​yxshee</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5121">conventional-changelog/commitlint#5121</a></li>
+<li>fix(cli): read core.commentChar from the --cwd repository in edit
+mode by <a href="https://github.com/yxshee"><code>@​yxshee</code></a> in
+<a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5119">conventional-changelog/commitlint#5119</a></li>
+<li>fix(rules): do not treat non-ASCII letters as scope delimiters by <a
+href="https://github.com/yxshee"><code>@​yxshee</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5120">conventional-changelog/commitlint#5120</a></li>
+<li>fix(rules): improve signed-off-by compatibility with agent commits
+by <a href="https://github.com/mzedel"><code>@​mzedel</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5118">conventional-changelog/commitlint#5118</a></li>
+<li>fix(resolve-extends): find presets installed with commitlint by <a
+href="https://github.com/yxshee"><code>@​yxshee</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5124">conventional-changelog/commitlint#5124</a></li>
+<li>fix(parse): parse commit types in any script by <a
+href="https://github.com/DeviousCardi"><code>@​DeviousCardi</code></a>
+in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5137">conventional-changelog/commitlint#5137</a></li>
+<li>fix(ensure): don't treat apostrophes inside words as quotes in case
+checks by <a
+href="https://github.com/shivangithaker-0510"><code>@​shivangithaker-0510</code></a>
+in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5140">conventional-changelog/commitlint#5140</a></li>
+<li>fix(cz-commitlint): skip the breaking body when the body must be
+empty by <a href="https://github.com/yxshee"><code>@​yxshee</code></a>
+in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5141">conventional-changelog/commitlint#5141</a></li>
+<li>fix(config-workspace-scopes): read package patterns from workspace
+objects by <a href="https://github.com/yxshee"><code>@​yxshee</code></a>
+in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5143">conventional-changelog/commitlint#5143</a></li>
+</ul>
+<h3>Features</h3>
+<ul>
+<li>feat(rules): support per-type scopes in scope-enum by <a
+href="https://github.com/elsycharles"><code>@​elsycharles</code></a> in
+<a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5126">conventional-changelog/commitlint#5126</a></li>
+<li>feat(rules): add header-breaking-change to reject BREAKING CHANGE in
+the header by <a
+href="https://github.com/chinmayajha"><code>@​chinmayajha</code></a> in
+<a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5104">conventional-changelog/commitlint#5104</a></li>
+<li>feat(cz-commitlint): follow references-empty in the footer prompt by
+<a href="https://github.com/elsycharles"><code>@​elsycharles</code></a>
+in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5128">conventional-changelog/commitlint#5128</a></li>
+<li>feat(prompt-cli): add --config to load a custom config file by <a
+href="https://github.com/elsycharles"><code>@​elsycharles</code></a> in
+<a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5125">conventional-changelog/commitlint#5125</a></li>
+<li>feat(ensure): ignore email trailer lines in max-line-length by <a
+href="https://github.com/yxshee"><code>@​yxshee</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5160">conventional-changelog/commitlint#5160</a></li>
+<li>feat(cli,read): support filtering git log commits by path by <a
+href="https://github.com/yxshee"><code>@​yxshee</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5161">conventional-changelog/commitlint#5161</a></li>
+</ul>
+<h3>CI, docs, etc.</h3>
+<ul>
+<li>test(lint): cover git trailers not counting as a commit body by <a
+href="https://github.com/compiler-segfault"><code>@​compiler-segfault</code></a>
+in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5092">conventional-changelog/commitlint#5092</a></li>
+<li>test(parse): use numeric issue refs in inline reference fixture by
+<a href="https://github.com/escapedcat"><code>@​escapedcat</code></a> in
+<a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5094">conventional-changelog/commitlint#5094</a></li>
+<li>docs(lint): pass the loaded plugins and ignores to lint in the
+examples by <a
+href="https://github.com/chinmayajha"><code>@​chinmayajha</code></a> in
+<a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5105">conventional-changelog/commitlint#5105</a></li>
+<li>docs: describe the plugin rule contract and fix how plugin rules are
+named by <a
+href="https://github.com/chinmayajha"><code>@​chinmayajha</code></a> in
+<a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5107">conventional-changelog/commitlint#5107</a></li>
+<li>docs: show how to load a local plugin from its own file by <a
+href="https://github.com/chinmayajha"><code>@​chinmayajha</code></a> in
+<a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5111">conventional-changelog/commitlint#5111</a></li>
+<li>ci: time out the stock Ubuntu job when apt hangs by <a
+href="https://github.com/escapedcat"><code>@​escapedcat</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5123">conventional-changelog/commitlint#5123</a></li>
+<li>docs: show how to run commitlint with the pre-commit framework by <a
+href="https://github.com/elsycharles"><code>@​elsycharles</code></a> in
+<a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5127">conventional-changelog/commitlint#5127</a></li>
+<li>docs: show how to customize messages with a formatter by <a
+href="https://github.com/escapedcat"><code>@​escapedcat</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5153">conventional-changelog/commitlint#5153</a></li>
+<li>chore: let lint-staged pass when only ignored files are staged by <a
+href="https://github.com/escapedcat"><code>@​escapedcat</code></a> in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5154">conventional-changelog/commitlint#5154</a></li>
+<li>test(config-nx-scopes): drop the unused nx dependency from fixtures
+by <a href="https://github.com/escapedcat"><code>@​escapedcat</code></a>
+in <a
+href="https://redirect.github.com/conventional-changelog/commitlint/pull/5155">conventional-changelog/commitlint#5155</a></li>
+</ul>
+<h2>New Contributors</h2>
+<!-- raw HTML omitted -->
+</blockquote>
+<p>... (truncated)</p>
+</details>
+<details>
+<summary>Changelog</summary>
+<p><em>Sourced from <a
+href="https://github.com/conventional-changelog/commitlint/blob/master/@commitlint/types/CHANGELOG.md">@​commitlint/types's
+changelog</a>.</em></p>
+<blockquote>
+<h1><a
+href="https://github.com/conventional-changelog/commitlint/compare/v21.2.4...v21.3.0">21.3.0</a>
+(2026-11-28)</h1>
+<h3>Features</h3>
+<ul>
+<li><strong>rules:</strong> add header-breaking-change to reject
+* **dependencies:** in the header (<a
+href="https://redirect.github.com/conventional-changelog/commitlint/issues/5104">#5104</a>)
+(<a
+href="https://github.com/conventional-changelog/commitlint/commit/2229164b28a1e34b4ba6b7c6a735a6bbae206895">2229164</a>)</li>
+<li><strong>rules:</strong> support per-type scopes in scope-enum (<a
+href="https://redirect.github.com/conventional-changelog/commitlint/issues/5126">#5126</a>)
+(<a
+href="https://github.com/conventional-changelog/commitlint/commit/f26bc5264c13dcebfaa351f30abbd6e30a679a5a">f26bc52</a>)</li>
+</ul>
+</blockquote>
+</details>
+<details>
+<summary>Commits</summary>
+<ul>
+<li><a
+href="https://github.com/conventional-changelog/commitlint/commit/c0bce295b8c1fbc4f692ec05fb760c8b157fb708"><code>c0bce29</code></a>
+v21.3.0</li>
+<li><a
+href="https://github.com/conventional-changelog/commitlint/commit/807ac0d7cb11426d8f782680f558ac228d031120"><code>807ac0d</code></a>
+chore: update dependency oxfmt to ^0.79.0 (<a
+href="https://github.com/conventional-changelog/commitlint/tree/HEAD/@commitlint/types/issues/5146">#5146</a>)</li>
+<li><a
+href="https://github.com/conventional-changelog/commitlint/commit/f26bc5264c13dcebfaa351f30abbd6e30a679a5a"><code>f26bc52</code></a>
+feat(rules): support per-type scopes in scope-enum (<a
+href="https://github.com/conventional-changelog/commitlint/tree/HEAD/@commitlint/types/issues/5126">#5126</a>)</li>
+<li><a
+href="https://github.com/conventional-changelog/commitlint/commit/2229164b28a1e34b4ba6b7c6a735a6bbae206895"><code>2229164</code></a>
+feat(rules): add header-breaking-change to reject BREAKING CHANGE in the
+head...</li>
+<li>See full diff in <a
+href="https://github.com/conventional-changelog/commitlint/commits/v21.3.0/@commitlint/types">compare
+view</a></li>
+</ul>
+</details>
+<br />
+
+Updates `@eslint-react/eslint-plugin` from 5.20.8 to 5.30.7
+<details>
+<summary>Release notes</summary>
+<p><em>Sourced from <a
+href="https://github.com/Rel1cx/eslint-react/releases">@​eslint-react/eslint-plugin's
+releases</a>.</em></p>
+<blockquote>
+<h2>v5.30.7 (2026-11-28)</h2>
+<h2>What's Changed</h2>
+<h3>📝 Documentation</h3>
+<ul>
+<li>Added webpack to the website's community projects list.</li>
+</ul>
+<h3>🏗️ Internal</h3>
+<ul>
+<li>Removed checks made redundant by
+<code>@typescript-eslint/typescript-estree</code> 8.74.0. (<a
+href="https://github.com/Rel1cx/eslint-react/tree/HEAD/plugins/eslint-plugin/issues/2122">#2122</a>)</li>
+<li>Bumped dependencies across the workspace, including
+<code>typescript-eslint</code> to <code>8.74.0</code>,
+<code>effect</code> and <code>@effect/platform-node</code> to
+<code>4.1.6</code>, <code>vitest</code> to <code>5.1.2</code>,
+<code>nx</code> to <code>24.1.0</code>, <code>@types/react</code> to
+<code>19.3.3</code>, and pnpm to <code>12.23.0</code>.</li>
+</ul>
+<p><strong>Full Changelog</strong>: <a
+href="https://github.com/Rel1cx/eslint-react/compare/v5.30.6...v5.30.7">https://github.com/Rel1cx/eslint-react/compare/v5.30.6...v5.30.7</a></p>
+<h2>Attestation</h2>
+<p><a
+href="https://github.com/Rel1cx/eslint-react/attestations/73368604">https://github.com/Rel1cx/eslint-react/attestations/73368604</a></p>
+<h2>v5.30.6 (2026-11-22)</h2>
+<h2>What's Changed</h2>
+<h3>🐞 Fixes</h3>
+<ul>
+<li>
+<p>Fully qualified name resolution used for allow-list matching no
+longer prefixes symbols declared in <code>declare global { ... }</code>
+blocks with the file's <code>export as namespace</code> namespace (ex:
+preact's typings), and members of an object literal are now qualified by
+their variable declaration name, so such props and types match the allow
+lists correctly. (<a
+href="https://github.com/Rel1cx/eslint-react/tree/HEAD/plugins/eslint-plugin/issues/2121">#2121</a>)</p>
+<p>Affected rules:</p>
+<ul>
+<li><code>react-x/no-implicit-children</code></li>
+<li><code>react-x/no-implicit-key</code></li>
+<li><code>react-x/no-implicit-ref</code></li>
+</ul>
+</li>
+</ul>
+<h3>📝 Documentation</h3>
+<ul>
+<li>Added cypress to the website's community projects list.</li>
+<li>Refreshed the website's third-party plugins page: removed the
+&quot;under construction&quot; callout and updated the ESLint Stylistic
+JSX rule listing.</li>
+</ul>
+<h3>🏗️ Internal</h3>
+<ul>
+<li><code>@eslint-react/core</code>: renamed
+<code>getFullyQualifiedNameEx</code> to
+<code>getFullyQualifiedName</code> and expanded its test coverage. (<a
+href="https://github.com/Rel1cx/eslint-react/tree/HEAD/plugins/eslint-plugin/issues/2121">#2121</a>)</li>
+<li><code>react-x/globals</code> and
+<code>react-x/no-missing-key</code>: minor code cleanups; no behavioral
+changes.</li>
+<li>Bumped dependencies across the workspace, including
+<code>effect</code> and <code>@effect/platform-node</code> to
+<code>4.1.5</code>, <code>vitest</code> to <code>5.1.1</code>,
+<code>eslint-plugin-jsdoc</code> to <code>65.5.0</code>,
+<code>fumadocs-core</code> and <code>fumadocs-ui</code> to
+<code>16.19.5</code>, <code>fumadocs-mdx</code> to <code>15.6.4</code>,
+<code>lucide-react</code> to <code>1.77.0</code>,
+<code>@tanstack/react-start</code> to <code>1.169.7</code>, and the
+<code>undici</code> override to <code>8.13.1</code>.</li>
+</ul>
+<p><strong>Full Changelog</strong>: <a
+href="https://github.com/Rel1cx/eslint-react/compare/v5.30.5...v5.30.6">https://github.com/Rel1cx/eslint-react/compare/v5.30.5...v5.30.6</a></p>
+<h2>Attestation</h2>
+<p><a
+href="https://github.com/Rel1cx/eslint-react/attestations/70672341">https://github.com/Rel1cx/eslint-react/attestations/70672341</a></p>
+<!-- raw HTML omitted -->
+</blockquote>
+<p>... (truncated)</p>
+</details>
+<details>
+<summary>Changelog</summary>
+<p><em>Sourced from <a
+href="https://github.com/Rel1cx/eslint-react/blob/main/CHANGELOG.md">@​eslint-react/eslint-plugin's
+changelog</a>.</em></p>
+<blockquote>
+<h2>v5.30.7 (2026-11-28)</h2>
+<h3>📝 Documentation</h3>
+<ul>
+<li>Added webpack to the website's community projects list.</li>
+</ul>
+<h3>🏗️ Internal</h3>
+<ul>
+<li>Removed checks made redundant by
+<code>@typescript-eslint/typescript-estree</code> 8.74.0. (<a
+href="https://github.com/Rel1cx/eslint-react/tree/HEAD/plugins/eslint-plugin/issues/2122">#2122</a>)</li>
+<li>Bumped dependencies across the workspace, including
+<code>typescript-eslint</code> to <code>8.74.0</code>,
+<code>effect</code> and <code>@effect/platform-node</code> to
+<code>4.1.6</code>, <code>vitest</code> to <code>5.1.2</code>,
+<code>nx</code> to <code>24.1.0</code>, <code>@types/react</code> to
+<code>19.3.3</code>, and pnpm to <code>12.23.0</code>.</li>
+</ul>
+<p><strong>Full Changelog</strong>: <a
+href="https://github.com/Rel1cx/eslint-react/compare/v5.30.6...v5.30.7">https://github.com/Rel1cx/eslint-react/compare/v5.30.6...v5.30.7</a></p>
+<h2>v5.30.6 (2026-11-22)</h2>
+<h3>🐞 Fixes</h3>
+<ul>
+<li>
+<p>Fully qualified name resolution used for allow-list matching no
+longer prefixes symbols declared in <code>declare global { ... }</code>
+blocks with the file's <code>export as namespace</code> namespace (ex:
+preact's typings), and members of an object literal are now qualified by
+their variable declaration name, so such props and types match the allow
+lists correctly. (<a
+href="https://github.com/Rel1cx/eslint-react/tree/HEAD/plugins/eslint-plugin/issues/2121">#2121</a>)</p>
+<p>Affected rules:</p>
+<ul>
+<li><code>react-x/no-implicit-children</code></li>
+<li><code>react-x/no-implicit-key</code></li>
+<li><code>react-x/no-implicit-ref</code></li>
+</ul>
+</li>
+</ul>
+<h3>📝 Documentation</h3>
+<ul>
+<li>Added cypress to the website's community projects list.</li>
+<li>Refreshed the website's third-party plugins page: removed the
+&quot;under construction&quot; callout and updated the ESLint Stylistic
+JSX rule listing.</li>
+</ul>
+<h3>🏗️ Internal</h3>
+<ul>
+<li><code>@eslint-react/core</code>: renamed
+<code>getFullyQualifiedNameEx</code> to
+<code>getFullyQualifiedName</code> and expanded its test coverage. (<a
+href="https://github.com/Rel1cx/eslint-react/tree/HEAD/plugins/eslint-plugin/issues/2121">#2121</a>)</li>
+<li><code>react-x/globals</code> and
+<code>react-x/no-missing-key</code>: minor code cleanups; no behavioral
+changes.</li>
+<li>Bumped dependencies across the workspace, including
+<code>effect</code> and <code>@effect/platform-node</code> to
+<code>4.1.5</code>, <code>vitest</code> to <code>5.1.1</code>,
+<code>eslint-plugin-jsdoc</code> to <code>65.5.0</code>,
+<code>fumadocs-core</code> and <code>fumadocs-ui</code> to
+<code>16.19.5</code>, <code>fumadocs-mdx</code> to <code>15.6.4</code>,
+<code>lucide-react</code> to <code>1.77.0</code>,
+<code>@tanstack/react-start</code> to <code>1.169.7</code>, and the
+<code>undici</code> override to <code>8.13.1</code>.</li>
+</ul>
+<p><strong>Full Changelog</strong>: <a
+href="https://github.com/Rel1cx/eslint-react/compare/v5.30.5...v5.30.6">https://github.com/Rel1cx/eslint-react/compare/v5.30.5...v5.30.6</a></p>
+<h2>v5.30.5 (2026-11-19)</h2>
+<h3>📝 Documentation</h3>
+<ul>
+<li>Added webpack's <code>eslint-config-webpack</code> to the website's
+community projects list.</li>
+</ul>
+<h3>🏗️ Internal</h3>
+<ul>
+<li>Website: removed the
+<code>fumadocs-core</code>/<code>fumadocs-mdx</code>/<code>fumadocs-ui</code>
+version pins and updated the <code>InlineTOC</code> usage in MDX docs to
+pass <code>toc(props)</code>, matching the new fumadocs API.</li>
+<li>Bumped dependencies across the workspace, including
+<code>typescript-eslint</code> to <code>8.73.0</code>,
+<code>fumadocs-core</code> and <code>fumadocs-ui</code> to
+<code>16.19.4</code>, <code>eslint-plugin-jsdoc</code> to
+<code>65.4.11</code>, <code>lucide-react</code> to <code>1.74.0</code>,
+and the dprint plugins <code>@dprint/typescript</code> to
+<code>0.101.0</code> and <code>dprint-plugin-markup</code> to
+<code>0.28.0</code>.</li>
+</ul>
+<p><strong>Full Changelog</strong>: <a
+href="https://github.com/Rel1cx/eslint-react/compare/v5.30.4...v5.30.5">https://github.com/Rel1cx/eslint-react/compare/v5.30.4...v5.30.5</a></p>
+<!-- raw HTML omitted -->
+</blockquote>
+<p>... (truncated)</p>
+</details>
+<details>
+<summary>Commits</summary>
+<ul>
+<li><a
+href="https://github.com/Rel1cx/eslint-react/commit/4f315dc007cd7de24be02e19da67ac58d275f134"><code>4f315dc</code></a>
+release: 5.30.7</li>
+<li><a
+href="https://github.com/Rel1cx/eslint-react/commit/90817f551de36e201a87eeb9c4bb7c2ab7432aaa"><code>90817f5</code></a>
+chore(deps): bump dependencies and remove checks made redundant by <a
+href="https://github.com/t"><code>@​t</code></a>… (<a
+href="https://github.com/Rel1cx/eslint-react/tree/HEAD/plugins/eslint-plugin/issues/2122">#2122</a>)</li>
+<li><a
+href="https://github.com/Rel1cx/eslint-react/commit/c9d55a6fd03be584e364c2f73dda0d2d99c3a754"><code>c9d55a6</code></a>
+release: 5.30.6</li>
+<li><a
+href="https://github.com/Rel1cx/eslint-react/commit/62a85589afa037820241bc5f6b4220235efe3f4b"><code>62a8558</code></a>
+release: 5.30.5</li>
+<li><a
+href="https://github.com/Rel1cx/eslint-react/commit/ce3222d39dffbe365703df5e40b7638407257bec"><code>ce3222d</code></a>
+chore(deps): bump dependencies</li>
+<li><a
+href="https://github.com/Rel1cx/eslint-react/commit/8306cce59052fc922a484772dd0ba1782f46645f"><code>8306cce</code></a>
+release: 5.30.4</li>
+<li><a
+href="https://github.com/Rel1cx/eslint-react/commit/d3963f9d296266044f271c8b43efebca7b4d587d"><code>d3963f9</code></a>
+release: 5.30.3</li>
+<li><a
+href="https://github.com/Rel1cx/eslint-react/commit/a6ae51a83412f5f2a69d9c8599309f3a51e51bc6"><code>a6ae51a</code></a>
+chore(deps): bump dependencies</li>
+<li><a
+href="https://github.com/Rel1cx/eslint-react/commit/237a51c0ca33e762312ba7e4fc1efd20f0f18f22"><code>237a51c</code></a>
+chore(deps): bump dependencies and pin fumadocs to 16.18.x/15.5.x</li>
+<li><a
+href="https://github.com/Rel1cx/eslint-react/commit/ae6ec39948b89a61d49356cf2c8b2da5b3cee8d8"><code>ae6ec39</code></a>
+release: 5.30.2</li>
+<li>Additional commits viewable in <a
+href="https://github.com/Rel1cx/eslint-react/commits/v5.30.7/plugins/eslint-plugin">compare
+view</a></li>
+</ul>
+</details>
+<br />
+
+Updates `@golevelup/ts-vitest` from 4.0.0 to 4.0.1
+<details>
+<summary>Release notes</summary>
+<p><em>Sourced from <a
+href="https://github.com/golevelup/nestjs/releases">@​golevelup/ts-vitest's
+releases</a>.</em></p>
+<blockquote>
+<h2><code>@​golevelup/ts-vitest</code><a
+href="https://github.com/4"><code>@​4</code></a>.0.1</h2>
+<h3>Patch Changes</h3>
+<ul>
+<li>Declare <code>vitest</code> as a peer dependency. The package
+imports <code>vitest</code> at runtime but didn't declare it, so package
+managers that isolate dependencies (pnpm) resolve whichever
+<code>vitest</code> happens to be hoisted. When that copy differs from
+the one running the tests, mocks come from a different Vitest instance
+and assertions break.</li>
+</ul>
+</blockquote>
+</details>
+<details>
+<summary>Commits</summary>
+<ul>
+<li><a
+href="https://github.com/golevelup/nestjs/commit/6b1c92066ee68d13aa8f4e8d2364f22b943f1385"><code>6b1c920</code></a>
+chore(release): version packages (<a
+href="https://redirect.github.com/golevelup/nestjs/issues/1287">#1287</a>)</li>
+<li><a
+href="https://github.com/golevelup/nestjs/commit/408ddf48a605c821e359ff594bace2161c71efee"><code>408ddf4</code></a>
+fix(ts-vitest): declare vitest as a peer dependency (<a
+href="https://redirect.github.com/golevelup/nestjs/issues/1286">#1286</a>)</li>
+<li><a
+href="https://github.com/golevelup/nestjs/commit/3fe87dbda9bdc3f5a9a1099dfb195711e3451eae"><code>3fe87db</code></a>
+chore(release): version packages (<a
+href="https://redirect.github.com/golevelup/nestjs/issues/1283">#1283</a>)</li>
+<li><a
+href="https://github.com/golevelup/nestjs/commit/e1130cd0f4c69d6eb13e75dd36493b2170337d02"><code>e1130cd</code></a>
+chore(release): version packages (<a
+href="https://redirect.github.com/golevelup/nestjs/issues/1282">#1282</a>)</li>
+<li><a
+href="https://github.com/golevelup/nestjs/commit/5e45ec5dbe925b470883d86759928dfc0d4c1ffe"><code>5e45ec5</code></a>
+fix(rabbitmq): assert configured exchanges on named channels (<a
+href="https://redirect.github.com/golevelup/nestjs/issues/1277">#1277</a>)</li>
+<li><a
+href="https://github.com/golevelup/nestjs/commit/503972ed78192ced08d8d5b16fa3f99ab6210736"><code>503972e</code></a>
+chore(release): version packages (<a
+href="https://redirect.github.com/golevelup/nestjs/issues/1270">#1270</a>)</li>
+<li><a
+href="https://github.com/golevelup/nestjs/commit/b39214ef3bacac5985dc67666d3fa1233057be84"><code>b39214e</code></a>
+fix(ci): keep the pubsub integration dist out of the release PR (<a
+href="https://redirect.github.com/golevelup/nestjs/issues/1269">#1269</a>)</li>
+<li><a
+href="https://github.com/golevelup/nestjs/commit/d443f8756d4c945138a192f627a7278dcc396250"><code>d443f87</code></a>
+chore(deps): develop and test against NestJS 12 (<a
+href="https://redirect.github.com/golevelup/nestjs/issues/1267">#1267</a>)</li>
+<li><a
+href="https://github.com/golevelup/nestjs/commit/bb0bf28e945e6d6ea9349782b0d2a7cb979d87c6"><code>bb0bf28</code></a>
+chore(deps): batch pending dependency updates (<a
+href="https://redirect.github.com/golevelup/nestjs/issues/1266">#1266</a>)</li>
+<li><a
+href="https://github.com/golevelup/nestjs/commit/596611d037953c59c114b9024716524570787e76"><code>596611d</code></a>
+fix: don't fail pre-commit when every staged .ts file is oxlint-ignored
+(<a
+href="https://redirect.github.com/golevelup/nestjs/issues/1265">#1265</a>)</li>
+<li>Additional commits viewable in <a
+href="https://github.com/golevelup/nestjs/compare/@golevelup/ts-vitest@4.0.0...@golevelup/ts-vitest@4.0.1">compare
+view</a></li>
+</ul>
+</details>
+<br />
+
+Updates `@graphql-codegen/typescript-operations` from 7.0.0 to 7.0.3
+<details>
+<summary>Changelog</summary>
+<p><em>Sourced from <a href="https://github.com/dota...
+
+_Description has been truncated_
+
+<!-- codometer-changes:start -->
+## ⏲️ Codometer
+
+_Compared against
+[`main`](https://github.com/organizzolini/codebase/actions/runs/47976773659)._
+
+<details>
+<summary>`caelundas-cli` — 10 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 3,636 | 3,633 | +3 |
+| 📈 | codebase.javascript.comments | 2,439 | 2,436 | +3 |
+| 📈 | codebase.javascript.constants | 4,941 | 4,937 | +4 |
+| 📈 | codebase.javascript.exported | 596 | 595 | +1 |
+| 📈 | codebase.javascript.imports | 2,596 | 2,591 | +5 |
+| 📈 | codebase.linesOfCode | 67,510 | 67,480 | +30 |
+| 📈 | codebase.repositoryBytes | 3,081,598 | 3,080,658 | +940 |
+| 📈 | codebase.typescript.docComments | 1,271 | 1,270 | +1 |
+| 📈 | Application Bundle.files | 8,116 | 7,984 | +132 |
+| 📈 | Application Bundle.size | 28.20 MB | 27.53 MB | +670.35 kB |
+</details>
+
+<details>
+<summary>`caelundas-db` — 7 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 267 | 266 | +1 |
+| 📈 | codebase.javascript.comments | 169 | 168 | +1 |
+| 📉 | codebase.linesOfCode | 3,100 | 3,106 | -6 |
+| 📉 | codebase.repositoryBytes | 418,967 | 419,225 | -258 |
+| 📈 | codebase.sql.comments | 1 | 0 | +1 |
+| 📉 | codebase.sql.lines | 756 | 764 | -8 |
+| 📉 | codebase.sql.statements | 318 | 323 | -5 |
+</details>
+
+<details>
+<summary>`callidescope-cli` — 15 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 578 | 577 | +1 |
+| 📈 | codebase.javascript.comments | 455 | 454 | +1 |
+| 📈 | codebase.javascript.constants | 328 | 327 | +1 |
+| 📈 | codebase.javascript.exported | 57 | 56 | +1 |
+| 📈 | codebase.javascript.functions | 397 | 396 | +1 |
+| 📈 | codebase.javascript.imports | 286 | 284 | +2 |
+| 📈 | codebase.javascript.syncFunctions | 308 | 307 | +1 |
+| 📉 | codebase.json.lines | 192 | 194 | -2 |
+| 📉 | codebase.json.properties | 126 | 128 | -2 |
+| 📉 | codebase.json.strings | 103 | 105 | -2 |
+| 📉 | codebase.json.totalNodes | 170 | 172 | -2 |
+| 📈 | codebase.linesOfCode | 9,203 | 9,190 | +13 |
+| 📈 | codebase.repositoryBytes | 480,529 | 480,147 | +382 |
+| 📈 | codebase.typescript.docComments | 207 | 206 | +1 |
+| 📉 | Compiled JavaScript.size | 10.28 kB | 10.30 kB | -0.02 kB |
+</details>
+
+<details>
+<summary>`callidescope-configuration` — 2 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | codebase.repositoryBytes | 333,130 | 333,132 | -2 |
+| 📈 | Compiled JavaScript.size | 7.88 kB | 7.88 kB | +0.00 kB |
+</details>
+
+<details>
+<summary>`callidescope-nx` — 9 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 442 | 441 | +1 |
+| 📈 | codebase.javascript.comments | 326 | 325 | +1 |
+| 📈 | codebase.javascript.constants | 250 | 249 | +1 |
+| 📈 | codebase.javascript.exported | 71 | 70 | +1 |
+| 📈 | codebase.javascript.imports | 280 | 279 | +1 |
+| 📈 | codebase.linesOfCode | 7,117 | 7,109 | +8 |
+| 📈 | codebase.repositoryBytes | 371,559 | 371,308 | +251 |
+| 📈 | codebase.typescript.docComments | 202 | 201 | +1 |
+| 📉 | Compiled JavaScript.size | 11.02 kB | 11.03 kB | -0.01 kB |
+</details>
+
+<details>
+<summary>`callidescope-output` — 1 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | Compiled JavaScript.size | 10.70 kB | 10.71 kB | -0.00 kB |
+</details>
+
+<details>
+<summary>`callidescope-trace` — 1 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | Compiled JavaScript.size | 20.85 kB | 20.86 kB | -0.00 kB |
+</details>
+
+<details>
+<summary>`codebase` — 44 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.files | 1,006 | 957 | +49 |
+| 📈 | codebase.folders | 234 | 228 | +6 |
+| 📈 | codebase.javascript.asyncFunctions | 1,278 | 1,211 | +67 |
+| 📈 | codebase.javascript.classes | 234 | 223 | +11 |
+| 📈 | codebase.javascript.commentLines | 4,858 | 4,657 | +201 |
+| 📈 | codebase.javascript.comments | 3,612 | 3,443 | +169 |
+| 📈 | codebase.javascript.constants | 3,864 | 3,619 | +245 |
+| 📈 | codebase.javascript.exported | 1,083 | 982 | +101 |
+| 📈 | codebase.javascript.externalPackages | 65 | 64 | +1 |
+| 📈 | codebase.javascript.functions | 3,397 | 3,182 | +215 |
+| 📈 | codebase.javascript.imports | 3,323 | 3,182 | +141 |
+| 📈 | codebase.javascript.methods | 983 | 969 | +14 |
+| 📈 | codebase.javascript.syncFunctions | 3,102 | 2,940 | +162 |
+| 📈 | codebase.javascript.testFiles | 218 | 211 | +7 |
+| 📈 | codebase.json.arrays | 507 | 503 | +4 |
+| 📈 | codebase.json.booleans | 224 | 202 | +22 |
+| 📈 | codebase.json.files | 56 | 50 | +6 |
+| 📈 | codebase.json.items | 1,792 | 1,770 | +22 |
+| 📈 | codebase.json.lines | 8,470 | 8,300 | +170 |
+| 📈 | codebase.json.objects | 1,363 | 1,330 | +33 |
+| 📈 | codebase.json.properties | 3,195 | 3,068 | +127 |
+| 📈 | codebase.json.strings | 2,900 | 2,804 | +96 |
+| 📈 | codebase.json.totalNodes | 5,036 | 4,881 | +155 |
+| 📈 | codebase.linesOfCode | 75,644 | 71,175 | +4,469 |
+| 📈 | codebase.markdown.inlineCode | 7,875 | 7,848 | +27 |
+| 📈 | codebase.markdown.lines | 43,914 | 43,899 | +15 |
+| 📈 | codebase.markdown.listItems | 1,547 | 1,536 | +11 |
+| 📈 | codebase.markdown.paragraphs | 2,816 | 2,805 | +11 |
+| 📈 | codebase.repositoryBytes | 8,479,157 | 8,345,460 | +133,697 |
+| 📈 | codebase.sourceFiles | 702 | 658 | +44 |
+| 📈 | codebase.toml.lines | 142 | 139 | +3 |
+| 📈 | codebase.typescript.docComments | 1,813 | 1,685 | +128 |
+| 📈 | codebase.typescript.files | 695 | 651 | +44 |
+| 📈 | codebase.typescript.interfaces | 205 | 164 | +41 |
+| 📈 | codebase.yaml.comments | 579 | 575 | +4 |
+| 📈 | codebase.yaml.keys | 2,510 | 2,509 | +1 |
+| 📈 | codebase.yaml.lines | 4,307 | 4,295 | +12 |
+| 📈 | codebase.yaml.mappings | 861 | 860 | +1 |
+| 📈 | codebase.yaml.scalars | 4,791 | 4,789 | +2 |
+| 📈 | codebase.yaml.sequences | 156 | 155 | +1 |
+| 📈 | codebase.custom.Constants Files | 84 | 78 | +6 |
+| 📈 | codebase.custom.Types Files | 66 | 60 | +6 |
+| 📈 | codebase.custom.Utilities Files | 15 | 9 | +6 |
+| 📈 | codebase.custom.Unit Tests | 209 | 202 | +7 |
+</details>
+
+<details>
+<summary>`codependix-boundaries` — 1 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | Compiled JavaScript.size | 6.11 kB | 6.11 kB | -0.00 kB |
+</details>
+
+<details>
+<summary>`codependix-cli` — 15 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 180 | 179 | +1 |
+| 📈 | codebase.javascript.comments | 131 | 130 | +1 |
+| 📈 | codebase.javascript.constants | 174 | 173 | +1 |
+| 📈 | codebase.javascript.exported | 13 | 12 | +1 |
+| 📈 | codebase.javascript.functions | 220 | 219 | +1 |
+| 📈 | codebase.javascript.imports | 125 | 123 | +2 |
+| 📈 | codebase.javascript.syncFunctions | 154 | 153 | +1 |
+| 📉 | codebase.json.lines | 188 | 190 | -2 |
+| 📉 | codebase.json.properties | 124 | 126 | -2 |
+| 📉 | codebase.json.strings | 103 | 105 | -2 |
+| 📉 | codebase.json.totalNodes | 168 | 170 | -2 |
+| 📈 | codebase.linesOfCode | 4,152 | 4,143 | +9 |
+| 📈 | codebase.repositoryBytes | 234,147 | 233,815 | +332 |
+| 📈 | codebase.typescript.docComments | 51 | 50 | +1 |
+| 📉 | Compiled JavaScript.size | 5.86 kB | 5.90 kB | -0.04 kB |
+</details>
+
+<details>
+<summary>`codependix-configuration` — 2 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | codebase.repositoryBytes | 179,919 | 179,921 | -2 |
+| 📈 | Compiled JavaScript.size | 4.66 kB | 4.66 kB | +0.00 kB |
+</details>
+
+<details>
+<summary>`codependix-examples` — 3 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.constants | 262 | 261 | +1 |
+| 📈 | codebase.linesOfCode | 5,349 | 5,344 | +5 |
+| 📈 | codebase.repositoryBytes | 310,204 | 310,095 | +109 |
+</details>
+
+<details>
+<summary>`codependix-nestjs-modules` — 9 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 163 | 162 | +1 |
+| 📈 | codebase.javascript.comments | 111 | 110 | +1 |
+| 📈 | codebase.javascript.constants | 94 | 93 | +1 |
+| 📈 | codebase.javascript.exported | 30 | 29 | +1 |
+| 📈 | codebase.javascript.imports | 73 | 72 | +1 |
+| 📈 | codebase.linesOfCode | 2,052 | 2,037 | +15 |
+| 📈 | codebase.repositoryBytes | 120,433 | 120,001 | +432 |
+| 📈 | codebase.typescript.docComments | 73 | 72 | +1 |
+| 📈 | Compiled JavaScript.size | 4.64 kB | 4.63 kB | +0.01 kB |
+</details>
+
+<details>
+<summary>`codependix-nx` — 8 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 336 | 335 | +1 |
+| 📈 | codebase.javascript.comments | 241 | 240 | +1 |
+| 📈 | codebase.javascript.constants | 239 | 238 | +1 |
+| 📈 | codebase.javascript.exported | 69 | 68 | +1 |
+| 📈 | codebase.javascript.imports | 178 | 177 | +1 |
+| 📈 | codebase.linesOfCode | 5,338 | 5,326 | +12 |
+| 📈 | codebase.repositoryBytes | 250,363 | 250,032 | +331 |
+| 📈 | codebase.typescript.docComments | 153 | 152 | +1 |
+</details>
+
+<details>
+<summary>`codependix-nx-projects` — 1 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | Compiled JavaScript.size | 2.20 kB | 2.20 kB | -0.00 kB |
+</details>
+
+<details>
+<summary>`codependix-output` — 1 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | Compiled JavaScript.size | 9.67 kB | 9.67 kB | -0.00 kB |
+</details>
+
+<details>
+<summary>`codometer-cli` — 15 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 189 | 188 | +1 |
+| 📈 | codebase.javascript.comments | 134 | 133 | +1 |
+| 📈 | codebase.javascript.constants | 149 | 148 | +1 |
+| 📈 | codebase.javascript.exported | 23 | 22 | +1 |
+| 📈 | codebase.javascript.functions | 189 | 188 | +1 |
+| 📈 | codebase.javascript.imports | 154 | 152 | +2 |
+| 📈 | codebase.javascript.syncFunctions | 146 | 145 | +1 |
+| 📉 | codebase.json.lines | 198 | 200 | -2 |
+| 📉 | codebase.json.properties | 127 | 129 | -2 |
+| 📉 | codebase.json.strings | 106 | 108 | -2 |
+| 📉 | codebase.json.totalNodes | 175 | 177 | -2 |
+| 📈 | codebase.linesOfCode | 3,457 | 3,448 | +9 |
+| 📈 | codebase.repositoryBytes | 231,577 | 231,246 | +331 |
+| 📈 | codebase.typescript.docComments | 62 | 61 | +1 |
+| 📉 | Compiled JavaScript.size | 6.89 kB | 6.92 kB | -0.03 kB |
+</details>
+
+<details>
+<summary>`codometer-configuration` — 2 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | codebase.repositoryBytes | 203,702 | 203,716 | -14 |
+| 📉 | Compiled JavaScript.size | 5.52 kB | 5.54 kB | -0.02 kB |
+</details>
+
+<details>
+<summary>`codometer-core` — 1 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | Compiled JavaScript.size | 1.14 kB | 1.14 kB | -0.00 kB |
+</details>
+
+<details>
+<summary>`codometer-languages` — 1 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | Compiled JavaScript.size | 13.47 kB | 13.47 kB | -0.00 kB |
+</details>
+
+<details>
+<summary>`codometer-measurement` — 1 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | Compiled JavaScript.size | 9.50 kB | 9.50 kB | +0.00 kB |
+</details>
+
+<details>
+<summary>`codometer-nx` — 8 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 153 | 152 | +1 |
+| 📈 | codebase.javascript.comments | 116 | 115 | +1 |
+| 📈 | codebase.javascript.constants | 104 | 103 | +1 |
+| 📈 | codebase.javascript.exported | 48 | 47 | +1 |
+| 📈 | codebase.javascript.imports | 109 | 108 | +1 |
+| 📈 | codebase.linesOfCode | 2,289 | 2,281 | +8 |
+| 📈 | codebase.repositoryBytes | 90,402 | 90,151 | +251 |
+| 📈 | codebase.typescript.docComments | 88 | 87 | +1 |
+</details>
+
+<details>
+<summary>`coinagerie-cli` — 14 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 143 | 142 | +1 |
+| 📈 | codebase.javascript.comments | 100 | 99 | +1 |
+| 📈 | codebase.javascript.constants | 151 | 150 | +1 |
+| 📈 | codebase.javascript.exported | 28 | 27 | +1 |
+| 📈 | codebase.javascript.functions | 117 | 116 | +1 |
+| 📈 | codebase.javascript.imports | 147 | 145 | +2 |
+| 📈 | codebase.javascript.syncFunctions | 85 | 84 | +1 |
+| 📉 | codebase.json.lines | 196 | 198 | -2 |
+| 📉 | codebase.json.properties | 126 | 128 | -2 |
+| 📉 | codebase.json.strings | 104 | 106 | -2 |
+| 📉 | codebase.json.totalNodes | 173 | 175 | -2 |
+| 📈 | codebase.linesOfCode | 2,749 | 2,740 | +9 |
+| 📈 | codebase.repositoryBytes | 139,627 | 139,295 | +332 |
+| 📈 | codebase.typescript.docComments | 68 | 67 | +1 |
+</details>
+
+<details>
+<summary>`coinagerie-configuration` — 1 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | codebase.repositoryBytes | 87,854 | 87,862 | -8 |
+</details>
+
+<details>
+<summary>`coinagerie-languages` — 5 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | codebase.javascript.constants | 73 | 74 | -1 |
+| 📈 | codebase.javascript.functions | 102 | 100 | +2 |
+| 📈 | codebase.javascript.syncFunctions | 95 | 93 | +2 |
+| 📈 | codebase.linesOfCode | 2,936 | 2,922 | +14 |
+| 📈 | codebase.repositoryBytes | 148,219 | 147,998 | +221 |
+</details>
+
+<details>
+<summary>`coinagerie-nx` — 8 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 157 | 156 | +1 |
+| 📈 | codebase.javascript.comments | 104 | 103 | +1 |
+| 📈 | codebase.javascript.constants | 101 | 100 | +1 |
+| 📈 | codebase.javascript.exported | 41 | 40 | +1 |
+| 📈 | codebase.javascript.imports | 104 | 103 | +1 |
+| 📈 | codebase.linesOfCode | 2,073 | 2,065 | +8 |
+| 📈 | codebase.repositoryBytes | 110,378 | 110,127 | +251 |
+| 📈 | codebase.typescript.docComments | 74 | 73 | +1 |
+</details>
+
+<details>
+<summary>`conformetry-cli` — 15 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 273 | 272 | +1 |
+| 📈 | codebase.javascript.comments | 179 | 178 | +1 |
+| 📈 | codebase.javascript.constants | 120 | 119 | +1 |
+| 📈 | codebase.javascript.exported | 26 | 25 | +1 |
+| 📈 | codebase.javascript.functions | 180 | 179 | +1 |
+| 📈 | codebase.javascript.imports | 152 | 150 | +2 |
+| 📈 | codebase.javascript.syncFunctions | 116 | 115 | +1 |
+| 📉 | codebase.json.lines | 187 | 189 | -2 |
+| 📉 | codebase.json.properties | 123 | 125 | -2 |
+| 📉 | codebase.json.strings | 102 | 104 | -2 |
+| 📉 | codebase.json.totalNodes | 167 | 169 | -2 |
+| 📈 | codebase.linesOfCode | 3,474 | 3,464 | +10 |
+| 📈 | codebase.repositoryBytes | 240,735 | 240,418 | +317 |
+| 📈 | codebase.typescript.docComments | 65 | 64 | +1 |
+| 📉 | Compiled JavaScript.size | 6.53 kB | 6.56 kB | -0.03 kB |
+</details>
+
+<details>
+<summary>`conformetry-configuration` — 2 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | codebase.repositoryBytes | 305,945 | 305,947 | -2 |
+| 📈 | Compiled JavaScript.size | 8.12 kB | 8.12 kB | +0.00 kB |
+</details>
+
+<details>
+<summary>`conformetry-examples` — 6 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 278 | 277 | +1 |
+| 📈 | codebase.javascript.comments | 170 | 169 | +1 |
+| 📈 | codebase.javascript.constants | 85 | 84 | +1 |
+| 📈 | codebase.javascript.imports | 38 | 37 | +1 |
+| 📈 | codebase.linesOfCode | 1,227 | 1,218 | +9 |
+| 📈 | codebase.repositoryBytes | 152,518 | 152,329 | +189 |
+</details>
+
+<details>
+<summary>`conformetry-generation` — 1 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | Compiled JavaScript.size | 1.43 kB | 1.43 kB | -0.00 kB |
+</details>
+
+<details>
+<summary>`conformetry-nx` — 9 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 535 | 534 | +1 |
+| 📈 | codebase.javascript.comments | 335 | 334 | +1 |
+| 📈 | codebase.javascript.constants | 348 | 347 | +1 |
+| 📈 | codebase.javascript.exported | 81 | 80 | +1 |
+| 📈 | codebase.javascript.imports | 281 | 280 | +1 |
+| 📈 | codebase.linesOfCode | 7,006 | 6,998 | +8 |
+| 📈 | codebase.repositoryBytes | 338,112 | 337,861 | +251 |
+| 📈 | codebase.typescript.docComments | 157 | 156 | +1 |
+| 📉 | Compiled JavaScript.size | 11.81 kB | 11.84 kB | -0.03 kB |
+</details>
+
+<details>
+<summary>`interface` — 22 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.classes | 38 | 35 | +3 |
+| 📈 | codebase.javascript.commentLines | 240 | 238 | +2 |
+| 📈 | codebase.javascript.comments | 171 | 169 | +2 |
+| 📈 | codebase.javascript.constants | 164 | 163 | +1 |
+| 📈 | codebase.javascript.exported | 54 | 52 | +2 |
+| 📈 | codebase.javascript.functions | 179 | 178 | +1 |
+| 📈 | codebase.javascript.imports | 119 | 116 | +3 |
+| 📈 | codebase.javascript.methods | 64 | 63 | +1 |
+| 📈 | codebase.javascript.syncFunctions | 202 | 200 | +2 |
+| 📉 | codebase.json.lines | 167 | 169 | -2 |
+| 📉 | codebase.json.properties | 112 | 114 | -2 |
+| 📉 | codebase.json.strings | 87 | 89 | -2 |
+| 📉 | codebase.json.totalNodes | 150 | 152 | -2 |
+| 📈 | codebase.linesOfCode | 3,129 | 3,082 | +47 |
+| 📈 | codebase.markdown.inlineCode | 187 | 181 | +6 |
+| 📈 | codebase.markdown.lines | 593 | 592 | +1 |
+| 📈 | codebase.markdown.listItems | 9 | 8 | +1 |
+| 📈 | codebase.markdown.paragraphs | 46 | 45 | +1 |
+| 📈 | codebase.repositoryBytes | 133,305 | 131,730 | +1,575 |
+| 📈 | codebase.typescript.decorators | 59 | 55 | +4 |
+| 📈 | codebase.typescript.docComments | 118 | 116 | +2 |
+| 📈 | codebase.typescript.genericDeclarations | 25 | 24 | +1 |
+</details>
+
+<details>
+<summary>`lexico-db` — 8 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 207 | 206 | +1 |
+| 📈 | codebase.javascript.comments | 145 | 144 | +1 |
+| 📉 | codebase.linesOfCode | 5,719 | 5,720 | -1 |
+| 📉 | codebase.repositoryBytes | 321,619 | 321,632 | -13 |
+| 📈 | codebase.sql.comments | 1 | 0 | +1 |
+| 📉 | codebase.sql.lines | 744 | 746 | -2 |
+| 📉 | codebase.sql.statements | 511 | 513 | -2 |
+| 📈 | Compiled JavaScript.size | 32.06 kB | 32.03 kB | +0.03 kB |
+</details>
+
+<details>
+<summary>`lexico-web` — 15 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | codebase.javascript.commentLines | 2,191 | 2,315 | -124 |
+| 📉 | codebase.javascript.comments | 1,677 | 1,801 | -124 |
+| 📉 | codebase.javascript.exported | 561 | 664 | -103 |
+| 📈 | codebase.javascript.imports | 1,176 | 1,172 | +4 |
+| 📉 | codebase.linesOfCode | 24,335 | 25,314 | -979 |
+| 📉 | codebase.repositoryBytes | 936,254 | 966,602 | -30,348 |
+| 📉 | codebase.typescript.docComments | 757 | 881 | -124 |
+| 📉 | codebase.typescript.enums | 6 | 12 | -6 |
+| 📉 | codebase.typescript.genericDeclarations | 10 | 12 | -2 |
+| 📈 | Client entry JavaScript.size | 177.61 kB | 84.33 kB | +93.28 kB |
+| 📉 | Client route JavaScript.files | 15 | 18 | -3 |
+| 📉 | Client route JavaScript.size | 121.11 kB | 217.29 kB | -96.19 kB |
+| 📉 | Client CSS.size | 47.31 kB | 47.57 kB | -0.26 kB |
+| 📉 | Server JavaScript.files | 34 | 39 | -5 |
+| 📉 | Server JavaScript.size | 219.69 kB | 221.65 kB | -1.96 kB |
+</details>
+
+<details>
+<summary>`meanderaw-cli` — 11 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.commentLines | 2,490 | 2,488 | +2 |
+| 📈 | codebase.javascript.comments | 1,463 | 1,461 | +2 |
+| 📈 | codebase.javascript.constants | 1,121 | 1,119 | +2 |
+| 📈 | codebase.javascript.exported | 296 | 294 | +2 |
+| 📈 | codebase.javascript.functions | 2,167 | 2,166 | +1 |
+| 📈 | codebase.javascript.imports | 2,311 | 2,307 | +4 |
+| 📈 | codebase.javascript.syncFunctions | 2,197 | 2,196 | +1 |
+| 📈 | codebase.linesOfCode | 39,084 | 39,066 | +18 |
+| 📈 | codebase.repositoryBytes | 2,173,212 | 2,172,444 | +768 |
+| 📈 | codebase.typescript.docComments | 783 | 781 | +2 |
+| 📈 | Compiled JavaScript.size | 186.52 kB | 186.33 kB | +0.19 kB |
+</details>
+
+<details>
+<summary>`persistence` — 14 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.files | 361 | 360 | +1 |
+| 📈 | codebase.javascript.commentLines | 2,496 | 2,493 | +3 |
+| 📈 | codebase.javascript.comments | 1,719 | 1,716 | +3 |
+| 📈 | codebase.javascript.constants | 2,401 | 2,399 | +2 |
+| 📈 | codebase.javascript.exported | 655 | 654 | +1 |
+| 📈 | codebase.javascript.functions | 2,039 | 2,038 | +1 |
+| 📈 | codebase.javascript.imports | 1,591 | 1,589 | +2 |
+| 📈 | codebase.javascript.syncFunctions | 1,840 | 1,839 | +1 |
+| 📈 | codebase.linesOfCode | 39,879 | 39,856 | +23 |
+| 📈 | codebase.repositoryBytes | 1,683,584 | 1,682,910 | +674 |
+| 📈 | codebase.sourceFiles | 331 | 330 | +1 |
+| 📈 | codebase.typescript.docComments | 1,370 | 1,369 | +1 |
+| 📈 | codebase.typescript.files | 331 | 330 | +1 |
+| 📈 | codebase.custom.Constants Files | 30 | 29 | +1 |
+</details>
+
+<details>
+<summary>`presentation` — 6 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📉 | codebase.javascript.commentLines | 41 | 62 | -21 |
+| 📈 | codebase.javascript.functions | 2 | 1 | +1 |
+| 📈 | codebase.javascript.syncFunctions | 2 | 1 | +1 |
+| 📉 | codebase.linesOfCode | 405 | 427 | -22 |
+| 📉 | codebase.repositoryBytes | 102,151 | 103,518 | -1,367 |
+| 📉 | Library bundle.size | 94.36 kB | 506.42 kB | -412.05 kB |
+</details>
+
+<details>
+<summary>`testing` — 3 changed</summary>
+
+| | Metric | Value | `main` | Change |
+|--|--------|-------|--------|--------|
+| 📈 | codebase.javascript.constants | 284 | 283 | +1 |
+| 📉 | codebase.linesOfCode | 5,191 | 5,192 | -1 |
+| 📈 | codebase.repositoryBytes | 310,864 | 310,825 | +39 |
+</details>
+
+*Updated automatically when you push new commits.*
+<!-- codometer-changes:end -->
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🔧 bump the minor-and-patch group across 1 directory with 92 updates ([#2876](https://github.com/organizzolini/codebase/issues/2876)) ([7ffb084](https://github.com/organizzolini/codebase/commit/7ffb084faab031f0a12daf13135ac59fd95a05b3))
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the queue fallback and the entity diagram rule ([#2950](https://github.com/organizzolini/codebase/issues/2950)) ([14e158e](https://github.com/organizzolini/codebase/commit/14e158eb457b534c07cb4ec8bd4689af30f7b481)), closes [#2949](https://github.com/organizzolini/codebase/issues/2949)
+* **documentation:** 📝 tell agents to keep the Nx cache on ([#2947](https://github.com/organizzolini/codebase/issues/2947)) ([1cb1750](https://github.com/organizzolini/codebase/commit/1cb17500870058f1f13d1507014dbeec35ff4f8e)), closes [#2946](https://github.com/organizzolini/codebase/issues/2946) [#2943](https://github.com/organizzolini/codebase/issues/2943)
+
 ## [6.31.0](https://github.com/organizzolini/codebase/compare/v6.30.6...v6.31.0) (2026-12-08)
 
 ### ✨ Features
