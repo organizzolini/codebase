@@ -81,6 +81,19 @@ describe(useSelectQuery, () => {
     expect(getHistoryLength()).toBe(before + 1);
   });
 
+  it("leaves no empty sort in the link when the last sort's column is deselected", async () => {
+    const { getSearch, result } = await setup("table", {
+      sort: [{ direction: "desc", key: "duration" }],
+    });
+
+    await act(async () => {
+      result.current.onChange(["name", "start"]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch().sort).toBeUndefined();
+  });
+
   it("writes the metrics beside the page, and drops an empty list for the layout's defaults", async () => {
     const { getHistoryLength, getSearch, result } = await setup("charts", {
       page: 2,

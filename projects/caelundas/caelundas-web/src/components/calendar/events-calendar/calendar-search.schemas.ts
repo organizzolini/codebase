@@ -256,7 +256,7 @@ export const calendarSearchSchema = z.preprocess(
 // 🌎 Public Functions
 
 /**
- * The strips a link lists as folded, as one comma-separated value or a list, in the strips' order; unknown names are ignored.
+ * The strips a link lists as folded in one comma-separated value, in the strips' order; unknown names, and any other value, give none.
  */
 export function parseFoldedStrips(value: unknown): FoldableStrip[] {
   const names = new Set(

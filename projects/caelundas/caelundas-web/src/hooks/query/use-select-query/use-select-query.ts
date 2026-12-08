@@ -77,20 +77,21 @@ function toColumnsSearch(
   }>,
 ): QueryParameters {
   const { fields, scope } = context;
+  const sorts =
+    previous.sort === undefined
+      ? undefined
+      : toUrlSorts(
+          scope.dropHiddenSorts(
+            toSortLevels(previous.sort),
+            scope.getSelectedColumnIds(columns),
+            fields,
+          ),
+        );
 
   return {
     ...previous,
     page: undefined,
     "select.columns": columns,
-    sort:
-      previous.sort === undefined
-        ? undefined
-        : toUrlSorts(
-            scope.dropHiddenSorts(
-              toSortLevels(previous.sort),
-              scope.getSelectedColumnIds(columns),
-              fields,
-            ),
-          ),
+    sort: sorts?.length === 0 ? undefined : sorts,
   };
 }
