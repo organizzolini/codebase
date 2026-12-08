@@ -148,4 +148,57 @@ describe(QueryStripView, () => {
 
     expect(screen.queryByLabelText("Name menu")).not.toBeNull();
   });
+
+  it("draws a facet's segments, each opening its own tree", async () => {
+    const model = createModel();
+    const tree = {
+      items: [{ label: "Value row", value: "value" }],
+      onValueChange: vi.fn<(value: string[]) => void>(),
+      value: [],
+    };
+
+    render(
+      <QueryStripView
+        model={{
+          ...model,
+          facets: [
+            {
+              key: "rule",
+              label: "Planet",
+              segments: [{ key: "value", label: "Mars", menu: tree }],
+            },
+          ],
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Mars" }));
+
+    await expect(screen.findByText("Value row")).resolves.toBeDefined();
+  });
+
+  it("keeps a pinned facet while folded and counts only the rest", () => {
+    const model = createModel();
+
+    render(
+      <QueryStripView
+        fold={{
+          isFolded: true,
+          onFold: vi.fn<() => void>(),
+          onUnfold: vi.fn<() => void>(),
+        }}
+        model={{
+          ...model,
+          facets: [
+            { key: "date", label: "Date", pinned: true },
+            { key: "plain", label: "Plain" },
+          ],
+          names: ["Plain"],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Date" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Plain" })).toBeNull();
+    expect(screen.getByTestId("query-facet-folded-button")).toBeDefined();
+  });
 });

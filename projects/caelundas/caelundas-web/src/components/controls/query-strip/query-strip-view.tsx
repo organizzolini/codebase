@@ -9,7 +9,7 @@ import {
 import { QueryMenuTree } from "../query-menu-tree/query-menu-tree";
 
 import { QueryButton } from "./components/query-button/query-button";
-import { QueryFacet } from "./components/query-facet/query-facet";
+import { QueryStripFacet } from "./components/query-strip-facet/query-strip-facet";
 import { QueryStrip } from "./query-strip";
 import {
   QUERY_STRIP_MENU_CLASS_NAME,
@@ -65,6 +65,28 @@ export function QueryStripView(
     );
   };
 
+  const drawn: ReactNode[] = [];
+  const pinned: ReactNode[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const facet of facets) {
+    const node = (
+      <QueryStripFacet
+        key={facet.key}
+        facet={facet}
+        onOpenChange={toOpenChange}
+        openKey={openKey}
+        toMenu={toMenu}
+      />
+    );
+
+    drawn.push(node);
+
+    if (facet.pinned === true) {
+      pinned.push(node);
+    }
+  }
+
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
@@ -101,31 +123,10 @@ export function QueryStripView(
             </PopoverContent>
           </Popover>
         }
+        pinned={pinned}
         title={title}
       >
-        {facets.map((facet) => (
-          <QueryFacet
-            key={facet.key}
-            button={{
-              direction: facet.direction,
-              icon: facet.icon,
-              label: facet.label,
-              title: facet.title,
-            }}
-            ellipsis={
-              facet.ellipsis === undefined
-                ? undefined
-                : { ...facet.ellipsis, label: facet.title ?? facet.label }
-            }
-            menu={
-              facet.menu === undefined ? undefined : (
-                <QueryMenuTree {...toMenu(facet.menu, facet.key)} />
-              )
-            }
-            onOpenChange={toOpenChange(facet.key)}
-            open={openKey === facet.key}
-          />
-        ))}
+        {drawn}
       </QueryStrip>
     </div>
   );

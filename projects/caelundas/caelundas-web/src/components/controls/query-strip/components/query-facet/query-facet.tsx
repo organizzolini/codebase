@@ -1,17 +1,11 @@
-import {
-  ButtonGroup,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@codebase/presentation";
+import { ButtonGroup } from "@codebase/presentation";
 
-import { QUERY_STRIP_MENU_CLASS_NAME } from "../../query-strip.constants";
-
-import { QueryFacetButton } from "./components/query-facet-button/query-facet-button";
 import { QueryFacetEllipsis } from "./components/query-facet-ellipsis/query-facet-ellipsis";
+import { QueryFacetSegment } from "./components/query-facet-segment/query-facet-segment";
 
 import type { QueryFacetButtonProperties } from "./components/query-facet-button/query-facet-button";
 import type { QueryFacetEllipsisProperties } from "./components/query-facet-ellipsis/query-facet-ellipsis";
+import type { QueryFacetSegmentProperties } from "./components/query-facet-segment/query-facet-segment";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -33,22 +27,26 @@ export interface QueryFacetProperties {
    * Whether the menu is open, when the caller holds that.
    */
   open?: boolean | undefined;
+  /**
+   * Further buttons joined after the first, each with its own menu, as a filter's operation and value.
+   */
+  segments?: readonly QueryFacetSegmentProperties[] | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders one facet as its button joined to an optional ellipsis, the button opening its menu.
+ * Renders one facet as its button and segments joined to an optional ellipsis, each opening its menu.
  */
 export function QueryFacet(
   properties: Readonly<QueryFacetProperties>,
 ): ReactNode {
-  const { button, className, ellipsis, menu, onOpenChange, open } = properties;
+  const { button, className, ellipsis, menu, onOpenChange, open, segments } =
+    properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const hasMenu = menu !== undefined && menu !== null;
 
   // 💪 Handlers
 
@@ -64,23 +62,18 @@ export function QueryFacet(
       data-strip-item=""
       data-testid="query-facet"
     >
-      {hasMenu ? (
-        <Popover
-          onOpenChange={onOpenChange}
-          open={open}
-        >
-          <PopoverTrigger render={<QueryFacetButton {...button} />} />
-          <PopoverContent
-            align="start"
-            aria-label={`${button.title ?? button.label} menu`}
-            className={QUERY_STRIP_MENU_CLASS_NAME}
-          >
-            {menu}
-          </PopoverContent>
-        </Popover>
-      ) : (
-        <QueryFacetButton {...button} />
-      )}
+      <QueryFacetSegment
+        button={button}
+        menu={menu}
+        onOpenChange={onOpenChange}
+        open={open}
+      />
+      {segments?.map((segment) => (
+        <QueryFacetSegment
+          key={segment.button.label}
+          {...segment}
+        />
+      ))}
       {ellipsis === undefined ? null : <QueryFacetEllipsis {...ellipsis} />}
     </ButtonGroup>
   );

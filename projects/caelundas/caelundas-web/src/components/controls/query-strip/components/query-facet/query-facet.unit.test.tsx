@@ -67,4 +67,23 @@ describe(QueryFacet, () => {
       Object.hasOwn(screen.getByTestId("query-facet").dataset, "stripItem"),
     ).toBe(true);
   });
+
+  it("draws its segments after the button, each opening its own menu", async () => {
+    render(
+      <QueryFacet
+        button={{ label: "Planet" }}
+        segments={[
+          { button: { label: "is any of" }, menu: <p>Operations</p> },
+          { button: { label: "Mars" }, menu: <p>Values</p> },
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByTestId("query-facet-button")).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole("button", { name: "Mars" }));
+
+    await expect(screen.findByText("Values")).resolves.toBeDefined();
+    expect(screen.queryByText("Operations")).toBeNull();
+  });
 });

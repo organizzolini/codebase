@@ -38,6 +38,10 @@ export interface QueryStripProperties {
    * The button that opens the strip's menu.
    */
   opener: ReactNode;
+  /**
+   * The facets that stay drawn when the strip is folded.
+   */
+  pinned?: ReactNode;
   title: string;
 }
 
@@ -49,7 +53,7 @@ export interface QueryStripProperties {
 export function QueryStrip(
   properties: Readonly<QueryStripProperties>,
 ): ReactNode {
-  const { children, className, extras, fold, names, opener, title } =
+  const { children, className, extras, fold, names, opener, pinned, title } =
     properties;
 
   // 🪝 Hooks
@@ -95,7 +99,7 @@ export function QueryStrip(
             />
           )}
         </div>
-        {facetsFollow ? children : null}
+        {facetsFollow ? children : pinned}
       </div>
     </div>
   );

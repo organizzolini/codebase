@@ -1,0 +1,93 @@
+import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
+import { QueryFacet } from "../query-facet/query-facet";
+
+import type { QueryFacetModel, QueryMenuModel } from "../../query-strip.types";
+import type { QueryFacetSegmentProperties } from "../query-facet/components/query-facet-segment/query-facet-segment";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/** A facet's model, which menu is open, and how a menu opens and picks. */
+export interface QueryStripFacetProperties {
+  facet: QueryFacetModel;
+  /**
+   * Gives a menu's handler for opening or closing, by its key.
+   */
+  onOpenChange: (key: string) => (open: boolean) => void;
+  /**
+   * The key of the menu open now, if any.
+   */
+  openKey: string | undefined;
+  /**
+   * Wraps a menu's tree so a pick can close it, by the menu's key.
+   */
+  toMenu: (source: QueryMenuModel, key: string) => QueryMenuModel;
+}
+
+// 🧩 Component
+
+/**
+ * Renders a facet's model: its button and segments, each with its tree, and its ellipsis.
+ */
+export function QueryStripFacet(
+  properties: Readonly<QueryStripFacetProperties>,
+): ReactNode {
+  const { facet, onOpenChange, openKey, toMenu } = properties;
+
+  // 🪝 Hooks
+
+  // 🏗 Setup
+  const segments: QueryFacetSegmentProperties[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const segment of facet.segments ?? []) {
+    const key = `${facet.key}/${segment.key}`;
+
+    segments.push({
+      button: {
+        icon: segment.icon,
+        label: segment.label,
+        title: segment.title,
+      },
+      menu:
+        segment.menu === undefined ? (
+          segment.panel
+        ) : (
+          <QueryMenuTree {...toMenu(segment.menu, key)} />
+        ),
+      onOpenChange: onOpenChange(key),
+      open: openKey === key,
+    });
+  }
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  return (
+    <QueryFacet
+      button={{
+        direction: facet.direction,
+        icon: facet.icon,
+        label: facet.label,
+        title: facet.title,
+      }}
+      ellipsis={
+        facet.ellipsis === undefined
+          ? undefined
+          : { ...facet.ellipsis, label: facet.title ?? facet.label }
+      }
+      menu={
+        facet.menu === undefined ? undefined : (
+          <QueryMenuTree {...toMenu(facet.menu, facet.key)} />
+        )
+      }
+      onOpenChange={onOpenChange(facet.key)}
+      open={openKey === facet.key}
+      segments={segments}
+    />
+  );
+}

@@ -24,7 +24,34 @@ export interface QueryFacetModel {
    */
   menu?: QueryMenuModel | undefined;
   /**
+   * Stays drawn while the strip is folded, and is not among its names.
+   */
+  pinned?: boolean | undefined;
+  /**
+   * Further buttons joined after the first, as a filter's operation and value.
+   */
+  segments?: readonly QueryFacetSegmentModel[] | undefined;
+  /**
    * The full path, for the tooltip.
+   */
+  title?: string | undefined;
+}
+
+/** A button beside a facet's first, with the tree it opens. */
+export interface QueryFacetSegmentModel {
+  icon?: ReactNode;
+  key: string;
+  label: string;
+  /**
+   * The tree the button opens; the button is plain when absent.
+   */
+  menu?: QueryMenuModel | undefined;
+  /**
+   * What the button opens in place of a tree, such as a value's input.
+   */
+  panel?: ReactNode;
+  /**
+   * The full text, for the tooltip.
    */
   title?: string | undefined;
 }
