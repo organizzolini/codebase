@@ -1,8 +1,8 @@
-import type { NodeRelation } from "../../../../../components/controls/node-menu/node-menu.types";
+import type { NodeRelation } from "../../../../../../../components/controls/node-menu/node-menu.types";
 import type {
   ParentContext,
   PickModel,
-} from "../../../../../components/controls/query-cascader/query-cascader.types";
+} from "../../../../../../../components/controls/query-cascader/query-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types

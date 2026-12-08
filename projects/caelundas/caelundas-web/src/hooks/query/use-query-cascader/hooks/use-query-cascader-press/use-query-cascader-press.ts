@@ -2,13 +2,13 @@ import {
   FACET_LIST_MAX_HEIGHT,
   LABELS,
   NOTHING,
-} from "../../../components/controls/query-cascader/query-cascader.constants";
-import { useQueryCascader } from "../use-query-cascader/use-query-cascader";
+} from "../../../../../components/controls/query-cascader/query-cascader.constants";
+import { useQueryCascader } from "../../use-query-cascader";
 
 import { useQueryCascaderParent } from "./hooks/use-query-cascader-parent/use-query-cascader-parent";
 import { useQueryCascaderPicks } from "./hooks/use-query-cascader-picks/use-query-cascader-picks";
 
-import type { PickModel } from "../../../components/controls/query-cascader/query-cascader.types";
+import type { PickModel } from "../../../../../components/controls/query-cascader/query-cascader.types";
 import type {
   CascaderTools,
   SharedProperties,

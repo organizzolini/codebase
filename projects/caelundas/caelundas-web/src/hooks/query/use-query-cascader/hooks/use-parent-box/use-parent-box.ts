@@ -1,7 +1,7 @@
 import {
   BOX_BUTTON_CLASS_NAME,
   BOX_DISABLED_CLASS_NAME,
-} from "../../../components/controls/query-cascader/components/parent-box/parent-box.constants";
+} from "../../../../../components/controls/query-cascader/components/parent-box/parent-box.constants";
 
 import type { UseParentBoxResult } from "./use-parent-box.types";
 import type { KeyboardEvent } from "react";

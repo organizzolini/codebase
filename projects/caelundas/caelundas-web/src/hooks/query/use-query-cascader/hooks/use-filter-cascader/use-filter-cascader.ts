@@ -5,25 +5,25 @@ import { flattenFilterRules } from "@codebase/presentation";
 import {
   TAG_ALSO_UNDER,
   TAG_FOLDER,
-} from "../../../components/controls/filter-tag-editor/filter-tag-editor.constants";
+} from "../../../../../components/controls/filter-tag-editor/filter-tag-editor.constants";
 import {
   COMBINATOR,
   OPTION_DEPTH,
   TAG_PARENT_VALUE,
   VALUE_SEPARATOR,
-} from "../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
-import { SIGN_ROOT_NAME } from "../../../components/events/event-query-menu/event-query-menu.constants";
-import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { SHARED_SEPARATOR } from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
-import { useEventFilterFields } from "../../filter-strip/use-event-filter-fields/use-event-filter-fields";
-import { useGroupStripItems } from "../../group-strip/use-group-strip-items/use-group-strip-items";
-import { useGroupStrip } from "../../group-strip/use-group-strip/use-group-strip";
+} from "../../../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
+import { SIGN_ROOT_NAME } from "../../../../../components/events/event-query-menu/event-query-menu.constants";
+import { TAG_FIELD_PREFIX } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { SHARED_SEPARATOR } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
+import { useEventFilterFields } from "../../../../filter-strip/use-event-filter-fields/use-event-filter-fields";
+import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
+import { useGroupStrip } from "../../../../group-strip/use-group-strip/use-group-strip";
 
 import type {
   EventFilterField,
   EventFilterQuery,
   EventFilterRule,
-} from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   DescribeTagOption,
   GroupStripTools,

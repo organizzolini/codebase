@@ -2,8 +2,8 @@ import { useState } from "react";
 
 import { Cascader } from "@codebase/presentation";
 
-import { useQueryCascaderKeys } from "../../../hooks/query/use-query-cascader-keys/use-query-cascader-keys";
-import { useQueryCascaderPress } from "../../../hooks/query/use-query-cascader-press/use-query-cascader-press";
+import { useQueryCascaderKeys } from "../../../hooks/query/use-query-cascader/hooks/use-query-cascader-keys/use-query-cascader-keys";
+import { useQueryCascaderPress } from "../../../hooks/query/use-query-cascader/hooks/use-query-cascader-press/use-query-cascader-press";
 import { useQueryCascader } from "../../../hooks/query/use-query-cascader/use-query-cascader";
 import { useScrollExpandedToTop } from "../../../hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
 

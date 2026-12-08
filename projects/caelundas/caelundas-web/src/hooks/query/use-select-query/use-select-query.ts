@@ -8,7 +8,7 @@ import {
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { useSelectStripScope } from "../../query-strip/use-select-strip-scope/use-select-strip-scope";
 
-import { NO_SELECTION } from "./use-select-query.constants";
+import { NO_FACETS, NO_SELECTION } from "./use-select-query.constants";
 
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
@@ -24,7 +24,7 @@ import type { UseSelectQueryResult } from "./use-select-query.types";
  */
 export function useSelectQuery(
   layout: LayoutName,
-  facets: readonly FacetFieldsFragment[] = [],
+  facets: readonly FacetFieldsFragment[] = NO_FACETS,
 ): UseSelectQueryResult {
   const key = layout === "table" ? "select.columns" : "select.metrics";
 

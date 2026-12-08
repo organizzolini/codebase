@@ -1,8 +1,8 @@
 import { useCalendarDatePicker } from "../../../../page/use-calendar-date-picker/use-calendar-date-picker";
-import { useLayoutWriter } from "../use-layout-writer/use-layout-writer";
+import { useLayoutQuery } from "../../../../query/use-layout-query/use-layout-query";
 
+import type { LayoutQueryChange } from "../../../../query/use-layout-query/use-layout-query.types";
 import type { LayoutName, TimelineScale } from "../../layout-names.types";
-import type { LayoutChange } from "../../use-layout-parameters.types";
 import type { UseLayoutResult } from "./use-layout.types";
 
 // 🧩 Hook
@@ -12,7 +12,7 @@ import type { UseLayoutResult } from "./use-layout.types";
  */
 export function useLayout(): UseLayoutResult {
   // 🪝 Hooks
-  const { write } = useLayoutWriter();
+  const { onChange: write } = useLayoutQuery();
   const { toDateSearch } = useCalendarDatePicker();
 
   // 🏗 Setup
@@ -31,7 +31,7 @@ export function useLayout(): UseLayoutResult {
       write(toDayOpenChange(layout, day));
     },
     handleLayoutChange: (layout) => {
-      write(toLayoutChange(layout));
+      write(toLayoutQueryChange(layout));
     },
     handleRangeChange: (layout, range) => {
       write({ ...toDateSearch(layout, range), page: undefined });
@@ -47,14 +47,14 @@ export function useLayout(): UseLayoutResult {
 /**
  * The link change for the comparison: on is written, off leaves it out.
  */
-function toCompareChange(enabled: boolean): LayoutChange {
+function toCompareChange(enabled: boolean): LayoutQueryChange {
   return { "layout.compare": enabled ? true : undefined };
 }
 
 /**
  * The link change for opening the layout below a day: its day, with the range's end and pages left behind.
  */
-function toDayOpenChange(layout: LayoutName, day: string): LayoutChange {
+function toDayOpenChange(layout: LayoutName, day: string): LayoutQueryChange {
   return {
     layout,
     "layout.ad": undefined,
@@ -67,7 +67,7 @@ function toDayOpenChange(layout: LayoutName, day: string): LayoutChange {
 /**
  * The link change for a layout: the range's end stays behind with it.
  */
-function toLayoutChange(layout: LayoutName): LayoutChange {
+function toLayoutQueryChange(layout: LayoutName): LayoutQueryChange {
   return {
     layout,
     "layout.ad": undefined,
@@ -79,6 +79,6 @@ function toLayoutChange(layout: LayoutName): LayoutChange {
 /**
  * The link change for the timeline's scale.
  */
-function toScaleChange(scale: TimelineScale): LayoutChange {
+function toScaleChange(scale: TimelineScale): LayoutQueryChange {
   return { "layout.scale": scale };
 }

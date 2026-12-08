@@ -1,7 +1,7 @@
 import type {
   BranchState,
   PickModel,
-} from "../../../../../components/controls/query-cascader/query-cascader.types";
+} from "../../../../../../../components/controls/query-cascader/query-cascader.types";
 import type { UseQueryCascaderPicksResult } from "./use-query-cascader-picks.types";
 import type { CascaderNode } from "@codebase/presentation";
 

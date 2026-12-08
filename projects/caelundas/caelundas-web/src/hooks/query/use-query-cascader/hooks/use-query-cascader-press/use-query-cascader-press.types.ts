@@ -1,9 +1,9 @@
-import type { LABELS } from "../../../components/controls/query-cascader/query-cascader.constants";
-import type { PickModel } from "../../../components/controls/query-cascader/query-cascader.types";
+import type { LABELS } from "../../../../../components/controls/query-cascader/query-cascader.constants";
+import type { PickModel } from "../../../../../components/controls/query-cascader/query-cascader.types";
 import type {
   CascaderExpansion,
   UseQueryCascaderResult,
-} from "../use-query-cascader/use-query-cascader.types";
+} from "../../use-query-cascader.types";
 import type { UseQueryCascaderParentResult } from "./hooks/use-query-cascader-parent/use-query-cascader-parent.types";
 import type { UseQueryCascaderPicksResult } from "./hooks/use-query-cascader-picks/use-query-cascader-picks.types";
 import type { CascaderNode } from "@codebase/presentation";

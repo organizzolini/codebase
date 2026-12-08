@@ -1,10 +1,10 @@
 import type {
   EventFilterField,
   EventFilterQuery,
-} from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { UseEventFilterFieldsResult } from "../../filter-strip/use-event-filter-fields/use-event-filter-fields.types";
-import type { UseGroupStripItemsResult } from "../../group-strip/use-group-strip-items/use-group-strip-items.types";
-import type { UseGroupStripResult } from "../../group-strip/use-group-strip/use-group-strip.types";
+} from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { UseEventFilterFieldsResult } from "../../../../filter-strip/use-event-filter-fields/use-event-filter-fields.types";
+import type { UseGroupStripItemsResult } from "../../../../group-strip/use-group-strip-items/use-group-strip-items.types";
+import type { UseGroupStripResult } from "../../../../group-strip/use-group-strip/use-group-strip.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
