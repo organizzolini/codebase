@@ -154,3 +154,5 @@ where "type" = $1 and "name" = $2 and "database" = current_database() and "schem
 drop index caelundas.tags_slug;
 
 drop table tags;
+
+-- The five functions stay: up creates them with CREATE OR REPLACE, so a rollback keeps them.

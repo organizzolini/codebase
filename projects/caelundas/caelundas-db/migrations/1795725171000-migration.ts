@@ -494,6 +494,7 @@ left join (
     await queryRunner.query(
       `DROP INDEX "caelundas"."calendar_event_tag_sets_ancestor_tag_ids"`,
     );
+    // The five functions stay: up creates them with CREATE OR REPLACE, so a rollback keeps them.
     await queryRunner.query(
       `DELETE FROM "caelundas"."typeorm_metadata" WHERE "type" = $1 AND "name" = $2 AND "schema" = $3`,
       ["MATERIALIZED_VIEW", "calendar_event_tag_sets", "caelundas"],
