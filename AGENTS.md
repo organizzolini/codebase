@@ -97,17 +97,12 @@ so it does not inherit a larger session model.
    - **Debugging**: Use
      [systematic-debugging](.agents/skills/systematic-debugging/SKILL.md)
      (root-cause gate).
-6. **Review**: Request review via
-   [requesting-code-review](.agents/skills/requesting-code-review/SKILL.md) (a
-   fresh subagent handed base/head commits), review with
-   [ponytail-review](.agents/skills/ponytail-review/SKILL.md), and apply
-   feedback via
+6. **Review**: Review the change in two ways, then apply the feedback via
    [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md).
-7. **Validate**: Validate in two passes, the syntactic and then the semantic.
-   - **Syntactic**: Run [validate-code](.agents/skills/validate-code/SKILL.md)
-     gated by
-     [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md).
-     Every deterministic Nx target must pass.
+   - **Code**: Request review via
+     [requesting-code-review](.agents/skills/requesting-code-review/SKILL.md) (a
+     fresh subagent handed base/head commits), and review with
+     [ponytail-review](.agents/skills/ponytail-review/SKILL.md).
    - **Semantic**: Review the change at a higher level through what it did to
      the IC-Suite's outputs, with each toolchain's `*-review` skill. Skip a view
      the change did not touch, and judge whether the structure and names make
@@ -134,9 +129,13 @@ so it does not inherit a larger session model.
 
      A finding in two views outranks one in a single view. Never raise a
      limit, exclude a word, ignore an instance, or relax a rule to pass: fix
-     the code, or raise what cannot be fixed to the user. Re-run the
-     syntactic pass after any change.
-
+     the code, or raise what cannot be fixed to the user. Step 7 then
+     re-validates whatever the review changed.
+7. **Validate**: Run [validate-code](.agents/skills/validate-code/SKILL.md)
+   gated by
+   [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md).
+   Every deterministic Nx target must pass, and a change made in step 6 means
+   running them again.
    - **Debt**: Run [ponytail-debt](.agents/skills/ponytail-debt/SKILL.md) and
      list each `shortcut:` comment the branch adds in the pull request's
      📝 Details, so no deferral lands without review.
@@ -321,7 +320,7 @@ Five toolchains measure this workspace and gate what they measure:
 - **conformetry**: Generated code against its template (`conformetry-generate`,
   `conformetry-validate`)
 
-Use the skill named for each toolchain to run it, read its output, and fix its failures. Step 7 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass.
+Use the skill named for each toolchain to run it, read its output, and fix its failures. Step 6 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass.
 
 ### Simplicity
 
