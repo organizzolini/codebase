@@ -153,7 +153,7 @@ describe("oxfmt executor and utilities", () => {
     );
 
     expect(written).toStrictEqual({
-      "a:oxfmt": { success: true, terminalOutput: "wrote" },
+      "a:oxfmt": { success: true, terminalOutput: "" },
     });
 
     executeAsync
@@ -201,5 +201,51 @@ describe("oxfmt executor and utilities", () => {
     expect(crashed["a:oxfmt"]?.terminalOutput).toContain(
       "without naming a batched file",
     );
+  });
+
+  it("writes every project in one run, and reruns each alone only when that run fails", async () => {
+    expect.hasAssertions();
+
+    executeAsync.mockResolvedValueOnce({
+      status: 0,
+      stderr: "",
+      stdout: "done",
+    });
+
+    const together = await oxfmtBatchExecutor(
+      ...buildArguments(["a", "b"], { write: true }),
+    );
+
+    expect(executeAsync).toHaveBeenCalledTimes(1);
+    expect(together["a:oxfmt"]).toStrictEqual({
+      success: true,
+      terminalOutput: "",
+    });
+
+    executeAsync.mockReset();
+    executeAsync.mockImplementation(async (command) => {
+      const text = JSON.stringify(command);
+      const failing = text.includes("projects/b");
+
+      return {
+        status: failing ? 1 : 0,
+        stderr: "",
+        stdout: failing ? "b broke" : "a done",
+      };
+    });
+
+    const apart = await oxfmtBatchExecutor(
+      ...buildArguments(["a", "b"], { write: true }),
+    );
+
+    expect(executeAsync).toHaveBeenCalledTimes(3);
+    expect(apart["a:oxfmt"]).toStrictEqual({
+      success: true,
+      terminalOutput: "a done",
+    });
+    expect(apart["b:oxfmt"]).toStrictEqual({
+      success: false,
+      terminalOutput: "b broke",
+    });
   });
 });

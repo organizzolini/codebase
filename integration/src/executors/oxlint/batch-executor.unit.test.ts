@@ -175,7 +175,7 @@ describe("oxlint executor and utilities", () => {
     );
 
     expect(fixed).toStrictEqual({
-      "a:oxlint": { success: true, terminalOutput: "fixed" },
+      "a:oxlint": { success: true, terminalOutput: "" },
     });
 
     executeAsync
@@ -241,5 +241,51 @@ describe("oxlint executor and utilities", () => {
 
     expect(silent["a:oxlint"]?.success).toBe(false);
     expect(silent["b:oxlint"]?.success).toBe(false);
+  });
+
+  it("fixs every project in one run, and reruns each alone only when that run fails", async () => {
+    expect.hasAssertions();
+
+    executeAsync.mockResolvedValueOnce({
+      status: 0,
+      stderr: "",
+      stdout: "done",
+    });
+
+    const together = await oxlintBatchExecutor(
+      ...buildArguments(["a", "b"], { fix: true }),
+    );
+
+    expect(executeAsync).toHaveBeenCalledTimes(1);
+    expect(together["a:oxlint"]).toStrictEqual({
+      success: true,
+      terminalOutput: "",
+    });
+
+    executeAsync.mockReset();
+    executeAsync.mockImplementation(async (command) => {
+      const text = JSON.stringify(command);
+      const failing = text.includes("projects/b");
+
+      return {
+        status: failing ? 1 : 0,
+        stderr: "",
+        stdout: failing ? "b broke" : "a done",
+      };
+    });
+
+    const apart = await oxlintBatchExecutor(
+      ...buildArguments(["a", "b"], { fix: true }),
+    );
+
+    expect(executeAsync).toHaveBeenCalledTimes(3);
+    expect(apart["a:oxlint"]).toStrictEqual({
+      success: true,
+      terminalOutput: "a done",
+    });
+    expect(apart["b:oxlint"]).toStrictEqual({
+      success: false,
+      terminalOutput: "b broke",
+    });
   });
 });

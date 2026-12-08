@@ -15,9 +15,10 @@ import type {
 interface GroupKey {
   readonly configuration: string;
   readonly ignorePath: string;
+  readonly write: boolean;
 }
 
-/** Judges batched oxlint tasks in one invocation; fixes run alone. */
+/** Judges batched oxlint tasks in one invocation, and writes each batch in one too. */
 export default async function oxlintBatchExecutor(
   ...[taskGraph, options, overrides, context]: OxlintBatchExecutorArguments
 ): Promise<Record<string, OxlintTaskResult>> {
@@ -33,21 +34,17 @@ export default async function oxlintBatchExecutor(
         success: false,
         terminalOutput: `The project graph has no project named ${task.target.project}.`,
       };
-    } else if (taskOptions.fix === true) {
-      results[id] = await runAlone({
-        options: taskOptions,
-        task: { id, root },
-        workspaceRoot: context.root,
-      });
     } else {
       addTask(groups, taskOptions, { id, root });
     }
   }
 
   for (const { key, tasks } of groups.values()) {
+    const group = { ...key, tasks, workspaceRoot: context.root };
+
     Object.assign(
       results,
-      await judgeGroup({ ...key, tasks, workspaceRoot: context.root }),
+      key.write ? await writeGroup(group) : await judgeGroup(group),
     );
   }
 
@@ -65,8 +62,9 @@ function addTask(
   const key: GroupKey = {
     configuration: taskOptions.configuration,
     ignorePath: taskOptions.ignorePath ?? DEFAULT_IGNORE_PATH,
+    write: taskOptions.fix === true,
   };
-  const idKey = `${key.configuration}\0${key.ignorePath}`;
+  const idKey = `${key.configuration}\0${key.ignorePath}\0${String(key.write)}`;
   const existing = groups.get(idKey);
 
   groups.set(idKey, {
@@ -173,15 +171,16 @@ function printFailures(results: Record<string, OxlintTaskResult>): void {
 
 /** Runs one fixing task on its own. */
 async function runAlone(args: {
-  options: OxlintExecutorOptions;
+  configuration: string;
+  ignorePath: string;
   task: BatchedTask;
   workspaceRoot: string;
 }): Promise<OxlintTaskResult> {
   const result = await runOxlint({
-    configuration: args.options.configuration,
+    configuration: args.configuration,
     fix: true,
     format: "default",
-    ignorePath: args.options.ignorePath ?? DEFAULT_IGNORE_PATH,
+    ignorePath: args.ignorePath,
     roots: [args.task.root],
     workspaceRoot: args.workspaceRoot,
   });
@@ -190,4 +189,38 @@ async function runAlone(args: {
     success: result.status === 0,
     terminalOutput: `${result.stdout}${result.stderr}`.trim(),
   };
+}
+
+/** Writes one configuration's tasks in one run, rerunning each alone only when it fails. */
+async function writeGroup(args: {
+  configuration: string;
+  ignorePath: string;
+  tasks: readonly BatchedTask[];
+  workspaceRoot: string;
+}): Promise<Record<string, OxlintTaskResult>> {
+  const captured = await runOxlint({
+    configuration: args.configuration,
+    fix: true,
+    format: "default",
+    ignorePath: args.ignorePath,
+    roots: args.tasks.map((task) => task.root),
+    workspaceRoot: args.workspaceRoot,
+  });
+
+  if (captured.status === 0) {
+    return Object.fromEntries(
+      args.tasks.map((task) => [
+        task.id,
+        { success: true, terminalOutput: "" },
+      ]),
+    );
+  }
+
+  const results: Record<string, OxlintTaskResult> = {};
+
+  for (const task of args.tasks) {
+    results[task.id] = await runAlone({ ...args, task });
+  }
+
+  return results;
 }

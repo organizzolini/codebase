@@ -15,9 +15,10 @@ import type {
 interface GroupKey {
   readonly configuration: string;
   readonly ignorePath: string;
+  readonly write: boolean;
 }
 
-/** Judges batched oxfmt tasks in one invocation; writes run alone. */
+/** Judges batched oxfmt tasks in one invocation, and writes each batch in one too. */
 export default async function oxfmtBatchExecutor(
   ...[taskGraph, options, overrides, context]: OxfmtBatchExecutorArguments
 ): Promise<Record<string, OxfmtTaskResult>> {
@@ -33,21 +34,17 @@ export default async function oxfmtBatchExecutor(
         success: false,
         terminalOutput: `The project graph has no project named ${task.target.project}.`,
       };
-    } else if (taskOptions.write === true) {
-      results[id] = await runAlone({
-        options: taskOptions,
-        task: { id, root },
-        workspaceRoot: context.root,
-      });
     } else {
       addTask(groups, taskOptions, { id, root });
     }
   }
 
   for (const { key, tasks } of groups.values()) {
+    const group = { ...key, tasks, workspaceRoot: context.root };
+
     Object.assign(
       results,
-      await judgeGroup({ ...key, tasks, workspaceRoot: context.root }),
+      key.write ? await writeGroup(group) : await judgeGroup(group),
     );
   }
 
@@ -65,8 +62,9 @@ function addTask(
   const key: GroupKey = {
     configuration: taskOptions.configuration,
     ignorePath: taskOptions.ignorePath ?? DEFAULT_IGNORE_PATH,
+    write: taskOptions.write === true,
   };
-  const idKey = `${key.configuration}\0${key.ignorePath}`;
+  const idKey = `${key.configuration}\0${key.ignorePath}\0${String(key.write)}`;
   const existing = groups.get(idKey);
 
   groups.set(idKey, {
@@ -148,13 +146,14 @@ function printFailures(results: Record<string, OxfmtTaskResult>): void {
 
 /** Runs one writing task on its own. */
 async function runAlone(args: {
-  options: OxfmtExecutorOptions;
+  configuration: string;
+  ignorePath: string;
   task: BatchedTask;
   workspaceRoot: string;
 }): Promise<OxfmtTaskResult> {
   const result = await runOxfmt({
-    configuration: args.options.configuration,
-    ignorePath: args.options.ignorePath ?? DEFAULT_IGNORE_PATH,
+    configuration: args.configuration,
+    ignorePath: args.ignorePath,
     mode: "write",
     roots: [args.task.root],
     workspaceRoot: args.workspaceRoot,
@@ -164,4 +163,37 @@ async function runAlone(args: {
     success: result.status === 0,
     terminalOutput: `${result.stdout}${result.stderr}`.trim(),
   };
+}
+
+/** Writes one configuration's tasks in one run, rerunning each alone only when it fails. */
+async function writeGroup(args: {
+  configuration: string;
+  ignorePath: string;
+  tasks: readonly BatchedTask[];
+  workspaceRoot: string;
+}): Promise<Record<string, OxfmtTaskResult>> {
+  const captured = await runOxfmt({
+    configuration: args.configuration,
+    ignorePath: args.ignorePath,
+    mode: "write",
+    roots: args.tasks.map((task) => task.root),
+    workspaceRoot: args.workspaceRoot,
+  });
+
+  if (captured.status === 0) {
+    return Object.fromEntries(
+      args.tasks.map((task) => [
+        task.id,
+        { success: true, terminalOutput: "" },
+      ]),
+    );
+  }
+
+  const results: Record<string, OxfmtTaskResult> = {};
+
+  for (const task of args.tasks) {
+    results[task.id] = await runAlone({ ...args, task });
+  }
+
+  return results;
 }
