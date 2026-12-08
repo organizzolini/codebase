@@ -7,12 +7,15 @@ import type { WordForm } from "../words/word-form.entities";
 
 /**
  * Base single-table-inheritance entity for all lexical forms.
+ *
+ * Keyed on its id, deliberately: every single-table-inheritance subclass shares this table and its key, and no content key fits them all, so a merge duplicates forms across databases.
  */
 @Entity({
   comment:
     "Abstract base table for normalized inflected forms using single-table inheritance",
   name: "forms",
 })
+@Index("forms_natural_key", ["id"], { unique: true })
 @TableInheritance({ column: { name: "type", type: "text" } })
 export class Form extends PostgresqlDeletableEntity {
   @Index()

@@ -10,6 +10,25 @@
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 
+## Natural keys
+
+Name each table's natural key `<table>_natural_key`: the sync merges on it.
+`forms` keys on `id`, deliberately: TypeORM gives every single-table-inheritance
+subclass the parent's indexes, so no content key fits, and a merge duplicates
+forms across databases. The `expectNaturalKeys` check reads the subclasses as
+part of `forms`. `translations` keys on `(lexeme_id, data)`. The `lines`,
+`tokens`, `pronunciations`, `principal_parts` and `translations` keys are
+`NULLS NOT DISTINCT`, which TypeORM cannot declare, so migrations `1796500000000`
+and `1796600000000` create them by SQL.
+
+**Migration `1796600000000` deletes rows,** the one exception to the rule that
+natural-key migrations delete nothing: it removes every repeat of a
+`(lexeme, translation text)` pair, keeping the oldest by `created_at`, then
+`id`. Nothing references `translations`, so no foreign key needs to change. Reversing
+drops the new index and restores an id index; it cannot bring the rows back.
+Back up a database before deploying it. The ingestion collapses repeated texts
+before saving, so it no longer writes duplicates.
+
 ## Entity relationship diagram
 
 Run `nx run lexico-db:erd:write` to update

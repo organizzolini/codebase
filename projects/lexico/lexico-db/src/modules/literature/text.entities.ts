@@ -5,6 +5,7 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
+  Unique,
 } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
@@ -32,12 +33,13 @@ export const textCollections = Object.values(
 ) as TextCollection[];
 
 /**
- * Represents a text or a collection of texts (like a book or corpus).
+ * Represents a text or a collection of texts (like a book or corpus). Its natural key is the unique slug.
  */
 @Entity({
   comment: "A hierarchical literary work (corpus, book, text, poem, etc.)",
   name: "texts",
 })
+@Unique("texts_natural_key", ["slug"])
 export class Text extends PostgresqlDeletableEntity {
   @Index()
   @JoinColumn({ name: "author_id" })
@@ -152,7 +154,6 @@ export class Text extends PostgresqlDeletableEntity {
   @Column("varchar", {
     comment: "Unique slug identifier (e.g. 'caesar/de bello gallico')",
     length: 128,
-    unique: true,
   })
   slug!: string;
 

@@ -19,7 +19,7 @@ import type { Relation } from "typeorm";
     "Junction table linking a normalized Latin word string to the morphological forms it can surface as",
   name: "word_forms",
 })
-@Index(["word", "form"], { unique: true })
+@Index("word_forms_natural_key", ["word", "form"], { unique: true })
 export class WordForm extends PostgresqlDeletableEntity {
   /** The morphological form side of the junction. Cascade-deletes with the Form. */
   @Index()

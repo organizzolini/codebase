@@ -135,14 +135,15 @@ export class TranslationsService {
     return translations;
   }
 
-  /** Prepares translations for saving onto the lexeme, preserving existing IDs. */
+  /** Collapses repeated texts, since a lexeme holds each once, and keeps existing IDs. */
   prepareTranslationsForSave(
     savedLexeme: Lexeme,
     translations: Translation[],
   ): Translation[] {
     // Preserve IDs of existing translations to prevent orphan removal churn
     const existingTranslations = savedLexeme.translations ?? [];
-    for (const translation of translations) {
+    const distinct = _.uniqBy(translations, "data");
+    for (const translation of distinct) {
       const existing = existingTranslations.find(
         (t) => t.data === translation.data,
       );
@@ -153,7 +154,7 @@ export class TranslationsService {
       }
     }
 
-    return translations;
+    return distinct;
   }
 
   /** Saves an array of translations */
