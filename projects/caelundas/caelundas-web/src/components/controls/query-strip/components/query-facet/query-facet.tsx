@@ -5,6 +5,8 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { QUERY_STRIP_MENU_CLASS_NAME } from "../../query-strip.constants";
+
 import { QueryFacetButton } from "./components/query-facet-button/query-facet-button";
 import { QueryFacetEllipsis } from "./components/query-facet-ellipsis/query-facet-ellipsis";
 
@@ -63,6 +65,7 @@ export function QueryFacet(
           <PopoverContent
             align="start"
             aria-label={`${button.title ?? button.label} menu`}
+            className={QUERY_STRIP_MENU_CLASS_NAME}
           >
             {menu}
           </PopoverContent>

@@ -25,5 +25,9 @@ export const QUERY_STRIP_CLASS_NAME = [
 export const QUERY_STRIP_FOLDED_CLASS_NAME =
   "rounded-l-none rounded-r-lg border-l-0";
 
+/** A menu's box: wide for its controls, within the screen. */
+export const QUERY_STRIP_MENU_CLASS_NAME =
+  "w-[min(32rem,calc(100vw-2rem))] max-w-none p-0";
+
 /** The opener and extras, which never part across a line. */
 export const QUERY_STRIP_HEAD_CLASS_NAME = "flex shrink-0";
