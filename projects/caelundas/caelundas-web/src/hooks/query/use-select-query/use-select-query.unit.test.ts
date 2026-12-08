@@ -94,6 +94,18 @@ describe(useSelectQuery, () => {
     expect(getSearch().sort).toBeUndefined();
   });
 
+  it("writes the columns of a link with no sort, and adds none", async () => {
+    const { getSearch, result } = await setup("table", { page: 2 });
+
+    await act(async () => {
+      result.current.onChange(["name", "start"]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch()["select.columns"]).toStrictEqual(["name", "start"]);
+    expect(getSearch().sort).toBeUndefined();
+  });
+
   it("writes the metrics beside the page, and drops an empty list for the layout's defaults", async () => {
     const { getHistoryLength, getSearch, result } = await setup("charts", {
       page: 2,

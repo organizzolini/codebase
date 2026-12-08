@@ -608,4 +608,46 @@ describe("events api", () => {
       });
     });
   });
+
+  describe(withDateRule, () => {
+    const DATE = {
+      filterOperator: "BETWEEN",
+      path: ["date"],
+      values: ["2026-03-01", "2026-03-31"],
+    };
+    const DAYS = ["2026-03-01", "2026-03-31"] as const;
+
+    it("is the date rule alone when there is no filter", () => {
+      expect(withDateRule(null, DAYS)).toStrictEqual({
+        combinator: "AND",
+        rules: [DATE],
+      });
+    });
+
+    it("puts the date rule first among an AND's rules, and adds one to an AND with none", () => {
+      const rule: EventFilterRuleInput = {
+        filterOperator: "IS_ANY_OF",
+        path: ["tag:body"],
+        values: ["tag-sun"],
+      };
+
+      expect(
+        withDateRule({ combinator: "AND", rules: [rule] }, DAYS),
+      ).toStrictEqual({ combinator: "AND", rules: [DATE, rule] });
+      expect(withDateRule({ combinator: "AND" }, DAYS)).toStrictEqual({
+        combinator: "AND",
+        rules: [DATE],
+      });
+    });
+
+    it("nests an OR under an AND that holds the date rule", () => {
+      const filter: EventFilterGroupInput = { combinator: "OR", rules: [] };
+
+      expect(withDateRule(filter, DAYS)).toStrictEqual({
+        combinator: "AND",
+        groups: [filter],
+        rules: [DATE],
+      });
+    });
+  });
 });

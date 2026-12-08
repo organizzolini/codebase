@@ -294,6 +294,48 @@ describe("calendar search", () => {
         expect(options[1]?.data).toMatchObject({ folder: false });
       });
 
+      it("lists a folder for a tag whose offered tag sits past others that are not", () => {
+        const deep = createFacet({
+          id: "deep",
+          name: "Deep",
+          values: [
+            facetValue({
+              count: 3,
+              depth: 1,
+              id: "top",
+              isFilterable: false,
+              name: "Top",
+              path: "Top",
+            }),
+            facetValue({
+              count: 2,
+              depth: 2,
+              id: "middle",
+              isFilterable: false,
+              name: "Middle",
+              path: "Top / Middle",
+            }),
+            facetValue({
+              count: 1,
+              depth: 3,
+              id: "bottom",
+              name: "Bottom",
+              path: "Top / Middle / Bottom",
+            }),
+          ],
+        });
+
+        expect(
+          listOfferedValues(deep.values, "isFilterable").map(
+            ({ folder, value }) => [value.id, folder],
+          ),
+        ).toStrictEqual([
+          ["top", true],
+          ["middle", true],
+          ["bottom", false],
+        ]);
+      });
+
       it("lists every tag when no menu is named", () => {
         expect(
           createTagOptions(facet, listOfferedValues(facet.values)),
@@ -353,6 +395,19 @@ describe("calendar search", () => {
     });
 
     describe("derived fields", () => {
+      it("gives a derived root its own icon when the data names none", () => {
+        const [month] = createEventGroupFields([
+          createFacet({
+            icon: null,
+            id: "month",
+            isDerived: true,
+            name: "Month",
+          }),
+        ]);
+
+        expect(month?.icon).toMatchObject({ props: { name: "calendar-days" } });
+      });
+
       it("describes a derived root the page has no period for, with no edge", () => {
         expect(fieldOf("duration").edge).toBeUndefined();
       });
