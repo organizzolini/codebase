@@ -9,6 +9,10 @@ import type { ReactNode } from "react";
 /** One facet: its button, its tree and its ellipsis. */
 export interface QueryFacetModel {
   /**
+   * Whether picking a row of this facet's menu closes it, whatever the strip does.
+   */
+  closeOnPick?: boolean | undefined;
+  /**
    * A sort's direction, drawn as an arrow.
    */
   direction?: SortDirection | undefined;
@@ -39,6 +43,10 @@ export interface QueryFacetModel {
 
 /** A button beside a facet's first, with the tree it opens. */
 export interface QueryFacetSegmentModel {
+  /**
+   * Whether picking a row of this button's menu closes it.
+   */
+  closeOnPick?: boolean | undefined;
   icon?: ReactNode;
   key: string;
   label: string;

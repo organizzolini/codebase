@@ -201,4 +201,52 @@ describe(QueryStripView, () => {
     expect(screen.queryByRole("button", { name: "Plain" })).toBeNull();
     expect(screen.getByTestId("query-facet-folded-button")).toBeDefined();
   });
+
+  it("joins its extras to the opener", () => {
+    render(
+      <QueryStripView
+        extras={<div aria-label="Navigate" />}
+        model={createModel()}
+      />,
+    );
+
+    expect(screen.getByLabelText("Navigate")).toBeDefined();
+  });
+
+  it("closes only the menus that say so, whatever the strip does", async () => {
+    const model = createModel();
+    const tree = {
+      items: [{ label: "Value row", value: "value" }],
+      onValueChange: vi.fn<(value: string[]) => void>(),
+      value: [],
+    };
+
+    render(
+      <QueryStripView
+        model={{
+          ...model,
+          facets: [
+            {
+              closeOnPick: true,
+              key: "rule",
+              label: "Planet",
+              menu: tree,
+              segments: [{ key: "value", label: "Mars", menu: tree }],
+            },
+          ],
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Mars" }));
+    fireEvent.click(await screen.findByText("Value row"));
+
+    expect(screen.queryByLabelText("Mars menu")).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Planet" }));
+    fireEvent.click(await screen.findByText("Value row"));
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText("Planet menu")).toBeNull();
+    });
+  });
 });

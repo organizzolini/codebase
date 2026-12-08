@@ -21,7 +21,11 @@ export interface QueryStripFacetProperties {
   /**
    * Wraps a menu's tree so a pick can close it, by the menu's key.
    */
-  toMenu: (source: QueryMenuModel, key: string) => QueryMenuModel;
+  toMenu: (
+    source: QueryMenuModel,
+    key: string,
+    closes?: boolean,
+  ) => QueryMenuModel;
 }
 
 // 🧩 Component
@@ -53,7 +57,7 @@ export function QueryStripFacet(
         segment.menu === undefined ? (
           segment.panel
         ) : (
-          <QueryMenuTree {...toMenu(segment.menu, key)} />
+          <QueryMenuTree {...toMenu(segment.menu, key, segment.closeOnPick)} />
         ),
       onOpenChange: onOpenChange(key),
       open: openKey === key,
@@ -82,7 +86,9 @@ export function QueryStripFacet(
       }
       menu={
         facet.menu === undefined ? undefined : (
-          <QueryMenuTree {...toMenu(facet.menu, facet.key)} />
+          <QueryMenuTree
+            {...toMenu(facet.menu, facet.key, facet.closeOnPick)}
+          />
         )
       }
       onOpenChange={onOpenChange(facet.key)}

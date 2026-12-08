@@ -26,6 +26,10 @@ import type { ReactNode } from "react";
 export interface QueryStripViewProperties {
   className?: string;
   /**
+   * Joined to the opener, as the date navigator is.
+   */
+  extras?: ReactNode;
+  /**
    * How the strip folds; it does not when absent.
    */
   fold?: StripFold | undefined;
@@ -40,7 +44,7 @@ export interface QueryStripViewProperties {
 export function QueryStripView(
   properties: Readonly<QueryStripViewProperties>,
 ): ReactNode {
-  const { className = "contents", fold, model } = properties;
+  const { className = "contents", extras, fold, model } = properties;
   const { closeOnPick, facets, hint, icon: Icon, menu, names, title } = model;
 
   // 🪝 Hooks
@@ -49,12 +53,16 @@ export function QueryStripView(
   // 🏗 Setup
 
   // 💪 Handlers
-  const toMenu = (source: QueryMenuModel, key: string): QueryMenuModel => ({
+  const toMenu = (
+    source: QueryMenuModel,
+    key: string,
+    closes: boolean | undefined = closeOnPick,
+  ): QueryMenuModel => ({
     ...source,
     onValueChange: (next) => {
       source.onValueChange(next);
 
-      if (closeOnPick === true) {
+      if (closes === true) {
         setOpenKey((current) => (current === key ? undefined : current));
       }
     },
@@ -98,6 +106,7 @@ export function QueryStripView(
       data-testid="query-strip-view"
     >
       <QueryStrip
+        extras={extras}
         fold={fold}
         names={names}
         opener={
