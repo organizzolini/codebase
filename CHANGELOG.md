@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.31.0](https://github.com/organizzolini/codebase/compare/v6.30.6...v6.31.0) (2026-12-08)
+
+### ✨ Features
+
+* **persistence,caelundas,lexico-db:** ✨ merge rows across databases by their natural key ([#2923](https://github.com/organizzolini/codebase/issues/2923)) ([7108db4](https://github.com/organizzolini/codebase/commit/7108db420979c84518dbc1cd7b08050099c3fa27)), closes [#2816](https://github.com/organizzolini/codebase/issues/2816) [#2806](https://github.com/organizzolini/codebase/issues/2806) [#2817](https://github.com/organizzolini/codebase/issues/2817) [#2818](https://github.com/organizzolini/codebase/issues/2818) [#2819](https://github.com/organizzolini/codebase/issues/2819) [#2820](https://github.com/organizzolini/codebase/issues/2820) [#2821](https://github.com/organizzolini/codebase/issues/2821) [#2822](https://github.com/organizzolini/codebase/issues/2822)
+
+### ⚡ Performance Improvements
+
+* **configuration,installation,documentation:** ⚡️ queue commit hook Nx runs behind a shared semaphore ([#2943](https://github.com/organizzolini/codebase/issues/2943)) ([548f6b2](https://github.com/organizzolini/codebase/commit/548f6b2270c41eb54d518d31521a133627ed4074)), closes [#2942](https://github.com/organizzolini/codebase/issues/2942)
+
+### 📝 Documentation
+
+* **documentation:** 📝 show the queued Nx commands in the essential commands ([#2945](https://github.com/organizzolini/codebase/issues/2945)) ([d6a6afa](https://github.com/organizzolini/codebase/commit/d6a6afafbbd665ce821de431191aaa683ce66883)), closes [#2944](https://github.com/organizzolini/codebase/issues/2944) [#2943](https://github.com/organizzolini/codebase/issues/2943)
+
+## [6.30.6](https://github.com/organizzolini/codebase/compare/v6.30.5...v6.30.6) (2026-12-08)
+
+### ⚡ Performance Improvements
+
+* **installation:** ⚡️ shorten the shared Nx cache read timeout ([#2940](https://github.com/organizzolini/codebase/issues/2940)) ([f5043fb](https://github.com/organizzolini/codebase/commit/f5043fbc1f4f2967d31cc981cb286ca93daebbaf)), closes [#2939](https://github.com/organizzolini/codebase/issues/2939)
+
+## [6.30.5](https://github.com/organizzolini/codebase/compare/v6.30.4...v6.30.5) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **integration:** 🐛 skip virtualenvs and hidden directories when scanning projects ([#2925](https://github.com/organizzolini/codebase/issues/2925)) ([021af43](https://github.com/organizzolini/codebase/commit/021af435269b908455d3b7e75292ec14d1e9f26e)), closes [#2924](https://github.com/organizzolini/codebase/issues/2924)
+
 ## [6.30.4](https://github.com/organizzolini/codebase/compare/v6.30.3...v6.30.4) (2026-12-07)
 
 ### 🐛 Bug Fixes

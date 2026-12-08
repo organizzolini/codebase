@@ -8,6 +8,10 @@ import {
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
+import { PostgresqlMergeCatalogService } from "./modules/postgresql-merge-catalog/postgresql-merge-catalog.service";
+import { PostgresqlMergeLinksService } from "./modules/postgresql-merge-links/postgresql-merge-links.service";
+import { PostgresqlMergeRowsService } from "./modules/postgresql-merge-rows/postgresql-merge-rows.service";
+import { PostgresqlMergeSqlService } from "./modules/postgresql-merge-sql/postgresql-merge-sql.service";
 import { PostgresMergeError } from "./postgresql-merge.constants";
 import { PostgresqlMergeService } from "./postgresql-merge.service";
 
@@ -28,9 +32,13 @@ function connectionOf({ connection }: FixtureDatabase): PostgresUriConnection {
 describe(PostgresqlMergeService, () => {
   let source: FixtureDatabase;
   let target: FixtureDatabase;
+  const sql = new PostgresqlMergeSqlService();
   const service = new PostgresqlMergeService(
+    new PostgresqlMergeCatalogService(new PostgresqlTablesService()),
     new PostgresqlCredentialsService(),
-    new PostgresqlTablesService(),
+    new PostgresqlMergeLinksService(sql),
+    new PostgresqlMergeRowsService(sql),
+    sql,
   );
 
   beforeAll(async () => {
@@ -44,7 +52,10 @@ describe(PostgresqlMergeService, () => {
     for (const database of [source, target]) {
       await database.query("TRUNCATE TABLE fixture.parts, fixture.widgets");
       await database.query(
-        "DROP TABLE IF EXISTS fixture.notes, fixture.memos, fixture.samples, fixture.counters",
+        "DROP TABLE IF EXISTS fixture.notes, fixture.memos, fixture.samples, fixture.counters, fixture.items, fixture.slugs",
+      );
+      await database.query(
+        "ALTER TABLE fixture.widgets DROP CONSTRAINT IF EXISTS widgets_natural_key",
       );
       await database.query(
         "ALTER TABLE fixture.widgets DROP COLUMN IF EXISTS extra",
@@ -60,11 +71,11 @@ describe(PostgresqlMergeService, () => {
   async function merge(
     tables: readonly string[],
     dryRun = false,
-    batchRows?: number,
+    pageRows?: number,
   ): Promise<PostgresMergeResult[]> {
     return service.merge({
-      batchRows,
       dryRun,
+      pageRows,
       source: connectionOf(source),
       tables,
       target: connectionOf(target),
@@ -209,8 +220,181 @@ describe(PostgresqlMergeService, () => {
       }
 
       await expect(merge(["fixture.notes", "fixture.memos"])).rejects.toThrow(
-        /fixture\.notes, fixture\.memos.*they have no primary key/su,
+        /Cannot merge fixture\.notes, fixture\.memos: they have no natural key and no primary key to match rows by\./u,
       );
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "matches a row on its natural key, so the target keeps its own id",
+    async () => {
+      expect.hasAssertions();
+
+      for (const database of [source, target]) {
+        await database.query(
+          "ALTER TABLE fixture.widgets ADD CONSTRAINT widgets_natural_key UNIQUE (display_name)",
+        );
+      }
+      await source.query(
+        "INSERT INTO fixture.widgets (id, display_name, created_by) VALUES ($1, 'same', '019a0000-0000-7000-8000-0000000000b1')",
+        [WIDGET_ONE],
+      );
+      await target.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'same')",
+        [WIDGET_TWO],
+      );
+
+      const results = await merge(["fixture.widgets"]);
+
+      expect(results).toStrictEqual([
+        { inserted: 0, table: "fixture.widgets", updated: 1 },
+      ]);
+      await expect(
+        target.query("SELECT id, created_by FROM fixture.widgets"),
+      ).resolves.toStrictEqual([
+        { created_by: "019a0000-0000-7000-8000-0000000000b1", id: WIDGET_TWO },
+      ]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "matches rows whose natural key holds a NULL",
+    async () => {
+      expect.hasAssertions();
+
+      for (const database of [source, target]) {
+        await database.query(
+          "CREATE TABLE fixture.items (id uuid PRIMARY KEY DEFAULT uuidv7(), code text, variant text, note text, CONSTRAINT items_natural_key UNIQUE NULLS NOT DISTINCT (code, variant))",
+        );
+      }
+      await source.query(
+        "INSERT INTO fixture.items (code, variant, note) VALUES ('a', NULL, 'from source')",
+      );
+      const [{ id: targetId } = { id: "" }] = await target.query<{
+        id: string;
+      }>(
+        "INSERT INTO fixture.items (code, variant, note) VALUES ('a', NULL, 'from target') RETURNING id",
+      );
+
+      const results = await merge(["fixture.items"]);
+
+      expect(results).toStrictEqual([
+        { inserted: 0, table: "fixture.items", updated: 1 },
+      ]);
+      await expect(
+        target.query("SELECT id, note FROM fixture.items"),
+      ).resolves.toStrictEqual([{ id: targetId, note: "from source" }]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "refuses a natural key whose index lets NULLs differ, naming the table and index",
+    async () => {
+      expect.hasAssertions();
+
+      for (const database of [source, target]) {
+        await database.query(
+          "CREATE TABLE fixture.items (id uuid PRIMARY KEY DEFAULT uuidv7(), code text, variant text, CONSTRAINT items_natural_key UNIQUE (code, variant))",
+        );
+      }
+
+      await expect(merge(["fixture.items"])).rejects.toThrow(
+        /fixture\.items.*items_natural_key.*NULLS NOT DISTINCT/su,
+      );
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it.each([
+    ["partial", "(code) WHERE code <> 'x'"],
+    ["expression", "(lower(code))"],
+  ])(
+    "refuses a %s natural-key index instead of falling back to the primary key",
+    async (_shape, definition) => {
+      expect.hasAssertions();
+
+      for (const database of [source, target]) {
+        await database.query(
+          "CREATE TABLE fixture.items (id uuid PRIMARY KEY DEFAULT uuidv7(), code text NOT NULL)",
+        );
+        await database.query(
+          `CREATE UNIQUE INDEX items_natural_key ON fixture.items ${definition}`,
+        );
+      }
+
+      await expect(merge(["fixture.items"])).rejects.toThrow(
+        /fixture\.items.*items_natural_key/su,
+      );
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "matches on the key columns of a natural-key index, not its INCLUDE columns",
+    async () => {
+      expect.hasAssertions();
+
+      for (const database of [source, target]) {
+        await database.query(
+          "CREATE TABLE fixture.items (id uuid PRIMARY KEY DEFAULT uuidv7(), code text NOT NULL, note text)",
+        );
+        await database.query(
+          "CREATE UNIQUE INDEX items_natural_key ON fixture.items (code) INCLUDE (note)",
+        );
+      }
+      await source.query(
+        "INSERT INTO fixture.items (code, note) VALUES ('a', 'from source')",
+      );
+      await target.query(
+        "INSERT INTO fixture.items (code, note) VALUES ('a', 'from target')",
+      );
+
+      await expect(merge(["fixture.items"])).resolves.toStrictEqual([
+        { inserted: 0, table: "fixture.items", updated: 1 },
+      ]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "refuses one keyless table with the singular message",
+    async () => {
+      expect.hasAssertions();
+
+      for (const database of [source, target]) {
+        await database.query("CREATE TABLE fixture.notes (body text)");
+      }
+
+      await expect(merge(["fixture.notes"])).rejects.toThrow(
+        "Cannot merge fixture.notes: it has no natural key and no primary key to match rows by.",
+      );
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "matches on a natural primary key when the table has no natural key",
+    async () => {
+      expect.hasAssertions();
+
+      for (const database of [source, target]) {
+        await database.query(
+          "CREATE TABLE fixture.slugs (slug text PRIMARY KEY, label text)",
+        );
+      }
+      await source.query(
+        "INSERT INTO fixture.slugs VALUES ('one', 'new'), ('two', 'added')",
+      );
+      await target.query("INSERT INTO fixture.slugs VALUES ('one', 'old')");
+
+      const results = await merge(["fixture.slugs"]);
+
+      expect(results).toStrictEqual([
+        { inserted: 1, table: "fixture.slugs", updated: 1 },
+      ]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

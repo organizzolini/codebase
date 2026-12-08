@@ -5,6 +5,7 @@ apikey
 aquasecurity
 attgenerated
 attisdropped
+attnotnull
 bitnami
 borchero
 buildkit
@@ -13,7 +14,10 @@ bullmq
 burstable
 bytea
 configmap
+confkey
 confrelid
+conkey
+conname
 conrelid
 contype
 cves
@@ -45,6 +49,11 @@ healthz
 hypopg
 iac
 inbucket
+indexprs
+indisvalid
+indnkeyatts
+indnullsnotdistinct
+indpred
 isready
 kubeconfig
 kubeconform
@@ -95,6 +104,7 @@ resolv
 retag
 rhysd
 SEARCHPATH
+schemaname
 seccomp
 sendgrid
 setval

@@ -11,7 +11,7 @@ import { BIGINT_NUMBER_TRANSFORMER } from "../../database.constants";
  * characteristics it holds live in `meander_characteristics`.
  */
 @Entity({ name: "meanders" })
-@Index(["code"], { unique: true })
+@Index("meanders_natural_key", ["code"], { unique: true })
 @Index(["rows", "columns", "code"])
 @Index(["rows", "code"])
 export class Meander extends PostgresqlUpdatableEntity {

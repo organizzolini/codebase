@@ -139,6 +139,7 @@ illōc
 illōrum
 illōs
 incertorum
+indexdef
 indexrelid
 indisprimary
 indisunique

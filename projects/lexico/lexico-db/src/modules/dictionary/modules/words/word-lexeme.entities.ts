@@ -16,7 +16,7 @@ import type { Relation } from "typeorm";
     "Junction table linking a normalized Latin word string to the lexemes (dictionary entries) it can represent",
   name: "word_lexemes",
 })
-@Index(["word", "lexeme"], { unique: true })
+@Index("word_lexemes_natural_key", ["word", "lexeme"], { unique: true })
 export class WordLexeme extends PostgresqlDeletableEntity {
   /** The dictionary entry side of the junction. */
   @Index()
