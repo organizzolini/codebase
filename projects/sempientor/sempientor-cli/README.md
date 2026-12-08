@@ -30,6 +30,15 @@ nx run sempientor-cli:start --args="embed-senses"
 
 Embeds the senses that have no embedding, or whose stored model or dimensions differ from the configured ones, into `senses.embedding` through `@codebase/inference`, in requests of at most 500 and each written before the next. It needs `OPENROUTER_API_KEY` and `OPENROUTER_EMBEDDING_MODEL` (for example `nvidia/nemotron-3.5-embed-8b:free`) in `configuration/.env` or the environment; both are optional for every other command. Run `ingest` first. Logs how many senses were embedded and skipped, the requests sent, and the model and dimensions recorded. When the daily quota is spent it logs a warning and exits zero; run it again after the window to resume. The daily count lives in memory in one process, so a rerun before the real window ends can reach OpenRouter's live 429, which is retried up to 10 times and then fails non-zero. A rerun embeds only what is left.
 
+## Induce
+
+```bash
+nx run sempientor-cli:start --args="induce"
+nx run sempientor-cli:start --args="induce --form un --kind prefix --force"
+```
+
+Discovers each affix's senses in three steps: clusters the embedded senses of the words bearing it (`--affixes` caps how many affixes, the most attested first) and assigns every attested occurrence to one sense, has the configured model define each sense (`--limit` caps how many), then logs how the induced senses diverge from the dictionary's own affix entries. `--form`, `--kind`, `--language` and `--embedding-model` narrow the run. It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, and `ingest`, `morphemize` and `embed-senses` first. Without `--force` only senses lacking a definition are sent to the model, so a rerun spends nothing on defined senses and a re-cluster keeps the definitions of unchanged clusters; `--force` redefines every matching sense, one model call each, replacing its definition. A spent daily quota logs a warning and exits zero; run it again to resume. Senses the model could not define are logged with their reasons and make the command exit non-zero after the diff has been logged.
+
 ## Retrieval quality
 
 ```bash

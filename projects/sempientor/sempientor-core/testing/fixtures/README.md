@@ -41,3 +41,11 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 - **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL pages under `/dictionary/English/meaning/`.
 - **Fetched**: 2026-12-08.
 - **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.
+
+## Fixture affix entry lexicon
+
+`affix-entry-lexicon.jsonl` is 3 genuine entries of the same extract, unmodified, one JSON object per line: the dictionary's own entries for the prefix `un-`, one per etymology (negation, reversal and the numeral). They give the affix sense diff test the dictionary's side of the comparison for `un-`.
+
+- **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL page `/dictionary/English/meaning/u/un/un-.jsonl`.
+- **Fetched**: 2026-12-08.
+- **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.

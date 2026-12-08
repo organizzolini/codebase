@@ -4,11 +4,15 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **affix**: A prefix or suffix, the morpheme kinds whose senses the `induce` command discovers from the words that bear it.
 - **backfill**: The command that reads a local pronunciation dictionary into pronunciations for the words the lexicon gave none, resuming after the last committed batch.
 - **db**: Suffix of the sempientor-db library, which the command line imports for its database connection.
 - **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
+- **diverge**: To disagree with the dictionary: an affix diverges when its induced senses do not pair off with the dictionary's own glosses, and the `induce` diff reports it.
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
+- **induce**: The command that clusters each affix's word senses, defines each cluster with the model and diffs the result against the dictionary's affix entries.
+- **induction**: The step that has the model write one definition per affix sense from its attested words and their glosses.
 - **ingest**: The command that reads a local lexicon snapshot into the attested words, senses and pronunciations, resuming after the last committed batch.
 - **lexicon**: The Wiktionary-derived dictionary of attested words that `ingest` reads and `backfill-pronunciations` fills the gaps of.
 - **morphemization**: One reading of how an ingested word decomposes into ordered morphemes, which the `morphemize` command writes.

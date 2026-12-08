@@ -26,6 +26,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dh**: ARPAbet symbol for the consonant of the, written ð in IPA.
 - **dictionary**: The pronunciation dictionary (the CMU Pronouncing Dictionary) a backfill reads, and the source value naming rows that came from it.
 - **dimension**: The length of an embedding vector, 4096 by default, which the deterministic model builds from a text hash and a caller may override.
+- **diverge**: To disagree with the dictionary: an affix diverges when its induced senses do not pair off with the dictionary's own glosses, and the `induce` diff reports it.
 - **eh**: ARPAbet symbol for the vowel of bed, written ɛ in IPA.
 - **encyclopaedia**: A fixture word with a hyphenation and an etymology, used to test that both are carried into the database.
 - **enpr**: A pronunciation respelling the lexicon gives some entries beside the IPA, which ingestion does not read.

@@ -78,9 +78,19 @@ The integration test clusters genuine Wiktionary entries of `un-` (Wiktionary la
 - The prompt names the affix and its kind and lists up to `exampleWords` of the sense's attested words, ordered by occurrence count and then lemma, which for words with one occurrence each (nearly all) is alphabetical, each with the dictionary gloss of the word sense that placed it in the cluster (`word_sense_id`; up to three if its occurrences used several), cut to 120 characters. The same evidence gives the same prompt text.
 - The model returns `{ definition }`, which is trimmed and must be non-empty and at most 200 characters. An empty, whitespace or overlong definition, or an answer that does not fit the schema, is counted in `failures` with its reason and never stored; so is a sense with no attested words, which is not sent to the model. The sense is tried again on the next run.
 - Each definition is written in one guarded statement (`where definition is null`, unless forced) with `induced_model` and `induced_version`, the contract's `generationModel` and `generationVersion` plus `+prompt-2`, the prompt's own version, so a prompt edit is detectable. A sense another run defined meanwhile, or a re-cluster deleted, counts in `skipped`, not `induced`. A run is resumable and idempotent: a sense with a definition is skipped and counted in `skipped`. When the daily quota is spent the run stops, keeps what it wrote and reports `quotaExhausted`.
-- Definitions survive a re-cluster only while the sense's occurrences are unchanged (see above). The `induce` command that runs this service is added by a later task.
+- Definitions survive a re-cluster only while the sense's occurrences are unchanged (see above). The `induce` command runs it after clustering (see the CLI README).
 
 The integration test induces definitions for the two `un-` clusters of the clustering test, in a real Postgres, with the deterministic model replaying responses keyed by the exact prompts; it never reaches OpenRouter.
+
+## Affix sense diff
+
+`SempientorDiffAffixSensesService` (in `induce-definitions/modules/diff-affix-senses`, since the module folder is at its breadth limit) compares each induced affix's senses with the glosses of the dictionary's own entries for it, so agreement validates the method and disagreement is visible. It reads only; it never calls the model, so import `SempientorDiffAffixSensesModule` without any OpenRouter variable.
+
+- `diffAffixSenses({ form, kind, language })` reports every affix that has induced senses. The dictionary side is the glosses of the words whose lemma, with hyphens stripped, is the affix's form and whose part of speech is its kind, in etymology then sense order.
+- Agreement is the share of content words two texts have in common (lowercase words of three letters or more, minus a short stop list); a pair agrees at 0.2 or more. Pairs are taken strongest first, each induced sense and each gloss once, ties to the earlier one. The threshold and word lists are untuned.
+- Each affix reports its `matches`, the `unmatchedInduced` definitions, the `unmatchedDictionary` glosses and the induced senses with no definition yet, which are left out of the comparison. It `diverges` unless everything pairs off, so a dictionary that splits senses more finely than the clusters always diverges; the count of each side shows by how much. An affix with no dictionary entry diverges with every induced definition unmatched; a dictionary affix with no induced senses is not reported.
+
+The integration test induces the two `un-` senses of the clustering test, writes their definitions, and diffs them against the three genuine dictionary entries for `un-` (eight glosses) in a real Postgres.
 
 ## Retrieval quality
 

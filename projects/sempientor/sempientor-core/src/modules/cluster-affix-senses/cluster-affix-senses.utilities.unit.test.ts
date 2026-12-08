@@ -207,12 +207,12 @@ describe("cluster affix senses utilities", () => {
 
     it("chooses the earlier position when two senses are equally near the centroid", () => {
       // Mirror images about the first axis: exactly the same cosine to the
-      // centroid. The later position is listed first, so order cannot decide.
+      // centroid. The later position is listed first and sorts first by id, so neither order nor id can decide.
       const senses = [
         sense("a", "w1", 0, [1, 0]),
         sense("b", "w2", 0, [1, 0]),
-        sense("t1", "w3", 1, [1, -0.5]),
-        sense("t0", "w3", 0, [1, 0.5]),
+        sense("a1", "w3", 1, [1, -0.5]),
+        sense("z0", "w3", 0, [1, 0.5]),
       ];
       const { clusters } = induceClusters(
         senses,
@@ -222,7 +222,7 @@ describe("cluster affix senses utilities", () => {
 
       expect(clusters[0]?.assignments.at(-1)).toStrictEqual({
         partId: "p-w3",
-        wordSenseId: "t0",
+        wordSenseId: "z0",
       });
     });
 

@@ -22,11 +22,12 @@ describe("sempientor-cli module", () => {
     vi.resetModules();
   });
 
-  it("imports the database, core, ingest, backfill, morphemize, embed-senses and retrieval-quality modules", async () => {
+  it("imports the database, core, ingest, backfill, morphemize, embed-senses, retrieval-quality and induce modules", async () => {
     const { SempientorCliModule } = await import("./sempientor-cli.module");
     const { BackfillPronunciationsModule } =
       await import("./modules/backfill-pronunciations/backfill-pronunciations.module");
     const { IngestModule } = await import("./modules/ingest/ingest.module");
+    const { InduceModule } = await import("./modules/induce/induce.module");
     const { MorphemizeModule } =
       await import("./modules/morphemize/morphemize.module");
     const { EmbedSensesModule } =
@@ -47,6 +48,7 @@ describe("sempientor-cli module", () => {
         MorphemizeModule,
         EmbedSensesModule,
         RetrievalQualityModule,
+        InduceModule,
       ]),
     );
   });
@@ -73,6 +75,8 @@ describe("sempientor-cli module", () => {
       await import("./modules/embed-senses/embed-senses.command");
     const { EmbedSensesModule } =
       await import("./modules/embed-senses/embed-senses.module");
+    const { InduceCommand } = await import("./modules/induce/induce.command");
+    const { InduceModule } = await import("./modules/induce/induce.module");
     const { RetrievalQualityCommand } =
       await import("./modules/retrieval-quality/retrieval-quality.command");
     const { RetrievalQualityModule } =
@@ -89,10 +93,12 @@ describe("sempientor-cli module", () => {
         ConnectionStandInModule,
         EmbedSensesModule,
         RetrievalQualityModule,
+        InduceModule,
       ],
     }).compile();
 
     expect(module.get(EmbedSensesCommand)).toBeInstanceOf(EmbedSensesCommand);
+    expect(module.get(InduceCommand)).toBeInstanceOf(InduceCommand);
     expect(module.get(RetrievalQualityCommand)).toBeInstanceOf(
       RetrievalQualityCommand,
     );

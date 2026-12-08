@@ -1,4 +1,5 @@
 // 📤 Exports
+export { AFFIX_KINDS as SEMPIENTOR_AFFIX_KINDS } from "./modules/cluster-affix-senses/cluster-affix-senses.constants";
 export { ClusterAffixSensesModule as SempientorClusterAffixSensesModule } from "./modules/cluster-affix-senses/cluster-affix-senses.module";
 export { ClusterAffixSensesService as SempientorClusterAffixSensesService } from "./modules/cluster-affix-senses/cluster-affix-senses.service";
 export type {
@@ -25,6 +26,15 @@ export type {
   InduceDefinitionsSummary,
   InductionFailure,
 } from "./modules/induce-definitions/induce-definitions.types";
+export { DiffAffixSensesModule as SempientorDiffAffixSensesModule } from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.module";
+export { DiffAffixSensesService as SempientorDiffAffixSensesService } from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service";
+export type {
+  AffixDiff,
+  DiffAffixSensesInput,
+  DiffAffixSensesSummary,
+  InducedSense,
+  SenseMatch,
+} from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.types";
 export { IngestionModule as SempientorIngestionModule } from "./modules/ingestion/ingestion.module";
 export { IngestionService as SempientorIngestionService } from "./modules/ingestion/ingestion.service";
 export type {
