@@ -25,10 +25,7 @@ export function orderFixtureEvents(
   const levels: { read: (row: Row) => number | string; sign: number }[] = [];
 
   for (const level of [sort ?? []].flat()) {
-    const read =
-      level.sortKey === undefined || level.sortKey === null
-        ? undefined
-        : readers[level.sortKey];
+    const read = readers[level.sortKey];
 
     if (read !== undefined) {
       levels.push({ read, sign: level.sortDirection === "DESC" ? -1 : 1 });

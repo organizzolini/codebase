@@ -490,7 +490,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
         combinator: "AND",
         rules: [
           {
-            operator: "is_any_of",
+            filterOperator: "IS_ANY_OF",
             path: [`tag:${temporality.id}`],
             values: [progressive.id],
           },

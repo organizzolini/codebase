@@ -343,7 +343,7 @@ describe(SortingOrderService, () => {
         ).toStrictEqual(["beta", "alpha"]);
       });
 
-      it("orders by count, first start, end and duration", () => {
+      it("orders by count, start, end and duration", () => {
         expect.hasAssertions();
 
         expect(
@@ -351,11 +351,6 @@ describe(SortingOrderService, () => {
             service.orderGroups([gamma, beta, alpha], [desc("count")], RANKS),
           ),
         ).toStrictEqual(["alpha", "beta", "gamma"]);
-        expect(
-          keys(
-            service.orderGroups([alpha, beta, gamma], [asc("first")], RANKS),
-          ),
-        ).toStrictEqual(["gamma", "beta", "alpha"]);
         expect(
           keys(service.orderGroups([alpha, beta], [asc("start")], RANKS)),
         ).toStrictEqual(["beta", "alpha"]);

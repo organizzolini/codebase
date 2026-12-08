@@ -91,7 +91,7 @@ export class SortingOrderService {
     );
   }
 
-  /** A group's number for a key: its count, first start or end, or total duration. */
+  /** A group's number for a key: its count, start or end, or total duration. */
   private measureGroup(key: SortLevel["key"], node: GroupNode): number {
     const first = node.events[0];
     const start = (): number =>
@@ -105,7 +105,6 @@ export class SortingOrderService {
           (least, event) => Math.min(least, new Date(event.end).getTime()),
           first === undefined ? 0 : new Date(first.end).getTime(),
         ),
-      first: start,
       start,
     };
 

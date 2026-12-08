@@ -88,8 +88,12 @@ describe(SortingService, () => {
       expect(
         service.sanitize(
           [
-            { key: "count" },
-            { direction: "desc", key: "name", metric: "events" },
+            { sortKey: SortKey.COUNT },
+            {
+              metric: "events",
+              sortDirection: SortDirection.DESC,
+              sortKey: SortKey.NAME,
+            },
           ],
           index,
         ),
@@ -99,7 +103,7 @@ describe(SortingService, () => {
       ]);
     });
 
-    it("reads the enum sort key and direction as the string ones", async () => {
+    it("reads the sort key and direction", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
@@ -113,65 +117,6 @@ describe(SortingService, () => {
       ).toStrictEqual([
         { direction: "desc", key: "start", metric: undefined, tag: undefined },
       ]);
-      expect(
-        service.sanitize([{ direction: "desc", key: "start" }], index),
-      ).toStrictEqual([
-        { direction: "desc", key: "start", metric: undefined, tag: undefined },
-      ]);
-    });
-
-    it("reads the enum sort key over the string one when both are sent", async () => {
-      expect.hasAssertions();
-
-      const { service } = await create();
-      const index = await createTagIndex([]);
-
-      expect(
-        service.sanitize(
-          [{ direction: "asc", key: "name", sortKey: SortKey.COUNT }],
-          index,
-        ),
-      ).toStrictEqual([
-        { direction: "asc", key: "count", metric: undefined, tag: undefined },
-      ]);
-    });
-
-    it("defaults the direction to ascending for an enum key alone", async () => {
-      expect.hasAssertions();
-
-      const { service } = await create();
-      const index = await createTagIndex([]);
-
-      expect(
-        service.sanitize([{ sortKey: SortKey.COUNT }], index),
-      ).toStrictEqual([
-        { direction: "asc", key: "count", metric: undefined, tag: undefined },
-      ]);
-    });
-
-    it("rejects a level with neither a sort key nor a key", async () => {
-      expect.hasAssertions();
-
-      const { service } = await create();
-      const index = await createTagIndex([]);
-
-      expect(() => service.sanitize([{ direction: "desc" }], index)).toThrow(
-        "orders by one of",
-      );
-    });
-
-    it("rejects a key or a direction the sort lacks", async () => {
-      expect.hasAssertions();
-
-      const { service } = await create();
-      const index = await createTagIndex([]);
-
-      expect(() => service.sanitize([{ key: "shade" }], index)).toThrow(
-        "orders by one of",
-      );
-      expect(() =>
-        service.sanitize([{ direction: "up", key: "name" }], index),
-      ).toThrow("orders by one of");
     });
 
     it("rejects a sort by metric, which events and groups cannot yet be ordered by", async () => {
@@ -181,7 +126,10 @@ describe(SortingService, () => {
       const index = await createTagIndex([]);
 
       expect(() =>
-        service.sanitize([{ key: "metric", metric: "events" }], index),
+        service.sanitize(
+          [{ metric: "events", sortKey: SortKey.METRIC }],
+          index,
+        ),
       ).toThrow("metric");
     });
 
@@ -192,10 +140,10 @@ describe(SortingService, () => {
       const index = await createTagIndex([HIDDEN]);
 
       expect(() =>
-        service.sanitize([{ key: "tag", tag: "tag:hidden" }], index),
+        service.sanitize([{ sortKey: SortKey.TAG, tag: "tag:hidden" }], index),
       ).toThrow("isSortable");
       expect(() =>
-        service.sanitize([{ key: "tag", tag: "hidden" }], index),
+        service.sanitize([{ sortKey: SortKey.TAG, tag: "hidden" }], index),
       ).toThrow("isSortable");
     });
 
@@ -206,7 +154,7 @@ describe(SortingService, () => {
       const index = await createTagIndex([SIGN, HIDDEN]);
 
       expect(
-        service.sanitize([{ key: "tag", tag: "tag:sign" }], index),
+        service.sanitize([{ sortKey: SortKey.TAG, tag: "tag:sign" }], index),
       ).toStrictEqual([
         { direction: "asc", key: "tag", metric: undefined, tag: "tag:sign" },
       ]);

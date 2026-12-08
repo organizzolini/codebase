@@ -78,7 +78,7 @@ function isSortOfColumn(
   }
 
   if (key !== "TAG") {
-    return key !== undefined && key !== null && keys.includes(key);
+    return keys.includes(key);
   }
 
   return roots.some(

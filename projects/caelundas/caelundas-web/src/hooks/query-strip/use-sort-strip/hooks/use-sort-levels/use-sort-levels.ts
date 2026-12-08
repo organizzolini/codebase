@@ -389,7 +389,7 @@ function toSortToken(sort: EventSortLevelInput): string {
 
   return sort.sortKey === "TAG"
     ? `${TAG_SORT_PREFIX}${sort.tag ?? ""}`
-    : (sort.sortKey ?? "");
+    : sort.sortKey;
 }
 
 /**

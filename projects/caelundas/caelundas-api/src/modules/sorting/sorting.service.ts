@@ -83,8 +83,8 @@ export class SortingService {
   ): SortLevel[] {
     const parsed = (levels ?? []).map((level) => {
       const result = sortLevelSchema.safeParse({
-        direction: level.sortDirection ?? level.direction,
-        key: level.sortKey ?? level.key,
+        direction: level.sortDirection,
+        key: level.sortKey,
         metric: level.metric,
         tag: level.tag,
       });

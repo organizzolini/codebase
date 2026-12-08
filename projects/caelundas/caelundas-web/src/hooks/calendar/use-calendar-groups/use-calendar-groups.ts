@@ -301,11 +301,7 @@ function toGroupSort(
 
   // Only the levels before the first event sort count: an earlier level wins.
   for (const level of levels) {
-    if (
-      level.sortKey === undefined ||
-      level.sortKey === null ||
-      !AGGREGATE_SORT_KEYS.has(level.sortKey)
-    ) {
+    if (!AGGREGATE_SORT_KEYS.has(level.sortKey)) {
       break;
     }
 
@@ -314,11 +310,8 @@ function toGroupSort(
 
   return {
     aggregates,
-    isSorted: levels.some(
-      (level) =>
-        level.sortKey !== undefined &&
-        level.sortKey !== null &&
-        EVENT_ORDERED_SORT_KEYS.has(level.sortKey),
+    isSorted: levels.some((level) =>
+      EVENT_ORDERED_SORT_KEYS.has(level.sortKey),
     ),
     roots,
   };

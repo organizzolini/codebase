@@ -58,7 +58,7 @@ describe(FilterableService, () => {
         combinator: "and",
         rules: [
           {
-            operator: "is_any_of",
+            filterOperator: "is_any_of",
             path: ["tag:root"],
             values: ["transit", "aries"],
           },
@@ -68,91 +68,8 @@ describe(FilterableService, () => {
     );
 
     expect(filter?.groups?.[0]?.rules).toStrictEqual([
-      { operator: "is_any_of", path: ["tag:root"], values: ["transit"] },
-      { operator: "is_any_of", path: ["tag:root"], values: ["aries"] },
-    ]);
-  });
-
-  it("reads the enum filter operator as the string one", async () => {
-    expect.hasAssertions();
-
-    const { index, service } = await build([
-      {
-        children: [
-          { id: "transit", name: "Transit", rank: 1 },
-          {
-            children: [{ id: "aries", name: "Aries" }],
-            id: "zodiac",
-            name: "Zodiac",
-            rank: 2,
-          },
-        ],
-        id: "root",
-        name: "Root",
-      },
-    ]);
-    const byString = service.sanitize(
-      {
-        combinator: "and",
-        rules: [
-          {
-            operator: "is_any_of",
-            path: ["tag:root"],
-            values: ["transit", "aries"],
-          },
-        ],
-      },
-      index,
-    );
-    const byEnum = service.sanitize(
-      {
-        combinator: "and",
-        rules: [
-          {
-            filterOperator: FilterOperator.IS_ANY_OF,
-            path: ["tag:root"],
-            values: ["transit", "aries"],
-          },
-        ],
-      },
-      index,
-    );
-
-    expect(byEnum).toStrictEqual(byString);
-    expect(byEnum?.groups?.[0]?.rules).toStrictEqual([
-      { operator: "is_any_of", path: ["tag:root"], values: ["transit"] },
-      { operator: "is_any_of", path: ["tag:root"], values: ["aries"] },
-    ]);
-  });
-
-  it("reads the enum filter operator over the string one when both are sent", async () => {
-    expect.hasAssertions();
-
-    const { index, service } = await build([
-      {
-        children: [{ id: "transit", name: "Transit", rank: 1 }],
-        id: "root",
-        name: "Root",
-      },
-    ]);
-    const filter = service.sanitize(
-      {
-        combinator: "and",
-        rules: [
-          {
-            filterOperator: FilterOperator.HAS_ANY_OF,
-            operator: "is_any_of",
-            path: ["tag:root"],
-            values: ["transit"],
-          },
-        ],
-      },
-      index,
-    );
-
-    expect(filter?.groups ?? []).toStrictEqual([]);
-    expect(filter?.rules).toStrictEqual([
-      { operator: "has_any_of", path: ["tag:root"], values: ["transit"] },
+      { filterOperator: "is_any_of", path: ["tag:root"], values: ["transit"] },
+      { filterOperator: "is_any_of", path: ["tag:root"], values: ["aries"] },
     ]);
   });
 
@@ -190,39 +107,9 @@ describe(FilterableService, () => {
 
     expect(filter?.groups?.[0]?.combinator).toBe("or");
     expect(filter?.groups?.[0]?.groups?.[0]?.rules).toStrictEqual([
-      { operator: "is_any_of", path: ["tag:root"], values: ["transit"] },
-      { operator: "is_any_of", path: ["tag:root"], values: ["aries"] },
+      { filterOperator: "is_any_of", path: ["tag:root"], values: ["transit"] },
+      { filterOperator: "is_any_of", path: ["tag:root"], values: ["aries"] },
     ]);
-  });
-
-  it("rejects a rule that names neither a filter operator nor an operator, at any depth", async () => {
-    expect.hasAssertions();
-
-    const { index, service } = await build([]);
-
-    expect(() =>
-      service.sanitize(
-        {
-          combinator: "and",
-          rules: [{ path: ["tag:root"], values: ["transit"] }],
-        },
-        index,
-      ),
-    ).toThrow("filterOperator");
-    expect(() =>
-      service.sanitize(
-        {
-          combinator: "and",
-          groups: [
-            {
-              combinator: "or",
-              rules: [{ path: ["date"], values: ["2026-03-01"] }],
-            },
-          ],
-        },
-        index,
-      ),
-    ).toThrow("filterOperator");
   });
 
   it("keeps a has-any-of rule whole across branches", async () => {
@@ -243,7 +130,7 @@ describe(FilterableService, () => {
         combinator: "and",
         rules: [
           {
-            operator: "has_any_of",
+            filterOperator: "has_any_of",
             path: ["tag:root"],
             values: ["transit", "aries"],
           },
@@ -255,7 +142,7 @@ describe(FilterableService, () => {
     expect(filter?.groups ?? []).toStrictEqual([]);
     expect(filter?.rules).toStrictEqual([
       {
-        operator: "has_any_of",
+        filterOperator: "has_any_of",
         path: ["tag:root"],
         values: ["transit", "aries"],
       },
@@ -276,7 +163,7 @@ describe(FilterableService, () => {
           combinator: "and",
           rules: [
             {
-              operator: "is_any_of",
+              filterOperator: "is_any_of",
               path: ["tag:root"],
               values: ["no-filter", "kept"],
             },
@@ -287,7 +174,9 @@ describe(FilterableService, () => {
     ).toStrictEqual({
       combinator: "and",
       groups: [],
-      rules: [{ operator: "is_any_of", path: ["tag:root"], values: ["kept"] }],
+      rules: [
+        { filterOperator: "is_any_of", path: ["tag:root"], values: ["kept"] },
+      ],
     });
   });
 
@@ -323,29 +212,29 @@ describe(FilterableService, () => {
             combinator: "and",
             rules: [
               {
+                filterOperator: "is_any_of",
                 negated: false,
-                operator: "is_any_of",
                 path: ["tag:root"],
                 values: ["transit", "aries", "stranger"],
               },
               {
-                operator: "is_any_of",
+                filterOperator: "is_any_of",
                 path: ["tag:root"],
                 values: ["gone", "stranger"],
               },
               {
+                filterOperator: "is_any_of",
                 negated: true,
-                operator: "is_any_of",
                 path: ["tag:root"],
                 values: ["transit", "aries"],
               },
               {
-                operator: "is_any_of",
+                filterOperator: "is_any_of",
                 path: ["tag:other"],
                 values: ["x", "y"],
               },
-              { operator: "between", path: ["date"], values: ["a", "b"] },
-              { operator: "is_any_of", path: ["tag:root"] },
+              { filterOperator: "between", path: ["date"], values: ["a", "b"] },
+              { filterOperator: "is_any_of", path: ["tag:root"] },
             ],
           },
         ],
@@ -357,14 +246,14 @@ describe(FilterableService, () => {
     expect(filter?.rules).toStrictEqual([]);
     expect(group?.groups?.[0]?.rules).toStrictEqual([
       {
+        filterOperator: "is_any_of",
         negated: false,
-        operator: "is_any_of",
         path: ["tag:root"],
         values: ["transit", "stranger"],
       },
       {
+        filterOperator: "is_any_of",
         negated: false,
-        operator: "is_any_of",
         path: ["tag:root"],
         values: ["aries"],
       },
@@ -380,7 +269,9 @@ describe(FilterableService, () => {
     ]);
     const nested = {
       combinator: "and",
-      rules: [{ operator: "between", path: ["date"], values: ["a", "b"] }],
+      rules: [
+        { filterOperator: "between", path: ["date"], values: ["a", "b"] },
+      ],
     };
     const filter = service.sanitize(
       {

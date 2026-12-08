@@ -358,7 +358,7 @@ export function toSortLevels(
 // 🔏 Private Functions
 
 /**
- * The link's sorts for sort levels; a level without a key has none, a missing direction is ascending.
+ * The link's sorts for sort levels; a missing direction is ascending.
  */
 export function toUrlSorts(
   levels: readonly EventSortLevelInput[] | undefined,
@@ -369,25 +369,18 @@ export function toUrlSorts(
 
   const sorts: UrlSort[] = [];
 
+  // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const level of levels) {
-    const sort = toUrlSort(level);
-
-    if (sort !== undefined) {
-      sorts.push(sort);
-    }
+    sorts.push(toUrlSort(level));
   }
 
   return sorts;
 }
 
 /**
- * The link's sort for a level; none when the level names no key.
+ * The link's sort for a level.
  */
-function toUrlSort(level: EventSortLevelInput): undefined | UrlSort {
-  if (level.sortKey === undefined || level.sortKey === null) {
-    return undefined;
-  }
-
+function toUrlSort(level: EventSortLevelInput): UrlSort {
   return {
     direction: SORT_DIRECTIONS_TO_URL[level.sortDirection ?? "ASC"],
     key: SORT_KEYS_TO_URL[level.sortKey],

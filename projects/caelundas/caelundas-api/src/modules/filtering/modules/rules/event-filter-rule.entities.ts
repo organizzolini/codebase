@@ -41,8 +41,7 @@ registerEnumType(FilterOperator, {
 
 /**
  * One condition of a filter as the query gives it: a field, an operator and
- * the values it compares with. It names its operator either as the typed
- * filterOperator or as the deprecated string operator.
+ * the values it compares with.
  */
 @ObjectType("EventFilterRule")
 export class EventFilterRuleEntity {
@@ -80,25 +79,15 @@ export class EventFilterRuleEntity {
 @InputType("EventFilterRuleInput")
 export class EventFilterRuleInputEntity {
   @Field(() => FilterOperator, {
-    description:
-      "The operator, one of the FilterOperator values. Use this or operator; this wins when both are sent.",
-    nullable: true,
+    description: "The operator, one of the FilterOperator values.",
   })
-  filterOperator?: FilterOperator | null;
+  filterOperator!: FilterOperator;
 
   @Field(() => Boolean, {
     description: "Keeps the events the condition does not hold for instead.",
     nullable: true,
   })
   negated?: boolean | null;
-
-  @Field(() => String, {
-    deprecationReason: "Use filterOperator, which is typed.",
-    description:
-      "The operator, such as is_any_of, has_any_of, has_all_of, is_none_of, between, not_between, contains, not_contains, eq, neq, gt, gte, lt or lte. Use this or filterOperator.",
-    nullable: true,
-  })
-  operator?: null | string;
 
   @Field(() => [String], {
     description:

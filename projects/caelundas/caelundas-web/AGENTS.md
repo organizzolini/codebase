@@ -49,7 +49,7 @@ server in `testing/setup.ts`, with fixtures from `testing/calendar/calendar-api.
 
 The web app reads the `caelundas-api` schema through typed operations, as
 `lexico-web` does. `codegen.ts` reads the documents in `src/graphql/operations/` (one per query:
-dataset, events with filter, group, sort, select and page, facets, views, skyfield, metrics and the metric catalog) and writes `operations.ts` (types and typed documents) and
+dataset, events with filter, group, sort, select and page, tag roots, views, skyfield, metrics and the metric catalog) and writes `operations.ts` (types and typed documents) and
 `mocks.ts` (MSW handlers) to `src/graphql/generated/`. The generated files are
 committed and never edited. It does not use `@codebase/interface/client`'s
 shared configuration, which also emits the schema's own types and Zod
@@ -549,7 +549,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
 - **The period is a filter.** The web has no period input: every read sends the
   required date rule (`withDateRule`: path `date`, operator `between`, the first
   and last local day) first among the filter's top-level rules, so `events`,
-  `eventGroups`, `eventPage`, `facets` and `metrics` take only a `filter`. The
+  `eventGroups`, `eventPage`, `tagRoots` and `metrics` take only a `filter`. The
   days come from the layout, `layout.date`, `layout.end` and `layout.scale`,
   worked out here by `getLayoutDays`, a day wider either side. The date
   control beside the strip opens the date picker that sets them. A `date` rule in a

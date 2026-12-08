@@ -12,7 +12,6 @@ export const SORT_KEYS = [
   "count",
   "duration",
   "end",
-  "first",
   "metric",
   "name",
   "order",

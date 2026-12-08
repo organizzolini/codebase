@@ -751,7 +751,7 @@ function matchesRule(
 
   if (field.startsWith("tag:")) {
     const tags = listEventTags(event, tree);
-    const operator: string = rule.filterOperator ?? "";
+    const operator: string = rule.filterOperator;
 
     switch (operator) {
       case "HAS_ALL_OF": {
