@@ -18,6 +18,9 @@ export const MAX_GLOSS_LENGTH = 120;
 /** Characters a stored definition may have at most. */
 export const MAX_DEFINITION_LENGTH = 200;
 
+/** Bump when the prompt text changes, so older definitions are recognizable. */
+export const INDUCTION_PROMPT_VERSION = "prompt-1";
+
 /** What an induction run is told. */
 export const induceDefinitionsInputSchema = z.strictObject({
   exampleWords: z.int().min(1).max(50).default(DEFAULT_EXAMPLE_WORDS),

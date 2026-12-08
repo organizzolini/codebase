@@ -22,6 +22,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **corpus**: The senses a retrieval-quality sample searches: the first four senses of each English entry, minus short glosses, forms of other words and repeats.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
+- **determinism**:
 - **dh**: ARPAbet symbol for the consonant of the, written ð in IPA.
 - **dictionary**: The pronunciation dictionary (the CMU Pronouncing Dictionary) a backfill reads, and the source value naming rows that came from it.
 - **dimension**: The length of an embedding vector, 4096 by default, which the deterministic model builds from a text hash and a caller may override.
@@ -35,6 +36,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
+- **heavy**:
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
 - **ih**: ARPAbet symbol for the vowel of bit, written ɪ in IPA.
 - **induce**: To discover an affix's senses from the words that bear it; the induce clusters function groups senses and assigns each occurrence of the affix to a cluster.

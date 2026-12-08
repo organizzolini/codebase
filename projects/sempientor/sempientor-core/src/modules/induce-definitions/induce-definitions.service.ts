@@ -20,7 +20,11 @@ import {
   SENSE_WORDS_SQL,
   WORD_GLOSSES_SQL,
 } from "./induce-definitions.constants";
-import { definitionPrompt, shortenGloss } from "./induce-definitions.utilities";
+import {
+  definitionPrompt,
+  inducedVersion,
+  shortenGloss,
+} from "./induce-definitions.utilities";
 
 import type { Model } from "../model/model.types";
 import type {
@@ -139,11 +143,11 @@ export class InduceDefinitionsService {
     ]);
   }
 
-  /** Defines one sense; the failure when it could not be, null when it was written. */
+  /** Defines one sense: its failure, `unchanged` if the write found it gone or defined, else `written`. */
   private async induce(
     sense: PendingMorphemeSense,
-    exampleWords: number,
-  ): Promise<InductionFailure | null> {
+    { exampleWords, force }: CheckedInduceDefinitionsInput,
+  ): Promise<"unchanged" | "written" | InductionFailure> {
     const { form, id, kind, position } = sense;
     const evidence = await this.evidenceOf(sense, exampleWords);
     const outcome =
@@ -155,56 +159,70 @@ export class InduceDefinitionsService {
       return { form, kind, position, reason: outcome.reason, senseId: id };
     }
 
-    await this.write(id, outcome.definition);
-
-    return null;
+    return (await this.write(id, outcome.definition, force))
+      ? "written"
+      : "unchanged";
   }
 
   /** Defines the senses in order; stops at a spent quota and reports it. */
   private async induceAll(
     pending: PendingMorphemeSense[],
-    exampleWords: number,
+    checked: CheckedInduceDefinitionsInput,
   ): Promise<
-    Pick<InduceDefinitionsSummary, "failures" | "induced" | "quotaExhausted">
+    Pick<
+      InduceDefinitionsSummary,
+      "failures" | "induced" | "quotaExhausted" | "skipped"
+    >
   > {
     const failures: InductionFailure[] = [];
     let induced = 0;
+    let skipped = 0;
 
     for (const sense of pending) {
       try {
-        const failure = await this.induce(sense, exampleWords);
+        const outcome = await this.induce(sense, checked);
 
-        if (failure === null) {
+        if (outcome === "written") {
           induced += 1;
+        } else if (outcome === "unchanged") {
+          skipped += 1;
         } else {
-          failures.push(failure);
+          failures.push(outcome);
         }
       } catch (error) {
         if (error instanceof DailyQuotaExhaustedError) {
-          return { failures, induced, quotaExhausted: true };
+          return { failures, induced, quotaExhausted: true, skipped };
         }
 
         throw error;
       }
     }
 
-    return { failures, induced, quotaExhausted: false };
+    return { failures, induced, quotaExhausted: false, skipped };
   }
 
-  /** Stores the definition and what produced it, in a single statement. */
-  private async write(senseId: string, definition: string): Promise<void> {
-    await this.dataSource.query(
+  /** Stores the definition and what produced it; false if the sense is gone or already defined. */
+  private async write(
+    senseId: string,
+    definition: string,
+    force: boolean,
+  ): Promise<boolean> {
+    const result = await this.dataSource.query<[{ id: string }[], number]>(
       `update morpheme_senses
           set definition = $2, induced_model = $3, induced_version = $4,
               updated_at = now()
-        where id = $1`,
+        where id = $1 and ($5::boolean or definition is null)
+        returning id`,
       [
         senseId,
         definition,
         this.model.generationModel,
-        this.model.generationVersion,
+        inducedVersion(this.model.generationVersion),
+        force,
       ],
     );
+
+    return result[0].length > 0;
   }
 
   // 🌎 Public Methods
@@ -219,13 +237,16 @@ export class InduceDefinitionsService {
     const checked = induceDefinitionsInputSchema.parse(input);
     const pending = await this.findPending(checked);
     const skipped = checked.force ? 0 : await this.countDefined(checked);
-    const progress = await this.induceAll(pending, checked.exampleWords);
+    const progress = await this.induceAll(pending, checked);
 
     return {
       ...progress,
       model: pending.length > 0 ? this.model.generationModel : null,
-      skipped,
-      version: pending.length > 0 ? this.model.generationVersion : null,
+      skipped: skipped + progress.skipped,
+      version:
+        pending.length > 0
+          ? inducedVersion(this.model.generationVersion)
+          : null,
     };
   }
 }

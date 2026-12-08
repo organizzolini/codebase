@@ -331,7 +331,7 @@ describe(InduceDefinitionsService, () => {
       model: "deterministic/replay",
       quotaExhausted: false,
       skipped: 0,
-      version: "deterministic-v1",
+      version: "deterministic-v1+prompt-1",
     });
     expect(
       stored.map(({ definition, inducedModel, inducedVersion }) => [
@@ -340,8 +340,12 @@ describe(InduceDefinitionsService, () => {
         inducedVersion,
       ]),
     ).toStrictEqual([
-      ["reverses an action", "deterministic/replay", "deterministic-v1"],
-      ["not", "deterministic/replay", "deterministic-v1"],
+      [
+        "reverses an action",
+        "deterministic/replay",
+        "deterministic-v1+prompt-1",
+      ],
+      ["not", "deterministic/replay", "deterministic-v1+prompt-1"],
     ]);
 
     // Position 0 is the reversive cluster, asked first; each prompt holds only its own words.
@@ -510,6 +514,35 @@ describe(InduceDefinitionsService, () => {
     expect(summary.induced).toBe(2);
     expect(model.prompts[0]).toContain("(2 of 4)");
     expect(model.prompts[0]).not.toContain("- unfold (");
+  });
+
+  it("leaves a sense that another run defined meanwhile, and counts it skipped, not induced", async () => {
+    expect.hasAssertions();
+
+    capture("reverses an action", "not");
+
+    const model = recording();
+    const ask = model.generateStructured.bind(model);
+    let first = true;
+
+    model.generateStructured = async (tier, schema, prompt) => {
+      if (first) {
+        first = false;
+        await database.dataSource.query(
+          `update morpheme_senses set definition = 'defined elsewhere' where position = 0`,
+        );
+      }
+
+      return ask(tier, schema, prompt);
+    };
+
+    const summary = await serviceWith(model).induceDefinitions({ form: "un" });
+
+    expect(summary).toMatchObject({ induced: 1, skipped: 1 });
+    await expect(storedUn()).resolves.toMatchObject([
+      { definition: "defined elsewhere", inducedModel: null },
+      { definition: "not" },
+    ]);
   });
 
   it("limits the senses defined in a run", async () => {

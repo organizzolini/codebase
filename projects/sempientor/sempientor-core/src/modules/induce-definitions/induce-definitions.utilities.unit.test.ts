@@ -4,6 +4,7 @@ import { MAX_GLOSS_LENGTH } from "./induce-definitions.constants";
 import {
   affixLabel,
   definitionPrompt,
+  inducedVersion,
   shortenGloss,
 } from "./induce-definitions.utilities";
 
@@ -15,6 +16,12 @@ describe("induce definitions utilities", () => {
       ["s", "infix", "s"],
     ])("writes %s as a %s: %s", (form, kind, label) => {
       expect(affixLabel(form, kind)).toBe(label);
+    });
+  });
+
+  describe(inducedVersion, () => {
+    it("appends the prompt version to the model's", () => {
+      expect(inducedVersion("openrouter-v1")).toBe("openrouter-v1+prompt-1");
     });
   });
 

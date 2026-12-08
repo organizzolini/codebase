@@ -1,4 +1,7 @@
-import { MAX_GLOSS_LENGTH } from "./induce-definitions.constants";
+import {
+  INDUCTION_PROMPT_VERSION,
+  MAX_GLOSS_LENGTH,
+} from "./induce-definitions.constants";
 
 import type { AffixEvidence } from "./induce-definitions.types";
 
@@ -35,6 +38,11 @@ export function definitionPrompt(evidence: AffixEvidence): string {
     `Words that bear this sense (${evidence.words.length} of ${evidence.totalWords}), with their dictionary glosses:`,
     ...lines,
   ].join("\n");
+}
+
+/** The version stored with a definition: the model's, then the prompt's. */
+export function inducedVersion(generationVersion: string): string {
+  return `${generationVersion}+${INDUCTION_PROMPT_VERSION}`;
 }
 
 /** A gloss on one line, cut to `MAX_GLOSS_LENGTH` characters. */
