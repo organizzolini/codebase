@@ -1,7 +1,4 @@
-import type {
-  CascaderExpansion,
-  UseQueryMenuItemsResult,
-} from "./use-query-menu-items.types";
+import type { UseQueryMenuItemsResult } from "./use-query-menu-items.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -24,10 +21,7 @@ export function useQueryMenuItems(): UseQueryMenuItemsResult {
     findCascaderItem,
     keepHiddenValues,
     listOpenBranches,
-    resolveExpansion,
     resolveSelectable,
-    toExpansion,
-    toRows,
   };
 }
 
@@ -110,28 +104,6 @@ function listOpenBranches(
 }
 
 /**
- * The expansion props: always controlled by the owner's state so Left can close a branch.
- */
-function resolveExpansion(
-  mode: "columns" | "drill" | "tree",
-  context: Readonly<{
-    current: readonly string[];
-    defaultExpanded: readonly string[] | undefined;
-    expanded: readonly string[] | undefined;
-    onExpandedChange: ((expanded: string[]) => void) | undefined;
-    update: (expanded: string[]) => void;
-  }>,
-): CascaderExpansion {
-  return mode === "tree"
-    ? { expanded: [...context.current], onExpandedChange: context.update }
-    : toExpansion(
-        context.defaultExpanded,
-        context.expanded,
-        context.onExpandedChange,
-      );
-}
-
-/**
  * Which rows can be picked: the ones named, else every row when a pick cascades beneath it, else only leaves.
  */
 function resolveSelectable(
@@ -143,51 +115,4 @@ function resolveSelectable(
   }
 
   return cascade ? "any" : "leaf";
-}
-
-/**
- * The cascader's expansion props, leaving out the ones not given.
- */
-function toExpansion(
-  defaultExpanded: readonly string[] | undefined,
-  expanded: readonly string[] | undefined,
-  onExpandedChange: ((expanded: string[]) => void) | undefined,
-): CascaderExpansion {
-  return {
-    ...(defaultExpanded === undefined
-      ? {}
-      : { defaultExpanded: [...defaultExpanded] }),
-    ...(expanded === undefined ? {} : { expanded: [...expanded] }),
-    ...(onExpandedChange === undefined ? {} : { onExpandedChange }),
-  };
-}
-
-/**
- * The rows marked to draw round radios, every branch beneath them too.
- */
-function toRadioItems(items: readonly CascaderNode[]): CascaderNode[] {
-  const marked: CascaderNode[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const item of items) {
-    marked.push({
-      ...item,
-      ...(item.children === undefined
-        ? {}
-        : { children: toRadioItems(item.children) }),
-      radio: true,
-    });
-  }
-
-  return marked;
-}
-
-/**
- * The rows a list draws: the items, as round radios when it picks one.
- */
-function toRows(
-  items: readonly CascaderNode[],
-  radio: boolean | undefined,
-): CascaderNode[] {
-  return radio === true ? toRadioItems(items) : [...items];
 }

@@ -1,6 +1,4 @@
-import type { LABELS } from "../../../../../components/controls/query-cascader/query-cascader.constants";
 import type {
-  CascaderExpansion,
   PickModel,
   UseQueryMenuItemsResult,
 } from "../use-query-menu-items/use-query-menu-items.types";
@@ -14,21 +12,6 @@ import type { CascaderNode } from "@codebase/presentation";
 export type CascaderTools = UseQueryMenuItemsResult &
   UseQueryMenuParentResult &
   UseQueryMenuPicksResult;
-
-/**
- * The properties every cascader of a list shares.
- */
-export type SharedProperties = CascaderExpansion & {
-  indicator: boolean;
-  inline: true;
-  inputValue: string;
-  labels: typeof LABELS;
-  maxHeight: string;
-  onInputValueChange: (query: string) => void;
-  onOpenChange: () => void;
-  open: true;
-  searchScope: "deep";
-};
 
 /**
  * What a list does on a pick, and how it reads picks.
@@ -89,42 +72,4 @@ export interface UseQueryMenuPressResult {
       value: readonly string[];
     }>,
   ) => PickModel;
-  /**
-   * The rows of a multi-pick list: radios, parent boxes, counts and menus.
-   */
-  toRowItems: (
-    items: readonly CascaderNode[],
-    model: PickModel,
-    context: Readonly<{
-      branchBoxes?: boolean | undefined;
-      branchTags?: boolean | undefined;
-      onValueChange: (value: string[]) => void;
-      parentBoxes?: boolean | undefined;
-      radio?: boolean | undefined;
-      relationSelection?:
-        | undefined
-        | {
-            onValueChange: (value: string[]) => void;
-            value: readonly string[];
-          };
-      value: readonly string[];
-      verb?: string | undefined;
-    }>,
-  ) => CascaderNode[];
-  /**
-   * The properties every cascader of the list shares.
-   */
-  toSharedProperties: (
-    context: Readonly<{
-      current: readonly string[];
-      defaultExpanded: readonly string[] | undefined;
-      expanded: readonly string[] | undefined;
-      indicator: boolean;
-      mode: "columns" | "drill" | "tree";
-      onExpandedChange: ((expanded: string[]) => void) | undefined;
-      query: string;
-      setQuery: (query: string) => void;
-      update: (expanded: string[]) => void;
-    }>,
-  ) => SharedProperties;
 }

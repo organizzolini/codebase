@@ -5,7 +5,7 @@ import { DropdownMenu, DropdownMenuContent } from "@codebase/presentation";
 
 import { QueryOptionEllipsisOption } from "./query-option-ellipsis-option";
 
-import type { NodeRelation } from "../../../../../../controls/node-menu/node-menu.types";
+import type { NodeRelation } from "../../../../../../../hooks/controls/use-node-menu/use-node-menu.types";
 import type { ReactNode } from "react";
 
 function renderOption(

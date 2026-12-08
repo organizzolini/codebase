@@ -1,13 +1,13 @@
 import { DropdownMenuItem } from "@codebase/presentation";
 
 import { useNodeMenu } from "../../../../../../../hooks/controls/use-node-menu/use-node-menu";
-import { NODE_RELATIONS } from "../../../../../../controls/node-menu/node-menu.constants";
+import { NODE_RELATIONS } from "../../../../../../../hooks/controls/use-node-menu/use-node-menu.constants";
 import { StateBox } from "../../../../../../controls/state-box/state-box";
 
 import type {
   NodeRelation,
   NodeState,
-} from "../../../../../../controls/node-menu/node-menu.types";
+} from "../../../../../../../hooks/controls/use-node-menu/use-node-menu.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

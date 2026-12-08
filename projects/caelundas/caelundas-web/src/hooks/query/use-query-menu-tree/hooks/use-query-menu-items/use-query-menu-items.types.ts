@@ -5,24 +5,6 @@ import type { CascaderNode } from "@codebase/presentation";
 /** A branch's state: all rows ticked, none can be, or some not. */
 export type BranchState = "full" | "none" | "open";
 
-/**
- * The expansion props of a cascader, leaving out the ones not given.
- */
-export interface CascaderExpansion {
-  /**
-   * Values of the branches open at first.
-   */
-  defaultExpanded?: string[];
-  /**
-   * Values of the branches open, when the owner keeps them.
-   */
-  expanded?: string[];
-  /**
-   * Called with the branches open after one opens or closes.
-   */
-  onExpandedChange?: (expanded: string[]) => void;
-}
-
 /** What a parent's rows read: its pick state and the picks. */
 export interface ParentContext {
   /**
@@ -87,38 +69,10 @@ export interface UseQueryMenuItemsResult {
     defaultExpanded: readonly string[] | undefined,
   ) => string[];
   /**
-   * The expansion props, always owner-controlled for a tree so Left can close.
-   */
-  resolveExpansion: (
-    mode: "columns" | "drill" | "tree",
-    context: Readonly<{
-      current: readonly string[];
-      defaultExpanded: readonly string[] | undefined;
-      expanded: readonly string[] | undefined;
-      onExpandedChange: ((expanded: string[]) => void) | undefined;
-      update: (expanded: string[]) => void;
-    }>,
-  ) => CascaderExpansion;
-  /**
    * Which rows can be picked: the ones named, every row for a cascade, else leaves.
    */
   resolveSelectable: (
     cascade: boolean,
     selectable: ((node: CascaderNode) => boolean) | undefined,
   ) => "any" | "leaf" | ((node: CascaderNode) => boolean);
-  /**
-   * The cascader's expansion props, leaving out the ones not given.
-   */
-  toExpansion: (
-    defaultExpanded: readonly string[] | undefined,
-    expanded: readonly string[] | undefined,
-    onExpandedChange: ((expanded: string[]) => void) | undefined,
-  ) => CascaderExpansion;
-  /**
-   * The rows a list draws: the items, as round radios when it picks one.
-   */
-  toRows: (
-    items: readonly CascaderNode[],
-    radio: boolean | undefined,
-  ) => CascaderNode[];
 }

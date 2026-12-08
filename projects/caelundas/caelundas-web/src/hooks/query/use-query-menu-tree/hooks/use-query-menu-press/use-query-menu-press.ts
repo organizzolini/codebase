@@ -1,8 +1,3 @@
-import {
-  FACET_LIST_MAX_HEIGHT,
-  LABELS,
-  NOTHING,
-} from "../../../../../components/controls/query-cascader/query-cascader.constants";
 import { useQueryMenuItems } from "../use-query-menu-items/use-query-menu-items";
 
 import { useQueryMenuParent } from "./hooks/use-query-menu-parent/use-query-menu-parent";
@@ -11,7 +6,6 @@ import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-p
 import type { PickModel } from "../use-query-menu-items/use-query-menu-items.types";
 import type {
   CascaderTools,
-  SharedProperties,
   UseQueryMenuPressResult,
 } from "./use-query-menu-press.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -73,15 +67,6 @@ export function useQueryMenuPress(): UseQueryMenuPressResult {
     items: readonly CascaderNode[],
     context: Parameters<typeof buildPickModel>[2],
   ): PickModel => buildPickModel(tools, items, context);
-  const toRowItems = (
-    items: readonly CascaderNode[],
-    model: PickModel,
-    context: Omit<Parameters<typeof buildRowItems>[2], "model">,
-  ): CascaderNode[] => buildRowItems(tools, items, { ...context, model });
-  const toSharedProperties = (
-    context: Parameters<typeof buildSharedProperties>[1],
-  ): SharedProperties => buildSharedProperties(tools.resolveExpansion, context);
-
   // ♻️ Lifecycle
 
   // 🎁 Result
@@ -93,8 +78,6 @@ export function useQueryMenuPress(): UseQueryMenuPressResult {
     toBoxState: tools.toBoxState,
     toggleParentBox: tools.toggleParentBox,
     toPickModel,
-    toRowItems,
-    toSharedProperties,
   };
 }
 
@@ -141,72 +124,6 @@ function buildPickModel(
           (node.children ?? []).length === 0 && model.isOffered(node),
       }
     : model;
-}
-
-/**
- * The rows of a multi-pick list: radios for one pick, parent boxes, counts and menus as configured.
- */
-function buildRowItems(
-  tools: Pick<CascaderTools, "toParentItems" | "toRows" | "withNodeMenus">,
-  items: readonly CascaderNode[],
-  context: Readonly<{
-    branchBoxes?: boolean | undefined;
-    branchTags?: boolean | undefined;
-    model: PickModel;
-    onValueChange: (value: string[]) => void;
-    parentBoxes?: boolean | undefined;
-    radio?: boolean | undefined;
-    relationSelection?:
-      | undefined
-      | { onValueChange: (value: string[]) => void; value: readonly string[] };
-    value: readonly string[];
-    verb?: string | undefined;
-  }>,
-): CascaderNode[] {
-  const rows = tools.toRows(items, context.radio);
-  // A branch box with no tag of its own is no pick of its own.
-  const derived = context.branchBoxes === true && context.branchTags !== true;
-  const picked =
-    context.parentBoxes === true
-      ? tools.toParentItems(rows, {
-          canPick: derived ? () => false : context.model.isOffered,
-          onValueChange: context.onValueChange,
-          value: context.value,
-        })
-      : rows;
-
-  return tools.withNodeMenus(picked, items, context);
-}
-
-/**
- * The properties every cascader of the list shares: its expansion, its search and its fixed settings.
- */
-function buildSharedProperties(
-  resolveExpansion: CascaderTools["resolveExpansion"],
-  context: Readonly<{
-    current: readonly string[];
-    defaultExpanded: readonly string[] | undefined;
-    expanded: readonly string[] | undefined;
-    indicator: boolean;
-    mode: "columns" | "drill" | "tree";
-    onExpandedChange: ((expanded: string[]) => void) | undefined;
-    query: string;
-    setQuery: (query: string) => void;
-    update: (expanded: string[]) => void;
-  }>,
-): SharedProperties {
-  return {
-    ...resolveExpansion(context.mode, context),
-    indicator: context.indicator,
-    inline: true,
-    inputValue: context.query,
-    labels: LABELS,
-    maxHeight: FACET_LIST_MAX_HEIGHT,
-    onInputValueChange: context.setQuery,
-    onOpenChange: NOTHING,
-    open: true,
-    searchScope: "deep",
-  };
 }
 
 /**

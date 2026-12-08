@@ -50,13 +50,9 @@ const ASPECTS: CascaderNode[] = [
   },
 ];
 
-const {
-  listBranchRelations,
-  toBoxState,
-  toggleParentBox,
-  toNodeMenuItems,
-  toParentItems,
-} = renderHook(() => useQueryMenuParent()).result.current;
+const { listBranchRelations, toBoxState, toggleParentBox } = renderHook(() =>
+  useQueryMenuParent(),
+).result.current;
 
 describe(useQueryMenuParent, () => {
   it("returns its result", () => {
@@ -66,9 +62,6 @@ describe(useQueryMenuParent, () => {
       listBranchRelations: expect.any(Function),
       toBoxState: expect.any(Function),
       toggleParentBox: expect.any(Function),
-      toNodeMenuItems: expect.any(Function),
-      toParentItems: expect.any(Function),
-      withNodeMenus: expect.any(Function),
     });
   });
 
@@ -107,52 +100,6 @@ describe(useQueryMenuParent, () => {
 
     it("changes nothing for a parent that is no pick", () => {
       expect(toggleParentBox(LUNAR, contextOf(["new"]))).toStrictEqual(["new"]);
-    });
-  });
-
-  describe(toParentItems, () => {
-    it("leaves a leaf as it is and gives a parent a box in its icon", () => {
-      const [lunar] = toParentItems([LUNAR], contextOf([]));
-
-      expect(lunar?.icon).toBeDefined();
-      expect(lunar?.children?.[1]).toStrictEqual({
-        label: "Apogee",
-        value: "apogee",
-      });
-    });
-  });
-
-  describe(toNodeMenuItems, () => {
-    const RELATION = new Map([
-      ["x", { children: [], descendants: [], leaves: [] }],
-    ]);
-    const context = {
-      onValueChange: () => undefined,
-      relations: RELATION,
-      value: [],
-      verb: "Group",
-    };
-
-    it("gives a branch a node menu beside its count", () => {
-      const [row] = toNodeMenuItems([{ label: "X", value: "x" }], context);
-
-      expect(row?.trailing).toBeDefined();
-      expect(row?.children).toStrictEqual([]);
-    });
-
-    it("draws no menu without a verb, only the count", () => {
-      const [row] = toNodeMenuItems([{ label: "X", value: "x" }], {
-        ...context,
-        verb: undefined,
-      });
-
-      expect(row?.trailing).toBeDefined();
-    });
-
-    it("leaves a row with no relation as it is", () => {
-      const node = { label: "Y", value: "y" };
-
-      expect(toNodeMenuItems([node], context)).toStrictEqual([node]);
     });
   });
 

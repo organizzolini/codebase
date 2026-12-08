@@ -7,7 +7,7 @@ import { QueryMenuSearchBar } from "./components/query-menu-search-bar/query-men
 
 import type { QueryMenuTreeContext } from "../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
 import type { CascaderNode } from "@codebase/presentation";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, ReactNode, Ref as Reference } from "react";
 
 // 🔖 Type
 
@@ -22,6 +22,10 @@ export interface QueryMenuTreeProperties extends Omit<
    * Values of the branches open at first.
    */
   defaultExpanded?: readonly string[] | undefined;
+  /**
+   * Reaches the search box, such as to focus it when a submenu opens by key.
+   */
+  inputRef?: Reference<HTMLInputElement> | undefined;
   items: readonly CascaderNode[];
   /**
    * What the search box is named by, for a screen reader.
@@ -46,6 +50,7 @@ export function QueryMenuTree(
     cascade = false,
     className = "flex min-w-0 flex-col",
     defaultExpanded,
+    inputRef: inputReference,
     items,
     label,
     multiple = true,
@@ -130,6 +135,7 @@ export function QueryMenuTree(
       data-testid="query-menu-tree"
     >
       <QueryMenuSearchBar
+        inputRef={inputReference}
         {...(label === undefined ? {} : { label })}
         onKeyDown={handleKeyDown}
         onValueChange={handleQueryChange}

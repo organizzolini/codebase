@@ -3,7 +3,7 @@ import { useRef as useReference, useState } from "react";
 import { DropdownMenu, DropdownMenuTrigger } from "@codebase/presentation";
 
 import { useNodeMenu } from "../../../../../../../hooks/controls/use-node-menu/use-node-menu";
-import { NODE_RELATIONS } from "../../../../../../controls/node-menu/node-menu.constants";
+import { NODE_RELATIONS } from "../../../../../../../hooks/controls/use-node-menu/use-node-menu.constants";
 import { QueryOptionEllipsisButton } from "../query-option-ellipsis-button/query-option-ellipsis-button";
 import { QueryOptionEllipsisMenu } from "../query-option-ellipsis-menu/query-option-ellipsis-menu";
 import { QueryOptionEllipsisOption } from "../query-option-ellipsis-option/query-option-ellipsis-option";

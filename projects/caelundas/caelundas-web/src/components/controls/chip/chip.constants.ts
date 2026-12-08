@@ -2,9 +2,6 @@
 
 // 🔑 Public Constants
 
-/** A chip styled like the buttons beside it. */
-export const CHIP_CLASS_NAME = "bg-background dark:bg-input/30";
-
 /** The pill a chip is drawn in, sized as an event's. */
 export const CHIP_PILL_CLASS_NAME =
   "bg-background inline-flex h-6 w-fit max-w-full min-w-0 items-center gap-1 rounded-md border px-1.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring";

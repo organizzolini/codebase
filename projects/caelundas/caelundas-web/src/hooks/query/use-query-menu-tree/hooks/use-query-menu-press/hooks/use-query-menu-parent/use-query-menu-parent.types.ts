@@ -1,14 +1,11 @@
-import type { NodeRelation } from "../../../../../../../components/controls/node-menu/node-menu.types";
-import type {
-  ParentContext,
-  PickModel,
-} from "../../../use-query-menu-items/use-query-menu-items.types";
+import type { NodeRelation } from "../../../../../../controls/use-node-menu/use-node-menu.types";
+import type { ParentContext } from "../../../use-query-menu-items/use-query-menu-items.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
 /**
- * What a list's parent rows draw: boxes, counts and menus.
+ * What a list's parent rows read: their branch picks, and their box.
  */
 export interface UseQueryMenuParentResult {
   /**
@@ -32,52 +29,4 @@ export interface UseQueryMenuParentResult {
     node: CascaderNode,
     context: Readonly<ParentContext>,
   ) => string[];
-  /**
-   * The rows with each branch's picked count and, given a verb, a menu.
-   */
-  toNodeMenuItems: (
-    items: readonly CascaderNode[],
-    context: Readonly<{
-      onValueChange: (value: string[]) => void;
-      relations: ReadonlyMap<
-        string,
-        Readonly<Record<NodeRelation, readonly string[]>>
-      >;
-      relationSelection?:
-        | undefined
-        | {
-            onValueChange: (value: string[]) => void;
-            value: readonly string[];
-          };
-      value: readonly string[];
-      verb: string | undefined;
-    }>,
-  ) => CascaderNode[];
-  /**
-   * The rows with a box at every parent's head; presses pick the parent.
-   */
-  toParentItems: (
-    items: readonly CascaderNode[],
-    context: Readonly<ParentContext>,
-  ) => CascaderNode[];
-  /**
-   * The rows with a count and menu at every branch given a verb or box.
-   */
-  withNodeMenus: (
-    rows: readonly CascaderNode[],
-    items: readonly CascaderNode[],
-    context: Readonly<{
-      model: PickModel;
-      onValueChange: (value: string[]) => void;
-      parentBoxes?: boolean | undefined;
-      relationSelection?:
-        | undefined
-        | {
-            onValueChange: (value: string[]) => void;
-            value: readonly string[];
-          };
-      value: readonly string[];
-      verb?: string | undefined;
-    }>,
-  ) => CascaderNode[];
 }

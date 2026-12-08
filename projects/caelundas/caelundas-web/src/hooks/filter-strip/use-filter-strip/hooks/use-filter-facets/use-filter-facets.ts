@@ -1,11 +1,11 @@
 import { createElement } from "react";
 
-import { TAG_PARENT_VALUE } from "../../../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
 import { FILTER_OPERATORS } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.constants";
 import { DERIVED_FIELD_IDS } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { OPERATOR_ICONS } from "../../../../../components/querying/query-bar/components/filter-strip/filter-strip.constants";
 import { useFilterFieldChip } from "../../../../controls/use-filter-field-chip/use-filter-field-chip";
 import { useQueryStripFacet } from "../../../../query-strip/use-query-strip-facet/use-query-strip-facet";
+import { TAG_PARENT_VALUE } from "../../../../query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.constants";
 import { useFilterDateRange } from "../use-filter-date-range/use-filter-date-range";
 import { useFilterRules } from "../use-filter-rules/use-filter-rules";
 

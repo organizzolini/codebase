@@ -2,10 +2,6 @@ import { Link2 } from "lucide-react";
 import { createElement } from "react";
 
 import {
-  TAG_ALSO_UNDER,
-  TAG_NOTE,
-} from "../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
-import {
   DERIVED_FIELDS,
   DERIVED_LABELS,
   NUMBER_FIELD_OPERATORS,
@@ -25,6 +21,10 @@ import {
   TAG_OPTIONS_EDITOR,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { useFilterTagEditor } from "../../controls/use-filter-tag-editor/use-filter-tag-editor";
+import {
+  TAG_ALSO_UNDER,
+  TAG_NOTE,
+} from "../../query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.constants";
 
 import type {
   EventFilterField,

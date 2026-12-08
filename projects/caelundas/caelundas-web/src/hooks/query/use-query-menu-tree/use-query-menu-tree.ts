@@ -1,6 +1,5 @@
 import { useNodeMenu } from "../../controls/use-node-menu/use-node-menu";
 
-import { useQueryMenuBox } from "./hooks/use-query-menu-box/use-query-menu-box";
 import { useQueryMenuItems } from "./hooks/use-query-menu-items/use-query-menu-items";
 import { useQueryMenuKeys } from "./hooks/use-query-menu-keys/use-query-menu-keys";
 import { useQueryMenuPress } from "./hooks/use-query-menu-press/use-query-menu-press";
@@ -28,7 +27,6 @@ import type { CascaderNode } from "@codebase/presentation";
 export function useQueryMenuTree(): UseQueryMenuTreeResult {
   // 🪝 Hooks
   const nodeMenu = useNodeMenu();
-  const box = useQueryMenuBox();
   const menuItems = useQueryMenuItems();
   const keys = useQueryMenuKeys();
   const press = useQueryMenuPress();
@@ -51,7 +49,6 @@ export function useQueryMenuTree(): UseQueryMenuTreeResult {
 
   // 🎁 Result
   return {
-    ...box,
     ...menuItems,
     ...keys,
     ...press,
@@ -322,13 +319,15 @@ function toRowModel(
 
   return {
     control: toControl(tools, facts, row),
+    // A row's own count, such as one the event menu draws, stands in for the picked count.
     counts:
-      relation === undefined
-        ? toTrailingText(row.node)
+      toTrailingText(row.node) ??
+      (relation === undefined
+        ? undefined
         : nodeMenu.toCountText(
             nodeMenu.countPicked(relation.descendants, selection.value),
             relation.descendants.length,
-          ),
+          )),
     ellipsis:
       relation === undefined || facts.context.verb === undefined
         ? undefined

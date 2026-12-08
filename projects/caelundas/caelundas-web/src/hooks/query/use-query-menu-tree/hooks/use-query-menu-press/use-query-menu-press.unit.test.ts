@@ -27,8 +27,6 @@ describe(useQueryMenuPress, () => {
       toBoxState: expect.any(Function),
       toggleParentBox: expect.any(Function),
       toPickModel: expect.any(Function),
-      toRowItems: expect.any(Function),
-      toSharedProperties: expect.any(Function),
     });
   });
 
@@ -94,31 +92,5 @@ describe(useQueryMenuPress, () => {
     });
 
     expect(typeof model.selectable).toBe("function");
-  });
-
-  it("gives every cascader of the list its search and fixed settings", () => {
-    const { toSharedProperties } = renderHook(() => useQueryMenuPress()).result
-      .current;
-    const setQuery = vi.fn();
-    const shared = toSharedProperties({
-      current: ["a"],
-      defaultExpanded: undefined,
-      expanded: undefined,
-      indicator: true,
-      mode: "tree",
-      onExpandedChange: undefined,
-      query: "x",
-      setQuery,
-      update: vi.fn(),
-    });
-
-    expect(shared).toMatchObject({
-      expanded: ["a"],
-      indicator: true,
-      inline: true,
-      inputValue: "x",
-      open: true,
-      searchScope: "deep",
-    });
   });
 });

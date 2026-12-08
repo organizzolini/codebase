@@ -1,6 +1,6 @@
 import { CornerDownRight, Leaf, Network } from "lucide-react";
 
-import type { NodeRelation } from "./node-menu.types";
+import type { NodeRelation } from "./use-node-menu.types";
 import type { LucideIcon } from "lucide-react";
 
 // 🔐 Private Constants

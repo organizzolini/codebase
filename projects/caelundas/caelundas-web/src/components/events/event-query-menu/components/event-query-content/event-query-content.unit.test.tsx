@@ -273,9 +273,7 @@ describe(EventQueryContent, () => {
     );
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Sort by" }));
-    fireEvent.click(
-      await screen.findByRole("checkbox", { name: "Pick Major" }),
-    );
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Major" }));
 
     expect(query.onSortChange).toHaveBeenCalledWith([
       { sortDirection: "DESC", sortKey: "TAG", tag: "tag-major" },
@@ -295,9 +293,7 @@ describe(EventQueryContent, () => {
     );
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
-    fireEvent.click(
-      await screen.findByRole("checkbox", { name: "Pick Simple" }),
-    );
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Simple" }));
 
     expect(query.onFilterChange).toHaveBeenCalledWith({
       ...query.filter,
@@ -330,9 +326,7 @@ describe(EventQueryContent, () => {
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Group by" }));
 
-    await expect(
-      screen.findByLabelText("1/2 picked beneath"),
-    ).resolves.toBeDefined();
+    await expect(screen.findByText("1/2")).resolves.toBeDefined();
   });
 
   it("does not update the query when a branch has no sortable descendants", async () => {

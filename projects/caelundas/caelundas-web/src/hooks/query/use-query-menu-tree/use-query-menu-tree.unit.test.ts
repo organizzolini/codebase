@@ -83,17 +83,15 @@ describe(useQueryMenuTree, () => {
 
     expect(result.current).toStrictEqual({
       ...result.current,
-      keepKey: expect.any(Function),
+      createTreeModel: expect.any(Function),
     });
     expect({
-      boxes: typeof result.current.keepKey,
       items: typeof result.current.findAncestorValues,
-      keys: typeof result.current.closeParentOnLeft,
+      keys: typeof result.current.findLeftTarget,
       model: typeof result.current.createTreeModel,
       picks: typeof result.current.toPickModel,
       rows: typeof result.current.listRows,
     }).toStrictEqual({
-      boxes: "function",
       items: "function",
       keys: "function",
       model: "function",

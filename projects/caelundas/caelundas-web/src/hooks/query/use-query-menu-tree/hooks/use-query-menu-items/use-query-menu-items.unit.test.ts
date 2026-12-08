@@ -40,10 +40,7 @@ const {
   findAncestorValues,
   findCascaderItem,
   keepHiddenValues,
-  resolveExpansion,
   resolveSelectable,
-  toExpansion,
-  toRows,
 } = renderHook(() => useQueryMenuItems()).result.current;
 
 describe(useQueryMenuItems, () => {
@@ -55,23 +52,7 @@ describe(useQueryMenuItems, () => {
       findCascaderItem: expect.any(Function),
       keepHiddenValues: expect.any(Function),
       listOpenBranches: expect.any(Function),
-      resolveExpansion: expect.any(Function),
       resolveSelectable: expect.any(Function),
-      toExpansion: expect.any(Function),
-      toRows: expect.any(Function),
-    });
-  });
-
-  describe(toExpansion, () => {
-    it("carries only the expansion props it is given", () => {
-      const change = (): void => undefined;
-
-      expect(toExpansion(undefined, undefined, undefined)).toStrictEqual({});
-      expect(toExpansion(["a"], ["b"], change)).toStrictEqual({
-        defaultExpanded: ["a"],
-        expanded: ["b"],
-        onExpandedChange: change,
-      });
     });
   });
 
@@ -113,24 +94,6 @@ describe(useQueryMenuItems, () => {
     });
   });
 
-  describe(toRows, () => {
-    it("marks every row, branches too, as a radio when one is picked", () => {
-      const [branch] = toRows(TREE, true);
-      const marked: boolean[] = [];
-
-      for (const row of [branch, ...(branch?.children ?? [])]) {
-        marked.push(row?.radio === true);
-      }
-
-      expect(marked.every(Boolean)).toBe(true);
-      expect(TREE[0]?.radio).toBeUndefined();
-    });
-
-    it("leaves the rows boxes otherwise", () => {
-      expect(toRows(TREE, undefined)).toStrictEqual(TREE);
-    });
-  });
-
   describe(findAncestorValues, () => {
     it("lists the branches above a picked row, outermost first", () => {
       expect(findAncestorValues(TREE, ["quintile"])).toStrictEqual([
@@ -141,30 +104,6 @@ describe(useQueryMenuItems, () => {
 
     it("lists none when nothing is picked", () => {
       expect(findAncestorValues(TREE, [])).toStrictEqual([]);
-    });
-  });
-
-  describe(resolveExpansion, () => {
-    const update = (): void => undefined;
-    const context = {
-      current: ["a"],
-      defaultExpanded: ["b"],
-      expanded: undefined,
-      onExpandedChange: undefined,
-      update,
-    };
-
-    it("controls a tree by the owner's open branches, so Left can close one", () => {
-      expect(resolveExpansion("tree", context)).toStrictEqual({
-        expanded: ["a"],
-        onExpandedChange: update,
-      });
-    });
-
-    it("leaves other modes to the props they were given", () => {
-      expect(resolveExpansion("columns", context)).toStrictEqual({
-        defaultExpanded: ["b"],
-      });
     });
   });
 });

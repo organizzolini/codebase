@@ -6,13 +6,17 @@ import {
   InputGroupInput,
 } from "@codebase/presentation";
 
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, ReactNode, Ref as Reference } from "react";
 
 // 🔖 Type
 
 /** The search text, what changes it, and the keys passed on. */
 export interface QueryMenuSearchBarProperties {
   className?: string;
+  /**
+   * Reaches the box, such as to focus it when a submenu opens by key.
+   */
+  inputRef?: Reference<HTMLInputElement> | undefined;
   /**
    * What the box is named by, for a screen reader.
    */
@@ -36,6 +40,7 @@ export function QueryMenuSearchBar(
 ): ReactNode {
   const {
     className = "p-1",
+    inputRef: inputReference,
     label = "Search",
     onKeyDown,
     onValueChange,
@@ -64,6 +69,7 @@ export function QueryMenuSearchBar(
           <Search aria-hidden="true" />
         </InputGroupAddon>
         <InputGroupInput
+          ref={inputReference}
           aria-label={label}
           autoComplete="off"
           onChange={(event) => {

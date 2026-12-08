@@ -5,10 +5,10 @@ import {
   facet,
   facetValue,
 } from "../../../../../../testing/calendar/calendar-builders";
-import { TAG_PARENT_VALUE } from "../../../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
 import { useEventFilterFields } from "../../../../filter-strip/use-event-filter-fields/use-event-filter-fields";
 
 import { useFilterCascader } from "./use-filter-cascader";
+import { TAG_PARENT_VALUE } from "./use-filter-cascader.constants";
 
 import type {
   EventFilterField,

@@ -1,9 +1,9 @@
 import { createElement } from "react";
 
-import { VALUE_SEPARATOR } from "../../../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
 import { DATE_RANGE_EDITOR } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { FilterValueEditor } from "../../../../../components/querying/query-bar/components/filter-strip/components/filter-value-editor/filter-value-editor";
 import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
+import { VALUE_SEPARATOR } from "../../../../query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.constants";
 import { useQueryMenuItems } from "../../../../query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items";
 import { useEventFilterTree } from "../../../use-event-filter-tree/use-event-filter-tree";
 import { useFilterRules } from "../use-filter-rules/use-filter-rules";

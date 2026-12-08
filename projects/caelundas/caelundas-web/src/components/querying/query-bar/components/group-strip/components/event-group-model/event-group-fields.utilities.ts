@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { OPTION_DEPTH } from "../../../../../../controls/query-cascader/components/filter-cascader/filter-cascader.constants";
+import { OPTION_DEPTH } from "../../../../../../../hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.constants";
 import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
 import { TagLead } from "../../../../../../tags/tag-lead/tag-lead";
 import {

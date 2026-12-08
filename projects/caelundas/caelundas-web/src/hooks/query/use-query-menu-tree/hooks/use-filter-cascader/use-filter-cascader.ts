@@ -2,6 +2,13 @@ import { useCallback } from "react";
 
 import { flattenFilterRules } from "@codebase/presentation";
 
+import { SIGN_ROOT_NAME } from "../../../../../components/events/event-query-menu/event-query-menu.constants";
+import { TAG_FIELD_PREFIX } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { SHARED_SEPARATOR } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
+import { useEventFilterFields } from "../../../../filter-strip/use-event-filter-fields/use-event-filter-fields";
+import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
+import { useGroupLevels } from "../../../../group-strip/use-group-strip/hooks/use-group-levels/use-group-levels";
+
 import {
   COMBINATOR,
   OPTION_DEPTH,
@@ -9,13 +16,7 @@ import {
   TAG_FOLDER,
   TAG_PARENT_VALUE,
   VALUE_SEPARATOR,
-} from "../../../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
-import { SIGN_ROOT_NAME } from "../../../../../components/events/event-query-menu/event-query-menu.constants";
-import { TAG_FIELD_PREFIX } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { SHARED_SEPARATOR } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
-import { useEventFilterFields } from "../../../../filter-strip/use-event-filter-fields/use-event-filter-fields";
-import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
-import { useGroupLevels } from "../../../../group-strip/use-group-strip/hooks/use-group-levels/use-group-levels";
+} from "./use-filter-cascader.constants";
 
 import type {
   EventFilterField,

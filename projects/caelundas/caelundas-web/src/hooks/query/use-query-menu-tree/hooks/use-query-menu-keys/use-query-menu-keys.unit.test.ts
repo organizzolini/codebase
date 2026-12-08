@@ -12,7 +12,6 @@ describe(useQueryMenuKeys, () => {
     const { result } = renderHook(() => useQueryMenuKeys());
 
     expect(result.current).toStrictEqual({
-      closeParentOnLeft: expect.any(Function),
       findLeftTarget: expect.any(Function),
     });
   });

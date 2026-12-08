@@ -12,7 +12,6 @@ describe(useNodeMenu, () => {
       keepPress: expect.any(Function),
       swallowPress: expect.any(Function),
       toAriaChecked: expect.any(Function),
-      toCountBadge: expect.any(Function),
       toCountText: expect.any(Function),
       toggleNodeValues: expect.any(Function),
       toNodeMenuLabel: expect.any(Function),
@@ -24,7 +23,6 @@ describe(useNodeMenu, () => {
   const {
     countPicked,
     toAriaChecked,
-    toCountBadge,
     toCountText,
     toggleNodeValues,
     toNodeMenuLabel,
@@ -74,15 +72,6 @@ describe(useNodeMenu, () => {
     it("reads picked over total, and nothing for none", () => {
       expect(toCountText(3, 12)).toBe("3/12");
       expect(toCountText(0, 12)).toBeUndefined();
-    });
-  });
-
-  describe(toCountBadge, () => {
-    it("draws a chip for some and nothing for none", () => {
-      expect(toCountBadge(0, 2)).toBeNull();
-      expect(toCountBadge(1, 3)).toMatchObject({
-        props: { children: "1/3" },
-      });
     });
   });
 

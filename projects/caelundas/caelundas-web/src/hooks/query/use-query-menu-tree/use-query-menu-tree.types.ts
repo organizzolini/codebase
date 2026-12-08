@@ -1,10 +1,9 @@
+import type { QueryMenuOptionChoice } from "../../../components/controls/query-menu-option-button-group/query-menu-option-button-group.types";
 import type {
   NodeRelation,
   NodeState,
-} from "../../../components/controls/node-menu/node-menu.types";
-import type { QueryMenuOptionChoice } from "../../../components/controls/query-menu-option-button-group/query-menu-option-button-group.types";
-import type { UseNodeMenuResult } from "../../controls/use-node-menu/use-node-menu.types";
-import type { UseQueryMenuBoxResult } from "./hooks/use-query-menu-box/use-query-menu-box.types";
+  UseNodeMenuResult,
+} from "../../controls/use-node-menu/use-node-menu.types";
 import type {
   ParentContext,
   PickModel,
@@ -176,11 +175,10 @@ export interface TreeFacts {
 }
 
 /**
- * What a menu's tree reads: its items, keys, picks, boxes and rows.
+ * What a menu's tree reads: its items, keys, picks and rows.
  */
 export interface UseQueryMenuTreeResult
   extends
-    UseQueryMenuBoxResult,
     UseQueryMenuItemsResult,
     UseQueryMenuKeysResult,
     UseQueryMenuPressResult,
