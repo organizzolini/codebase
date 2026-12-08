@@ -1,3 +1,4 @@
+import type { GraphQLData } from "../../caelundas-api.types";
 import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 
@@ -18,7 +19,7 @@ export interface PagedRows {
   /** How many pages the whole list takes: at least one. */
   count: number;
   /** The events of the page's rows, in the order they came in. */
-  events: CalendarEventEntity[];
+  events: GraphQLData<CalendarEventEntity>[];
   /** The page's top-level groups with everything beneath them. */
   groups: GroupNode[];
   /** The page's place, kept within the pages there are. */

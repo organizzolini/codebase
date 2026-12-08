@@ -1,4 +1,3 @@
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { CommandFactory, CommandRunnerService } from "nest-commander";
 
 import { captureStandardOutput } from "./standard-output";
@@ -20,15 +19,21 @@ export async function runCommand(
   argumentsList: readonly string[],
 ): Promise<CommandResult> {
   const failures: Error[] = [];
+  const options: Readonly<
+    Extract<
+      Parameters<typeof CommandFactory.createWithoutRunning>[1],
+      { bufferLogs?: boolean }
+    >
+  > = {
+    abortOnError: false,
+    logger: false,
+    serviceErrorHandler: (error: Error) => {
+      failures.push(error);
+    },
+  };
   const application = await CommandFactory.createWithoutRunning(
     applicationModule,
-    Object.assign(new NestApplicationContextOptions(), {
-      abortOnError: false,
-      logger: false,
-      serviceErrorHandler: (error: Error) => {
-        failures.push(error);
-      },
-    }),
+    options,
   );
 
   try {

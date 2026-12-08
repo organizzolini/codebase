@@ -3,13 +3,13 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { Injectable } from "@nestjs/common";
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { ModulesContainer, NestFactory } from "@nestjs/core";
 
 import { LoggerService } from "@codebase/observability";
 
 import { SyntheticRootModule } from "./nestjs-project-synthetic.module";
 import {
+  NESTJS_PREVIEW_CONTEXT_OPTIONS,
   NESTJS_PROJECT_IGNORED_MODULES,
   NESTJS_PROJECT_MODULE_FILE_SUFFIX,
   NESTJS_PROJECT_SYNTHETIC_IGNORED_MODULES,
@@ -238,11 +238,7 @@ export class NestjsProjectService {
 
     const application = await NestFactory.createApplicationContext(
       rootModule,
-      Object.assign(new NestApplicationContextOptions(), {
-        abortOnError: false,
-        logger: false,
-        preview: true,
-      }),
+      NESTJS_PREVIEW_CONTEXT_OPTIONS,
     );
 
     let tree: NestjsExploredModule[];

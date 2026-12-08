@@ -1,4 +1,3 @@
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 
 import { inputSchema } from "../../src/modules/input/input.constants";
@@ -13,6 +12,12 @@ import type {
   PipelineWindowOptions,
   PipelineWindowRequest,
 } from "./pipeline-window.types";
+import type { NestApplicationOptions } from "@nestjs/common";
+
+const PIPELINE_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
+  abortOnError: false,
+  logger: false,
+};
 
 /** Sweeps started in this process, so shared windows run once. */
 const sweeps = new Map<string, Promise<PipelineWindow>>();
@@ -52,10 +57,7 @@ async function sweep(
   const input = inputSchema.parse(request);
   const context = await NestFactory.createApplicationContext(
     PipelineWindowModule,
-    Object.assign(new NestApplicationContextOptions(), {
-      abortOnError: false,
-      logger: false,
-    }),
+    PIPELINE_CONTEXT_OPTIONS,
   );
 
   try {

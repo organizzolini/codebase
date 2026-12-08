@@ -3,21 +3,18 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createTags } from "../../../testing/tag-index";
-import {
-  CalendarEventEntity,
-  CalendarEventTagEntity,
-} from "../events/events.entities";
 import { TagsService } from "../tags/tags.service";
 
-import { EventSelectionEntity } from "./event-selection.entities";
 import { SelectingService } from "./selecting.service";
 
 import type { TagSpec } from "../../../testing/tag-index";
+import type { GraphQLData } from "../../caelundas-api.types";
+import type { CalendarEventEntity } from "../events/events.entities";
 import type { TagIndex } from "../tags/tags.types";
 
 const TAG = "7f1e2d3c-4b5a-4c6d-8e9f-0a1b2c3d4e5f";
 const HIDDEN = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
-const EVENT: CalendarEventEntity = Object.assign(new CalendarEventEntity(), {
+const EVENT: GraphQLData<CalendarEventEntity> = {
   durationMinutes: 60,
   end: "2026-03-01T01:00:00.000Z",
   groups: [],
@@ -28,30 +25,12 @@ const EVENT: CalendarEventEntity = Object.assign(new CalendarEventEntity(), {
   startLocalDay: "2026-03-01",
   startLocalHour: 0,
   tags: [
-    Object.assign(new CalendarEventTagEntity(), {
-      depth: 1,
-      id: "a",
-      name: "Mars",
-      path: "Planet / Mars",
-      slug: "mars",
-    }),
-    Object.assign(new CalendarEventTagEntity(), {
-      depth: 1,
-      id: "b",
-      name: "Aries",
-      path: "Sign / Aries",
-      slug: "aries",
-    }),
-    Object.assign(new CalendarEventTagEntity(), {
-      depth: 1,
-      id: "c",
-      name: "Mars",
-      path: "Planetary / Mars",
-      slug: "mars",
-    }),
+    { depth: 1, id: "a", name: "Mars", path: "Planet / Mars", slug: "mars" },
+    { depth: 1, id: "b", name: "Aries", path: "Sign / Aries", slug: "aries" },
+    { depth: 1, id: "c", name: "Mars", path: "Planetary / Mars", slug: "mars" },
   ],
   timezone: "UTC",
-});
+};
 
 /** The service over a graph of the given roots. */
 async function build(
@@ -129,21 +108,14 @@ describe(SelectingService, () => {
 
       expect(service.sanitize(undefined, index)).toStrictEqual(everything);
       expect(service.sanitize(null, index)).toStrictEqual(everything);
-      expect(
-        service.sanitize(Object.assign(new EventSelectionEntity(), {}), index),
-      ).toStrictEqual(everything);
+      expect(service.sanitize({}, index)).toStrictEqual(everything);
     });
 
     it("keeps the columns named, once each", () => {
       expect.hasAssertions();
 
       expect(
-        service.sanitize(
-          Object.assign(new EventSelectionEntity(), {
-            columns: ["name", "start", "name"],
-          }),
-          index,
-        ),
+        service.sanitize({ columns: ["name", "start", "name"] }, index),
       ).toStrictEqual({ columns: ["name", "start"], tagPaths: null });
     });
 
@@ -151,24 +123,14 @@ describe(SelectingService, () => {
       expect.hasAssertions();
 
       expect(() =>
-        service.sanitize(
-          Object.assign(new EventSelectionEntity(), {
-            columns: ["name", "mood"],
-          }),
-          index,
-        ),
+        service.sanitize({ columns: ["name", "mood"] }, index),
       ).toThrow(/name, start, end, duration/);
     });
 
     it("selects no tag for an empty list", () => {
       expect.hasAssertions();
 
-      expect(
-        service.sanitize(
-          Object.assign(new EventSelectionEntity(), { tags: [] }),
-          index,
-        ),
-      ).toStrictEqual({
+      expect(service.sanitize({ tags: [] }, index)).toStrictEqual({
         columns: null,
         tagPaths: [],
       });
@@ -179,9 +141,7 @@ describe(SelectingService, () => {
 
       expect(
         service.sanitize(
-          Object.assign(new EventSelectionEntity(), {
-            tags: [`tag:${TAG}`, TAG, "not-an-id", HIDDEN],
-          }),
+          { tags: [`tag:${TAG}`, TAG, "not-an-id", HIDDEN] },
           index,
         ),
       ).toStrictEqual({
@@ -195,9 +155,7 @@ describe(SelectingService, () => {
 
       expect(
         service.sanitize(
-          Object.assign(new EventSelectionEntity(), {
-            tags: ["0199b1a0-0000-7000-8000-0000000000ff"],
-          }),
+          { tags: ["0199b1a0-0000-7000-8000-0000000000ff"] },
           index,
         ),
       ).toStrictEqual({ columns: null, tagPaths: [] });
@@ -206,12 +164,7 @@ describe(SelectingService, () => {
     it("selects no tag when none named is an id", () => {
       expect.hasAssertions();
 
-      expect(
-        service.sanitize(
-          Object.assign(new EventSelectionEntity(), { tags: ["not-an-id"] }),
-          index,
-        ),
-      ).toStrictEqual({
+      expect(service.sanitize({ tags: ["not-an-id"] }, index)).toStrictEqual({
         columns: null,
         tagPaths: [],
       });

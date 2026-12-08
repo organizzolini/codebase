@@ -2,11 +2,12 @@ import { Injectable } from "@nestjs/common";
 
 import { TAG_FIELD_PREFIX } from "../filtering/modules/predicates/event-filter-fields.constants";
 import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
-import { EventFilterRuleEntity } from "../filtering/modules/rules/event-filter-rule.entities";
-import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 
 import { VIEWS } from "./views.constants";
 
+import type { GraphQLData } from "../../caelundas-api.types";
+import type { EventFilterRuleEntity } from "../filtering/modules/rules/event-filter-rule.entities";
+import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type {
   ResolveContext,
@@ -36,9 +37,9 @@ export class ViewsService {
   private resolveGroup(
     group: ViewGroup,
     context: ResolveContext,
-  ): EventFilterGroupEntity | null {
-    const groups: EventFilterGroupEntity[] = [];
-    const rules: EventFilterRuleEntity[] = [];
+  ): GraphQLData<EventFilterGroupEntity> | null {
+    const groups: GraphQLData<EventFilterGroupEntity>[] = [];
+    const rules: GraphQLData<EventFilterRuleEntity>[] = [];
     let dropped = false;
 
     for (const node of group.rules) {
@@ -65,11 +66,7 @@ export class ViewsService {
       return null;
     }
 
-    return Object.assign(new EventFilterGroupEntity(), {
-      combinator: group.combinator,
-      groups,
-      rules,
-    });
+    return { combinator: group.combinator, groups, rules };
   }
 
   /**
@@ -77,9 +74,9 @@ export class ViewsService {
    */
   private resolveRule(
     rule: ViewRule,
-    facets: readonly EventFacetEntity[],
-  ): EventFilterRuleEntity | null {
-    let facet: EventFacetEntity | undefined;
+    facets: readonly GraphQLData<EventFacetEntity>[],
+  ): GraphQLData<EventFilterRuleEntity> | null {
+    let facet: GraphQLData<EventFacetEntity> | undefined;
 
     // Loops rather than callbacks, which would add a frame beneath every
     // view's call stack.
@@ -106,12 +103,12 @@ export class ViewsService {
       return null;
     }
 
-    return Object.assign(new EventFilterRuleEntity(), {
+    return {
       negated: false,
       operator: rule.operator,
       path: [`${TAG_FIELD_PREFIX}${facet.id}`],
       values: tagIds,
-    });
+    };
   }
 
   // 🌎 Public Methods
@@ -119,7 +116,9 @@ export class ViewsService {
   /**
    * Resolves views in menu order, dropping any whose tags the data lacks.
    */
-  public resolve(facets: readonly EventFacetEntity[]): ResolvedView[] {
+  public resolve(
+    facets: readonly GraphQLData<EventFacetEntity>[],
+  ): ResolvedView[] {
     const resolved: ResolvedView[] = [];
 
     // A loop rather than a mapping callback keeps the call stacks shallow.

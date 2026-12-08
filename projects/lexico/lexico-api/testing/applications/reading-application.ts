@@ -1,6 +1,5 @@
 import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { Module } from "@nestjs/common";
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { ConfigModule } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { GraphQLModule } from "@nestjs/graphql";
@@ -41,8 +40,16 @@ import {
 } from "../fixtures/reading-passage";
 import { seedWordCandidates } from "../fixtures/word-candidates-passage";
 
-import type { DynamicModule, INestApplication } from "@nestjs/common";
+import type {
+  DynamicModule,
+  INestApplication,
+  NestApplicationOptions,
+} from "@nestjs/common";
 import type { Server } from "node:http";
+
+const QUIET_APPLICATION_OPTIONS: Readonly<NestApplicationOptions> = {
+  logger: false,
+};
 
 /** Validates the body of a GraphQL response. */
 const readingResponseSchema = z.object({
@@ -89,7 +96,7 @@ export async function startReadingApplication(): Promise<ReadingApplication> {
     await seedWordCandidates(database.dataSource);
     const server = await NestFactory.create<INestApplication<Server>>(
       readingApplicationModule(),
-      Object.assign(new NestApplicationContextOptions(), { logger: false }),
+      QUIET_APPLICATION_OPTIONS,
     );
     await server.listen(0, "127.0.0.1");
     const endpoint = `${await server.getUrl()}/graphql`;

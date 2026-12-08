@@ -9,10 +9,10 @@ import { MeasureRegistryService } from "../measures/modules/registry/measure-reg
 import { TagsService } from "../tags/tags.service";
 
 import { DEFAULT_TIMEZONE } from "./metrics.constants";
-import { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
 import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
+import type { GraphQLData } from "../../caelundas-api.types";
 import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
 import type {
   MetricsMeasurer,
@@ -20,6 +20,7 @@ import type {
   MetricsRows,
   MetricsSpan,
 } from "./metrics.types";
+import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
 /**
  * Measures the events that meet a filter, whose date rule names the days, over
@@ -151,7 +152,9 @@ export class MetricsService {
   /**
    * The metrics over every matching event and over each group of the tree.
    */
-  public async findMetrics(query: MetricsQuery): Promise<MetricsResultEntity> {
+  public async findMetrics(
+    query: MetricsQuery,
+  ): Promise<GraphQLData<MetricsResultEntity>> {
     const catalog = await this.measuresService.getCatalog();
     const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
     const dataset = await this.eventsService.describeDataset();
@@ -184,7 +187,7 @@ export class MetricsService {
             span: spans.previous,
           });
 
-    return Object.assign(new MetricsResultEntity(), {
+    return {
       groups: this.treeService.buildMetricTree({
         children: [
           ...current.rows.children,
@@ -205,6 +208,6 @@ export class MetricsService {
         current: current.total,
         previous: previous?.total,
       }),
-    });
+    };
   }
 }

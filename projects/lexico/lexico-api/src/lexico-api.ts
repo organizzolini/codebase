@@ -1,5 +1,4 @@
 import "reflect-metadata";
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import { ExpressAdapter } from "@nestjs/platform-express";
 import { createLightship } from "lightship";
@@ -10,7 +9,7 @@ import { environmentSchema } from "./lexico-api.constants";
 import { LexicoApiModule } from "./lexico-api.module";
 import { CorsService } from "./modules/cors/cors.service";
 
-import type { INestApplication } from "@nestjs/common";
+import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
 
 /**
  * Boots the GraphQL API with its CORS options and health probes.
@@ -24,13 +23,14 @@ async function bootstrap(): Promise<void> {
     port: environment.LEXICO_API_LIGHTSHIP_PORT,
   });
 
+  const options: Readonly<NestApplicationOptions> = {
+    bufferLogs: true,
+    logger,
+  };
   const application: INestApplication = await NestFactory.create(
     LexicoApiModule,
     new ExpressAdapter(),
-    Object.assign(new NestApplicationContextOptions(), {
-      bufferLogs: true,
-      logger,
-    }),
+    options,
   );
 
   application.enableCors(

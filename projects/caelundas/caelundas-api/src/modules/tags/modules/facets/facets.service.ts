@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { EventFacetValueEntity } from "./event-facet-value.entities";
-import { EventFacetEntity } from "./event-facet.entities";
-
+import type { GraphQLData } from "../../../../caelundas-api.types";
 import type { FacetRow, FacetTag } from "../../tags.types";
+import type { EventFacetValueEntity } from "./event-facet-value.entities";
+import type { EventFacetEntity } from "./event-facet.entities";
 
 /**
  * Shapes tag rows into the facets and facet values the API offers.
@@ -31,8 +31,8 @@ export class FacetsService {
   /**
    * A tag root, with no tags beneath it yet.
    */
-  public toFacetRoot(row: FacetRow): EventFacetEntity {
-    return Object.assign(new EventFacetEntity(), {
+  public toFacetRoot(row: FacetRow): GraphQLData<EventFacetEntity> {
+    return {
       icon: row.icon,
       id: row.id,
       isDefaultGroup: row.isDefaultGroup,
@@ -44,7 +44,7 @@ export class FacetsService {
       note: row.note,
       slug: row.slug,
       values: [],
-    });
+    };
   }
 
   /**
@@ -60,12 +60,12 @@ export class FacetsService {
   public toFacetValue(
     row: FacetRow,
     parents: ReadonlyMap<string, string> | undefined,
-  ): EventFacetValueEntity {
+  ): GraphQLData<EventFacetValueEntity> {
     const otherParents = [...(parents ?? [])]
       .filter(([parentId]) => parentId !== row.parentId)
       .map(([, parentPath]) => parentPath);
 
-    return Object.assign(new EventFacetValueEntity(), {
+    return {
       alsoUnder: otherParents.toSorted(),
       count: row.count,
       depth: row.depth,
@@ -80,6 +80,6 @@ export class FacetsService {
       note: row.note,
       path: row.pathBelowRoot,
       slug: row.slug,
-    });
+    };
   }
 }

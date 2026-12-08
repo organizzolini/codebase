@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
-import { EventGroupNodeEntity } from "../../../grouping/event-group-node.entities";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
 import { EVENT_SORT_KEYS, NO_PLACE, SORT_SIGNS } from "../../sorting.constants";
 
+import type { GraphQLData } from "../../../../caelundas-api.types";
 import type { CalendarEventEntity } from "../../../events/events.entities";
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
@@ -24,7 +24,10 @@ export class SortingOrderService {
   /** How two events order under one level, before its direction. */
   private compareEvents(
     level: SortLevel,
-    pair: readonly [CalendarEventEntity, CalendarEventEntity],
+    pair: readonly [
+      GraphQLData<CalendarEventEntity>,
+      GraphQLData<CalendarEventEntity>,
+    ],
     ranks: TagRanks,
   ): number {
     const [left, right] = pair;
@@ -124,7 +127,7 @@ export class SortingOrderService {
 
   /** Where tags fall by a sort's tag: the lowest place of any beneath it, or past every one, so untagged ones come last ascending and first descending. */
   private placeTags(
-    tags: readonly CalendarEventEntity["tags"][number][],
+    tags: readonly GraphQLData<CalendarEventEntity>["tags"][number][],
     prefix: string | undefined,
     ranks: TagRanks,
   ): number {
@@ -145,7 +148,9 @@ export class SortingOrderService {
    * How tags rank when sorting by a tag: each tag's place in tree order, and
    * the path prefix beneath each root and tag.
    */
-  public createTagRanks(facets: readonly EventFacetEntity[]): TagRanks {
+  public createTagRanks(
+    facets: readonly GraphQLData<EventFacetEntity>[],
+  ): TagRanks {
     const prefixes = new Map<string, string>();
     const ranks = new Map<string, number>();
     let rank = 0;
@@ -167,7 +172,7 @@ export class SortingOrderService {
    * The events ordered by the levels that order events, later levels breaking
    * ties; as given when none does, so ties keep the order they came in.
    */
-  public orderEvents<Event extends CalendarEventEntity>(
+  public orderEvents<Event extends GraphQLData<CalendarEventEntity>>(
     events: readonly Event[],
     levels: readonly SortLevel[],
     ranks: TagRanks,
@@ -217,9 +222,7 @@ export class SortingOrderService {
 
       return 0;
     };
-    const sorted: GroupNode[] = nodes.map((node) =>
-      Object.assign(new EventGroupNodeEntity(), node),
-    );
+    const sorted = nodes.map((node) => ({ ...node }));
     // A loop rather than recursion keeps the stack flat however deep it goes.
     const pending = [sorted];
 
@@ -227,9 +230,7 @@ export class SortingOrderService {
       list.sort(compare);
 
       for (const node of list) {
-        node.children = node.children.map((child) =>
-          Object.assign(new EventGroupNodeEntity(), child),
-        );
+        node.children = node.children.map((child) => ({ ...child }));
         pending.push(node.children);
       }
     }

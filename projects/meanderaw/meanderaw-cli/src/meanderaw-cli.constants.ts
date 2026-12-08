@@ -2,13 +2,41 @@ import { availableParallelism } from "node:os";
 
 import { z } from "zod";
 
+import { LoggerService } from "@codebase/observability";
 import { postgresEnvironmentSchema } from "@codebase/persistence";
 
 import { EDGE_BUDGET } from "./modules/enumeration/enumeration.constants";
 
+import type { NestApplicationOptions } from "@nestjs/common";
+import type { CommandFactory } from "nest-commander";
+
 // 🔐 Private Constants
 
+const logger = (() => {
+  const instance = new LoggerService();
+  instance.setContext("CommandFactory");
+
+  return instance;
+})();
+
 // 🔑 Public Constants
+
+/** Options passed to `CommandFactory.run` when bootstrapping the CLI. */
+export const COMMAND_FACTORY_OPTIONS: Readonly<
+  Extract<Parameters<typeof CommandFactory.run>[1], { bufferLogs?: boolean }>
+> = {
+  bufferLogs: true,
+  logger,
+  serviceErrorHandler: (error: Error) => {
+    logger.error(error.message, error.stack);
+    process.exitCode = 1;
+  },
+};
+
+/** Options passed to `NestFactory.createApplicationContext` in draw workers. */
+export const WORKER_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
+  logger: false,
+};
 
 // 🌱 Add environment schema fields here
 export const environmentSchema = z.object({

@@ -12,6 +12,7 @@ import { MetricsService } from "./metrics.service";
 import { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
 import { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
+import type { GraphQLData } from "../../caelundas-api.types";
 import type { MetricsQuery } from "./metrics.types";
 
 /**
@@ -37,7 +38,9 @@ export class MetricsResolver {
   /**
    * What the service measures: the filter and grouping cleaned of what the menus leave out.
    */
-  private async toQuery(input: MetricsInputEntity): Promise<MetricsQuery> {
+  private async toQuery(
+    input: GraphQLData<MetricsInputEntity>,
+  ): Promise<MetricsQuery> {
     const index = await this.tagsService.index();
     const { levels } = this.groupableService.sanitize(
       index,
@@ -66,7 +69,7 @@ export class MetricsResolver {
       "The metrics a metrics query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.",
     name: "metricCatalog",
   })
-  public async metricCatalog(): Promise<MetricCatalogEntity> {
+  public async metricCatalog(): Promise<GraphQLData<MetricCatalogEntity>> {
     return this.measuresService.describe();
   }
 
@@ -80,8 +83,8 @@ export class MetricsResolver {
   })
   public async metrics(
     @Arguments("input", { type: () => MetricsInputEntity })
-    input: MetricsInputEntity,
-  ): Promise<MetricsResultEntity> {
+    input: GraphQLData<MetricsInputEntity>,
+  ): Promise<GraphQLData<MetricsResultEntity>> {
     return this.metricsService.findMetrics(await this.toQuery(input));
   }
 

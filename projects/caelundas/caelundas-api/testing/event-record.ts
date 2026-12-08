@@ -1,12 +1,10 @@
-import { CalendarEventEntity } from "../src/modules/events/events.entities";
-
 import type { EventRecord } from "../src/modules/events/events.types";
 
 /** An event record, the fields a test does not set left at one midnight instant. */
 export function createEventRecord(
   fields: Partial<EventRecord> & Pick<EventRecord, "id">,
 ): EventRecord {
-  return Object.assign(new CalendarEventEntity(), {
+  return {
     allTagIds: new Set<string>(),
     directTagIds: [],
     durationMinutes: 0,
@@ -20,8 +18,8 @@ export function createEventRecord(
     startLocalDay: "2026-03-01",
     startLocalHour: 0,
     tags: [],
-    temporality: "Instant" as const,
+    temporality: "Instant",
     timezone: "UTC",
     ...fields,
-  });
+  };
 }

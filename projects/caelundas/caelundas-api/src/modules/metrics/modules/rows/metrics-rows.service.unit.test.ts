@@ -4,7 +4,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../../../testing/event-record";
 import { createTagIndex } from "../../../../../testing/tag-index";
-import { EventGroupNodeEntity } from "../../../grouping/event-group-node.entities";
 
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { MetricsMeasurer } from "../../metrics.types";
@@ -20,7 +19,7 @@ const count: MetricsMeasurer = (events) => [events.length];
 function node(fields: Partial<GroupNode> & Pick<GroupNode, "id">): GroupNode {
   const events = fields.events ?? [];
 
-  return Object.assign(new EventGroupNodeEntity(), {
+  return {
     children: [],
     count: events.length,
     events,
@@ -28,7 +27,7 @@ function node(fields: Partial<GroupNode> & Pick<GroupNode, "id">): GroupNode {
     label: fields.id,
     rank: fields.id,
     ...fields,
-  });
+  };
 }
 
 import { MetricsRowsService } from "./metrics-rows.service";

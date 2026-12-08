@@ -1,9 +1,7 @@
 import "reflect-metadata";
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { CommandFactory } from "nest-commander";
 
-import { LoggerService } from "@codebase/observability";
-
+import { COMMAND_FACTORY_OPTIONS } from "./interface.constants";
 import { InterfaceModule } from "./interface.module";
 
 /**
@@ -11,20 +9,7 @@ import { InterfaceModule } from "./interface.module";
  * by path. Sets a non-zero exit code when a command fails.
  */
 async function main(): Promise<void> {
-  const logger = new LoggerService();
-  logger.setContext("CommandFactory");
-
-  await CommandFactory.run(
-    InterfaceModule,
-    Object.assign(new NestApplicationContextOptions(), {
-      bufferLogs: true,
-      logger,
-      serviceErrorHandler: (error: Error) => {
-        logger.error(error.message, error.stack);
-        process.exitCode = 1;
-      },
-    }),
-  );
+  await CommandFactory.run(InterfaceModule, COMMAND_FACTORY_OPTIONS);
 }
 
 void main();

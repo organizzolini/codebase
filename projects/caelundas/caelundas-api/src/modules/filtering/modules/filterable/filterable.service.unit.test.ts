@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { createTags } from "../../../../../testing/tag-index";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
-import { EventFilterRuleEntity } from "../rules/event-filter-rule.entities";
-import { EventFilterGroupEntity } from "../rules/event-filter.entities";
 
 import { FilterableService } from "./filterable.service";
 
@@ -55,30 +53,22 @@ describe(FilterableService, () => {
       },
     ]);
     const filter = service.sanitize(
-      Object.assign(new EventFilterGroupEntity(), {
+      {
         combinator: "and",
         rules: [
-          Object.assign(new EventFilterRuleEntity(), {
+          {
             operator: "is_any_of",
             path: ["tag:root"],
             values: ["transit", "aries"],
-          }),
+          },
         ],
-      }),
+      },
       index,
     );
 
     expect(filter?.groups?.[0]?.rules).toStrictEqual([
-      Object.assign(new EventFilterRuleEntity(), {
-        operator: "is_any_of",
-        path: ["tag:root"],
-        values: ["transit"],
-      }),
-      Object.assign(new EventFilterRuleEntity(), {
-        operator: "is_any_of",
-        path: ["tag:root"],
-        values: ["aries"],
-      }),
+      { operator: "is_any_of", path: ["tag:root"], values: ["transit"] },
+      { operator: "is_any_of", path: ["tag:root"], values: ["aries"] },
     ]);
   });
 
@@ -96,26 +86,26 @@ describe(FilterableService, () => {
       },
     ]);
     const filter = service.sanitize(
-      Object.assign(new EventFilterGroupEntity(), {
+      {
         combinator: "and",
         rules: [
-          Object.assign(new EventFilterRuleEntity(), {
+          {
             operator: "has_any_of",
             path: ["tag:root"],
             values: ["transit", "aries"],
-          }),
+          },
         ],
-      }),
+      },
       index,
     );
 
     expect(filter?.groups ?? []).toStrictEqual([]);
     expect(filter?.rules).toStrictEqual([
-      Object.assign(new EventFilterRuleEntity(), {
+      {
         operator: "has_any_of",
         path: ["tag:root"],
         values: ["transit", "aries"],
-      }),
+      },
     ]);
   });
 
@@ -129,31 +119,23 @@ describe(FilterableService, () => {
 
     expect(
       service.sanitize(
-        Object.assign(new EventFilterGroupEntity(), {
+        {
           combinator: "and",
           rules: [
-            Object.assign(new EventFilterRuleEntity(), {
+            {
               operator: "is_any_of",
               path: ["tag:root"],
               values: ["no-filter", "kept"],
-            }),
+            },
           ],
-        }),
+        },
         index,
       ),
-    ).toStrictEqual(
-      Object.assign(new EventFilterGroupEntity(), {
-        combinator: "and",
-        groups: [],
-        rules: [
-          Object.assign(new EventFilterRuleEntity(), {
-            operator: "is_any_of",
-            path: ["tag:root"],
-            values: ["kept"],
-          }),
-        ],
-      }),
-    );
+    ).toStrictEqual({
+      combinator: "and",
+      groups: [],
+      rules: [{ operator: "is_any_of", path: ["tag:root"], values: ["kept"] }],
+    });
   });
 
   it("keeps the negation of a rule, splits rules in nested groups, and joins unknown tags to the first branch", async () => {
@@ -181,65 +163,58 @@ describe(FilterableService, () => {
       },
     ]);
     const filter = service.sanitize(
-      Object.assign(new EventFilterGroupEntity(), {
+      {
         combinator: "or",
         groups: [
-          Object.assign(new EventFilterGroupEntity(), {
+          {
             combinator: "and",
             rules: [
-              Object.assign(new EventFilterRuleEntity(), {
+              {
                 negated: false,
                 operator: "is_any_of",
                 path: ["tag:root"],
                 values: ["transit", "aries", "stranger"],
-              }),
-              Object.assign(new EventFilterRuleEntity(), {
+              },
+              {
                 operator: "is_any_of",
                 path: ["tag:root"],
                 values: ["gone", "stranger"],
-              }),
-              Object.assign(new EventFilterRuleEntity(), {
+              },
+              {
                 negated: true,
                 operator: "is_any_of",
                 path: ["tag:root"],
                 values: ["transit", "aries"],
-              }),
-              Object.assign(new EventFilterRuleEntity(), {
+              },
+              {
                 operator: "is_any_of",
                 path: ["tag:other"],
                 values: ["x", "y"],
-              }),
-              Object.assign(new EventFilterRuleEntity(), {
-                operator: "between",
-                path: ["date"],
-                values: ["a", "b"],
-              }),
-              Object.assign(new EventFilterRuleEntity(), {
-                operator: "is_any_of",
-                path: ["tag:root"],
-              }),
+              },
+              { operator: "between", path: ["date"], values: ["a", "b"] },
+              { operator: "is_any_of", path: ["tag:root"] },
             ],
-          }),
+          },
         ],
-      }),
+      },
       index,
     );
     const [group] = filter?.groups ?? [];
 
     expect(filter?.rules).toStrictEqual([]);
     expect(group?.groups?.[0]?.rules).toStrictEqual([
-      Object.assign(new EventFilterRuleEntity(), {
+      {
         negated: false,
         operator: "is_any_of",
         path: ["tag:root"],
         values: ["transit", "stranger"],
-      }),
-      Object.assign(new EventFilterRuleEntity(), {
+      },
+      {
         negated: false,
         operator: "is_any_of",
         path: ["tag:root"],
         values: ["aries"],
-      }),
+      },
     ]);
     expect(group?.rules).toHaveLength(5);
   });
@@ -250,38 +225,25 @@ describe(FilterableService, () => {
     const { index, service } = await build([
       { children: [{ id: "a", name: "A" }], id: "root", name: "Root" },
     ]);
-    const nested = Object.assign(new EventFilterGroupEntity(), {
+    const nested = {
       combinator: "and",
-      rules: [
-        Object.assign(new EventFilterRuleEntity(), {
-          operator: "between",
-          path: ["date"],
-          values: ["a", "b"],
-        }),
-      ],
-    });
+      rules: [{ operator: "between", path: ["date"], values: ["a", "b"] }],
+    };
     const filter = service.sanitize(
-      Object.assign(new EventFilterGroupEntity(), {
+      {
         combinator: "or",
         groups: [nested],
-      }),
+      } as unknown as Parameters<typeof service.sanitize>[0],
       index,
     );
 
     expect(filter?.rules).toStrictEqual([]);
     expect(filter?.groups?.[0]?.groups).toStrictEqual([]);
-    expect(
-      service.sanitize(
-        Object.assign(new EventFilterGroupEntity(), { combinator: "or" }),
-        index,
-      ),
-    ).toStrictEqual(
-      Object.assign(new EventFilterGroupEntity(), {
-        combinator: "or",
-        groups: [],
-        rules: [],
-      }),
-    );
+    expect(service.sanitize({ combinator: "or" }, index)).toStrictEqual({
+      combinator: "or",
+      groups: [],
+      rules: [],
+    });
   });
 
   it("offers the filter facets of the roots the flag allows", async () => {

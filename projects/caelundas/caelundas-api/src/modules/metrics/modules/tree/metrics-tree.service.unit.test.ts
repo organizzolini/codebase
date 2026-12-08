@@ -7,7 +7,6 @@ import {
   seedMetrics,
 } from "../../../../../testing/metric-catalog";
 import { MAXIMUM_METRIC_GROUPS } from "../../metrics.constants";
-import { MetricValueEntity } from "../results/metric-value.entities";
 
 import type { MetricsRow, MetricsTreeSource } from "../../metrics.types";
 
@@ -68,16 +67,8 @@ describe(MetricsTreeService, () => {
             previous: [1, 2],
           }),
         ).toStrictEqual([
-          Object.assign(new MetricValueEntity(), {
-            metric: "events",
-            previous: null,
-            value: 3,
-          }),
-          Object.assign(new MetricValueEntity(), {
-            metric: "median-duration",
-            previous: null,
-            value: null,
-          }),
+          { metric: "events", previous: null, value: 3 },
+          { metric: "median-duration", previous: null, value: null },
         ]);
       });
 
@@ -91,16 +82,8 @@ describe(MetricsTreeService, () => {
             previous: undefined,
           }),
         ).toStrictEqual([
-          Object.assign(new MetricValueEntity(), {
-            metric: "events",
-            previous: 0,
-            value: 0,
-          }),
-          Object.assign(new MetricValueEntity(), {
-            metric: "median-duration",
-            previous: null,
-            value: null,
-          }),
+          { metric: "events", previous: 0, value: 0 },
+          { metric: "median-duration", previous: null, value: null },
         ]);
       });
 
@@ -114,16 +97,8 @@ describe(MetricsTreeService, () => {
             previous: [1, 90],
           }),
         ).toStrictEqual([
-          Object.assign(new MetricValueEntity(), {
-            metric: "events",
-            previous: 1,
-            value: 3,
-          }),
-          Object.assign(new MetricValueEntity(), {
-            metric: "median-duration",
-            previous: 90,
-            value: null,
-          }),
+          { metric: "events", previous: 1, value: 3 },
+          { metric: "median-duration", previous: 90, value: null },
         ]);
       });
     });
@@ -182,13 +157,11 @@ describe(MetricsTreeService, () => {
         );
 
         expect(host?.children).toHaveLength(1);
-        expect(host?.children[0]?.values[0]).toStrictEqual(
-          Object.assign(new MetricValueEntity(), {
-            metric: "events",
-            previous: 1,
-            value: 0,
-          }),
-        );
+        expect(host?.children[0]?.values[0]).toStrictEqual({
+          metric: "events",
+          previous: 1,
+          value: 0,
+        });
       });
 
       it("nests each level's groups beneath their parent", () => {
@@ -412,28 +385,12 @@ describe(MetricsTreeService, () => {
         );
 
         expect(tree[0]?.values).toStrictEqual([
-          Object.assign(new MetricValueEntity(), {
-            metric: "events",
-            previous: 4,
-            value: 1,
-          }),
-          Object.assign(new MetricValueEntity(), {
-            metric: "median-duration",
-            previous: 30,
-            value: 60,
-          }),
+          { metric: "events", previous: 4, value: 1 },
+          { metric: "median-duration", previous: 30, value: 60 },
         ]);
         expect(tree[1]?.values).toStrictEqual([
-          Object.assign(new MetricValueEntity(), {
-            metric: "events",
-            previous: 2,
-            value: 0,
-          }),
-          Object.assign(new MetricValueEntity(), {
-            metric: "median-duration",
-            previous: 10,
-            value: null,
-          }),
+          { metric: "events", previous: 2, value: 0 },
+          { metric: "median-duration", previous: 10, value: null },
         ]);
       });
 

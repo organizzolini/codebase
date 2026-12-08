@@ -11,8 +11,16 @@ import { GenerationModule, GenerationService } from "@conformetry/generation";
 import { ReportingModule, ReportingService } from "@conformetry/output";
 import { ValidationModule, ValidationService } from "@conformetry/validation";
 import { Module } from "@nestjs/common";
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
+
+import type { NestApplicationOptions } from "@nestjs/common";
+
+// 🔐 Private Constants
+
+const EMBEDDED_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
+  abortOnError: false,
+  logger: false,
+};
 
 // 📦 Module
 
@@ -41,10 +49,7 @@ async function main(): Promise<void> {
   const workingDirectory = process.cwd();
   const context = await NestFactory.createApplicationContext(
     EmbeddedConformetryModule,
-    Object.assign(new NestApplicationContextOptions(), {
-      abortOnError: false,
-      logger: false,
-    }),
+    EMBEDDED_CONTEXT_OPTIONS,
   );
   const configurationService = context.get(ConfigurationService);
   const configurationPath = configurationService.resolveConfigurationPath(

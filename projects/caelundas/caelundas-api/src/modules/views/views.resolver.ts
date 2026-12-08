@@ -7,6 +7,8 @@ import { ViewEntity } from "./view.entities";
 import { DEFAULT_VIEW_ID } from "./views.constants";
 import { ViewsService } from "./views.service";
 
+import type { GraphQLData } from "../../caelundas-api.types";
+
 /**
  * Serves the views queries.
  */
@@ -25,12 +27,12 @@ export class ViewsResolver {
   /**
    * The views the data can serve, in menu order.
    */
-  private async resolveViews(): Promise<ViewEntity[]> {
+  private async resolveViews(): Promise<GraphQLData<ViewEntity>[]> {
     const index = await this.tagsService.index();
 
-    return this.viewsService
-      .resolve(await this.eventsService.findFacets({}, null, index))
-      .map((view) => Object.assign(new ViewEntity(), view));
+    return this.viewsService.resolve(
+      await this.eventsService.findFacets({}, null, index),
+    );
   }
 
   // 🔎 Queries
@@ -44,7 +46,7 @@ export class ViewsResolver {
     name: "defaultView",
     nullable: true,
   })
-  public async defaultView(): Promise<null | ViewEntity> {
+  public async defaultView(): Promise<GraphQLData<ViewEntity> | null> {
     const views = await this.resolveViews();
 
     return views.find(({ id }) => id === DEFAULT_VIEW_ID) ?? null;
@@ -58,7 +60,7 @@ export class ViewsResolver {
       "The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.",
     name: "views",
   })
-  public async views(): Promise<ViewEntity[]> {
+  public async views(): Promise<GraphQLData<ViewEntity>[]> {
     return this.resolveViews();
   }
 

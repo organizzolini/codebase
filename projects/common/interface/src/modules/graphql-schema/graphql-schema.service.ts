@@ -7,7 +7,6 @@ import {
   ENTRY_PROVIDER_WATERMARK,
   MODULE_METADATA,
 } from "@nestjs/common/constants";
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import {
   GRAPHQL_MODULE_OPTIONS,
@@ -16,7 +15,11 @@ import {
   GraphQLSchemaFactory,
 } from "@nestjs/graphql";
 
-import { PRINT_SCHEMA, SORT_SCHEMA } from "./graphql-schema.constants";
+import {
+  PRINT_SCHEMA,
+  SCHEMA_CONTEXT_OPTIONS,
+  SORT_SCHEMA,
+} from "./graphql-schema.constants";
 
 import type {
   Class,
@@ -184,7 +187,7 @@ export class GraphqlSchemaService {
   ): Promise<string> {
     const application = await NestFactory.createApplicationContext(
       GraphQLSchemaBuilderModule,
-      Object.assign(new NestApplicationContextOptions(), { logger: false }),
+      SCHEMA_CONTEXT_OPTIONS,
     );
 
     try {

@@ -5,7 +5,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createTagIndex, TAGS_PROVIDERS } from "../../../testing/tag-index";
 import { TagsService } from "../tags/tags.service";
 
-import { EventSortLevelEntity } from "./event-sort-level.entities";
 import { SortingOrderService } from "./modules/order/sorting-order.service";
 import { SortingService } from "./sorting.service";
 
@@ -88,12 +87,8 @@ describe(SortingService, () => {
       expect(
         service.sanitize(
           [
-            Object.assign(new EventSortLevelEntity(), { key: "count" }),
-            Object.assign(new EventSortLevelEntity(), {
-              direction: "desc",
-              key: "name",
-              metric: "events",
-            }),
+            { key: "count" },
+            { direction: "desc", key: "name", metric: "events" },
           ],
           index,
         ),
@@ -109,22 +104,11 @@ describe(SortingService, () => {
       const { service } = await create();
       const index = await createTagIndex([]);
 
+      expect(() => service.sanitize([{ key: "shade" }], index)).toThrow(
+        "orders by one of",
+      );
       expect(() =>
-        service.sanitize(
-          [Object.assign(new EventSortLevelEntity(), { key: "shade" })],
-          index,
-        ),
-      ).toThrow("orders by one of");
-      expect(() =>
-        service.sanitize(
-          [
-            Object.assign(new EventSortLevelEntity(), {
-              direction: "up",
-              key: "name",
-            }),
-          ],
-          index,
-        ),
+        service.sanitize([{ direction: "up", key: "name" }], index),
       ).toThrow("orders by one of");
     });
 
@@ -135,15 +119,7 @@ describe(SortingService, () => {
       const index = await createTagIndex([]);
 
       expect(() =>
-        service.sanitize(
-          [
-            Object.assign(new EventSortLevelEntity(), {
-              key: "metric",
-              metric: "events",
-            }),
-          ],
-          index,
-        ),
+        service.sanitize([{ key: "metric", metric: "events" }], index),
       ).toThrow("metric");
     });
 
@@ -154,26 +130,10 @@ describe(SortingService, () => {
       const index = await createTagIndex([HIDDEN]);
 
       expect(() =>
-        service.sanitize(
-          [
-            Object.assign(new EventSortLevelEntity(), {
-              key: "tag",
-              tag: "tag:hidden",
-            }),
-          ],
-          index,
-        ),
+        service.sanitize([{ key: "tag", tag: "tag:hidden" }], index),
       ).toThrow("isSortable");
       expect(() =>
-        service.sanitize(
-          [
-            Object.assign(new EventSortLevelEntity(), {
-              key: "tag",
-              tag: "hidden",
-            }),
-          ],
-          index,
-        ),
+        service.sanitize([{ key: "tag", tag: "hidden" }], index),
       ).toThrow("isSortable");
     });
 
@@ -184,15 +144,7 @@ describe(SortingService, () => {
       const index = await createTagIndex([SIGN, HIDDEN]);
 
       expect(
-        service.sanitize(
-          [
-            Object.assign(new EventSortLevelEntity(), {
-              key: "tag",
-              tag: "tag:sign",
-            }),
-          ],
-          index,
-        ),
+        service.sanitize([{ key: "tag", tag: "tag:sign" }], index),
       ).toStrictEqual([
         { direction: "asc", key: "tag", metric: undefined, tag: "tag:sign" },
       ]);

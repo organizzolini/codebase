@@ -3,7 +3,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { Layout } from "./layout.entities";
-import { LayoutGridEntity } from "./layouts.entities";
 import { LayoutsService } from "./layouts.service";
 import { TimelineScale } from "./timeline-scale.entities";
 
@@ -25,14 +24,14 @@ describe(LayoutsService, () => {
   it("answers a timeline column's length at its scale, and none for another layout", () => {
     expect.hasAssertions();
 
-    expect(service.findGrid(Layout.TIMELINE, TimelineScale.DAY)).toStrictEqual(
-      Object.assign(new LayoutGridEntity(), { columnMinutes: 15 }),
-    );
-    expect(service.findGrid(Layout.TIMELINE, undefined)).toStrictEqual(
-      Object.assign(new LayoutGridEntity(), { columnMinutes: 1440 }),
-    );
-    expect(service.findGrid(Layout.WEEK, null)).toStrictEqual(
-      Object.assign(new LayoutGridEntity(), { columnMinutes: null }),
-    );
+    expect(service.findGrid(Layout.TIMELINE, TimelineScale.DAY)).toStrictEqual({
+      columnMinutes: 15,
+    });
+    expect(service.findGrid(Layout.TIMELINE, undefined)).toStrictEqual({
+      columnMinutes: 1440,
+    });
+    expect(service.findGrid(Layout.WEEK, null)).toStrictEqual({
+      columnMinutes: null,
+    });
   });
 });

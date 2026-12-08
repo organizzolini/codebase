@@ -9,6 +9,7 @@ import { SkyfieldSvgService } from "./modules/drawing/skyfield-svg.service";
 import { SkyfieldInputService } from "./modules/options/skyfield-input.service";
 import { SKYFIELD_CACHE_SIZE } from "./skyfield.constants";
 
+import type { GraphQLData } from "../../caelundas-api.types";
 import type { SkyfieldInput } from "./modules/options/skyfield-input.entities";
 import type {
   ParsedSkyfieldInput,
@@ -83,7 +84,7 @@ export class SkyfieldService implements OnModuleInit {
   /**
    * Builds the sky for a query from memory, caching by snapped input.
    */
-  public build(input: SkyfieldInput): Skyfield {
+  public build(input: GraphQLData<SkyfieldInput>): Skyfield {
     const snapped = this.input.snap(this.input.parse(input));
     const key = JSON.stringify(snapped);
     const cached = this.cache.get(key);

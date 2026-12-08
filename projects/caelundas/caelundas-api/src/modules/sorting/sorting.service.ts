@@ -6,6 +6,7 @@ import { TagsService } from "../tags/tags.service";
 import { SortingOrderService } from "./modules/order/sorting-order.service";
 import { SORT_KEYS, sortLevelSchema } from "./sorting.constants";
 
+import type { GraphQLData } from "../../caelundas-api.types";
 import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
@@ -45,7 +46,7 @@ export class SortingService {
   /**
    * The events ordered by the levels, ties kept in the order they came in.
    */
-  public orderEvents<Event extends CalendarEventEntity>(
+  public orderEvents<Event extends GraphQLData<CalendarEventEntity>>(
     events: readonly Event[],
     levels: readonly SortLevel[],
     ranks: TagRanks,
@@ -67,7 +68,7 @@ export class SortingService {
   /**
    * How tags rank when sorting by a tag, read from the facets.
    */
-  public rank(facets: readonly EventFacetEntity[]): TagRanks {
+  public rank(facets: readonly GraphQLData<EventFacetEntity>[]): TagRanks {
     return this.orderService.createTagRanks(facets);
   }
 
@@ -77,7 +78,7 @@ export class SortingService {
    * level names a tag.
    */
   public sanitize(
-    levels: null | readonly EventSortLevelEntity[] | undefined,
+    levels: null | readonly GraphQLData<EventSortLevelEntity>[] | undefined,
     index: TagIndex,
   ): SortLevel[] {
     const parsed = (levels ?? []).map((level) => {

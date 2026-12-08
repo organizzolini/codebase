@@ -5,17 +5,18 @@ import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 import { METRIC_ALIASES } from "./measures.constants";
 import { CatalogBuilderService } from "./modules/catalog/catalog-builder.service";
-import { MeasureEntity } from "./modules/catalog/measure.entities";
-import { MetricCatalogEntity } from "./modules/catalog/metric-catalog.entities";
-import { MetricEntity } from "./modules/catalog/metric.entities";
 import { METRIC_ORDER } from "./modules/registry/measure-registry.constants";
 
+import type { GraphQLData } from "../../caelundas-api.types";
 import type {
   CatalogMeasure,
   CatalogMetric,
   ExpressionNode,
   MetricCatalog,
 } from "./measures.types";
+import type { MeasureEntity } from "./modules/catalog/measure.entities";
+import type { MetricCatalogEntity } from "./modules/catalog/metric-catalog.entities";
+import type { MetricEntity } from "./modules/catalog/metric.entities";
 import type { Repository, TreeRepository } from "typeorm";
 
 /**
@@ -66,14 +67,14 @@ export class MeasuresService {
   /**
    * A measure as the GraphQL query answers it.
    */
-  private toMeasureEntity(measure: CatalogMeasure): MeasureEntity {
-    return Object.assign(new MeasureEntity(), {
+  private toMeasureEntity(measure: CatalogMeasure): GraphQLData<MeasureEntity> {
+    return {
       icon: measure.icon,
       name: measure.name,
       note: measure.note,
       slug: measure.slug,
       unit: measure.unit,
-    });
+    };
   }
 
   // 🌎 Public Methods
@@ -115,7 +116,7 @@ export class MeasuresService {
   /**
    * The catalog as the GraphQL query answers it.
    */
-  public async describe(): Promise<MetricCatalogEntity> {
+  public async describe(): Promise<GraphQLData<MetricCatalogEntity>> {
     return this.describeCatalog(await this.getCatalog());
   }
 
@@ -123,31 +124,31 @@ export class MeasuresService {
    * The catalog as the GraphQL query answers it: every measure by slug, every
    * metric in the picker's order with the measures it reads.
    */
-  public describeCatalog(catalog: MetricCatalog): MetricCatalogEntity {
-    const metrics: MetricEntity[] = [];
+  public describeCatalog(
+    catalog: MetricCatalog,
+  ): GraphQLData<MetricCatalogEntity> {
+    const metrics: GraphQLData<MetricEntity>[] = [];
 
     for (const metric of this.orderMetrics(catalog)) {
-      metrics.push(
-        Object.assign(new MetricEntity(), {
-          additive: metric.additive,
-          icon: metric.icon,
-          measures: this.collectMeasures([metric], catalog).map(
-            ({ slug }) => slug,
-          ),
-          name: metric.name,
-          note: metric.note,
-          slug: metric.slug,
-          unit: metric.unit,
-        }),
-      );
+      metrics.push({
+        additive: metric.additive,
+        icon: metric.icon,
+        measures: this.collectMeasures([metric], catalog).map(
+          ({ slug }) => slug,
+        ),
+        name: metric.name,
+        note: metric.note,
+        slug: metric.slug,
+        unit: metric.unit,
+      });
     }
 
-    return Object.assign(new MetricCatalogEntity(), {
+    return {
       measures: [...catalog.measures.values()].map((measure) =>
         this.toMeasureEntity(measure),
       ),
       metrics,
-    });
+    };
   }
 
   /**

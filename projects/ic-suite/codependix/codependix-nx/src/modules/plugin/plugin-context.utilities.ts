@@ -1,12 +1,14 @@
 import "reflect-metadata";
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 
 import { MainModule } from "../../codependix-nx.module";
 import { BatchService } from "../batch/batch.service";
 import { GateService } from "../gate/gate.service";
 
-import { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
+import {
+  PLUGIN_CONTEXT_GLOBAL_KEY,
+  PLUGIN_CONTEXT_OPTIONS,
+} from "./plugin.constants";
 import { PluginService } from "./plugin.service";
 
 import type { PluginContextGlobal } from "./plugin.types";
@@ -45,13 +47,7 @@ async function resolvePluginContext(): Promise<INestApplicationContext> {
   const globalScope: PluginContextGlobal = globalThis;
 
   globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] ??=
-    NestFactory.createApplicationContext(
-      MainModule,
-      Object.assign(new NestApplicationContextOptions(), {
-        abortOnError: false,
-        logger: false,
-      }),
-    );
+    NestFactory.createApplicationContext(MainModule, PLUGIN_CONTEXT_OPTIONS);
 
   return await globalScope[PLUGIN_CONTEXT_GLOBAL_KEY];
 }

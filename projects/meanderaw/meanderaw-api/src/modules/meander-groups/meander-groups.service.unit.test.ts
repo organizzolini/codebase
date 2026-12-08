@@ -7,7 +7,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { MeanderAggregateService } from "../meanders/modules/aggregates/meander-aggregate.service";
 import { MeanderFilterService } from "../meanders/modules/filters/meander-filter.service";
 
-import { MeanderGroupEntity } from "./meander-groups.entities";
 import { MeanderGroupsService } from "./meander-groups.service";
 
 import type { Mock } from "vitest";
@@ -111,52 +110,37 @@ describe(MeanderGroupsService, () => {
         ],
       }),
     ).resolves.toStrictEqual([
-      Object.assign(new MeanderGroupEntity(), {
+      {
         count: 5,
         field: "rows",
         groups: [
-          Object.assign(new MeanderGroupEntity(), {
+          {
             count: 5,
             field: "columns",
             groups: [
-              Object.assign(new MeanderGroupEntity(), {
-                count: 4,
-                field: "junctionCount",
-                groups: [],
-                value: "0",
-              }),
-              Object.assign(new MeanderGroupEntity(), {
-                count: 1,
-                field: "junctionCount",
-                groups: [],
-                value: "1",
-              }),
+              { count: 4, field: "junctionCount", groups: [], value: "0" },
+              { count: 1, field: "junctionCount", groups: [], value: "1" },
             ],
             value: "3",
-          }),
+          },
         ],
         value: "2",
-      }),
-      Object.assign(new MeanderGroupEntity(), {
+      },
+      {
         count: 2,
         field: "rows",
         groups: [
-          Object.assign(new MeanderGroupEntity(), {
+          {
             count: 2,
             field: "columns",
             groups: [
-              Object.assign(new MeanderGroupEntity(), {
-                count: 2,
-                field: "junctionCount",
-                groups: [],
-                value: "0",
-              }),
+              { count: 2, field: "junctionCount", groups: [], value: "0" },
             ],
             value: "1",
-          }),
+          },
         ],
         value: "10",
-      }),
+      },
     ]);
     expect(select).toHaveBeenCalledWith("meander.rows", "key0");
     expect(select).toHaveBeenCalledWith("meander.columns", "key1");

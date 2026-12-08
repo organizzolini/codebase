@@ -1,6 +1,16 @@
 import { z } from "zod";
 
+import { LoggerService } from "@codebase/observability";
+
+import type { CommandFactory } from "nest-commander";
+
 // 🔐 Private Constants
+
+const commandFactoryLogger = (() => {
+  const logger = new LoggerService();
+  logger.setContext("CommandFactory");
+  return logger;
+})();
 
 /** Where Nx keeps its task-result database unless told otherwise. */
 const DEFAULT_DATA_DIRECTORY = ".nx/workspace-data";
@@ -12,6 +22,21 @@ const DEFAULT_CACHE_DIRECTORY = ".nx/cache";
 const DEFAULT_MACHINE_ID_FILES = "/var/lib/dbus/machine-id /etc/machine-id";
 
 // 🔑 Public Constants
+
+/** Options passed to `CommandFactory.run` when bootstrapping the CLI. */
+export const COMMAND_FACTORY_OPTIONS: Readonly<
+  Extract<Parameters<typeof CommandFactory.run>[1], { bufferLogs?: boolean }>
+> = {
+  bufferLogs: true,
+  logger: commandFactoryLogger,
+  // nest-commander's default `serviceErrorHandler` only writes the error to
+  // stderr, leaving the process to exit `0` on a thrown command error. Set
+  // a non-zero exit code explicitly so CI and the pre-commit hook can fail.
+  serviceErrorHandler: (error: Error) => {
+    commandFactoryLogger.error(error.message, error.stack);
+    process.exitCode = 1;
+  },
+};
 
 /** Input variables read by integration commands; each is optional. */
 export const environmentSchema = z.object({

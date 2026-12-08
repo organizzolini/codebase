@@ -1,4 +1,3 @@
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { CommandFactory, CommandRunnerService } from "nest-commander";
 import { vi } from "vitest";
 
@@ -76,24 +75,30 @@ export async function runCliCommandLine({
   let exitCode = 0;
 
   try {
+    const options: Readonly<
+      Extract<
+        Parameters<typeof CommandFactory.createWithoutRunning>[1],
+        { bufferLogs?: boolean }
+      >
+    > = {
+      errorHandler: (error: Error) => {
+        throw error;
+      },
+      logger: false,
+      outputConfiguration: {
+        writeErr: (text: string) => stderr.push(text),
+        writeOut: (text: string) => stdout.push(text),
+      },
+      serviceErrorHandler: (error: Error) => {
+        // Commander's own exits (help, version) arrive here too, as errors
+        // whose code is 0 and whose message is not a failure to report.
+        exitCode = exitCodeOf(error);
+        if (exitCode !== 0) stderr.push(`${error.message}\n`);
+      },
+    };
     const application = await CommandFactory.createWithoutRunning(
       module,
-      Object.assign(new NestApplicationContextOptions(), {
-        errorHandler: (error: Error) => {
-          throw error;
-        },
-        logger: false,
-        outputConfiguration: {
-          writeErr: (text: string) => stderr.push(text),
-          writeOut: (text: string) => stdout.push(text),
-        },
-        serviceErrorHandler: (error: Error) => {
-          // Commander's own exits (help, version) arrive here too, as errors
-          // whose code is 0 and whose message is not a failure to report.
-          exitCode = exitCodeOf(error);
-          if (exitCode !== 0) stderr.push(`${error.message}\n`);
-        },
-      }),
+      options,
     );
 
     try {

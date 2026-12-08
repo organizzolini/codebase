@@ -2,11 +2,9 @@
 // The shebang makes the built `src/callidescope-cli.main.js` runnable as `bin` under bare node.
 // Decorator metadata is already emitted (configuration/tsconfig.json), so no loader is needed.
 import "reflect-metadata";
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { CommandFactory } from "nest-commander";
 
-import { LoggerService } from "@codebase/observability";
-
+import { COMMAND_FACTORY_OPTIONS } from "./callidescope-cli.constants";
 import { CallidescopeCliModule } from "./callidescope-cli.module";
 
 /**
@@ -14,20 +12,7 @@ import { CallidescopeCliModule } from "./callidescope-cli.module";
  * so errors are routed to `serviceErrorHandler`.
  */
 async function main(): Promise<void> {
-  const logger = new LoggerService();
-  logger.setContext("CommandFactory");
-
-  await CommandFactory.run(
-    CallidescopeCliModule,
-    Object.assign(new NestApplicationContextOptions(), {
-      bufferLogs: true,
-      logger,
-      serviceErrorHandler: (error: Error) => {
-        logger.error(error.message, error.stack);
-        process.exitCode = 1;
-      },
-    }),
-  );
+  await CommandFactory.run(CallidescopeCliModule, COMMAND_FACTORY_OPTIONS);
 }
 
 void main();

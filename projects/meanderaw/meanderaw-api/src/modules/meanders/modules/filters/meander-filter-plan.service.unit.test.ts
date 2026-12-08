@@ -1,10 +1,7 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it } from "vitest";
 
-import {
-  Characteristic,
-  CharacteristicValueCount,
-} from "@codebase/meanderaw-db";
+import { CharacteristicValueCount } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MeanderFilterPlanService } from "./meander-filter-plan.service";
@@ -14,12 +11,13 @@ import type {
   MeanderFilterGroup,
   MeanderFilterRule,
 } from "./meander-filter.types";
+import type { Characteristic } from "@codebase/meanderaw-db";
 
 /** Three characteristics, `common` held by 90 meanders and `rare` by 4. */
 const CATALOG = new Map(
   ["common", "rare", "flag"].map((key, index) => [
     key,
-    Object.assign(new Characteristic(), { id: index + 1, key }),
+    { id: index + 1, key } as unknown as Characteristic,
   ]),
 );
 

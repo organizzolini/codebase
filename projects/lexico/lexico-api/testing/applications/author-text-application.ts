@@ -1,4 +1,3 @@
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import { z } from "zod";
 
@@ -10,8 +9,12 @@ import {
   seedAuthorTextCatalog,
 } from "../fixtures/author-text-catalog";
 
-import type { INestApplication } from "@nestjs/common";
+import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
 import type { Server } from "node:http";
+
+const QUIET_APPLICATION_OPTIONS: Readonly<NestApplicationOptions> = {
+  logger: false,
+};
 
 /** The whole Lexico API, served over HTTP from the seeded author-text catalog. */
 export interface AuthorTextApplication {
@@ -46,7 +49,7 @@ export async function startAuthorTextApplication(): Promise<AuthorTextApplicatio
     const { LexicoApiModule } = await import("../../src/lexico-api.module");
     const application = await NestFactory.create<INestApplication<Server>>(
       LexicoApiModule,
-      Object.assign(new NestApplicationContextOptions(), { logger: false }),
+      QUIET_APPLICATION_OPTIONS,
     );
     await application.listen(0, "127.0.0.1");
     const endpoint = `${await application.getUrl()}/graphql`;

@@ -4,6 +4,8 @@ import { SkyfieldInput } from "./modules/options/skyfield-input.entities";
 import { SkyfieldEntity } from "./skyfield.entities";
 import { SkyfieldService } from "./skyfield.service";
 
+import type { GraphQLData } from "../../caelundas-api.types";
+
 /**
  * Serves the `skyfield` query.
  */
@@ -24,12 +26,10 @@ export class SkyfieldResolver {
     name: "skyfield",
   })
   public skyfield(
-    @Arguments("input", { type: () => SkyfieldInput }) input: SkyfieldInput,
-  ): SkyfieldEntity {
-    return Object.assign(
-      new SkyfieldEntity(),
-      this.skyfieldService.build(input),
-    );
+    @Arguments("input", { type: () => SkyfieldInput })
+    input: GraphQLData<SkyfieldInput>,
+  ): GraphQLData<SkyfieldEntity> {
+    return this.skyfieldService.build(input);
   }
 
   // 🖋️ Mutations

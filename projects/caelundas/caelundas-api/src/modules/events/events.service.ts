@@ -11,18 +11,15 @@ import { NaturalOrderService } from "../tags/modules/natural-order/natural-order
 import { TagsService } from "../tags/tags.service";
 
 import { DURATION, INSTANT, MILLISECONDS_PER_MINUTE } from "./events.constants";
-import {
-  CalendarEventEntity,
-  CalendarEventTagEntity,
-  EventsDatasetEntity,
-} from "./events.entities";
 
+import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventFilterGroup } from "../filtering/filtering.types";
 import type { EventGroupLevel, GroupNode } from "../grouping/grouping.types";
 import type { SortLevel } from "../sorting/sorting.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { EventsRange, EventsReadOptions } from "./events-read.types";
+import type { EventsDatasetEntity } from "./events.entities";
 import type { EventRecord } from "./events.types";
 import type { FindOptionsWhere } from "typeorm";
 
@@ -102,17 +99,15 @@ export class EventsService {
       .toSorted((left, right) =>
         this.naturalOrder.compareText(left.path, right.path),
       )
-      .map((path) =>
-        Object.assign(new CalendarEventTagEntity(), {
-          depth: path.depth,
-          id: path.tagId,
-          name: path.name,
-          path: path.path,
-          slug: index.nodes.get(path.tagId)?.slug ?? "",
-        }),
-      );
+      .map((path) => ({
+        depth: path.depth,
+        id: path.tagId,
+        name: path.name,
+        path: path.path,
+        slug: index.nodes.get(path.tagId)?.slug ?? "",
+      }));
 
-    return Object.assign(new CalendarEventEntity(), {
+    return {
       allTagIds: this.tagsService.closeIds(index, direct),
       directTagIds: direct,
       durationMinutes: Math.floor(
@@ -131,7 +126,7 @@ export class EventsService {
       tags,
       temporality: start.getTime() === end.getTime() ? INSTANT : DURATION,
       timezone: row.timezone,
-    });
+    };
   }
 
   // 🌎 Public Methods
@@ -139,7 +134,7 @@ export class EventsService {
   /**
    * The span and zone of the whole dataset, or null when it holds no event.
    */
-  public async describeDataset(): Promise<EventsDatasetEntity | null> {
+  public async describeDataset(): Promise<GraphQLData<EventsDatasetEntity> | null> {
     const total = await this.events
       .createQueryBuilder("event")
       .select("count(event.id)", "count")
@@ -163,12 +158,12 @@ export class EventsService {
       return null;
     }
 
-    return Object.assign(new EventsDatasetEntity(), {
+    return {
       count: Number(total.count),
       end: total.end,
       start: total.start,
       timezone: zone.timezone,
-    });
+    };
   }
 
   /**
@@ -216,7 +211,7 @@ export class EventsService {
     range: EventsRange,
     filter: EventFilterGroup | null | undefined,
     index: TagIndex,
-  ): Promise<EventFacetEntity[]> {
+  ): Promise<GraphQLData<EventFacetEntity>[]> {
     const events = await this.findEvents(range, filter, { index });
 
     return this.tagsService.toFacets(

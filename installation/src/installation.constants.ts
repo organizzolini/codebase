@@ -1,8 +1,35 @@
 import { z } from "zod";
 
+import { LoggerService } from "@codebase/observability";
+
+import type { CommandFactory } from "nest-commander";
+
 // 🔐 Private Constants
 
+const logger = (() => {
+  LoggerService.logToStandardError();
+  const instance = new LoggerService();
+  instance.setContext("CommandFactory");
+
+  return instance;
+})();
+
 // 🔑 Public Constants
+
+/** Options passed to `CommandFactory.run` when bootstrapping the CLI. */
+export const COMMAND_FACTORY_OPTIONS: Readonly<
+  Extract<Parameters<typeof CommandFactory.run>[1], { bufferLogs?: boolean }>
+> = {
+  bufferLogs: true,
+  logger,
+  // nest-commander's default `serviceErrorHandler` only writes the error to
+  // stderr, leaving the process to exit `0` on a thrown command error. Set
+  // a non-zero exit code explicitly so CI and the pre-commit hook can fail.
+  serviceErrorHandler: (error: Error) => {
+    logger.error(error.message, error.stack);
+    process.exitCode = 1;
+  },
+};
 
 /** Each is optional, since each command decides which it needs. */
 export const environmentSchema = z.object({

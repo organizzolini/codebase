@@ -2,8 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MeanderEntity } from "../../meanders.entities";
-
 import { MeanderCharacteristicsLoader } from "./meander-characteristics.loader";
 import { MeanderCharacteristicsResolver } from "./meander-characteristics.resolver";
 
@@ -42,7 +40,7 @@ describe(MeanderCharacteristicsResolver, () => {
         ],
       },
     );
-    const meander = Object.assign(new MeanderEntity(), {
+    const meander = {
       code: "01",
       columns: 2,
       id: "i",
@@ -51,7 +49,7 @@ describe(MeanderCharacteristicsResolver, () => {
       repeats: 1,
       rows: 1,
       symmetricalCodes: [],
-    });
+    };
 
     await expect(instance.characteristics(meander)).resolves.toStrictEqual([
       { isPattern: true, key: "isChain", name: "Chain", value: 1 },

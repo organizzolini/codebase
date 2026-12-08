@@ -14,7 +14,6 @@ import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
-import { EventGroupKeyEntity } from "../grouping/event-group-key.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
@@ -24,8 +23,6 @@ import { NaturalOrderService } from "../tags/modules/natural-order/natural-order
 import { TagsService } from "../tags/tags.service";
 
 import { MetricsService } from "./metrics.service";
-import { MetricValueEntity } from "./modules/results/metric-value.entities";
-import { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
 import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
@@ -172,24 +169,14 @@ describe(MetricsService, () => {
 
     await expect(
       service.findMetrics(query({ metrics: ["events", "duration"] })),
-    ).resolves.toStrictEqual(
-      Object.assign(new MetricsResultEntity(), {
-        groups: [],
-        timezone: "Europe/London",
-        total: [
-          Object.assign(new MetricValueEntity(), {
-            metric: "events",
-            previous: null,
-            value: 2,
-          }),
-          Object.assign(new MetricValueEntity(), {
-            metric: "duration",
-            previous: null,
-            value: 120,
-          }),
-        ],
-      }),
-    );
+    ).resolves.toStrictEqual({
+      groups: [],
+      timezone: "Europe/London",
+      total: [
+        { metric: "events", previous: null, value: 2 },
+        { metric: "duration", previous: null, value: 120 },
+      ],
+    });
   });
 
   it("reads zero counts and a zone of UTC from an empty dataset", async () => {
@@ -200,11 +187,7 @@ describe(MetricsService, () => {
 
     expect(result.timezone).toBe("UTC");
     expect(result.total).toStrictEqual([
-      Object.assign(new MetricValueEntity(), {
-        metric: "events",
-        previous: null,
-        value: 0,
-      }),
+      { metric: "events", previous: null, value: 0 },
     ]);
   });
 
@@ -218,24 +201,10 @@ describe(MetricsService, () => {
 
     // The service reads the keys through the events service, which annotates them.
     first.groups = [
-      [
-        Object.assign(new EventGroupKeyEntity(), {
-          key: "2026-03-02",
-          label: null,
-          path: null,
-          rank: null,
-        }),
-      ],
+      [{ key: "2026-03-02", label: null, path: null, rank: null }],
     ];
     second.groups = [
-      [
-        Object.assign(new EventGroupKeyEntity(), {
-          key: "2026-03-03",
-          label: null,
-          path: null,
-          rank: null,
-        }),
-      ],
+      [{ key: "2026-03-03", label: null, path: null, rank: null }],
     ];
     findEvents.mockResolvedValue([first, second]);
 
@@ -263,11 +232,7 @@ describe(MetricsService, () => {
     );
 
     expect(result.total).toStrictEqual([
-      Object.assign(new MetricValueEntity(), {
-        metric: "events",
-        previous: 1,
-        value: 2,
-      }),
+      { metric: "events", previous: 1, value: 2 },
     ]);
     expect(findEvents).toHaveBeenNthCalledWith(
       1,

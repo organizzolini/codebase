@@ -2,14 +2,19 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
-
 import { DEFAULT_VIEW_ID, VIEWS } from "./views.constants";
 import { ViewsService } from "./views.service";
 
+import type { GraphQLData } from "../../caelundas-api.types";
+import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+
 /** A tag root with a tag for each path beneath it, each id `root:path`. */
-function facet(id: string, name: string, paths: string[]): EventFacetEntity {
-  return Object.assign(new EventFacetEntity(), {
+function facet(
+  id: string,
+  name: string,
+  paths: string[],
+): GraphQLData<EventFacetEntity> {
+  return {
     icon: null,
     id,
     isDefaultGroup: true,
@@ -36,7 +41,7 @@ function facet(id: string, name: string, paths: string[]): EventFacetEntity {
       path,
       slug: (path.split(" / ").at(-1) ?? path).toLowerCase(),
     })),
-  });
+  };
 }
 
 const service = new ViewsService();

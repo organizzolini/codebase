@@ -13,6 +13,7 @@ import {
   ZODIAC_NAME,
 } from "./tags.constants";
 
+import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventFacetEntity } from "./modules/facets/event-facet.entities";
 import type { RankedName } from "./modules/natural-order/natural-order.types";
 import type {
@@ -384,8 +385,8 @@ export class TagsService {
   /**
    * Assembles the tag roots, each with its tags, one value a path.
    */
-  public toFacets(rows: readonly FacetRow[]): EventFacetEntity[] {
-    const facets = new Map<string, EventFacetEntity>();
+  public toFacets(rows: readonly FacetRow[]): GraphQLData<EventFacetEntity>[] {
+    const facets = new Map<string, GraphQLData<EventFacetEntity>>();
     const levelsByPath = new Map<string, RankedName[]>();
     const parentPaths = this.collectParents(rows);
     const roots = this.facets.rankRoots(rows.filter((row) => row.depth === 0));

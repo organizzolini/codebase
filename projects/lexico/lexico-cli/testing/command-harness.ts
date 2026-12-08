@@ -1,5 +1,4 @@
 import { Module } from "@nestjs/common";
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { CommandFactory, CommandRunnerService } from "nest-commander";
 import { vi } from "vitest";
 
@@ -56,14 +55,20 @@ export async function runCommandLine({
   providers,
 }: RunCommandLineOptions): Promise<void> {
   const failures: Error[] = [];
+  const options: Readonly<
+    Extract<
+      Parameters<typeof CommandFactory.createWithoutRunning>[1],
+      { bufferLogs?: boolean }
+    >
+  > = {
+    logger: false,
+    serviceErrorHandler: (error: Error) => {
+      failures.push(error);
+    },
+  };
   const application = await CommandFactory.createWithoutRunning(
     { module: CommandLineTestModule, providers },
-    Object.assign(new NestApplicationContextOptions(), {
-      logger: false,
-      serviceErrorHandler: (error: Error) => {
-        failures.push(error);
-      },
-    }),
+    options,
   );
 
   try {

@@ -1,4 +1,3 @@
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { ConfigService } from "@nestjs/config";
 import { CommandFactory, CommandRunnerService } from "nest-commander";
 import { DataSource } from "typeorm";
@@ -28,6 +27,18 @@ import { runCommand, threadIdsIn } from "../../../testing/run-command";
 
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 import type { INestApplicationContext, Type } from "@nestjs/common";
+
+type CommandWithoutRunningOptions = Readonly<
+  Extract<
+    Parameters<typeof CommandFactory.createWithoutRunning>[1],
+    { bufferLogs?: boolean }
+  >
+>;
+
+const QUIET_COMMAND_OPTIONS: CommandWithoutRunningOptions = {
+  abortOnError: false,
+  logger: false,
+};
 
 const MODEL = "test/model";
 const STARTUP_TIMEOUT_MILLISECONDS = 120_000;
@@ -85,10 +96,7 @@ async function expectNoRuns(): Promise<void> {
 async function rows<Row>(query: string): Promise<Row[]> {
   const application = await CommandFactory.createWithoutRunning(
     AffirmancyCliModule,
-    Object.assign(new NestApplicationContextOptions(), {
-      abortOnError: false,
-      logger: false,
-    }),
+    QUIET_COMMAND_OPTIONS,
   );
 
   try {
@@ -107,15 +115,16 @@ async function runGenerate(
   prepare: (stubs: Stubs) => void = succeedingStubs,
 ): Promise<GenerateRun> {
   const failures: Error[] = [];
+  const options: CommandWithoutRunningOptions = {
+    abortOnError: false,
+    logger: false,
+    serviceErrorHandler: (error: Error) => {
+      failures.push(error);
+    },
+  };
   const application = await CommandFactory.createWithoutRunning(
     AffirmancyCliModule,
-    Object.assign(new NestApplicationContextOptions(), {
-      abortOnError: false,
-      logger: false,
-      serviceErrorHandler: (error: Error) => {
-        failures.push(error);
-      },
-    }),
+    options,
   );
 
   try {
@@ -144,10 +153,7 @@ async function seedFixtures(): Promise<void> {
   const application: INestApplicationContext =
     await CommandFactory.createWithoutRunning(
       AffirmancyCliModule,
-      Object.assign(new NestApplicationContextOptions(), {
-        abortOnError: false,
-        logger: false,
-      }),
+      QUIET_COMMAND_OPTIONS,
     );
 
   try {

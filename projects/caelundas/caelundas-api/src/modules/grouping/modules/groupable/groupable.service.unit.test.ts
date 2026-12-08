@@ -2,7 +2,6 @@ import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
 import { createTags } from "../../../../../testing/tag-index";
-import { EventGroupLevelEntity } from "../../event-group-level.entities";
 
 import { GroupableService } from "./groupable.service";
 
@@ -54,28 +53,14 @@ describe(GroupableService, () => {
       service.sanitize(
         index,
         [
-          Object.assign(new EventGroupLevelEntity(), {
-            field: "tag:root",
-            parent: "no-group",
-          }),
-          Object.assign(new EventGroupLevelEntity(), {
-            field: "tag:root",
-            parent: "kept",
-          }),
+          { field: "tag:root", parent: "no-group" },
+          { field: "tag:root", parent: "kept" },
         ],
-        Object.assign(new EventGroupLevelEntity(), {
-          field: "tag:root",
-          parent: "no-group",
-        }),
+        { field: "tag:root", parent: "no-group" },
       ),
     ).toStrictEqual({
       colorBy: null,
-      levels: [
-        Object.assign(new EventGroupLevelEntity(), {
-          field: "tag:root",
-          parent: "kept",
-        }),
-      ],
+      levels: [{ field: "tag:root", parent: "kept" }],
     });
   });
 
@@ -129,19 +114,10 @@ describe(GroupableService, () => {
     describe("keepLevel", () => {
       it("drops a level whose parent or root is blocked", () => {
         expect(
-          service.keepLevel(
-            Object.assign(new EventGroupLevelEntity(), {
-              field: "tag:root",
-              parent: "header",
-            }),
-            BLOCKED,
-          ),
+          service.keepLevel({ field: "tag:root", parent: "header" }, BLOCKED),
         ).toBeUndefined();
         expect(
-          service.keepLevel(
-            Object.assign(new EventGroupLevelEntity(), { field: "tag:header" }),
-            BLOCKED,
-          ),
+          service.keepLevel({ field: "tag:header" }, BLOCKED),
         ).toBeUndefined();
         expect(service.keepLevel(null, BLOCKED)).toBeUndefined();
       });
@@ -149,63 +125,31 @@ describe(GroupableService, () => {
       it("drops a blocked tag from a level's picks, and the level when none is left", () => {
         expect(
           service.keepLevel(
-            Object.assign(new EventGroupLevelEntity(), {
-              field: "tag:root",
-              tags: ["header", "leaf"],
-            }),
+            { field: "tag:root", tags: ["header", "leaf"] },
             BLOCKED,
           ),
-        ).toStrictEqual(
-          Object.assign(new EventGroupLevelEntity(), {
-            field: "tag:root",
-            tags: ["leaf"],
-          }),
-        );
+        ).toStrictEqual({ field: "tag:root", tags: ["leaf"] });
         expect(
-          service.keepLevel(
-            Object.assign(new EventGroupLevelEntity(), {
-              field: "tag:root",
-              tags: ["header"],
-            }),
-            BLOCKED,
-          ),
+          service.keepLevel({ field: "tag:root", tags: ["header"] }, BLOCKED),
         ).toBeUndefined();
       });
 
       it("keeps explicitly groupable children of a blocked root", () => {
         expect(
           service.keepLevel(
-            Object.assign(new EventGroupLevelEntity(), {
-              field: "tag:header",
-              tags: ["header", "leaf"],
-            }),
+            { field: "tag:header", tags: ["header", "leaf"] },
             BLOCKED,
           ),
-        ).toStrictEqual(
-          Object.assign(new EventGroupLevelEntity(), {
-            field: "tag:header",
-            tags: ["leaf"],
-          }),
-        );
+        ).toStrictEqual({ field: "tag:header", tags: ["leaf"] });
       });
 
       it("keeps a level that names no blocked tag, and a calendar field", () => {
-        const level = Object.assign(new EventGroupLevelEntity(), {
-          field: "tag:root",
-          parent: "leaf",
-        });
+        const level = { field: "tag:root", parent: "leaf" };
 
         expect(service.keepLevel(level, BLOCKED)).toBe(level);
-        expect(
-          service.keepLevel(
-            Object.assign(new EventGroupLevelEntity(), { field: "day" }),
-            BLOCKED,
-          ),
-        ).toStrictEqual(
-          Object.assign(new EventGroupLevelEntity(), {
-            field: "day",
-          }),
-        );
+        expect(service.keepLevel({ field: "day" }, BLOCKED)).toStrictEqual({
+          field: "day",
+        });
       });
     });
 
@@ -214,32 +158,21 @@ describe(GroupableService, () => {
         expect(
           service.sanitizeLevels(
             [
-              Object.assign(new EventGroupLevelEntity(), { field: "day" }),
-              Object.assign(new EventGroupLevelEntity(), {
-                field: "tag:root",
-                parent: "header",
-              }),
-              Object.assign(new EventGroupLevelEntity(), { field: "tag:root" }),
+              { field: "day" },
+              { field: "tag:root", parent: "header" },
+              { field: "tag:root" },
             ],
             BLOCKED,
           ),
-        ).toStrictEqual([
-          Object.assign(new EventGroupLevelEntity(), { field: "day" }),
-          Object.assign(new EventGroupLevelEntity(), { field: "tag:root" }),
-        ]);
+        ).toStrictEqual([{ field: "day" }, { field: "tag:root" }]);
       });
 
       it("passes none, or nothing blocked, through", () => {
         expect(service.sanitizeLevels(null, BLOCKED)).toBeNull();
         expect(service.sanitizeLevels(undefined, BLOCKED)).toBeUndefined();
         expect(
-          service.sanitizeLevels(
-            [Object.assign(new EventGroupLevelEntity(), { field: "day" })],
-            new Set(),
-          ),
-        ).toStrictEqual([
-          Object.assign(new EventGroupLevelEntity(), { field: "day" }),
-        ]);
+          service.sanitizeLevels([{ field: "day" }], new Set()),
+        ).toStrictEqual([{ field: "day" }]);
       });
     });
 
@@ -247,22 +180,15 @@ describe(GroupableService, () => {
       it("keeps a level's depth and parent when they are set", () => {
         expect(
           service.keepLevel(
-            Object.assign(new EventGroupLevelEntity(), {
-              depth: 2,
-              field: "tag:root",
-              parent: "leaf",
-              tags: ["leaf"],
-            }),
+            { depth: 2, field: "tag:root", parent: "leaf", tags: ["leaf"] },
             BLOCKED,
           ),
-        ).toStrictEqual(
-          Object.assign(new EventGroupLevelEntity(), {
-            depth: 2,
-            field: "tag:root",
-            parent: "leaf",
-            tags: ["leaf"],
-          }),
-        );
+        ).toStrictEqual({
+          depth: 2,
+          field: "tag:root",
+          parent: "leaf",
+          tags: ["leaf"],
+        });
       });
     });
   });

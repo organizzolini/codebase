@@ -1,3 +1,4 @@
+import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventRecord } from "../events/events.types";
 import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
@@ -10,7 +11,7 @@ import type { MetricGroupEntity } from "./modules/results/metric-group.entities"
 /** A group in the making: both slots' values. */
 export interface MetricsDraft {
   current: (null | number)[] | undefined;
-  entity: MetricGroupEntity;
+  entity: GraphQLData<MetricGroupEntity>;
   parentId: string;
   previous: (null | number)[] | undefined;
 }

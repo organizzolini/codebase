@@ -1,6 +1,5 @@
 /* cspell:words amatoria amores carmina FLACCUS Horatius natus nondum nunc omnia oratore Ovidius Poetica poetica Quintus satirae valerius vergil vincit vinum */
 
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -20,7 +19,11 @@ import {
 } from "../../../../../testing/literature-search-pagination";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { INestApplication } from "@nestjs/common";
+import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
+
+const QUIET_APPLICATION_OPTIONS: Readonly<NestApplicationOptions> = {
+  logger: false,
+};
 
 /** A GraphQL response body: data when execution succeeded, errors when not. */
 interface GraphqlResponse<Data> {
@@ -87,7 +90,7 @@ describe("literature search end-to-end suite", () => {
     const { LexicoApiModule } = await import("../../../../lexico-api.module");
     application = await NestFactory.create(
       LexicoApiModule,
-      Object.assign(new NestApplicationContextOptions(), { logger: false }),
+      QUIET_APPLICATION_OPTIONS,
     );
     await application.listen(0, "127.0.0.1");
     endpoint = `${await application.getUrl()}/graphql`;

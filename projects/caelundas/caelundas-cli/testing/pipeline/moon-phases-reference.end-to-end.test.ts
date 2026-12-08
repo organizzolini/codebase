@@ -1,4 +1,3 @@
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import moment from "moment-timezone";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -15,7 +14,15 @@ import { PipelineWindowModule } from "./pipeline-window.module";
 
 import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/calendar-events.types";
 import type { ReferenceEvent } from "../reference/reference-fixtures.types";
-import type { INestApplicationContext } from "@nestjs/common";
+import type {
+  INestApplicationContext,
+  NestApplicationOptions,
+} from "@nestjs/common";
+
+const PIPELINE_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
+  abortOnError: false,
+  logger: false,
+};
 
 /** Minutes either side of each published phase to sweep. */
 const SCAN_MINUTES = 30;
@@ -37,10 +44,7 @@ describe("every 2026 primary Moon phase", () => {
   beforeAll(async () => {
     context = await NestFactory.createApplicationContext(
       PipelineWindowModule,
-      Object.assign(new NestApplicationContextOptions(), {
-        abortOnError: false,
-        logger: false,
-      }),
+      PIPELINE_CONTEXT_OPTIONS,
     );
   });
 

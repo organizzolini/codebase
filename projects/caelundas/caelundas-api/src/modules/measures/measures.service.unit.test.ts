@@ -14,9 +14,7 @@ import {
 
 import { MeasuresService } from "./measures.service";
 import { CatalogBuilderService } from "./modules/catalog/catalog-builder.service";
-import { MeasureEntity } from "./modules/catalog/measure.entities";
 import { MetricUnit } from "./modules/catalog/metric-unit.entities";
-import { MetricEntity } from "./modules/catalog/metric.entities";
 import { METRIC_ORDER } from "./modules/registry/measure-registry.constants";
 import { MeasureRegistryService } from "./modules/registry/measure-registry.service";
 
@@ -251,31 +249,27 @@ describe(MeasuresService, () => {
         described.measures.find(
           ({ slug }) => slug === "median-progressive-duration",
         ),
-      ).toStrictEqual(
-        Object.assign(new MeasureEntity(), {
-          icon: "hash",
-          name: "median-progressive-duration",
-          note: "median-progressive-duration",
-          slug: "median-progressive-duration",
-          unit: MetricUnit.DURATION,
-        }),
-      );
+      ).toStrictEqual({
+        icon: "hash",
+        name: "median-progressive-duration",
+        note: "median-progressive-duration",
+        slug: "median-progressive-duration",
+        unit: MetricUnit.DURATION,
+      });
       expect(described.metrics.map(({ slug }) => slug)).toStrictEqual(
         SEEDED_METRIC_SLUGS,
       );
       expect(
         described.metrics.find(({ slug }) => slug === "average-duration"),
-      ).toStrictEqual(
-        Object.assign(new MetricEntity(), {
-          additive: false,
-          icon: "hash",
-          measures: ["duration", "progressive-events"],
-          name: "average-duration",
-          note: "average-duration",
-          slug: "average-duration",
-          unit: MetricUnit.DURATION,
-        }),
-      );
+      ).toStrictEqual({
+        additive: false,
+        icon: "hash",
+        measures: ["duration", "progressive-events"],
+        name: "average-duration",
+        note: "average-duration",
+        slug: "average-duration",
+        unit: MetricUnit.DURATION,
+      });
       expect(
         described.metrics
           .filter(({ unit }) => unit === MetricUnit.NONE)

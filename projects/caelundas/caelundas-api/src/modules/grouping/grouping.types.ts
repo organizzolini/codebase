@@ -1,6 +1,6 @@
+import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventRecord } from "../events/events.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
-import type { EventGroupNodeEntity } from "./event-group-node.entities";
 
 // 🏷️ Types
 
@@ -16,7 +16,7 @@ export interface EventGroupLevel {
 /** Events of one group, under the first key that named it. */
 export interface GroupBucket {
   events: EventRecord[];
-  groupKey: EventGroupKeyEntity | null;
+  groupKey: GraphQLData<EventGroupKeyEntity> | null;
 }
 
 /** How a group is named. */
@@ -34,7 +34,7 @@ export interface GroupLevelContext extends GroupLabels {
 }
 
 /** A group of the tree a grouping makes, with the events it holds. */
-export interface GroupNode extends EventGroupNodeEntity {
+export interface GroupNode {
   children: GroupNode[];
   /** How many distinct events the group holds. */
   count: number;

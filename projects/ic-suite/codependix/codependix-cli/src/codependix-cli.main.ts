@@ -3,33 +3,16 @@
 // Decorator metadata is in the output, so a bare node runs it with no loader. The executable bit
 // is set by npm and pnpm at install time.
 import "reflect-metadata";
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { CommandFactory } from "nest-commander";
 
-import { LoggerService } from "@codebase/observability";
-
+import { COMMAND_FACTORY_OPTIONS } from "./codependix-cli.constants";
 import { CodependixCliModule } from "./codependix-cli.module";
 
 /**
  * Bootstraps the CLI. Stdout belongs to the result, so every diagnostic goes to stderr, set before anything logs.
  */
 async function main(): Promise<void> {
-  LoggerService.logToStandardError();
-
-  const logger = new LoggerService();
-  logger.setContext("CommandFactory");
-
-  await CommandFactory.run(
-    CodependixCliModule,
-    Object.assign(new NestApplicationContextOptions(), {
-      bufferLogs: true,
-      logger,
-      serviceErrorHandler: (error: Error) => {
-        logger.error(error.message, error.stack);
-        process.exitCode = 1;
-      },
-    }),
-  );
+  await CommandFactory.run(CodependixCliModule, COMMAND_FACTORY_OPTIONS);
 }
 
 void main();

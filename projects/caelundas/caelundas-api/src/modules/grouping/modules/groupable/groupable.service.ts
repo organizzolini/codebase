@@ -2,9 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import { TAG_FIELD_PREFIX } from "../../../filtering/modules/predicates/event-filter-fields.constants";
 import { TagsService } from "../../../tags/tags.service";
-import { EventGroupLevelEntity } from "../../event-group-level.entities";
 
+import type { GraphQLData } from "../../../../caelundas-api.types";
 import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
+import type { EventGroupLevelEntity } from "../../event-group-level.entities";
 
 /**
  * Reads the isGroupable and isDefaultGroup flags: it drops, silently, the tags the Group menu leaves out, and offers the rest as group facets.
@@ -20,7 +21,7 @@ export class GroupableService {
   /**
    * The tag a level names that is a root: the one its field holds, or none for a calendar field.
    */
-  private readRoot(level: EventGroupLevelEntity): string {
+  private readRoot(level: GraphQLData<EventGroupLevelEntity>): string {
     return level.field.startsWith(TAG_FIELD_PREFIX)
       ? level.field.slice(TAG_FIELD_PREFIX.length)
       : "";
@@ -49,9 +50,9 @@ export class GroupableService {
    * One level without the tags a menu leaves out, or nothing when it names only such tags.
    */
   public keepLevel(
-    level: EventGroupLevelEntity | null | undefined,
+    level: GraphQLData<EventGroupLevelEntity> | null | undefined,
     blocked: ReadonlySet<string>,
-  ): EventGroupLevelEntity | undefined {
+  ): GraphQLData<EventGroupLevelEntity> | undefined {
     if (
       level === null ||
       level === undefined ||
@@ -76,12 +77,12 @@ export class GroupableService {
 
     return tags.length === 0
       ? undefined
-      : Object.assign(new EventGroupLevelEntity(), {
+      : {
           ...(level.depth === undefined ? {} : { depth: level.depth }),
           field: level.field,
           ...(level.parent === undefined ? {} : { parent: level.parent }),
           tags,
-        });
+        };
   }
 
   /**
@@ -89,11 +90,11 @@ export class GroupableService {
    */
   public sanitize(
     index: TagIndex,
-    levels: null | readonly EventGroupLevelEntity[] | undefined,
-    colorBy?: EventGroupLevelEntity | null,
+    levels: null | readonly GraphQLData<EventGroupLevelEntity>[] | undefined,
+    colorBy?: GraphQLData<EventGroupLevelEntity> | null,
   ): {
-    colorBy: EventGroupLevelEntity | null;
-    levels: EventGroupLevelEntity[] | null | undefined;
+    colorBy: GraphQLData<EventGroupLevelEntity> | null;
+    levels: GraphQLData<EventGroupLevelEntity>[] | null | undefined;
   } {
     if (
       (levels === null || levels === undefined) &&
@@ -114,14 +115,14 @@ export class GroupableService {
    * The levels without those that name a tag a menu leaves out: a level left with none of its tags is dropped.
    */
   public sanitizeLevels(
-    levels: null | readonly EventGroupLevelEntity[] | undefined,
+    levels: null | readonly GraphQLData<EventGroupLevelEntity>[] | undefined,
     blocked: ReadonlySet<string>,
-  ): EventGroupLevelEntity[] | null | undefined {
+  ): GraphQLData<EventGroupLevelEntity>[] | null | undefined {
     if (levels === null || levels === undefined) {
       return levels;
     }
 
-    const kept: EventGroupLevelEntity[] = [];
+    const kept: GraphQLData<EventGroupLevelEntity>[] = [];
 
     for (const level of levels) {
       const next = this.keepLevel(level, blocked);

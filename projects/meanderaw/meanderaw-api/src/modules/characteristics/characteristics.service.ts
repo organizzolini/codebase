@@ -6,9 +6,8 @@ import {
   CharacteristicValueCount,
 } from "@codebase/meanderaw-db";
 
-import { CharacteristicValueCountEntity } from "./characteristic-value-count.entities";
-import { CharacteristicEntity } from "./characteristics.entities";
-
+import type { CharacteristicEntity } from "./characteristics.entities";
+import type { GraphQLData } from "@codebase/interface";
 import type { Repository } from "typeorm";
 
 /** Reads the characteristic catalog and its per-value counts. */
@@ -32,7 +31,7 @@ export class CharacteristicsService {
   // 🌎 Public Methods
 
   /** Every catalog row by key, each with its stored value counts by value. */
-  async findAll(): Promise<CharacteristicEntity[]> {
+  async findAll(): Promise<GraphQLData<CharacteristicEntity>[]> {
     const characteristics = await this.characteristicRepository.find({
       order: { key: "ASC" },
     });
@@ -40,29 +39,22 @@ export class CharacteristicsService {
       order: { value: "ASC" },
     });
 
-    return characteristics.map((characteristic) =>
-      Object.assign(new CharacteristicEntity(), {
-        category: characteristic.category,
-        description: characteristic.description,
-        documentationUrl: characteristic.documentationUrl,
-        formula: characteristic.formula,
-        id: characteristic.id,
-        isPattern: characteristic.isPattern,
-        key: characteristic.key,
-        meanderCount: characteristic.meanderCount,
-        name: characteristic.name,
-        valueCounts: counts
-          .filter(
-            ({ characteristicId }) => characteristicId === characteristic.id,
-          )
-          .map(({ meanderCount, value }) =>
-            Object.assign(new CharacteristicValueCountEntity(), {
-              meanderCount,
-              value,
-            }),
-          ),
-        valueType: characteristic.valueType,
-      }),
-    );
+    return characteristics.map((characteristic) => ({
+      category: characteristic.category,
+      description: characteristic.description,
+      documentationUrl: characteristic.documentationUrl,
+      formula: characteristic.formula,
+      id: characteristic.id,
+      isPattern: characteristic.isPattern,
+      key: characteristic.key,
+      meanderCount: characteristic.meanderCount,
+      name: characteristic.name,
+      valueCounts: counts
+        .filter(
+          ({ characteristicId }) => characteristicId === characteristic.id,
+        )
+        .map(({ meanderCount, value }) => ({ meanderCount, value })),
+      valueType: characteristic.valueType,
+    }));
   }
 }

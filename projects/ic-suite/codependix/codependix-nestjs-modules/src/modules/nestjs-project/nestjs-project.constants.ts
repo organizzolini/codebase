@@ -1,6 +1,16 @@
+import type { NestApplicationOptions } from "@nestjs/common";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** Preview-mode context options so module discovery runs without instantiating providers. */
+export const NESTJS_PREVIEW_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> =
+  {
+    abortOnError: false,
+    logger: false,
+    preview: true,
+  };
 
 /** Nx project tag that marks a project as one this package graphs. */
 export const NESTJS_PROJECT_TAG = "framework:nestjs";

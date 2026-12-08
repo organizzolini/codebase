@@ -1,6 +1,5 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { CalendarEventEntity } from "../events/events.entities";
 import { TAG_ROOT_PREFIX } from "../tags/tags.constants";
 import { TagsService } from "../tags/tags.service";
 
@@ -10,6 +9,8 @@ import {
   tagIdSchema,
 } from "./selecting.constants";
 
+import type { GraphQLData } from "../../caelundas-api.types";
+import type { CalendarEventEntity } from "../events/events.entities";
 import type { Facet, FacetRow, TagIndex } from "../tags/tags.types";
 import type { EventSelectionEntity } from "./event-selection.entities";
 import type { EventSelection } from "./selecting.types";
@@ -58,38 +59,36 @@ export class SelectingService {
    * The events with only the columns and tags selected.
    */
   public apply(
-    events: readonly CalendarEventEntity[],
+    events: readonly GraphQLData<CalendarEventEntity>[],
     selection: EventSelection,
-  ): CalendarEventEntity[] {
+  ): GraphQLData<CalendarEventEntity>[] {
     const { columns, tagPaths } = selection;
 
     if (columns === null && tagPaths === null) {
       return [...events];
     }
 
-    return events.map((event) =>
-      Object.assign(new CalendarEventEntity(), {
-        durationMinutes:
-          columns === null || columns.includes("duration")
-            ? event.durationMinutes
-            : null,
-        end: event.end,
-        groups: event.groups,
-        id: event.id,
-        name: columns === null || columns.includes("name") ? event.name : null,
-        note: event.note,
-        start: event.start,
-        startLocalDay: event.startLocalDay,
-        startLocalHour: event.startLocalHour,
-        tags:
-          tagPaths === null
-            ? event.tags
-            : event.tags.filter((tag) =>
-                tagPaths.some((path) => tag.path.startsWith(`${path} / `)),
-              ),
-        timezone: event.timezone,
-      }),
-    );
+    return events.map((event) => ({
+      durationMinutes:
+        columns === null || columns.includes("duration")
+          ? event.durationMinutes
+          : null,
+      end: event.end,
+      groups: event.groups,
+      id: event.id,
+      name: columns === null || columns.includes("name") ? event.name : null,
+      note: event.note,
+      start: event.start,
+      startLocalDay: event.startLocalDay,
+      startLocalHour: event.startLocalHour,
+      tags:
+        tagPaths === null
+          ? event.tags
+          : event.tags.filter((tag) =>
+              tagPaths.some((path) => tag.path.startsWith(`${path} / `)),
+            ),
+      timezone: event.timezone,
+    }));
   }
 
   /**
@@ -105,7 +104,7 @@ export class SelectingService {
    * only when tags are named.
    */
   public sanitize(
-    selection: EventSelectionEntity | null | undefined,
+    selection: GraphQLData<EventSelectionEntity> | null | undefined,
     index: TagIndex,
   ): EventSelection {
     const columns = this.parseColumns(selection?.columns);

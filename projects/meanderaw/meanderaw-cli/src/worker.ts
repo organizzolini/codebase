@@ -1,9 +1,9 @@
 import "reflect-metadata";
 import { parentPort } from "node:worker_threads";
 
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 
+import { WORKER_CONTEXT_OPTIONS } from "./meanderaw-cli.constants";
 import { DrawWorkerModule } from "./modules/draw/modules/pool/draw-worker.module";
 import { DrawWorkerService } from "./modules/draw/modules/pool/draw-worker.service";
 
@@ -25,9 +25,7 @@ async function bootstrap(): Promise<void> {
 
   const context = await NestFactory.createApplicationContext(
     DrawWorkerModule,
-    Object.assign(new NestApplicationContextOptions(), {
-      logger: false,
-    }),
+    WORKER_CONTEXT_OPTIONS,
   );
   const drawWorkerService = context.get(DrawWorkerService);
 

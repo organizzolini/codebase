@@ -1,4 +1,3 @@
-import { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface.js";
 import { NestFactory } from "@nestjs/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -13,7 +12,15 @@ import { PipelineWindowModule } from "../pipeline/pipeline-window.module";
 import type { Aspect, Body } from "../../src/modules/caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/calendar-events.types";
 import type { DetectorFamily } from "../../src/modules/perfective/perfective.types";
-import type { INestApplicationContext } from "@nestjs/common";
+import type {
+  INestApplicationContext,
+  NestApplicationOptions,
+} from "@nestjs/common";
+
+const PIPELINE_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
+  abortOnError: false,
+  logger: false,
+};
 
 const philadelphia = { latitude: 39.949_309, longitude: -75.171_69 };
 
@@ -59,10 +66,7 @@ describe(
     beforeAll(async () => {
       context = await NestFactory.createApplicationContext(
         PipelineWindowModule,
-        Object.assign(new NestApplicationContextOptions(), {
-          abortOnError: false,
-          logger: false,
-        }),
+        PIPELINE_CONTEXT_OPTIONS,
       );
     });
 

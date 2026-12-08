@@ -3,17 +3,18 @@ import { Injectable } from "@nestjs/common";
 import { TAG_FIELD_PREFIX } from "../../../filtering/modules/predicates/event-filter-fields.constants";
 import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
 import { MAXIMUM_METRIC_GROUPS } from "../../metrics.constants";
-import { MetricGroupEntity } from "../results/metric-group.entities";
-import { MetricValueEntity } from "../results/metric-value.entities";
 
 import { DURATION_RANKS, RANK_SEPARATOR } from "./metrics-tree.constants";
 
+import type { GraphQLData } from "../../../../caelundas-api.types";
 import type { CatalogMetric } from "../../../measures/measures.types";
 import type {
   MetricsDraft,
   MetricsRow,
   MetricsTreeSource,
 } from "../../metrics.types";
+import type { MetricGroupEntity } from "../results/metric-group.entities";
+import type { MetricValueEntity } from "../results/metric-value.entities";
 
 /**
  * Builds the tree of metric values over the groups of a grouping, with the whole set at its root.
@@ -84,8 +85,8 @@ export class MetricsTreeService {
    * Orders two groups by their ranks, the group with no rank last.
    */
   private compareGroups(
-    left: MetricGroupEntity,
-    right: MetricGroupEntity,
+    left: GraphQLData<MetricGroupEntity>,
+    right: GraphQLData<MetricGroupEntity>,
   ): number {
     if (left.rank === null || right.rank === null) {
       return Number(left.rank === null) - Number(right.rank === null);
@@ -130,7 +131,9 @@ export class MetricsTreeService {
   /**
    * Orders the groups and keeps the first of them, as many as a group may have.
    */
-  private limit(groups: MetricGroupEntity[]): MetricGroupEntity[] {
+  private limit(
+    groups: GraphQLData<MetricGroupEntity>[],
+  ): GraphQLData<MetricGroupEntity>[] {
     return groups
       .toSorted((left, right) => this.compareGroups(left, right))
       .slice(0, MAXIMUM_METRIC_GROUPS);
@@ -189,7 +192,7 @@ export class MetricsTreeService {
 
     return {
       current: undefined,
-      entity: Object.assign(new MetricGroupEntity(), {
+      entity: {
         children: [],
         id: row.id,
         isPreview,
@@ -199,7 +202,7 @@ export class MetricsTreeService {
         path: row.path,
         rank: this.rankOf(row, source, level),
         values: [],
-      }),
+      },
       parentId: row.parentId,
       previous: undefined,
     };
@@ -211,9 +214,11 @@ export class MetricsTreeService {
    * Builds the tree of groups from each level's rows, each group in the order
    * of its key beneath the group that holds it.
    */
-  public buildMetricTree(source: MetricsTreeSource): MetricGroupEntity[] {
+  public buildMetricTree(
+    source: MetricsTreeSource,
+  ): GraphQLData<MetricGroupEntity>[] {
     const drafts = this.collectGroups(source);
-    const roots: MetricGroupEntity[] = [];
+    const roots: GraphQLData<MetricGroupEntity>[] = [];
 
     this.collectChildren(source, drafts);
 
@@ -244,21 +249,19 @@ export class MetricsTreeService {
       current: readonly (null | number)[] | undefined;
       previous: readonly (null | number)[] | undefined;
     }>,
-  ): MetricValueEntity[] {
-    const values: MetricValueEntity[] = [];
+  ): GraphQLData<MetricValueEntity>[] {
+    const values: GraphQLData<MetricValueEntity>[] = [];
     const { compare, current, previous } = slots;
 
     for (const [index, metric] of metrics.entries()) {
       const empty = this.emptyValue(metric);
       const before = previous === undefined ? empty : (previous[index] ?? null);
 
-      values.push(
-        Object.assign(new MetricValueEntity(), {
-          metric: metric.slug,
-          previous: compare ? before : null,
-          value: current === undefined ? empty : (current[index] ?? null),
-        }),
-      );
+      values.push({
+        metric: metric.slug,
+        previous: compare ? before : null,
+        value: current === undefined ? empty : (current[index] ?? null),
+      });
     }
 
     return values;

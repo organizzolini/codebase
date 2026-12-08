@@ -8,7 +8,6 @@ import {
   SEEDED_METRIC_SLUGS,
 } from "../../../../../testing/metric-catalog";
 import { createTagIndex } from "../../../../../testing/tag-index";
-import { CalendarEventTagEntity } from "../../../events/events.entities";
 
 import {
   MEASURE_REGISTRY,
@@ -75,17 +74,7 @@ function span(
     id,
     start: new Date(START + from * HOUR),
     tags:
-      path === undefined
-        ? []
-        : [
-            Object.assign(new CalendarEventTagEntity(), {
-              depth: 1,
-              id,
-              name: id,
-              path,
-              slug: id,
-            }),
-          ],
+      path === undefined ? [] : [{ depth: 1, id, name: id, path, slug: id }],
   });
 }
 
