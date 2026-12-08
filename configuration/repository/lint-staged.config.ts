@@ -23,10 +23,7 @@ function getLocalParallelism(): number {
   return Math.max(2, Math.min(byCpu, byMemory, 4));
 }
 
-/**
- * Nx runs allowed at once across every worktree: what the CPUs and the 3 GB
- * per task allow, divided by the tasks one run uses.
- */
+/** Nx runs allowed at once machine-wide: the task slots divided by one run's tasks. */
 function getSemaphoreSlots(): number {
   const cpuTasks = os.availableParallelism();
   const memoryTasks = Math.floor(os.totalmem() / 3 / 1024 ** 3);
@@ -46,12 +43,7 @@ function hasSemaphore(): boolean {
   }
 }
 
-/**
- * Makes each Nx command wait for a free slot on a semaphore shared by every
- * worktree on this machine, so several agents committing at once queue instead
- * of thrashing the CPUs. Nothing changes in CI, where a job has its own
- * runner, or without `sem` installed (`setup` installs it).
- */
+/** Nx command, queued on a machine-wide semaphore outside CI. */
 const NX =
   process.env["CI"] || !hasSemaphore()
     ? "nx"

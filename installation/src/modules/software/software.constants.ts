@@ -58,7 +58,7 @@ export const NO_KEY_INSTRUCTIONS = [
   "     https://github.com/settings/gpg/new",
 ];
 
-/** Infrastructure tools in install order; gitleaks guards the pre-commit hook, and parallel's `sem` queues its Nx runs. */
+/** Infrastructure tools in install order; gitleaks and parallel serve the hook. */
 export const INFRASTRUCTURE_TOOLS: InfrastructureTool[] = [
   { name: "gitleaks" },
   { name: "terraform" },
