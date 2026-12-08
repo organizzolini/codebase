@@ -3,6 +3,11 @@
 import type { similarSensesInputSchema } from "./similar-senses.constants";
 import type { z } from "zod";
 
+/** A search input after its checks, defaults filled. */
+export type CheckedSimilarSensesInput = z.output<
+  typeof similarSensesInputSchema
+>;
+
 /** One result: a sense and its cosine similarity to the query. */
 export interface SimilarSense {
   /** The matching sense's id. */

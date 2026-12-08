@@ -19,6 +19,8 @@ import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
 
 import {
+  CANDIDATE_COUNT,
+  SEARCH_SETTINGS_SQL,
   SenseNotEmbeddedError,
   SIMILAR_SENSES_SQL,
 } from "./similar-senses.constants";
@@ -34,6 +36,9 @@ const FIXTURE = path.join(
   import.meta.dirname,
   "../../../testing/fixtures/english-lexicon.jsonl",
 );
+
+/** Building and indexing a thousand full-width vectors takes longer than the default. */
+const SLOW_TEST_TIMEOUT_MILLISECONDS = 60_000;
 
 /** The model every healthy embedding carries. */
 const BASE_MODEL = "deterministic/text-hash";
@@ -326,6 +331,79 @@ describe(SimilarSensesService, () => {
       found.every(({ senseId }) => ids.slice(1, 30).includes(senseId)),
     ).toBe(true);
   });
+
+  it(
+    "searches through the HNSW index past rows of another model, matching exact search, and falls short without the settings",
+    async () => {
+      expect.hasAssertions();
+
+      const wanted = 20;
+      const [word] = await database.dataSource.query<{ id: string }[]>(
+        "select id from words limit 1",
+      );
+      const wordId = word?.id;
+
+      // A cluster of retired-model rows sits nearest the query, ahead of the current rows.
+      await database.dataSource.query(
+        `insert into senses (id, word_id, position, gloss, embedding, embedding_model,
+                           embedding_dimensions, embedding_version)
+       select gen_random_uuid(), $1::uuid, 5000 + n, 'bulk ' || n, v.vector, $2, 4096, 'test'
+         from generate_series(1, 1000) n,
+              lateral (
+                select case
+                  when n <= 300 then ('[' || cos(n * 0.0005) || ',' || sin(n * 0.0005) || repeat(',0', 4094) || ']')::halfvec(4096)
+                  when n <= 330 then ('[' || cos(0.5 + (n - 300) * 0.01) || ',' || sin(0.5 + (n - 300) * 0.01) || repeat(',0', 4094) || ']')::halfvec(4096)
+                  else (select array_agg((random() - 0.5)::real)::halfvec(4096) from generate_series(1, 4096) d where d > 0 * n)
+                end as vector
+              ) v(vector)`,
+        [wordId, "retired/model"],
+      );
+
+      try {
+        // Rows 301 to 330 are the current model's answers; the noise rows are current too.
+        await database.dataSource.query(
+          "update senses set embedding_model = $1 where position between 5301 and 6000",
+          [BASE_MODEL],
+        );
+        await database.dataSource.query("analyze senses");
+
+        const query = vectorLiteral(fan(0));
+        const parameters = [query, BASE_MODEL, WIDTH, null, wanted];
+        const searchThroughIndex = async (
+          withSettings: boolean,
+        ): Promise<string[]> =>
+          database.dataSource.transaction(async (manager) => {
+            await manager.query("set local enable_seqscan = off");
+
+            if (withSettings) {
+              await manager.query(SEARCH_SETTINGS_SQL, [
+                String(CANDIDATE_COUNT),
+              ]);
+            }
+
+            const rows = await manager.query<{ senseId: string }[]>(
+              SIMILAR_SENSES_SQL,
+              parameters,
+            );
+
+            return rows.map(({ senseId }) => senseId);
+          });
+
+        const without = await searchThroughIndex(false);
+        const funnel = await searchThroughIndex(true);
+
+        // Under the default ef_search of 40 the scan stops among the retired cluster.
+        expect(without.length).toBeLessThan(wanted);
+        expect(funnel).toHaveLength(wanted);
+        expect(funnel).toStrictEqual(await exactNearest(fan(0), null, wanted));
+      } finally {
+        await database.dataSource.query(
+          "delete from senses where position >= 5000",
+        );
+      }
+    },
+    SLOW_TEST_TIMEOUT_MILLISECONDS,
+  );
 
   it("leaves out senses with no embedding", async () => {
     expect.hasAssertions();

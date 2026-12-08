@@ -11,13 +11,18 @@ import { MODEL } from "../model/model.constants";
 
 import {
   CANDIDATE_COUNT,
+  SEARCH_SETTINGS_SQL,
   SenseNotEmbeddedError,
   SIMILAR_SENSES_SQL,
   similarSensesInputSchema,
 } from "./similar-senses.constants";
 
 import type { Model } from "../model/model.types";
-import type { SimilarSense, SimilarSensesInput } from "./similar-senses.types";
+import type {
+  CheckedSimilarSensesInput as ParsedInput,
+  SimilarSense,
+  SimilarSensesInput,
+} from "./similar-senses.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -43,23 +48,10 @@ export class SimilarSensesService {
   /** The query vector as `halfvec` text, and the sense to leave out, if any. */
   private async queryVector(
     manager: EntityManager,
-    input: ReturnType<typeof similarSensesInputSchema.parse>,
+    input: Exclude<ParsedInput, { text: string }>,
   ): Promise<{ exclude: null | string; vector: string }> {
     if ("point" in input) {
       return { exclude: null, vector: vectorLiteral(input.point) };
-    }
-
-    if ("text" in input) {
-      const { output } = await this.model.embed([input.text], {
-        dimensions: EMBEDDING_COLUMN_WIDTH,
-      });
-
-      assertVectorWidth(output.vectors, EMBEDDING_COLUMN_WIDTH);
-
-      return {
-        exclude: null,
-        vector: vectorLiteral(output.vectors[0] ?? []),
-      };
     }
 
     const rows = await manager.query<{ vector: string }[]>(
@@ -77,21 +69,32 @@ export class SimilarSensesService {
     return { exclude: input.senseId, vector: row.vector };
   }
 
+  /** A text as a point, embedded before any transaction is open. */
+  private async textToPoint(
+    input: Extract<ParsedInput, { text: string }>,
+  ): Promise<{ count: number; point: number[] }> {
+    const { output } = await this.model.embed([input.text], {
+      dimensions: EMBEDDING_COLUMN_WIDTH,
+    });
+
+    assertVectorWidth(output.vectors, EMBEDDING_COLUMN_WIDTH);
+
+    return { count: input.count, point: output.vectors[0] ?? [] };
+  }
+
   // 🌎 Public Methods
 
   /** The `count` senses nearest the query by cosine, best first, leaving out a queried sense. */
   async findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> {
-    const parsed = similarSensesInputSchema.parse(input);
+    const checked = similarSensesInputSchema.parse(input);
+    const parsed =
+      "text" in checked ? await this.textToPoint(checked) : checked;
 
     return this.dataSource.transaction(async (manager) => {
       const { exclude, vector } = await this.queryVector(manager, parsed);
 
       // The index scan must return as many rows as it is asked for, past the filters.
-      await manager.query(
-        `select set_config('hnsw.ef_search', $1, true),
-                set_config('hnsw.iterative_scan', 'strict_order', true)`,
-        [String(CANDIDATE_COUNT)],
-      );
+      await manager.query(SEARCH_SETTINGS_SQL, [String(CANDIDATE_COUNT)]);
 
       const rows = await manager.query<
         { senseId: string; similarity: number | string }[]

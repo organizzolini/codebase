@@ -24,6 +24,10 @@ export const similarSensesInputSchema = z.union([
   z.strictObject({ count, text: z.string().min(1) }),
 ]);
 
+/** Settings that keep the index scan from stopping short of the candidates. */
+export const SEARCH_SETTINGS_SQL = `select set_config('hnsw.ef_search', $1, true),
+  set_config('hnsw.iterative_scan', 'strict_order', true)`;
+
 // Takes the nearest rows by the indexed slice, then re-ranks them on the full
 // vector. $1 is the query vector, $2 and $3 the model and dimensions, $4 a
 // sense id to leave out and $5 the count wanted.
