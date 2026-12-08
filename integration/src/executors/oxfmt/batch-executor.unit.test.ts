@@ -227,11 +227,11 @@ describe("oxfmt executor and utilities", () => {
       const text = JSON.stringify(command);
       const failing = text.includes("projects/b");
 
-      return {
+      return await Promise.resolve({
         status: failing ? 1 : 0,
         stderr: "",
         stdout: failing ? "b broke" : "a done",
-      };
+      });
     });
 
     const apart = await oxfmtBatchExecutor(

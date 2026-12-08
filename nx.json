@@ -384,14 +384,16 @@
         "cache": true,
         "configurations": {
           "check": {
-            "command": "eslint --config configuration/eslint.config.ts . --cache --cache-strategy content --cache-location \"$NX_WORKSPACE_ROOT/.eslintcache/\""
+            "cache": true,
+            "cacheLocation": ".eslintcache/"
           },
           "write": {
-            "args": "--fix"
+            "fix": true
           }
         },
         "defaultConfiguration": "check",
-        "executor": "nx:run-commands",
+        "description": "Fail a project when ESLint reports an error under its root. Runs through the `integration:eslint` batch executor so read-only checks share a bounded pool of persistent ESLint workers while `--fix` runs standalone.",
+        "executor": "integration:eslint",
         "filter": {
           "projects": ["tag:language:typescript"]
         },
@@ -400,6 +402,9 @@
           "{projectRoot}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,json,jsonc,json5,html,css,scss,md,mdx,yaml,yml}",
           "{workspaceRoot}/configuration/eslint.config.ts",
           "{workspaceRoot}/configuration/lint/codebase-structure.json",
+          "{workspaceRoot}/integration/executors.json",
+          "{workspaceRoot}/integration/src/executors/eslint/**/!(*.test.*|*.spec.*)",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": [
@@ -426,10 +431,8 @@
           }
         ],
         "options": {
-          "command": "eslint --config configuration/eslint.config.ts . {args}",
-          "cwd": "{projectRoot}"
-        },
-        "outputs": ["{options.outputFile}"]
+          "configuration": "configuration/eslint.config.ts"
+        }
       }
     ],
     "fallow": [

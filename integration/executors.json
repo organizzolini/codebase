@@ -8,6 +8,13 @@
       "preferBatch": true,
       "schema": "./src/executors/dependency-cruiser/schema.json"
     },
+    "eslint": {
+      "batchImplementation": "./src/executors/eslint/batch-executor",
+      "description": "Fail a project when ESLint reports an error under its root, using a persistent worker pool across batched projects.",
+      "implementation": "./src/executors/eslint/executor",
+      "preferBatch": true,
+      "schema": "./src/executors/eslint/schema.json"
+    },
     "knip": {
       "batchImplementation": "./src/executors/knip/batch-executor",
       "description": "Fail a project when knip reports an issue in its workspace, from one knip run for every project Nx batches.",

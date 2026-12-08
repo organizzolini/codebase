@@ -243,7 +243,7 @@ describe("oxlint executor and utilities", () => {
     expect(silent["b:oxlint"]?.success).toBe(false);
   });
 
-  it("fixs every project in one run, and reruns each alone only when that run fails", async () => {
+  it("fixes every project in one run, and reruns each alone only when that run fails", async () => {
     expect.hasAssertions();
 
     executeAsync.mockResolvedValueOnce({
@@ -267,11 +267,11 @@ describe("oxlint executor and utilities", () => {
       const text = JSON.stringify(command);
       const failing = text.includes("projects/b");
 
-      return {
+      return await Promise.resolve({
         status: failing ? 1 : 0,
         stderr: "",
         stdout: failing ? "b broke" : "a done",
-      };
+      });
     });
 
     const apart = await oxlintBatchExecutor(
