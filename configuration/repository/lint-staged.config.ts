@@ -15,13 +15,39 @@ import path from "node:path";
 const ANALYSIS_PARALLELISM = process.env["CI"] ? 8 : getLocalParallelism();
 
 /**
- * Concurrent task slots: two fewer than the CPU count, within 4 to 6. Each gets 3 GB.
+ * Concurrent task slots: two fewer than the CPU count, within 2 to 4. Each gets 3 GB.
  */
 function getLocalParallelism(): number {
   const byCpu = os.availableParallelism() - 2;
   const byMemory = Math.floor(os.totalmem() / 3 / 1024 ** 3);
-  return Math.max(4, Math.min(byCpu, byMemory, 6));
+  return Math.max(2, Math.min(byCpu, byMemory, 4));
 }
+
+/** Nx runs allowed at once machine-wide: the task slots divided by one run's tasks. */
+function getSemaphoreSlots(): number {
+  const cpuTasks = os.availableParallelism();
+  const memoryTasks = Math.floor(os.totalmem() / 3 / 1024 ** 3);
+  return Math.max(
+    1,
+    Math.floor(Math.min(cpuTasks, memoryTasks) / ANALYSIS_PARALLELISM),
+  );
+}
+
+/** Whether GNU parallel's `sem` is installed, which a commit never needs. */
+function hasSemaphore(): boolean {
+  try {
+    execFileSync("sem", ["--will-cite", "--version"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Nx command, queued on a machine-wide semaphore outside CI. */
+const NX =
+  process.env["CI"] || !hasSemaphore()
+    ? "nx"
+    : `sem --will-cite --id codebase-nx --jobs ${String(getSemaphoreSlots())} --fg nx`;
 
 /** Targets every commit runs; other gates run in CI instead. */
 const ANALYSIS_TARGETS = "typecheck,oxlint,oxfmt,coinagerie-check";
@@ -110,8 +136,8 @@ const config = {
   // `configuration`, which owns those two, has to run whether or not
   // `affected` selected it.
   "**/package.json": (): string[] => [
-    "nx run-many --projects=integration --targets=catalog-manifests --outputStyle=static",
-    "nx run-many --projects=configuration --targets=sherif,syncpack --outputStyle=static",
+    `${NX} run-many --projects=integration --targets=catalog-manifests --outputStyle=static`,
+    `${NX} run-many --projects=configuration --targets=sherif,syncpack --outputStyle=static`,
   ],
 
   // 🔬 Static analysis and conformetry validation
@@ -148,7 +174,7 @@ const config = {
   // conformetry command re-checks the emitted plugin itself. See
   // configuration/repository/.husky/pre-commit for the retirement note.
   "*": (files: string[]): string[] => [
-    `nx affected --target=${ANALYSIS_TARGETS} --configuration=check --parallel=${String(ANALYSIS_PARALLELISM)} --outputStyle=static ${getStagedChangeFlags(files)}`,
+    `${NX} affected --target=${ANALYSIS_TARGETS} --configuration=check --parallel=${String(ANALYSIS_PARALLELISM)} --outputStyle=static ${getStagedChangeFlags(files)}`,
   ],
 };
 
