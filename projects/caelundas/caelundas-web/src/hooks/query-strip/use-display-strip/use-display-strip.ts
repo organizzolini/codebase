@@ -32,7 +32,7 @@ import type { LucideIcon } from "lucide-react";
 // 🧩 Hook
 
 /**
- * Gives the Display strip's model: symbols as a button group, colors and the comparison as boxes, and the Skyfield with sliders and color pickers, written to the link.
+ * Gives the Display strip's model, written to the link.
  */
 export function useDisplayStrip(
   properties: Readonly<UseDisplayStripProperties>,

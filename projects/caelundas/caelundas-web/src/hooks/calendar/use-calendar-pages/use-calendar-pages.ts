@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { describeEmptiness } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities";
-import { findEventPage } from "../../../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
+import { describeEmptiness } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities";
+import { findEventPage } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 
 import { NOTHING_FOLLOWED } from "./use-calendar-pages.constants";
 
 import type {
   CalendarEmptiness,
   FollowingPages,
-} from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
-import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
+import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   CalendarPagesSource,
   FollowedPages,

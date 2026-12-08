@@ -1,9 +1,9 @@
-import { QueryMenuOptionButtonGroup } from "../../../../../query-menu-option-button-group/query-menu-option-button-group";
+import { QueryMenuOptionButtonGroup } from "../../../query-menu-option-button-group/query-menu-option-button-group";
 
 import { QueryOptionColor } from "./components/query-option-color/query-option-color";
 import { QueryOptionSlider } from "./components/query-option-slider/query-option-slider";
 
-import type { QueryMenuInput } from "../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
+import type { QueryMenuInput } from "../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

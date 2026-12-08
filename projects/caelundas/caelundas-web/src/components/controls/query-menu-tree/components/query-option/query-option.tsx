@@ -1,8 +1,9 @@
+import { QueryOptionInput } from "../query-option-input/query-option-input";
+
 import { QueryOptionControl } from "./components/query-option-control/query-option-control";
 import { QueryOptionCounts } from "./components/query-option-counts/query-option-counts";
 import { QueryOptionEllipsis } from "./components/query-option-ellipsis/query-option-ellipsis";
 import { QueryOptionExpandButton } from "./components/query-option-expand-button/query-option-expand-button";
-import { QueryOptionInput } from "./components/query-option-input/query-option-input";
 import { QueryOptionName } from "./components/query-option-name/query-option-name";
 import { QueryOptionNote } from "./components/query-option-note/query-option-note";
 import { QueryOptionSymbol } from "./components/query-option-symbol/query-option-symbol";

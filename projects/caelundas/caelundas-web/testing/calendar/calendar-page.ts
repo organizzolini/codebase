@@ -32,53 +32,6 @@ export async function findDayCell(day: string): Promise<HTMLElement> {
 }
 
 /**
- * Finds a leaf of the Display menu under a branch, opening the menu and expanding the branch as needed.
- */
-export async function findDisplayOption(
-  branch: string,
-  leaf: string,
-): Promise<HTMLElement> {
-  await openDisplayMenu();
-
-  const opened = await waitFor(() => {
-    const row = screen
-      .getAllByRole("treeitem")
-      .find(
-        (item) =>
-          item.getAttribute("aria-level") === "1" &&
-          getRowName(item) === branch,
-      );
-
-    if (row === undefined) {
-      throw new Error(`No branch named ${branch}`);
-    }
-
-    return row;
-  }, BUILDER_WAIT);
-
-  if (opened.getAttribute("aria-expanded") !== "true") {
-    fireEvent.click(opened);
-  }
-
-  return waitFor(() => {
-    const items = screen.getAllByRole("treeitem");
-    const found = items
-      .slice(items.indexOf(opened) + 1)
-      .find((item) => item.getAttribute("aria-level") === "2");
-    const match = items
-      .slice(items.indexOf(opened) + 1)
-      .filter((item) => item.getAttribute("aria-level") !== "1")
-      .find((item) => getRowName(item) === leaf);
-
-    if (found === undefined || match === undefined) {
-      throw new Error(`No option named ${leaf} under ${branch}`);
-    }
-
-    return match;
-  }, BUILDER_WAIT);
-}
-
-/**
  * Finds a top-level row of the Display menu, such as a switch, opening the menu as needed.
  */
 export async function findDisplayRow(label: string): Promise<HTMLElement> {
@@ -98,6 +51,19 @@ export async function findDisplayRow(label: string): Promise<HTMLElement> {
 
     return row;
   }, BUILDER_WAIT);
+}
+
+/**
+ * Finds a symbols button of the Display menu, such as Emojis, opening the menu as needed.
+ */
+export async function findDisplaySymbol(name: string): Promise<HTMLElement> {
+  await openDisplayMenu();
+
+  return within(await screen.findByLabelText("Display menu")).findByRole(
+    "button",
+    { name },
+    BUILDER_WAIT,
+  );
 }
 
 /**
@@ -152,28 +118,22 @@ export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
 }
 
 /**
- * Waits, without clicking, until an open Display menu leaf reads as picked.
+ * Waits, without clicking, until an open Display menu's symbols button reads as pressed.
  */
-export async function findPickedDisplayOption(
-  branch: string,
-  leaf: string,
+export async function findPickedDisplaySymbol(
+  name: string,
 ): Promise<HTMLElement> {
   return waitFor(() => {
-    const items = screen.getAllByRole("treeitem");
-    const opened = items.find(
-      (item) =>
-        item.getAttribute("aria-level") === "1" && getRowName(item) === branch,
+    const button = within(screen.getByLabelText("Display menu")).getByRole(
+      "button",
+      { name },
     );
-    const match = items
-      .slice(opened === undefined ? items.length : items.indexOf(opened) + 1)
-      .filter((item) => item.getAttribute("aria-level") !== "1")
-      .find((item) => getRowName(item) === leaf);
 
-    if (match?.getAttribute("aria-selected") !== "true") {
-      throw new Error(`${leaf} under ${branch} is not picked`);
+    if (button.getAttribute("aria-pressed") !== "true") {
+      throw new Error(`${name} is not the symbols drawn`);
     }
 
-    return match;
+    return button;
   }, BUILDER_WAIT);
 }
 
@@ -238,33 +198,23 @@ export async function readCalendarLayout(): Promise<string> {
 }
 
 /**
- * A menu row's own name: its text without the description, details and count beside it.
+ * A menu row's own name: the text of its name part, without its note, counts and input.
  */
 function getRowName(row: Element): string {
-  const clone = row.cloneNode(true);
-
-  if (!(clone instanceof Element)) {
-    return row.textContent.trim();
-  }
-
-  for (const extra of clone.querySelectorAll(
-    '[data-slot="cascader-item-description"], [data-slot="cascader-item-details"], [data-slot="cascader-item-count"]',
-  )) {
-    extra.remove();
-  }
-
-  return clone.textContent.trim();
+  return (
+    row.querySelector('[data-testid="query-option-name"]')?.textContent ?? ""
+  ).trim();
 }
 
 /**
  * Opens the toolbar's Display menu unless it is open already.
  */
 async function openDisplayMenu(): Promise<void> {
-  if (screen.queryByTestId("query-cascader") === null) {
+  if (screen.queryByLabelText("Display menu") === null) {
     fireEvent.click(
       within(await findToolbar()).getByRole("button", { name: "Display" }),
     );
   }
 
-  await screen.findByTestId("query-cascader", {}, BUILDER_WAIT);
+  await screen.findByLabelText("Display menu", {}, BUILDER_WAIT);
 }

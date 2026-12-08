@@ -31,13 +31,12 @@ import { EventQueryContext } from "../components/events/event-query-menu/event-q
 import { MetricCatalogProvider } from "../components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider";
 import { TableGroupsProvider } from "../components/layouts/table/components/table-groups-provider/table-groups-provider";
 import { parseAllDayMode } from "../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
-import { CalendarDisplayMenu } from "../components/page/calendar-display-menu/calendar-display-menu";
 import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { createEventGroupFields } from "../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { getFirstPosition } from "../components/querying/query-bar/components/page-strip/page-strip.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
-import { useCalendarPages } from "../hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages";
+import { useCalendarPages } from "../hooks/calendar/use-calendar-pages/use-calendar-pages";
 import { useIndexParts } from "../hooks/calendar/use-calendar-viewport/hooks/use-index-parts/use-index-parts";
 import { LAYOUT_PERIODS } from "../hooks/layout/use-layout-parameters/layout-names.constants";
 import { useLayoutParameters } from "../hooks/layout/use-layout-parameters/use-layout-parameters";
@@ -54,7 +53,7 @@ import type {
   EventSortLevelInput,
   FacetFieldsFragment,
 } from "../graphql/generated/operations";
-import type { UseCalendarPagesResult } from "../hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.types";
+import type { UseCalendarPagesResult } from "../hooks/calendar/use-calendar-pages/use-calendar-pages.types";
 import type { LayoutName } from "../hooks/layout/use-layout-parameters/layout-names.types";
 import type { UseLayoutParametersResult } from "../hooks/layout/use-layout-parameters/use-layout-parameters.types";
 
@@ -138,7 +137,6 @@ function IndexCalendar(
   );
 
   // 🏗 Setup
-  const menu = { className: "contents", layout, timeZone };
   const selected = selecting.isDefault ? undefined : selecting.value;
   const sort = sorting.isDefault ? undefined : sorting.value;
 
@@ -189,7 +187,6 @@ function IndexCalendar(
                       effectiveFilter={loaded.filter}
                       facets={loaded.facets}
                       layout={layout}
-                      menu={menu}
                       page={loaded.page}
                       views={loaded.views}
                     />
@@ -367,17 +364,15 @@ function IndexQueryControls(
     effectiveFilter: EventFilterQuery | undefined;
     facets: readonly FacetFieldsFragment[];
     layout: LayoutName;
-    menu: { className: string; layout: LayoutName; timeZone: string };
     page: null | PageData;
     views: readonly ResolvedView[];
   }>,
 ): ReactNode {
-  const { effectiveFilter, facets, layout, menu, page, views } = properties;
+  const { effectiveFilter, facets, layout, page, views } = properties;
 
   return (
     <QueryBar
       className="contents"
-      display={<CalendarDisplayMenu {...menu} />}
       effectiveFilter={effectiveFilter}
       facets={facets}
       layout={layout}

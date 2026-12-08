@@ -82,11 +82,12 @@ describe(QueryBar, () => {
     expect(screen.getByTestId("query-bar").className).toBe("query-bar");
   });
 
-  it("draws Layout, View, Group, Sort, then Filter in the timeline", async () => {
+  it("draws Layout, Display, View, Group, Sort, then Filter in the timeline", async () => {
     await renderBar();
 
     expect(listGroups()).toStrictEqual([
       "Layout",
+      "Display",
       "View",
       "Group",
       "Sort",
@@ -116,6 +117,7 @@ describe(QueryBar, () => {
 
       expect(listGroups()).toStrictEqual([
         "Layout",
+        "Display",
         "View",
         "Select",
         "Group",
@@ -144,12 +146,6 @@ describe(QueryBar, () => {
 
   it("draws Layout, Display, View, then the rest, in that order", async () => {
     await renderBar({
-      display: (
-        <div
-          aria-label="Display"
-          role="group"
-        />
-      ),
       layout: "table",
       page: { count: 2, number: 1, size: 100, total: 150 },
     });

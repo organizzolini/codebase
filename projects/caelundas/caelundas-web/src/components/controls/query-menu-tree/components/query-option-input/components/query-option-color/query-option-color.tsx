@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { ColorPicker } from "@codebase/presentation";
 
-import type { QueryMenuColorInput } from "../../../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
+import type { QueryMenuColorInput } from "../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

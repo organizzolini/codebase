@@ -104,7 +104,7 @@ function listTicked(tools: SkyTools): string[] {
 }
 
 /**
- * Writes a pick of a Skyfield row: a switch flips, one figure is shown or hidden, the figures are chosen, or the sky is reset.
+ * Writes a pick of a Skyfield row to the link.
  */
 function pickLeaf(leaf: string, tools: SkyTools): boolean {
   const { controls, sky } = tools;

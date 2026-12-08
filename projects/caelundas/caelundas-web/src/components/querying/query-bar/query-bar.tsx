@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useQueryStripBase } from "../../../hooks/query-strip/use-query-strip-base/use-query-strip-base";
 import { useFoldQuery } from "../../../hooks/query/use-fold-query/use-fold-query";
 
+import { DisplayStrip } from "./components/display-strip/display-strip";
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
@@ -23,10 +24,6 @@ import type { ReactNode } from "react";
 /** The data and layout the strips ask about. */
 export interface QueryBarProperties {
   className?: string;
-  /**
-   * Drawn after Layout, before View: the Display menu.
-   */
-  display?: ReactNode;
   /** The filter the calendar opens on, which a link naming none stands for. */
   effectiveFilter?: EventFilterQuery | undefined;
   facets: readonly FacetFieldsFragment[];
@@ -40,7 +37,7 @@ export interface QueryBarProperties {
 
 /** Renders what asks the calendar a question, in a row: layout, look, view, paging, selecting, grouping, sorting, then filter. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const { className, display, effectiveFilter, facets, layout, page, views } =
+  const { className, effectiveFilter, facets, layout, page, views } =
     properties;
 
   // 🪝 Hooks
@@ -69,7 +66,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         className="contents"
         layout={layout}
       />
-      {display}
+      <DisplayStrip
+        className="contents"
+        layout={layout}
+      />
       <ViewStrip
         className="contents"
         effectiveFilter={effectiveFilter}

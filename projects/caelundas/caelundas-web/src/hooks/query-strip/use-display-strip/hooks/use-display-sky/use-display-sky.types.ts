@@ -12,7 +12,7 @@ export interface SkyTools {
 }
 
 /**
- * What the Display menu holds of the Skyfield: its branch, inputs, ticks and the writing of a pick.
+ * What the Display menu holds of the Skyfield.
  */
 export interface UseDisplaySkyResult {
   /**

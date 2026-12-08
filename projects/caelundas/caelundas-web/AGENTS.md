@@ -90,7 +90,7 @@ src/
                                  # and the strip base and facet they share
     layouts/                     # One folder a layout: month, week, timeline, table, charts, totals
                                  # (charts and totals share metrics), each with its own components/
-    page/                        # Page chrome: toolbar, date picker, display menu, navigation,
+    page/                        # Page chrome: toolbar, date picker, navigation,
                                  # the skyfield backdrop and the not-found page
   graphql/
     operations/                  # One .graphql document per query
@@ -134,21 +134,18 @@ read, as for an unknown constellation name; `toSkyfieldInput` turns them into
 the query's input. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, and `skyfield.ecliptic` with its three style keys
 the ecliptic, both drawn by the API. the skyfield controls (`src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/`)
-are in the toolbar's Display menu (`calendar-display-menu`), with no headings: each control's label says what
-it sets ("Skyfield top color", "Star drift speed", "Ecliptic line width"), and
-`SkyfieldSection` names its group with a hidden legend. Four columns on a wide
-screen, one on a phone: the sky and stars, the angles, the constellation
-lines over the ecliptic, then the constellation tree. The tree's column has no visible
-heading, its folder checkboxes picking all or none; it takes
-no height of its own on a wide screen, so the other columns set the panel's
-height and the tree scrolls inside it. An absent `skyfield.constellations` is the
-zodiac everywhere, the tree included: `useSkyfieldSettings` reads the same keys through
+are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
+number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
+opacities step by 0.05), each color the ReUI color picker writing the same six-digit
+hexadecimal the link always held, and each option's label says what it sets ("Skyfield
+top color", "Star drift speed", "Ecliptic line width"). An absent `skyfield.constellations`
+is the zodiac everywhere: `useSkyfieldSettings` reads the keys through
 `readSkyfieldOverrides` and writes them with `navigate({ replace: true })`, the
-`use-skyfield-controls` mappings remove a key set back to its default
-and the Default button beside the sky's switch removes them all but
-`skyfield.debug`, the colors are the
-ReUI color picker, and the panel keeps arrow and letter keys from the menu
-around it so a slider keeps focus.
+`use-skyfield-controls` mappings remove a key set back to its default, and the
+Default skyfield row removes them all but `skyfield.debug`. The strip's rows are
+data (`use-display-strip.constants.ts`): checkbox, button group, slider or color
+picker, drawn by the query menu tree's input parts and written to the link when a
+drag or pick ends.
 
 The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
@@ -161,8 +158,8 @@ live in `testing/calendar/calendar-page.ts`.
 ## Layout
 
 The page is the calendar across the whole viewport under a toolbar of two
-rows: the Display menu (color, skyfield), with today, previous and next and the
-period's title at the right; then the query bar, whose strips are Layout, View,
+rows: today, previous and next and the
+period's title at the right; then the query bar, whose strips are Layout, Display, View,
 Page, Select, Group, Sort and Filter, each a labelled row of facet chips (the
 Layout strip lists the layouts). The menus' triggers carry an icon and no arrow. Times render in the zone the dataset's events carry.
 

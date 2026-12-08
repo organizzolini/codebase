@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 /**
- * What a slider row shows and writes: the number, and a step of its range.
+ * What a slider row shows and writes.
  */
 export interface UseQueryMenuSliderResult {
   /**

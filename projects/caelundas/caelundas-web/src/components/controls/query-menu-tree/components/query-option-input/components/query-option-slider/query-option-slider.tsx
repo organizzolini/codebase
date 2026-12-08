@@ -1,8 +1,8 @@
 import { Slider } from "@codebase/presentation";
 
-import { useQueryMenuSlider } from "../../../../../../../../../hooks/query/use-query-menu-tree/hooks/use-query-menu-slider/use-query-menu-slider";
+import { useQueryMenuSlider } from "../../../../../../../hooks/query/use-query-menu-tree/hooks/use-query-menu-slider/use-query-menu-slider";
 
-import type { QueryMenuSliderInput } from "../../../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
+import type { QueryMenuSliderInput } from "../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -17,7 +17,7 @@ export interface QueryOptionSliderProperties {
 // 🧩 Component
 
 /**
- * Renders a number option as a slider over its declared range, with the value read out; it writes a step of the range when released.
+ * Draws a number option as a slider with a readout, written on release.
  */
 export function QueryOptionSlider(
   properties: Readonly<QueryOptionSliderProperties>,

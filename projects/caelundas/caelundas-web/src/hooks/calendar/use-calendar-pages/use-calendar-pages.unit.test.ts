@@ -1,12 +1,12 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
-import { createBusyEvents } from "../../../../../../testing/calendar/calendar-fixture";
+import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
+import { createBusyEvents } from "../../../../testing/calendar/calendar-fixture";
 
 import { useCalendarPages } from "./use-calendar-pages";
 
-import type { FollowingPages } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
+import type { FollowingPages } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
 
 const PERIOD = {
   end: new Date("2026-03-13T00:00:00.000Z"),
@@ -38,6 +38,19 @@ function follow(first: number): FollowingPages {
 }
 
 describe(useCalendarPages, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() =>
+      useCalendarPages({ emptiness: null, events: [], following: null }),
+    );
+
+    expect(result.current).toStrictEqual({
+      emptiness: null,
+      events: [],
+      following: null,
+      isLoadingMore: false,
+    });
+  });
+
   it("returns the loaded events alone when no page follows", () => {
     const { result } = renderHook(() =>
       useCalendarPages({ emptiness: null, events: [], following: null }),

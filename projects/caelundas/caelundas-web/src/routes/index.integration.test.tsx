@@ -18,11 +18,11 @@ import {
   BUILDER_TEST,
   BUILDER_WAIT,
   findDayCell,
-  findDisplayOption,
   findDisplayRow,
+  findDisplaySymbol,
   findMonthEvent,
   findMonthEvents,
-  findPickedDisplayOption,
+  findPickedDisplaySymbol,
   findToolbar,
   queryMonthEvent,
   queryMonthEvents,
@@ -495,12 +495,12 @@ describe("index", () => {
     await screen.findByRole("heading", { level: 1 });
 
     for (const name of ["Emojis", "Glyphs"]) {
-      fireEvent.click(await findDisplayOption("Symbols", name));
+      fireEvent.click(await findDisplaySymbol(name));
 
-      // The link now holds the pick, and the list reads it back.
-      const picked = await findPickedDisplayOption("Symbols", name);
+      // The link now holds the pick, and the button group reads it back.
+      const picked = await findPickedDisplaySymbol(name);
 
-      expect(picked.getAttribute("aria-selected")).toBe("true");
+      expect(picked.getAttribute("aria-pressed")).toBe("true");
     }
   });
 
