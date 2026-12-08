@@ -10,8 +10,10 @@ describe("sempientor-cli module", () => {
     vi.resetModules();
   });
 
-  it("imports the database, core and ingest modules", async () => {
+  it("imports the database, core, ingest and backfill modules", async () => {
     const { SempientorCliModule } = await import("./sempientor-cli.module");
+    const { BackfillPronunciationsModule } =
+      await import("./modules/backfill-pronunciations/backfill-pronunciations.module");
     const { IngestModule } = await import("./modules/ingest/ingest.module");
     const imports: unknown = Reflect.getMetadata(
       "imports",
@@ -23,6 +25,7 @@ describe("sempientor-cli module", () => {
         SempientorDatabaseModule,
         SempientorCoreModule,
         IngestModule,
+        BackfillPronunciationsModule,
       ]),
     );
   });

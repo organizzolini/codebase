@@ -7,3 +7,13 @@
 - **Licence**: The extract is derived from Wiktionary, whose text is available under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)). This share-alike licence travels with the fixture.
 
 The entries were picked for what the ingestion integration test asserts: homographs with numbered etymologies (`pie`, `raptor`, `swop`), entries with and without a pronunciation, an etymology or a hyphenation, an entry with nested glosses (`abolitionist`), an entry with no gloss (`winter`), and two `tables` nouns that share one natural key.
+
+## Fixture pronunciation dictionary
+
+`pronunciation-dictionary.dict` is 43 genuine lines of the CMU Pronouncing Dictionary (CMUdict), unmodified, in the file's order: the first five lines, then lines picked for the words of the fixture lexicon and for words it lacks.
+
+- **Source**: [cmusphinx/cmudict `cmudict.dict`](https://raw.githubusercontent.com/cmusphinx/cmudict/master/cmudict.dict), the CMU Pronouncing Dictionary (commit `74790861f652b15e4ac49015a90074ad62a27690`).
+- **Fetched**: 2026-12-07.
+- **Licence**: the upstream [LICENSE](https://github.com/cmusphinx/cmudict/blob/master/LICENSE), "Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.", a BSD-style licence that allows redistribution in source and binary forms provided the copyright notice, the conditions and the disclaimer are retained; the software is provided "AS IS". That notice travels with the fixture.
+
+The upstream file has no `;;;` comment lines, so the integration test adds them to a stream instead. The picks cover words with apostrophes (`'bout`), alternate pronunciations (`august(2)`, `read(2)`), hyphenated words, and words with and without a counterpart in the fixture lexicon.

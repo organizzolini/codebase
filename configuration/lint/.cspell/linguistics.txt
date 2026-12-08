@@ -1,5 +1,7 @@
 alef
+arpabet
 bieup
+cmudict
 coinagerie
 describal
 digeut

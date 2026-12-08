@@ -8,6 +8,17 @@
 
 The integration test runs it against the genuine slice of the extract in [testing/fixtures](testing/fixtures/README.md).
 
+## Pronunciation backfill
+
+`SempientorPronunciationBackfillService` reads a pronunciation dictionary stream (the CMU Pronouncing Dictionary: `word PH1 PH2 …`, ARPAbet with stress digits, `;;;` comments, `word(2)` alternates) and adds a `pronunciation-dictionary` row to the English words that have no `lexicon` pronunciation.
+
+- `backfill({ identity, stream })` and `backfillFile(path)` mirror ingestion, and share its `ingestion_checkpoints` table under a `pronunciation-dictionary:` name, so a run resumes after its last committed batch and a finished stream is not written twice.
+- An entry matches every English word row whose lemma equals its spelling, ignoring case: the dictionary has no part of speech or etymology. A matched row that already has a lexicon pronunciation is skipped; every other one gets each alternate as its own row.
+- ARPAbet is converted to General American IPA between slashes, so the rows compare with the lexicon's: stress becomes `ˈ` or `ˌ` before the syllable, syllables break with `.` after the longest legal onset, an unstressed `AH` is `ə` and an unstressed `ER` is `ɚ`. Accent is empty.
+- Backfilled rows survive a lexicon re-ingest, which prunes only `lexicon` rows.
+
+The integration test runs it over the ingestion fixture lexicon and the genuine slice of that dictionary in [testing/fixtures](testing/fixtures/README.md).
+
 ## Test
 
 ```bash

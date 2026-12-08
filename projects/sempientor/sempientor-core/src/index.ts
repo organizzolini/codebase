@@ -7,3 +7,9 @@ export type {
   IngestionInput,
   IngestionSummary,
 } from "./modules/ingestion/ingestion.types";
+export { PronunciationBackfillModule as SempientorPronunciationBackfillModule } from "./modules/pronunciation-backfill/pronunciation-backfill.module";
+export { PronunciationBackfillService as SempientorPronunciationBackfillService } from "./modules/pronunciation-backfill/pronunciation-backfill.service";
+export type {
+  PronunciationBackfillInput,
+  PronunciationBackfillSummary,
+} from "./modules/pronunciation-backfill/pronunciation-backfill.types";

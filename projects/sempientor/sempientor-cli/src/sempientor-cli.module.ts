@@ -7,6 +7,7 @@ import { SempientorCoreModule } from "@codebase/sempientor-core";
 // Kept: the CLI depends on sempientor-db directly, though sempientor-core re-imports it.
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
+import { BackfillPronunciationsModule } from "./modules/backfill-pronunciations/backfill-pronunciations.module";
 import { IngestModule } from "./modules/ingest/ingest.module";
 import { environmentSchema } from "./sempientor-cli.constants";
 
@@ -28,6 +29,7 @@ import { environmentSchema } from "./sempientor-cli.constants";
     SempientorDatabaseModule,
     SempientorCoreModule,
     IngestModule,
+    BackfillPronunciationsModule,
   ],
 })
 export class SempientorCliModule {}
