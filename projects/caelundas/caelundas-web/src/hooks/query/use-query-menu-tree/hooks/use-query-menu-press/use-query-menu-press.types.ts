@@ -1,7 +1,7 @@
 import type { LABELS } from "../../../../../components/controls/query-cascader/query-cascader.constants";
-import type { PickModel } from "../../../../../components/controls/query-cascader/query-cascader.types";
 import type {
   CascaderExpansion,
+  PickModel,
   UseQueryMenuItemsResult,
 } from "../use-query-menu-items/use-query-menu-items.types";
 import type { UseQueryMenuParentResult } from "./hooks/use-query-menu-parent/use-query-menu-parent.types";

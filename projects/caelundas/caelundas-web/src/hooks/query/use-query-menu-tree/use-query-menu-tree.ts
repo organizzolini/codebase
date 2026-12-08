@@ -6,7 +6,7 @@ import { useQueryMenuKeys } from "./hooks/use-query-menu-keys/use-query-menu-key
 import { useQueryMenuPress } from "./hooks/use-query-menu-press/use-query-menu-press";
 import { useQueryMenuRows } from "./hooks/use-query-menu-rows/use-query-menu-rows";
 
-import type { PickModel } from "../../../components/controls/query-cascader/query-cascader.types";
+import type { PickModel } from "./hooks/use-query-menu-items/use-query-menu-items.types";
 import type { QueryMenuRow } from "./hooks/use-query-menu-rows/use-query-menu-rows.types";
 import type {
   ModelTools,

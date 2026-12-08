@@ -2,13 +2,13 @@ import type {
   NodeRelation,
   NodeState,
 } from "../../../components/controls/node-menu/node-menu.types";
+import type { UseNodeMenuResult } from "../../controls/use-node-menu/use-node-menu.types";
+import type { UseQueryMenuBoxResult } from "./hooks/use-query-menu-box/use-query-menu-box.types";
 import type {
   ParentContext,
   PickModel,
-} from "../../../components/controls/query-cascader/query-cascader.types";
-import type { UseNodeMenuResult } from "../../controls/use-node-menu/use-node-menu.types";
-import type { UseQueryMenuBoxResult } from "./hooks/use-query-menu-box/use-query-menu-box.types";
-import type { UseQueryMenuItemsResult } from "./hooks/use-query-menu-items/use-query-menu-items.types";
+  UseQueryMenuItemsResult,
+} from "./hooks/use-query-menu-items/use-query-menu-items.types";
 import type { UseQueryMenuKeysResult } from "./hooks/use-query-menu-keys/use-query-menu-keys.types";
 import type { UseQueryMenuPressResult } from "./hooks/use-query-menu-press/use-query-menu-press.types";
 import type {

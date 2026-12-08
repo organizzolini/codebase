@@ -8,7 +8,7 @@ import { useQueryMenuItems } from "../use-query-menu-items/use-query-menu-items"
 import { useQueryMenuParent } from "./hooks/use-query-menu-parent/use-query-menu-parent";
 import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
 
-import type { PickModel } from "../../../../../components/controls/query-cascader/query-cascader.types";
+import type { PickModel } from "../use-query-menu-items/use-query-menu-items.types";
 import type {
   CascaderTools,
   SharedProperties,

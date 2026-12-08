@@ -1,4 +1,4 @@
-import type { PickModel } from "../../../../../../../components/controls/query-cascader/query-cascader.types";
+import type { PickModel } from "../../../use-query-menu-items/use-query-menu-items.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types

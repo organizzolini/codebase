@@ -2,7 +2,7 @@ import type { NodeRelation } from "../../../../../../../components/controls/node
 import type {
   ParentContext,
   PickModel,
-} from "../../../../../../../components/controls/query-cascader/query-cascader.types";
+} from "../../../use-query-menu-items/use-query-menu-items.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
