@@ -3,6 +3,7 @@ import type {
   FollowingPages,
 } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { PageData } from "../../../components/calendar/events-calendar/components/events-api/events-api.types";
 
 // 🏷️ Types
 
@@ -13,6 +14,7 @@ export interface CalendarPagesSource {
   emptiness: CalendarEmptiness | null;
   events: readonly CalendarEventRecord[];
   following: FollowingPages | null;
+  page?: null | PageData;
 }
 
 /**
@@ -41,5 +43,9 @@ export type UseCalendarPagesResult<TSource extends CalendarPagesSource> = Omit<
   "events"
 > & {
   events: readonly CalendarEventRecord[];
+  /**
+   * The place of the page's first row in the whole list, from 1; none without a page.
+   */
+  firstPosition: number | undefined;
   isLoadingMore: boolean;
 };

@@ -5,7 +5,6 @@ import {
   COUNT_PILL_CLASS_NAME,
 } from "../../../components/layouts/timeline/timeline.constants";
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { buildEventGroups } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 import { useEventLabel } from "../../events/use-event-label/use-event-label";
 import { useEventGroupTree } from "../../group-strip/use-event-group-tree/use-event-group-tree";
 import { useTableGroupRow } from "../../skyfield/use-table-group-row/use-table-group-row";
@@ -43,7 +42,7 @@ export function useTimeline(): UseTimelineResult {
   const { toUngroupedRows } = useUngroupedRows();
   const { createNodeColors } = useTableGroupRow();
   const { getEventLabel } = useEventLabel();
-  const { orderEventGroups } = useEventGroupTree();
+  const { buildEventGroups, orderEventGroups } = useEventGroupTree();
 
   // 🏗 Setup
 
@@ -100,7 +99,7 @@ export function useTimeline(): UseTimelineResult {
         resources,
       };
     },
-    [orderEventGroups],
+    [buildEventGroups, orderEventGroups],
   );
 
   /**

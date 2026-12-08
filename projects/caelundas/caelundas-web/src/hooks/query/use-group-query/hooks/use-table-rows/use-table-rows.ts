@@ -10,7 +10,6 @@ import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
 } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
-import { buildEventGroups } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 import { useRowBuilders } from "../use-row-builders/use-row-builders";
 
 import { ID_SEPARATOR } from "./use-table-rows.constants";
@@ -40,6 +39,7 @@ export function useTableRows(
     timeZone,
   } = options;
   const {
+    buildEventGroups,
     getLevelIcons,
     getRangeDates,
     keepListedGroups,
@@ -67,7 +67,7 @@ export function useTableRows(
         ),
         groupOrder,
       ),
-    [events, fields, groupOrder, grouping, orderEventGroups],
+    [buildEventGroups, events, fields, groupOrder, grouping, orderEventGroups],
   );
   const { idsKey, levelsKey, pathKey, resetKey, tiersKey } = useMemo(() => {
     const ids = listGroupIds(groups).join(ID_SEPARATOR);

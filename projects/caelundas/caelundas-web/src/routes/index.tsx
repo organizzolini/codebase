@@ -33,7 +33,6 @@ import { TableGroupsProvider } from "../components/layouts/table/components/tabl
 import { parseAllDayMode } from "../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
 import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { createEventGroupFields } from "../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { getFirstPosition } from "../components/querying/query-bar/components/page-strip/page-strip.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
 import { useCalendarPages } from "../hooks/calendar/use-calendar-pages/use-calendar-pages";
@@ -90,7 +89,6 @@ export const Route = createFileRoute("/")({
     // What the link names that the menus leave out; the page drops it from the link.
     return {
       ...loaded,
-      firstPosition: getFirstPosition(loaded.page),
       unoffered: dropUnofferedTags(
         search,
         createEventGroupFields(loaded.facets),
@@ -113,7 +111,6 @@ function IndexCalendar(
     loaded: UseCalendarPagesResult<
       CalendarData &
         Readonly<{
-          firstPosition: ReturnType<typeof getFirstPosition>;
           unoffered: ReturnType<typeof dropUnofferedTags>;
         }>
     >;

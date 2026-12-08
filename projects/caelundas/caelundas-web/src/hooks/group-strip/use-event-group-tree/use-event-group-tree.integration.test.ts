@@ -1,13 +1,13 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { readServedApi } from "../../../../../../../../testing/calendar/calendar-api";
+import { readServedApi } from "../../../../testing/calendar/calendar-api";
 import {
   BUILDER_WAIT,
   findToolbar,
   pickCalendarLayout,
-} from "../../../../../../../../testing/calendar/calendar-page";
-import { renderCalendarRoute } from "../../../../../../../../testing/render-route";
+} from "../../../../testing/calendar/calendar-page";
+import { renderCalendarRoute } from "../../../../testing/render-route";
 
 /**
  * The table's address for a day grouped by levels, with the grouping as a JSON search parameter.

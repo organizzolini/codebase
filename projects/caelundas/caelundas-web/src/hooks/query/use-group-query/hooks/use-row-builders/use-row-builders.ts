@@ -24,7 +24,7 @@ export function useRowBuilders(): UseRowBuildersResult {
     toResetKey,
   } = useTableGroups();
   const { toTableRows } = useTable();
-  const { orderEventGroups } = useEventGroupTree();
+  const { buildEventGroups, orderEventGroups } = useEventGroupTree();
 
   // 🏗 Setup
 
@@ -34,6 +34,7 @@ export function useRowBuilders(): UseRowBuildersResult {
 
   // 🎁 Result
   return {
+    buildEventGroups,
     getLevelIcons,
     getRangeDates,
     keepListedGroups,

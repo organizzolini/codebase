@@ -1,36 +1,57 @@
-import { KEY_FORMATS_BY_FIELD } from "../event-group-labels/event-group-labels.constants";
+import { KEY_FORMATS_BY_FIELD } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-labels/event-group-labels.constants";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
-} from "../event-group-model/event-group-fields.constants";
-import { NATURAL_COLLATOR } from "../event-group-order/event-group-order.constants";
+} from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
+import { NATURAL_COLLATOR } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-order/event-group-order.constants";
+import {
+  NO_GROUP_RANK,
+  PATH_SEPARATOR,
+} from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.constants";
 
-import { NO_GROUP_RANK, PATH_SEPARATOR } from "./event-group-tree.constants";
-
-import type {
-  EventGroupKeyFieldsFragment,
-  EventGroupLevelInput,
-} from "../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGroupField,
   EventGroupNode,
   GroupNodeOption,
-} from "../event-group-model/event-groups.types";
+} from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   GroupBucket,
   GroupDescription,
   GroupParent,
   LevelContext,
   RankedGroupNode,
-} from "./event-group-tree.types";
+} from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type {
+  EventGroupKeyFieldsFragment,
+  EventGroupLevelInput,
+} from "../../../../../graphql/generated/operations";
+import type { UseBuildEventGroupsResult } from "./use-build-event-groups.types";
 
-// 🌎 Public Functions
+// 🧩 Hook
+
+/**
+ * Gives the function that groups events into a tree, a level each.
+ */
+export function useBuildEventGroups(): UseBuildEventGroupsResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { buildEventGroups };
+}
+
+// 🔏 Private Functions
 
 /**
  * Groups events into a tree, a level each; an event falls in every group it has a key for.
  */
-export function buildEventGroups(
+function buildEventGroups(
   events: readonly CalendarEventRecord[],
   grouping: readonly EventGroupLevelInput[],
   fields: readonly EventGroupField[],
@@ -63,8 +84,6 @@ export function buildEventGroups(
 
   return roots;
 }
-
-// 🔏 Private Functions
 
 /**
  * Gathers the events of one level into a bucket per key, each event once.

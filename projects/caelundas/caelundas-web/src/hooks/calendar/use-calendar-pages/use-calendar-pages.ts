@@ -118,6 +118,10 @@ export function useCalendarPages<TSource extends CalendarPagesSource>(
     ...loaded,
     emptiness: pickEmptiness(settled, loaded),
     events,
+    firstPosition:
+      loaded.page === null || loaded.page === undefined
+        ? undefined
+        : (loaded.page.number - 1) * loaded.page.size + 1,
     isLoadingMore: following !== null && !isDone,
   };
 }

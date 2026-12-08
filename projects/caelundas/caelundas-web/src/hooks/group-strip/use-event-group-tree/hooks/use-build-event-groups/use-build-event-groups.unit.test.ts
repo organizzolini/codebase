@@ -1,24 +1,24 @@
 import { renderHook } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
-import { groupKey } from "../../../../../../../../testing/calendar/calendar-builders";
-import { useEventGroupLabels } from "../../../../../../../hooks/group-strip/use-event-group-labels/use-event-group-labels";
-import { useEventGroupTree } from "../../../../../../../hooks/group-strip/use-event-group-tree/use-event-group-tree";
+import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
+import { groupKey } from "../../../../../../testing/calendar/calendar-builders";
 import {
   findEventPage,
   findFacets,
-} from "../../../../../../calendar/events-calendar/components/events-api/events-api.utilities";
+} from "../../../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import {
   createEventGroupFields,
   getDefaultGrouping,
-} from "../event-group-model/event-group-fields.utilities";
+} from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { useEventGroupLabels } from "../../../use-event-group-labels/use-event-group-labels";
+import { useEventGroupTree } from "../../use-event-group-tree";
 
-import { buildEventGroups } from "./event-group-tree.utilities";
+import { useBuildEventGroups } from "./use-build-event-groups";
 
-import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
-import type { GroupOrder } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGroupNode } from "../event-group-model/event-groups.types";
+import type { GroupOrder } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGroupNode } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 
 const { formatDerivedKey } = renderHook(() => useEventGroupLabels()).result
   .current;
@@ -27,6 +27,8 @@ const { formatDerivedKey } = renderHook(() => useEventGroupLabels()).result
 const PAGE = { flat: true, number: 1, size: 1000 };
 const DAYS = ["2026-01-01", "2026-12-31"] as const;
 const { orderEventGroups } = renderHook(() => useEventGroupTree()).result
+  .current;
+const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
   .current;
 let fields: ReturnType<typeof createEventGroupFields> = [];
 
@@ -105,10 +107,16 @@ function summarize(nodes: readonly EventGroupNode[]): unknown[] {
   );
 }
 
-describe("event group tree", () => {
+describe(useBuildEventGroups, () => {
   beforeAll(async () => {
     serveCalendarApi();
     fields = createEventGroupFields(await findFacets());
+  });
+
+  it("returns its result", () => {
+    const { result } = renderHook(() => useBuildEventGroups());
+
+    expect(result.current).toStrictEqual({ buildEventGroups });
   });
 
   describe(buildEventGroups, () => {

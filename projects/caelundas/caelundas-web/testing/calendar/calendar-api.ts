@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 
 import {
@@ -7,7 +8,6 @@ import {
   PAGES_CACHE,
 } from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
 import { createEventGroupFields } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { buildEventGroups } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 import {
   mockDatasetQuery,
   mockEventGroupsQuery,
@@ -19,6 +19,7 @@ import {
   mockTagRootsQuery,
   mockViewsQuery,
 } from "../../src/graphql/generated/mocks";
+import { useBuildEventGroups } from "../../src/hooks/group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
 import { serveGraphqlApi } from "../graphql-api";
 import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
@@ -665,6 +666,8 @@ function findPageGroups(
     tags: event.tags,
     timezone: event.timezone,
   }));
+  const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
+    .current;
   const built = buildEventGroups(
     records,
     context.levels.map((level) => ({

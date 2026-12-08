@@ -8,6 +8,7 @@ describe(useRowBuilders, () => {
     const { result } = renderHook(() => useRowBuilders());
 
     expect(result.current).toStrictEqual({
+      buildEventGroups: expect.anything(),
       getLevelIcons: expect.anything(),
       getRangeDates: expect.anything(),
       keepListedGroups: expect.anything(),

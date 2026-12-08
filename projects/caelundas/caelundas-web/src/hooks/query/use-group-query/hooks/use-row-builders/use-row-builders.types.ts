@@ -11,6 +11,10 @@ import type { UseTableResult } from "../../../../skyfield/use-table/use-table.ty
  */
 export interface UseRowBuildersResult {
   /**
+   * The buildEventGroups of useEventGroupTree.
+   */
+  buildEventGroups: UseEventGroupTreeResult["buildEventGroups"];
+  /**
    * The getLevelIcons of useTableGroups.
    */
   getLevelIcons: UseTableGroupsResult["getLevelIcons"];

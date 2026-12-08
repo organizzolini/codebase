@@ -6,7 +6,7 @@ import {
   TableGroupsContext,
   UNPROVIDED_TABLE_GROUPS,
 } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
-import { buildEventGroups } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
+import { useBuildEventGroups } from "../../../../group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
 
 import { useTableRows } from "./use-table-rows";
 
@@ -18,13 +18,20 @@ import type { ReactNode } from "react";
 
 // Events can only build groups that hold some, so a group with none is handed the table by the tree builder.
 vi.mock(
-  import("../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities"),
+  import("../../../../group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups"),
   async (importOriginal) => {
     const original = await importOriginal();
+    const build = vi.fn(original.useBuildEventGroups().buildEventGroups);
 
-    return { ...original, buildEventGroups: vi.fn(original.buildEventGroups) };
+    return {
+      ...original,
+      useBuildEventGroups: () => ({ buildEventGroups: build }),
+    };
   },
 );
+
+const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
+  .current;
 
 /**
  * A group of the tree, with the events it holds and its subgroups.

@@ -46,9 +46,23 @@ describe(useCalendarPages, () => {
     expect(result.current).toStrictEqual({
       emptiness: null,
       events: [],
+      firstPosition: undefined,
       following: null,
       isLoadingMore: false,
     });
+  });
+
+  it("places the first row of the page in the whole list", () => {
+    const { result } = renderHook(() =>
+      useCalendarPages({
+        emptiness: null,
+        events: [],
+        following: null,
+        page: { count: 4, number: 3, size: 25, total: 90 },
+      }),
+    );
+
+    expect(result.current.firstPosition).toBe(51);
   });
 
   it("returns the loaded events alone when no page follows", () => {
