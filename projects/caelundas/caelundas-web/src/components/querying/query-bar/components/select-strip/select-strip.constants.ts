@@ -1,15 +1,14 @@
-import { MousePointer2 } from "lucide-react";
-
-import type { LucideIcon } from "lucide-react";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
 export const TITLE = "Select";
 
-/** The cursor icon leading the Select button on every layout. */
-export const SelectIcon: LucideIcon = MousePointer2;
+/** What the table's Select search asks for. */
+export const COLUMNS_PLACEHOLDER = "Select...";
+
+/** What the charts' Select search asks for. */
+export const METRICS_PLACEHOLDER = "Select metrics";
 
 /**
  * The columns every event has, with what each shows.

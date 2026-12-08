@@ -73,11 +73,15 @@ describe(SelectStrip, () => {
   });
 
   it.each(["charts", "totals"] as const)(
-    "draws nothing in the %s, which list metrics instead",
+    "draws the metrics' strip in the %s, not the columns'",
     async (layout) => {
-      await renderWithSearch(<SelectStrip layout={layout} />);
+      await renderWithSearch(<SelectStrip layout={layout} />, {
+        "select.metrics": ["events"],
+      });
 
-      expect(screen.queryByTestId("select-strip")).toBeNull();
+      expect(screen.getByTestId("select-strip")).toBeDefined();
+      expect(screen.getByText("Events")).toBeDefined();
+      expect(screen.queryByText("Start")).toBeNull();
     },
   );
 

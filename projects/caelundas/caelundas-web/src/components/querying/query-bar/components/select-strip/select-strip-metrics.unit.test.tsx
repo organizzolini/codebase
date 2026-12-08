@@ -1,38 +1,37 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { renderWithSearch } from "../../../../../../../../testing/render-with-search";
+import { renderWithSearch } from "../../../../../../testing/render-with-search";
 
-import { MetricSelectStrip } from "./metric-select-strip";
+import { SelectStrip } from "./select-strip";
 
-import type { StripFold } from "../../../query-strip-base/query-strip-base.types";
+import type { StripFold } from "../query-strip-base/query-strip-base.types";
+
+function getBranch(name: string): HTMLElement {
+  return screen.getByRole("treeitem", { name: new RegExp(name, "u") });
+}
 
 async function renderStrip(
   metrics: readonly string[],
-  layout?: "charts" | "totals",
+  layout: "charts" | "totals" = "totals",
 ): ReturnType<typeof renderWithSearch> {
-  return renderWithSearch(<MetricSelectStrip layout={layout} />, {
+  return renderWithSearch(<SelectStrip layout={layout} />, {
     "select.metrics": metrics,
   });
 }
 
-describe(MetricSelectStrip, () => {
+const COUNTS = [
+  "events",
+  "unique-names",
+  "unique-tags",
+  "days-with-events",
+  "perfective-events",
+];
+
+describe(`${SelectStrip.name} on the metric layouts`, () => {
   // The list scrolls its active item into view, which jsdom cannot do.
   beforeAll(() => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
-  });
-
-  it("applies its class name", async () => {
-    await renderWithSearch(
-      <MetricSelectStrip className="metric-select-strip" />,
-      {
-        "select.metrics": ["events"],
-      },
-    );
-
-    expect(screen.getByTestId("metric-select-strip").className).toBe(
-      "metric-select-strip",
-    );
   });
 
   it("offers no dates to the Charts", async () => {
@@ -54,19 +53,21 @@ describe(MetricSelectStrip, () => {
     ).toBe(true);
   });
 
-  it("shows a chip for each metric, in order", async () => {
+  it("shows a facet for each metric, in order", async () => {
     await renderStrip(["progressive-events", "events"]);
 
-    const names = screen
-      .getAllByTestId("strip-chip")
-      .map((chip) => chip.textContent);
+    const strip = screen.getByRole("group", { name: "Select" });
+    const names = [...strip.querySelectorAll("[data-slot=query-facet]")].map(
+      (facet) => facet.textContent,
+    );
 
-    expect(names).toStrictEqual(["Progressive events", "Events"]);
+    expect(names).toHaveLength(2);
+    expect(names[0]).toContain("Progressive events");
+    expect(names[1]).toContain("Events");
   });
 
   it("lists the metrics under their branches, with their notes", async () => {
     await renderStrip(["events"]);
-
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
 
     await expect(screen.findByText("Counts")).resolves.toBeDefined();
@@ -139,26 +140,6 @@ describe(MetricSelectStrip, () => {
     });
   });
 
-  it("shows a chip only for a metric the catalog names, with its icon", async () => {
-    await renderStrip(["events", "unknown-slug"]);
-
-    expect(screen.getByText("Events")).toBeDefined();
-    expect(screen.queryByText("unknown-slug")).toBeNull();
-    expect(
-      within(screen.getByTestId("strip-chip")).getByTestId("tag-icon"),
-    ).toBeDefined();
-  });
-
-  it("shows no chip until the catalog is read", async () => {
-    await renderWithSearch(
-      <MetricSelectStrip />,
-      { "select.metrics": ["events"] },
-      { hasCatalog: false },
-    );
-
-    expect(screen.queryByRole("button", { name: "Events" })).toBeNull();
-  });
-
   it("keeps only a metric from its ellipsis menu", async () => {
     const { getSearch } = await renderStrip(["events", "progressive-events"]);
 
@@ -172,6 +153,28 @@ describe(MetricSelectStrip, () => {
         "progressive-events",
       ]);
     });
+  });
+
+  it("shows a facet only for a metric the catalog names, with its icon", async () => {
+    await renderStrip(["events", "unknown-slug"]);
+
+    expect(screen.getByText("Events")).toBeDefined();
+    expect(screen.queryByText("unknown-slug")).toBeNull();
+    expect(
+      within(screen.getByRole("group", { name: "Select" })).getAllByTestId(
+        "tag-icon",
+      ).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("shows no facet until the catalog is read", async () => {
+    await renderWithSearch(
+      <SelectStrip layout="totals" />,
+      { "select.metrics": ["events"] },
+      { hasCatalog: false },
+    );
+
+    expect(screen.queryByText("Events")).toBeNull();
   });
 
   it("ticks every metric of a branch from its own checkbox, leaving the others", async () => {
@@ -196,83 +199,27 @@ describe(MetricSelectStrip, () => {
     );
   });
 
-  it("shows a branch ticked when all its metrics are, mixed when some, else cleared", async () => {
-    await renderStrip([
-      "events",
-      "unique-names",
-      "unique-tags",
-      "days-with-events",
-      "perfective-events",
-      "progressive-events",
-      "first-start",
-    ]);
-    fireEvent.click(screen.getByRole("button", { name: "Select" }));
-    await screen.findByText("Counts");
-
-    const row = (name: string): HTMLElement =>
-      screen.getByRole("treeitem", { name: new RegExp(name, "u") });
-
-    expect(row("Counts").getAttribute("aria-selected")).toBe("true");
-    expect(row("Durations").getAttribute("aria-selected")).not.toBe("true");
-    expect(row("Durations").getAttribute("aria-checked")).toBeNull();
-  });
-
-  it("shows a branch mixed when only some of its metrics are ticked", async () => {
-    await renderStrip(["events", "duration"]);
-    fireEvent.click(screen.getByRole("button", { name: "Select" }));
-    await screen.findByText("Counts");
-
-    expect(
-      screen
-        .getAllByRole("treeitem")
-        .filter((row) => row.getAttribute("aria-checked") === "mixed"),
-    ).toHaveLength(2);
-  });
-
-  it("checks a branch when the last of its metrics is ticked, and mixes it when one is cleared", async () => {
-    const counts = [
-      "events",
-      "unique-names",
-      "unique-tags",
-      "days-with-events",
-      "perfective-events",
-    ];
-    const { setSearch } = await renderStrip(counts);
+  it("selects a branch when the last of its metrics is ticked, and not when one is cleared", async () => {
+    const { setSearch } = await renderStrip(COUNTS);
 
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     await screen.findByText("Counts");
 
-    expect(getBranch("Counts").getAttribute("aria-checked")).toBe("mixed");
+    expect(getBranch("Counts").getAttribute("aria-selected")).not.toBe("true");
 
-    await setSearch({ "select.metrics": [...counts, "progressive-events"] });
+    await setSearch({ "select.metrics": [...COUNTS, "progressive-events"] });
 
     expect(getBranch("Counts").getAttribute("aria-selected")).toBe("true");
-    expect(getBranch("Counts").getAttribute("aria-checked")).toBeNull();
 
     await setSearch({ "select.metrics": ["events", "progressive-events"] });
 
-    expect(getBranch("Counts").getAttribute("aria-checked")).toBe("mixed");
-  });
-
-  it("ticks all of a mixed branch's metrics when it is pressed", async () => {
-    const { getSearch } = await renderStrip(["events"]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Select" }));
-    fireEvent.click(await screen.findByText("Counts"));
-
-    await waitFor(() => {
-      expect(getSearch()["select.metrics"]).toHaveLength(6);
-    });
+    expect(getBranch("Counts").getAttribute("aria-selected")).not.toBe("true");
   });
 
   it("clears all of a full branch's metrics when it is pressed", async () => {
     const { getSearch } = await renderStrip([
       "duration",
-      "events",
-      "unique-names",
-      "unique-tags",
-      "days-with-events",
-      "perfective-events",
+      ...COUNTS,
       "progressive-events",
     ]);
 
@@ -285,17 +232,7 @@ describe(MetricSelectStrip, () => {
   });
 
   it("covers only the metrics the Charts offer, so a branch is full without the dates", async () => {
-    await renderStrip(
-      [
-        "events",
-        "unique-names",
-        "unique-tags",
-        "days-with-events",
-        "perfective-events",
-        "progressive-events",
-      ],
-      "charts",
-    );
+    await renderStrip([...COUNTS, "progressive-events"], "charts");
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     await screen.findByText("Counts");
 
@@ -311,16 +248,20 @@ describe(MetricSelectStrip, () => {
         onUnfold: vi.fn<() => void>(),
       };
 
-      await renderWithSearch(<MetricSelectStrip fold={fold} />, {
-        "select.metrics": ["progressive-events", "events"],
-      });
+      await renderWithSearch(
+        <SelectStrip
+          fold={fold}
+          layout="totals"
+        />,
+        { "select.metrics": ["progressive-events", "events"] },
+      );
 
       return fold;
     }
 
-    it("shows the Select button and a count of its chips, and unfolds when it is pressed", async () => {
+    it("shows the Select button and a count of its facets, and unfolds when it is pressed", async () => {
       const fold = await renderFolded(true);
-      const strip = screen.getByTestId("metric-select-strip");
+      const strip = screen.getByTestId("select-strip");
 
       expect(strip.querySelectorAll("button")).toHaveLength(2);
 
@@ -333,7 +274,7 @@ describe(MetricSelectStrip, () => {
       expect(fold.onUnfold).toHaveBeenCalledTimes(1);
     });
 
-    it("folds from a chip's menu while it is unfolded", async () => {
+    it("folds from a facet's menu while it is unfolded", async () => {
       const fold = await renderFolded(false);
 
       fireEvent.click(
@@ -345,7 +286,3 @@ describe(MetricSelectStrip, () => {
     });
   });
 });
-
-function getBranch(name: string): HTMLElement {
-  return screen.getByRole("treeitem", { name: new RegExp(name, "u") });
-}

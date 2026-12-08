@@ -1,37 +1,23 @@
-import type { TableColumn } from "../../../components/layouts/table/table.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryStripModel } from "../../../components/controls/query-strip/query-strip.types";
+import type { StripFold } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
+import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
 
 /**
- * The columns shown, the choices, and the handlers that write the link.
+ * The data's facets, the fold and the layout.
  */
-export interface UseSelectStripResult {
+export interface UseSelectStripProperties {
+  facets?: readonly FacetFieldsFragment[] | undefined;
   /**
-   *Replaces one column at its current place, deduplicating if already shown.
+   * How the strip folds; it does not when absent.
    */
-  handleColumnReplace: (currentId: string, picked: string) => void;
-  /**
-   * Writes the columns a click on the list leaves ticked; none means the defaults.
-   */
-  handleColumnsPick: (next: readonly string[]) => void;
-  /**
-   * Moves the column at an index one place along the order.
-   */
-  handleMove: (index: number, step: -1 | 1) => void;
-  /**
-   * Keeps the one column and drops the rest.
-   */
-  handleOnly: (id: string) => void;
-  /**
-   * Drops the column at an index; none left means the defaults.
-   */
-  handleRemove: (index: number) => void;
-  ids: readonly string[];
-  /**
-   * Whether a row can be ticked as a column: not the Tag row, nor a folder.
-   */
-  isColumnChoice: (node: Readonly<CascaderNode>) => boolean;
-  items: CascaderNode[];
-  shown: TableColumn[];
+  fold?: StripFold | undefined;
+  layout: LayoutName;
 }
+
+/**
+ * The Select strip's model.
+ */
+export type UseSelectStripResult = QueryStripModel;

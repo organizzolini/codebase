@@ -1,13 +1,11 @@
 import { useMemo } from "react";
 
-import { isMetricLayout } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
 import { useQueryStripBase } from "../../../hooks/query-strip/use-query-strip-base/use-query-strip-base";
 import { useFoldQuery } from "../../../hooks/query/use-fold-query/use-fold-query";
 
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
-import { MetricSelectStrip } from "./components/select-strip/components/metric-select-strip/metric-select-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
@@ -90,20 +88,12 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         layout={layout}
         page={page}
       />
-      {isMetricLayout(layout) ? (
-        <MetricSelectStrip
-          className="contents"
-          fold={folds.select}
-          layout={layout}
-        />
-      ) : (
-        <SelectStrip
-          className="contents"
-          facets={facets}
-          fold={folds.select}
-          layout={layout}
-        />
-      )}
+      <SelectStrip
+        className="contents"
+        facets={facets}
+        fold={folds.select}
+        layout={layout}
+      />
       <GroupStrip
         className="contents"
         effectiveFilter={effectiveFilter}

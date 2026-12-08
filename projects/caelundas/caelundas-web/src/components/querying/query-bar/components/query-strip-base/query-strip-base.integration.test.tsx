@@ -119,7 +119,9 @@ describe("folding the query strips", () => {
     await within(group).findByRole("button", { name: "Start / Year options" });
 
     expect(readLink()["fold"]).toBe("select");
-    expect(within(select).getByTestId("strip-fold-button")).toBeDefined();
+    expect(
+      within(select).getByRole("button", { name: /3 Facets/u }),
+    ).toBeDefined();
   });
 
   it("folds Group from a level's menu, and survives a reload from the link", async () => {
@@ -181,7 +183,7 @@ describe("folding the query strips", () => {
       "/?layout=charts&layout.date=2026-03-04&select.metrics=events&select.metrics=duration",
     );
 
-    const select = await findStrip("metric-select-strip");
+    const select = await findStrip("select-strip");
 
     await within(select).findByRole("button", { name: /Events options/u });
     await foldFrom(select, "Events options");
