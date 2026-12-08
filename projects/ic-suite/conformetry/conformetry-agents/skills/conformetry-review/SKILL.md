@@ -10,8 +10,8 @@ license: MIT
 template declares or it does not. It cannot say whether the change used the
 right generator, whether a template edit was warranted, or whether the names
 read well. This skill is that semantic counterpart. Sibling skills own the
-mechanics: `conformetry-generate` scaffolds, `conformetry-configure` edits
-generators and templates, `conformetry-validate` fixes differences. Other
+mechanics: `conformetry-generate` scaffolds and edits generators and
+templates, `conformetry-validate` fixes differences and defines instances. Other
 toolchains have their own review skills (`callidescope-review`,
 `codometer-review`, `coinagerie-review`, `codependix-review`); a finding seen in
 two views outranks one seen in one.

@@ -49,7 +49,10 @@ Content rules worth knowing before editing:
 
 ## The review skill
 
-`conformetry-review` is the fourth skill: it reviews a change for how it uses
+The package ships three skills. `conformetry-generate` covers scaffolding and
+the templating side (generators, templates, placeholders); `conformetry-validate`
+covers conformance reports and the instance side (instance groups, thresholds).
+`conformetry-review` is the third: it reviews a change for how it uses
 generators and templates, the semantic counterpart to the deterministic
 `conformetry-validate`. It fires on "review this branch". It states two rules
 the validator cannot: templates are edited rarely and force a refactor of every

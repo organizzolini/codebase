@@ -205,13 +205,10 @@ and [a container that cannot boot](../codependix-examples/examples/boundary-boot
 Agent skills for coding agents working with codependix are published in
 [`@codependix/agents`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents):
 
-| Skill                                                                                                                                                    | Description                                                                              |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [`codependix-export`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-export)       | Export dependency graphs and run boundary checks                                         |
-| [`codependix-configure`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-configure) | Configure graph types, export destinations, and boundary rules in `codependix.config.ts` |
-| [`codependix-navigate`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-navigate)   | Query dependency paths and navigate package relationships                                |
-| [`codependix-triage`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-triage)       | Triage boundary violations and report drift                                              |
-| [`codependix-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-review)       | Review a change's new dependency edges for sense                                         |
+| Skill                                                                                                                                              | Description                                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [`codependix-map`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-map)       | Run the map and its checks, answer what-depends-on-what, fix a failed run, configure rules |
+| [`codependix-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-review) | Review a change's new dependency edges for sense                                           |
 
 ## Examples
 

@@ -319,7 +319,7 @@ Five toolchains measure this workspace and gate what they measure:
 - **coinagerie**: Vocabulary, kept in step with glossaries
 - **conformetry**: Generated code against its template
 
-Use the respective agent skills (e.g., `codometer-measure`, `callidescope-triage`) to interact with these toolchains. Step 7 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass.
+Use the respective agent skills (e.g., `codometer-measure`, `callidescope-trace`) to interact with these toolchains. Step 7 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass.
 
 ### Simplicity
 
@@ -332,7 +332,7 @@ requires.
 ### Project Structure & Boundaries
 
 - **Strict folder structure** is enforced by ESLint. Always use `conformetry-generate` (e.g., `nx g conformetry:<generator>`) to scaffold new files and modules to ensure correct placement. See `configuration/lint/codebase-structure.json` for the raw rules.
-- **Respect Nx module boundaries** defined in `eslint.config.ts`. Applications cannot import applications, and packages cannot import applications. Use the `codependix-navigate` skill to check dependency rules.
+- **Respect Nx module boundaries** defined in `eslint.config.ts`. Applications cannot import applications, and packages cannot import applications. Use the `codependix-map` skill to check dependency rules.
 
 ### Testing & Coverage
 

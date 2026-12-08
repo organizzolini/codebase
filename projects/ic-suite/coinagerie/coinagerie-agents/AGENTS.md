@@ -9,7 +9,7 @@ installable by any workspace that uses coinagerie.
 - `testing/skills.unit.test.ts` — checks every shipped skill is structurally
   valid and that its links resolve.
 - `testing/portability.unit.test.ts` — checks the package ships exactly its
-  five skills, that they hold only markdown, and that none names a path, a task
+  two skills, that they hold only markdown, and that none names a path, a task
   runner command, a guidance file, or another toolchain of this repository
   (a sibling's `-review` skill may be named in prose, never linked).
 
@@ -46,7 +46,7 @@ Content rules specific to coinagerie:
 - **A passing check is not a defined glossary.** Empty definitions never fail
   `--check`; every skill that touches a check says so.
 - **`--write` deletes stale words with their definitions.** A rename is the case
-  that costs hand-written text, so the triage skill carries the definition over
+  that costs hand-written text, so the define skill's failures reference carries the definition over
   before writing.
 - **Never suggest excluding a word to make a failing check pass.** Exclusion is
   for words with no meaning of their own, decided per word.

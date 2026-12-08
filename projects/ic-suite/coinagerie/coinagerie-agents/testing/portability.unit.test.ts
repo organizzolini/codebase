@@ -5,13 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 /** The skills this package ships, one directory each. */
-const EXPECTED_SKILLS = [
-  "coinagerie-collect",
-  "coinagerie-configure",
-  "coinagerie-define",
-  "coinagerie-review",
-  "coinagerie-triage",
-];
+const EXPECTED_SKILLS = ["coinagerie-define", "coinagerie-review"];
 
 /** Patterns tying a skill to this repository; installed copies break. */
 const REPOSITORY_SPECIFICS: { label: string; pattern: RegExp }[] = [

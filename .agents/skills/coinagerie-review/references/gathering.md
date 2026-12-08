@@ -28,12 +28,12 @@ without touching any file.
 
 ## What each diff line means
 
-| Line                              | Meaning                                                |
-| --------------------------------- | ------------------------------------------------------ |
-| added `- **word**:` (bare)        | new word, undefined: a follow-up unless it is plain    |
-| added bullet with indented prose  | new word with a definition: review the prose           |
-| removed bullet with a definition  | a word left the code with its text: rename or removal? |
-| edited prose under a kept word    | the change redefined it: read it as a definition       |
+| Line                             | Meaning                                                |
+| -------------------------------- | ------------------------------------------------------ |
+| added `- **word**:` (bare)       | new word, undefined: a follow-up unless it is plain    |
+| added bullet with indented prose | new word with a definition: review the prose           |
+| removed bullet with a definition | a word left the code with its text: rename or removal? |
+| edited prose under a kept word   | the change redefined it: read it as a definition       |
 
 Paired lines with the same prose under a different headword are a rename done
 right; a removed bullet with no matching added one is the lost-definition case.

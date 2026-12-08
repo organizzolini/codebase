@@ -12,10 +12,9 @@ skill is the semantic counterpart. If a change added words, each should be a
 well-defined concept, or give way to a word the codebase already has.
 
 A green `--check` passes with empty definitions, so a passing check is where
-this review starts, never where it ends. Sibling skills own the mechanics:
-`coinagerie-collect` runs the tool, `coinagerie-define` writes definitions,
-`coinagerie-configure` and `coinagerie-triage` handle configuration and
-failures. Other toolchains have their own review skills (`callidescope-review`,
+this review starts, never where it ends. The `coinagerie-define` skill owns the
+mechanics: running the tool, writing definitions, failures, and configuration.
+Other toolchains have their own review skills (`callidescope-review`,
 `codometer-review`, `codependix-review`); a finding seen in two views outranks
 one seen in one.
 
@@ -46,12 +45,12 @@ has not rewritten its glossary.
 
 ## Sort each added word
 
-| Bin                             | How to tell                                                          | Action                                                                        |
-| ------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| **Defined concept**             | Names a thing this codebase owns, with a home (type, folder, const)  | Define it with `coinagerie-define`, in the same commit as the code            |
-| **Synonym of an existing word** | A glossary in scope (this folder's or a parent's) already says this  | Change the code to the existing word, then `--write` drops the stale bullet   |
-| **Plain programming word**      | `index`, `value`, `item`: no specific meaning here                   | One short sentence, or an `exclude.words` entry if the owner agrees           |
-| **Accident**                    | A typo, an abbreviation (`cfg`), or a lemmatizer artifact            | Fix the spelling or write the word out                                        |
+| Bin                             | How to tell                                                         | Action                                                                      |
+| ------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **Defined concept**             | Names a thing this codebase owns, with a home (type, folder, const) | Define it with `coinagerie-define`, in the same commit as the code          |
+| **Synonym of an existing word** | A glossary in scope (this folder's or a parent's) already says this | Change the code to the existing word, then `--write` drops the stale bullet |
+| **Plain programming word**      | `index`, `value`, `item`: no specific meaning here                  | One short sentence, or an `exclude.words` entry if the owner agrees         |
+| **Accident**                    | A typo, an abbreviation (`cfg`), or a lemmatizer artifact           | Fix the spelling or write the word out                                      |
 
 Headwords are folded: `settings` is listed as `set`, a plural as its singular,
 `configured` as `configure`. Search identifiers for the stem before calling a

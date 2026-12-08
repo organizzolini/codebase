@@ -6,7 +6,7 @@ everything the template declares — but each words its differences differently 
 each has a distinct place where a difference cannot occur.
 
 Use this to turn a reported difference into the right edit. For deciding what a
-template _should_ declare in the first place, the `conformetry-configure` skill
+template _should_ declare in the first place, the `conformetry-generate` skill
 covers the other direction.
 
 ## TypeScript — `.ts`, `.tsx`
@@ -17,13 +17,13 @@ language and fall to plain text below.
 Differences read `Missing <Kind> "<key>"`, with a line and column on both sides.
 The key tells you what to search for:
 
-| Kind | The key is |
-| --- | --- |
-| Import or export | the module specifier |
-| Decorator | the dotted callee, so `Injectable` means `@Injectable` |
-| Call statement | the callee plus its first string argument |
-| String literal | the exact text |
-| Anything else | the declaration name |
+| Kind             | The key is                                             |
+| ---------------- | ------------------------------------------------------ |
+| Import or export | the module specifier                                   |
+| Decorator        | the dotted callee, so `Injectable` means `@Injectable` |
+| Call statement   | the callee plus its first string argument              |
+| String literal   | the exact text                                         |
+| Anything else    | the declaration name                                   |
 
 **A missing string literal is usually a pinned message, not missing logic.** The
 template declares that exact text, so the fix is to restore the wording — or to

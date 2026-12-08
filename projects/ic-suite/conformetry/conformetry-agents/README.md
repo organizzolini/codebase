@@ -25,12 +25,11 @@ holds, most of which are specific to this workspace.
 
 ## The skills
 
-| Skill                                                          | Reach for it when                                                                           |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [conformetry-generate](skills/conformetry-generate/SKILL.md)   | Adding a module, component, service, application, or package                                |
-| [conformetry-configure](skills/conformetry-configure/SKILL.md) | Adding a generator, or writing the template it renders                                      |
-| [conformetry-validate](skills/conformetry-validate/SKILL.md)   | A conformance run failed, or generated code needs checking                                  |
-| [conformetry-review](skills/conformetry-review/SKILL.md)       | Reviewing a change's generator use, template edits, and names beyond what validation checks |
+| Skill                                                        | Reach for it when                                                                              |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| [conformetry-generate](skills/conformetry-generate/SKILL.md) | Adding a module, component, service, or package, or adding or changing a generator or template |
+| [conformetry-validate](skills/conformetry-validate/SKILL.md) | A conformance run failed, or defining instances and a conformance threshold                    |
+| [conformetry-review](skills/conformetry-review/SKILL.md)     | Reviewing a change's generator use, template edits, and names beyond what validation checks    |
 
 Each skill covers both entrypoints — the Nx plugin and the command-line host —
 because the same generator behaves differently through each, and an agent needs

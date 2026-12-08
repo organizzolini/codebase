@@ -1,10 +1,10 @@
 ---
 name: codometer-measure
-description: "Run a codometer measurement and read what it produced: the README badge block and the JSON report's metrics, limits, and failures. Use when running codometer, choosing --output-json, --output-markdown, or --check, deciding where a report goes, wiring codometer into CI, or splicing badges into a README."
+description: "Run and read codometer; fix a failed check (limit or comment breach, stale report); configure limits, inputs, budgets, counters."
 license: MIT
 ---
 
-# Running a codometer measurement
+# Running, reading, and configuring codometer
 
 Codometer walks a directory, parses everything it recognizes, and reports what
 it counted — as console output, a JSON report, a markdown document, or a badge
@@ -51,7 +51,8 @@ not recognized and falls back to an empty configuration.
 `codometer configuration --limits --config <path>` lists every limit declared by
 the configuration files beneath a directory without measuring anything, and
 `codometer changes --baseline <directory>` diffs committed reports against a
-baseline snapshot of them; the `codometer-review` skill covers the second.
+baseline snapshot; the `codometer-review` skill covers the second. To write or
+edit a configuration, open [references/configuration.md](references/configuration.md).
 
 `.gitignore` is already in force through file discovery, including the ones
 above the measured folder up to the repository root — a build directory or
@@ -93,8 +94,8 @@ breach exits `1`, and only where `--check limits` (the source tree) or
 `--check weigh` (the declared builds, such as compiled output) asked for a gate
 at all. `--check limits` measures only the built-in `codebase` input and drops
 the limits written against the others, so it needs no build; `--check weigh`
-gates those others and does. For
-what to do about either, reach for the `codometer-triage` skill.
+gates those others and does. When a check exits non-zero, open
+[references/failures.md](references/failures.md) before changing anything.
 
 ```yaml
 - run: npx @codometer/cli --config codometer.config.ts --check limits,reports
@@ -179,14 +180,16 @@ run regardless of flags — a written report left in the count would be stale
 the instant it landed, and a splice would move the very markdown metrics it
 just wrote into.
 
-## A runtime detail that reads like a bug
+## When something fails
 
-Compressed sizes are Node-version dependent, because the bundled zlib differs
-between releases. A report written on one Node runtime and checked on another
-reads as stale even when nothing in the source changed. Run `--check reports`
-on the same runtime the repository pins for everything else, and reach for the
-`codometer-triage` skill before concluding a stale report is a real
-regression.
+Never raise a limit or relax a budget to pass: a breach is a finding about the
+code. A stale report means regenerate it, not edit it, and check it on the
+Node runtime the repository pins, since compressed sizes vary by release. Read
+[references/failures.md](references/failures.md) for breaches, staleness, and
+runs that failed outright, and
+[references/configuration.md](references/configuration.md) when the fix is in
+the configuration itself (an unbound limit, an input matching no files, a
+rejected config).
 
 ## After a measurement
 

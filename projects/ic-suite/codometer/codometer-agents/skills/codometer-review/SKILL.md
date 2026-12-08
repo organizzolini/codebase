@@ -12,8 +12,8 @@ make sense for what it set out to do?** Passing is not the bar. A change can sit
 under every limit and still add forty interfaces, no behavior, and no tests.
 
 The judgment is yours. Codometer supplies the numbers, and this skill says how to
-read them. It never replaces the gate: run `codometer-measure` for that, and
-`codometer-triage` for a breach. Related views of the same change live in
+read them. It never replaces the gate: run `codometer-measure` for that, which
+also covers a breach. Related views of the same change live in
 `callidescope-review` (call stacks), `coinagerie-review` (new words), and
 `codependix-review` (dependency edges). A finding that shows in two views is
 stronger than one that shows in one.

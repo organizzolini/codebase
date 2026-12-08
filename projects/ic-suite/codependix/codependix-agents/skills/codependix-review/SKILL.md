@@ -21,8 +21,8 @@ plus what they newly expose.
 codependix map --check boundaries --projects <changed>,<changed2> --format json --config <path>
 ```
 
-Read the `fail` rows first; fixing them is the `codependix-triage` skill's
-job. `note` rows belong to a dependency's own gate. Everything below assumes
+Read the `fail` rows first; fixing them is the `codependix-map` skill's job
+(`references/failures.md`). `note` rows belong to a dependency's own gate. Everything below assumes
 the floor is green.
 
 ## 2. Find the new edges
@@ -63,7 +63,7 @@ For `fileImports` and `nestjsModules` read `.fileImports.edges` and
   committed exports; read `git diff` of them, then restore the files.
 - A multi-hop question ("can A now reach B through the new edge?") is
   `codependix path A B --config <path>` run at both refs; see
-  `codependix-navigate`. A new path between nodes that had none is a bigger
+  `codependix-map`. A new path between nodes that had none is a bigger
   event than the single edge.
 
 ## 3. Read each edge as a sentence

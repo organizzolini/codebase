@@ -20,8 +20,9 @@ directory. There is no manifest, no `node_modules`, and nothing beside it. So:
 
 - **A skill may not link outside its own directory.** A relative link to a
   sibling skill resolves here and dangles for anyone who installs only one.
-  The test enforces this, which is why the four skills refer to each other by
-  name in prose rather than by link.
+  The test enforces this, which is why the two skills refer to each other by
+  name in prose rather than by link, and why the trace skill's own
+  references are linked relatively.
 - **A bundled script may import only Node built-ins.** Workspace packages are
   unreachable twice over: they expose TypeScript sources needing a
   decorator-preserving loader, and pnpm's isolated `node_modules` blocks
@@ -47,7 +48,7 @@ Content rules worth knowing before editing:
 - **Never present raising a limit as a fix.** Callidescope's worst outcome is a
   depth gate answered by moving `maximumCallableDepth` up to today's worst stack, which
   makes the gate stop gating and hands every later stack a free pass to the new
-  number. Every skill that touches a failure says so.
+  number. Every skill and reference that touches a failure says so.
 - **Never suggest hand-editing inside the report markers.** The next `--write`
   replaces a block wholesale, so an edited report is a diff that silently
   disappears. Re-running `--write` is the whole fix for a stale `--check`.
@@ -60,33 +61,36 @@ Content rules worth knowing before editing:
   The skills tool silently skips a skill missing either, so it fails by not
   existing rather than by reporting anything.
 
-## Where the line between the four falls
+## Where the line between the two falls
 
 `conformetry-agents`, `codometer-agents`, and `codependix-agents` each split by
 the moments of using a gate: run it, configure it, act on what it said.
-`callidescope-trace`, `callidescope-configure`, and `callidescope-triage`
-are those three, and `callidescope-review` is a fourth with a different job:
-it does not run, set, or repair the gate but uses the trace to judge a change
-the gate passed. It reads stacks with `callidescope-trace`'s commands and names
-its sibling toolchains' review skills in prose only. The two boundaries that
-are easy to get wrong are worth stating.
+Callidescope ships two skills instead. `callidescope-trace` is the run-and-read
+skill, and `callidescope-review` has a different job: it does not run, set, or
+repair the gate but uses the trace to judge a change the gate passed. It reads
+stacks with `callidescope-trace`'s commands and names its sibling toolchains'
+review skills in prose only.
 
-**`depth <address>` and `breadth <address>` belong with the trace, not on their
-own.** They gate nothing and report on no workspace, which is a real
-difference — but reading one callable's callers and reading a whole workspace's
-stacks are the same act of reading a call graph, described by the same
-resolution rules, and an agent asking "what would this rename touch" is asking
-to read one rather than to configure anything. An earlier draft gave them a
-fourth skill; folding them back in keeps one description covering every way of
-reading the graph instead of splitting that trigger surface in two.
+**Failure and configuration material live in `callidescope-trace/references/`,
+not in skills of their own.** `failures.md` (acting on a failed run) and
+`configuration.md` (flags, `callidescope.config.ts`, per-project files) were
+once the separate `callidescope-triage` and `callidescope-configure` skills.
+Each is only ever needed after a run, so a third and fourth description
+competing for the shared listing budget bought nothing: the trace description
+now carries all three triggers, and the references load only when `SKILL.md`
+points an agent at them. `SKILL.md` stays short, says when to open each, and
+repeats the guardrails (a failed gate is a finding, never raise a limit, drift
+means re-run `--write`) so they survive without opening either.
 
-**Every flag lives in `callidescope-configure`, including the three that
-`depth` and `breadth` accept.** A flag is a way of telling callidescope what to
-do whichever command carries it, and `--check`, `--write`, and `--directories`
-cannot be explained without the configuration fields they read — `--check
-breadth` weighs each project against its own declared `limits.maximumCallableBreadth`.
-Splitting flags
-from the file they layer over would mean neither half was usable alone.
+**`depth <address>` and `breadth <address>` belong with the trace.** They gate
+nothing and report on no workspace, but reading one callable's callers and
+reading a workspace's stacks are the same act of reading a call graph, and an
+agent asking "what would this rename touch" is asking to read one.
+
+**Every flag lives in `references/configuration.md`, including the ones
+`depth` and `breadth` accept.** `--check`, `--write`, and `--directories`
+cannot be explained without the configuration fields they read, so splitting
+flags from the file they layer over would leave neither half usable alone.
 
 ## Validating
 

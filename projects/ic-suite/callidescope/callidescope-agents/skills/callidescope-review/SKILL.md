@@ -43,11 +43,11 @@ touched, top to bottom, and decide whether they read.
 
    `breadth` on the same address lists direct callers and callees, which is
    what step 5 of the read-aloud test needs. See `callidescope-trace` for the
-   addresses and output, and `callidescope-configure` for the flags.
+   addresses, output, and flags.
 
 If a run is refused, read nothing of the project's own files, or traces nothing,
-it says nothing about the change. Say so in the report; see
-`callidescope-triage`.
+it says nothing about the change. Say so in the report; see the failures
+reference in `callidescope-trace`.
 
 ## 2. The read-aloud test
 
@@ -105,7 +105,7 @@ Prefer the smallest fix, in this order:
 Before moving anything, run `breadth` and `depth` on the callable to see every
 caller the change touches. A refactor moves the call graph and every `file:line`,
 so any committed report goes stale; re-run its write command once the change
-lands (`callidescope-triage`), and format before regenerating.
+lands (see `callidescope-trace`), and format before regenerating.
 
 ## 5. What is not a finding
 

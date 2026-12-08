@@ -611,12 +611,10 @@ every measurement instead of showing up.
 Agent skills for coding agents working with callidescope are published in
 [`@callidescope/agents`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents):
 
-| Skill                                                                                                                                                            | Description                                                          |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [`callidescope-trace`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace)         | Trace the workspace or inspect depth and breadth for named callables |
-| [`callidescope-configure`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-configure) | Configure callidescope flags, rules, and `callidescope.config.ts`    |
-| [`callidescope-triage`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-triage)       | Triage and resolve depth limit breaches and gate failures            |
-| [`callidescope-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review)       | Review a change by reading its call stacks as sentences              |
+| Skill                                                                                                                                                      | Description                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [`callidescope-trace`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace)   | Run callidescope and read a trace; fix a failed run; configure limits and entry points |
+| [`callidescope-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review) | Review a change by reading its call stacks as sentences                                |
 
 ## Examples
 

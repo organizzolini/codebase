@@ -4,7 +4,7 @@ Agent skills for the [codependix](../codependix-cli) toolchain.
 
 Codependix reads what each project in an Nx workspace depends on and exports it
 as JSON and Mermaid diagrams. This package documents that for coding agents, so
-an agent asked to export a dependency graph reaches for the configuration
+an agent asked to map a dependency graph reaches for the configuration
 rather than for a flag that does not exist — and an agent scoping a refactor
 reads a graph the repository already committed instead of re-deriving it.
 
@@ -25,28 +25,24 @@ holds, most of which are specific to this workspace.
 
 ## The skills
 
-| Skill | Reach for it when |
-| ----- | ----------------- |
-| [codependix-export](skills/codependix-export/SKILL.md) | Running an export, choosing `--check` against `--write`, pointing a run at a workspace root or a configuration file, or reading an exported Mermaid block or JSON graph |
-| [codependix-configure](skills/codependix-configure/SKILL.md) | Writing a `codependix.config.ts` — which graph types run, per-project overrides, include/exclude globs, the workspace graph, and where each export lands |
-| [codependix-triage](skills/codependix-triage/SKILL.md) | A `--check` reported stale, a project failed its export, an anchor is missing, a NestJS container failed to boot, or a `--write` produced nothing |
-| [codependix-navigate](skills/codependix-navigate/SKILL.md) | Reading a committed graph to answer a question — what depends on this, what a rename would touch, whether an import cycle is real |
-| [codependix-review](skills/codependix-review/SKILL.md) | Reviewing a change's new dependency edges for sense — inverted layers, siblings reaching each other, internals imported, cycles — beyond what the boundary rules allow |
+| Skill                                                  | Reach for it when                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [codependix-map](skills/codependix-map/SKILL.md)       | Running `codependix map` (`--check boundaries`, `--check reports`, `--write`), reading an exported Mermaid block or JSON graph, answering what depends on what with `codependix path`, acting on a failed or drifting run, or writing a `codependix.config.ts` and its boundary rules |
+| [codependix-review](skills/codependix-review/SKILL.md) | Reviewing a change's new dependency edges for sense — inverted layers, siblings reaching each other, internals imported, cycles — beyond what the boundary rules allow                                                                                                                |
 
-The first three mirror conformetry's generate / configure / validate and
-codometer's measure / configure / triage: run the tool, tell it what to
-enforce, act on what it said.
+`codependix-map` is the single main skill. Its `references/failures.md` covers
+a stale check, a failed project, a missing anchor, a NestJS container that
+failed to boot, or a `--write` that produced nothing; its
+`references/configuration.md` covers which graph types run, include/exclude
+globs, the workspace graph, destinations, and boundary rules.
 
-The fourth is codependix's own. Its exports are standing reference artifacts
-rather than pass/fail reports, so "read a graph somebody already committed" is a
-moment the other two toolchains do not have — and it fires on questions
-(`what depends on this`, `what would this rename touch`) that share no
-vocabulary with running an export. Since a skill's `description` is its entire
-trigger surface, folding that into `codependix-export` would have meant it never
-fired for the questions it answers.
+Exporting and navigating were once separate skills. They are merged because
+both read the same graphs through one command, and the two names suggested two
+tools where there is one. Triage and configure became references of the same
+skill, so they load only when needed.
 
-The fifth, `codependix-review`, uses the same graphs to review a change for
-sense: the semantic counterpart to the deterministic `--check boundaries` gate.
+`codependix-review` uses the same graphs to review a change for sense: the
+semantic counterpart to the deterministic `--check boundaries` gate.
 
 ## Why there are no bundled scripts
 

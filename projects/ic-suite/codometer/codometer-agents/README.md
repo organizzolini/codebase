@@ -24,15 +24,17 @@ holds, most of which are specific to this workspace.
 
 ## The skills
 
-| Skill | Reach for it when |
-| ----- | ----------------- |
-| [codometer-measure](skills/codometer-measure/SKILL.md) | Running a measurement, choosing where the report goes, or reading a badge block or JSON report |
-| [codometer-configure](skills/codometer-configure/SKILL.md) | Writing a `codometer.config.ts` — targets, limits, declared convention counters, exclusions, output destinations |
-| [codometer-triage](skills/codometer-triage/SKILL.md) | A limit was breached, or a committed report reads stale |
-| [codometer-review](skills/codometer-review/SKILL.md) | Reviewing a change by what it added, by kind, beyond whether a limit held |
+| Skill                                                  | Reach for it when                                                                                                                 |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| [codometer-measure](skills/codometer-measure/SKILL.md) | Running a measurement and reading its report, acting on a failed check (breach, stale report), or writing a `codometer.config.ts` |
+| [codometer-review](skills/codometer-review/SKILL.md)   | Reviewing a change by what it added, by kind, beyond whether a limit held                                                         |
 
-The split mirrors four distinct moments: running the tool, telling it what to
-enforce, acting on what it said, and judging what a change added.
+The split mirrors two moments: working with the tool, and judging what a change
+added. Acting on a failure and writing a configuration are part of working with
+the tool, but only needed some of the time, so they are
+[`references/failures.md`](skills/codometer-measure/references/failures.md) and
+[`references/configuration.md`](skills/codometer-measure/references/configuration.md)
+inside `codometer-measure`, loaded on demand to keep the skill itself short.
 
 ## Why there are no bundled scripts
 

@@ -67,7 +67,7 @@ pnpm exec nx affected --target=typecheck-code,lint-code,format-code,deprecate-co
 - **Spell-check**: Fix the typo or reword. Add a word to a dictionary only when it is a genuine domain term, following the [spell-check skill](../spell-check/SKILL.md) — never to silence a misspelling.
 - **Knip (unused code)**: Remove the unused export, file, or dependency, or add an exception in `configuration/typescript/knip.config.ts`.
 - **Fallow dead-code (unused code)**: The same finding from the other direction — `knip` runs once per workspace, `fallow` once over all of them. The two configurations are kept in step, so fix the code and both pass; if an exception is genuinely warranted, add it to `configuration/typescript/fallow.config.jsonc` _and_ its counterpart in `configuration/typescript/knip.config.ts`. Prefer `overrides` to `ignorePatterns` when suppressing a file: `ignorePatterns` also drops what that file imports out of the module graph, which makes reachable files read as dead.
-- **Glossary (`coinagerie-check`)**: Run `pnpm exec nx run <project>:coinagerie-check:write`, then define any bare bullet it added with the [coinagerie-define skill](../coinagerie-define/SKILL.md). See [coinagerie-triage](../coinagerie-triage/SKILL.md) for a failure that survives the write.
+- **Glossary (`coinagerie-check`)**: Run `pnpm exec nx run <project>:coinagerie-check:write`, then define any bare bullet it added with the [coinagerie-define skill](../coinagerie-define/SKILL.md). See [coinagerie-define](../coinagerie-define/SKILL.md) for a failure that survives the write.
 - **Skill descriptions (`skill-descriptions`)**: Shorten each named description to 128 words, or the longest ones until all fit 12,288 characters together, moving trigger detail into the skill body.
 - **Sync checks**: Run the failing synchronization's own `write` configuration (e.g., `nx run integration:conventional-config:write`), or `nx run-many --targets=conventional-config,devcontainer-configuration,pull-request-template,skill-exclusions --configuration=write` for every derivation at once.
 
@@ -92,7 +92,7 @@ The five targets do not run the coverage gates. Run each gate that applies to a 
 | Compiled size | Per project, in its own `codometer.config.ts`; only projects that emit something declare one                                                                                | `nx run <project>:codometer`                                    |
 | Duplication   | **Not a gate.** Advisory only; nothing in CI runs it                                                                                                                        | `nx run configuration:jscpd`                                    |
 
-**Type coverage is the one most often forgotten**: `typecheck` asks whether the types are consistent, `type-coverage` asks how much of the code is typed, and a project can pass the first and fail the second. A compiled-size breach belongs to [codometer-triage](../codometer-triage/SKILL.md).
+**Type coverage is the one most often forgotten**: `typecheck` asks whether the types are consistent, `type-coverage` asks how much of the code is typed, and a project can pass the first and fail the second. A compiled-size breach belongs to [codometer-measure](../codometer-measure/SKILL.md).
 
 When coverage falls short, raise it with tests of real behavior, following [raising-coverage.md](references/raising-coverage.md). **Never lower a threshold, or raise a limit, to make a change pass.**
 
