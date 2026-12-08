@@ -11,12 +11,14 @@ import {
   WEEKDAYS,
 } from "./event-filters.constants";
 
-import type { EventFilterField } from "./event-filters.types";
-import type { FilterOperator } from "@codebase/presentation";
+import type {
+  EventFilterField,
+  EventFilterOperator,
+} from "./event-filters.types";
 
 // 🔐 Private Constants
 
-const SET_OPERATORS: FilterOperator[] = [
+const SET_OPERATORS: EventFilterOperator[] = [
   {
     arity: "many",
     inverse: DERIVED_OPERATORS.isNoneOf,
@@ -31,7 +33,7 @@ const SET_OPERATORS: FilterOperator[] = [
   },
 ];
 
-const RANGE_OPERATORS: FilterOperator[] = [
+const RANGE_OPERATORS: EventFilterOperator[] = [
   {
     arity: "range",
     inverse: DERIVED_OPERATORS.notBetween,
@@ -66,7 +68,7 @@ export const EVENT_COUNT_NOUNS: Readonly<Record<Intl.LDMLPluralRule, string>> =
 /**
  * Operators every tag field offers, in builder order.
  */
-export const TAG_FIELD_OPERATORS: FilterOperator[] = [
+export const TAG_FIELD_OPERATORS: EventFilterOperator[] = [
   {
     arity: "many",
     inverse: TAG_OPERATORS.isNoneOf,
@@ -86,7 +88,7 @@ export const TAG_FIELD_OPERATORS: FilterOperator[] = [
 /**
  * The operators a numeric field offers: equality, the orderings, and a range.
  */
-export const NUMBER_FIELD_OPERATORS: FilterOperator[] = [
+export const NUMBER_FIELD_OPERATORS: EventFilterOperator[] = [
   {
     inverse: NUMBER_OPERATORS.neq,
     label: "equals",

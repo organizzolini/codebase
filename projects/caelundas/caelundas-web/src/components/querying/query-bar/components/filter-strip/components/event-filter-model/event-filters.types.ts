@@ -1,31 +1,98 @@
-import type {
-  FilterField,
-  FilterNode,
-  FilterQuery,
-  FilterRule,
-} from "@codebase/presentation";
+import type { ReactNode } from "react";
 
 // 🏷️ Types
 
 /**
- * A field the filter builder offers, holding the calendar's rule values.
+ * A field the filter offers: a leaf the user filters on, or a branch of them, with its operators and options.
  */
-export type EventFilterField = FilterField<EventFilterValue>;
+export interface EventFilterField {
+  /**
+   * The operator a rule falls back to when it changes field.
+   */
+  defaultOperator?: string;
+  description?: string;
+  disabled?: boolean;
+  /**
+   * Names the value panel the field uses in place of its type's, such as a date range.
+   */
+  editor?: string;
+  fields?: EventFilterField[];
+  icon?: ReactNode;
+  id: string;
+  keywords?: string[];
+  label: string;
+  /**
+   * The operators the field offers, else its type's.
+   */
+  operators?: EventFilterOperator[];
+  options?: EventFilterOption[];
+  placeholder?: string;
+  /**
+   * Whether a branch can be filtered itself; a leaf always can.
+   */
+  selectable?: boolean;
+  type?: "boolean" | "multiselect" | "number" | "range" | "select" | "text";
+}
+
+/** Rules under one combinator, which may nest. */
+export interface EventFilterGroup {
+  combinator: "and" | "or";
+  id: string;
+  rules: EventFilterNode[];
+  type: "group";
+}
 
 /**
  * A condition or a nested group of them.
  */
-export type EventFilterNode = FilterNode<EventFilterValue>;
+export type EventFilterNode = EventFilterGroup | EventFilterRule;
+
+/**
+ * How a rule compares its field: its name, how many values it takes and its opposite.
+ */
+export interface EventFilterOperator {
+  arity?: "many" | "none" | "one" | "range";
+  /**
+   * Left out of the operator list, though a restored rule may still hold it.
+   */
+  hidden?: boolean;
+  /**
+   * The opposite operator, which negating flips to.
+   */
+  inverse?: string;
+  label: string;
+  value: string;
+}
+
+/**
+ * One pick a field lists, with the data the tag it stands for carries.
+ */
+export interface EventFilterOption {
+  data?: unknown;
+  description?: string;
+  disabled?: boolean;
+  icon?: ReactNode;
+  keywords?: string[];
+  label: string;
+  value: string;
+}
 
 /**
  * The whole filter tree, always a group.
  */
-export type EventFilterQuery = FilterQuery<EventFilterValue>;
+export type EventFilterQuery = EventFilterGroup;
 
 /**
- * One condition of the ReUI filter tree, as the calendar stores it.
+ * One condition of the filter tree, as the calendar stores it.
  */
-export type EventFilterRule = FilterRule<EventFilterValue>;
+export interface EventFilterRule {
+  id: string;
+  negated?: boolean;
+  operator: string;
+  path: string[];
+  type: "rule";
+  value: EventFilterValue | undefined;
+}
 
 /**
  * A rule value: picks, a range, or text; else unfinished.

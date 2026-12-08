@@ -2,11 +2,11 @@
 
 import type {
   EventFilterField,
+  EventFilterOperator,
   EventFilterQuery,
   EventFilterRule,
   EventFilterValue,
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { FilterOperator } from "@codebase/presentation";
 
 /**
  * The operator a rule takes on, and the field that offers it.
@@ -31,7 +31,7 @@ export interface UseFilterRulesResult {
   /**
    * The operators a field offers.
    */
-  listOperators: (field: Readonly<EventFilterField>) => FilterOperator[];
+  listOperators: (field: Readonly<EventFilterField>) => EventFilterOperator[];
   /**
    * Every rule of a tree, nested ones included, in order.
    */

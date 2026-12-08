@@ -5,11 +5,11 @@ import type {
   PaintContext,
   TagNode,
 } from "../../../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
+import type { EventFilterOption } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { UseTagOptionResult } from "../../../../controls/use-tag-option/use-tag-option.types";
 import type { UsePaintTagsResult } from "./use-paint-tags.types";
-import type { FilterOption } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -92,7 +92,7 @@ export function usePaintTags(): UsePaintTagsResult {
  * Arranges the tags of a root as a tree, from their depth-first order and depths.
  */
 function buildTagTree(
-  options: readonly FilterOption[],
+  options: readonly EventFilterOption[],
   depths: readonly number[],
 ): TagNode[] {
   const roots: TagNode[] = [];

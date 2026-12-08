@@ -15,7 +15,7 @@ import type {
   OfferedValue,
   TagMenuFlag,
 } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { FilterOption } from "@codebase/presentation";
+import type { EventFilterOption } from "./event-filters.types";
 import type { ReactNode } from "react";
 
 // 🌎 Public Functions
@@ -36,8 +36,8 @@ export function createRootIcon(facet: FacetFieldsFragment): ReactNode {
 export function createTagOptions(
   facet: FacetFieldsFragment,
   offered: readonly OfferedValue[],
-): FilterOption[] {
-  const options: FilterOption[] = [];
+): EventFilterOption[] {
+  const options: EventFilterOption[] = [];
   // The tag first seen under each name: another tag with that name, not the same tag listed under a second parent, makes the name ambiguous.
   const seen = new Map<string, string>();
   const shared = new Set<string>();

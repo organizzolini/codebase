@@ -20,6 +20,7 @@ import {
 
 import type {
   EventFilterField,
+  EventFilterOption,
   EventFilterQuery,
   EventFilterRule,
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
@@ -29,7 +30,7 @@ import type {
   OptionEntry,
   UseFilterCascaderResult,
 } from "./use-filter-cascader.types";
-import type { CascaderNode, FilterOption } from "@codebase/presentation";
+import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -174,7 +175,7 @@ function nestOptions(entries: readonly OptionEntry[]): CascaderNode[] {
  * One option as a node: its note and count beneath its name, its icon and keywords, and its value under the field's.
  */
 function toCascaderNode(
-  option: FilterOption,
+  option: EventFilterOption,
   describeOption: DescribeTagOption,
   value: string,
 ): CascaderNode {
@@ -290,7 +291,10 @@ function toPickedValues(
 /**
  * One row's value: the field and tag ids, plus the path for a tag under several parents.
  */
-function toRowValue(field: EventFilterField, option: FilterOption): string {
+function toRowValue(
+  field: EventFilterField,
+  option: EventFilterOption,
+): string {
   const shared =
     (TAG_ALSO_UNDER.safeParse(option.data).data?.alsoUnder ?? []).length > 0;
   const path = option.keywords?.[1];

@@ -16,6 +16,7 @@ import type {
 } from "../../../../../components/controls/query-strip/query-strip.types";
 import type {
   EventFilterField,
+  EventFilterOperator,
   EventFilterQuery,
   EventFilterRule,
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
@@ -24,7 +25,7 @@ import type {
   FilterFacetsContext,
   UseFilterFacetsResult,
 } from "./use-filter-facets.types";
-import type { CascaderNode, FilterOperator } from "@codebase/presentation";
+import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -163,7 +164,7 @@ export function useFilterFacets(): UseFilterFacetsResult {
  * The operators of a field the API takes, as the rows of a flat menu with a symbol each.
  */
 function createOperatorItems(
-  operators: readonly FilterOperator[],
+  operators: readonly EventFilterOperator[],
 ): CascaderNode[] {
   const items: CascaderNode[] = [];
 
@@ -212,7 +213,7 @@ function listFacetNames(facets: readonly QueryFacetModel[]): string[] {
  */
 function toOperationSegment(
   rule: Readonly<EventFilterRule>,
-  operators: readonly FilterOperator[],
+  operators: readonly EventFilterOperator[],
   tools: Readonly<
     Pick<UseQueryStripFacetResult, "createFacetMenu" | "createMenuModel"> & {
       onPick: (operator: string) => void;

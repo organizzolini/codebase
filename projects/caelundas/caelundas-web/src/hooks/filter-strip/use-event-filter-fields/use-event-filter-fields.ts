@@ -1,6 +1,3 @@
-import { Link2 } from "lucide-react";
-import { createElement } from "react";
-
 import {
   DERIVED_FIELDS,
   DERIVED_LABELS,
@@ -20,7 +17,6 @@ import {
   TAG_OPERATORS,
   TAG_OPTIONS_EDITOR,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { useFilterTagEditor } from "../../controls/use-filter-tag-editor/use-filter-tag-editor";
 import {
   TAG_ALSO_UNDER,
   TAG_NOTE,
@@ -28,16 +24,10 @@ import {
 
 import type {
   EventFilterField,
-  EventFilterValue,
+  EventFilterOption,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
-import type { UseFilterTagEditorResult } from "../../controls/use-filter-tag-editor/use-filter-tag-editor.types";
 import type { UseEventFilterFieldsResult } from "./use-event-filter-fields.types";
-import type {
-  FilterOption,
-  FilterValueDisplayContext,
-} from "@codebase/presentation";
-import type { ReactNode } from "react";
 
 // 🧩 Hook
 
@@ -46,24 +36,15 @@ import type { ReactNode } from "react";
  */
 export function useEventFilterFields(): UseEventFilterFieldsResult {
   // 🪝 Hooks
-  const { describeAlsoUnder } = useFilterTagEditor();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  /**
-   * Builds the filter fields, a tag's chip noting its other parents.
-   */
-  function createFields(
-    facets: readonly FacetFieldsFragment[],
-  ): EventFilterField[] {
-    return createEventFilterFields(facets, describeAlsoUnder);
-  }
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { createEventFilterFields: createFields, describeTagOption };
+  return { createEventFilterFields, describeTagOption };
 }
 
 // 🔏 Private Functions
@@ -73,7 +54,6 @@ export function useEventFilterFields(): UseEventFilterFieldsResult {
  */
 function createEventFilterFields(
   facets: readonly FacetFieldsFragment[],
-  describeAlsoUnder: UseFilterTagEditorResult["describeAlsoUnder"],
 ): EventFilterField[] {
   const fields: EventFilterField[] = [];
 
@@ -83,7 +63,7 @@ function createEventFilterFields(
       facet.values.length > 0 &&
       !DERIVED_LABELS.has(facet.name.toLowerCase())
     ) {
-      fields.push(toTagField(facet, describeAlsoUnder));
+      fields.push(toTagField(facet));
     }
   }
 
@@ -93,7 +73,7 @@ function createEventFilterFields(
 /**
  * What a tag option says beneath its name: its other parents, note and event count.
  */
-function describeTagOption(option: FilterOption): string | undefined {
+function describeTagOption(option: EventFilterOption): string | undefined {
   const note = TAG_NOTE.safeParse(option.data).data?.note;
   const parents = TAG_ALSO_UNDER.safeParse(option.data).data?.alsoUnder ?? [];
   // Each parent's last name only: its path up to the last slash, at the start or after a comma, goes.
@@ -111,73 +91,11 @@ function describeTagOption(option: FilterOption): string | undefined {
 function isNumericFacet(facet: FacetFieldsFragment): boolean {
   return facet.values.every((value) => NUMERIC_TAG_NAME.test(value.name));
 }
-
-/**
- * What a tag rule's chip shows: one tag with its icon, and a link mark if it has several parents, else a count.
- */
-function renderTagValue(
-  context: FilterValueDisplayContext<EventFilterValue>,
-  describeAlsoUnder: UseFilterTagEditorResult["describeAlsoUnder"],
-): ReactNode {
-  const { field, labels, options, values } = context;
-  const [option] = options;
-
-  if (values.length === 0) {
-    return labels.selectPlaceholder;
-  }
-
-  if (values.length > 1) {
-    return labels.valueCount(values.length);
-  }
-
-  const alsoUnder =
-    option === undefined ? undefined : describeAlsoUnder(option);
-  const selected = option ?? rootTagDisplay(field, values[0]);
-
-  return createElement(
-    "span",
-    { className: "flex items-center gap-1.5" },
-    selected.icon,
-    selected.label,
-    alsoUnder === undefined
-      ? null
-      : createElement(
-          "span",
-          {
-            "aria-label": alsoUnder.title,
-            className: "text-muted-foreground flex shrink-0 items-center",
-            "data-testid": "chip-also-under",
-            role: "img",
-            title: alsoUnder.title,
-          },
-          createElement(Link2, { "aria-hidden": true, className: "size-3" }),
-        ),
-  );
-}
-
-/** Show a root's name and icon when its own ID is picked. */
-function rootTagDisplay(
-  field: EventFilterField,
-  value: unknown,
-): { icon: ReactNode; label: string } {
-  const root =
-    field.id.startsWith(TAG_FIELD_PREFIX) &&
-    value === field.id.slice(TAG_FIELD_PREFIX.length);
-
-  return {
-    icon: root ? field.icon : undefined,
-    label: root ? field.label : String(value),
-  };
-}
-
 /**
  * Builds the field for one tag root. Each option is labeled with its path
  * beneath the root, so a nested tag reads in context.
  */
-function toTagField(
-  facet: FacetFieldsFragment,
-  describeAlsoUnder: UseFilterTagEditorResult["describeAlsoUnder"],
-): EventFilterField {
+function toTagField(facet: FacetFieldsFragment): EventFilterField {
   if (isNumericFacet(facet)) {
     return {
       defaultOperator: NUMBER_OPERATORS.eq,
@@ -204,8 +122,6 @@ function toTagField(
     label: facet.name,
     operators: TAG_FIELD_OPERATORS,
     options,
-    renderValue: (context): ReactNode =>
-      renderTagValue(context, describeAlsoUnder),
     selectable: facet.isFilterable,
     type: "multiselect",
   };

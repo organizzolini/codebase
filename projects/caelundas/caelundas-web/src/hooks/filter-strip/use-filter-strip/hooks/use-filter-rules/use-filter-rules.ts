@@ -3,6 +3,7 @@ import { DERIVED_FIELD_IDS } from "../../../../../components/querying/query-bar/
 import type {
   EventFilterField,
   EventFilterNode,
+  EventFilterOperator,
   EventFilterQuery,
   EventFilterRule,
   EventFilterValue,
@@ -11,7 +12,6 @@ import type {
   FilterOperatorChange,
   UseFilterRulesResult,
 } from "./use-filter-rules.types";
-import type { FilterOperator } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -61,10 +61,10 @@ function isRequiredRule(rule: Readonly<EventFilterRule>): boolean {
 /**
  * The operators a field offers, whether it lists them or works them out.
  */
-function listOperators(field: Readonly<EventFilterField>): FilterOperator[] {
-  const { operators } = field;
-
-  return typeof operators === "function" ? operators(field) : (operators ?? []);
+function listOperators(
+  field: Readonly<EventFilterField>,
+): EventFilterOperator[] {
+  return field.operators ?? [];
 }
 
 /**

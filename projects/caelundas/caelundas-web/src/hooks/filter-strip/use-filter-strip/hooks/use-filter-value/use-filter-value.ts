@@ -11,6 +11,7 @@ import { useFilterRules } from "../use-filter-rules/use-filter-rules";
 import type { QueryFacetSegmentModel } from "../../../../../components/controls/query-strip/query-strip.types";
 import type {
   EventFilterField,
+  EventFilterOption,
   EventFilterRule,
   EventFilterValue,
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
@@ -18,7 +19,6 @@ import type {
   UseFilterValueOptions,
   UseFilterValueResult,
 } from "./use-filter-value.types";
-import type { FilterOption } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -132,7 +132,7 @@ function describeValue(
   field: Readonly<EventFilterField>,
   values: readonly string[],
   isRange: boolean,
-): { icon?: FilterOption["icon"]; label: string; title: string } {
+): { icon?: EventFilterOption["icon"]; label: string; title: string } {
   const options = field.options ?? [];
   const names: string[] = [];
 
@@ -156,10 +156,10 @@ function describeValue(
  * The icon of the one option a button names; a pick of several or a range has none.
  */
 function findIcon(
-  options: readonly FilterOption[],
+  options: readonly EventFilterOption[],
   values: readonly string[],
   isRange: boolean,
-): FilterOption["icon"] | undefined {
+): EventFilterOption["icon"] | undefined {
   return values.length === 1 && !isRange
     ? options.find((option) => option.value === values[0])?.icon
     : undefined;

@@ -6,7 +6,7 @@ import type {
   CalendarEventRecord,
   TagMenuFlag,
 } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { FilterOption } from "@codebase/presentation";
+import type { EventFilterOption } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -90,7 +90,7 @@ export interface EventGroupField {
   /**
    * For a tag root, its tags in filter tree order; empty for a derived field.
    */
-  options: readonly FilterOption[];
+  options: readonly EventFilterOption[];
   /**
    * For a tag root, every tag beneath it, depth first, as the API lists them; empty for a derived field.
    */
