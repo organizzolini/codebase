@@ -384,16 +384,14 @@
         "cache": true,
         "configurations": {
           "check": {
-            "cache": true,
-            "cacheLocation": ".eslintcache/"
+            "command": "eslint --config configuration/eslint.config.ts . --cache --cache-strategy content --cache-location \"$NX_WORKSPACE_ROOT/.eslintcache/\""
           },
           "write": {
-            "fix": true
+            "args": "--fix"
           }
         },
         "defaultConfiguration": "check",
-        "description": "Fail a project when ESLint reports an error under its root. Runs through the `integration:eslint` batch executor so read-only checks share a bounded pool of persistent ESLint workers (avoiding repeated plugin/config startup and scheduling large projects first) while `--fix` runs standalone.",
-        "executor": "integration:eslint",
+        "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:language:typescript"]
         },
@@ -402,9 +400,6 @@
           "{projectRoot}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,json,jsonc,json5,html,css,scss,md,mdx,yaml,yml}",
           "{workspaceRoot}/configuration/eslint.config.ts",
           "{workspaceRoot}/configuration/lint/codebase-structure.json",
-          "{workspaceRoot}/integration/executors.json",
-          "{workspaceRoot}/integration/src/executors/eslint/**/!(*.test.*|*.spec.*)",
-          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": [
@@ -431,8 +426,10 @@
           }
         ],
         "options": {
-          "configuration": "configuration/eslint.config.ts"
-        }
+          "command": "eslint --config configuration/eslint.config.ts . {args}",
+          "cwd": "{projectRoot}"
+        },
+        "outputs": ["{options.outputFile}"]
       }
     ],
     "fallow": [
@@ -818,15 +815,14 @@
       {
         "cache": true,
         "configurations": {
-          "check": {
-            "args": "--check"
-          },
+          "check": {},
           "write": {
-            "args": "--write"
+            "write": true
           }
         },
         "defaultConfiguration": "check",
-        "executor": "nx:run-commands",
+        "description": "Fail a project when oxfmt finds an unformatted file under its root. Runs through the `integration:oxfmt` batch executor so read-only checks evaluate every project in one oxfmt invocation.",
+        "executor": "integration:oxfmt",
         "filter": {
           "projects": ["tag:language:infrastructure", "tag:language:typescript"]
         },
@@ -834,14 +830,17 @@
           "{projectRoot}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,json,jsonc,json5,html,css,scss,md,mdx,yaml,yml}",
           "{workspaceRoot}/configuration/lint/.oxfmtignore",
           "{workspaceRoot}/configuration/lint/oxfmt.config.ts",
+          "{workspaceRoot}/integration/executors.json",
+          "{workspaceRoot}/integration/src/executors/oxfmt/**/!(*.test.*|*.spec.*)",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": ["oxfmt"]
           }
         ],
         "options": {
-          "command": "oxfmt -c configuration/lint/oxfmt.config.ts --ignore-path configuration/lint/.oxfmtignore {args} {projectRoot}",
-          "cwd": "{workspaceRoot}"
+          "configuration": "configuration/lint/oxfmt.config.ts",
+          "ignorePath": "configuration/lint/.oxfmtignore"
         }
       }
     ],
@@ -851,11 +850,12 @@
         "configurations": {
           "check": {},
           "write": {
-            "args": "--fix"
+            "fix": true
           }
         },
         "defaultConfiguration": "check",
-        "executor": "nx:run-commands",
+        "description": "Fail a project when oxlint reports an error under its src directory. Runs through the `integration:oxlint` batch executor so read-only checks evaluate every project in one oxlint invocation.",
+        "executor": "integration:oxlint",
         "filter": {
           "projects": ["tag:language:typescript"]
         },
@@ -863,14 +863,17 @@
           "{projectRoot}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
           "{workspaceRoot}/configuration/lint/.oxlintignore",
           "{workspaceRoot}/configuration/lint/oxlint.config.ts",
+          "{workspaceRoot}/integration/executors.json",
+          "{workspaceRoot}/integration/src/executors/oxlint/**/!(*.test.*|*.spec.*)",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": ["oxlint"]
           }
         ],
         "options": {
-          "command": "oxlint --config configuration/lint/oxlint.config.ts --ignore-path \"$PWD/configuration/lint/.oxlintignore\" {args} {projectRoot}/src",
-          "cwd": "{workspaceRoot}"
+          "configuration": "configuration/lint/oxlint.config.ts",
+          "ignorePath": "configuration/lint/.oxlintignore"
         }
       }
     ],
