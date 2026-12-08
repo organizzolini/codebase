@@ -280,6 +280,30 @@ describe("morphemization entities", () => {
     ).resolves.toMatchObject([{ status: "decomposed", wordId: word.id }]);
   });
 
+  it("lets an upsert by morphemization and position replace a part in place", async () => {
+    expect.hasAssertions();
+
+    const word = await saveWord("unhappiness");
+    const un = await saveMorpheme("un", "prefix");
+    const happy = await saveMorpheme("happy", "root");
+    const morphemization = await saveDecomposition(word, [un]);
+
+    for (const morpheme of [un, happy]) {
+      await database.repository(MorphemizationPart).upsert(
+        {
+          morphemeId: morpheme.id,
+          morphemizationId: morphemization.id,
+          position: 0,
+        },
+        ["morphemizationId", "position"],
+      );
+    }
+
+    await expect(
+      database.repository(MorphemizationPart).find(),
+    ).resolves.toMatchObject([{ morphemeId: happy.id, position: 0 }]);
+  });
+
   it("deletes morphemizations and their parts with their word", async () => {
     expect.hasAssertions();
 

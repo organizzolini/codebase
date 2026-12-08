@@ -7,6 +7,12 @@ export type {
   IngestionInput,
   IngestionSummary,
 } from "./modules/ingestion/ingestion.types";
+export { MorphemizeModule as SempientorMorphemizeModule } from "./modules/morphemize/morphemize.module";
+export { MorphemizeService as SempientorMorphemizeService } from "./modules/morphemize/morphemize.service";
+export type {
+  MorphemizeInput,
+  MorphemizeSummary,
+} from "./modules/morphemize/morphemize.types";
 export { PronunciationBackfillModule as SempientorPronunciationBackfillModule } from "./modules/pronunciation-backfill/pronunciation-backfill.module";
 export { PronunciationBackfillService as SempientorPronunciationBackfillService } from "./modules/pronunciation-backfill/pronunciation-backfill.service";
 export type {
