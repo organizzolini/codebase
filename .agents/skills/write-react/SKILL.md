@@ -309,6 +309,8 @@ function handler that grows past a few lines moves its logic to
 {users.map((user, index) => <UserCard key={index} user={user} />)}
 ```
 
+> ⚠️ **Warning:** Never key a stateful part, such as a popover with a search box, by a label that changes while the user works. A multi-select button whose label reads "Select..." then "2 selected" remounts on each pick and loses its search text and focus. Give the model a stable `id` and key by it.
+
 ### Event Handlers
 
 ```typescript

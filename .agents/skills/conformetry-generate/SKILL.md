@@ -83,6 +83,10 @@ that produces a folder lands in a child of it.
    beside them. The template's section comments and declarations are the
    contract; adding is always allowed, removing is what breaks.
 
+## When a generator cannot nest
+
+A generator cannot scaffold a module folder inside another instance's folder, such as a component whose parts live in `components/` beside it. Write those files by hand in the template's shape, with every file it emits, then run `conformetry-validate` with `--skip-nx-cache`, since a cached pass says nothing about folders you added.
+
 ## When a generator or template must change
 
 Adding a generator is a configuration change, not a code change. Changing a
