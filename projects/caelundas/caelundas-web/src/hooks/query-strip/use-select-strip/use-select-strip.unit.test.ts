@@ -147,7 +147,7 @@ describe(useSelectStrip, () => {
       });
 
       act(() => {
-        result.current.facets[0]?.ellipsis.onMoveRight?.();
+        result.current.facets[0]?.ellipsis?.onMoveRight?.();
       });
 
       expect(getSearch()["select.columns"]).toStrictEqual([
@@ -160,7 +160,7 @@ describe(useSelectStrip, () => {
         await Promise.resolve();
       });
       act(() => {
-        result.current.facets[1]?.ellipsis.onOnly?.();
+        result.current.facets[1]?.ellipsis?.onOnly?.();
       });
 
       expect(getSearch()["select.columns"]).toStrictEqual(["name"]);
@@ -217,8 +217,8 @@ describe(useSelectStrip, () => {
       });
 
       expect(getSearch()["select.metrics"]).toStrictEqual(["events"]);
-      expect(result.current.facets[0]?.ellipsis.onRemove).toBeUndefined();
-      expect(result.current.facets[0]?.ellipsis.onOnly).toBeUndefined();
+      expect(result.current.facets[0]?.ellipsis?.onRemove).toBeUndefined();
+      expect(result.current.facets[0]?.ellipsis?.onOnly).toBeUndefined();
     });
 
     it("moves, keeps only and drops a metric from its ellipsis", async () => {
@@ -227,7 +227,7 @@ describe(useSelectStrip, () => {
       });
 
       act(() => {
-        result.current.facets[0]?.ellipsis.onMoveRight?.();
+        result.current.facets[0]?.ellipsis?.onMoveRight?.();
       });
 
       expect(getSearch()["select.metrics"]).toStrictEqual([
@@ -239,7 +239,7 @@ describe(useSelectStrip, () => {
         await Promise.resolve();
       });
       act(() => {
-        result.current.facets[1]?.ellipsis.onRemove?.();
+        result.current.facets[1]?.ellipsis?.onRemove?.();
       });
 
       expect(getSearch()["select.metrics"]).toStrictEqual(["unique-names"]);
@@ -254,7 +254,7 @@ describe(useSelectStrip, () => {
     };
     const { result } = await renderStrip("table", {}, fold);
 
-    result.current.facets[0]?.ellipsis.onFold?.();
+    result.current.facets[0]?.ellipsis?.onFold?.();
 
     expect(fold.onFold).toHaveBeenCalledTimes(1);
   });

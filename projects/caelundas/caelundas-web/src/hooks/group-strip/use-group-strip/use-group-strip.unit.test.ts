@@ -94,8 +94,8 @@ describe(useGroupStrip, () => {
   it("offers no Collapse all in a layout with no group rows", async () => {
     const result = await renderStrip([{ field: "tag:type" }], "month");
 
-    expect(result.facets[0]?.ellipsis.onCollapseAll).toBeUndefined();
-    expect(result.facets[0]?.ellipsis.onExpandAll).toBeUndefined();
+    expect(result.facets[0]?.ellipsis?.onCollapseAll).toBeUndefined();
+    expect(result.facets[0]?.ellipsis?.onExpandAll).toBeUndefined();
   });
 
   it("hands the strip's fold to each facet's ellipsis", async () => {
@@ -106,7 +106,7 @@ describe(useGroupStrip, () => {
     };
     const result = await renderStrip([{ field: "tag:type" }], "timeline", fold);
 
-    result.facets[0]?.ellipsis.onFold?.();
+    result.facets[0]?.ellipsis?.onFold?.();
 
     expect(fold.onFold).toHaveBeenCalledTimes(1);
   });
@@ -117,9 +117,9 @@ describe(useGroupStrip, () => {
       { field: "year" },
     ]);
 
-    expect(result.facets[0]?.ellipsis.onMoveLeft).toBeUndefined();
-    expect(result.facets[0]?.ellipsis.onMoveRight).toBeDefined();
-    expect(result.facets[1]?.ellipsis.onMoveRight).toBeUndefined();
+    expect(result.facets[0]?.ellipsis?.onMoveLeft).toBeUndefined();
+    expect(result.facets[0]?.ellipsis?.onMoveRight).toBeDefined();
+    expect(result.facets[1]?.ellipsis?.onMoveRight).toBeUndefined();
   });
 
   it("keeps only a run when there are others, and not when it is alone", async () => {
@@ -129,7 +129,7 @@ describe(useGroupStrip, () => {
     ]);
     const alone = await renderStrip([{ field: "tag:type" }]);
 
-    expect(several.facets[0]?.ellipsis.onOnly).toBeDefined();
-    expect(alone.facets[0]?.ellipsis.onOnly).toBeUndefined();
+    expect(several.facets[0]?.ellipsis?.onOnly).toBeDefined();
+    expect(alone.facets[0]?.ellipsis?.onOnly).toBeUndefined();
   });
 });

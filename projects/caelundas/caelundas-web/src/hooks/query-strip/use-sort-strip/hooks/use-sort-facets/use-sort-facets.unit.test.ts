@@ -78,15 +78,15 @@ describe(useSortFacets, () => {
     const [only] = result.current.facets;
 
     expect(only?.label).toBe("Tag order");
-    expect(only?.ellipsis.onRemove).toBeUndefined();
-    expect(only?.ellipsis.onReverse).toBeDefined();
+    expect(only?.ellipsis?.onRemove).toBeUndefined();
+    expect(only?.ellipsis?.onReverse).toBeDefined();
   });
 
   it("offers the direction Reverse turns to", () => {
     const { result } = render([NAME_ASC, COUNT_DESC]);
 
     expect(
-      result.current.facets.map((facet) => facet.ellipsis.reverseTo),
+      result.current.facets.map((facet) => facet.ellipsis?.reverseTo),
     ).toStrictEqual(["DESC", "ASC"]);
   });
 
@@ -95,12 +95,12 @@ describe(useSortFacets, () => {
     const { result } = render([NAME_ASC, COUNT_DESC], { fold });
     const [first, second] = result.current.facets;
 
-    first?.ellipsis.onFold?.();
+    first?.ellipsis?.onFold?.();
 
     expect(fold).toHaveBeenCalledTimes(1);
-    expect(first?.ellipsis.onMoveLeft).toBeUndefined();
-    expect(first?.ellipsis.onMoveRight).toBeDefined();
-    expect(second?.ellipsis.onMoveRight).toBeUndefined();
+    expect(first?.ellipsis?.onMoveLeft).toBeUndefined();
+    expect(first?.ellipsis?.onMoveRight).toBeDefined();
+    expect(second?.ellipsis?.onMoveRight).toBeUndefined();
   });
 
   it("replaces a facet's sort with the row picked in its tree", () => {

@@ -47,7 +47,7 @@ describe(useSelectColumns, () => {
     const { getSearch, result } = await renderColumns(["name"]);
 
     act(() => {
-      result.current.facets[0]?.ellipsis.onRemove?.();
+      result.current.facets[0]?.ellipsis?.onRemove?.();
     });
 
     expect(getSearch()["select.columns"]).toBeUndefined();

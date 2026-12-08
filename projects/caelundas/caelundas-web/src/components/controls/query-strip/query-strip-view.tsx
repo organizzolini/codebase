@@ -88,7 +88,11 @@ export function QueryStripView(
               label: facet.label,
               title: facet.title,
             }}
-            ellipsis={{ ...facet.ellipsis, label: facet.title ?? facet.label }}
+            ellipsis={
+              facet.ellipsis === undefined
+                ? undefined
+                : { ...facet.ellipsis, label: facet.title ?? facet.label }
+            }
             menu={
               facet.menu === undefined ? undefined : (
                 <QueryMenuTree {...facet.menu} />

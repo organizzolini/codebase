@@ -84,7 +84,7 @@ describe(ViewStrip, () => {
       sort: LUNAR?.sort,
     });
 
-    expect(screen.getByRole("group", { name: "Saved view" }).textContent).toBe(
+    expect(screen.getByRole("group", { name: "View" }).textContent).toBe(
       "ViewLunar Phases",
     );
   });
@@ -92,7 +92,7 @@ describe(ViewStrip, () => {
   it("names All Events when nothing is filtered, grouped or sorted", async () => {
     await renderStrip(EMPTY_EVENT_FILTER);
 
-    expect(screen.getByRole("group", { name: "Saved view" }).textContent).toBe(
+    expect(screen.getByRole("group", { name: "View" }).textContent).toBe(
       "ViewAll Events",
     );
   });
@@ -100,7 +100,7 @@ describe(ViewStrip, () => {
   it("names a change away from a view Custom", async () => {
     await renderStrip(LUNAR?.filter ?? EMPTY_EVENT_FILTER);
 
-    expect(screen.getByRole("group", { name: "Saved view" }).textContent).toBe(
+    expect(screen.getByRole("group", { name: "View" }).textContent).toBe(
       "ViewCustom",
     );
   });
@@ -145,10 +145,20 @@ describe(ViewStrip, () => {
     expect(getSearch().group).toBeUndefined();
   });
 
-  it("opens its list from the chip as well as the button", async () => {
+  it("opens its list from the facet as well as the button", async () => {
     await renderStrip(EMPTY_EVENT_FILTER);
     fireEvent.click(screen.getByRole("button", { name: "All Events" }));
 
-    await expect(screen.findByTestId("query-cascader")).resolves.toBeDefined();
+    await expect(screen.findByTestId("query-menu-tree")).resolves.toBeDefined();
+  });
+
+  it("searches views, and gives its one facet no ellipsis", async () => {
+    await renderStrip(EMPTY_EVENT_FILTER);
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
+
+    await expect(
+      screen.findByPlaceholderText("Search views..."),
+    ).resolves.toBeDefined();
+    expect(screen.queryByTestId("query-facet-ellipsis")).toBeNull();
   });
 });

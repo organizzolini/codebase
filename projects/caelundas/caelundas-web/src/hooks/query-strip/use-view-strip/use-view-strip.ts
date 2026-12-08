@@ -1,3 +1,4 @@
+import { Eye } from "lucide-react";
 import { createElement } from "react";
 
 import { toUrlSorts } from "../../../components/calendar/events-calendar/calendar-search.schemas";
@@ -7,6 +8,8 @@ import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/compone
 import {
   CUSTOM_ID,
   CUSTOM_VIEW_ICON,
+  SEARCH_PLACEHOLDER,
+  TITLE,
   VIEWS,
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.constants";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
@@ -16,6 +19,7 @@ import { useSortQuery } from "../../query/use-sort-query/use-sort-query";
 import { useViewQuery } from "../../query/use-view-query/use-view-query";
 
 import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
+import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
 import type {
   EventFilterNode,
   EventFilterQuery,
@@ -75,25 +79,41 @@ export function useViewStrip(
   const { active, activeIcon, items, value } = deriveViewStrip(views, activeId);
 
   // 💪 Handlers
-  const handleValueChange = ([picked]: readonly string[]): boolean => {
-    const selection = getViewSelection(views, picked);
+  const menu: QueryMenuModel = {
+    cascade: false,
+    items,
+    multiple: false,
+    onValueChange: ([picked]) => {
+      const selection = getViewSelection(views, picked);
 
-    if (selection === undefined) {
-      return false;
-    }
-
-    handleViewSelect({
-      ...selection,
-      filter: selection.filter,
-    });
-
-    return true;
+      if (selection !== undefined) {
+        handleViewSelect({ ...selection, filter: selection.filter });
+      }
+    },
+    placeholder: SEARCH_PLACEHOLDER,
+    value,
   };
+  const label = active ?? "Custom";
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { active, activeIcon, handleValueChange, items, value, views };
+  return {
+    facets: [
+      {
+        icon: createElement(TagIcon, { name: activeIcon }),
+        key: "view",
+        label,
+        menu,
+      },
+    ],
+    hint: undefined,
+    icon: Eye,
+    menu,
+    names: [label],
+    title: TITLE,
+    views,
+  };
 }
 
 // 🔏 Private Functions

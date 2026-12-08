@@ -22,6 +22,9 @@ const SIGNS: readonly string[] = [
 
 export const TITLE = "View";
 
+/** What the view search asks for. */
+export const SEARCH_PLACEHOLDER = "Search views...";
+
 export const ALL_EVENTS_ID = "all-events";
 
 export const CUSTOM_ID = "custom";

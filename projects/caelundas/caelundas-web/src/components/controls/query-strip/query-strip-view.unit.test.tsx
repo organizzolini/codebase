@@ -88,4 +88,18 @@ describe(QueryStripView, () => {
       screen.getAllByRole("button", { name: "Plain options" }),
     ).toHaveLength(1);
   });
+
+  it("draws no ellipsis for a facet that has none", () => {
+    render(
+      <QueryStripView
+        model={{
+          ...createModel(),
+          facets: [{ key: "fixed", label: "Fixed" }],
+        }}
+      />,
+    );
+
+    expect(screen.queryByTestId("query-facet-ellipsis")).toBeNull();
+    expect(screen.getByRole("button", { name: "Fixed" })).toBeDefined();
+  });
 });

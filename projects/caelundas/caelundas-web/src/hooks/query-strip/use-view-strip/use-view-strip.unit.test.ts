@@ -120,11 +120,25 @@ describe(useViewStrip, () => {
     });
 
     expect(result.current).toStrictEqual({
-      active: ANY_STRING,
-      activeIcon: ANY_STRING,
-      handleValueChange: ANY_FUNCTION,
-      items: ANY_ARRAY,
-      value: ANY_ARRAY,
+      facets: [
+        {
+          icon: expect.anything(),
+          key: "view",
+          label: ANY_STRING,
+          menu: expect.objectContaining({
+            items: ANY_ARRAY,
+            multiple: false,
+            onValueChange: ANY_FUNCTION,
+            placeholder: "Search views...",
+            value: ANY_ARRAY,
+          }),
+        },
+      ],
+      hint: undefined,
+      icon: expect.anything(),
+      menu: expect.objectContaining({ items: ANY_ARRAY }),
+      names: [ANY_STRING],
+      title: "View",
       views: ANY_ARRAY,
     });
   });
@@ -136,32 +150,32 @@ describe(useViewStrip, () => {
     });
 
     await waitFor(() => {
-      expect(result.current.active).toBe("Lunar Phases");
+      expect(result.current.facets[0]?.label).toBe("Lunar Phases");
     });
 
-    expect(result.current.value).toStrictEqual([LUNAR?.id]);
+    expect(result.current.menu.value).toStrictEqual([LUNAR?.id]);
   });
 
   it("lists the views the facets have the tags for, with an icon on each", async () => {
     const { result } = await renderStrip(EMPTY_EVENT_FILTER);
 
     await waitFor(() => {
-      expect(result.current.items.length).toBeGreaterThan(0);
+      expect(result.current.menu.items.length).toBeGreaterThan(0);
     });
 
-    expect(result.current.items.map((item) => item.label)).toContain(
+    expect(result.current.menu.items.map((item) => item.label)).toContain(
       "Lunar Phases",
     );
-    expect(result.current.items.every((item) => item.icon !== undefined)).toBe(
-      true,
-    );
+    expect(
+      result.current.menu.items.every((item) => item.icon !== undefined),
+    ).toBe(true);
   });
 
   it("names All Events when nothing is filtered, grouped or sorted", async () => {
     const { result } = await renderStrip(EMPTY_EVENT_FILTER);
 
     await waitFor(() => {
-      expect(result.current.active).toBe("All Events");
+      expect(result.current.facets[0]?.label).toBe("All Events");
     });
   });
 
@@ -169,20 +183,20 @@ describe(useViewStrip, () => {
     const { result } = await renderStrip(LUNAR?.filter ?? EMPTY_EVENT_FILTER);
 
     await waitFor(() => {
-      expect(result.current.active).toBe("Custom");
+      expect(result.current.facets[0]?.label).toBe("Custom");
     });
 
-    expect(result.current.value).toStrictEqual([]);
+    expect(result.current.menu.value).toStrictEqual([]);
   });
 
-  it("writes the filter, group and sort of the view picked, and says so", async () => {
+  it("writes the filter, group and sort of the view picked", async () => {
     const { getSearch, result } = await renderStrip(EMPTY_EVENT_FILTER);
 
     await waitFor(() => {
-      expect(result.current.items.length).toBeGreaterThan(0);
+      expect(result.current.menu.items.length).toBeGreaterThan(0);
     });
 
-    expect(result.current.handleValueChange([LUNAR?.id ?? ""])).toBe(true);
+    result.current.menu.onValueChange([LUNAR?.id ?? ""]);
 
     await waitFor(() => {
       expect(getSearch().sort).toStrictEqual(LUNAR?.sort);
@@ -194,12 +208,13 @@ describe(useViewStrip, () => {
     expect(getSearch().group).toStrictEqual(LUNAR?.group);
   });
 
-  it("writes nothing for a view the data lacks, and says so", async () => {
+  it("writes nothing for a view the data lacks", async () => {
     const { getSearch, result } = await renderStrip(EMPTY_EVENT_FILTER);
     const before = getSearch();
 
-    expect(result.current.handleValueChange([])).toBe(false);
-    expect(result.current.handleValueChange(["narnia"])).toBe(false);
+    result.current.menu.onValueChange([]);
+    result.current.menu.onValueChange(["narnia"]);
+
     expect(getSearch()).toStrictEqual(before);
   });
 
@@ -443,11 +458,13 @@ describe(useViewStrip, () => {
     });
 
     await waitFor(() => {
-      expect(result.current.active).toBe("Custom");
+      expect(result.current.facets[0]?.label).toBe("Custom");
     });
 
-    expect(result.current.activeIcon).toBe(CUSTOM_VIEW_ICON);
-    expect(result.current.value).toStrictEqual([]);
+    expect(result.current.facets[0]?.icon).toMatchObject({
+      props: { name: CUSTOM_VIEW_ICON },
+    });
+    expect(result.current.menu.value).toStrictEqual([]);
   });
 
   it("lists each view with its icon", async () => {
@@ -456,7 +473,7 @@ describe(useViewStrip, () => {
       wrapper,
     });
 
-    expect(result.current.items.map((item) => item.label)).toStrictEqual([
+    expect(result.current.menu.items.map((item) => item.label)).toStrictEqual([
       "Major Aspects",
       "Lunar Phases",
       "All Events",

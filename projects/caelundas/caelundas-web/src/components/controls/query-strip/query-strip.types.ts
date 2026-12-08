@@ -12,7 +12,10 @@ export interface QueryFacetModel {
    * A sort's direction, drawn as an arrow.
    */
   direction?: SortDirection | undefined;
-  ellipsis: QueryFacetEllipsisCapabilities;
+  /**
+   * What the facet's ellipsis can do; the facet has no ellipsis when absent.
+   */
+  ellipsis?: QueryFacetEllipsisCapabilities | undefined;
   icon?: ReactNode;
   key: string;
   label: string;

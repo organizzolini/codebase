@@ -85,12 +85,7 @@ describe(QueryBar, () => {
   it("draws View, Group, Sort, then Filter in the timeline", async () => {
     await renderBar();
 
-    expect(listGroups()).toStrictEqual([
-      "Saved view",
-      "Group",
-      "Sort",
-      "Filter",
-    ]);
+    expect(listGroups()).toStrictEqual(["View", "Group", "Sort", "Filter"]);
   });
 
   it("draws Group in every view, the month's only coloring events", async () => {
@@ -114,7 +109,7 @@ describe(QueryBar, () => {
       );
 
       expect(listGroups()).toStrictEqual([
-        "Saved view",
+        "View",
         "Select",
         "Group",
         "Sort",
@@ -160,11 +155,7 @@ describe(QueryBar, () => {
 
     const names = listGroups();
 
-    expect(names.slice(0, 3)).toStrictEqual([
-      "Layout",
-      "Display",
-      "Saved view",
-    ]);
+    expect(names.slice(0, 3)).toStrictEqual(["Layout", "Display", "View"]);
     expect(names.indexOf("Page")).toBe(3);
   });
 
@@ -176,7 +167,7 @@ describe(QueryBar, () => {
 
     const names = listGroups();
 
-    expect(names.indexOf("Page")).toBe(names.indexOf("Saved view") + 1);
+    expect(names.indexOf("Page")).toBe(names.indexOf("View") + 1);
     expect(names.indexOf("Select")).toBe(names.indexOf("Page") + 1);
     expect(names.indexOf("Select")).toBeLessThan(names.indexOf("Group"));
   });

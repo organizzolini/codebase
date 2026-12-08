@@ -89,7 +89,7 @@ describe(useSortStrip, () => {
     await act(async () => {
       await Promise.resolve();
     });
-    result.current.facets[0]?.ellipsis.onFold?.();
+    result.current.facets[0]?.ellipsis?.onFold?.();
 
     expect(fold.onFold).toHaveBeenCalledTimes(1);
   });
