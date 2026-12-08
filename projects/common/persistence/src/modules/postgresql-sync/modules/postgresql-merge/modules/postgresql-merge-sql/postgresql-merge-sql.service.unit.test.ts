@@ -17,7 +17,7 @@ function tableOf(
   map?: string,
 ): PostgresMergeTable {
   return {
-    columns: { key: ["id"], nullable: [], primary: ["id"], ...columns },
+    columns: { matchKey: ["id"], nullable: [], primary: ["id"], ...columns },
     links,
     map,
     name: '"s"."t"',
@@ -43,11 +43,11 @@ describe(PostgresqlMergeSqlService, () => {
       expect(
         service.declareCursorSql(
           '"s"."t"',
-          { all: ["id", "name"], key: ["id"] },
+          { all: ["id", "name"], matchKey: ["id"] },
           "merge_cursor_0",
         ),
       ).toContain(
-        'DECLARE merge_cursor_0 NO SCROLL CURSOR FOR SELECT to_jsonb(batch)::text AS row FROM (SELECT id, name FROM "s"."t" ORDER BY id) AS batch',
+        'DECLARE merge_cursor_0 NO SCROLL CURSOR FOR SELECT to_jsonb(merge_page)::text AS row FROM (SELECT id, name FROM "s"."t" ORDER BY id) AS merge_page',
       );
     });
   });
@@ -58,10 +58,10 @@ describe(PostgresqlMergeSqlService, () => {
     });
   });
 
-  describe("upsertBatchSql", () => {
+  describe("upsertPageSql", () => {
     it("updates only the non-key columns, and only when one differs", () => {
       const details = tableOf({ all: ["id", "name"] });
-      const sql = service.upsertBatchSql(
+      const sql = service.upsertPageSql(
         details,
         service.translatedRowsSql(details),
       );
@@ -75,8 +75,11 @@ describe(PostgresqlMergeSqlService, () => {
     });
 
     it("keeps the primary key of a row matched on a natural key", () => {
-      const details = tableOf({ all: ["id", "code", "name"], key: ["code"] });
-      const sql = service.upsertBatchSql(
+      const details = tableOf({
+        all: ["id", "code", "name"],
+        matchKey: ["code"],
+      });
+      const sql = service.upsertPageSql(
         details,
         service.translatedRowsSql(details),
       );
@@ -90,12 +93,12 @@ describe(PostgresqlMergeSqlService, () => {
     it("does nothing on conflict when every column is part of the key", () => {
       const details = tableOf({
         all: ["a", "b"],
-        key: ["a", "b"],
+        matchKey: ["a", "b"],
         primary: ["a", "b"],
       });
 
       expect(
-        service.upsertBatchSql(details, service.translatedRowsSql(details)),
+        service.upsertPageSql(details, service.translatedRowsSql(details)),
       ).toContain("ON CONFLICT (a, b) DO NOTHING");
     });
 
@@ -115,7 +118,7 @@ describe(PostgresqlMergeSqlService, () => {
         },
       ]);
       const rows = service.translatedRowsSql(details);
-      const sql = service.upsertBatchSql(details, rows);
+      const sql = service.upsertPageSql(details, rows);
 
       expect(rows).toContain("m0.target_id AS owner_id");
       expect(rows).toContain(
@@ -126,11 +129,11 @@ describe(PostgresqlMergeSqlService, () => {
   });
 
   describe("collisionSql", () => {
-    it("looks for a clash only when the key is not the primary key", () => {
+    it("looks for a collision only when the key is not the primary key", () => {
       const same = tableOf({ all: ["id"] });
       const natural = tableOf({
         all: ["id", "code"],
-        key: ["code"],
+        matchKey: ["code"],
         nullable: ["code"],
       });
 

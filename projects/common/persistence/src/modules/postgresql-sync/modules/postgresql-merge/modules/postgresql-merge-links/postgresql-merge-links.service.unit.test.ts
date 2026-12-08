@@ -4,14 +4,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresqlMergeSqlService } from "../postgresql-merge-sql/postgresql-merge-sql.service";
 
-import { PostgresqlMergeReferencesService } from "./postgresql-merge-references.service";
+import { PostgresqlMergeLinksService } from "./postgresql-merge-links.service";
 
 import type { PostgresMergeTable } from "../../postgresql-merge.types";
 
 /** A table with a one-column primary key `id`. */
 function tableOf(table: string): PostgresMergeTable {
   return {
-    columns: { all: ["id"], key: ["id"], nullable: [], primary: ["id"] },
+    columns: { all: ["id"], matchKey: ["id"], nullable: [], primary: ["id"] },
     links: [],
     map: undefined,
     name: `"${table}"`,
@@ -29,18 +29,18 @@ const PARENT_KEY = {
   width: 1,
 };
 
-describe(PostgresqlMergeReferencesService, () => {
-  let service: PostgresqlMergeReferencesService;
+describe(PostgresqlMergeLinksService, () => {
+  let service: PostgresqlMergeLinksService;
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
-      PostgresqlMergeReferencesService,
+      PostgresqlMergeLinksService,
       { providers: [PostgresqlMergeSqlService] },
     ));
   });
 
   it("resolves with its dependencies", () => {
-    expect(service).toBeInstanceOf(PostgresqlMergeReferencesService);
+    expect(service).toBeInstanceOf(PostgresqlMergeLinksService);
   });
 
   it("names the parents outside the selection", async () => {
@@ -166,16 +166,67 @@ describe(PostgresqlMergeReferencesService, () => {
     ).toStrictEqual([false, false]);
   });
 
-  it("drops a reference only when every key between the pair is deferred", () => {
+  it("drops a parent-child pair only when every key between them is deferred", () => {
     expect.hasAssertions();
 
     const link = { column: "c", deferred: true, map: "m", parent: "s.parent" };
     const tables = [{ ...tableOf("s.child"), links: [link] }];
-    const reference = { child: "s.child", parent: "s.parent" };
+    const pair = { child: "s.child", parent: "s.parent" };
 
-    expect(service.withoutDeferred([reference], tables)).toStrictEqual([]);
+    expect(service.withoutDeferred([pair], tables)).toStrictEqual([]);
+    expect(service.withoutDeferred([pair, pair], tables)).toStrictEqual([
+      pair,
+      pair,
+    ]);
+  });
+
+  it("puts a parent before its child whatever order they are named in", () => {
     expect(
-      service.withoutDeferred([reference, reference], tables),
-    ).toStrictEqual([reference, reference]);
+      service.orderParentsFirst(
+        ["s.parts", "s.widgets"],
+        [{ child: "s.parts", parent: "s.widgets" }],
+      ),
+    ).toStrictEqual(["s.widgets", "s.parts"]);
+  });
+
+  it("keeps the given order of tables no key relates", () => {
+    expect(service.orderParentsFirst(["s.b", "s.a", "s.c"], [])).toStrictEqual([
+      "s.b",
+      "s.a",
+      "s.c",
+    ]);
+  });
+
+  it("orders a chain of parents", () => {
+    expect(
+      service.orderParentsFirst(
+        ["s.c", "s.b", "s.a"],
+        [
+          { child: "s.c", parent: "s.b" },
+          { child: "s.b", parent: "s.a" },
+        ],
+      ),
+    ).toStrictEqual(["s.a", "s.b", "s.c"]);
+  });
+
+  it("keeps tables in a cycle, in their given order, rather than looping", () => {
+    expect(
+      service.orderParentsFirst(
+        ["s.a", "s.b"],
+        [
+          { child: "s.a", parent: "s.b" },
+          { child: "s.b", parent: "s.a" },
+        ],
+      ),
+    ).toStrictEqual(["s.a", "s.b"]);
+  });
+
+  it("ignores a parent outside the selected tables", () => {
+    expect(
+      service.orderParentsFirst(
+        ["s.parts"],
+        [{ child: "s.parts", parent: "s.other" }],
+      ),
+    ).toStrictEqual(["s.parts"]);
   });
 });

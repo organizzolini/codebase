@@ -8,7 +8,9 @@ import {
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
-import { PostgresqlMergeReferencesService } from "./modules/postgresql-merge-references/postgresql-merge-references.service";
+import { PostgresqlMergeCatalogService } from "./modules/postgresql-merge-catalog/postgresql-merge-catalog.service";
+import { PostgresqlMergeLinksService } from "./modules/postgresql-merge-links/postgresql-merge-links.service";
+import { PostgresqlMergeRowsService } from "./modules/postgresql-merge-rows/postgresql-merge-rows.service";
 import { PostgresqlMergeSqlService } from "./modules/postgresql-merge-sql/postgresql-merge-sql.service";
 import { PostgresMergeError } from "./postgresql-merge.constants";
 import { PostgresqlMergeService } from "./postgresql-merge.service";
@@ -32,10 +34,11 @@ describe(PostgresqlMergeService, () => {
   let target: FixtureDatabase;
   const sql = new PostgresqlMergeSqlService();
   const service = new PostgresqlMergeService(
+    new PostgresqlMergeCatalogService(new PostgresqlTablesService()),
     new PostgresqlCredentialsService(),
-    new PostgresqlMergeReferencesService(sql),
+    new PostgresqlMergeLinksService(sql),
+    new PostgresqlMergeRowsService(sql),
     sql,
-    new PostgresqlTablesService(),
   );
 
   beforeAll(async () => {
@@ -68,11 +71,11 @@ describe(PostgresqlMergeService, () => {
   async function merge(
     tables: readonly string[],
     dryRun = false,
-    batchRows?: number,
+    pageRows?: number,
   ): Promise<PostgresMergeResult[]> {
     return service.merge({
-      batchRows,
       dryRun,
+      pageRows,
       source: connectionOf(source),
       tables,
       target: connectionOf(target),

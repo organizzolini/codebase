@@ -6,20 +6,6 @@ import type {
 } from "../../../postgresql-utilities/postgresql-utilities.types";
 import type { DataSource, QueryRunner } from "typeorm";
 
-/** One row of the column catalog read. */
-export interface PostgresMergeColumnRow {
-  /** Whether the column is one the rows are matched on. */
-  readonly match_key: boolean;
-
-  readonly name: string;
-
-  /** Whether the column accepts NULL. */
-  readonly nullable: boolean;
-
-  /** Whether the column is part of the primary key. */
-  readonly primary_key: boolean;
-}
-
 /** A table's columns, as `merge` reads them from the target. */
 export interface PostgresMergeColumns {
   /** Every column an insert can fill: generated columns are left out. */
@@ -29,7 +15,7 @@ export interface PostgresMergeColumns {
    * The columns that say whether a source row exists in the target: the
    * `<table>_natural_key` unique index's, else the primary key's.
    */
-  readonly key: readonly string[];
+  readonly matchKey: readonly string[];
 
   /** The columns that accept NULL. */
   readonly nullable: readonly string[];
@@ -38,27 +24,11 @@ export interface PostgresMergeColumns {
   readonly primary: readonly string[];
 }
 
-/** A foreign key, by its first column when it has several. */
-export interface PostgresMergeForeignKey {
-  readonly child: string;
-  readonly child_column: string;
-
-  /** The constraint's name. */
-  readonly name: string;
-
-  readonly nullable: boolean;
-  readonly parent: string;
-  readonly parent_column: string;
-
-  /** How many columns the key has. */
-  readonly width: number;
-}
-
 /** A child column translated to the target's parent ids. */
 export interface PostgresMergeLink {
   readonly column: string;
 
-  /** Written in a second pass: a self-reference or cycle key no earlier page can resolve. */
+  /** Deferred: a self-reference or cycle key no earlier page can resolve, written last. */
   readonly deferred: boolean;
 
   /** The temporary table mapping the parent's source ids to its target ids. */
@@ -68,32 +38,13 @@ export interface PostgresMergeLink {
   readonly parent: string;
 }
 
-/** The translated foreign keys, cycle members, and id maps. */
-export interface PostgresMergeLinkContext {
-  /** Keys between selected tables that a path of keys leads back to. */
-  readonly cyclic: ReadonlySet<PostgresMergeForeignKey>;
-
-  readonly keys: readonly PostgresMergeForeignKey[];
-  readonly maps: ReadonlyMap<string, string>;
-}
-
-/** What `linkTables` links: the foreign keys, and the tables they join. */
-export interface PostgresMergeLinkInput {
-  readonly keys: readonly PostgresMergeForeignKey[];
-
-  /** Parents outside the selection, which are only read. */
-  readonly parents: readonly PostgresMergeTable[];
-
-  readonly tables: readonly PostgresMergeTable[];
-}
-
 /** What `PostgresqlMergeService.merge` is given. */
 export interface PostgresMergeOptions {
-  /** Rows fetched from the source and upserted at a time; a default when not given. */
-  readonly batchRows?: number | undefined;
-
   /** Read everything, write nothing: the target's transaction is rolled back. */
   readonly dryRun: boolean;
+
+  /** Rows fetched from the source and upserted per page; a default when not given. */
+  readonly pageRows?: number | undefined;
 
   /** The database to read rows from. */
   readonly source: PostgresUriConnection;
@@ -103,33 +54,6 @@ export interface PostgresMergeOptions {
 
   /** The database to insert new rows into and update existing rows of. */
   readonly target: PostgresUriConnection;
-}
-
-/** A page of source rows as JSON text. */
-export interface PostgresMergePage {
-  /** The rows, as a JSON array. */
-  readonly page: string;
-
-  /** Runs a statement on the target. */
-  readonly query: PostgresQuery;
-
-  readonly statements: PostgresMergeStatements;
-  readonly table: string;
-}
-
-/** A cursor to page through on the source. */
-export interface PostgresMergePages {
-  readonly batchRows: number;
-  readonly cursor: string;
-  readonly declare: string;
-  readonly query: PostgresQuery;
-}
-
-/** A read-only parent, with its referencing child and link. */
-export interface PostgresMergeParent {
-  readonly child: PostgresMergeTable;
-  readonly link: PostgresMergeLink;
-  readonly parent: PostgresMergeTable;
 }
 
 /** A way to run a statement on each side of a merge. */
@@ -166,33 +90,6 @@ export interface PostgresMergeSessions {
   readonly target: PostgresMergeSession;
 }
 
-/** The statements one table is merged with. */
-export interface PostgresMergeStatements {
-  /** Finds new rows colliding on a target primary key. */
-  readonly collision: string | undefined;
-
-  /** Opens the source cursor over the table. */
-  readonly declare: string;
-
-  /** Opens the source cursor over the deferred references. */
-  readonly deferred: string;
-
-  /** Records a page in the table's id map, when another table points at it. */
-  readonly fill: string | undefined;
-
-  /** One per deferred reference: writes it, in the target. */
-  readonly refreshes: readonly string[];
-
-  /** One per translated reference: finds values no parent row answers. */
-  readonly unresolved: readonly {
-    readonly link: PostgresMergeLink;
-    readonly sql: string;
-  }[];
-
-  /** Inserts or updates a page of rows, in the target. */
-  readonly upsert: string;
-}
-
 /** A table's names, columns, and translated keys. */
 export interface PostgresMergeTable {
   readonly columns: PostgresMergeColumns;
@@ -205,16 +102,4 @@ export interface PostgresMergeTable {
 
   readonly name: string;
   readonly table: string;
-}
-
-/** One table's rows to merge, and both sessions. */
-export interface PostgresMergeTableWork {
-  /** Rows fetched and upserted at a time. */
-  readonly batchRows: number;
-
-  /** The source cursor's name, unique within the transaction. */
-  readonly cursor: string;
-
-  readonly details: PostgresMergeTable;
-  readonly queries: PostgresMergeQueries;
 }

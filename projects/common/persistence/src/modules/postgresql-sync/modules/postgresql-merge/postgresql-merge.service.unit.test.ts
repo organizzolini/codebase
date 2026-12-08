@@ -6,7 +6,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
-import { PostgresqlMergeReferencesService } from "./modules/postgresql-merge-references/postgresql-merge-references.service";
+import { PostgresqlMergeCatalogService } from "./modules/postgresql-merge-catalog/postgresql-merge-catalog.service";
+import { PostgresqlMergeLinksService } from "./modules/postgresql-merge-links/postgresql-merge-links.service";
+import { PostgresqlMergeRowsService } from "./modules/postgresql-merge-rows/postgresql-merge-rows.service";
 import { PostgresqlMergeSqlService } from "./modules/postgresql-merge-sql/postgresql-merge-sql.service";
 import { PostgresMergeError } from "./postgresql-merge.constants";
 import { PostgresqlMergeService } from "./postgresql-merge.service";
@@ -26,7 +28,9 @@ async function mergeUnreachable(): Promise<unknown> {
   const { instance } = await buildTestingModule(PostgresqlMergeService, {
     providers: [
       PostgresqlCredentialsService,
-      PostgresqlMergeReferencesService,
+      PostgresqlMergeCatalogService,
+      PostgresqlMergeLinksService,
+      PostgresqlMergeRowsService,
       PostgresqlMergeSqlService,
       PostgresqlTablesService,
     ],
@@ -48,7 +52,9 @@ describe(PostgresqlMergeService, () => {
     const { instance } = await buildTestingModule(PostgresqlMergeService, {
       providers: [
         PostgresqlCredentialsService,
-        PostgresqlMergeReferencesService,
+        PostgresqlMergeCatalogService,
+        PostgresqlMergeLinksService,
+        PostgresqlMergeRowsService,
         PostgresqlMergeSqlService,
         PostgresqlTablesService,
       ],
@@ -77,63 +83,5 @@ describe(PostgresqlMergeService, () => {
     vi.spyOn(DataSource.prototype, "initialize").mockRejectedValue("refused");
 
     await expect(mergeUnreachable()).rejects.toThrow(/refused/u);
-  });
-
-  describe("orderParentsFirst", () => {
-    const sql = new PostgresqlMergeSqlService();
-    const service = new PostgresqlMergeService(
-      new PostgresqlCredentialsService(),
-      new PostgresqlMergeReferencesService(sql),
-      sql,
-      new PostgresqlTablesService(),
-    );
-
-    it("puts a parent before its child whatever order they are named in", () => {
-      expect(
-        service.orderParentsFirst(
-          ["s.parts", "s.widgets"],
-          [{ child: "s.parts", parent: "s.widgets" }],
-        ),
-      ).toStrictEqual(["s.widgets", "s.parts"]);
-    });
-
-    it("keeps the given order of tables no key relates", () => {
-      expect(
-        service.orderParentsFirst(["s.b", "s.a", "s.c"], []),
-      ).toStrictEqual(["s.b", "s.a", "s.c"]);
-    });
-
-    it("orders a chain of parents", () => {
-      expect(
-        service.orderParentsFirst(
-          ["s.c", "s.b", "s.a"],
-          [
-            { child: "s.c", parent: "s.b" },
-            { child: "s.b", parent: "s.a" },
-          ],
-        ),
-      ).toStrictEqual(["s.a", "s.b", "s.c"]);
-    });
-
-    it("keeps tables in a cycle, in their given order, rather than looping", () => {
-      expect(
-        service.orderParentsFirst(
-          ["s.a", "s.b"],
-          [
-            { child: "s.a", parent: "s.b" },
-            { child: "s.b", parent: "s.a" },
-          ],
-        ),
-      ).toStrictEqual(["s.a", "s.b"]);
-    });
-
-    it("ignores a parent outside the selected tables", () => {
-      expect(
-        service.orderParentsFirst(
-          ["s.parts"],
-          [{ child: "s.parts", parent: "s.other" }],
-        ),
-      ).toStrictEqual(["s.parts"]);
-    });
   });
 });

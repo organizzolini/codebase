@@ -24,14 +24,14 @@ export class PostgresqlMergeSqlService {
 
   // 🌎 Public Methods
 
-  /** SQL finding page rows that would be inserted onto another target row's primary key. */
+  /** SQL finding page rows that would take another target row's primary key. */
   collisionSql(
     { columns, name }: PostgresMergeTable,
     rows: string,
   ): string | undefined {
-    const { key, primary } = columns;
-    let sameKey = key.length === primary.length;
-    for (const column of key) sameKey &&= primary.includes(column);
+    const { matchKey, primary } = columns;
+    let sameKey = matchKey.length === primary.length;
+    for (const column of matchKey) sameKey &&= primary.includes(column);
     if (sameKey) return undefined;
     const same: string[] = [];
     const shown: string[] = [];
@@ -41,7 +41,7 @@ export class PostgresqlMergeSqlService {
       same.push(`t.${column} = s.${column}`);
       shown.push(`s.${column}`);
     }
-    for (const column of key) {
+    for (const column of matchKey) {
       const nullable = columns.nullable.includes(column);
       matching.push(
         nullable
@@ -54,23 +54,23 @@ export class PostgresqlMergeSqlService {
           : `k.${column} = s.${column}`,
       );
     }
-    // A source row that matches another target row by key is updated there, so its id is never inserted.
+    // A source row that matches another target row by match key is updated there, so its id is never inserted.
     return `SELECT concat_ws(', ', ${shown.join(", ")}) AS value FROM (${rows}) AS s JOIN ${name} AS t ON ${same.join(" AND ")} WHERE NOT (${matching.join(" AND ")}) AND NOT EXISTS (SELECT 1 FROM ${name} AS k WHERE ${found.join(" AND ")}) LIMIT 5`;
   }
 
   /**
-   * Opens a cursor over `table` in key order, one row of JSON text per fetch,
+   * Opens a cursor over `table` in match-key order, one row of JSON text per fetch,
    * so one pass reads it all.
    */
   declareCursorSql(
     table: string,
-    { all, key }: Pick<PostgresMergeColumns, "all" | "key">,
+    { all, matchKey }: Pick<PostgresMergeColumns, "all" | "matchKey">,
     cursor: string,
   ): string {
-    return `DECLARE ${cursor} NO SCROLL CURSOR FOR SELECT to_jsonb(batch)::text AS row FROM (SELECT ${all.join(", ")} FROM ${table} ORDER BY ${key.join(", ")}) AS batch`;
+    return `DECLARE ${cursor} NO SCROLL CURSOR FOR SELECT to_jsonb(merge_page)::text AS row FROM (SELECT ${all.join(", ")} FROM ${table} ORDER BY ${matchKey.join(", ")}) AS merge_page`;
   }
 
-  /** The columns a first pass leaves out, which a second pass writes. */
+  /** The columns a page leaves out, which the deferred write fills. */
   deferredColumns(links: readonly PostgresMergeLink[]): string[] {
     const columns: string[] = [];
     for (const { column, deferred } of links) {
@@ -79,7 +79,18 @@ export class PostgresqlMergeSqlService {
     return columns;
   }
 
-  /** SQL recording a page's rows in the table's id map, by natural key. */
+  /** SQL writing one deferred link of a page, returning whether each row was touched earlier. */
+  deferredWriteSql(
+    { columns, map: own = "", name }: PostgresMergeTable,
+    { column, map }: PostgresMergeLink,
+  ): string {
+    const [id = ""] = columns.primary;
+    // `xmin` is this transaction's id only while the merge opens no nested
+    // transaction: one would stamp rows with another id and break the count.
+    return `WITH todo AS (SELECT t.${id} AS id, mp.target_id AS parent, (t.xmin = pg_current_xact_id()::xid) AS touched FROM jsonb_populate_recordset(NULL::${name}, $1::jsonb) AS s JOIN ${own} AS ms ON ms.source_id = s.${id} JOIN ${name} AS t ON t.${id} = ms.target_id LEFT JOIN ${map} AS mp ON mp.source_id = s.${column} WHERE t.${column} IS DISTINCT FROM mp.target_id), changed AS (UPDATE ${name} AS target SET ${column} = todo.parent FROM todo WHERE target.${id} = todo.id RETURNING todo.touched) SELECT touched FROM changed`;
+  }
+
+  /** SQL recording a page's rows in the table's id map, by match key. */
   fillMapSql(
     { columns, map, name }: PostgresMergeTable,
     rows: string,
@@ -87,7 +98,7 @@ export class PostgresqlMergeSqlService {
     if (map === undefined) return undefined;
     const [id = ""] = columns.primary;
     const matching: string[] = [];
-    for (const column of columns.key) {
+    for (const column of columns.matchKey) {
       matching.push(
         columns.nullable.includes(column)
           ? `t.${column} IS NOT DISTINCT FROM s.${column}`
@@ -100,17 +111,6 @@ export class PostgresqlMergeSqlService {
   /** Quotes one identifier, doubling any quote inside it. */
   quoteIdentifier(identifier: string): string {
     return `"${identifier.replaceAll('"', '""')}"`;
-  }
-
-  /** SQL writing one deferred reference of a page, returning whether each row was touched earlier. */
-  refreshSql(
-    { columns, map: own = "", name }: PostgresMergeTable,
-    { column, map }: PostgresMergeLink,
-  ): string {
-    const [id = ""] = columns.primary;
-    // `xmin` is this transaction's id only while the merge opens no nested
-    // transaction: one would stamp rows with another id and break the count.
-    return `WITH todo AS (SELECT t.${id} AS id, mp.target_id AS parent, (t.xmin = pg_current_xact_id()::xid) AS touched FROM jsonb_populate_recordset(NULL::${name}, $1::jsonb) AS s JOIN ${own} AS ms ON ms.source_id = s.${id} JOIN ${name} AS t ON t.${id} = ms.target_id LEFT JOIN ${map} AS mp ON mp.source_id = s.${column} WHERE t.${column} IS DISTINCT FROM mp.target_id), changed AS (UPDATE ${name} AS target SET ${column} = todo.parent FROM todo WHERE target.${id} = todo.id RETURNING todo.touched) SELECT touched FROM changed`;
   }
 
   /** SQL reading a page's rows with translated columns holding the target's parent ids. */
@@ -135,14 +135,14 @@ export class PostgresqlMergeSqlService {
     return `SELECT ${selected.join(", ")} FROM jsonb_populate_recordset(NULL::${name}, $1::jsonb) AS p ${joins.join(" ")}`;
   }
 
-  /** The SQL that finds a page's values of a link's column that have no row in its map. */
+  /** SQL finding a page's values of a link's column that have no row in its map. */
   unresolvedSql(table: string, { column, map }: PostgresMergeLink): string {
     return `SELECT DISTINCT p.${column}::text AS value FROM jsonb_populate_recordset(NULL::${table}, $1::jsonb) AS p LEFT JOIN ${map} AS m ON m.source_id = p.${column} WHERE p.${column} IS NOT NULL AND m.source_id IS NULL LIMIT 5`;
   }
 
-  /** SQL upserting a page by natural key; a matched row keeps its primary key. */
-  upsertBatchSql(
-    { columns: { all, key, primary }, links, name }: PostgresMergeTable,
+  /** SQL upserting a page by match key; a matched row keeps its primary key. */
+  upsertPageSql(
+    { columns: { all, matchKey, primary }, links, name }: PostgresMergeTable,
     rows: string,
   ): string {
     const deferred = new Set<string>();
@@ -156,7 +156,7 @@ export class PostgresqlMergeSqlService {
     for (const column of all) {
       if (deferred.has(column)) continue;
       written.push(column);
-      if (key.includes(column) || primary.includes(column)) continue;
+      if (matchKey.includes(column) || primary.includes(column)) continue;
       assignments.push(`${column} = EXCLUDED.${column}`);
       current.push(`target.${column}::text`);
       incoming.push(`EXCLUDED.${column}::text`);
@@ -166,6 +166,6 @@ export class PostgresqlMergeSqlService {
         ? "DO NOTHING"
         : `DO UPDATE SET ${assignments.join(", ")} WHERE (${current.join(", ")}) IS DISTINCT FROM (${incoming.join(", ")})`;
 
-    return `INSERT INTO ${name} AS target (${written.join(", ")}) OVERRIDING SYSTEM VALUE SELECT ${written.join(", ")} FROM (${rows}) AS s ON CONFLICT (${key.join(", ")}) ${conflict} RETURNING (xmax = 0) AS inserted`;
+    return `INSERT INTO ${name} AS target (${written.join(", ")}) OVERRIDING SYSTEM VALUE SELECT ${written.join(", ")} FROM (${rows}) AS s ON CONFLICT (${matchKey.join(", ")}) ${conflict} RETURNING (xmax = 0) AS inserted`;
   }
 }
