@@ -3,6 +3,7 @@
 import type {
   EventFilterNode,
   EventFilterQuery,
+  EventFilterRule,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 /**
@@ -24,4 +25,8 @@ export interface UseEventFilterTreeResult {
    * The tree with its unfinished rules, and the groups they empty, left out.
    */
   omitDraftRules: (group: EventFilterQuery) => EventFilterQuery;
+  /**
+   * The values a rule holds as text, the empty ones dropped.
+   */
+  readRuleValues: (rule: Readonly<EventFilterRule>) => string[];
 }

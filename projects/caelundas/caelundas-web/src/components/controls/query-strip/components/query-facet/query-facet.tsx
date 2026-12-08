@@ -70,7 +70,7 @@ export function QueryFacet(
       />
       {segments?.map((segment) => (
         <QueryFacetSegment
-          key={segment.button.label}
+          key={segment.id ?? segment.button.label}
           {...segment}
         />
       ))}

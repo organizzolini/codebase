@@ -102,6 +102,58 @@ describe(FilterStrip, () => {
     });
   });
 
+  describe("a value menu", () => {
+    it("stays mounted across a tick, keeping its search text", async () => {
+      await renderWithSearch(
+        <FilterStrip
+          facets={[
+            facet({
+              id: "tag-sign",
+              name: "Sign",
+              values: [
+                facetValue({
+                  count: 3,
+                  depth: 1,
+                  id: "tag-aries",
+                  name: "Aries",
+                  path: "Aries",
+                }),
+                facetValue({
+                  count: 2,
+                  depth: 1,
+                  id: "tag-taurus",
+                  name: "Taurus",
+                  path: "Taurus",
+                }),
+              ],
+            }),
+          ]}
+          layout="month"
+        />,
+        {
+          filter: filterGroup(
+            "and",
+            fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"]),
+          ),
+        },
+      );
+
+      fireEvent.click(await screen.findByRole("button", { name: "Aries" }));
+
+      const search = await screen.findByPlaceholderText("Search sign...");
+
+      fireEvent.change(search, { target: { value: "a" } });
+      fireEvent.click(
+        await screen.findByRole("treeitem", { name: /^Taurus/u }),
+      );
+      await screen.findByRole("button", { name: "2 selected" });
+
+      expect(screen.getByPlaceholderText("Search sign...")).toBe(search);
+      expect(search.isConnected).toBe(true);
+      expect((search as HTMLInputElement).value).toBe("a");
+    });
+  });
+
   describe("folding", () => {
     const FACETS = [
       facet({

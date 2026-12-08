@@ -30,6 +30,7 @@ describe(useFilterRules, () => {
     const { result } = renderHook(() => useFilterRules());
 
     expect(result.current).toStrictEqual({
+      getArity: expect.any(Function),
       isRequiredRule: expect.any(Function),
       listOperators: expect.any(Function),
       listRules: expect.any(Function),

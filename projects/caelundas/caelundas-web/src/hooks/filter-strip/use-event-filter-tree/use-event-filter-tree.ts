@@ -4,6 +4,7 @@ import { normalizeEventFilter } from "../../../components/querying/query-bar/com
 import type {
   EventFilterNode,
   EventFilterQuery,
+  EventFilterRule,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { UseEventFilterTreeResult } from "./use-event-filter-tree.types";
 
@@ -22,7 +23,12 @@ export function useEventFilterTree(): UseEventFilterTreeResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { countActiveEventFilterRules, isSameEventFilter, omitDraftRules };
+  return {
+    countActiveEventFilterRules,
+    isSameEventFilter,
+    omitDraftRules,
+    readRuleValues,
+  };
 }
 
 // 🔏 Private Functions
@@ -88,4 +94,20 @@ function omitDrafts(nodes: readonly EventFilterNode[]): EventFilterNode[] {
   }
 
   return kept;
+}
+
+/**
+ * The values a rule holds as text, the empty ones dropped.
+ */
+function readRuleValues(rule: Readonly<EventFilterRule>): string[] {
+  const items = Array.isArray(rule.value) ? rule.value : [rule.value];
+  const values: string[] = [];
+
+  for (const item of items) {
+    if (item !== null && item !== undefined && item !== "") {
+      values.push(String(item));
+    }
+  }
+
+  return values;
 }

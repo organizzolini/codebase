@@ -112,4 +112,58 @@ describe(FilterValueEditor, () => {
 
     expect(onApply).toHaveBeenLastCalledWith([5, null]);
   });
+
+  it("fills its inputs from the value it holds and leaves missing ends blank", () => {
+    render(
+      <FilterValueEditor
+        count={2}
+        kind="number"
+        label="Hour"
+        onApply={vi.fn<() => void>()}
+        value={[7, null]}
+      />,
+    );
+
+    expect(screen.getByLabelText<HTMLInputElement>("Hour from").value).toBe(
+      "7",
+    );
+    expect(screen.getByLabelText<HTMLInputElement>("Hour to").value).toBe("");
+  });
+
+  it("writes a number input as a number, text as text and a blank as nothing", () => {
+    const onApply = vi.fn<(value: unknown) => void>();
+    const { unmount } = render(
+      <FilterValueEditor
+        count={1}
+        kind="number"
+        label="Hour"
+        onApply={onApply}
+        value={null}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Hour"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(onApply).toHaveBeenLastCalledWith(5);
+
+    fireEvent.change(screen.getByLabelText("Hour"), { target: { value: " " } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(onApply).toHaveBeenLastCalledWith(null);
+
+    unmount();
+    render(
+      <FilterValueEditor
+        count={1}
+        kind="text"
+        label="Text"
+        onApply={onApply}
+        value="moon"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(onApply).toHaveBeenLastCalledWith("moon");
+  });
 });

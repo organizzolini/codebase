@@ -1,12 +1,11 @@
-import { useState } from "react";
-
 import { Button, Input } from "@codebase/presentation";
 
+import { useFilterValueEditor } from "../../../../../../../hooks/filter-strip/use-filter-value-editor/use-filter-value-editor";
+
 import { ENDS } from "./filter-value-editor.constants";
-import { readTexts, toValue } from "./filter-value-editor.utilities";
 
 import type { EventFilterValue } from "../event-filter-model/event-filters.types";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 // 🔖 Type
 
@@ -42,28 +41,11 @@ export function FilterValueEditor(
   const { className, count, kind, label, onApply, value } = properties;
 
   // 🪝 Hooks
-  const [texts, setTexts] = useState<string[]>(() => readTexts(value, count));
+  const { handleApply, handleChange, handleKeyDown, texts } =
+    useFilterValueEditor({ count, kind, onApply, value });
 
   // 🏗 Setup
   const inputType = kind === "date" ? "date" : kind;
-
-  // 💪 Handlers
-  const handleChange = (index: number, text: string): void => {
-    setTexts((previous) =>
-      previous.map((entry, at) => (at === index ? text : entry)),
-    );
-  };
-  const handleApply = (): void => {
-    const written = texts.map((text) => toValue(text, kind));
-
-    onApply(count === 1 ? (written[0] ?? null) : written);
-  };
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      handleApply();
-    }
-  };
 
   // ♻️ Lifecycle
 

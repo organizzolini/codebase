@@ -53,6 +53,7 @@ export function QueryStripFacet(
         label: segment.label,
         title: segment.title,
       },
+      id: segment.key,
       menu:
         segment.menu === undefined ? (
           segment.panel

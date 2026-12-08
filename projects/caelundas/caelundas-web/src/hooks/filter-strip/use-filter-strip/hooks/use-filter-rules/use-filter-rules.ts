@@ -29,6 +29,7 @@ export function useFilterRules(): UseFilterRulesResult {
 
   // 🎁 Result
   return {
+    getArity,
     isRequiredRule,
     listOperators,
     listRules,
@@ -41,9 +42,9 @@ export function useFilterRules(): UseFilterRulesResult {
 // 🔏 Private Functions
 
 /**
- * The kind of value an operator takes: one, a list, or a range.
+ * The kind of value an operator takes: none, one, a list, or a range.
  */
-function getArity(field: EventFilterField, operator: string): string {
+function getArity(field: Readonly<EventFilterField>, operator: string): string {
   return (
     listOperators(field).find((candidate) => candidate.value === operator)
       ?.arity ?? "one"

@@ -46,6 +46,7 @@ describe(useEventFilterTree, () => {
       countActiveEventFilterRules: expect.any(Function),
       isSameEventFilter: expect.any(Function),
       omitDraftRules: expect.any(Function),
+      readRuleValues: expect.any(Function),
     });
   });
 

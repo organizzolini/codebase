@@ -21,6 +21,10 @@ export interface FilterOperatorChange {
  */
 export interface UseFilterRulesResult {
   /**
+   * The kind of value an operator takes: none, one, a list, or a range.
+   */
+  getArity: (field: Readonly<EventFilterField>, operator: string) => string;
+  /**
    * Whether a rule must stay: the date range, which every view reads.
    */
   isRequiredRule: (rule: Readonly<EventFilterRule>) => boolean;

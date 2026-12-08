@@ -5,6 +5,7 @@ import { DATE_RANGE_EDITOR } from "../../../../../components/querying/query-bar/
 import { FilterValueEditor } from "../../../../../components/querying/query-bar/components/filter-strip/components/filter-value-editor/filter-value-editor";
 import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
 import { useQueryMenuItems } from "../../../../query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items";
+import { useEventFilterTree } from "../../../use-event-filter-tree/use-event-filter-tree";
 import { useFilterRules } from "../use-filter-rules/use-filter-rules";
 
 import type { QueryFacetSegmentModel } from "../../../../../components/controls/query-strip/query-strip.types";
@@ -17,7 +18,7 @@ import type {
   UseFilterValueOptions,
   UseFilterValueResult,
 } from "./use-filter-value.types";
-import type { FilterOperator, FilterOption } from "@codebase/presentation";
+import type { FilterOption } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -32,7 +33,8 @@ export function useFilterValue(
   // 🪝 Hooks
   const { findAncestorValues, keepHiddenValues } = useQueryMenuItems();
   const { toTaggedIds } = useGroupStripItems();
-  const { listOperators } = useFilterRules();
+  const { getArity } = useFilterRules();
+  const { readRuleValues } = useEventFilterTree();
 
   // 🏗 Setup
 
@@ -43,7 +45,7 @@ export function useFilterValue(
     edit: Readonly<{ apply: (value: EventFilterValue) => void; arity: string }>,
   ): QueryFacetSegmentModel => {
     const { apply, arity } = edit;
-    const values = readValues(rule.value);
+    const values = readRuleValues(rule);
     const shown = describeValue(field, values, arity === "range");
     const segment: QueryFacetSegmentModel = {
       key: "value",
@@ -101,7 +103,7 @@ export function useFilterValue(
     field,
     apply,
   ) => {
-    const arity = getArity(listOperators(field), rule.operator);
+    const arity = getArity(field, rule.operator);
 
     return arity === "none"
       ? undefined
@@ -157,18 +159,6 @@ function findIcon(
 }
 
 /**
- * The kind of value an operator takes: none, one, a list, or a range.
- */
-function getArity(
-  operators: readonly FilterOperator[],
-  operator: string,
-): string {
-  return (
-    operators.find((candidate) => candidate.value === operator)?.arity ?? "one"
-  );
-}
-
-/**
  * The words on a value's button: its name, a range's two ends, a count of several, or what to do when it has none.
  */
 function labelValue(
@@ -183,24 +173,6 @@ function labelValue(
   return isRange || names.length === 1
     ? names.join(" – ")
     : `${String(names.length)} selected`;
-}
-
-/**
- * The values a rule holds as text, the empty ones dropped.
- */
-function readValues(value: EventFilterRule["value"]): string[] {
-  const items: readonly EventFilterValue[] = Array.isArray(value)
-    ? value
-    : [value ?? null];
-  const values: string[] = [];
-
-  for (const item of items) {
-    if (item !== null && item !== "") {
-      values.push(String(item));
-    }
-  }
-
-  return values;
 }
 
 /**

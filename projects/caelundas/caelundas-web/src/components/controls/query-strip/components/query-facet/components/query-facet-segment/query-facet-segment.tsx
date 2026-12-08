@@ -16,6 +16,10 @@ import type { ReactNode } from "react";
 export interface QueryFacetSegmentProperties {
   button: QueryFacetButtonProperties;
   /**
+   * Names the segment among its facet's, so its menu survives a label change.
+   */
+  id?: string;
+  /**
    * What the button opens in a popover; the button is plain when absent.
    */
   menu?: ReactNode;

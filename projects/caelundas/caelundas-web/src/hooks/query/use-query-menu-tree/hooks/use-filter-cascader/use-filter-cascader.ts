@@ -32,8 +32,6 @@ import type { CascaderNode, FilterOption } from "@codebase/presentation";
 
 // 🧩 Hook
 
-// 🔏 Private Functions
-
 /**
  * Gives what the Filter list offers and ticks, and the filter its ticks write.
  */
