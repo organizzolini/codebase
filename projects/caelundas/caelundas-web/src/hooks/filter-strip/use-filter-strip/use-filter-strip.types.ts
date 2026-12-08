@@ -1,70 +1,33 @@
 // 🏷️ Types
 
+import type { QueryStripModel } from "../../../components/controls/query-strip/query-strip.types";
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { StripFold } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
-import type { FilterRule } from "@codebase/presentation";
-import type { ReactElement } from "react";
+import type { ResolvedView } from "../../../components/querying/query-bar/components/view-strip/components/views/views.types";
+import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 
 /**
- * What the filter strip draws.
+ * The data's facets, layout, fold, and default filter.
  */
-export interface FilterStripDerivation {
+export interface UseFilterStripOptions {
   /**
-   * How many of the filter's rules are finished.
+   * What a link naming no filter stands for.
    */
-  activeCount: number;
+  effectiveFilter?: EventFilterQuery | undefined;
+  facets: readonly FacetFieldsFragment[];
   /**
-   * The fold in effect, or none.
+   * How the strip folds; it does not when absent.
    */
-  folded: StripFold | undefined;
+  fold?: StripFold | undefined;
+  layout: LayoutName;
   /**
-   * Whether chips follow the strip's head.
+   * The views, whose default one stands for a link naming no filter when no effective filter is given.
    */
-  hasChipsAfter: boolean;
-  /**
-   * The names of the chips a fold hides.
-   */
-  names: string[];
+  views?: readonly ResolvedView[] | undefined;
 }
 
 /**
- * What the filter strip is drawn from.
+ * The Filter strip's model.
  */
-export interface FilterStripOptions {
-  /**
-   * The filter fields, by id and label.
-   */
-  fields: readonly { id: string; label: string }[];
-  /**
-   * How the strip folds, or none.
-   */
-  fold: StripFold | undefined;
-}
-
-/**
- * How the filter strip draws.
- */
-export interface UseFilterStripResult {
-  /**
-   * What the Filter list's Date item does, or none without a picker.
-   */
-  createDateOpener: (
-    openPicker: (() => void) | null,
-    setOpen: (open: boolean) => void,
-  ) => (() => void) | undefined;
-  /**
-   * The chips drawn, the names a fold hides, the fold and whether chips follow.
-   */
-  deriveFilterStrip: (
-    query: EventFilterQuery,
-    options: Readonly<FilterStripOptions>,
-  ) => FilterStripDerivation;
-  /**
-   * Whether a rule's chip stays drawn when the strip folds.
-   */
-  isRequiredFilterRule: (rule: Readonly<FilterRule>) => boolean;
-  /**
-   * The Filters button, squared on its right when chips join it.
-   */
-  renderFiltersButton: (activeCount: number, joined: boolean) => ReactElement;
-}
+export type UseFilterStripResult = QueryStripModel;

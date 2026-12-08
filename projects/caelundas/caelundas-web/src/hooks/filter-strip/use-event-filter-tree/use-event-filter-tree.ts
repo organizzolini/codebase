@@ -10,7 +10,7 @@ import type { UseEventFilterTreeResult } from "./use-event-filter-tree.types";
 // 🧩 Hook
 
 /**
- * Gives how a filter tree is read: how many of its rules apply, whether two trees hold the same content, and the tree without its drafts.
+ * Gives how a filter tree is read: its active rules counted, two trees compared, and its drafts left out.
  */
 export function useEventFilterTree(): UseEventFilterTreeResult {
   // 🪝 Hooks

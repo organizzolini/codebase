@@ -163,13 +163,13 @@ describe("folding the query strips", () => {
     expect(api.requests.eventPages).toHaveLength(loads);
 
     const filters = await findStrip("filter-strip");
-    const chip = await within(filters).findByRole(
+    const [chip] = await within(filters).findAllByRole(
       "button",
-      { name: /filter options/u },
+      { name: / options$/u },
       BUILDER_WAIT,
     );
 
-    fireEvent.click(chip);
+    fireEvent.click(chip ?? filters);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
     await waitFor(() => {
       expect(readLink()["fold"]).toBe("sort,filter");

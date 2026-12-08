@@ -1,0 +1,147 @@
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
+import {
+  fieldRule,
+  filterGroup,
+} from "../../../../../../testing/event-filters";
+import { useFilterCascader } from "../../../../query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader";
+import { useEventFilterFields } from "../../../use-event-filter-fields/use-event-filter-fields";
+import { useFilterValue } from "../use-filter-value/use-filter-value";
+
+import { useFilterFacets } from "./use-filter-facets";
+
+import type { EventFilterQuery } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { StripFold } from "../../../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
+
+const CASCADER = renderHook(() => useFilterCascader()).result.current;
+const FIELDS = renderHook(() =>
+  useEventFilterFields().createEventFilterFields([
+    facet({
+      id: "tag-sign",
+      name: "Sign",
+      values: [
+        facetValue({
+          count: 3,
+          depth: 1,
+          id: "tag-aries",
+          name: "Aries",
+          path: "Aries",
+        }),
+      ],
+    }),
+  ]),
+).result.current;
+const FOLD: StripFold = {
+  isFolded: false,
+  onFold: vi.fn<() => void>(),
+  onUnfold: vi.fn<() => void>(),
+};
+
+function createFacets(
+  query: EventFilterQuery,
+  onChange: (next: EventFilterQuery) => void = vi.fn<() => void>(),
+): ReturnType<ReturnType<typeof useFilterFacets>["createFilterFacets"]> {
+  const { createFilterFacets } = renderHook(() => useFilterFacets()).result
+    .current;
+
+  return createFilterFacets(query, {
+    createValueSegment: renderHook(() => useFilterValue({ cascader: CASCADER }))
+      .result.current.createValueSegment,
+    fields: FIELDS,
+    fold: FOLD,
+    offered: FIELDS,
+    onChange,
+  });
+}
+
+describe(useFilterFacets, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useFilterFacets());
+
+    expect(result.current).toStrictEqual({
+      createFilterFacets: expect.any(Function),
+      listFacetNames: expect.any(Function),
+    });
+  });
+
+  it("draws one facet for each rule, with an operation and a value after its field", () => {
+    const facets = createFacets(
+      filterGroup(
+        "and",
+        fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
+      ),
+    );
+
+    expect(facets.map((item) => item.key)).toStrictEqual(["sign"]);
+    expect(facets[0]?.label).toBe("Sign");
+    expect(facets[0]?.segments?.map((segment) => segment.key)).toStrictEqual([
+      "operation",
+      "value",
+    ]);
+    expect(facets[0]?.ellipsis?.onFold).toBe(FOLD.onFold);
+  });
+
+  it("keeps an unknown field's rule drawn and removable", () => {
+    const onChange = vi.fn<() => void>();
+    const query = filterGroup(
+      "and",
+      fieldRule("nothing", "eq", 1, { id: "unknown" }),
+    );
+    const [item] = createFacets(query, onChange);
+
+    expect(item?.label).toBe("nothing");
+    expect(item?.menu).toBeUndefined();
+
+    item?.ellipsis?.onRemove?.();
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("pins the date range and lets it neither fold nor go", () => {
+    const [item] = createFacets(
+      filterGroup(
+        "and",
+        fieldRule("date", "between", ["2026-03-01", "2026-03-31"], {
+          id: "date",
+        }),
+      ),
+    );
+
+    expect(item?.pinned).toBe(true);
+    expect(item?.menu).toBeUndefined();
+    expect(item?.ellipsis?.onFold).toBeUndefined();
+    expect(item?.ellipsis?.onRemove).toBeUndefined();
+  });
+
+  it("switches an operation and keeps the rule", () => {
+    const onChange = vi.fn<() => void>();
+    const [item] = createFacets(
+      filterGroup(
+        "and",
+        fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
+      ),
+      onChange,
+    );
+
+    item?.segments?.[0]?.menu?.onValueChange(["is_any_of", "is_none_of"]);
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists the facets that fold, the pinned date range left out", () => {
+    const { listFacetNames } = renderHook(() => useFilterFacets()).result
+      .current;
+
+    expect(
+      listFacetNames([
+        { key: "a", label: "Sign" },
+        { key: "b", label: "Date", pinned: true },
+      ]),
+    ).toStrictEqual(["Sign"]);
+  });
+});

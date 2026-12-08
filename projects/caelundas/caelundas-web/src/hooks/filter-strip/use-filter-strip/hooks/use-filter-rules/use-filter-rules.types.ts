@@ -1,0 +1,55 @@
+// 🏷️ Types
+
+import type {
+  EventFilterField,
+  EventFilterQuery,
+  EventFilterRule,
+  EventFilterValue,
+} from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { FilterOperator } from "@codebase/presentation";
+
+/**
+ * The operator a rule takes on, and the field that offers it.
+ */
+export interface FilterOperatorChange {
+  field: EventFilterField;
+  operator: string;
+}
+
+/**
+ * How a filter's rules are read and edited.
+ */
+export interface UseFilterRulesResult {
+  /**
+   * Whether a rule must stay: the date range, which every view reads.
+   */
+  isRequiredRule: (rule: Readonly<EventFilterRule>) => boolean;
+  /**
+   * The operators a field offers.
+   */
+  listOperators: (field: Readonly<EventFilterField>) => FilterOperator[];
+  /**
+   * Every rule of a tree, nested ones included, in order.
+   */
+  listRules: (query: EventFilterQuery) => EventFilterRule[];
+  /**
+   * The tree without a rule, and the groups it empties.
+   */
+  removeRule: (query: EventFilterQuery, id: string) => EventFilterQuery;
+  /**
+   * The tree with a rule on another operator, its value kept when the operator takes the same kind.
+   */
+  setOperator: (
+    query: EventFilterQuery,
+    id: string,
+    change: Readonly<FilterOperatorChange>,
+  ) => EventFilterQuery;
+  /**
+   * The tree with a rule's value replaced.
+   */
+  setValue: (
+    query: EventFilterQuery,
+    id: string,
+    value: EventFilterValue,
+  ) => EventFilterQuery;
+}

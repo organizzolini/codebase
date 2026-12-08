@@ -445,23 +445,27 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   each, so a row's height stays put as its bars come and go; overlapping
   bars in one row are drawn over each other rather than stacked.
 
-- The Filters button opens the vendored ReUI builder, nested AND/OR groups
-  included: as a popover from 1024 pixels wide, a drawer from the side from
-  768, and a bottom sheet below that. It never stays open over the calendar.
-- The chips wrap onto more rows at every width, a phone's too, as the Group and
-  Sort strips' do, and the date navigator is joined to the Filter button there
-  as everywhere. `FilterStrip` holds
-  the tree being edited, so an edit shows before the link catches up, and
-  writes it to the link only when the compiled query changes: an unfinished
-  rule does not reload the calendar. The facets are read per day range and filter.
-- A filter chip's left button (its field name) opens the list of every offered
-  field, tag roots under a Tag row, with round radios and the rule's field
-  picked (`FilterFacetButtons`, drawn through the builder's `renderChip`, as the
-  vendored chip's field segment is display only). Picking one switches the
-  rule to that field with its default operator and no values; a rule already on
-  that field moves to this spot with its own operator and values and is removed
-  from its old one (`moveRuleField`). The date range's name stays plain, and no
-  other rule can take its field.
+- The Filter button opens a searchable tree of every offered field's values
+  (the shared query menu), ticking a value adds it to that field's rule. Each
+  rule is one facet drawn by the shared parts (`useFilterStrip` builds the model,
+  `QueryStripView` draws it): its field button, an operation button and a value
+  button, then an ellipsis with Fold and Remove. The facets wrap onto more rows
+  at every width, a phone's too, and the date navigator is joined to the Filter
+  button as everywhere.
+- A rule whose field is picked but has no value yet is a draft: `useFilterQuery`
+  holds it in state and writes the link only when the finished rules change, so
+  a draft does not reload the calendar and never reaches the URL
+  (`omitDraftRules`, `toEventFilterInput` leaves unfinished rules out). A rule
+  naming a field the data lacks keeps a plain button that can be removed.
+- A filter facet's field button opens the list of every offered field, tag
+  roots under a Tag row, with round radios and the rule's field picked.
+  Picking one switches the rule to that field with its default operator and no
+  values; a rule already on that field moves to this spot with its own operator
+  and values and is removed from its old one (`moveRuleField`). The operation
+  button is a flat searchable menu of the field's operators with icons (the
+  generated `FilterOperator` enum's), and the value button a tree searched as
+  "Search signs..." or an input panel for a number, text or day. The date range
+  is pinned: it shows while the strip is folded and cannot be folded or removed.
 - The API's views (the `views` and `defaultView` queries) are named
   filters. They are written by tag names, such as `Type` and
   `Aspect / Simple Aspect / Major Aspect`, and resolved against the data's
@@ -477,7 +481,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   parameters at once: `filter` to its tags, `group` to the tag's children, and
   `sort` by its tag order. The date, layout and display are untouched, and the
   chip reads Custom once the three stop matching one view.
-- A tag field's value editor (`filter-tag-editor.tsx`) uses the same tree as the
+- A tag field's value button opens the same tree as the
   Filter menu, scoped to that field. Picking a parent selects that tag alone,
   not its descendants; a branch's ellipsis can pick its children, descendants,
   or leaves. Non-filterable folders have no checkbox. A tag under two parents
@@ -528,8 +532,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
   `eventGroups`, `eventPage`, `facets` and `metrics` take only a `filter`. The
   days come from the layout, `layout.date`, `layout.end` and `layout.scale`,
   worked out here by `getLayoutDays`, a day wider either side. The date
-  control in the Filter strip's head, and the Date row of the Filters list,
-  open the date picker that sets them.
+  control beside the strip opens the date picker that sets them.
 - The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
@@ -555,8 +558,7 @@ because the API rejects it on events and groups for now.
 Checked by hand in the browser against a seeded local API, at 320 and 375 pixels
 (a phone), 768 and 800 (a tablet), and 1024 and 1280 (a desktop). At each,
 the toolbar's buttons sit inside the width, the page never scrolls sideways,
-and the title shows whole. The Filters button opens its popover on a desktop,
-a drawer on a tablet, and a bottom sheet on a phone.
+and the title shows whole. The Filter button opens its menu as a popover at each width.
 
 | View      | Phone (375)                                    | Tablet (800) | Desktop (1280) |
 | --------- | ---------------------------------------------- | ------------ | -------------- |

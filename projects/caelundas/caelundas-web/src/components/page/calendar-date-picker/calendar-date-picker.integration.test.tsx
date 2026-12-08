@@ -150,20 +150,4 @@ describe("date picker in the toolbar", () => {
     expect(screen.queryByTestId("date-picker-presets")).toBeNull();
     expect(screen.queryByTestId("date-picker-time-fields")).toBeNull();
   });
-
-  it("opens from the Date item of the Filter list", async () => {
-    await renderCalendarRoute(
-      "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
-    );
-
-    await findToolbar();
-    fireEvent.click(
-      await screen.findByRole("button", { name: /^Filter(,|$)/u }),
-    );
-    fireEvent.click(await screen.findByText("The days the view shows"));
-
-    await expect(
-      screen.findByTestId("date-picker-panel"),
-    ).resolves.toBeDefined();
-  });
 });

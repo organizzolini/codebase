@@ -10,7 +10,6 @@ import {
   filterGroup,
 } from "../../../../../../testing/event-filters";
 import { renderWithSearch } from "../../../../../../testing/render-with-search";
-import { CalendarNavigationSlot } from "../../../../page/calendar-navigation-group/calendar-navigation-slot.constants";
 
 import { FilterStrip } from "./filter-strip";
 
@@ -126,10 +125,7 @@ describe(FilterStrip, () => {
       fieldRule("date", "between", ["2026-03-01", "2026-03-31"]),
     );
 
-    async function renderFolded(
-      isFolded: boolean,
-      hasNavigation = false,
-    ): Promise<StripFold> {
+    async function renderFolded(isFolded: boolean): Promise<StripFold> {
       const fold: StripFold = {
         isFolded,
         onFold: vi.fn<() => void>(),
@@ -137,77 +133,53 @@ describe(FilterStrip, () => {
       };
 
       await renderWithSearch(
-        <CalendarNavigationSlot
-          value={hasNavigation ? <div aria-label="Navigate" /> : null}
-        >
-          <FilterStrip
-            facets={FACETS}
-            fold={fold}
-            layout="month"
-          />
-        </CalendarNavigationSlot>,
+        <FilterStrip
+          facets={FACETS}
+          fold={fold}
+          layout="month"
+        />,
         { filter: QUERY },
       );
 
       return fold;
     }
 
-    it("puts the required date range before the count, with no menu of its own", async () => {
-      await renderFolded(true, true);
-
-      const order = [
-        ...document.querySelectorAll<HTMLElement>(
-          "[aria-label=Navigate], [data-testid=strip-fold-button]",
-        ),
-      ].map((element) => element.dataset["testid"] ?? "navigate");
-
-      expect(order).toStrictEqual(["navigate", "strip-fold-button"]);
-      expect(screen.queryByTestId("date-facet-menu")).toBeNull();
-    });
-
-    it("offers neither Fold nor Remove on a date rule's chip", async () => {
+    it("keeps the required date range drawn while folded, with no menu to fold or remove it", async () => {
       await renderFolded(true);
 
-      fireEvent.click(
-        await screen.findByRole("button", { name: /^Date filter options/u }),
-      );
-      await screen.findByRole("menuitem", { name: "Only" });
+      expect(screen.getByText("Date").textContent).toBe("Date");
 
-      expect(screen.queryByRole("menuitem", { name: "Fold" })).toBeNull();
-      expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: /^Date options/u }));
+
+      const fold = await screen.findByRole("menuitem", { name: "Fold" });
+      const remove = await screen.findByRole("menuitem", { name: "Remove" });
+
+      expect(fold.dataset["disabled"]).toBeDefined();
+      expect(remove.dataset["disabled"]).toBeDefined();
     });
 
-    it("shows the Filter button, a count of the chips it hides, and the date range that stays", async () => {
+    it("shows the Filter button and a count of the facets it hides", async () => {
       const fold = await renderFolded(true);
-      const group = document.querySelector("[data-strip-trigger]");
-
-      expect(group?.querySelectorAll("button")).toHaveLength(1);
-
       const count = screen.getByRole("button", { name: /2 Facets/u });
 
       expect(count.title).toBe("Type, Weekday");
-      expect(document.querySelectorAll("[data-slot=filter-chip]")).toHaveLength(
-        1,
-      );
+      expect(
+        screen.queryByRole("button", { name: /^Type options/u }),
+      ).toBeNull();
 
       fireEvent.click(count);
 
       expect(fold.onUnfold).toHaveBeenCalledTimes(1);
     });
 
-    it("draws every chip and no count while unfolded, and folds from a chip's menu", async () => {
+    it("draws every facet and no count while unfolded, and folds from a facet's menu", async () => {
       const fold = await renderFolded(false);
 
-      expect(screen.queryByTestId("strip-fold-button")).toBeNull();
-      expect(document.querySelectorAll("[data-slot=filter-chip]")).toHaveLength(
-        3,
+      expect(screen.queryByRole("button", { name: /Facets/u })).toBeNull();
+
+      fireEvent.click(
+        await screen.findByRole("button", { name: /^Type options/u }),
       );
-
-      const [chip] = await screen.findAllByRole("button", {
-        name: /filter options/u,
-      });
-
-      fireEvent.click(chip ?? document.body);
       fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
 
       expect(fold.onFold).toHaveBeenCalledTimes(1);
@@ -223,15 +195,14 @@ describe(FilterStrip, () => {
           filter: QUERY,
         },
       );
-      const [chip] = await screen.findAllByRole("button", {
-        name: /filter options/u,
-      });
 
-      fireEvent.click(chip ?? document.body);
+      fireEvent.click(
+        await screen.findByRole("button", { name: /^Type options/u }),
+      );
 
-      await screen.findByRole("menuitem", { name: "Remove" });
+      const fold = await screen.findByRole("menuitem", { name: "Fold" });
 
-      expect(screen.queryByRole("menuitem", { name: "Fold" })).toBeNull();
+      expect(fold.dataset["disabled"]).toBeDefined();
     });
   });
 });

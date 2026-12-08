@@ -35,13 +35,20 @@ export function useGroupLevels(): UseGroupLevelsResult {
     (
       grouping: readonly EventGroupLevelInput[],
       fields: readonly EventGroupField[],
-      isDefaultGrouping = false,
+      isDefaultGrouping?: boolean,
     ): string[] => {
       const value: string[] = [];
 
       // Loops rather than callbacks keep the call stacks shallow.
       for (const level of isDefaultGrouping ? [] : grouping) {
-        const field = fields.find((candidate) => candidate.id === level.field);
+        let field: EventGroupField | undefined;
+
+        for (const candidate of fields) {
+          if (candidate.id === level.field) {
+            field = candidate;
+            break;
+          }
+        }
 
         if (Array.isArray(level.tags)) {
           value.push(...level.tags);

@@ -1,90 +1,267 @@
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+
+import {
+  facet,
+  facetValue,
+} from "../../../../testing/calendar/calendar-builders";
+import { fieldRule, filterGroup } from "../../../../testing/event-filters";
+import { createSearchWrapper } from "../../../../testing/render-with-search";
 
 import { useFilterStrip } from "./use-filter-strip";
 
+import type { SearchWrapper } from "../../../../testing/render-with-search";
+import type { StripFold } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
 import type {
-  EventFilterQuery,
-  EventFilterRule,
-} from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+  UseFilterStripOptions,
+  UseFilterStripResult,
+} from "./use-filter-strip.types";
 
-const DATE: EventFilterRule = {
+const FACETS = [
+  facet({
+    id: "tag-sign",
+    name: "Sign",
+    values: [
+      facetValue({
+        count: 3,
+        depth: 1,
+        id: "tag-aries",
+        name: "Aries",
+        path: "Aries",
+      }),
+      facetValue({
+        count: 2,
+        depth: 1,
+        id: "tag-taurus",
+        name: "Taurus",
+        path: "Taurus",
+      }),
+    ],
+  }),
+];
+const SIGN = fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], {
+  id: "sign",
+});
+const DATE = fieldRule("date", "between", ["2026-03-01", "2026-03-31"], {
   id: "date",
-  operator: "between",
-  path: ["date"],
-  type: "rule",
-  value: undefined,
-};
-const WEEKDAY: EventFilterRule = { ...DATE, id: "weekday", path: ["weekday"] };
-const FIELDS = [{ id: "weekday", label: "Weekday" }];
+});
 
-const { createDateOpener, deriveFilterStrip, isRequiredFilterRule } =
-  renderHook(() => useFilterStrip()).result.current;
+async function run(action: () => void): Promise<void> {
+  await act(async () => {
+    action();
+    await Promise.resolve();
+  });
+}
 
-function queryOf(...rules: EventFilterRule[]): EventFilterQuery {
-  return { combinator: "and", id: "root", rules, type: "group" };
+async function setup(
+  search: Parameters<typeof createSearchWrapper>[0] = {},
+  options: Partial<UseFilterStripOptions> = {},
+): Promise<SearchWrapper & { result: { current: UseFilterStripResult } }> {
+  const harness = await createSearchWrapper(search);
+  const hook = renderHook(
+    () => useFilterStrip({ facets: FACETS, layout: "month", ...options }),
+    { wrapper: harness.wrapper },
+  );
+
+  await act(async () => {
+    await Promise.resolve();
+  });
+
+  return { ...harness, result: hook.result };
 }
 
 describe(useFilterStrip, () => {
-  it("returns its result", () => {
-    const { result } = renderHook(() => useFilterStrip());
+  it("returns its result", async () => {
+    const { wrapper } = await createSearchWrapper();
+    const { result } = renderHook(
+      () => useFilterStrip({ facets: FACETS, layout: "month" }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+    });
 
     expect(result.current).toStrictEqual({
-      createDateOpener: expect.any(Function),
-      deriveFilterStrip: expect.any(Function),
-      isRequiredFilterRule: expect.any(Function),
-      renderFiltersButton: expect.any(Function),
+      facets: [],
+      hint: undefined,
+      icon: expect.anything(),
+      menu: expect.objectContaining({ placeholder: "Filter by..." }),
+      names: [],
+      title: "Filter",
     });
   });
 
-  describe("isRequiredFilterRule", () => {
-    it("is true for the date range alone", () => {
-      expect(isRequiredFilterRule(DATE)).toBe(true);
-      expect(isRequiredFilterRule(WEEKDAY)).toBe(false);
+  it("draws a rule as a field button with an operation and a value segment", async () => {
+    const { result } = await setup({ filter: filterGroup("and", SIGN) });
+    const [rule] = result.current.facets;
+
+    expect(rule?.key).toBe("sign");
+    expect(rule?.label).toBe("Sign");
+    expect(rule?.segments?.map((segment) => segment.label)).toStrictEqual([
+      "is any of",
+      "Aries",
+    ]);
+    expect(result.current.names).toStrictEqual(["Sign"]);
+  });
+
+  it("names several values by their count", async () => {
+    const { result } = await setup({
+      filter: filterGroup(
+        "and",
+        fieldRule("tag:tag-sign", "is_any_of", ["tag-aries", "tag-taurus"], {
+          id: "sign",
+        }),
+      ),
+    });
+
+    expect(result.current.facets[0]?.segments?.[1]?.label).toBe("2 selected");
+  });
+
+  it("draws a rule whose field is gone as a plain button that can be removed", async () => {
+    const { getSearch, result } = await setup({
+      filter: filterGroup("and", fieldRule("mystery", "is_any_of", [1])),
+    });
+    const [unknown] = result.current.facets;
+
+    expect(unknown?.label).toBe("mystery");
+    expect(unknown?.menu).toBeUndefined();
+    expect(unknown?.segments).toBeUndefined();
+
+    await run(() => unknown?.ellipsis?.onRemove?.());
+
+    expect(getSearch().filter?.rules).toStrictEqual([]);
+  });
+
+  it("moves a rule to the field picked, holding it as a draft until it has a value", async () => {
+    const { getSearch, result } = await setup({
+      filter: filterGroup("and", SIGN),
+    });
+
+    await run(() => {
+      result.current.facets[0]?.menu?.onValueChange([
+        "tag:tag-sign",
+        "weekday",
+      ]);
+    });
+
+    expect(getSearch().filter?.rules).toStrictEqual([]);
+    expect(result.current.facets[0]?.label).toBe("Weekday");
+    expect(result.current.facets[0]?.segments?.[1]?.label).toBe("Select...");
+  });
+
+  it("writes the operation picked", async () => {
+    const { getSearch, result } = await setup({
+      filter: filterGroup("and", SIGN),
+    });
+
+    await run(() => {
+      result.current.facets[0]?.segments?.[0]?.menu?.onValueChange([
+        "is_any_of",
+        "is_none_of",
+      ]);
+    });
+
+    expect(getSearch().filter?.rules[0]).toMatchObject({
+      operator: "is_none_of",
+      value: ["tag-aries"],
     });
   });
 
-  describe("createDateOpener", () => {
-    it("closes the list, then opens the picker", () => {
-      const calls: string[] = [];
-      const opener = createDateOpener(
-        () => calls.push("open"),
-        () => calls.push("close"),
-      );
-
-      opener?.();
-
-      expect(calls).toStrictEqual(["close", "open"]);
+  it("writes the values ticked, and holds the rule as a draft once none is", async () => {
+    const { getSearch, result } = await setup({
+      filter: filterGroup("and", SIGN),
     });
 
-    it("is none without a picker", () => {
-      expect(createDateOpener(null, vi.fn<() => void>())).toBeUndefined();
+    await run(() => {
+      result.current.facets[0]?.segments?.[1]?.menu?.onValueChange([
+        "tag:tag-sign|tag-aries",
+        "tag:tag-sign|tag-taurus",
+      ]);
     });
+
+    expect(getSearch().filter?.rules[0]).toMatchObject({
+      value: ["tag-aries", "tag-taurus"],
+    });
+
+    await run(() => {
+      result.current.facets[0]?.segments?.[1]?.menu?.onValueChange([]);
+    });
+
+    expect(getSearch().filter?.rules).toStrictEqual([]);
+    expect(result.current.facets).toHaveLength(1);
   });
 
-  describe("deriveFilterStrip", () => {
-    const base = { fields: FIELDS, fold: undefined };
+  it("gives a text rule an input panel in place of a tree", async () => {
+    const { result } = await setup({
+      filter: filterGroup("and", fieldRule("text", "contains", "moon")),
+    });
+    const value = result.current.facets[0]?.segments?.[1];
 
-    it("names the field of each rule a fold hides, and leaves out the date range", () => {
-      const fold = {
-        isFolded: true,
-        onFold: vi.fn<() => void>(),
-        onUnfold: vi.fn<() => void>(),
-      };
-      const derived = deriveFilterStrip(
-        queryOf(DATE, WEEKDAY, { ...WEEKDAY, id: "none", path: [] }),
-        { ...base, fold },
-      );
+    expect(value?.label).toBe("moon");
+    expect(value?.menu).toBeUndefined();
+    expect(value?.panel).toBeDefined();
+  });
 
-      expect(derived.names).toStrictEqual(["Weekday", ""]);
-      expect(derived.folded).toBe(fold);
-      expect(derived.hasChipsAfter).toBe(true);
+  it("closes the field and operation menus on a pick but not the value's", async () => {
+    const { result } = await setup({ filter: filterGroup("and", SIGN) });
+    const [rule] = result.current.facets;
+
+    expect(rule?.closeOnPick).toBe(true);
+    expect(rule?.segments?.[0]?.closeOnPick).toBe(true);
+    expect(rule?.segments?.[1]?.closeOnPick).toBeUndefined();
+  });
+
+  it("pins the date rule, which can be neither folded nor removed", async () => {
+    const onFold = vi.fn<() => void>();
+    const fold: StripFold = {
+      isFolded: false,
+      onFold,
+      onUnfold: vi.fn<() => void>(),
+    };
+    const { result } = await setup(
+      { filter: filterGroup("and", DATE, SIGN) },
+      { fold },
+    );
+    const [date, sign] = result.current.facets;
+
+    expect(date?.pinned).toBe(true);
+    expect(date?.menu).toBeUndefined();
+    expect(date?.ellipsis?.onFold).toBeUndefined();
+    expect(date?.ellipsis?.onRemove).toBeUndefined();
+    expect(sign?.pinned).toBeUndefined();
+    expect(sign?.ellipsis?.onFold).toBe(onFold);
+    expect(result.current.names).toStrictEqual(["Sign"]);
+  });
+
+  it("offers no fold without one", async () => {
+    const { result } = await setup({ filter: filterGroup("and", SIGN) });
+
+    expect(result.current.facets[0]?.ellipsis?.onFold).toBeUndefined();
+  });
+
+  it("ticks the values of the filter in its own menu, and writes a pick as a rule", async () => {
+    const { getSearch, result } = await setup();
+
+    await run(() => {
+      result.current.menu.onValueChange(["tag:tag-sign|tag-aries"]);
     });
 
-    it("falls back to the field's id when no field is known", () => {
-      expect(
-        deriveFilterStrip(queryOf({ ...WEEKDAY, path: ["hour"] }), base).names,
-      ).toStrictEqual(["hour"]);
+    expect(getSearch().filter?.rules[0]).toMatchObject({
+      operator: "is_any_of",
+      path: ["tag:tag-sign"],
+      value: ["tag-aries"],
     });
+    expect(result.current.menu.value).toStrictEqual(["tag:tag-sign|tag-aries"]);
+  });
+
+  it("falls back on the effective filter while the link names none", async () => {
+    const { isDefault, result } = await setup(
+      {},
+      { effectiveFilter: filterGroup("and", SIGN) },
+    ).then((rendered) => ({ ...rendered, isDefault: true }));
+
+    expect(isDefault).toBe(true);
+    expect(result.current.facets[0]?.label).toBe("Sign");
   });
 });

@@ -1,9 +1,8 @@
 import type {
   EventFilterField,
   EventFilterQuery,
-  EventFilterRule,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { CascaderNode, FilterOperator } from "@codebase/presentation";
+import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -15,14 +14,6 @@ export interface UseFilterFieldChipResult {
    * Lists the fields a chip can switch to, tag roots under a Tag row.
    */
   createFieldItems: (fields: readonly EventFilterField[]) => CascaderNode[];
-  /**
-   * Finds the operator a rule holds among those its field offers.
-   */
-  findRuleOperator: (
-    resolve: (field: EventFilterField) => FilterOperator[],
-    field: EventFilterField | undefined,
-    rule: Readonly<Pick<EventFilterRule, "operator">>,
-  ) => FilterOperator | undefined;
   /**
    * Moves a rule to another field, with that field's operator and no values.
    */

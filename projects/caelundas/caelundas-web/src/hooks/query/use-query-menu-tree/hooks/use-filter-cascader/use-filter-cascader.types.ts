@@ -17,6 +17,14 @@ export type GroupStripTools = Pick<UseGroupLevelsResult, "createTagParent"> &
   Pick<UseGroupStripItemsResult, "nestZodiacNodes">;
 
 /**
+ * An option's node and how far beneath its root it sits.
+ */
+export interface OptionEntry {
+  depth: number;
+  node: CascaderNode;
+}
+
+/**
  * What the Filter list reads of the fields and the filter.
  */
 export interface UseFilterCascaderResult {

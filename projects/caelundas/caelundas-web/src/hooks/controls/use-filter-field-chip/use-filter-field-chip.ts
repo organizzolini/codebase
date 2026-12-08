@@ -11,12 +11,12 @@ import type {
   EventFilterRule,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { UseFilterFieldChipResult } from "./use-filter-field-chip.types";
-import type { CascaderNode, FilterOperator } from "@codebase/presentation";
+import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
 
 /**
- * Gives a filter chip what it needs to switch its rule to another field: the fields it offers, its operator, and the moved query.
+ * Gives a filter chip what it needs to switch its rule to another field: the fields it offers and the moved query.
  */
 export function useFilterFieldChip(): UseFilterFieldChipResult {
   // 🪝 Hooks
@@ -57,23 +57,10 @@ export function useFilterFieldChip(): UseFilterFieldChipResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { createFieldItems, findRuleOperator, moveRuleField };
+  return { createFieldItems, moveRuleField };
 }
 
 // 🔏 Private Functions
-
-/**
- * The operator a rule holds, among those its field offers; none for a field the schema lacks.
- */
-function findRuleOperator(
-  resolve: (field: EventFilterField) => FilterOperator[],
-  field: EventFilterField | undefined,
-  rule: Readonly<Pick<EventFilterRule, "operator">>,
-): FilterOperator | undefined {
-  return field === undefined
-    ? undefined
-    : resolve(field).find((candidate) => candidate.value === rule.operator);
-}
 
 /**
  * Every rule of a tree, nested ones included.

@@ -355,10 +355,11 @@ describe("index", () => {
       }),
     );
 
-    await expect(screen.findByTestId("filter-cascader")).resolves.toBeDefined();
-    expect(screen.getByPlaceholderText("Filter by...")).toBeDefined();
     await expect(
-      screen.findByRole("checkbox", { name: "Pick Body" }),
+      screen.findByPlaceholderText("Filter by..."),
+    ).resolves.toBeDefined();
+    await expect(
+      screen.findByRole("checkbox", { name: "Body" }),
     ).resolves.toBeDefined();
   });
 
@@ -374,17 +375,14 @@ describe("index", () => {
       );
       const box = await screen.findByRole(
         "checkbox",
-        { name: "Pick Body" },
+        { name: "Body" },
         BUILDER_WAIT,
       );
-      const body = box.closest('[role="treeitem"]');
 
-      if (body === null) {
-        throw new Error("Body checkbox is not in a tree item");
-      }
+      expect(box).toBeDefined();
 
       fireEvent.click(
-        body.querySelector('[data-slot="cascader-item-expander"]') ?? body,
+        await screen.findByRole("button", { name: "Expand Body" }),
       );
       fireEvent.click(
         await screen.findByRole(
@@ -418,18 +416,16 @@ describe("index", () => {
         ),
       );
 
-      const toolbar = await findToolbar();
-      const chips = within(toolbar).getByRole("toolbar", { name: "Filter" });
+      const chips = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
 
-      expect(
-        within(toolbar).getByRole("button", { name: "Filter, 2 active" }),
-      ).toBeDefined();
+      await within(chips).findByText("Body", {}, BUILDER_WAIT);
+
       expect(within(chips).getAllByText(/^(Body|Sign|Aspect)$/u)).toHaveLength(
         3,
       );
 
       fireEvent.click(
-        within(chips).getByRole("button", { name: "Sign filter options" }),
+        within(chips).getByRole("button", { name: "Sign options" }),
       );
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Remove" }, BUILDER_WAIT),
@@ -440,9 +436,7 @@ describe("index", () => {
         expect(
           queryMonthEvent(/^Mars Conjunct Venus/u) ?? undefined,
         ).toBeDefined();
-        expect(
-          screen.getByRole("button", { name: "Filter, 1 active" }),
-        ).toBeDefined();
+        expect(within(chips).queryByText("Sign")).toBeNull();
       }, BUILDER_WAIT);
     },
   );
@@ -456,14 +450,12 @@ describe("index", () => {
       ),
     );
 
-    const toolbar = await findToolbar();
+    const chips = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
 
-    expect(
-      within(toolbar).getByRole("button", { name: "Filter, 1 active" }),
-    ).toBeDefined();
-    expect(
-      within(toolbar).getByRole("toolbar", { name: "Filter" }),
-    ).toBeDefined();
+    await expect(
+      within(chips).findByText("Body", {}, BUILDER_WAIT),
+    ).resolves.toBeDefined();
+    expect(within(chips).getByRole("button", { name: "Filter" })).toBeDefined();
   });
 
   it("turns the colors off and on again from the Display menu", async () => {

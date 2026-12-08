@@ -4,7 +4,7 @@ import { createElement } from "react";
 import {
   TAG_ALSO_UNDER,
   TAG_NOTE,
-} from "../../../components/controls/filter-tag-editor/filter-tag-editor.constants";
+} from "../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
 import {
   DERIVED_FIELDS,
   DERIVED_LABELS,

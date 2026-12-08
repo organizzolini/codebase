@@ -1,29 +1,14 @@
-import { useContext, useMemo } from "react";
+import { useContext } from "react";
 
-import { Filters } from "@codebase/presentation";
-
-import { useEventFilterFields } from "../../../../../hooks/filter-strip/use-event-filter-fields/use-event-filter-fields";
-import { useFilterDraft } from "../../../../../hooks/filter-strip/use-filter-draft/use-filter-draft";
 import { useFilterStrip } from "../../../../../hooks/filter-strip/use-filter-strip/use-filter-strip";
-import { useSelectStripScope } from "../../../../../hooks/query-strip/use-select-strip-scope/use-select-strip-scope";
-import { useSelectQuery } from "../../../../../hooks/query/use-select-query/use-select-query";
-import { OpenDatePickerContext } from "../../../../page/calendar-date-picker/calendar-date-picker.constants";
+import { QueryStripView } from "../../../../controls/query-strip/query-strip-view";
 import { CalendarNavigationSlot } from "../../../../page/calendar-navigation-group/calendar-navigation-slot.constants";
-import { QueryStripBase } from "../query-strip-base/query-strip-base";
-
-import { FilterBaseButton } from "./components/filter-base-button/filter-base-button";
-import { FilterChipRow } from "./components/filter-facet-buttons/filter-chip-row";
-import { FilterFacetButtons } from "./components/filter-facet-buttons/filter-facet-buttons";
-import { EDITORS, TITLE } from "./filter-strip.constants";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ResolvedView } from "../view-strip/components/views/views.types";
-import type {
-  EventFilterQuery,
-  EventFilterValue,
-} from "./components/event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "./components/event-filter-model/event-filters.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -37,71 +22,32 @@ export interface FilterStripProperties {
   /** How the strip folds; it does not when absent. */
   fold?: StripFold | undefined;
   layout: LayoutName;
-  /**
-   * The named filters the menu applies in one step, which include the
-   * default one the calendar opens on.
-   */
+  /** The named filters, whose default one the calendar opens on. */
   views?: readonly ResolvedView[];
 }
 
 // 🧩 Component
 
 /**
- * Renders the active filters as chips and the Filters button; edits show at once and only query-changing ones are written to the link.
+ * Renders the Filter button, opening a tree of values to tick, with one facet per rule.
  */
 export function FilterStrip(
   properties: Readonly<FilterStripProperties>,
 ): ReactNode {
-  const {
-    className,
+  const { className, effectiveFilter, facets, fold, layout, views } =
+    properties;
+
+  // 🪝 Hooks
+  const navigation = useContext(CalendarNavigationSlot);
+  const model = useFilterStrip({
     effectiveFilter,
     facets,
     fold,
     layout,
-    views = [],
-  } = properties;
-
-  // 🪝 Hooks
-  const navigation = useContext(CalendarNavigationSlot);
-  const openDatePicker = useContext(OpenDatePickerContext);
-
-  const { onQueryChange: handleQueryChange, query } = useFilterDraft({
-    effectiveFilter,
     views,
   });
-  const { value: columns } = useSelectQuery(layout, facets);
-  const { createEventFilterFields } = useEventFilterFields();
-  const { deriveFilterStrip } = useFilterStrip();
-  const { getSelectedColumnIds, restrictFilterFields } = useSelectStripScope();
-  const { fields, offeredFields } = useMemo(() => {
-    const all = createEventFilterFields(facets);
-
-    return {
-      fields: all,
-      offeredFields:
-        layout === "table"
-          ? restrictFilterFields(all, getSelectedColumnIds(columns))
-          : all,
-    };
-  }, [
-    columns,
-    createEventFilterFields,
-    facets,
-    getSelectedColumnIds,
-    layout,
-    restrictFilterFields,
-  ]);
 
   // 🏗 Setup
-  const { activeCount, folded, hasChipsAfter, names } = deriveFilterStrip(
-    query,
-    {
-      fields,
-      fold,
-    },
-  );
-  const isAttached =
-    navigation !== null || folded !== undefined || hasChipsAfter;
 
   // 💪 Handlers
 
@@ -111,44 +57,15 @@ export function FilterStrip(
 
   // 🎨 Markup
   return (
-    <QueryStripBase
-      className={className}
-      extras={navigation}
-      fold={fold}
-      hasChips={hasChipsAfter}
-      names={names}
-      testId="filter-strip"
-      title={TITLE}
-      trigger={
-        <FilterBaseButton
-          activeCount={activeCount}
-          fields={fields}
-          joined={isAttached}
-          offered={offeredFields}
-          onDateOpen={openDatePicker}
-          onQueryChange={handleQueryChange}
-          query={query}
-        />
-      }
+    <div
+      className={className ?? "contents"}
+      data-testid="filter-strip"
     >
-      <Filters<EventFilterValue>
-        editors={EDITORS}
-        fields={[...fields]}
-        onFold={fold?.onFold}
-        onQueryChange={handleQueryChange}
-        query={query}
-        renderChip={(rule) => (
-          <FilterFacetButtons
-            fields={fields}
-            offered={offeredFields}
-            onQueryChange={handleQueryChange}
-            rule={rule}
-          />
-        )}
-        size="sm"
-      >
-        <FilterChipRow isFolded={folded !== undefined} />
-      </Filters>
-    </QueryStripBase>
+      <QueryStripView
+        extras={navigation}
+        fold={fold}
+        model={model}
+      />
+    </div>
   );
 }

@@ -57,7 +57,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decuple**: Stellium label for a cluster of ten bodies, as the CLI's symbol map names it.
 - **deepen**:
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
-- **derivation**:
 - **dignity**:
 - **dimension**:
 - **dominant**: The color most of a group's events share, which colors its chip when the color scheme gives its tag none.

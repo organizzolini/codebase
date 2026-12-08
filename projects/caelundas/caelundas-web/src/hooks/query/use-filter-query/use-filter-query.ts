@@ -26,7 +26,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads the link's committed filter and writes its changes in place, moving the group levels that mirror a rule it edited; a rule still being built is held here, never written.
+ * Reads the link's filter and writes its finished rules in place, moving group levels; rules still being built stay here.
  */
 export function useFilterQuery(
   options: Readonly<UseFilterQueryOptions> = {},

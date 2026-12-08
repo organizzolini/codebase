@@ -3,12 +3,10 @@ import { useCallback } from "react";
 import { flattenFilterRules } from "@codebase/presentation";
 
 import {
-  TAG_ALSO_UNDER,
-  TAG_FOLDER,
-} from "../../../../../components/controls/filter-tag-editor/filter-tag-editor.constants";
-import {
   COMBINATOR,
   OPTION_DEPTH,
+  TAG_ALSO_UNDER,
+  TAG_FOLDER,
   TAG_PARENT_VALUE,
   VALUE_SEPARATOR,
 } from "../../../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
@@ -27,11 +25,14 @@ import type {
 import type {
   DescribeTagOption,
   GroupStripTools,
+  OptionEntry,
   UseFilterCascaderResult,
 } from "./use-filter-cascader.types";
 import type { CascaderNode, FilterOption } from "@codebase/presentation";
 
 // 🧩 Hook
+
+// 🔏 Private Functions
 
 /**
  * Gives what the Filter list offers and ticks, and the filter its ticks write.
@@ -71,8 +72,6 @@ export function useFilterCascader(): UseFilterCascaderResult {
   };
 }
 
-// 🔏 Private Functions
-
 /**
  * The attributes to filter by, each with the values it takes beneath it; the tag roots sit under a Tag row.
  */
@@ -87,7 +86,16 @@ function createFilterItems(
 
   // Loops rather than mapping callbacks keep the call stacks shallow.
   for (const field of listPickFields(fields)) {
-    const nodes = nestOptions(field, field.options ?? [], describeOption);
+    const entries: OptionEntry[] = [];
+
+    for (const option of field.options ?? []) {
+      entries.push({
+        depth: OPTION_DEPTH.safeParse(option.data).data?.depth ?? 0,
+        node: toCascaderNode(option, describeOption, toRowValue(field, option)),
+      });
+    }
+
+    const nodes = nestOptions(entries);
     const tagRoot = field.id.startsWith(TAG_FIELD_PREFIX);
 
     (tagRoot ? roots : others).push(toFieldNode(field, nodes, tagRoot));
@@ -127,30 +135,27 @@ function createFilterItems(
 function listPickFields(
   fields: readonly EventFilterField[],
 ): EventFilterField[] {
-  return fields.filter(
-    (field) => field.type === "multiselect" && field.options !== undefined,
-  );
+  const picks: EventFilterField[] = [];
+
+  // A loop rather than a filtering callback keeps the call stacks shallow.
+  for (const field of fields) {
+    if (field.type === "multiselect" && field.options !== undefined) {
+      picks.push(field);
+    }
+  }
+
+  return picks;
 }
 
 /**
  * A field's values as nodes, nested by depth where they carry one, such as a tag root's tags.
  */
-function nestOptions(
-  field: EventFilterField,
-  options: readonly FilterOption[],
-  describeOption: DescribeTagOption,
-): CascaderNode[] {
+function nestOptions(entries: readonly OptionEntry[]): CascaderNode[] {
   const roots: CascaderNode[] = [];
   // The last node seen at each depth, which the next one deeper joins.
   const parents: CascaderNode[] = [];
 
-  for (const option of options) {
-    const depth = OPTION_DEPTH.safeParse(option.data).data?.depth ?? 0;
-    const node = toCascaderNode(
-      option,
-      describeOption,
-      toRowValue(field, option),
-    );
+  for (const { depth, node } of entries) {
     const parent = parents[depth - 1];
 
     if (parent === undefined) {

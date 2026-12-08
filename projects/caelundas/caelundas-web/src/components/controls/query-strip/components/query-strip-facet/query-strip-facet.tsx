@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** A facet's model, which menu is open, and how a menu opens and picks. */
+/** A facet's model and how its menus open. */
 export interface QueryStripFacetProperties {
   facet: QueryFacetModel;
   /**

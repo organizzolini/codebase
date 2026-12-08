@@ -1,0 +1,84 @@
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import {
+  fieldRule,
+  filterGroup,
+} from "../../../../../../testing/event-filters";
+
+import { useFilterRules } from "./use-filter-rules";
+
+import type { EventFilterField } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+
+const { isRequiredRule, listRules, removeRule, setOperator, setValue } =
+  renderHook(() => useFilterRules()).result.current;
+
+const FIELD: EventFilterField = {
+  id: "hour",
+  label: "Hour",
+  operators: [
+    { label: "equals", value: "eq" },
+    { arity: "range", label: "is between", value: "between" },
+    { arity: "many", label: "is any of", value: "is_any_of" },
+  ],
+};
+const HOUR = fieldRule("hour", "eq", 5, { id: "hour" });
+const TEXT = fieldRule("text", "contains", "moon", { id: "text" });
+
+describe(useFilterRules, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useFilterRules());
+
+    expect(result.current).toStrictEqual({
+      isRequiredRule: expect.any(Function),
+      listOperators: expect.any(Function),
+      listRules: expect.any(Function),
+      removeRule: expect.any(Function),
+      setOperator: expect.any(Function),
+      setValue: expect.any(Function),
+    });
+  });
+
+  it("lists the rules of a tree, nested ones included", () => {
+    const tree = filterGroup("and", HOUR, filterGroup("or", TEXT));
+
+    expect(listRules(tree).map((rule) => rule.id)).toStrictEqual([
+      "hour",
+      "text",
+    ]);
+  });
+
+  it("holds only the date rule required", () => {
+    expect(isRequiredRule(fieldRule("date", "between", []))).toBe(true);
+    expect(isRequiredRule(HOUR)).toBe(false);
+  });
+
+  it("removes a rule and the group it empties, never the root", () => {
+    const tree = filterGroup("and", HOUR, filterGroup("or", TEXT));
+
+    expect(removeRule(tree, "text").rules).toStrictEqual([HOUR]);
+    expect(removeRule(removeRule(tree, "text"), "hour").rules).toStrictEqual(
+      [],
+    );
+  });
+
+  it("sets a value, leaving the other rules be", () => {
+    const tree = filterGroup("and", HOUR, TEXT);
+
+    expect(setValue(tree, "hour", 7).rules).toStrictEqual([
+      { ...HOUR, value: 7 },
+      TEXT,
+    ]);
+  });
+
+  it("sets an operator, keeping a value of the same arity and clearing one of another", () => {
+    const tree = filterGroup("and", HOUR);
+
+    expect(
+      setOperator(tree, "hour", { field: FIELD, operator: "eq" }).rules[0],
+    ).toMatchObject({ value: 5 });
+    expect(
+      setOperator(tree, "hour", { field: FIELD, operator: "between" }).rules[0],
+    ).toMatchObject({ operator: "between", value: null });
+  });
+});

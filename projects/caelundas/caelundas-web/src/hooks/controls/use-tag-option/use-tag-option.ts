@@ -1,7 +1,7 @@
 import {
   TAG_ALSO_UNDER,
   TAG_FOLDER,
-} from "../../../components/controls/filter-tag-editor/filter-tag-editor.constants";
+} from "../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
 
 import type { TagOptionData, UseTagOptionResult } from "./use-tag-option.types";
 import type { FilterOption } from "@codebase/presentation";

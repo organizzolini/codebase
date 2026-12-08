@@ -25,7 +25,6 @@ describe(useFilterFieldChip, () => {
 
     expect(result.current).toStrictEqual({
       createFieldItems: expect.any(Function),
-      findRuleOperator: expect.any(Function),
       moveRuleField: expect.any(Function),
     });
   });

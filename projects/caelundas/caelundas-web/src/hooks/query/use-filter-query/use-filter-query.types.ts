@@ -16,7 +16,7 @@ export interface UseFilterQueryOptions {
 export interface UseFilterQueryResult {
   /** Whether the link names no filter, so the default view's stands. */
   isDefault: boolean;
-  /** Holds the filter edited, unfinished rules included, and writes its finished rules in place from the first page, moving the group levels whose owned rule it edited or removed. */
+  /** Holds the filter edited, drafts included, and writes its finished rules in place, moving the group levels they own. */
   onChange: (filter: EventFilterQuery) => void;
   /** Drops the filter from the link, so the default view's stands again. */
   onReset: () => void;
