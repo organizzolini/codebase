@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 // 🏷️ Types
 
 /**
- * A field the filter offers: a leaf the user filters on, or a branch of them, with its operators and options.
+ * A field the filter offers, with its operators and options.
  */
 export interface EventFilterField {
   /**
@@ -48,7 +48,7 @@ export interface EventFilterGroup {
 export type EventFilterNode = EventFilterGroup | EventFilterRule;
 
 /**
- * How a rule compares its field: its name, how many values it takes and its opposite.
+ * How a rule compares its field, and how many values it takes.
  */
 export interface EventFilterOperator {
   arity?: "many" | "none" | "one" | "range";
@@ -65,7 +65,7 @@ export interface EventFilterOperator {
 }
 
 /**
- * One pick a field lists, with the data the tag it stands for carries.
+ * One pick a field lists, with its tag data.
  */
 export interface EventFilterOption {
   data?: unknown;
