@@ -218,7 +218,9 @@ describe("metric layouts", () => {
 
     const group = await screen.findByRole("group", { name: "Group" });
 
-    fireEvent.click(within(group).getAllByTestId("chip-menu")[0] as Element);
+    fireEvent.click(
+      within(group).getByRole("button", { name: "Tags options" }),
+    );
 
     await expect(
       screen.findByRole("menuitem", { name: "Expand all" }, BUILDER_WAIT),

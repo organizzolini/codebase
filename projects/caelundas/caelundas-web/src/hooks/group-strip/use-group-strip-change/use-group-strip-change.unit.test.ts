@@ -7,13 +7,13 @@ import {
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { useGroupStrip } from "../use-group-strip/use-group-strip";
+import { useGroupLevels } from "../use-group-strip/hooks/use-group-levels/use-group-levels";
 
 import { useGroupStripChange } from "./use-group-strip-change";
 
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
-const { labelGroupLevel, toGroupValue } = renderHook(() => useGroupStrip())
+const { labelGroupLevel, toGroupValue } = renderHook(() => useGroupLevels())
   .result.current;
 const { toGrouping, toGroupingChange } = renderHook(() => useGroupStripChange())
   .result.current;

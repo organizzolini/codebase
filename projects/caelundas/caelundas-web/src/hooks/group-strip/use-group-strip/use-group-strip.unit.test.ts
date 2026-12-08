@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -6,238 +6,130 @@ import {
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
-import { INITIAL_TABLE_GROUPS } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { createSearchWrapper } from "../../../../testing/render-with-search";
 
 import { useGroupStrip } from "./use-group-strip";
 
-import type { TableGroupsValue } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
-import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
+import type { StripFold } from "../../../components/querying/query-bar/components/query-strip-base/query-strip-base.types";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 
-const { getCollapseHandlers, labelGroupLevel, toGroupValue } = renderHook(() =>
-  useGroupStrip(),
-).result.current;
-
-const FIELDS = createEventGroupFields([
+const FACETS = [
   facet({
     id: "type",
     name: "Type",
     values: [
       facetValue({
-        count: 2,
+        count: 1,
         depth: 1,
         id: "aspect",
         name: "Aspect",
-        note: "Two bodies",
         path: "Aspect",
-      }),
-      facetValue({
-        count: 1,
-        depth: 2,
-        id: "major",
-        name: "Major Aspect",
-        path: "Aspect / Major Aspect",
-      }),
-      facetValue({
-        count: 1,
-        depth: 3,
-        id: "conjunct",
-        name: "Conjunct",
-        path: "Aspect / Major Aspect / Conjunct",
-      }),
-      facetValue({
-        count: 1,
-        depth: 1,
-        id: "ingress",
-        name: "Ingress",
-        path: "Ingress",
       }),
     ],
   }),
   ...DERIVED_FACETS,
-]);
-const TYPE: EventGroupLevelInput = { field: "tag:type" };
-const DAY: EventGroupLevelInput = { field: "day" };
-const IN_ASPECT: EventGroupLevelInput = { field: "tag:type", parent: "aspect" };
-const IN_MAJOR: EventGroupLevelInput = { field: "tag:type", parent: "major" };
+];
+
+async function renderStrip(
+  group: readonly { field: string }[] | undefined,
+  layout: LayoutName = "timeline",
+  fold?: StripFold,
+): Promise<ReturnType<typeof useGroupStrip>> {
+  const { wrapper } = await createSearchWrapper(
+    group === undefined ? {} : { group },
+  );
+  const { result } = renderHook(
+    () => useGroupStrip({ facets: FACETS, fold, layout }),
+    { wrapper },
+  );
+
+  await act(async () => {
+    await Promise.resolve();
+  });
+
+  return result.current;
+}
 
 describe(useGroupStrip, () => {
-  it("returns its result", () => {
-    const { result } = renderHook(() => useGroupStrip());
+  it("returns its result", async () => {
+    const { wrapper } = await createSearchWrapper();
+    const { result } = renderHook(
+      () => useGroupStrip({ facets: FACETS, layout: "timeline" }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+    });
 
     expect(result.current).toStrictEqual({
-      createTagParent: expect.any(Function),
-      getCollapseHandlers: expect.any(Function),
-      getGroupHint: expect.any(Function),
-      hasGroupRows: expect.any(Function),
-      labelGroupLevel: expect.any(Function),
-      toGroupValue: expect.any(Function),
+      facets: [expect.objectContaining({ label: "Tags" })],
+      hint: undefined,
+      icon: expect.anything(),
+      menu: expect.objectContaining({ verb: "Group" }),
+      names: ["Tags"],
+      title: "Group",
     });
   });
 
-  describe("group-strip utilities", () => {
-    describe(toGroupValue, () => {
-      it("ticks nothing for the default", () => {
-        expect(toGroupValue([TYPE], FIELDS, true)).toStrictEqual([]);
-      });
+  it("lists a facet for each run of levels the link names", async () => {
+    const result = await renderStrip([
+      { field: "tag:type" },
+      { field: "year" },
+    ]);
 
-      it("ticks each level's tags, the tags beneath the parent or root of an older level, or its derived field", () => {
-        expect(toGroupValue([DAY, TYPE, IN_ASPECT], FIELDS)).toStrictEqual([
-          "day",
-          "aspect",
-          "ingress",
-          "major",
-        ]);
-      });
+    expect(result.names).toStrictEqual(["Type", "Start / Year"]);
+    expect(result.facets.map((item) => item.label)).toStrictEqual([
+      "Type",
+      "Start / Year",
+    ]);
+  });
 
-      it("ticks nothing for no grouping", () => {
-        expect(toGroupValue([], FIELDS)).toStrictEqual([]);
-      });
+  it("says where the first group only colors, in a layout with no rows", async () => {
+    const result = await renderStrip(undefined, "month");
 
-      it("ticks the tags a level makes a group of each", () => {
-        expect(
-          toGroupValue(
-            [{ field: "tag:type", tags: ["ingress", "conjunct"] }],
-            FIELDS,
-          ),
-        ).toStrictEqual(["ingress", "conjunct"]);
-      });
-    });
+    expect(result.hint).toBe("Colors events by the first group");
+  });
 
-    describe(labelGroupLevel, () => {
-      it("names a level by its field, then the tag it groups by the children of", () => {
-        expect(labelGroupLevel(TYPE, FIELDS)).toBe("Type");
-        expect(labelGroupLevel(IN_ASPECT, FIELDS)).toBe("Type › Aspect");
-        expect(labelGroupLevel(IN_MAJOR, FIELDS)).toBe("Type › Major Aspect");
-      });
+  it("offers no Collapse all in a layout with no group rows", async () => {
+    const result = await renderStrip([{ field: "tag:type" }], "month");
 
-      it("names a level of picked tags by the tags", () => {
-        expect(
-          labelGroupLevel(
-            { field: "tag:type", tags: ["ingress", "conjunct"] },
-            FIELDS,
-          ),
-        ).toBe("Type › Conjunct, Ingress");
-        expect(
-          labelGroupLevel({ field: "tag:type", tags: ["gone"] }, FIELDS),
-        ).toBe("Type");
-      });
+    expect(result.facets[0]?.ellipsis.onCollapseAll).toBeUndefined();
+    expect(result.facets[0]?.ellipsis.onExpandAll).toBeUndefined();
+  });
 
-      it("names a level by its id when the field is gone", () => {
-        expect(labelGroupLevel({ field: "retired" }, FIELDS)).toBe("retired");
-      });
-    });
+  it("hands the strip's fold to each facet's ellipsis", async () => {
+    const fold: StripFold = {
+      isFolded: false,
+      onFold: vi.fn<() => void>(),
+      onUnfold: vi.fn<() => void>(),
+    };
+    const result = await renderStrip([{ field: "tag:type" }], "timeline", fold);
 
-    describe(getCollapseHandlers, () => {
-      it("acts on the levels given and no others", () => {
-        const collapseAll = vi.fn();
-        const handlers = getCollapseHandlers(
-          "table",
-          {
-            canCollapse: (levels) => levels.includes(1),
-            canExpand: () => false,
-            collapseAll,
-            dispatch: () => {},
-            expandAll: () => {},
-            provided: true,
-            state: INITIAL_TABLE_GROUPS,
-          },
-          [1, 2],
-        );
+    result.facets[0]?.ellipsis.onFold?.();
 
-        handlers.onCollapseAll?.();
+    expect(fold.onFold).toHaveBeenCalledTimes(1);
+  });
 
-        expect(collapseAll).toHaveBeenCalledWith([1, 2], undefined);
-      });
+  it("moves a run only where there is a neighbor to move past", async () => {
+    const result = await renderStrip([
+      { field: "tag:type" },
+      { field: "year" },
+    ]);
 
-      const groups = (
-        overrides: Partial<TableGroupsValue>,
-      ): TableGroupsValue => ({
-        canCollapse: () => false,
-        canExpand: () => false,
-        collapseAll: () => {},
-        dispatch: () => {},
-        expandAll: () => {},
-        provided: true,
-        state: INITIAL_TABLE_GROUPS,
-        ...overrides,
-      });
+    expect(result.facets[0]?.ellipsis.onMoveLeft).toBeUndefined();
+    expect(result.facets[0]?.ellipsis.onMoveRight).toBeDefined();
+    expect(result.facets[1]?.ellipsis.onMoveRight).toBeUndefined();
+  });
 
-      it("offers Collapse all and Expand all in the Charts and Totals too", () => {
-        for (const layout of ["charts", "totals"] as const) {
-          const handlers = getCollapseHandlers(
-            layout,
-            groups({ canCollapse: () => true, canExpand: () => true }),
-            [0],
-          );
+  it("keeps only a run when there are others, and not when it is alone", async () => {
+    const several = await renderStrip([
+      { field: "tag:type" },
+      { field: "year" },
+    ]);
+    const alone = await renderStrip([{ field: "tag:type" }]);
 
-          expect(handlers.onCollapseAll).toBeDefined();
-          expect(handlers.onExpandAll).toBeDefined();
-        }
-      });
-
-      it.each([
-        ["week", true, true, false, false],
-        ["table", true, false, true, false],
-        ["table", false, true, false, true],
-        ["table", true, true, true, true],
-        ["timeline", true, true, true, true],
-        ["month", true, true, false, false],
-      ] as const)(
-        "offers on the %s, can collapse %s and can expand %s: collapse %s, expand %s",
-        (layout, canCollapse, canExpand, collapses, expands) => {
-          const handlers = getCollapseHandlers(
-            layout,
-            groups({
-              canCollapse: () => canCollapse,
-              canExpand: () => canExpand,
-            }),
-            [0],
-          );
-
-          expect(handlers.onCollapseAll !== undefined).toBe(collapses);
-          expect(handlers.onExpandAll !== undefined).toBe(expands);
-        },
-      );
-
-      it("judges the Charts and Totals by no group open until a group is opened or closed", () => {
-        const canCollapse = vi.fn<(levels: readonly number[]) => boolean>();
-        const expandAll = vi.fn();
-
-        for (const layout of ["charts", "totals"] as const) {
-          const handlers = getCollapseHandlers(
-            layout,
-            groups({ canCollapse, canExpand: () => true, expandAll }),
-            [0],
-          );
-
-          handlers.onExpandAll?.();
-        }
-
-        expect(canCollapse).toHaveBeenCalledTimes(2);
-
-        for (const call of [
-          ...canCollapse.mock.calls,
-          ...expandAll.mock.calls,
-        ]) {
-          expect(call[1]).toStrictEqual(new Set());
-        }
-      });
-
-      it("judges them by the groups open once one has been opened or closed", () => {
-        const canCollapse = vi.fn<(levels: readonly number[]) => boolean>();
-
-        getCollapseHandlers(
-          "charts",
-          groups({
-            canCollapse,
-            state: { ...INITIAL_TABLE_GROUPS, touched: true },
-          }),
-          [0],
-        );
-
-        expect(canCollapse).toHaveBeenCalledWith([0], undefined);
-      });
-    });
+    expect(several.facets[0]?.ellipsis.onOnly).toBeDefined();
+    expect(alone.facets[0]?.ellipsis.onOnly).toBeUndefined();
   });
 });

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
@@ -81,12 +81,12 @@ describe(GroupStrip, () => {
   it("draws its button and chips as one strip, as the filter strip does", async () => {
     await renderStrip();
 
-    const strip = screen.getByTestId("group-strip");
+    const strip = screen.getByRole("group", { name: "Group" });
 
     expect(strip.querySelector("[data-attached]")).not.toBeNull();
     expect(strip.querySelector("[data-strip-item]")).not.toBeNull();
     expect(
-      strip.querySelectorAll("[data-slot=filter-chip]").length,
+      strip.querySelectorAll("[data-slot=query-facet]").length,
     ).toBeGreaterThan(0);
   });
 
@@ -151,14 +151,11 @@ describe(GroupStrip, () => {
     const { getSearch } = await renderStrip([TYPE]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type" }));
-    fireEvent.change(await screen.findByPlaceholderText("Group by..."), {
-      target: { value: "Aspect" },
-    });
     fireEvent.click(await screen.findByText("Aspect"));
 
     expect(getSearch().group).toStrictEqual([TYPE]);
 
-    fireEvent.click(screen.getByRole("checkbox", { name: "Pick Aspect" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Aspect" }));
 
     // The level with no tags holds the whole root, so its box clears the tag.
     await waitFor(() => {
@@ -211,7 +208,7 @@ describe(GroupStrip, () => {
     const name = await screen.findByText("Type");
 
     expect(name.closest("[data-slot=unselectable-label]")).toBeNull();
-    expect(screen.getByRole("checkbox", { name: "Pick Type" })).toBeDefined();
+    expect(screen.getByRole("checkbox", { name: "Type" })).toBeDefined();
 
     fireEvent.click(screen.getByText("Type"));
 
@@ -222,7 +219,7 @@ describe(GroupStrip, () => {
     const { getSearch } = await renderStrip([{ field: "day" }]);
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Pick Type" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Type" }));
 
     await waitFor(() => {
       expect(getSearch().group).toStrictEqual([
@@ -253,14 +250,14 @@ describe(GroupStrip, () => {
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
 
     await expect(screen.findByText("Type")).resolves.toBeDefined();
-    expect(screen.queryByRole("checkbox", { name: "Pick Type" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Type" })).toBeNull();
   });
 
   it("replaces the default grouping when a root is picked", async () => {
     const { getSearch } = await renderStrip([], true);
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Pick Type" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Type" }));
 
     await waitFor(() => {
       expect(getSearch().group).toStrictEqual([
@@ -275,7 +272,7 @@ describe(GroupStrip, () => {
     ]);
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Pick Type" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Type" }));
 
     await waitFor(() => {
       expect(getSearch().group).toStrictEqual([
@@ -311,10 +308,10 @@ describe(GroupStrip, () => {
 
     expect(screen.getByText("Type")).toBeDefined();
     expect(
-      tag
-        .closest("[role=treeitem]")
-        ?.querySelector("[data-slot=cascader-item-checkbox]"),
-    ).toBeNull();
+      within(tag.closest<HTMLElement>("[role=treeitem]") ?? document.body)
+        .queryAllByRole("checkbox")
+        .some((box) => box.getAttribute("aria-label") === "Tag"),
+    ).toBe(false);
   });
 
   it.each(["month", "week", "day"] as const)(
@@ -406,16 +403,14 @@ describe(GroupStrip, () => {
     expect(screen.queryByRole("menuitem", { name: "Collapse all" })).toBeNull();
   });
 
-  it("lists the groups opened by name after the levels, closing one from its chip", async () => {
-    const dispatch = vi.fn();
-
+  it("draws no button for a group opened by name", async () => {
     await renderWithSearch(
       <TableGroupsContext
         value={{
           canCollapse: () => false,
           canExpand: () => false,
           collapseAll: () => {},
-          dispatch,
+          dispatch: vi.fn<TableGroupsValue["dispatch"]>(),
           expandAll: () => {},
           provided: true,
           state: {
@@ -433,12 +428,7 @@ describe(GroupStrip, () => {
       { group: [TYPE] },
     );
 
-    expect(screen.getByText("Alpha")).toBeDefined();
-
-    fireEvent.click(screen.getByRole("button", { name: "Alpha options" }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
-
-    expect(dispatch).toHaveBeenCalledWith({ id: "/0:alpha", type: "toggle" });
+    expect(screen.queryByText("Alpha")).toBeNull();
   });
 
   it("leaves them out of the menu when no groups are registered", async () => {
@@ -492,46 +482,11 @@ describe(GroupStrip, () => {
       expect(fold.onUnfold).toHaveBeenCalledTimes(1);
     });
 
-    it("counts the one Tags chip of the default grouping, and the groups picked in the layout", async () => {
+    it("counts the one Tags chip of the default grouping", async () => {
       await renderFolded(true, [], true);
 
       expect(screen.getByRole("button", { name: /1 Facet,/u }).title).toBe(
         "Tags",
-      );
-    });
-
-    it("counts the groups picked in the layout among the chips", async () => {
-      await renderWithSearch(
-        <TableGroupsContext
-          value={{
-            canCollapse: () => false,
-            canExpand: () => false,
-            collapseAll: () => {},
-            dispatch: vi.fn<TableGroupsValue["dispatch"]>(),
-            expandAll: () => {},
-            provided: true,
-            state: {
-              ...INITIAL_TABLE_GROUPS,
-              groupIds: ["/0:alpha"],
-              picked: [{ color: "red", id: "/0:alpha", label: "Alpha" }],
-            },
-          }}
-        >
-          <GroupStrip
-            facets={FACETS}
-            fold={{
-              isFolded: true,
-              onFold: () => {},
-              onUnfold: () => {},
-            }}
-            layout="charts"
-          />
-        </TableGroupsContext>,
-        { group: [TYPE] },
-      );
-
-      expect(screen.getByRole("button", { name: /2 Facets/u }).title).toBe(
-        "Type, Alpha",
       );
     });
 

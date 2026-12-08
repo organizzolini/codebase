@@ -2,18 +2,15 @@ import { useCallback } from "react";
 
 import { DEFAULT_GROUP_LABEL } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import { useChipMenu } from "../../controls/use-chip-menu/use-chip-menu";
-import { usePickedGroupChips } from "../../controls/use-picked-group-chips/use-picked-group-chips";
 import { useEventGroupTags } from "../use-event-group-tags/use-event-group-tags";
-import { useGroupStrip } from "../use-group-strip/use-group-strip";
+import { useGroupLevels } from "../use-group-strip/hooks/use-group-levels/use-group-levels";
 
-import type { TableGroupsState } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type {
   EventGroupField,
   GroupNodeOption,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupRun } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseGroupStripRunsResult } from "./use-group-strip-runs.types";
 import type { ReactNode } from "react";
 
@@ -25,9 +22,8 @@ import type { ReactNode } from "react";
 export function useGroupStripRuns(): UseGroupStripRunsResult {
   // 🪝 Hooks
   const { summarizeTags } = useEventGroupTags();
-  const { getCollapseHandlers, hasGroupRows, toGroupValue } = useGroupStrip();
+  const { getCollapseHandlers, toGroupValue } = useGroupLevels();
   const { moveListItem } = useChipMenu();
-  const { listPickedGroups } = usePickedGroupChips();
 
   // 🏗 Setup
 
@@ -70,28 +66,19 @@ export function useGroupStripRuns(): UseGroupStripRunsResult {
       chips: Readonly<{
         fields: readonly EventGroupField[];
         isDefaultGrouping: boolean;
-        layout: LayoutName;
         runs: readonly GroupRun[];
-        state: Pick<TableGroupsState, "groupIds" | "picked">;
       }>,
     ): string[] => {
       const names = chips.isDefaultGrouping ? [DEFAULT_GROUP_LABEL] : [];
-      const picked = hasGroupRows(chips.layout)
-        ? listPickedGroups(chips.state)
-        : [];
 
       // A loop rather than a mapping callback keeps the call stacks shallow.
       for (const run of chips.isDefaultGrouping ? [] : chips.runs) {
         names.push(labelGroupRun(run, chips.fields));
       }
 
-      for (const group of picked) {
-        names.push(group.label);
-      }
-
       return names;
     },
-    [hasGroupRows, labelGroupRun, listPickedGroups],
+    [labelGroupRun],
   );
   const pathGroupRun = useCallback(
     (run: GroupRun, fields: readonly EventGroupField[]): string => {

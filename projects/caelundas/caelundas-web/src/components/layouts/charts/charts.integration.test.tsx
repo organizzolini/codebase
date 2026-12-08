@@ -255,7 +255,7 @@ describe("charts layout", () => {
   );
 
   it(
-    "adds a group opened in the chart to the Group strip, keeps it in the table, and closes it when removed",
+    "keeps a group opened in the chart across layouts, drawing no button for it in the Group strip",
     async () => {
       await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
 
@@ -267,8 +267,10 @@ describe("charts layout", () => {
         ).toBeGreaterThan(0);
       }, BUILDER_WAIT);
 
-      // The strip lists the opened group beside the Tags chip.
-      await expect(findChipMenu("Alpha options")).resolves.toBeDefined();
+      // The strip draws no button for the opened group.
+      expect(
+        screen.queryByRole("button", { name: "Alpha options" }),
+      ).toBeNull();
 
       await pickCalendarLayout("Table");
       await screen.findByTestId("table");
@@ -276,22 +278,6 @@ describe("charts layout", () => {
       // The mocked events' groups have other ids than the mocked metrics', so the table lists no chip of its own here; the chart's come back with it.
       await pickCalendarLayout("Charts");
       await screen.findAllByRole("button", { name: "One: 4" }, BUILDER_WAIT);
-
-      fireEvent.click(await findChipMenu("Alpha options"));
-      fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
-
-      await waitFor(() => {
-        expect(
-          screen.getAllByRole("button", { name: "Alpha: 6" }).length,
-        ).toBeGreaterThan(0);
-      }, BUILDER_WAIT);
-
-      expect(screen.queryAllByRole("button", { name: "One: 4" })).toHaveLength(
-        0,
-      );
-      expect(
-        screen.queryByRole("button", { name: "Alpha options" }),
-      ).toBeNull();
     },
     BUILDER_TEST.timeout,
   );

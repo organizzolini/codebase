@@ -4,7 +4,7 @@ import type {
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { UseEventFilterFieldsResult } from "../../../../filter-strip/use-event-filter-fields/use-event-filter-fields.types";
 import type { UseGroupStripItemsResult } from "../../../../group-strip/use-group-strip-items/use-group-strip-items.types";
-import type { UseGroupStripResult } from "../../../../group-strip/use-group-strip/use-group-strip.types";
+import type { UseGroupLevelsResult } from "../../../../group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -13,11 +13,8 @@ import type { CascaderNode } from "@codebase/presentation";
 export type DescribeTagOption = UseEventFilterFieldsResult["describeTagOption"];
 
 /** The group strip tools the Filter list borrows. */
-export type GroupStripTools = Pick<
-  UseGroupStripItemsResult,
-  "nestZodiacNodes"
-> &
-  Pick<UseGroupStripResult, "createTagParent">;
+export type GroupStripTools = Pick<UseGroupLevelsResult, "createTagParent"> &
+  Pick<UseGroupStripItemsResult, "nestZodiacNodes">;
 
 /**
  * What the Filter list reads of the fields and the filter.

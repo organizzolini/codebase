@@ -8,7 +8,7 @@ import {
 } from "../../../../testing/calendar/calendar-builders";
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { useGroupStripChange } from "../use-group-strip-change/use-group-strip-change";
-import { useGroupStrip } from "../use-group-strip/use-group-strip";
+import { useGroupLevels } from "../use-group-strip/hooks/use-group-levels/use-group-levels";
 
 import { useGroupStripRuns } from "./use-group-strip-runs";
 
@@ -21,7 +21,7 @@ const {
   toGroupRuns,
   toRunLevels,
 } = renderHook(() => useGroupStripRuns()).result.current;
-const { toGroupValue } = renderHook(() => useGroupStrip()).result.current;
+const { toGroupValue } = renderHook(() => useGroupLevels()).result.current;
 const { toGrouping } = renderHook(() => useGroupStripChange()).result.current;
 
 const FIELDS = createEventGroupFields([
@@ -230,36 +230,14 @@ describe(useGroupStripRuns, () => {
     });
 
     describe(listGroupChipNames, () => {
-      const state = {
-        groupIds: ["/0:alpha", "/0:beta"],
-        picked: [
-          { color: undefined, id: "/0:alpha", label: "Alpha" },
-          { color: undefined, id: "/0:gone", label: "Gone" },
-        ],
-      };
-
-      it("names a chip for each run, then each group picked that the layout still holds", () => {
+      it("names a chip for each run", () => {
         expect(
           listGroupChipNames({
             fields: FIELDS,
             isDefaultGrouping: false,
-            layout: "charts",
             runs: toGroupRuns([{ field: ASPECT }, { field: "year" }]),
-            state,
           }),
-        ).toStrictEqual(["Aspect", "Start / Year", "Alpha"]);
-      });
-
-      it("names no picked group in a view that lists none", () => {
-        expect(
-          listGroupChipNames({
-            fields: FIELDS,
-            isDefaultGrouping: false,
-            layout: "month",
-            runs: toGroupRuns([{ field: ASPECT }]),
-            state,
-          }),
-        ).toStrictEqual(["Aspect"]);
+        ).toStrictEqual(["Aspect", "Start / Year"]);
       });
 
       it("names the one Tags chip of the default grouping", () => {
@@ -267,9 +245,7 @@ describe(useGroupStripRuns, () => {
           listGroupChipNames({
             fields: FIELDS,
             isDefaultGrouping: true,
-            layout: "table",
             runs: [],
-            state: { groupIds: [], picked: [] },
           }),
         ).toStrictEqual(["Tags"]);
       });

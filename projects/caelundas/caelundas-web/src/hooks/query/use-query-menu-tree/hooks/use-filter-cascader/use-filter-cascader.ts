@@ -17,7 +17,7 @@ import { TAG_FIELD_PREFIX } from "../../../../../components/querying/query-bar/c
 import { SHARED_SEPARATOR } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
 import { useEventFilterFields } from "../../../../filter-strip/use-event-filter-fields/use-event-filter-fields";
 import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
-import { useGroupStrip } from "../../../../group-strip/use-group-strip/use-group-strip";
+import { useGroupLevels } from "../../../../group-strip/use-group-strip/hooks/use-group-levels/use-group-levels";
 
 import type {
   EventFilterField,
@@ -39,7 +39,7 @@ import type { CascaderNode, FilterOption } from "@codebase/presentation";
 export function useFilterCascader(): UseFilterCascaderResult {
   // 🪝 Hooks
   const { describeTagOption } = useEventFilterFields();
-  const { createTagParent } = useGroupStrip();
+  const { createTagParent } = useGroupLevels();
   const { isOfferedRow, nestZodiacNodes } = useGroupStripItems();
 
   // 🏗 Setup

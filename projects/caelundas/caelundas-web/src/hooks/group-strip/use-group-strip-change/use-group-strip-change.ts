@@ -1,5 +1,3 @@
-import { useCallback } from "react";
-
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { resolveEventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
@@ -20,31 +18,28 @@ export function useGroupStripChange(): UseGroupStripChangeResult {
   // 🏗 Setup
 
   // 💪 Handlers
-  const toGroupingChange = useCallback(
-    (
-      next: readonly string[],
-      context: Readonly<{
-        fields: readonly EventGroupField[];
-        grouping: readonly EventGroupLevelInput[];
-      }>,
-    ): EventGroupLevelInput[] => {
-      const { fields, grouping } = context;
-      const levels = resolveEventGrouping(
-        placeLevels(wantLevels(next, fields), grouping),
-        fields,
-      );
-      const roots = getRootGrouping(fields);
+  const toGroupingChange = (
+    next: readonly string[],
+    context: Readonly<{
+      fields: readonly EventGroupField[];
+      grouping: readonly EventGroupLevelInput[];
+    }>,
+  ): EventGroupLevelInput[] => {
+    const { fields, grouping } = context;
+    const levels = resolveEventGrouping(
+      placeLevels(wantLevels(next, fields), grouping),
+      fields,
+    );
+    const roots = getRootGrouping(fields);
 
-      // Every tag root and nothing else is the default, which the link leaves out.
-      return levels.length === roots.length &&
-        levels.every(
-          (level, at) => levelKey(level) === levelKey(roots[at] ?? level),
-        )
-        ? []
-        : levels;
-    },
-    [getRootGrouping],
-  );
+    // Every tag root and nothing else is the default, which the link leaves out.
+    return levels.length === roots.length &&
+      levels.every(
+        (level, at) => levelKey(level) === levelKey(roots[at] ?? level),
+      )
+      ? []
+      : levels;
+  };
 
   // ♻️ Lifecycle
 

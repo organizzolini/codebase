@@ -10,7 +10,7 @@ import { useEventQueryTags } from "../../filter-strip/use-event-query-tags/use-e
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 import { useEventGroupTags } from "../use-event-group-tags/use-event-group-tags";
 import { useGroupStripChange } from "../use-group-strip-change/use-group-strip-change";
-import { useGroupStrip } from "../use-group-strip/use-group-strip";
+import { useGroupLevels } from "../use-group-strip/hooks/use-group-levels/use-group-levels";
 
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
@@ -35,7 +35,7 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
   const { getRootGrouping } = useEventGroupFields();
   const { listDescendantIds } = useEventGroupTags();
   const { toGroupingChange } = useGroupStripChange();
-  const { toGroupValue } = useGroupStrip();
+  const { toGroupValue } = useGroupLevels();
 
   // 🏗 Setup
 

@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { TAG_PARENT_VALUE } from "../../../components/controls/query-cascader/components/filter-cascader/filter-cascader.constants";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { useGroupStrip } from "../../group-strip/use-group-strip/use-group-strip";
+import { useGroupLevels } from "../../group-strip/use-group-strip/hooks/use-group-levels/use-group-levels";
 
 import type {
   EventFilterField,
@@ -20,7 +20,7 @@ import type { CascaderNode, FilterOperator } from "@codebase/presentation";
  */
 export function useFilterFieldChip(): UseFilterFieldChipResult {
   // 🪝 Hooks
-  const { createTagParent } = useGroupStrip();
+  const { createTagParent } = useGroupLevels();
 
   // 🏗 Setup
 

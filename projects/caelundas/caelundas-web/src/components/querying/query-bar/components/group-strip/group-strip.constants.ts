@@ -22,3 +22,6 @@ export const SHARED_SEPARATOR = "@@";
 
 /** What the strip says where it only colors. */
 export const COLOR_HINT = "Colors events by the first group";
+
+/** The first facet's key, shared so a first pick keeps its menu. */
+export const FIRST_FACET_KEY = "first";

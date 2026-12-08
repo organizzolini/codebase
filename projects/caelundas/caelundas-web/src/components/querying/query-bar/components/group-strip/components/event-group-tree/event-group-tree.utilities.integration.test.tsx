@@ -26,7 +26,7 @@ async function openGroupBy(): Promise<HTMLElement> {
     ).getByRole("button", { name: "Group" }),
   );
 
-  return screen.findByTestId("query-cascader");
+  return screen.findByTestId("query-menu-tree");
 }
 
 /**

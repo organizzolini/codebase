@@ -5,7 +5,7 @@ import { resolveEventGrouping } from "../../../components/querying/query-bar/com
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 import { useGroupStripChange } from "../use-group-strip-change/use-group-strip-change";
 import { useGroupStripItems } from "../use-group-strip-items/use-group-strip-items";
-import { useGroupStrip } from "../use-group-strip/use-group-strip";
+import { useGroupLevels } from "../use-group-strip/hooks/use-group-levels/use-group-levels";
 
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type {
@@ -24,7 +24,7 @@ export function useGroupStripReplace(): UseGroupStripReplaceResult {
   // 🪝 Hooks
   const { getRootGrouping } = useEventGroupFields();
   const { levelKey, toGroupingChange, wantLevels } = useGroupStripChange();
-  const { toGroupValue } = useGroupStrip();
+  const { toGroupValue } = useGroupLevels();
   const { toRowValues, toTaggedIds, toTagId } = useGroupStripItems();
 
   // 🏗 Setup

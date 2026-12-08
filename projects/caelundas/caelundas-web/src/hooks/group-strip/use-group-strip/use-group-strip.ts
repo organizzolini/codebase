@@ -1,164 +1,100 @@
-import { createElement, useCallback } from "react";
+import { ListTree } from "lucide-react";
 
 import {
-  COLOR_HINT,
-  TAG_PARENT,
-} from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
-import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
-import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
-import { NONE_OPEN } from "../../layout/use-metric-layout/use-metric-layout.constants";
-import { useEventGroupTags } from "../use-event-group-tags/use-event-group-tags";
+  getDefaultGrouping,
+  resolveEventGrouping,
+} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { TITLE } from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
+import { useQueryStripFacet } from "../../query-strip/use-query-strip-facet/use-query-strip-facet";
+import { useFacetTree } from "../../query/use-facet-tree/use-facet-tree";
+import { useGroupQuery } from "../../query/use-group-query/use-group-query";
+import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
+import { useGroupStripReplace } from "../use-group-strip-replace/use-group-strip-replace";
+import { useGroupStripRuns } from "../use-group-strip-runs/use-group-strip-runs";
 
-import type { TableGroupsValue } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
+import { useGroupFacets } from "./hooks/use-group-facets/use-group-facets";
+
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
+import type { UseEventGroupFieldsResult } from "../use-event-group-fields/use-event-group-fields.types";
 import type {
-  EventGroupLevelInput,
-  FacetValueFieldsFragment,
-} from "../../../graphql/generated/operations";
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
-import type { UseGroupStripResult } from "./use-group-strip.types";
-import type { CascaderNode } from "@codebase/presentation";
+  UseGroupStripProperties,
+  UseGroupStripResult,
+} from "./use-group-strip.types";
 
 // 🧩 Hook
 
 /**
- * Gives what the Group strip reads and writes of a grouping, its menu's rows and its layout's rows.
+ * Gives the Group strip's model: its title, tree and one facet for each run of levels, over the link's grouping and the layout's rows.
  */
-export function useGroupStrip(): UseGroupStripResult {
+export function useGroupStrip(
+  properties: Readonly<UseGroupStripProperties>,
+): UseGroupStripResult {
+  const { effectiveFilter, facets: data, fold, layout } = properties;
+
   // 🪝 Hooks
-  const { listChildTags } = useEventGroupTags();
+  const {
+    isDefault,
+    onChange,
+    value: levels,
+  } = useGroupQuery(data, { effectiveFilter });
+  const { fields, items } = useFacetTree({ capability: "group", facets: data });
+  const { getRootGrouping } = useEventGroupFields();
+  const menus = useQueryStripFacet();
+  const replace = useGroupStripReplace();
+  const runsApi = useGroupStripRuns();
 
   // 🏗 Setup
+  const { defaultLevels, grouping, rootGrouping } = readGrouping(
+    { fields, isDefault, levels },
+    getRootGrouping,
+  );
+  const { facets, hint, menu, names } = useGroupFacets({
+    defaultLevels,
+    fields,
+    fold: fold?.onFold,
+    grouping,
+    isDefault,
+    items,
+    layout,
+    menus,
+    onChange,
+    replace,
+    rootGrouping,
+    runsApi,
+  });
 
   // 💪 Handlers
-  const toGroupValue = useCallback(
-    (
-      grouping: readonly EventGroupLevelInput[],
-      fields: readonly EventGroupField[],
-      isDefaultGrouping = false,
-    ): string[] => {
-      const value: string[] = [];
-
-      // Loops rather than callbacks keep the call stacks shallow.
-      for (const level of isDefaultGrouping ? [] : grouping) {
-        const field = fields.find((candidate) => candidate.id === level.field);
-
-        if (Array.isArray(level.tags)) {
-          value.push(...level.tags);
-        } else if (field === undefined || field.levels.length === 0) {
-          value.push(level.field);
-        } else {
-          value.push(...listChildTags(field, level.parent));
-        }
-      }
-
-      return value;
-    },
-    [listChildTags],
-  );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return {
-    createTagParent,
-    getCollapseHandlers,
-    getGroupHint,
-    hasGroupRows,
-    labelGroupLevel,
-    toGroupValue,
-  };
+  return { facets, hint, icon: ListTree, menu, names, title: TITLE };
 }
 
 // 🔏 Private Functions
 
 /**
- * The row above the tag roots: the tags as a whole, which picks the default.
+ * The grouping the strip draws, its default's levels and the tag roots' grouping.
  */
-function createTagParent(roots: CascaderNode[]): CascaderNode {
-  return {
-    ...TAG_PARENT,
-    children: roots,
-    icon: createElement(TagIcon, { name: "tags" }),
-  };
-}
-
-/** What a chip's menu offers for its run's levels: collapse all, expand all, in the table and timeline. */
-function getCollapseHandlers(
-  layout: LayoutName,
-  groups: TableGroupsValue,
-  levels: readonly number[],
+function readGrouping(
+  read: Readonly<{
+    fields: readonly EventGroupField[];
+    isDefault: boolean;
+    levels: readonly EventGroupLevelInput[];
+  }>,
+  getRootGrouping: UseEventGroupFieldsResult["getRootGrouping"],
 ): {
-  onCollapseAll: (() => void) | undefined;
-  onExpandAll: (() => void) | undefined;
+  defaultLevels: number[];
+  grouping: readonly EventGroupLevelInput[];
+  rootGrouping: readonly EventGroupLevelInput[];
 } {
-  const hasGroups = hasGroupRows(layout);
-  // The Charts and Totals show only the top-level groups until a group is toggled, whatever lazy first path the state holds.
-  const base =
-    isMetricLayout(layout) && !groups.state.touched ? NONE_OPEN : undefined;
+  const { fields, isDefault, levels } = read;
+  const rootGrouping = getRootGrouping(fields);
 
   return {
-    onCollapseAll:
-      hasGroups && groups.canCollapse(levels, base)
-        ? () => {
-            groups.collapseAll(levels, base);
-          }
-        : undefined,
-    onExpandAll:
-      hasGroups && groups.canExpand(levels, base)
-        ? () => {
-            groups.expandAll(levels, base);
-          }
-        : undefined,
+    defaultLevels: [...getDefaultGrouping(fields).keys()],
+    grouping: isDefault ? rootGrouping : resolveEventGrouping(levels, fields),
+    rootGrouping,
   };
-}
-
-/**
- * What the strip says where the first group only colors: the month, week and day have no rows to section.
- */
-function getGroupHint(layout: LayoutName): string | undefined {
-  return hasGroupRows(layout) ? undefined : COLOR_HINT;
-}
-
-/**
- * Whether a layout has groups of rows to open and close: the table, the timeline and the metric layouts.
- */
-function hasGroupRows(layout: LayoutName): boolean {
-  return layout === "table" || layout === "timeline" || isMetricLayout(layout);
-}
-
-/** The name a level's chip shows: its field's label, then the tag whose children it groups by when that is not the root's own. */
-function labelGroupLevel(
-  level: EventGroupLevelInput,
-  fields: readonly EventGroupField[],
-): string {
-  const field = fields.find((candidate) => candidate.id === level.field);
-  const label = field?.label ?? level.field;
-  const parent = field?.nodes.find((node) => node.id === level.parent);
-
-  if (level.tags !== undefined && level.tags !== null && field !== undefined) {
-    return nameTags(label, field.values, level.tags);
-  }
-
-  return parent === undefined ? label : `${label} › ${parent.name}`;
-}
-
-/**
- * The label, then the names of the tags found.
- */
-function nameTags(
-  label: string,
-  values: readonly FacetValueFieldsFragment[],
-  tags: readonly string[],
-): string {
-  const names = new Set<string>();
-
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const value of values) {
-    if (tags.includes(value.id)) {
-      names.add(value.name);
-    }
-  }
-
-  return names.size === 0 ? label : `${label} › ${[...names].join(", ")}`;
 }

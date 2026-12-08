@@ -1,10 +1,8 @@
-import type { TableGroupsState } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupRun } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
-import type { UseGroupStripResult } from "../use-group-strip/use-group-strip.types";
+import type { UseGroupLevelsResult } from "../use-group-strip/hooks/use-group-levels/use-group-levels.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -20,7 +18,7 @@ export interface UseGroupStripRunsResult {
   /**
    * The folding a chip's buttons do over the table's groups.
    */
-  getCollapseHandlers: UseGroupStripResult["getCollapseHandlers"];
+  getCollapseHandlers: UseGroupLevelsResult["getCollapseHandlers"];
   /**
    * The symbol leading a run's chip.
    */
@@ -39,9 +37,7 @@ export interface UseGroupStripRunsResult {
     chips: Readonly<{
       fields: readonly EventGroupField[];
       isDefaultGrouping: boolean;
-      layout: LayoutName;
       runs: readonly GroupRun[];
-      state: Pick<TableGroupsState, "groupIds" | "picked">;
     }>,
   ) => string[];
   /**
@@ -59,7 +55,7 @@ export interface UseGroupStripRunsResult {
   /**
    * The values the levels tick.
    */
-  toGroupValue: UseGroupStripResult["toGroupValue"];
+  toGroupValue: UseGroupLevelsResult["toGroupValue"];
   /**
    * The grouping's level indexes each run covers.
    */
