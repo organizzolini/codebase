@@ -112,7 +112,7 @@ catalog:
   "@swc/helpers": ^0.5.24
   "@tailwindcss/vite": ^4.3.5
   # Exact pin: rolldown imports its decorator helpers from this package, so it must stay at the version rolldown's oxc is built from.
-  "@oxc-project/runtime": 0.160.0
+  "@oxc-project/runtime": 0.161.0
   "@photostructure/tz-lookup": ^11.8.0
   "@tanstack/react-router": ^1.170.46
   "@tanstack/react-router-devtools": ^1.167.4
@@ -188,7 +188,7 @@ catalog:
   next-themes: ^0.4.6
   number-to-words: ^1.2.5
   nx: ^24.1.0
-  oxfmt: ^0.80.0
+  oxfmt: ^0.81.0
   oxlint: ^1.95.0
   pg: ^8.23.1
   pino: ^10.4.0
