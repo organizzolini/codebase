@@ -4,8 +4,8 @@ import { Layout } from "./layout.entities";
 import { COLUMN_MINUTES, DEFAULT_TIMELINE_SCALE } from "./layouts.constants";
 import { TimelineScale } from "./timeline-scale.entities";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { LayoutGridEntity } from "./layouts.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Works out what a layout draws: the width of a timeline column.

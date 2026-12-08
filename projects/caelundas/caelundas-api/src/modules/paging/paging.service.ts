@@ -6,11 +6,11 @@ import {
   pageSchema,
 } from "./paging.constants";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventPageInputEntity } from "./event-page-input.entities";
 import type { Page, PagedRows } from "./paging.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Pages the list a query reads, counting its top-level rows: the groups when

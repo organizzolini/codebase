@@ -5,7 +5,7 @@ import { LayoutGridEntity } from "./layouts.entities";
 import { LayoutsService } from "./layouts.service";
 import { TimelineScale } from "./timeline-scale.entities";
 
-import type { GraphQLData } from "../../caelundas-api.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Serves what a layout draws.

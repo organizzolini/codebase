@@ -13,11 +13,11 @@ import {
 import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventRecord } from "../events/events.types";
 import type { TagIndex, TagPath } from "../tags/tags.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
 import type { EventGroupLevel, GroupNode } from "./grouping.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Validates the grouping a query was given and reads each event's group keys

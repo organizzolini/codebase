@@ -1,5 +1,5 @@
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { CalendarEventEntity } from "./events.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 

@@ -12,7 +12,6 @@ import { TagsService } from "../tags/tags.service";
 
 import { DURATION, INSTANT, MILLISECONDS_PER_MINUTE } from "./events.constants";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventFilterGroup } from "../filtering/filtering.types";
 import type { EventGroupLevel, GroupNode } from "../grouping/grouping.types";
 import type { SortLevel } from "../sorting/sorting.types";
@@ -21,6 +20,7 @@ import type { TagIndex } from "../tags/tags.types";
 import type { EventsRange, EventsReadOptions } from "./events-read.types";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { EventRecord } from "./events.types";
+import type { GraphQLData } from "@codebase/interface";
 import type { FindOptionsWhere } from "typeorm";
 
 /**

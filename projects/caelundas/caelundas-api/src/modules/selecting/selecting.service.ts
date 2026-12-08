@@ -9,11 +9,11 @@ import {
   tagIdSchema,
 } from "./selecting.constants";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { CalendarEventEntity } from "../events/events.entities";
 import type { Facet, FacetRow, TagIndex } from "../tags/tags.types";
 import type { EventSelectionEntity } from "./event-selection.entities";
 import type { EventSelection } from "./selecting.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the isSelectable flag and the selection a query was given: it offers

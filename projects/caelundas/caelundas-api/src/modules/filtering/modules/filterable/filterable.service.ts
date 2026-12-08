@@ -8,11 +8,11 @@ import {
 } from "../predicates/event-filter-fields.constants";
 import { EventFilterCombinator } from "../rules/event-filter-combinator.entities";
 
-import type { GraphQLData } from "../../../../caelundas-api.types";
 import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
 import type { EventFilterRuleEntity } from "../rules/event-filter-rule.entities";
 import type { EventFilterGroupEntity } from "../rules/event-filter.entities";
 import type { BranchedPath, TagBranches } from "./filterable.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the isFilterable flag: it drops, silently, the tags the Filter menu leaves out, and offers the rest as filter facets. It also splits an any-of rule on a tag field by branch.

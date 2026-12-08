@@ -6,7 +6,6 @@ import { MAXIMUM_METRIC_GROUPS } from "../../metrics.constants";
 
 import { DURATION_RANKS, RANK_SEPARATOR } from "./metrics-tree.constants";
 
-import type { GraphQLData } from "../../../../caelundas-api.types";
 import type { CatalogMetric } from "../../../measures/measures.types";
 import type {
   MetricsDraft,
@@ -15,6 +14,7 @@ import type {
 } from "../../metrics.types";
 import type { MetricGroupEntity } from "../results/metric-group.entities";
 import type { MetricValueEntity } from "../results/metric-value.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Builds the tree of metric values over the groups of a grouping, with the whole set at its root.

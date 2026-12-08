@@ -2,7 +2,7 @@ import { type Mock, vi } from "vitest";
 
 import { Constellation, Star } from "@codebase/caelundas-db";
 
-import type { GraphQLData } from "../src/caelundas-api.types";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🔐 Private Constants
 

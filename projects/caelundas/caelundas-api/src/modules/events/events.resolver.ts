@@ -19,10 +19,10 @@ import { CalendarEventEntity, EventsDatasetEntity } from "./events.entities";
 import { EventPageArguments, EventsArguments } from "./events.inputs";
 import { EventsService } from "./events.service";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventFilterGroup } from "../filtering/filtering.types";
 import type { TagIndex } from "../tags/tags.types";
 import type { EventsRange } from "./events-read.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Serves the dataset, events and facets queries over the Caelundas Postgres.

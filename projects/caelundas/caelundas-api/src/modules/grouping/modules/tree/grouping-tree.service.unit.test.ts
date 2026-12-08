@@ -5,10 +5,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createEventRecord } from "../../../../../testing/event-record";
 import { GroupingLabelsService } from "../../modules/labels/grouping-labels.service";
 
-import type { GraphQLData } from "../../../../caelundas-api.types";
 import type { EventRecord } from "../../../events/events.types";
 import type { EventGroupKeyEntity } from "../../event-group-key.entities";
 import type { EventGroupLevel, GroupNode } from "../../grouping.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /** A derived group key. */
 function derivedKey(key: string): GraphQLData<EventGroupKeyEntity> {

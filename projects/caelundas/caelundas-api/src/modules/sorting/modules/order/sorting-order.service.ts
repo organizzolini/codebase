@@ -4,11 +4,11 @@ import { NaturalOrderService } from "../../../tags/modules/natural-order/natural
 import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
 import { EVENT_SORT_KEYS, NO_PLACE, SORT_SIGNS } from "../../sorting.constants";
 
-import type { GraphQLData } from "../../../../caelundas-api.types";
 import type { CalendarEventEntity } from "../../../events/events.entities";
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { SortLevel, TagRanks } from "../../sorting.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Orders events and the group tree by the levels of a sort, ranking tags by their place in tree order.

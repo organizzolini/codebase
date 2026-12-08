@@ -17,7 +17,7 @@ import { SkyfieldOptionsService } from "./modules/options/skyfield-options.servi
 import { SKYFIELD_CACHE_SIZE } from "./skyfield.constants";
 import { SkyfieldService } from "./skyfield.service";
 
-import type { GraphQLData } from "../../caelundas-api.types";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🌟 Fixtures
 

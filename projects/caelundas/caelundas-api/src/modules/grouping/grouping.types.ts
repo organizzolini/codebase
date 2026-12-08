@@ -1,6 +1,6 @@
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventRecord } from "../events/events.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 

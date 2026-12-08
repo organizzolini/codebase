@@ -12,8 +12,8 @@ import { MetricsService } from "./metrics.service";
 import { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
 import { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { MetricsQuery } from "./metrics.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Serves the `metrics` query: numbers computed over the groups of the events

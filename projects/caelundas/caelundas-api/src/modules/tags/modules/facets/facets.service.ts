@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import type { GraphQLData } from "../../../../caelundas-api.types";
 import type { FacetRow, FacetTag } from "../../tags.types";
 import type { EventFacetValueEntity } from "./event-facet-value.entities";
 import type { EventFacetEntity } from "./event-facet.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Shapes tag rows into the facets and facet values the API offers.

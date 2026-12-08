@@ -19,13 +19,13 @@ import { TagsService } from "../tags/tags.service";
 import { MetricsResolver } from "./metrics.resolver";
 import { MetricsService } from "./metrics.service";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import type { MetricCatalogEntity } from "../measures/modules/catalog/metric-catalog.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { MetricsQuery } from "./metrics.types";
 import type { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
 import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 const findMetrics =
   vi.fn<(query: MetricsQuery) => Promise<MetricsResultEntity>>();

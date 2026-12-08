@@ -12,7 +12,6 @@ import { DEFAULT_TIMEZONE } from "./metrics.constants";
 import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
 import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
 import type {
   MetricsMeasurer,
@@ -21,6 +20,7 @@ import type {
   MetricsSpan,
 } from "./metrics.types";
 import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Measures the events that meet a filter, whose date rule names the days, over

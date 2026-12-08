@@ -4,7 +4,7 @@ import { SkyfieldInput } from "./modules/options/skyfield-input.entities";
 import { SkyfieldEntity } from "./skyfield.entities";
 import { SkyfieldService } from "./skyfield.service";
 
-import type { GraphQLData } from "../../caelundas-api.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Serves the `skyfield` query.

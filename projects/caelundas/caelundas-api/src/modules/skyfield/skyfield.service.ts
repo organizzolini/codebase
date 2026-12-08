@@ -9,7 +9,6 @@ import { SkyfieldSvgService } from "./modules/drawing/skyfield-svg.service";
 import { SkyfieldInputService } from "./modules/options/skyfield-input.service";
 import { SKYFIELD_CACHE_SIZE } from "./skyfield.constants";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { SkyfieldInput } from "./modules/options/skyfield-input.entities";
 import type {
   ParsedSkyfieldInput,
@@ -17,6 +16,7 @@ import type {
   SkyfieldCatalog,
   StarRow,
 } from "./skyfield.types";
+import type { GraphQLData } from "@codebase/interface";
 import type { OnModuleInit } from "@nestjs/common";
 
 /**

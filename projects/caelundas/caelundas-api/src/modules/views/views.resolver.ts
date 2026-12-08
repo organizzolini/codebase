@@ -7,7 +7,7 @@ import { ViewEntity } from "./view.entities";
 import { DEFAULT_VIEW_ID } from "./views.constants";
 import { ViewsService } from "./views.service";
 
-import type { GraphQLData } from "../../caelundas-api.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Serves the views queries.

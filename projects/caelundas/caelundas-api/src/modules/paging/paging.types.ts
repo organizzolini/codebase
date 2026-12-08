@@ -1,6 +1,6 @@
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 

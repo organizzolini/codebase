@@ -3,6 +3,7 @@
     "@apollo/server": "catalog:",
     "@as-integrations/express5": "catalog:",
     "@codebase/caelundas-db": "workspace:*",
+    "@codebase/interface": "workspace:*",
     "@codebase/observability": "workspace:*",
     "@codebase/persistence": "workspace:*",
     "@nestjs/apollo": "catalog:",

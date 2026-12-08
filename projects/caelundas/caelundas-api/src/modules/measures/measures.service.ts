@@ -7,7 +7,6 @@ import { METRIC_ALIASES } from "./measures.constants";
 import { CatalogBuilderService } from "./modules/catalog/catalog-builder.service";
 import { METRIC_ORDER } from "./modules/registry/measure-registry.constants";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type {
   CatalogMeasure,
   CatalogMetric,
@@ -17,6 +16,7 @@ import type {
 import type { MeasureEntity } from "./modules/catalog/measure.entities";
 import type { MetricCatalogEntity } from "./modules/catalog/metric-catalog.entities";
 import type { MetricEntity } from "./modules/catalog/metric.entities";
+import type { GraphQLData } from "@codebase/interface";
 import type { Repository, TreeRepository } from "typeorm";
 
 /**

@@ -13,7 +13,6 @@ import {
   ZODIAC_NAME,
 } from "./tags.constants";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventFacetEntity } from "./modules/facets/event-facet.entities";
 import type { RankedName } from "./modules/natural-order/natural-order.types";
 import type {
@@ -25,6 +24,7 @@ import type {
   TagNode,
   TagPath,
 } from "./tags.types";
+import type { GraphQLData } from "@codebase/interface";
 import type {
   GraphDescendantsTree,
   GraphRepository,

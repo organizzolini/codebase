@@ -6,13 +6,13 @@ import { TagsService } from "../tags/tags.service";
 import { SortingOrderService } from "./modules/order/sorting-order.service";
 import { SORT_KEYS, sortLevelSchema } from "./sorting.constants";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { Facet, FacetRow, TagIndex } from "../tags/tags.types";
 import type { EventSortLevelEntity } from "./event-sort-level.entities";
 import type { SortLevel, TagRanks } from "./sorting.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the isSortable flag: it offers the tags the Sort strip may order by

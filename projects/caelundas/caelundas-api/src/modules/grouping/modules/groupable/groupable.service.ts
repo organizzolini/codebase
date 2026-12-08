@@ -3,9 +3,9 @@ import { Injectable } from "@nestjs/common";
 import { TAG_FIELD_PREFIX } from "../../../filtering/modules/predicates/event-filter-fields.constants";
 import { TagsService } from "../../../tags/tags.service";
 
-import type { GraphQLData } from "../../../../caelundas-api.types";
 import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
 import type { EventGroupLevelEntity } from "../../event-group-level.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the isGroupable and isDefaultGroup flags: it drops, silently, the tags the Group menu leaves out, and offers the rest as group facets.

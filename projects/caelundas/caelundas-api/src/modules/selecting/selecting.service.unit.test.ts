@@ -8,9 +8,9 @@ import { TagsService } from "../tags/tags.service";
 import { SelectingService } from "./selecting.service";
 
 import type { TagSpec } from "../../../testing/tag-index";
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { CalendarEventEntity } from "../events/events.entities";
 import type { TagIndex } from "../tags/tags.types";
+import type { GraphQLData } from "@codebase/interface";
 
 const TAG = "7f1e2d3c-4b5a-4c6d-8e9f-0a1b2c3d4e5f";
 const HIDDEN = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";

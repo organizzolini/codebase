@@ -5,7 +5,6 @@ import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-c
 
 import { VIEWS } from "./views.constants";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventFilterRuleEntity } from "../filtering/modules/rules/event-filter-rule.entities";
 import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
@@ -15,6 +14,7 @@ import type {
   ViewGroup,
   ViewRule,
 } from "./views.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Resolves the named views the calendar offers against the tags the data has.

@@ -24,13 +24,13 @@ import { TagsService } from "../tags/tags.service";
 import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
 
-import type { GraphQLData } from "../../caelundas-api.types";
 import type { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { EventRecord } from "./events.types";
+import type { GraphQLData } from "@codebase/interface";
 
 const sanitizeFilter = vi.fn<(filter: unknown, index: unknown) => unknown>(
   (filter) => filter,
