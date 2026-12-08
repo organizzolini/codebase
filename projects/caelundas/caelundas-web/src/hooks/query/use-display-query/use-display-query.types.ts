@@ -16,7 +16,7 @@ export type DisplayQueryValue = Pick<
 export interface UseDisplayQueryResult {
   /** Whether the link names none of them, so the defaults stand. */
   isDefault: boolean;
-  /** Writes a change over the link in place, so a look never fills the history. */
+  /** Writes a change in place, leaving history alone. */
   onChange: (change: Partial<DisplayQueryValue>) => void;
   /** Clears every display key in place, to the defaults. */
   onReset: () => void;

@@ -31,7 +31,7 @@ export function useLayout(): UseLayoutResult {
       write(toDayOpenChange(layout, day));
     },
     handleLayoutChange: (layout) => {
-      write(toLayoutQueryChange(layout));
+      write(toLayoutChange(layout));
     },
     handleRangeChange: (layout, range) => {
       write({ ...toDateSearch(layout, range), page: undefined });
@@ -67,7 +67,7 @@ function toDayOpenChange(layout: LayoutName, day: string): LayoutQueryChange {
 /**
  * The link change for a layout: the range's end stays behind with it.
  */
-function toLayoutQueryChange(layout: LayoutName): LayoutQueryChange {
+function toLayoutChange(layout: LayoutName): LayoutQueryChange {
   return {
     layout,
     "layout.ad": undefined,

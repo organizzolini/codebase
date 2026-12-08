@@ -26,7 +26,7 @@ export type LayoutQueryValue = Pick<
 export interface UseLayoutQueryResult {
   /** Whether the link names none of them, so the defaults stand. */
   isDefault: boolean;
-  /** Writes a change over the link, as a new history entry unless `replace`. */
+  /** Writes a change; a new history entry unless `replace`. */
   onChange: (change: LayoutQueryChange, replace?: boolean) => void;
   /** Clears every layout key, and the page, to the defaults. */
   onReset: () => void;

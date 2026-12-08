@@ -102,7 +102,10 @@ describe(useLayoutQuery, () => {
     const { getSearch, result } = await setup({
       layout: "week",
       "layout.colors": false,
+      "layout.compare": true,
       "layout.date": "2026-03-12",
+      "layout.end": "2026-03-31",
+      "layout.scale": "year",
       page: 2,
     });
 
@@ -113,7 +116,10 @@ describe(useLayoutQuery, () => {
 
     expect(getSearch()).toMatchObject({ "layout.colors": false });
     expect(getSearch()).not.toHaveProperty("layout");
+    expect(getSearch()).not.toHaveProperty("layout.compare");
     expect(getSearch()).not.toHaveProperty("layout.date");
+    expect(getSearch()).not.toHaveProperty("layout.end");
+    expect(getSearch()).not.toHaveProperty("layout.scale");
     expect(getSearch().page).toBeUndefined();
   });
 });
