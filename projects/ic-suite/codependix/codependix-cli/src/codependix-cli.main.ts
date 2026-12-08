@@ -5,14 +5,14 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { COMMAND_FACTORY_OPTIONS } from "./codependix-cli.constants";
+import { createCommandFactoryOptions } from "./codependix-cli.constants";
 import { CodependixCliModule } from "./codependix-cli.module";
 
 /**
  * Bootstraps the CLI. Stdout belongs to the result, so every diagnostic goes to stderr, set before anything logs.
  */
 async function main(): Promise<void> {
-  await CommandFactory.run(CodependixCliModule, COMMAND_FACTORY_OPTIONS);
+  await CommandFactory.run(CodependixCliModule, createCommandFactoryOptions());
 }
 
 void main();

@@ -3,7 +3,7 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { COMMAND_FACTORY_OPTIONS } from "./coinagerie-cli.constants";
+import { createCommandFactoryOptions } from "./coinagerie-cli.constants";
 import { CoinagerieCliModule } from "./coinagerie-cli.module";
 
 /**
@@ -11,7 +11,7 @@ import { CoinagerieCliModule } from "./coinagerie-cli.module";
  * chosen before the logger is first built.
  */
 async function main(): Promise<void> {
-  await CommandFactory.run(CoinagerieCliModule, COMMAND_FACTORY_OPTIONS);
+  await CommandFactory.run(CoinagerieCliModule, createCommandFactoryOptions());
 }
 
 void main();

@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { COMMAND_FACTORY_OPTIONS } from "./interface.constants";
+import { createCommandFactoryOptions } from "./interface.constants";
 import { InterfaceModule } from "./interface.module";
 
 /**
@@ -9,7 +9,7 @@ import { InterfaceModule } from "./interface.module";
  * by path. Sets a non-zero exit code when a command fails.
  */
 async function main(): Promise<void> {
-  await CommandFactory.run(InterfaceModule, COMMAND_FACTORY_OPTIONS);
+  await CommandFactory.run(InterfaceModule, createCommandFactoryOptions());
 }
 
 void main();

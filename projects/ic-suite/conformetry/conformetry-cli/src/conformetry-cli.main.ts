@@ -6,14 +6,14 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { COMMAND_FACTORY_OPTIONS } from "./conformetry-cli.constants";
+import { createCommandFactoryOptions } from "./conformetry-cli.constants";
 import { ConformetryCliModule } from "./conformetry-cli.module";
 
 /**
  * Bootstraps the NestJS command application.
  */
 async function main(): Promise<void> {
-  await CommandFactory.run(ConformetryCliModule, COMMAND_FACTORY_OPTIONS);
+  await CommandFactory.run(ConformetryCliModule, createCommandFactoryOptions());
 }
 
 void main();

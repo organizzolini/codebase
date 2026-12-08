@@ -7,27 +7,25 @@ import type { CommandFactory } from "nest-commander";
 
 // 🔐 Private Constants
 
-const logger = (() => {
-  const instance = new LoggerService();
-  instance.setContext("CommandFactory");
-
-  return instance;
-})();
-
 // 🔑 Public Constants
 
-/** Options passed to `CommandFactory.run` when bootstrapping the CLI. */
-export const COMMAND_FACTORY_OPTIONS: Readonly<
+/** Builds the options for `CommandFactory.run`, creating the logger when called. */
+export const createCommandFactoryOptions = (): Readonly<
   Extract<Parameters<typeof CommandFactory.run>[1], { bufferLogs?: boolean }>
-> = {
-  bufferLogs: true,
-  logger,
-  serviceErrorHandler: (error: Error) => {
-    process.exitCode = 1;
-    logger.error("💥 Failed running command", error.stack, {
-      message: error.message,
-    });
-  },
+> => {
+  const logger = new LoggerService();
+  logger.setContext("CommandFactory");
+
+  return {
+    bufferLogs: true,
+    logger,
+    serviceErrorHandler: (error: Error) => {
+      process.exitCode = 1;
+      logger.error("💥 Failed running command", error.stack, {
+        message: error.message,
+      });
+    },
+  };
 };
 
 // 🌱 Add environment schema fields here

@@ -4,7 +4,7 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { COMMAND_FACTORY_OPTIONS } from "./callidescope-cli.constants";
+import { createCommandFactoryOptions } from "./callidescope-cli.constants";
 import { CallidescopeCliModule } from "./callidescope-cli.module";
 
 /**
@@ -12,7 +12,10 @@ import { CallidescopeCliModule } from "./callidescope-cli.module";
  * so errors are routed to `serviceErrorHandler`.
  */
 async function main(): Promise<void> {
-  await CommandFactory.run(CallidescopeCliModule, COMMAND_FACTORY_OPTIONS);
+  await CommandFactory.run(
+    CallidescopeCliModule,
+    createCommandFactoryOptions(),
+  );
 }
 
 void main();

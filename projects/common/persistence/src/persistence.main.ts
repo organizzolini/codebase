@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { COMMAND_FACTORY_OPTIONS } from "./persistence.constants";
+import { createCommandFactoryOptions } from "./persistence.constants";
 import { MainModule } from "./persistence.module";
 
 /**
@@ -9,7 +9,7 @@ import { MainModule } from "./persistence.module";
  * `LoggerService`. Sets a non-zero exit code when a command fails.
  */
 async function main(): Promise<void> {
-  await CommandFactory.run(MainModule, COMMAND_FACTORY_OPTIONS);
+  await CommandFactory.run(MainModule, createCommandFactoryOptions());
 }
 
 void main();

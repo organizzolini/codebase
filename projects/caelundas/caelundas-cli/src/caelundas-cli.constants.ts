@@ -8,27 +8,25 @@ import type { CommandFactory } from "nest-commander";
 
 // 🔐 Private Constants
 
-const logger = (() => {
-  const instance = new LoggerService();
-  instance.setContext("CommandFactory");
-
-  return instance;
-})();
-
 // 🔑 Public Constants
 
-/** Options passed to `CommandFactory.run` when bootstrapping the CLI. */
-export const COMMAND_FACTORY_OPTIONS: Readonly<
+/** Builds the options for `CommandFactory.run`, creating the logger when called. */
+export const createCommandFactoryOptions = (): Readonly<
   Extract<Parameters<typeof CommandFactory.run>[1], { bufferLogs?: boolean }>
-> = {
-  bufferLogs: true,
-  logger,
-  // nest-commander's default error handler leaves the process exiting 0 on a
-  // thrown command error, so set a failing exit code for CI to see.
-  serviceErrorHandler: (error: Error) => {
-    logger.error(error.message, error.stack);
-    process.exitCode = 1;
-  },
+> => {
+  const logger = new LoggerService();
+  logger.setContext("CommandFactory");
+
+  return {
+    bufferLogs: true,
+    logger,
+    // nest-commander's default error handler leaves the process exiting 0 on a
+    // thrown command error, so set a failing exit code for CI to see.
+    serviceErrorHandler: (error: Error) => {
+      logger.error(error.message, error.stack);
+      process.exitCode = 1;
+    },
+  };
 };
 
 /** Postgres bind-parameter limit; bulk inserts are split under it. */
