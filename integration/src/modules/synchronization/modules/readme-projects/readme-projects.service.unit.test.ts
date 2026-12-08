@@ -194,6 +194,35 @@ describe(ReadmeProjectsService, () => {
   });
 
   describe("resolveWorkspaceProjectPaths with templates", () => {
+    it("does not descend into hidden or installed directories inside a project folder", () => {
+      expect.hasAssertions();
+
+      existingPaths.add("/workspace/projects");
+      scopeChildren.set("/workspace/projects", ["affirmancy"]);
+      scopeChildren.set("/workspace/projects/affirmancy", [
+        ".venv",
+        "node_modules",
+        "affirmancy-cli",
+      ]);
+      scopeChildren.set("/workspace/projects/affirmancy/.venv", ["lib"]);
+      existingPaths.add(
+        "/workspace/projects/affirmancy/.venv/lib/package.json",
+      );
+      scopeChildren.set("/workspace/projects/affirmancy/node_modules", [
+        "installed",
+      ]);
+      existingPaths.add(
+        "/workspace/projects/affirmancy/node_modules/installed/package.json",
+      );
+      existingPaths.add(
+        "/workspace/projects/affirmancy/affirmancy-cli/package.json",
+      );
+
+      expect(service.resolveWorkspaceProjectPaths("/workspace")).toStrictEqual([
+        "projects/affirmancy/affirmancy-cli",
+      ]);
+    });
+
     it("skips a template placeholder directory holding a manifest", () => {
       expect.hasAssertions();
 
