@@ -97,40 +97,37 @@ so it does not inherit a larger session model.
    - **Debugging**: Use
      [systematic-debugging](.agents/skills/systematic-debugging/SKILL.md)
      (root-cause gate).
-6. **Review**: Review the change in two ways, then apply the feedback via
-   [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md).
-   - **Code**: Request review via
-     [requesting-code-review](.agents/skills/requesting-code-review/SKILL.md) (a
-     fresh subagent handed base/head commits), and review with
-     [ponytail-review](.agents/skills/ponytail-review/SKILL.md).
-   - **Semantic**: Review the change at a higher level through what it did to
-     the IC-Suite's outputs, with each toolchain's `*-review` skill. Skip a view
-     the change did not touch, and judge whether the structure and names make
-     sense:
-     - **Call stacks**
-       ([callidescope-review](.agents/skills/callidescope-review/SKILL.md)):
-       Read each changed stack in order. Names that stop making sense read
-       together call for a rename, or a refactor.
-     - **Measurements**
-       ([codometer-review](.agents/skills/codometer-review/SKILL.md)): Many
-       additions need a reason, especially by kind (interfaces, classes,
-       generics, tests). Question each one.
-     - **Terms**
-       ([coinagerie-review](.agents/skills/coinagerie-review/SKILL.md)): Many
-       new words mean a new vocabulary. Define each well, or use the existing
-       term instead.
-     - **Dependencies**
-       ([codependix-review](.agents/skills/codependix-review/SKILL.md)): Edges
-       between files, modules, or packages must make semantic and logical
-       sense. Rename or refactor those that do not.
-     - **Generated code**
-       ([conformetry-review](.agents/skills/conformetry-review/SKILL.md)):
-       Templates are rarely edited, and an edit refactors every instance.
+6. **Review**: Review the change yourself, semantically; nobody else is asked
+   to review it. Judge whether the structure and names make sense, and whether
+   every addition is needed, with
+   [ponytail-review](.agents/skills/ponytail-review/SKILL.md) for the change as
+   a whole and each IC-Suite toolchain's `*-review` skill for what it did to
+   that toolchain's outputs. Skip a view the change did not touch:
+   - **Call stacks**
+     ([callidescope-review](.agents/skills/callidescope-review/SKILL.md)):
+     Read each changed stack in order. Names that stop making sense read
+     together call for a rename, or a refactor.
+   - **Measurements**
+     ([codometer-review](.agents/skills/codometer-review/SKILL.md)): Many
+     additions need a reason, especially by kind (interfaces, classes,
+     generics, tests). Question each one.
+   - **Terms**
+     ([coinagerie-review](.agents/skills/coinagerie-review/SKILL.md)): Many
+     new words mean a new vocabulary. Define each well, or use the existing
+     term instead.
+   - **Dependencies**
+     ([codependix-review](.agents/skills/codependix-review/SKILL.md)): Edges
+     between files, modules, or packages must make semantic and logical
+     sense. Rename or refactor those that do not.
+   - **Generated code**
+     ([conformetry-review](.agents/skills/conformetry-review/SKILL.md)):
+     Templates are rarely edited, and an edit refactors every instance.
 
-     A finding in two views outranks one in a single view. Never raise a
-     limit, exclude a word, ignore an instance, or relax a rule to pass: fix
-     the code, or raise what cannot be fixed to the user. Step 7 then
-     re-validates whatever the review changed.
+   A finding in two views outranks one in a single view. Never raise a
+   limit, exclude a word, ignore an instance, or relax a rule to pass: fix
+   the code, or raise what cannot be fixed to the user. Step 7 then
+   re-validates whatever the review changed.
+
 7. **Validate**: Run [validate-code](.agents/skills/validate-code/SKILL.md)
    gated by
    [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md).
@@ -148,6 +145,10 @@ so it does not inherit a larger session model.
    test step as `nx affected --target=vitest --base=main`. The pull request
    closes its own parent ticket and leaves the Spec issue open, because the
    lessons pull request in step 10 closes it.
+   Feedback the maintainer leaves on the open pull request belongs to this outer
+   loop: apply it with
+   [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md), then
+   run steps 7 and 8 again.
 9. **Ship**: When the user asks to ship, merge, or land a reviewed pull request,
    or the task already said to, run
    [ship-changes](.agents/skills/ship-changes/SKILL.md): it carries the pull
