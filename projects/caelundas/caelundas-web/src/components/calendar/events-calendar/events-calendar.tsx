@@ -112,9 +112,7 @@ export interface EventsCalendarProperties {
   /**
    * Called with the table's new columns.
    */
-  onColumnsChange?:
-    | ((columns: readonly string[] | undefined) => void)
-    | undefined;
+  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   /**
    * Called with the new day when the toolbar moves the calendar.
    */

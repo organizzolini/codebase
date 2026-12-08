@@ -1,9 +1,9 @@
-import { METRIC_BRANCHES } from "../../../../../components/layouts/metrics/metrics.constants";
-import { parseMetrics } from "../../../../../components/layouts/metrics/metrics.utilities";
-import { useChipMenu } from "../../../../controls/use-chip-menu/use-chip-menu";
-import { useMetricCatalog } from "../../../../layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useSelectQuery } from "../../../../query/use-select-query/use-select-query";
-import { useMetricValues } from "../../../use-metric-values/use-metric-values";
+import { METRIC_BRANCHES } from "../../../components/layouts/metrics/metrics.constants";
+import { parseMetrics } from "../../../components/layouts/metrics/metrics.utilities";
+import { useChipMenu } from "../../controls/use-chip-menu/use-chip-menu";
+import { useMetricCatalog } from "../../layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricValues } from "../../params/use-metric-values/use-metric-values";
+import { useSelectQuery } from "../../query/use-select-query/use-select-query";
 
 import type {
   UseMetricSelectStripProperties,

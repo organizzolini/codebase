@@ -1,13 +1,14 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
 import { EMPTY_EVENT_FILTER } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { useEventQueryFilterRules } from "../../filter-strip/use-event-query-filter-rules/use-event-query-filter-rules";
 import {
   GROUP_RULE_PREFIX,
   OWNED_OPERATORS,
-} from "../../params/use-query-parameters/use-query-parameters.constants";
+  TAG_FIELD_PREFIX,
+} from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { useEventQueryFilterRules } from "../../filter-strip/use-event-query-filter-rules/use-event-query-filter-rules";
 
+import type { QueryParameters } from "../../../components/calendar/events-calendar/calendar-search.types";
 import type {
   EventFilterNode,
   EventFilterQuery,
@@ -15,7 +16,6 @@ import type {
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseEventQueryFilterRulesResult } from "../../filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.types";
-import type { QueryParameters } from "../../params/use-query-parameters/use-query-parameters.types";
 import type {
   UseFilterQueryOptions,
   UseFilterQueryResult,

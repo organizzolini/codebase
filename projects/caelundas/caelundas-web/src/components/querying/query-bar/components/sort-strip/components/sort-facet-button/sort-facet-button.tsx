@@ -22,7 +22,7 @@ export interface SortFacetButtonProperties {
   index: number;
   isDefault: boolean;
   items: CascaderNode[];
-  onSortChange: (sorts: EventSortLevelInput[] | undefined) => void;
+  onSortChange: (sorts: EventSortLevelInput[]) => void;
   sorts: readonly EventSortLevelInput[];
 }
 

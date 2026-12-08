@@ -9,8 +9,7 @@ describe(SortFacetButton, () => {
   it("replaces a sort while preserving its direction", async () => {
     expect.hasAssertions();
 
-    const onSortChange =
-      vi.fn<(sorts: EventSortLevelInput[] | undefined) => void>();
+    const onSortChange = vi.fn<(sorts: EventSortLevelInput[]) => void>();
     const current = { sortDirection: "DESC", sortKey: "COUNT" } as const;
     render(
       <SortFacetButton

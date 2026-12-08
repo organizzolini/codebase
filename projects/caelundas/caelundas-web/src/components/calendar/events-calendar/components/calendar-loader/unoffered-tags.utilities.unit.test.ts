@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   facet,
   facetValue,
-} from "../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+} from "../../../../../../testing/calendar/calendar-builders";
+import { createEventGroupFields } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
 import {
   cleanColumns,
@@ -12,9 +12,9 @@ import {
   cleanGrouping,
   cleanSorts,
   dropUnofferedTags,
-} from "./query-params-flags.utilities";
+} from "./unoffered-tags.utilities";
 
-import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 const FIELDS = createEventGroupFields([
   facet({

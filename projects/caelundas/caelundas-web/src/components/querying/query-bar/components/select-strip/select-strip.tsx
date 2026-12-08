@@ -1,4 +1,4 @@
-import { useSelectStrip } from "../../../../../hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip";
+import { useSelectStrip } from "../../../../../hooks/query-strip/use-select-strip/use-select-strip";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
 
 import { SelectBaseButton } from "./components/select-base-button/select-base-button";

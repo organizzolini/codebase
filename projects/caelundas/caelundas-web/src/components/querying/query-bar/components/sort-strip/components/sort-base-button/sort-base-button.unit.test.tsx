@@ -9,8 +9,7 @@ describe(SortBaseButton, () => {
   it("retains a hidden sort when selecting another", async () => {
     expect.hasAssertions();
 
-    const onSortChange =
-      vi.fn<(sorts: EventSortLevelInput[] | undefined) => void>();
+    const onSortChange = vi.fn<(sorts: EventSortLevelInput[]) => void>();
     render(
       <SortBaseButton
         items={[{ label: "Name", value: "NAME" }]}

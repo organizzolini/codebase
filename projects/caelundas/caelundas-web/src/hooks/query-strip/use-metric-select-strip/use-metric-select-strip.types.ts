@@ -1,5 +1,5 @@
-import type { MetricCatalog } from "../../../../../components/layouts/metrics/metrics.types";
-import type { LayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";
+import type { MetricCatalog } from "../../../components/layouts/metrics/metrics.types";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types

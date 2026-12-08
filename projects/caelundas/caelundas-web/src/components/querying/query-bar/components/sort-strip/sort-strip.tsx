@@ -12,10 +12,7 @@ import { SortBaseButton } from "./components/sort-base-button/sort-base-button";
 import { SortFacetButton } from "./components/sort-facet-button/sort-facet-button";
 import { DEFAULT_SORTS, TITLE } from "./sort-strip.constants";
 
-import type {
-  EventSortLevelInput,
-  FacetFieldsFragment,
-} from "../../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
@@ -61,13 +58,6 @@ export function SortStrip(
   // 🏗 Setup
   const sorts = isDefault ? DEFAULT_SORTS : sort;
 
-  // 💪 Handlers
-  const handleSortChange = (
-    next: readonly EventSortLevelInput[] | undefined,
-  ): void => {
-    onChange(next ?? []);
-  };
-
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
@@ -86,7 +76,7 @@ export function SortStrip(
       trigger={
         <SortBaseButton
           items={items}
-          onSortChange={handleSortChange}
+          onSortChange={onChange}
           sorts={sorts}
         />
       }
@@ -100,7 +90,7 @@ export function SortStrip(
           index={index}
           isDefault={isDefault}
           items={items}
-          onSortChange={handleSortChange}
+          onSortChange={onChange}
           sorts={sorts}
         />
       ))}

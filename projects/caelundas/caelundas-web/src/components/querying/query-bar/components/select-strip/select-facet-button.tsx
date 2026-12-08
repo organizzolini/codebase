@@ -3,7 +3,7 @@ import { StripChip } from "../../../../controls/chip/components/strip-chip/strip
 import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { ALL_TAGS_FIELD } from "../group-strip/components/event-group-model/event-group-fields.constants";
 
-import type { UseSelectStripResult } from "../../../../../hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.types";
+import type { UseSelectStripResult } from "../../../../../hooks/query-strip/use-select-strip/use-select-strip.types";
 import type { TableColumn } from "../../../../layouts/table/table.types";
 import type { ReactNode } from "react";
 

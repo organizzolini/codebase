@@ -12,6 +12,7 @@ import {
   createBusyEvents,
   DAG_FIXTURE_TAGS,
   FIXTURE_EVENTS,
+  FIXTURE_TAGS,
 } from "../../testing/calendar/calendar-fixture";
 import {
   BUILDER_TEST,
@@ -676,6 +677,26 @@ describe("index", () => {
       expect(JSON.stringify(router.state.location.search.group)).toContain(
         "month",
       );
+    });
+  });
+
+  it("drops a tag the Sort menu leaves out from the link, in place", async () => {
+    const sort = [{ direction: "asc", key: "tag", tag: "tag-square" }];
+
+    await renderCalendarRoute(
+      `/?layout.date=2026-03-01&sort=${encodeURIComponent(JSON.stringify(sort))}`,
+      {
+        api: {
+          tags: FIXTURE_TAGS.map((tag) =>
+            tag.id === "tag-square" ? { ...tag, hiddenFrom: ["sort"] } : tag,
+          ),
+        },
+      },
+    );
+    const router = getRenderedRouter();
+
+    await waitFor(() => {
+      expect(router.state.location.search).not.toHaveProperty("sort");
     });
   });
 

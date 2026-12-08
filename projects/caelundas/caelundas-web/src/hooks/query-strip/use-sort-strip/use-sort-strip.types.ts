@@ -46,7 +46,7 @@ export interface UseSortStripResult {
     index: number,
     context: Readonly<{
       isDefault: boolean;
-      onSortChange: (sort: EventSortLevelInput[] | undefined) => void;
+      onSortChange: (sort: EventSortLevelInput[]) => void;
     }>,
   ) => Pick<
     StripChipProperties,
@@ -79,12 +79,12 @@ export interface UseSortStripResult {
     picked: string,
   ) => EventSortLevelInput[];
   /**
-   * The sorts after a list click, or none for the default.
+   * The sorts after a list click, none when empty.
    */
   toSorts: (
     next: readonly string[],
     previous: readonly EventSortLevelInput[],
-  ) => EventSortLevelInput[] | undefined;
+  ) => EventSortLevelInput[];
   /**
    * The values ticked for sorts: one for each.
    */

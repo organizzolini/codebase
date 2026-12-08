@@ -14,9 +14,7 @@ import type { ReactNode, Ref as Reference } from "react";
 export interface TableHeadStripProperties {
   className?: string;
   columns: readonly TableColumn[];
-  onColumnsChange?:
-    | ((columns: readonly string[] | undefined) => void)
-    | undefined;
+  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onSortChange?:
     | ((sort: EventSortLevelInput[] | undefined) => void)
     | undefined;

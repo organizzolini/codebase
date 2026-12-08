@@ -264,7 +264,7 @@ function toSortChipActions(
   context: Readonly<{
     isDefault: boolean;
     moveListItem: UseChipMenuResult["moveListItem"];
-    onSortChange: (sort: EventSortLevelInput[] | undefined) => void;
+    onSortChange: (sort: EventSortLevelInput[]) => void;
   }>,
 ): Pick<
   StripChipProperties,
@@ -297,7 +297,7 @@ function toSortChipActions(
       : () => {
           onSortChange(
             sorts.length === 1
-              ? undefined
+              ? []
               : sorts.filter((_, position) => position !== index),
           );
         },
@@ -344,11 +344,11 @@ function toSortItems(
   return items;
 }
 
-/** The sorts after a list click: sorts still ticked keep their place and direction, newly ticked ones follow, ascending; none means the default. */
+/** The sorts after a list click: sorts still ticked keep their place and direction, newly ticked ones follow, ascending; none is empty. */
 function toSorts(
   next: readonly string[],
   previous: readonly EventSortLevelInput[],
-): EventSortLevelInput[] | undefined {
+): EventSortLevelInput[] {
   const kept = previous.filter((sort) => next.includes(toSortToken(sort)));
   const keptTokens = new Set(kept.map((sort) => toSortToken(sort)));
   const added: EventSortLevelInput[] = [];
@@ -361,9 +361,7 @@ function toSorts(
     }
   }
 
-  const sorts = [...kept, ...added];
-
-  return sorts.length === 0 ? undefined : sorts;
+  return [...kept, ...added];
 }
 
 /**

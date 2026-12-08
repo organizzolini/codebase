@@ -22,7 +22,7 @@ import type { ReactNode } from "react";
 /** Sort choices and the active sorts. */
 export interface SortBaseButtonProperties {
   items: CascaderNode[];
-  onSortChange: (sorts: EventSortLevelInput[] | undefined) => void;
+  onSortChange: (sorts: EventSortLevelInput[]) => void;
   sorts: readonly EventSortLevelInput[];
 }
 

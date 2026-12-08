@@ -5,7 +5,6 @@ import {
   toSortLevels,
   toUrlSorts,
 } from "../../../components/calendar/events-calendar/calendar-search.schemas";
-import { useSearchChange } from "../../params/use-query-parameters/hooks/use-search-change/use-search-change";
 
 import type { UseSortQueryResult } from "./use-sort-query.types";
 
@@ -17,7 +16,6 @@ import type { UseSortQueryResult } from "./use-sort-query.types";
 export function useSortQuery(): UseSortQueryResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
-  const { mergeSearch } = useSearchChange();
   const sort = useSearch({
     from: "/",
     select: (search) => search.sort,
@@ -33,7 +31,8 @@ export function useSortQuery(): UseSortQueryResult {
 
     void navigate({
       replace: false,
-      search: mergeSearch({
+      search: (previous) => ({
+        ...previous,
         page: undefined,
         sort: sorts?.length === 0 ? undefined : sorts,
       }),

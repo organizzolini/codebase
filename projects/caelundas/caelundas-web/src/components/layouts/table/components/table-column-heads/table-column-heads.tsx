@@ -14,9 +14,7 @@ import type { ReactNode } from "react";
 export interface TableColumnHeadsProperties {
   className?: string;
   columns: readonly TableColumn[];
-  onColumnsChange?:
-    | ((columns: readonly string[] | undefined) => void)
-    | undefined;
+  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onSortChange?:
     | ((sort: EventSortLevelInput[] | undefined) => void)
     | undefined;

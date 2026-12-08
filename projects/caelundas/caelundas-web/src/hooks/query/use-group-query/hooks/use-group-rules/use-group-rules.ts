@@ -1,13 +1,11 @@
 import {
+  GROUP_RULE_PREFIX,
+  OWNED_OPERATORS,
   TAG_FIELD_PREFIX,
   TAG_OPERATORS,
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import { useEventQueryFilterRules } from "../../../../filter-strip/use-event-query-filter-rules/use-event-query-filter-rules";
-import {
-  GROUP_RULE_PREFIX,
-  OWNED_OPERATORS,
-} from "../../../../params/use-query-parameters/use-query-parameters.constants";
 
 import type {
   EventFilterNode,

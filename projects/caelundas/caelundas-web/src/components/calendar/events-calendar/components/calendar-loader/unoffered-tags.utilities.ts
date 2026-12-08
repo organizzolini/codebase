@@ -1,14 +1,14 @@
-import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { TAG_FIELD_PREFIX } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 
-import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
-import type { TagMenuFlag } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type {
   EventFilterQuery,
   EventFilterRule,
-} from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
-import type { QueryParameters } from "./use-query-parameters.types";
+} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupField } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { UrlSort } from "../../calendar-search.schemas";
+import type { QueryParameters } from "../../calendar-search.types";
+import type { TagMenuFlag } from "./calendar-records.types";
 
 // 🌎 Public Functions
 

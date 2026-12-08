@@ -1,7 +1,7 @@
-import type { UseChipMenuResult } from "../../../../../../controls/use-chip-menu/use-chip-menu.types";
-import type { UseGroupStripItemsResult } from "../../../../../../group-strip/use-group-strip-items/use-group-strip-items.types";
-import type { UseGroupStripResult } from "../../../../../../group-strip/use-group-strip/use-group-strip.types";
-import type { UseTableResult } from "../../../../../../skyfield/use-table/use-table.types";
+import type { UseChipMenuResult } from "../../../../controls/use-chip-menu/use-chip-menu.types";
+import type { UseGroupStripItemsResult } from "../../../../group-strip/use-group-strip-items/use-group-strip-items.types";
+import type { UseGroupStripResult } from "../../../../group-strip/use-group-strip/use-group-strip.types";
+import type { UseTableResult } from "../../../../skyfield/use-table/use-table.types";
 
 // 🏷️ Types
 

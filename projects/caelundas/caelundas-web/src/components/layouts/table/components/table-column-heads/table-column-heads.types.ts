@@ -5,9 +5,7 @@ import type { EventSortLevelInput } from "../../../../../graphql/generated/opera
 /** The handlers, column ids and sorts a header's actions use. */
 export interface HeaderActionContext {
   ids: readonly string[];
-  onColumnsChange?:
-    | ((columns: readonly string[] | undefined) => void)
-    | undefined;
+  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onSortChange?:
     | ((sort: EventSortLevelInput[] | undefined) => void)
     | undefined;

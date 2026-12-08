@@ -7,7 +7,7 @@ import { DEFAULT_VIEW_ID } from "../../../components/querying/query-bar/componen
 
 import { useFilterDraft } from "./use-filter-draft";
 
-import type { QueryParameters } from "../../params/use-query-parameters/use-query-parameters.types";
+import type { QueryParameters } from "../../../components/calendar/events-calendar/calendar-search.types";
 
 const navigate = vi.hoisted(() =>
   vi.fn<

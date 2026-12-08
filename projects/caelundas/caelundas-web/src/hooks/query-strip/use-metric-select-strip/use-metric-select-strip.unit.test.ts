@@ -1,11 +1,11 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { createSearchWrapper } from "../../../../../../testing/render-with-search";
+import { createSearchWrapper } from "../../../../testing/render-with-search";
 
 import { useMetricSelectStrip } from "./use-metric-select-strip";
 
-import type { RenderedSearch } from "../../../../../../testing/render-with-search";
+import type { RenderedSearch } from "../../../../testing/render-with-search";
 import type { UseMetricSelectStripResult } from "./use-metric-select-strip.types";
 
 /**

@@ -6,13 +6,13 @@ import { createEventGroupFields } from "../../../components/querying/query-bar/c
 
 import { useGroupRules } from "./hooks/use-group-rules/use-group-rules";
 
+import type { QueryParameters } from "../../../components/calendar/events-calendar/calendar-search.types";
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
-import type { QueryParameters } from "../../params/use-query-parameters/use-query-parameters.types";
 import type { UseGroupRulesResult } from "./hooks/use-group-rules/use-group-rules.types";
 import type {
   UseGroupQueryOptions,

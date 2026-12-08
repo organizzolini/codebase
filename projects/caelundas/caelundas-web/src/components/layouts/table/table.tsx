@@ -60,9 +60,7 @@ export interface TableProperties {
    * The last day the table lists, as `YYYY-MM-DD`; the date's whole month when absent.
    */
   lastDay?: string | undefined;
-  onColumnsChange?:
-    | ((columns: readonly string[] | undefined) => void)
-    | undefined;
+  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onNavigationChange: (navigation: CalendarNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   onSortChange?:

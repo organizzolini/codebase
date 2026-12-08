@@ -1,5 +1,5 @@
+import type { QueryParameters } from "../../../components/calendar/events-calendar/calendar-search.types";
 import type { ViewSelection } from "../../../components/querying/query-bar/components/view-strip/view-strip.types";
-import type { QueryParameters } from "../../params/use-query-parameters/use-query-parameters.types";
 
 // 🏷️ Types
 

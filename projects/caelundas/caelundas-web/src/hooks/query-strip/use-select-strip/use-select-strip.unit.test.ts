@@ -4,15 +4,15 @@ import { describe, expect, it } from "vitest";
 import {
   facet,
   facetValue,
-} from "../../../../../../testing/calendar/calendar-builders";
-import { createSearchWrapper } from "../../../../../../testing/render-with-search";
-import { useTable } from "../../../../skyfield/use-table/use-table";
+} from "../../../../testing/calendar/calendar-builders";
+import { createSearchWrapper } from "../../../../testing/render-with-search";
+import { useTable } from "../../skyfield/use-table/use-table";
 
 import { useSelectStrip } from "./use-select-strip";
 
-import type { RenderedSearch } from "../../../../../../testing/render-with-search";
-import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
+import type { RenderedSearch } from "../../../../testing/render-with-search";
+import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type { UseSelectStripResult } from "./use-select-strip.types";
 
 const { getCellText } = renderHook(() => useTable()).result.current;

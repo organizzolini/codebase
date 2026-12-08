@@ -5,7 +5,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useMetricSelectStrip } from "../../../../../../../hooks/params/use-query-parameters/hooks/use-metric-select-strip/use-metric-select-strip";
+import { useMetricSelectStrip } from "../../../../../../../hooks/query-strip/use-metric-select-strip/use-metric-select-strip";
 import { StripChip } from "../../../../../../controls/chip/components/strip-chip/strip-chip";
 import { QueryCascader } from "../../../../../../controls/query-cascader/query-cascader";
 import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";

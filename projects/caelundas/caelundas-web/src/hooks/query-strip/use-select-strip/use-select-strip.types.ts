@@ -1,4 +1,4 @@
-import type { TableColumn } from "../../../../../components/layouts/table/table.types";
+import type { TableColumn } from "../../../components/layouts/table/table.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types

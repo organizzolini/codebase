@@ -236,11 +236,11 @@ describe(useSortStrip, () => {
       expect(toSorts(["NAME"], [NAME_ASC, COUNT_DESC])).toStrictEqual([
         NAME_ASC,
       ]);
-      expect(toSorts([], [NAME_ASC])).toBeUndefined();
+      expect(toSorts([], [NAME_ASC])).toStrictEqual([]);
     });
 
     it("ignores a stale value", () => {
-      expect(toSorts(["narnia"], [])).toBeUndefined();
+      expect(toSorts(["narnia"], [])).toStrictEqual([]);
       expect(toSorts(["narnia", "NAME"], [])).toStrictEqual([NAME_ASC]);
     });
   });
@@ -289,7 +289,7 @@ describe(useSortStrip, () => {
       expect(
         toSorts(["metric:progressive-events", "NAME"], [descending]),
       ).toStrictEqual([descending, NAME_ASC]);
-      expect(toSorts(["metric:Not A Slug"], [])).toBeUndefined();
+      expect(toSorts(["metric:Not A Slug"], [])).toStrictEqual([]);
     });
 
     it("names the sort and draws the icon of its metric", () => {
