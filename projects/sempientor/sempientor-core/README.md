@@ -45,7 +45,7 @@ prompt alone and does not enforce the 500-text slice rule `embed` documents.
 
 ## Embedding
 
-`SempientorEmbedSensesService` embeds each sense from `word (part of speech): gloss` into `senses.embedding`, a `halfvec(4096)`, through the model contract, and records the model, dimensions and implementation beside it. Import `SempientorEmbedSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`.
+`SempientorEmbedSensesService` embeds each sense from `word (part of speech): gloss` into `senses.embedding`, a `halfvec(4096)`, through the model contract, and records the model, dimensions and implementation beside it. Import `SempientorEmbedSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`. The implementation label is recorded for audit only: skipping and resuming look at the model and dimensions, so changing the label re-embeds nothing.
 
 - `embedSenses({ batchSize, dimensions })` takes the senses lacking an embedding, or whose stored `embedding_model` or `embedding_dimensions` differs from the configured ones, in id order, and sends at most 500 per request (the default), writing each batch in one statement before sending the next. A replaced model re-embeds only the rows it produced.
 - It resumes without a checkpoint row: a written sense stops matching the selection, so an interrupted run, a failed batch or a spent quota is followed by a rerun that takes what is left. `ingestion_checkpoints` keys a line stream; this run has none.

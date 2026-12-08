@@ -9,12 +9,12 @@ import type { QualityReport } from "@codebase/sempientor-core";
 
 /**
  * Embeds a sample of senses with the configured model and logs recall and MRR
- * for exact and funnel search. It exits non-zero when the gate fails, so run it
- * on demand and on a model or slice change, never on every pull request.
+ * for exact and funnel search. It exits non-zero when the advisory gate fails,
+ * so run it on demand and on a model or slice change, never in CI.
  */
 @Command({
   description:
-    "Judge the embedding model by retrieval: embed a frozen sample (--sample) or one derived from a lexicon snapshot (--lexicon), search it exactly and through the 1024-dimension funnel, log recall and mean reciprocal rank, and fail below MRR 0.78 or when the funnel trails exact search by more than 0.01",
+    "Judge the embedding model by retrieval: embed a frozen sample (--sample) or one derived from a lexicon snapshot (--lexicon), search it exactly and through the 1024-dimension funnel, log recall and mean reciprocal rank, and fail below MRR 0.78 or when the funnel trails exact search by more than 0.01 (an advisory gate, so not in CI)",
   name: "retrieval-quality",
 })
 @Injectable()

@@ -19,7 +19,7 @@ export const NO_USAGE = {
 /** Texts per embedding request, the most the contract takes. */
 export const EMBED_BATCH_SIZE = 500;
 
-/** Marks which implementation made an embedding; bump when its use changes. */
+/** Recorded for audit; the skip and resume rule ignores it. */
 export const OPENROUTER_EMBEDDING_VERSION = "openrouter-v1";
 
 /** What the model reads from the environment. */
