@@ -2,13 +2,18 @@
 
 <!-- postgresql-erd:start -->
 
-[words (8 tables)](#words-8-tables) · [Standalone tables](#standalone-tables)
+[words (12 tables)](#words-12-tables) · [Standalone tables](#standalone-tables)
 
-## words (8 tables)
+## words (12 tables)
 
 ```mermaid
 erDiagram
   direction LR
+  candidates ||--o{ candidate_parts : parts
+  candidates }o--|| surveys : survey
+  candidate_parts }o--|| candidates : candidate
+  candidate_parts }o--|| morphemes : morpheme
+  candidate_parts }o--|| morpheme_senses : sense
   morpheme_senses }o--|| morphemes : morpheme
   morpheme_sense_members }o--|| morphemization_parts : morphemizationPart
   morpheme_sense_members }o--|| morpheme_senses : sense
@@ -17,10 +22,32 @@ erDiagram
   morphemizations }o--|| words : word
   morphemization_parts }o--|| morphemes : morpheme
   morphemization_parts }o--|| morphemizations : morphemization
+  occupancies }o--|| candidates : candidate
+  occupancies }o--|| words : word
   pronunciations }o--|| words : word
   senses }o--|| words : word
   words ||--o{ pronunciations : pronunciations
   words ||--o{ senses : senses
+  candidates {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string form "not nullable"
+    string surveyId "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  candidate_parts {
+    string id PK "not nullable"
+    string candidateId "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string morphemeId "not nullable"
+    int position "not nullable"
+    string senseId "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   morphemes {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -74,6 +101,15 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  occupancies {
+    string id PK "not nullable"
+    string candidateId "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordId "not nullable"
+  }
   pronunciations {
     string id PK "not nullable"
     string accent "not nullable"
@@ -99,6 +135,15 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
     string wordId "not nullable"
+  }
+  surveys {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    enum kind "not nullable"
+    json parameters "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
   }
   words {
     string id PK "not nullable"
