@@ -25,9 +25,9 @@ export interface UseQueryStripBaseResult {
    * Whether extras, a fold button or chips follow the strip's button.
    */
   isStripAttached: (
-    extras: ReactNode,
     folded: StripFold | undefined,
     chipsFollow: boolean,
+    extras?: ReactNode,
   ) => boolean;
   /**
    * The fold a strip draws: its own while folded with a facet to fold.

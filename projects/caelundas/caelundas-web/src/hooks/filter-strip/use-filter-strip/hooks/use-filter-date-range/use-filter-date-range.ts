@@ -84,7 +84,7 @@ export function useFilterDateRange(): UseFilterDateRangeResult {
 // 🔏 Private Functions
 
 /**
- * The facet of the days the layout shows: back, the range button, forward.
+ * The facet of the days the layout shows: back, the range button, forward, and Today while the days shown leave it out.
  */
 function toDateFacet(
   date: Readonly<FilterDateRange>,
@@ -101,6 +101,7 @@ function toDateFacet(
     pinned: true,
     segments: [
       {
+        className: "min-w-0 truncate",
         key: "range",
         label: navigation.title,
         ...(picker === undefined
@@ -121,6 +122,9 @@ function toDateFacet(
         label: "Next",
         onPress: navigation.next,
       },
+      ...(navigation.isToday === true
+        ? []
+        : [{ key: "today", label: "Today", onPress: navigation.today }]),
     ],
   };
 }

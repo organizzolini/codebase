@@ -9,6 +9,10 @@ import type { ReactNode } from "react";
 /** One facet: its button, its tree and its ellipsis. */
 export interface QueryFacetModel {
   /**
+   * Added to the button, such as a truncating title.
+   */
+  className?: string | undefined;
+  /**
    * Whether picking a row of this facet's menu closes it, whatever the strip does.
    */
   closeOnPick?: boolean | undefined;
@@ -51,6 +55,10 @@ export interface QueryFacetModel {
 
 /** A button beside a facet's first, with the tree it opens. */
 export interface QueryFacetSegmentModel {
+  /**
+   * Added to the button, such as a truncating title.
+   */
+  className?: string | undefined;
   /**
    * Whether picking a row of this button's menu closes it.
    */

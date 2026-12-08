@@ -95,7 +95,10 @@ export interface UseQueryStripFacetResult {
    */
   createSegmentButton: (
     model: Readonly<
-      Pick<QueryFacetModel, "icon" | "iconOnly" | "label" | "onPress" | "title">
+      Pick<
+        QueryFacetModel,
+        "className" | "icon" | "iconOnly" | "label" | "onPress" | "title"
+      >
     >,
   ) => QueryFacetButtonProperties;
   /**

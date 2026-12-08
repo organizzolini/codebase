@@ -188,4 +188,18 @@ describe("date range facet in the Filter strip", () => {
       expect(readSearch()["layout.date"]).toBe("2026-04-15");
     });
   });
+
+  it("jumps back to today from the Today button beside the arrows", async () => {
+    await renderCalendarRoute("/?layout=month&layout.date=2026-03-15");
+    await findToolbar();
+    fireEvent.click(
+      within(await screen.findByTestId("filter-strip")).getByRole("button", {
+        name: "Today",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(readSearch()["layout.date"]).not.toBe("2026-03-15");
+    });
+  });
 });

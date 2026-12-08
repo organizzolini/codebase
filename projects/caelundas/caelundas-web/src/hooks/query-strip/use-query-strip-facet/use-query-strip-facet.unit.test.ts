@@ -136,4 +136,21 @@ describe(useQueryStripFacet, () => {
       });
     });
   });
+
+  describe("createSegmentButton", () => {
+    const { createSegmentButton } = renderHook(() => useQueryStripFacet())
+      .result.current;
+
+    it("hands a button its class name", () => {
+      expect(
+        createSegmentButton({ className: "truncate", label: "March" }),
+      ).toMatchObject({ className: "truncate", label: "March" });
+    });
+
+    it("adds no class name when it has none", () => {
+      expect(createSegmentButton({ label: "March" })).not.toHaveProperty(
+        "className",
+      );
+    });
+  });
 });

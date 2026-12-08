@@ -122,12 +122,16 @@ function toPanel(
  */
 function toSegmentButton(
   model: Readonly<
-    Pick<QueryFacetModel, "icon" | "iconOnly" | "label" | "onPress" | "title">
+    Pick<
+      QueryFacetModel,
+      "className" | "icon" | "iconOnly" | "label" | "onPress" | "title"
+    >
   >,
 ): QueryFacetButtonProperties {
-  const { icon, iconOnly, label, onPress, title } = model;
+  const { className, icon, iconOnly, label, onPress, title } = model;
 
   return {
+    ...(className === undefined ? {} : { className }),
     icon,
     label: iconOnly === true ? "" : label,
     title,

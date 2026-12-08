@@ -91,7 +91,38 @@ describe(useFilterDateRange, () => {
     expect(facet.segments?.map((segment) => segment.label)).toStrictEqual([
       "2026-03-01 – 2026-03-31",
       "Next",
+      "Today",
     ]);
+  });
+
+  it("hides Today while the days shown include today", () => {
+    const facet = createDateFacet(
+      { navigation: { ...RANGE.navigation, isToday: true } },
+      undefined,
+    );
+
+    expect(facet.segments?.map((segment) => segment.label)).toStrictEqual([
+      "2026-03-01 – 2026-03-31",
+      "Next",
+    ]);
+  });
+
+  it("jumps to today from the Today button", () => {
+    const today = vi.fn<() => void>();
+    const facet = createDateFacet(
+      { navigation: { ...RANGE.navigation, isToday: false, today } },
+      undefined,
+    );
+
+    facet.segments?.find((segment) => segment.key === "today")?.onPress?.();
+
+    expect(today).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it("lets a long period title shrink and truncate", () => {
+    const [range] = createDateFacet(RANGE, undefined).segments ?? [];
+
+    expect(range?.className).toBe("min-w-0 truncate");
   });
 
   it("moves the range by one period from the arrows", () => {

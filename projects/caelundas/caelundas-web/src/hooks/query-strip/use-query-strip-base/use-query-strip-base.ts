@@ -80,9 +80,9 @@ function formatFoldCount(count: number): string {
  * Whether anything follows the strip's button that its edge must join: extras, a fold button or chips.
  */
 function isStripAttached(
-  extras: ReactNode,
   folded: StripFold | undefined,
   chipsFollow: boolean,
+  extras?: ReactNode,
 ): boolean {
   return (
     (extras !== undefined && extras !== null) ||

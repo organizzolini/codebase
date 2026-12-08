@@ -70,7 +70,7 @@ export function QueryStripBase(
   // 🏗 Setup
   const folded = toFoldedStrip(fold, names.length);
   const chipsFollow = hasChips ?? folded === undefined;
-  const isAttached = isStripAttached(extras, folded, chipsFollow);
+  const isAttached = isStripAttached(folded, chipsFollow, extras);
 
   // 💪 Handlers
 

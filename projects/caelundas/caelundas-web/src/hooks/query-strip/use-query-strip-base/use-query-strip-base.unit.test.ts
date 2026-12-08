@@ -75,14 +75,14 @@ describe(useQueryStripBase, () => {
     };
 
     it("is attached to extras, a fold button or chips", () => {
-      expect(isStripAttached("extra", undefined, false)).toBe(true);
-      expect(isStripAttached(undefined, FOLD, false)).toBe(true);
-      expect(isStripAttached(null, undefined, true)).toBe(true);
+      expect(isStripAttached(undefined, false, "extra")).toBe(true);
+      expect(isStripAttached(FOLD, false)).toBe(true);
+      expect(isStripAttached(undefined, true, null)).toBe(true);
     });
 
     it("is plain with none of them", () => {
-      expect(isStripAttached(null, undefined, false)).toBe(false);
-      expect(isStripAttached(undefined, undefined, false)).toBe(false);
+      expect(isStripAttached(undefined, false, null)).toBe(false);
+      expect(isStripAttached(undefined, false)).toBe(false);
     });
   });
 });

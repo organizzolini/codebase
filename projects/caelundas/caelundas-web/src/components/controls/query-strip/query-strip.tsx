@@ -59,7 +59,7 @@ export function QueryStrip(
   // 🏗 Setup
   const folded = toFoldedStrip(fold, names.length);
   const facetsFollow = folded === undefined;
-  const isAttached = isStripAttached(undefined, folded, facetsFollow);
+  const isAttached = isStripAttached(folded, facetsFollow);
 
   // 💪 Handlers
 
