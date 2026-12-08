@@ -65,23 +65,36 @@ export function QueryOption(
   const isDisabled = node.disabled === true;
 
   // 💪 Handlers
-  // What happens inside the row's input is the input's own, never a press.
-  const handleClick = (event?: MouseEvent): void => {
+  // What happens inside the row's input, or in a panel it portals out, is its own, never a press.
+  const handleClick = (event: MouseEvent): void => {
+    const { currentTarget, target } = event;
+
     if (
       !isDisabled &&
-      !(event?.target instanceof Element && event.target.closest(INPUT_SLOT))
+      target instanceof Node &&
+      currentTarget.contains(target) &&
+      !(target instanceof Element && target.closest(INPUT_SLOT))
     ) {
       onPress();
     }
   };
   const handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.target instanceof Element && event.target.closest(INPUT_SLOT)) {
+    const { currentTarget, target } = event;
+
+    if (
+      !(target instanceof Node) ||
+      !currentTarget.contains(target) ||
+      (target instanceof Element && target.closest(INPUT_SLOT))
+    ) {
       return;
     }
 
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      handleClick();
+
+      if (!isDisabled) {
+        onPress();
+      }
     }
   };
 
@@ -107,8 +120,16 @@ export function QueryOption(
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       onMouseDown={(event: MouseEvent) => {
-        // The row keeps the search box's focus: a press never moves it.
-        event.preventDefault();
+        // The row keeps the search box's focus, but an input inside takes it.
+        const { currentTarget, target } = event;
+
+        if (
+          target instanceof Node &&
+          currentTarget.contains(target) &&
+          !(target instanceof Element && target.closest(INPUT_SLOT))
+        ) {
+          event.preventDefault();
+        }
       }}
       onMouseEnter={onHighlight}
       role="treeitem"

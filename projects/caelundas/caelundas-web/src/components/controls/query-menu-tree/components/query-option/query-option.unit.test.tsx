@@ -228,5 +228,50 @@ describe(QueryOption, () => {
 
       expect(onPress).not.toHaveBeenCalled();
     });
+
+    it("leaves a press inside the input its default, so the input can take focus", () => {
+      render(renderRow({ model: BUTTONS }));
+
+      expect(
+        fireEvent.mouseDown(screen.getByRole("button", { name: "Emojis" })),
+      ).toBe(true);
+    });
+
+    it("still keeps the search box's focus on a press elsewhere in the row", () => {
+      render(renderRow({ model: BUTTONS }));
+
+      expect(fireEvent.mouseDown(screen.getByTestId("query-option"))).toBe(
+        false,
+      );
+    });
+  });
+
+  describe("with a color input", () => {
+    const COLOR: QueryMenuRowModel = {
+      ...MODEL,
+      input: {
+        kind: "color",
+        onValueChange: vi.fn<(value: string) => void>(),
+        value: "#1b2a5c",
+      },
+    };
+
+    it("does not press the row, nor hold focus back, for a press in the open picker panel", () => {
+      const onPress = vi.fn<() => void>();
+
+      render(renderRow({ model: COLOR, onPress }));
+      fireEvent.click(screen.getByRole("button", { name: /Aries/u }));
+
+      const field = screen.getByDisplayValue("1B2A5C");
+
+      onPress.mockClear();
+
+      expect(fireEvent.mouseDown(field)).toBe(true);
+
+      fireEvent.click(field);
+      fireEvent.keyDown(field, { key: "Enter" });
+
+      expect(onPress).not.toHaveBeenCalled();
+    });
   });
 });
