@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { QueryFacet } from "./components/query-facet/query-facet";
 import { QueryStrip } from "./query-strip";
 
 import type { StripFold } from "../../querying/query-bar/components/query-strip-base/query-strip-base.types";
@@ -90,5 +91,23 @@ describe(QueryStrip, () => {
     );
 
     expect(screen.queryByTestId("query-facet-folded-button")).toBeNull();
+  });
+
+  it("holds its facets as strip items beside its opener", () => {
+    render(
+      <QueryStrip
+        fold={undefined}
+        names={["Name", "Count"]}
+        opener={<button type="button">Sort</button>}
+        title="Sort"
+      >
+        <QueryFacet button={{ label: "Name" }} />
+        <QueryFacet button={{ label: "Count" }} />
+      </QueryStrip>,
+    );
+
+    expect(
+      screen.getByTestId("query-strip").querySelectorAll("[data-strip-item]"),
+    ).toHaveLength(3);
   });
 });

@@ -54,6 +54,7 @@ export function QueryFacet(
     <ButtonGroup
       className={className}
       data-slot="query-facet"
+      data-strip-item=""
       data-testid="query-facet"
     >
       {hasMenu ? (

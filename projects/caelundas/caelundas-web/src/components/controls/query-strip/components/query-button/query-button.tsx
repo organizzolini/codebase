@@ -10,7 +10,7 @@ export interface QueryButtonProperties extends Omit<
   "children" | "title"
 > {
   /**
-   * How many facets the strip holds, shown after the title; none when absent.
+   * How many facets the strip holds, shown after the title.
    */
   count?: number | string | undefined;
   /**

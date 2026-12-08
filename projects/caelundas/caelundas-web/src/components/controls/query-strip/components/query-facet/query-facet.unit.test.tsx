@@ -59,4 +59,12 @@ describe(QueryFacet, () => {
       screen.getByRole("button", { name: "Sorted by Name, ascending" }),
     ).toBeDefined();
   });
+
+  it("is a strip item, so useStripLines can mark where it opens a line", () => {
+    render(<QueryFacet button={{ label: "Planet" }} />);
+
+    expect(
+      Object.hasOwn(screen.getByTestId("query-facet").dataset, "stripItem"),
+    ).toBe(true);
+  });
 });
