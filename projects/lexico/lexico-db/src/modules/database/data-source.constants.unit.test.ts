@@ -5,7 +5,6 @@ import { postgresEnvironmentKeys } from "@codebase/persistence";
 import { expectNaturalKeys } from "@codebase/persistence/testing";
 import { overrideEnvironment } from "@codebase/testing";
 
-import { Form } from "../dictionary/modules/forms/form.entities";
 import { Inflection } from "../dictionary/modules/inflections/inflection.entities";
 
 /**
@@ -36,11 +35,6 @@ async function loadDataSourceOptions(): Promise<PostgresDataSourceOptions> {
 
   return options;
 }
-
-/** The `forms` subclasses share Form's table and its key, and name no table of their own. */
-const SINGLE_TABLE_CHILDREN = DATABASE_ENTITIES.filter(
-  (entity) => entity.prototype instanceof Form,
-);
 
 describe("lexico data source", () => {
   beforeEach(() => {
@@ -108,18 +102,10 @@ describe("lexico data source", () => {
     ).toBe("lexemes_words");
   });
 
-  it("gives every entity with a surrogate id a natural key, bar the forms subclasses", () => {
+  it("gives every entity with a surrogate id a natural key, the forms subclasses sharing their parent's", () => {
     expect(() => {
-      expectNaturalKeys(
-        DATABASE_ENTITIES.filter(
-          (entity) => !SINGLE_TABLE_CHILDREN.includes(entity),
-        ),
-      );
+      expectNaturalKeys(DATABASE_ENTITIES);
     }).not.toThrow();
-  });
-
-  it("leaves the subclasses of Form to Form, their single table", () => {
-    expect(SINGLE_TABLE_CHILDREN).toHaveLength(8);
   });
 
   it("leaves Inflection out: it extends TypeORM's BaseEntity, not the persistence chain", () => {

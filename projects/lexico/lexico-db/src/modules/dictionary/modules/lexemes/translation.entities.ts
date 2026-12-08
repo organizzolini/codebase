@@ -7,13 +7,13 @@ import type { Lexeme } from "./lexeme.entities";
 /**
  * A single English translation linked to a lexeme.
  *
- * Its natural key is its id, so a merge matches no translation by content and duplicates them until the data is fixed: a lexeme and its text would identify one, but the ingested data repeats a lexeme's translation text. Clean the duplicates, then make the key (lexeme, data).
+ * Keyed on (lexeme, text): a lexeme holds a text once. Migration `1796600000000` deletes repeats, keeping the oldest, so for this table alone the "delete nothing" guarantee of the other natural-key migrations does not hold.
  */
 @Entity({
   comment: "An English translation of a Latin dictionary entry",
   name: "translations",
 })
-@Index("translations_natural_key", ["id"], { unique: true })
+@Index("translations_natural_key", ["lexeme", "data"], { unique: true })
 export class Translation extends PostgresqlDeletableEntity {
   constructor(data: string, lexeme?: Lexeme) {
     super();

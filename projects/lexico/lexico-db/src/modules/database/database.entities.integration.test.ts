@@ -617,6 +617,7 @@ describe("entity integration schema", () => {
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
     await integrationDataSource.undoLastMigration();
+    await integrationDataSource.undoLastMigration();
 
     await expect(naturalKeys()).resolves.toStrictEqual([]);
 
@@ -631,7 +632,7 @@ describe("entity integration schema", () => {
     const rows = await integrationDataSource.query<
       { name: string; nullsNotDistinct: boolean }[]
     >(
-      `select c.relname as name, i.indnullsnotdistinct as "nullsNotDistinct" from pg_index i join pg_class c on c.oid = i.indexrelid join pg_namespace n on n.oid = c.relnamespace where n.nspname = $1 and c.relname in ('lines_natural_key', 'tokens_natural_key', 'pronunciations_natural_key', 'principal_parts_natural_key') order by c.relname`,
+      `select c.relname as name, i.indnullsnotdistinct as "nullsNotDistinct" from pg_index i join pg_class c on c.oid = i.indexrelid join pg_namespace n on n.oid = c.relnamespace where n.nspname = $1 and c.relname in ('lines_natural_key', 'tokens_natural_key', 'pronunciations_natural_key', 'principal_parts_natural_key', 'translations_natural_key') order by c.relname`,
       [INTEGRATION_SCHEMA_NAME],
     );
 
@@ -641,6 +642,7 @@ describe("entity integration schema", () => {
         "principal_parts_natural_key",
         "pronunciations_natural_key",
         "tokens_natural_key",
+        "translations_natural_key",
       ].map((name) => ({ name, nullsNotDistinct: true })),
     );
   });
@@ -648,6 +650,7 @@ describe("entity integration schema", () => {
   it("refuses, naming the duplicates, to build a natural key over rows that already collide, and applies once they are gone", async () => {
     expect.hasAssertions();
 
+    await integrationDataSource.undoLastMigration();
     await integrationDataSource.undoLastMigration();
     await integrationDataSource.query(
       `insert into "${INTEGRATION_SCHEMA_NAME}"."principal_parts" (name, text) values ('nominative', '[]'), ('nominative', '[]')`,
@@ -662,7 +665,64 @@ describe("entity integration schema", () => {
     );
 
     await expect(integrationDataSource.runMigrations()).resolves.toHaveLength(
-      1,
+      2,
     );
+  });
+
+  it("deletes the repeats of a translation, keeping the oldest, then keys translations on (lexeme, text)", async () => {
+    expect.hasAssertions();
+
+    const schema = `"${INTEGRATION_SCHEMA_NAME}"`;
+    const [lexeme] = await integrationDataSource.query<{ id: string }[]>(
+      `insert into ${schema}."lexemes" (lemma, part_of_speech) values ('rosa', 'noun') returning id`,
+    );
+
+    await integrationDataSource.undoLastMigration();
+    await integrationDataSource.query(
+      `insert into ${schema}."translations" (id, data, lexeme_id, created_at) values
+        ('00000000-0000-7000-8000-000000000003', 'a crossing', $1, '2024-03-01'),
+        ('00000000-0000-7000-8000-000000000001', 'a crossing', $1, '2024-01-01'),
+        ('00000000-0000-7000-8000-000000000002', 'a crossing', $1, '2024-02-01'),
+        ('00000000-0000-7000-8000-000000000004', 'a carrying', $1, '2024-01-01'),
+        ('00000000-0000-7000-8000-000000000005', 'loose', null, '2024-02-01'),
+        ('00000000-0000-7000-8000-000000000006', 'loose', null, '2024-01-01')`,
+      [lexeme?.id],
+    );
+
+    await integrationDataSource.runMigrations();
+
+    const survivors = await integrationDataSource.query<{ id: string }[]>(
+      `select id from ${schema}."translations" order by id`,
+    );
+    const [index] = await integrationDataSource.query<{ definition: string }[]>(
+      `select pg_get_indexdef(c.oid) as definition from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = $1 and c.relname = 'translations_natural_key'`,
+      [INTEGRATION_SCHEMA_NAME],
+    );
+
+    expect(survivors.map(({ id }) => id)).toStrictEqual([
+      "00000000-0000-7000-8000-000000000001",
+      "00000000-0000-7000-8000-000000000004",
+      "00000000-0000-7000-8000-000000000006",
+    ]);
+    expect(index?.definition).toContain("(lexeme_id, data) NULLS NOT DISTINCT");
+  });
+
+  it("reverses the translations key to an id index, and cannot bring the deleted rows back", async () => {
+    expect.hasAssertions();
+
+    await integrationDataSource.undoLastMigration();
+
+    const [index] = await integrationDataSource.query<{ definition: string }[]>(
+      `select pg_get_indexdef(c.oid) as definition from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = $1 and c.relname = 'translations_natural_key'`,
+      [INTEGRATION_SCHEMA_NAME],
+    );
+    const [count] = await integrationDataSource.query<{ total: string }[]>(
+      `select count(*) as total from "${INTEGRATION_SCHEMA_NAME}"."translations"`,
+    );
+
+    expect(index?.definition).toContain("(id)");
+    expect(count?.total).toBe("3");
+
+    await integrationDataSource.runMigrations();
   });
 });
