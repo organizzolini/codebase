@@ -43,6 +43,8 @@ only when it embeds (optional in the environment schema). Tests bind
 `SempientorDeterministicModelModule.register()`, which replays captures keyed by
 prompt alone and does not enforce the 500-text slice rule `embed` documents.
 
+The contract also names what generates, `generationModel` and `generationVersion`, to record beside generated text. `SempientorModelModule` reads `generationModel` from `OPENROUTER_MODEL` on first use (a `ZodError` when unset); the deterministic model reports `deterministic/replay`.
+
 ## Embedding
 
 `SempientorEmbedSensesService` embeds each sense from `word (part of speech): gloss` into `senses.embedding`, a `halfvec(4096)`, through the model contract, and records the model, dimensions and implementation beside it. Import `SempientorEmbedSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`. The implementation label is recorded for audit only: skipping and resuming look at the model and dimensions, so changing the label re-embeds nothing.
@@ -67,6 +69,18 @@ The integration test embeds the genuine senses of the ingestion fixture with the
 - An affix with no embedded senses is skipped and left as it was.
 
 The integration test clusters genuine Wiktionary entries of `un-` (Wiktionary labels its negative and reversive uses) and `-er`, in a real Postgres with pgvector. Deterministic hash embeddings have no semantic structure, so the test places each real sense at a hand-built vector along a chosen direction; the vectors are test inputs, and the pure clustering function is unit-tested directly. A real model's clusters are not yet validated against the dictionary's own affix entries.
+
+## Induced definitions
+
+`SempientorInduceDefinitionsService` writes a definition for each affix sense, so a reader sees what the sense means without inferring it from examples. Import `SempientorInduceDefinitionsModule`, which binds the contract to OpenRouter through `SempientorModelModule`; it reads `OPENROUTER_MODEL` on first use, and only when a sense needs a definition.
+
+- `induceDefinitions({ form, kind, language, limit, force, exampleWords })` takes the `morpheme_senses` with no definition, affix by affix in position order, or all of an affix's senses when `force` is set. `limit` caps the senses defined in one run; `exampleWords` (12 by default) caps the words shown for a sense.
+- The prompt names the affix and its kind and lists up to `exampleWords` of the sense's attested words, those with the most occurrences first, then by lemma, each with up to three of its dictionary glosses cut to 120 characters. Clustering stores which occurrences belong to a sense but not which of a word's senses, so a word's first glosses are shown, not only the matching one. The same evidence gives the same prompt text.
+- The model returns `{ definition }`, which is trimmed and must be non-empty and at most 200 characters. An empty, whitespace or overlong definition, or an answer that does not fit the schema, is counted in `failures` with its reason and never stored; so is a sense with no attested words, which is not sent to the model. The sense is tried again on the next run.
+- Each definition is written in one statement with `induced_model` and `induced_version`, taken from the contract's `generationModel` and `generationVersion`. A run is resumable and idempotent: a sense with a definition is skipped and counted in `skipped`. When the daily quota is spent the run stops, keeps what it wrote and reports `quotaExhausted`.
+- Definitions survive a re-cluster only while the sense's occurrences are unchanged (see above). The `induce` command that runs this service is added by a later task.
+
+The integration test induces definitions for the two `un-` clusters of the clustering test, in a real Postgres, with the deterministic model replaying responses keyed by the exact prompts; it never reaches OpenRouter.
 
 ## Retrieval quality
 

@@ -6,7 +6,10 @@ import { z } from "zod";
 import { InferenceService } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { OPENROUTER_EMBEDDING_VERSION } from "./model.constants";
+import {
+  OPENROUTER_EMBEDDING_VERSION,
+  OPENROUTER_GENERATION_VERSION,
+} from "./model.constants";
 import { ModelService } from "./model.service";
 
 import type { InferenceResult } from "@codebase/inference";
@@ -56,6 +59,19 @@ describe(ModelService, () => {
 
     expect(model.embeddingModel).toBe(EMBEDDING_MODEL);
     expect(model.embeddingVersion).toBe(OPENROUTER_EMBEDDING_VERSION);
+  });
+
+  it("names the generating model and implementation to record", async () => {
+    const { model } = await build({ OPENROUTER_MODEL: "vendor/chat-model" });
+
+    expect(model.generationModel).toBe("vendor/chat-model");
+    expect(model.generationVersion).toBe(OPENROUTER_GENERATION_VERSION);
+  });
+
+  it("refuses to name a generating model when none is configured", async () => {
+    const { model } = await build({});
+
+    expect(() => model.generationModel).toThrow(z.ZodError);
   });
 
   it("constructs without an embedding model, then refuses to use one", async () => {

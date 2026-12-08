@@ -30,11 +30,17 @@ export interface Model {
     schema: z.ZodType<Output>,
     prompt: string,
   ) => Promise<ModelResult<Output>>;
+  /** The id of the model that generates, to record. */
+  readonly generationModel: string;
+  /** Names the implementation that generates, to record. */
+  readonly generationVersion: string;
 }
 
 /** The slice of `ConfigService` the model service reads. */
 export interface ModelConfiguration {
-  get: (key: "OPENROUTER_EMBEDDING_MODEL") => string | undefined;
+  get: (
+    key: "OPENROUTER_EMBEDDING_MODEL" | "OPENROUTER_MODEL",
+  ) => string | undefined;
 }
 
 /** What a model call returned and what it cost. */

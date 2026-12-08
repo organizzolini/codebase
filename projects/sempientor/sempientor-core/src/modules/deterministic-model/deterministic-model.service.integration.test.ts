@@ -28,6 +28,8 @@ describe(DeterministicModelService, () => {
 
     expect(model).toBeInstanceOf(DeterministicModelService);
     expect(model.embeddingVersion).toBe("deterministic-v1");
+    expect(model.generationModel).toBe("deterministic/replay");
+    expect(model.generationVersion).toBe("deterministic-v1");
     expect(output.vectors[0]).toHaveLength(16);
   });
 });

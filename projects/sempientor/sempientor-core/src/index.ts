@@ -18,6 +18,13 @@ export type {
   EmbedSensesInput,
   EmbedSensesSummary,
 } from "./modules/embed-senses/embed-senses.types";
+export { InduceDefinitionsModule as SempientorInduceDefinitionsModule } from "./modules/induce-definitions/induce-definitions.module";
+export { InduceDefinitionsService as SempientorInduceDefinitionsService } from "./modules/induce-definitions/induce-definitions.service";
+export type {
+  InduceDefinitionsInput,
+  InduceDefinitionsSummary,
+  InductionFailure,
+} from "./modules/induce-definitions/induce-definitions.types";
 export { IngestionModule as SempientorIngestionModule } from "./modules/ingestion/ingestion.module";
 export { IngestionService as SempientorIngestionService } from "./modules/ingestion/ingestion.service";
 export type {

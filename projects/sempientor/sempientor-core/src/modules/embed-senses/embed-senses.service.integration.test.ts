@@ -84,6 +84,14 @@ class ScriptedModel implements Model {
     return this.base.embeddingVersion;
   }
 
+  get generationModel(): string {
+    return this.base.generationModel;
+  }
+
+  get generationVersion(): string {
+    return this.base.generationVersion;
+  }
+
   async embed(
     texts: string[],
     options?: { dimensions?: number },

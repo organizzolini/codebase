@@ -4,8 +4,10 @@ import { ConfigService } from "@nestjs/config";
 import { InferenceService } from "@codebase/inference";
 
 import {
+  generationEnvironmentSchema,
   modelEnvironmentSchema,
   OPENROUTER_EMBEDDING_VERSION,
+  OPENROUTER_GENERATION_VERSION,
 } from "./model.constants";
 
 import type { Model, ModelConfiguration, ModelResult } from "./model.types";
@@ -34,9 +36,13 @@ export class ModelService implements Model {
 
   private cachedEmbeddingModel: string | undefined;
 
+  private cachedGenerationModel: string | undefined;
+
   // 🔑 Public Fields
 
   readonly embeddingVersion = OPENROUTER_EMBEDDING_VERSION;
+
+  readonly generationVersion = OPENROUTER_GENERATION_VERSION;
 
   /** The configured embedding model id; throws a `ZodError` when unset. */
   get embeddingModel(): string {
@@ -47,6 +53,15 @@ export class ModelService implements Model {
     }).OPENROUTER_EMBEDDING_MODEL;
 
     return this.cachedEmbeddingModel;
+  }
+
+  /** The configured chat model id; throws a `ZodError` when unset. */
+  get generationModel(): string {
+    this.cachedGenerationModel ??= generationEnvironmentSchema.parse({
+      OPENROUTER_MODEL: this.configuration.get("OPENROUTER_MODEL"),
+    }).OPENROUTER_MODEL;
+
+    return this.cachedGenerationModel;
   }
 
   // 🔏 Private Methods
