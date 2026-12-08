@@ -4,13 +4,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
 import { groupKey } from "../../../../../../testing/calendar/calendar-builders";
 import {
+  createEventGroupFields,
+  getDefaultGrouping,
+} from "../../../../../components/calendar/events-calendar/calendar-search.utilities";
+import {
   findEventPage,
   findFacets,
 } from "../../../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
-import {
-  createEventGroupFields,
-  getDefaultGrouping,
-} from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { useEventGroupLabels } from "../../../use-event-group-labels/use-event-group-labels";
 import { useEventGroupTree } from "../../use-event-group-tree";
 

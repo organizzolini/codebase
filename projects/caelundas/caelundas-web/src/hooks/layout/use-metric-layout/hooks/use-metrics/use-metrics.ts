@@ -3,9 +3,9 @@ import { z } from "zod";
 
 import {
   toEventFilterInput,
+  toEventGroupingInput,
   withDateRule,
 } from "../../../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
-import { toEventGroupingInput } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-input.utilities";
 import { useCalendarDays } from "../../../../calendar/use-calendar-days/use-calendar-days";
 import { useEventsApi } from "../../../../tags/use-events-api/use-events-api";
 

@@ -3,7 +3,7 @@ import { ListTree } from "lucide-react";
 import {
   getDefaultGrouping,
   resolveEventGrouping,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+} from "../../../components/calendar/events-calendar/calendar-search.utilities";
 import { TITLE } from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
 import { useQueryStripFacet } from "../../query-strip/use-query-strip-facet/use-query-strip-facet";
 import { useFacetTree } from "../../query/use-facet-tree/use-facet-tree";

@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import {
+  createEventGroupFields,
   getCalendarReloadKey,
   validateCalendarSearch,
 } from "../components/calendar/events-calendar/calendar-search.utilities";
@@ -32,7 +33,6 @@ import { MetricCatalogProvider } from "../components/layouts/metrics/components/
 import { TableGroupsProvider } from "../components/layouts/table/components/table-groups-provider/table-groups-provider";
 import { parseAllDayMode } from "../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
 import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { createEventGroupFields } from "../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
 import { useCalendarPages } from "../hooks/calendar/use-calendar-pages/use-calendar-pages";

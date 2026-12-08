@@ -27,6 +27,8 @@ import type {
   CalendarEventFieldsFragment,
   EventFilterGroupInput,
   EventFilterRuleInput,
+  EventGroupingInput,
+  EventGroupLevelInput,
   EventPageQuery,
   FacetFieldsFragment,
   TagRootsQuery,
@@ -204,6 +206,26 @@ export function toEventFilterInput(
 }
 
 /**
+ * Writes the grouping as the API's grouping input, or `null` when there is none.
+ */
+export function toEventGroupingInput(
+  grouping: readonly EventGroupLevelInput[],
+): EventGroupingInput | null {
+  if (grouping.length === 0) {
+    return null;
+  }
+
+  const levels: EventGroupLevelInput[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const level of grouping) {
+    levels.push(toLevelInput(level));
+  }
+
+  return { levels };
+}
+
+/**
  * Puts the date rule, the first and last local day, first among a filter's top-level rules, as the API reads the period from it.
  */
 export function withDateRule(
@@ -330,6 +352,23 @@ function toEventRecord(
     start: new Date(event.start),
     tags: event.tags,
     timezone: event.timezone,
+  };
+}
+
+/**
+ * Writes one level: the field, and for a tag root the tags it picks or else
+ * the depth beneath the root.
+ */
+function toLevelInput(level: EventGroupLevelInput): EventGroupLevelInput {
+  return {
+    ...(level.depth === undefined ? {} : { depth: level.depth }),
+    field: level.field,
+    ...(level.parent === undefined ? {} : { parent: level.parent }),
+    ...(level.tags === undefined ||
+    level.tags === null ||
+    level.tags.length === 0
+      ? {}
+      : { tags: [...level.tags] }),
   };
 }
 

@@ -1,13 +1,13 @@
 import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 
+import { createEventGroupFields } from "../../src/components/calendar/events-calendar/calendar-search.utilities";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
   GROUPS_CACHE,
   PAGES_CACHE,
 } from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
-import { createEventGroupFields } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import {
   mockDatasetQuery,
   mockEventGroupsQuery,

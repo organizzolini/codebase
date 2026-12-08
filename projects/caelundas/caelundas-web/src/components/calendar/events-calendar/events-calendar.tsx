@@ -11,8 +11,8 @@ import { Table } from "../../layouts/table/table";
 import { Timeline } from "../../layouts/timeline/timeline";
 import { Week } from "../../layouts/week/week";
 import { CalendarToolbar } from "../../page/calendar-toolbar/calendar-toolbar";
-import { createEventGroupFields } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
+import { createEventGroupFields } from "./calendar-search.utilities";
 import {
   EDGE_CLASS_NAMES,
   OPAQUE_CLASS_NAMES,

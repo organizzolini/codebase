@@ -1,6 +1,9 @@
 import { createElement, useMemo } from "react";
 
-import { listOfferedValues } from "../../../components/calendar/events-calendar/calendar-search.utilities";
+import {
+  createEventGroupFields,
+  listOfferedValues,
+} from "../../../components/calendar/events-calendar/calendar-search.utilities";
 import { ZODIAC_DIMENSIONS } from "../../../components/events/event-query-menu/event-query-menu.constants";
 import {
   EVENT_COUNT_FORMAT,
@@ -8,7 +11,6 @@ import {
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import {
   DERIVED_EDGES,
   TEMPORALITY_ROOT,

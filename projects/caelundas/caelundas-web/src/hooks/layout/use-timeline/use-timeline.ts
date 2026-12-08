@@ -1,10 +1,10 @@
 import { createElement, useCallback } from "react";
 
+import { createEventGroupFields } from "../../../components/calendar/events-calendar/calendar-search.utilities";
 import {
   COUNT_COLUMN_WIDTH,
   COUNT_PILL_CLASS_NAME,
 } from "../../../components/layouts/timeline/timeline.constants";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { useEventLabel } from "../../events/use-event-label/use-event-label";
 import { useEventGroupTree } from "../../group-strip/use-event-group-tree/use-event-group-tree";
 import { useTableGroupRow } from "../../skyfield/use-table-group-row/use-table-group-row";
