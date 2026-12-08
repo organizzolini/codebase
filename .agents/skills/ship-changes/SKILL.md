@@ -73,6 +73,7 @@ Enqueue once step 1 holds, the Preflight review condition holds, no `do-not-merg
 ```bash
 gh api -X PUT repos/{owner}/{repo}/pulls/<n>/ccr/auto_merge -f merge_method=squash   # standalone pull request, Claude Code session
 gh pr merge <n> --squash --auto          # standalone pull request, anywhere else
+gh pr merge <n> --auto                   # when the endpoint above answers 404: the queue picks the strategy, so pass none
 gh stack merge <top-pr> --yes --squash   # stack: gh pr merge cannot merge one
 ```
 
