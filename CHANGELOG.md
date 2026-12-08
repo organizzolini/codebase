@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.30.6](https://github.com/organizzolini/codebase/compare/v6.30.5...v6.30.6) (2026-12-08)
+
+### ⚡ Performance Improvements
+
+* **installation:** ⚡️ shorten the shared Nx cache read timeout ([#2940](https://github.com/organizzolini/codebase/issues/2940)) ([f5043fb](https://github.com/organizzolini/codebase/commit/f5043fbc1f4f2967d31cc981cb286ca93daebbaf)), closes [#2939](https://github.com/organizzolini/codebase/issues/2939)
+
 ## [6.30.5](https://github.com/organizzolini/codebase/compare/v6.30.4...v6.30.5) (2026-12-08)
 
 ### 🐛 Bug Fixes
