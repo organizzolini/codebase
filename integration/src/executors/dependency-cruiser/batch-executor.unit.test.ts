@@ -208,5 +208,22 @@ describe("dependency-cruiser executor and batch executor", () => {
       expect(second["a:dependency-cruiser"]?.success).toBe(false);
       expect(second["b:dependency-cruiser"]?.success).toBe(false);
     });
+
+    it("fails every task when depcruise exits non-zero but reports no error violation", async () => {
+      expect.hasAssertions();
+
+      executeAsync.mockResolvedValueOnce({
+        status: 1,
+        stderr: "",
+        stdout: JSON.stringify({ summary: { violations: [] } }),
+      });
+
+      const silent = await dependencyCruiserBatchExecutor(
+        ...buildArguments(["a", "b"]),
+      );
+
+      expect(silent["a:dependency-cruiser"]?.success).toBe(false);
+      expect(silent["b:dependency-cruiser"]?.success).toBe(false);
+    });
   });
 });

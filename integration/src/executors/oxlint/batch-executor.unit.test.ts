@@ -227,4 +227,19 @@ describe("oxlint executor and utilities", () => {
     expect(crashed["a:oxlint"]?.success).toBe(false);
     expect(crashed["b:oxlint"]?.success).toBe(false);
   });
+
+  it("fails every task when oxlint exits non-zero but reports no error diagnostic", async () => {
+    expect.hasAssertions();
+
+    executeAsync.mockResolvedValueOnce({
+      status: 1,
+      stderr: "",
+      stdout: JSON.stringify({ diagnostics: [] }),
+    });
+
+    const silent = await oxlintBatchExecutor(...buildArguments(["a", "b"]));
+
+    expect(silent["a:oxlint"]?.success).toBe(false);
+    expect(silent["b:oxlint"]?.success).toBe(false);
+  });
 });

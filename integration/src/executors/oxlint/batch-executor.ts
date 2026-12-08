@@ -139,7 +139,11 @@ async function judgeGroup(args: {
 
   const attributed = attributeDiagnostics(captured.stdout, roots);
 
-  if (attributed === undefined || attributed.unattributed > 0) {
+  if (
+    attributed === undefined ||
+    attributed.unattributed > 0 ||
+    attributed.byRoot.size === 0
+  ) {
     return failAll(
       args.tasks,
       `oxlint exited ${String(captured.status)} without attributing every error to a batched project.\n${captured.stdout}${captured.stderr}`.trim(),

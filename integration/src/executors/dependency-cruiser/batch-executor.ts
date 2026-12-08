@@ -117,7 +117,11 @@ async function judgeGroup(args: {
 
   const violations = attributeViolations(captured.stdout, roots);
 
-  if (violations === undefined || violations.unattributed > 0) {
+  if (
+    violations === undefined ||
+    violations.unattributed > 0 ||
+    violations.byRoot.size === 0
+  ) {
     const output = `${captured.stdout}${captured.stderr}`.trim();
 
     return failAll(
