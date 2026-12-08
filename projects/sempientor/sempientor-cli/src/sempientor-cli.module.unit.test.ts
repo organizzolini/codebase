@@ -1,8 +1,20 @@
+import { createMock } from "@golevelup/ts-vitest";
+import { Global, Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { Test } from "@nestjs/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { LoggerModule } from "@codebase/observability";
 import { SempientorCoreModule } from "@codebase/sempientor-core";
-import { SempientorDatabaseModule } from "@codebase/sempientor-db";
+import { DataSource, SempientorDatabaseModule } from "@codebase/sempientor-db";
+
+/** Stands in for the global TypeORM connection the commands' services inject. */
+@Global()
+@Module({
+  exports: [DataSource],
+  providers: [{ provide: DataSource, useValue: createMock<DataSource>() }],
+})
+class ConnectionStandInModule {}
 
 describe("sempientor-cli module", () => {
   afterEach(() => {
@@ -10,13 +22,17 @@ describe("sempientor-cli module", () => {
     vi.resetModules();
   });
 
-  it("imports the database, core, ingest, backfill and morphemize modules", async () => {
+  it("imports the database, core, ingest, backfill, morphemize, embed-senses and retrieval-quality modules", async () => {
     const { SempientorCliModule } = await import("./sempientor-cli.module");
     const { BackfillPronunciationsModule } =
       await import("./modules/backfill-pronunciations/backfill-pronunciations.module");
     const { IngestModule } = await import("./modules/ingest/ingest.module");
     const { MorphemizeModule } =
       await import("./modules/morphemize/morphemize.module");
+    const { EmbedSensesModule } =
+      await import("./modules/embed-senses/embed-senses.module");
+    const { RetrievalQualityModule } =
+      await import("./modules/retrieval-quality/retrieval-quality.module");
     const imports: unknown = Reflect.getMetadata(
       "imports",
       SempientorCliModule,
@@ -29,6 +45,8 @@ describe("sempientor-cli module", () => {
         IngestModule,
         BackfillPronunciationsModule,
         MorphemizeModule,
+        EmbedSensesModule,
+        RetrievalQualityModule,
       ]),
     );
   });
@@ -43,5 +61,42 @@ describe("sempientor-cli module", () => {
     expect(options?.validate?.({})).toMatchObject({
       SEMPIENTOR_POSTGRES_SCHEMA: "sempientor",
     });
+  });
+
+  it("resolves the model commands through the real container with every OpenRouter variable unset", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", undefined);
+    vi.stubEnv("OPENROUTER_MODEL", undefined);
+    vi.stubEnv("OPENROUTER_EMBEDDING_MODEL", undefined);
+
+    const { environmentSchema } = await import("./sempientor-cli.constants");
+    const { EmbedSensesCommand } =
+      await import("./modules/embed-senses/embed-senses.command");
+    const { EmbedSensesModule } =
+      await import("./modules/embed-senses/embed-senses.module");
+    const { RetrievalQualityCommand } =
+      await import("./modules/retrieval-quality/retrieval-quality.command");
+    const { RetrievalQualityModule } =
+      await import("./modules/retrieval-quality/retrieval-quality.module");
+    const module = await Test.createTestingModule({
+      imports: [
+        ConfigModule.forRoot({
+          ignoreEnvFile: true,
+          isGlobal: true,
+          validate: (config: Record<string, unknown>) =>
+            environmentSchema.parse(config),
+        }),
+        LoggerModule,
+        ConnectionStandInModule,
+        EmbedSensesModule,
+        RetrievalQualityModule,
+      ],
+    }).compile();
+
+    expect(module.get(EmbedSensesCommand)).toBeInstanceOf(EmbedSensesCommand);
+    expect(module.get(RetrievalQualityCommand)).toBeInstanceOf(
+      RetrievalQualityCommand,
+    );
+
+    vi.unstubAllEnvs();
   });
 });

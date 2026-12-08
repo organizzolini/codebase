@@ -43,6 +43,26 @@ only when it embeds (optional in the environment schema). Tests bind
 `SempientorDeterministicModelModule.register()`, which replays captures keyed by
 prompt alone and does not enforce the 500-text slice rule `embed` documents.
 
+## Embedding
+
+`SempientorEmbedSensesService` embeds each sense from `word (part of speech): gloss` into `senses.embedding`, a `halfvec(4096)`, through the model contract, and records the model, dimensions and implementation beside it. Import `SempientorEmbedSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`.
+
+- `embedSenses({ batchSize, dimensions })` takes the senses lacking an embedding, or whose stored `embedding_model` or `embedding_dimensions` differs from the configured ones, in id order, and sends at most 500 per request (the default), writing each batch in one statement before sending the next. A replaced model re-embeds only the rows it produced.
+- It resumes without a checkpoint row: a written sense stops matching the selection, so an interrupted run, a failed batch or a spent quota is followed by a rerun that takes what is left. `ingestion_checkpoints` keys a line stream; this run has none.
+- `DailyQuotaExhaustedError` ends the run with `quotaExhausted: true` and no error; any other failure propagates after the batches already written.
+- The column is 4096 wide, so `dimensions` other than 4096, or a model returning another width, throws `SempientorEmbeddingWidthError` before anything is stored.
+
+The integration test embeds the genuine senses of the ingestion fixture with the deterministic model, in a real Postgres with pgvector.
+
+## Retrieval quality
+
+`SempientorRetrievalQualityService` judges the embedding model by retrieval, the way the 2026-12-02 benchmark did. For each sense that lists synonyms, the query is its gloss alone, and the relevant senses are those headed by a listed synonym, minus the sense itself. It embeds the corpus and queries through the model contract (slices of 500), then scores recall at one, recall at ten and mean reciprocal rank for exact cosine search and for the production funnel: the first 1024 dimensions, the top 100, re-ranked on the full vector.
+
+- The gate fails below an MRR of 0.78, and when the funnel's MRR trails exact search by more than 0.01. The reference run (8B, 7,000 senses, 442 queries) gave an exact and funnel MRR of 0.818. The gate is advisory until two runs on different days agree to within 0.02, so do not wire it into CI; run it on demand and when the model or slice changes.
+- `evaluateFile(path)` runs a frozen sample, `evaluateLexicon(path)` derives one from a lexicon snapshot (the first four senses of each English entry, skipping glosses under 15 characters, forms of other words and repeats) and `buildSample` only derives it.
+- The scoring and funnel maths are pure functions, tested with hand-made vectors of known ranks; the service is tested with the deterministic model, whose hash vectors carry no meaning, so its tests assert the logic and not the quality.
+- **Open follow-up:** the committed sample is [29 queries over 525 senses](testing/fixtures/README.md), not the production-size sample of about 450. That one needs a larger slice of the kaikki.org extract than the repository holds, and one live run with `nvidia/nemotron-3.5-embed-8b:free` to record its numbers. No live call has been made, so no real MRR has been measured here.
+
 ## Test
 
 ```bash

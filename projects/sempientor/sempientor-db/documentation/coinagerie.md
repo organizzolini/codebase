@@ -6,13 +6,18 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **able**: The suffix -able, the example suffix of a Morpheme row in the undoable test fixture.
 - **checkpoint**: The row that records how many lines of one lexicon stream are committed, so ingestion can resume.
+- **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **db**: Suffix of the sempientor-db library, which owns the sempientor entities, migrations and data source.
 - **ddb**: The last three hex digits of the generated primary key constraint name of the morphemes table, not a word.
 - **dictionary**: The machine-readable English dictionary the ingestion reads, and the pronunciation dictionary that fills the transcriptions it lacks.
+- **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
 - **doable**: The root of the undoable fixture, one of its two alternative Morphemization readings, next to the prefix un.
 - **gloss**: The definition text of a Sense, such as "To represent in words.", kept apart from its example sentences.
+- **halfvec**: The pgvector column type for 16-bit floating point vectors; senses store their embedding as halfvec(4096) so the index can cover them.
 - **happy**: The root of the unhappiness fixture, stored as a Morpheme of kind root.
+- **hnsw**: The graph index pgvector builds over the first 1024 dimensions of each embedding, searched before the full-vector re-rank.
 - **hyphenation**: The syllable breaks of a Word's lemma, stored as an array of parts such as de, scribe, or null when the source gives none.
+- **indexdef**: A column of the pg_indexes catalog view holding an index's full definition, which a test reads to check the HNSW index.
 - **indexname**: The column of the Postgres pg_indexes view naming an index, which the morphemization test reads to confirm the part-to-morpheme index exists.
 - **infix**: The Morpheme kind for a piece that sits inside another morpheme, one of the six values of the morpheme kind enum.
 - **ipa**: A pronunciation written in the International Phonetic Alphabet, the text a Pronunciation row stores.
@@ -24,6 +29,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the schema these tables live in.
 - **sense**: Entity holding one definition of a Word, with its gloss, examples and zero-based position among the word's senses.
 - **smallint**: The two-byte Postgres integer type of a Sense position and a Word etymology number, whose values stay small.
+- **subvector**: The pgvector function that takes a range of a vector's dimensions; the index uses the first 1024 of each embedding.
 - **un**: The prefix un-, which opens the unhappiness and undoable fixtures as a Morpheme of kind prefix.
 - **unmorphemized**: The Morphemization status of a Word the source does not decompose, recorded with no parts rather than skipped.
 - **updatable**: The PostgresqlUpdatableEntity base from @codebase/persistence, which gives each lexicon table its audit columns without soft deletion.

@@ -47,6 +47,7 @@ hnsw
 hypopg
 iac
 inbucket
+indexdef
 isready
 kubeconfig
 kubeconform
@@ -97,6 +98,7 @@ regconfig
 resolv
 retag
 rhysd
+schemaname
 SEARCHPATH
 seccomp
 sendgrid

@@ -25,3 +25,11 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 - **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL pages under `/dictionary/English/meaning/`.
 - **Fetched**: 2026-12-07.
 - **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.
+
+## Fixture retrieval-quality sample
+
+`retrieval-quality-sample.json` freezes a corpus of 525 senses and 29 queries for the retrieval-quality check, one JSON object: the `source`, the `senses` (an id, headword, part of speech and gloss each) and the `queries` (an id, the sense whose gloss is the query, and the ids of the senses headed by its listed synonyms). It is the output of `buildQualitySample` over the first 300 entries of the same extract the lexicon fixture comes from, so it can be regenerated from that slice of the extract.
+
+- **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the Wiktextract extract of English Wiktionary, the first 30 MB of the file fetched 2026-12-07 (the first 300 entries).
+- **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.
+- **Size**: small on purpose. The benchmark's 442 queries over 7,000 senses are not reproduced here; see the core README for that follow-up.

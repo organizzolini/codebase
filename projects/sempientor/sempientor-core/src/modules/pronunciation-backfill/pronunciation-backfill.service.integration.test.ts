@@ -126,6 +126,7 @@ describe(PronunciationBackfillService, () => {
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
+      extensions: ["vector"],
       imports: [IngestionModule, PronunciationBackfillModule],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",

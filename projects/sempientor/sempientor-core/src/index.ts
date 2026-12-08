@@ -4,13 +4,23 @@ export { CoreService as SempientorCoreService } from "./modules/core/core.servic
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";
 export { DeterministicModelService as SempientorDeterministicModelService } from "./modules/deterministic-model/deterministic-model.service";
 export type { DeterministicModelOptions } from "./modules/deterministic-model/deterministic-model.types";
+export { EmbeddingWidthError as SempientorEmbeddingWidthError } from "./modules/embed-senses/embed-senses.constants";
+export { EmbedSensesModule as SempientorEmbedSensesModule } from "./modules/embed-senses/embed-senses.module";
+export { EmbedSensesService as SempientorEmbedSensesService } from "./modules/embed-senses/embed-senses.service";
+export type {
+  EmbedSensesInput,
+  EmbedSensesSummary,
+} from "./modules/embed-senses/embed-senses.types";
 export { IngestionModule as SempientorIngestionModule } from "./modules/ingestion/ingestion.module";
 export { IngestionService as SempientorIngestionService } from "./modules/ingestion/ingestion.service";
 export type {
   IngestionInput,
   IngestionSummary,
 } from "./modules/ingestion/ingestion.types";
-export { MODEL as SEMPIENTOR_MODEL } from "./modules/model/model.constants";
+export {
+  MODEL as SEMPIENTOR_MODEL,
+  sempientorModelEnvironmentSchema,
+} from "./modules/model/model.constants";
 export { ModelModule as SempientorModelModule } from "./modules/model/model.module";
 export { ModelService as SempientorModelService } from "./modules/model/model.service";
 export type {
@@ -29,3 +39,11 @@ export type {
   PronunciationBackfillInput,
   PronunciationBackfillSummary,
 } from "./modules/pronunciation-backfill/pronunciation-backfill.types";
+export { RetrievalQualityModule as SempientorRetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";
+export { RetrievalQualityService as SempientorRetrievalQualityService } from "./modules/retrieval-quality/retrieval-quality.service";
+export type {
+  QualityGate,
+  QualityReport,
+  QualitySample,
+  RetrievalMetrics,
+} from "./modules/retrieval-quality/retrieval-quality.types";

@@ -28,5 +28,21 @@ describe("main end-to-end suite", () => {
         SEMPIENTOR_POSTGRES_PORT: 6543,
       });
     });
+
+    it("takes the OpenRouter variables when given and requires none", () => {
+      expect.hasAssertions();
+      expect(
+        environmentSchema.parse({
+          OPENROUTER_API_KEY: "key",
+          OPENROUTER_EMBEDDING_MODEL: "nvidia/nemotron-3.5-embed-8b:free",
+        }),
+      ).toMatchObject({
+        OPENROUTER_API_KEY: "key",
+        OPENROUTER_EMBEDDING_MODEL: "nvidia/nemotron-3.5-embed-8b:free",
+      });
+      expect(environmentSchema.parse({})).not.toHaveProperty(
+        "OPENROUTER_API_KEY",
+      );
+    });
   });
 });

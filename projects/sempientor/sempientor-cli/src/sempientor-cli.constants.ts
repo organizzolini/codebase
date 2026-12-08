@@ -1,12 +1,15 @@
 import { z } from "zod";
 
 import { postgresEnvironmentSchema } from "@codebase/persistence";
+import { sempientorModelEnvironmentSchema } from "@codebase/sempientor-core";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** The `SEMPIENTOR_POSTGRES_*` connection variables, each defaulted from the project's name. */
+// Only the commands that call a model need the OpenRouter variables.
+/** Postgres variables plus the optional OpenRouter variables. */
 export const environmentSchema = z.object({
   ...postgresEnvironmentSchema({ project: "sempientor" }),
+  ...sempientorModelEnvironmentSchema.shape,
 });
