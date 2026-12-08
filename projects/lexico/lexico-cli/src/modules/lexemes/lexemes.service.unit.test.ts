@@ -639,7 +639,7 @@ describe(LexemesService, () => {
 
     const savedInflection = {
       id: "existing-id",
-    } as NonNullable<Lexeme["inflection"]>;
+    } as unknown as NonNullable<Lexeme["inflection"]>;
 
     lexeme.inflection = inflection;
     savedLexeme.inflection = savedInflection;

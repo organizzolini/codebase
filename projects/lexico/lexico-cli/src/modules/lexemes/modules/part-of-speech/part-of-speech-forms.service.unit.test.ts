@@ -1,13 +1,13 @@
 import * as cheerio from "cheerio";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { Lexeme } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { loadCheerioElement } from "../../../../../testing/mocks";
 
 import { PartOfSpeechFormsService } from "./part-of-speech-forms.service";
 
-import type { Lexeme } from "@codebase/lexico-db";
 import type { CheerioAPI } from "cheerio";
 import type { AnyNode } from "domhandler";
 
@@ -48,7 +48,7 @@ describe(PartOfSpeechFormsService, () => {
       const forms = service.parseGenericForms({
         $,
         elt: element,
-        lexeme: { partOfSpeech: "noun" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "noun" }),
       });
 
       expect(forms).toBeNull();
@@ -70,7 +70,7 @@ describe(PartOfSpeechFormsService, () => {
       const forms = service.parseGenericForms({
         $,
         elt: element,
-        lexeme: { partOfSpeech: "adjective" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "adjective" }),
       });
 
       expect(forms).toStrictEqual({
@@ -101,7 +101,7 @@ describe(PartOfSpeechFormsService, () => {
         const forms = service.parseGenericForms({
           $,
           elt: element,
-          lexeme: { partOfSpeech } as Lexeme,
+          lexeme: Object.assign(new Lexeme(), { partOfSpeech }),
         });
 
         expect(forms).toStrictEqual({
@@ -126,7 +126,7 @@ describe(PartOfSpeechFormsService, () => {
       const forms = service.parseGenericForms({
         $: cheerio.load("<p />"),
         elt: cheerio.load("<p />")("p").get(0) as AnyNode,
-        lexeme: { partOfSpeech: "noun" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "noun" }),
       });
 
       expect(forms).toStrictEqual({});
@@ -153,7 +153,7 @@ describe(PartOfSpeechFormsService, () => {
       const forms = service.parseGenericForms({
         $: cheerio.load("<p />"),
         elt: cheerio.load("<p />")("p").get(0) as AnyNode,
-        lexeme: { partOfSpeech: "noun" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "noun" }),
       });
 
       expect(forms).toStrictEqual({
@@ -331,13 +331,13 @@ describe(PartOfSpeechFormsService, () => {
       const adjectiveIdentifiers = parserWithPrivates.findGenericIdentifiers({
         index: 1,
         index_: 1,
-        lexeme: { partOfSpeech: "adjective" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "adjective" }),
         table_: table,
       });
       const nounIdentifiers = parserWithPrivates.findGenericIdentifiers({
         index: 1,
         index_: 1,
-        lexeme: { partOfSpeech: "noun" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "noun" }),
         table_: table,
       });
 
@@ -370,7 +370,7 @@ describe(PartOfSpeechFormsService, () => {
       const identifiers = parserWithPrivates.findGenericIdentifiers({
         index: 0,
         index_: 0,
-        lexeme: { partOfSpeech: "adjective" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "adjective" }),
         table_: [[""]],
       });
 

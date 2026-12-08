@@ -138,7 +138,7 @@ describe(LiteratureWordLinkingService, () => {
   describe("relinkTokens", () => {
     beforeEach(() => {
       wordRepository.find.mockResolvedValue(
-        [...WORDS].map(([data, id]) => ({ data, id }) as Word),
+        [...WORDS].map(([data, id]) => Object.assign(new Word(), { data, id })),
       );
     });
 

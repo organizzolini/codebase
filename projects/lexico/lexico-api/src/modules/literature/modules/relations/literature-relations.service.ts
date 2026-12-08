@@ -11,9 +11,9 @@ import {
 
 import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 
-import type { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import type {
   AncestorLink,
+  PaginationParameters,
   SiblingNeighbors,
   TextSiblings,
 } from "../../literature.types";
@@ -166,7 +166,7 @@ export class LiteratureRelationsService {
   /** Pages the child texts of many parent texts at once, in title order. */
   public async listChildTextsByParent(
     parentTextIds: readonly string[],
-    pagination?: PaginationArguments,
+    pagination?: PaginationParameters,
   ): Promise<Map<string, Connection<Text>>> {
     return this.pagingService.paginateQueryByParent(
       {
@@ -185,7 +185,7 @@ export class LiteratureRelationsService {
   /** Pages the lines of many texts at once, in index order. */
   public async listLinesByText(
     textIds: readonly string[],
-    pagination?: PaginationArguments,
+    pagination?: PaginationParameters,
   ): Promise<Map<string, Connection<Line>>> {
     return this.pagingService.paginateQueryByParent(
       {
@@ -209,7 +209,7 @@ export class LiteratureRelationsService {
   /** Pages the texts of many authors at once, in title order. */
   public async listTextsByAuthor(
     authorIds: readonly string[],
-    pagination?: PaginationArguments,
+    pagination?: PaginationParameters,
   ): Promise<Map<string, Connection<Text>>> {
     return this.pagingService.paginateQueryByParent(
       {
@@ -231,7 +231,7 @@ export class LiteratureRelationsService {
    */
   public async listTokensByLine(
     lineIds: readonly string[],
-    pagination?: PaginationArguments,
+    pagination?: PaginationParameters,
   ): Promise<Map<string, Connection<Token>>> {
     return this.pagingService.paginateQueryByParent(
       {

@@ -1,8 +1,7 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { LoggerService } from "@codebase/observability";
-
+import { createCommandFactoryOptions } from "./interface.constants";
 import { InterfaceModule } from "./interface.module";
 
 /**
@@ -10,17 +9,7 @@ import { InterfaceModule } from "./interface.module";
  * by path. Sets a non-zero exit code when a command fails.
  */
 async function main(): Promise<void> {
-  const logger = new LoggerService();
-  logger.setContext("CommandFactory");
-
-  await CommandFactory.run(InterfaceModule, {
-    bufferLogs: true,
-    logger,
-    serviceErrorHandler: (error: Error) => {
-      logger.error(error.message, error.stack);
-      process.exitCode = 1;
-    },
-  });
+  await CommandFactory.run(InterfaceModule, createCommandFactoryOptions());
 }
 
 void main();

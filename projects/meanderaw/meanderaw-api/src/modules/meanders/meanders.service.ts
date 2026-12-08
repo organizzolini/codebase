@@ -35,6 +35,7 @@ import type {
 import type { MeanderCharacteristicValueEntity } from "./modules/characteristics/meander-characteristic-value.entities";
 import type { CompiledMeanderFilter } from "./modules/filters/meander-filter.types";
 import type { MeanderSortInput } from "./modules/sorting/meander-sort.entities";
+import type { GraphQLData } from "@codebase/interface";
 import type { Repository, SelectQueryBuilder } from "typeorm";
 
 /** Pages through the meanders, filtered by a rule tree and sorted by any shape field or characteristic. */
@@ -270,7 +271,10 @@ export class MeandersService {
    * The meander's drawing, the SVG document the CLI draws for its Code, with
    * its tile repeated `repeats` times across, from 1 to 24.
    */
-  draw(meander: MeanderEntity, repeats = DEFAULT_SVG_REPEATS): string {
+  draw(
+    meander: GraphQLData<MeanderEntity>,
+    repeats = DEFAULT_SVG_REPEATS,
+  ): string {
     const parsed = svgRepeatsSchema.safeParse(repeats);
 
     if (!parsed.success) {
@@ -294,7 +298,9 @@ export class MeandersService {
   /**
    * One page after a cursor, then past an offset, sorted by the sort, then Code; the total is exact.
    */
-  async find(arguments_: MeandersArguments): Promise<MeanderConnection> {
+  async find(
+    arguments_: MeandersArguments,
+  ): Promise<GraphQLData<MeanderConnection>> {
     const parsed = meandersArgumentsSchema.safeParse(arguments_);
 
     if (!parsed.success) {
@@ -329,7 +335,9 @@ export class MeandersService {
       .getRawAndEntities<{ sort_value0: SortValue }>();
     const [firstOrder] = orders;
 
-    return this.graphqlServerService.createConnection<MeanderEntity>({
+    return this.graphqlServerService.createConnection<
+      GraphQLData<MeanderEntity>
+    >({
       edges: entities.slice(0, first).map((meander, index) =>
         this.graphqlServerService.createEdge(
           {
@@ -370,7 +378,7 @@ export class MeandersService {
    */
   async findCharacteristicsFor(
     meanderIds: readonly string[],
-  ): Promise<MeanderCharacteristicValueEntity[][]> {
+  ): Promise<GraphQLData<MeanderCharacteristicValueEntity>[][]> {
     const catalog = await this.characteristicRepository.find({
       order: { key: "ASC" },
     });

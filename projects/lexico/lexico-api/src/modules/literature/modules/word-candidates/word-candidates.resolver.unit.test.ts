@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { WordCandidateType } from "./word-candidate.entities";
+import { WordCandidatesArguments } from "./word-candidates-arguments.entities";
 import { WordCandidatesResolver } from "./word-candidates.resolver";
 import { WordCandidatesService } from "./word-candidates.service";
 
@@ -29,7 +30,9 @@ describe(WordCandidatesResolver, () => {
     const resolver = new WordCandidatesResolver(mockService);
 
     await expect(
-      resolver.wordCandidates({ tokenId: "token-1" }),
+      resolver.wordCandidates(
+        Object.assign(new WordCandidatesArguments(), { tokenId: "token-1" }),
+      ),
     ).resolves.toStrictEqual([candidate]);
     expect(mockService.findCandidatesForToken).toHaveBeenCalledWith("token-1");
   });

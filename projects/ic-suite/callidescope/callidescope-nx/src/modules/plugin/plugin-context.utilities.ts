@@ -6,7 +6,10 @@ import { AddressService } from "../address/address.service";
 import { OptionsService } from "../options/options.service";
 import { ProjectsService } from "../projects/projects.service";
 
-import { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
+import {
+  PLUGIN_CONTEXT_GLOBAL_KEY,
+  PLUGIN_CONTEXT_OPTIONS,
+} from "./plugin.constants";
 import { PluginService } from "./plugin.service";
 
 import type { PluginContextGlobal } from "./plugin.types";
@@ -52,10 +55,7 @@ async function resolvePluginContext(): Promise<INestApplicationContext> {
   const globalScope: PluginContextGlobal = globalThis;
 
   globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] ??=
-    NestFactory.createApplicationContext(MainModule, {
-      abortOnError: false,
-      logger: false,
-    });
+    NestFactory.createApplicationContext(MainModule, PLUGIN_CONTEXT_OPTIONS);
 
   return await globalScope[PLUGIN_CONTEXT_GLOBAL_KEY];
 }

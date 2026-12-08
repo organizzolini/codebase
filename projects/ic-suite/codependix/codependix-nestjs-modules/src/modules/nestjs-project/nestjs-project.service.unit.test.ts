@@ -486,8 +486,12 @@ describe(NestjsProjectService, () => {
     it("leaves an ignored module out of every other module's imports", async () => {
       mockApplicationContext();
       containerModules = [
-        ["MainModule", ["ConfigHostModule", "LeafModule"]],
+        [
+          "MainModule",
+          ["ConfigHostModule", "ConfigLoadedModule", "LeafModule"],
+        ],
         ["ConfigHostModule", []],
+        ["ConfigLoadedModule", []],
         ["LeafModule", []],
       ];
 

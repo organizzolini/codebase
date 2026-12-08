@@ -20,7 +20,10 @@ import {
   walkBackward,
   walkForward,
 } from "../../../../../testing/relay-connection-walk";
+import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 
+import { AuthorArguments } from "./author-argument.entities";
+import { AuthorLookupInput } from "./author-lookup-input.entities";
 import { AuthorsResolver } from "./authors.resolver";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -64,7 +67,9 @@ describe("authors resolver integration suite", () => {
     it("finds an author by id", async () => {
       expect.hasAssertions();
 
-      const author = await resolver.author({ id: catalog.vergil.id });
+      const author = await resolver.author(
+        Object.assign(new AuthorArguments(), { id: catalog.vergil.id }),
+      );
 
       expect(author?.slug).toBe("vergil");
     });
@@ -72,7 +77,9 @@ describe("authors resolver integration suite", () => {
     it("finds an author by slug", async () => {
       expect.hasAssertions();
 
-      const author = await resolver.author({ slug: "caesar" });
+      const author = await resolver.author(
+        Object.assign(new AuthorArguments(), { slug: "caesar" }),
+      );
 
       expect(author?.id).toBe(catalog.caesar.id);
     });
@@ -80,8 +87,18 @@ describe("authors resolver integration suite", () => {
     it("finds an author through the lookup input by id or by slug", async () => {
       expect.hasAssertions();
 
-      const byId = await resolver.author({ lookup: { id: catalog.cicero.id } });
-      const bySlug = await resolver.author({ lookup: { slug: "cicero" } });
+      const byId = await resolver.author(
+        Object.assign(new AuthorArguments(), {
+          lookup: Object.assign(new AuthorLookupInput(), {
+            id: catalog.cicero.id,
+          }),
+        }),
+      );
+      const bySlug = await resolver.author(
+        Object.assign(new AuthorArguments(), {
+          lookup: Object.assign(new AuthorLookupInput(), { slug: "cicero" }),
+        }),
+      );
 
       expect(byId?.name).toBe("Cicero");
       expect(bySlug?.id).toBe(catalog.cicero.id);
@@ -90,10 +107,12 @@ describe("authors resolver integration suite", () => {
     it("prefers the id when both an id and a slug are given", async () => {
       expect.hasAssertions();
 
-      const author = await resolver.author({
-        id: catalog.vergil.id,
-        slug: "caesar",
-      });
+      const author = await resolver.author(
+        Object.assign(new AuthorArguments(), {
+          id: catalog.vergil.id,
+          slug: "caesar",
+        }),
+      );
 
       expect(author?.name).toBe("Vergil");
     });
@@ -101,17 +120,31 @@ describe("authors resolver integration suite", () => {
     it("returns null when neither an id nor a slug is given", async () => {
       expect.hasAssertions();
 
-      await expect(resolver.author({})).resolves.toBeNull();
-      await expect(resolver.author({ lookup: {} })).resolves.toBeNull();
+      await expect(
+        resolver.author(Object.assign(new AuthorArguments(), {})),
+      ).resolves.toBeNull();
+      await expect(
+        resolver.author(
+          Object.assign(new AuthorArguments(), {
+            lookup: Object.assign(new AuthorLookupInput(), {}),
+          }),
+        ),
+      ).resolves.toBeNull();
     });
 
     it("returns null for an id or slug no author has", async () => {
       expect.hasAssertions();
 
       await expect(
-        resolver.author({ id: UNKNOWN_ENTITY_ID }),
+        resolver.author(
+          Object.assign(new AuthorArguments(), { id: UNKNOWN_ENTITY_ID }),
+        ),
       ).resolves.toBeNull();
-      await expect(resolver.author({ slug: "horace" })).resolves.toBeNull();
+      await expect(
+        resolver.author(
+          Object.assign(new AuthorArguments(), { slug: "horace" }),
+        ),
+      ).resolves.toBeNull();
     });
   });
 
@@ -119,7 +152,9 @@ describe("authors resolver integration suite", () => {
     it("lists every author by name with the total count", async () => {
       expect.hasAssertions();
 
-      const connection = await resolver.authors({});
+      const connection = await resolver.authors(
+        Object.assign(new PaginationArguments(), {}),
+      );
 
       expect(connection.edges.map((edge) => edge.node.name)).toStrictEqual([
         ...AUTHOR_NAMES_IN_ORDER,
@@ -137,7 +172,9 @@ describe("authors resolver integration suite", () => {
       expect.hasAssertions();
 
       const pages = await walkForward(async (after) =>
-        resolver.authors({ after, first: 2 }),
+        resolver.authors(
+          Object.assign(new PaginationArguments(), { after, first: 2 }),
+        ),
       );
 
       expect(pages.map((page) => page.edges.length)).toStrictEqual([2, 2, 1]);
@@ -159,7 +196,9 @@ describe("authors resolver integration suite", () => {
       expect.hasAssertions();
 
       const pages = await walkBackward(async (before) =>
-        resolver.authors({ before, last: 2 }),
+        resolver.authors(
+          Object.assign(new PaginationArguments(), { before, last: 2 }),
+        ),
       );
 
       expect(pages.map((page) => page.edges.length)).toStrictEqual([2, 2, 1]);
@@ -180,7 +219,9 @@ describe("authors resolver integration suite", () => {
     it("returns an empty page with null cursors for first zero", async () => {
       expect.hasAssertions();
 
-      const connection = await resolver.authors({ first: 0 });
+      const connection = await resolver.authors(
+        Object.assign(new PaginationArguments(), { first: 0 }),
+      );
 
       expect(connection.edges).toStrictEqual([]);
       expect(connection.totalCount).toBe(5);
@@ -196,7 +237,7 @@ describe("authors resolver integration suite", () => {
 
       const connection = await resolver.resolveAuthorTexts(
         toAuthorType(catalog.vergil),
-        {},
+        Object.assign(new PaginationArguments(), {}),
       );
       const texts = connection.edges.map((edge) => edge.node);
 
@@ -217,10 +258,13 @@ describe("authors resolver integration suite", () => {
       expect.hasAssertions();
 
       const pages = await walkForward(async (after) =>
-        resolver.resolveAuthorTexts(toAuthorType(catalog.vergil), {
-          after,
-          first: 2,
-        }),
+        resolver.resolveAuthorTexts(
+          toAuthorType(catalog.vergil),
+          Object.assign(new PaginationArguments(), {
+            after,
+            first: 2,
+          }),
+        ),
       );
 
       expect(pages.map((page) => page.edges.length)).toStrictEqual([2, 2, 1]);
@@ -236,7 +280,10 @@ describe("authors resolver integration suite", () => {
     it("lists no texts for an author who has none", async () => {
       expect.hasAssertions();
       await expect(
-        resolver.resolveAuthorTexts(toAuthorType(catalog.cicero), {}),
+        resolver.resolveAuthorTexts(
+          toAuthorType(catalog.cicero),
+          Object.assign(new PaginationArguments(), {}),
+        ),
       ).resolves.toMatchObject({ edges: [], totalCount: 0 });
     });
   });

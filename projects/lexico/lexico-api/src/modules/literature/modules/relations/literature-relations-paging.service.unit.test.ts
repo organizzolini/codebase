@@ -5,11 +5,11 @@ import { Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createRepositoryMock } from "../../../../../testing/mocks";
+import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import { LiteraturePaginationService } from "../pagination/literature-pagination.service";
 
 import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 
-import type { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import type { Connection } from "@codebase/interface";
 
 const graphqlServerService = new GraphqlServerService();
@@ -72,8 +72,15 @@ describe(LiteratureRelationsPagingService, () => {
             pagination: PaginationArguments,
           ) => Promise<Map<string, Connection<{ id: string }>>>
         >()
-        .mockResolvedValueOnce(pagesFor(["a", "b"], { first: 2 }))
-        .mockResolvedValueOnce(pagesFor(["a"], {}));
+        .mockResolvedValueOnce(
+          pagesFor(
+            ["a", "b"],
+            Object.assign(new PaginationArguments(), { first: 2 }),
+          ),
+        )
+        .mockResolvedValueOnce(
+          pagesFor(["a"], Object.assign(new PaginationArguments(), {})),
+        );
       const loader = service.createConnectionLoader(page);
 
       const answers = await Promise.all([

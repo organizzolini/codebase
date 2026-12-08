@@ -17,6 +17,7 @@ import { ProgressiveService } from "../../src/modules/progressive/progressive.se
 import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/calendar-events.types";
 import type { Input } from "../../src/modules/input/input.types";
 import type { CalendarCommandRun } from "./calendar-command.types";
+import type { NestApplicationOptions } from "@nestjs/common";
 
 // 🌎 Public Functions
 
@@ -88,9 +89,10 @@ export async function runCalendarCommand(
   })
   class CalendarCommandRunModule {}
 
+  const quietOptions: Readonly<NestApplicationOptions> = { logger: false };
   const context = await NestFactory.createApplicationContext(
     CalendarCommandRunModule,
-    { logger: false },
+    quietOptions,
   );
 
   try {

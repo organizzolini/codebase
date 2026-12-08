@@ -4,7 +4,6 @@ import { GraphqlServerService } from "@codebase/interface";
 
 import { ENTITY_ID_PATTERN, LOAD_CHUNK_SIZE } from "../../literature.constants";
 
-import type { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import type {
   ConnectionQuery,
   CursorClaim,
@@ -13,6 +12,7 @@ import type {
   PageLimits,
   PageRead,
   PageReadRow,
+  PaginationParameters,
   SqlCondition,
 } from "../../literature.types";
 import type { Connection } from "@codebase/interface";
@@ -194,7 +194,7 @@ export class LiteraturePaginationService {
     Row extends IdentifiedEntity = Node,
   >(
     query: ConnectionQuery<Node, Row>,
-    pagination: PaginationArguments = {},
+    pagination: PaginationParameters = {},
   ): Promise<Connection<Node>> {
     const limits: PageLimits = {
       first: this.readCount(pagination.first),

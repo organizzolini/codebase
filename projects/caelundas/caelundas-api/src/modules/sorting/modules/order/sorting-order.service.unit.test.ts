@@ -6,7 +6,6 @@ import { createEventRecord } from "../../../../../testing/event-record";
 import { GroupingLabelsService } from "../../../grouping/modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "../../../grouping/modules/tree/grouping-tree.service";
 
-import type { CalendarEventEntity } from "../../../events/events.entities";
 import type { EventRecord } from "../../../events/events.types";
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
@@ -268,7 +267,7 @@ describe(SortingOrderService, () => {
       });
 
       it("reads a name or duration the selection left out as empty or none", () => {
-        const unnamed: CalendarEventEntity = {
+        const unnamed = {
           ...event({ id: "a" }),
           durationMinutes: null,
           name: null,

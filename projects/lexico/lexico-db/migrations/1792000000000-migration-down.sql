@@ -6,6 +6,4 @@ drop index lexico.words_data_trigram_index;
 
 drop index lexico.lexemes_lemma_trigram_index;
 
-drop extension if exists fuzzystrmatch;
-
-drop extension if exists pg_trgm;
+-- The pg_trgm and fuzzystrmatch extensions stay: up uses IF NOT EXISTS, so a rollback keeps them.

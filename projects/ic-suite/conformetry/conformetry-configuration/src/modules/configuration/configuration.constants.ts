@@ -21,7 +21,7 @@ const jsonSchemaDefinitionSchema: z.ZodType = z.lazy(() => {
 /** A function hook; Zod can only check it is callable. */
 const generatorHookSchema = (hookName: string): z.ZodType<GeneratorHook> => {
   return z.custom<GeneratorHook>((value) => typeof value === "function", {
-    message: `The ${hookName} hook must be a function`,
+    error: `The ${hookName} hook must be a function`,
   });
 };
 

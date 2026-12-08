@@ -13,6 +13,12 @@ export interface CheckpointerModuleOptions {
   readonly project: string;
 }
 
+/** Event hooks on the saver's `pg.Pool`. */
+export interface PoolEmitter {
+  readonly listenerCount: (eventName: string) => number;
+  readonly on: (eventName: string, listener: () => void) => unknown;
+}
+
 /** A new thread: its id and the config to invoke with. */
 export interface ThreadStart {
   /** Holds `configurable.thread_id` and the metadata every checkpoint of the thread keeps. */

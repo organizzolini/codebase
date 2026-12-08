@@ -30,6 +30,7 @@ import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entiti
 import type { TagIndex } from "../tags/tags.types";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { EventRecord } from "./events.types";
+import type { GraphQLData } from "@codebase/interface";
 
 const sanitizeFilter = vi.fn<(filter: unknown, index: unknown) => unknown>(
   (filter) => filter,
@@ -47,11 +48,16 @@ const sanitizeSelection = vi.fn<(select: unknown, index: unknown) => unknown>(
 const applySelection = vi.fn<(events: unknown, chosen: unknown) => unknown>(
   (events) => events,
 );
-const describeDataset = vi.fn<() => Promise<EventsDatasetEntity | null>>();
+const describeDataset =
+  vi.fn<() => Promise<GraphQLData<EventsDatasetEntity> | null>>();
 const findFacets =
-  vi.fn<(...parameters: unknown[]) => Promise<EventFacetEntity[]>>();
+  vi.fn<
+    (...parameters: unknown[]) => Promise<GraphQLData<EventFacetEntity>[]>
+  >();
 const findGroups =
-  vi.fn<(...parameters: unknown[]) => Promise<EventGroupNodeEntity[]>>();
+  vi.fn<
+    (...parameters: unknown[]) => Promise<GraphQLData<EventGroupNodeEntity>[]>
+  >();
 const orderEvents = vi.fn<(...parameters: unknown[]) => EventRecord[]>();
 const findEvents =
   vi.fn<(...parameters: unknown[]) => Promise<EventRecord[]>>();
@@ -338,7 +344,7 @@ describe(EventsResolver, () => {
     expect.hasAssertions();
 
     const levels = [{ direction: "asc", key: "count" }];
-    const groups = [{ id: "g" }] as EventGroupNodeEntity[];
+    const groups = [{ id: "g" }] as GraphQLData<EventGroupNodeEntity>[];
 
     findGroups.mockResolvedValue(groups);
     sanitizeSort.mockReturnValueOnce(levels);
@@ -394,7 +400,7 @@ describe(EventsResolver, () => {
     expect.hasAssertions();
 
     const grouping = { levels: [{ field: "year" }] };
-    const groups = [{ id: "g" }] as EventGroupNodeEntity[];
+    const groups = [{ id: "g" }] as GraphQLData<EventGroupNodeEntity>[];
 
     findGroups.mockResolvedValue(groups);
     sanitizeSelection.mockClear();
