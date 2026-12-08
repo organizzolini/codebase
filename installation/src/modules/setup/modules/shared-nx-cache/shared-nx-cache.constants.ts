@@ -81,5 +81,8 @@ export const REMOTE_WRITABLE_KEY = "NX_SHARED_CACHE_REMOTE_WRITABLE";
 /** Bucket prefix for entries, so other objects can share the bucket. */
 export const REMOTE_PREFIX = "nx";
 
-/** Timeout for one bucket request, after which it is a miss. */
-export const REMOTE_TIMEOUT_MILLISECONDS = 30_000;
+/** Time limit for a bucket read, after which it is a miss. */
+export const REMOTE_READ_TIMEOUT_MILLISECONDS = 5000;
+
+/** Time limit for an upload, which carries a whole archive. */
+export const REMOTE_WRITE_TIMEOUT_MILLISECONDS = 30_000;

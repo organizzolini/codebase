@@ -8,6 +8,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SharedNxCacheRemoteService } from "./shared-nx-cache-remote.service";
+import {
+  REMOTE_READ_TIMEOUT_MILLISECONDS,
+  REMOTE_WRITE_TIMEOUT_MILLISECONDS,
+} from "./shared-nx-cache.constants";
 
 interface Seen {
   authorization: string | undefined;
@@ -169,6 +173,28 @@ describe(SharedNxCacheRemoteService, () => {
     const subject = await create(complete(endpoint));
 
     await expect(subject.fetch("missing")).resolves.toBeUndefined();
+  });
+
+  it("gives a read a short time limit and an upload a long one", async () => {
+    const objects = new Map<string, string>();
+    const { endpoint } = await serve(objects);
+    const subject = await create(
+      complete(endpoint, { NX_SHARED_CACHE_REMOTE_WRITABLE: "true" }),
+    );
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+
+    await subject.fetch("abc");
+    await subject.store("abc", Readable.from(["payload"]));
+
+    const limits = timeout.mock.calls.map(([limit]) => limit);
+
+    expect(limits[0]).toBe(REMOTE_READ_TIMEOUT_MILLISECONDS);
+    expect(limits.at(-1)).toBe(REMOTE_WRITE_TIMEOUT_MILLISECONDS);
+    expect(REMOTE_READ_TIMEOUT_MILLISECONDS).toBeLessThan(
+      REMOTE_WRITE_TIMEOUT_MILLISECONDS,
+    );
+
+    timeout.mockRestore();
   });
 
   it("treats an unreachable bucket as a miss", async () => {
