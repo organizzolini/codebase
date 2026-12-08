@@ -39,7 +39,7 @@ export interface UseUnofferedTagsResult {
     unoffered: ReadonlySet<string>,
   ) => readonly UrlSort[] | undefined;
   /**
-   * What the link changes to drop the unoffered tags; nothing when none is named.
+   * What the link changes to drop them; nothing when none is named.
    */
   dropUnofferedTags: (
     search: Readonly<QueryParameters>,
