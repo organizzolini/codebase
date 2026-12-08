@@ -13,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gloss**: The definition text of a Sense, such as "To represent in words.", kept apart from its example sentences.
 - **happy**: The root of the unhappiness fixture, stored as a Morpheme of kind root.
 - **hyphenation**: The syllable breaks of a Word's lemma, stored as an array of parts such as de, scribe, or null when the source gives none.
+- **indexname**: The column of the Postgres pg_indexes view naming an index, which the morphemization test reads to confirm the part-to-morpheme index exists.
 - **infix**: The Morpheme kind for a piece that sits inside another morpheme, one of the six values of the morpheme kind enum.
 - **ipa**: A pronunciation written in the International Phonetic Alphabet, the text a Pronunciation row stores.
 - **lexicon**: The attested English entries ingested from the dictionary, and the Pronunciation source value naming transcriptions that came from it.

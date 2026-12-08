@@ -30,6 +30,7 @@ The integration test runs it over the ingestion fixture lexicon and the genuine 
 - Not read: `blend` and `clipping`, whose pieces are fragments and not morphemes, and every other template. A word with no decomposition is recorded as unmorphemized, with no parts.
 - Kinds are only what the template gives (hyphens on an `affix` or `compound` piece, the position in a `prefix`, `suffix` or `confix`, the template name for `infix` and `circumfix`); every other piece is a `root`.
 - A rerun replaces changed readings and removes the parts and readings a decomposition no longer has. A morpheme is keyed by language, form and kind, so a reclassified form is a new row; the old row is deleted once no part uses it.
+- A word ingested after a morphemize run is skipped by a rerun of the same stream identity (its file name and size), so rerun under a new file name or size after ingesting more words.
 
 ## Test
 

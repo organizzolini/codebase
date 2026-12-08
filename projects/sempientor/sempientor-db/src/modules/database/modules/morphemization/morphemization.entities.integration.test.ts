@@ -333,6 +333,18 @@ describe("morphemization entities", () => {
     ).rejects.toThrow(/violates RESTRICT setting of foreign key constraint/u);
   });
 
+  it("indexes the morpheme of each part for the used-morpheme lookup", async () => {
+    expect.hasAssertions();
+
+    const rows: { indexname: string }[] = await database.dataSource.query(
+      "select indexname from pg_indexes where indexname like 'morphemization_parts_%'",
+    );
+
+    expect(rows.map(({ indexname }) => indexname)).toContain(
+      "morphemization_parts_morpheme_id",
+    );
+  });
+
   it("refuses a morphemization or part with no owner", async () => {
     expect.hasAssertions();
 

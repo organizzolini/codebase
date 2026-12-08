@@ -1,6 +1,7 @@
 import {
   Column,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
@@ -128,6 +129,7 @@ export class MorphemizationPart extends PostgresqlUpdatableEntity {
   morpheme?: Relation<Morpheme>;
 
   @Column("uuid", { comment: "The morpheme occupying this place" })
+  @Index("morphemization_parts_morpheme_id")
   morphemeId!: string;
 
   @JoinColumn({ name: "morphemization_id" })
