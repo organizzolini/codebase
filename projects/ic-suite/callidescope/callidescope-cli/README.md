@@ -117,15 +117,15 @@ names them separately. `depth` is callidescope's own word for the magnitude it
 measures — `limit` belongs to codometer, and blurring the two makes the
 messages unreadable.
 
-| `--check value` | What fails the run |
-| --- | --- |
-| `breadth` | A callable calling more callables directly than `limits.maximumCallableBreadth` |
-| `depth` | A call stack deeper than `limits.maximumCallableDepth` |
-| `component-depth` | A component tree deeper than `limits.maximumComponentDepth` |
+| `--check value`     | What fails the run                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| `breadth`           | A callable calling more callables directly than `limits.maximumCallableBreadth`      |
+| `depth`             | A call stack deeper than `limits.maximumCallableDepth`                               |
+| `component-depth`   | A component tree deeper than `limits.maximumComponentDepth`                          |
 | `component-breadth` | A component rendering more components directly than `limits.maximumComponentBreadth` |
-| `dom-depth` | A DOM tree deeper than `limits.maximumDomDepth` |
-| `dom-breadth` | A component rendering more DOM nodes directly than `limits.maximumDomBreadth` |
-| `reports` | A configured destination no longer holding what a fresh run would write |
+| `dom-depth`         | A DOM tree deeper than `limits.maximumDomDepth`                                      |
+| `dom-breadth`       | A component rendering more DOM nodes directly than `limits.maximumDomBreadth`        |
+| `reports`           | A configured destination no longer holding what a fresh run would write              |
 
 `--check` refuses a value it does not recognize, and refuses a flag carrying no
 value at all. A set with nothing in it looks exactly like the flag having been
@@ -500,12 +500,12 @@ is not gated. Configure them directly under `limits` in the
 workspace configuration or a project's own configuration. Project values
 override workspace values metric by metric.
 
-| Limit | Measures |
-| --- | --- |
-| `maximumComponentDepth` | Component layers on the deepest rendered path, including the addressed root |
-| `maximumComponentBreadth` | Rendered component siblings at one level |
-| `maximumDomDepth` | DOM element layers on the deepest rendered path |
-| `maximumDomBreadth` | Rendered DOM element siblings at one level |
+| Limit                     | Measures                                                                    |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `maximumComponentDepth`   | Component layers on the deepest rendered path, including the addressed root |
+| `maximumComponentBreadth` | Rendered component siblings at one level                                    |
+| `maximumDomDepth`         | DOM element layers on the deepest rendered path                             |
+| `maximumDomBreadth`       | Rendered DOM element siblings at one level                                  |
 
 Component and DOM measurements are separate: each counts only its own kind, and
 fragments count as neither. `--maximum-component-depth`,
@@ -616,6 +616,7 @@ Agent skills for coding agents working with callidescope are published in
 | [`callidescope-trace`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace)         | Trace the workspace or inspect depth and breadth for named callables |
 | [`callidescope-configure`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-configure) | Configure callidescope flags, rules, and `callidescope.config.ts`    |
 | [`callidescope-triage`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-triage)       | Triage and resolve depth limit breaches and gate failures            |
+| [`callidescope-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review)       | Review a change by reading its call stacks as sentences              |
 
 ## Examples
 

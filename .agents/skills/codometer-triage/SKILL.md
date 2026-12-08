@@ -18,9 +18,11 @@ limit's value, and its severity:
 - **`warn`** prints the breach and leaves the exit code alone. Nothing about
   the run fails; it is advance notice that a number is moving in a direction
   worth watching.
-- **`fail`** exits `1`, and only when the run asked `--check limits` for a gate
-  at all — a `codometer measure --config <path>` measuring the same breach reports nothing
-  wrong, because nothing asked it to gate.
+- **`fail`** exits `1`, and only when the run asked for a gate at all:
+  `--check limits` for limits on the source tree, `--check weigh` for those on
+  declared builds such as compiled output. A bare `codometer --config <path>`
+  measuring the same breach reports nothing wrong, because nothing asked it to
+  gate.
 
 **The instinctive fix — raising the limit's `value` — is not an option.** The
 limit exists to keep a promise about the codebase's shape; loosening it on the
@@ -122,11 +124,12 @@ outright: nothing can be stale in a report the same run just wrote, so that
 combination is a configuration mistake to fix, not a way to force a report
 current.
 
-`--inputs [globs...]` is independent of `--check` too — narrowing a `measure`
-run to exactly the given globs does not change whether it gates or writes.
-An "input matched no files" failure from a project that was never built is how
-to tell the two limit groups apart: a run before the build names a configuration
-without the compiled input.
+`--inputs [globs...]` replaces every configured input for one run and is
+refused beside `--check limits` or `--check weigh`: no limit is written against
+raw globs, so there is nothing for the gate to read. An "input matched no files"
+failure from a project that was never built is how to tell the two limit groups
+apart: `--check limits` measures only the source tree and needs no build, while
+`--check weigh` gates the compiled inputs and fails until the build has run.
 There is no `--directory` on `measure`: a run always measures the process's
 own working directory. The `configuration` subcommand is the one place
 `-d, --directory` still exists, for listing what a directory's configuration

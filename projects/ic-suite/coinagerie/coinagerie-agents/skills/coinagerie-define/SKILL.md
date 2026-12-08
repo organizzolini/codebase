@@ -58,6 +58,9 @@ defining by a synonym that is itself undefined.
 5. **Check the file still parses.** Run `coinagerie --config <path> --check`. Definitions never
    change a check's verdict, but a parse failure shows up there.
 
+To judge the words and definitions a whole change added, use the
+`coinagerie-review` skill.
+
 ## Formats
 
 - **Markdown**: `- **word**: Definition.` Continue on following lines, each

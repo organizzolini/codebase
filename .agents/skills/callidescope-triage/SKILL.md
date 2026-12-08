@@ -13,7 +13,7 @@ occurred is most of the work. Separate them first:
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `🚨 [DEPTH n > limit]`                    | A **finding** about the code. Fix the layering                                                                                                              |
 | A breadth row over the limit              | A **finding**. Split the callable                                                                                                                           |
-| `A configured destination is stale`       | **Drift**. Re-run `--write`                                                                                                                                 |
+| `🔬 Found stale reports`                  | **Drift**. Re-run `--write`                                                                                                                                 |
 | `## Read nothing of its own (0 files)`    | A gate **judged a project whose own files it never read**. Its verdict means nothing                                                                        |
 | `🔬 Rejected a project it could not read` | A project's tsconfig **is missing at `projectTsconfigPath` or did not parse**. The trace stopped there                                                      |
 | `🔬 Traced nothing`                       | The run **saw no code at all**. Nothing below it means anything                                                                                             |
@@ -81,8 +81,8 @@ stack anywhere the run reached rather than anywhere it was pointed. The
 per-project scoping that decides a gate's verdict is a different code path
 entirely.
 
-The two routinely disagree by several frames. `integration`'s scoped
-run prints `maximumDepthTraced:13`, while its gate passes at the declared 10
+The two routinely disagree by several frames. A project's scoped
+run can print `maximumDepthTraced:13`, while its gate passes at a declared 10
 and fails at 9 — ten is the number that project owns, and thirteen belongs to a
 dependency it was traced alongside.
 
@@ -192,7 +192,7 @@ write. The run names every file that drifted rather than stopping at the first.
 **Re-run `--write`. That is the entire fix.**
 
 ```bash
-npx callidescope --config configuration/ic-suite/callidescope.config.ts --write
+npx callidescope --config callidescope.config.ts --write
 ```
 
 Three things a stale report does _not_ mean:
@@ -218,7 +218,7 @@ Nothing was traced. The message lists the reasons; these are the ones to expect:
 - **`--config` is missing.** Every command that loads a configuration
   (`callidescope`, `depth`, `breadth`, `limits`) requires it, and nothing
   searches for a file or defaults one. Pass the workspace file, for example
-  `--config configuration/ic-suite/callidescope.config.ts`. Under Nx the same
+  `--config callidescope.config.ts`. Under Nx the same
   path is the plugin's `configurationPath` option in the `nx.json`
   registration, and the `configuration` option of a hand-written target; each
   is refused by name, in the same `ConfigurationPathRequiredError` wording.
@@ -229,7 +229,8 @@ Nothing was traced. The message lists the reasons; these are the ones to expect:
   variable unset would pass forever over a stack twice as deep as anything
   allowed, which is worse than no gate because it looks like protection.
 - **`--check` does not accept that value.** It takes a comma-separated set
-  drawn from `breadth`, `depth`, and `reports`, and the message lists them.
+  drawn from `breadth`, `depth`, `component-breadth`, `component-depth`,
+  `dom-breadth`, `dom-depth`, and `reports`, and the message lists them.
 - **`--write` cannot be combined with `--check reports`.** A report cannot be
   stale in the run that just wrote it, so the combination would pass whatever
   it was meant to catch. Run them separately, on the sides of the pull request
@@ -378,7 +379,7 @@ project's limit still seems not to have taken effect after the schema passed,
 ask what it actually resolved to rather than re-reading the file:
 
 ```bash
-npx callidescope limits --config configuration/ic-suite/callidescope.config.ts
+npx callidescope limits --config callidescope.config.ts
 ```
 
 The row for that project says the number and the file it came from.
@@ -411,9 +412,8 @@ Two ways out, and which one is right depends on why the file does not parse:
 - **The configuration is broken by accident.** Fix it. The message carries the
   compiler's own diagnostic, which usually names the option.
 - **The configuration is broken on purpose.** Some repositories commit a
-  broken tsconfig as a fixture — this workspace has one in
-  `codependix-examples`, and repairing it would delete the only place that
-  failure is demonstrated. Exclude the project instead, by adding its directory
+  broken tsconfig as a fixture, and repairing it would delete the
+  only place that failure is demonstrated. Exclude the project instead, by adding its directory
   to an `excludeFrom` ignore file or an `exclude` glob. Exclusions are applied
   to the tsconfig before it is opened, so this really does keep the run
   away from it. Excluding the project's _files_ does not: opening its

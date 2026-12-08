@@ -31,6 +31,7 @@ holds, most of which are specific to this workspace.
 | [codependix-configure](skills/codependix-configure/SKILL.md) | Writing a `codependix.config.ts` — which graph types run, per-project overrides, include/exclude globs, the workspace graph, and where each export lands |
 | [codependix-triage](skills/codependix-triage/SKILL.md) | A `--check` reported stale, a project failed its export, an anchor is missing, a NestJS container failed to boot, or a `--write` produced nothing |
 | [codependix-navigate](skills/codependix-navigate/SKILL.md) | Reading a committed graph to answer a question — what depends on this, what a rename would touch, whether an import cycle is real |
+| [codependix-review](skills/codependix-review/SKILL.md) | Reviewing a change's new dependency edges for sense — inverted layers, siblings reaching each other, internals imported, cycles — beyond what the boundary rules allow |
 
 The first three mirror conformetry's generate / configure / validate and
 codometer's measure / configure / triage: run the tool, tell it what to
@@ -43,6 +44,9 @@ moment the other two toolchains do not have — and it fires on questions
 vocabulary with running an export. Since a skill's `description` is its entire
 trigger surface, folding that into `codependix-export` would have meant it never
 fired for the questions it answers.
+
+The fifth, `codependix-review`, uses the same graphs to review a change for
+sense: the semantic counterpart to the deterministic `--check boundaries` gate.
 
 ## Why there are no bundled scripts
 

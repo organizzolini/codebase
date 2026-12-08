@@ -19,7 +19,10 @@ below — a string literal, a declaration name, a call's `callee:first-argument`
 Markdown through a node's text such as a heading, and text through a whole line.
 Python, Jupyter, and comments capture nothing.
 
-## TypeScript and JavaScript — `.ts`, `.tsx`
+## TypeScript — `.ts`, `.tsx`
+
+Other script extensions, such as `.js` and `.mjs`, are not claimed by this
+language and fall to plain text below.
 
 Compared as a syntax tree. Every declaration in the template must exist
 _somewhere_ in the instance. The instance may add anything, and may **reorder

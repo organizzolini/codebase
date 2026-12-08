@@ -9,6 +9,7 @@ const EXPECTED_SKILLS = [
   "coinagerie-collect",
   "coinagerie-configure",
   "coinagerie-define",
+  "coinagerie-review",
   "coinagerie-triage",
 ];
 
@@ -32,7 +33,8 @@ const REPOSITORY_SPECIFICS: { label: string; pattern: RegExp }[] = [
   },
   {
     label: "another toolchain",
-    pattern: /\b(?:callidescope|codependix|codometer|conformetry)\b/iu,
+    pattern:
+      /\b(?:callidescope|codependix|codometer|conformetry)\b(?!-review)/iu,
   },
 ];
 

@@ -17,9 +17,9 @@ flow actually lives.
 Three commands, answering three different questions:
 
 ```bash
-npx callidescope --config configuration/ic-suite/callidescope.config.ts                                        # the whole workspace
-npx callidescope depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar    # one callable, vertically
-npx callidescope breadth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar  # one callable, horizontally
+npx callidescope --config callidescope.config.ts                                        # the whole workspace
+npx callidescope depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar    # one callable, vertically
+npx callidescope breadth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar  # one callable, horizontally
 ```
 
 **`--config` is required on all three**, and names the workspace configuration
@@ -66,7 +66,9 @@ Stack #1 | 🚨 [DEPTH ≥ 10 > 6] (decorated-method)
   and the run says so rather than quietly under-reporting. The real depth is at
   least ten. Not a defect, and not a number to distrust: `≥ 10` against a limit
   of 6 is a genuine failure. `Unfollowable calls` in the summary counts them.
-- **The parenthesized kind is the entry-point rule that claimed the root.**
+- **The parenthesized kind is the entry-point rule that claimed the root**
+  (`declared`, `decorated-method`, `exported-function`, `lifecycle`,
+  `module-bootstrap`, or `orphan-root`).
   `orphan-root` means nothing in the repository calls it: either dead code, or
   an entry-point rule the configuration is missing.
 - **Every frame carries `file:line`**, so the next step is opening one.
@@ -191,7 +193,7 @@ overloads, two callbacks bound to the same property — is disambiguated with a
 trailing `:<line>`:
 
 ```bash
-npx callidescope depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar:118
+npx callidescope depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar:118
 ```
 
 When it cannot tell which one was meant, the run says so and prints every
@@ -374,7 +376,8 @@ than dropped.
 
 To narrow, gate, or publish a run, and to change any of the thresholds above,
 reach for the `callidescope-configure` skill. When a run fails or a report
-reads stale, reach for `callidescope-triage`.
+reads stale, reach for `callidescope-triage`. To judge whether a changed
+stack reads sensibly, reach for `callidescope-review`.
 
 A refactor moves the call graph, which makes every committed report stale.
 Re-run the write configuration once the change lands, and lint **before**

@@ -28,19 +28,30 @@ Do not assume it takes a project name, a package name, or anything a task
 runner would resolve. If a workspace runs it per project, that iteration is the
 runner's job, not codometer's. `--inputs [globs...]` narrows a single run to
 exactly the globs given, running only `language` analysis over them, with no
-configured input — not even the built-in `codebase` one — active.
-A run that must leave a configured input out, such as a gate that runs before
-any build, names a configuration that does not declare it.
+configured input — not even the built-in `codebase` one — active. It is
+refused beside `--check limits` or `--check weigh`, since no limit is written
+against raw globs. A gate that must run before any build needs no such
+narrowing: `--check limits` alone measures only the source tree.
+
+Directories may also be named as arguments, as in
+`codometer --config codometer.config.ts a b`. Each is measured as a run started
+inside it would be, with `--config` read there, from one process; with more than
+one, a JSON verdict line per directory follows the runs, and the exit code says
+only that some directory failed.
 
 ## Naming the configuration
 
 **`--config <path>` is required.** Codometer never searches for a configuration
 file and has no default one: a run without the flag is refused with an error
 naming it. The named file answers alone — nothing from any other file is folded
-into it — and a relative path is resolved against the working directory alone. In this repository the workspace file is
-`configuration/ic-suite/codometer.config.ts`; a project's own is its
-`codometer.config.ts`. A configuration file is always read as a plain object — exporting a function is
+into it — and a relative path is resolved against the working directory alone.
+A configuration file is always read as a plain object — exporting a function is
 not recognized and falls back to an empty configuration.
+
+`codometer configuration --limits --config <path>` lists every limit declared by
+the configuration files beneath a directory without measuring anything, and
+`codometer changes --baseline <directory>` diffs committed reports against a
+baseline snapshot of them; the `codometer-review` skill covers the second.
 
 `.gitignore` is already in force through file discovery, including the ones
 above the measured folder up to the repository root — a build directory or
@@ -80,7 +91,9 @@ A **breach** and **staleness** are different findings, never reported as one. A
 `warn`-severity breach prints and leaves the exit code alone; a `fail`-severity
 breach exits `1`, and only where `--check limits` (the source tree) or
 `--check weigh` (the declared builds, such as compiled output) asked for a gate
-at all. `--check limits` needs no build; `--check weigh` does. For
+at all. `--check limits` measures only the built-in `codebase` input and drops
+the limits written against the others, so it needs no build; `--check weigh`
+gates those others and does. For
 what to do about either, reach for the `codometer-triage` skill.
 
 ```yaml
@@ -137,10 +150,12 @@ each breaching block was found:
 A limit that held is written out exactly like one that did not, so a consumer
 can render headroom, not only failures. A `comment` selector's `value` counts
 the blocks that broke its own budget, and `instances` names each one's file
-and line — `null` on any metric that only counts. `failures` holds what the
-run could not do at all — a target that matched no files despite carrying a
-limit, a limit bound to a metric nothing measured — and is unrelated to a
-breach or staleness.
+and line — `null` on any metric that only counts; a `tree` selector's
+instances name a directory instead. `failures` holds what the run could not do
+at all — an input that matched no files despite carrying a limit, a limit bound
+to a metric nothing measured — each with a `kind` of `input` or `limit`, and is
+unrelated to a breach or staleness. It fails a run that writes or gates, and a
+bare run reports it and exits clean.
 
 ## Where output goes
 
@@ -172,3 +187,8 @@ reads as stale even when nothing in the source changed. Run `--check reports`
 on the same runtime the repository pins for everything else, and reach for the
 `codometer-triage` skill before concluding a stale report is a real
 regression.
+
+## After a measurement
+
+To judge what a change added rather than whether a limit held, reach for the
+`codometer-review` skill.

@@ -1,6 +1,6 @@
 ---
 name: codependix-triage
-description: "Act on a failed or drifting codependix run: a boundary violation or cycle, stale exports, a missing anchor block, or a --write that produced nothing. Use when codependix or a codependix-bound target exits non-zero, when a committed diagram disagrees with a fresh run, or before loosening a rule to pass."
+description: "Act on a failed codependix run: boundary violation, cycle, stale export. Use when it exits non-zero or before loosening a rule."
 license: MIT
 ---
 
@@ -24,8 +24,7 @@ has its own `codependix-bound` target, so a red `nx run <project>:codependix-bou
 means a finding is charged to that project: a forbidden edge to the project
 owning its source, a cycle to every project on it. Reproduce it with the same
 target, or with `codependix map --check boundaries --projects <project>
---config configuration/ic-suite/codependix.config.ts`, adding `--format json`
-to read the findings as data. The finding that fails a
+--config <path>`, adding `--format json` to read the findings as data. The finding that fails a
 gate is the one charged to its project; a line reading "in dependency X, not
 failing" is a note, and X's own gate is the one that fails. Fix it where the
 note says it lives, not in the project that printed it.
@@ -44,7 +43,7 @@ Never narrow a selector, add an exclusion, or delete a rule purely to make a
 failing check pass. A gate loosened to pass is a gate that no longer protects
 anything, and the next reader has no way to tell it was ever meant to.
 
-If the violation is at the `nx` level and mentions an edge with no import
+If the violation is at the `nxProjects` level and mentions an edge with no import
 statement behind it, that is the point of the level: an
 `implicitDependencies` entry is a real project-graph edge, and
 `@nx/enforce-module-boundaries` cannot see it. Remove the entry, or the rule
@@ -77,22 +76,20 @@ Two more things a stale check does _not_ mean:
 
 A failure is collected per project and reported by name. **One project failing
 does not stop the rest** — every remaining project in that pass still runs, and
-all four graph-type passes are attempted regardless of whether an earlier one
-failed. So a run naming three failures is three things to fix, not one flaky
+every graph-type pass (Nx projects, NestJS modules, file imports) is
+attempted regardless of whether an earlier one failed. So a run naming three failures is three things to fix, not one flaky
 run to retry.
 
-### The Markdown file does not exist
+### The Markdown file does not exist, under `--check reports`
 
-The only anchor problem that fails outright. A **missing anchor block** is
-auto-created on `--write`; a **missing file** is not, because a project with no
-readme at all is a more serious problem than an unplaced block, and inventing
-the file would mean authoring a document nobody asked for.
-
-Create the file — a project readme with at least a heading — and re-run.
+`--check reports` fails with `Anchor "…" not found in <path>` when an anchored
+destination's file is absent, where a missing anchor block in an existing file
+is merely reported stale. `--write` creates both the file and the block, so
+re-run it.
 
 ### A missing anchor block, on `--write`
 
-Not a failure. `--write` creates it, at one of exactly two safe places:
+Not a failure. `--write` creates it (and the file, if absent), at one of exactly two safe places:
 
 - Appended to the end of the file as a new `## 🕸️ Codependix` section, with an
   intro line and a `### <Subheading>` for the graph type.
@@ -164,7 +161,8 @@ matches nothing at all is refused instead.
 ## A rejected command line
 
 `--check` takes a comma-separated set drawn from `boundaries` and `reports`,
-and the whole command line is read before anything else happens:
+and the whole command line is read before anything else happens (`--format`
+takes `json` or `markdown`, and is rejected otherwise):
 
 - **`--check needs a value`** — a bare `--check`, or one whose value is only
   separators. Name the set; do not drop the flag. Read as "gate nothing" it
@@ -183,8 +181,7 @@ complaints are two things to fix rather than two runs.
 
 The command is `codependix map`, not bare `codependix`: a command line with no
 subcommand is rejected by the argument parser before any of this applies. So is
-one with no `--config <path>` (`--config configuration/ic-suite/codependix.config.ts`
-in this repository): the flag is required, and the error names it.
+one with no `--config <path>`: the flag is required, and the error names it.
 
 ## A `--write` that produced no files
 
@@ -202,10 +199,12 @@ Work down this list before suspecting the tool:
    wrong file reads exactly like an empty one.
 2. **Is `target` set?** A graph type carrying destinations but no `target`
    still resolves to `"none"`.
-3. **Is the field spelled `defaults`?** `default` is stripped as an unknown
-   key and has no effect.
+3. **Does each project have a file at `projectConfigurationPath`?** A project
+   without one exports nothing. A configuration still using the old
+   `defaults`/`projects` fields loads, because unknown keys are stripped, and
+   does nothing.
 4. **Does the configuration name an `include` at all?** It defaults to
-   nothing, so a configuration naming only `defaults` selects no project and
+   nothing, so a configuration without one selects no project and
    exports nothing. The run warns — `🕸️ Selected no project to export` — and
    still exits zero, and `--check boundaries` stays green either way, because
    it judges every project regardless of `include`. Write `include: ["**"]`

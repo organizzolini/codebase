@@ -27,8 +27,10 @@ two fields are required:
 | `hooks`        | no       | Functions that run before and after generation; see [Hooks](#hooks)  |
 | `threshold`    | no       | Lowest conformance score this generator's instances may have, 0 to 1 |
 
-Unknown keys are **rejected**, so a misspelled field — or `aliases`, which was
-removed outright — fails the load rather than quietly doing nothing. Check your
+Unknown keys on a generator, or under `hooks`, are **rejected**, so a misspelled
+field — or `aliases`, which was removed outright — fails the load rather than
+quietly doing nothing. A misspelled key inside an instance group is not
+rejected, so check those by reading the effect. Check your
 entry took effect by listing the generators. Every `conformetry` command
 requires `--config <path>` — there is no default configuration file:
 
@@ -70,9 +72,10 @@ among real instances, such as shadcn's component output:
 
 Under the Nx plugin, `tags` is what changes a group's meaning:
 
-- **A group with tags is a project selector.** It applies to any project
-  carrying one of those tags, and its `patterns` are read _inside_ each selected
-  project — so `src/modules/*` means the same thing in every project.
+- **A group with tags is a project selector.** It applies to a project that
+  carries _every_ tag the group names, so a second tag narrows it, and its
+  `patterns` are read _inside_ each selected project — so `src/modules/*` means
+  the same thing in every project.
 - **A group with no tags is a plain workspace glob**, used verbatim.
 - **A group with tags and no patterns selects without locating.** That is how a
   generator scopes which projects it may target while validating nothing.
@@ -84,8 +87,9 @@ compares.
 
 ## Inputs
 
-Each input is a JSON Schema fragment. These keys are honored; anything else is
-ignored:
+Each input is a JSON Schema fragment. The command-line host honors these keys
+and ignores the rest; the Nx plugin hands the whole fragment to Nx as the
+generator's schema:
 
 | Key                       | Effect                                                |
 | ------------------------- | ----------------------------------------------------- |
@@ -150,7 +154,8 @@ Rendering is mustache, with HTML escaping switched off — so write `{{field}}`
 and never `{{{field}}}`. Paths use the same braces as content: a file named
 `{{nameKebabCase}}.service.ts` renders to `orders.service.ts`.
 
-Four naming-case variants are always available, derived from the name:
+Four naming-case variants are always available, derived from the `name` input,
+or from the generator's own name when no `name` is given:
 
 | Placeholder          | `search bar` becomes |
 | -------------------- | -------------------- |
@@ -233,9 +238,10 @@ instance that cleared its bar.
 
 ## After changing the configuration
 
-The Nx generator namespace is emitted from the configuration, and **every
-conformetry command refuses to run while it is out of date** rather than working
-from stale definitions:
+The Nx generator namespace is emitted from the configuration and from the
+workspace's projects, and **the Nx plugin's generate and validate runs refuse
+while it is out of date** rather than working from stale definitions. Adding a
+project whose tags a generator selects makes it stale too:
 
 ```bash
 nx sync
@@ -243,7 +249,7 @@ nx sync
 
 Two failures come from this area and both name their own fix:
 
-- A file being out of date with the configuration — run `nx sync`.
+- An emitted file being out of date with the configuration — run `nx sync`.
 - A generator naming a template folder that does not exist — fix `templatePath`,
   or create the folder.
 

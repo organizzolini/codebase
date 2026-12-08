@@ -1,95 +1,101 @@
 ---
 name: codependix-navigate
-description: "Answer dependency and architecture questions from codependix: paths between projects, files, or NestJS modules, blast radius, and what imports a file or package. Use when tracing what a change touches, or reading README diagrams without running anything."
+description: "Answer dependency questions from codependix: paths, blast radius, what imports a file. Use when tracing what a change touches."
 license: MIT
 ---
 
 # Navigating a codebase with codependix
 
 Codependix builds and queries dependency graphs across Nx workspaces, NestJS
-containers, and file-level TypeScript and Python imports. When asking "how does X
-reach Y?", "what breaks if I change Z?", or "what does this package depend
-on?", use codependix commands to query relationships directly, or inspect
-committed graphs already on disk.
+containers, and file-level TypeScript and Python imports. When asking "how does
+X reach Y?", "what breaks if I change Z?", or "what does this package depend
+on?", use codependix commands to query relationships directly, or read graphs
+already committed to disk. To judge whether a change's new dependencies make
+sense, use the `codependix-review` skill.
 
 ## Command first: querying dependency paths
 
-Reach for `codependix path` to trace directed dependency paths between two
-nodes without parsing diagrams or grepping source files by hand. Every
-invocation names the configuration with `--config <path>` — in this repository
-`configuration/ic-suite/codependix.config.ts` — because nothing is searched for
+Reach for `codependix path` to trace the shortest directed path between two
+nodes without parsing diagrams or grepping source by hand. Every invocation
+names the configuration with `--config <path>`, because nothing is searched for
 and there is no default.
 
 ```bash
 # How does project-a reach project-c?
-codependix path project-a project-c --config configuration/ic-suite/codependix.config.ts
+codependix path project-a project-c --config <path>
 
-# How does one file import another?
-codependix path src/modules/auth/auth.service.ts src/modules/users/user.entities.ts --config configuration/ic-suite/codependix.config.ts
+# How does one file import another? Files are qualified with their project.
+codependix path my-app/src/auth/auth.service.ts my-app/src/users/user.entities.ts --config <path>
 
-# What NestJS modules connect two modules in a container?
-codependix path AuthModule DatabaseModule --config configuration/ic-suite/codependix.config.ts
+# What NestJS modules connect two modules? Modules are qualified with their project.
+codependix path my-app/AuthModule my-app/DatabaseModule --config <path>
 ```
+
+Nodes are named per graph level: an Nx project name, `project/relative/file.ts`,
+or `project/ModuleClassName`. The query runs against every enabled level and
+prints one section per level (Nx Neighborhood, File Imports, NestJS Module
+Graph); a level that does not know a node reports no path, so read the section
+that fits the node.
 
 ### Path query flags and narrowing
 
-Running across a full workspace can be expensive because it parses Nx projects,
-TypeScript ASTs, and container registrations across the entire monorepo. Use
-narrowing flags to scope the run and minimize execution time:
+A full-workspace query parses Nx projects, TypeScript programs, and container
+registrations, so narrow it:
 
-| Flag                                       | Purpose                                                                               |
-| ------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `-f, --format <format>`                    | Output format: `markdown` (default), `json`, or `mermaid`                             |
-| `--nx-projects` / `--no-nx-projects`       | Toggle Nx workspace project dependency graph search                                   |
-| `--file-imports` / `--no-file-imports`     | Toggle internal file-level import graph search                                        |
-| `--nestjs-modules` / `--no-nestjs-modules` | Toggle NestJS container module graph search                                           |
-| `--projects <names>`                       | Comma-separated project names or globs to search across                               |
-| `-d, --directory <dir>`                    | Directory whose Nx workspace to read                                                  |
-| `--include <globs>` / `--exclude <globs>`  | Override configured project inclusion or exclusion globs                              |
-| `--tags <tags>`                            | Comma-separated Nx project tags to filter by                                          |
-| `--config <path>`                          | **Required.** Path to the codependix configuration file; every example here passes it |
+| Flag                    | Purpose                                                            |
+| ----------------------- | ------------------------------------------------------------------ |
+| `-f, --format <format>` | Output format: `markdown` (default), `json`, or `mermaid`          |
+| `--no-nx-projects`      | Skip the Nx project graph level                                    |
+| `--no-file-imports`     | Skip the file-level import level                                   |
+| `--no-nestjs-modules`   | Skip the NestJS container level (the slowest: it boots containers) |
+| `--projects <names>`    | Comma-separated project names or globs to search across            |
+| `--tags <tags>`         | Comma-separated Nx project tags to search across                   |
+| `-d, --directory <dir>` | Workspace root whose Nx project graph to read                      |
+| `--config <path>`       | **Required.** Path to the codependix configuration file            |
+
+Without `--projects` or `--tags` every project is searched, whatever `include`
+says. A selection narrows the graphs to those projects, so a path through an
+unselected project is not found.
 
 ### Path results
 
-- **Path found**: Prints the shortest directed path connecting `<from>` to
-  `<to>` (for example `project-a → project-b → project-c`).
-- **No path**: Reports `_No path connects "<from>" to "<to>"._` (or an empty
-  list in JSON) and exits 0. A missing path is an answer, not an error.
+- **Path found**: the shortest directed path, for example
+  `` `project-a` → `project-b` → `project-c` ``.
+- **No path**: `_No path connects "<from>" to "<to>"._` (a `null` path in
+  JSON), exit 0. A missing path is an answer, not an error.
 
 ## When to read a committed diagram instead of running the CLI
 
-Running the CLI builds graph representations from source files. Before running
-a command, check if the question is already answered by committed artifacts on
-disk:
+Before running a command, check whether the question is already answered by
+exports committed in the repository:
 
-1. **Every package in the monorepo commits its own graphs.** Look in any
-   project's `README.md` under the `## 🕸️ Codependix` section or between
-   `<!-- codependix:start name="..." -->` markers.
-2. **Immediate blast radius (1 hop):** The project's committed **Nx
-   Neighborhood** diagram lists all immediate `dependencies` (what it reaches)
-   and `dependents` (what breaks if its public API changes).
-3. **Internal file structure:** The project's committed **File import graph**
-   lists all file-to-file imports and isolated files within that project.
-4. **Container structure:** The project's committed **NestJS module graph**
-   lists wired container modules.
-5. **Whole-workspace structure:** The repository root `README.md` carries the
-   committed workspace graph.
+1. **A project's own exports.** Wherever the workspace's configuration points
+   them (often a `README.md` section headed `## 🕸️ Codependix`, between
+   `<!-- codependix:start name="..." -->` markers, or a JSON file).
+2. **Immediate blast radius (1 hop):** the **Nx Neighborhood** lists a
+   project's `dependencies` and its `dependents`.
+3. **Internal file structure:** the **File Imports** graph lists file-to-file
+   imports and isolated files within a project.
+4. **Container structure:** the **NestJS Module Graph** lists wired modules.
+5. **Whole-workspace structure:** a configured workspace graph, if any.
 
-**Cost rule of thumb:**
+A committed graph reflects the repository at the last `codependix map --write`,
+which on some workspaces runs only on the default branch, so check freshness
+(below) before trusting it for a branch.
 
-- **Read README diagrams or JSON** for single-hop dependencies, immediate blast
-  radius, or local file layout (zero build cost, instant answer on disk).
-- **Run `codependix path`** for multi-hop transitive paths, cross-project
-  reachability, verifying unstaged changes, or generating machine-readable JSON.
+**Cost rule of thumb:** read committed diagrams for single-hop dependencies and
+local file layout (instant). Run `codependix path` for multi-hop paths,
+cross-project reachability, or uncommitted changes.
 
-## The four graph types and their questions
+## The graph types and their questions
 
-| Graph                   | Scope         | Answers                                                                           |
-| ----------------------- | ------------- | --------------------------------------------------------------------------------- |
-| **Nx Neighborhood**     | Project       | What one project reaches (dependencies) and who breaks if it changes (dependents) |
-| **Workspace graph**     | Workspace     | High-level architectural layering and cross-package relationships                 |
-| **NestJS module graph** | Container     | What modules the DI container wires together at runtime                           |
-| **File import graph**   | Project files | File-to-file import relationships, cycles, and local refactoring fan-out          |
+| Graph                   | Scope                         | Answers                                                                           |
+| ----------------------- | ----------------------------- | --------------------------------------------------------------------------------- |
+| **Nx Neighborhood**     | Project (and the workspace)   | What one project reaches (dependencies) and who breaks if it changes (dependents) |
+| **NestJS module graph** | Container (and workspace)     | What modules the DI container wires together at runtime                           |
+| **File import graph**   | Project files (and workspace) | File-to-file imports, cycles, and local refactoring fan-out                       |
+
+Each also exists as a whole-workspace graph when the configuration exports one.
 
 ## Interpreting graph artifacts
 
@@ -99,54 +105,45 @@ A Neighborhood covers **one hop in each direction** from the focal project
 (highlighted in diagrams):
 
 - **`dependents` is the blast radius** of a breaking change: every listed
-  project must build against the new shape. For breaking changes spanning
-  deeper layers, walk outward neighborhood by neighborhood or run
-  `codependix path`.
-- **`dependencies` is the allowed surface:** A project may only import what is
-  declared here.
-- Edges marked `implicit` are Nx workspace configuration dependencies rather
-  than code imports.
+  project must build against the new shape. For deeper layers, walk outward
+  neighborhood by neighborhood or run `codependix path`.
+- **`dependencies` is what the project needs.**
+- Dashed edges (`implicit: true` in JSON) are dependencies Nx inferred from
+  configuration rather than from code.
 
 ### File import graph: refactoring and moves
 
-Edges are strictly **between files inside the same project**:
+Edges are strictly **between files inside the same project**; external
+packages and cross-project imports are excluded by design (they live in the Nx
+Neighborhood).
 
-- External packages and cross-project imports are excluded by design (they live
-  in the Nx Neighborhood).
 - **`isolatedFileNames` is a shortlist to investigate, not dead code.** An
-  isolated file may be an entry point, an external export, or a configuration
-  file.
-- **Cycles are real:** An import cycle within a project produces runtime
-  `undefined` bindings or initialization order bugs. Walk the cycle edges to
-  locate where to decouple.
-- Renaming a file? Edges pointing to the old relative path show the exact blast
-  radius.
+  isolated file may be an entry point, an export, or configuration.
+- **Cycles are real:** an import cycle within a project produces `undefined`
+  bindings or initialization-order bugs. Walk its edges to find where to
+  decouple.
+- Renaming a file? Edges pointing at the old path show the exact blast radius.
 
 ### NestJS module graph: DI container wiring
 
-Built by evaluating container modules:
+Built by exploring the container in preview mode:
 
-- **Global or ambient modules:** Modules imported by nearly all others (for
-  example core logging or configuration) have individual edges omitted to
-  reduce visual noise; they are listed under `ambientModuleNames` and drawn
-  with rounded corners.
-- **Dynamic wrapper modules:** Private internal host modules created by
-  `forRoot` or dynamic providers are collapsed into the declaring module.
-- A missing module was never registered in the container hierarchy, meaning
-  its exported providers are unavailable.
+- **Ambient modules:** a module imported by all the others (in a container of
+  at least four) has its edges omitted to cut noise. It is listed under
+  `ambientModuleNames` and drawn with rounded corners.
+- A module an application's root never reaches is absent; a library with no
+  configured root is explored from every `*.module.ts` it defines.
+- `isolatedModuleNames` lists modules with no drawn edge.
 
 ## Confirming freshness before trusting committed graphs
 
-A committed graph reflects the repository state at the last
-`codependix map --write`. To check whether committed graphs are up to date:
-
 ```bash
-# Check if any committed reports are stale without modifying files
-codependix map --check reports --config configuration/ic-suite/codependix.config.ts
+# Is any committed export stale? Changes no file.
+codependix map --check reports --config <path>
 
-# Update all committed graphs across the workspace
-codependix map --write --config configuration/ic-suite/codependix.config.ts
+# Refresh every committed export
+codependix map --write --config <path>
 ```
 
-If committed graphs are stale with respect to recent local edits, either
-re-run `codependix map --write` or use `codependix path` for real-time queries.
+If committed graphs are stale with respect to local edits, re-run
+`codependix map --write` or use `codependix path`, which always reads source.

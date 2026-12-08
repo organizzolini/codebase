@@ -51,31 +51,25 @@ nx g conformetry:<generator> --name=<name> --project=<project> --dry-run
 
 Do that first when you are unsure where output will go.
 
-## The two entrypoints disagree about inputs
+## The two entrypoints differ in destination and in how a gap surfaces
 
-This is the single most confusing thing about generating, and it is not a bug:
-the same generator behaves differently depending on how you invoke it.
+Both entrypoints require every input a generator declares. They differ in
+where output lands and in how a missing value is reported.
 
 | | Nx plugin | Command-line host |
 | --- | --- | --- |
-| Invocation | `nx g conformetry:<name>` | `conformetry generate --config <path> --template <name>` |
-| Inputs | **every declared input is required** | none is ever required |
-| Missing input | refuses, or prompts | refuses when the template interpolates it |
-| Default destination | resolved from the workspace | `generated/<generator-name>` |
+| Invocation | `nx g conformetry:<name>` | `conformetry generate --config <path> --template <name> --directory <path>` |
+| Inputs | every declared input is required | every declared input is required |
+| Missing input | prompts at a terminal, otherwise refuses | prompts at a terminal, otherwise refuses naming the flag |
+| Destination | resolved from the workspace | `--directory` is required; no default |
 
-The remaining asymmetry is about _when_ a missing value is caught. The Nx path
-requires every declared input up front, so it refuses before rendering starts.
-The command-line host requires none of them, and catches the omission at the
-moment a template asks for it — `MissingSubstitutionError`, naming the
-placeholder and the template file.
-
-So an input a template never interpolates can be omitted on the command-line
-host and not on the Nx path. Anything a template does interpolate is required on
-both.
+Generation also refuses an interpolated placeholder nobody supplied,
+`MissingSubstitutionError`, naming the placeholder and the template file. Only
+a placeholder the generator does not declare as an input can reach that point.
 
 **Pass every input explicitly on either path.** A template that means "optional"
-says so with a section — `{{#owner}}…{{/owner}}` renders nothing when `owner` is
-absent — rather than relying on a bare `{{owner}}`.
+says so with a section, `{{#owner}}…{{/owner}}`, which renders nothing when
+`owner` is absent, rather than relying on a bare `{{owner}}`.
 
 A generator is addressed by its full name on both paths — there are no short
 alternative names. Both hosts list the real names when you get one wrong.
@@ -97,9 +91,11 @@ waiting on a prompt.
 
 On the Nx path the destination is resolved in this order, first match winning:
 
-1. An explicit `--directory`.
+1. An explicit `--directory`. When the generator's untagged instance globs
+   contain a wildcard, a directory outside them is refused.
 2. No `project` input — treated as a new project, placed by its `type` input
-   alongside projects of the same type.
+   alongside projects of the same type. With no `type` either, the generator's
+   first untagged instance glob decides, and with none the run is refused.
 3. A `module` input — placed in that existing module. Naming a module that does
    not exist is an error, not an invitation to create one.
 4. The generator's own scoped directory, from the first tagged pattern in its
@@ -111,9 +107,10 @@ Steps 4 and 5 are why a generator usually needs no destination at all: it knows
 where its own instances live. Reach for `--directory` when you are deliberately
 placing something outside that convention.
 
-On the command-line host only `--directory` applies, and its absence means
-`generated/<generator-name>` — a scratch location, not your source tree. Always
-pass `--directory` there when you mean to write into the workspace.
+On the command-line host only `--directory` applies, and it is required: a run
+without it is refused before any input is asked for. It names the parent folder
+the output is created inside, so a template that produces a folder lands in a
+child of it.
 
 ## Running without a person present
 
@@ -121,13 +118,10 @@ The command-line host prompts whenever stdin is a terminal, and there is no
 flag to turn that off — an attached terminal is the whole condition, so an
 agent shell, a hook, or a CI job is never prompted.
 
-**Every input a generator declares is required**, on both entrypoints: a
-generator substitutes each of its placeholders, and mustache renders a missing
-one as an empty string rather than failing, so an optional input would quietly
-put a hole in the generated file. With no terminal, an input you did not pass
-is therefore a hard error naming the flag to pass — never a silent default, and
-never a menu drawn where nothing can answer it. Pass every input the template
-declares, or run where you can be asked.
+With no terminal, an input you did not pass is a hard error naming the flag to
+pass — never a silent default, and never a menu drawn where nothing can
+answer it. Pass every input the template declares, plus `--template` and
+`--directory`, or run where you can be asked.
 
 ## After generating
 
@@ -143,9 +137,9 @@ Two steps, both cheap, both catching a whole class of mistake:
 ## When a generator does not exist yet
 
 Adding one is a configuration change, not a code change — see the
-`conformetry-configure` skill. Two things bite immediately after: the emitted Nx
-plugin has to be regenerated with `nx sync`, and every conformetry command
-refuses to run while it is out of date rather than working from stale
+`conformetry-configure` skill. Under Nx, one thing bites immediately after: the
+emitted plugin has to be regenerated with `nx sync`, and the plugin's generate
+and validate runs refuse while it is out of date rather than working from stale
 definitions.
 
 ## Seeing it rather than reading about it

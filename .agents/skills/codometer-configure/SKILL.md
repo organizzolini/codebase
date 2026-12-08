@@ -8,9 +8,7 @@ license: MIT
 
 `codometer.config.{ts,mts,cts,js,mjs,cjs,json,jsonc}` is read from the path a
 run names with `--config <path>`, which is required — nothing is searched for
-and there is no default file. In this repository the workspace file is
-`configuration/ic-suite/codometer.config.ts`; a project's own is its
-`codometer.config.ts`. The named file is never merged with another: a merged
+and there is no default file. The named file is never merged with another: a merged
 limit that never applied to this folder would look exactly like one that did. `format` is the one field every
 configuration must set — there is no code-level fallback for it — and every
 other field is optional.
@@ -43,14 +41,15 @@ still writes to wherever the run was invoked from. A configuration file is
 always read as a plain object — there is no config-as-function escape hatch,
 so one file cannot describe every project in a workspace on its own; a
 repository with many projects gives each its own `codometer.config.ts` and
-spreads a shared object across them, the way this repository's own
-`configuration/ic-suite/codometer.config.ts` does.
+spreads a shared object exported from one place across them.
 
 ## Exclusions
 
 `.gitignore` is already in force through file discovery, so `exclude` and
 `excludeFrom` are for files that are **kept** but that nobody wrote by hand —
-lockfiles, vendored bundles, generated documentation:
+lockfiles, vendored bundles, generated documentation. They add to a built-in
+list that is always applied (`.nx`, `build`, `coverage`, `dist`, and
+`node_modules` directories), so a configuration never restates it:
 
 | Option        | Syntax                          | Use it for                                      |
 | ------------- | ------------------------------- | ----------------------------------------------- |
@@ -240,12 +239,11 @@ much it measured. A block that stayed within budget contributes to neither.
 **A `comment` selector carries no inheritance.** There is no top-level default
 a per-language entry merges over, so "every language at 128 words except shell
 at 256" is written as one selector per language, not as a shared budget with
-an override — this repository's own `configuration/ic-suite/codometer.config.ts`
-derives that enumeration from `CODOMETER_COMMENT_LANGUAGES` and types it so a
-language added to the schema is a compile error there until this repository's
-list covers it. **A language codometer starts measuring comments in is not
-gated until that enumeration is updated to name it** — nothing about adding a
-language to the schema gates it automatically.
+an override. The languages are exported as `CODOMETER_COMMENT_LANGUAGES` from
+`@codometer/configuration`, so a configuration can derive its selectors from
+that list. **A language codometer starts measuring comments in is not gated
+until the configuration names it** — nothing about adding a language to the
+schema gates it automatically.
 
 **The three maxima are separate fields rather than one `maximum` steered by a
 `unit`, because they are not alternatives.** A block can sit inside a line
@@ -373,7 +371,7 @@ report says and where it lands, replacing what used to be two separate
 | `renderBadges()` | The built-in badge rendering of these same statistics — call it to build the default content, or to add to it                                                 |
 | `statistics`     | The measured statistics                                                                                                                                       |
 | `check`          | True when nothing may be written and the file is only being inspected                                                                                         |
-| `path`           | The configured path, resolved against the process's working directory                                                                                         |
+| `path`           | The configured path, resolved against the measured directory                                                                                                  |
 | `anchors`        | The marker mechanics — `syncAnchoredBlock`, `wrapInAnchors`, `startMarker`/`endMarker` — so choosing a different file does not mean reimplementing the splice |
 
 Leaving `write` unset keeps the built-in rendering and writing. A `write`

@@ -60,7 +60,8 @@ Every invocation also carries `--config <path>`; without it the run exits 1.
   errors. Python, SQL, shell, CSS, HCL, TOML, JSON, and YAML are read by
   lexical scanners. A file in any other language still contributes the words
   of its path.
-- `.gitignore` is honored always. The files a run writes to are never scanned.
+- `.gitignore` is honored always. The files a run writes to are never scanned,
+  and neither are `.git` or symbolic links.
 - The configuration file is scanned like any other: its own keys (`exclude`,
   `fold`, `outputs`) appear as words unless the configuration excludes them.
 
@@ -131,6 +132,16 @@ configuration file's value.
 Destination paths are relative to the working directory, globs to the scanned
 folder. No flag exists for `exclude.words` or `fold`: both are code, so they
 live in the configuration. The `coinagerie-configure` skill covers every field.
+
+## Many projects: `batch`
+
+`coinagerie batch <directories...> --project-configuration-path <path>` judges
+each named folder in one process, resolving the configuration path inside each
+folder, and adding `--write` rewrites instead of judging. It prints one JSON
+array to stdout, an object per folder holding `directory`, `ok`, and a
+`report` of the `missing` and `stale` words, and exits 1 when any folder
+failed. A folder that cannot be read fails with its reason; the others still
+report. Flags other than these two do not apply.
 
 ## Wiring it in
 

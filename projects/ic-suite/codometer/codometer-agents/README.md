@@ -29,9 +29,10 @@ holds, most of which are specific to this workspace.
 | [codometer-measure](skills/codometer-measure/SKILL.md) | Running a measurement, choosing where the report goes, or reading a badge block or JSON report |
 | [codometer-configure](skills/codometer-configure/SKILL.md) | Writing a `codometer.config.ts` — targets, limits, declared convention counters, exclusions, output destinations |
 | [codometer-triage](skills/codometer-triage/SKILL.md) | A limit was breached, or a committed report reads stale |
+| [codometer-review](skills/codometer-review/SKILL.md) | Reviewing a change by what it added, by kind, beyond whether a limit held |
 
-The split mirrors three distinct moments: running the tool, telling it what to
-enforce, and acting on what it said.
+The split mirrors four distinct moments: running the tool, telling it what to
+enforce, acting on what it said, and judging what a change added.
 
 ## Why there are no bundled scripts
 

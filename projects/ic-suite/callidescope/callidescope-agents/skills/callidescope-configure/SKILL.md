@@ -81,6 +81,10 @@ one, so a command line with two mistakes is two mistakes to fix, not two runs.
 | `breadth` | A callable calling more callables directly than `limits.maximumCallableBreadth` |
 | `reports` | A configured destination no longer holding what a fresh run would write         |
 
+The four React checks (`component-depth`, `component-breadth`, `dom-depth`,
+`dom-breadth`) fail on a rendered tree past the matching optional `limits`
+threshold, described below.
+
 Two refusals to expect, both deliberate:
 
 - **`--check` with no value is refused.** A set with nothing in it is
@@ -89,7 +93,7 @@ Two refusals to expect, both deliberate:
   allowed — worse than no gate, because it looks like protection.
 - **An unrecognized value is refused**, and the message lists what is accepted.
 
-`limits` holds optional `maximumComponentDepth`, `maximumComponentBreadth`, `maximumDomDepth`, and `maximumDomBreadth`; none has a default.
+`limits` also holds optional `maximumComponentDepth`, `maximumComponentBreadth`, `maximumDomDepth`, and `maximumDomBreadth`; none has a default.
 Only `entryPoints.addresses` starts React trees; CLI overrides cannot supply an unset threshold. The checks are `component-depth`, `component-breadth`, `dom-depth`, and `dom-breadth`.
 
 ### Why `depth` and `reports` belong on opposite sides of a pull request
@@ -100,13 +104,13 @@ depth reads source and needs no build, which is what keeps it cheap enough for
 a commit hook.
 
 ```bash
-npx callidescope --config configuration/ic-suite/callidescope.config.ts --check depth
+npx callidescope --config callidescope.config.ts --check depth
 ```
 
 **In an Nx workspace, prefer the per-project `gate` target to this flag.** A
 whole-workspace `--check depth` reaches the right verdict the expensive way:
 one uncacheable run over the repository on every commit. `@callidescope/nx`
-infers a `gate` onto each project instead, tracing it with its Nx dependencies
+infers a gate target onto each project instead (`callidescope-restrict` by default; the trace, depth, and breadth targets are `callidescope-trace`, `callidescope-depth`, and `callidescope-breadth`, and this skill calls them `gate`, `trace`, `depth`, and `breadth`), tracing it with its Nx dependencies
 and failing only on the findings **that project owns**, so `nx affected
 --target=gate` judges what a change touched and nothing else. Depth is gated
 on every project, since it has a default; breadth is gated only on a project
@@ -119,7 +123,7 @@ drift they did not cause. Publish on the default branch instead, where nothing
 else competes to rewrite the same block:
 
 ```bash
-npx callidescope --config configuration/ic-suite/callidescope.config.ts --write
+npx callidescope --config callidescope.config.ts --write
 ```
 
 `--write --check reports` is **refused outright**: a report cannot be stale in
@@ -134,7 +138,7 @@ The difference between a whole-workspace analysis and a check that finishes in
 seconds. Each directory named needs a tsconfig at the workspace's `projectTsconfigPath`, and the programs built are those plus every project they transitively import, so a call into a dependency still resolves to a real frame:
 
 ```bash
-npx callidescope --config configuration/ic-suite/callidescope.config.ts -d packages/foo,packages/bar --check depth
+npx callidescope --config callidescope.config.ts -d packages/foo,packages/bar --check depth
 ```
 
 Omit it and callidescope walks the working directory for every directory holding a file at `projectTsconfigPath` — the workspace-wide picture, not an answer about one package.
@@ -148,8 +152,8 @@ For a rename whose blast radius is the point, trace wide enough to contain
 every consumer.
 
 An Nx workspace can hand the selecting to Nx instead, through the separate
-`@callidescope/nx` plugin, which infers `trace`, `depth`, `breadth`, and `gate`
-targets onto every project and traces each one _with its Nx dependencies_, so
+`@callidescope/nx` plugin, which infers the `trace`, `depth`, `breadth`, and
+`gate` targets (default names above, each overridable in the registration) onto every project and traces each one _with its Nx dependencies_, so
 those are projects the run is scoped to rather than ones it merely reached
 through a closure. The first three only print; `gate` decides an exit code and
 is what a branch runs. An excluded project keeps the three that print and is
@@ -187,13 +191,13 @@ an argument would read as a green one.
 A `.ts` (preferred, for type checking), `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`,
 `.json`, or `.jsonc` file. The **workspace** configuration is the file a run is
 pointed at with the required `--config` (an Nx target's `configuration`, the
-plugin's `configurationPath`), never searched for: `configuration/ic-suite/callidescope.config.ts`.
+plugin's `configurationPath`), never searched for: `callidescope.config.ts`.
 
 ```ts
 import { type CallidescopeConfiguration } from "@callidescope/configuration";
 
 const callidescopeConfiguration: CallidescopeConfiguration = {
-  excludeFrom: ["configuration/ic-suite/.callidescopeignore"],
+  excludeFrom: [".callidescopeignore"],
   limits: { maximumCallableDepth: 6 },
   projectConfigurationPath: "configuration/callidescope.config.ts",
   projectTsconfigPath: "tsconfig.json",
@@ -202,7 +206,8 @@ const callidescopeConfiguration: CallidescopeConfiguration = {
 export default callidescopeConfiguration;
 ```
 
-The nine top-level keys are `directories`, `entryPoints`, `exclude`,
+The retired names `ignoreCallees` (now `excludeCallees`) and `output` (now
+`write`) are refused, not silently ignored. The nine top-level keys are `directories`, `entryPoints`, `exclude`,
 `excludeCallees`, `excludeFrom`, `limits`, `write`, `projectConfigurationPath`,
 and `projectTsconfigPath`. The paths are workspace-only and match Nx options;
 the workspace file also exports `projectDefaults` for project files to spread.
@@ -234,13 +239,10 @@ closure included, so the depth it reports is routinely deeper than anything
 the judged project owns — only a gate's verdict knows which findings belong to
 the project.
 
-**A limit is a schema field and nothing else now.** The schema is strict, and
-`limits` accepts the two call limits and the four React limits listed above.
-A retired field —
-`spreadThreshold`, `directSpreadThreshold`, `minimumCallers`,
-`callerMajorityRatio` — is refused rather than silently stripped. Those four
-limits, their findings, and module identity are gone entirely. React thresholds are flat fields beside
-`maximumCallableDepth` and `maximumCallableBreadth`, not nested under `react`.
+**The schema is strict.** `limits` accepts the two call limits and the four
+React limits above, all flat; any other name, including the retired
+`spreadThreshold`, `directSpreadThreshold`, `minimumCallers`, and
+`callerMajorityRatio`, is refused rather than silently stripped.
 
 **The implementation-candidate cap is a constant, not a configuration field.**
 It decides where structural interface resolution stops guessing, which is a
@@ -415,7 +417,7 @@ spanning several projects still belongs in the workspace file.
 project's to redirect.
 
 Every other field is refused **by name, before anything is traced**, and the
-message names the six above so it is actionable without opening this skill.
+message names the permitted fields so it is actionable without opening this skill.
 
 ### Spread the defaults, then override
 
@@ -445,15 +447,10 @@ so spreading it earns a refusal naming the first such field. `projectDefaults`
 holds exactly the surface a project is entitled to, so spreading it cannot
 adopt an output destination or an ignore file by accident.
 
-**Nothing is resolved across two files, and there is no longer a record of
-where a number came from.** Every number a project is judged by is written in
-that project's own file — there is no per-field fallback to the workspace once
-a project's file exists, and no `declared` versus `inherited` distinction left
-to draw, because the spread already put the number here where a reader can see
-it. Documentation that still talks about a limit being "inherited", or a
-project readme carrying an "Origin" column, describes the tool before this
-requirement — see the `callidescope-triage` skill for the refusal this
-replaced.
+**Nothing is resolved across two files.** Every number a project is judged by
+is written in that project's own file, with no per-field fallback to the
+workspace once it exists, because the spread already put the number there where
+a reader can see it.
 
 The workspace number `projectDefaults` carries is a **default rather than a
 ceiling**: a project spreading it and then overriding to a higher limit keeps
@@ -480,7 +477,7 @@ file it used to live in. The `limits` command is where it is reviewable as a
 set instead:
 
 ```bash
-npx callidescope limits --config configuration/ic-suite/callidescope.config.ts
+npx callidescope limits --config callidescope.config.ts
 ```
 
 A markdown table, one row per project per limit — `Project`, `Limit`, `Value`,

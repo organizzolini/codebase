@@ -1,97 +1,94 @@
 ---
 name: codependix-configure
-description: "Write or edit a codependix.config.ts: which graph types run, globs, per-project overrides, export destinations, and the boundary rules. Use when a workspace has no configuration, a run wrote nothing, a configuration is rejected, or when adding an export destination, a boundary rule, or the per-project Nx gate."
+description: "Write or edit codependix configuration: graph types, destinations, boundary rules. Use when a run wrote nothing."
 license: MIT
 ---
 
 # Writing a codependix configuration
 
 Codependix produces nothing until a configuration tells it what to export and
-where. Every field of the file is optional, but the file itself never is: every
-run names it with `--config <path>` (in this repository,
-`--config configuration/ic-suite/codependix.config.ts`), and a run naming none
-is refused. A configuration that leaves out `include` resolves every graph type
-for every project to `target: "none"` — a successful run that writes nothing.
-The configuration is the whole control surface; there is no flag that selects a
-graph type.
+where. Two kinds of file carry it:
+
+- **The workspace configuration**, named on every run with `--config <path>`.
+  It holds `include`/`exclude`, the boundary rules, the whole-workspace
+  exports, and the two required per-project path settings.
+- **Each project's own file**, found at the workspace configuration's
+  `projectConfigurationPath` under the project's root. It says where that one
+  project's graphs are exported.
+
+A project with no file at that path exports nothing, and a workspace
+configuration that leaves out `include` selects no project. Either way the run
+succeeds, exits 0, and writes nothing.
 
 ```ts
 import { type CodependixConfiguration } from "@codependix/configuration";
 
 const codependixConfiguration: CodependixConfiguration = {
-  defaults: {
-    imports: {
-      markdown: { anchor: "codependix-file-imports" },
-      target: "markdown",
-    },
-    nestjs: {
-      markdown: { anchor: "codependix-nestjs-modules" },
-      target: "markdown",
-    },
-    nx: { markdown: { anchor: "codependix-nx-projects" }, target: "markdown" },
-  },
   exclude: ["fixtures/**"],
   include: ["**"],
-  projects: {
-    widgets: {
-      nx: {
-        json: { path: "output/nx-graph.json" },
-        markdown: {
-          anchor: "codependix-nx-projects",
-          path: "docs/architecture.md",
-        },
-        target: "both",
-      },
+  nestjsModules: {
+    rootModules: {
+      "widgets-api": { export: "AppModule", file: "src/app.module.ts" },
     },
   },
+  projectConfigurationPath: "codependix.config.ts",
+  projectTsconfigPath: "tsconfig.json",
   workspace: {
-    nx: { markdown: { anchor: "codependix-workspace" }, target: "markdown" },
+    nxProjects: {
+      markdown: { anchor: "codependix-workspace" },
+      target: "markdown",
+    },
   },
 };
 
 export default codependixConfiguration;
 ```
 
-## Where the file is found
+```ts
+// <project root>/codependix.config.ts, at projectConfigurationPath
+import { type CodependixProjectConfiguration } from "@codependix/configuration";
 
-Nowhere: it is named. `--config <path>` is required, with no default filename,
-no search, and no walk upward, so `codependix map --write --config
-configuration/ic-suite/codependix.config.ts` reads that file and nothing else.
-Any extension in `ts`, `mts`, `cts`, `js`, `mjs`, `cjs`, or `json` loads; a
+const projectConfiguration: CodependixProjectConfiguration = {
+  fileImports: {
+    markdown: { anchor: "codependix-file-imports" },
+    target: "markdown",
+  },
+  nestjsModules: {
+    markdown: { anchor: "codependix-nestjs-modules" },
+    target: "markdown",
+  },
+  nxProjects: {
+    json: { path: "output/nx-graph.json" },
+    markdown: { anchor: "codependix-nx-projects" },
+    target: "both",
+  },
+};
+
+export default projectConfiguration;
+```
+
+The graph types are `nxProjects`, `nestjsModules`, and `fileImports`
+(TypeScript and Python share the last). There is no `defaults` and no
+`projects` field: unknown keys are stripped rather than refused, so a
+configuration still written that way loads, and does nothing. To share
+settings, export one object from a shared module and spread it into each
+project file.
+
+## Where the files are found
+
+`--config <path>` is required, with no default filename, no search, and no walk
+upward. A relative path resolves against the working directory alone. Any
+extension in `ts`, `mts`, `cts`, `js`, `mjs`, `cjs`, or `json` loads, and a
 neighboring file is never read in its place.
 
 - **A path given with `--config` must exist.** A typo fails the run rather than
-  quietly resolving every graph to `"none"`. A relative path is resolved
-  against the working directory alone — never retried from the workspace root —
-  and the Nx plugin resolves its own `configurationPath` against the workspace
-  root before it calls in.
-- **A missing `--config` fails the run too.** The flag is required: omitting
-  it is refused with an error naming `--config`, and nothing falls back to a
-  `codependix.config.ts` at the workspace root.
-
-A project's own configuration file is named too: the workspace file's required
-`projectConfigurationPath` setting gives its path relative to each project's
-root (`"codependix.config.ts"`, or `"configuration/ic-suite/codependix.config.ts"`).
-Only that path is read, never a parent's file and never a neighbor, and a
-project with no file there produces no per-project output. A configuration
-without `projectConfigurationPath` is rejected.
-
-A project's TypeScript configuration is located the same way: the required
-`projectTsconfigPath` setting gives its path relative to each project's root
-(`"tsconfig.json"`, or `"configuration/tsconfig.json"`). No file name is
-assumed, and a configuration without `projectTsconfigPath` is rejected. The
-project's root stays the directory the tsconfig is resolved against, never the
-folder the tsconfig sits in.
-
-## `defaults`, never `default`
-
-The field that applies to every project naming no override of its own is
-spelled **`defaults`**. A configuration module's default export is unwrapped by
-name while loading, so a field called `default` would collide with that
-unwrapping. A configuration that writes `default:` is not rejected — unknown
-keys are stripped rather than refused, so a newer configuration still loads
-under an older codependix — it simply has no effect at all, which reads exactly
-like a tool that ignored it.
+  quietly resolving to nothing.
+- **A missing `--config` fails the run too**, with an error naming the flag.
+- **`projectConfigurationPath` and `projectTsconfigPath` are required** in the
+  workspace file, both relative to each project's root. A configuration
+  without either is rejected. Only that exact path is read per project, never a
+  parent's file and never a neighbor's. A project's TypeScript import graph is
+  built only for projects with a tsconfig at `projectTsconfigPath`.
 
 ## `target` is explicit
 
@@ -105,14 +102,11 @@ destinations are present:
 | `"markdown"` | The Markdown destination only                    |
 | `"none"`     | Nothing — and the default for every unset target |
 
-That explicitness is what lets a project keep a `json` destination it is not
-ready to write yet: leave the destination in place and set `target: "markdown"`.
-
-The configuration is validated, and two mismatches are rejected rather than
-ignored:
-
-- A `"both"` or `"json"` target with no `json` destination.
-- A `"both"` or `"markdown"` target with no `markdown` destination.
+A project can keep a `json` destination it is not ready to write: leave the
+destination in place and set `target: "markdown"`. Two mismatches are
+rejected, not ignored: a `"both"` or `"json"` target with no `json`
+destination, and a `"both"` or `"markdown"` target with no `markdown`
+destination.
 
 ## Markdown has two shapes
 
@@ -128,99 +122,63 @@ ignored:
 ```
 
 - **Naming an `anchor`** splices the export between two comment markers inside
-  the file at `path`, which **defaults to `README.md`** — the common case is a
-  project's own readme, so it is worth not repeating.
+  the file at `path`, which **defaults to `README.md`**.
 - **Leaving `anchor` unset** writes the export as the entire contents of a
-  standalone file, and `path` is then **required**: there is no default worth
-  guessing for a file codependix owns outright.
-- A `markdown` destination naming neither is rejected, since nothing would say
-  where the export goes.
+  standalone file, so `path` is required.
+- A `markdown` destination naming neither is rejected.
 
-A missing anchor block is auto-created on `--write`, so anchors do not have to
-be placed by hand first. See the `codependix-triage` skill for exactly where a
-new block lands and what still fails.
-
-Paths in both destinations resolve relative to the **project's own root**, so
-one `defaults` entry describes every project without naming any of them. The
-whole-workspace graph resolves relative to the workspace root instead.
+A missing anchor block, or a missing file, is created on `--write`; see the
+`codependix-triage` skill for where a new block lands. Paths in a project file
+resolve against **that project's root**; the `workspace` destinations resolve
+against the workspace root (`--directory`).
 
 ## `include` and `exclude`
 
 Both are lists of globs matched against **a project's Nx name and its
-workspace-relative root**, so either spelling works:
+workspace-relative root**:
 
 ```ts
 { exclude: ["examples/**", "*-fixtures"], include: ["**"] }
 ```
 
-`include` defaults to **nothing** and `exclude` to empty, so leaving both out
-means no project participates and the run exports nothing. Participation is
-always declared: write `include: ["**"]` to cover the whole workspace. A
-project is included when at least one `include` glob claims its name or root
-and no `exclude` glob claims either.
+`include` defaults to **nothing** and `exclude` to empty, so write
+`include: ["**"]` to cover the whole workspace. A project is included when an
+`include` glob claims its name or root and no `exclude` glob claims either. An
+excluded project exports nothing, whatever its own file says.
 
-`--projects` and `--tags` widen this from the command line — a project either
-list names participates even when no `include` glob claims it, and `exclude`
-still wins over both. See `codependix-export`.
+`--include` and `--exclude` override a list for one run, and are refused when
+the configuration never declared that list. `--projects` and `--tags` widen
+it: a project either names participates even when no `include` glob claims it,
+and `exclude` still wins. See `codependix-export`.
 
-A configuration naming `defaults` but no `include` is the one to watch for.
-It exports nothing while still exiting zero, and `--check boundaries` judges
-every project regardless of `include` — or the projects `--projects` and
-`--tags` name — so the gate stays green. An export run
-warns when it happens — `🕸️ Selected no project to export`.
-
-An excluded project resolves to `target: "none"` for every graph type
-regardless of what `defaults` or its own `projects` entry says — so excluding a
-project takes one line rather than rewriting each of its overrides to `"none"`.
-
-## A project override replaces, it does not merge
-
-When a `projects` entry names a graph type, that entry **replaces** the
-`defaults` entry for that graph type outright — it is not merged field by
-field. A project turning its Markdown export off by omitting `markdown` should
-not have the default's `markdown` destination resurface underneath it.
-
-The practical consequence: an override has to restate every destination it
-still wants, including the `target`.
-
-```ts
-{
-  defaults: { nx: { markdown: { anchor: "codependix-nx-projects" }, target: "markdown" } },
-  projects: {
-    // Loses the Markdown export entirely — this is the whole nx entry now.
-    widgets: { nx: { json: { path: "graph.json" }, target: "json" } },
-    // Keeps both, because both are restated.
-    gadgets: {
-      nx: {
-        json: { path: "graph.json" },
-        markdown: { anchor: "codependix-nx-projects" },
-        target: "both",
-      },
-    },
-  },
-}
-```
-
-Graph types the override does not mention still fall back to `defaults`; the
-replacement is per graph type, not per project.
+`include` and `exclude` never reach the boundary gate or the whole-workspace
+exports, which is why a configuration naming no `include` exports nothing
+while `--check boundaries` stays green. An export run warns when it happens:
+`🕸️ Selected no project to export`.
 
 ## The whole-workspace graph
 
-`workspace` is separate from `defaults` and `projects`, and accepts only `nx`:
+`workspace` is a separate block in the workspace configuration, accepting all
+three graph types with the same destination shapes. Each is exported **once
+for the repository**, unaffected by `include` and `exclude`. File and module
+names in the workspace graphs are qualified as `project/name`, so a file name
+is unique across the workspace. `--projects` and `--tags` narrow the node set
+of every workspace graph: a run naming a selection draws the graph over only
+the projects it named, and writes it wherever `workspace` says.
 
-```ts
-{ workspace: { nx: { markdown: { anchor: "codependix-workspace" }, target: "markdown" } } }
-```
+Combined output (`--json-output`, `--markdown-output`, and what `--format`
+prints) holds only the graph types that have a `workspace` destination.
 
-There is no workspace-wide NestJS or import graph to configure. The workspace
-graph is exported once for the repository, carries no per-project override, and
-is **unaffected by `include` and `exclude`** — excluding a project from
-per-project exports does not remove it from the workspace graph.
+## NestJS containers
 
-`--projects` and `--tags` are the exception, and they reach it through its
-**node set** rather than through its destination: a run naming a selection
-draws the graph over the projects it named, and writes it wherever
-`workspace.nx` says. See `codependix-export` for both flags.
+`nestjsModules.rootModules` maps an Nx project name to the module that
+bootstraps it: `export` is the exported class and `file` its path relative to
+the project root. A `framework:nestjs` project named there is explored from
+that module outward, so a module nothing imports is absent. A project not
+named is a library, rooted in a synthetic module built from every
+`*.module.ts` under its `src/`. Only projects tagged `framework:nestjs` appear
+in the NestJS pass, and only projects tagged `language:python` in the Python
+pass.
 
 ## `projectGraph` — reading a graph rather than resolving one
 
@@ -230,41 +188,40 @@ draws the graph over the projects it named, and writes it wherever
 }
 ```
 
-A path, relative to the workspace root, to the JSON
-`nx graph --file=graph.json` emits. Named, it is read instead of resolving the
-process working directory's own graph — the only way to graph a workspace the
-process is not standing in. Left out, nothing changes.
-
+A path, relative to the workspace root, to the JSON `nx graph --file=graph.json`
+emits. Named, it is read instead of resolving the process working directory's
+own graph — the only way to graph a workspace the process is not standing in.
 The file is **trusted**: only a file that is not a project graph at all is
-refused. See `codependix-export` for what that does and does not cover.
+refused. See `codependix-export`.
 
 ## Configuring a graph type a project does not have costs nothing
 
 A project that is not a NestJS project never appears in the NestJS pass; a
-project with no tsconfig at `projectTsconfigPath` never appears in the TypeScript import pass.
-Neither is a failure and neither needs an override, so a single `defaults`
-block naming all four graph types is the normal shape of a
-whole-workspace configuration rather than an over-broad one.
+project with no tsconfig at `projectTsconfigPath` and no `language:python` tag
+never appears in the file-imports pass. Neither is a failure, so one project
+file naming all three graph types is the normal shape.
 
 ## `boundaries` — the rules the graphs are judged against
 
-`defaults` and `projects` say where an export is **written**. `boundaries` says
-what the graphs must **look like**, keyed by the same four graph levels, and is
-gated by `--check boundaries` rather than by `--check reports`.
+The destinations say where an export is **written**. `boundaries` says what
+the graphs must **look like**, keyed by graph level, and is gated by
+`--check boundaries` rather than `--check reports`.
 
 ```ts
 const codependixConfiguration: CodependixConfiguration = {
   boundaries: {
-    imports: [
-      {
-        from: { path: ["**/*.types.ts"] },
-        kind: "forbid",
-        message: "Types are the leaf of a module.",
-        name: "types-files-do-not-reach-services",
-        to: { path: ["**/*.service.ts"] },
-      },
-    ],
-    nx: [
+    fileImports: {
+      typescript: [
+        {
+          from: { path: ["**/*.types.ts"] },
+          kind: "forbid",
+          message: "Types are the leaf of a module.",
+          name: "types-files-do-not-reach-services",
+          to: { path: ["**/*.service.ts"] },
+        },
+      ],
+    },
+    nxProjects: [
       {
         from: { tags: ["type:application"] },
         kind: "forbid",
@@ -274,10 +231,13 @@ const codependixConfiguration: CodependixConfiguration = {
       { kind: "acyclic", name: "no-project-cycles" },
     ],
   },
+  // ...the rest of the configuration
 };
 ```
 
-Three kinds:
+The levels are `nxProjects`, `nestjsModules`, and `fileImports`, which nests by
+language as `{ typescript, python }` because no edge crosses the two. Three
+kinds of rule:
 
 | Kind      | Reports                                                           |
 | --------- | ----------------------------------------------------------------- |
@@ -289,34 +249,32 @@ A selector's four fields are all lists of globs, and they **narrow** each
 other — every field a selector states must match, while within one field one
 glob matching is enough:
 
-| Field     | Matches                                                                     | Carried at                       |
-| --------- | --------------------------------------------------------------------------- | -------------------------------- |
-| `id`      | The node's identifier — a project name, a file path, or a module class name | every level                      |
-| `path`    | A workspace-relative project root, or a project-relative file path          | `nx`, `imports`, `pythonImports` |
-| `project` | The Nx project a node belongs to                                            | `nx`, `imports`, `pythonImports` |
-| `tags`    | The node's Nx tags; one tag matching is enough                              | `nx`                             |
+| Field     | Matches                                                                     | Carried at                                        |
+| --------- | --------------------------------------------------------------------------- | ------------------------------------------------- |
+| `id`      | The node's identifier — a project name, a file path, or a module class name | every level                                       |
+| `path`    | A workspace-relative project root, or a project-relative file path          | `nxProjects`, `fileImports.typescript`, `.python` |
+| `project` | The Nx project a node belongs to                                            | `nxProjects`, `fileImports.typescript`, `.python` |
+| `tags`    | The node's Nx tags; one tag matching is enough                              | `nxProjects`                                      |
 
 An access rule may also narrow **which edges** it judges, with `edges`:
-`{ implicit: false }` sees only edges backed by an import statement — exactly
-what an `@nx/enforce-module-boundaries` `depConstraint` sees — and
-`{ implicit: true }` sees only the ones an `implicitDependencies` entry
-declares. Unset judges both, which is the stricter reading. Only the Nx level
-draws an implicit edge.
+`{ implicit: false }` sees only edges backed by an import statement — what an
+`@nx/enforce-module-boundaries` constraint sees — and `{ implicit: true }` only
+the ones an `implicitDependencies` entry declares. Unset judges both, the
+stricter reading. Only the Nx level draws an implicit edge.
 
 Four things to know before writing one:
 
 - **A selector naming a field its level does not carry matches nothing**, not
-  everything. A `path` rule at the `nestjs` level selects no module, because
-  the NestJS module graph is class names with no file paths at all.
-- **A selector stating no field is refused** by the schema. It reads exactly
-  like a typo, and reading it as "every node" would silently widen a rule to
-  the whole workspace.
+  everything. A `path` rule at the `nestjsModules` level selects no module,
+  because that graph has class names and no file paths.
+- **A selector stating no field is refused** by the schema, since reading it as
+  "every node" would silently widen a rule to the whole workspace.
 - **`message` is appended to the generated sentence, not substituted for it.**
-  Write it as the _why_; the _what_ — the rule name and both endpoints — is
-  always generated.
-- **A level with no rules is never built.** Declaring `nestjs` rules means
-  every container is booted in preview mode, and declaring `imports` rules
-  means a `ts.Program` per project. Declare only the levels you actually gate.
+  Write it as the _why_; the rule name and both endpoints are always generated.
+- **A level with no rules is never built.** Declaring `nestjsModules` rules
+  means every container is booted in preview mode, and declaring
+  `fileImports.typescript` rules means a `ts.Program` per project. Declare only
+  the levels you gate.
 
 **Write rules that already hold.** A rule that arrives red is a backlog rather
 than a gate, and a red pipeline nobody can act on teaches people to ignore it.
@@ -324,30 +282,23 @@ Verify a candidate rule against the whole workspace before committing it.
 
 ### Which project a finding fails
 
-A finding is charged to projects, and a run fails only when one is charged to a
-project it judges. The rule kind decides who that is:
-
 | Finding                                           | Charged to                                                                                                 |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `forbid` match, or an edge no `allow` rule covers | The project owning the edge's **source**, and no other                                                     |
 | `acyclic` cycle                                   | Every project owning a node on the cycle, so a cycle across A and B fails both                             |
 | Container that cannot boot                        | The project whose container failed, named with the owner of the failing class when that is another project |
 
-A project that merely depends on a project with a cycle or a forbidden edge is
-not failed: it sees the finding as a note, "in dependency". So a rule is
-written with the source project in mind — it is the one that has to change. A
-container that cannot boot is the exception: a dependent whose own container
-fails because a dependency's class could not evaluate fails too, since its
-container really cannot boot, and its failure names that dependency as the
-owner.
+A project that merely depends on one with a cycle or a forbidden edge sees the
+finding as a note, "in dependency", and is not failed. So a rule is written
+with the source project in mind: it is the one that has to change.
 
-## The per-project gate
+## The per-project Nx gate
 
-In an Nx workspace the `@codependix/nx` plugin infers a `codependix-bound` target
-for every project described by a `project.json`, except the workspace root. It
-runs `--check boundaries --projects <project>` over that project and its
-dependencies. A project Nx infers from a `package.json` alone gets no gate until
-it is given a `project.json`. Register the plugin once in `nx.json`:
+In an Nx workspace the `@codependix/nx` plugin infers a `codependix-bound`
+target for every project described by a `project.json`, except the workspace
+root. It runs `--check boundaries --projects <project>` over that project and
+its dependencies. A project Nx infers from a `package.json` alone gets no gate
+until it is given a `project.json`. Register the plugin once in `nx.json`:
 
 ```json
 {
@@ -355,7 +306,7 @@ it is given a `project.json`. Register the plugin once in `nx.json`:
     {
       "plugin": "@codependix/nx",
       "options": {
-        "configurationPath": "configuration/ic-suite/codependix.config.ts",
+        "configurationPath": "path/to/codependix.config.ts",
         "gateTargetName": "codependix-bound",
         "projectConfigurationPath": "codependix.config.ts",
         "projectTsconfigPath": "tsconfig.json"
@@ -365,33 +316,24 @@ it is given a `project.json`. Register the plugin once in `nx.json`:
 }
 ```
 
-`configurationPath` names the one configuration every gate reads, and it is
-required: a registration without it fails with an error naming the option, and
-no `codependix.config.ts` at the workspace root is assumed. `projectConfigurationPath`
-and `projectTsconfigPath` are required too, and must match the workspace
-file's settings of those names: they name each project's own file and its
-TypeScript configuration for the cache inputs. A gate target can
-override it with the executor option `configuration` (not Nx's own
-`--configuration` flag, which selects `check` or `write`); a blank value is
-refused, naming that option. Nothing else is configured per project: the rules in `boundaries`
-judge every project the same way. See `codependix-export` for running a gate.
+`configurationPath`, `projectConfigurationPath`, and `projectTsconfigPath` are
+required (a registration without one fails, naming the option), and the last
+two must match the workspace configuration's settings of those names.
+`gateTargetName` defaults to `codependix-bound`. The gate target's executor
+options are `configuration` (a different configuration path; not Nx's own
+`--configuration` flag), `projects`, `tags`, and `dependencies` (`false` builds
+over the judged projects alone). See `codependix-export` for running a gate.
 
 The gate runs the command line under the `@swc-node/register` hooks the plugin
-registers itself, so the workspace installs nothing for them. The workspace root
-does need a `tsconfig.json` that emits decorator metadata, because the hooks
-read it from the working directory and NestJS constructor injection depends on
-it.
+registers itself. The workspace root does need a `tsconfig.json` that emits
+decorator metadata, because the hooks read it from the working directory and
+NestJS constructor injection depends on it. Nx may judge many gates through one
+batched command-line process; each task still passes, fails, and is cached
+alone.
 
-The gate is cached. A project's own file, at `projectConfigurationPath`, and its tsconfig, at
-`projectTsconfigPath`, are among its cache inputs, so editing it re-runs that gate. So is the codependix command line
-itself: its `package.json` and sources when it is a package of the workspace, or
-its installed version when it comes from a registry. So is the workspace root's
-`tsconfig.json`, which the loader reads. Test files are not inputs, so a
-test-only edit to the tool invalidates no gate beyond that package's own and
-its dependents', while any other edit re-runs them all. A package the plugin
-cannot resolve loses only its own inputs, and Nx's logger warns naming it.
-
-A gate whose `projects` or `tags` select anything other than its own project —
-on the command line, in the target's options, or in a named Nx configuration —
-is never replayed from the cache, because it judges projects its inputs do not
-cover. A gate judging only its own project is cached as usual.
+The gate is cached. Its inputs are the project and its dependencies, the
+workspace configuration, the project's own file and tsconfig, the codependix
+command line itself, and the workspace root's `tsconfig.json`. A gate whose
+`projects` or `tags` select anything other than its own project judges projects
+those inputs do not cover, so the executor refuses it unless the target sets
+`cache: false`.

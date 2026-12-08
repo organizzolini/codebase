@@ -20,7 +20,7 @@ directory. There is no manifest, no `node_modules`, and nothing beside it. So:
 
 - **A skill may not link outside its own directory.** A relative link to a
   sibling skill resolves here and dangles for anyone who installs only one.
-  The test enforces this, which is why the four skills refer to each other by
+  The test enforces this, which is why the skills refer to each other by
   name in prose rather than by link.
 - **A bundled script may import only Node built-ins.** Workspace packages are
   unreachable twice over: they expose TypeScript sources needing a
@@ -46,8 +46,7 @@ Content rules worth knowing before editing:
 - **Lead with the configuration, not with the command line.** Codependix's
   worst outcome is a run that exits 0 having written nothing, because a
   configuration selecting no project resolves every graph type to
-  `target: "none"`. Every example invocation passes `--config <path>` (this
-  repository's is `configuration/ic-suite/codependix.config.ts`): the flag is
+  `target: "none"`. Every example invocation passes `--config <path>`: the flag is
   required and nothing is searched for.
   Nothing in the command's own output says so, so every skill that touches a
   run says it instead.
@@ -61,7 +60,7 @@ Content rules worth knowing before editing:
   The skills tool silently skips a skill missing either, so it fails by not
   existing rather than by reporting anything.
 
-## Why there are four skills and not three
+## Why there are five skills and not three
 
 `conformetry-agents` and `codometer-agents` each ship three, split by the three
 moments of using a gate: run it, configure it, act on what it said.
@@ -75,6 +74,11 @@ its own skill rather than a section inside `codependix-export` because a
 `description` is a skill's entire trigger surface: "what depends on this project"
 and "run the export" share no vocabulary, so one description covering both would
 match neither well.
+
+`codependix-review` is the fifth: it uses the graphs to review a change for
+sense, the semantic counterpart to the deterministic `--check boundaries`
+gate. It fires on "review this branch", which shares no vocabulary with
+either. Its long material lives in `references/`, inside the skill directory.
 
 ## Validating
 

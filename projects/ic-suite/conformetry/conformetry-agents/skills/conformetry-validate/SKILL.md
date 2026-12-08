@@ -20,7 +20,9 @@ members: all fine. So the fix for a difference is almost always to **add what is
 missing**, never to delete what is extra. An agent that starts removing content
 to make a file conform is working against the mechanism.
 
-Implement freely inside generated files. Function bodies are not compared at all.
+Implement freely inside generated files. A TypeScript function body is compared
+only for the statements the template itself puts there, and a Python function
+body is not compared at all.
 
 ## Running it
 
@@ -44,10 +46,15 @@ also take it as a `configuration` option, which wins. A run with no path is
 refused with a `ConfigurationPathRequiredError` naming the missing flag or
 option.
 
+Under Nx, a run also refuses while the emitted generator plugin is out of date
+with the configuration, naming `nx sync` as the fix, or while a generator's
+template folder does not exist.
+
 Both accept a language filter, and the command-line host also accepts a one-off
 glob override in place of the configured instances and a `--templates` filter
-naming which templates to measure against. Narrowing is for iterating; let the
-full run be the gate.
+naming which templates to measure against. The language names are `typescript`,
+`markdown`, `python`, `json`, `jupyter`, and `text`; the Nx executor takes them
+as `languages`. Narrowing is for iterating; let the full run be the gate.
 
 ```bash
 conformetry validate --config configuration/ic-suite/conformetry.config.ts --templates nestjs-service-module
@@ -76,12 +83,13 @@ explicitly; `all` is reserved and cannot name a template.
 
 ## Reading a report
 
-A report opens with a score summary when anything scored below a perfect match,
-then lists each file, the instance and template it compared, and every difference
-with a suggested fix:
+A clean run prints `All checked files conform.` A report with differences opens
+with a score summary when anything scored below a perfect match, then lists each
+file with its own requirements-met fraction, the instance and template it
+compared, and every difference with a suggested fix:
 
 ```text
-  1. file: orders.service.ts
+  1. file: orders.service.ts — 13/14 requirements met (92.9%)
      Instance: packages/widgets/src/modules/orders/orders.service.ts
      Template: configuration/ic-suite/conformetry-templates/nestjs-service-module/…
 
@@ -93,6 +101,8 @@ with a suggested fix:
 
 **Read the `Fix` line before inventing a remedy.** Every difference carries one,
 and it names the specific construct rather than describing the file in general.
+Some also print `Expected` and `Actual` values, and a `Weight` line when one
+finding stands in for many requirements, such as a missing class.
 
 Locations are 1-based. JSON differences report a path such as `scripts.build[0]`
 instead of a line, because a key has no meaningful line in a reformatted file.
@@ -124,7 +134,8 @@ wrong. The `conformetry-configure` skill explains how the value is read.
 
 **An unmatched instance** — no template explains this path. Either the path is
 not generated code and should not be in the instance globs, or it has drifted so
-far that nothing recognizes it.
+far that nothing recognizes it. It fails the run at any threshold, since it has
+no template to be scored against.
 
 **An ambiguous instance** — two templates fit equally well and only partially.
 Either give the templates distinguishing files, or narrow the glob so one
@@ -186,7 +197,8 @@ differences appear against `.py` files complaining that Python is unavailable,
 the fix is to install `python3`, not to change the template.
 
 **Nothing is fixed automatically.** There is no autofix and no write mode; the
-only flag that changes the outcome is `--threshold`, which changes what passes
+only option that changes the outcome is `--threshold` (a `threshold` option
+on the Nx executor), which changes what passes
 rather than changing any file. Remediation is either editing the instance by hand
 or regenerating it — and regeneration overwrites unconditionally, so read
 `conformetry-generate` before reaching for it.
@@ -243,7 +255,8 @@ surrounding project's conventions muddying it.
 - **`scoring-thresholds`** — differences printing for an instance that cleared a
   lowered threshold, and a run that still exits zero.
 - **`ambiguous-attribution`** — an instance two templates explain equally well.
-- **`failure-modes`** — two things that conform for the wrong reasons.
+- **`failure-modes`** — a `TODO` template comment that any instance comment
+  satisfies, and a placeholder nothing supplies or reveals.
 
 [Its AGENTS.md](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-examples/AGENTS.md) maps report text to the example that reproduces
 it, and lists which changes to an instance are differences and which are not.

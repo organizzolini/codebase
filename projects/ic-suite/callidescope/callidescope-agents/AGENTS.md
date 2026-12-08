@@ -20,7 +20,7 @@ directory. There is no manifest, no `node_modules`, and nothing beside it. So:
 
 - **A skill may not link outside its own directory.** A relative link to a
   sibling skill resolves here and dangles for anyone who installs only one.
-  The test enforces this, which is why the three skills refer to each other by
+  The test enforces this, which is why the four skills refer to each other by
   name in prose rather than by link.
 - **A bundled script may import only Node built-ins.** Workspace packages are
   unreachable twice over: they expose TypeScript sources needing a
@@ -60,13 +60,16 @@ Content rules worth knowing before editing:
   The skills tool silently skips a skill missing either, so it fails by not
   existing rather than by reporting anything.
 
-## Where the line between the three falls
+## Where the line between the four falls
 
 `conformetry-agents`, `codometer-agents`, and `codependix-agents` each split by
 the moments of using a gate: run it, configure it, act on what it said.
 `callidescope-trace`, `callidescope-configure`, and `callidescope-triage`
-are those three, and the two boundaries that are easy to get wrong are worth
-stating.
+are those three, and `callidescope-review` is a fourth with a different job:
+it does not run, set, or repair the gate but uses the trace to judge a change
+the gate passed. It reads stacks with `callidescope-trace`'s commands and names
+its sibling toolchains' review skills in prose only. The two boundaries that
+are easy to get wrong are worth stating.
 
 **`depth <address>` and `breadth <address>` belong with the trace, not on their
 own.** They gate nothing and report on no workspace, which is a real

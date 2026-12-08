@@ -5,7 +5,10 @@ installable by any workspace that uses codometer.
 
 ## What lives here
 
-- `skills/<skill-name>/SKILL.md` — one directory per skill, each self-contained.
+- `skills/<skill-name>/SKILL.md` — one directory per skill, each self-contained,
+  with optional `references/` files beside it. Four skills: measure, configure,
+  triage (act on a failure), and review (judge what a change added; the
+  semantic counterpart to the limit gate).
 - `testing/skills.unit.test.ts` — checks every shipped skill is structurally
   valid and that its links resolve.
 

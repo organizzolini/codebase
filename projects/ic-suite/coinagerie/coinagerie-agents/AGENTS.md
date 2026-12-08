@@ -9,8 +9,9 @@ installable by any workspace that uses coinagerie.
 - `testing/skills.unit.test.ts` — checks every shipped skill is structurally
   valid and that its links resolve.
 - `testing/portability.unit.test.ts` — checks the package ships exactly its
-  four skills, that they hold only markdown, and that none names a path, a task
-  runner command, a guidance file, or another toolchain of this repository.
+  five skills, that they hold only markdown, and that none names a path, a task
+  runner command, a guidance file, or another toolchain of this repository
+  (a sibling's `-review` skill may be named in prose, never linked).
 
 There is no `src/`. This package ships documentation; its only TypeScript is
 the two tests above, which is why it declares no `dependency-cruiser` or
