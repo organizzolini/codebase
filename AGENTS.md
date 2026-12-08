@@ -8,6 +8,10 @@ nx run <project>:<target>:<configuration>
 nx run-many --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --all
 nx affected --target=vitest --base=main
 
+# Whole-workspace runs queue behind a shared semaphore (skip where `sem` is missing, or in CI)
+sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run-many --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --all
+sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx affected --target=vitest --base=main
+
 # Install dependencies
 pnpm add --filter <project> <package>
 pnpm add -w <package>  # Workspace root
