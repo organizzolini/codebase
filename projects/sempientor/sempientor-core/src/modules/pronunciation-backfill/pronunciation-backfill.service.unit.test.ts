@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { ResumableLinesService } from "../resumable-lines/resumable-lines.service";
 
 import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 
@@ -10,7 +11,7 @@ describe(PronunciationBackfillService, () => {
     const { instance } = await buildTestingModule(
       PronunciationBackfillService,
       {
-        mocks: [DataSource],
+        mocks: [ResumableLinesService],
       },
     );
 

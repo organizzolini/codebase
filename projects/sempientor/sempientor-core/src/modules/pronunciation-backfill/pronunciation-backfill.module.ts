@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { SempientorDatabaseModule } from "@codebase/sempientor-db";
+import { ResumableLinesModule } from "../resumable-lines/resumable-lines.module";
 
 import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 
@@ -11,7 +11,7 @@ import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 @Module({
   controllers: [],
   exports: [PronunciationBackfillService],
-  imports: [SempientorDatabaseModule],
+  imports: [ResumableLinesModule],
   providers: [PronunciationBackfillService],
 })
 export class PronunciationBackfillModule {}

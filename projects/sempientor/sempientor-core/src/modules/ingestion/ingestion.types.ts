@@ -1,5 +1,6 @@
 // 🏷️ Types
 
+import type { LineChunks } from "../resumable-lines/resumable-lines.types";
 import type { lexiconEntrySchema } from "./ingestion.constants";
 import type { z } from "zod";
 
@@ -12,7 +13,7 @@ export interface IngestionInput {
   readonly identity: string;
 
   /** The stream's bytes or text, split into lines by the service. */
-  readonly stream: LexiconChunks;
+  readonly stream: LineChunks;
 }
 
 /** What one run did; counts cover committed batches only. */
@@ -41,9 +42,6 @@ export interface IngestionSummary {
   /** Word rows upserted. */
   readonly wordsWritten: number;
 }
-
-/** Text or bytes in order; the return and next types are fixed, as type coverage rejects the defaults. */
-export type LexiconChunks = AsyncIterable<string | Uint8Array, void, undefined>;
 
 /** An entry as the lexicon stream writes it, after validation. */
 export type LexiconEntry = z.infer<typeof lexiconEntrySchema>;

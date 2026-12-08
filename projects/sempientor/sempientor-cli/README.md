@@ -12,7 +12,7 @@ Logs how many entries were read, how many words, senses and pronunciations were 
 nx run sempientor-cli:start --args="backfill-pronunciations --file <path to a CMU Pronouncing Dictionary file>"
 ```
 
-Reads the CMU Pronouncing Dictionary into IPA pronunciations for the English words that have no lexicon pronunciation. Logs how many entries were read, how many pronunciations were written, how many matches were skipped because the word already has a lexicon pronunciation, how many entries matched no word, and which line the run resumed from. Run `ingest` first; rerunning after an interruption continues after the last committed batch.
+Reads the CMU Pronouncing Dictionary into IPA pronunciations for the English words that have no lexicon pronunciation. Logs how many entries were read, how many pronunciation upserts the batches issued (a rerun under a new file name or size counts rows that already exist), how many matches were skipped because the word already has a lexicon pronunciation, how many entries matched no word, and which line the run resumed from. Run `ingest` first; rerunning after an interruption continues after the last committed batch. The run is keyed by the file's name and size: rerunning a finished file after a newer lexicon ingest backfills nothing until the file changes name or size, and backfilled rows are not removed when the lexicon later gains its own pronunciation for a word.
 
 ## Test
 

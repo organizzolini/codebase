@@ -16,9 +16,6 @@ export const EMPTY_SUMMARY = {
   wordsWritten: 0,
 } as const;
 
-/** Lines per transaction: one failure costs at most this many lines of rework. */
-export const INGESTION_BATCH_SIZE = 500;
-
 /** The only language ingested; the lexicon's other languages are counted and skipped. */
 export const LEXICON_LANGUAGE = "en";
 

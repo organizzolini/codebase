@@ -14,10 +14,10 @@ const ARPABET_PHONE = new RegExp(
 
 // 🔑 Public Constants
 
-/** Lines per transaction: one failure costs at most this many lines of rework. */
-export const BACKFILL_BATCH_SIZE = 500;
+/** The language whose word rows a dictionary entry can match. */
+export const BACKFILL_LANGUAGE = "en";
 
-/** Starts every checkpoint name, so a lexicon stream's checkpoint is never taken for it. */
+/** Prefixes each backfill checkpoint name, apart from ingestion's file-and-size names. */
 export const BACKFILL_CHECKPOINT_PREFIX = "pronunciation-dictionary:";
 
 /** A run that has written nothing, which batches add up from. */
@@ -32,17 +32,13 @@ export const EMPTY_BACKFILL_SUMMARY = {
   wordsMatched: 0,
 } as const;
 
-/** The accent of every backfilled row: the dictionary names none, the source column carries it. */
+/** The accent of every backfilled row; the dictionary names none. */
 export const BACKFILL_ACCENT = "";
 
 /** Marks a line of notes, ignored like a blank one. */
 export const DICTIONARY_COMMENT_PREFIX = ";;;";
 
-/**
- * One entry of the pronunciation dictionary after splitting on whitespace: the
- * word, with an optional `(2)` suffix marking an alternate pronunciation,
- * then its ARPAbet phones, each vowel carrying a stress digit.
- */
+/** A dictionary line split on whitespace: the word, then ARPAbet phones. */
 export const dictionaryEntrySchema = z.object({
   phones: z.array(z.string().regex(ARPABET_PHONE)).min(1),
   word: z.string().regex(/^[^\s()]+(?:\(\d+\))?$/),

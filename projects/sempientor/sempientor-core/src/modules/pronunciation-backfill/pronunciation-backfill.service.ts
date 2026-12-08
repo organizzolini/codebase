@@ -1,24 +1,18 @@
-import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 import { In } from "typeorm";
 
 import {
-  DataSource,
-  IngestionCheckpoint,
   Pronunciation,
   pronunciationSource,
   Word,
 } from "@codebase/sempientor-db";
 
-import { LEXICON_LANGUAGE } from "../ingestion/ingestion.constants";
-import { splitLines } from "../ingestion/ingestion.utilities";
+import { ResumableLinesService } from "../resumable-lines/resumable-lines.service";
+import { openLinesFile } from "../resumable-lines/resumable-lines.utilities";
 
 import {
-  BACKFILL_BATCH_SIZE,
   BACKFILL_CHECKPOINT_PREFIX,
+  BACKFILL_LANGUAGE,
   EMPTY_BACKFILL_SUMMARY,
 } from "./pronunciation-backfill.constants";
 import {
@@ -35,20 +29,16 @@ import type {
 import type { EntityManager } from "typeorm";
 
 /**
- * Fills in the pronunciations the lexicon lacks from a pronunciation dictionary
- * stream (the CMU Pronouncing Dictionary), a batch of lines per transaction that also moves the
- * stream's checkpoint, so an interrupted run resumes and a finished one is a no-op.
- *
- * An entry matches every English word row whose lemma equals its spelling,
- * ignoring case, because the dictionary knows nothing of part of speech or
- * etymology. A matched row that already has a lexicon pronunciation is left
- * alone; the others gain one `pronunciation-dictionary` row per entry.
+ * Fills in the pronunciations the lexicon lacks from a pronunciation
+ * dictionary stream, so it can resume. An entry matches every English word row of
+ * that lemma, ignoring case; rows with a lexicon pronunciation are left alone,
+ * the others gain one `pronunciation-dictionary` row per entry.
  */
 @Injectable()
 export class PronunciationBackfillService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(private readonly resumableLines: ResumableLinesService) {}
 
   // 🔐 Private Fields
 
@@ -56,27 +46,16 @@ export class PronunciationBackfillService {
 
   // 🔏 Private Methods
 
-  /** Writes one batch and its checkpoint in a transaction, then returns what the batch did. */
+  /** Writes one batch in the transaction that moves the checkpoint, then returns what it did. */
   private async commitBatch(
-    checkpoint: string,
     lines: string[],
-    committedLines: number,
+    manager: EntityManager,
   ): Promise<PronunciationBackfillSummary> {
     const parsed = lines.map((line) => parseDictionaryLine(line));
     const entries = parsed.flatMap((line) =>
       line.kind === "entry" ? [line.entry] : [],
     );
-    const counts = await this.dataSource.transaction(async (manager) => {
-      const written = await this.writeEntries(manager, entries);
-
-      await manager.upsert(
-        IngestionCheckpoint,
-        { committedLines, source: checkpoint },
-        ["source"],
-      );
-
-      return written;
-    });
+    const counts = await this.writeEntries(manager, entries);
 
     return {
       ...counts,
@@ -84,15 +63,6 @@ export class PronunciationBackfillService {
       linesRead: lines.length,
       malformed: parsed.filter((line) => line.kind === "malformed").length,
     };
-  }
-
-  /** The lines of `checkpoint`'s stream that earlier runs committed. */
-  private async committedLines(checkpoint: string): Promise<number> {
-    const row = await this.dataSource
-      .getRepository(IngestionCheckpoint)
-      .findOneBy({ source: checkpoint });
-
-    return row?.committedLines ?? 0;
   }
 
   /** Which of `wordIds` already have a lexicon pronunciation. */
@@ -121,7 +91,7 @@ export class PronunciationBackfillService {
         ? []
         : await manager
             .createQueryBuilder(Word, "word")
-            .where("word.language = :language", { language: LEXICON_LANGUAGE })
+            .where("word.language = :language", { language: BACKFILL_LANGUAGE })
             .andWhere("lower(word.lemma) IN (:...keys)", { keys })
             .getMany();
     const byKey = new Map<string, string[]>();
@@ -164,51 +134,26 @@ export class PronunciationBackfillService {
 
   // 🌎 Public Methods
 
-  /**
-   * Reads `stream` after the lines a previous run committed, skipping blank
-   * lines and `;;;` comments and counting lines that are not entries. Commits
-   * every `batchSize` lines and the remainder; a stream error leaves the last
-   * commit as the resume point.
-   */
+  /** Reads `stream` after the committed lines, skipping comments and counting malformed lines. */
   async backfill({
-    batchSize = BACKFILL_BATCH_SIZE,
+    batchSize,
     identity,
     stream,
   }: PronunciationBackfillInput): Promise<PronunciationBackfillSummary> {
-    const checkpoint = `${BACKFILL_CHECKPOINT_PREFIX}${identity}`;
-    const resumedFrom = await this.committedLines(checkpoint);
-    let total: PronunciationBackfillSummary = {
-      ...EMPTY_BACKFILL_SUMMARY,
-      resumedFrom,
-    };
-    let batch: string[] = [];
-    let lineNumber = 0;
+    const { batches, resumedFrom } = await this.resumableLines.read({
+      batchSize,
+      checkpoint: `${BACKFILL_CHECKPOINT_PREFIX}${identity}`,
+      commit: async (lines, manager) => this.commitBatch(lines, manager),
+      stream,
+    });
 
-    const flush = async (): Promise<void> => {
-      total = addBackfillSummaries(
-        total,
-        await this.commitBatch(checkpoint, batch, lineNumber),
-      );
-      batch = [];
-    };
-
-    for await (const line of splitLines(stream)) {
-      lineNumber += 1;
-
-      if (lineNumber > resumedFrom) {
-        batch.push(line);
-      }
-
-      if (batch.length >= batchSize) {
-        await flush();
-      }
-    }
-
-    if (batch.length > 0) {
-      await flush();
-    }
-
-    return total;
+    return batches.reduce(
+      (total, batch) => addBackfillSummaries(total, batch),
+      {
+        ...EMPTY_BACKFILL_SUMMARY,
+        resumedFrom,
+      },
+    );
   }
 
   /**
@@ -216,11 +161,8 @@ export class PronunciationBackfillService {
    * so another download under the same name starts afresh.
    */
   async backfillFile(file: string): Promise<PronunciationBackfillSummary> {
-    const { size } = await stat(file);
+    const { identity, stream } = await openLinesFile(file);
 
-    return this.backfill({
-      identity: `${path.basename(file)}:${size}`,
-      stream: createReadStream(file),
-    });
+    return this.backfill({ identity, stream });
   }
 }

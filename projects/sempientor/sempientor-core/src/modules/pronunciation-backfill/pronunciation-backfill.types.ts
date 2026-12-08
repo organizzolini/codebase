@@ -1,15 +1,15 @@
 // 🏷️ Types
 
-import type { LexiconChunks } from "../ingestion/ingestion.types";
+import type { LineChunks } from "../resumable-lines/resumable-lines.types";
 import type { Pronunciation } from "@codebase/sempientor-db";
 
-/** What one batch writes, and the counts it adds to the run's summary. */
+/** What one batch writes, with its counts. */
 export interface BackfillPlan {
   readonly counts: PronunciationBackfillSummary;
   readonly rows: Partial<Pronunciation>[];
 }
 
-/** A valid dictionary line: the word it spells and the IPA its phones convert to. */
+/** A valid dictionary line: its spelling and converted IPA. */
 export interface DictionaryEntry {
   /** The converted transcription, stress and syllable marks included. */
   readonly ipa: string;
@@ -29,11 +29,11 @@ export interface PronunciationBackfillInput {
   /** Lines per transaction; defaults to the batch size constant. */
   readonly batchSize?: number;
 
-  /** Names the stream, so a rerun finds its checkpoint; a new snapshot needs a new name. */
+  /** Names the stream's checkpoint; a new snapshot needs a new name. */
   readonly identity: string;
 
   /** The dictionary's bytes or text, split into lines by the service. */
-  readonly stream: LexiconChunks;
+  readonly stream: LineChunks;
 }
 
 /** What one run did; counts cover committed batches only. */

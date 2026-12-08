@@ -2,7 +2,6 @@ import { LEXICON_LANGUAGE, lexiconEntrySchema } from "./ingestion.constants";
 
 import type {
   IngestionSummary,
-  LexiconChunks,
   LexiconEntry,
   LexiconPronunciation,
   LexiconSense,
@@ -50,34 +49,6 @@ export function parseLexiconLine(line: string): ParsedLine {
   }
 
   return { kind: "word", word: mapEntry(entry) };
-}
-
-/** Splits a stream into lines, decoding bytes across chunk boundaries and dropping the empty tail. */
-export async function* splitLines(
-  chunks: LexiconChunks,
-): AsyncGenerator<string> {
-  const decoder = new TextDecoder();
-  let pending = "";
-
-  for await (const chunk of chunks) {
-    pending +=
-      typeof chunk === "string"
-        ? chunk
-        : decoder.decode(chunk, { stream: true });
-
-    const lastBreak = pending.lastIndexOf("\n");
-
-    if (lastBreak !== -1) {
-      yield* pending.slice(0, lastBreak).split("\n");
-      pending = pending.slice(lastBreak + 1);
-    }
-  }
-
-  pending += decoder.decode();
-
-  if (pending !== "") {
-    yield pending;
-  }
 }
 
 /** The total of `numbers`. */
