@@ -57,6 +57,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **syllabify**: To split converted phones into syllables, placing the stress mark before the syllable it belongs to.
 - **syllable**: A vowel with the consonants around it, the unit a converted pronunciation is split into with dots.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
+- **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
+- **unhappy**: A fixture word that shares the un prefix with undoable, used to test that a morpheme another word uses survives.
 - **unmorphemized**: Describes a word the source states no decomposition for, recorded with no parts.
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.

@@ -6,11 +6,12 @@ import {
   SempientorCoreModule,
   SempientorCoreService,
   SempientorIngestionModule,
+  SempientorMorphemizeModule,
   SempientorPronunciationBackfillModule,
 } from "./index";
 
 describe("sempientor-core public API", () => {
-  it("wires the core module over the database, ingestion and pronunciation backfill modules", () => {
+  it("wires the core module over the database, ingestion, morphemize and pronunciation backfill modules", () => {
     const imports: unknown = Reflect.getMetadata(
       "imports",
       SempientorCoreModule,
@@ -19,6 +20,7 @@ describe("sempientor-core public API", () => {
     expect(imports).toStrictEqual([
       SempientorDatabaseModule,
       SempientorIngestionModule,
+      SempientorMorphemizeModule,
       SempientorPronunciationBackfillModule,
     ]);
   });
@@ -32,6 +34,7 @@ describe("sempientor-core public API", () => {
     expect(exported).toStrictEqual([
       SempientorCoreService,
       SempientorIngestionModule,
+      SempientorMorphemizeModule,
       SempientorPronunciationBackfillModule,
     ]);
   });

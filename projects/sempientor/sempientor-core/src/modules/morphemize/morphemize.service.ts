@@ -33,7 +33,7 @@ import type { EntityManager } from "typeorm";
 /**
  * Links each ingested word to the morphemes its etymology templates state, from
  * a lexicon stream, so it can resume. A word the templates do not decompose is
- * recorded as unmorphemized; a rerun replaces readings and drops stale parts.
+ * recorded as unmorphemized; a rerun replaces readings, drops stale parts and morphemes nothing uses.
  */
 @Injectable()
 export class MorphemizeService {
@@ -100,6 +100,30 @@ export class MorphemizeService {
     });
 
     return row?.id;
+  }
+
+  /** The ids of the morphemes the word's readings use now, before a rewrite. */
+  private async morphemeIdsOf(
+    manager: EntityManager,
+    wordId: string,
+  ): Promise<string[]> {
+    const parts = await manager.findBy(MorphemizationPart, {
+      morphemization: { wordId },
+    });
+
+    return [...new Set(parts.map(({ morphemeId }) => morphemeId))];
+  }
+
+  /** Deletes those of `morphemeIds` no part uses any more, such as an old kind of a reclassified form. */
+  private async removeUnused(
+    manager: EntityManager,
+    morphemeIds: string[],
+  ): Promise<void> {
+    for (const morphemeId of morphemeIds) {
+      if (!(await manager.existsBy(MorphemizationPart, { morphemeId }))) {
+        await manager.delete(Morpheme, { id: morphemeId });
+      }
+    }
   }
 
   /** Upserts the decomposition's morphemes and returns their ids in word order. */
@@ -187,6 +211,7 @@ export class MorphemizeService {
   ): Promise<{ parts: number; readings: number }> {
     const readings = Math.max(decompositions.length, 1);
     const parts: number[] = [];
+    const before = await this.morphemeIdsOf(manager, wordId);
 
     if (decompositions.length === 0) {
       await this.writeUnmorphemized(manager, wordId);
@@ -208,6 +233,7 @@ export class MorphemizeService {
       alternative: MoreThanOrEqual(readings),
       wordId,
     });
+    await this.removeUnused(manager, before);
 
     return { parts: sum(parts), readings };
   }

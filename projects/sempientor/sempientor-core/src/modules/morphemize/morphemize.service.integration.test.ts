@@ -386,6 +386,54 @@ describe(MorphemizeService, () => {
     await expect(countOf("morphemization_parts")).resolves.toBe(2);
   });
 
+  it("reclassifies a morpheme without leaving the old kind's row behind", async () => {
+    expect.hasAssertions();
+
+    const marked = withTemplates("undoable", "adj", [
+      affix("un-", "do", "-able"),
+    ]);
+    const plain = withTemplates("undoable", "adj", [affix("un", "do", "able")]);
+
+    await morphemize.morphemize({
+      identity: "marked",
+      stream: streamOf([marked]),
+    });
+    await morphemize.morphemize({
+      identity: "plain",
+      stream: streamOf([plain]),
+    });
+
+    await expect(readingsOf("undoable", "adj", 1)).resolves.toStrictEqual([
+      {
+        parts: [
+          [0, "un", "root"],
+          [1, "do", "root"],
+          [2, "able", "root"],
+        ],
+        status: "decomposed",
+      },
+    ]);
+    await expect(countOf("morphemes")).resolves.toBe(3);
+    await expect(countOf("morphemization_parts")).resolves.toBe(3);
+  });
+
+  it("keeps a morpheme another word still uses when one word drops it", async () => {
+    expect.hasAssertions();
+
+    const undoable = withTemplates("undoable", "adj", [affix("un-", "doable")]);
+    const unhappy = withTemplates("unhappy", "noun", [affix("un-", "happy")]);
+    const bare = withTemplates("undoable", "adj", []);
+
+    await morphemize.morphemize({
+      identity: "both",
+      stream: streamOf([undoable, unhappy]),
+    });
+    await morphemize.morphemize({ identity: "bare", stream: streamOf([bare]) });
+
+    await expect(countOf("morphemes")).resolves.toBe(2);
+    await expect(countOf("morphemization_parts")).resolves.toBe(2);
+  });
+
   it("turns a decomposed word unmorphemized and strips its parts when the source drops the decomposition", async () => {
     expect.hasAssertions();
 

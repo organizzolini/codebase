@@ -219,6 +219,7 @@ function slotKinds(): Record<string, (slot: Slot) => Piece["kind"]> {
     affix: ({ argument }) => affixKind(unqualified(argument)),
     circumfix: ({ index, last }) =>
       index === 0 || index === last ? "circumfix" : "root",
+    compound: ({ argument }) => affixKind(unqualified(argument)),
     confix: ({ index, last }) => confixKind(index, last),
     infix: ({ index }) => (index === 0 ? "root" : "infix"),
     prefix: ({ index, last }) => (index === last ? "root" : "prefix"),

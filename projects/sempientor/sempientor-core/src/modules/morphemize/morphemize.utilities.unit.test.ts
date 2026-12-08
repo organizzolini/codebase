@@ -50,6 +50,25 @@ describe("morphemize utilities", () => {
       ]);
     });
 
+    it("gives a compound's hyphenated pieces the kind their hyphens state", () => {
+      expect(
+        readDecompositions(
+          entryOf([
+            {
+              args: { "1": "en", "2": "Anglo", "3": "-o-", "4": "-meter-" },
+              name: "compound",
+            },
+          ]),
+        ),
+      ).toStrictEqual([
+        [
+          { form: "Anglo", kind: "root" },
+          { form: "o", kind: "interfix" },
+          { form: "meter", kind: "interfix" },
+        ],
+      ]);
+    });
+
     it("gives an affix template's pieces the kind its hyphens state", () => {
       expect(
         readDecompositions(
