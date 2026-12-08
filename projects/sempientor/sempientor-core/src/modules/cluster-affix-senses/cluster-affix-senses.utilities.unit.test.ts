@@ -185,6 +185,47 @@ describe("cluster affix senses utilities", () => {
       expect(unassignedParts).toBe(1);
     });
 
+    it("chooses the word's sense nearest the centroid when the later one is nearer", () => {
+      const senses = [
+        sense("a", "w1", 0, [1, 0]),
+        sense("b", "w2", 0, [1, 0]),
+        sense("p0", "w3", 0, [1, 0.6]),
+        sense("p1", "w3", 1, [1, 0.05]),
+      ];
+      const { clusters } = induceClusters(
+        senses,
+        ["w1", "w2", "w3"].map((wordId) => ({ partId: `p-${wordId}`, wordId })),
+        options,
+      );
+
+      expect(clusters).toHaveLength(1);
+      expect(clusters[0]?.assignments.at(-1)).toStrictEqual({
+        partId: "p-w3",
+        wordSenseId: "p1",
+      });
+    });
+
+    it("chooses the earlier position when two senses are equally near the centroid", () => {
+      // Mirror images about the first axis: exactly the same cosine to the
+      // centroid. The later position is listed first, so order cannot decide.
+      const senses = [
+        sense("a", "w1", 0, [1, 0]),
+        sense("b", "w2", 0, [1, 0]),
+        sense("t1", "w3", 1, [1, -0.5]),
+        sense("t0", "w3", 0, [1, 0.5]),
+      ];
+      const { clusters } = induceClusters(
+        senses,
+        ["w1", "w2", "w3"].map((wordId) => ({ partId: `p-${wordId}`, wordId })),
+        options,
+      );
+
+      expect(clusters[0]?.assignments.at(-1)).toStrictEqual({
+        partId: "p-w3",
+        wordSenseId: "t0",
+      });
+    });
+
     it("assigns nothing when no cluster is kept", () => {
       const senses = [sense("a", "w1", 0, [1, 0])];
       const { clusters, unassignedParts } = induceClusters(

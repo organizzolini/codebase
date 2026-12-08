@@ -68,21 +68,21 @@ export function induceClusters(
   const { live } = stable;
   const chosen = nearestClusters(senses, live, stable.chosen);
   const kept = live.map((members, index) => {
-    const senseOf = new Map(
-      chosen.flatMap(({ index: at, partId, senseId }) =>
+    const assignments = chosen
+      .flatMap(({ index: at, partId, senseId }) =>
         at === index && senseId !== undefined
-          ? [[partId, senseId] as const]
+          ? [{ partId, wordSenseId: senseId }]
           : [],
-      ),
-    );
-    const partIds = [...senseOf.keys()].toSorted();
+      )
+      .toSorted(
+        (left, right) =>
+          Number(left.partId > right.partId) -
+          Number(left.partId < right.partId),
+      );
 
     return {
-      assignments: partIds.map((partId) => ({
-        partId,
-        wordSenseId: senseOf.get(partId) ?? "",
-      })),
-      partIds,
+      assignments,
+      partIds: assignments.map(({ partId }) => partId),
       senses: members,
     };
   });

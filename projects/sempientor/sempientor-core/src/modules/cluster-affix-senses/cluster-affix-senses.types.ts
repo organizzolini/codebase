@@ -41,7 +41,7 @@ export interface AffixClustering {
   /** Why the affix was skipped, null if it was not. */
   readonly skipReason: "mixed-embeddings" | "no-embedded-senses" | null;
 
-  /** Occurrences whose word has no sense in any kept cluster. */
+  /** Occurrences left out: no embedded sense, or no kept cluster. */
   readonly unassignedParts: number;
 
   /** Stored senses an identical cluster kept, with their definitions. */

@@ -399,6 +399,30 @@ describe(InduceDefinitionsService, () => {
     expect(reversive).not.toContain(shortenGloss(unused?.gloss ?? ""));
   });
 
+  it("falls back to the word's own first glosses for a member whose sense was never recorded", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "update morpheme_sense_members set word_sense_id = null",
+    );
+
+    const model = recording();
+
+    // No response is captured, so the model refuses; the prompt it saw is what matters.
+    await expect(
+      serviceWith(model).induceDefinitions({ form: "un" }),
+    ).rejects.toThrow("No captured response");
+
+    const [reversive] = model.prompts;
+    const first = await database.dataSource.query<{ gloss: string }[]>(
+      `select s.gloss from senses s join words w on w.id = s.word_id
+        where w.lemma = 'unfold' order by s.position limit 1`,
+    );
+
+    expect(reversive).not.toContain("no gloss");
+    expect(reversive).toContain(shortenGloss(first[0]?.gloss ?? ""));
+  });
+
   it("skips senses that have a definition, and reports how many", async () => {
     expect.hasAssertions();
 

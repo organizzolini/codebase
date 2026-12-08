@@ -86,7 +86,11 @@ export const SENSE_WORDS_SQL = `
                      from (select distinct s.position, s.gloss
                              from senses s
                             where s.id in (select u.word_sense_id from used u
-                                            where u.word_id = w.id)) g),
+                                            where u.word_id = w.id)
+                               or (s.word_id = w.id
+                                   and exists (select 1 from used u
+                                                where u.word_id = w.id
+                                                  and u.word_sense_id is null))) g),
                   array[]::text[]) as glosses
     from used o
     join words w on w.id = o.word_id
