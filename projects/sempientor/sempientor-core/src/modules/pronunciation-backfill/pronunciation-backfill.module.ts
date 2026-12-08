@@ -5,8 +5,8 @@ import { ResumableLinesModule } from "../resumable-lines/resumable-lines.module"
 import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 
 /**
- * Registers the pronunciation backfill service over the sempientor database
- * connection it writes the missing pronunciations through.
+ * Registers the pronunciation backfill service, which reads the dictionary through the
+ * resumable lines module.
  */
 @Module({
   controllers: [],

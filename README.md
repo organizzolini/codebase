@@ -31,10 +31,10 @@
 `││├` **[meanderaw-cli](projects/meanderaw/meanderaw-cli)** - Enumerates, measures, and classifies Greek meanders\
 `││├` **[meanderaw-db](projects/meanderaw/meanderaw-db)** - Stores meanders and their characteristics\
 `││└` **[meanderaw-core](projects/meanderaw/meanderaw-core)** - Draws and analyzes Greek meander patterns\
-`│├` 🧭 **sempientor** — Finds Latin and English word senses by meaning\
-`││├` **[sempientor-cli](projects/sempientor/sempientor-cli)** - Runs word sense commands from the terminal\
-`││├` **[sempientor-db](projects/sempientor/sempientor-db)** - Stores word sense embeddings for meaning search\
-`││└` **[sempientor-core](projects/sempientor/sempientor-core)** - Ingests, embeds, and searches word senses\
+`│├` 🧭 **sempientor** — Ingests attested English words, senses and pronunciations\
+`││├` **[sempientor-cli](projects/sempientor/sempientor-cli)** - Runs ingestion and pronunciation backfill from the terminal\
+`││├` **[sempientor-db](projects/sempientor/sempientor-db)** - Stores the attested words, senses and pronunciations\
+`││└` **[sempientor-core](projects/sempientor/sempientor-core)** - Ingests a lexicon stream and backfills pronunciations\
 `│├` 👁️ **ic-suite**\
 `││├` 👔 **conformetry** — Generates code and checks template conformance\
 `│││├` **[conformetry-nx](projects/ic-suite/conformetry/conformetry-nx)** - Adds generation tools to workspace projects [![npm](https://img.shields.io/npm/v/@conformetry/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/nx)\

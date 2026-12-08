@@ -58,7 +58,7 @@ export interface LexiconSense {
   readonly gloss: string;
 }
 
-/** A valid English entry mapped onto the word, senses and pronunciations it writes. */
+/** An English entry mapped onto the rows it writes. */
 export interface LexiconWord {
   readonly etymology: null | string;
   readonly etymologyNumber: number;

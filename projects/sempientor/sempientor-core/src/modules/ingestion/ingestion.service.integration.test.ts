@@ -18,15 +18,15 @@ import {
 import { IngestionModule } from "./ingestion.module";
 import { IngestionService } from "./ingestion.service";
 
+import type { LineChunks } from "../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
-/**
- * A genuine slice of the English kaikki.org extract: 36 entries in the extract's
- * order, 35 distinct words because two `tables` nouns share a natural key.
- */
+// 36 entries in the extract's order, 35 distinct words because two `tables`
+// nouns share a natural key.
+/** A genuine slice of the kaikki.org English extract. */
 const FIXTURE = path.join(
   import.meta.dirname,
   "../../../testing/fixtures/english-lexicon.jsonl",
@@ -36,7 +36,7 @@ const FIXTURE_WORDS = 35;
 const FIXTURE_SENSES = 48;
 const FIXTURE_PRONUNCIATIONS = 104;
 
-/** The rows an ingestion wrote, without ids and timestamps, so two runs compare. */
+/** The rows a run wrote, without ids, so two runs compare. */
 interface Snapshot {
   readonly pronunciations: unknown[];
   readonly senses: unknown[];
@@ -59,7 +59,7 @@ describe(IngestionService, () => {
   function streamOf(
     lines: string[],
     failAfter = Number.POSITIVE_INFINITY,
-  ): AsyncIterable<string> {
+  ): LineChunks {
     function* generate(): Generator<string> {
       for (const [index, line] of lines.entries()) {
         if (index >= failAfter) {

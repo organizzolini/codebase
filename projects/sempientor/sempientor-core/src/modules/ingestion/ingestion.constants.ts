@@ -19,12 +19,9 @@ export const EMPTY_SUMMARY = {
 /** The only language ingested; the lexicon's other languages are counted and skipped. */
 export const LEXICON_LANGUAGE = "en";
 
-/**
- * The fields of a kaikki.org entry (one line of the Wiktionary extract) that
- * ingestion reads. Every other field is dropped, and `etymology_number` is a
- * string in the extract, so it is coerced.
- */
+/** The kaikki.org entry fields ingestion reads; the rest are dropped. */
 export const lexiconEntrySchema = z.object({
+  // A string in the extract, so it is coerced.
   etymology_number: z.coerce.number().int().nonnegative().optional(),
   etymology_text: z.string().nullish(),
   hyphenations: z.array(z.object({ parts: z.array(z.string()) })).optional(),

@@ -2,6 +2,10 @@
 
 <!-- postgresql-erd:start -->
 
+[words (3 tables)](#words-3-tables) · [Standalone tables](#standalone-tables)
+
+## words (3 tables)
+
 ```mermaid
 erDiagram
   direction LR
@@ -18,6 +22,7 @@ erDiagram
     enum source "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
+    string wordId "not nullable"
   }
   senses {
     string id PK "not nullable"
@@ -28,6 +33,7 @@ erDiagram
     int position "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
+    string wordId "not nullable"
   }
   words {
     string id PK "not nullable"
@@ -39,6 +45,22 @@ erDiagram
     string language "not nullable"
     string lemma "not nullable"
     string partOfSpeech "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+```
+
+## Standalone tables
+
+```mermaid
+erDiagram
+  direction LR
+  ingestion_checkpoints {
+    string id PK "not nullable"
+    int committedLines "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string source "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }

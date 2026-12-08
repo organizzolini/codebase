@@ -19,17 +19,18 @@ import { IngestionService } from "../ingestion/ingestion.service";
 import { PronunciationBackfillModule } from "./pronunciation-backfill.module";
 import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 
+import type { LineChunks } from "../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
-/** The lexicon fixture of the ingestion tests and a genuine slice of the CMU Pronouncing Dictionary. */
+/** The ingestion lexicon fixture and a CMU dictionary slice. */
 const FIXTURES = path.join(import.meta.dirname, "../../../testing/fixtures");
 const DICTIONARY = path.join(FIXTURES, "pronunciation-dictionary.dict");
 const DICTIONARY_ENTRIES = 43;
 
-/** The rows the backfill must write, in the order the query returns them. */
+/** The rows the backfill must write, in query order. */
 const BACKFILLED = [
   ["august", "noun", 3, "/ˈɑ.ɡəst/"],
   ["august", "noun", 3, "/ˈɔ.ɡəst/"],
@@ -76,7 +77,7 @@ describe(PronunciationBackfillService, () => {
   function streamOf(
     lines: string[],
     failAfter = Number.POSITIVE_INFINITY,
-  ): AsyncIterable<string> {
+  ): LineChunks {
     function* generate(): Generator<string> {
       for (const [index, line] of lines.entries()) {
         if (index >= failAfter) {

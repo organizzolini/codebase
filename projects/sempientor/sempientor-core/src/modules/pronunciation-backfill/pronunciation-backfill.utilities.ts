@@ -40,12 +40,10 @@ export function addBackfillSummaries(
   };
 }
 
-/**
- * Converts ARPAbet phones to General American IPA between slashes, like the
- * lexicon writes it. Syllables break after the maximal legal onset; a primary
- * stress becomes `ˈ` and a secondary `ˌ` before its syllable, replacing the dot.
- */
+/** Converts ARPAbet phones to General American IPA, with stress marks and syllable dots. */
 export function arpabetToIpa(phones: string[]): string {
+  // Syllables break after the maximal legal onset; stress 1 becomes ˈ and 2
+  // becomes ˌ before its syllable, replacing the dot.
   const syllables = syllabify(phones);
 
   const body = syllables
@@ -57,11 +55,7 @@ export function arpabetToIpa(phones: string[]): string {
   return `/${body}/`;
 }
 
-/**
- * Reads one line of the dictionary: `word PH1 PH2 …`, split on whitespace so
- * both the lowercase and the two-space uppercase layouts parse. Blank lines
- * and `;;;` comments are `blank`; anything else invalid is `malformed`.
- */
+/** Reads one `word PH1 PH2 …` line; blank and `;;;` lines are `blank`, other invalid ones `malformed`. */
 export function parseDictionaryLine(line: string): ParsedDictionaryLine {
   const text = line.trim();
 
@@ -85,11 +79,7 @@ export function parseDictionaryLine(line: string): ParsedDictionaryLine {
   };
 }
 
-/**
- * Decides what a batch writes: each entry matches the word ids spelled as its
- * key; a matched word with a lexicon pronunciation is skipped, any other gets
- * one row per distinct transcription.
- */
+/** Decides what a batch writes: lexicon-pronounced matches are skipped, the rest get one row per transcription. */
 export function planBackfill(
   entries: DictionaryEntry[],
   wordIds: ReadonlyMap<string, string[]>,

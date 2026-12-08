@@ -34,7 +34,7 @@ export class IngestionCheckpoint extends PostgresqlUpdatableEntity {
   source!: string;
 }
 
-/** Where a pronunciation came from, so a backfill never passes for a source entry. */
+/** Where a pronunciation came from. */
 export const pronunciationSource = {
   lexicon: "lexicon",
   pronunciationDictionary: "pronunciation-dictionary",

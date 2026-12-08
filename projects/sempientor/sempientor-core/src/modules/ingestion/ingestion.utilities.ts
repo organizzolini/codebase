@@ -29,10 +29,7 @@ export function addSummaries(
   };
 }
 
-/**
- * Validates one line of the stream and maps an English entry onto the rows it
- * writes. A line that is not JSON or not an entry is `malformed`, never an error.
- */
+/** Maps one stream line to its kind; invalid lines are `malformed`, never errors. */
 export function parseLexiconLine(line: string): ParsedLine {
   if (line.trim() === "") {
     return { kind: "blank" };

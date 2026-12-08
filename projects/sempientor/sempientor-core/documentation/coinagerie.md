@@ -37,8 +37,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pie**: A fixture homograph with six numbered etymologies, used to test that each is a separate word.
 - **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.
 - **raptor**: A fixture homograph with two numbered etymologies and a hyphenation.
-- **resumable**:
-- **sempientor**: Domain name of the project that stores and searches word sense embeddings by meaning, and the prefix of the sempientor-core logic library.
+- **resumable**: Describes reading a line stream in batches that each commit together with the stream's checkpoint, so a rerun continues after the last committed batch.
+- **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-core logic library.
 - **sense**: One definition of an attested word, with its examples, kept in the dictionary order.
 - **sound**: An entry of the lexicon that carries an IPA transcription, an audio file or a rhyme; only the IPA is read.
 - **stress**: The emphasis on a syllable, one digit on each ARPAbet vowel, written ˈ for primary and ˌ for secondary in IPA.

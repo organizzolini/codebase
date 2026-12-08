@@ -12,7 +12,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ipa**: A pronunciation written in the International Phonetic Alphabet, the text a Pronunciation row stores.
 - **lexicon**: The attested English entries ingested from the dictionary, and the Pronunciation source value naming transcriptions that came from it.
 - **pronunciation**: Entity holding one IPA transcription of a Word with its accent and its source, so a dictionary backfill is told apart from a lexicon entry.
-- **sempientor**: Domain name of the project that stores and searches word sense embeddings by meaning, and the schema these tables live in.
+- **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the schema these tables live in.
 - **sense**: Entity holding one definition of a Word, with its gloss, examples and zero-based position among the word's senses.
 - **smallint**: The two-byte Postgres integer type of a Sense position and a Word etymology number, whose values stay small.
 - **updatable**: The PostgresqlUpdatableEntity base from @codebase/persistence, which gives each lexicon table its audit columns without soft deletion.
