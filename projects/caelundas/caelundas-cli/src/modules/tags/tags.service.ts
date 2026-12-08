@@ -173,6 +173,7 @@ export class TagsService {
       manager.create(Tag, {
         ...this.metadata.tagMenuFlags(path),
         icon,
+        key: this.paths.tagKey(path),
         name,
         note,
         rank: this.paths.tagRank(path),

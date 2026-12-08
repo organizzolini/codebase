@@ -83,12 +83,12 @@ export class Group extends CatalogEntity {}
 /**
  * One node of the `tags` graph: a label an event can carry, under any number of parents.
  *
- * `tag_edges` holds parent to child and `tag_trees` every ancestor. No column identifies a tag, so its natural key is its id.
+ * `tag_edges` holds parent to child and `tag_trees` every ancestor. Its natural key is `key`, its slugs along its shortest path, because `slug` repeats across the tree.
  */
 @Entity()
 @Graph({ directed: true, edge: "TagEdge", nodes: () => Tag })
 @Index("tags_slug", ["slug"])
-@Index("tags_natural_key", ["id"], { unique: true })
+@Index("tags_natural_key", ["key"], { unique: true })
 export class Tag extends FacetEntity {
   /** The edges to the tags this one refines into. */
   @GraphOutgoingEdges("TagEdge")
@@ -117,6 +117,10 @@ export class Tag extends FacetEntity {
   /** Whether the Sort menu offers the tag. */
   @Column("boolean", { default: true })
   isSortable!: boolean;
+
+  /** Its identity in every database, such as `sign/zodiac/aries`. */
+  @Column("text")
+  key!: string;
 
   /** What it means, in a sentence or so. */
   @Column("text", { nullable: true })

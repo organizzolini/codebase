@@ -251,6 +251,7 @@ describe(DatabaseModule, () => {
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
 
     await expect(naturalKeys()).resolves.toStrictEqual([
       "calendar_events_natural_key",
@@ -259,5 +260,80 @@ describe(DatabaseModule, () => {
     await database.dataSource.runMigrations();
 
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
+  });
+
+  it("keys each tag by its shortest path, a tag under two parents taking the shorter", async () => {
+    expect.hasAssertions();
+
+    const tag = async (name: string, slug: string): Promise<string> => {
+      const [row] = await database.dataSource.query<{ id: string }[]>(
+        `insert into tags (name, slug) values ($1, $2) returning id`,
+        [name, slug],
+      );
+      return row?.id ?? "";
+    };
+    const edge = async (parent: string, child: string): Promise<void> => {
+      await database.dataSource.query(
+        `insert into tag_edges (source_node, target_node) values ($1, $2)`,
+        [parent, child],
+      );
+    };
+
+    await database.dataSource.undoLastMigration();
+    const sign = await tag("Sign", "sign");
+    const zodiac = await tag("Zodiac", "zodiac");
+    const element = await tag("Element", "element");
+    const fire = await tag("Fire", "fire");
+    const aries = await tag("Aries", "aries");
+    await edge(sign, zodiac);
+    await edge(sign, element);
+    await edge(element, fire);
+    await edge(fire, aries);
+    await edge(zodiac, aries);
+
+    await database.dataSource.runMigrations();
+
+    const keys = await database.dataSource.query<{ key: string }[]>(
+      `select key from tags order by key`,
+    );
+
+    expect(keys.map(({ key }) => key)).toStrictEqual([
+      "sign",
+      "sign/element",
+      "sign/element/fire",
+      "sign/zodiac",
+      "sign/zodiac/aries",
+    ]);
+
+    await database.dataSource.query(`delete from tags`);
+  });
+
+  it("refuses, naming the count, to key tags that share a key, and keeps the rows", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.undoLastMigration();
+    await database.dataSource.query(
+      `alter table tags disable trigger tags_root_guard`,
+    );
+    await database.dataSource.query(
+      `insert into tags (name, slug) values ('One', 'twin'), ('Two', 'twin')`,
+    );
+
+    await expect(database.dataSource.runMigrations()).rejects.toThrow(
+      "Cannot key tags: 1 keys are shared by two or more tags",
+    );
+
+    const rows = await database.dataSource.query<{ total: string }[]>(
+      `select count(*) as total from tags`,
+    );
+
+    expect(rows).toStrictEqual([{ total: "2" }]);
+
+    await database.dataSource.query(`delete from tags`);
+    await database.dataSource.query(
+      `alter table tags enable trigger tags_root_guard`,
+    );
+
+    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(1);
   });
 });

@@ -197,7 +197,8 @@ checked by `squawk`. `1795725171000` creates the whole schema; `1796200000000` a
 `rank` to dimensions, groups, measures and metrics, the source index of `dimension_edges`,
 and flips each dimension edge so the coarser dimension is the parent; `1796300000000` removes the
 quarter dimension and group, with the facts filtered by it, and links a year over its months; `1796400000000` names each natural key `<table>_natural_key`,
-renaming the unique indexes and adding one over the id of `tags` and `metric_expressions`.
+renaming the unique indexes and adding one over the id of `tags` and `metric_expressions`;
+`1796600000000` adds `tags.key`, each tag's slugs along its shortest path joined by `/` (`sign/zodiac/aries`), backfills it, and makes `tags_natural_key` unique on it, so a merge matches tags. `metric_expressions` stays keyed on its id.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
