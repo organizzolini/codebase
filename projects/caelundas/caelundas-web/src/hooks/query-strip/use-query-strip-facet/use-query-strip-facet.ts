@@ -108,7 +108,7 @@ function toMenuModel(menu: FacetMenu, placeholder: string): QueryMenuModel {
 }
 
 /**
- * What a button opens in place of a tree: a panel as given, or what a function draws once handed a way to close it.
+ * What a button opens: a panel as given, or what a function draws once handed a way to close it.
  */
 function toPanel(
   panel: QueryFacetSegmentModel["panel"],

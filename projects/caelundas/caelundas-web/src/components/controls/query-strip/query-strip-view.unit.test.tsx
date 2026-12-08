@@ -202,17 +202,6 @@ describe(QueryStripView, () => {
     expect(screen.getByTestId("query-facet-folded-button")).toBeDefined();
   });
 
-  it("joins its extras to the opener", () => {
-    render(
-      <QueryStripView
-        extras={<div aria-label="Navigate" />}
-        model={createModel()}
-      />,
-    );
-
-    expect(screen.getByLabelText("Navigate")).toBeDefined();
-  });
-
   it("closes only the menus that say so, whatever the strip does", async () => {
     const model = createModel();
     const tree = {

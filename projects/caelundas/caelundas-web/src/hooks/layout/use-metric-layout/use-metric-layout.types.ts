@@ -5,8 +5,8 @@ import type {
 } from "../../../components/layouts/metrics/metrics.types";
 // 🏷️ Types
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarNavigation } from "../../../components/page/calendar-navigation-group/calendar-navigation-group.types";
 import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type { CalendarNavigation } from "../../calendar/use-calendar-navigation/use-calendar-navigation.types";
 import type { UseMetricsOptions } from "./hooks/use-metrics/use-metrics.types";
 
 /**

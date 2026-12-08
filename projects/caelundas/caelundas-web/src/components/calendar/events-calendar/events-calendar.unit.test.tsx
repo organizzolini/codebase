@@ -33,7 +33,7 @@ describe(EventsCalendar, () => {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: [],
       facets: [],
-      filters: <button type="button">Filters</button>,
+      filters: () => <button type="button">Filters</button>,
       grouping: [],
       onDateChange: () => {},
       timeZone: "America/New_York",
@@ -103,7 +103,7 @@ describe(EventsCalendar, () => {
   );
 
   it.each(["month", "timeline"] as const)(
-    "moves the %s view from the toolbar's buttons",
+    "moves the %s view from the navigation it hands the filters",
     (layout) => {
       const onDateChange = vi.fn<(date: Date) => void>();
 
@@ -112,6 +112,17 @@ describe(EventsCalendar, () => {
           anchor={new Date("2026-03-15T12:00:00.000Z")}
           events={[]}
           facets={[]}
+          filters={({ navigation }) => (
+            <>
+              <span>{navigation.title}</span>
+              <button
+                onClick={navigation.next}
+                type="button"
+              >
+                Next
+              </button>
+            </>
+          )}
           grouping={[]}
           layout={layout}
           onDateChange={onDateChange}
@@ -119,7 +130,7 @@ describe(EventsCalendar, () => {
         />,
       );
 
-      expect(screen.getByRole("heading", { name: "March 2026" })).toBeDefined();
+      expect(screen.getAllByText("March 2026")).not.toHaveLength(0);
 
       fireEvent.click(screen.getByRole("button", { name: "Next" }));
 

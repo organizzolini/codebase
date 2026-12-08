@@ -16,6 +16,7 @@ import type { FacetFieldsFragment } from "../../../graphql/generated/operations"
 import type { LayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { PageData } from "../../calendar/events-calendar/components/events-api/events-api.types";
 import type { EventFilterQuery } from "./components/filter-strip/components/event-filter-model/event-filters.types";
+import type { FilterDateRange } from "./components/filter-strip/filter-strip.types";
 import type { ResolvedView } from "./components/view-strip/components/views/views.types";
 import type { ReactNode } from "react";
 
@@ -24,6 +25,8 @@ import type { ReactNode } from "react";
 /** The data and layout the strips ask about. */
 export interface QueryBarProperties {
   className?: string;
+  /** The days the layout shows, drawn as the Filter strip's date range. */
+  date?: FilterDateRange | undefined;
   /** The filter the calendar opens on, which a link naming none stands for. */
   effectiveFilter?: EventFilterQuery | undefined;
   facets: readonly FacetFieldsFragment[];
@@ -37,7 +40,7 @@ export interface QueryBarProperties {
 
 /** Renders what asks the calendar a question, in a row: layout, look, view, paging, selecting, grouping, sorting, then filter. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const { className, effectiveFilter, facets, layout, page, views } =
+  const { className, date, effectiveFilter, facets, layout, page, views } =
     properties;
 
   // 🪝 Hooks
@@ -101,6 +104,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       />
       <FilterStrip
         className="contents"
+        date={date}
         effectiveFilter={effectiveFilter}
         facets={facets}
         fold={folds.filter}

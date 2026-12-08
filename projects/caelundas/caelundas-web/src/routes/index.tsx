@@ -48,6 +48,7 @@ import { useSortQuery } from "../hooks/query/use-sort-query/use-sort-query";
 import type { CalendarData } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
 import type { PageData } from "../components/calendar/events-calendar/components/events-api/events-api.types";
 import type { EventFilterQuery } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { FilterDateRange } from "../components/querying/query-bar/components/filter-strip/filter-strip.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type {
   EventSortLevelInput,
@@ -182,15 +183,16 @@ function IndexCalendar(
                   eventFilter={loaded.filter}
                   events={loaded.events}
                   facets={loaded.facets}
-                  filters={
+                  filters={(date) => (
                     <IndexQueryControls
+                      date={date}
                       effectiveFilter={loaded.filter}
                       facets={loaded.facets}
                       layout={layout}
                       page={loaded.page}
                       views={loaded.views}
                     />
-                  }
+                  )}
                   firstPosition={loaded.firstPosition}
                   grouping={loaded.grouping}
                   groupOrder={loaded.groupOrder}
@@ -361,6 +363,7 @@ function IndexPending(): ReactNode {
  */
 function IndexQueryControls(
   properties: Readonly<{
+    date: FilterDateRange;
     effectiveFilter: EventFilterQuery | undefined;
     facets: readonly FacetFieldsFragment[];
     layout: LayoutName;
@@ -368,11 +371,12 @@ function IndexQueryControls(
     views: readonly ResolvedView[];
   }>,
 ): ReactNode {
-  const { effectiveFilter, facets, layout, page, views } = properties;
+  const { date, effectiveFilter, facets, layout, page, views } = properties;
 
   return (
     <QueryBar
       className="contents"
+      date={date}
       effectiveFilter={effectiveFilter}
       facets={facets}
       layout={layout}

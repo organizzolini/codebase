@@ -23,10 +23,6 @@ export interface QueryStripProperties {
   children?: ReactNode;
   className?: string;
   /**
-   * Joined to the opener, as the date navigator is.
-   */
-  extras?: ReactNode;
-  /**
    * How the strip folds; it does not when absent.
    */
   fold: StripFold | undefined;
@@ -53,7 +49,7 @@ export interface QueryStripProperties {
 export function QueryStrip(
   properties: Readonly<QueryStripProperties>,
 ): ReactNode {
-  const { children, className, extras, fold, names, opener, pinned, title } =
+  const { children, className, fold, names, opener, pinned, title } =
     properties;
 
   // 🪝 Hooks
@@ -63,7 +59,7 @@ export function QueryStrip(
   // 🏗 Setup
   const folded = toFoldedStrip(fold, names.length);
   const facetsFollow = folded === undefined;
-  const isAttached = isStripAttached(extras, folded, facetsFollow);
+  const isAttached = isStripAttached(undefined, folded, facetsFollow);
 
   // 💪 Handlers
 
@@ -89,7 +85,6 @@ export function QueryStrip(
           data-strip-item=""
         >
           <ButtonGroup data-strip-trigger="">{opener}</ButtonGroup>
-          {extras}
           {folded === undefined ? null : (
             <QueryFacetFoldedButton
               className={QUERY_STRIP_FOLDED_CLASS_NAME}

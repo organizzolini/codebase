@@ -23,12 +23,12 @@ import type {
   EventSortLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
+import type { CalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
 } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
 import type { ReactNode, UIEvent } from "react";
 
 // 🔖 Type

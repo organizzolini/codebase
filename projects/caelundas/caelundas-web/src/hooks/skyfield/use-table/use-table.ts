@@ -21,11 +21,11 @@ import type {
   TagCellEntry,
 } from "../../../components/layouts/table/table.types";
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarNavigation } from "../../../components/page/calendar-navigation-group/calendar-navigation-group.types";
 import type {
   EventGroupField,
   EventGroupNode,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarNavigation } from "../../calendar/use-calendar-navigation/use-calendar-navigation.types";
 import type { UseTableResult } from "./use-table.types";
 
 // 🧩 Hook

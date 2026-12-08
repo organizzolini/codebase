@@ -1,5 +1,5 @@
 import { QueryMenuTree } from "../../../../../../controls/query-menu-tree/query-menu-tree";
-import { DatePickerPanel } from "../../../../../../page/calendar-date-picker/components/date-picker-panel/date-picker-panel";
+import { CalendarDatePicker } from "../../../../../../page/calendar-date-picker/calendar-date-picker";
 
 import type { QueryMenuModel } from "../../../../../../controls/query-strip/query-strip.types";
 import type { FilterDateRange } from "../../filter-strip.types";
@@ -46,18 +46,16 @@ export function FilterFacetDateRange(
       className={className}
       data-testid="filter-facet-date-range"
     >
-      <DatePickerPanel
-        layout={picker.layout}
-        onApply={picker.onApply}
+      <CalendarDatePicker
+        {...picker}
         onClose={onClose}
-        range={picker.range}
-        timeZone={picker.timeZone}
-      />
-      {weekday === undefined ? null : (
-        <div className="border-t">
-          <QueryMenuTree {...weekday} />
-        </div>
-      )}
+      >
+        {weekday === undefined ? null : (
+          <div className="border-t">
+            <QueryMenuTree {...weekday} />
+          </div>
+        )}
+      </CalendarDatePicker>
     </div>
   );
 }

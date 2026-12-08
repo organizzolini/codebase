@@ -2,8 +2,8 @@ import { useCallback, useMemo, useRef as useReference, useState } from "react";
 
 import { useCalendarDays } from "../use-calendar-days/use-calendar-days";
 
-import type { CalendarNavigation } from "../../../components/page/calendar-navigation-group/calendar-navigation-group.types";
 import type {
+  CalendarNavigation,
   UseCalendarNavigationProperties,
   UseCalendarNavigationResult,
 } from "./use-calendar-navigation.types";

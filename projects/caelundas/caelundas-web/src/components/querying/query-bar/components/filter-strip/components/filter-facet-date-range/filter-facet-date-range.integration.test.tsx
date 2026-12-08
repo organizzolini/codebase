@@ -7,11 +7,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { findToolbar } from "../../../../testing/calendar/calendar-page";
-import { renderCalendarRoute } from "../../../../testing/render-route";
-import { getRouter } from "../../../router";
+import { findToolbar } from "../../../../../../../../testing/calendar/calendar-page";
+import { renderCalendarRoute } from "../../../../../../../../testing/render-route";
+import { getRouter } from "../../../../../../../router";
 
-vi.mock(import("../../../router"), async (importOriginal) => {
+vi.mock(import("../../../../../../../router"), async (importOriginal) => {
   const original = await importOriginal();
 
   return {
@@ -21,7 +21,7 @@ vi.mock(import("../../../router"), async (importOriginal) => {
 });
 
 /**
- * Opens the picker from the toolbar's title, the period it shows.
+ * Opens the picker from the date range button, which names the period it shows.
  */
 async function openFromTitle(): Promise<void> {
   const toolbar = await findToolbar();
@@ -48,7 +48,7 @@ function readSearch(): Readonly<Record<string, unknown>> {
 
 vi.setConfig({ testTimeout: 30_000 });
 
-describe("date picker in the toolbar", () => {
+describe("date range facet in the Filter strip", () => {
   afterEach(() => {
     cleanup();
   });
@@ -138,9 +138,9 @@ describe("date picker in the toolbar", () => {
     await renderCalendarRoute("/?layout=month&layout.date=2026-03-15");
     await findToolbar();
     fireEvent.click(
-      within(await screen.findByTestId("calendar-date-picker")).getByRole(
-        "button",
-      ),
+      within(await screen.findByTestId("filter-strip")).getByRole("button", {
+        name: /^March 2026$/u,
+      }),
     );
     await screen.findByTestId("date-picker-panel");
 
@@ -149,5 +149,43 @@ describe("date picker in the toolbar", () => {
     expect(screen.getByRole("button", { name: "Half-year" })).toBeDefined();
     expect(screen.queryByTestId("date-picker-presets")).toBeNull();
     expect(screen.queryByTestId("date-picker-time-fields")).toBeNull();
+  });
+
+  it("picks weekdays under the picker, written to the filter in the link", async () => {
+    await renderCalendarRoute("/?layout=month&layout.date=2026-03-15");
+    await findToolbar();
+    fireEvent.click(
+      within(await screen.findByTestId("filter-strip")).getByRole("button", {
+        name: /^March 2026$/u,
+      }),
+    );
+
+    const panel = await screen.findByTestId("filter-facet-date-range");
+
+    fireEvent.click(await within(panel).findByText("Monday"));
+
+    await waitFor(() => {
+      expect(readSearch()["filter"]).toMatchObject({
+        rules: expect.arrayContaining([
+          expect.objectContaining({ path: ["weekday"], value: ["1"] }),
+        ]),
+      });
+    });
+
+    expect(screen.queryByTestId("date-picker-panel")).not.toBeNull();
+  });
+
+  it("moves the days from the arrows beside the range button", async () => {
+    await renderCalendarRoute("/?layout=month&layout.date=2026-03-15");
+    await findToolbar();
+    fireEvent.click(
+      within(await screen.findByTestId("filter-strip")).getByRole("button", {
+        name: "Next",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(readSearch()["layout.date"]).toBe("2026-04-15");
+    });
   });
 });

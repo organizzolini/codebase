@@ -1,8 +1,5 @@
-import { useContext } from "react";
-
 import { useFilterStrip } from "../../../../../hooks/filter-strip/use-filter-strip/use-filter-strip";
 import { QueryStripView } from "../../../../controls/query-strip/query-strip-view";
-import { CalendarNavigationSlot } from "../../../../page/calendar-navigation-group/calendar-navigation-slot.constants";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
@@ -41,7 +38,6 @@ export function FilterStrip(
     properties;
 
   // 🪝 Hooks
-  const navigation = useContext(CalendarNavigationSlot);
   const model = useFilterStrip({
     date,
     effectiveFilter,
@@ -66,7 +62,6 @@ export function FilterStrip(
       data-testid="filter-strip"
     >
       <QueryStripView
-        extras={navigation}
         fold={fold}
         model={model}
       />

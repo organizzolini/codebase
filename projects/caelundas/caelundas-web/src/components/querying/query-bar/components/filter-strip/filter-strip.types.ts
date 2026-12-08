@@ -1,17 +1,15 @@
 // 🏷️ Types
 
-import type {
-  CalendarDatePickerBinding,
-  CalendarNavigation,
-} from "../../../../page/calendar-navigation-group/calendar-navigation-group.types";
+import type { CalendarNavigation } from "../../../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation.types";
+import type { CalendarDatePickerBinding } from "../../../../page/calendar-date-picker/calendar-date-picker.types";
 
 /**
- * The days the layout shows: how they move and what the range button opens.
+ * How the days move and what the range button opens.
  */
 export interface FilterDateRange {
   navigation: CalendarNavigation;
   /**
    * What the range button opens to pick the days; it opens nothing when absent.
    */
-  picker?: Omit<CalendarDatePickerBinding, "onOpenChange" | "open"> | undefined;
+  picker?: CalendarDatePickerBinding | undefined;
 }

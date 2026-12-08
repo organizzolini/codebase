@@ -66,7 +66,7 @@ describe("calendar timeline", () => {
     await expect(screen.findByTestId("timeline")).resolves.toBeDefined();
     await expect(readCalendarLayout()).resolves.toBe("Timeline");
     expect(
-      within(await findToolbar()).getByRole("heading", { name: "March 2026" }),
+      within(await findToolbar()).getByRole("button", { name: "March 2026" }),
     ).toBeDefined();
   });
 
@@ -201,7 +201,7 @@ describe("calendar timeline", () => {
 
     // The toolbar is drawn again for the new scale, so the page is searched.
     await expect(
-      screen.findByRole("heading", { name: title }),
+      screen.findByRole("button", { name: title }),
     ).resolves.toBeDefined();
   });
 

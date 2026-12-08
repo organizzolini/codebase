@@ -30,12 +30,12 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
+import type { CalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation.types";
 import type { TimelineScale } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
 } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
 import type { TimelineBar } from "./timeline.types";
 import type { ReactNode } from "react";
 

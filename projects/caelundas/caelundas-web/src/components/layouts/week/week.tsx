@@ -18,9 +18,9 @@ import type {
   EventSortLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
+import type { CalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation.types";
 import type { GridLayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
 import type { DayOpener } from "../month/month.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";

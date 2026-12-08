@@ -2,10 +2,10 @@ import { useMemo } from "react";
 
 import { useCalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation";
 import { useCalendarColorings } from "../../../hooks/calendar/use-events-calendar/hooks/use-calendar-colorings/use-calendar-colorings";
+import { useCalendarToolbarFilters } from "../../../hooks/calendar/use-events-calendar/hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
 import { useEventsCalendar } from "../../../hooks/calendar/use-events-calendar/use-events-calendar";
 import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layout/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
-import { useCalendarDatePicker } from "../../../hooks/page/use-calendar-date-picker/use-calendar-date-picker";
 import { Metrics } from "../../layouts/metrics/metrics";
 import { Table } from "../../layouts/table/table";
 import { Timeline } from "../../layouts/timeline/timeline";
@@ -33,6 +33,7 @@ import type { DayOpener } from "../../layouts/month/month.types";
 import type { AllDayMode } from "../../layouts/week/components/calendar-all-day/calendar-all-day.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { FilterDateRange } from "../../querying/query-bar/components/filter-strip/filter-strip.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
@@ -78,9 +79,9 @@ export interface EventsCalendarProperties {
    */
   facets: readonly FacetFieldsFragment[];
   /**
-   * The filter controls the toolbar's second row carries.
+   * Draws the filter controls the toolbar carries, handed the days to move and pick.
    */
-  filters?: ReactNode;
+  filters?: ((date: FilterDateRange) => ReactNode) | undefined;
   /**
    * The place of the table's first event when it is not grouped, from 1; the first when absent.
    */
@@ -158,7 +159,6 @@ export function EventsCalendar(
     compact = false,
     events: loadedEvents,
     facets,
-    filters,
     grouping,
     layout = "month",
     onColumnsChange,
@@ -170,16 +170,17 @@ export function EventsCalendar(
   } = properties;
 
   // 🪝 Hooks
-  const {
-    colorEvents,
-    createColorScheme,
-    createDatePicker,
-    createGroupColors,
-  } = useCalendarColorings();
-  const dates = useCalendarDatePicker();
+  const { colorEvents, createColorScheme, createGroupColors } =
+    useCalendarColorings();
   const { handleNavigationChange, navigation } = useCalendarNavigation({
     ...properties,
     layout,
+    scale,
+  });
+  const { toolbarFilters } = useCalendarToolbarFilters({
+    ...properties,
+    layout,
+    navigation,
     scale,
   });
   const scheme = useMemo(
@@ -223,9 +224,7 @@ export function EventsCalendar(
       >
         <CalendarToolbar
           compact={compact}
-          datePicker={createDatePicker({ ...properties, dates, layout, scale })}
-          filters={filters}
-          navigation={navigation}
+          filters={toolbarFilters}
         />
         {layout === "table" ? (
           <Table
