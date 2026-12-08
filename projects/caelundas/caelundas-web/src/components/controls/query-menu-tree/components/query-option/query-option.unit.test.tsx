@@ -198,4 +198,35 @@ describe(QueryOption, () => {
       screen.getByRole("button", { name: "Group by tags beneath Aries" }),
     ).toBeDefined();
   });
+
+  describe("with an input", () => {
+    const BUTTONS: QueryMenuRowModel = {
+      ...MODEL,
+      input: {
+        kind: "buttons",
+        label: "Symbols",
+        onValueChange: vi.fn<(value: string) => void>(),
+        options: [{ label: "Emojis", value: "emojis" }],
+        value: "glyphs",
+      },
+    };
+
+    it("draws the input beneath the name", () => {
+      render(renderRow({ model: BUTTONS }));
+
+      expect(screen.getByTestId("query-option-input")).toBeDefined();
+    });
+
+    it("does not press the row when the input is pressed", () => {
+      const onPress = vi.fn<() => void>();
+
+      render(renderRow({ model: BUTTONS, onPress }));
+      fireEvent.click(screen.getByRole("button", { name: "Emojis" }));
+      fireEvent.keyDown(screen.getByRole("button", { name: "Emojis" }), {
+        key: " ",
+      });
+
+      expect(onPress).not.toHaveBeenCalled();
+    });
+  });
 });

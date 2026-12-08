@@ -2,9 +2,11 @@ import { QueryOptionControl } from "./components/query-option-control/query-opti
 import { QueryOptionCounts } from "./components/query-option-counts/query-option-counts";
 import { QueryOptionEllipsis } from "./components/query-option-ellipsis/query-option-ellipsis";
 import { QueryOptionExpandButton } from "./components/query-option-expand-button/query-option-expand-button";
+import { QueryOptionInput } from "./components/query-option-input/query-option-input";
 import { QueryOptionName } from "./components/query-option-name/query-option-name";
 import { QueryOptionNote } from "./components/query-option-note/query-option-note";
 import { QueryOptionSymbol } from "./components/query-option-symbol/query-option-symbol";
+import { INPUT_SLOT } from "./query-option.constants";
 
 import type { QueryMenuRow } from "../../../../../hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.types";
 import type { QueryMenuRowModel } from "../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
@@ -62,12 +64,20 @@ export function QueryOption(
   const isDisabled = node.disabled === true;
 
   // 💪 Handlers
-  const handleClick = (): void => {
-    if (!isDisabled) {
+  // What happens inside the row's input is the input's own, never a press.
+  const handleClick = (event?: MouseEvent): void => {
+    if (
+      !isDisabled &&
+      !(event?.target instanceof Element && event.target.closest(INPUT_SLOT))
+    ) {
       onPress();
     }
   };
   const handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.target instanceof Element && event.target.closest(INPUT_SLOT)) {
+      return;
+    }
+
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       handleClick();
@@ -118,6 +128,11 @@ export function QueryOption(
       <span className="flex min-w-0 flex-1 flex-col">
         <QueryOptionName name={node.label} />
         <QueryOptionNote note={node.description} />
+        <QueryOptionInput
+          className="mt-1"
+          input={model.input}
+          name={node.label}
+        />
       </span>
       <QueryOptionCounts text={model.counts} />
       <QueryOptionEllipsis

@@ -283,4 +283,55 @@ describe(QueryMenuTree, () => {
       screen.queryByRole("button", { name: "Group by tags beneath Moon" }),
     ).toBeNull();
   });
+
+  describe("inputs", () => {
+    it("draws a row's input in place of its box and never picks it", () => {
+      const onChange = vi.fn<(value: string[]) => void>();
+
+      render(
+        <Harness
+          inputs={{
+            moon: {
+              kind: "slider",
+              maximum: 1,
+              minimum: 0,
+              onValueChange: vi.fn<(value: number) => void>(),
+              step: 0.05,
+              value: 0.5,
+            },
+          }}
+          onChange={onChange}
+        />,
+      );
+      const row = screen.getByRole("treeitem", { name: /Moon/ });
+
+      expect(within(row).getByRole("slider", { hidden: true })).toBeDefined();
+      expect(within(row).queryByTestId("query-option-control")).toBeNull();
+
+      fireEvent.click(row);
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("keeps its other rows as boxes", () => {
+      render(
+        <Harness
+          defaultExpanded={["planet"]}
+          inputs={{
+            moon: {
+              kind: "color",
+              onValueChange: vi.fn<(value: string) => void>(),
+              value: "#ffffff",
+            },
+          }}
+        />,
+      );
+
+      expect(
+        within(screen.getByRole("treeitem", { name: /Mars/ })).getByTestId(
+          "query-option-control",
+        ),
+      ).toBeDefined();
+    });
+  });
 });

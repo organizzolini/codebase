@@ -2,6 +2,7 @@ import type {
   NodeRelation,
   NodeState,
 } from "../../../components/controls/node-menu/node-menu.types";
+import type { QueryMenuOptionChoice } from "../../../components/controls/query-menu-option-button-group/query-menu-option-button-group.types";
 import type { UseNodeMenuResult } from "../../controls/use-node-menu/use-node-menu.types";
 import type { UseQueryMenuBoxResult } from "./hooks/use-query-menu-box/use-query-menu-box.types";
 import type {
@@ -26,6 +27,31 @@ export interface ModelTools {
   press: UseQueryMenuPressResult;
   rows: UseQueryMenuRowsResult;
 }
+
+/** A row of button choices, one picked. */
+export interface QueryMenuButtonsInput {
+  kind: "buttons";
+  /**
+   * What the group is named by, for a screen reader.
+   */
+  label: string;
+  onValueChange: (value: string) => void;
+  options: readonly QueryMenuOptionChoice[];
+  value: string;
+}
+
+/** A color picked in a panel, written as hexadecimal. */
+export interface QueryMenuColorInput {
+  kind: "color";
+  onValueChange: (value: string) => void;
+  value: string;
+}
+
+/** What replaces a row's box: a slider, buttons or a color picker. */
+export type QueryMenuInput =
+  | QueryMenuButtonsInput
+  | QueryMenuColorInput
+  | QueryMenuSliderInput;
 
 /** What a key does in the search box. */
 export type QueryMenuKeyAction =
@@ -69,7 +95,25 @@ export interface QueryMenuRowModel {
         onSelect: (relation: NodeRelation) => void;
         states: Record<NodeRelation, NodeState>;
       };
+  /**
+   * The slider, buttons or picker drawn beneath the name, in place of a box.
+   */
+  input?: QueryMenuInput | undefined;
   isPicked: boolean;
+}
+
+/** A number set on a slider within its declared range. */
+export interface QueryMenuSliderInput {
+  kind: "slider";
+  maximum: number;
+  minimum: number;
+  onValueChange: (value: number) => void;
+  step: number;
+  /**
+   * Written after the number, such as degrees.
+   */
+  unit?: string | undefined;
+  value: number;
 }
 
 /** How a tree picks: what its rows offer and settle. */
@@ -77,6 +121,10 @@ export interface QueryMenuTreeContext {
   branchBoxes?: boolean | undefined;
   branchTags?: boolean | undefined;
   cascade: boolean;
+  /**
+   * Rows by value that draw an input and are never picked.
+   */
+  inputs?: Readonly<Record<string, QueryMenuInput>> | undefined;
   /**
    * Whether several rows can be picked, else one.
    */

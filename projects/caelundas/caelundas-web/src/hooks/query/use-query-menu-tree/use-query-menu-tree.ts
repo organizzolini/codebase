@@ -83,7 +83,10 @@ function buildTreeModel(
   const hasBranchRows = context.verb !== undefined || context.parentBoxes;
   const facts: TreeFacts = {
     context,
-    isPick: (node) => node.disabled !== true && canPick(model.selectable, node),
+    isPick: (node) =>
+      node.disabled !== true &&
+      context.inputs?.[node.value] === undefined &&
+      canPick(model.selectable, node),
     model,
     parentContext: {
       canPick:
@@ -336,6 +339,7 @@ function toRowModel(
             },
             states: nodeMenu.toNodeStates(selection.value, relation),
           },
+    input: facts.context.inputs?.[row.node.value],
     isPicked: toPicked(facts, row.node),
   };
 }
