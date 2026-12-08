@@ -12,6 +12,7 @@ import type {
   ParsedMorphemizeLine,
   Piece,
   ResolvedTemplate,
+  Slot,
 } from "./morphemize.types";
 
 // 🌎 Public Functions
@@ -90,7 +91,9 @@ export function readDecompositions(entry: MorphemizeEntry): Decomposition[] {
       !all.some(
         (other) =>
           other !== decomposition &&
-          other.some(({ form }) => form === spelling(decomposition)),
+          other.some(
+            ({ form }) => form.toLowerCase() === spelling(decomposition),
+          ),
       ),
   );
 }
@@ -120,28 +123,25 @@ function affixKind(argument: string): Piece["kind"] {
 
 /** A template argument as a form: qualifiers like `<id:x>` and hyphens removed. */
 function cleanForm(argument: string): string {
-  return unqualified(argument).replaceAll("-", "").trim();
+  return unqualified(argument)
+    .trim()
+    .replaceAll(/^-+|-+$/gu, "");
+}
+
+/** A confix's first argument is prefix-like, its last suffix-like and any between a root. */
+function confixKind(index: number, last: number): Piece["kind"] {
+  if (index === 0) {
+    return "prefix";
+  }
+
+  return index === last ? "suffix" : "root";
 }
 
 /** The kind of the piece at `index` of `last + 1` arguments in a template of `shape`. */
-function kindOf(
-  shape: string,
-  { argument, index, last }: { argument: string; index: number; last: number },
-): Piece["kind"] {
-  switch (shape) {
-    case "affix": {
-      return affixKind(unqualified(argument));
-    }
-    case "prefix": {
-      return index === last ? "root" : "prefix";
-    }
-    case "suffix": {
-      return index === 0 ? "root" : "suffix";
-    }
-    default: {
-      return "root";
-    }
-  }
+function kindOf(shape: string, slot: Slot): Piece["kind"] {
+  const kinds = slotKinds()[shape];
+
+  return kinds === undefined ? "root" : kinds(slot);
 }
 
 /** The ordered pieces a template of `shape` states, or undefined when it is not a decomposition. */
@@ -213,9 +213,22 @@ function shapeOf(
   return DECOMPOSITION_TEMPLATES[raw.replace(/^:/u, "")];
 }
 
+/** Each shape's rule for the kind of an argument at its place. */
+function slotKinds(): Record<string, (slot: Slot) => Piece["kind"]> {
+  return {
+    affix: ({ argument }) => affixKind(unqualified(argument)),
+    circumfix: ({ index, last }) =>
+      index === 0 || index === last ? "circumfix" : "root",
+    confix: ({ index, last }) => confixKind(index, last),
+    infix: ({ index }) => (index === 0 ? "root" : "infix"),
+    prefix: ({ index, last }) => (index === last ? "root" : "prefix"),
+    suffix: ({ index }) => (index === 0 ? "root" : "suffix"),
+  };
+}
+
 /** The decomposition's pieces joined into the word they spell, lowercase. */
 function spelling(decomposition: Decomposition): string {
-  return decomposition.map(({ form }) => form).join("");
+  return decomposition.map(({ form }) => form.toLowerCase()).join("");
 }
 
 /** The argument without a trailing qualifier such as `<id:negative>`. */

@@ -20,7 +20,7 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 
 ## Fixture morphemization lexicon
 
-`morphemization-lexicon.jsonl` is 4 genuine entries of the same extract, unmodified, one JSON object per line: `undoable` (adjective, etymologies 1 and 2: `un-` + `doable` and `undo` + `-able`), `unhappy` (noun, a `prefix` template) and `blackboard` (noun, a `compound` template). With the suffixed `abolitionist` and the `affix` entry `sesquipedalianism` of the fixture lexicon, they cover a prefixed word, a suffixed word, a compound and, among the rest, undecomposed words.
+`morphemization-lexicon.jsonl` is 5 genuine entries of the same extract, unmodified, one JSON object per line: `undoable` (adjective, etymologies 1 and 2: `un-` + `doable` and `undo` + `-able`), `unhappy` (noun, a `prefix` template) and `blackboard` (noun, a `compound` template) and `anglophone` (noun, a `confix` template). With the suffixed `abolitionist` and the `affix` entry `sesquipedalianism` of the fixture lexicon, they cover a prefixed word, a suffixed word, a compound and, among the rest, undecomposed words.
 
 - **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL pages under `/dictionary/English/meaning/`.
 - **Fetched**: 2026-12-07.

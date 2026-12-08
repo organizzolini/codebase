@@ -108,24 +108,25 @@ export class MorphemizeService {
     language: string,
     decomposition: Decomposition,
   ): Promise<string[]> {
-    const keyOf = ({ form, kind }: Decomposition[number]): string =>
-      JSON.stringify([form, kind]);
-    const distinct = [
-      ...new Map(decomposition.map((piece) => [keyOf(piece), piece])).values(),
-    ];
-    const { identifiers } = await manager.upsert(
-      Morpheme,
-      distinct.map(({ form, kind }) => ({ form, kind, language })),
-      ["language", "form", "kind"],
-    );
-    const idByKey = new Map(
-      distinct.map((piece, index) => [
-        keyOf(piece),
-        identifiers[index]?.["id"] as string,
-      ]),
-    );
+    const ids: string[] = [];
 
-    return decomposition.map((piece) => `${idByKey.get(keyOf(piece))}`);
+    for (const { form, kind } of decomposition) {
+      await manager.upsert(Morpheme, { form, kind, language }, [
+        "language",
+        "form",
+        "kind",
+      ]);
+
+      const morpheme = await manager.findOneByOrFail(Morpheme, {
+        form,
+        kind,
+        language,
+      });
+
+      ids.push(morpheme.id);
+    }
+
+    return ids;
   }
 
   /** Upserts one reading and its parts, and deletes the parts past its length. */

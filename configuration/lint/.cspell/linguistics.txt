@@ -3,6 +3,7 @@ arpabet
 bieup
 cmudict
 coinagerie
+confix
 describal
 digeut
 dotless
@@ -10,6 +11,7 @@ encyclopaedia
 enpr
 ghain
 giyeok
+graphy
 hanzi
 hippopotomonstrosesquippedaliophobia
 jeem
@@ -28,6 +30,7 @@ morphemizations
 morphemize
 morphemized
 morphemizes
+neuro
 nieun
 nonword
 pedalian

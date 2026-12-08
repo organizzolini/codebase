@@ -21,6 +21,16 @@ The integration test runs it against the genuine slice of the extract in [testin
 
 The integration test runs it over the ingestion fixture lexicon and the genuine slice of that dictionary in [testing/fixtures](testing/fixtures/README.md).
 
+## Morphemization
+
+`SempientorMorphemizeService` reads the same lexicon stream again, because the `words` rows keep only the etymology text, and links each ingested word to the morphemes its structured etymology templates state. It matches an entry to its word by language, lemma, part of speech and etymology number.
+
+- `morphemize({ identity, stream })` and `morphemizeFile(path)` go through `ResumableLinesService` under a `morphemization:` checkpoint name.
+- Read: `affix`, `prefix`, `suffix`, `compound`, `confix`, `infix` and `circumfix`, written out or by their short names, directly or through the `ety` shorthand, and only in the entry's own language. Each distinct decomposition is one alternative reading of the word.
+- Not read: `blend` and `clipping`, whose pieces are fragments and not morphemes, and every other template. A word with no decomposition is recorded as unmorphemized, with no parts.
+- Kinds are only what the template gives (hyphens on an `affix` piece, the position in a `prefix`, `suffix` or `confix`, the template name for `infix` and `circumfix`); every other piece is a `root`.
+- A rerun replaces changed readings and removes the parts and readings a decomposition no longer has.
+
 ## Test
 
 ```bash

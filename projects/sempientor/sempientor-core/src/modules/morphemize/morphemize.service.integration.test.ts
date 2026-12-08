@@ -26,11 +26,11 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** The ingestion fixture and the genuine entries added for morphemization. */
 const FIXTURES = path.join(import.meta.dirname, "../../../testing/fixtures");
-const LEXICON_ENTRIES = 40;
+const LEXICON_ENTRIES = 41;
 
-/** What `morphemize` makes of the fixture: six decomposed words, the rest unmorphemized. */
-const FIXTURE_DECOMPOSED = 6;
-const FIXTURE_PARTS = 12;
+/** What `morphemize` makes of the fixture: seven decomposed words, the rest unmorphemized. */
+const FIXTURE_DECOMPOSED = 7;
+const FIXTURE_PARTS = 14;
 
 /** The reading of a word as `[position, form, kind]` triples. */
 type Reading = [number, string, string][];
@@ -230,6 +230,15 @@ describe(MorphemizeService, () => {
         status: "decomposed",
       },
     ]);
+    await expect(readingsOf("anglophone", "noun")).resolves.toStrictEqual([
+      {
+        parts: [
+          [0, "anglo", "prefix"],
+          [1, "phone", "suffix"],
+        ],
+        status: "decomposed",
+      },
+    ]);
     await expect(readingsOf("blackboard", "noun")).resolves.toStrictEqual([
       {
         parts: [
@@ -405,9 +414,9 @@ describe(MorphemizeService, () => {
     );
 
     expect(summary).toMatchObject({
-      decomposed: 4,
-      entriesRead: 4,
-      partsWritten: 8,
+      decomposed: 5,
+      entriesRead: 5,
+      partsWritten: 10,
       unmorphemized: 0,
     });
   });

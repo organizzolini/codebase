@@ -16,7 +16,7 @@ export interface MorphemizeInput {
   /** Lines per transaction; defaults to the batch size constant. */
   readonly batchSize?: number;
 
-  /** Names the stream, so a rerun finds its checkpoint; a new snapshot needs a new name. */
+  /** Names the stream's checkpoint; a new snapshot needs a new name. */
   readonly identity: string;
 
   /** The stream's bytes or text, split into lines by the service. */
@@ -91,4 +91,11 @@ export interface ResolvedTemplate {
   readonly arguments: string[];
   readonly language: string;
   readonly shape: string;
+}
+
+/** An argument of a template with its place among them. */
+export interface Slot {
+  readonly argument: string;
+  readonly index: number;
+  readonly last: number;
 }

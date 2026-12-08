@@ -14,6 +14,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **backfilled**: Written by a backfill rather than read from the lexicon, so a lexicon re-ingest leaves it alone.
 - **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
 - **coda**: The consonants that close a syllable after its vowel.
+- **con**: The short name of the confix template.
+- **confix**: The template that gives a word as a prefix-like first piece and a suffix-like last piece, such as bio and graphy.
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
 - **dh**: ARPAbet symbol for the consonant of the, written ð in IPA.
 - **dictionary**: The pronunciation dictionary (the CMU Pronouncing Dictionary) a backfill reads, and the source value naming rows that came from it.
@@ -27,6 +29,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
 - **ih**: ARPAbet symbol for the vowel of bit, written ɪ in IPA.
+- **infix**: The template that gives a base word and the infix inserted into it.
 - **ingest**: To read a lexicon stream into words, senses and pronunciations, a batch of lines per transaction.
 - **ipa**: The International Phonetic Alphabet transcription of how a word is said.
 - **iy**: ARPAbet symbol for the vowel of see, written i in IPA.

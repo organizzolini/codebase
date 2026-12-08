@@ -31,8 +31,12 @@ export const EMPTY_MORPHEMIZE_SUMMARY = {
 export const DECOMPOSITION_TEMPLATES: Readonly<Record<string, string>> = {
   af: "affix",
   affix: "affix",
+  circumfix: "circumfix",
   com: "compound",
   compound: "compound",
+  con: "confix",
+  confix: "confix",
+  infix: "infix",
   pre: "prefix",
   prefix: "prefix",
   suf: "suffix",

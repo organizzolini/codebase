@@ -78,6 +78,112 @@ describe("morphemize utilities", () => {
       ]);
     });
 
+    it("reads confix, infix and circumfix templates with the kinds they give", () => {
+      expect(
+        readDecompositions(
+          entryOf([
+            { args: { "1": "en", "2": "bio", "3": "graphy" }, name: "con" },
+            {
+              args: { "1": "en", "2": "neuro", "3": "gene", "4": "ic" },
+              name: "confix",
+            },
+            {
+              args: { "1": "en", "2": "fantastic", "3": "fucking" },
+              name: "infix",
+            },
+            {
+              args: { "1": "en", "2": "en-", "3": "light", "4": "-en" },
+              name: "circumfix",
+            },
+          ]),
+        ),
+      ).toStrictEqual([
+        [
+          { form: "bio", kind: "prefix" },
+          { form: "graphy", kind: "suffix" },
+        ],
+        [
+          { form: "neuro", kind: "prefix" },
+          { form: "gene", kind: "root" },
+          { form: "ic", kind: "suffix" },
+        ],
+        [
+          { form: "fantastic", kind: "root" },
+          { form: "fucking", kind: "infix" },
+        ],
+        [
+          { form: "en", kind: "circumfix" },
+          { form: "light", kind: "root" },
+          { form: "en", kind: "circumfix" },
+        ],
+      ]);
+    });
+
+    it("strips only the hyphens at the ends of a form", () => {
+      expect(
+        readDecompositions(
+          entryOf([
+            {
+              args: { "1": "en", "2": "up-to-date", "3": "-ness" },
+              name: "affix",
+            },
+          ]),
+        ),
+      ).toStrictEqual([
+        [
+          { form: "up-to-date", kind: "root" },
+          { form: "ness", kind: "suffix" },
+        ],
+      ]);
+    });
+
+    it("keeps two genuine alternative readings of one word", () => {
+      expect(
+        readDecompositions(
+          entryOf([
+            { args: { "1": "en", "2": "un-", "3": "doable" }, name: "affix" },
+            { args: { "1": "en", "2": "undo", "3": "-able" }, name: "affix" },
+          ]),
+        ),
+      ).toHaveLength(2);
+    });
+
+    it("drops a nested analysis of a piece whatever its case", () => {
+      expect(
+        readDecompositions(
+          entryOf([
+            {
+              args: { "1": "en", "2": "Sesquipedalian", "3": "-ism" },
+              name: "affix",
+            },
+            {
+              args: { "1": "en", "2": "sesqui-", "3": "pedalian" },
+              name: "affix",
+            },
+          ]),
+        ),
+      ).toStrictEqual([
+        [
+          { form: "Sesquipedalian", kind: "root" },
+          { form: "ism", kind: "suffix" },
+        ],
+      ]);
+    });
+
+    it("keeps a nested analysis whose spelling differs from its piece, a known limit", () => {
+      expect(
+        readDecompositions(
+          entryOf([
+            {
+              args: { "1": "en", "2": "abolition", "3": "-ist" },
+              name: "affix",
+            },
+            { args: { "1": "en", "2": "abolish", "3": "-ion" }, name: "affix" },
+          ]),
+        ),
+      ).toHaveLength(2);
+    });
+
     it("reads the template an ety shorthand names and drops duplicates and qualifiers", () => {
       const ety = {
         args: {
