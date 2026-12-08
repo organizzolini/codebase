@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.30.5](https://github.com/organizzolini/codebase/compare/v6.30.4...v6.30.5) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **integration:** 🐛 skip virtualenvs and hidden directories when scanning projects ([#2925](https://github.com/organizzolini/codebase/issues/2925)) ([021af43](https://github.com/organizzolini/codebase/commit/021af435269b908455d3b7e75292ec14d1e9f26e)), closes [#2924](https://github.com/organizzolini/codebase/issues/2924)
+
 ## [6.30.4](https://github.com/organizzolini/codebase/compare/v6.30.3...v6.30.4) (2026-12-07)
 
 ### 🐛 Bug Fixes
