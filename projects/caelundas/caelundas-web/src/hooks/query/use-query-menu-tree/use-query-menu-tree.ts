@@ -320,7 +320,7 @@ function toRowModel(
     control: toControl(tools, facts, row),
     counts:
       relation === undefined
-        ? undefined
+        ? toTrailingText(row.node)
         : nodeMenu.toCountText(
             nodeMenu.countPicked(relation.descendants, selection.value),
             relation.descendants.length,
@@ -338,4 +338,11 @@ function toRowModel(
           },
     isPicked: toPicked(facts, row.node),
   };
+}
+
+/**
+ * The text a leaf carries at its right, such as the rows a page covers; none for any other trailing node.
+ */
+function toTrailingText(node: CascaderNode): string | undefined {
+  return typeof node.trailing === "string" ? node.trailing : undefined;
 }

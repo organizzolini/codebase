@@ -204,6 +204,28 @@ describe(useQueryMenuTree, () => {
       expect(none.tree.modelOf(rowAt(none.rows, 0)).counts).toBeUndefined();
     });
 
+    it("counts a leaf by the text trailing it, such as the rows a page covers", () => {
+      const { result } = renderHook(() => useQueryMenuTree());
+      const items: CascaderNode[] = [
+        { label: "Page 1", trailing: "1–25", value: "1" },
+        { label: "Page 2", value: "2" },
+      ];
+      const tree = result.current.createTreeModel(items, {
+        cascade: false,
+        multiple: false,
+        onValueChange: vi.fn<(value: string[]) => void>(),
+        value: ["1"],
+      });
+      const rows = result.current.listRows(items, {
+        keep: tree.keep,
+        open: [],
+        query: "",
+      });
+
+      expect(tree.modelOf(rowAt(rows, 0)).counts).toBe("1–25");
+      expect(tree.modelOf(rowAt(rows, 1)).counts).toBeUndefined();
+    });
+
     it("gives a parent an ellipsis that picks its leaves, given a verb", () => {
       const { onValueChange, rows, tree } = setUp({
         parentBoxes: true,

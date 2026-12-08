@@ -1,7 +1,4 @@
-import { ChevronLeft, ChevronRight, Layers } from "lucide-react";
-
 import {
-  Button,
   ButtonGroup,
   Popover,
   PopoverContent,
@@ -9,12 +6,14 @@ import {
 } from "@codebase/presentation";
 
 import { usePageStrip } from "../../../../../hooks/query-strip/use-page-strip/use-page-strip";
-import { useStripLines } from "../../../../../hooks/query/use-fold-query/hooks/use-strip-lines/use-strip-lines";
-import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/query/use-fold-query/hooks/use-strip-lines/use-strip-lines.constants";
-import { usePageQuery } from "../../../../../hooks/query/use-page-query/use-page-query";
+import { QueryMenuOptionButtonGroup } from "../../../../controls/query-menu-option-button-group/query-menu-option-button-group";
+import { QueryMenuTree } from "../../../../controls/query-menu-tree/query-menu-tree";
+import { QueryButton } from "../../../../controls/query-strip/components/query-button/query-button";
+import { QueryFacetButton } from "../../../../controls/query-strip/components/query-facet/components/query-facet-button/query-facet-button";
+import { QueryStrip } from "../../../../controls/query-strip/query-strip";
+import { QUERY_STRIP_MENU_CLASS_NAME } from "../../../../controls/query-strip/query-strip.constants";
 
-import { PageMenu } from "./components/page-menu/page-menu";
-import { TITLE } from "./page-strip.constants";
+import { PageFacetArrow } from "./components/page-facet-arrow/page-facet-arrow";
 
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { PageData } from "../../../../calendar/events-calendar/components/events-api/events-api.types";
@@ -32,26 +31,19 @@ export interface PageStripProperties {
 
 // 🧩 Component
 
-/** Renders the Page button, the range of rows shown, and buttons to step between pages. */
+/** Renders the Page button, then arrows around the rows shown, all opening the page sizes and pages. */
 export function PageStrip(
   properties: Readonly<PageStripProperties>,
 ): ReactNode {
   const { className, layout, page } = properties;
 
   // 🪝 Hooks
-  const { reference } = useStripLines(layout === "table");
-  const { onChange } = usePageQuery();
-  const { getShownRange } = usePageStrip();
+  const { hint, icon, menu, onNext, onPrevious, range, sizes, title } =
+    usePageStrip({ page });
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const handlePageChange = (next: number): void => {
-    onChange({ page: next });
-  };
-  const handlePageSizeChange = (next: number): void => {
-    onChange({ size: next });
-  };
 
   // ♻️ Lifecycle
 
@@ -61,18 +53,16 @@ export function PageStrip(
   }
 
   // 🎨 Markup
-  const range = getShownRange(page);
   const content = (
     <PopoverContent
       align="start"
-      aria-label="Pages"
-      className="w-64 max-w-[90vw] p-3"
+      aria-label={`${title} menu`}
+      className={QUERY_STRIP_MENU_CLASS_NAME}
     >
-      <PageMenu
-        onPageChange={handlePageChange}
-        onSizeChange={handlePageSizeChange}
-        page={page}
-      />
+      <div className="border-b p-2">
+        <QueryMenuOptionButtonGroup {...sizes} />
+      </div>
+      <QueryMenuTree {...menu} />
     </PopoverContent>
   );
 
@@ -81,63 +71,51 @@ export function PageStrip(
       className={className}
       data-testid="page-strip"
     >
-      <ButtonGroup
-        ref={reference}
-        aria-label={TITLE}
-        className={BUTTON_STRIP_CLASS_NAME}
-        data-strip-buttons=""
+      <QueryStrip
+        fold={undefined}
+        names={[]}
+        opener={
+          <Popover>
+            <PopoverTrigger
+              render={
+                <QueryButton
+                  hint={hint}
+                  icon={icon}
+                  title={title}
+                />
+              }
+            />
+            {content}
+          </Popover>
+        }
+        title={title}
       >
-        <Popover>
-          <PopoverTrigger
-            render={
-              <Button
-                size="sm"
-                variant="outline"
-              >
-                <Layers aria-hidden="true" />
-                {TITLE}
-              </Button>
-            }
-          />
-          {content}
-        </Popover>
-        <Button
-          aria-label="Previous page"
-          disabled={page.number <= 1}
-          onClick={() => {
-            handlePageChange(page.number - 1);
-          }}
-          size="icon-sm"
-          variant="outline"
+        <ButtonGroup
+          data-slot="query-facet"
+          data-strip-item=""
+          data-testid="page-facet"
         >
-          <ChevronLeft aria-hidden="true" />
-        </Button>
-        <Popover>
-          <PopoverTrigger
-            render={
-              <Button
-                aria-label={`${TITLE} ${range}`}
-                size="sm"
-                variant="outline"
-              >
-                {range}
-              </Button>
-            }
+          <PageFacetArrow
+            direction="previous"
+            onStep={onPrevious}
           />
-          {content}
-        </Popover>
-        <Button
-          aria-label="Next page"
-          disabled={page.number >= page.count}
-          onClick={() => {
-            handlePageChange(page.number + 1);
-          }}
-          size="icon-sm"
-          variant="outline"
-        >
-          <ChevronRight aria-hidden="true" />
-        </Button>
-      </ButtonGroup>
+          <Popover>
+            <PopoverTrigger
+              render={
+                <QueryFacetButton
+                  aria-label={`${title} ${range}`}
+                  label={range}
+                />
+              }
+            />
+            {content}
+          </Popover>
+          <PageFacetArrow
+            direction="next"
+            onStep={onNext}
+          />
+        </ButtonGroup>
+      </QueryStrip>
     </div>
   );
 }

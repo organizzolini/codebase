@@ -93,7 +93,7 @@ export function useLayoutStrip(
 // 🔏 Private Functions
 
 /**
- * What a row picked writes to the link: a layout, or a timeline scale with the timeline shown first; nothing for a branch or an unknown row.
+ * What a pick writes: a layout, or a timeline scale with the timeline shown first; nothing otherwise.
  */
 function toChange(
   picked: string,
