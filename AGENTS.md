@@ -109,32 +109,33 @@ so it does not inherit a larger session model.
      [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md).
      Every deterministic Nx target must pass.
    - **Semantic**: Review the change at a higher level through what it did to
-     the IC-Suite's outputs, with each toolchain's review skill:
-     [callidescope-review](.agents/skills/callidescope-review/SKILL.md) for
-     call-stack traces,
-     [codometer-review](.agents/skills/codometer-review/SKILL.md) for
-     measurements,
-     [coinagerie-review](.agents/skills/coinagerie-review/SKILL.md) for
-     dictionaries,
-     [codependix-review](.agents/skills/codependix-review/SKILL.md) for
-     dependency mappings, and
-     [conformetry-review](.agents/skills/conformetry-review/SKILL.md) for
-     generated code. Use them together to judge whether the structure and
-     names make sense:
-     - **Call stacks**: Read each changed stack in order. Names that stop
-       making sense read together call for a rename, or a refactor.
-     - **Terms**: Many new words mean a new vocabulary. Define each well, or use
-       the existing term instead.
-     - **Measurements**: Many additions need a reason, especially by kind
-       (interfaces, classes, generics, tests). Question each one.
-     - **Dependencies**: Edges between files, modules, or packages must make
-       semantic and logical sense. Rename or refactor those that do not.
-     - **Generated code**: Templates are rarely edited, and an edit refactors
-       every instance. Never ignore an instance: raise it to the user.
+     the IC-Suite's outputs, with each toolchain's `*-review` skill. Skip a view
+     the change did not touch, and judge whether the structure and names make
+     sense:
+     - **Call stacks**
+       ([callidescope-review](.agents/skills/callidescope-review/SKILL.md)):
+       Read each changed stack in order. Names that stop making sense read
+       together call for a rename, or a refactor.
+     - **Measurements**
+       ([codometer-review](.agents/skills/codometer-review/SKILL.md)): Many
+       additions need a reason, especially by kind (interfaces, classes,
+       generics, tests). Question each one.
+     - **Terms**
+       ([coinagerie-review](.agents/skills/coinagerie-review/SKILL.md)): Many
+       new words mean a new vocabulary. Define each well, or use the existing
+       term instead.
+     - **Dependencies**
+       ([codependix-review](.agents/skills/codependix-review/SKILL.md)): Edges
+       between files, modules, or packages must make semantic and logical
+       sense. Rename or refactor those that do not.
+     - **Generated code**
+       ([conformetry-review](.agents/skills/conformetry-review/SKILL.md)):
+       Templates are rarely edited, and an edit refactors every instance.
 
      A finding in two views outranks one in a single view. Never raise a
-     limit, exclude a word, or relax a rule to pass, and re-run the syntactic
-     pass after any change.
+     limit, exclude a word, ignore an instance, or relax a rule to pass: fix
+     the code, or raise what cannot be fixed to the user. Re-run the
+     syntactic pass after any change.
 
    - **Debt**: Run [ponytail-debt](.agents/skills/ponytail-debt/SKILL.md) and
      list each `shortcut:` comment the branch adds in the pull request's
@@ -313,13 +314,14 @@ See the [validate-code skill](.agents/skills/validate-code/SKILL.md) for the ful
 
 Five toolchains measure this workspace and gate what they measure:
 
-- **callidescope**: Call-stack depth, breadth
-- **codependix**: Dependency-graph boundary rules
-- **codometer**: Sizes, counts, comment-block length
-- **coinagerie**: Vocabulary, kept in step with glossaries
-- **conformetry**: Generated code against its template
+- **callidescope**: Call-stack depth, breadth (`callidescope-trace`)
+- **codependix**: Dependency-graph boundary rules (`codependix-map`)
+- **codometer**: Sizes, counts, comment-block length (`codometer-measure`)
+- **coinagerie**: Vocabulary, kept in step with glossaries (`coinagerie-define`)
+- **conformetry**: Generated code against its template (`conformetry-generate`,
+  `conformetry-validate`)
 
-Use the respective agent skills (e.g., `codometer-measure`, `callidescope-trace`) to interact with these toolchains. Step 7 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass.
+Use the skill named for each toolchain to run it, read its output, and fix its failures. Step 7 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass.
 
 ### Simplicity
 
