@@ -138,6 +138,17 @@ function canPick(
 }
 
 /**
+ * The leaves beneath a node, or the node itself when it holds none.
+ */
+function listLeafValues(node: CascaderNode): string[] {
+  const children = node.children ?? [];
+
+  return children.length === 0
+    ? [node.value]
+    : children.flatMap((child) => listLeafValues(child));
+}
+
+/**
  * What a key does: moves the highlight, presses, opens or closes a row.
  */
 function pickKeyAction(
@@ -250,7 +261,7 @@ function toControl(
     ? {
         isRadio,
         onToggle: undefined,
-        state: toPicked(facts, row.node) ? "checked" : "unchecked",
+        state: toPickedState(facts, row.node),
       }
     : undefined;
 }
@@ -271,6 +282,26 @@ function toPicked(facts: TreeFacts, node: CascaderNode): boolean {
   return facts.context.multiple
     ? facts.model.shown.includes(node.value)
     : facts.context.value[0] === node.value;
+}
+
+/**
+ * Checked when the item is picked, indeterminate when only some of the rows beneath a branch are, else unchecked.
+ */
+function toPickedState(
+  facts: TreeFacts,
+  node: CascaderNode,
+): "checked" | "indeterminate" | "unchecked" {
+  if (toPicked(facts, node)) {
+    return "checked";
+  }
+
+  if (!facts.context.multiple || (node.children ?? []).length === 0) {
+    return "unchecked";
+  }
+
+  return listLeafValues(node).some((value) => facts.model.shown.includes(value))
+    ? "indeterminate"
+    : "unchecked";
 }
 
 /**

@@ -85,7 +85,7 @@ describe(SelectStrip, () => {
     },
   );
 
-  it("shows a chip for each default column while none are picked", async () => {
+  it("shows a facet for each default column while none are picked", async () => {
     await renderStrip([]);
 
     expect(screen.getByText("Name")).toBeDefined();

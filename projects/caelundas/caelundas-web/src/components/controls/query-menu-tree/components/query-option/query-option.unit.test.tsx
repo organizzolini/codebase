@@ -71,6 +71,28 @@ describe(QueryOption, () => {
     expect(screen.getByText("3/12")).toBeDefined();
   });
 
+  it("is mixed when only some of the rows beneath it are picked", () => {
+    render(
+      renderRow({
+        model: {
+          ...MODEL,
+          control: {
+            isRadio: false,
+            onToggle: undefined,
+            state: "indeterminate",
+          },
+        },
+      }),
+    );
+
+    expect(screen.getByRole("treeitem").getAttribute("aria-checked")).toBe(
+      "mixed",
+    );
+    expect(screen.getByTestId("state-box-mark").dataset["state"]).toBe(
+      "indeterminate",
+    );
+  });
+
   it("is selected when picked", () => {
     render(renderRow({ model: { ...MODEL, isPicked: true } }));
 

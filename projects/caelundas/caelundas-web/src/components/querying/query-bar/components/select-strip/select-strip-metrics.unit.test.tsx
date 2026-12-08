@@ -199,21 +199,47 @@ describe(`${SelectStrip.name} on the metric layouts`, () => {
     );
   });
 
-  it("selects a branch when the last of its metrics is ticked, and not when one is cleared", async () => {
+  it("shows a branch checked when all its metrics are, mixed when some, else cleared", async () => {
+    await renderStrip([...COUNTS, "progressive-events", "first-start"]);
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    await screen.findByText("Counts");
+
+    expect(getBranch("Counts").getAttribute("aria-selected")).toBe("true");
+    expect(getBranch("Counts").getAttribute("aria-checked")).toBeNull();
+    expect(getBranch("Durations").getAttribute("aria-selected")).not.toBe(
+      "true",
+    );
+    expect(getBranch("Durations").getAttribute("aria-checked")).toBeNull();
+  });
+
+  it("shows a branch mixed when only some of its metrics are ticked", async () => {
+    await renderStrip(["events", "duration"]);
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    await screen.findByText("Counts");
+
+    expect(
+      screen
+        .getAllByRole("treeitem")
+        .filter((row) => row.getAttribute("aria-checked") === "mixed"),
+    ).toHaveLength(2);
+  });
+
+  it("checks a branch when the last of its metrics is ticked, and mixes it when one is cleared", async () => {
     const { setSearch } = await renderStrip(COUNTS);
 
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     await screen.findByText("Counts");
 
-    expect(getBranch("Counts").getAttribute("aria-selected")).not.toBe("true");
+    expect(getBranch("Counts").getAttribute("aria-checked")).toBe("mixed");
 
     await setSearch({ "select.metrics": [...COUNTS, "progressive-events"] });
 
     expect(getBranch("Counts").getAttribute("aria-selected")).toBe("true");
+    expect(getBranch("Counts").getAttribute("aria-checked")).toBeNull();
 
     await setSearch({ "select.metrics": ["events", "progressive-events"] });
 
-    expect(getBranch("Counts").getAttribute("aria-selected")).not.toBe("true");
+    expect(getBranch("Counts").getAttribute("aria-checked")).toBe("mixed");
   });
 
   it("clears all of a full branch's metrics when it is pressed", async () => {

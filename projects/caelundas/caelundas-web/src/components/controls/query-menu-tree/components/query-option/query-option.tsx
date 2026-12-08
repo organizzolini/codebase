@@ -81,6 +81,9 @@ export function QueryOption(
   // 🎨 Markup
   return (
     <div
+      aria-checked={
+        model.control?.state === "indeterminate" ? "mixed" : undefined
+      }
       aria-disabled={isDisabled || undefined}
       aria-expanded={row.isBranch ? row.isExpanded : undefined}
       aria-level={row.depth + 1}

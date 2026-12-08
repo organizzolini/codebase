@@ -50,7 +50,10 @@ export interface QueryMenuRowControl {
    * Picks the parent alone; absent when the row's own press picks.
    */
   onToggle: (() => void) | undefined;
-  state: "checked" | "unchecked";
+  /**
+   * Indeterminate when only some of the rows beneath a branch are picked.
+   */
+  state: "checked" | "indeterminate" | "unchecked";
 }
 
 /** What a row draws beyond its name: control, count and ellipsis. */

@@ -48,6 +48,7 @@ function rowAt(rows: readonly QueryMenuRow[], index: number): QueryMenuRow {
  */
 function setUp(
   options: Readonly<{
+    branchBoxes?: boolean;
     multiple?: boolean;
     parentBoxes?: boolean;
     selectable?: (node: CascaderNode) => boolean;
@@ -58,6 +59,7 @@ function setUp(
   const onValueChange = vi.fn<(value: string[]) => void>();
   const { result } = renderHook(() => useQueryMenuTree());
   const tree = result.current.createTreeModel(ITEMS, {
+    branchBoxes: options.branchBoxes,
     cascade: false,
     multiple: options.multiple ?? true,
     onValueChange,
@@ -161,6 +163,22 @@ describe(useQueryMenuTree, () => {
       expect(tree.modelOf(rowAt(rows, 1)).control?.state).toBe("checked");
       expect(tree.modelOf(rowAt(rows, 2)).control?.state).toBe("unchecked");
       expect(tree.modelOf(rowAt(rows, 0)).control).toBeUndefined();
+    });
+
+    it("draws a branch box indeterminate when only some of its rows are picked, checked when all are", () => {
+      const some = setUp({ branchBoxes: true, value: ["new"] });
+      const all = setUp({ branchBoxes: true, value: ["new", "full"] });
+      const none = setUp({ branchBoxes: true });
+
+      expect(some.tree.modelOf(rowAt(some.rows, 0)).control?.state).toBe(
+        "indeterminate",
+      );
+      expect(all.tree.modelOf(rowAt(all.rows, 0)).control?.state).toBe(
+        "checked",
+      );
+      expect(none.tree.modelOf(rowAt(none.rows, 0)).control?.state).toBe(
+        "unchecked",
+      );
     });
 
     it("gives a parent a box of its own that picks it alone, never its leaves", () => {
