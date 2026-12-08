@@ -35,6 +35,8 @@ Each target is an aggregator that hangs its tools off `dependsOn`, so one `nx af
 
 **Queue behind the shared semaphore.** Several agents often share one machine, and Nx caps concurrency per run, not across runs, so their validation runs pile up and slow each other. Put `sem --will-cite --id codebase-nx --jobs 3 --fg` in front of each `pnpm exec nx` command below, and the runs wait for one of three machine-wide slots. The pre-commit hook already does this. Without `sem` (`brew install parallel`, which `setup` runs), run the commands as written.
 
+**Keep the Nx cache on.** Do not add `--skip-nx-cache` to rerun a check: a hit is the same result the inputs would produce, and skipping it recomputes what the shared cache holds. A stale result is cleared with `nx reset`.
+
 ### Step 1 — Auto-fix
 
 Run the five targets in `write` mode to fix everything that fixes itself (formatting, lint autofixes, unused-code whitelist entries, sync checks):
