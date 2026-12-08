@@ -2,8 +2,8 @@ import { useState } from "react";
 
 import { useQueryMenuTree } from "../../../hooks/query/use-query-menu-tree/use-query-menu-tree";
 
+import { QueryMenuList } from "./components/query-menu-list/query-menu-list";
 import { QueryMenuSearchBar } from "./components/query-menu-search-bar/query-menu-search-bar";
-import { QueryOption } from "./components/query-option/query-option";
 
 import type { QueryMenuTreeContext } from "../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -107,6 +107,18 @@ export function QueryMenuTree(
     }
   };
 
+  // The first match is the highlight as soon as the search changes.
+  const handleQueryChange = (next: string): void => {
+    setQuery(next);
+    setHighlighted(
+      tree.findNextRow(
+        tree.listRows(items, { keep: model.keep, open, query: next }),
+        undefined,
+        1,
+      ),
+    );
+  };
+
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
@@ -120,41 +132,19 @@ export function QueryMenuTree(
       <QueryMenuSearchBar
         {...(label === undefined ? {} : { label })}
         onKeyDown={handleKeyDown}
-        onValueChange={setQuery}
+        onValueChange={handleQueryChange}
         {...(placeholder === undefined ? {} : { placeholder })}
         value={query}
       />
-      <div
-        aria-multiselectable={multiple}
-        className="max-h-[min(40rem,75vh)] overflow-y-auto p-1"
-        role="tree"
-      >
-        {rows.length === 0 ? (
-          <p className="text-muted-foreground px-2 py-1.5 text-sm">
-            No results
-          </p>
-        ) : null}
-        {rows.map((row) => (
-          <QueryOption
-            key={row.node.value}
-            isHighlighted={row.node.value === highlighted}
-            model={model.modelOf(row)}
-            onHighlight={() => {
-              setHighlighted(row.node.value);
-            }}
-            onPress={() => {
-              model.pressRow(row, () => {
-                toggleBranch(row.node.value);
-              });
-            }}
-            onToggleOpen={() => {
-              toggleBranch(row.node.value);
-            }}
-            row={row}
-            verb={context.verb}
-          />
-        ))}
-      </div>
+      <QueryMenuList
+        highlighted={highlighted}
+        model={model}
+        multiple={multiple}
+        onHighlight={setHighlighted}
+        onToggleBranch={toggleBranch}
+        rows={rows}
+        verb={context.verb}
+      />
     </div>
   );
 }

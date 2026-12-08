@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QueryMenuTree } from "./query-menu-tree";
 
@@ -194,6 +194,73 @@ describe(QueryMenuTree, () => {
     expect(
       screen.getByRole("treeitem", { name: /Planet/ }).dataset["highlighted"],
     ).toBe("true");
+  });
+
+  it("highlights the first match as the search is typed, so Enter picks it", () => {
+    const onChange = vi.fn<(value: string[]) => void>();
+
+    render(<Harness onChange={onChange} />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "mo" } });
+
+    expect(
+      screen.getByRole("treeitem", { name: /Moon/ }).dataset["highlighted"],
+    ).toBe("true");
+
+    press("Enter");
+
+    expect(onChange).toHaveBeenCalledWith(["moon"]);
+  });
+
+  it("moves the highlight to the new first match when the search changes again", () => {
+    const onChange = vi.fn<(value: string[]) => void>();
+
+    render(<Harness onChange={onChange} />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "m" } });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "ju" } });
+    press("Enter");
+
+    expect(onChange).toHaveBeenCalledWith(["jupiter"]);
+  });
+
+  describe("scrolling", () => {
+    const scrollIntoView = vi.fn<(options: ScrollIntoViewOptions) => void>();
+
+    beforeEach(() => {
+      scrollIntoView.mockClear();
+      Object.defineProperty(Element.prototype, "scrollIntoView", {
+        configurable: true,
+        value: scrollIntoView,
+        writable: true,
+      });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+    });
+
+    it("scrolls the highlighted row into view, nearest, as the keys walk down", () => {
+      render(<Harness defaultExpanded={["planet"]} />);
+      press("ArrowDown");
+      press("ArrowDown");
+      press("ArrowDown");
+
+      const row = screen.getByRole("treeitem", { name: /Jupiter/ });
+
+      expect(row.dataset["highlighted"]).toBe("true");
+      expect(scrollIntoView).toHaveBeenLastCalledWith({ block: "nearest" });
+      expect(scrollIntoView.mock.contexts.at(-1)).toBe(row);
+    });
+
+    it("scrolls to the first match when the search changes", () => {
+      render(<Harness defaultExpanded={["planet"]} />);
+      fireEvent.change(screen.getByRole("textbox"), {
+        target: { value: "jup" },
+      });
+
+      expect(scrollIntoView.mock.contexts.at(-1)).toBe(
+        screen.getByRole("treeitem", { name: /Jupiter/ }),
+      );
+    });
   });
 
   it("keeps Left and Right for the text while searching", () => {
