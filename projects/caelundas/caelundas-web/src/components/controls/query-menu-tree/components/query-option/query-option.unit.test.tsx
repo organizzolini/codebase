@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { QueryOption } from "./query-option";
 
-import type { QueryMenuRow } from "../../../../../../../../../../../hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.types";
-import type { QueryMenuRowModel } from "../../../../../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
+import type { QueryMenuRow } from "../../../../../hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.types";
+import type { QueryMenuRowModel } from "../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
 import type { ReactNode } from "react";
 
 const LEAF: QueryMenuRow = {

@@ -1,6 +1,6 @@
 import { DropdownMenuContent } from "@codebase/presentation";
 
-import { useNodeMenu } from "../../../../../../../../../../../../../../../hooks/controls/use-node-menu/use-node-menu";
+import { useNodeMenu } from "../../../../../../../hooks/controls/use-node-menu/use-node-menu";
 
 import type { ReactNode } from "react";
 

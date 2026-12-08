@@ -2,19 +2,18 @@ import { useRef as useReference, useState } from "react";
 
 import { DropdownMenu, DropdownMenuTrigger } from "@codebase/presentation";
 
-import { useNodeMenu } from "../../../../../../../../../../../../../hooks/controls/use-node-menu/use-node-menu";
-import { NODE_RELATIONS } from "../../../../../../../../../../../../controls/node-menu/node-menu.constants";
+import { useNodeMenu } from "../../../../../../../hooks/controls/use-node-menu/use-node-menu";
+import { NODE_RELATIONS } from "../../../../../../controls/node-menu/node-menu.constants";
+import { QueryOptionEllipsisButton } from "../query-option-ellipsis-button/query-option-ellipsis-button";
+import { QueryOptionEllipsisMenu } from "../query-option-ellipsis-menu/query-option-ellipsis-menu";
+import { QueryOptionEllipsisOption } from "../query-option-ellipsis-option/query-option-ellipsis-option";
 
-import { QueryOptionEllipsisButton } from "./components/query-option-ellipsis-button/query-option-ellipsis-button";
-import { QueryOptionEllipsisMenu } from "./components/query-option-ellipsis-menu/query-option-ellipsis-menu";
-import { QueryOptionEllipsisOption } from "./components/query-option-ellipsis-option/query-option-ellipsis-option";
-
-import type { QueryMenuRowModel } from "../../../../../../../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
+import type { QueryMenuRowModel } from "../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
 import type { MouseEvent, ReactNode } from "react";
 
 // 🔖 Type
 
-/** The tag, what the menu does with its tags, and what picking an item does. */
+/** The tag, its verb, and what picking an item does. */
 export interface QueryOptionEllipsisProperties {
   className?: string;
   /**

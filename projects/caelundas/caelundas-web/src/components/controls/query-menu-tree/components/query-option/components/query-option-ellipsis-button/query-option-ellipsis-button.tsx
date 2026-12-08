@@ -2,13 +2,13 @@ import { EllipsisVertical } from "lucide-react";
 
 import { Button } from "@codebase/presentation";
 
-import { useNodeMenu } from "../../../../../../../../../../../../../../../hooks/controls/use-node-menu/use-node-menu";
+import { useNodeMenu } from "../../../../../../../hooks/controls/use-node-menu/use-node-menu";
 
 import type { ComponentProps, ReactNode } from "react";
 
 // 🔖 Type
 
-/** The tag and verb the button is named by, and the props its menu trigger gives it. */
+/** The tag and verb naming the button, plus its trigger's props. */
 export interface QueryOptionEllipsisButtonProperties extends Omit<
   ComponentProps<typeof Button>,
   "children"

@@ -53,7 +53,14 @@ function press(key: string): void {
 
 describe(QueryMenuTree, () => {
   it("applies its class name", () => {
-    render(<Harness className="query-menu-tree" />);
+    render(
+      <QueryMenuTree
+        className="query-menu-tree"
+        items={ITEMS}
+        onValueChange={vi.fn<(value: string[]) => void>()}
+        value={[]}
+      />,
+    );
 
     expect(screen.getByTestId("query-menu-tree").className).toBe(
       "query-menu-tree",

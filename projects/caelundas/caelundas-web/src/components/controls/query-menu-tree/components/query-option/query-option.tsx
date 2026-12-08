@@ -6,13 +6,13 @@ import { QueryOptionName } from "./components/query-option-name/query-option-nam
 import { QueryOptionNote } from "./components/query-option-note/query-option-note";
 import { QueryOptionSymbol } from "./components/query-option-symbol/query-option-symbol";
 
-import type { QueryMenuRow } from "../../../../../../../../../../../hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.types";
-import type { QueryMenuRowModel } from "../../../../../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
+import type { QueryMenuRow } from "../../../../../hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.types";
+import type { QueryMenuRowModel } from "../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 
 // 🔖 Type
 
-/** The row, what it draws beyond its name, and what pressing it does. */
+/** The row, what it draws beyond its name, and its presses. */
 export interface QueryOptionProperties {
   className?: string;
   /**

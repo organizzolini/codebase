@@ -1,11 +1,11 @@
 import { useState } from "react";
 
-import { useQueryMenuTree } from "../../../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree";
-import { QueryMenuSearchBar } from "../query-menu-search-bar/query-menu-search-bar";
+import { useQueryMenuTree } from "../../../hooks/query/use-query-menu-tree/use-query-menu-tree";
 
+import { QueryMenuSearchBar } from "./components/query-menu-search-bar/query-menu-search-bar";
 import { QueryOption } from "./components/query-option/query-option";
 
-import type { QueryMenuTreeContext } from "../../../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
+import type { QueryMenuTreeContext } from "../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { KeyboardEvent, ReactNode } from "react";
 

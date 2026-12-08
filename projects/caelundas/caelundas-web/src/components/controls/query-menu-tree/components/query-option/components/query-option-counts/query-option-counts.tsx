@@ -1,4 +1,4 @@
-import { COUNT_BADGE_CLASS_NAME } from "../../../../../../../../../../../../controls/node-menu/node-menu.constants";
+import { COUNT_BADGE_CLASS_NAME } from "../../../../../../controls/node-menu/node-menu.constants";
 
 import type { ReactNode } from "react";
 

@@ -6,7 +6,7 @@ import type { MouseEvent, ReactNode } from "react";
 
 // 🔖 Type
 
-/** Whether the row opens, whether it is open, and what pressing the caret does. */
+/** Whether the row opens, is open, and what the caret does. */
 export interface QueryOptionExpandButtonProperties {
   className?: string;
   /**

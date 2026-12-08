@@ -10,7 +10,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 
 // 🔖 Type
 
-/** The search text, what changes it, and the keys the box passes on. */
+/** The search text, what changes it, and the keys passed on. */
 export interface QueryMenuSearchBarProperties {
   className?: string;
   /**

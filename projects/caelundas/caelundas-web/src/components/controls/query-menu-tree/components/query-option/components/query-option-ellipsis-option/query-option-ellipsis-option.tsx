@@ -1,18 +1,18 @@
 import { DropdownMenuItem } from "@codebase/presentation";
 
-import { useNodeMenu } from "../../../../../../../../../../../../../../../hooks/controls/use-node-menu/use-node-menu";
-import { NODE_RELATIONS } from "../../../../../../../../../../../../../../controls/node-menu/node-menu.constants";
-import { StateBox } from "../../../../../../../../../../../../../../controls/state-box/state-box";
+import { useNodeMenu } from "../../../../../../../hooks/controls/use-node-menu/use-node-menu";
+import { NODE_RELATIONS } from "../../../../../../controls/node-menu/node-menu.constants";
+import { StateBox } from "../../../../../../controls/state-box/state-box";
 
 import type {
   NodeRelation,
   NodeState,
-} from "../../../../../../../../../../../../../../controls/node-menu/node-menu.types";
+} from "../../../../../../controls/node-menu/node-menu.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** Which tags the item takes, how many are picked, and what pressing it does. */
+/** The tags the item takes, their state, and what pressing does. */
 export interface QueryOptionEllipsisOptionProperties {
   className?: string;
   onSelect: (relation: NodeRelation) => void;

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { QueryOptionEllipsis } from "./query-option-ellipsis";
 
-import type { NodeRelation } from "../../../../../../../../../../../../controls/node-menu/node-menu.types";
+import type { NodeRelation } from "../../../../../../controls/node-menu/node-menu.types";
 
 const STATES = {
   children: "unchecked",

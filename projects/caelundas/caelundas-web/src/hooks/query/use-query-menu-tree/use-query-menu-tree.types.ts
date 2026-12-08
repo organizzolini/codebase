@@ -43,7 +43,7 @@ export interface QueryMenuKeyState {
   rows: readonly QueryMenuRow[];
 }
 
-/** The control at a row's head and what a press on it does. */
+/** The control at a row's head and its press. */
 export interface QueryMenuRowControl {
   isRadio: boolean;
   /**
@@ -69,7 +69,7 @@ export interface QueryMenuRowModel {
   isPicked: boolean;
 }
 
-/** How a tree picks: what its rows offer and what a press settles. */
+/** How a tree picks: what its rows offer and settle. */
 export interface QueryMenuTreeContext {
   branchBoxes?: boolean | undefined;
   branchTags?: boolean | undefined;
