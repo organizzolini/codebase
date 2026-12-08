@@ -5,6 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **able**: The suffix -able, the example suffix of a Morpheme row in the undoable test fixture.
+- **bake**: The root verb of the baker fixture, a Morpheme of kind root that the suffix er attaches to.
 - **checkpoint**: The row that records how many lines of one lexicon stream are committed, so ingestion can resume.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **db**: Suffix of the sempientor-db library, which owns the sempientor entities, migrations and data source.
@@ -12,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dictionary**: The machine-readable English dictionary the ingestion reads, and the pronunciation dictionary that fills the transcriptions it lacks.
 - **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
 - **doable**: The root of the undoable fixture, one of its two alternative Morphemization readings, next to the prefix un.
+- **er**: The suffix -er, the agent-forming Morpheme of the baker fixture whose induced senses the member tests assign occurrences to.
 - **gloss**: The definition text of a Sense, such as "To represent in words.", kept apart from its example sentences.
 - **halfvec**: The pgvector column type for 16-bit floating point vectors; senses store their embedding as halfvec(4096) so the index can cover them.
 - **happy**: The root of the unhappiness fixture, stored as a Morpheme of kind root.
@@ -19,7 +21,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hyphenation**: The syllable breaks of a Word's lemma, stored as an array of parts such as de, scribe, or null when the source gives none.
 - **indexdef**: A column of the pg_indexes catalog view holding an index's full definition, which a test reads to check the HNSW index.
 - **indexname**: The column of the Postgres pg_indexes view naming an index, which the morphemization test reads to confirm the part-to-morpheme index exists.
+- **induce**: To discover a morpheme sense from the definitions of the words that bear it, rather than reading it from the dictionary; the induced columns record who wrote it.
 - **infix**: The Morpheme kind for a piece that sits inside another morpheme, one of the six values of the morpheme kind enum.
+- **ing**: The suffix -ing, a second suffix Morpheme in the member fixtures, used to show a sense cannot be assigned across morphemes.
 - **ipa**: A pronunciation written in the International Phonetic Alphabet, the text a Pronunciation row stores.
 - **lexicon**: The attested English entries ingested from the dictionary, and the Pronunciation source value naming transcriptions that came from it.
 - **morpheme**: Entity holding one atomic piece of words: its form, its kind of position and its language, unique by those three.

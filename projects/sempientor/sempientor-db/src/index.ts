@@ -16,6 +16,10 @@ export {
 } from "./modules/database/modules/lexicon/lexicon.entities";
 export type { PronunciationSource } from "./modules/database/modules/lexicon/lexicon.entities";
 export {
+  MorphemeSense,
+  MorphemeSenseMember,
+} from "./modules/database/modules/morpheme-senses/morpheme-senses.entities";
+export {
   Morpheme,
   morphemeKind,
   Morphemization,
