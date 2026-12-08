@@ -38,7 +38,12 @@ imports `CheckpointerModule.forRoot({ project })`.
   it; a lone text retries. The method returns the full vector; narrowing to an
   index slice belongs to the caller. The model id passes through unchanged, so a
   `@preset/<slug>` id is sent as is; that form has not been confirmed by a live
-  call. Tests stub `fetch`.
+  call. Tests stub `fetch`. `embed` is all-or-nothing: a later batch's failure
+  discards earlier batches' vectors, so callers pass slices of at most 500 texts
+  per call and checkpoint after each. `DailyQuotaExhaustedError` means stop,
+  checkpoint, resume after the window. The daily count is in memory per process
+  (a restart resets it) and the key's 1,000 a day is shared with generation
+  calls the limiter never sees.
 - `rate-limiter`: `RateLimiterService.acquire()` is a token bucket at the
   free-model bounds, 20 requests a minute and 1,000 a day. It queues callers in
   order, makes them wait for a refilled token, and throws

@@ -16,9 +16,16 @@ const { output, usage } = await inference.embed(embeddingModel, texts, {
 Texts go in batches of 500; a 5xx halves a batch, and a rate limit or network
 failure retries it with jittered backoff (ten attempts, up to a minute apart).
 A token bucket (20 requests a minute, 1,000 a day) sits in front of every
-request, and `DailyQuotaExhaustedError` ends a run whose day is spent. Set
+embedding request, and `DailyQuotaExhaustedError` ends a run whose day is spent. Set
 `OPENROUTER_EMBEDDING_MODEL` and pass it as the model; a `@preset/<slug>` id is
 sent unchanged but has not been confirmed with a live call.
+
+`embed` is all-or-nothing: if a later batch throws, the vectors of earlier
+batches in that call are discarded. Pass slices of at most 500 texts per call
+and checkpoint after each call. `DailyQuotaExhaustedError` means stop,
+checkpoint, and resume after the window. The daily count lives in memory in one
+process, so a restart resets it, and the key's 1,000 a day is shared with
+generation calls the limiter never sees.
 
 ## Checkpointer and threads
 

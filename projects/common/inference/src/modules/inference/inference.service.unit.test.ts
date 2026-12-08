@@ -8,6 +8,7 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EmbeddingsService } from "../embeddings/embeddings.service";
+import { DailyQuotaExhaustedError } from "../rate-limiter/rate-limiter.constants";
 
 import {
   INFERENCE_MAXIMUM_ATTEMPTS,
@@ -543,6 +544,16 @@ describe(InferenceService, () => {
         output: { vectors: [[1]] },
       });
       expect(sizes()).toHaveLength(9);
+    });
+
+    it("does not retry an exhausted daily quota", async () => {
+      expect.hasAssertions();
+
+      const exhausted = new DailyQuotaExhaustedError(1000);
+      embeddings.request.mockRejectedValue(exhausted);
+
+      await expect(service.embed(MODEL, ["1"])).rejects.toBe(exhausted);
+      expect(sizes()).toStrictEqual([1]);
     });
 
     it("gives up after ten attempts", async () => {

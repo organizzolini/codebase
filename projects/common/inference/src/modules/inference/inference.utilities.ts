@@ -65,11 +65,7 @@ export function isServerFailure(error: unknown): boolean {
   const failure: FailureShape = error;
   const status = statusOf(failure);
 
-  return (
-    status !== undefined &&
-    status >= HTTP_SERVER_ERROR_FLOOR &&
-    status <= HTTP_SERVER_ERROR_CEILING
-  );
+  return status !== undefined && isServerStatus(status);
 }
 
 /**
@@ -139,6 +135,13 @@ function isNetworkFailure(failure: FailureShape): boolean {
   );
 }
 
+/** Whether an HTTP status is in the 5xx range. */
+function isServerStatus(status: number): boolean {
+  return (
+    status >= HTTP_SERVER_ERROR_FLOOR && status <= HTTP_SERVER_ERROR_CEILING
+  );
+}
+
 /** Looks through the wrapped cause, or at the message when there is none. */
 function isTransientCause(failure: FailureShape, error: object): boolean {
   if (failure.cause !== undefined && failure.cause !== error) {
@@ -150,10 +153,7 @@ function isTransientCause(failure: FailureShape, error: object): boolean {
 
 /** Whether an HTTP status is worth retrying: a rate limit or a server error. */
 function isTransientStatus(status: number): boolean {
-  return (
-    status === HTTP_TOO_MANY_REQUESTS ||
-    (status >= HTTP_SERVER_ERROR_FLOOR && status <= HTTP_SERVER_ERROR_CEILING)
-  );
+  return status === HTTP_TOO_MANY_REQUESTS || isServerStatus(status);
 }
 
 /** The HTTP status an error carries, wherever its client put it. */
