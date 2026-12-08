@@ -1,5 +1,4 @@
 import { isMetricLayout } from "../../../../../hooks/layout/use-layout-parameters/layout-names.utilities";
-import { toEventFilterInput } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import {
   createEventGroupFields,
   getDefaultGrouping,
@@ -20,6 +19,7 @@ import {
   findEventPage,
   findFacets,
   findViews,
+  toEventFilterInput,
 } from "../events-api/events-api.utilities";
 
 import {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toEventFilterInput } from "../../../filter-strip/components/event-filter-model/event-filter-input.utilities";
+import { toEventFilterInput } from "../../../../../../calendar/events-calendar/components/events-api/events-api.utilities";
 
 import { toView } from "./views.utilities";
 

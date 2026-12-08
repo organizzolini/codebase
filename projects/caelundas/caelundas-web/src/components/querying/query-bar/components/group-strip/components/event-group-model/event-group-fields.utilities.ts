@@ -1,14 +1,14 @@
 import { createElement } from "react";
 
 import { OPTION_DEPTH } from "../../../../../../../hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.constants";
-import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
-import { TagLead } from "../../../../../../tags/tag-lead/tag-lead";
 import {
   createRootIcon,
   createTagOptions,
   describeRoot,
   listOfferedValues,
-} from "../../../filter-strip/components/event-filter-model/event-filter-fields.utilities";
+} from "../../../../../../calendar/events-calendar/calendar-search.utilities";
+import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
+import { TagLead } from "../../../../../../tags/tag-lead/tag-lead";
 import { TAG_FIELD_PREFIX } from "../../../filter-strip/components/event-filter-model/event-filters.constants";
 
 import { ALL_TAGS_FIELD } from "./event-group-fields.constants";
