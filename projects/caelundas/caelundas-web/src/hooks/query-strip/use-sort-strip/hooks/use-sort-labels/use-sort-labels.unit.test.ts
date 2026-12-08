@@ -86,7 +86,7 @@ describe(useSortLabels, () => {
   describe("labelSort", () => {
     it("names a key by its label", () => {
       expect(labelSort(NAME_ASC, FIELDS)).toBe("Name");
-      expect(labelSort(COUNT_DESC, FIELDS)).toBe("Event count");
+      expect(labelSort(COUNT_DESC, FIELDS)).toBe("Count");
     });
 
     it("names a tag root by its label, and a tag after its root", () => {
@@ -144,14 +144,14 @@ describe(useSortLabels, () => {
       ).toStrictEqual(["Name", "Events"]);
     });
 
-    it("names the default sort Tags", () => {
+    it("names the default sort Tag order", () => {
       expect(
         listSortNames(
           [{ sortDirection: "ASC", sortKey: "ORDER" }],
           true,
           context,
         ),
-      ).toStrictEqual(["Tags"]);
+      ).toStrictEqual(["Tag order"]);
     });
   });
 });

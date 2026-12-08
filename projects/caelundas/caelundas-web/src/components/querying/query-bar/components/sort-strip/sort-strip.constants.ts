@@ -15,7 +15,7 @@ export const SORT_OPTIONS = [
       "Each group's place among its siblings as its tag is meant to read; times and durations in their own order.",
     icon: "list-ordered",
     key: "ORDER",
-    label: "Tags",
+    label: "Tag order",
   },
   {
     description: "Alphabetical by the group's name.",
@@ -27,7 +27,13 @@ export const SORT_OPTIONS = [
     description: "By how many events the group holds.",
     icon: "hash",
     key: "COUNT",
-    label: "Event count",
+    label: "Count",
+  },
+  {
+    description: "By how long the event, or the group's events, last.",
+    icon: "timer",
+    key: "DURATION",
+    label: "Duration",
   },
   {
     description: "By when the event, or the group's first, starts.",
@@ -41,12 +47,6 @@ export const SORT_OPTIONS = [
     key: "END",
     label: "End",
   },
-  {
-    description: "By how long the event, or the group's events, last.",
-    icon: "timer",
-    key: "DURATION",
-    label: "Duration",
-  },
 ] as const;
 
 /** Marks a tag sort in the list. */
@@ -54,6 +54,9 @@ export const TAG_SORT_PREFIX = "by:";
 
 /** The row holding the tag roots without a tag order. */
 export const TAG_SORT_PARENT = `${TAG_SORT_PREFIX}tag:*`;
+
+/** The row holding the measurable keys and the chart metrics. */
+export const METRICS_PARENT = "metrics";
 
 /** Marks a metric sort in the list. */
 export const METRIC_SORT_PREFIX = "metric:";
@@ -64,7 +67,7 @@ export const DEFAULT_SORTS: readonly EventSortLevelInput[] = [
 ];
 
 /** The name of the default sort. */
-export const DEFAULT_SORT_LABEL = "Tags";
+export const DEFAULT_SORT_LABEL = "Tag order";
 
 /** The branches the Sort list first opens. */
-export const SORT_EXPANDED = ["ORDER", TAG_SORT_PARENT];
+export const SORT_EXPANDED = ["ORDER", TAG_SORT_PARENT, METRICS_PARENT];

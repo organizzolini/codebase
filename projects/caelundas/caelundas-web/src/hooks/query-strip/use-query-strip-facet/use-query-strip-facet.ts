@@ -1,7 +1,8 @@
-import { useQueryMenuTree } from "../../query/use-query-menu-tree/use-query-menu-tree";
+import { useQueryMenuItems } from "../../query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items";
 
+import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
 import type { FacetMenu } from "../../../components/querying/query-bar/components/query-strip-facet/query-strip-facet.types";
-import type { UseQueryMenuTreeResult } from "../../query/use-query-menu-tree/use-query-menu-tree.types";
+import type { UseQueryMenuItemsResult } from "../../query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items.types";
 import type {
   FacetMenuContext,
   TagsMenuContext,
@@ -16,7 +17,7 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export function useQueryStripFacet(): UseQueryStripFacetResult {
   // 🪝 Hooks
-  const { findAncestorValues, keepHiddenValues } = useQueryMenuTree();
+  const { findAncestorValues, keepHiddenValues } = useQueryMenuItems();
 
   // 🏗 Setup
 
@@ -33,7 +34,12 @@ export function useQueryStripFacet(): UseQueryStripFacetResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { createFacetMenu, createTagsMenu, keepHiddenValues };
+  return {
+    createFacetMenu,
+    createMenuModel: toMenuModel,
+    createTagsMenu,
+    keepHiddenValues,
+  };
 }
 
 // 🔏 Private Functions
@@ -44,7 +50,7 @@ export function useQueryStripFacet(): UseQueryStripFacetResult {
 function toFacetMenu(
   items: readonly CascaderNode[],
   context: Readonly<FacetMenuContext>,
-  findAncestorValues: UseQueryMenuTreeResult["findAncestorValues"],
+  findAncestorValues: UseQueryMenuItemsResult["findAncestorValues"],
 ): FacetMenu {
   return {
     // The branches above the picked row open too, so what is picked shows.
@@ -71,12 +77,35 @@ function toFacetMenu(
 }
 
 /**
+ * A chip's menu as the props of the tree it opens: boxes and tags for a several-tag menu, round radios for a one-row one.
+ */
+function toMenuModel(menu: FacetMenu, placeholder: string): QueryMenuModel {
+  const many = menu.many === true;
+
+  return {
+    branchBoxes: many,
+    branchTags: many,
+    cascade: false,
+    defaultExpanded: menu.defaultExpanded,
+    items: menu.items,
+    onValueChange: menu.onValueChange,
+    parentBoxes: true,
+    placeholder,
+    radio: !many,
+    relationSelection: menu.relationSelection,
+    selectable: menu.selectable,
+    value: menu.value,
+    verb: menu.verb,
+  };
+}
+
+/**
  * The menu of a several-tag chip: the whole list, its tags ticked, a box press handed on.
  */
 function toTagsMenu(
   items: readonly CascaderNode[],
   context: Readonly<TagsMenuContext>,
-  findAncestorValues: UseQueryMenuTreeResult["findAncestorValues"],
+  findAncestorValues: UseQueryMenuItemsResult["findAncestorValues"],
 ): FacetMenu {
   return {
     // The branches above the ticked rows open too, so what is ticked shows.

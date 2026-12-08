@@ -9,7 +9,7 @@ import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useCalendarFormat } from "../../calendar/use-calendar-format/use-calendar-format";
 import { useEventQueryMenu } from "../../filter-strip/use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../../filter-strip/use-event-query-tags/use-event-query-tags";
-import { useSortStrip } from "../use-sort-strip/use-sort-strip";
+import { useSortLevels } from "../use-sort-strip/hooks/use-sort-levels/use-sort-levels";
 
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
@@ -32,7 +32,7 @@ export function useEventQuerySort(): UseEventQuerySortResult {
   const { buildTagItems } = useEventQueryTags();
   const { listEventTags } = useEventQueryMenu();
   const { formatDuration, formatEventStamp } = useCalendarFormat();
-  const { flipSortAt, toSorts, toSortValue } = useSortStrip();
+  const { flipSortAt, toSorts, toSortValue } = useSortLevels();
 
   // 🏗 Setup
 

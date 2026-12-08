@@ -45,16 +45,16 @@ describe(useEventQuerySort, () => {
       tags.filter((item) => item.disabled !== true).map((item) => item.label),
     ).toStrictEqual(["Body", "Aspect", "Simple", "Major"]);
     expect(timings.map((item) => item.label)).toStrictEqual([
+      "Duration",
       "Start",
       "End",
-      "Duration",
     ]);
-    expect(timings[2]?.detail).toBe("2 days");
+    expect(timings[0]?.detail).toBe("2 days");
   });
 
   it("adds an ascending sort after the default one", () => {
     const query = createQueryValue();
-    const start = buildSortSections(QUERY_EVENT, query).timings[0];
+    const start = buildSortSections(QUERY_EVENT, query).timings[1];
 
     start?.onSelect();
 
@@ -68,7 +68,7 @@ describe(useEventQuerySort, () => {
     const query = createQueryValue({
       sort: [{ sortDirection: "ASC", sortKey: "DURATION" }],
     });
-    const duration = buildSortSections(QUERY_EVENT, query).timings[2];
+    const duration = buildSortSections(QUERY_EVENT, query).timings[0];
 
     expect(duration).toMatchObject({ checked: true, direction: "ASC" });
 

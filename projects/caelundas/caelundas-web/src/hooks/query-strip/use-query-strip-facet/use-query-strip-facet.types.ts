@@ -1,5 +1,6 @@
 // 🏷️ Types
 
+import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
 import type { FacetMenu } from "../../../components/querying/query-bar/components/query-strip-facet/query-strip-facet.types";
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -72,6 +73,10 @@ export interface UseQueryStripFacetResult {
     items: readonly CascaderNode[],
     context: Readonly<FacetMenuContext>,
   ) => FacetMenu;
+  /**
+   * A chip's menu as the props of the tree it opens.
+   */
+  createMenuModel: (menu: FacetMenu, placeholder: string) => QueryMenuModel;
   /**
    * The menu of a several-tag chip, its tags ticked.
    */

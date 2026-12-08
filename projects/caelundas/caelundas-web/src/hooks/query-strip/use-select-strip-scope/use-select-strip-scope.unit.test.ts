@@ -234,8 +234,8 @@ describe(useSelectStripScope, () => {
       expect(restrictSortKeys(["duration", "start"])).toStrictEqual([
         "ORDER",
         "COUNT",
-        "START",
         "DURATION",
+        "START",
       ]);
     });
   });

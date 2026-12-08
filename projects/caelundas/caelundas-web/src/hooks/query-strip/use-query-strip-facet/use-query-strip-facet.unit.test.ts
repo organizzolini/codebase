@@ -17,7 +17,7 @@ const ITEMS: CascaderNode[] = [
   { label: "Sign", value: "sign" },
 ];
 
-const { createFacetMenu, createTagsMenu } = renderHook(() =>
+const { createFacetMenu, createMenuModel, createTagsMenu } = renderHook(() =>
   useQueryStripFacet(),
 ).result.current;
 
@@ -27,6 +27,7 @@ describe(useQueryStripFacet, () => {
 
     expect(result.current).toStrictEqual({
       createFacetMenu: expect.any(Function),
+      createMenuModel: expect.any(Function),
       createTagsMenu: expect.any(Function),
       keepHiddenValues: expect.any(Function),
     });
@@ -101,6 +102,36 @@ describe(useQueryStripFacet, () => {
       menu.onValueChange(["sign", "planet"]);
 
       expect(onPick).toHaveBeenCalledExactlyOnceWith(["sign", "planet"]);
+    });
+  });
+
+  describe("createMenuModel", () => {
+    it("makes a one-row menu a tree of round radios", () => {
+      const menu = createFacetMenu(ITEMS, {
+        onPick: () => {},
+        value: ["sign"],
+      });
+      const model = createMenuModel(menu, "Sort by...");
+
+      expect(model).toMatchObject({
+        branchBoxes: false,
+        branchTags: false,
+        cascade: false,
+        placeholder: "Sort by...",
+        radio: true,
+        value: ["sign"],
+      });
+      expect(model.items).toBe(ITEMS);
+    });
+
+    it("makes a several-tag menu a tree of boxes and branch tags", () => {
+      const menu = createTagsMenu(ITEMS, { onPick: () => {}, value: [] });
+
+      expect(createMenuModel(menu, "Group by...")).toMatchObject({
+        branchBoxes: true,
+        branchTags: true,
+        radio: false,
+      });
     });
   });
 });

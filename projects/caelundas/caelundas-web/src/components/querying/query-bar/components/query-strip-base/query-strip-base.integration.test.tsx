@@ -149,12 +149,12 @@ describe("folding the query strips", () => {
     const api = readServedApi();
     const sort = await findStrip("sort-strip");
 
-    await within(sort).findByRole("button", { name: /Tags options/u });
+    await within(sort).findByRole("button", { name: /Tag order options/u });
 
     forgetCachedReads();
     const loads = api.requests.eventPages.length;
 
-    await foldFrom(sort, "Tags options");
+    await foldFrom(sort, "Tag order options");
     await within(sort).findByRole("button", { name: /1 Facet,/u });
 
     expect(readLink()["fold"]).toBe("sort");

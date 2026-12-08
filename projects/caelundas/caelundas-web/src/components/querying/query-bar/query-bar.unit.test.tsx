@@ -205,7 +205,7 @@ describe(QueryBar, () => {
 
       fireEvent.click(
         within(screen.getByTestId("sort-strip")).getByRole("button", {
-          name: "Tags options",
+          name: "Tag order options",
         }),
       );
       fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
