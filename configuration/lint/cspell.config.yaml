@@ -74,6 +74,7 @@ ignorePaths:
   - "**/.agents/skills/coinagerie-triage/**"
   - "**/.agents/skills/conformetry-configure/**"
   - "**/.agents/skills/conformetry-generate/**"
+  - "**/.agents/skills/conformetry-review/**"
   - "**/.agents/skills/conformetry-validate/**"
   - "**/.agents/skills/dispatching-parallel-agents/**"
   - "**/.agents/skills/finishing-a-development-branch/**"

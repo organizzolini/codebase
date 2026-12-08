@@ -107,6 +107,11 @@
       "sourceType": "local",
       "computedHash": "49c1e922842fcbefee6e5c5c95e1ac9fe423969302ba49e93bd10878a6b5a9aa"
     },
+    "conformetry-review": {
+      "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-review",
+      "sourceType": "local",
+      "computedHash": "4748e5fdc3a543b1b205d0e07697da0ada03e00784cbba052a6b076dcefb6811"
+    },
     "conformetry-validate": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-validate",
       "sourceType": "local",

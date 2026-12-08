@@ -79,6 +79,7 @@ dist/** linguist-generated
 .agents/skills/coinagerie-triage/** linguist-vendored
 .agents/skills/conformetry-configure/** linguist-vendored
 .agents/skills/conformetry-generate/** linguist-vendored
+.agents/skills/conformetry-review/** linguist-vendored
 .agents/skills/conformetry-validate/** linguist-vendored
 .agents/skills/dispatching-parallel-agents/** linguist-vendored
 .agents/skills/finishing-a-development-branch/** linguist-vendored

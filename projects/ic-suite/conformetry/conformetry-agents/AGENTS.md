@@ -47,6 +47,14 @@ Content rules worth knowing before editing:
   The skills tool silently skips a skill missing either, so it fails by not
   existing rather than by reporting anything.
 
+## The review skill
+
+`conformetry-review` is the fourth skill: it reviews a change for how it uses
+generators and templates, the semantic counterpart to the deterministic
+`conformetry-validate`. It fires on "review this branch". It states two rules
+the validator cannot: templates are edited rarely and force a refactor of every
+instance, and ignoring an instance is forbidden without the user's decision.
+
 ## Validating
 
 ```bash

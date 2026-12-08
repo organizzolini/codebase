@@ -111,9 +111,11 @@ so it does not inherit a larger session model.
      [codometer-review](.agents/skills/codometer-review/SKILL.md) for
      measurements,
      [coinagerie-review](.agents/skills/coinagerie-review/SKILL.md) for
-     dictionaries, and
+     dictionaries,
      [codependix-review](.agents/skills/codependix-review/SKILL.md) for
-     dependency mappings. Use them together to judge whether the structure and
+     dependency mappings, and
+     [conformetry-review](.agents/skills/conformetry-review/SKILL.md) for
+     generated code. Use them together to judge whether the structure and
      names make sense:
      - **Call stacks**: Read each changed stack in order. Names that stop
        making sense read together call for a rename, or a refactor.
@@ -123,6 +125,8 @@ so it does not inherit a larger session model.
        (interfaces, classes, generics, tests). Question each one.
      - **Dependencies**: Edges between files, modules, or packages must make
        semantic and logical sense. Rename or refactor those that do not.
+     - **Generated code**: Templates are rarely edited, and an edit refactors
+       every instance. Never ignore an instance: raise it to the user.
 
      A finding in two views outranks one in a single view. Never raise a
      limit, exclude a word, or relax a rule to pass, and re-run the syntactic
