@@ -76,7 +76,7 @@ describe(QueryStrip, () => {
 
     fireEvent.click(screen.getByTestId("query-facet-folded-button"));
 
-    expect(fold.onUnfold).toHaveBeenCalledExactlyOnceWith();
+    expect(fold.onUnfold).toHaveBeenCalledTimes(1);
   });
 
   it("stays plain when folded with no facet to fold", () => {

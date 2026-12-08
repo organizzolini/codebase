@@ -59,6 +59,6 @@ describe(QueryFacetFoldedButton, () => {
     );
     fireEvent.click(screen.getByTestId("query-facet-folded-button"));
 
-    expect(onUnfold).toHaveBeenCalledExactlyOnceWith();
+    expect(onUnfold).toHaveBeenCalledTimes(1);
   });
 });

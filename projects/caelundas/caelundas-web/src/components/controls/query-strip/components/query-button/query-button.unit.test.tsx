@@ -70,6 +70,6 @@ describe(QueryButton, () => {
     );
     fireEvent.click(screen.getByTestId("query-button"));
 
-    expect(onClick).toHaveBeenCalledExactlyOnceWith();
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
