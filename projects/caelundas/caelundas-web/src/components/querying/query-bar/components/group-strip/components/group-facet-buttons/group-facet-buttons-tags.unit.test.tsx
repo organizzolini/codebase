@@ -5,7 +5,7 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../../testing/calendar/calendar-builders";
-import { useGroupStrip } from "../../../../../../../hooks/group-strip/use-group-strip/use-group-strip";
+import { useFacetTree } from "../../../../../../../hooks/query/use-facet-tree/use-facet-tree";
 import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
 import { GroupFacetButtons } from "./group-facet-buttons";
@@ -22,7 +22,7 @@ const value = (
   depth: number,
   path: string,
 ): FacetValueFieldsFragment => facetValue({ count: 1, depth, id, name, path });
-const FIELDS = createEventGroupFields([
+const FACETS = [
   facet({
     id: "body",
     name: "Body",
@@ -38,9 +38,11 @@ const FIELDS = createEventGroupFields([
     name: "Sign",
     values: [value("aries", "Aries", 1, "Aries")],
   }),
-]);
-const { createGroupItems } = renderHook(() => useGroupStrip()).result.current;
-const ITEMS = createGroupItems(FIELDS);
+];
+const FIELDS = createEventGroupFields(FACETS);
+const { items: ITEMS } = renderHook(() =>
+  useFacetTree({ capability: "group", facets: FACETS }),
+).result.current;
 const BODY: EventGroupLevelInput = {
   field: "tag:body",
   tags: ["planet", "inner", "jupiter", "neptune"],

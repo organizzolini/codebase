@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { DERIVED_FACETS } from "../../../../../../../../testing/calendar/calendar-builders";
 import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
 import { GroupFacetButtons } from "./group-facet-buttons";
@@ -165,7 +166,7 @@ describe(GroupFacetButtons, () => {
   });
 
   describe("a chip's menu", () => {
-    const FIELDS = createEventGroupFields([]);
+    const FIELDS = createEventGroupFields([...DERIVED_FACETS]);
     const ITEMS: CascaderNode[] = [
       { label: "Month", value: "month" },
       { label: "Year", value: "year" },

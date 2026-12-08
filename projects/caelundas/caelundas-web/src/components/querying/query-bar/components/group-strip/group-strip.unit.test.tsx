@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
+  DERIVED_FACETS,
   facet,
   facetValue,
 } from "../../../../../../testing/calendar/calendar-builders";
@@ -52,6 +53,7 @@ const FACETS = [
       }),
     ],
   }),
+  ...DERIVED_FACETS,
 ];
 
 const TYPE: EventGroupLevelInput = { field: "tag:type" };
@@ -241,6 +243,7 @@ describe(GroupStrip, () => {
             name: "Type",
             values: FACETS[0]?.values ?? [],
           }),
+          ...DERIVED_FACETS,
         ]}
         layout="timeline"
       />,

@@ -3,9 +3,9 @@ import { useMemo } from "react";
 import { useMetricCatalog } from "../../../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useSortLabels } from "../../../../../hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels";
 import { useSortStrip } from "../../../../../hooks/query-strip/use-sort-strip/use-sort-strip";
+import { useFacetTree } from "../../../../../hooks/query/use-facet-tree/use-facet-tree";
 import { useSelectQuery } from "../../../../../hooks/query/use-select-query/use-select-query";
 import { useSortQuery } from "../../../../../hooks/query/use-sort-query/use-sort-query";
-import { createEventGroupFields } from "../group-strip/components/event-group-model/event-group-fields.utilities";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
 
 import { SortBaseButton } from "./components/sort-base-button/sort-base-button";
@@ -42,18 +42,21 @@ export function SortStrip(
   const { listSortNames } = useSortLabels();
   const { isDefault, onChange, value: sort } = useSortQuery();
   const { value: selected } = useSelectQuery(layout, facets);
-  const { fields, items } = useMemo(() => {
-    const all = createEventGroupFields(facets);
-
-    return {
-      fields: all,
-      items: createLayoutSortItems(
+  const { fields, items: tags } = useFacetTree({
+    capability: "sort",
+    facets,
+    isLimited: layout === "table",
+    selected,
+  });
+  const items = useMemo(
+    () =>
+      createLayoutSortItems(
         layout,
-        { columns: selected, fields: all, metrics: selected },
+        { columns: selected, metrics: selected, tags },
         catalog,
       ),
-    };
-  }, [catalog, createLayoutSortItems, facets, layout, selected]);
+    [catalog, createLayoutSortItems, layout, selected, tags],
+  );
 
   // 🏗 Setup
   const sorts = isDefault ? DEFAULT_SORTS : sort;

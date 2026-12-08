@@ -4,6 +4,7 @@ import { useEventGroupFields } from "../../../../../hooks/group-strip/use-event-
 import { useGroupStripReplace } from "../../../../../hooks/group-strip/use-group-strip-replace/use-group-strip-replace";
 import { useGroupStripRuns } from "../../../../../hooks/group-strip/use-group-strip-runs/use-group-strip-runs";
 import { useGroupStrip } from "../../../../../hooks/group-strip/use-group-strip/use-group-strip";
+import { useFacetTree } from "../../../../../hooks/query/use-facet-tree/use-facet-tree";
 import { useGroupQuery } from "../../../../../hooks/query/use-group-query/use-group-query";
 import { PickedGroupChips } from "../../../../controls/chip/components/strip-chip/components/picked-group-chips/picked-group-chips";
 import { TableGroupsContext } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
@@ -55,7 +56,8 @@ export function GroupStrip(
     value: levels,
   } = useGroupQuery(facets, { effectiveFilter });
   const { getRootGrouping } = useEventGroupFields();
-  const { createGroupItems, getGroupHint } = useGroupStrip();
+  const { getGroupHint } = useGroupStrip();
+  const { items } = useFacetTree({ capability: "group", facets });
   const { listGroupChipNames, toGroupRuns, toRunLevels } = useGroupStripRuns();
   const { createGroupHandlers } = useGroupStripReplace();
   const { defaultLevels, fields, grouping } = useMemo(() => {
@@ -71,15 +73,11 @@ export function GroupStrip(
   }, [facets, getRootGrouping, isDefaultGrouping, levels]);
 
   // 🏗 Setup
-  const { items, runLevels, runs } = useMemo(() => {
+  const { runLevels, runs } = useMemo(() => {
     const grouped = toGroupRuns(grouping);
 
-    return {
-      items: createGroupItems(fields),
-      runLevels: toRunLevels(grouped),
-      runs: grouped,
-    };
-  }, [createGroupItems, fields, grouping, toGroupRuns, toRunLevels]);
+    return { runLevels: toRunLevels(grouped), runs: grouped };
+  }, [grouping, toGroupRuns, toRunLevels]);
   // Read here, not in a memo callback, which would add a frame to every stack beneath.
   const names = listGroupChipNames({
     fields,

@@ -2,7 +2,6 @@
 
 import type { StripChipProperties } from "../../../components/controls/chip/components/strip-chip/strip-chip";
 import type { MetricCatalog } from "../../../components/layouts/metrics/metrics.types";
-import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventSortLevelInput,
   MetricFieldsFragment,
@@ -26,8 +25,8 @@ export interface UseSortStripResult {
     layout: LayoutName,
     context: Readonly<{
       columns: readonly string[] | undefined;
-      fields: readonly EventGroupField[];
       metrics: readonly string[] | undefined;
+      tags: readonly CascaderNode[];
     }>,
     catalog: Readonly<MetricCatalog>,
   ) => CascaderNode[];
@@ -56,7 +55,7 @@ export interface UseSortStripResult {
    * The nested choices: the keys, the tag order holding each tag root.
    */
   createSortItems: (
-    fields: readonly EventGroupField[],
+    tags: readonly CascaderNode[],
     keysOffered?: readonly SortKey[],
   ) => CascaderNode[];
   /**

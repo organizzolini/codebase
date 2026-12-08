@@ -1,7 +1,6 @@
 // 🏷️ Types
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { TagMenuFlag } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 /**
@@ -19,12 +18,4 @@ export interface TagItemRow {
   depth: number;
   id: string;
   node: CascaderNode;
-}
-
-/**
- * Which tags a menu lists: those its flag offers.
- */
-export interface TagItemsMenu {
-  flag: TagMenuFlag;
-  leaves: boolean;
 }

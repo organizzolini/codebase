@@ -8,13 +8,26 @@ import {
 import { CATALOG } from "../../../../testing/metrics/metric-catalog";
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { TAG_SORT_PARENT } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
+import { useFacetTree } from "../../query/use-facet-tree/use-facet-tree";
 
 import { useSortLabels } from "./hooks/use-sort-labels/use-sort-labels";
 import { useSortStrip } from "./use-sort-strip";
 
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type {
+  EventSortLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
+import type { CascaderNode } from "@codebase/presentation";
 
-const FIELDS = createEventGroupFields([
+/**
+ * The sort menu's tag rows for facets.
+ */
+function toTags(facets: FacetFieldsFragment[]): CascaderNode[] {
+  return renderHook(() => useFacetTree({ capability: "sort", facets })).result
+    .current.items;
+}
+
+const FACETS = [
   facet({
     id: "aspect",
     name: "Aspect",
@@ -42,7 +55,9 @@ const FIELDS = createEventGroupFields([
       facetValue({ count: 1, depth: 1, id: "sun", name: "Sun", path: "Sun" }),
     ],
   }),
-]);
+];
+const FIELDS = createEventGroupFields(FACETS);
+const TAGS = toTags(FACETS);
 const NAME_ASC: EventSortLevelInput = { sortDirection: "ASC", sortKey: "NAME" };
 const COUNT_DESC: EventSortLevelInput = {
   sortDirection: "DESC",
@@ -88,7 +103,7 @@ describe(useSortStrip, () => {
 
   describe("createSortItems", () => {
     it("offers the keys first, the tag order holding each tag root", () => {
-      const items = createSortItems(FIELDS);
+      const items = createSortItems(TAGS);
 
       expect(items.map((item) => item.value)).toStrictEqual([
         "ORDER",
@@ -106,16 +121,16 @@ describe(useSortStrip, () => {
     });
 
     it("draws an icon beside each key, only the tag order holding roots", () => {
-      for (const item of createSortItems(FIELDS).slice(1, 7)) {
+      for (const item of createSortItems(TAGS).slice(1, 7)) {
         expect(item.icon).toBeDefined();
         expect(item.children).toBeUndefined();
       }
 
-      expect(createSortItems(FIELDS)[0]?.icon).toBeDefined();
+      expect(createSortItems(TAGS)[0]?.icon).toBeDefined();
     });
 
     it("holds the roots under an own Tag row where the tag order is not offered", () => {
-      const items = createSortItems(FIELDS, ["NAME"]);
+      const items = createSortItems(TAGS, ["NAME"]);
 
       expect(items.map((item) => item.value)).toStrictEqual([
         "NAME",
@@ -129,7 +144,7 @@ describe(useSortStrip, () => {
     });
 
     it("leaves out a tag that is not sortable, and cannot tick a folder", () => {
-      const fields = createEventGroupFields([
+      const tags = toTags([
         facet({
           id: "aspect",
           name: "Aspect",
@@ -159,7 +174,7 @@ describe(useSortStrip, () => {
           ],
         }),
       ]);
-      const aspect = createSortItems(fields)[0]?.children?.find(
+      const aspect = createSortItems(tags)[0]?.children?.find(
         (item) => item.value === "by:tag:aspect",
       );
       const [simple] = aspect?.children ?? [];
@@ -172,7 +187,7 @@ describe(useSortStrip, () => {
     });
 
     it("prefixes each tag and the tags beneath it, so none is taken for a key", () => {
-      const aspect = createSortItems(FIELDS)[0]?.children?.find(
+      const aspect = createSortItems(TAGS)[0]?.children?.find(
         (item) => item.value === "by:tag:aspect",
       );
 
@@ -185,7 +200,7 @@ describe(useSortStrip, () => {
     it("offers no derived field, which has no tags to rank by", () => {
       expect(createSortItems([])).toHaveLength(6);
       expect(
-        JSON.stringify(createSortItems(FIELDS).map((item) => item.value)),
+        JSON.stringify(createSortItems(TAGS).map((item) => item.value)),
       ).not.toContain("by:month");
     });
   });
@@ -335,8 +350,8 @@ describe(useSortStrip, () => {
     it("offers a view its own sorts", () => {
       const context = {
         columns: undefined,
-        fields: FIELDS,
         metrics: ["progressive-events"],
+        tags: TAGS,
       };
 
       expect(

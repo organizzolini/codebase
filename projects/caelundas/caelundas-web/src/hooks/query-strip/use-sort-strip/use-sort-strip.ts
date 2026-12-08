@@ -3,27 +3,23 @@ import { createElement, useCallback } from "react";
 import { parseMetrics } from "../../../components/layouts/metrics/metrics.utilities";
 import {
   METRIC_SORT_PREFIX,
-  SORT_MENU,
   SORT_OPTIONS,
   TAG_SORT_PARENT,
   TAG_SORT_PREFIX,
 } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
-import { useGroupStrip } from "../../group-strip/use-group-strip/use-group-strip";
 import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
 import { useSelectStripScope } from "../use-select-strip-scope/use-select-strip-scope";
 
 import { useSortParts } from "./hooks/use-sort-parts/use-sort-parts";
 
 import type { StripChipProperties } from "../../../components/controls/chip/components/strip-chip/strip-chip";
-import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventSortLevelInput,
   MetricFieldsFragment,
   SortKey,
 } from "../../../graphql/generated/operations";
 import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
-import type { UseGroupStripResult } from "../../group-strip/use-group-strip/use-group-strip.types";
 import type { UseSortStripResult } from "./use-sort-strip.types";
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -35,16 +31,14 @@ import type { CascaderNode } from "@codebase/presentation";
 export function useSortStrip(): UseSortStripResult {
   // 🪝 Hooks
   const { isOfferedRow, moveListItem, resolveMetrics } = useSortParts();
-  const { createGroupItems } = useGroupStrip();
-  const { getSelectedColumnIds, restrictGroupFields, restrictSortKeys } =
-    useSelectStripScope();
+  const { getSelectedColumnIds, restrictSortKeys } = useSelectStripScope();
 
   // 🏗 Setup
 
   // 💪 Handlers
   const createSortItems = useCallback<UseSortStripResult["createSortItems"]>(
-    (fields, keysOffered) => toSortItems(fields, keysOffered, createGroupItems),
-    [createGroupItems],
+    (tags, keysOffered) => toSortItems(tags, keysOffered),
+    [],
   );
   const createLayoutSortItems = useCallback<
     UseSortStripResult["createLayoutSortItems"]
@@ -59,22 +53,14 @@ export function useSortStrip(): UseSortStripResult {
       }
 
       if (layout !== "table") {
-        return createSortItems(context.fields);
+        return createSortItems(context.tags);
       }
 
       const selected = getSelectedColumnIds(context.columns);
 
-      return createSortItems(
-        restrictGroupFields(context.fields, selected),
-        restrictSortKeys(selected),
-      );
+      return createSortItems(context.tags, restrictSortKeys(selected));
     },
-    [
-      createSortItems,
-      getSelectedColumnIds,
-      restrictGroupFields,
-      restrictSortKeys,
-    ],
+    [createSortItems, getSelectedColumnIds, restrictSortKeys],
   );
   const createSortChipActions = useCallback<
     UseSortStripResult["createSortChipActions"]
@@ -311,15 +297,11 @@ function toSortChipActions(
  * The nested choices: the keys groups are ordered by, the tag order holding each tag root with its tags beneath.
  */
 function toSortItems(
-  fields: readonly EventGroupField[],
+  tags: readonly CascaderNode[],
   keysOffered: readonly SortKey[] | undefined,
-  createGroupItems: UseGroupStripResult["createGroupItems"],
 ): CascaderNode[] {
   const items = createKeyItems(keysOffered);
-  const [parent] = createGroupItems(
-    fields.filter((field) => field.levels.length > 0),
-    SORT_MENU,
-  );
+  const [parent] = tags;
 
   if (parent === undefined) {
     return items;

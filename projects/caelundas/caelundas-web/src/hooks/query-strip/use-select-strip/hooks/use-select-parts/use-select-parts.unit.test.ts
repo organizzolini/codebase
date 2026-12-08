@@ -8,7 +8,6 @@ describe(useSelectParts, () => {
     const { result } = renderHook(() => useSelectParts());
 
     expect(result.current).toStrictEqual({
-      createGroupItems: expect.anything(),
       isOfferedRow: expect.anything(),
       moveListItem: expect.anything(),
       resolveColumns: expect.anything(),

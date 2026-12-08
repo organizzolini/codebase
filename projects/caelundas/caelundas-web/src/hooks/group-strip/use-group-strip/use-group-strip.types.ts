@@ -1,6 +1,5 @@
 import type { TableGroupsValue } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { TagItemsMenu } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -11,13 +10,6 @@ import type { CascaderNode } from "@codebase/presentation";
  * What the Group strip reads and writes of a grouping.
  */
 export interface UseGroupStripResult {
-  /**
-   * The nested choices: a Tag row of each root and the derived periods.
-   */
-  createGroupItems: (
-    fields: readonly EventGroupField[],
-    menu?: Readonly<TagItemsMenu>,
-  ) => CascaderNode[];
   /**
    * The row above the tag roots, which picks the default.
    */

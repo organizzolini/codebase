@@ -2,6 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  DERIVED_FACETS,
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
@@ -58,6 +59,7 @@ const FIELDS = createEventGroupFields([
       }),
     ],
   }),
+  ...DERIVED_FACETS,
 ]);
 const DAY: EventGroupLevelInput = { field: "day" };
 const WEEKDAY: EventGroupLevelInput = { field: "weekday" };

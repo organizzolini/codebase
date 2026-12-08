@@ -2,6 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  DERIVED_FACETS,
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
@@ -13,8 +14,9 @@ import { useGroupStrip } from "./use-group-strip";
 import type { TableGroupsValue } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
-const { createGroupItems, getCollapseHandlers, labelGroupLevel, toGroupValue } =
-  renderHook(() => useGroupStrip()).result.current;
+const { getCollapseHandlers, labelGroupLevel, toGroupValue } = renderHook(() =>
+  useGroupStrip(),
+).result.current;
 
 const FIELDS = createEventGroupFields([
   facet({
@@ -52,8 +54,8 @@ const FIELDS = createEventGroupFields([
       }),
     ],
   }),
+  ...DERIVED_FACETS,
 ]);
-const BRANCHES = { flag: "isGroupable", leaves: false } as const;
 const TYPE: EventGroupLevelInput = { field: "tag:type" };
 const DAY: EventGroupLevelInput = { field: "day" };
 const IN_ASPECT: EventGroupLevelInput = { field: "tag:type", parent: "aspect" };
@@ -64,7 +66,6 @@ describe(useGroupStrip, () => {
     const { result } = renderHook(() => useGroupStrip());
 
     expect(result.current).toStrictEqual({
-      createGroupItems: expect.any(Function),
       createTagParent: expect.any(Function),
       getCollapseHandlers: expect.any(Function),
       getGroupHint: expect.any(Function),
@@ -75,188 +76,6 @@ describe(useGroupStrip, () => {
   });
 
   describe("group-strip utilities", () => {
-    describe(createGroupItems, () => {
-      it("nests only the tags with tags beneath them, and leaves a derived field a leaf", () => {
-        const items = createGroupItems(FIELDS, BRANCHES);
-        const type = items[0]?.children?.find((item) => item.value === "type");
-        const day = items
-          .flatMap((item) => item.children ?? [])
-          .find((item) => item.value === "day");
-
-        expect(type?.children?.map((child) => child.value)).toStrictEqual([
-          "aspect",
-        ]);
-        expect(
-          type?.children?.[0]?.children?.map((child) => child.value),
-        ).toStrictEqual(["major"]);
-        expect(day?.children).toBeUndefined();
-        expect(day?.icon).toBeDefined();
-      });
-
-      it("lists a branch under two parents once, so a level groups by it once", () => {
-        const value = (
-          id: string,
-          depth: number,
-          path: string,
-        ): Parameters<
-          typeof createEventGroupFields
-        >[0][number]["values"][number] =>
-          facetValue({
-            count: 1,
-            depth,
-            id,
-            name: path.split(" / ").at(-1) ?? path,
-            path,
-          });
-        const shared = createEventGroupFields([
-          facet({
-            id: "body",
-            name: "Body",
-            values: [
-              value("planet", 1, "Planet"),
-              value("inner", 2, "Planet / Inner"),
-              value("venus", 3, "Planet / Inner / Venus"),
-              value("tradition", 1, "Tradition"),
-              value("inner", 2, "Tradition / Inner"),
-              value("venus", 3, "Tradition / Inner / Venus"),
-            ],
-          }),
-        ]);
-        const [body] = createGroupItems(shared, BRANCHES)[0]?.children ?? [];
-
-        expect(body?.children?.map((child) => child.value)).toStrictEqual([
-          "planet",
-          "tradition",
-        ]);
-        expect(
-          body?.children?.[0]?.children?.map((child) => child.value),
-        ).toStrictEqual(["inner"]);
-        expect(body?.children?.[1]?.children).toBeUndefined();
-      });
-
-      it("describes a tag by its note and event count, and a bare one by its count", () => {
-        const [item] = createGroupItems(FIELDS)[0]?.children ?? [];
-        const [aspect] = item?.children ?? [];
-
-        expect(aspect?.description).toBe("Two bodies · 2 events");
-        expect(aspect?.children?.[0]?.description).toBe("1 event");
-      });
-
-      it("draws a tag's icon beside its name", () => {
-        const fields = createEventGroupFields([
-          facet({
-            icon: "orbit",
-            id: "body",
-            name: "Body",
-            values: [
-              facetValue({
-                count: 1,
-                depth: 1,
-                icon: "sun",
-                id: "star",
-                name: "Star",
-                path: "Star",
-              }),
-              facetValue({
-                count: 1,
-                depth: 2,
-                id: "sun",
-                name: "Sun",
-                path: "Star / Sun",
-              }),
-            ],
-          }),
-        ]);
-        const [item] = createGroupItems(fields)[0]?.children ?? [];
-
-        expect(item?.icon).toBeDefined();
-        expect(item?.children?.[0]?.icon).toBeDefined();
-      });
-
-      it("offers a root whose tags are all leaves with no children", () => {
-        const fields = createEventGroupFields([
-          facet({
-            id: "body",
-            name: "Body",
-            values: [
-              facetValue({
-                count: 1,
-                depth: 1,
-                id: "sun",
-                name: "Sun",
-                path: "Sun",
-              }),
-            ],
-          }),
-        ]);
-        const [item] = createGroupItems(fields, BRANCHES)[0]?.children ?? [];
-
-        expect(item?.children).toBeUndefined();
-      });
-
-      it("holds every tag root under a Tag row first, before the derived fields", () => {
-        const items = createGroupItems(FIELDS);
-
-        expect(items[0]?.label).toBe("Tag");
-        expect(items[0]?.value).toBe("tag:*");
-        expect(items[0]?.icon).toBeDefined();
-        expect(items[0]?.children?.map((child) => child.value)).toStrictEqual([
-          "type",
-        ]);
-        expect(
-          items.slice(1).every((item) => !item.value.startsWith("tag:")),
-        ).toBe(true);
-      });
-
-      it("puts Start and End folders beneath the Temporality root, after its tags", () => {
-        const fields = createEventGroupFields([
-          facet({
-            id: "temporality",
-            name: "Temporality",
-            values: [
-              facetValue({
-                count: 1,
-                depth: 1,
-                id: "perfective",
-                name: "Perfective",
-                path: "Perfective",
-              }),
-            ],
-          }),
-        ]);
-        const items = createGroupItems(fields);
-        const temporality = items[0]?.children?.[0];
-        const [perfective, start, end] = temporality?.children ?? [];
-
-        expect(items).toHaveLength(1);
-        expect(perfective?.value).toBe("perfective");
-        expect([start?.label, end?.label]).toStrictEqual(["Start", "End"]);
-        expect(start?.data).toStrictEqual({ folder: true });
-        expect(start?.children?.map((child) => child.label)).toContain("Month");
-        expect(end?.children?.map((child) => child.value)).toContain(
-          "end-month",
-        );
-      });
-
-      it("leaves Start and End at the top when there is no Temporality root", () => {
-        const items = createGroupItems(FIELDS);
-
-        expect(items.map((item) => item.label)).toStrictEqual([
-          "Tag",
-          "Start",
-          "End",
-        ]);
-      });
-
-      it("has no Tag row where there are no tag roots", () => {
-        expect(
-          createGroupItems(
-            FIELDS.filter((field) => !field.id.startsWith("tag:")),
-          ).some((item) => item.value === "tag:*"),
-        ).toBe(false);
-      });
-    });
-
     describe(toGroupValue, () => {
       it("ticks nothing for the default", () => {
         expect(toGroupValue([TYPE], FIELDS, true)).toStrictEqual([]);

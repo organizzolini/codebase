@@ -6,9 +6,6 @@ import type { EventSortLevelInput } from "../../../../../graphql/generated/opera
 
 export const TITLE = "Sort";
 
-/** The Sort menu lists sortable tags that have tags beneath. */
-export const SORT_MENU = { flag: "isSortable", leaves: false } as const;
-
 /**
  * What groups can be ordered by, with what each orders.
  */

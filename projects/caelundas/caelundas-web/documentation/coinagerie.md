@@ -58,6 +58,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **deepen**:
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
 - **derivation**:
+- **dignity**:
 - **dimension**:
 - **dominant**: The color most of a group's events share, which colors its chip when the color scheme gives its tag none.
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
@@ -148,7 +149,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pallas**: One of the four asteroids, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pentagram**: The star glyph for a five-pointed pattern, mapped to its own PNG icon in the glyph set.
 - **perigee**:
-- **personal**:
 - **phase**:
 - **pholus**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
 - **piece**:
