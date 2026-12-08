@@ -259,6 +259,8 @@ pnpm exec nx run-many --targets=typecheck-code,lint-code,format-code,deprecate-c
 pnpm exec nx run-many --targets=typecheck-code,lint-code,format-code,deprecate-code,guard-code --projects=<project> --configuration=check
 ```
 
+**Queue heavy Nx runs.** Agents share one machine, and Nx caps concurrency per run, not across runs, so several at once thrash the CPUs. Prefix every whole-workspace `nx affected` or `nx run-many` with `sem --will-cite --id codebase-nx --jobs 3 --fg`, as in `sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx affected --target=...`. The pre-commit hook does it for you. Skip the prefix where `sem` is missing (`brew install parallel`) or in CI.
+
 **Do not commit until both commands pass cleanly.** If they fail, use the [triage-integration skill](.agents/skills/triage-integration/SKILL.md) to diagnose and fix the errors.
 
 **TypeScript type coverage rule:** For any touched TypeScript project that defines a `type-coverage` target, run both `typecheck` and `type-coverage` before declaring implementation complete. Passing `typecheck` alone is not sufficient when `type-coverage` is available.
