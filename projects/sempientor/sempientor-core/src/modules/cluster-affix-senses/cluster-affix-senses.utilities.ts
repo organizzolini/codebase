@@ -3,6 +3,7 @@ import { MAX_SETTLE_PASSES } from "./cluster-affix-senses.constants";
 import type {
   AttestedPart,
   Centroid,
+  Choice,
   ClusterOptions,
   EmbeddedSense,
   InducedClusters,
@@ -33,7 +34,9 @@ export function clusterVectors(
       return groupsOf(items);
     }
 
-    // shortcut: a full settle after every merge, whose cost grows with the cluster count.
+    // shortcut: every merge recomputes the centroids and searches all pairs, about
+    // merges x clusters^2 x dimensions, and the caller holds every sense in memory.
+    // Fine to a few thousand senses per affix; split or sample a larger one first.
     items = settle(
       items.map(({ label, unit }) => ({
         label: label === pair.right ? pair.left : label,
@@ -44,33 +47,36 @@ export function clusterVectors(
   }
 }
 
-/** Clusters senses, keeps those of enough words, assigns each occurrence to one. */
+/** Clusters senses and assigns each occurrence to one cluster of enough assigned words. */
 export function induceClusters(
   senses: readonly EmbeddedSense[],
   parts: readonly AttestedPart[],
   { minimumWords, threshold }: ClusterOptions,
 ): InducedClusters {
-  const clusters = clusterVectors(
+  const candidates = clusterVectors(
     senses.map(({ vector }) => vector),
     threshold,
   )
     .map((indexes) =>
       indexes.flatMap((index) => senses.slice(index, index + 1)),
     )
-    .filter((members) => wordCount(members) >= minimumWords)
     .toSorted(compareClusters);
-  const chosen = chooseClusters(senses, parts, clusters);
-  const kept = clusters
-    .map((members, index) => ({
-      partIds: chosen
-        .filter((choice) => choice.index === index)
-        .map(({ partId }) => partId)
-        .toSorted(),
-      senses: members,
-    }))
-    .filter(({ partIds }) => partIds.length > 0);
+  const wordy = candidates.filter(
+    (members) => wordCount(members) >= minimumWords,
+  );
+  const { chosen, live } = assignStable({ minimumWords, parts, senses }, wordy);
+  const kept = live.map((members, index) => ({
+    partIds: chosen
+      .filter((choice) => choice.index === index)
+      .map(({ partId }) => partId)
+      .toSorted(),
+    senses: members,
+  }));
+
   return {
     clusters: kept,
+    droppedForAssignment: wordy.length - live.length,
+    droppedForWords: candidates.length - wordy.length,
     outlierSenses:
       senses.length - totalOf(kept.map(({ senses: held }) => held.length)),
     unassignedParts:
@@ -93,6 +99,38 @@ function add(left: readonly number[], right: readonly number[]): number[] {
     { length: Math.max(left.length, right.length) },
     (_, index) => (left[index] ?? 0) + (right[index] ?? 0),
   );
+}
+
+/** Assigns occurrences, dropping the thinnest cluster until all have enough words. */
+function assignStable(
+  context: {
+    minimumWords: number;
+    parts: readonly AttestedPart[];
+    senses: readonly EmbeddedSense[];
+  },
+  clusters: readonly (readonly EmbeddedSense[])[],
+): {
+  chosen: Choice[];
+  live: readonly (readonly EmbeddedSense[])[];
+} {
+  const { minimumWords, parts, senses } = context;
+  const chosen = chooseClusters(senses, parts, clusters);
+  const words = clusters.map(
+    (_, index) =>
+      new Set(
+        chosen
+          .filter((choice) => choice.index === index)
+          .map(({ wordId }) => wordId),
+      ).size,
+  );
+  const thinnest = Math.min(...words);
+
+  return thinnest >= minimumWords
+    ? { chosen, live: clusters }
+    : assignStable(
+        context,
+        clusters.filter((_, index) => index !== words.lastIndexOf(thinnest)),
+      );
 }
 
 /** The cluster with most of a word's senses, ties to the earliest sense. */
@@ -153,7 +191,7 @@ function chooseClusters(
   senses: readonly EmbeddedSense[],
   parts: readonly AttestedPart[],
   clusters: readonly (readonly EmbeddedSense[])[],
-): { index: number | undefined; partId: string }[] {
+): Choice[] {
   const clusterOf = new Map(
     clusters.flatMap((members, index) =>
       members.map(({ senseId }) => [senseId, index] as const),
@@ -166,6 +204,7 @@ function chooseClusters(
       clusterOf,
     ),
     partId,
+    wordId,
   }));
 }
 

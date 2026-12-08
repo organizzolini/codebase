@@ -59,20 +59,18 @@ export const SENSES_SQL = `
         where p.morpheme_id = $1)
    order by s.id`;
 
-/** The embedding model that embedded most of the morpheme's senses. */
-export const EMBEDDING_MODEL_SQL = `
-  select s.embedding_model as model
+/** Up to two distinct embeddings among the morpheme's senses. */
+export const EMBEDDINGS_SQL = `
+  select distinct s.embedding_model as model, s.embedding_dimensions as dimensions,
+         s.embedding_version as version
     from senses s
    where s.embedding is not null
-     and s.embedding_dimensions = $2
      and s.word_id in (
        select m.word_id
          from morphemizations m
          join morphemization_parts p on p.morphemization_id = m.id
         where p.morpheme_id = $1)
-   group by s.embedding_model
-   order by count(*) desc, s.embedding_model
-   limit 1`;
+   limit 2`;
 
 /** Every occurrence of the morpheme with the word it is in. */
 export const PARTS_SQL = `

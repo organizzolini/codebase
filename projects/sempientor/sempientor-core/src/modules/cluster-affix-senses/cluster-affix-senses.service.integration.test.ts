@@ -118,11 +118,12 @@ describe(ClusterAffixSensesService, () => {
   /** Gives every fixture sense its controlled vector, under the model unless overridden. */
   async function place(
     modelOf: (lemma: string) => null | string = () => MODEL,
+    directionFor: (lemma: string, position: number) => Direction = directionOf,
   ): Promise<void> {
     const rows = senseIds.map(({ id, lemma, position }) => ({
       id,
       model: modelOf(lemma),
-      vector: vectorLiteral(vectorOf(directionOf(lemma, position), position)),
+      vector: vectorLiteral(vectorOf(directionFor(lemma, position), position)),
     }));
 
     await database.dataSource.query(
@@ -233,6 +234,8 @@ describe(ClusterAffixSensesService, () => {
       {
         assignedParts: UN_PARTS,
         clusters: 2,
+        droppedForAssignment: 0,
+        droppedForWords: 1,
         embeddingModel: MODEL,
         form: "un",
         kind: "prefix",
@@ -240,6 +243,7 @@ describe(ClusterAffixSensesService, () => {
         outlierSenses: 3,
         sensesClustered: 22,
         skipped: false,
+        skipReason: null,
         unassignedParts: 0,
         unchangedClusters: 0,
       },
@@ -326,7 +330,7 @@ describe(ClusterAffixSensesService, () => {
   it("clusters again after the data changes: positions follow the sizes, only unchanged clusters keep their definition", async () => {
     expect.hasAssertions();
 
-    await service.clusterAffixSenses({ form: "un" });
+    await service.clusterAffixSenses({ embeddingModel: MODEL, form: "un" });
 
     const before = await storedOf("un", "prefix");
 
@@ -337,7 +341,10 @@ describe(ClusterAffixSensesService, () => {
       lemma === "unclear" || lemma === "unfold" ? "other/model" : MODEL,
     );
 
-    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+    const { affixes } = await service.clusterAffixSenses({
+      embeddingModel: MODEL,
+      form: "un",
+    });
     const after = await storedOf("un", "prefix");
 
     expect(affixes[0]).toMatchObject({
@@ -362,7 +369,7 @@ describe(ClusterAffixSensesService, () => {
     expect(after[1]?.id).not.toBe(before[0]?.id);
 
     await place();
-    await service.clusterAffixSenses({ form: "un" });
+    await service.clusterAffixSenses({ embeddingModel: MODEL, form: "un" });
 
     const restored = await storedOf("un", "prefix");
 
@@ -403,12 +410,35 @@ describe(ClusterAffixSensesService, () => {
     expect(after[0]?.id).not.toBe(before[0]?.id);
   });
 
-  it("compares only the model that embedded most of the affix's senses, and says which", async () => {
+  it("skips an affix whose senses come from several models and touches nothing", async () => {
     expect.hasAssertions();
+
+    await service.clusterAffixSenses({ form: "un" });
+
+    const before = await storedOf("un", "prefix");
 
     await place((lemma) => (lemma === "unhappy" ? "other/model" : MODEL));
 
     const { affixes } = await service.clusterAffixSenses({ form: "un" });
+
+    expect(affixes[0]).toMatchObject({
+      clusters: 0,
+      embeddingModel: null,
+      skipped: true,
+      skipReason: "mixed-embeddings",
+    });
+    await expect(storedOf("un", "prefix")).resolves.toStrictEqual(before);
+  });
+
+  it("compares only the named model, whatever else embedded the senses", async () => {
+    expect.hasAssertions();
+
+    await place((lemma) => (lemma === "unhappy" ? "other/model" : MODEL));
+
+    const { affixes } = await service.clusterAffixSenses({
+      embeddingModel: MODEL,
+      form: "un",
+    });
 
     expect(affixes[0]).toMatchObject({
       assignedParts: 6,
@@ -427,6 +457,38 @@ describe(ClusterAffixSensesService, () => {
       outlierSenses: 4,
       unassignedParts: UN_PARTS,
     });
+  });
+
+  it("swaps the positions of two kept senses and keeps both definitions", async () => {
+    expect.hasAssertions();
+
+    await service.clusterAffixSenses({ form: "un" });
+
+    const before = await storedOf("un", "prefix");
+
+    await storeDefinition(before[0]?.id ?? "", "reverses the action");
+    await storeDefinition(before[1]?.id ?? "", "not");
+    // One sense each of undo and unfold moves to the negative direction: the
+    // negative sense gains words, but no occurrence changes its sense.
+    await place(
+      () => MODEL,
+      (lemma, position) =>
+        (lemma === "undo" && position === 3) ||
+        (lemma === "unfold" && position === 1)
+          ? "negative"
+          : directionOf(lemma, position),
+    );
+
+    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+    const after = await storedOf("un", "prefix");
+
+    expect(affixes[0]).toMatchObject({ clusters: 2, unchangedClusters: 2 });
+    expect(
+      after.map(({ definition, id, position }) => [id, definition, position]),
+    ).toStrictEqual([
+      [before[1]?.id, "not", 0],
+      [before[0]?.id, "reverses the action", 1],
+    ]);
   });
 
   it("clusters every affix, the most attested first, up to the limit", async () => {
@@ -461,6 +523,7 @@ describe(ClusterAffixSensesService, () => {
     expect(affixes[0]).toMatchObject({
       embeddingModel: null,
       skipped: true,
+      skipReason: "no-embedded-senses",
     });
     await expect(storedOf("un", "prefix")).resolves.toStrictEqual(before);
   });

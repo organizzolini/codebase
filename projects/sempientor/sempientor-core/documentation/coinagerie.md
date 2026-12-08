@@ -72,6 +72,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sense**: One definition of an attested word, with its examples, kept in the dictionary order.
 - **similar**: Nearest a sense, point or text by cosine similarity, the question the similar senses search answers.
 - **similarity**: How alike two embedding vectors are, measured here by cosine.
+- **sole**: Describes the one embedding model, width and version an affix's senses must share for the affix to be clustered without an explicit model.
 - **sound**: An entry of the lexicon that carries an IPA transcription, an audio file or a rhyme; only the IPA is read.
 - **spend**: To use up the daily request quota, after which the embedding run stops.
 - **square**: A coordinate multiplied by itself, summed per vector when computing a cosine similarity.
@@ -80,6 +81,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **syllabify**: To split converted phones into syllables, placing the stress mark before the syllable it belongs to.
 - **syllable**: A vowel with the consonants around it, the unit a converted pronunciation is split into with dots.
 - **synonym**: A word the lexicon lists as meaning the same as a sense, whose own senses the quality check expects a query to find.
+- **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
@@ -89,6 +91,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.
 - **winter**: A fixture adjective whose entry has no gloss, used to test that a word with no senses is still written.
+- **wordy**: Describes a cluster whose senses belong to at least the minimum number of different words, before occurrences are assigned.
 - **zh**: ARPAbet symbol for the consonant of measure, written ʒ in IPA.
 
 <!-- coinagerie:end -->

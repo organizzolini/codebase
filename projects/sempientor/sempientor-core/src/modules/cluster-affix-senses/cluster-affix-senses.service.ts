@@ -8,7 +8,7 @@ import {
   AFFIX_KINDS,
   AFFIXES_SQL,
   clusterAffixSensesInputSchema,
-  EMBEDDING_MODEL_SQL,
+  EMBEDDINGS_SQL,
   PARTS_SQL,
   SENSES_SQL,
   STORED_SENSES_SQL,
@@ -45,31 +45,42 @@ export class ClusterAffixSensesService {
 
   // 🔏 Private Methods
 
-  /** Clusters one affix inside the transaction that rewrites its senses. */
+  /** Clusters one affix inside the transaction that rewrites its senses, under a lock on it. */
   private async clusterAffix(
     manager: EntityManager,
     affix: { form: string; kind: string; morphemeId: string },
     input: Checked,
   ): Promise<AffixClustering> {
     const { form, kind, morphemeId } = affix;
-    const model =
-      input.embeddingModel ??
-      (await this.embeddingModelOf(manager, morphemeId));
+
+    await manager.query("select pg_advisory_xact_lock(hashtext($1))", [
+      morphemeId,
+    ]);
+
+    const embedding =
+      input.embeddingModel === undefined
+        ? await this.soleEmbedding(manager, morphemeId)
+        : { model: input.embeddingModel, reason: null };
     const senses =
-      model === null ? [] : await this.readSenses(manager, morphemeId, model);
+      embedding.model === null
+        ? []
+        : await this.readSenses(manager, morphemeId, embedding.model);
     const empty = {
       assignedParts: 0,
       clusters: 0,
-      embeddingModel: model,
+      droppedForAssignment: 0,
+      droppedForWords: 0,
+      embeddingModel: embedding.model,
       form,
       kind,
       morphemeId,
       outlierSenses: 0,
       sensesClustered: 0,
       skipped: true,
+      skipReason: embedding.reason ?? "no-embedded-senses",
       unassignedParts: 0,
       unchangedClusters: 0,
-    };
+    } as const;
 
     if (senses.length === 0) {
       return empty;
@@ -87,25 +98,15 @@ export class ClusterAffixSensesService {
       ...empty,
       assignedParts: parts.length - induced.unassignedParts,
       clusters: induced.clusters.length,
+      droppedForAssignment: induced.droppedForAssignment,
+      droppedForWords: induced.droppedForWords,
       outlierSenses: induced.outlierSenses,
       sensesClustered: senses.length - induced.outlierSenses,
       skipped: false,
+      skipReason: null,
       unassignedParts: induced.unassignedParts,
       unchangedClusters,
     };
-  }
-
-  /** The model that embedded most of the affix's senses, null if none did. */
-  private async embeddingModelOf(
-    manager: EntityManager,
-    morphemeId: string,
-  ): Promise<null | string> {
-    const rows = await manager.query<{ model: string }[]>(EMBEDDING_MODEL_SQL, [
-      morphemeId,
-      EMBEDDING_COLUMN_WIDTH,
-    ]);
-
-    return rows[0]?.model ?? null;
   }
 
   /** Moves kept senses to their new positions without two sharing one. */
@@ -188,6 +189,26 @@ export class ClusterAffixSensesService {
     );
 
     return kept.length;
+  }
+
+  /** The one model embedding the affix's senses; none, or a mixed state, is a reason to skip. */
+  private async soleEmbedding(
+    manager: EntityManager,
+    morphemeId: string,
+  ): Promise<{
+    model: null | string;
+    reason: "mixed-embeddings" | "no-embedded-senses" | null;
+  }> {
+    const rows = await manager.query<{ model: string }[]>(EMBEDDINGS_SQL, [
+      morphemeId,
+    ]);
+    const [only] = rows;
+
+    if (rows.length > 1) {
+      return { model: null, reason: "mixed-embeddings" };
+    }
+
+    return { model: only?.model ?? null, reason: null };
   }
 
   /** The senses a morpheme has, each with its occurrences in ascending order. */

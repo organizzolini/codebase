@@ -195,6 +195,78 @@ describe("cluster affix senses utilities", () => {
       expect(clusterOf("p-t")).not.toBe(clusterOf("p-x"));
     });
 
+    it("drops a cluster no occurrence chose and reports it, however many words hold its senses", () => {
+      // Each word has two senses one way and a minority sense the other way,
+      // so the minority cluster holds two words but is no occurrence's best.
+      const senses = [
+        sense("a1", "w1", 0, [1, 0]),
+        sense("a2", "w1", 1, [1, 0]),
+        sense("b1", "w1", 2, [0, 1]),
+        sense("a3", "w2", 0, [1, 0]),
+        sense("a4", "w2", 1, [1, 0]),
+        sense("b2", "w2", 2, [0, 1]),
+      ];
+      const parts = ["w1", "w2"].map((wordId) => ({
+        partId: `p-${wordId}`,
+        wordId,
+      }));
+      const induced = induceClusters(senses, parts, options);
+
+      expect(induced.clusters.map(({ partIds }) => partIds)).toStrictEqual([
+        ["p-w1", "p-w2"],
+      ]);
+      expect(induced.droppedForAssignment).toBe(1);
+      expect(induced.droppedForWords).toBe(0);
+      expect(induced.outlierSenses).toBe(2);
+    });
+
+    it("drops a cluster with too few assigned words and gives its occurrences to the next best", () => {
+      const senses = [
+        sense("a1", "w1", 0, [1, 0]),
+        sense("a2", "w2", 0, [1, 0]),
+        sense("c1", "w3", 0, [0, 1]),
+        sense("a3", "w3", 1, [1, 0]),
+        sense("a4", "w4", 0, [1, 0]),
+        sense("c2", "w4", 1, [0, 1]),
+      ];
+      const parts = ["w1", "w2", "w3", "w4"].map((wordId) => ({
+        partId: `p-${wordId}`,
+        wordId,
+      }));
+      const induced = induceClusters(senses, parts, options);
+
+      expect(induced.droppedForAssignment).toBe(1);
+      expect(induced.clusters.map(({ partIds }) => partIds)).toStrictEqual([
+        ["p-w1", "p-w2", "p-w3", "p-w4"],
+      ]);
+    });
+
+    it("never keeps a cluster with fewer assigned words than the minimum", () => {
+      const senses = Array.from({ length: 24 }, (_, index) =>
+        sense(
+          `s${String(index).padStart(2, "0")}`,
+          `w${index % 8}`,
+          Math.floor(index / 8),
+          [Math.cos(index * 1.3), Math.sin(index * 1.3)],
+        ),
+      );
+      const parts = Array.from({ length: 8 }, (_, index) => ({
+        partId: `p${index}`,
+        wordId: `w${index}`,
+      }));
+
+      for (const minimumWords of [1, 2, 3, 4]) {
+        const { clusters } = induceClusters(senses, parts, {
+          minimumWords,
+          threshold: 0.9,
+        });
+
+        for (const { partIds } of clusters) {
+          expect(partIds.length).toBeGreaterThanOrEqual(minimumWords);
+        }
+      }
+    });
+
     it("leaves an occurrence unassigned when its word has no embedded sense", () => {
       const induced = induceClusters(
         [sense("a", "w1", 0, [1, 0])],

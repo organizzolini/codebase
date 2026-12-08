@@ -11,6 +11,12 @@ export interface AffixClustering {
   /** Senses the affix has after the run. */
   readonly clusters: number;
 
+  /** Clusters dropped for too few assigned words. */
+  readonly droppedForAssignment: number;
+
+  /** Clusters dropped for holding too few words. */
+  readonly droppedForWords: number;
+
   /** The model whose embeddings were compared, null if none exists. */
   readonly embeddingModel: null | string;
 
@@ -29,8 +35,11 @@ export interface AffixClustering {
   /** Embedded senses of its words that were clustered. */
   readonly sensesClustered: number;
 
-  /** True when its words have no embedded senses and nothing was changed. */
+  /** True when nothing was changed; `skipReason` says why. */
   readonly skipped: boolean;
+
+  /** Why the affix was skipped, null if it was not. */
+  readonly skipReason: "mixed-embeddings" | "no-embedded-senses" | null;
 
   /** Occurrences whose word has no sense in any kept cluster. */
   readonly unassignedParts: number;
@@ -59,6 +68,13 @@ export interface Centroid {
 export type CheckedClusterAffixSensesInput = z.output<
   typeof clusterAffixSensesInputSchema
 >;
+
+/** The cluster an occurrence goes to, if any. */
+export interface Choice {
+  readonly index: number | undefined;
+  readonly partId: string;
+  readonly wordId: string;
+}
 
 /** What a clustering run may be told. */
 export type ClusterAffixSensesInput = z.input<
@@ -98,12 +114,19 @@ export interface InducedCluster {
   readonly partIds: string[];
 
   /** The embedded senses in the cluster. */
-  readonly senses: EmbeddedSense[];
+  readonly senses: readonly EmbeddedSense[];
 }
 
 /** The kept clusters in position order, and what fell outside them. */
 export interface InducedClusters {
   readonly clusters: InducedCluster[];
+
+  /** Clusters dropped because too few words were assigned to them. */
+  readonly droppedForAssignment: number;
+
+  /** Clusters dropped before assignment for holding too few words. */
+  readonly droppedForWords: number;
+
   readonly outlierSenses: number;
   readonly unassignedParts: number;
 }
