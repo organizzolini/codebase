@@ -20,4 +20,8 @@ export interface UseEventFilterTreeResult {
     left: EventFilterQuery | undefined,
     right: EventFilterQuery | undefined,
   ) => boolean;
+  /**
+   * The tree with its unfinished rules, and the groups they empty, left out.
+   */
+  omitDraftRules: (group: EventFilterQuery) => EventFilterQuery;
 }

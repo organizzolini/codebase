@@ -1,10 +1,6 @@
-import { useState } from "react";
-
-import { toEventFilterInput } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { DEFAULT_VIEW_ID } from "../../../components/querying/query-bar/components/view-strip/components/views/views.constants";
 import { useFilterQuery } from "../../query/use-filter-query/use-filter-query";
-import { useEventFilterTree } from "../use-event-filter-tree/use-event-filter-tree";
 
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../../../components/querying/query-bar/components/view-strip/components/views/views.types";
@@ -16,7 +12,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Holds the filter tree edited, so only a link change replaces it, and writes an edit to the link when the compiled query changes.
+ * Gives the filter tree edited, which the link catches up with once its rules are finished, falling back on the default view's filter.
  */
 export function useFilterDraft(
   options: Readonly<UseFilterDraftOptions> = {},
@@ -24,37 +20,18 @@ export function useFilterDraft(
   const { effectiveFilter, views = [] } = options;
 
   // 🪝 Hooks
-  const { isSameEventFilter } = useEventFilterTree();
-  const { isDefault, onChange, value } = useFilterQuery({ effectiveFilter });
-  const filter = isDefault ? undefined : value;
-  const [query, setQuery] = useState(filter ?? getDefaultFilter(views));
-  const [seenFilter, setSeenFilter] = useState(filter);
+  const { onChange, value } = useFilterQuery({
+    effectiveFilter: effectiveFilter ?? getDefaultFilter(views),
+  });
 
   // 🏗 Setup
-  if (!isSameEventFilter(filter, seenFilter)) {
-    setSeenFilter(filter);
-
-    if (!isSameEventFilter(filter, query)) {
-      setQuery(filter ?? getDefaultFilter(views));
-    }
-  }
 
   // 💪 Handlers
-  const onQueryChange = (next: EventFilterQuery): void => {
-    setQuery(next);
-
-    if (
-      JSON.stringify(toEventFilterInput(next)) !==
-      JSON.stringify(toEventFilterInput(query))
-    ) {
-      onChange(next);
-    }
-  };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { onQueryChange, query };
+  return { onQueryChange: onChange, query: value };
 }
 
 // 🔏 Private Functions

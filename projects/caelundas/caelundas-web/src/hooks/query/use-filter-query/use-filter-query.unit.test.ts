@@ -202,4 +202,102 @@ describe(useFilterQuery, () => {
     expect(getSearch().page).toBeUndefined();
     expect(getSearch().group).toStrictEqual([{ field: "tag:body" }]);
   });
+
+  describe("drafts", () => {
+    const DRAFT = fieldRule("weekday", "is_any_of", null, { id: "draft" });
+    const ONLY_DRAFT: EventFilterQuery = {
+      ...EMPTY_EVENT_FILTER,
+      rules: [DRAFT],
+    };
+
+    it("holds an unfinished rule in its value and leaves the link alone", async () => {
+      const { getHistoryLength, getSearch, result } = await setup();
+      const before = getHistoryLength();
+
+      await act(async () => {
+        result.current.onChange(ONLY_DRAFT);
+        await Promise.resolve();
+      });
+
+      expect(result.current.value.rules).toStrictEqual([DRAFT]);
+      expect(result.current.isDefault).toBe(true);
+      expect(getSearch()).not.toHaveProperty("filter");
+      expect(getHistoryLength()).toBe(before);
+    });
+
+    it("writes the finished rules only, and keeps the draft beside them", async () => {
+      const hours = fieldRule("hour", "between", [22, 23]);
+      const { getSearch, result } = await setup();
+
+      await act(async () => {
+        result.current.onChange(filterGroup("and", hours, DRAFT));
+        await Promise.resolve();
+      });
+
+      expect(getSearch().filter?.rules).toStrictEqual([hours]);
+      expect(result.current.value.rules).toStrictEqual([hours, DRAFT]);
+      expect(result.current.isDefault).toBe(false);
+    });
+
+    it("writes a draft once it is finished", async () => {
+      const { getSearch, result } = await setup();
+      const finished = { ...DRAFT, value: ["1"] };
+
+      await act(async () => {
+        result.current.onChange(filterGroup("and", DRAFT));
+        await Promise.resolve();
+      });
+      await act(async () => {
+        result.current.onChange(filterGroup("and", finished));
+        await Promise.resolve();
+      });
+
+      expect(getSearch().filter?.rules).toStrictEqual([finished]);
+    });
+
+    it("drops the drafts once the link moves to another filter", async () => {
+      const { result, setSearch } = await setup();
+
+      await act(async () => {
+        result.current.onChange(filterGroup("and", DRAFT));
+        await Promise.resolve();
+      });
+      await act(async () => {
+        await setSearch({ filter: HOURS });
+      });
+
+      expect(result.current.value).toStrictEqual(HOURS);
+    });
+
+    it("drops the drafts and the filter on reset", async () => {
+      const { getSearch, result } = await setup({ filter: HOURS });
+
+      await act(async () => {
+        result.current.onChange(filterGroup("and", ...HOURS.rules, DRAFT));
+        await Promise.resolve();
+      });
+      await act(async () => {
+        result.current.onReset();
+        await Promise.resolve();
+      });
+
+      expect(getSearch()).not.toHaveProperty("filter");
+      expect(result.current.value.rules).toStrictEqual([]);
+    });
+
+    it("writes an edit to a finished rule that leaves its draft out", async () => {
+      const { getSearch, result } = await setup({ filter: HOURS });
+      const [hours] = HOURS.rules;
+
+      await act(async () => {
+        result.current.onChange(
+          filterGroup("and", { ...hours, value: null } as never),
+        );
+        await Promise.resolve();
+      });
+
+      expect(getSearch().filter?.rules).toStrictEqual([]);
+      expect(result.current.value.rules).toHaveLength(1);
+    });
+  });
 });

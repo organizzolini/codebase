@@ -1,4 +1,5 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { EMPTY_EVENT_FILTER } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import {
@@ -6,6 +7,7 @@ import {
   OWNED_OPERATORS,
   TAG_FIELD_PREFIX,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { useEventFilterTree } from "../../filter-strip/use-event-filter-tree/use-event-filter-tree";
 import { useEventQueryFilterRules } from "../../filter-strip/use-event-query-filter-rules/use-event-query-filter-rules";
 
 import type { QueryParameters } from "../../../components/calendar/events-calendar/calendar-search.types";
@@ -24,7 +26,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads the link's committed filter and writes its changes in place, moving the group levels that mirror a rule it edited.
+ * Reads the link's committed filter and writes its changes in place, moving the group levels that mirror a rule it edited; a rule still being built is held here, never written.
  */
 export function useFilterQuery(
   options: Readonly<UseFilterQueryOptions> = {},
@@ -34,16 +36,40 @@ export function useFilterQuery(
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
   const { scopeFilter } = useEventQueryFilterRules();
+  const { isSameEventFilter, omitDraftRules } = useEventFilterTree();
   const filter = useSearch({
     from: "/",
     select: (search) => search.filter,
     structuralSharing: true,
   });
+  // The tree being edited, drafts included, until the link moves elsewhere.
+  const [edited, setEdited] = useState<EventFilterQuery | undefined>();
+  const [seen, setSeen] = useState(filter);
 
   // 🏗 Setup
+  if (!isSameEventFilter(filter, seen)) {
+    setSeen(filter);
+
+    if (
+      edited !== undefined &&
+      !isSameEventFilter(filter, omitDraftRules(edited))
+    ) {
+      setEdited(undefined);
+    }
+  }
+
+  const value = edited ?? filter ?? effectiveFilter;
 
   // 💪 Handlers
-  const onChange = (next: EventFilterQuery): void => {
+  const onChange = (edit: EventFilterQuery): void => {
+    const next = omitDraftRules(edit);
+
+    setEdited(edit);
+
+    if (isSameEventFilter(next, omitDraftRules(value))) {
+      return;
+    }
+
     void navigate({
       replace: true,
       search: (previous) => ({
@@ -53,6 +79,7 @@ export function useFilterQuery(
     });
   };
   const onReset = (): void => {
+    setEdited(undefined);
     void navigate({
       replace: true,
       search: (previous) => ({
@@ -73,7 +100,7 @@ export function useFilterQuery(
     isDefault: filter === undefined,
     onChange,
     onReset,
-    value: filter ?? effectiveFilter,
+    value,
   };
 }
 

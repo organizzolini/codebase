@@ -5,9 +5,8 @@ import { useEventFilterTree } from "./use-event-filter-tree";
 
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
-const { countActiveEventFilterRules, isSameEventFilter } = renderHook(() =>
-  useEventFilterTree(),
-).result.current;
+const { countActiveEventFilterRules, isSameEventFilter, omitDraftRules } =
+  renderHook(() => useEventFilterTree()).result.current;
 
 const TREE: EventFilterQuery = {
   combinator: "and",
@@ -46,6 +45,7 @@ describe(useEventFilterTree, () => {
     expect(result.current).toStrictEqual({
       countActiveEventFilterRules: expect.any(Function),
       isSameEventFilter: expect.any(Function),
+      omitDraftRules: expect.any(Function),
     });
   });
 
@@ -72,6 +72,31 @@ describe(useEventFilterTree, () => {
       );
       expect(isSameEventFilter(TREE, undefined)).toBe(false);
       expect(isSameEventFilter(undefined, undefined)).toBe(true);
+    });
+  });
+
+  describe("omitDraftRules", () => {
+    it("leaves out the unfinished rules and keeps the finished ones", () => {
+      expect(omitDraftRules(TREE).rules.map((node) => node.id)).toStrictEqual([
+        "a",
+        "inner",
+      ]);
+    });
+
+    it("leaves out a group its drafts emptied, but never the root", () => {
+      const drafts: EventFilterQuery = {
+        ...TREE,
+        rules: [
+          {
+            combinator: "or",
+            id: "inner",
+            rules: [TREE.rules[1] ?? TREE],
+            type: "group",
+          },
+        ],
+      };
+
+      expect(omitDraftRules(drafts).rules).toStrictEqual([]);
     });
   });
 });

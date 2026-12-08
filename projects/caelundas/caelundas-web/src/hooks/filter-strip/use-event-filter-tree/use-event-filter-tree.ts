@@ -10,7 +10,7 @@ import type { UseEventFilterTreeResult } from "./use-event-filter-tree.types";
 // 🧩 Hook
 
 /**
- * Gives how a filter tree is read: how many of its rules apply, and whether two trees hold the same content.
+ * Gives how a filter tree is read: how many of its rules apply, whether two trees hold the same content, and the tree without its drafts.
  */
 export function useEventFilterTree(): UseEventFilterTreeResult {
   // 🪝 Hooks
@@ -22,7 +22,7 @@ export function useEventFilterTree(): UseEventFilterTreeResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { countActiveEventFilterRules, isSameEventFilter };
+  return { countActiveEventFilterRules, isSameEventFilter, omitDraftRules };
 }
 
 // 🔏 Private Functions
@@ -57,4 +57,35 @@ function isSameEventFilter(
     JSON.stringify(left && normalizeEventFilter(left)) ===
     JSON.stringify(right && normalizeEventFilter(right))
   );
+}
+
+/**
+ * The tree with every unfinished rule left out, and every group they empty; the root stays, empty or not.
+ */
+function omitDraftRules(group: EventFilterQuery): EventFilterQuery {
+  return { ...group, rules: omitDrafts(group.rules) };
+}
+
+/**
+ * The nodes that apply: finished rules, and groups that still hold one.
+ */
+function omitDrafts(nodes: readonly EventFilterNode[]): EventFilterNode[] {
+  const kept: EventFilterNode[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const node of nodes) {
+    if (node.type === "rule") {
+      if (toEventFilterInput(node) !== null) {
+        kept.push(node);
+      }
+    } else {
+      const rules = omitDrafts(node.rules);
+
+      if (rules.length > 0) {
+        kept.push({ ...node, rules });
+      }
+    }
+  }
+
+  return kept;
 }
