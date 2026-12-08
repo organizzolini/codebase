@@ -11,7 +11,7 @@ import {
 } from "../../../filter-strip/components/event-filter-model/event-filter-fields.utilities";
 import { TAG_FIELD_PREFIX } from "../../../filter-strip/components/event-filter-model/event-filters.constants";
 
-import { ALL_MENUS, ALL_TAGS_FIELD } from "./event-group-fields.constants";
+import { ALL_TAGS_FIELD } from "./event-group-fields.constants";
 import { DERIVED_GROUPS } from "./event-groups.constants";
 
 import type {
@@ -20,6 +20,7 @@ import type {
   FacetValueFieldsFragment,
 } from "../../../../../../../graphql/generated/operations";
 import type {
+  DerivedGroupDefinition,
   EventGroupField,
   GroupNodeOption,
   ResolvedGroupLevel,
@@ -34,9 +35,33 @@ export function createEventGroupFields(
   facets: readonly FacetFieldsFragment[],
 ): EventGroupField[] {
   const tagFields: EventGroupField[] = [];
+  const derivedFields: EventGroupField[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const facet of facets) {
+    if (facet.isDerived) {
+      const group = findDerivedGroup(facet.id);
+
+      // A derived root the page has no period for is left out: it cannot label its groups.
+      if (group !== undefined) {
+        derivedFields.push({
+          description: describeRoot(facet),
+          edge: group.edge,
+          icon: createElement(TagIcon, { name: facet.icon ?? group.icon }),
+          id: facet.id,
+          label: facet.name,
+          levels: [],
+          menuLabel: group.periodLabel,
+          menus: toMenus(facet),
+          nodes: [],
+          options: [],
+          values: [],
+        });
+      }
+
+      continue;
+    }
+
     const levels: string[][] = [];
 
     for (const value of facet.values) {
@@ -52,31 +77,12 @@ export function createEventGroupFields(
       id: `${TAG_FIELD_PREFIX}${facet.id}`,
       label: facet.name,
       levels: levels.map((names) => [...new Set(names)]),
-      menus: {
-        isFilterable: facet.isFilterable,
-        isGroupable: facet.isGroupable,
-        isSelectable: facet.isSelectable,
-        isSortable: facet.isSortable,
-      },
+      menus: toMenus(facet),
       nodes: listGroupNodes(facet.values),
       options: createTagOptions(facet, listOfferedValues(facet.values)),
       values: facet.values,
     });
   }
-
-  const derivedFields = DERIVED_GROUPS.map((group) => ({
-    description: group.description,
-    edge: group.edge,
-    icon: createElement(TagIcon, { name: group.icon }),
-    id: group.id,
-    label: group.label,
-    levels: [],
-    menuLabel: group.periodLabel,
-    menus: ALL_MENUS,
-    nodes: [],
-    options: [],
-    values: [],
-  }));
 
   return [...tagFields, ...derivedFields];
 }
@@ -148,6 +154,20 @@ export function resolveEventGrouping(
 }
 
 // 🔏 Private Functions
+
+/**
+ * The period the page labels a derived root by, or nothing for an id it has none for.
+ */
+function findDerivedGroup(id: string): DerivedGroupDefinition | undefined {
+  // A loop rather than `find` keeps the call stack shallow.
+  for (const group of DERIVED_GROUPS) {
+    if (group.id === id) {
+      return group;
+    }
+  }
+
+  return undefined;
+}
 
 /**
  * Whether a level may follow those kept: not a repeat, and a field used before only straight after itself.
@@ -252,4 +272,16 @@ function resolveLevel(
   }
 
   return undefined;
+}
+
+/**
+ * The menus a root's own flags offer it in.
+ */
+function toMenus(facet: FacetFieldsFragment): EventGroupField["menus"] {
+  return {
+    isFilterable: facet.isFilterable,
+    isGroupable: facet.isGroupable,
+    isSelectable: facet.isSelectable,
+    isSortable: facet.isSortable,
+  };
 }

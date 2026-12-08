@@ -8,6 +8,7 @@ fragment FacetFields on EventTagRoot {
   icon
   id
   isDefaultGroup
+  isDerived
   isFilterable
   isGroupable
   isSelectable

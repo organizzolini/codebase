@@ -23,6 +23,7 @@ import { serveGraphqlApi } from "../graphql-api";
 import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
 
+import { DERIVED_FACETS } from "./calendar-builders";
 import { FIXTURE_EVENTS, FIXTURE_TAGS } from "./calendar-fixture";
 import { orderFixtureEvents } from "./calendar-sort";
 
@@ -521,11 +522,12 @@ function findFacets(
     matches(event, tree, variables.filter),
   );
 
-  return roots
+  const found = roots
     .toSorted((left, right) => left.name.localeCompare(right.name))
     .map((root) => ({
       icon: null,
       id: root.id,
+      isDerived: false,
       ...toFlags(root),
       name: root.name,
       note: null,
@@ -561,6 +563,8 @@ function findFacets(
           path: appearance.path.slice(root.name.length + " / ".length),
         })),
     }));
+
+  return [...found, ...DERIVED_FACETS];
 }
 
 /**
