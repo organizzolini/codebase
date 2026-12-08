@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useQueryCascader } from "./use-query-cascader";
+import { useQueryMenuItems } from "./use-query-menu-items";
 
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -44,11 +44,11 @@ const {
   resolveSelectable,
   toExpansion,
   toRows,
-} = renderHook(() => useQueryCascader()).result.current;
+} = renderHook(() => useQueryMenuItems()).result.current;
 
-describe(useQueryCascader, () => {
+describe(useQueryMenuItems, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useQueryCascader());
+    const { result } = renderHook(() => useQueryMenuItems());
 
     expect(result.current).toStrictEqual({
       findAncestorValues: expect.any(Function),

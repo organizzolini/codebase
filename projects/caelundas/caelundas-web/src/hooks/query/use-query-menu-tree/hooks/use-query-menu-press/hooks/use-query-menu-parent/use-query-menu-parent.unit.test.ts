@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useQueryCascaderParent } from "./use-query-cascader-parent";
+import { useQueryMenuParent } from "./use-query-menu-parent";
 
 import type { ParentContext } from "../../../../../../../components/controls/query-cascader/query-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -56,11 +56,11 @@ const {
   toggleParentBox,
   toNodeMenuItems,
   toParentItems,
-} = renderHook(() => useQueryCascaderParent()).result.current;
+} = renderHook(() => useQueryMenuParent()).result.current;
 
-describe(useQueryCascaderParent, () => {
+describe(useQueryMenuParent, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useQueryCascaderParent());
+    const { result } = renderHook(() => useQueryMenuParent());
 
     expect(result.current).toStrictEqual({
       listBranchRelations: expect.any(Function),

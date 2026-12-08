@@ -23,7 +23,7 @@ export interface CascaderExpansion {
 /**
  * What a cascader's rows, picks and expansion are read from.
  */
-export interface UseQueryCascaderResult {
+export interface UseQueryMenuItemsResult {
   /**
    * The values of the branches above each picked row, outermost first.
    */

@@ -2,9 +2,7 @@ import { useState } from "react";
 
 import { Cascader } from "@codebase/presentation";
 
-import { useQueryCascaderKeys } from "../../../hooks/query/use-query-cascader/hooks/use-query-cascader-keys/use-query-cascader-keys";
-import { useQueryCascaderPress } from "../../../hooks/query/use-query-cascader/hooks/use-query-cascader-press/use-query-cascader-press";
-import { useQueryCascader } from "../../../hooks/query/use-query-cascader/use-query-cascader";
+import { useQueryMenuTree } from "../../../hooks/query/use-query-menu-tree/use-query-menu-tree";
 import { useScrollExpandedToTop } from "../../../hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
 
 import { QueryCascaderPanel } from "./components/query-cascader-panel/query-cascader-panel";
@@ -115,17 +113,14 @@ export function QueryCascader(
   // 🪝 Hooks
   const [query, setQuery] = useState("");
   const { reference } = useScrollExpandedToTop();
-  const { listOpenBranches } = useQueryCascader();
-  const { closeParentOnLeft } = useQueryCascaderKeys();
-  const { createPressHandlers, toPickModel, toRowItems, toSharedProperties } =
-    useQueryCascaderPress();
+  const tree = useQueryMenuTree();
   // A tree keeps its open branches here, so Left can close a parent.
   const [open, setOpen] = useState<readonly string[]>(() =>
-    listOpenBranches(expanded, defaultExpanded),
+    tree.listOpenBranches(expanded, defaultExpanded),
   );
 
   // 🏗 Setup
-  const model = toPickModel(items, {
+  const model = tree.toPickModel(items, {
     branchBoxes,
     branchTags,
     cascade,
@@ -133,7 +128,7 @@ export function QueryCascader(
     selectable,
     value,
   });
-  const rows = toRowItems(items, model, properties);
+  const rows = tree.toRowItems(items, model, properties);
   const panel = (
     <QueryCascaderPanel
       inputProps={inputProps}
@@ -142,12 +137,12 @@ export function QueryCascader(
       placeholder={placeholder}
     />
   );
-  const current = listOpenBranches(expanded, open);
+  const current = tree.listOpenBranches(expanded, open);
   const update = (next: string[]): void => {
     setOpen(next);
     onExpandedChange?.(next);
   };
-  const shared = toSharedProperties({
+  const shared = tree.toSharedProperties({
     current,
     defaultExpanded,
     expanded,
@@ -160,7 +155,7 @@ export function QueryCascader(
   });
 
   // 💪 Handlers
-  const { handleValueChange } = createPressHandlers({
+  const { handleValueChange } = tree.createPressHandlers({
     items,
     model,
     onValueChange,
@@ -169,7 +164,7 @@ export function QueryCascader(
   });
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (mode === "tree") {
-      closeParentOnLeft(event, { current, items, update });
+      tree.closeParentOnLeft(event, { current, items, update });
     }
   };
 

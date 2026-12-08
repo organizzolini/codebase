@@ -10,7 +10,7 @@ import type { CascaderNode } from "@codebase/presentation";
 /**
  * What a list's parent rows draw: boxes, counts and menus.
  */
-export interface UseQueryCascaderParentResult {
+export interface UseQueryMenuParentResult {
   /**
    * Each branch's rows that can be picked: children, descendants and leaves.
    */

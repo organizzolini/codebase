@@ -2,18 +2,18 @@ import type { LABELS } from "../../../../../components/controls/query-cascader/q
 import type { PickModel } from "../../../../../components/controls/query-cascader/query-cascader.types";
 import type {
   CascaderExpansion,
-  UseQueryCascaderResult,
-} from "../../use-query-cascader.types";
-import type { UseQueryCascaderParentResult } from "./hooks/use-query-cascader-parent/use-query-cascader-parent.types";
-import type { UseQueryCascaderPicksResult } from "./hooks/use-query-cascader-picks/use-query-cascader-picks.types";
+  UseQueryMenuItemsResult,
+} from "../use-query-menu-items/use-query-menu-items.types";
+import type { UseQueryMenuParentResult } from "./hooks/use-query-menu-parent/use-query-menu-parent.types";
+import type { UseQueryMenuPicksResult } from "./hooks/use-query-menu-picks/use-query-menu-picks.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
 /** The hooks a press hook builds on. */
-export type CascaderTools = UseQueryCascaderParentResult &
-  UseQueryCascaderPicksResult &
-  UseQueryCascaderResult;
+export type CascaderTools = UseQueryMenuItemsResult &
+  UseQueryMenuParentResult &
+  UseQueryMenuPicksResult;
 
 /**
  * The properties every cascader of a list shares.
@@ -33,7 +33,7 @@ export type SharedProperties = CascaderExpansion & {
 /**
  * What a list does on a pick, and how it reads picks.
  */
-export interface UseQueryCascaderPressResult {
+export interface UseQueryMenuPressResult {
   /**
    * What a change of values does: picks as the model settles them.
    */

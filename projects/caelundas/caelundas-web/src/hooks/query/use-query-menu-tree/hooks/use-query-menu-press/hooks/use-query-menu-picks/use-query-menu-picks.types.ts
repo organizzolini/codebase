@@ -6,7 +6,7 @@ import type { CascaderNode } from "@codebase/presentation";
 /**
  * How a multi-pick list settles its picks.
  */
-export interface UseQueryCascaderPicksResult {
+export interface UseQueryMenuPicksResult {
   /**
    * How a list settles picks: branch boxes pick or clear their rows.
    */

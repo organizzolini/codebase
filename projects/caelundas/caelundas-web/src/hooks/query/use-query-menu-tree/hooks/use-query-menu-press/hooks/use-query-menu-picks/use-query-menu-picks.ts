@@ -2,7 +2,7 @@ import type {
   BranchState,
   PickModel,
 } from "../../../../../../../components/controls/query-cascader/query-cascader.types";
-import type { UseQueryCascaderPicksResult } from "./use-query-cascader-picks.types";
+import type { UseQueryMenuPicksResult } from "./use-query-menu-picks.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -10,7 +10,7 @@ import type { CascaderNode } from "@codebase/presentation";
 /**
  * Gives how a multi-pick list settles picks: a branch box stands for its rows.
  */
-export function useQueryCascaderPicks(): UseQueryCascaderPicksResult {
+export function useQueryMenuPicks(): UseQueryMenuPicksResult {
   // 🪝 Hooks
 
   // 🏗 Setup

@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useQueryCascaderPicks } from "./use-query-cascader-picks";
+import { useQueryMenuPicks } from "./use-query-menu-picks";
 
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -39,12 +39,12 @@ const OFFERED = (node: CascaderNode): boolean =>
   !node.value.startsWith("field|");
 
 const { createPickModel, findFullBranches, settleFullBranches } = renderHook(
-  () => useQueryCascaderPicks(),
+  () => useQueryMenuPicks(),
 ).result.current;
 
-describe(useQueryCascaderPicks, () => {
+describe(useQueryMenuPicks, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useQueryCascaderPicks());
+    const { result } = renderHook(() => useQueryMenuPicks());
 
     expect(result.current).toStrictEqual({
       createPickModel: expect.any(Function),

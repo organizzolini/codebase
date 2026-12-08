@@ -1,4 +1,4 @@
-import type { UseQueryCascaderKeysResult } from "./use-query-cascader-keys.types";
+import type { UseQueryMenuKeysResult } from "./use-query-menu-keys.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { KeyboardEvent } from "react";
 
@@ -7,7 +7,7 @@ import type { KeyboardEvent } from "react";
 /**
  * Gives what the cascader does on the Left key: close the row, or its parent.
  */
-export function useQueryCascaderKeys(): UseQueryCascaderKeysResult {
+export function useQueryMenuKeys(): UseQueryMenuKeysResult {
   // 🪝 Hooks
 
   // 🏗 Setup

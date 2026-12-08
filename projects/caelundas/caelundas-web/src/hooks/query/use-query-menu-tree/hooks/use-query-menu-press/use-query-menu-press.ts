@@ -3,17 +3,17 @@ import {
   LABELS,
   NOTHING,
 } from "../../../../../components/controls/query-cascader/query-cascader.constants";
-import { useQueryCascader } from "../../use-query-cascader";
+import { useQueryMenuItems } from "../use-query-menu-items/use-query-menu-items";
 
-import { useQueryCascaderParent } from "./hooks/use-query-cascader-parent/use-query-cascader-parent";
-import { useQueryCascaderPicks } from "./hooks/use-query-cascader-picks/use-query-cascader-picks";
+import { useQueryMenuParent } from "./hooks/use-query-menu-parent/use-query-menu-parent";
+import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
 
 import type { PickModel } from "../../../../../components/controls/query-cascader/query-cascader.types";
 import type {
   CascaderTools,
   SharedProperties,
-  UseQueryCascaderPressResult,
-} from "./use-query-cascader-press.types";
+  UseQueryMenuPressResult,
+} from "./use-query-menu-press.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -21,12 +21,12 @@ import type { CascaderNode } from "@codebase/presentation";
 /**
  * Gives what a list does when a pick changes, and how its rows, picks and settings are read.
  */
-export function useQueryCascaderPress(): UseQueryCascaderPressResult {
+export function useQueryMenuPress(): UseQueryMenuPressResult {
   // 🪝 Hooks
   const tools = {
-    ...useQueryCascader(),
-    ...useQueryCascaderPicks(),
-    ...useQueryCascaderParent(),
+    ...useQueryMenuItems(),
+    ...useQueryMenuPicks(),
+    ...useQueryMenuParent(),
   };
 
   // 🏗 Setup

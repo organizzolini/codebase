@@ -1,13 +1,13 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useParentBox } from "./use-parent-box";
+import { useQueryMenuBox } from "./use-query-menu-box";
 
 import type { KeyboardEvent } from "react";
 
-describe(useParentBox, () => {
+describe(useQueryMenuBox, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useParentBox());
+    const { result } = renderHook(() => useQueryMenuBox());
 
     expect(result.current).toStrictEqual({
       keepKey: expect.any(Function),
@@ -18,7 +18,7 @@ describe(useParentBox, () => {
   });
 
   it("keeps Enter and Space on the box, and no other key", () => {
-    const { keepKey } = renderHook(() => useParentBox()).result.current;
+    const { keepKey } = renderHook(() => useQueryMenuBox()).result.current;
     const stopPropagation = vi.fn();
 
     keepKey({ key: "Enter", stopPropagation } as unknown as KeyboardEvent);
@@ -29,7 +29,8 @@ describe(useParentBox, () => {
   });
 
   it("rounds a radio and grays a box that cannot be pressed", () => {
-    const { toBoxClassName } = renderHook(() => useParentBox()).result.current;
+    const { toBoxClassName } = renderHook(() => useQueryMenuBox()).result
+      .current;
 
     expect(toBoxClassName({ disabled: false, radio: true })).toContain(
       "rounded-full",
@@ -43,7 +44,8 @@ describe(useParentBox, () => {
   });
 
   it("takes a box that cannot be pressed out of the tab order", () => {
-    const { toBoxDisabled } = renderHook(() => useParentBox()).result.current;
+    const { toBoxDisabled } = renderHook(() => useQueryMenuBox()).result
+      .current;
 
     expect(toBoxDisabled(true)).toStrictEqual({
       "aria-disabled": true,
@@ -56,7 +58,7 @@ describe(useParentBox, () => {
   });
 
   it("says it picks its parent", () => {
-    const { toBoxLabel } = renderHook(() => useParentBox()).result.current;
+    const { toBoxLabel } = renderHook(() => useQueryMenuBox()).result.current;
 
     expect(toBoxLabel("Lunar")).toBe("Pick Lunar");
   });

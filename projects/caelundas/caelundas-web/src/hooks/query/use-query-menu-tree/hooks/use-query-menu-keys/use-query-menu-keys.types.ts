@@ -6,7 +6,7 @@ import type { KeyboardEvent } from "react";
 /**
  * What the cascader does on the Left key.
  */
-export interface UseQueryCascaderKeysResult {
+export interface UseQueryMenuKeysResult {
   /**
    * Left closes an open row, else moves to and closes its parent.
    */

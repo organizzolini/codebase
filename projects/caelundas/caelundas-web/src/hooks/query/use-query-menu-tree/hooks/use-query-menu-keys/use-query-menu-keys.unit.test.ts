@@ -1,16 +1,15 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useQueryCascaderKeys } from "./use-query-cascader-keys";
+import { useQueryMenuKeys } from "./use-query-menu-keys";
 
 import type { CascaderNode } from "@codebase/presentation";
 
-const { findLeftTarget } = renderHook(() => useQueryCascaderKeys()).result
-  .current;
+const { findLeftTarget } = renderHook(() => useQueryMenuKeys()).result.current;
 
-describe(useQueryCascaderKeys, () => {
+describe(useQueryMenuKeys, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useQueryCascaderKeys());
+    const { result } = renderHook(() => useQueryMenuKeys());
 
     expect(result.current).toStrictEqual({
       closeParentOnLeft: expect.any(Function),

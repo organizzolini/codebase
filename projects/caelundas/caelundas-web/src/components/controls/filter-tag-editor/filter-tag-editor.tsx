@@ -1,6 +1,6 @@
 import { useGroupStripItems } from "../../../hooks/group-strip/use-group-strip-items/use-group-strip-items";
-import { useFilterCascader } from "../../../hooks/query/use-query-cascader/hooks/use-filter-cascader/use-filter-cascader";
-import { useQueryCascader } from "../../../hooks/query/use-query-cascader/use-query-cascader";
+import { useFilterCascader } from "../../../hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader";
+import { useQueryMenuTree } from "../../../hooks/query/use-query-menu-tree/use-query-menu-tree";
 import { VALUE_SEPARATOR } from "../query-cascader/components/filter-cascader/filter-cascader.constants";
 import { QueryCascader } from "../query-cascader/query-cascader";
 
@@ -38,7 +38,7 @@ export function FilterTagEditor(
 
   // 🪝 Hooks
   const { createFilterItems, isValue, toPickedValues } = useFilterCascader();
-  const { findAncestorValues, keepHiddenValues } = useQueryCascader();
+  const { findAncestorValues, keepHiddenValues } = useQueryMenuTree();
   const { toTaggedIds } = useGroupStripItems();
 
   // 🏗 Setup

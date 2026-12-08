@@ -1,7 +1,7 @@
 import type {
   CascaderExpansion,
-  UseQueryCascaderResult,
-} from "./use-query-cascader.types";
+  UseQueryMenuItemsResult,
+} from "./use-query-menu-items.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -9,7 +9,7 @@ import type { CascaderNode } from "@codebase/presentation";
 /**
  * Gives how a cascader's rows are found, kept, opened and drawn.
  */
-export function useQueryCascader(): UseQueryCascaderResult {
+export function useQueryMenuItems(): UseQueryMenuItemsResult {
   // 🪝 Hooks
 
   // 🏗 Setup

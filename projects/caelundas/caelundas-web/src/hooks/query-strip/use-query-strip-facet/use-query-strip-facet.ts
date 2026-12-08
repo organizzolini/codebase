@@ -1,7 +1,7 @@
-import { useQueryCascader } from "../../query/use-query-cascader/use-query-cascader";
+import { useQueryMenuTree } from "../../query/use-query-menu-tree/use-query-menu-tree";
 
 import type { FacetMenu } from "../../../components/querying/query-bar/components/query-strip-facet/query-strip-facet.types";
-import type { UseQueryCascaderResult } from "../../query/use-query-cascader/use-query-cascader.types";
+import type { UseQueryMenuTreeResult } from "../../query/use-query-menu-tree/use-query-menu-tree.types";
 import type {
   FacetMenuContext,
   TagsMenuContext,
@@ -16,7 +16,7 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export function useQueryStripFacet(): UseQueryStripFacetResult {
   // 🪝 Hooks
-  const { findAncestorValues, keepHiddenValues } = useQueryCascader();
+  const { findAncestorValues, keepHiddenValues } = useQueryMenuTree();
 
   // 🏗 Setup
 
@@ -44,7 +44,7 @@ export function useQueryStripFacet(): UseQueryStripFacetResult {
 function toFacetMenu(
   items: readonly CascaderNode[],
   context: Readonly<FacetMenuContext>,
-  findAncestorValues: UseQueryCascaderResult["findAncestorValues"],
+  findAncestorValues: UseQueryMenuTreeResult["findAncestorValues"],
 ): FacetMenu {
   return {
     // The branches above the picked row open too, so what is picked shows.
@@ -76,7 +76,7 @@ function toFacetMenu(
 function toTagsMenu(
   items: readonly CascaderNode[],
   context: Readonly<TagsMenuContext>,
-  findAncestorValues: UseQueryCascaderResult["findAncestorValues"],
+  findAncestorValues: UseQueryMenuTreeResult["findAncestorValues"],
 ): FacetMenu {
   return {
     // The branches above the ticked rows open too, so what is ticked shows.

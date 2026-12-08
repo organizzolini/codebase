@@ -10,7 +10,7 @@ import type {
   ParentContext,
   PickModel,
 } from "../../../../../../../components/controls/query-cascader/query-cascader.types";
-import type { UseQueryCascaderParentResult } from "./use-query-cascader-parent.types";
+import type { UseQueryMenuParentResult } from "./use-query-menu-parent.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -18,7 +18,7 @@ import type { CascaderNode } from "@codebase/presentation";
 /**
  * Gives the parent rows of a list: a box at each head, and a count and menu at each branch.
  */
-export function useQueryCascaderParent(): UseQueryCascaderParentResult {
+export function useQueryMenuParent(): UseQueryMenuParentResult {
   // 🪝 Hooks
   const { countPicked, toCountBadge, toggleNodeValues, toNodeStates } =
     useNodeMenu();

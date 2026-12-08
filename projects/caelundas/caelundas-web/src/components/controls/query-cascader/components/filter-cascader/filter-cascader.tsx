@@ -2,8 +2,8 @@ import { CalendarDays } from "lucide-react";
 import { useMemo } from "react";
 
 import { useGroupStripItems } from "../../../../../hooks/group-strip/use-group-strip-items/use-group-strip-items";
-import { useFilterCascader } from "../../../../../hooks/query/use-query-cascader/hooks/use-filter-cascader/use-filter-cascader";
-import { useQueryCascader } from "../../../../../hooks/query/use-query-cascader/use-query-cascader";
+import { useFilterCascader } from "../../../../../hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader";
+import { useQueryMenuTree } from "../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree";
 import { QueryCascader } from "../../query-cascader";
 
 import { TAG_PARENT_VALUE } from "./filter-cascader.constants";
@@ -50,7 +50,7 @@ export function FilterCascader(
   } = properties;
 
   // 🪝 Hooks
-  const { keepHiddenValues } = useQueryCascader();
+  const { keepHiddenValues } = useQueryMenuTree();
   const { toTaggedIds } = useGroupStripItems();
   const { createFilterItems, isValue, toFilterQuery, toFilterValue } =
     useFilterCascader();

@@ -3,7 +3,7 @@ import {
   BOX_DISABLED_CLASS_NAME,
 } from "../../../../../components/controls/query-cascader/components/parent-box/parent-box.constants";
 
-import type { UseParentBoxResult } from "./use-parent-box.types";
+import type { UseQueryMenuBoxResult } from "./use-query-menu-box.types";
 import type { KeyboardEvent } from "react";
 
 // 🧩 Hook
@@ -11,7 +11,7 @@ import type { KeyboardEvent } from "react";
 /**
  * Gives what a parent row's box says, how it is classed, and how it keeps its keys.
  */
-export function useParentBox(): UseParentBoxResult {
+export function useQueryMenuBox(): UseQueryMenuBoxResult {
   // 🪝 Hooks
 
   // 🏗 Setup

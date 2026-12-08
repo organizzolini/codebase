@@ -5,7 +5,7 @@ import type { KeyboardEvent } from "react";
 /**
  * What a parent row's box says and does with the keyboard.
  */
-export interface UseParentBoxResult {
+export interface UseQueryMenuBoxResult {
   /**
    * Keeps Enter and Space on the box, so the list's handler does not act.
    */

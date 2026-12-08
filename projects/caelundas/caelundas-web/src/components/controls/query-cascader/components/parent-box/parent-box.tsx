@@ -1,5 +1,5 @@
 import { useNodeMenu } from "../../../../../hooks/controls/use-node-menu/use-node-menu";
-import { useParentBox } from "../../../../../hooks/query/use-query-cascader/hooks/use-parent-box/use-parent-box";
+import { useQueryMenuBox } from "../../../../../hooks/query/use-query-menu-tree/hooks/use-query-menu-box/use-query-menu-box";
 import { StateBox } from "../../../state-box/state-box";
 
 import type { MouseEvent, ReactNode } from "react";
@@ -46,7 +46,8 @@ export function ParentBox(
   } = properties;
 
   // 🪝 Hooks
-  const { keepKey, toBoxClassName, toBoxDisabled, toBoxLabel } = useParentBox();
+  const { keepKey, toBoxClassName, toBoxDisabled, toBoxLabel } =
+    useQueryMenuBox();
   const { keepPress, swallowPress } = useNodeMenu();
 
   // 🏗 Setup
