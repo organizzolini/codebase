@@ -75,6 +75,10 @@ so it does not inherit a larger session model.
    [link-issue](.agents/skills/link-issue/SKILL.md) first, then set the
    ticket's board Status to In Progress and its Effort with
    [manage-project](.agents/skills/manage-project/SKILL.md) before testing.
+   - **Never wait on a merge**: When more work remains, do not stop after
+     opening a pull request to wait for it to merge. Start the next work on a
+     new branch stacked on the previous one
+     ([gh-stack](.agents/skills/gh-stack/SKILL.md)), and keep going.
    - **One branch, many tasks**: Build the whole pull request on one branch.
      With more than a couple of commits, dispatch each commit sub-issue to a
      fresh subagent
@@ -149,7 +153,8 @@ so it does not inherit a larger session model.
    [ship-changes](.agents/skills/ship-changes/SKILL.md): it carries the pull
    request through CI, conflicts, the merge queue, and release, and is done only
    once the change is observed working on `main`. Without that request, an open
-   pull request ends the run; merging is the user's call.
+   pull request ends its own work, and merging is the user's call: carry on
+   with any remaining work stacked on top of it rather than waiting.
 10. **Learn**: Only once the feature has shipped, run
     [learn-lessons](.agents/skills/learn-lessons/SKILL.md) over the session and
     the merged branch. Most lessons come from planning and implementation (user
