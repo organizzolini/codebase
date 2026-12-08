@@ -5,6 +5,7 @@ import { useFoldQuery } from "../../../hooks/query/use-fold-query/use-fold-query
 
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
+import { LayoutStrip } from "./components/layout-strip/layout-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
@@ -30,10 +31,6 @@ export interface QueryBarProperties {
   effectiveFilter?: EventFilterQuery | undefined;
   facets: readonly FacetFieldsFragment[];
   layout: LayoutName;
-  /**
-   * Drawn first, before Display: the Layout menu.
-   */
-  layoutStrip?: ReactNode;
   /** Where the table's page sits; no Page strip without it. */
   page?: null | PageData | undefined;
   views: readonly ResolvedView[];
@@ -43,16 +40,8 @@ export interface QueryBarProperties {
 
 /** Renders what asks the calendar a question, in a row: layout, look, view, paging, selecting, grouping, sorting, then filter. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const {
-    className,
-    display,
-    effectiveFilter,
-    facets,
-    layout,
-    layoutStrip,
-    page,
-    views,
-  } = properties;
+  const { className, display, effectiveFilter, facets, layout, page, views } =
+    properties;
 
   // 🪝 Hooks
   const { onChange, value } = useFoldQuery();
@@ -76,7 +65,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       className={className}
       data-testid="query-bar"
     >
-      {layoutStrip}
+      <LayoutStrip
+        className="contents"
+        layout={layout}
+      />
       {display}
       <ViewStrip
         className="contents"

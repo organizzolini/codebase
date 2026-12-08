@@ -1,30 +1,32 @@
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryStripModel } from "../../../components/controls/query-strip/query-strip.types";
+import type {
+  LayoutName,
+  TimelineScale,
+} from "../../layout/use-layout-parameters/layout-names.types";
+import type { LucideIcon } from "lucide-react";
 
 // 🏷️ Types
 
 /**
- * The layout shown, and the zone its calendar reads.
+ * A branch of the layout menu, holding layouts or the timeline's scales.
  */
-export interface UseLayoutStripProperties {
-  layout: LayoutName;
-  timeZone: string;
+export interface UseLayoutGroup {
+  description: string;
+  icon: LucideIcon;
+  label: string;
+  layouts?: readonly LayoutName[];
+  scales?: readonly TimelineScale[];
+  value: string;
 }
 
 /**
- * The Layout strip's rows, what is ticked and open, and its handlers.
+ * The layout shown.
  */
-export interface UseLayoutStripResult {
-  /**
-   * The branches open: those the user opened, and the forced ones.
-   */
-  expanded: string[];
-  handleExpandedChange: (next: string[]) => void;
-  handleValueChange: (next: string[]) => void;
-  items: CascaderNode[];
-  /**
-   * Whether a row can be picked.
-   */
-  selectable: () => boolean;
-  value: string[];
+export interface UseLayoutStripProperties {
+  layout: LayoutName;
 }
+
+/**
+ * The Layout strip's model.
+ */
+export type UseLayoutStripResult = QueryStripModel;

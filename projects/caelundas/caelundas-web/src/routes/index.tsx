@@ -34,7 +34,6 @@ import { parseAllDayMode } from "../components/layouts/week/components/calendar-
 import { CalendarDisplayMenu } from "../components/page/calendar-display-menu/calendar-display-menu";
 import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { createEventGroupFields } from "../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { LayoutStrip } from "../components/querying/query-bar/components/layout-strip/layout-strip";
 import { getFirstPosition } from "../components/querying/query-bar/components/page-strip/page-strip.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
@@ -382,13 +381,6 @@ function IndexQueryControls(
       effectiveFilter={effectiveFilter}
       facets={facets}
       layout={layout}
-      layoutStrip={
-        <LayoutStrip
-          className={menu.className}
-          layout={menu.layout}
-          timeZone={menu.timeZone}
-        />
-      }
       page={page}
       views={views}
     />

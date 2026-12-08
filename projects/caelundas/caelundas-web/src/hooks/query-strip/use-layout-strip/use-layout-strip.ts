@@ -1,7 +1,9 @@
-import { createElement, useMemo, useState } from "react";
+import { LayoutDashboard } from "lucide-react";
+import { createElement } from "react";
 
 import {
   LAYOUT_ICONS,
+  LAYOUT_MENU_TITLE,
   SCALE_DESCRIPTIONS,
   SCALE_ICONS,
   VIEW_DESCRIPTIONS,
@@ -9,20 +11,25 @@ import {
 import {
   DEFAULT_TIMELINE_SCALE,
   LAYOUT_LABELS,
-  LAYOUT_NAMES,
   TIMELINE_SCALE_LABELS,
   TIMELINE_SCALES,
 } from "../../layout/use-layout-parameters/layout-names.constants";
 import { parseLayoutName } from "../../layout/use-layout-parameters/layout-names.utilities";
-import { useLayoutParameters } from "../../layout/use-layout-parameters/use-layout-parameters";
-import { useCalendarDisplayMenu } from "../../page/use-calendar-display-menu/use-calendar-display-menu";
+import { useLayoutQuery } from "../../query/use-layout-query/use-layout-query";
 
+import {
+  LAYOUT_GROUPS,
+  LAYOUT_PLACEHOLDER,
+} from "./use-layout-strip.constants";
+
+import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
 import type {
   LayoutName,
   TimelineScale,
 } from "../../layout/use-layout-parameters/layout-names.types";
-import type { UseLayoutParametersResult } from "../../layout/use-layout-parameters/use-layout-parameters.types";
+import type { LayoutQueryChange } from "../../query/use-layout-query/use-layout-query.types";
 import type {
+  UseLayoutGroup,
   UseLayoutStripProperties,
   UseLayoutStripResult,
 } from "./use-layout-strip.types";
@@ -31,151 +38,136 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Reads the layout and the timeline's scale from the link, and writes a layout or scale picked in the Layout strip.
+ * Gives the Layout strip's model: the layouts nested under Calendar, Timeline and Database, and the one shown, written to the link when picked.
  */
 export function useLayoutStrip(
   properties: Readonly<UseLayoutStripProperties>,
 ): UseLayoutStripResult {
-  const { layout, timeZone } = properties;
+  const { layout } = properties;
 
   // 🪝 Hooks
-  const handlers = useLayoutParameters(timeZone);
-  const scale = handlers.params["layout.scale"] ?? DEFAULT_TIMELINE_SCALE;
-  const { findToggledLeaf } = useCalendarDisplayMenu();
-  const [opened, setOpened] = useState<string[]>([]);
+  const { onChange, value: linked } = useLayoutQuery();
 
   // 🏗 Setup
-  const items = createLayoutItems();
-  const value = useMemo(() => toLayoutValue(layout, scale), [layout, scale]);
-  const expanded = useMemo(
-    () => toOpenBranches(opened, layout),
-    [layout, opened],
-  );
+  const scale = linked["layout.scale"] ?? DEFAULT_TIMELINE_SCALE;
+  const label = LAYOUT_LABELS[layout];
 
   // 💪 Handlers
-  const handleValueChange = (next: string[]): void => {
-    const leaf = findToggledLeaf(value, next);
+  const menu: QueryMenuModel = {
+    cascade: false,
+    defaultExpanded: LAYOUT_GROUPS.map((group) => group.value),
+    items: LAYOUT_GROUPS.map((group) => toGroupNode(group)),
+    multiple: false,
+    onValueChange: ([picked]) => {
+      const change =
+        picked === undefined ? undefined : toChange(picked, layout);
 
-    if (leaf !== undefined) {
-      applyLayoutLeaf(leaf, { handlers, layout });
-    }
-  };
-  const handleExpandedChange = (next: string[]): void => {
-    const forced = toForcedBranches(layout);
-
-    setOpened(next.filter((branch) => !forced.includes(branch)));
+      if (change !== undefined) {
+        onChange(change);
+      }
+    },
+    placeholder: LAYOUT_PLACEHOLDER,
+    value: [layout === "timeline" ? `scale:${scale}` : `layout:${layout}`],
   };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
-    expanded,
-    handleExpandedChange,
-    handleValueChange,
-    items,
-    selectable: isLayoutChoice,
-    value,
+    facets: [
+      {
+        icon: createElement(LAYOUT_ICONS[layout], { "aria-hidden": "true" }),
+        key: "layout",
+        label,
+        menu,
+      },
+    ],
+    hint: undefined,
+    icon: LayoutDashboard,
+    menu,
+    names: [label],
+    title: LAYOUT_MENU_TITLE,
   };
 }
 
 // 🔏 Private Functions
 
 /**
- * Writes a layout choice to the link: a layout sets the layout, and a scale sets the timeline's, showing the timeline first.
+ * What a row picked writes to the link: a layout, or a timeline scale with the timeline shown first; nothing for a branch or an unknown row.
  */
-function applyLayoutLeaf(
-  leaf: string,
-  context: Readonly<{
-    handlers: UseLayoutParametersResult;
-    layout: LayoutName;
-  }>,
-): void {
-  const { handlers, layout } = context;
-  const colon = leaf.indexOf(":");
-  const group = leaf.slice(0, colon);
-  const value = leaf.slice(colon + 1);
+function toChange(
+  picked: string,
+  layout: LayoutName,
+): LayoutQueryChange | undefined {
+  const colon = picked.indexOf(":");
+  const kind = picked.slice(0, colon);
+  const name = picked.slice(colon + 1);
 
-  if (group === "calendar") {
-    const next = parseLayoutName(value);
+  if (kind === "layout") {
+    const next = parseLayoutName(name);
 
-    if (next !== undefined) {
-      handlers.handleLayoutChange(next);
-    }
-  } else if (group === "scale") {
-    const scale = TIMELINE_SCALES.find((candidate) => candidate === value);
-
-    if (scale !== undefined) {
-      if (layout !== "timeline") {
-        handlers.handleLayoutChange("timeline");
-      }
-
-      handlers.handleScaleChange(scale);
-    }
+    return next === undefined ? undefined : toLayoutChange(next);
   }
+
+  const scale = TIMELINE_SCALES.find((candidate) => candidate === name);
+
+  if (kind !== "scale" || scale === undefined) {
+    return undefined;
+  }
+
+  return layout === "timeline"
+    ? { "layout.scale": scale }
+    : { ...toLayoutChange("timeline"), "layout.scale": scale };
 }
 
 /**
- * The layouts as radio rows, the timeline's scales nested beneath it.
+ * A branch of the menu, its layouts or scales beneath it.
  */
-function createLayoutItems(): CascaderNode[] {
-  return LAYOUT_NAMES.map((value) => toLayoutItem(value));
-}
-
-/**
- * Whether a row can be picked: every layout, the timeline among them, though it holds its scales.
- */
-function isLayoutChoice(): boolean {
-  return true;
-}
-
-/**
- * The branches that stay open whatever is closed: the timeline while it is the layout.
- */
-function toForcedBranches(layout: LayoutName): string[] {
-  return layout === "timeline" ? ["calendar:timeline"] : [];
-}
-
-/**
- * A layout as a radio row; the timeline carries its scales beneath it.
- */
-function toLayoutItem(value: LayoutName): CascaderNode {
+function toGroupNode(group: Readonly<UseLayoutGroup>): CascaderNode {
   return {
-    ...(value === "timeline"
-      ? {
-          children: TIMELINE_SCALES.map((scale) => ({
-            description: SCALE_DESCRIPTIONS[scale],
-            icon: createElement(SCALE_ICONS[scale], { "aria-hidden": "true" }),
-            label: TIMELINE_SCALE_LABELS[scale],
-            radio: true,
-            value: `scale:${scale}`,
-          })),
-        }
-      : {}),
-    description: VIEW_DESCRIPTIONS[value],
-    icon: createElement(LAYOUT_ICONS[value], { "aria-hidden": "true" }),
-    label: LAYOUT_LABELS[value],
-    radio: true,
-    value: `calendar:${value}`,
+    children: [
+      ...(group.layouts ?? []).map((name) => toLayoutNode(name)),
+      ...(group.scales ?? []).map((name) => toScaleNode(name)),
+    ],
+    description: group.description,
+    icon: createElement(group.icon, { "aria-hidden": "true" }),
+    label: group.label,
+    value: group.value,
   };
 }
 
 /**
- * What to tick in the list: the layout shown, and the timeline's scale while it is.
+ * The link change for a layout: the range's end and the page stay behind.
  */
-function toLayoutValue(layout: LayoutName, scale: TimelineScale): string[] {
-  return [
-    `calendar:${layout}`,
-    ...(layout === "timeline" ? [`scale:${scale}`] : []),
-  ];
+function toLayoutChange(layout: LayoutName): LayoutQueryChange {
+  return {
+    layout,
+    "layout.ad": undefined,
+    "layout.end": undefined,
+    page: undefined,
+  };
 }
 
 /**
- * The branches open: the ones the user opened, and the forced ones.
+ * A layout as a row of the menu.
  */
-function toOpenBranches(
-  opened: readonly string[],
-  layout: LayoutName,
-): string[] {
-  return [...new Set([...opened, ...toForcedBranches(layout)])];
+function toLayoutNode(name: LayoutName): CascaderNode {
+  return {
+    description: VIEW_DESCRIPTIONS[name],
+    icon: createElement(LAYOUT_ICONS[name], { "aria-hidden": "true" }),
+    label: LAYOUT_LABELS[name],
+    value: `layout:${name}`,
+  };
+}
+
+/**
+ * A timeline scale as a row of the menu.
+ */
+function toScaleNode(scale: TimelineScale): CascaderNode {
+  return {
+    description: SCALE_DESCRIPTIONS[scale],
+    icon: createElement(SCALE_ICONS[scale], { "aria-hidden": "true" }),
+    label: TIMELINE_SCALE_LABELS[scale],
+    value: `scale:${scale}`,
+  };
 }

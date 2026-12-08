@@ -101,22 +101,22 @@ export async function findDisplayRow(label: string): Promise<HTMLElement> {
 }
 
 /**
- * Finds a Layout menu row, a layout or a shown timeline's scale, by its label, opening the menu as needed.
+ * Finds a Layout menu row by its value, such as `layout:table` or `scale:year`, opening the menu as needed.
  */
-export async function findLayoutOption(label: string): Promise<HTMLElement> {
-  if (screen.queryByLabelText("Layout options") === null) {
+export async function findLayoutOption(value: string): Promise<HTMLElement> {
+  if (screen.queryByLabelText("Layout menu") === null) {
     fireEvent.click(
       within(await findToolbar()).getByRole("button", { name: "Layout" }),
     );
   }
 
   return waitFor(() => {
-    const row = screen
-      .getAllByRole("treeitem")
-      .find((item) => getRowName(item) === label);
+    const row = document.querySelector<HTMLElement>(
+      `[role="treeitem"][data-value="${value}"]`,
+    );
 
-    if (row === undefined) {
-      throw new Error(`No layout option named ${label}`);
+    if (row === null) {
+      throw new Error(`No layout option valued ${value}`);
     }
 
     return row;
@@ -185,45 +185,21 @@ export async function findToolbar(): Promise<HTMLElement> {
 }
 
 /**
- * Picks a calendar view by its label from the Layout menu.
+ * Picks a layout by its label from the Layout menu; the Timeline is picked at its default scale, Month.
  */
 export async function pickCalendarLayout(label: string): Promise<void> {
-  fireEvent.click(await findLayoutOption(label));
+  fireEvent.click(
+    await findLayoutOption(
+      label === "Timeline" ? "scale:month" : `layout:${label.toLowerCase()}`,
+    ),
+  );
 }
 
 /**
- * Picks a timeline scale by its label from beneath the Timeline layout in the Layout menu, expanding that layout as needed.
+ * Picks a timeline scale by its label from beneath the Timeline in the Layout menu.
  */
 export async function pickTimelineScale(label: string): Promise<void> {
-  const timeline = await findLayoutOption("Timeline");
-
-  if (timeline.getAttribute("aria-expanded") !== "true") {
-    const expander = timeline.querySelector(
-      '[data-slot="cascader-item-expander"]',
-    );
-
-    if (expander !== null) {
-      fireEvent.click(expander);
-    }
-  }
-
-  const scale = await waitFor(() => {
-    const items = screen.getAllByRole("treeitem");
-    const match = items
-      .slice(items.indexOf(timeline) + 1)
-      .find(
-        (item) =>
-          item.getAttribute("aria-level") === "2" && getRowName(item) === label,
-      );
-
-    if (match === undefined) {
-      throw new Error(`No timeline scale named ${label}`);
-    }
-
-    return match;
-  }, BUILDER_WAIT);
-
-  fireEvent.click(scale);
+  fireEvent.click(await findLayoutOption(`scale:${label.toLowerCase()}`));
 }
 
 /**

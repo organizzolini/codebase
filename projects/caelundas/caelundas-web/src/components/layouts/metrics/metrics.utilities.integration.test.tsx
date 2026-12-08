@@ -57,8 +57,8 @@ describe("metric layouts", () => {
   it("lists Charts and Totals among the layouts, and opens them from the menu", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-04");
 
-    await expect(findLayoutOption("Charts")).resolves.toBeDefined();
-    await expect(findLayoutOption("Totals")).resolves.toBeDefined();
+    await expect(findLayoutOption("layout:charts")).resolves.toBeDefined();
+    await expect(findLayoutOption("layout:totals")).resolves.toBeDefined();
 
     await pickCalendarLayout("Totals");
 

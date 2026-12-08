@@ -82,10 +82,16 @@ describe(QueryBar, () => {
     expect(screen.getByTestId("query-bar").className).toBe("query-bar");
   });
 
-  it("draws View, Group, Sort, then Filter in the timeline", async () => {
+  it("draws Layout, View, Group, Sort, then Filter in the timeline", async () => {
     await renderBar();
 
-    expect(listGroups()).toStrictEqual(["View", "Group", "Sort", "Filter"]);
+    expect(listGroups()).toStrictEqual([
+      "Layout",
+      "View",
+      "Group",
+      "Sort",
+      "Filter",
+    ]);
   });
 
   it("draws Group in every view, the month's only coloring events", async () => {
@@ -109,6 +115,7 @@ describe(QueryBar, () => {
       );
 
       expect(listGroups()).toStrictEqual([
+        "Layout",
         "View",
         "Select",
         "Group",
@@ -144,12 +151,6 @@ describe(QueryBar, () => {
         />
       ),
       layout: "table",
-      layoutStrip: (
-        <div
-          aria-label="Layout"
-          role="group"
-        />
-      ),
       page: { count: 2, number: 1, size: 100, total: 150 },
     });
 

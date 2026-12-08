@@ -22,11 +22,6 @@ import type { LucideIcon } from "lucide-react";
 
 export const LAYOUT_MENU_TITLE = "Layout";
 
-/** Indents nested rows by depth. */
-export const LAYOUT_TREE_CLASS_NAME = [
-  "[&_[data-slot=cascader-item]]:ps-[calc(var(--cascader-row-inset,6px)+var(--cascader-indent,0px)*2)]!",
-].join(" ");
-
 /**
  * What each timeline scale shows.
  */
