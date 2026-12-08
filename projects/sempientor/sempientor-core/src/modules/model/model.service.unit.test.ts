@@ -58,8 +58,11 @@ describe(ModelService, () => {
     expect(model.embeddingVersion).toBe(OPENROUTER_EMBEDDING_VERSION);
   });
 
-  it("refuses to start without an embedding model", async () => {
-    await expect(build({})).rejects.toThrow(z.ZodError);
+  it("constructs without an embedding model, then refuses to use one", async () => {
+    const { model } = await build({});
+
+    expect(() => model.embeddingModel).toThrow(z.ZodError);
+    await expect(model.embed(["light"])).rejects.toThrow(z.ZodError);
   });
 
   it("embeds through the inference service with its model", async () => {

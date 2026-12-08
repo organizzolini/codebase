@@ -25,6 +25,14 @@ export const DETERMINISTIC_MODEL_OPTIONS = Symbol(
   "DETERMINISTIC_MODEL_OPTIONS",
 );
 
+/** A captured response that is not text, where `generate` needs text. */
+export class CapturedResponseNotTextError extends Error {
+  constructor(prompt: string) {
+    super(`The captured response is not text for the prompt: ${prompt}`);
+    this.name = "CapturedResponseNotTextError";
+  }
+}
+
 /** A prompt with no captured response, which the deterministic model refuses to invent. */
 export class MissingCapturedResponseError extends Error {
   constructor(prompt: string) {

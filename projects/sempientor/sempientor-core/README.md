@@ -32,6 +32,17 @@ The integration test runs it over the ingestion fixture lexicon and the genuine 
 - A rerun replaces changed readings and removes the parts and readings a decomposition no longer has. A morpheme is keyed by language, form and kind, so a reclassified form is a new row; the old row is deleted once no part uses it.
 - A word ingested after a morphemize run is skipped by a rerun of the same stream identity (its file name and size), so rerun under a new file name or size after ingesting more words.
 
+## Model
+
+Inject the model contract with `@Inject(SEMPIENTOR_MODEL)`. `SempientorModelModule`
+binds it to OpenRouter through `@codebase/inference`; it reads
+`OPENROUTER_EMBEDDING_MODEL` on first use, so importing it never fails at boot,
+and a missing variable throws a `ZodError` at the first `embed` or
+`embeddingModel` read. A consumer's config module needs the OpenRouter variables
+only when it embeds (optional in the environment schema). Tests bind
+`SempientorDeterministicModelModule.register()`, which replays captures keyed by
+prompt alone and does not enforce the 500-text slice rule `embed` documents.
+
 ## Test
 
 ```bash

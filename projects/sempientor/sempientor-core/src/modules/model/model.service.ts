@@ -18,7 +18,7 @@ import type { z } from "zod";
 
 /**
  * The model contract over the shared inference service, embedding with the
- * model `OPENROUTER_EMBEDDING_MODEL` names, which it requires at startup.
+ * model `OPENROUTER_EMBEDDING_MODEL` names, read on first use, so booting never fails.
  */
 @Injectable()
 export class ModelService implements Model {
@@ -26,22 +26,28 @@ export class ModelService implements Model {
 
   constructor(
     private readonly inference: InferenceService,
-    @Inject(ConfigService) configuration: ModelConfiguration,
-  ) {
-    this.embeddingModel = modelEnvironmentSchema.parse({
-      OPENROUTER_EMBEDDING_MODEL: configuration.get(
-        "OPENROUTER_EMBEDDING_MODEL",
-      ),
-    }).OPENROUTER_EMBEDDING_MODEL;
-  }
+    @Inject(ConfigService)
+    private readonly configuration: ModelConfiguration,
+  ) {}
 
   // 🔐 Private Fields
 
+  private cachedEmbeddingModel: string | undefined;
+
   // 🔑 Public Fields
 
-  readonly embeddingModel: string;
-
   readonly embeddingVersion = OPENROUTER_EMBEDDING_VERSION;
+
+  /** The configured embedding model id; throws a `ZodError` when unset. */
+  get embeddingModel(): string {
+    this.cachedEmbeddingModel ??= modelEnvironmentSchema.parse({
+      OPENROUTER_EMBEDDING_MODEL: this.configuration.get(
+        "OPENROUTER_EMBEDDING_MODEL",
+      ),
+    }).OPENROUTER_EMBEDDING_MODEL;
+
+    return this.cachedEmbeddingModel;
+  }
 
   // 🔏 Private Methods
 

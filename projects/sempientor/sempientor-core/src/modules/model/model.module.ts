@@ -7,7 +7,7 @@ import { ModelService } from "./model.service";
 
 /**
  * Binds the model contract to OpenRouter through the shared inference module.
- * The application's `ConfigModule` must set `OPENROUTER_EMBEDDING_MODEL`.
+ * `OPENROUTER_EMBEDDING_MODEL` is read on first use, not at boot.
  */
 @Module({
   controllers: [],

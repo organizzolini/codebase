@@ -3,6 +3,7 @@ import { Inject, Injectable, Optional } from "@nestjs/common";
 import { NO_USAGE } from "../model/model.constants";
 
 import {
+  CapturedResponseNotTextError,
   DETERMINISTIC_EMBEDDING_DIMENSIONS,
   DETERMINISTIC_EMBEDDING_MODEL,
   DETERMINISTIC_EMBEDDING_VERSION,
@@ -85,7 +86,15 @@ export class DeterministicModelService implements Model {
     _tier: InferenceTier,
     prompt: string,
   ): Promise<ModelResult<string>> {
-    return this.result(() => String(this.captured(prompt)));
+    return this.result(() => {
+      const response = this.captured(prompt);
+
+      if (typeof response !== "string") {
+        throw new CapturedResponseNotTextError(prompt);
+      }
+
+      return response;
+    });
   }
 
   /** Replays the structure captured for the prompt, validated by the schema. */

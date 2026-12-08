@@ -4,6 +4,7 @@ import { z } from "zod";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
+  CapturedResponseNotTextError,
   DETERMINISTIC_EMBEDDING_DIMENSIONS,
   DETERMINISTIC_MODEL_OPTIONS,
   MissingCapturedResponseError,
@@ -71,6 +72,14 @@ describe(DeterministicModelService, () => {
       const { output } = await model.generate("creative", "hello");
 
       expect(output).toBe("world");
+    });
+
+    it("refuses a captured response that is not text", async () => {
+      const model = await build({ responses: { hello: { sense: "x" } } });
+
+      await expect(model.generate("creative", "hello")).rejects.toThrow(
+        CapturedResponseNotTextError,
+      );
     });
 
     it("refuses a prompt nothing was captured for", async () => {
