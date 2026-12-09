@@ -77,6 +77,7 @@ export class Survey extends PostgresqlUpdatableEntity {
   "surveyId",
   "formVerdict",
   "attestationVerdict",
+  "form",
 ])
 @Unique("candidates_survey_form", ["surveyId", "form"])
 export class Candidate extends PostgresqlUpdatableEntity {

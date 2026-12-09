@@ -12,6 +12,4 @@ alter table candidates add form_verdict sempientor.assay_verdict;
 
 comment on column candidates.form_verdict is 'Form blocking verdict, failed if a word occupies it, null until assayed';
 
-create index candidates_survey_verdicts on candidates (
-    survey_id, form_verdict, attestation_verdict
-);
+create index candidates_survey_verdicts on candidates (survey_id, form_verdict, attestation_verdict, form);

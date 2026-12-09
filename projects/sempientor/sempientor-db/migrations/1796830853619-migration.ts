@@ -20,7 +20,7 @@ export class Migration1796830853619 implements MigrationInterface {
     await queryRunner.query(`DROP TYPE "sempientor"."assay_verdict"`);
   }
 
-  /** Creates the verdict enum once, adds both nullable columns, and indexes them with the survey. */
+  /** Creates the verdict enum once, adds both nullable columns, and indexes them with the survey and form. */
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
@@ -40,7 +40,7 @@ export class Migration1796830853619 implements MigrationInterface {
       `COMMENT ON COLUMN "candidates"."form_verdict" IS 'Form blocking verdict, failed if a word occupies it, null until assayed'`,
     );
     await queryRunner.query(
-      `CREATE INDEX "candidates_survey_verdicts" ON "candidates"  ("survey_id", "form_verdict", "attestation_verdict") `,
+      `CREATE INDEX "candidates_survey_verdicts" ON "candidates"  ("survey_id", "form_verdict", "attestation_verdict", "form") `,
     );
   }
 }

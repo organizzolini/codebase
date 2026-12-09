@@ -106,6 +106,12 @@ The integration test induces the two `un-` senses of the clustering test, writes
 - Limits to know: the default `minimumProductivity` of 1 is untuned, and rare affixes can flood a survey until it is raised. At depth two or more the previous depth's frontier is held in memory (senses times the cap). Occupancy matches on `lemma` with no index on it, so at full lexicon scale the join is a scan of `words`; add an index if it shows in a plan.
 - Re-clustering invalidates surveys: deleting a sense sets the affix part's `sense_id` to null (`SET NULL`), so those candidates no longer record the sense that composed them. Delete the survey and rerun it.
 
+`SempientorAssayCandidatesService` records the verdicts of deterministic assays on the candidate. It is not wired into the command line or the composition flow yet: later assay tasks own its callers.
+
+- `candidates.form_verdict` and `candidates.attestation_verdict` hold `failed` or `passed`; null means not yet assayed. A failed candidate is kept.
+- `assayFormBlocking(surveyId)` is the only writer of `form_verdict`, derived from `occupancies`; rerunning it revises verdicts as occupancies change. `recordVerdicts` accepts only the attestation assay, and rejects a batch that names a candidate twice.
+- `narrowCandidates({ surveyId, form, attestation, limit })` filters by verdict, with `pending` meaning null, in form order. The index `(survey_id, form_verdict, attestation_verdict, form)` reads form order and stops at the limit only when both verdicts are filtered. A form-only or attestation-only filter is not index-ordered: the index serves the filter and the matches are sorted.
+
 The integration test runs it over the genuine `un-` and `-er` words and their roots in [testing/fixtures](testing/fixtures/README.md).
 
 ## Retrieval quality

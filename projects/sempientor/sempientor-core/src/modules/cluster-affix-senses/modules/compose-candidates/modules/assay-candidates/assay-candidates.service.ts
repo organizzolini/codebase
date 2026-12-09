@@ -8,6 +8,7 @@ import {
   FORM_VERDICTS_SQL,
   narrowCandidatesInputSchema,
   recordVerdictsInputSchema,
+  surveyIdSchema,
 } from "./assay-candidates.constants";
 
 import type {
@@ -37,7 +38,7 @@ export class AssayCandidatesService {
   async assayFormBlocking(surveyId: string): Promise<number> {
     const [, changed] = await this.dataSource.query<[unknown, number]>(
       FORM_VERDICTS_SQL,
-      [surveyId],
+      [surveyIdSchema.parse(surveyId)],
     );
 
     return changed;
@@ -79,7 +80,7 @@ export class AssayCandidatesService {
     );
   }
 
-  /** Records one assay's verdicts; returns how many candidates changed. */
+  /** Records attestation verdicts, form blocking having its own writer; returns candidates changed. */
   async recordVerdicts(input: RecordVerdictsInput): Promise<number> {
     const { assay, verdicts } = recordVerdictsInputSchema.parse(input);
     const column = ASSAY_COLUMNS[assay];
