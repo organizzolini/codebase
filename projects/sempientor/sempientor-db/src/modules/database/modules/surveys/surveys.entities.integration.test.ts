@@ -12,6 +12,7 @@ import { MorphemeSense } from "../morpheme-senses/morpheme-senses.entities";
 import { Morpheme } from "../morphemization/morphemization.entities";
 
 import {
+  assayVerdict,
   Candidate,
   CandidatePart,
   Occupancy,
@@ -115,6 +116,36 @@ describe("surveys entities", () => {
       parameters: PARAMETERS,
     });
     expect(found.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("leaves a new candidate pending and keeps one that failed", async () => {
+    expect.hasAssertions();
+
+    const survey = await saveSurvey();
+    const candidate = await saveCandidate(survey, "unkind");
+    const candidates = database.repository(Candidate);
+    const found = await candidates.findOneByOrFail({ id: candidate.id });
+
+    expect(found.formVerdict).toBeNull();
+    expect(found.attestationVerdict).toBeNull();
+
+    await candidates.update(candidate.id, {
+      attestationVerdict: assayVerdict.passed,
+      formVerdict: assayVerdict.failed,
+    });
+
+    await expect(
+      candidates.findOneByOrFail({ id: candidate.id }),
+    ).resolves.toMatchObject({
+      attestationVerdict: "passed",
+      formVerdict: "failed",
+    });
+    await expect(
+      database.dataSource.query(
+        "update candidates set form_verdict = 'maybe' where id = $1",
+        [candidate.id],
+      ),
+    ).rejects.toThrow(/assay_verdict/);
   });
 
   it("lets an upsert by kind and parameters keep one survey", async () => {

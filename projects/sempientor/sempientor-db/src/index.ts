@@ -31,12 +31,16 @@ export type {
   MorphemizationStatus,
 } from "./modules/database/modules/morphemization/morphemization.entities";
 export {
+  assayVerdict,
   Candidate,
   CandidatePart,
   Occupancy,
   Survey,
   surveyKind,
 } from "./modules/database/modules/surveys/surveys.entities";
-export type { SurveyKind } from "./modules/database/modules/surveys/surveys.entities";
+export type {
+  AssayVerdict,
+  SurveyKind,
+} from "./modules/database/modules/surveys/surveys.entities";
 export { InjectRepository, TypeOrmModule } from "@nestjs/typeorm";
 export { DataSource, Repository } from "typeorm";

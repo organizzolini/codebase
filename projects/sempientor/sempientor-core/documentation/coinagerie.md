@@ -13,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ah**: ARPAbet symbol for the vowel of cut, written ʌ in IPA, or ə when unstressed.
 - **angle**: The direction, in radians from the first axis, of a hand-placed test vector, which fixes its cosine rank against the others.
 - **arpabet**: The phone alphabet of the pronunciation dictionary, one or two capital letters per sound with a stress digit on vowels, converted to IPA on the way in.
+- **assay**: A deterministic test of a candidate, such as form blocking, whose verdict is stored on the candidate.
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
 - **backfilled**: Written by a backfill rather than read from the lexicon, so a lexicon re-ingest leaves it alone.
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.

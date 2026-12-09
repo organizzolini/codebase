@@ -27,6 +27,18 @@ export type SurveyKind = (typeof surveyKind)[keyof typeof surveyKind];
 /** The survey kinds, as the enum column lists them. */
 export const surveyKinds = Object.values(surveyKind);
 
+/** A deterministic assay's finding; null on a candidate means not assayed. */
+export const assayVerdict = {
+  failed: "failed",
+  passed: "passed",
+} as const;
+
+/** Union of assay verdict values. */
+export type AssayVerdict = (typeof assayVerdict)[keyof typeof assayVerdict];
+
+/** The assay verdicts, as the enum column lists them. */
+export const assayVerdicts = Object.values(assayVerdict);
+
 /**
  * One run of a survey, with the parameters it ran under.
  *
@@ -54,16 +66,41 @@ export class Survey extends PostgresqlUpdatableEntity {
  * One form a survey generated, whether or not a word occupies it.
  *
  * The natural key is the survey and form; a rerun adds forms and never rewrites one.
+ * A deterministic assay records its verdict here, null until assayed; a failed candidate is kept.
  */
 @Entity({
   comment:
     "One form a survey generated, kept whether or not a word occupies it",
   name: "candidates",
 })
+@Index("candidates_survey_verdicts", [
+  "surveyId",
+  "formVerdict",
+  "attestationVerdict",
+])
 @Unique("candidates_survey_form", ["surveyId", "form"])
 export class Candidate extends PostgresqlUpdatableEntity {
+  @Column({
+    comment: "Attestation assay verdict, null until assayed",
+    enum: assayVerdicts,
+    enumName: "assay_verdict",
+    nullable: true,
+    type: "enum",
+  })
+  attestationVerdict?: AssayVerdict | null;
+
   @Column("text", { comment: "The generated spelling of the candidate" })
   form!: string;
+
+  @Column({
+    comment:
+      "Form blocking verdict, failed if a word occupies it, null until assayed",
+    enum: assayVerdicts,
+    enumName: "assay_verdict",
+    nullable: true,
+    type: "enum",
+  })
+  formVerdict?: AssayVerdict | null;
 
   /** The morphemes composing the candidate, in word order. */
   @OneToMany(() => CandidatePart, (part) => part.candidate)

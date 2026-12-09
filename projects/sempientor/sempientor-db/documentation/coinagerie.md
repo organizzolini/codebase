@@ -6,6 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **able**: The suffix -able, the example suffix of a Morpheme row in the undoable test fixture.
 - **al**: The suffix -al, which composes the describal candidate fixture as a Morpheme of kind suffix.
+- **assay**: A deterministic test of a candidate, such as form blocking, whose verdict is stored on the candidate.
 - **bake**: The root verb of the baker fixture, a Morpheme of kind root that the suffix er attaches to.
 - **checkpoint**: The row that records how many lines of one lexicon stream are committed, so ingestion can resume.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.

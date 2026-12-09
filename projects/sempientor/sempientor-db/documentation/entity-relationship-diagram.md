@@ -30,9 +30,11 @@ erDiagram
   words ||--o{ senses : senses
   candidates {
     string id PK "not nullable"
+    enum attestationVerdict "nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
     string form "not nullable"
+    enum formVerdict "nullable"
     string surveyId "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
