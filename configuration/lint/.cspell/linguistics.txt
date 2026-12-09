@@ -1,3 +1,4 @@
+aeiou
 agentive
 alef
 arpabet
@@ -20,6 +21,7 @@ jing
 kaikki
 khah
 kieuk
+kinderer
 lexicalized
 madda
 maksura
@@ -52,5 +54,8 @@ tian
 tieut
 undoable
 unmorphemized
+unnew
+unsinge
+wraper
 zain
 zhong

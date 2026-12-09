@@ -1,0 +1,411 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { Readable } from "node:stream";
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { ZodError } from "zod";
+
+import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import {
+  SEMPIENTOR_DATABASE_ENTITIES,
+  SEMPIENTOR_DATABASE_MIGRATIONS,
+  SempientorDatabaseModule,
+} from "@codebase/sempientor-db";
+
+import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { IngestionModule } from "../../../ingestion/ingestion.module";
+import { IngestionService } from "../../../ingestion/ingestion.service";
+import { MorphemizeModule } from "../../../morphemize/morphemize.module";
+import { MorphemizeService } from "../../../morphemize/morphemize.service";
+import { ClusterAffixSensesModule } from "../../cluster-affix-senses.module";
+import { ClusterAffixSensesService } from "../../cluster-affix-senses.service";
+
+import { ComposeCandidatesModule } from "./compose-candidates.module";
+import { ComposeCandidatesService } from "./compose-candidates.service";
+
+import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+/** Starting Postgres and running the migrations takes longer than a test. */
+const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
+
+/** The genuine entries of nine words that bear `un-` or `-er`. */
+const WORDS_FIXTURE = path.join(
+  import.meta.dirname,
+  "../../../../../testing/fixtures/affix-sense-lexicon.jsonl",
+);
+
+/** The genuine entries of five bases: fair, kind, new, wrap and sing. */
+const BASES_FIXTURE = path.join(
+  import.meta.dirname,
+  "../../../../../testing/fixtures/composition-lexicon.jsonl",
+);
+
+/** The model the controlled vectors claim to come from. */
+const MODEL = "test/controlled-directions";
+
+/** The width of the stored vectors. */
+const WIDTH = 4096;
+
+// Each direction owns two dimensions, so directions are exactly orthogonal.
+/** The first dimension each direction owns. */
+const AXES = {
+  agentive: 4,
+  comparative: 3,
+  negative: 0,
+  other: 2,
+  reversive: 1,
+} as const;
+
+/** A direction of meaning the test places a sense in. */
+type Direction = keyof typeof AXES;
+
+/** The direction a fixture sense is placed in, by word and sense position. */
+function directionOf(lemma: string, position: number): Direction {
+  switch (lemma) {
+    case "newer": {
+      return "comparative";
+    }
+    case "singer": {
+      return "agentive";
+    }
+    case "unclear":
+    case "undo": {
+      return "reversive";
+    }
+    case "unfold": {
+      return position < 2 ? "reversive" : "other";
+    }
+    case "unkind": {
+      return position < 2 ? "negative" : "reversive";
+    }
+    case "unwrap": {
+      return position < 2 ? "reversive" : "negative";
+    }
+    default: {
+      return "negative";
+    }
+  }
+}
+
+/** A vector pointing along a direction, varied a little by `variation`. */
+function vectorOf(direction: Direction, variation: number): number[] {
+  const vector = Array.from({ length: WIDTH }, () => 0);
+
+  vector[AXES[direction]] = 1;
+  vector[AXES[direction] + 10] = 0.05 * variation;
+
+  return vector;
+}
+
+describe(ComposeCandidatesService, () => {
+  let database: DatabaseTestingModule;
+  let service: ComposeCandidatesService;
+  let wordLines: string[];
+  let baseLines: string[];
+
+  /** The stream of `lines`. */
+  function stream(lines: string[]): Readable {
+    return Readable.from(lines.map((line) => `${line}\n`));
+  }
+
+  /** The parts of the candidate spelled `form`, in word order. */
+  async function partsOf(form: string): Promise<
+    {
+      form: string;
+      kind: string;
+      senseId: null | string;
+      senseMorphemeId: null | string;
+    }[]
+  > {
+    return database.dataSource.query(
+      `select m.form, m.kind::text as kind, p.sense_id as "senseId",
+              s.morpheme_id as "senseMorphemeId"
+         from candidates c
+         join candidate_parts p on p.candidate_id = c.id
+         join morphemes m on m.id = p.morpheme_id
+         left join morpheme_senses s on s.id = p.sense_id
+        where c.form = $1 order by p.position`,
+      [form],
+    );
+  }
+
+  /** The one value of a query that selects `value`. */
+  async function scalar(sql: string): Promise<string> {
+    const rows = await database.dataSource.query<{ value: string }[]>(sql);
+
+    return rows.map(({ value }) => value).join(",");
+  }
+
+  /** Every candidate form, sorted. */
+  async function forms(): Promise<string[]> {
+    const rows = await database.dataSource.query<{ form: string }[]>(
+      "select form from candidates order by form",
+    );
+
+    return rows.map(({ form }) => form);
+  }
+
+  beforeAll(async () => {
+    const words = await readFile(WORDS_FIXTURE, "utf8");
+    const bases = await readFile(BASES_FIXTURE, "utf8");
+
+    wordLines = words.split("\n").filter(Boolean);
+    baseLines = bases.split("\n").filter(Boolean);
+    database = await startDatabaseTestingModule({
+      database: SempientorDatabaseModule,
+      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
+      extensions: ["vector"],
+      imports: [
+        IngestionModule,
+        MorphemizeModule,
+        ClusterAffixSensesModule,
+        ComposeCandidatesModule,
+      ],
+      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
+      project: "sempientor",
+    });
+    service = database.module.get(ComposeCandidatesService);
+  }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+  beforeEach(async () => {
+    await database.dataSource.query(
+      "truncate table surveys, ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+    );
+    await database.module.get(IngestionService).ingest({
+      identity: "lexicon",
+      stream: stream([...wordLines, ...baseLines]),
+    });
+    await database.module
+      .get(MorphemizeService)
+      .morphemize({ identity: "lexicon", stream: stream(wordLines) });
+
+    const senses = await database.dataSource.query<
+      { id: string; lemma: string; position: number }[]
+    >(
+      `select s.id, w.lemma, s.position from senses s join words w on w.id = s.word_id
+        order by w.lemma, s.position`,
+    );
+
+    // Hand-built vectors are the disclosed test input that makes the clusters.
+    await database.dataSource.query(
+      `update senses set embedding = v.vector::halfvec(${WIDTH}),
+              embedding_model = $3, embedding_dimensions = ${WIDTH}, embedding_version = 'test'
+         from unnest($1::uuid[], $2::text[]) as v(id, vector) where senses.id = v.id`,
+      [
+        senses.map(({ id }) => id),
+        senses
+          .map(({ lemma, position }) =>
+            vectorOf(directionOf(lemma, position), position),
+          )
+          .map((vector) => vectorLiteral(vector)),
+        MODEL,
+      ],
+    );
+    await database.module
+      .get(ClusterAffixSensesService)
+      .clusterAffixSenses({ embeddingModel: MODEL, minimumWords: 1 });
+  });
+
+  afterAll(async () => {
+    await database.close();
+  }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+  /** The sense of the affix `form` at `position`. */
+  async function senseOf(form: string, position: number): Promise<string> {
+    const [row] = await database.dataSource.query<{ id: string }[]>(
+      `select s.id from morpheme_senses s join morphemes e on e.id = s.morpheme_id
+        where e.form = $1 and s.position = $2`,
+      [form, position],
+    );
+
+    return row?.id ?? "";
+  }
+
+  it("applies each sense to the roots whose part of speech its members show it selects", async () => {
+    expect.hasAssertions();
+
+    const { senses } = await service.composeCandidates();
+
+    expect(
+      senses.map(
+        ({ form, position, produces, selects }) =>
+          `${form}/${position}: ${selects.join(",")} > ${produces.join(",")}`,
+      ),
+    ).toStrictEqual([
+      "un/0: verb > verb",
+      "un/1: adj > adj",
+      "er/0: adj > adj",
+      "er/1: verb > noun",
+    ]);
+    await expect(forms()).resolves.toStrictEqual([
+      "fairer",
+      "kinder",
+      "newer",
+      "singer",
+      "unfair",
+      "unkind",
+      "unnew",
+      "unsinge",
+      "unwrap",
+      "wraper",
+    ]);
+  });
+
+  it("records the specific sense applied on the affix part and none on the root", async () => {
+    expect.hasAssertions();
+
+    await service.composeCandidates();
+
+    await expect(partsOf("unkind")).resolves.toStrictEqual([
+      {
+        form: "un",
+        kind: "prefix",
+        senseId: await senseOf("un", 1),
+        senseMorphemeId: expect.any(String) as string,
+      },
+      { form: "kind", kind: "root", senseId: null, senseMorphemeId: null },
+    ]);
+
+    const singer = await partsOf("singer");
+
+    expect(singer.map(({ form }) => form)).toStrictEqual(["singe", "er"]);
+
+    const [, singerAffix] = await partsOf("singer");
+    const [, kinderAffix] = await partsOf("kinder");
+
+    expect(singerAffix?.senseId).toBe(await senseOf("er", 1));
+    expect(kinderAffix?.senseId).toBe(await senseOf("er", 0));
+  });
+
+  it("never applies a sense to a root of a part of speech it does not select", async () => {
+    expect.hasAssertions();
+
+    await service.composeCandidates();
+
+    // `-er` forms agents from verbs and comparatives from adjectives, never crosswise.
+    await expect(forms()).resolves.not.toContain("kinderer");
+    await expect(
+      database.dataSource.query(
+        `select c.form from candidates c
+           join candidate_parts p on p.candidate_id = c.id and p.sense_id is not null
+           join morpheme_senses s on s.id = p.sense_id
+          where s.position = 1 and c.form in ('fairer', 'kinder', 'newer')`,
+      ),
+    ).resolves.toStrictEqual([]);
+  });
+
+  it("keeps every part's sense on the part's own morpheme", async () => {
+    expect.hasAssertions();
+
+    await service.composeCandidates();
+
+    await expect(
+      database.dataSource.query(
+        `select 1 from candidate_parts p join morpheme_senses s on s.id = p.sense_id
+          where s.morpheme_id <> p.morpheme_id`,
+      ),
+    ).resolves.toStrictEqual([]);
+  });
+
+  it("keeps the heaviest sense's derivation of an ambiguous form, and never rewrites it", async () => {
+    expect.hasAssertions();
+
+    const verbSense = await senseOf("un", 0);
+    const adjectiveSense = await senseOf("un", 1);
+
+    // Disclosed test input: `unfair` realizes the verb sense, which then also selects adjectives.
+    await database.dataSource.query(
+      `update morpheme_sense_members set sense_id = $1
+        where sense_id = $2 and word_sense_id in (
+          select s.id from senses s join words w on w.id = s.word_id where w.lemma = 'unfair')`,
+      [verbSense, adjectiveSense],
+    );
+
+    const first = await service.composeCandidates();
+
+    const [firstAffix] = await partsOf("unkind");
+
+    expect(firstAffix?.senseId).toBe(verbSense);
+
+    await database.dataSource.query(
+      "update morpheme_sense_members set sense_id = $1 where sense_id = $2",
+      [adjectiveSense, verbSense],
+    );
+
+    const second = await service.composeCandidates();
+
+    const [secondAffix] = await partsOf("unkind");
+
+    expect(secondAffix?.senseId).toBe(verbSense);
+    expect(first.candidatesCreated).toBe(10);
+    expect(second.candidatesCreated).toBe(0);
+    await expect(forms()).resolves.toHaveLength(10);
+  });
+
+  it("adds nothing on a rerun and keeps one survey", async () => {
+    expect.hasAssertions();
+
+    const first = await service.composeCandidates();
+    const second = await service.composeCandidates();
+    const count = await scalar(
+      "select count(*)::text as value from candidate_parts",
+    );
+
+    expect(second).toMatchObject({
+      candidatesCreated: 0,
+      surveyId: first.surveyId,
+    });
+    expect(second.candidatesExisting).toBeGreaterThan(0);
+    expect(Number(count)).toBe(first.candidatesCreated * 2);
+  });
+
+  it("finds the survey whatever order its parameters are stored in", async () => {
+    expect.hasAssertions();
+
+    const id = await scalar(
+      `insert into surveys (kind, parameters)
+       values ('morphological', '{"language":"en","form":"un"}') returning id::text as value`,
+    );
+    const { surveyId } = await service.composeCandidates({
+      form: "un",
+      language: "en",
+    });
+    const count = await scalar("select count(*)::text as value from surveys");
+
+    expect(surveyId).toBe(id);
+    expect(count).toBe("1");
+  });
+
+  it("composes only the affix asked for, as a survey of its own", async () => {
+    expect.hasAssertions();
+
+    const all = await service.composeCandidates();
+    const only = await service.composeCandidates({ form: "er" });
+
+    expect(only.surveyId).not.toBe(all.surveyId);
+    expect(only.senses.map(({ form }) => form)).toStrictEqual(["er", "er"]);
+    expect(only.candidatesCreated).toBe(5);
+  });
+
+  it("skips a sense whose members show no root to attach to", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "delete from words where lemma in ('fair', 'kind', 'new', 'wrap', 'singe')",
+    );
+
+    const summary = await service.composeCandidates();
+
+    expect(summary).toMatchObject({
+      candidatesCreated: 0,
+      senses: [],
+      sensesSkipped: 5,
+    });
+  });
+
+  it("rejects an unknown input field", async () => {
+    await expect(
+      service.composeCandidates({ unknown: true } as never),
+    ).rejects.toBeInstanceOf(ZodError);
+  });
+});

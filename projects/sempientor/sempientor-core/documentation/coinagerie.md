@@ -6,6 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **aa**: ARPAbet symbol for the vowel of odd, written ɑ in IPA.
 - **abolitionist**: A fixture word whose second sense has a nested gloss, used to test that a parent and child gloss are joined.
+- **adjoin**: Joins an affix to a base to spell a candidate, applying the two spelling adjustments of the silent e and the final y.
 - **af**: The short name of the affix template, which an ety shorthand names as :af.
 - **affix**: The template that lists a word's pieces in order, a hyphen marking a prefix, suffix or interfix.
 - **agentive**: Describes the sense of the suffix er that names who or what does the action, such as singer; a test direction for senses of that kind.
@@ -17,11 +18,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
 - **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
 - **coda**: The consonants that close a syllable after its vowel.
+- **composable**: Describes an affix kind, prefix or suffix, that attaches to a base by concatenation, so composition can apply it.
+- **composition**: Applying an affix sense to attested roots to generate the candidate forms of a morphological survey.
 - **con**: The short name of the confix template.
 - **confix**: The template that gives a word as a prefix-like first piece and a suffix-like last piece, such as bio and graphy.
 - **corpus**: The senses a retrieval-quality sample searches: the first four senses of each English entry, minus short glosses, forms of other words and repeats.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
+- **derivation**: The affix, with its sense, and the root that spell one candidate; a candidate keeps a single derivation.
 - **determinism**: The same input giving the same scores, so a rerun's output matches.
 - **dh**: ARPAbet symbol for the consonant of the, written ð in IPA.
 - **dictionary**: The pronunciation dictionary (the CMU Pronouncing Dictionary) a backfill reads, and the source value naming rows that came from it.
@@ -48,6 +52,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ipa**: The International Phonetic Alphabet transcription of how a word is said.
 - **iy**: ARPAbet symbol for the vowel of see, written i in IPA.
 - **jh**: ARPAbet symbol for the consonant of judge, written dʒ in IPA.
+- **kinder**: A fixture form: the comparative sense of the suffix er applied to the adjective kind, a candidate rather than an attested word.
 - **leader**: The first sense of a cluster in the opening pass of clustering, which opens a new cluster when no centroid is similar enough.
 - **legal**: Describes a consonant cluster English allows at the start of a syllable, which decides where a converted pronunciation breaks its syllables.
 - **lexicon**: The Wiktionary-derived dictionary stream ingestion reads, and the source a pronunciation row names.
@@ -76,6 +81,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sense**: One definition of an attested word, with its examples, kept in the dictionary order.
 - **similar**: Nearest a sense, point or text by cosine similarity, the question the similar senses search answers.
 - **similarity**: How alike two embedding vectors are, measured here by cosine.
+- **singer**: A fixture word of the suffix er in its agent sense, built on the verb singe, whose etymology states singe and er.
 - **sole**: Describes the one embedding model, width and version an affix's senses must share for the affix to be clustered without an explicit model.
 - **sound**: An entry of the lexicon that carries an IPA transcription, an audio file or a rhyme; only the IPA is read.
 - **spend**: To use up the daily request quota, after which the embedding run stops.
@@ -83,6 +89,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **stress**: The emphasis on a syllable, one digit on each ARPAbet vowel, written ˈ for primary and ˌ for secondary in IPA.
 - **suf**: The short name of the suffix template.
 - **surprise**: A test input key the induction input schema does not know, which it refuses.
+- **survey**: One run of a kind of gap search under the parameters it recorded; its candidates are the forms it generated.
 - **syllabify**: To split converted phones into syllables, placing the stress mark before the syllable it belongs to.
 - **syllable**: A vowel with the consonants around it, the unit a converted pronunciation is split into with dots.
 - **synonym**: A word the lexicon lists as meaning the same as a sense, whose own senses the quality check expects a query to find.
@@ -95,6 +102,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.
+- **verb**: The part of speech of a root such as wrap or singe, which the agent sense of er and the reversive sense of un select.
 - **winter**: A fixture adjective whose entry has no gloss, used to test that a word with no senses is still written.
 - **wordy**: Describes a cluster whose senses belong to at least the minimum number of different words, before occurrences are assigned.
 - **zh**: ARPAbet symbol for the consonant of measure, written ʒ in IPA.

@@ -7,6 +7,14 @@ export type {
   ClusterAffixSensesInput,
   ClusterAffixSensesSummary,
 } from "./modules/cluster-affix-senses/cluster-affix-senses.types";
+export { ComposeCandidatesModule as SempientorComposeCandidatesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.module";
+export { ComposeCandidatesService as SempientorComposeCandidatesService } from "./modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.service";
+export type {
+  AffixSenseProfile,
+  ComposeCandidatesInput,
+  ComposeCandidatesSummary,
+  SenseComposition,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.types";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";
 export { CoreService as SempientorCoreService } from "./modules/core/core.service";
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";

@@ -49,3 +49,11 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 - **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL page `/dictionary/English/meaning/u/un/un-.jsonl`.
 - **Fetched**: 2026-12-08.
 - **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.
+
+## Fixture composition lexicon
+
+`composition-lexicon.jsonl` is 5 genuine entries of the same extract, unmodified, one JSON object per line: the roots the affix sense lexicon's words are built on, in the part of speech each is used in (`fair`, `kind` and `new`, adjectives; `wrap` and `singe`, verbs). They give the candidate composition test attested bases for the `un-` and `-er` senses.
+
+- **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL pages under `/dictionary/English/meaning/`, the first entry of each part of speech named.
+- **Fetched**: 2026-12-08.
+- **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.

@@ -92,6 +92,17 @@ The integration test induces definitions for the two `un-` clusters of the clust
 
 The integration test induces the two `un-` senses of the clustering test, writes their definitions, and diffs them against the three genuine dictionary entries for `un-` (eight glosses) in a real Postgres.
 
+## Candidate composition
+
+`SempientorComposeCandidatesService` writes the candidates of a morphological survey: each prefix or suffix sense is applied to the attested roots whose part of speech it selects.
+
+- `composeCandidates({ language, form })` finds or creates the survey by its parameters (`jsonb`, so key order does not matter), then writes a `candidates` row and two `candidate_parts` rows per form. The affix part carries the specific `sense_id`; the root part carries none.
+- A sense selects the parts of speech of the roots in its members' two-morpheme words, and produces the parts of speech of those words. Both come from the members, never from a table; a sense with no such root is skipped. Only prefixes and suffixes compose, one affix per form.
+- A form is one candidate with one derivation: the first reached, going through senses heaviest first (most members), then lowest position, then morpheme id. A rerun adds only forms the survey lacks and never rewrites one.
+- Spelling is concatenation, except that a suffix beginning with a vowel drops a base's silent final `e` and one beginning with anything but `i` turns a consonant plus `y` into `i`.
+
+The integration test runs it over the genuine `un-` and `-er` words and their roots in [testing/fixtures](testing/fixtures/README.md).
+
 ## Retrieval quality
 
 `SempientorRetrievalQualityService` judges the embedding model by retrieval, the way the 2026-12-02 benchmark did. For each sense that lists synonyms, the query is its gloss alone, and the relevant senses are those headed by a listed synonym, minus the sense itself. It embeds the corpus and queries through the model contract (slices of 500), then scores recall at one, recall at ten and mean reciprocal rank for exact cosine search and for the production funnel: the first 1024 dimensions, the top 100, re-ranked on the full vector.
