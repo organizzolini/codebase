@@ -445,7 +445,7 @@ describe(ComposeCandidatesService, () => {
   /** Runs twice, flipping the weights between, and returns what each run made. */
   async function composeThenFlip(
     flip: () => Promise<void>,
-  ): Promise<{ created: number; rerun: number }> {
+  ): Promise<{ created: number; rerun: number; weights: string[] }> {
     const first = await service.composeCandidates();
 
     await flip();
@@ -455,6 +455,9 @@ describe(ComposeCandidatesService, () => {
     return {
       created: first.candidatesCreated,
       rerun: second.candidatesCreated,
+      weights: first.senses.map(
+        ({ form, position, weight }) => `${form}/${position}:${weight}`,
+      ),
     };
   }
 
@@ -468,9 +471,13 @@ describe(ComposeCandidatesService, () => {
     await moveMembers(["unfair"], verbSense);
     await moveMembers(["unclear"], adjectiveSense);
 
-    const { created, rerun } = await composeThenFlip(async () => {
+    const { created, rerun, weights } = await composeThenFlip(async () => {
       await moveMembers(["undo", "unwrap"], adjectiveSense);
     });
+
+    // The two `un` senses start tied, so only the position can decide.
+    expect(weights).toStrictEqual(["un/0:3", "un/1:3", "er/0:1", "er/1:1"]);
+
     const un = await service.composeCandidates({ form: "un" });
 
     expect(un.senses.slice(0, 2).map(({ weight }) => weight)).toStrictEqual([
@@ -492,12 +499,16 @@ describe(ComposeCandidatesService, () => {
     await addPrefix(`${LOWER_ID}1`, "qa", ["xfoo"]);
     await addPrefix(`${LOWER_ID}2`, "q", ["axfoo"]);
 
-    const { created, rerun } = await composeThenFlip(async () => {
+    const { created, rerun, weights } = await composeThenFlip(async () => {
       await database.dataSource.query(
         `delete from morpheme_sense_members where morpheme_id = '${LOWER_ID}1'`,
       );
     });
 
+    expect(weights.filter((entry) => entry.startsWith("q"))).toStrictEqual([
+      "qa/0:1",
+      "q/0:1",
+    ]);
     expect(created).toBeGreaterThan(0);
     expect(rerun).toBe(0);
     await expect(affixOf("qaxfoo")).resolves.toBe(`${LOWER_ID}1`);
@@ -510,12 +521,16 @@ describe(ComposeCandidatesService, () => {
     await addPrefix(`${LOWER_ID}1`, "qa", ["xfoo"]);
     await addPrefix(`${LOWER_ID}2`, "q", ["axfoo", "x1", "x2"]);
 
-    const { created, rerun } = await composeThenFlip(async () => {
+    const { created, rerun, weights } = await composeThenFlip(async () => {
       await database.dataSource.query(
         `delete from morpheme_sense_members where morpheme_id = '${LOWER_ID}2'`,
       );
     });
 
+    expect(weights.filter((entry) => entry.startsWith("q"))).toStrictEqual([
+      "q/0:3",
+      "qa/0:1",
+    ]);
     expect(created).toBeGreaterThan(0);
     expect(rerun).toBe(0);
     await expect(affixOf("qaxfoo")).resolves.toBe(`${LOWER_ID}2`);

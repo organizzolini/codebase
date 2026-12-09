@@ -76,7 +76,7 @@ describe("compose candidates utilities", () => {
         deriveCandidates({ ...profile, kind: "infix" }, [
           { form: "kind", morphemeId: "base" },
         ]),
-      ).toThrow("Only a prefix or a suffix composes, not a infix");
+      ).toThrow("Unsupported affix kind: infix");
     });
 
     it("keeps the first base when two bases spell one form", () => {

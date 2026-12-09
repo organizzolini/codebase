@@ -55,7 +55,7 @@ function composableKind(kind: string): "prefix" | "suffix" {
     return kind;
   }
 
-  throw new Error(`Only a prefix or a suffix composes, not a ${kind}`);
+  throw new Error(`Unsupported affix kind: ${kind}`);
 }
 
 /** The affix part, with its sense, and the base part, in word order. */
