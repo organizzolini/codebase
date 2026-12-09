@@ -24,117 +24,154 @@ helm upgrade --install myrelease ./chart
 
 ## Agent Workflow
 
-Work in this repository runs on the
-[obra/superpowers](https://github.com/obra/superpowers) skills to clarify,
-specify, track, implement, and review non-trivial features, refactors, and
-bugfixes with strict verification gates. This repository's own skills, the
-[ponytail](.agents/skills/ponytail/SKILL.md) family, and
+Use the [obra/superpowers](https://github.com/obra/superpowers) skills to plan,
+implement, and review non-trivial features, refactors, and bugfixes with strict
+verification gates. Use [ponytail](.agents/skills/ponytail/SKILL.md) to keep
+changes simple, understandable, and maintainable, and this repository's own
+skills throughout to stay consistent and validate each implementation. Use
 [grill-me](.agents/skills/grill-me/SKILL.md) and
-[wayfinder](.agents/skills/wayfinder/SKILL.md) fill the gaps around them.
+[wayfinder](.agents/skills/wayfinder/SKILL.md) only on demand, for planning
+large projects.
 
 **Planning is human-gated; implementation is continuous.** During planning,
 never chain skills automatically — stop after each step and wait for explicit
 invocation. During implementation, subagents execute autonomously and may create
 sub-issues without asking.
 
-**Match the model tier to the role.** Run planning (steps 1–4) on an Opus/Sol-level
-model (for example Claude Opus 5.5, GPT-6.1 Sol, Gemini 4 Carbon, or Microsoft
-MAI Code 2), orchestrate implementation (coordinating tickets or tasks across
-steps 5–8) on a Sonnet/Terra-level model (Claude Sonnet 5.5, GPT-6.1 Terra, or
-Gemini 4 Neon), and execute implementation tasks and subagents on a
-Haiku/Luna-level model (Claude Haiku 5.5, GPT-5.6 Luna, Gemini 4 Hydrogen or
-Gemini 3.8 Flash, Microsoft MAI-Code-1.1-Flash or MAI Code 2 Flash) — escalating
-an implementation subagent to a Sonnet/Terra-level model only when really
-necessary (complex multi-file integration, non-trivial architectural judgment,
-or fix-loop escalation). These tier names are shorthand, not provider
-requirements or exact equivalences; model names and availability vary by
-provider, client, and plan, so check your current model picker and provider
-catalogs.
-Opus/Sol-level models are reserved for human-selected main sessions; never
-spawn a subagent on the highest-reasoning tier or higher, regardless of
-provider, and always pass the subagent model explicitly so it does not inherit a
-larger session model.
+**Match the model tier to the role.** Run planning (steps 1–4) on an
+Opus/Sol/Carbon-level model, orchestrate implementation (steps 5–8) on a
+Sonnet/Terra/Neon-level model, and run tasks and subagents on a
+Haiku/Luna/Hydrogen-level model, escalating a subagent to Sonnet/Terra only when
+really necessary (complex multi-file integration, non-trivial architectural
+judgment, or fix-loop escalation). Tier names are shorthand, not exact
+equivalences: check your current model picker. Never spawn a subagent on the
+highest-reasoning tier or higher, and always pass the subagent model explicitly
+so it does not inherit a larger session model.
 
-1. **Clarify**: Run [brainstorming](.agents/skills/brainstorming/SKILL.md),
-   and [grill-me](.agents/skills/grill-me/SKILL.md) when the plan needs a harder
+1. **Plan**: Run [brainstorming](.agents/skills/brainstorming/SKILL.md), and
+   [grill-me](.agents/skills/grill-me/SKILL.md) when the plan needs a harder
    interview. Explore the code through OpenWiki and the source itself (see
    [OpenWiki](#openwiki)). When the design is approved, summarize it and
    **stop** instead of writing the spec file brainstorming would write next.
-2. **Specify**: Only on manual request, publish the approved design as the spec
-   issue — a Feature (or Bug) with `--type` — in place of brainstorming's
-   `docs/superpowers/specs/` file. Scope the spec to land as **one pull
-   request**, and if a [mechanical reason](#one-pull-request-by-default) forces a
-   split, name it in the spec. Set its Priority with
-   [manage-project](.agents/skills/manage-project/SKILL.md) (never change one
-   already set), link it, and **stop**.
-3. **Decompose**: Only on manual request, run
-   [writing-plans](.agents/skills/writing-plans/SKILL.md) against the spec issue.
-   Publish its plan as tickets instead of a `docs/superpowers/plans/` file, as
+2. **Spec**: Only on manual request, publish the approved design as the spec
+   issue (a Feature or Bug, with `--type`) in place of brainstorming's
+   `docs/superpowers/specs/` file. Scope it to land as **one pull request**, and
+   name any [mechanical reason](#one-pull-request-by-default) for a split. Set
+   its Priority with [manage-project](.agents/skills/manage-project/SKILL.md)
+   (never change one already set), link it, and **stop**.
+3. **Ticket**: Only on manual request, run
+   [writing-plans](.agents/skills/writing-plans/SKILL.md) against the spec issue
+   and publish its plan as tickets, as
    [`documentation/agents/issue-tracker.md`](documentation/agents/issue-tracker.md)
-   describes. By default that is **one parent issue** — the pull request — with
-   one sub-issue per planned commit, each with `--type Task`; read the plan's
-   tasks as those commit sub-issues, not as separate tickets. Add a second parent
-   issue only for a reason listed in
-   [One Pull Request by Default](#one-pull-request-by-default), and say which.
-   Confirm the breakdown, publish, and **stop**. Reach for
-   [wayfinder](.agents/skills/wayfinder/SKILL.md) if the work exceeds one session.
+   describes: by default **one parent issue** (the pull request) with one
+   `--type Task` sub-issue per planned commit. Add a second parent only for a
+   reason in [One Pull Request by Default](#one-pull-request-by-default), and
+   say which. Confirm, publish, and **stop**; reach for
+   [wayfinder](.agents/skills/wayfinder/SKILL.md) if the work exceeds one
+   session.
 4. **Handoff**: Only on manual request for multi-session work, post the
    `# Handoff` comment on the spec issue (see [Handoffs](#handoffs)) and **stop**.
-5. **Build**: Every pull request closes an issue, so use
-   [link-issue](.agents/skills/link-issue/SKILL.md) first: use the planned ticket,
-   or file one before starting ad-hoc work. Set each ticket's board Status to In Progress, and its Effort, before testing
-   with [manage-project](.agents/skills/manage-project/SKILL.md) (see
-   [`documentation/agents/issue-tracker.md`](documentation/agents/issue-tracker.md)).
+5. **Implement**: Every pull request closes an issue, so use
+   [link-issue](.agents/skills/link-issue/SKILL.md) first, then set the
+   ticket's board Status to In Progress and its Effort with
+   [manage-project](.agents/skills/manage-project/SKILL.md) before testing.
+   - **Never wait on a merge**: When more work remains, do not stop after
+     opening a pull request to wait for it to merge. Start the next work on a
+     new branch stacked on the previous one
+     ([gh-stack](.agents/skills/gh-stack/SKILL.md)), and keep going.
    - **One branch, many tasks**: Build the whole pull request on one branch.
-     When it carries more than a couple of commits, dispatch each commit
-     sub-issue to a fresh subagent
+     With more than a couple of commits, dispatch each commit sub-issue to a
+     fresh subagent
      ([subagent-driven-development](.agents/skills/subagent-driven-development/SKILL.md))
-     on a Haiku/Luna-level model (or a Sonnet/Terra-level model only when really
-     necessary), one after another on that branch, and keep this session to
-     orchestrating and reviewing. Only a spec that was split into several parent
-     issues gets a subagent, worktree, and pull request per parent — see
+     one after another, and keep this session to orchestrating and reviewing.
+     Only a spec split into several parent issues gets a subagent, worktree,
+     and pull request per parent: see
      [When a spec does split](#when-a-spec-does-split).
-   - **Smallest change**: Before writing code, run [ponytail](.agents/skills/ponytail/SKILL.md)
-     (full level) — skip, reuse, standard library, installed dependency, then minimum new
-     code. [Simplicity](#simplicity) says what outranks it.
-   - **TDD loop**: Use [test-driven-development](.agents/skills/test-driven-development/SKILL.md)
-     (strict red-green cycle, through public interfaces; refactoring belongs to
+   - **Smallest change**: Run [ponytail](.agents/skills/ponytail/SKILL.md) (full
+     level) before writing code. [Simplicity](#simplicity) says what outranks it.
+   - **TDD loop**: Use
+     [test-driven-development](.agents/skills/test-driven-development/SKILL.md)
+     (strict red-green, through public interfaces; refactoring belongs to
      step 6). Test via `nx run <project>:vitest:<kind>` (see
      [Testing & Coverage](#testing--coverage)).
-   - **Debugging**: Use [systematic-debugging](.agents/skills/systematic-debugging/SKILL.md)
+   - **Debugging**: Use
+     [systematic-debugging](.agents/skills/systematic-debugging/SKILL.md)
      (root-cause gate).
-6. **Review**: Request review via
-   [requesting-code-review](.agents/skills/requesting-code-review/SKILL.md) (fresh subagent
-   handed base/head commits), review with [ponytail-review](.agents/skills/ponytail-review/SKILL.md),
-   and apply feedback via [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md).
-7. **Validate**: Run [validate-code](.agents/skills/validate-code/SKILL.md) gated by
-   [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md),
-   then run [ponytail-debt](.agents/skills/ponytail-debt/SKILL.md) and list each
-   `shortcut:` comment the branch adds in the pull request's 📝 Details, so no
-   deferral lands without review.
-8. **Integrate**: Use [finishing-a-development-branch](.agents/skills/finishing-a-development-branch/SKILL.md)
-   for the merge/PR decision, executing via [submit-changes](.agents/skills/submit-changes/SKILL.md),
+6. **Review**: Review the change yourself, semantically; nobody else is asked
+   to review it. Judge whether the structure and names make sense, and whether
+   every addition is needed, with
+   [ponytail-review](.agents/skills/ponytail-review/SKILL.md) for the change as
+   a whole and each IC-Suite toolchain's `*-review` skill for what it did to
+   that toolchain's outputs. Skip a view the change did not touch:
+   - **Call stacks**
+     ([callidescope-review](.agents/skills/callidescope-review/SKILL.md)):
+     Read each changed stack in order. Names that stop making sense read
+     together call for a rename, or a refactor.
+   - **Measurements**
+     ([codometer-review](.agents/skills/codometer-review/SKILL.md)): Many
+     additions need a reason, especially by kind (interfaces, classes,
+     generics, tests). Question each one.
+   - **Terms**
+     ([coinagerie-review](.agents/skills/coinagerie-review/SKILL.md)): Many
+     new words mean a new vocabulary. Define each well, or use the existing
+     term instead.
+   - **Dependencies**
+     ([codependix-review](.agents/skills/codependix-review/SKILL.md)): Edges
+     between files, modules, or packages must make semantic and logical
+     sense. Rename or refactor those that do not.
+   - **Generated code**
+     ([conformetry-review](.agents/skills/conformetry-review/SKILL.md)):
+     Templates are rarely edited, and an edit refactors every instance.
+
+   A finding in two views outranks one in a single view. Never raise a
+   limit, exclude a word, ignore an instance, or relax a rule to pass: fix
+   the code, or raise what cannot be fixed to the user. Step 7 then
+   re-validates whatever the review changed.
+
+7. **Validate**: Run [validate-code](.agents/skills/validate-code/SKILL.md)
+   gated by
+   [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md).
+   Every deterministic Nx target must pass, and a change made in step 6 means
+   running them again.
+   - **Debt**: Run [ponytail-debt](.agents/skills/ponytail-debt/SKILL.md) and
+     list each `shortcut:` comment the branch adds in the pull request's
+     📝 Details, so no deferral lands without review.
+8. **Integrate**: Use
+   [finishing-a-development-branch](.agents/skills/finishing-a-development-branch/SKILL.md)
+   for the merge/PR decision, executing via
+   [submit-changes](.agents/skills/submit-changes/SKILL.md),
    [commit-code](.agents/skills/commit-code/SKILL.md), and
-   [create-pull-request](.agents/skills/create-pull-request/SKILL.md). Read its test step as
-   `nx affected --target=vitest --base=main`.
+   [create-pull-request](.agents/skills/create-pull-request/SKILL.md). Read its
+   test step as `nx affected --target=vitest --base=main`. The pull request
+   closes its own parent ticket and leaves the Spec issue open, because the
+   lessons pull request in step 10 closes it.
+   Feedback the maintainer leaves on the open pull request belongs to this outer
+   loop: apply it with
+   [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md), then
+   run steps 7 and 8 again.
 9. **Ship**: When the user asks to ship, merge, or land a reviewed pull request,
    or the task already said to, run
    [ship-changes](.agents/skills/ship-changes/SKILL.md): it carries the pull
    request through CI, conflicts, the merge queue, and release, and is done only
    once the change is observed working on `main`. Without that request, an open
-   pull request ends the run; merging is the user's call.
-10. **Learn**: At the end of every non-trivial run, run
+   pull request ends its own work, and merging is the user's call: carry on
+   with any remaining work stacked on top of it rather than waiting.
+10. **Learn**: Only once the feature has shipped, run
     [learn-lessons](.agents/skills/learn-lessons/SKILL.md) over the session and
-    the branch: corrections from the user, review feedback, CI failures, and
-    patterns worth repeating. It writes each lesson as a lasting rule into the
-    skill or `AGENTS.md` that owns it, checked for duplicates first, so the next
-    agent starts where this one finished. Commit the lessons on the open branch,
-    or on a follow-up `docs` branch once it has merged.
+    the merged branch. Most lessons come from planning and implementation (user
+    corrections, review findings, patterns worth repeating); a shipping failure
+    (CI, conflicts, the queue, release) can add more. It writes each lesson into
+    the skill or `AGENTS.md` that owns it, checked for duplicates first. Open
+    the lessons as their own follow-up `docs` pull request, so they are
+    reviewed independently of the feature, and have it close the Spec issue.
+    Where no separate Spec issue exists, it references the feature's closed
+    issue instead.
 
 Steps 5 through 9 run once per pull request. For the usual one-pull-request
 spec this session runs them for the whole spec; for a split spec each dispatched
 parent subagent runs them for its own pull request, and a pull request opened
-sends you back to step 5 for the next one. See
+sends you back to step 5 for the next one. Step 10 runs once, after the whole
+spec has shipped. See
 [One Pull Request by Default](#one-pull-request-by-default).
 
 The codebase-native skills still own this repository's mechanics — branch
@@ -279,13 +316,14 @@ See the [validate-code skill](.agents/skills/validate-code/SKILL.md) for the ful
 
 Five toolchains measure this workspace and gate what they measure:
 
-- **callidescope**: Call-stack depth, breadth
-- **codependix**: Dependency-graph boundary rules
-- **codometer**: Sizes, counts, comment-block length
-- **coinagerie**: Vocabulary, kept in step with glossaries
-- **conformetry**: Generated code against its template
+- **callidescope**: Call-stack depth, breadth (`callidescope-trace`)
+- **codependix**: Dependency-graph boundary rules (`codependix-map`)
+- **codometer**: Sizes, counts, comment-block length (`codometer-measure`)
+- **coinagerie**: Vocabulary, kept in step with glossaries (`coinagerie-define`)
+- **conformetry**: Generated code against its template (`conformetry-generate`,
+  `conformetry-validate`)
 
-Use the respective agent skills (e.g., `codometer-measure`, `callidescope-triage`) to interact with these toolchains. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass.
+Use the skill named for each toolchain to run it, read its output, and fix its failures. Step 6 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass.
 
 ### Simplicity
 
@@ -298,7 +336,7 @@ requires.
 ### Project Structure & Boundaries
 
 - **Strict folder structure** is enforced by ESLint. Always use `conformetry-generate` (e.g., `nx g conformetry:<generator>`) to scaffold new files and modules to ensure correct placement. See `configuration/lint/codebase-structure.json` for the raw rules.
-- **Respect Nx module boundaries** defined in `eslint.config.ts`. Applications cannot import applications, and packages cannot import applications. Use the `codependix-navigate` skill to check dependency rules.
+- **Respect Nx module boundaries** defined in `eslint.config.ts`. Applications cannot import applications, and packages cannot import applications. Use the `codependix-map` skill to check dependency rules.
 
 ### Testing & Coverage
 

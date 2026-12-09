@@ -3,9 +3,9 @@
 Agent skills for the [coinagerie](../coinagerie-cli) toolchain.
 
 Coinagerie lists the words a codebase uses and keeps a glossary of them in step
-with the code. This package documents it for coding agents: how to configure a
-run, run it and read what it printed, act on a failed check without loosening
-the configuration, and write a definition worth keeping.
+with the code. This package documents it for coding agents: how to run it, define
+the words it finds, act on a failed check without loosening the configuration,
+configure it, and review a change by the words it adds.
 
 ## Installing
 
@@ -24,15 +24,14 @@ holds, most of which are specific to this workspace.
 
 ## The skills
 
-| Skill                                                        | Reach for it when                                                                                                   |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| [coinagerie-configure](skills/coinagerie-configure/SKILL.md) | Writing a `coinagerie.config.ts`: scanned files, excluded paths and words, `fold`, glossary destinations            |
-| [coinagerie-collect](skills/coinagerie-collect/SKILL.md)     | Running `coinagerie`, choosing `--check` or `--write`, reading the glossary it printed                              |
-| [coinagerie-triage](skills/coinagerie-triage/SKILL.md)       | A check failed, a glossary is refused, or a word looks wrong                                                        |
-| [coinagerie-define](skills/coinagerie-define/SKILL.md)       | Writing a definition: its meaning in this codebase, how it differs from everyday English, where the code defines it |
+| Skill                                                  | Reach for it when                                                                                                                |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| [coinagerie-define](skills/coinagerie-define/SKILL.md) | Listing, checking, or writing a glossary and defining its words; a failed check; excluded words and families (its `references/`) |
+| [coinagerie-review](skills/coinagerie-review/SKILL.md) | Reviewing a change by the glossary words it added: define them, reuse an existing word, or fix an accident                       |
 
-The split mirrors four distinct moments: telling the tool what to count,
-running it, acting on what it said, and writing the part only a reader can.
+Collecting words is automatic bookkeeping, so it is only the first step of
+defining the new terms coinagerie finds; failures and configuration are
+references of the same skill. Review judges the words a change introduced.
 
 ## Why there are no bundled scripts
 
