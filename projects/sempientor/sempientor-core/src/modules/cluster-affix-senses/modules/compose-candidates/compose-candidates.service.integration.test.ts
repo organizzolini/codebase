@@ -628,6 +628,26 @@ describe(ComposeCandidatesService, () => {
     });
   });
 
+  it("composes nothing for affixes that are not prefixes or suffixes", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "update morphemes set kind = 'infix' where form = 'un'",
+    );
+    await database.dataSource.query(
+      "update morphemes set kind = 'interfix' where form = 'er'",
+    );
+
+    const summary = await service.composeCandidates();
+
+    expect(summary).toMatchObject({
+      candidatesCreated: 0,
+      senses: [],
+      sensesSkipped: 0,
+    });
+    await expect(forms()).resolves.toStrictEqual([]);
+  });
+
   it("stacks affixes to the depth asked for, each on a base of the part of speech it selects", async () => {
     expect.hasAssertions();
 

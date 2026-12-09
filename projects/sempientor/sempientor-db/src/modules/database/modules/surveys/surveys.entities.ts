@@ -30,7 +30,7 @@ export const surveyKinds = Object.values(surveyKind);
 /**
  * One run of a survey, with the parameters it ran under.
  *
- * The natural key is the kind and parameters, so rerunning under the same parameters updates the survey in place.
+ * The natural key is the kind and parameters, so rerunning under the same parameters finds the same survey and only touches its updated time.
  */
 @Entity({
   comment: "One survey of a kind, with the parameters it ran under",

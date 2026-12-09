@@ -47,6 +47,7 @@ export function deriveCandidates(
     bases.map(({ form, morphemeId }) => ({
       form,
       parts: [{ morphemeId, position: 0, senseId: null }],
+      // Placeholder: only the derived form's parts of speech are read for stacking.
       produces: [],
     })),
   );
