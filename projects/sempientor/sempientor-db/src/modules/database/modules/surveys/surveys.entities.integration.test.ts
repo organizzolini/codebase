@@ -15,6 +15,8 @@ import {
   assayVerdict,
   Candidate,
   CandidatePart,
+  modelAssay,
+  ModelVerdict,
   Occupancy,
   Survey,
   surveyKind,
@@ -441,5 +443,37 @@ describe("surveys entities", () => {
     await expect(
       database.repository(Morpheme).delete({ id: al.id }),
     ).rejects.toThrow(/violates RESTRICT setting of foreign key/u);
+  });
+
+  it("keeps one model verdict per judgment, adds a record per model version, and cascades", async () => {
+    expect.hasAssertions();
+
+    const survey = await saveSurvey();
+    const candidate = await saveCandidate(survey, "describal");
+    const verdicts = database.repository(ModelVerdict);
+    const judgment = {
+      assay: modelAssay.meaning,
+      candidateId: candidate.id,
+      inputHash: "a".repeat(64),
+      model: "fixture-model",
+      modelVersion: "1",
+      verdict: assayVerdict.passed,
+    };
+
+    await verdicts.save(verdicts.create(judgment));
+    await verdicts.save(verdicts.create({ ...judgment, modelVersion: "2" }));
+
+    await expect(verdicts.save(verdicts.create(judgment))).rejects.toThrow(
+      /model_verdicts_judgment/u,
+    );
+    await expect(verdicts.countBy({ candidateId: candidate.id })).resolves.toBe(
+      2,
+    );
+
+    await database.repository(Candidate).delete({ id: candidate.id });
+
+    await expect(verdicts.countBy({ candidateId: candidate.id })).resolves.toBe(
+      0,
+    );
   });
 });

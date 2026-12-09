@@ -34,12 +34,15 @@ export {
   assayVerdict,
   Candidate,
   CandidatePart,
+  modelAssay,
+  ModelVerdict,
   Occupancy,
   Survey,
   surveyKind,
 } from "./modules/database/modules/surveys/surveys.entities";
 export type {
   AssayVerdict,
+  ModelAssay,
   SurveyKind,
 } from "./modules/database/modules/surveys/surveys.entities";
 export { InjectRepository, TypeOrmModule } from "@nestjs/typeorm";

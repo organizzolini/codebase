@@ -8,7 +8,10 @@ import {
   Unique,
 } from "typeorm";
 
-import { PostgresqlUpdatableEntity } from "@codebase/persistence";
+import {
+  PostgresqlCreatableEntity,
+  PostgresqlUpdatableEntity,
+} from "@codebase/persistence";
 
 import { Word } from "../lexicon/lexicon.entities";
 import { MorphemeSense } from "../morpheme-senses/morpheme-senses.entities";
@@ -38,6 +41,17 @@ export type AssayVerdict = (typeof assayVerdict)[keyof typeof assayVerdict];
 
 /** The assay verdicts, as the enum column lists them. */
 export const assayVerdicts = Object.values(assayVerdict);
+
+/** A probabilistic assay, whose verdict only a model can give. */
+export const modelAssay = {
+  meaning: "meaning",
+} as const;
+
+/** Union of model assay values. */
+export type ModelAssay = (typeof modelAssay)[keyof typeof modelAssay];
+
+/** The model assays, as the enum column lists them. */
+export const modelAssays = Object.values(modelAssay);
 
 /**
  * One run of a survey, with the parameters it ran under.
@@ -159,6 +173,57 @@ export class CandidatePart extends PostgresqlUpdatableEntity {
   })
   @Index("candidate_parts_sense_id")
   senseId?: null | string;
+}
+
+/**
+ * One model's verdict on a candidate for a probabilistic assay.
+ *
+ * The natural key is the candidate, assay, model, version and judged input. A new model version adds a record and never rewrites one, so the history stays.
+ */
+@Entity({
+  comment: "One model's verdict on a candidate for a probabilistic assay",
+  name: "model_verdicts",
+})
+@Index("model_verdicts_assay_model", ["assay", "model", "modelVersion"])
+@Unique("model_verdicts_judgment", [
+  "candidateId",
+  "assay",
+  "model",
+  "modelVersion",
+  "inputHash",
+])
+export class ModelVerdict extends PostgresqlCreatableEntity {
+  @Column({
+    comment: "The probabilistic assay the model judged",
+    enum: modelAssays,
+    enumName: "model_assay",
+    type: "enum",
+  })
+  assay!: ModelAssay;
+
+  @JoinColumn({ name: "candidate_id" })
+  @ManyToOne(() => Candidate, { nullable: false, onDelete: "CASCADE" })
+  candidate?: Relation<Candidate>;
+
+  @Column("uuid", { comment: "The candidate the model judged" })
+  candidateId!: string;
+
+  @Column("text", { comment: "SHA-256 of the input the model was given" })
+  inputHash!: string;
+
+  @Column("text", { comment: "The name of the model that gave the verdict" })
+  model!: string;
+
+  @Column("text", { comment: "The version of the model that gave the verdict" })
+  modelVersion!: string;
+
+  @Column({
+    comment: "The model's finding, failed if it blocks the candidate",
+    enum: assayVerdicts,
+    enumName: "assay_verdict",
+    type: "enum",
+  })
+  verdict!: AssayVerdict;
 }
 
 /**

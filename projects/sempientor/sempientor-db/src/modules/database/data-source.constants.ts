@@ -23,6 +23,7 @@ import {
 import {
   Candidate,
   CandidatePart,
+  ModelVerdict,
   Occupancy,
   Survey,
 } from "./modules/surveys/surveys.entities";
@@ -36,6 +37,7 @@ export const DATABASE_ENTITIES = [
   Candidate,
   CandidatePart,
   IngestionCheckpoint,
+  ModelVerdict,
   Morpheme,
   MorphemeSense,
   MorphemeSenseMember,
