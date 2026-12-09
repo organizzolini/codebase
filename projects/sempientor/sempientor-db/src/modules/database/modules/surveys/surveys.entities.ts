@@ -53,7 +53,7 @@ export class Survey extends PostgresqlUpdatableEntity {
 /**
  * One form a survey generated, whether or not a word occupies it.
  *
- * The natural key is the survey and form, so a rerun updates a candidate in place.
+ * The natural key is the survey and form; a rerun adds forms and never rewrites one.
  */
 @Entity({
   comment:

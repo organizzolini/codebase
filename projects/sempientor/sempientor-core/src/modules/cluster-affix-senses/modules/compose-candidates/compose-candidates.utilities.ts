@@ -33,7 +33,7 @@ export function deriveCandidates(
   profile: AffixSenseProfile,
   bases: readonly Base[],
 ): Derivation[] {
-  const kind = profile.kind === "prefix" ? "prefix" : "suffix";
+  const kind = composableKind(profile.kind);
   const derivations = new Map<string, Derivation>();
 
   for (const base of bases) {
@@ -48,6 +48,15 @@ export function deriveCandidates(
 }
 
 // 🔏 Private Functions
+
+/** The affix kind, which must attach by concatenation. */
+function composableKind(kind: string): "prefix" | "suffix" {
+  if (kind === "prefix" || kind === "suffix") {
+    return kind;
+  }
+
+  throw new Error(`Only a prefix or a suffix composes, not a ${kind}`);
+}
 
 /** The affix part, with its sense, and the base part, in word order. */
 function orderParts(

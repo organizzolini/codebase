@@ -2,6 +2,7 @@ aeiou
 agentive
 alef
 arpabet
+axfoo
 bieup
 cmudict
 coinagerie
@@ -40,6 +41,7 @@ pedalian
 phonotactic
 pieup
 pseudoword
+qaxfoo
 rasm
 reversive
 rieul
@@ -57,5 +59,6 @@ unmorphemized
 unnew
 unsinge
 wraper
+xfoo
 zain
 zhong

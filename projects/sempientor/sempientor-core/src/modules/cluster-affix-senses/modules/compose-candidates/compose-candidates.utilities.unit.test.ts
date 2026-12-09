@@ -71,6 +71,14 @@ describe("compose candidates utilities", () => {
       ]);
     });
 
+    it("refuses an affix kind that does not attach by concatenation", () => {
+      expect(() =>
+        deriveCandidates({ ...profile, kind: "infix" }, [
+          { form: "kind", morphemeId: "base" },
+        ]),
+      ).toThrow("Only a prefix or a suffix composes, not a infix");
+    });
+
     it("keeps the first base when two bases spell one form", () => {
       const derived = deriveCandidates(profile, [
         { form: "sing", morphemeId: "first" },

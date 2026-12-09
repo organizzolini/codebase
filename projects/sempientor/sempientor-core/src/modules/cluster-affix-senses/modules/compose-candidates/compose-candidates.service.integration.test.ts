@@ -34,7 +34,7 @@ const WORDS_FIXTURE = path.join(
   "../../../../../testing/fixtures/affix-sense-lexicon.jsonl",
 );
 
-/** The genuine entries of five bases: fair, kind, new, wrap and sing. */
+/** The genuine entries of five bases: fair, kind, new, wrap and singe. */
 const BASES_FIXTURE = path.join(
   import.meta.dirname,
   "../../../../../testing/fixtures/composition-lexicon.jsonl",
@@ -42,6 +42,9 @@ const BASES_FIXTURE = path.join(
 
 /** The model the controlled vectors claim to come from. */
 const MODEL = "test/controlled-directions";
+
+/** The start of the fixed ids given to the synthetic affixes. */
+const LOWER_ID = "00000000-0000-7000-8000-00000000000";
 
 /** The width of the stored vectors. */
 const WIDTH = 4096;
@@ -284,14 +287,26 @@ describe(ComposeCandidatesService, () => {
 
     // `-er` forms agents from verbs and comparatives from adjectives, never crosswise.
     await expect(forms()).resolves.not.toContain("kinderer");
-    await expect(
-      database.dataSource.query(
+
+    const formsOf = async (position: number): Promise<string[]> => {
+      const rows = await database.dataSource.query<{ form: string }[]>(
         `select c.form from candidates c
            join candidate_parts p on p.candidate_id = c.id and p.sense_id is not null
            join morpheme_senses s on s.id = p.sense_id
-          where s.position = 1 and c.form in ('fairer', 'kinder', 'newer')`,
-      ),
-    ).resolves.toStrictEqual([]);
+           join morphemes m on m.id = s.morpheme_id
+          where m.form = 'er' and s.position = $1 order by c.form`,
+        [position],
+      );
+
+      return rows.map(({ form }) => form);
+    };
+
+    await expect(formsOf(0)).resolves.toStrictEqual([
+      "fairer",
+      "kinder",
+      "newer",
+    ]);
+    await expect(formsOf(1)).resolves.toStrictEqual(["singer", "wraper"]);
   });
 
   it("keeps every part's sense on the part's own morpheme", async () => {
@@ -299,6 +314,11 @@ describe(ComposeCandidatesService, () => {
 
     await service.composeCandidates();
 
+    await expect(
+      scalar(
+        "select count(*)::text as value from candidate_parts where sense_id is not null",
+      ),
+    ).resolves.toBe("10");
     await expect(
       database.dataSource.query(
         `select 1 from candidate_parts p join morpheme_senses s on s.id = p.sense_id
@@ -340,6 +360,165 @@ describe(ComposeCandidatesService, () => {
     expect(first.candidatesCreated).toBe(10);
     expect(second.candidatesCreated).toBe(0);
     await expect(forms()).resolves.toHaveLength(10);
+  });
+
+  /** Moves the occurrences of `un` in the named words to the sense `senseId`. */
+  async function moveMembers(lemmas: string[], senseId: string): Promise<void> {
+    await database.dataSource.query(
+      `update morpheme_sense_members set sense_id = $1
+        where morphemization_part_id in (
+          select p.id from morphemization_parts p
+            join morphemizations z on z.id = p.morphemization_id
+            join words w on w.id = z.word_id
+           where w.lemma = any($2::text[]) and p.morpheme_id = morpheme_sense_members.morpheme_id)`,
+      [senseId, lemmas],
+    );
+  }
+
+  /** The id and affix morpheme of the first part of the candidate `form`. */
+  async function affixOf(form: string): Promise<string> {
+    const rows = await database.dataSource.query<{ id: string }[]>(
+      `select p.morpheme_id as id from candidates c
+         join candidate_parts p on p.candidate_id = c.id
+        where c.form = $1 and p.sense_id is not null`,
+      [form],
+    );
+
+    return rows.map(({ id }) => id).join(",");
+  }
+
+  /**
+   * Adds a prefix with one sense and, per base, a word it forms: a disclosed
+   * synthetic affix, so two affixes can spell one form.
+   */
+  async function addPrefix(
+    id: string,
+    form: string,
+    bases: string[],
+  ): Promise<void> {
+    await scalar(
+      `insert into morphemes (id, form, kind, language) values ('${id}', '${form}', 'prefix', 'en') returning id::text as value`,
+    );
+
+    const sense = await scalar(
+      `insert into morpheme_senses (morpheme_id, position) values ('${id}', 0) returning id::text as value`,
+    );
+
+    for (const base of bases) {
+      await scalar(
+        `insert into morphemes (form, kind, language) values ('${base}', 'root', 'en')
+           on conflict on constraint morphemes_natural_key do update set form = excluded.form
+         returning id::text as value`,
+      );
+      await scalar(
+        `insert into words (language, lemma, part_of_speech, etymology_number)
+         values ('en', '${base}', 'adj', 0)
+           on conflict on constraint words_natural_key do update set lemma = excluded.lemma
+         returning id::text as value`,
+      );
+
+      const word = await scalar(
+        `insert into words (language, lemma, part_of_speech, etymology_number)
+         values ('en', '${form}+${base}', 'adj', 0) returning id::text as value`,
+      );
+      const reading = await scalar(
+        `insert into morphemizations (word_id, alternative, status)
+         values ('${word}', 0, 'decomposed') returning id::text as value`,
+      );
+      const affix = await scalar(
+        `insert into morphemization_parts (morphemization_id, position, morpheme_id)
+         values ('${reading}', 0, '${id}') returning id::text as value`,
+      );
+
+      await scalar(
+        `insert into morphemization_parts (morphemization_id, position, morpheme_id)
+         select '${reading}', 1, id from morphemes where form = '${base}' and kind = 'root'
+         returning id::text as value`,
+      );
+      await scalar(
+        `insert into morpheme_sense_members (morphemization_part_id, morpheme_id, sense_id)
+         values ('${affix}', '${id}', '${sense}') returning id::text as value`,
+      );
+    }
+  }
+
+  /** Runs twice, flipping the weights between, and returns what each run made. */
+  async function composeThenFlip(
+    flip: () => Promise<void>,
+  ): Promise<{ created: number; rerun: number }> {
+    const first = await service.composeCandidates();
+
+    await flip();
+
+    const second = await service.composeCandidates();
+
+    return {
+      created: first.candidatesCreated,
+      rerun: second.candidatesCreated,
+    };
+  }
+
+  it("breaks a tie in weight by the lower sense position, and keeps it on a rerun", async () => {
+    expect.hasAssertions();
+
+    const verbSense = await senseOf("un", 0);
+    const adjectiveSense = await senseOf("un", 1);
+
+    // Disclosed test input: three occurrences each, both senses selecting adjectives and verbs.
+    await moveMembers(["unfair"], verbSense);
+    await moveMembers(["unclear"], adjectiveSense);
+
+    const { created, rerun } = await composeThenFlip(async () => {
+      await moveMembers(["undo", "unwrap"], adjectiveSense);
+    });
+    const un = await service.composeCandidates({ form: "un" });
+
+    expect(un.senses.slice(0, 2).map(({ weight }) => weight)).toStrictEqual([
+      5, 1,
+    ]);
+    expect(created).toBeGreaterThan(0);
+    expect(rerun).toBe(0);
+
+    const [affix] = await partsOf("unkind");
+
+    expect(affix?.senseId).toBe(verbSense);
+  });
+
+  it("breaks a tie in weight and position by the lower morpheme id, and keeps it on a rerun", async () => {
+    expect.hasAssertions();
+
+    // Disclosed test input: `qa` and `q` each form `qaxfoo`, with equal weight and position.
+    // The lower id belongs to `qa`, which sorts after `q`, so the order is not alphabetical.
+    await addPrefix(`${LOWER_ID}1`, "qa", ["xfoo"]);
+    await addPrefix(`${LOWER_ID}2`, "q", ["axfoo"]);
+
+    const { created, rerun } = await composeThenFlip(async () => {
+      await database.dataSource.query(
+        `delete from morpheme_sense_members where morpheme_id = '${LOWER_ID}1'`,
+      );
+    });
+
+    expect(created).toBeGreaterThan(0);
+    expect(rerun).toBe(0);
+    await expect(affixOf("qaxfoo")).resolves.toBe(`${LOWER_ID}1`);
+  });
+
+  it("keeps the heavier of two affixes that spell one form, and keeps it on a rerun", async () => {
+    expect.hasAssertions();
+
+    // Disclosed test input: `q` has three occurrences and the higher id, `qa` one and the lower.
+    await addPrefix(`${LOWER_ID}1`, "qa", ["xfoo"]);
+    await addPrefix(`${LOWER_ID}2`, "q", ["axfoo", "x1", "x2"]);
+
+    const { created, rerun } = await composeThenFlip(async () => {
+      await database.dataSource.query(
+        `delete from morpheme_sense_members where morpheme_id = '${LOWER_ID}2'`,
+      );
+    });
+
+    expect(created).toBeGreaterThan(0);
+    expect(rerun).toBe(0);
+    await expect(affixOf("qaxfoo")).resolves.toBe(`${LOWER_ID}2`);
   });
 
   it("adds nothing on a rerun and keeps one survey", async () => {
