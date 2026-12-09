@@ -14,6 +14,7 @@ import {
   SURVEY_SQL,
 } from "./compose-candidates.constants";
 import {
+  compareForms,
   deriveCandidates,
   stackCandidates,
 } from "./compose-candidates.utilities";
@@ -71,13 +72,12 @@ export class ComposeCandidatesService {
           language: request.language,
           limit: request.maximumCandidatesPerSense,
           profile,
+          seen: (form) => seen.has(form) || reached.has(form),
           surveyId,
         });
 
         for (const candidate of composition.candidates) {
-          if (!seen.has(candidate.form) && !reached.has(candidate.form)) {
-            reached.set(candidate.form, candidate);
-          }
+          reached.set(candidate.form, candidate);
         }
 
         senses.push(composition.sense);
@@ -102,11 +102,17 @@ export class ComposeCandidatesService {
       language: string;
       limit: number;
       profile: AffixSenseProfile;
+      seen: (form: string) => boolean;
       surveyId: string;
     },
   ): Promise<{ candidates: Derivation[]; sense: SenseComposition }> {
     const { depth, profile, surveyId } = request;
-    const { candidates, truncated } = await this.derive(manager, request);
+    const derived = await this.derive(manager, request);
+    // A form an earlier sense or depth reached is already written, and not counted again.
+    const candidates = derived.candidates.filter(
+      ({ form }) => !request.seen(form),
+    );
+    const { truncated } = derived;
     const written = await this.insertDerivations(manager, surveyId, candidates);
 
     return {
@@ -135,7 +141,7 @@ export class ComposeCandidatesService {
             profile.selects.includes(partOfSpeech),
           ),
         )
-        .toSorted((a, b) => a.form.localeCompare(b.form));
+        .toSorted((a, b) => compareForms(a.form, b.form));
 
       return {
         candidates: stackCandidates(profile, bases.slice(0, limit)),
@@ -143,9 +149,11 @@ export class ComposeCandidatesService {
       };
     }
 
+    // One row past the cap shows that bases were left out.
     const bases = await manager.query<Base[]>(BASES_SQL, [
       language,
       profile.selects,
+      limit + 1,
     ]);
 
     return {

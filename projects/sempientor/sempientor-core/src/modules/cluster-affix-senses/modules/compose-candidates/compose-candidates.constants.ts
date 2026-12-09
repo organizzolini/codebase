@@ -79,8 +79,8 @@ export const SENSES_SQL = `
    group by s.id, e.id
    order by weight desc, s.position, s.morpheme_id`;
 
-// $1 is the language, $2 the parts of speech a sense selects.
-/** The attested roots a sense may attach to, in lowercase letters. */
+// $1 is the language, $2 the parts of speech a sense selects, $3 the most rows.
+/** The first roots, in form order, a sense may attach to. */
 export const BASES_SQL = `
   select distinct r.id as "morphemeId", r.form
     from morphemes r
@@ -88,7 +88,8 @@ export const BASES_SQL = `
       on w.language = r.language and lower(w.lemma) = r.form
      and w.part_of_speech = any($2::text[])
    where r.language = $1 and r.kind = 'root' and r.form ~ '^[a-z]+$'
-   order by r.form, r.id`;
+   order by r.form, r.id
+   limit $3`;
 
 // $1 is the survey, $2 the forms; a form already present keeps its parts.
 /** Adds the forms the survey lacks and returns the ones it added. */

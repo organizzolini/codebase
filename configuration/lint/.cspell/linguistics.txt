@@ -38,6 +38,7 @@ morphemizes
 neuro
 newerer
 nieun
+nkind
 nonword
 pedalian
 phonotactic

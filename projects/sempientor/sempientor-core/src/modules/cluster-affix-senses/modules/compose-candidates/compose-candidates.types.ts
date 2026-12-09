@@ -67,7 +67,7 @@ export interface Derivation {
   readonly form: string;
 
   readonly parts: DerivationPart[];
-  /** Parts of speech the form can take as a base for the next affix. */
+  /** Parts of speech the form offers the next affix. */
   readonly produces: readonly string[];
 }
 

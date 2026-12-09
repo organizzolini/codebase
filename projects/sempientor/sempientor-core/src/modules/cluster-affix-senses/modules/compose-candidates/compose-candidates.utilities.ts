@@ -28,27 +28,28 @@ export function adjoin(
   return base + affix;
 }
 
+/** Orders two forms by code point, as the database orders lowercase letters. */
+export function compareForms(a: string, b: string): number {
+  if (a === b) {
+    return 0;
+  }
+
+  return a < b ? -1 : 1;
+}
+
 /** Applies a sense to each base, as one derivation per distinct form. */
 export function deriveCandidates(
   profile: AffixSenseProfile,
   bases: readonly Base[],
 ): Derivation[] {
-  const kind = composableKind(profile.kind);
-  const derivations = new Map<string, Derivation>();
-
-  for (const base of bases) {
-    const form = adjoin(base.form, profile.form, kind);
-
-    if (!derivations.has(form)) {
-      derivations.set(form, {
-        form,
-        parts: orderParts(profile, base, kind),
-        produces: profile.produces,
-      });
-    }
-  }
-
-  return [...derivations.values()];
+  return stackCandidates(
+    profile,
+    bases.map(({ form, morphemeId }) => ({
+      form,
+      parts: [{ morphemeId, position: 0, senseId: null }],
+      produces: [],
+    })),
+  );
 }
 
 /** Applies a sense to forms already composed, whose last affix gave their part of speech. */
@@ -83,26 +84,6 @@ function composableKind(kind: string): "prefix" | "suffix" {
   }
 
   throw new Error(`Unsupported affix kind: ${kind}`);
-}
-
-/** The affix part, with its sense, and the base part, in word order. */
-function orderParts(
-  profile: AffixSenseProfile,
-  base: Base,
-  kind: "prefix" | "suffix",
-): DerivationPart[] {
-  const affix = {
-    morphemeId: profile.morphemeId,
-    position: kind === "prefix" ? 0 : 1,
-    senseId: profile.senseId,
-  };
-  const root = {
-    morphemeId: base.morphemeId,
-    position: kind === "prefix" ? 1 : 0,
-    senseId: null,
-  };
-
-  return [affix, root].toSorted((a, b) => a.position - b.position);
 }
 
 /** The parts of a form with the affix part added at its edge. */

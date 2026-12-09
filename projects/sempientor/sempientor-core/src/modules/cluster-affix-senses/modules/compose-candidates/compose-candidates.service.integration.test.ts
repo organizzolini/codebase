@@ -662,14 +662,24 @@ describe(ComposeCandidatesService, () => {
     await expect(forms()).resolves.not.toContain("ununununkind");
   });
 
-  it("keeps the shallowest derivation of a form that deeper stacking reaches again", async () => {
+  it("keeps the shallowest derivation of a form that deeper stacking reaches again, and keeps it on a rerun", async () => {
     expect.hasAssertions();
 
-    await service.composeCandidates({ maximumDepth: 2 });
+    // Disclosed test input: synthetic prefixes `n` and `u` select adjectives. `u` on `nkind`
+    // spells `unkind` at depth two (u, n, kind), which `un` on `kind` already spelled at depth one.
+    await addPrefix(`${LOWER_ID}1`, "n", ["kind"]);
+    await addPrefix(`${LOWER_ID}2`, "u", ["kind"]);
 
-    // `unkinder` is `un` on `kinder` and `er` on `unkind`; both read un, kind, er.
-    await expect(partsOf("unkinder")).resolves.toHaveLength(3);
-    await expect(partsOf("unkind")).resolves.toHaveLength(2);
+    const first = await service.composeCandidates({ maximumDepth: 2 });
+    const parts = await partsOf("unkind");
+    const rerun = await service.composeCandidates({ maximumDepth: 2 });
+
+    await expect(forms()).resolves.toContain("nkind");
+    expect(parts.map(({ form }) => form)).toStrictEqual(["un", "kind"]);
+    expect(parts[0]?.senseId).toBe(await senseOf("un", 1));
+    expect(first.senses.some(({ depth }) => depth === 2)).toBe(true);
+    expect(rerun.candidatesCreated).toBe(0);
+    await expect(partsOf("unkind")).resolves.toStrictEqual(parts);
   });
 
   it("leaves out senses with fewer members than the productivity threshold", async () => {
@@ -698,7 +708,13 @@ describe(ComposeCandidatesService, () => {
     });
 
     expect(senses.every(({ truncated }) => truncated)).toBe(true);
-    await expect(forms()).resolves.toHaveLength(senses.length);
+    // Each sense keeps only the first root in form order: `fair` for adjectives, `singe` for verbs.
+    await expect(forms()).resolves.toStrictEqual([
+      "fairer",
+      "singer",
+      "unfair",
+      "unsinge",
+    ]);
   });
 
   it("records the limits as the survey's parameters, one survey per set of limits", async () => {
