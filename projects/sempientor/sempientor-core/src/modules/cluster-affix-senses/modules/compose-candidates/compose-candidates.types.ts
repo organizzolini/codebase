@@ -55,6 +55,9 @@ export interface ComposeCandidatesSummary {
   /** Senses skipped because their members show no base to attach to. */
   readonly sensesSkipped: number;
 
+  /** Senses left out for fewer members than the productivity threshold. */
+  readonly sensesUnproductive: number;
+
   /** The survey the candidates belong to. */
   readonly surveyId: string;
 }
@@ -62,7 +65,10 @@ export interface ComposeCandidatesSummary {
 /** A candidate form and its parts, in word order. */
 export interface Derivation {
   readonly form: string;
+
   readonly parts: DerivationPart[];
+  /** Parts of speech the form can take as a base for the next affix. */
+  readonly produces: readonly string[];
 }
 
 /** One morpheme of a derivation, with the sense applied to it. */
@@ -75,5 +81,11 @@ export interface DerivationPart {
 /** A sense's profile with what it added to the survey. */
 export interface SenseComposition extends AffixSenseProfile {
   readonly created: number;
+
+  /** How many affixes the forms it composed carry. */
+  readonly depth: number;
   readonly existing: number;
+
+  /** Whether the per-sense cap left bases unused. */
+  readonly truncated: boolean;
 }

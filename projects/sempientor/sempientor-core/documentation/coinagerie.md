@@ -70,6 +70,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pie**: A fixture homograph with six numbered etymologies, used to test that each is a separate word.
 - **piece**: One morpheme as a template states it, with the kind its template or hyphens give it.
 - **positional**: Describes a template argument given by its place, numbered from 1, not by a name.
+- **productive**: Describes an affix sense with at least the minimum number of members, so composition applies it.
+- **productivity**: How many attested words realize an affix sense, the data-derived weight that keeps rare specialist affixes out of a survey.
 - **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
 - **raptor**: A fixture homograph with two numbered etymologies and a hyphenation.
@@ -98,7 +100,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unhappy**: A fixture word that shares the un prefix with undoable, used to test that a morpheme another word uses survives.
+- **unkind**: A fixture form: the negative sense of the prefix un applied to the adjective kind, a candidate rather than an attested word.
 - **unmorphemized**: Describes a word the source states no decomposition for, recorded with no parts.
+- **unproductive**: Describes an affix sense with fewer members than the minimum, which composition leaves out and counts.
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.

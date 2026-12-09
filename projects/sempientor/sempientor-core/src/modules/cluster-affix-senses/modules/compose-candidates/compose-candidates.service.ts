@@ -13,7 +13,10 @@ import {
   SENSES_SQL,
   SURVEY_SQL,
 } from "./compose-candidates.constants";
-import { deriveCandidates } from "./compose-candidates.utilities";
+import {
+  deriveCandidates,
+  stackCandidates,
+} from "./compose-candidates.utilities";
 
 import type {
   AffixSenseProfile,
@@ -41,6 +44,131 @@ export class ComposeCandidatesService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Composes every depth, each from the forms the one before reached. */
+  private async composeDepths(
+    manager: EntityManager,
+    request: {
+      language: string;
+      maximumCandidatesPerSense: number;
+      maximumDepth: number;
+      productive: readonly AffixSenseProfile[];
+      surveyId: string;
+    },
+  ): Promise<SenseComposition[]> {
+    const { productive, surveyId } = request;
+    const senses: SenseComposition[] = [];
+    const seen = new Set<string>();
+    let frontier: Derivation[] = [];
+
+    for (let depth = 1; depth <= request.maximumDepth; depth += 1) {
+      const reached = new Map<string, Derivation>();
+
+      for (const profile of productive) {
+        const composition = await this.composeSense(manager, {
+          depth,
+          frontier,
+          language: request.language,
+          limit: request.maximumCandidatesPerSense,
+          profile,
+          surveyId,
+        });
+
+        for (const candidate of composition.candidates) {
+          if (!seen.has(candidate.form) && !reached.has(candidate.form)) {
+            reached.set(candidate.form, candidate);
+          }
+        }
+
+        senses.push(composition.sense);
+      }
+
+      frontier = [...reached.values()];
+
+      for (const reachedForm of reached.keys()) {
+        seen.add(reachedForm);
+      }
+    }
+
+    return senses;
+  }
+
+  /** Composes and writes one sense at one depth. */
+  private async composeSense(
+    manager: EntityManager,
+    request: {
+      depth: number;
+      frontier: readonly Derivation[];
+      language: string;
+      limit: number;
+      profile: AffixSenseProfile;
+      surveyId: string;
+    },
+  ): Promise<{ candidates: Derivation[]; sense: SenseComposition }> {
+    const { depth, profile, surveyId } = request;
+    const { candidates, truncated } = await this.derive(manager, request);
+    const written = await this.insertDerivations(manager, surveyId, candidates);
+
+    return {
+      candidates,
+      sense: { ...profile, ...written, depth, truncated },
+    };
+  }
+
+  /** The sense applied to roots at depth one, or to the forms the last depth reached, up to the cap. */
+  private async derive(
+    manager: EntityManager,
+    request: {
+      depth: number;
+      frontier: readonly Derivation[];
+      language: string;
+      limit: number;
+      profile: AffixSenseProfile;
+    },
+  ): Promise<{ candidates: Derivation[]; truncated: boolean }> {
+    const { depth, frontier, language, limit, profile } = request;
+
+    if (depth > 1) {
+      const bases = frontier
+        .filter(({ produces }) =>
+          produces.some((partOfSpeech) =>
+            profile.selects.includes(partOfSpeech),
+          ),
+        )
+        .toSorted((a, b) => a.form.localeCompare(b.form));
+
+      return {
+        candidates: stackCandidates(profile, bases.slice(0, limit)),
+        truncated: bases.length > limit,
+      };
+    }
+
+    const bases = await manager.query<Base[]>(BASES_SQL, [
+      language,
+      profile.selects,
+    ]);
+
+    return {
+      candidates: deriveCandidates(profile, bases.slice(0, limit)),
+      truncated: bases.length > limit,
+    };
+  }
+
+  /** The survey for the parameters, created once. */
+  private async findSurvey(
+    manager: EntityManager,
+    parameters: object,
+  ): Promise<string> {
+    const [survey] = await manager.query<{ id: string }[]>(SURVEY_SQL, [
+      JSON.stringify(parameters),
+    ]);
+
+    if (survey === undefined) {
+      throw new Error("The survey upsert returned no row");
+    }
+
+    return survey.id;
+  }
 
   /** Writes derivations in batches; a form the survey holds keeps its parts. */
   private async insertDerivations(
@@ -77,51 +205,37 @@ export class ComposeCandidatesService {
 
   // 🌎 Public Methods
 
-  /** Composes the survey's candidates, heaviest senses first, so an ambiguous form keeps its first derivation. */
+  /** Composes the survey's candidates one depth at a time, shallowest first and heaviest sense first, so a form keeps its first derivation. */
   async composeCandidates(
     input: ComposeCandidatesInput = {},
   ): Promise<ComposeCandidatesSummary> {
-    const { form, language } = composeCandidatesInputSchema.parse(input);
-    const parameters = form === undefined ? { language } : { form, language };
+    const { form, language, ...limits } =
+      composeCandidatesInputSchema.parse(input);
+    // Numbers only: the weights themselves are read from the data, not stored.
+    const parameters = {
+      ...(form === undefined ? {} : { form }),
+      language,
+      ...limits,
+    };
 
     return this.dataSource.transaction(async (manager) => {
-      const surveys = await manager.query<{ id: string }[]>(SURVEY_SQL, [
-        JSON.stringify(parameters),
-      ]);
-      const [survey] = surveys;
-
-      if (survey === undefined) {
-        throw new Error("The survey upsert returned no row");
-      }
-
-      const surveyId = survey.id;
+      const surveyId = await this.findSurvey(manager, parameters);
       const profiles = await manager.query<AffixSenseProfile[]>(SENSES_SQL, [
         language,
         form ?? null,
         AFFIX_PARTS_OF_SPEECH,
         COMPOSABLE_KINDS,
       ]);
-      const senses: SenseComposition[] = [];
-      let sensesSkipped = 0;
-
-      for (const profile of profiles) {
-        if (profile.selects.length === 0) {
-          sensesSkipped += 1;
-          continue;
-        }
-
-        const bases = await manager.query<Base[]>(BASES_SQL, [
-          language,
-          profile.selects,
-        ]);
-        const written = await this.insertDerivations(
-          manager,
-          surveyId,
-          deriveCandidates(profile, bases),
-        );
-
-        senses.push({ ...profile, ...written });
-      }
+      const selecting = profiles.filter(({ selects }) => selects.length > 0);
+      const productive = selecting.filter(
+        ({ weight }) => weight >= limits.minimumProductivity,
+      );
+      const senses = await this.composeDepths(manager, {
+        ...limits,
+        language,
+        productive,
+        surveyId,
+      });
 
       return {
         candidatesCreated: senses.reduce(
@@ -133,7 +247,8 @@ export class ComposeCandidatesService {
           0,
         ),
         senses,
-        sensesSkipped,
+        sensesSkipped: profiles.length - selecting.length,
+        sensesUnproductive: selecting.length - productive.length,
         surveyId,
       };
     });

@@ -40,6 +40,37 @@ const BASES_FIXTURE = path.join(
   "../../../../../testing/fixtures/composition-lexicon.jsonl",
 );
 
+/** The forms one affix on a root gives, from the fixture. */
+const SHALLOW = new Set([
+  "fairer",
+  "kinder",
+  "newer",
+  "singer",
+  "unfair",
+  "unkind",
+  "unnew",
+  "unsinge",
+  "unwrap",
+  "wraper",
+]);
+
+/** The two-affix forms the fixture gives at depth two. */
+const STACKED_FORMS = [
+  "fairerer",
+  "kinderer",
+  "newerer",
+  "unfairer",
+  "unkinder",
+  "unnewer",
+  "unsinger",
+  "ununfair",
+  "ununkind",
+  "ununnew",
+  "ununsinge",
+  "ununwrap",
+  "unwraper",
+];
+
 /** The model the controlled vectors claim to come from. */
 const MODEL = "test/controlled-directions";
 
@@ -558,7 +589,7 @@ describe(ComposeCandidatesService, () => {
 
     const id = await scalar(
       `insert into surveys (kind, parameters)
-       values ('morphological', '{"language":"en","form":"un"}') returning id::text as value`,
+       values ('morphological', '{"minimumProductivity":1,"maximumDepth":1,"maximumCandidatesPerSense":50000,"language":"en","form":"un"}') returning id::text as value`,
     );
     const { surveyId } = await service.composeCandidates({
       form: "un",
@@ -595,6 +626,116 @@ describe(ComposeCandidatesService, () => {
       senses: [],
       sensesSkipped: 5,
     });
+  });
+
+  it("stacks affixes to the depth asked for, each on a base of the part of speech it selects", async () => {
+    expect.hasAssertions();
+
+    const { senses } = await service.composeCandidates({ maximumDepth: 2 });
+    const everything = await forms();
+    const stacked = everything.filter((form) => !SHALLOW.has(form));
+
+    expect(stacked).toStrictEqual(STACKED_FORMS);
+    expect(senses.some(({ depth }) => depth === 2)).toBe(true);
+    // `singer` is a noun, which no sense selects, so nothing builds on it.
+    expect(stacked.some((form) => form.startsWith("singer"))).toBe(false);
+    await expect(partsOf("unkinder")).resolves.toMatchObject([
+      { form: "un", senseId: await senseOf("un", 1) },
+      { form: "kind", senseId: null },
+      { form: "er", senseId: await senseOf("er", 0) },
+    ]);
+  });
+
+  it("never carries more affixes than the depth cap", async () => {
+    expect.hasAssertions();
+
+    await service.composeCandidates({ maximumDepth: 3 });
+
+    const counts = await database.dataSource.query<{ affixes: number }[]>(
+      `select count(*)::int as affixes from candidate_parts p
+         join morphemes m on m.id = p.morpheme_id and m.kind <> 'root'
+        group by p.candidate_id order by 1 desc limit 1`,
+    );
+
+    expect(counts[0]?.affixes).toBe(3);
+    await expect(forms()).resolves.toContain("unununkind");
+    await expect(forms()).resolves.not.toContain("ununununkind");
+  });
+
+  it("keeps the shallowest derivation of a form that deeper stacking reaches again", async () => {
+    expect.hasAssertions();
+
+    await service.composeCandidates({ maximumDepth: 2 });
+
+    // `unkinder` is `un` on `kinder` and `er` on `unkind`; both read un, kind, er.
+    await expect(partsOf("unkinder")).resolves.toHaveLength(3);
+    await expect(partsOf("unkind")).resolves.toHaveLength(2);
+  });
+
+  it("leaves out senses with fewer members than the productivity threshold", async () => {
+    expect.hasAssertions();
+
+    const { senses, sensesUnproductive } = await service.composeCandidates({
+      minimumProductivity: 2,
+    });
+
+    expect(senses.map(({ form }) => form)).toStrictEqual(["un", "un"]);
+    expect(sensesUnproductive).toBe(2);
+    await expect(forms()).resolves.toStrictEqual([
+      "unfair",
+      "unkind",
+      "unnew",
+      "unsinge",
+      "unwrap",
+    ]);
+  });
+
+  it("caps the bases a sense uses and reports the truncation", async () => {
+    expect.hasAssertions();
+
+    const { senses } = await service.composeCandidates({
+      maximumCandidatesPerSense: 1,
+    });
+
+    expect(senses.every(({ truncated }) => truncated)).toBe(true);
+    await expect(forms()).resolves.toHaveLength(senses.length);
+  });
+
+  it("records the limits as the survey's parameters, one survey per set of limits", async () => {
+    expect.hasAssertions();
+
+    const shallow = await service.composeCandidates();
+    const deep = await service.composeCandidates({ maximumDepth: 2 });
+    const again = await service.composeCandidates({
+      maximumDepth: 2,
+      minimumProductivity: 1,
+    });
+    const [row] = await database.dataSource.query<{ parameters: unknown }[]>(
+      "select parameters from surveys where id = $1",
+      [deep.surveyId],
+    );
+
+    expect(row?.parameters).toStrictEqual({
+      language: "en",
+      maximumCandidatesPerSense: 50_000,
+      maximumDepth: 2,
+      minimumProductivity: 1,
+    });
+    expect(deep.surveyId).not.toBe(shallow.surveyId);
+    expect(again.surveyId).toBe(deep.surveyId);
+    expect(again.candidatesCreated).toBe(0);
+  });
+
+  it("rejects limits that are not positive whole numbers or exceed the depth limit", async () => {
+    await expect(
+      service.composeCandidates({ maximumDepth: 0 }),
+    ).rejects.toBeInstanceOf(ZodError);
+    await expect(
+      service.composeCandidates({ maximumDepth: 5 }),
+    ).rejects.toBeInstanceOf(ZodError);
+    await expect(
+      service.composeCandidates({ minimumProductivity: 0.5 }),
+    ).rejects.toBeInstanceOf(ZodError);
   });
 
   it("rejects an unknown input field", async () => {

@@ -19,10 +19,16 @@ export const AFFIX_PARTS_OF_SPEECH = [
   "suffix",
 ] as const;
 
+/** The most affixes a form may carry, whatever a run asks. */
+export const DEPTH_LIMIT = 4;
+
 /** What a composition run is told; each field defaults. */
 export const composeCandidatesInputSchema = z.strictObject({
   form: z.string().min(1).optional(),
   language: z.string().min(1).default("en"),
+  maximumCandidatesPerSense: z.number().int().min(1).default(50_000),
+  maximumDepth: z.number().int().min(1).max(DEPTH_LIMIT).default(1),
+  minimumProductivity: z.number().int().min(1).default(1),
 });
 
 // $1 is the survey's parameters; its natural key makes the key order irrelevant.

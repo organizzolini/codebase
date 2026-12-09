@@ -40,7 +40,34 @@ export function deriveCandidates(
     const form = adjoin(base.form, profile.form, kind);
 
     if (!derivations.has(form)) {
-      derivations.set(form, { form, parts: orderParts(profile, base, kind) });
+      derivations.set(form, {
+        form,
+        parts: orderParts(profile, base, kind),
+        produces: profile.produces,
+      });
+    }
+  }
+
+  return [...derivations.values()];
+}
+
+/** Applies a sense to forms already composed, whose last affix gave their part of speech. */
+export function stackCandidates(
+  profile: AffixSenseProfile,
+  frontier: readonly Derivation[],
+): Derivation[] {
+  const kind = composableKind(profile.kind);
+  const derivations = new Map<string, Derivation>();
+
+  for (const base of frontier) {
+    const form = adjoin(base.form, profile.form, kind);
+
+    if (!derivations.has(form)) {
+      derivations.set(form, {
+        form,
+        parts: stackParts(profile, base.parts, kind),
+        produces: profile.produces,
+      });
     }
   }
 
@@ -76,4 +103,20 @@ function orderParts(
   };
 
   return [affix, root].toSorted((a, b) => a.position - b.position);
+}
+
+/** The parts of a form with the affix part added at its edge. */
+function stackParts(
+  profile: AffixSenseProfile,
+  parts: readonly DerivationPart[],
+  kind: "prefix" | "suffix",
+): DerivationPart[] {
+  const affix = { morphemeId: profile.morphemeId, senseId: profile.senseId };
+
+  return kind === "prefix"
+    ? [
+        { ...affix, position: 0 },
+        ...parts.map((part) => ({ ...part, position: part.position + 1 })),
+      ]
+    : [...parts, { ...affix, position: parts.length }];
 }

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { adjoin, deriveCandidates } from "./compose-candidates.utilities";
+import {
+  adjoin,
+  deriveCandidates,
+  stackCandidates,
+} from "./compose-candidates.utilities";
 
 describe("compose candidates utilities", () => {
   describe(adjoin, () => {
@@ -54,6 +58,7 @@ describe("compose candidates utilities", () => {
             { morphemeId: "base", position: 0, senseId: null },
             { morphemeId: "affix", position: 1, senseId: "sense" },
           ],
+          produces: ["noun"],
         },
       ]);
     });
@@ -87,6 +92,65 @@ describe("compose candidates utilities", () => {
 
       expect(derived).toHaveLength(1);
       expect(derived[0]?.parts[0]?.morphemeId).toBe("first");
+    });
+  });
+
+  describe(stackCandidates, () => {
+    const suffix = {
+      form: "er",
+      kind: "suffix",
+      morphemeId: "er-id",
+      position: 0,
+      produces: ["noun"],
+      selects: ["adj"],
+      senseId: "er-sense",
+      weight: 1,
+    };
+    const unkind = {
+      form: "unkind",
+      parts: [
+        { morphemeId: "un-id", position: 0, senseId: "un-sense" },
+        { morphemeId: "kind-id", position: 1, senseId: null },
+      ],
+      produces: ["adj"],
+    };
+
+    it("adds a suffix after the last part and takes its part of speech", () => {
+      expect(stackCandidates(suffix, [unkind])).toStrictEqual([
+        {
+          form: "unkinder",
+          parts: [
+            ...unkind.parts,
+            { morphemeId: "er-id", position: 2, senseId: "er-sense" },
+          ],
+          produces: ["noun"],
+        },
+      ]);
+    });
+
+    it("adds a prefix before the first part and moves the rest along", () => {
+      const [stacked] = stackCandidates(
+        { ...suffix, form: "re", kind: "prefix", morphemeId: "re-id" },
+        [unkind],
+      );
+
+      expect(stacked?.form).toBe("reunkind");
+      expect(
+        stacked?.parts.map(({ morphemeId, position }) => [
+          morphemeId,
+          position,
+        ]),
+      ).toStrictEqual([
+        ["re-id", 0],
+        ["un-id", 1],
+        ["kind-id", 2],
+      ]);
+    });
+
+    it("keeps the first of two bases that spell one form", () => {
+      expect(
+        stackCandidates(suffix, [unkind, { ...unkind, produces: ["verb"] }]),
+      ).toHaveLength(1);
     });
   });
 });

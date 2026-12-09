@@ -12,6 +12,7 @@ digeut
 dotless
 encyclopaedia
 enpr
+fairerer
 ghain
 giyeok
 graphy
@@ -35,6 +36,7 @@ morphemize
 morphemized
 morphemizes
 neuro
+newerer
 nieun
 nonword
 pedalian
@@ -43,6 +45,7 @@ pieup
 pseudoword
 qaxfoo
 rasm
+reunkind
 reversive
 rieul
 sempientor
@@ -55,9 +58,21 @@ theh
 tian
 tieut
 undoable
+unfairer
+unkinder
 unmorphemized
 unnew
+unnewer
 unsinge
+unsinger
+ununfair
+ununkind
+ununnew
+ununsinge
+unununkind
+ununununkind
+ununwrap
+unwraper
 wraper
 xfoo
 zain
