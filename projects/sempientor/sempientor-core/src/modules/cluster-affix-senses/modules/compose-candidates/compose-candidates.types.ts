@@ -49,6 +49,15 @@ export interface ComposeCandidatesSummary {
   /** Forms the survey already held, left as they were. */
   readonly candidatesExisting: number;
 
+  /** Forms of the survey no attested word occupies, after the run. */
+  readonly candidatesGap: number;
+
+  /** Forms of the survey an attested word occupies, after the run. */
+  readonly candidatesOccupied: number;
+
+  /** Occupant links the run added to the survey. */
+  readonly occupanciesCreated: number;
+
   /** The senses applied, heaviest first. */
   readonly senses: SenseComposition[];
 

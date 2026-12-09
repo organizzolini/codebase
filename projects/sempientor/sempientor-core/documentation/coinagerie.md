@@ -38,8 +38,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ety**: The newer Wiktionary template that names a decomposition template in its second argument, as :af.
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
 - **ey**: ARPAbet symbol for the vowel of day, written eɪ in IPA.
+- **fairer**: A fixture form: the comparative sense of the suffix er applied to the adjective fair, a gap because no entry spells it.
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
+- **gap**: A candidate form no attested word occupies, kept as a fact about the cell the survey generated.
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **heavy**: Of a test, ranking the whole frozen sample, so it is slow.
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
@@ -61,7 +63,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **morphemize**: To link an attested word to the morphemes its etymology templates state, or record that it has none.
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
+- **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
+- **occupancy**: The record that an attested word occupies a candidate's form; the candidate and the word are both kept.
+- **occupy**: To be an attested word spelled exactly as a candidate form, which the survey records as an occupancy.
 - **onset**: The consonants that open a syllable before its vowel; a conversion gives each syllable the longest legal one.
 - **orthogonal**: Describes two test directions with cosine similarity exactly zero, which join a cluster only when the threshold is zero.
 - **outlier**: A sense left out of every stored cluster, because its cluster had too few words or no occurrence chose it.
@@ -99,16 +104,20 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
+- **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.
 - **unhappy**: A fixture word that shares the un prefix with undoable, used to test that a morpheme another word uses survives.
-- **unkind**: A fixture form: the negative sense of the prefix un applied to the adjective kind, a candidate rather than an attested word.
+- **unkind**: A fixture word and candidate: the negative sense of un applied to kind, occupied by the attested entry of the same spelling.
 - **unmorphemized**: Describes a word the source states no decomposition for, recorded with no parts.
+- **unnew**: A fixture form: the negative sense of the prefix un applied to the adjective new, a gap because no entry spells it.
 - **unproductive**: Describes an affix sense with fewer members than the minimum, which composition leaves out and counts.
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
+- **unsinge**: A fixture form: the reversive sense of the prefix un applied to the verb singe, a gap because no entry spells it.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.
 - **verb**: The part of speech of a root such as wrap or singe, which the agent sense of er and the reversive sense of un select.
 - **winter**: A fixture adjective whose entry has no gloss, used to test that a word with no senses is still written.
 - **wordy**: Describes a cluster whose senses belong to at least the minimum number of different words, before occurrences are assigned.
+- **wraper**: A fixture form: the agent sense of the suffix er applied to the verb wrap, a gap because no entry spells it.
 - **zh**: ARPAbet symbol for the consonant of measure, written ʒ in IPA.
 
 <!-- coinagerie:end -->

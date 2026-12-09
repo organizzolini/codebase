@@ -9,6 +9,8 @@ import {
   CANDIDATES_SQL,
   COMPOSABLE_KINDS,
   composeCandidatesInputSchema,
+  OCCUPANCIES_SQL,
+  OCCUPANCY_COUNTS_SQL,
   PARTS_SQL,
   SENSES_SQL,
   SURVEY_SQL,
@@ -32,7 +34,7 @@ import type { EntityManager } from "typeorm";
 /**
  * Composes candidate forms for a morphological survey by applying each affix
  * sense to the attested roots whose part of speech its members' bases show it
- * selects. A form keeps the derivation that first reached it and is never rewritten.
+ * selects. A form keeps the derivation that first reached it, and is linked to the words spelled as it.
  */
 @Injectable()
 export class ComposeCandidatesService {
@@ -211,6 +213,32 @@ export class ComposeCandidatesService {
     return { created, existing: derivations.length - created };
   }
 
+  /** Links every candidate of the survey to the attested words spelled as it, and counts occupied and gap forms. */
+  private async linkOccupants(
+    manager: EntityManager,
+    surveyId: string,
+    language: string,
+  ): Promise<{
+    candidatesGap: number;
+    candidatesOccupied: number;
+    occupanciesCreated: number;
+  }> {
+    const added = await manager.query<{ id: string }[]>(OCCUPANCIES_SQL, [
+      surveyId,
+      language,
+    ]);
+    const [counts] = await manager.query<{ gap: number; occupied: number }[]>(
+      OCCUPANCY_COUNTS_SQL,
+      [surveyId],
+    );
+
+    return {
+      candidatesGap: counts?.gap ?? 0,
+      candidatesOccupied: counts?.occupied ?? 0,
+      occupanciesCreated: added.length,
+    };
+  }
+
   // 🌎 Public Methods
 
   /** Composes the survey's candidates one depth at a time, shallowest first and heaviest sense first, so a form keeps its first derivation. */
@@ -245,7 +273,10 @@ export class ComposeCandidatesService {
         surveyId,
       });
 
+      const occupancy = await this.linkOccupants(manager, surveyId, language);
+
       return {
+        ...occupancy,
         candidatesCreated: senses.reduce(
           (sum, { created }) => sum + created,
           0,

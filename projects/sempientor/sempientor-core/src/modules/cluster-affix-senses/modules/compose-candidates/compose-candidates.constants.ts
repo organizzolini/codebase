@@ -103,3 +103,24 @@ export const CANDIDATES_SQL = `
 export const PARTS_SQL = `
   insert into candidate_parts (candidate_id, position, morpheme_id, sense_id)
   select * from unnest($1::uuid[], $2::smallint[], $3::uuid[], $4::uuid[])`;
+
+// $1 is the survey, $2 the language; a word occupies only a form spelled exactly as its lemma.
+/** Links candidates to the words spelled as them. */
+export const OCCUPANCIES_SQL = `
+  insert into occupancies (candidate_id, word_id)
+  select c.id, w.id
+    from candidates c
+    join words w on w.lemma = c.form and w.language = $2
+   where c.survey_id = $1
+  on conflict on constraint occupancies_candidate_word do nothing
+  returning id`;
+
+// $1 is the survey; a gap is a candidate no word occupies.
+/** Counts the candidates a word occupies and those left a gap. */
+export const OCCUPANCY_COUNTS_SQL = `
+  select count(*) filter (where exists (
+           select 1 from occupancies o where o.candidate_id = c.id))::int as occupied,
+         count(*) filter (where not exists (
+           select 1 from occupancies o where o.candidate_id = c.id))::int as gap
+    from candidates c
+   where c.survey_id = $1`;

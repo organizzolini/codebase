@@ -759,4 +759,143 @@ describe(ComposeCandidatesService, () => {
       service.composeCandidates({ unknown: true } as never),
     ).rejects.toBeInstanceOf(ZodError);
   });
+
+  /** The candidates of the survey with the lemmas and parts of speech that occupy them. */
+  async function occupants(): Promise<Record<string, string[]>> {
+    const rows = await database.dataSource.query<
+      { form: string; occupant: null | string }[]
+    >(
+      `select c.form, w.lemma || '/' || w.part_of_speech as occupant
+         from candidates c
+         left join occupancies o on o.candidate_id = c.id
+         left join words w on w.id = o.word_id
+        order by c.form, 2`,
+    );
+    const byForm: Record<string, string[]> = {};
+
+    for (const { form, occupant } of rows) {
+      byForm[form] = [...(byForm[form] ?? []), ...(occupant ? [occupant] : [])];
+    }
+
+    return byForm;
+  }
+
+  it("generates a known blocked derivation and links it to its occupant", async () => {
+    expect.hasAssertions();
+
+    // The occupants are genuine fixture entries: unfair, unkind, unwrap, newer and singer.
+    const summary = await service.composeCandidates();
+
+    await expect(occupants()).resolves.toStrictEqual({
+      fairer: [],
+      kinder: [],
+      newer: ["newer/adj"],
+      singer: ["singer/noun"],
+      unfair: ["unfair/adj"],
+      unkind: ["unkind/adj"],
+      unnew: [],
+      unsinge: [],
+      unwrap: ["unwrap/verb"],
+      wraper: [],
+    });
+    expect(summary).toMatchObject({
+      candidatesGap: 5,
+      candidatesOccupied: 5,
+      occupanciesCreated: 5,
+    });
+    // Both are kept: the candidate with its parts, and the word.
+    await expect(partsOf("unkind")).resolves.toHaveLength(2);
+    await expect(
+      scalar("select lemma as value from words where lemma = 'unkind'"),
+    ).resolves.toBe("unkind");
+  });
+
+  it("adds no occupancy on a rerun and reports the same counts", async () => {
+    expect.hasAssertions();
+
+    await service.composeCandidates();
+
+    const rerun = await service.composeCandidates();
+
+    expect(rerun).toMatchObject({
+      candidatesCreated: 0,
+      candidatesGap: 5,
+      candidatesOccupied: 5,
+      occupanciesCreated: 0,
+    });
+    await expect(
+      scalar("select count(*)::text as value from occupancies"),
+    ).resolves.toBe("5");
+  });
+
+  it("links a word attested after the survey, and leaves the candidate as it was", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query("delete from words where lemma = 'unkind'");
+
+    const first = await service.composeCandidates();
+    const [before] = await database.dataSource.query<{ id: string }[]>(
+      "select id from candidates where form = 'unkind'",
+    );
+
+    expect(first).toMatchObject({ candidatesGap: 6, candidatesOccupied: 4 });
+
+    await database.module.get(IngestionService).ingest({
+      identity: "lexicon-again",
+      stream: stream(wordLines.filter((line) => line.includes('"unkind"'))),
+    });
+
+    const second = await service.composeCandidates();
+    const [after] = await database.dataSource.query<{ id: string }[]>(
+      "select id from candidates where form = 'unkind'",
+    );
+
+    expect(second).toMatchObject({
+      candidatesCreated: 0,
+      candidatesGap: 5,
+      candidatesOccupied: 5,
+      occupanciesCreated: 1,
+    });
+    expect(after?.id).toBe(before?.id);
+  });
+
+  it("keeps the candidate as a gap when its occupant word is deleted", async () => {
+    expect.hasAssertions();
+
+    await service.composeCandidates();
+    await database.dataSource.query("delete from words where lemma = 'singer'");
+
+    const rerun = await service.composeCandidates();
+
+    expect(rerun).toMatchObject({
+      candidatesCreated: 0,
+      candidatesGap: 6,
+      candidatesOccupied: 4,
+      occupanciesCreated: 0,
+    });
+    await expect(occupants()).resolves.toMatchObject({ singer: [] });
+  });
+
+  it("links every homograph, but only a word of the same language spelled exactly the same", async () => {
+    expect.hasAssertions();
+
+    // Synthetic rows, disclosed: a noun homograph of unkind, a capitalized and a German form.
+    await database.dataSource.query(
+      `insert into words (language, lemma, part_of_speech, etymology_number)
+       values ('en', 'unkind', 'noun', 1), ('en', 'Fairer', 'noun', 0),
+              ('de', 'kinder', 'noun', 0)`,
+    );
+
+    const summary = await service.composeCandidates();
+    const byForm = await occupants();
+
+    expect(byForm["unkind"]).toStrictEqual(["unkind/adj", "unkind/noun"]);
+    expect(byForm["fairer"]).toStrictEqual([]);
+    expect(byForm["kinder"]).toStrictEqual([]);
+    expect(summary).toMatchObject({
+      candidatesGap: 5,
+      candidatesOccupied: 5,
+      occupanciesCreated: 6,
+    });
+  });
 });
