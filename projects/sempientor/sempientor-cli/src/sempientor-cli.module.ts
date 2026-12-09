@@ -13,6 +13,7 @@ import { InduceModule } from "./modules/induce/induce.module";
 import { IngestModule } from "./modules/ingest/ingest.module";
 import { MorphemizeModule } from "./modules/morphemize/morphemize.module";
 import { RetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";
+import { SurveyModule } from "./modules/survey/survey.module";
 import { environmentSchema } from "./sempientor-cli.constants";
 
 /**
@@ -38,6 +39,7 @@ import { environmentSchema } from "./sempientor-cli.constants";
     EmbedSensesModule,
     RetrievalQualityModule,
     InduceModule,
+    SurveyModule,
   ],
 })
 export class SempientorCliModule {}
