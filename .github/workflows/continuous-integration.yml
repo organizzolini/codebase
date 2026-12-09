@@ -54,13 +54,17 @@ jobs:
       fail-fast: false
       matrix:
         check:
-          # `static-code` runs typecheck, format, lint and deprecate in one
+          # `static-code` runs typecheck, format and deprecate in one
           # `nx affected` call with `--configuration=check`, reading `targets` in
-          # place of `target`.
+          # place of `target`. Lint has the leg below, since ESLint alone took most
+          # of Static's limit.
           - target: static-code
-            targets: typecheck-code,format-code,lint-code,deprecate-code
+            targets: typecheck-code,format-code,deprecate-code
             name: Static
             emoji: 🧑‍⚕️
+          - target: lint-code
+            name: Lint
+            emoji: 🧶
           # A leg of its own, since with Static these took past the default limit.
           # Keep `targets` equal to `guard-code`'s `dependsOn` in `nx.json`, less
           # the gates with legs below: a gate named in no leg is checked by nothing.
@@ -248,7 +252,7 @@ jobs:
           # actionlint runs as part of lint-code.
           configuration: >-
             ${{ (matrix.check.target == 'secure-code' ||
-            matrix.check.target == 'static-code') && 'true' || 'false' }}
+            matrix.check.target == 'lint-code') && 'true' || 'false' }}
           python-dependencies: >-
             ${{ matrix.check.target != 'build-projects' &&
             matrix.check.target != 'end-to-end' &&
@@ -260,7 +264,7 @@ jobs:
           # kube-linter, pluto, and hadolint run as part of lint-code, and its plan job
           # needs Terraform. The runner image no longer ships Terraform.
           infrastructure: >-
-            ${{ (matrix.check.target == 'static-code' ||
+            ${{ (matrix.check.target == 'lint-code' ||
             matrix.check.target == 'plan-terraform') && 'true' || 'false' }}
           nx-cache: "true"
           nx-cache-scope: >-
@@ -269,7 +273,7 @@ jobs:
           nx-graph-cache: "true"
           nx-shas: "true"
           nx-base: push-before
-          eslint-cache: ${{ matrix.check.target == 'static-code' && 'true' || 'false' }}
+          eslint-cache: ${{ matrix.check.target == 'lint-code' && 'true' || 'false' }}
 
       - name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
         if: >-
@@ -460,5 +464,5 @@ jobs:
             github.event.pull_request.head.repo.full_name == github.repository
             && 'true' || 'false' }}
           eslint-cache: >-
-            ${{ matrix.check.target == 'static-code' &&
+            ${{ matrix.check.target == 'lint-code' &&
             github.event_name != 'merge_group' && 'true' || 'false' }}

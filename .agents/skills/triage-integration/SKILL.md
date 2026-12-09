@@ -26,7 +26,7 @@ gh api "repos/{owner}/{repo}/commits/$(git rev-parse HEAD)/check-runs" \
   --jq '.check_runs[] | select(.conclusion == "failure") | "\(.name) \(.html_url)"'
 ```
 
-In a cloud session without `gh`, use the GitHub MCP `get_job_logs` tool. CI's Static leg runs `typecheck-code,format-code,lint-code,deprecate-code` and its Guard leg `guard-code`, all with `--configuration=check` over `nx affected`. A `Comply` failure is pull request metadata: see [create-pull-request](../create-pull-request/SKILL.md), and fire a fresh event rather than re-running, since a re-run replays the old payload.
+In a cloud session without `gh`, use the GitHub MCP `get_job_logs` tool. CI's Static leg runs `typecheck-code,format-code,deprecate-code`, its Lint leg `lint-code`, and its Guard leg `guard-code`, all with `--configuration=check` over `nx affected`. A `Comply` failure is pull request metadata: see [create-pull-request](../create-pull-request/SKILL.md), and fire a fresh event rather than re-running, since a re-run replays the old payload.
 
 ## Step 2: Name the Failure
 

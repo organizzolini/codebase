@@ -175,6 +175,7 @@ pnpmfile
 pluckable
 pocock
 polymorphic
+prebuilds
 precompiled
 preflight
 projectname

@@ -125,6 +125,7 @@ locals {
   required_checks = [
     "🕵️ Secure",
     "🧑‍⚕️ Static",
+    "🧶 Lint",
     "💂 Guard",
     "🔬 Callidescope Restrict",
     "🕸️ Codependix Bound",

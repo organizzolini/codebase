@@ -1,3 +1,15 @@
+## 0.0.29 (2026-12-08)
+
+### 🩹 Fixes
+
+- **dependencies:** 🔧 bump the minor-and-patch group across 1 directory with 92 updates ([#2876](https://github.com/organizzolini/codebase/pull/2876))
+
+## 0.0.28 (2026-12-08)
+
+### 🚀 Features
+
+- **persistence,caelundas,lexico-db:** ✨ merge rows across databases by their natural key ([#2923](https://github.com/organizzolini/codebase/pull/2923), [#2816](https://github.com/organizzolini/codebase/issues/2816))
+
 ## 0.0.27 (2026-12-07)
 
 This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.

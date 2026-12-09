@@ -35,6 +35,8 @@ Each target is an aggregator that hangs its tools off `dependsOn`, so one `nx af
 
 **Queue behind the shared semaphore.** Several agents often share one machine, and Nx caps concurrency per run, not across runs, so their validation runs pile up and slow each other. Put `sem --will-cite --id codebase-nx --jobs 3 --fg` in front of each `pnpm exec nx` command below, and the runs wait for one of three machine-wide slots. The pre-commit hook already does this. Without `sem` (`brew install parallel`, which `setup` runs), run the commands as written.
 
+**Keep the Nx cache on.** Do not add `--skip-nx-cache` to rerun a check: a hit is the same result the inputs would produce, and skipping it recomputes what the shared cache holds. A stale result is cleared with `nx reset`.
+
 ### Step 1 — Auto-fix
 
 Run the five targets in `write` mode to fix everything that fixes itself (formatting, lint autofixes, unused-code whitelist entries, sync checks):
@@ -93,6 +95,8 @@ The five targets do not run the coverage gates. Run each gate that applies to a 
 | Duplication   | **Not a gate.** Advisory only; nothing in CI runs it                                                                                                                        | `nx run configuration:jscpd`                                    |
 
 **Type coverage is the one most often forgotten**: `typecheck` asks whether the types are consistent, `type-coverage` asks how much of the code is typed, and a project can pass the first and fail the second. A compiled-size breach belongs to [codometer-measure](../codometer-measure/SKILL.md).
+
+**A change to `*.entities.ts` also needs `nx run <project>:erd:write`**, since CI's Diagram Entity Relationships check fails on a stale `documentation/entity-relationship-diagram.md`, even for a column added in a migration-backed project. Commit the regenerated diagram with the entity change.
 
 When coverage falls short, raise it with tests of real behavior, following [raising-coverage.md](references/raising-coverage.md). **Never lower a threshold, or raise a limit, to make a change pass.**
 

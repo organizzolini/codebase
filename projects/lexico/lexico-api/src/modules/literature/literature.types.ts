@@ -1,4 +1,3 @@
-import type { PaginationArguments } from "../search/modules/search-arguments/pagination-arguments.entities";
 import type { Repository, Text } from "@codebase/lexico-db";
 
 // 🏷️ Types
@@ -50,7 +49,7 @@ export interface ConnectionQuery<
 
 /** One parent's page of batched children, such as `tokens(first: 20)`. */
 export interface ConnectionRequest {
-  readonly pagination: PaginationArguments;
+  readonly pagination: PaginationParameters;
   readonly parentId: string;
 }
 
@@ -99,6 +98,14 @@ export interface PageReadRow {
   readonly hasRowBefore: boolean;
   readonly totalCount: number | string;
   readonly window: CursorPosition[];
+}
+
+/** Relay forward and backward pagination fields accepted by internal services. */
+export interface PaginationParameters {
+  readonly after?: null | string;
+  readonly before?: null | string;
+  readonly first?: null | number;
+  readonly last?: null | number;
 }
 
 /** Cursors of one partitioned page, each naming a parent's row. */

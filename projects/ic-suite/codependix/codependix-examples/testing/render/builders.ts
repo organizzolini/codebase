@@ -41,9 +41,16 @@ import { NestFactory } from "@nestjs/core";
 
 import { LoggerService } from "@codebase/observability";
 
-import type { INestApplicationContext } from "@nestjs/common";
+import type {
+  INestApplicationContext,
+  NestApplicationOptions,
+} from "@nestjs/common";
 
 // 🔐 Private Constants
+
+const QUIET_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
+  logger: false,
+};
 
 /** Builders wired by hand as `@codependix/cli` does; see `getConfigurationService`. */
 const logger = new LoggerService();
@@ -106,9 +113,7 @@ export async function closeConfigurationService(): Promise<void> {
 export async function getConfigurationService(): Promise<ConfigurationService> {
   configurationContextPromise ??= NestFactory.createApplicationContext(
     ConfigurationModule,
-    {
-      logger: false,
-    },
+    QUIET_CONTEXT_OPTIONS,
   );
 
   const context = await configurationContextPromise;

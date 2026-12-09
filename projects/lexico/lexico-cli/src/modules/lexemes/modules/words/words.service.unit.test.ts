@@ -1,4 +1,5 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
+import { InsertResult } from "typeorm";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -20,7 +21,7 @@ import { WordsService } from "./words.service";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 import type { Provider } from "@nestjs/common";
-import type { InsertResult, Repository } from "typeorm";
+import type { Repository } from "typeorm";
 
 describe(WordsService, () => {
   let service: WordsService;
@@ -29,11 +30,11 @@ describe(WordsService, () => {
   let wordFormRepository: DeepMocked<Repository<WordForm>>;
   let logger: BuiltTestingModule<WordsService>["logger"];
 
-  const mockInsertResult: InsertResult = {
+  const mockInsertResult: InsertResult = Object.assign(new InsertResult(), {
     generatedMaps: [],
     identifiers: [],
     raw: [],
-  };
+  });
 
   const createProviders = (): Provider[] => [
     {

@@ -1,6 +1,14 @@
+import type { NestApplicationOptions } from "@nestjs/common";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** Options passed when booting the cached plugin application context. */
+export const PLUGIN_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
+  abortOnError: false,
+  logger: false,
+};
 
 /** Every manifest that can make a folder a project. */
 export const PROJECT_MANIFEST_GLOB = "**/{project.json,package.json}";

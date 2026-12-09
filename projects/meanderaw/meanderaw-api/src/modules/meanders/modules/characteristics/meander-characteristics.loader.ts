@@ -4,6 +4,7 @@ import DataLoader from "dataloader";
 import { MeandersService } from "../../meanders.service";
 
 import type { MeanderCharacteristicValueEntity } from "./meander-characteristic-value.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * A request-scoped DataLoader of the characteristic values each meander
@@ -25,7 +26,7 @@ export class MeanderCharacteristicsLoader {
 
   public readonly byMeanderId = new DataLoader<
     string,
-    MeanderCharacteristicValueEntity[]
+    GraphQLData<MeanderCharacteristicValueEntity>[]
   >(async (meanderIds) =>
     this.meandersService.findCharacteristicsFor(meanderIds),
   );

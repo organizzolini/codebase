@@ -1,5 +1,6 @@
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
+import { DeleteResult } from "typeorm";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Lexeme, Word, WordForm, WordLexeme } from "@codebase/lexico-db";
@@ -84,7 +85,9 @@ describe(ManualService, () => {
     numeralsService = built.module.get(NumeralsService);
     logger = built.logger;
 
-    lexemesRepository.delete.mockResolvedValue({ affected: 1, raw: [] });
+    lexemesRepository.delete.mockResolvedValue(
+      Object.assign(new DeleteResult(), { affected: 1, raw: [] }),
+    );
   });
 
   describe("edge branches", () => {

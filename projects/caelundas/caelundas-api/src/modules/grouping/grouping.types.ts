@@ -1,5 +1,6 @@
 import type { EventRecord } from "../events/events.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
@@ -15,7 +16,7 @@ export interface EventGroupLevel {
 /** Events of one group, under the first key that named it. */
 export interface GroupBucket {
   events: EventRecord[];
-  groupKey: EventGroupKeyEntity | null;
+  groupKey: GraphQLData<EventGroupKeyEntity> | null;
 }
 
 /** How a group is named. */

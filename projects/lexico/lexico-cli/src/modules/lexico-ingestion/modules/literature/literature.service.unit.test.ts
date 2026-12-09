@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
+import { InsertResult, type Repository } from "typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
@@ -21,7 +22,6 @@ import { LiteratureWordNormalizationService } from "./modules/text-ingestion/lit
 
 import type { IngestTextArguments, LibraryEntry } from "./literature.types";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
-import type { InsertResult, Repository } from "typeorm";
 
 const fixedDate = new Date("2026-01-01T00:00:00.000Z");
 
@@ -151,28 +151,12 @@ describe(LiteratureService, () => {
 
     authorRepository.findOneOrFail.mockResolvedValue(createAuthorFixture());
     authorRepository.save.mockResolvedValue(createAuthorFixture());
-    authorRepository.upsert.mockResolvedValue({
-      generatedMaps: [],
-      identifiers: [],
-      raw: [],
-    });
+    authorRepository.upsert.mockResolvedValue(new InsertResult());
     lineRepository.find.mockResolvedValue([]);
-    lineRepository.upsert.mockResolvedValue({
-      generatedMaps: [],
-      identifiers: [],
-      raw: [],
-    });
+    lineRepository.upsert.mockResolvedValue(new InsertResult());
     textRepository.findOneOrFail.mockResolvedValue(createTextFixture());
-    textRepository.upsert.mockResolvedValue({
-      generatedMaps: [],
-      identifiers: [],
-      raw: [],
-    });
-    tokenRepository.upsert.mockResolvedValue({
-      generatedMaps: [],
-      identifiers: [],
-      raw: [],
-    });
+    textRepository.upsert.mockResolvedValue(new InsertResult());
+    tokenRepository.upsert.mockResolvedValue(new InsertResult());
     wordRepository.find.mockResolvedValue([]);
   });
 
@@ -182,15 +166,15 @@ describe(LiteratureService, () => {
 
     authorRepository.findOneOrFail.mockResolvedValue(createAuthorFixture());
     authorRepository.save.mockResolvedValue(createAuthorFixture());
-    authorRepository.upsert.mockResolvedValue({} as InsertResult);
+    authorRepository.upsert.mockResolvedValue(new InsertResult());
 
     lineRepository.find.mockResolvedValue([]);
-    lineRepository.upsert.mockResolvedValue({} as InsertResult);
+    lineRepository.upsert.mockResolvedValue(new InsertResult());
 
     textRepository.findOneOrFail.mockResolvedValue(createTextFixture());
-    textRepository.upsert.mockResolvedValue({} as InsertResult);
+    textRepository.upsert.mockResolvedValue(new InsertResult());
 
-    tokenRepository.upsert.mockResolvedValue({} as InsertResult);
+    tokenRepository.upsert.mockResolvedValue(new InsertResult());
     wordRepository.find.mockResolvedValue([]);
 
     numeralsService.toDecimal.mockReturnValue(4);
@@ -668,8 +652,8 @@ describe(LiteratureService, () => {
 
   it("should cache dictionary words only once", async () => {
     wordRepository.find.mockResolvedValueOnce([
-      { data: "amo", id: "word-1" } as Word,
-      { data: "cano", id: "word-2" } as Word,
+      Object.assign(new Word(), { data: "amo", id: "word-1" }),
+      Object.assign(new Word(), { data: "cano", id: "word-2" }),
     ]);
 
     const getWordsCache = (
@@ -878,8 +862,8 @@ describe(LiteratureService, () => {
 
   it("should upsert lines and then upsert token chunks", async () => {
     lineRepository.find.mockResolvedValueOnce([
-      { data: "amo", id: "line-1", index: 0 } as Line,
-      { data: "cano", id: "line-2", index: 1 } as Line,
+      Object.assign(new Line(), { data: "amo", id: "line-1", index: 0 }),
+      Object.assign(new Line(), { data: "cano", id: "line-2", index: 1 }),
     ]);
 
     const text = createTextFixture({
@@ -991,8 +975,8 @@ describe(LiteratureService, () => {
       },
       "upsertAndFetchLines",
     ).mockResolvedValue([
-      { data: "amo", id: "line-1", index: 0 } as Line,
-      { data: "amo", id: "line-2", index: 1 } as Line,
+      Object.assign(new Line(), { data: "amo", id: "line-1", index: 0 }),
+      Object.assign(new Line(), { data: "amo", id: "line-2", index: 1 }),
     ]);
     vi.spyOn(
       service as unknown as {
@@ -1072,7 +1056,9 @@ describe(LiteratureService, () => {
   });
 
   it("should soft-delete replaced texts before ingesting an EDCS author", async () => {
-    textRepository.find.mockResolvedValueOnce([{ id: "old-part" } as Text]);
+    textRepository.find.mockResolvedValueOnce([
+      Object.assign(new Text(), { id: "old-part" }),
+    ]);
     authorRepository.findOneOrFail.mockResolvedValueOnce(
       createAuthorFixture({ id: "author-id", slug: "edcs" }),
     );
@@ -1161,11 +1147,11 @@ describe(LiteratureService, () => {
         "upsertAndFetchLines",
       )
       .mockResolvedValue([
-        {
+        Object.assign(new Line(), {
           data: "amo",
           id: "line-1",
           index: 0,
-        } as Line,
+        }),
       ]);
 
     const extractTokensFromLineSpy = vi

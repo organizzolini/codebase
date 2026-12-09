@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { connectionString, withConfigMetadata } from "./checkpointer.utilities";
+import {
+  connectionString,
+  guardPoolErrors,
+  withConfigMetadata,
+} from "./checkpointer.utilities";
 
+import type { PoolEmitter } from "./checkpointer.types";
 import type { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres";
 
 describe("checkpointer utilities", () => {
@@ -19,6 +24,34 @@ describe("checkpointer utilities", () => {
       ).toBe(
         "postgresql://app%20user:p%40ss%2Fword@database.test:5433/app_database",
       );
+    });
+  });
+
+  describe(guardPoolErrors, () => {
+    it("absorbs idle pool errors without replacing an existing listener", () => {
+      const listeners: (() => void)[] = [];
+      const pool: PoolEmitter = {
+        listenerCount: () => listeners.length,
+        on: (_eventName, listener) => {
+          listeners.push(listener);
+        },
+      };
+      const saver = guardPoolErrors({ pool } as unknown as PostgresSaver);
+
+      expect(listeners).toHaveLength(1);
+      expect(() => {
+        listeners[0]?.();
+      }).not.toThrow();
+      expect(guardPoolErrors(saver)).toBe(saver);
+      expect(listeners).toHaveLength(1);
+    });
+
+    it("leaves a saver without a pool emitter unchanged", () => {
+      const saver = {
+        put: vi.fn<PostgresSaver["put"]>(),
+      } as unknown as PostgresSaver;
+
+      expect(guardPoolErrors(saver)).toBe(saver);
     });
   });
 

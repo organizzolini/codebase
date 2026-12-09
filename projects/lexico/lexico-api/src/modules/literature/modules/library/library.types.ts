@@ -1,10 +1,21 @@
 import type {
+  LibraryGroupField,
   LibrarySortDirection,
   LibrarySortField,
 } from "./modules/sort/library-sort.entities";
 import type { Author, AuthorEra, Text } from "@codebase/lexico-db";
 
 // 🏷️ Types
+
+/** Raw library query fields accepted before Zod validation. */
+export interface LibraryArgumentsInput {
+  readonly filters?: LibraryFilters | null | undefined;
+  readonly group?: null | readonly LibraryGroupField[] | undefined;
+  readonly page?: null | number | undefined;
+  readonly pageSize?: null | number | undefined;
+  readonly search?: null | string | undefined;
+  readonly sort?: null | readonly LibrarySortRequest[] | undefined;
+}
 
 /** An author card: the author, matches, and top-level works. */
 export interface LibraryAuthorRecord {
