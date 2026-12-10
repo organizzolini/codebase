@@ -248,6 +248,34 @@ describe(InferenceService, () => {
   });
 
   describe("rate limit", () => {
+    it("paces chat requests through the real limiter: twenty at once, the next after three seconds", async () => {
+      expect.hasAssertions();
+
+      const { instance: paced } = await buildTestingModule(InferenceService, {
+        providers: [
+          ...moduleOptions.providers.filter(
+            ({ provide }) => provide !== RateLimiterService,
+          ),
+          RateLimiterService,
+        ],
+      });
+
+      model.invoke.mockResolvedValue(messageWithUsage("ok"));
+
+      const calls = Array.from({ length: 21 }, async () =>
+        paced.generate("generative", "prompt"),
+      );
+
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(model.invoke).toHaveBeenCalledTimes(20);
+
+      await vi.advanceTimersByTimeAsync(3000);
+      await Promise.all(calls);
+
+      expect(model.invoke).toHaveBeenCalledTimes(21);
+    });
+
     it("takes a slot for every chat attempt, retries included", async () => {
       expect.hasAssertions();
 

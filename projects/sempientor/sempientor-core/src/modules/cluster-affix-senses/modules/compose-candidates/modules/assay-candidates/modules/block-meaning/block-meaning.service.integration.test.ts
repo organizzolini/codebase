@@ -747,13 +747,63 @@ describe(BlockMeaningService, () => {
     ).resolves.toMatchObject({
       failed: 1,
       judgeRequests: 1,
-      lastForm: "wraper",
+      lastForm: "kinder",
       passed: 1,
       quotaExhausted: true,
     });
     await expect(recorded()).resolves.toStrictEqual({
       fairer: ["passed deterministic/replay deterministic-v1"],
       kinder: ["failed deterministic/replay deterministic-v1"],
+    });
+  });
+
+  it("ends a run cleanly when the quota is spent on an embedding request, keeping earlier groups", async () => {
+    expect.hasAssertions();
+
+    const candidates = await placeBlockers();
+    const { model, service } = serviceFor(replies(candidates, 2, new Set()));
+    const embed = vi.spyOn(model, "embed");
+
+    embed.mockImplementationOnce(
+      DeterministicModelService.prototype.embed.bind(model),
+    );
+    embed.mockRejectedValueOnce(new DailyQuotaExhaustedError(1000));
+
+    await expect(
+      service.blockMeaning({
+        embedBatchSize: 2,
+        judgeBatchSize: 2,
+        neighbors: 1,
+        surveyId,
+      }),
+    ).resolves.toMatchObject({
+      embedRequests: 1,
+      judgeRequests: 1,
+      lastForm: "kinder",
+      passed: 2,
+      quotaExhausted: true,
+    });
+    await expect(recorded()).resolves.toStrictEqual({
+      fairer: ["passed deterministic/replay deterministic-v1"],
+      kinder: ["passed deterministic/replay deterministic-v1"],
+    });
+  });
+
+  it("returns no cursor when the quota is spent before any group is judged", async () => {
+    expect.hasAssertions();
+
+    const { model, service } = serviceFor();
+
+    vi.spyOn(model, "embed").mockRejectedValue(
+      new DailyQuotaExhaustedError(1000),
+    );
+
+    await expect(
+      service.blockMeaning({ neighbors: 1, surveyId }),
+    ).resolves.toMatchObject({
+      judgeRequests: 0,
+      lastForm: null,
+      quotaExhausted: true,
     });
   });
 

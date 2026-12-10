@@ -143,6 +143,7 @@ export class BlockMeaningService {
     const reply = await this.reply(group);
 
     run.judgeRequests += 1;
+    run.lastProcessed = group.map(({ form }) => form).pop();
 
     if (reply === undefined) {
       run.unjudged += group.length;
@@ -210,6 +211,7 @@ export class BlockMeaningService {
       embedRequests: 0,
       judged: 0,
       judgeRequests: 0,
+      lastProcessed: undefined,
       quotaExhausted: false,
       unjudged: 0,
       unsearched: 0,
@@ -235,7 +237,9 @@ export class BlockMeaningService {
       embedRequests: run.embedRequests,
       failed: run.blocked.length,
       judgeRequests: run.judgeRequests,
-      lastForm: pending.at(-1)?.form ?? null,
+      lastForm: run.quotaExhausted
+        ? (run.lastProcessed ?? null)
+        : (pending.at(-1)?.form ?? null),
       model: this.model.generationModel,
       passed: run.judged - run.blocked.length,
       pending: pending.length,

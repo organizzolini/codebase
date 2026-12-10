@@ -515,6 +515,26 @@ describe(AssaySurveyService, () => {
     expect(rerun.meaning).toMatchObject({ passed: 1, pending: 1 });
   });
 
+  it("counts only answered candidates toward the limit, paging past unanswered ones at the head", async () => {
+    expect.hasAssertions();
+
+    const model = new ScriptedJudgeModel();
+    const { assay } = serviceFor(model);
+
+    model.omitted.add("fairer");
+    model.omitted.add("unnew");
+
+    const summary = await assay.assaySurvey({
+      limit: 1,
+      minimumOccurrences: FLOOR,
+      pageSize: 1,
+      surveyId,
+    });
+
+    expect(summary.meaning).toMatchObject({ passed: 1, unjudged: 2 });
+    expect(Object.keys(await judged())).toStrictEqual(["unsinge"]);
+  });
+
   it("counts the minimum occurrences against the corpus", async () => {
     expect.hasAssertions();
 

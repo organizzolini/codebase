@@ -85,7 +85,8 @@ export class AssaySurveyService {
 
       meaning = addPage(meaning, page);
       quotaExhausted = page.quotaExhausted;
-      remaining -= page.pending;
+      // Only answered candidates count, so unanswered ones at the head do not use up the limit.
+      remaining -= page.passed + page.failed;
 
       if (page.lastForm === null) {
         break;
