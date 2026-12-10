@@ -27,6 +27,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **coda**: The consonants that close a syllable after its vowel.
 - **coin**: The stem coinage and coinages share, so one word covers both; a person coins a word by approving its candidate.
 - **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate and read back with the form it spells. `RecordCoinagesService` in `record-coinages.service.ts` records one per candidate.
+- **commentary**: The short note a synthesis carries on how the senses of a word's morphemes compose into its meaning, capped in length.
 - **composable**: Describes an affix kind, prefix or suffix, that attaches to a base by concatenation, so composition can apply it.
 - **composition**: Applying an affix sense to attested roots to generate the candidate forms of a morphological survey.
 - **con**: The short name of the confix template.
@@ -81,6 +82,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **jh**: ARPAbet symbol for the consonant of judge, written dʒ in IPA.
 - **judgment**: A model's verdict on one candidate for one input, kept with the model and version that gave it; a new version adds another.
 - **kinder**: A fixture form: the comparative sense of the suffix er applied to the adjective kind, a candidate rather than an attested word.
+- **kindly**: A fixture reading of kind plus the suffix ish, whose suffix has no sense, used to test a synthesis for a morpheme with none known.
 - **king**: A fixture sense in the probe test, the operand an analogy starts from; a construct, not an attested meaning.
 - **leader**: The first sense of a cluster in the opening pass of clustering, which opens a new cluster when no centroid is similar enough.
 - **learn**: To count the segments and biphones of every phonemic transcription in the lexicon and replace the stored probabilities with the shares they give.
@@ -146,6 +148,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **syllabify**: To split converted phones into syllables, placing the stress mark before the syllable it belongs to.
 - **syllable**: A vowel with the consonants around it, the unit a converted pronunciation is split into with dots.
 - **synonym**: A word the lexicon lists as meaning the same as a sense, whose own senses the quality check expects a query to find.
+- **synthesis**: What the model infers for one reading of a word: a primary definition, alternatives, a part of speech and commentary, each within its cap.
+- **synthesize**: To infer a word's definitions from the senses of its morphemes in one model request, as the definition synthesizer does.
 - **tally**: To add a batch of attestation findings to a run's counts by what attested each candidate.
 - **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.

@@ -79,6 +79,17 @@ The integration test counts a four-word subset of the CMU dictionary by hand, le
 
 The integration test runs it over a small hand-built lexicon, disclosed as synthetic, that has stacked, ambiguous, attested and unreadable words.
 
+## Definition synthesis
+
+`SempientorSynthesizeDefinitionsService` (beside `morphemize-word`, for the same breadth reason) infers what a word means from the morphemes and senses `morphemizeWord` returned. Import `SempientorSynthesizeDefinitionsModule`, which binds the model contract to OpenRouter through `SempientorModelModule`; it reads `OPENROUTER_MODEL` on first use, only when a request is sent. It reads and writes no database, and is not wired to a command yet.
+
+- `synthesizeDefinitions({ word, sequences, limit })` takes the `sequences` of a `MorphemizedWord` and reads the first `limit` of them (default 3, at most 10) in one `generative` request per word. A word with no sequence sends none and returns `outcome: "no-sequences"`.
+- The prompt puts the word, each reading and each morpheme in numbered tags, shows at most four senses per morpheme (roots by dictionary gloss, affixes by induced definition), and says so when a morpheme has no induced definition or no sense. Angle brackets and quotes are stripped from every word and gloss, so data cannot close a tag. The word's own dictionary senses are never shown, so an attested word is synthesized from its morphemes alone.
+- The reply is keyed to the reading's number and checked per reading: a primary definition of at most 400 characters, at most three distinct alternatives of the same length, a part of speech of `noun`, `verb`, `adj` or `adv`, and commentary of at most 600 characters. A reading whose entry is missing, misnumbered, over a cap, empty or carrying angle brackets lands in `failed` with a reason, and the others are kept; a reply that fits no schema fails every reading.
+- Any other model error, a spent quota included, throws `SempientorSynthesisModelError` with the original as its `cause`.
+
+The tests replay scripted replies through the deterministic model; the integration test chains `morphemizeWord` into it over a hand-built lexicon, disclosed as synthetic, and no reply was captured from a hosted model.
+
 ## Model
 
 Inject the model contract with `@Inject(SEMPIENTOR_MODEL)`. `SempientorModelModule`

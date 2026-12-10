@@ -90,6 +90,16 @@ export type {
   RenderedSummaries,
   SummaryFile,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-summaries/render-summaries.types";
+export { SynthesisModelError as SempientorSynthesisModelError } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/synthesize-definitions/synthesize-definitions.constants";
+export { SynthesizeDefinitionsModule as SempientorSynthesizeDefinitionsModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/synthesize-definitions/synthesize-definitions.module";
+export { SynthesizeDefinitionsService as SempientorSynthesizeDefinitionsService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/synthesize-definitions/synthesize-definitions.service";
+export type {
+  Synthesis,
+  SynthesisFailure,
+  SynthesizedDefinitions,
+  SynthesizeDefinitionsInput,
+  SynthesizedSequence,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/synthesize-definitions/synthesize-definitions.types";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";
 export { CoreService as SempientorCoreService } from "./modules/core/core.service";
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";
