@@ -213,6 +213,15 @@ export type {
   QualitySample,
   RetrievalMetrics,
 } from "./modules/retrieval-quality/retrieval-quality.types";
+export { MatchMorphemesModule as SempientorMatchMorphemesModule } from "./modules/similar-senses/modules/match-morphemes/match-morphemes.module";
+export { MatchMorphemesService as SempientorMatchMorphemesService } from "./modules/similar-senses/modules/match-morphemes/match-morphemes.service";
+export type {
+  MatchedAffix,
+  MatchedRoot,
+  MatchMorphemesInput,
+  MorphemeMatches,
+  MorphemeMatchesReason,
+} from "./modules/similar-senses/modules/match-morphemes/match-morphemes.types";
 export {
   AmbiguousSenseError as SempientorAmbiguousSenseError,
   ProbeExpressionError as SempientorProbeExpressionError,

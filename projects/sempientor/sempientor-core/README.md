@@ -255,6 +255,18 @@ The integration test runs it over the genuine fixture words with the determinist
 - `parseSempientorProbeExpression(tokens)` reads `a - 0.5*b + c` tokens (each term `[weight*]sense`, weights positive) into operands and throws `SempientorProbeExpressionError` on anything else.
 - A probe has no domain filter: senses carry no domain, and none is stored. [Domain reduction](#domain-reduction) defines one as a query.
 
+## Morpheme matching
+
+`SempientorMatchMorphemesService.matchMorphemes` (in `similar-senses/modules/match-morphemes`, since the module folder is at its breadth limit) finds the root and affix morphemes whose senses lie nearest a description of a meaning. Import `SempientorMatchMorphemesModule`; it embeds the description with the one embedding call of the model contract, calls no other model method, and only reads. It is not wired to a command yet.
+
+- **Input.** `{ description, rootCount?, affixCount?, partOfSpeech?, language? }`. The description is trimmed, 1 to 500 characters; both counts are 1 to 50 and default to 10; `language` defaults to `en`. A `ZodError` refuses anything else before any model call. With no `OPENROUTER_EMBEDDING_MODEL` the call throws the model's `ZodError` naming it.
+- **Roots.** The description's vector goes through the [similarity funnel](#similarity-search) as a point, scanning 20 senses per root asked for (100 at least, 1000 at most). The nearest senses are kept when their word is spelled as a `root` morpheme and is not an affix entry, then one best sense per root morpheme is returned, best first, ties by sense id. A `partOfSpeech` applies inside the index scan, to roots only. A root beyond the scan is missed, so the root search is approximate, as every funnel search is.
+- **Affixes.** `morpheme_senses` has no embedding, so an affix is matched through the dictionary's own entries for it: the embedded senses of the words (`-er`, `un-`) that spell an affix morpheme with its kind. It ranks every such sense by exact cosine, with no index, and returns one best sense per affix morpheme, with `memberCount`, the occurrences that induced senses place on it. An affix with no dictionary entry, or no entry embedded by the configured model, cannot be matched, and the part of speech filter does not apply.
+- **Result.** `{ roots, affixes, reason }`. A root has `morphemeId`, `form`, `senseId`, `wordId`, `lemma`, `partOfSpeech`, `gloss` and `similarity`; an affix has `morphemeId`, `form`, `kind`, `senseId`, `gloss`, `similarity` and `memberCount`. Similarity is cosine similarity on the full vector, 1 being the same direction. No floor is applied: a list holds the nearest morphemes however near.
+- **Nothing matched.** Not an error: both lists are empty and `reason` is `no-embeddings` when no sense is embedded by the configured model, else `no-matches` (nothing near is a morpheme, or none exists in the language). It is null whenever either list has a match.
+
+The integration test runs over the genuine fixtures with senses placed at known angles from the description's own vector. The fixtures hold no `-er` entry, so one synthetic entry in the extract's format, disclosed in the test, stands in for it.
+
 ## Domain reduction
 
 `SempientorReduceDomainService.reduceDomain` places the senses of one domain on a handful of named axes, so a position means something a person can read. Import `SempientorReduceDomainModule`; like a probe it makes no model call but reads `OPENROUTER_EMBEDDING_MODEL`. It reads only and records nothing; [the semantic survey](#semantic-survey) bins its points into cells.

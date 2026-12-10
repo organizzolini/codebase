@@ -54,6 +54,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
 - **exporter**: A test's handle on `ExportCandidatesService`, used to show that reviewed candidates leave the next export.
 - **ey**: ARPAbet symbol for the vowel of day, written eɪ in IPA.
+- **fair**: A fixture adjective that is a root of the word unfair, matched in the morpheme matching test by the sense placed nearest the description.
 - **fairer**: A fixture form: the comparative sense of the suffix er applied to the adjective fair, a gap because no entry spells it.
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
@@ -137,6 +138,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **separation**: The distance between an axis's two pole points, which scales the coordinates along it.
 - **similar**: Nearest a sense, point or text by cosine similarity, the question the similar senses search answers.
 - **similarity**: How alike two embedding vectors are, measured here by cosine.
+- **singe**: A fixture verb that is the root of the word singer, matched in the morpheme matching test as the root farthest from the description.
 - **singer**: A fixture word of the suffix er in its agent sense, built on the verb singe, whose etymology states singe and er.
 - **sole**: Describes the one embedding model, width and version an affix's senses must share for the affix to be clustered without an explicit model.
 - **sound**: An entry of the lexicon that carries an IPA transcription, an audio file or a rhyme; only the IPA is read.
@@ -174,6 +176,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unnew**: A fixture form: the negative sense of the prefix un applied to the adjective new, a gap because no entry spells it.
 - **unproductive**: Describes an affix sense with fewer members than the minimum, which composition leaves out and counts.
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
+- **unready**: A test matching service whose model has no embedding model configured, used to show the match fails with the model's error.
 - **unsearched**: Describes a candidate whose description found no embedded sense to compare, left pending and never sent to the judge.
 - **unseemly**: A test candidate the corpus attests through its capitalized token, once, so only a low occurrence floor passes it.
 - **unseen**: Describes a segment or pair the learned tables have no row for, counted in a score and valued at the floor.
