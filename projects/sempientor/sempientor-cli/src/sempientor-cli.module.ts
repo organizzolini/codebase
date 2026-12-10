@@ -16,6 +16,7 @@ import { InduceModule } from "./modules/induce/induce.module";
 import { IngestModule } from "./modules/ingest/ingest.module";
 import { LearnPhonotacticsModule } from "./modules/learn-phonotactics/learn-phonotactics.module";
 import { LoadFrequenciesModule } from "./modules/load-frequencies/load-frequencies.module";
+import { SemantModule } from "./modules/morphemize/modules/semant/semant.module";
 import { MorphemizeModule } from "./modules/morphemize/morphemize.module";
 import { RetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";
 import { RenderDictionaryModule } from "./modules/review-export/modules/render-dictionary/render-dictionary.module";
@@ -46,6 +47,7 @@ import { environmentSchema } from "./sempientor-cli.constants";
     IngestModule,
     BackfillPronunciationsModule,
     MorphemizeModule,
+    SemantModule,
     EmbedSensesModule,
     RetrievalQualityModule,
     ProbeModule,

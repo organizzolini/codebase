@@ -30,6 +30,20 @@ nx run sempientor-cli:start --args="morphemize --file <path to a kaikki.org Engl
 
 Reads the snapshot's etymology templates into the morphemes composing each ingested word, each classified as a root, prefix, suffix, infix, interfix or circumfix by where it attaches, and records the words the templates do not decompose as unmorphemized. Logs how many entries were read, how many words were decomposed or unmorphemized, how many entries matched no ingested word, how many lines were skipped, and which line the run resumed from. Run `ingest` first, on the same snapshot; rerunning after an interruption continues after the last committed batch, and a rerun under a new file name or size rewrites each word's readings and removes the morphemes nothing uses any more.
 
+## Semant
+
+```bash
+nx run sempientor-cli:start --args="semant unhappiness"
+nx run sempientor-cli:start --args="semant happy --no-include-dictionary --limit 2"
+nx run sempientor-cli:start --args="semant unhappiness --format json"
+```
+
+Says what a word means. The word, attested or not, is read as the morphemes the lexicon knows, each listed with its senses. An attested word answers with its dictionary definitions and calls no model; `--no-include-dictionary` forces a definition inferred from its morphemes instead (`--include-dictionary`, the default, may be written out). A word the dictionary lacks is always inferred, in one model request that needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, with a part of speech and commentary for each reading. `--limit` (`-n`, 3 by default and at most 10) sets how many readings are explored and inferred, `--language` (`-l`) the language, and `--format` (`-f`) `markdown` (the default) or `json`. A flag that is not valid, such as `--limit 7abc`, is refused before anything is read. See the [core README](../sempientor-core/README.md#word-meaning) for how the answer is decided.
+
+Markdown shows the source, the dictionary entries when they are the answer, then each reading: its morphemes with up to four senses apiece, and the inferred definition, alternatives, part of speech and commentary, or the reason nothing was inferred. `--format json` prints the whole result, with these keys in this order: `attested`, `dictionary`, `includeDictionary`, `language`, `model`, `quotaExhausted`, `readings`, `requests`, `sequencesFound`, `source`, `truncated`, `version` and `word`; each reading has `affixUsage`, `failure`, `morphemes` (with every sense and its ids), `sequence` (counted from 1), `stated` and `synthesis`. `source` is `dictionary`, `synthesis`, or `none` for a word with no reading.
+
+The result goes to standard output and every log line to standard error, so `--format json` pipes cleanly. The command exits zero for any answer, including a word that cannot be morphemized, a reading the model could not infer and a spent daily quota (stated in the output, with `quotaExhausted` true in JSON); a bad flag, a missing model variable and a model error exit non-zero. It reads only, so `ingest`, `morphemize` and `induce` first give the richest answer.
+
 ## Embed senses
 
 ```bash
