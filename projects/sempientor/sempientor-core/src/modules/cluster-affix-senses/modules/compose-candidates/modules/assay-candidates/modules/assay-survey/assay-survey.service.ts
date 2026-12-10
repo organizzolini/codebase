@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { SURVEY_MARKER } from "../../../../../../../pronunciation-backfill/modules/score-wordlikeness/modules/survey-phonotactic/survey-phonotactic.constants";
+import { SURVEY_MARKER } from "../../../../compose-candidates.constants";
 import { AssayCandidatesService } from "../../assay-candidates.service";
 import { AttestCandidatesService } from "../attest-candidates/attest-candidates.service";
 import { BlockMeaningService } from "../block-meaning/block-meaning.service";

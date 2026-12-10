@@ -37,7 +37,7 @@ export class ScoreWordlikenessService {
 
     if (segments.length === 0 || biphones.length === 0) {
       throw new RangeError(
-        "No phonotactic statistics are learned; run learnPhonotactics first.",
+        "No phonotactic statistics are learned; run the learn-phonotactics command first.",
       );
     }
 

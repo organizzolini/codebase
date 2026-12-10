@@ -288,6 +288,7 @@ describe(LearnPhonotacticsService, () => {
     const whole = await learn.learnPhonotactics();
     const rows = await segmentRows();
 
+    // Only the segments are truncated: the biphones stay, so a paged run changes exactly the segment rows.
     await database.dataSource.query("truncate table phonotactic_segments");
 
     const paged = await learn.learnPhonotactics({ pageSize: 3 });
@@ -305,19 +306,25 @@ describe(LearnPhonotacticsService, () => {
   it("relearns without touching a row, so the run is idempotent", async () => {
     expect.hasAssertions();
 
-    const snapshot = async (): Promise<unknown[]> =>
+    const snapshot = async (table: string): Promise<unknown[]> =>
       database.dataSource.query(
         `select id, updated_at, occurrences, probability
-           from phonotactic_segments order by id`,
+           from ${table} order by id`,
       );
 
     await learn.learnPhonotactics();
 
-    const before = await snapshot();
+    const segmentsBefore = await snapshot("phonotactic_segments");
+    const biphonesBefore = await snapshot("phonotactic_biphones");
     const again = await learn.learnPhonotactics();
 
     expect(again.rowsChanged).toBe(0);
-    await expect(snapshot()).resolves.toStrictEqual(before);
+    await expect(snapshot("phonotactic_segments")).resolves.toStrictEqual(
+      segmentsBefore,
+    );
+    await expect(snapshot("phonotactic_biphones")).resolves.toStrictEqual(
+      biphonesBefore,
+    );
   });
 
   it("replaces the statistics when the corpus changes, removing rows it no longer supports", async () => {

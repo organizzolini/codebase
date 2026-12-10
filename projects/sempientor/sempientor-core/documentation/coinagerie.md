@@ -17,7 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **assay**: A test of a candidate, deterministic like form blocking or a model's judgment of meaning, whose verdict is recorded and never used to discard it.
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
 - **backfilled**: Written by a backfill rather than read from the lexicon, so a lexicon re-ingest leaves it alone.
-- **bank**:
+- **bank**: A test candidate of a German survey that attestation fails through the lexicon.
 - **biphone**: An adjacent pair of segments in a syllable, with ^ before the first and $ after the last, whose probability the learner counts per preceding segment.
 - **blocker**: A sense of a different word that the judge names as already carrying a candidate's meaning, which fails the candidate.
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
@@ -61,6 +61,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **interpret**: To read a judge's structured reply into the senses it names for each candidate, or nothing for a reply it cannot use.
 - **interrupt**: To stop a run partway, as a lost connection does; the embedding run keeps the batches already written and a rerun takes the rest.
 - **ipa**: The International Phonetic Alphabet transcription of how a word is said.
+- **isolation**: The transaction isolation level, which a test's stand-in transaction receives and ignores.
 - **iy**: ARPAbet symbol for the vowel of see, written i in IPA.
 - **jh**: ARPAbet symbol for the consonant of judge, written dʒ in IPA.
 - **judgment**: A model's verdict on one candidate for one input, kept with the model and version that gave it; a new version adds another.

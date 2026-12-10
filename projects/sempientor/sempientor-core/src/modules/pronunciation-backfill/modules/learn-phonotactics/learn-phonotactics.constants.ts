@@ -27,10 +27,10 @@ export const SYLLABLE_BREAKS = /[ˈˌ.]+/u;
 export const TRANSCRIPTION_CHARACTERS = /^[\p{L}\p{M}.]+$/u;
 
 /** Non-syllabic and tie-bar marks, dropped so a glide or affricate reads plain. */
-export const DROPPED_MARKS = /[̯͡]/gu;
+export const DROPPED_MARKS = /[\u032F\u0361]/gu;
 
 /** The syllabic marks, which make a consonant a nucleus. */
-export const SYLLABIC_MARKS = /[̩̍]/u;
+export const SYLLABIC_MARKS = /[\u0329\u030D]/u;
 
 /** The IPA vowel letters, which carry a syllable's nucleus. */
 export const VOWELS: ReadonlySet<string> = new Set(

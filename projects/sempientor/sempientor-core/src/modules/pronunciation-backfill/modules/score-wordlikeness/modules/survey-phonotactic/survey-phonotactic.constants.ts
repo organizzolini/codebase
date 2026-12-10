@@ -6,9 +6,6 @@ import { surveyKind } from "@codebase/sempientor-db";
 
 // 🔑 Public Constants
 
-/** Marks a survey's parameters as a phonotactic survey's. */
-export const SURVEY_MARKER = "phonotactic";
-
 // The survey_kind enum has no phonotactic value and the survey tables stay as they are, so the marker in the parameters tells the surveys apart.
 /** The kind a phonotactic survey is stored under. */
 export const PHONOTACTIC_SURVEY_KIND = surveyKind.morphological;

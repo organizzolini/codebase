@@ -6,6 +6,7 @@ import {
   BATCH_SIZE,
   CANDIDATES_SQL,
   OCCUPANCY_COUNTS_SQL,
+  SURVEY_MARKER,
 } from "../../../../../cluster-affix-senses/modules/compose-candidates/compose-candidates.constants";
 import {
   LEARN_LANGUAGE,
@@ -19,7 +20,6 @@ import {
   PAIRS_SQL,
   PHONOTACTIC_SURVEY_KIND,
   SEGMENTS_SQL,
-  SURVEY_MARKER,
   SURVEY_SQL,
   surveyPhonotacticInputSchema,
 } from "./survey-phonotactic.constants";

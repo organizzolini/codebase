@@ -83,7 +83,9 @@ describe(ScoreWordlikenessService, () => {
   it("fails to load a model before anything is learned", async () => {
     expect.hasAssertions();
 
-    await expect(load.loadModel()).rejects.toThrow(/run learnPhonotactics/u);
+    await expect(load.loadModel()).rejects.toThrow(
+      /run the learn-phonotactics command/u,
+    );
   });
 
   it("fails to load a model when only the segments are learned", async () => {
@@ -93,7 +95,9 @@ describe(ScoreWordlikenessService, () => {
       "insert into phonotactic_segments (slot, slot_index, segment, occurrences, probability) values ('onset', 0, 'k', 1, 1)",
     );
 
-    await expect(load.loadModel()).rejects.toThrow(/run learnPhonotactics/u);
+    await expect(load.loadModel()).rejects.toThrow(
+      /run the learn-phonotactics command/u,
+    );
   });
 
   it("scores against the probabilities learnPhonotactics wrote", async () => {

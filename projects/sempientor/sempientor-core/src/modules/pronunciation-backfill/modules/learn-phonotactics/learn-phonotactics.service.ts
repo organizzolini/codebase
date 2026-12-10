@@ -92,7 +92,11 @@ export class LearnPhonotacticsService {
   ): Promise<number> {
     const [row] = await manager.query<{ count: number }[]>(sql, parameters);
 
-    return row?.count ?? 0;
+    if (row === undefined) {
+      throw new Error("A counting statement returned no row");
+    }
+
+    return row.count;
   }
 
   /** Writes the biphone rows and removes the stale ones, returning how many rows changed. */

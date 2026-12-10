@@ -152,7 +152,7 @@ describe(SurveyPhonotacticService, () => {
   it("fails before anything is learned", async () => {
     expect.hasAssertions();
 
-    await expect(run()).rejects.toThrow(/run learnPhonotactics/u);
+    await expect(run()).rejects.toThrow(/run the learn-phonotactics command/u);
     await expect(count("surveys")).resolves.toBe(0);
   });
 
