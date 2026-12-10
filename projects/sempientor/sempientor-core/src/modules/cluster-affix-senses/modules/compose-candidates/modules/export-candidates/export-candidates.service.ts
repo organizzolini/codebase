@@ -62,7 +62,10 @@ export class ExportCandidatesService {
     if (surveys.length === 0) throw new SurveyNotFoundError(surveyId);
 
     const rows = await this.dataSource.query<
-      (CandidateEvidence & { readonly total: number })[]
+      (CandidateEvidence & {
+        readonly cellRank: null | number;
+        readonly total: number;
+      })[]
     >(EXPORT_CANDIDATES_SQL, [
       surveyId,
       includePending,
@@ -75,7 +78,9 @@ export class ExportCandidatesService {
       (offset > 0
         ? await this.countSurvivors(surveyId, includePending, includeDecided)
         : 0);
-    const candidates = rows.map(({ total: _total, ...candidate }) => candidate);
+    const candidates = rows.map(
+      ({ cellRank: _cellRank, total: _total, ...candidate }) => candidate,
+    );
 
     return {
       candidates,

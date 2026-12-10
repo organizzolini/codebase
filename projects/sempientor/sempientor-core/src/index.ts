@@ -185,6 +185,17 @@ export type {
   ProbePointsInput,
 } from "./modules/similar-senses/modules/probe-points/probe-points.types";
 export { parseProbeExpression as parseSempientorProbeExpression } from "./modules/similar-senses/modules/probe-points/probe-points.utilities";
+export { SurveySemanticModule as SempientorSurveySemanticModule } from "./modules/similar-senses/modules/reduce-domain/modules/survey-semantic/survey-semantic.module";
+export { SurveySemanticService as SempientorSurveySemanticService } from "./modules/similar-senses/modules/reduce-domain/modules/survey-semantic/survey-semantic.service";
+export type {
+  BinnedAxis,
+  CellBound,
+  CellNeighbor,
+  CellRecord,
+  RankedCell,
+  SurveySemanticInput,
+  SurveySemanticSummary,
+} from "./modules/similar-senses/modules/reduce-domain/modules/survey-semantic/survey-semantic.types";
 export {
   EmptyDomainError as SempientorEmptyDomainError,
   ZeroAxisError as SempientorZeroAxisError,

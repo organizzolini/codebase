@@ -20,8 +20,7 @@ export function renderCandidate(
     `## ${rank}. ${candidate.form}`,
     "",
     `- Candidate: ${candidate.id}`,
-    "- Parts:",
-    ...candidate.parts.map((part) => renderPart(part)),
+    ...renderOrigin(candidate),
     `- Form assay: ${candidate.formVerdict ?? "pending"}`,
     `- Attestation assay: ${candidate.attestationVerdict ?? "pending"}`,
     `- Attestation source: ${candidate.attestationSource ?? "none"}`,
@@ -83,6 +82,28 @@ function renderMeaning(candidate: CandidateEvidence): string {
   const when = candidate.meaningAt?.toISOString() ?? "unknown time";
 
   return `${candidate.meaningVerdict} (${candidate.model} ${candidate.modelVersion}, ${when})`;
+}
+
+/** What the candidate is made of: its morphemes, or for an empty cell its bounds and nearest senses. */
+function renderOrigin(candidate: CandidateEvidence): string[] {
+  const { cell } = candidate;
+
+  if (cell === null) {
+    return ["- Parts:", ...candidate.parts.map((part) => renderPart(part))];
+  }
+
+  return [
+    "- Cell:",
+    ...cell.bounds.map(
+      ({ axis, bin, bins, from, to }) =>
+        `  - ${oneLine(axis)}: bin ${bin} of ${bins}, from ${from.toFixed(3)} to ${to.toFixed(3)}`,
+    ),
+    "- Nearest senses:",
+    ...cell.neighbors.map(
+      ({ distance, lemma, partOfSpeech }) =>
+        `  - ${oneLine(lemma)} (${oneLine(partOfSpeech)}), ${distance.toFixed(3)} away`,
+    ),
+  ];
 }
 
 /** A morpheme as `form (kind): definition`, the definition only if induced. */

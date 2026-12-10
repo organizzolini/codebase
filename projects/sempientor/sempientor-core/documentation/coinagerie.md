@@ -21,6 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **biphone**: An adjacent pair of segments in a syllable, with ^ before the first and $ after the last, whose probability the learner counts per preceding segment.
 - **blocker**: A sense of a different word that the judge names as already carrying a candidate's meaning, which fails the candidate.
 - **cancellation**: Operands of a probe whose weighted unit vectors sum to nearly nothing, within the precision the stored vectors keep, which leaves no direction to probe.
+- **centre**: The point midway between a cell's edges on every axis, from which its nearest senses are measured.
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
 - **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
 - **coda**: The consonants that close a syllable after its vowel.
@@ -36,6 +37,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cut**: Of a definition, ended early by a line that starts a new section, which the review import reports instead of recording.
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
 - **decision**: A reviewer's mark on a candidate in an exported review file: approved, rejected or still pending.
+- **degenerate**: Describes an axis on which every sense of the domain has the same coordinate, so it has one bin and no gaps.
 - **derivation**: The affix, with its sense, and the root that spell one candidate; a candidate keeps a single derivation.
 - **determinism**: The same input giving the same scores, so a rerun's output matches.
 - **dh**: ARPAbet symbol for the consonant of the, written ð in IPA.

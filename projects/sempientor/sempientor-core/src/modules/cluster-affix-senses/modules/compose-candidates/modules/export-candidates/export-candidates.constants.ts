@@ -51,7 +51,7 @@ export const exportCandidatesInputSchema = z.strictObject({
 export const SURVEY_EXISTS_SQL = `select id from surveys where id = $1`;
 
 // $1 survey, $2 include pending, $3 limit, $4 offset, $5 include decided. Out: a failed assay, a failed latest meaning verdict, and unless $5 a coinage or any recorded decision.
-// Rank: assayed, model-judged, fewest occupancies, most support, fewest parts, form, id.
+// Rank: assayed, model-judged, fewest occupancies, most support, fewest parts, cell rank, form, id.
 /** One batch of ranked surviving candidates with their evidence. */
 export const EXPORT_CANDIDATES_SQL = `
   with evidence as (
@@ -71,6 +71,7 @@ export const EXPORT_CANDIDATES_SQL = `
                        join morphemes m on m.id = p.morpheme_id
                        left join morpheme_senses s on s.id = p.sense_id
                       where p.candidate_id = c.id), '[]'::json) as parts,
+           sc.rank as "cellRank", sc.cell as cell,
            v.verdict as "meaningVerdict", v."model", v.model_version as "modelVersion",
            v.created_at as "meaningAt",
            coalesce(d.decision::text, case when k.id is not null then 'approved' end) as "currentDecision",
@@ -79,6 +80,7 @@ export const EXPORT_CANDIDATES_SQL = `
       from candidates c
       left join review_decisions d on d.candidate_id = c.id
       left join coinages k on k.candidate_id = c.id
+      left join semantic_cells sc on sc.candidate_id = c.id
       left join lateral (
         select mv.verdict, mv."model", mv.model_version, mv.created_at
           from model_verdicts mv
@@ -94,7 +96,7 @@ export const EXPORT_CANDIDATES_SQL = `
     from evidence e
    order by (e."formVerdict" is null or e."attestationVerdict" is null),
             (e."meaningVerdict" is null),
-            e.occupancies, e.support desc, e."partCount", e.form, e.id
+            e.occupancies, e.support desc, e."partCount", e."cellRank", e.form, e.id
    limit $3 offset $4`;
 
 /** A survey that does not exist cannot be exported. */

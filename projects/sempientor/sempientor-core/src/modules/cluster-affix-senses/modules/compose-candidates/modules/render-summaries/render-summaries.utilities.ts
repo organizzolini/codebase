@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 
-import { SURVEY_MARKER } from "../../compose-candidates.constants";
+import {
+  SEMANTIC_SURVEY_MARKER,
+  SURVEY_MARKER,
+} from "../../compose-candidates.constants";
 import { escapeMarkdown } from "../render-dictionary/render-dictionary.utilities";
 
 import {
@@ -8,6 +11,7 @@ import {
   INDEX_FILE,
   INDEX_PARAMETERS_LIMIT,
   PHONOTACTIC_ASSAYS_LINE,
+  SEMANTIC_ASSAYS_LINE,
   SLUG_LENGTH,
   STATE_LINES,
   SUMMARY_LICENSE_LINE,
@@ -99,10 +103,7 @@ export function renderSurvey(survey: SurveyCounts): string {
       ? [
           "Found no candidates: the survey generated none, so no assay had anything to judge.",
         ]
-      : [
-          `- Generated: ${plural(survey.generated, "candidate")}`,
-          `- Occupied by an attested word: ${plural(survey.occupied, "candidate")}`,
-        ];
+      : renderCandidates(survey);
 
   return [
     `# ${capitalize(surveyLabel(survey))} survey`,
@@ -162,7 +163,7 @@ export function surveyState(survey: SurveyCounts): SurveyState {
     return "empty";
   }
 
-  if (isPhonotactic(survey)) {
+  if (isPhonotactic(survey) || isSemantic(survey)) {
     return "inapplicable";
   }
 
@@ -235,6 +236,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** Whether the survey's parameters mark it as a semantic one. */
+function isSemantic({ parameters }: SurveyCounts): boolean {
+  return parameters["survey"] === SEMANTIC_SURVEY_MARKER;
+}
+
 /** What the meaning line says with nothing to judge: waiting on the earlier assays, or that none passed both. */
 function meaningNothing(survey: SurveyCounts): string {
   const incomplete =
@@ -270,7 +276,12 @@ function renderAssays(survey: SurveyCounts, state: SurveyState): string[] {
   }
 
   if (state === "inapplicable") {
-    return ["## Assays", "", PHONOTACTIC_ASSAYS_LINE, ""];
+    return [
+      "## Assays",
+      "",
+      isSemantic(survey) ? SEMANTIC_ASSAYS_LINE : PHONOTACTIC_ASSAYS_LINE,
+      "",
+    ];
   }
 
   const awaitingMeaning =
@@ -311,6 +322,27 @@ function renderAssays(survey: SurveyCounts, state: SurveyState): string[] {
     `- Survivors awaiting review: ${survey.awaitingReview}`,
     "",
   ];
+}
+
+/** The candidate lines: a semantic survey reports its grid of cells, any other the words occupying its forms. */
+function renderCandidates(survey: SurveyCounts): string[] {
+  const generated = `- Generated: ${plural(survey.generated, "candidate")}`;
+
+  if (!isSemantic(survey)) {
+    return [
+      generated,
+      `- Occupied by an attested word: ${plural(survey.occupied, "candidate")}`,
+    ];
+  }
+
+  const { grid } = survey;
+
+  return grid === null || grid === undefined
+    ? [`${generated}, each an empty cell`]
+    : [
+        `${generated}, each an empty cell`,
+        `- Cells in the grid: ${grid.cells}, of which ${grid.occupied} hold a sense and ${grid.cells - grid.occupied} are empty`,
+      ];
 }
 
 /** The index: its title, note, count, then one line per survey in the order given. */
@@ -355,8 +387,12 @@ function renderParameters(parameters: SurveyCounts["parameters"]): string[] {
       );
 }
 
-/** What kind of survey it is: phonotactic when marked, else its kind. */
+/** What kind of survey it is: phonotactic or semantic when marked, else its kind. */
 function surveyLabel(survey: SurveyCounts): string {
+  if (isSemantic(survey)) {
+    return SEMANTIC_SURVEY_MARKER;
+  }
+
   return isPhonotactic(survey) ? SURVEY_MARKER : survey.kind;
 }
 
