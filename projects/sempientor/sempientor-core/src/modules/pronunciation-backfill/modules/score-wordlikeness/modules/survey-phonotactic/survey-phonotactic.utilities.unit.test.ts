@@ -8,6 +8,7 @@ import {
   enumerateSyllables,
   formOf,
   groupOccupants,
+  onlyRow,
   rankSequences,
 } from "./survey-phonotactic.utilities";
 
@@ -112,15 +113,19 @@ describe("phonotactic survey utilities", () => {
     it("keys the words of each monosyllabic transcription by its unstressed form", () => {
       const occupants = new Map<string, string[]>();
 
-      groupOccupants(
+      const rejected = groupOccupants(
         [
           { ipa: "/ˈpat/", wordIds: ["a"] },
           { ipa: "/pat/", wordIds: ["b", "c"] },
           { ipa: "/ˈpa.ta/", wordIds: ["d"] },
           { ipa: "/p/", wordIds: ["e"] },
+          { ipa: "/ˈɹæv(ɪ)n/", wordIds: ["f"] },
         ],
         occupants,
       );
+
+      // The optional-segment transcription is rejected, and so is /p/, which has no nucleus.
+      expect(rejected).toBe(2);
 
       expect(occupants).toStrictEqual(new Map([["/pat/", ["a", "b", "c"]]]));
     });
@@ -195,6 +200,13 @@ describe("phonotactic survey utilities", () => {
           { form: "/b/", score: 0.5, unseen: 0 },
         ),
       ).toBeGreaterThan(0);
+    });
+  });
+
+  describe(onlyRow, () => {
+    it("returns the first row, or throws the message when there is none", () => {
+      expect(onlyRow([1, 2], "none")).toBe(1);
+      expect(() => onlyRow([], "none")).toThrow("none");
     });
   });
 });

@@ -16,9 +16,6 @@ export const assaySurveyInputSchema = blockMeaningInputSchema
     pageSize: blockMeaningInputSchema.shape.limit,
   });
 
-/** The parameter marker of a survey of sounds. */
-export const PHONOTACTIC_MARKER = "phonotactic";
-
 // $1 is the survey. A survey with no marker in its parameters reads null.
 /** The marker a survey's parameters carry. */
 export const SURVEY_MARKER_SQL = `

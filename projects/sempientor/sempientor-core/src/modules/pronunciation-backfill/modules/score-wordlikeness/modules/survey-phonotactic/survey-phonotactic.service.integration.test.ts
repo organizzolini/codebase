@@ -20,6 +20,7 @@ import { PronunciationBackfillModule } from "../../../../pronunciation-backfill.
 import { PronunciationBackfillService } from "../../../../pronunciation-backfill.service";
 import { LearnPhonotacticsModule } from "../../../learn-phonotactics/learn-phonotactics.module";
 import { LearnPhonotacticsService } from "../../../learn-phonotactics/learn-phonotactics.service";
+import { parseTranscription } from "../../../learn-phonotactics/learn-phonotactics.utilities";
 import { ScoreWordlikenessModule } from "../../score-wordlikeness.module";
 import { ScoreWordlikenessService } from "../../score-wordlikeness.service";
 import { scoreTranscription } from "../../score-wordlikeness.utilities";
@@ -207,6 +208,29 @@ describe(SurveyPhonotacticService, () => {
       summary.sequencesAttested + summary.sequencesUnattested,
     );
     expect(summary.truncated).toBe(false);
+    // Every enumerated sequence is one distinct candidate form.
+    await expect(count("candidates")).resolves.toBe(
+      summary.sequencesEnumerated,
+    );
+  });
+
+  it("counts the English transcriptions the parser rejects, optional-segment ones included", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const rows = await database.dataSource.query<{ ipa: string }[]>(
+      `select distinct p.ipa
+         from pronunciations p join words w on w.id = p.word_id
+        where w.language = 'en' and p.ipa like '/%/'`,
+    );
+    const expected = rows.filter(
+      ({ ipa }) => parseTranscription(ipa) === undefined,
+    );
+    const summary = await run();
+
+    expect(expected.map(({ ipa }) => ipa)).toContain("/ˈɹæv(ɪ)n/");
+    expect(summary.occupantsSkipped).toBe(expected.length);
   });
 
   it("ranks the recorded gaps by score, ties by form", async () => {
@@ -288,10 +312,15 @@ describe(SurveyPhonotacticService, () => {
       survey: "phonotactic",
     });
 
+    // The cap is a parameter too: a different limit is a different survey.
+    const capped = await run({ ...SHOWN, limit: 5 });
+
+    expect(capped.surveyId).not.toBe(first.surveyId);
+
     const narrower = await run({ ...SHOWN, maximumCoda: 2 });
 
     expect(narrower.surveyId).not.toBe(first.surveyId);
-    await expect(count("surveys")).resolves.toBe(2);
+    await expect(count("surveys")).resolves.toBe(3);
   });
 
   it("holds each slot to its bound", async () => {

@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
+import { SURVEY_MARKER } from "../../../../../../../pronunciation-backfill/modules/score-wordlikeness/modules/survey-phonotactic/survey-phonotactic.constants";
 import { AssayCandidatesService } from "../../assay-candidates.service";
 import { AttestCandidatesService } from "../attest-candidates/attest-candidates.service";
 import { BlockMeaningService } from "../block-meaning/block-meaning.service";
@@ -10,7 +11,6 @@ import {
   assaySurveyInputSchema,
   EMPTY_MEANING,
   FORM_COUNTS_SQL,
-  PHONOTACTIC_MARKER,
   SURVEY_MARKER_SQL,
 } from "./assay-survey.constants";
 import { addPage } from "./assay-survey.utilities";
@@ -106,10 +106,12 @@ export class AssaySurveyService {
       SURVEY_MARKER_SQL,
       [surveyId],
     );
-    // An unknown survey has no row, and is assayed as before.
-    const { marker } = { marker: null, ...row };
 
-    if (marker === PHONOTACTIC_MARKER) {
+    if (row === undefined) {
+      throw new Error(`Survey ${surveyId} does not exist.`);
+    }
+
+    if (row.marker === SURVEY_MARKER) {
       throw new Error(
         `Survey ${surveyId} is a phonotactic survey: its candidates are sound sequences, and the form, attestation and meaning assays judge spellings.`,
       );

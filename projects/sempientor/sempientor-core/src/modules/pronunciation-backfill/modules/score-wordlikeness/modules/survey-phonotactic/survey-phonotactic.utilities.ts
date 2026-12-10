@@ -112,20 +112,38 @@ export function formOf(syllable: Syllable): string {
   return `/${[...syllable.onset, ...syllable.nucleus, ...syllable.coda].join("")}/`;
 }
 
-/** Adds the words of each monosyllabic transcription to the entry under its form. */
+/** Adds the words of each monosyllabic transcription to the entry under its form, and counts the transcriptions the parser rejects. */
 export function groupOccupants(
   rows: readonly OccupantRow[],
   occupants: Map<string, string[]>,
-): void {
-  for (const { ipa, wordIds } of rows) {
-    const [only, ...rest] = parseTranscription(ipa) ?? [];
+): number {
+  let rejected = 0;
 
-    if (only !== undefined && rest.length === 0) {
+  for (const { ipa, wordIds } of rows) {
+    const syllables = parseTranscription(ipa);
+    const [only, ...rest] = syllables ?? [];
+
+    if (syllables === undefined) {
+      rejected += 1;
+    } else if (only !== undefined && rest.length === 0) {
       const form = formOf(only);
 
       occupants.set(form, [...(occupants.get(form) ?? []), ...wordIds]);
     }
   }
+
+  return rejected;
+}
+
+/** The one row a statement must return, or an error naming what was missing. */
+export function onlyRow<Row>(rows: readonly Row[], missing: string): Row {
+  const [row] = rows;
+
+  if (row === undefined) {
+    throw new Error(missing);
+  }
+
+  return row;
 }
 
 /** Scores the unattested sequences and keeps the `limit` that sound most English. */

@@ -78,6 +78,9 @@ export interface SurveyPhonotacticSummary {
   /** Occupant links the run added to the survey. */
   readonly occupanciesCreated: number;
 
+  /** Distinct English transcriptions the parser rejected, so no sequence is occupied by them. */
+  readonly occupantsSkipped: number;
+
   /** Enumerated sequences an attested word occupies. */
   readonly sequencesAttested: number;
 

@@ -9,6 +9,9 @@ import { BlockMeaningService } from "../block-meaning/block-meaning.service";
 
 import { AssaySurveyService } from "./assay-survey.service";
 
+/** A survey id no row has. */
+const MISSING = "00000000-0000-4000-8000-000000000000";
+
 describe(AssaySurveyService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AssaySurveyService, {
@@ -21,5 +24,27 @@ describe(AssaySurveyService, () => {
     });
 
     expect(instance).toBeInstanceOf(AssaySurveyService);
+  });
+
+  it("rejects a survey that does not exist before assaying anything", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(AssaySurveyService, {
+      mocks: [
+        AssayCandidatesService,
+        AttestCandidatesService,
+        BlockMeaningService,
+        DataSource,
+      ],
+    });
+
+    mock(DataSource).query.mockResolvedValue([]);
+
+    await expect(instance.assaySurvey({ surveyId: MISSING })).rejects.toThrow(
+      `Survey ${MISSING} does not exist.`,
+    );
+    expect(
+      mock(AssayCandidatesService).assayFormBlocking,
+    ).not.toHaveBeenCalled();
   });
 });

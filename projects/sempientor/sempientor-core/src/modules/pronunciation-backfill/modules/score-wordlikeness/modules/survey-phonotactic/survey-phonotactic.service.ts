@@ -26,6 +26,7 @@ import {
 import {
   buildInventory,
   groupOccupants,
+  onlyRow,
   rankSequences,
 } from "./survey-phonotactic.utilities";
 
@@ -118,9 +119,10 @@ export class SurveyPhonotacticService {
   /** Reads every English transcription a page at a time, keeping the words of the monosyllabic ones by form. */
   private async readOccupants(
     manager: EntityManager,
-  ): Promise<Map<string, string[]>> {
+  ): Promise<{ occupants: Map<string, string[]>; skipped: number }> {
     const occupants = new Map<string, string[]>();
     let after = "";
+    let skipped = 0;
     let page: OccupantRow[];
 
     do {
@@ -129,11 +131,11 @@ export class SurveyPhonotacticService {
         after,
         PAGE_SIZE,
       ]);
-      groupOccupants(page, occupants);
+      skipped += groupOccupants(page, occupants);
       after = page.at(-1)?.ipa ?? after;
     } while (page.length === PAGE_SIZE);
 
-    return occupants;
+    return { occupants, skipped };
   }
 
   // 🌎 Public Methods
@@ -148,7 +150,7 @@ export class SurveyPhonotacticService {
 
     return this.dataSource.transaction(async (manager) => {
       const inventory = await this.readInventory(manager, bounds.minimumCount);
-      const occupants = await this.readOccupants(manager);
+      const { occupants, skipped } = await this.readOccupants(manager);
       const { attested, enumerated, gaps, unattested } = rankSequences({
         bounds,
         inventory,
@@ -156,12 +158,13 @@ export class SurveyPhonotacticService {
         model,
         occupied: occupants,
       });
-      // The upsert returns its row; spreading keeps a missing row from reading as a branch.
-      const [survey] = await manager.query<{ id: string }[]>(SURVEY_SQL, [
-        PHONOTACTIC_SURVEY_KIND,
-        JSON.stringify(parameters),
-      ]);
-      const { id: surveyId } = { id: "", ...survey };
+      const { id: surveyId } = onlyRow(
+        await manager.query<{ id: string }[]>(SURVEY_SQL, [
+          PHONOTACTIC_SURVEY_KIND,
+          JSON.stringify(parameters),
+        ]),
+        "The survey upsert returned no row",
+      );
       const forms = [...attested, ...gaps.map(({ form }) => form)];
       const attestedForms = new Set(attested);
       const created = await this.insertForms(manager, surveyId, forms);
@@ -174,11 +177,13 @@ export class SurveyPhonotacticService {
             wordIds.map((wordId): [string, string] => [form, wordId]),
           ),
       );
-      const [counts] = await manager.query<{ gap: number; occupied: number }[]>(
-        OCCUPANCY_COUNTS_SQL,
-        [surveyId],
+      const { gap, occupied } = onlyRow(
+        await manager.query<{ gap: number; occupied: number }[]>(
+          OCCUPANCY_COUNTS_SQL,
+          [surveyId],
+        ),
+        "The occupancy count returned no row",
       );
-      const { gap, occupied } = { gap: 0, occupied: 0, ...counts };
 
       return {
         candidatesCreated: created,
@@ -187,6 +192,7 @@ export class SurveyPhonotacticService {
         candidatesOccupied: occupied,
         gaps,
         occupanciesCreated,
+        occupantsSkipped: skipped,
         sequencesAttested: attested.length,
         sequencesEnumerated: enumerated,
         sequencesUnattested: unattested,
