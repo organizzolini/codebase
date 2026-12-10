@@ -23,6 +23,25 @@ describe("reduce domain utilities", () => {
       expect(axisFrame([1, 0], [1, 0])).toBeNull();
       expect(axisFrame([1, 0], [1, 0.0005])).toBeNull();
     });
+
+    it("refuses poles under five hundredths apart and keeps those just over", () => {
+      expect(axisFrame([1, 0], [Math.cos(0.04), Math.sin(0.04)])).toBeNull();
+      expect(
+        axisFrame([1, 0], [Math.cos(0.06), Math.sin(0.06)]),
+      ).not.toBeNull();
+    });
+
+    it("scales coordinates by the separation, so close poles widen the range", () => {
+      const frame = axisFrame([1, 0], [Math.cos(0.1), Math.sin(0.1)]);
+
+      expect(frame).not.toBeNull();
+
+      if (frame === null) {
+        return;
+      }
+
+      expect(coordinateOf([0, 1], frame)).toBeCloseTo(-19.97, 1);
+    });
   });
 
   describe(coordinateOf, () => {

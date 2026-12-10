@@ -2,13 +2,13 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { CANDIDATE_COUNT } from "../../similar-senses.constants";
 import { SimilarSensesService } from "../../similar-senses.service";
 import { ProbePointsService } from "../probe-points/probe-points.service";
 
 import {
   DOMAIN_SENSES_SQL,
   EmptyDomainError,
+  MAXIMUM_DOMAIN_SIZE,
   reduceDomainInputSchema,
   ZeroAxisError,
 } from "./reduce-domain.constants";
@@ -76,18 +76,16 @@ export class ReduceDomainService {
       axes.map(async (axis) => this.placeAxis(axis)),
     );
     const seedPoint = await this.probePoints.pointOfOperands(seeds);
-    // A part of speech applies after the search, so look past the size.
     const found = await this.similarSenses.findSimilar({
-      count: partOfSpeech === undefined ? size : CANDIDATE_COUNT,
+      count: size,
+      partOfSpeech,
       point: seedPoint,
+      pool: MAXIMUM_DOMAIN_SIZE,
     });
     const rows = await this.dataSource.query<
       (Omit<ReducedPoint, "coordinates"> & { vector: string })[]
-    >(DOMAIN_SENSES_SQL, [
-      found.map(({ senseId }) => senseId),
-      partOfSpeech ?? null,
-    ]);
-    const points = rows.slice(0, size).map(({ vector, ...sense }) => {
+    >(DOMAIN_SENSES_SQL, [found.map(({ senseId }) => senseId)]);
+    const points = rows.map(({ vector, ...sense }) => {
       const parsed = JSON.parse(vector) as number[];
 
       return {
@@ -96,8 +94,9 @@ export class ReduceDomainService {
       };
     });
 
-    if (points.length === 0) {
-      throw new EmptyDomainError();
+    // Without a part of speech the seeds' own senses are always found.
+    if (partOfSpeech !== undefined && points.length === 0) {
+      throw new EmptyDomainError(partOfSpeech, size);
     }
 
     return {

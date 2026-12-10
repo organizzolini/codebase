@@ -1,11 +1,6 @@
 import { z } from "zod";
 
-import { CANDIDATE_COUNT } from "../../similar-senses.constants";
-import {
-  MAXIMUM_OPERANDS,
-  operandSchema,
-  operandsSchema,
-} from "../probe-points/probe-points.constants";
+import { operandsSchema } from "../probe-points/probe-points.constants";
 
 // 🔐 Private Constants
 
@@ -17,8 +12,11 @@ export const MINIMUM_AXES = 2;
 /** Most axes: a handful a person can hold in mind. */
 export const MAXIMUM_AXES = 5;
 
-/** Most senses in a domain: the funnel's candidate pool. */
-export const MAXIMUM_DOMAIN_SIZE = CANDIDATE_COUNT;
+/** Most senses in a domain, and its candidate pool. */
+export const MAXIMUM_DOMAIN_SIZE = 1000;
+
+/** Senses in a domain when no size is given. */
+export const DEFAULT_DOMAIN_SIZE = 300;
 
 /** Longest axis name. */
 export const MAXIMUM_NAME_LENGTH = 40;
@@ -43,25 +41,25 @@ export const reduceDomainInputSchema = z.strictObject({
       { error: "Axis names must be unique, ignoring case." },
     ),
   partOfSpeech: z.string().min(1).optional(),
-  seeds: z.array(operandSchema).min(1).max(MAXIMUM_OPERANDS),
-  size: z.int().min(1).max(MAXIMUM_DOMAIN_SIZE).default(MAXIMUM_DOMAIN_SIZE),
+  seeds: operandsSchema,
+  size: z.int().min(1).max(MAXIMUM_DOMAIN_SIZE).default(DEFAULT_DOMAIN_SIZE),
 });
 
 /** The domain senses' words and vectors, nearest first. */
 export const DOMAIN_SENSES_SQL = `select s.id as "senseId", w.lemma,
        w.part_of_speech as "partOfSpeech", s.gloss, s.embedding::text as vector
   from senses s join words w on w.id = s.word_id
- where s.id = any($1::uuid[]) and ($2::text is null or w.part_of_speech = $2)
+ where s.id = any($1::uuid[])
  order by array_position($1::uuid[], s.id)`;
 
-/** Poles closer than this have no direction between them. */
-export const MINIMUM_POLE_SEPARATION = 1e-3;
+/** Pole points nearer than this are too alike to give an axis. */
+export const MINIMUM_POLE_SEPARATION = 0.05;
 
 /** A domain with no sense: none nearest the seeds has the part of speech. */
 export class EmptyDomainError extends Error {
-  constructor() {
+  constructor(partOfSpeech: string, size: number) {
     super(
-      "None of the senses nearest the seeds is of the requested part of speech.",
+      `None of the ${MAXIMUM_DOMAIN_SIZE} candidates nearest the seeds is a "${partOfSpeech}", so a domain of ${size} has no sense; try other seeds or another part of speech.`,
     );
     this.name = "EmptyDomainError";
   }

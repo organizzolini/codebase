@@ -16,7 +16,10 @@ import { DeterministicModelService } from "../../../deterministic-model/determin
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
-import { SenseNotEmbeddedError } from "../../similar-senses.constants";
+import {
+  buildSimilarSensesSql,
+  SenseNotEmbeddedError,
+} from "../../similar-senses.constants";
 import { SimilarSensesService } from "../../similar-senses.service";
 import { UnknownSenseError } from "../probe-points/probe-points.constants";
 import { ProbePointsService } from "../probe-points/probe-points.service";
@@ -64,6 +67,7 @@ describe(ReduceDomainService, () => {
   let database: DatabaseTestingModule;
   let ids: string[];
   let reduce: ReduceDomainService;
+  let similar: SimilarSensesService;
 
   /** An axis whose poles are single senses. */
   function axis(name: string, positive: string, negative: string): AxisInput {
@@ -128,7 +132,7 @@ describe(ReduceDomainService, () => {
 
     ids = rows.map(({ id }) => id);
     const model = new DeterministicModelService();
-    const similar = new SimilarSensesService(database.dataSource, model);
+    similar = new SimilarSensesService(database.dataSource, model);
 
     reduce = new ReduceDomainService(
       database.dataSource,
@@ -300,6 +304,9 @@ describe(ReduceDomainService, () => {
       reduce.reduceDomain({ ...input, partOfSpeech: "adv" }),
     ).rejects.toThrow(EmptyDomainError);
     await expect(
+      reduce.reduceDomain({ ...input, partOfSpeech: "adv", size: 7 }),
+    ).rejects.toThrow('"adv", so a domain of 7 has no sense');
+    await expect(
       reduce.reduceDomain({ ...input, partOfSpeech: "verb", size: 1 }),
     ).resolves.toMatchObject({ points: [{ senseId: verbs[0] }] });
   });
@@ -322,6 +329,184 @@ describe(ReduceDomainService, () => {
     const second = await reduce.reduceDomain(input);
 
     expect(JSON.stringify(second)).toBe(JSON.stringify(first));
+  });
+
+  it("places poles at sixty degrees on a scale of half their separation", async () => {
+    expect.hasAssertions();
+
+    // Unit poles at 60 degrees are exactly one apart, so the divisor 2 / L is 2.
+    await place(ids[0], sparse({ 0: 1 }));
+    await place(ids[1], sparse({ 0: 0.5, 1: Math.sqrt(0.75) }));
+    await place(ids[2], sparse({ 2: 1 }));
+    await place(ids[3], sparse({ 3: 1 }));
+    await place(ids[4], sparse({ 1: 1 }));
+    await place(ids[5], sparse({ 4: 1 }));
+
+    const { axes } = await reduce.reduceDomain({
+      axes: [
+        axis("wide", ids[0] ?? "", ids[1] ?? ""),
+        axis("plain", ids[2] ?? "", ids[3] ?? ""),
+      ],
+      seeds: [{ sense: ids[0] ?? "" }],
+    });
+
+    // Coordinates 1, -1, 0, 0, -sqrt(3), 0 and 0, 0, 1, -1, 0, 0.
+    expect(axes[0]?.poleDistance).toBeCloseTo(0.5, 3);
+    expect(axes[0]?.minimum).toBeCloseTo(-Math.sqrt(3), 2);
+    expect(axes[0]?.maximum).toBeCloseTo(1, 3);
+    expect(axes[0]?.mean).toBeCloseTo(-0.288_675, 2);
+    expect(axes[0]?.spread).toBeCloseTo(Math.sqrt(0.75), 2);
+    expect(axes[1]?.poleDistance).toBeCloseTo(1, 3);
+    expect(axes[1]?.minimum).toBeCloseTo(-1, 3);
+    expect(axes[1]?.maximum).toBeCloseTo(1, 3);
+    expect(axes[1]?.mean).toBeCloseTo(0, 3);
+    expect(axes[1]?.spread).toBeCloseTo(Math.sqrt(1 / 3), 3);
+  });
+
+  it("measures coordinates in pole units, so close poles widen the range past one", async () => {
+    expect.hasAssertions();
+
+    await place(ids[0], sparse({ 0: 1 }));
+    await place(ids[1], sparse({ 0: Math.cos(0.1), 1: Math.sin(0.1) }));
+    await place(ids[2], sparse({ 2: 1 }));
+    await place(ids[3], sparse({ 3: 1 }));
+    await place(ids[4], sparse({ 1: 1 }));
+
+    const { axes, points } = await reduce.reduceDomain({
+      axes: [
+        axis("close", ids[0] ?? "", ids[1] ?? ""),
+        axis("plain", ids[2] ?? "", ids[3] ?? ""),
+      ],
+      seeds: [{ sense: ids[0] ?? "" }],
+    });
+    const orthogonal = points.find(({ senseId }) => senseId === ids[4]);
+
+    expect(axes[0]?.poleDistance).toBeCloseTo(0.005, 3);
+    expect(orthogonal?.coordinates[0]).toBeLessThan(-15);
+    expect(axes[0]?.minimum).toBeLessThan(-15);
+  });
+
+  describe("domains beyond the old pool", () => {
+    /** Places senses by their cosine to the first axis, adjectives farthest and all distinct. */
+    async function placeByCosine(): Promise<{
+      adjectives: string[];
+      rest: string[];
+    }> {
+      const rows = await database.dataSource.query<
+        { id: string; partOfSpeech: string }[]
+      >(
+        `select s.id, w.part_of_speech as "partOfSpeech" from senses s
+           join words w on w.id = s.word_id order by s.id`,
+      );
+      const adjectives = rows
+        .filter(({ partOfSpeech }) => partOfSpeech === "adj")
+        .map(({ id }) => id);
+      const rest = rows
+        .filter(({ partOfSpeech }) => partOfSpeech !== "adj")
+        .map(({ id }) => id);
+
+      // Cosines 0.99 down by 0.0012, far enough apart to survive halfvec rounding.
+      for (const [index, id] of rest.entries()) {
+        const cosine = 0.99 - index * 0.0012;
+
+        await place(id, sparse({ 0: cosine, 1: Math.sqrt(1 - cosine ** 2) }));
+      }
+
+      for (const [index, id] of adjectives.entries()) {
+        const cosine = 0.2 - index * 0.0012;
+
+        await place(id, sparse({ 0: cosine, 1: Math.sqrt(1 - cosine ** 2) }));
+      }
+
+      return { adjectives, rest };
+    }
+
+    it(
+      "returns size senses of the part of speech although hundreds of others are nearer",
+      async () => {
+        expect.hasAssertions();
+
+        await database.dataSource.query(
+          `insert into senses (id, word_id, position, gloss, examples)
+         select gen_random_uuid(), word_id, position + 1000 * n, gloss || ' (variant ' || n || ')', examples
+           from senses cross join generate_series(1, 12) as n`,
+        );
+
+        try {
+          const { adjectives, rest } = await placeByCosine();
+          const input = {
+            axes: [
+              axis("first", rest[0] ?? "", adjectives[0] ?? ""),
+              axis("second", rest[1] ?? "", adjectives[1] ?? ""),
+            ],
+            seeds: [{ sense: rest[0] ?? "" }],
+          };
+
+          // More senses are nearer the seed than the old pool of 100 held.
+          expect(rest.length).toBeGreaterThan(500);
+          expect(adjectives.length).toBeGreaterThan(40);
+
+          const adjectiveDomain = await reduce.reduceDomain({
+            ...input,
+            partOfSpeech: "adj",
+            size: 40,
+          });
+
+          expect(
+            adjectiveDomain.points.map(({ senseId }) => senseId),
+          ).toStrictEqual(adjectives.slice(0, 40));
+          expect(
+            adjectiveDomain.points.every(
+              ({ partOfSpeech }) => partOfSpeech === "adj",
+            ),
+          ).toBe(true);
+
+          const wide = await reduce.reduceDomain({ ...input, size: 500 });
+
+          expect(wide.points.map(({ senseId }) => senseId)).toStrictEqual(
+            rest.slice(0, 500),
+          );
+
+          // The funnel itself: a pool past 100, and a count the pool must cover.
+          const funnel = await similar.findSimilar({
+            count: 150,
+            point: sparse({ 0: 1 }),
+            pool: 300,
+          });
+
+          expect(funnel.map(({ senseId }) => senseId)).toStrictEqual(
+            rest.slice(0, 150),
+          );
+          await expect(
+            similar.findSimilar({ count: 101, point: sparse({ 0: 1 }) }),
+          ).rejects.toThrow("cannot exceed");
+        } finally {
+          await database.dataSource.query(
+            "delete from senses where position >= 1000",
+          );
+        }
+      },
+      CONTAINER_TIMEOUT_MILLISECONDS,
+    );
+
+    it("keeps the ordered index scan under a part of speech filter", async () => {
+      expect.hasAssertions();
+
+      await place(ids[0], sparse({ 0: 1 }));
+      await place(ids[1], sparse({ 1: 1 }));
+
+      const plan = await database.dataSource.transaction(async (manager) => {
+        // A table this small is scanned in order unless the sequential scan is ruled out.
+        await manager.query("set local enable_seqscan = off");
+
+        return manager.query<Record<string, unknown>[]>(
+          `explain (format json) ${buildSimilarSensesSql(500, true)}`,
+          [vectorLiteral(sparse({ 0: 1 })), BASE_MODEL, WIDTH, null, 5, "adj"],
+        );
+      });
+
+      expect(JSON.stringify(plan)).toContain("senses_embedding_slice");
+    });
   });
 
   describe("refusals", () => {
@@ -366,7 +551,7 @@ describe(ReduceDomainService, () => {
         }),
       ).rejects.toThrow("unique");
 
-      for (const size of [0, 101]) {
+      for (const size of [0, 1001]) {
         await expect(
           reduce.reduceDomain({ axes, seeds, size }),
         ).rejects.toThrow(ZodError);
@@ -383,6 +568,15 @@ describe(ReduceDomainService, () => {
       await expect(
         reduce.reduceDomain({
           axes: [axis("same", ids[0] ?? "", ids[0] ?? ""), axes[1]],
+          seeds,
+        }),
+      ).rejects.toThrow(ZeroAxisError);
+
+      await place(ids[4], sparse({ 0: Math.cos(0.04), 1: Math.sin(0.04) }));
+
+      await expect(
+        reduce.reduceDomain({
+          axes: [axis("near", ids[0] ?? "", ids[4] ?? ""), axes[1]],
           seeds,
         }),
       ).rejects.toThrow(ZeroAxisError);
