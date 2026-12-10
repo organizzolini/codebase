@@ -249,6 +249,19 @@ describe("sempientor-cli semant", () => {
     expect(output).not.toContain("## Dictionary");
   });
 
+  it("still infers from the other reading when forcing an attested word with --limit 1", async () => {
+    const model = new RepliedModel();
+    const { failures, output } = await semant(
+      ["happiness", "--no-include-dictionary", "--limit", "1"],
+      model,
+    );
+
+    expect(failures).toStrictEqual([]);
+    expect(model.requests).toBe(1);
+    expect(output).toContain("## Reading 1: happy + ness");
+    expect(output).not.toContain("Source: none");
+  });
+
   it("says forcing a word with no reading but itself inferred nothing", async () => {
     const model = new RepliedModel();
     const { failures, output } = await semant(
@@ -259,7 +272,9 @@ describe("sempientor-cli semant", () => {
     expect(failures).toStrictEqual([]);
     expect(model.requests).toBe(0);
     expect(output).toContain("- Source: none, the word cannot be morphemized");
-    expect(output).toContain("- Note: Inferring was forced");
+    expect(output).toContain(
+      "- Note: The word has no reading other than itself",
+    );
   });
 
   it("takes --include-dictionary as the default stated", async () => {
