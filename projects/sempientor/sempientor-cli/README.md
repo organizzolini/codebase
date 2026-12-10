@@ -94,6 +94,15 @@ nx run sempientor-cli:start --args="review-import review.md"
 
 Reads a file written by `review-export` and marked up away from a terminal: set each `Decision` to `approved`, `rejected` or `pending` and write a `Definition` for each approved candidate. A decision is recorded in its own table beside the machine's verdicts, which are never changed; an approved candidate with a definition becomes a coinage; an approved one without a definition is recorded as awaiting one and counted in the log; a rejected one is recorded and makes no coinage; `pending` records nothing. Reviewed candidates then no longer appear in the next export. Importing the same file again changes nothing, and a changed decision or definition updates the row. It logs the whole summary: the counts per decision, the approvals still awaiting a definition, and each row it could not import with its row number. It imports the rest and exits zero even when rows had errors, so read the summary; a file that is not a review file exits non-zero. It reads only the file and the database and calls no hosted model. The reading rules and what each case does are in the `sempientor-core` README.
 
+## Review define
+
+```bash
+nx run sempientor-cli:start --args="review-define [surveyId]"
+nx run sempientor-cli:start --args="review-define <surveyId> --batch-size 5 --limit 100"
+```
+
+Has the configured model write a definition for each candidate approved without one, then records each as a coinage with that definition, and the same text on the decision, in one transaction. It takes only decisions that are approved with no definition, so a definition a person wrote is never replaced, and rejected or pending candidates are never touched. The model is shown how each candidate is composed and writes several to a request (`--batch-size`, 5 by default, at most 25); `--limit` caps the candidates a run takes (100 by default, at most 1000) and an optional survey narrows it. It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, and `review-import` first. A reply the model got wrong is logged with its reason and the candidate is tried again on the next run; this and the quota stop exit zero, so read the log. When the daily quota is spent it logs a warning and exits zero, keeping what it recorded; run it again to resume at the candidates still awaiting a definition. Any other error exits non-zero. The prompt has never been run against a hosted model. The rules are in the `sempientor-core` README.
+
 ## Retrieval quality
 
 ```bash

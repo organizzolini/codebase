@@ -41,6 +41,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sense**: One definition of an attested word, with its examples.
 - **survey**: The command that records which candidate forms are occupied and which are gaps, composed from induced affix senses or enumerated as monosyllables.
 - **transcription**: One phonemic IPA string of an English word, which the learn-phonotactics command counts once per lemma and logs as learned or skipped.
+- **unattempted**: Approved candidates a definition run took but never sent to the model because the daily quota ended it first, shown in the test's summary.
 - **unattested**: Describes an enumerated sound sequence that no English word is pronounced as, which the phonotactic survey records as a gap.
 - **unjudged**: Counts the candidates the judge's reply left pending, which the next `assay` run takes again.
 - **unmorphemized**: Describes a word whose etymology templates state no decomposition, recorded by `morphemize` with no parts.

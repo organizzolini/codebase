@@ -25,6 +25,8 @@ describe("sempientor-cli module", () => {
   it("imports the database, core and every command module", async () => {
     const { SempientorCliModule } = await import("./sempientor-cli.module");
     const { AssayModule } = await import("./modules/assay/assay.module");
+    const { ReviewDefineModule } =
+      await import("./modules/review-import/modules/review-define/review-define.module");
     const { ReviewExportModule } =
       await import("./modules/review-export/review-export.module");
     const { ReviewImportModule } =
@@ -62,6 +64,7 @@ describe("sempientor-cli module", () => {
         AssayModule,
         ReviewExportModule,
         ReviewImportModule,
+        ReviewDefineModule,
         LoadFrequenciesModule,
       ]),
     );
@@ -105,6 +108,10 @@ describe("sempientor-cli module", () => {
       await import("./modules/learn-phonotactics/learn-phonotactics.command");
     const { LearnPhonotacticsModule } =
       await import("./modules/learn-phonotactics/learn-phonotactics.module");
+    const { ReviewDefineCommand } =
+      await import("./modules/review-import/modules/review-define/review-define.command");
+    const { ReviewDefineModule } =
+      await import("./modules/review-import/modules/review-define/review-define.module");
     const { ReviewExportCommand } =
       await import("./modules/review-export/review-export.command");
     const { ReviewExportModule } =
@@ -135,6 +142,7 @@ describe("sempientor-cli module", () => {
         AssayModule,
         ReviewExportModule,
         ReviewImportModule,
+        ReviewDefineModule,
         LoadFrequenciesModule,
         LearnPhonotacticsModule,
         SurveyModule,
@@ -151,6 +159,7 @@ describe("sempientor-cli module", () => {
     expect(module.get(AssayCommand)).toBeInstanceOf(AssayCommand);
     expect(module.get(ReviewExportCommand)).toBeInstanceOf(ReviewExportCommand);
     expect(module.get(ReviewImportCommand)).toBeInstanceOf(ReviewImportCommand);
+    expect(module.get(ReviewDefineCommand)).toBeInstanceOf(ReviewDefineCommand);
     expect(module.get(LoadFrequenciesCommand)).toBeInstanceOf(
       LoadFrequenciesCommand,
     );
