@@ -81,7 +81,7 @@ The integration test runs it over a small hand-built lexicon, disclosed as synth
 
 ## Definition synthesis
 
-`SempientorSynthesizeDefinitionsService` (beside `morphemize-word`, for the same breadth reason) infers what a word means from the morphemes and senses `morphemizeWord` returned. Import `SempientorSynthesizeDefinitionsModule`, which binds the model contract to OpenRouter through `SempientorModelModule`; it reads `OPENROUTER_MODEL` on first use, only when a request is sent. It reads and writes no database, and is not wired to a command yet.
+`SempientorSynthesizeDefinitionsService` (beside `morphemize-word`, for the same breadth reason) infers what a word means from the morphemes and senses `morphemizeWord` returned. Import `SempientorSynthesizeDefinitionsModule`, which binds the model contract to OpenRouter through `SempientorModelModule`; it reads `OPENROUTER_MODEL` on first use, only when a request is sent. It reads and writes no database; `SempientorSemantService` chains it after `morphemizeWord`.
 
 - `synthesizeDefinitions({ word, sequences, limit })` takes the `sequences` of a `MorphemizedWord` and reads the first `limit` of them (default 3, at most 10) in one `generative` request per word. A word with no sequence sends none and returns `outcome: "no-sequences"`.
 - The prompt puts the word, each reading and each morpheme in numbered tags, shows at most four senses per morpheme (roots by dictionary gloss, affixes by induced definition), and says so when a morpheme has no induced definition or no sense. Angle brackets and quotes are stripped from every word and gloss, so data cannot close a tag. The word's own dictionary senses are never shown, so an attested word is synthesized from its morphemes alone.
@@ -90,6 +90,18 @@ The integration test runs it over a small hand-built lexicon, disclosed as synth
 - Any other model error, a spent quota included, throws `SempientorSynthesisModelError` with the original as its `cause`.
 
 The tests replay scripted replies through the deterministic model; the integration test chains `morphemizeWord` into it over a hand-built lexicon, disclosed as synthetic, and no reply was captured from a hosted model.
+
+## Word meaning
+
+`SempientorSemantService` (beside the two it chains) answers what a word means. Import `SempientorSemantModule`; the model binds to OpenRouter on first use, so the dictionary path needs no variable. It records nothing.
+
+- `semant({ word, language, limit, includeDictionary })` morphemizes the word with `morphemizeWord`, then answers by the first rule that holds. The word is attested with at least one dictionary sense and `includeDictionary` is true (the default): the dictionary's senses, grouped by part of speech and etymology number, with no model call (`source: "dictionary"`). Otherwise the word has a legal reading: one `generative` request through `synthesizeDefinitions` (`source: "synthesis"`), also for an attested word when `includeDictionary` is false. Otherwise it has no reading: `source: "none"`, no model call, whether or not it is attested.
+- `limit` is the number of readings explored and inferred, 1 to 10, 3 by default; the morphemizer and the synthesizer both take it. Bad input is a `SempientorSemantInputError` with a readable message.
+- The result lists every explored reading in either source: its morphemes with their senses, its number counted from 1 (the synthesizer's 0-based index plus one), whether an etymology states it, and the inferred primary definition, alternatives, part of speech and commentary or the `failure` reason. It also carries `attested`, `sequencesFound`, `truncated`, and the model, version and request count; `readings[].synthesis` and `failure` are both null for a dictionary answer.
+- A spent daily quota is a result, not an error: `quotaExhausted` is true and every reading's `failure` says so. A missing `OPENROUTER_API_KEY` or `OPENROUTER_MODEL` throws `SempientorSemantConfigurationError` naming both; any other model error throws `SempientorSemantModelError` with the cause.
+- `renderSempientorSemant(result, "markdown" | "json")` is pure. JSON is the result pretty-printed in the type's key order with no ANSI codes. Markdown shows the source, the dictionary entries, each reading's morphemes with at most four senses apiece, and the inference or the failure, and escapes every lexicon and model text with `escapeMarkdown`.
+
+The tests run over the hand-built synthetic lexicon, disclosed as such, through the deterministic model, so no hosted model is called.
 
 ## Model
 

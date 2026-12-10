@@ -90,6 +90,24 @@ export type {
   RenderedSummaries,
   SummaryFile,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-summaries/render-summaries.types";
+export {
+  SEMANT_FORMATS as SEMPIENTOR_SEMANT_FORMATS,
+  SEMANT_MAXIMUM_READINGS as SEMPIENTOR_SEMANT_MAXIMUM_READINGS,
+  SemantConfigurationError as SempientorSemantConfigurationError,
+  SemantInputError as SempientorSemantInputError,
+  SemantModelError as SempientorSemantModelError,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/semant/semant.constants";
+export { SemantModule as SempientorSemantModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/semant/semant.module";
+export { SemantService as SempientorSemantService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/semant/semant.service";
+export type {
+  SemantDictionaryEntry,
+  SemantDictionarySense,
+  SemantFormat,
+  SemantInput,
+  SemantReading,
+  SemantResult,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/semant/semant.types";
+export { renderSemant as renderSempientorSemant } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/semant/semant.utilities";
 export { SynthesisModelError as SempientorSynthesisModelError } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/synthesize-definitions/synthesize-definitions.constants";
 export { SynthesizeDefinitionsModule as SempientorSynthesizeDefinitionsModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/synthesize-definitions/synthesize-definitions.module";
 export { SynthesizeDefinitionsService as SempientorSynthesizeDefinitionsService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/synthesize-definitions/synthesize-definitions.service";

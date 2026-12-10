@@ -10,7 +10,7 @@ import { DeterministicModelService } from "../../../../../deterministic-model/de
 import { MODEL } from "../../../../../model/model.constants";
 
 import {
-  FAILURE_REASONS,
+  SYNTHESIS_FAILURE_REASONS,
   SynthesisModelError,
 } from "./synthesize-definitions.constants";
 import { SynthesizeDefinitionsService } from "./synthesize-definitions.service";
@@ -204,56 +204,76 @@ describe(SynthesizeDefinitionsService, () => {
       }).synthesizeDefinitions({ sequences: [UNKIND], word: "unkind" });
 
       expect(result.failed).toStrictEqual([
-        { reason: FAILURE_REASONS.badReply, sequence: 0 },
+        { reason: SYNTHESIS_FAILURE_REASONS.badReply, sequence: 0 },
       ]);
       expect(result.synthesized).toStrictEqual([]);
     });
 
     it.each([
-      ["an entry that is not an object", "nope", FAILURE_REASONS.missing],
-      ["an index outside the readings", entry(2), FAILURE_REASONS.missing],
-      ["a reading it does not name", entry(0), FAILURE_REASONS.missing],
+      [
+        "an entry that is not an object",
+        "nope",
+        SYNTHESIS_FAILURE_REASONS.missing,
+      ],
+      [
+        "an index outside the readings",
+        entry(2),
+        SYNTHESIS_FAILURE_REASONS.missing,
+      ],
+      [
+        "a reading it does not name",
+        entry(0),
+        SYNTHESIS_FAILURE_REASONS.missing,
+      ],
       [
         "a part of speech with punctuation",
         entry(1, { partOfSpeech: "adjective!" }),
-        FAILURE_REASONS.invalid,
+        SYNTHESIS_FAILURE_REASONS.invalid,
       ],
       [
         "an empty part of speech",
         entry(1, { partOfSpeech: "" }),
-        FAILURE_REASONS.invalid,
+        SYNTHESIS_FAILURE_REASONS.invalid,
       ],
       [
         "a part of speech over twenty characters",
         entry(1, { partOfSpeech: "a".repeat(21) }),
-        FAILURE_REASONS.invalid,
+        SYNTHESIS_FAILURE_REASONS.invalid,
       ],
       [
         "a missing field",
         { primary: "x", sequence: 1 },
-        FAILURE_REASONS.invalid,
+        SYNTHESIS_FAILURE_REASONS.invalid,
       ],
-      ["an empty primary", entry(1, { primary: "  " }), FAILURE_REASONS.empty],
-      ["empty commentary", entry(1, { commentary: "" }), FAILURE_REASONS.empty],
+      [
+        "an empty primary",
+        entry(1, { primary: "  " }),
+        SYNTHESIS_FAILURE_REASONS.empty,
+      ],
+      [
+        "empty commentary",
+        entry(1, { commentary: "" }),
+        SYNTHESIS_FAILURE_REASONS.empty,
+      ],
       [
         "a primary over the cap",
         entry(1, { primary: "a".repeat(401) }),
-        FAILURE_REASONS.tooLong,
+        SYNTHESIS_FAILURE_REASONS.tooLong,
       ],
       [
         "commentary over the cap",
         entry(1, { commentary: "a".repeat(601) }),
-        FAILURE_REASONS.tooLong,
+        SYNTHESIS_FAILURE_REASONS.tooLong,
       ],
       [
         "an alternative over the cap",
         entry(1, { alternatives: ["a".repeat(401)] }),
-        FAILURE_REASONS.tooLong,
+        SYNTHESIS_FAILURE_REASONS.tooLong,
       ],
       [
         "angle brackets",
         entry(1, { primary: "A <b>tag</b>" }),
-        FAILURE_REASONS.markup,
+        SYNTHESIS_FAILURE_REASONS.markup,
       ],
     ])("fails the reading for %s", async (_name, bad, reason) => {
       const result = await serviceReplying([UNKIND], {
@@ -277,7 +297,7 @@ describe(SynthesizeDefinitionsService, () => {
         "Not gentle or caring.",
       ]);
       expect(result.failed).toStrictEqual([
-        { reason: FAILURE_REASONS.empty, sequence: 1 },
+        { reason: SYNTHESIS_FAILURE_REASONS.empty, sequence: 1 },
       ]);
     });
   });

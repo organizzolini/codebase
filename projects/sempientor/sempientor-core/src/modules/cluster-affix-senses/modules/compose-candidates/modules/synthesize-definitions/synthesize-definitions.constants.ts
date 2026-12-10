@@ -41,7 +41,7 @@ export const PART_OF_SPEECH_EXAMPLES = [
 export const PART_OF_SPEECH_PATTERN = /^[a-z_-]{1,20}$/u;
 
 /** Why a sequence was left without a synthesis. */
-export const FAILURE_REASONS = {
+export const SYNTHESIS_FAILURE_REASONS = {
   badReply: "The model's reply did not fit the schema",
   empty: "A field that must be written is empty",
   invalid: "The entry for the sequence did not fit the schema",

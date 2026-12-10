@@ -1,11 +1,11 @@
 import { MAX_DEFINITION_LENGTH } from "../define-coinages/define-coinages.constants";
 
 import {
-  FAILURE_REASONS,
   MAX_ALTERNATIVES,
   MAX_COMMENTARY_LENGTH,
   MAX_SENSE_LENGTH,
   MAX_SENSES_SHOWN,
+  SYNTHESIS_FAILURE_REASONS,
   synthesisEntrySchema,
   SYNTHESIZE_INSTRUCTIONS,
 } from "./synthesize-definitions.constants";
@@ -26,7 +26,7 @@ import type { z } from "zod";
 export function checkEntry(entry: unknown): CheckedSynthesis {
   const parsed = synthesisEntrySchema.safeParse(entry);
 
-  if (!parsed.success) return { reason: FAILURE_REASONS.invalid };
+  if (!parsed.success) return { reason: SYNTHESIS_FAILURE_REASONS.invalid };
 
   const { alternatives, commentary, partOfSpeech, primary } = parsed.data;
   const one = oneLine(primary);
@@ -74,12 +74,13 @@ export function settle(
   named: readonly unknown[] | undefined,
   sequence: number,
 ): CheckedSynthesis {
-  if (named === undefined) return { reason: FAILURE_REASONS.badReply };
+  if (named === undefined)
+    return { reason: SYNTHESIS_FAILURE_REASONS.badReply };
 
   const entry = named[sequence];
 
   return entry === undefined
-    ? { reason: FAILURE_REASONS.missing }
+    ? { reason: SYNTHESIS_FAILURE_REASONS.missing }
     : checkEntry(entry);
 }
 
@@ -156,9 +157,11 @@ function problem(
 ): string | undefined {
   const all = [primary, commentary, ...alternatives];
 
-  if (all.some((field) => /[<>]/u.test(field))) return FAILURE_REASONS.markup;
+  if (all.some((field) => /[<>]/u.test(field)))
+    return SYNTHESIS_FAILURE_REASONS.markup;
 
-  if (primary === "" || commentary === "") return FAILURE_REASONS.empty;
+  if (primary === "" || commentary === "")
+    return SYNTHESIS_FAILURE_REASONS.empty;
 
   const tooLong =
     commentary.length > MAX_COMMENTARY_LENGTH ||
@@ -166,5 +169,5 @@ function problem(
       (field) => field.length > MAX_DEFINITION_LENGTH,
     );
 
-  return tooLong ? FAILURE_REASONS.tooLong : undefined;
+  return tooLong ? SYNTHESIS_FAILURE_REASONS.tooLong : undefined;
 }

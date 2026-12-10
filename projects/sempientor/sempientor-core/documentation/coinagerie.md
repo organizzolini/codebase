@@ -62,6 +62,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **golden**: Of a test, pinning the exact text an export renders so a change to the file format fails it.
 - **grapheme**: One base character with its combining marks, the unit a syllable's text is split into before modifiers and affricates are joined.
+- **happy**: A fixture adjective of the synthetic lexicon, a root with two senses, used to read an attested word and force its synthesis.
 - **hat**: A fixture noun that, with `hate`, makes `hating` read two ways, to test that both legal sequences are returned.
 - **headword**: A word the dictionary lists under one heading, however many coinages are recorded for it; a test reads them back from the section headings.
 - **heavy**: Of a test, ranking the whole frozen sample, so it is slow.
@@ -93,6 +94,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **morphemization**: One reading of how a word decomposes into ordered morphemes, or the record that it has none.
 - **morphemize**: To link an attested word to the morphemes its etymology templates state, or record that it has none.
 - **morphemized**: Describes a word read as legal morpheme sequences by `morphemizeWord`, as opposed to one linked to its etymology's stated morphemes.
+- **morphemizer**: The word reader `morphemizeWord`, which finds the legal morpheme sequences of an input word and loads each morpheme's senses; the semant service calls it first.
 - **morphological**: Describes the survey kind whose candidates are spellings composed from affix senses; a phonotactic survey is stored under it, marked in its parameters.
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
@@ -124,10 +126,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **rarer**: The less probable of two seen onsets in the ordering tests, scored lower than the more probable one.
 - **rarest**: The lowest probability among a model's seen segments and pairs, half of which caps the unseen floor.
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
+- **replay**: To answer a prompt with the response captured for it, as the deterministic model does in place of a hosted model.
 - **resumable**: Describes reading a line stream in batches that each commit together with the stream's checkpoint, so a rerun continues after the last committed batch.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **reversive**: Describes the sense of the prefix un that undoes an action, such as undo or unwrap, as Wiktionary labels it.
 - **revise**: To replace a recorded coinage's definition with a newer one, which `reviseCoinage` does and `recordCoinage` refuses.
+- **semant**: The word-to-meaning answer: dictionary definitions for an attested word, or definitions inferred from the senses of its morphemes, with the readings explored.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-core logic library.
 - **sense**: One definition of an attested word, with its examples, kept in the dictionary order.
 - **separation**: The distance between an axis's two pole points, which scales the coordinates along it.
@@ -150,6 +154,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **synonym**: A word the lexicon lists as meaning the same as a sense, whose own senses the quality check expects a query to find.
 - **synthesis**: What the model infers for one reading of a word: a primary definition, alternatives, a part of speech and commentary, each within its cap.
 - **synthesize**: To infer a word's definitions from the senses of its morphemes in one model request, as the definition synthesizer does.
+- **synthesizer**: The definition writer `synthesizeDefinitions`, which makes one model request for the readings it is given; the semant service calls it when a definition must be inferred.
 - **tally**: To add a batch of attestation findings to a run's counts by what attested each candidate.
 - **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
