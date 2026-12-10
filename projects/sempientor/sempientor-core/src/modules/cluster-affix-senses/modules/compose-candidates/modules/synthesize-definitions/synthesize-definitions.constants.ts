@@ -37,8 +37,8 @@ export const PART_OF_SPEECH_EXAMPLES = [
   "prep",
 ] as const;
 
-/** A lexicon part-of-speech label: lowercase letters and hyphens. */
-export const PART_OF_SPEECH_PATTERN = /^[a-z-]{1,20}$/u;
+/** A lexicon part-of-speech label: lowercase letters, hyphens, underscores. */
+export const PART_OF_SPEECH_PATTERN = /^[a-z_-]{1,20}$/u;
 
 /** Why a sequence was left without a synthesis. */
 export const FAILURE_REASONS = {

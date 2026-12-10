@@ -156,14 +156,14 @@ describe(SynthesizeDefinitionsService, () => {
     const result = await serviceReplying(readings, {
       sequences: [
         entry(1, { partOfSpeech: "name" }),
-        entry(2, { partOfSpeech: "prep" }),
+        entry(2, { partOfSpeech: "prep_phrase" }),
       ],
     }).synthesizeDefinitions({ sequences: readings, word: "unkind" });
 
     expect(result.failed).toStrictEqual([]);
     expect(
       result.synthesized.map(({ partOfSpeech }) => partOfSpeech),
-    ).toStrictEqual(["name", "prep"]);
+    ).toStrictEqual(["name", "prep_phrase"]);
   });
 
   it("sends no request for a word with no sequence", async () => {

@@ -57,6 +57,6 @@ export interface SynthesizeDefinitionsInput {
 
 /** A synthesis keyed to the reading of the word it describes. */
 export interface SynthesizedSequence extends Synthesis {
-  /** The reading's index in the sequences given. */
+  /** The 0-based index in the sequences given. */
   readonly sequence: number;
 }

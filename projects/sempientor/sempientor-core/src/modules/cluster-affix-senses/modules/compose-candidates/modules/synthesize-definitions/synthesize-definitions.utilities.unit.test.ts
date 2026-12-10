@@ -67,7 +67,7 @@ const READING: MorphemeSequence = {
 describe(synthesisPrompt, () => {
   const prompt = synthesisPrompt("unkindness", [READING]);
 
-  it("opens with the instructions, which state the caps and the allowed parts of speech", () => {
+  it("opens with the instructions, which state the caps and part-of-speech examples", () => {
     expect(prompt.startsWith(SYNTHESIZE_INSTRUCTIONS)).toBe(true);
     expect(SYNTHESIZE_INSTRUCTIONS).toContain(`at most ${MAX_ALTERNATIVES}`);
     expect(SYNTHESIZE_INSTRUCTIONS).toContain(
