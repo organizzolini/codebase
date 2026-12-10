@@ -7,6 +7,7 @@ export {
 export { DATABASE_PROJECT as SEMPIENTOR_PROJECT } from "./modules/database/database.constants";
 export { DatabaseModule as SempientorDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as SempientorDatabaseService } from "./modules/database/database.service";
+export { Coinage } from "./modules/database/modules/coinages/coinages.entities";
 export { CorpusFrequency } from "./modules/database/modules/corpus-frequencies/corpus-frequencies.entities";
 export {
   IngestionCheckpoint,

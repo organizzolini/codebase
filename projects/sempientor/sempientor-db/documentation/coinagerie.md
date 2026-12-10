@@ -11,6 +11,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **biphone**: An adjacent pair of segments in a syllable, with the edge markers `^` and `$` standing before the first and after the last; a PhonotacticBiphone row counts one.
 - **checkpoint**: The row that records how many lines of one lexicon stream are committed, so ingestion can resume.
 - **coda**: The consonants that close a syllable after its nucleus, and one of the three slots a PhonotacticSegment position is in.
+- **coinage**: A candidate a person approved, recorded with the definition they wrote and nothing else; one per candidate, and its candidate cannot be deleted. The Coinage entity in `coinages.entities.ts`.
 - **corpus**: The frequency table of words and occurrence counts a user supplies, derived data kept out of version control.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **creatable**: Base entity of rows written once and never updated, so it carries a created time and no updated time.

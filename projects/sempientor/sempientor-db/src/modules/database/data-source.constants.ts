@@ -5,6 +5,7 @@ import path from "node:path";
 import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
+import { Coinage } from "./modules/coinages/coinages.entities";
 import { CorpusFrequency } from "./modules/corpus-frequencies/corpus-frequencies.entities";
 import {
   IngestionCheckpoint,
@@ -41,6 +42,7 @@ import {
 export const DATABASE_ENTITIES = [
   Candidate,
   CandidatePart,
+  Coinage,
   CorpusFrequency,
   IngestionCheckpoint,
   ModelVerdict,

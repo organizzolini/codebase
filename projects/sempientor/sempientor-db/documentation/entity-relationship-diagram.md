@@ -2,9 +2,9 @@
 
 <!-- postgresql-erd:start -->
 
-[words (13 tables)](#words-13-tables) · [Standalone tables](#standalone-tables)
+[candidates (14 tables)](#candidates-14-tables) · [Standalone tables](#standalone-tables)
 
-## words (13 tables)
+## candidates (14 tables)
 
 ```mermaid
 erDiagram
@@ -14,6 +14,7 @@ erDiagram
   candidate_parts }o--|| candidates : candidate
   candidate_parts }o--|| morphemes : morpheme
   candidate_parts }o--|| morpheme_senses : sense
+  coinages }o--|| candidates : candidate
   model_verdicts }o--|| candidates : candidate
   morpheme_senses }o--|| morphemes : morpheme
   morpheme_sense_members }o--|| morphemization_parts : morphemizationPart
@@ -49,6 +50,15 @@ erDiagram
     string morphemeId "not nullable"
     int position "not nullable"
     string senseId "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  coinages {
+    string id PK "not nullable"
+    string candidateId "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string definition "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
