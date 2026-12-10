@@ -40,6 +40,16 @@ export class ReviewExportCommand extends CommandRunner {
 
   // 🌎 Public Methods
 
+  /** Parses `--include-decided`, a flag. */
+  @Option({
+    description:
+      "Also export candidates already decided, with their current decision and definition, so a definition can be corrected",
+    flags: "-d, --include-decided",
+  })
+  parseIncludeDecided(): boolean {
+    return true;
+  }
+
   /** Parses `--include-pending`, a flag. */
   @Option({
     description: "Also export candidates whose assays have not all run",

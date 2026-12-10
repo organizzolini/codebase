@@ -2,6 +2,9 @@
 
 /** The parsed `review-export` options; the output file is required. */
 export interface ReviewExportCommandOptions {
+  /** Include candidates already decided, prefilled. */
+  readonly includeDecided?: boolean;
+
   /** Include candidates whose deterministic assays have not all run. */
   readonly includePending?: boolean;
 

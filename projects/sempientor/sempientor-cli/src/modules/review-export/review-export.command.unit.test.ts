@@ -55,6 +55,7 @@ describe(ReviewExportCommand, () => {
     const { instance } = await build();
 
     expect(instance.parseIncludePending()).toBe(true);
+    expect(instance.parseIncludeDecided()).toBe(true);
     expect(instance.parseLimit("20")).toBe(20);
     expect(instance.parseOffset("5")).toBe(5);
     expect(instance.parseOverwrite()).toBe(true);
