@@ -26,9 +26,9 @@ export interface LearnPhonotacticsSummary {
   /** Segment rows the corpus supports. */
   segments: number;
   /** Word transcriptions learned from. */
-  transcriptionsLearned: number;
+  wordTranscriptionsLearned: number;
   /** Word transcriptions left out, with no clean syllable structure. */
-  transcriptionsSkipped: number;
+  wordTranscriptionsSkipped: number;
 }
 
 /** Word counts per position and per pair, keyed by tab-joined parts. */

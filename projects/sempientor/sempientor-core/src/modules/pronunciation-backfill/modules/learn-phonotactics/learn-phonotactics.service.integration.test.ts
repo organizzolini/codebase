@@ -143,8 +143,8 @@ describe(LearnPhonotacticsService, () => {
       biphones: 14,
       rowsChanged: 24,
       segments: 10,
-      transcriptionsLearned: 4,
-      transcriptionsSkipped: 0,
+      wordTranscriptionsLearned: 4,
+      wordTranscriptionsSkipped: 0,
     });
     await expect(segmentRows()).resolves.toStrictEqual([
       {
@@ -243,8 +243,8 @@ describe(LearnPhonotacticsService, () => {
     const summary = await learn.learnPhonotactics();
 
     expect(summary).toMatchObject({
-      transcriptionsLearned: 26,
-      transcriptionsSkipped: 12,
+      wordTranscriptionsLearned: 26,
+      wordTranscriptionsSkipped: 12,
     });
 
     const segments = await segmentRows();
@@ -343,7 +343,7 @@ describe(LearnPhonotacticsService, () => {
     expect(summary).toMatchObject({
       biphones: 10,
       segments: 7,
-      transcriptionsLearned: 3,
+      wordTranscriptionsLearned: 3,
     });
     expect(
       pick(segments, { segment: "d", slot: "coda", slotIndex: 1 }),
@@ -370,8 +370,8 @@ describe(LearnPhonotacticsService, () => {
       biphones: 0,
       rowsChanged: 24,
       segments: 0,
-      transcriptionsLearned: 0,
-      transcriptionsSkipped: 0,
+      wordTranscriptionsLearned: 0,
+      wordTranscriptionsSkipped: 0,
     });
     await expect(segmentRows()).resolves.toStrictEqual([]);
     await expect(biphoneRows()).resolves.toStrictEqual([]);

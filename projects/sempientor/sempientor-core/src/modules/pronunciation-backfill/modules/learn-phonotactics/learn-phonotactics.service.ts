@@ -165,8 +165,8 @@ export class LearnPhonotacticsService {
         biphones: biphones.length,
         rowsChanged: changedSegments + changedBiphones,
         segments: segments.length,
-        transcriptionsLearned: learned,
-        transcriptionsSkipped: skipped,
+        wordTranscriptionsLearned: learned,
+        wordTranscriptionsSkipped: skipped,
       };
     });
   }
