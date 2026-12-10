@@ -9,6 +9,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **adjoin**: Joins an affix to a base to spell a candidate, applying the two spelling adjustments of the silent e and the final y.
 - **af**: The short name of the affix template, which an ety shorthand names as :af.
 - **affix**: The template that lists a word's pieces in order, a hyphen marking a prefix, suffix or interfix.
+- **affricate**: A stop released into a fricative, written tʃ or dʒ, which the learner keeps as one segment rather than a cluster of two.
 - **agentive**: Describes the sense of the suffix er that names who or what does the action, such as singer; a test direction for senses of that kind.
 - **ah**: ARPAbet symbol for the vowel of cut, written ʌ in IPA, or ə when unstressed.
 - **angle**: The direction, in radians from the first axis, of a hand-placed test vector, which fixes its cosine rank against the others.
@@ -17,6 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
 - **backfilled**: Written by a backfill rather than read from the lexicon, so a lexicon re-ingest leaves it alone.
 - **bank**:
+- **biphone**: An adjacent pair of segments in a syllable, with ^ before the first and $ after the last, whose probability the learner counts per preceding segment.
 - **blocker**: A sense of a different word that the judge names as already carrying a candidate's meaning, which fails the candidate.
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
 - **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
@@ -47,6 +49,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gap**: A candidate form no attested word occupies, kept as a fact about the cell the survey generated.
 - **german**: A test survey whose language parameter is de, which no English lexicon word or corpus row attests.
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
+- **grapheme**: One base character with its combining marks, the unit a syllable's text is split into before modifiers and affricates are joined.
 - **heavy**: Of a test, ranking the whole frozen sample, so it is slow.
 - **hostile**: Describes a test gloss written to look like prompt markup, used to show a lexicon text cannot open or close a candidate tag.
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
@@ -63,6 +66,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **judgment**: A model's verdict on one candidate for one input, kept with the model and version that gave it; a new version adds another.
 - **kinder**: A fixture form: the comparative sense of the suffix er applied to the adjective kind, a candidate rather than an attested word.
 - **leader**: The first sense of a cluster in the opening pass of clustering, which opens a new cluster when no centroid is similar enough.
+- **learn**: To count the segments and biphones of every phonemic transcription in the lexicon and replace the stored probabilities with the shares they give.
 - **legal**: Describes a consonant cluster English allows at the start of a syllable, which decides where a converted pronunciation breaks its syllables.
 - **lexicon**: The Wiktionary-derived dictionary stream ingestion reads, and the source a pronunciation row names.
 - **morpheme**: One atomic piece of words, a form of one kind such as root, prefix or suffix.
@@ -79,9 +83,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **outlier**: A sense left out of every stored cluster, because its cluster had too few words or no occurrence chose it.
 - **ow**: ARPAbet symbol for the vowel of go, written oʊ in IPA.
 - **oy**: ARPAbet symbol for the vowel of boy, written ɔɪ in IPA.
+- **phonotactic**: Describes which sounds may sit where in a syllable, learned from the transcriptions rather than written as rules.
 - **pie**: A fixture homograph with six numbered etymologies, used to test that each is a separate word.
 - **piece**: One morpheme as a template states it, with the kind its template or hyphens give it.
 - **positional**: Describes a template argument given by its place, numbered from 1, not by a name.
+- **probability**: The share of a position's, or a preceding segment's, occurrences that one segment accounts for, so the shares of each position or segment sum to one.
 - **productive**: Describes an affix sense with at least the minimum number of members, so composition applies it.
 - **productivity**: How many attested words realize an affix sense, the data-derived weight that keeps rare specialist affixes out of a survey.
 - **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.
@@ -104,11 +110,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **suf**: The short name of the suffix template.
 - **surprise**: A test input key the induction input schema does not know, which it refuses.
 - **survey**: One run of a kind of gap search under the parameters it recorded; its candidates are the forms it generated.
+- **syllabic**: Describes a consonant marked to act as a syllable's nucleus, such as the l in a transcription of able.
 - **syllabify**: To split converted phones into syllables, placing the stress mark before the syllable it belongs to.
 - **syllable**: A vowel with the consonants around it, the unit a converted pronunciation is split into with dots.
 - **synonym**: A word the lexicon lists as meaning the same as a sense, whose own senses the quality check expects a query to find.
 - **tally**: To add a batch of attestation findings to a run's counts by what attested each candidate.
 - **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
+- **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.

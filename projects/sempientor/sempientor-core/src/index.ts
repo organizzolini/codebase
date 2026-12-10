@@ -79,6 +79,12 @@ export type {
   MorphemizeInput,
   MorphemizeSummary,
 } from "./modules/morphemize/morphemize.types";
+export { LearnPhonotacticsModule as SempientorLearnPhonotacticsModule } from "./modules/pronunciation-backfill/modules/learn-phonotactics/learn-phonotactics.module";
+export { LearnPhonotacticsService as SempientorLearnPhonotacticsService } from "./modules/pronunciation-backfill/modules/learn-phonotactics/learn-phonotactics.service";
+export type {
+  LearnPhonotacticsInput,
+  LearnPhonotacticsSummary,
+} from "./modules/pronunciation-backfill/modules/learn-phonotactics/learn-phonotactics.types";
 export { PronunciationBackfillModule as SempientorPronunciationBackfillModule } from "./modules/pronunciation-backfill/pronunciation-backfill.module";
 export { PronunciationBackfillService as SempientorPronunciationBackfillService } from "./modules/pronunciation-backfill/pronunciation-backfill.service";
 export type {

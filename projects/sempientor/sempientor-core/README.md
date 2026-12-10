@@ -21,6 +21,18 @@ The integration test runs it against the genuine slice of the extract in [testin
 
 The integration test runs it over the ingestion fixture lexicon and the genuine slice of that dictionary in [testing/fixtures](testing/fixtures/README.md).
 
+## Phonotactic learning
+
+`SempientorLearnPhonotacticsService` (in `pronunciation-backfill/modules/learn-phonotactics`, since the module folder is at its breadth limit) learns English phonotactics from the stored pronunciations rather than from written rules. Import `SempientorLearnPhonotacticsModule`; it reads and writes only the database and never calls the model.
+
+- `learnPhonotactics()` reads every distinct phonemic (`/…/`) transcription of an English word, from the lexicon and the backfill alike, and counts each lemma once per transcription however many parts of speech share it. Phonetic (`[…]`) transcriptions are not read.
+- A transcription is split at its stress marks and dots into syllables, each with an onset, a nucleus and a coda. One that is optional (`(ɪ)`), partial (`ɛn-`) or has two nuclei with no break between them is skipped and counted in `transcriptionsSkipped`. The backfill's conversion always writes the breaks.
+- It stores two tables. `phonotactic_segments` holds, for each syllable slot and position within the slot, how often each segment sits there and its share of that position. `phonotactic_biphones` holds each adjacent segment pair within a syllable, with `^` before the first segment and `$` after the last, and the pair's share of its preceding segment's pairs. The shares at one position, and per preceding segment, sum to one.
+- Diphthongs are two segments in the nucleus, `tʃ` and `dʒ` are one segment, and a length mark stays with its vowel. Counts are by syllable, so medial and final syllables of a long word count like a monosyllable.
+- A run reads one snapshot and replaces the stored statistics in one transaction: unchanged rows are not touched, so a rerun reports `rowsChanged: 0`, and rows the corpus no longer supports are deleted. Nothing is smoothed: an unseen segment or pair has no row, and the scorer decides how to treat it.
+
+The integration test counts a four-word subset of the CMU dictionary by hand, learns from the fixture lexicon's own transcriptions, and checks that every position and preceding segment sums to one.
+
 ## Morphemization
 
 `SempientorMorphemizeService` reads the same lexicon stream again, because the `words` rows keep only the etymology text, and links each ingested word to the morphemes its structured etymology templates state. It matches an entry to its word by language, lemma, part of speech and etymology number.
