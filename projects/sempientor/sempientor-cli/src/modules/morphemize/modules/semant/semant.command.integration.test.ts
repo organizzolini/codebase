@@ -233,7 +233,23 @@ describe("sempientor-cli semant", () => {
     expect(output).toContain("## Reading 1: happy");
   });
 
-  it("infers a definition for an attested word when --no-include-dictionary forces it", async () => {
+  it("infers an attested word from its other readings when --no-include-dictionary forces it", async () => {
+    const model = new RepliedModel();
+    const { failures, output } = await semant(
+      ["happiness", "--no-include-dictionary"],
+      model,
+    );
+
+    expect(failures).toStrictEqual([]);
+    expect(model.requests).toBe(1);
+    expect(output).toContain("- Source: inferred from the morphemes");
+    expect(output).toContain("- Note: The reading of the word as itself");
+    expect(output).toContain("## Reading 1: happy + ness");
+    expect(output).not.toContain("## Reading 2");
+    expect(output).not.toContain("## Dictionary");
+  });
+
+  it("says forcing a word with no reading but itself inferred nothing", async () => {
     const model = new RepliedModel();
     const { failures, output } = await semant(
       ["happy", "--no-include-dictionary"],
@@ -241,10 +257,9 @@ describe("sempientor-cli semant", () => {
     );
 
     expect(failures).toStrictEqual([]);
-    expect(model.requests).toBe(1);
-    expect(output).toContain("- Source: inferred from the morphemes");
-    expect(output).toContain("- Definition: The state of not being happy.");
-    expect(output).not.toContain("## Dictionary");
+    expect(model.requests).toBe(0);
+    expect(output).toContain("- Source: none, the word cannot be morphemized");
+    expect(output).toContain("- Note: Inferring was forced");
   });
 
   it("takes --include-dictionary as the default stated", async () => {
@@ -276,7 +291,22 @@ describe("sempientor-cli semant", () => {
 
     expect(failures).toStrictEqual([]);
     expect(model.requests).toBe(1);
-    expect(output.startsWith('{\n  "attested": false,')).toBe(true);
+    expect(Object.keys(JSON.parse(output) as object)).toStrictEqual([
+      "word",
+      "language",
+      "attested",
+      "includeDictionary",
+      "source",
+      "note",
+      "dictionary",
+      "readings",
+      "sequencesFound",
+      "truncated",
+      "model",
+      "version",
+      "requests",
+      "quotaExhausted",
+    ]);
     expect(result.source).toBe("synthesis");
     expect(result.readings.map(({ sequence }) => sequence)).toStrictEqual([
       1, 2,

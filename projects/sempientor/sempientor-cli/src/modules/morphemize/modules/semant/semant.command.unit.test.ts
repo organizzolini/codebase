@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { SempientorSemantService } from "@codebase/sempientor-core";
+import {
+  renderSempientorSemant,
+  SempientorSemantService,
+} from "@codebase/sempientor-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { captureStandardOutput } from "../../../../../testing/standard-output";
@@ -20,6 +23,7 @@ const RESULT: SemantResult = {
   includeDictionary: true,
   language: "en",
   model: "model",
+  note: null,
   quotaExhausted: false,
   readings: [
     {
@@ -165,7 +169,7 @@ describe(SemantCommand, () => {
       );
 
       expect(JSON.parse(output)).toStrictEqual(RESULT);
-      expect(output).toBe(`${JSON.stringify(RESULT, undefined, 2)}\n`);
+      expect(output).toBe(`${renderSempientorSemant(RESULT, "json")}\n`);
     });
 
     it("leaves the options the user did not give to the service's defaults", async () => {
