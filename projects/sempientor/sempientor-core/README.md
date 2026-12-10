@@ -112,6 +112,13 @@ The integration test induces the two `un-` senses of the clustering test, writes
 - `assayFormBlocking(surveyId)` is the only writer of `form_verdict`, derived from `occupancies`; rerunning it revises verdicts as occupancies change. `recordVerdicts` accepts only the attestation assay, and rejects a batch that names a candidate twice.
 - `narrowCandidates({ surveyId, form, attestation, limit })` filters by verdict, with `pending` meaning null, in form order. The index `(survey_id, form_verdict, attestation_verdict, form)` reads form order and stops at the limit only when both verdicts are filtered. A form-only or attestation-only filter is not index-ordered: the index serves the filter and the matches are sorted.
 
+`SempientorModelVerdictsService` (nested under it) records the verdicts of the probabilistic meaning assay as their own records, because a model's answer cannot be recomputed. It never calls a model and is not wired in yet: Tasks 4 and 5 own its callers.
+
+- A record carries the model, its version, a base64url SHA-256 of the judged input and the time. A rerun of the same (candidate, model, version, input) adds nothing, so a `recordVerdicts` count of 0 means already recorded, not that the new verdict agrees with the stored one. A new model version, or a new input, adds a record and nothing is overwritten. Batches are not transactional, but a rerun is safe.
+- A batch that repeats a (candidate, input) pair is refused: its conflict key would collide inside one statement. An unknown candidate fails on the foreign key and the error surfaces unchanged.
+- `latestVerdicts` takes the newest record by time, then id (uuidv7, so insertion order), across every model and version: a late rerun of an older version overrides a newer one, and within one batch the later row wins.
+- `pendingCandidates` offers only candidates both deterministic assays passed (a null verdict is not a pass), in form order, that the given model and version, or any model if none is given, has not judged.
+
 The integration test runs it over the genuine `un-` and `-er` words and their roots in [testing/fixtures](testing/fixtures/README.md).
 
 ## Retrieval quality

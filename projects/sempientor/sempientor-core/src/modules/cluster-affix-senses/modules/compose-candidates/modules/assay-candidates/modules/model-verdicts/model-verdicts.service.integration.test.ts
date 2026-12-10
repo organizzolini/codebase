@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
@@ -145,6 +146,25 @@ describe(ModelVerdictsService, () => {
     await expect(pendingForms(undefined, 1)).resolves.toStrictEqual(["unnew"]);
   });
 
+  it("does not offer a candidate either deterministic assay has not passed", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "update candidates set attestation_verdict = null where form = 'unsinge'",
+    );
+    await database.dataSource.query(
+      "update candidates set form_verdict = null where form = 'unnew'",
+    );
+
+    await expect(pendingForms()).resolves.toStrictEqual([]);
+
+    await database.dataSource.query(
+      "update candidates set form_verdict = 'passed' where form = 'unnew'",
+    );
+
+    await expect(pendingForms()).resolves.toStrictEqual(["unnew"]);
+  });
+
   it("records a judgment once and records a new model version as a new record", async () => {
     expect.hasAssertions();
 
@@ -180,6 +200,60 @@ describe(ModelVerdictsService, () => {
 
     expect(unnew).toMatchObject({ model: "fixture-model", verdict: "failed" });
     expect(unnew?.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("lets a late rerun of an older version override a newer verdict", async () => {
+    expect.hasAssertions();
+
+    const candidateId = await idOf("unnew");
+
+    await judge("unnew", "failed", "2");
+    await judge("unnew", "passed", "1");
+
+    const [latest] = await service.latestVerdicts({
+      assay: "meaning",
+      candidateIds: [candidateId],
+    });
+
+    expect(latest).toMatchObject({ modelVersion: "1", verdict: "passed" });
+  });
+
+  it("breaks a tie inside one batch by the later row", async () => {
+    expect.hasAssertions();
+
+    const candidateId = await idOf("unnew");
+
+    await service.recordVerdicts({
+      assay: "meaning",
+      judgments: [
+        { candidateId, input: "first", verdict: "passed" },
+        { candidateId, input: "second", verdict: "failed" },
+      ],
+      model: "fixture-model",
+      modelVersion: "1",
+    });
+
+    const [latest] = await service.latestVerdicts({
+      assay: "meaning",
+      candidateIds: [candidateId],
+    });
+
+    expect(latest).toMatchObject({ verdict: "failed" });
+  });
+
+  it("refuses a judgment of an unknown candidate with a foreign key error", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      service.recordVerdicts({
+        assay: "meaning",
+        judgments: [
+          { candidateId: randomUUID(), input: "x", verdict: "passed" },
+        ],
+        model: "fixture-model",
+        modelVersion: "1",
+      }),
+    ).rejects.toThrow(/violates foreign key constraint/u);
   });
 
   it("leaves a candidate pending until the model of that version has judged it", async () => {

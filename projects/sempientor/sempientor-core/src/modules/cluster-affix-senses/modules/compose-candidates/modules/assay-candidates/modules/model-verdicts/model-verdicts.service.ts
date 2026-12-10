@@ -39,7 +39,7 @@ export class ModelVerdictsService {
 
   // 🌎 Public Methods
 
-  /** The newest verdict of each given candidate that has one. */
+  /** The newest verdict per candidate by time then id, across every model and version. */
   async latestVerdicts(input: LatestVerdictsInput): Promise<LatestVerdict[]> {
     const { assay, candidateIds } = latestVerdictsInputSchema.parse(input);
 
@@ -65,7 +65,7 @@ export class ModelVerdictsService {
     ]);
   }
 
-  /** Records judgments, skipping any already recorded; returns records added. */
+  /** Records judgments, skipping any already recorded; returns records added, not agreement. */
   async recordVerdicts(input: RecordVerdictsInput): Promise<number> {
     const { assay, judgments, model, modelVersion } =
       recordVerdictsInputSchema.parse(input);

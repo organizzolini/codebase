@@ -184,7 +184,6 @@ export class CandidatePart extends PostgresqlUpdatableEntity {
   comment: "One model's verdict on a candidate for a probabilistic assay",
   name: "model_verdicts",
 })
-@Index("model_verdicts_assay_model", ["assay", "model", "modelVersion"])
 @Unique("model_verdicts_judgment", [
   "candidateId",
   "assay",
@@ -208,7 +207,9 @@ export class ModelVerdict extends PostgresqlCreatableEntity {
   @Column("uuid", { comment: "The candidate the model judged" })
   candidateId!: string;
 
-  @Column("text", { comment: "SHA-256 of the input the model was given" })
+  @Column("text", {
+    comment: "Base64url SHA-256 of the input the model was given",
+  })
   inputHash!: string;
 
   @Column("text", { comment: "The name of the model that gave the verdict" })

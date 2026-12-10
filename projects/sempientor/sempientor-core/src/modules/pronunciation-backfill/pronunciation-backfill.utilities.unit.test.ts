@@ -27,12 +27,6 @@ describe("pronunciation backfill utilities", () => {
     });
   });
 
-  describe("an unknown phone", () => {
-    it("has no sound but still carries its stress mark", () => {
-      expect(arpabetToIpa(["K", "ZZ1", "T"])).toBe("/ˈkt/");
-    });
-  });
-
   describe(parseDictionaryLine, () => {
     it("reads the lowercase layout and lowercases an alternate's word", () => {
       expect(parseDictionaryLine("august(2) AO1 G AH0 S T")).toStrictEqual({

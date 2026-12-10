@@ -22,12 +22,10 @@ comment on column model_verdicts.created_at is 'Timestamp when the record was cr
 comment on column model_verdicts.created_by is 'Identifier of the user or process that created the record';
 comment on column model_verdicts.assay is 'The probabilistic assay the model judged';
 comment on column model_verdicts.candidate_id is 'The candidate the model judged';
-comment on column model_verdicts.input_hash is 'SHA-256 of the input the model was given';
+comment on column model_verdicts.input_hash is 'Base64url SHA-256 of the input the model was given';
 comment on column model_verdicts."model" is 'The name of the model that gave the verdict';
 comment on column model_verdicts.model_version is 'The version of the model that gave the verdict';
 comment on column model_verdicts.verdict is 'The model''s finding, failed if it blocks the candidate';
-
-create index model_verdicts_assay_model on model_verdicts (assay, "model", model_version);
 
 comment on table model_verdicts is 'One model''s verdict on a candidate for a probabilistic assay';
 

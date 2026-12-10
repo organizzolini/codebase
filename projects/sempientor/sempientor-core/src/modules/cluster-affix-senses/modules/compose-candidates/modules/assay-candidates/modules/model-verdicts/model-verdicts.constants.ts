@@ -27,6 +27,8 @@ export const recordVerdictsInputSchema = z.strictObject({
         verdict: z.enum(["failed", "passed"]),
       }),
     )
+    // One statement may not insert the same judgment twice: its conflict key is
+    // (candidate, input), so a repeat is a caller bug and the batch is refused.
     .refine(
       (judgments) =>
         new Set(
