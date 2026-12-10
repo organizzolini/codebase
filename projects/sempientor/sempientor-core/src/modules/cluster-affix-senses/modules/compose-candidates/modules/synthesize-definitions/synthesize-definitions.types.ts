@@ -14,7 +14,7 @@ export interface Synthesis {
 
   /** How the senses of the morphemes compose. */
   readonly commentary: string;
-  readonly partOfSpeech: "adj" | "adv" | "noun" | "verb";
+  readonly partOfSpeech: string;
   readonly primary: string;
 }
 
@@ -22,7 +22,7 @@ export interface Synthesis {
 export interface SynthesisFailure {
   readonly reason: string;
 
-  /** The reading's index in the sequences given. */
+  /** The 0-based index in the sequences given; the prompt numbers from 1. */
   readonly sequence: number;
 }
 

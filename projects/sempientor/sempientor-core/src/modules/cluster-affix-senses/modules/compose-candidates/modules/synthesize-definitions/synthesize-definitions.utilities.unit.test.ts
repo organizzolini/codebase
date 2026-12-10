@@ -4,7 +4,7 @@ import {
   MAX_ALTERNATIVES,
   MAX_SENSE_LENGTH,
   MAX_SENSES_SHOWN,
-  PARTS_OF_SPEECH,
+  PART_OF_SPEECH_EXAMPLES,
   SYNTHESIZE_INSTRUCTIONS,
 } from "./synthesize-definitions.constants";
 import { synthesisPrompt } from "./synthesize-definitions.utilities";
@@ -70,7 +70,9 @@ describe(synthesisPrompt, () => {
   it("opens with the instructions, which state the caps and the allowed parts of speech", () => {
     expect(prompt.startsWith(SYNTHESIZE_INSTRUCTIONS)).toBe(true);
     expect(SYNTHESIZE_INSTRUCTIONS).toContain(`at most ${MAX_ALTERNATIVES}`);
-    expect(SYNTHESIZE_INSTRUCTIONS).toContain(PARTS_OF_SPEECH.join(", "));
+    expect(SYNTHESIZE_INSTRUCTIONS).toContain(
+      PART_OF_SPEECH_EXAMPLES.join(", "),
+    );
     expect(SYNTHESIZE_INSTRUCTIONS).toContain("forty words");
     expect(SYNTHESIZE_INSTRUCTIONS).toContain("sixty words");
   });

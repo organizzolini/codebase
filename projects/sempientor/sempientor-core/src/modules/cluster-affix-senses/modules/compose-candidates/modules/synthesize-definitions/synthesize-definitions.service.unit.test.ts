@@ -148,6 +148,22 @@ describe(SynthesizeDefinitionsService, () => {
     });
 
     expect(result.synthesized).toHaveLength(1);
+    expect(result.failed).toStrictEqual([]);
+  });
+
+  it("keeps any lexicon part-of-speech label", async () => {
+    const readings = [UNKIND, KINDLY];
+    const result = await serviceReplying(readings, {
+      sequences: [
+        entry(1, { partOfSpeech: "name" }),
+        entry(2, { partOfSpeech: "prep" }),
+      ],
+    }).synthesizeDefinitions({ sequences: readings, word: "unkind" });
+
+    expect(result.failed).toStrictEqual([]);
+    expect(
+      result.synthesized.map(({ partOfSpeech }) => partOfSpeech),
+    ).toStrictEqual(["name", "prep"]);
   });
 
   it("sends no request for a word with no sequence", async () => {
@@ -198,8 +214,18 @@ describe(SynthesizeDefinitionsService, () => {
       ["an index outside the readings", entry(2), FAILURE_REASONS.missing],
       ["a reading it does not name", entry(0), FAILURE_REASONS.missing],
       [
-        "a part of speech outside the set",
-        entry(1, { partOfSpeech: "adjective" }),
+        "a part of speech with punctuation",
+        entry(1, { partOfSpeech: "adjective!" }),
+        FAILURE_REASONS.invalid,
+      ],
+      [
+        "an empty part of speech",
+        entry(1, { partOfSpeech: "" }),
+        FAILURE_REASONS.invalid,
+      ],
+      [
+        "a part of speech over twenty characters",
+        entry(1, { partOfSpeech: "a".repeat(21) }),
         FAILURE_REASONS.invalid,
       ],
       [
@@ -274,6 +300,7 @@ describe(SynthesizeDefinitionsService, () => {
         ],
       }).synthesizeDefinitions({ sequences: [UNKIND], word: "unkind" });
 
+      expect(result.failed).toStrictEqual([]);
       expect(result.synthesized[0]?.alternatives).toStrictEqual([
         "One.",
         "Two.",
