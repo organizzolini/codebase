@@ -17,6 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **creatable**: Base entity of rows written once and never updated, so it carries a created time and no updated time.
 - **db**: Suffix of the sempientor-db library, which owns the sempientor entities, migrations and data source.
 - **ddb**: The last three hex digits of the generated primary key constraint name of the morphemes table, not a word.
+- **decision**: A person's approval or rejection of a candidate, kept once per candidate beside the machine's verdicts.
 - **dictionary**: The machine-readable English dictionary the ingestion reads, and the pronunciation dictionary that fills the transcriptions it lacks.
 - **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
 - **doable**: The root of the undoable fixture, one of its two alternative Morphemization readings, next to the prefix un.

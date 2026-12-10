@@ -39,6 +39,11 @@ export {
 } from "./modules/database/modules/phonotactics/phonotactics.entities";
 export type { SyllableSlot } from "./modules/database/modules/phonotactics/phonotactics.entities";
 export {
+  ReviewDecision,
+  reviewDecisionKind,
+} from "./modules/database/modules/review-decisions/review-decisions.entities";
+export type { ReviewDecisionKind } from "./modules/database/modules/review-decisions/review-decisions.entities";
+export {
   assayVerdict,
   attestationSource,
   Candidate,

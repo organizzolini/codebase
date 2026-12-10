@@ -26,6 +26,7 @@ import {
   PhonotacticBiphone,
   PhonotacticSegment,
 } from "./modules/phonotactics/phonotactics.entities";
+import { ReviewDecision } from "./modules/review-decisions/review-decisions.entities";
 import {
   Candidate,
   CandidatePart,
@@ -55,6 +56,7 @@ export const DATABASE_ENTITIES = [
   PhonotacticBiphone,
   PhonotacticSegment,
   Pronunciation,
+  ReviewDecision,
   Sense,
   Survey,
   Word,

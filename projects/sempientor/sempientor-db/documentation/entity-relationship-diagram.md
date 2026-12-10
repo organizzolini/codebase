@@ -2,9 +2,9 @@
 
 <!-- postgresql-erd:start -->
 
-[candidates (14 tables)](#candidates-14-tables) · [Standalone tables](#standalone-tables)
+[candidates (15 tables)](#candidates-15-tables) · [Standalone tables](#standalone-tables)
 
-## candidates (14 tables)
+## candidates (15 tables)
 
 ```mermaid
 erDiagram
@@ -27,6 +27,7 @@ erDiagram
   occupancies }o--|| candidates : candidate
   occupancies }o--|| words : word
   pronunciations }o--|| words : word
+  review_decisions }o--|| candidates : candidate
   senses }o--|| words : word
   words ||--o{ pronunciations : pronunciations
   words ||--o{ senses : senses
@@ -145,6 +146,16 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
     string wordId "not nullable"
+  }
+  review_decisions {
+    string id PK "not nullable"
+    string candidateId "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    enum decision "not nullable"
+    string definition "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
   }
   senses {
     string id PK "not nullable"
