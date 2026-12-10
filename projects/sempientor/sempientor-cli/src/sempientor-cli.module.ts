@@ -12,6 +12,7 @@ import { BackfillPronunciationsModule } from "./modules/backfill-pronunciations/
 import { EmbedSensesModule } from "./modules/embed-senses/embed-senses.module";
 import { InduceModule } from "./modules/induce/induce.module";
 import { IngestModule } from "./modules/ingest/ingest.module";
+import { LearnPhonotacticsModule } from "./modules/learn-phonotactics/learn-phonotactics.module";
 import { LoadFrequenciesModule } from "./modules/load-frequencies/load-frequencies.module";
 import { MorphemizeModule } from "./modules/morphemize/morphemize.module";
 import { RetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";
@@ -41,6 +42,7 @@ import { environmentSchema } from "./sempientor-cli.constants";
     EmbedSensesModule,
     RetrievalQualityModule,
     InduceModule,
+    LearnPhonotacticsModule,
     SurveyModule,
     LoadFrequenciesModule,
     AssayModule,

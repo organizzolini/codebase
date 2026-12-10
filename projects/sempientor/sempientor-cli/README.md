@@ -14,6 +14,14 @@ nx run sempientor-cli:start --args="backfill-pronunciations --file <path to a CM
 
 Reads the CMU Pronouncing Dictionary into IPA pronunciations for the English words that have no lexicon pronunciation. Logs how many entries were read, how many pronunciation upserts the batches issued (a rerun under a new file name or size counts rows that already exist), how many matches were skipped because the word already has a lexicon pronunciation, how many entries matched no word, and which line the run resumed from. Run `ingest` first; rerunning after an interruption continues after the last committed batch. The run is keyed by the file's name and size: rerunning a finished file after a newer lexicon ingest backfills nothing until the file changes name or size, and backfilled rows are not removed when the lexicon later gains its own pronunciation for a word.
 
+## Learn phonotactics
+
+```bash
+nx run sempientor-cli:start --args="learn-phonotactics"
+```
+
+Learns English phonotactics from the stored pronunciations: how often each segment sits at each syllable position and each adjacent pair occurs, replacing the stored statistics with ones from the whole corpus. Logs the segment and biphone rows the corpus supports, the rows changed (zero on a rerun over an unchanged corpus), and the transcriptions learned and skipped. Run `ingest` and `backfill-pronunciations` first, and this before `survey phonotactic`, which fails naming it when nothing is learned. No hosted model is called.
+
 ## Morphemize
 
 ```bash
@@ -44,12 +52,13 @@ Discovers each affix's senses in three steps: clusters the embedded senses of th
 ```bash
 nx run sempientor-cli:start --args="survey morphological"
 nx run sempientor-cli:start --args="survey morphological --form un --maximum-depth 2"
+nx run sempientor-cli:start --args="learn-phonotactics"
 nx run sempientor-cli:start --args="survey phonotactic --maximum-onset 2 --limit 500"
 ```
 
 Composes candidate forms from the induced affix senses and applies each to the attested roots it selects (`--maximum-depth` stacks affixes, `--minimum-productivity` drops thin senses, `--maximum-candidates-per-sense` caps bases, `--form` and `--language` narrow the run). Each candidate is linked to the attested words spelled as it: occupied when one exists, a gap otherwise. Logs the candidates created and existing, the occupied and gap totals, the occupancies added, the senses skipped or unproductive, and how many senses hit the cap. Run `induce` first; no hosted model is called, and a rerun under the same limits adds nothing already recorded.
 
-`survey phonotactic` enumerates the monosyllables the learned phonotactic statistics permit (`--maximum-onset`, `--maximum-nucleus` and `--maximum-coda` bound each slot, `--minimum-count` drops positions and pairs the corpus shows fewer times) and records every one an English word is pronounced as, linked to its words, and the `--limit` that sound most English among those no word is pronounced as. Logs the same counts plus the sequences enumerated, attested and unattested, and the ten best gaps with their scores. The score is logged, not stored. It needs the phonotactic statistics learned and no hosted model; `assay` refuses its surveys, which hold sounds rather than spellings.
+`survey phonotactic` enumerates the monosyllables the learned phonotactic statistics permit (`--maximum-onset`, `--maximum-nucleus` and `--maximum-coda` bound each slot, `--minimum-count` drops positions and pairs the corpus shows fewer times) and records every one an English word is pronounced as, linked to its words, and the `--limit` that sound most English among those no word is pronounced as. Logs the same counts plus the sequences enumerated, attested and unattested, and the ten best gaps with their scores. The score is logged, not stored. Run `learn-phonotactics` first; no hosted model is called; `assay` refuses its surveys, which hold sounds rather than spellings.
 
 ## Load frequencies
 

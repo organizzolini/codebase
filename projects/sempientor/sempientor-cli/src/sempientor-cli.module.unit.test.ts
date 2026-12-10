@@ -30,6 +30,8 @@ describe("sempientor-cli module", () => {
     const { BackfillPronunciationsModule } =
       await import("./modules/backfill-pronunciations/backfill-pronunciations.module");
     const { IngestModule } = await import("./modules/ingest/ingest.module");
+    const { LearnPhonotacticsModule } =
+      await import("./modules/learn-phonotactics/learn-phonotactics.module");
     const { InduceModule } = await import("./modules/induce/induce.module");
     const { MorphemizeModule } =
       await import("./modules/morphemize/morphemize.module");
@@ -48,6 +50,7 @@ describe("sempientor-cli module", () => {
         SempientorCoreModule,
         IngestModule,
         BackfillPronunciationsModule,
+        LearnPhonotacticsModule,
         MorphemizeModule,
         EmbedSensesModule,
         RetrievalQualityModule,
