@@ -45,31 +45,50 @@ function findNextRow(
 }
 
 /**
- * The rows of every kept item that matches a search, flat, in tree order.
+ * The rows of every kept item that matches a search, flat, in tree order; a name found beneath two branches is noted with its branch's.
  */
 function listMatchRows(
   items: readonly CascaderNode[],
   query: string,
   keep: (node: CascaderNode) => boolean,
 ): QueryMenuRow[] {
-  const rows: QueryMenuRow[] = [];
-  const pending = [...items].toReversed();
+  const found: { node: CascaderNode; parentLabel: string | undefined }[] = [];
+  const pending = [...items]
+    .toReversed()
+    .map((node) => ({ node, parentLabel: undefined as string | undefined }));
 
-  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
-    if (keep(node) && matchesQuery(node, query)) {
-      rows.push({
-        depth: 0,
-        isBranch: false,
-        isExpanded: false,
-        node,
-        parent: undefined,
-      });
+  for (let entry = pending.pop(); entry !== undefined; entry = pending.pop()) {
+    if (keep(entry.node) && matchesQuery(entry.node, query)) {
+      found.push(entry);
     }
 
-    pending.push(...(node.children ?? []).toReversed());
+    for (const child of (entry.node.children ?? []).toReversed()) {
+      pending.push({ node: child, parentLabel: entry.node.label });
+    }
   }
 
-  return rows;
+  const counts = new Map<string, number>();
+
+  for (const { node } of found) {
+    counts.set(node.label, (counts.get(node.label) ?? 0) + 1);
+  }
+
+  return found.map(({ node, parentLabel }) => ({
+    depth: 0,
+    isBranch: false,
+    isExpanded: false,
+    node:
+      parentLabel !== undefined && (counts.get(node.label) ?? 0) > 1
+        ? {
+            ...node,
+            description:
+              node.description === undefined
+                ? parentLabel
+                : `${parentLabel}: ${node.description}`,
+          }
+        : node,
+    parent: undefined,
+  }));
 }
 
 /**

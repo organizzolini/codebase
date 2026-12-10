@@ -152,6 +152,27 @@ describe(useGroupStripRuns, () => {
         );
       });
 
+      it("writes the root alone beneath a tag named as the root", () => {
+        const fields = createEventGroupFields([
+          facet({
+            id: "body",
+            name: "Body",
+            values: [
+              facetValue({
+                count: 1,
+                depth: 1,
+                id: "body-tag",
+                name: "Body",
+                path: "Body",
+              }),
+            ],
+          }),
+        ]);
+        const [run] = toGroupRuns([{ field: "tag:body", parent: "body-tag" }]);
+
+        expect(run === undefined ? "" : pathGroupRun(run, fields)).toBe("Body");
+      });
+
       it("writes the root alone for its own children", () => {
         const [run] = toGroupRuns([{ field: ASPECT }]);
 

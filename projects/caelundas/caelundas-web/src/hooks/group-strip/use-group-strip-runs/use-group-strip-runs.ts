@@ -92,7 +92,10 @@ export function useGroupStripRuns(): UseGroupStripRunsResult {
         names.push(...summarizeTags(field, tags).names);
       }
 
-      return names.length === 0 ? label : `${label} › ${names.join(", ")}`;
+      // A tag named as its root adds nothing to the path: Body, not Body › Body.
+      const rest = names.filter((name) => name !== label);
+
+      return rest.length === 0 ? label : `${label} › ${rest.join(", ")}`;
     },
     [summarizeTags],
   );

@@ -75,6 +75,33 @@ describe(useQueryMenuRows, () => {
     expect(byNote.map((row) => row.node.value)).toStrictEqual(["default"]);
   });
 
+  it("notes a name found beneath two branches with its branch, in the flat search", () => {
+    const { result } = renderHook(() => useQueryMenuRows());
+    const items: CascaderNode[] = [
+      {
+        children: [{ description: "Seven days.", label: "Week", value: "a" }],
+        label: "Calendar",
+        value: "calendar",
+      },
+      {
+        children: [{ label: "Week", value: "b" }],
+        label: "Timeline",
+        value: "timeline",
+      },
+      { label: "Month", value: "month" },
+    ];
+    const rows = result.current.listRows(items, {
+      keep: (node) => node.children === undefined,
+      open: [],
+      query: "w",
+    });
+
+    expect(rows.map((row) => row.node.description)).toStrictEqual([
+      "Calendar: Seven days.",
+      "Timeline",
+    ]);
+  });
+
   it("moves the highlight a row at a time, skipping disabled rows and stopping at the ends", () => {
     const { result } = renderHook(() => useQueryMenuRows());
     const rows = result.current.listRows(ITEMS, {
