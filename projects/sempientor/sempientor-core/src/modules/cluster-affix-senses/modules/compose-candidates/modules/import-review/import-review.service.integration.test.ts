@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { ZodError } from "zod";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
@@ -10,7 +9,10 @@ import {
 
 import {
   judgePassed,
+  markReview as mark,
   seedReviewSurvey,
+  tableCount,
+  tableSnapshot,
 } from "../../../../../../../testing/review-survey";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
 import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
@@ -23,7 +25,6 @@ import { ExportCandidatesService } from "../export-candidates/export-candidates.
 import { RecordCoinagesModule } from "../record-coinages/record-coinages.module";
 import { RecordCoinagesService } from "../record-coinages/record-coinages.service";
 
-import { ReviewFormatError } from "./import-review.constants";
 import { ImportReviewModule } from "./import-review.module";
 import { ImportReviewService } from "./import-review.service";
 
@@ -37,30 +38,6 @@ const DEFINITION = "Not new in the way that matters: worn into familiarity.";
 
 /** A uuid no candidate has. */
 const UNKNOWN_ID = "0192d3a0-0000-7000-8000-000000000000";
-
-/** The review text with `form`'s decision and definition set, as a person marks it up. */
-function mark(
-  text: string,
-  form: string,
-  decision: string,
-  definition = "",
-): string {
-  const lines = text.split("\n");
-  const start = lines.findIndex(
-    (line) => line.startsWith("## ") && line.endsWith(` ${form}`),
-  );
-  const decided = lines.findIndex(
-    (line, index) => index > start && line.startsWith("- Decision:"),
-  );
-  const defined = lines.findIndex(
-    (line, index) => index > decided && line.startsWith("- Definition:"),
-  );
-
-  lines[decided] = `- Decision: ${decision}`;
-  lines[defined] = `- Definition: ${definition}`;
-
-  return lines.join("\n");
-}
 
 describe(ImportReviewService, () => {
   let database: DatabaseTestingModule;
@@ -92,21 +69,12 @@ describe(ImportReviewService, () => {
     return candidates.map(({ form }) => form);
   }
 
-  /** Every row of `table` as JSON, so two moments can be compared. */
-  async function snapshot(table: string): Promise<string> {
-    return JSON.stringify(
-      await database.dataSource.query(`select * from ${table} order by id`),
-    );
-  }
+  /** Every row of `table` as JSON, and how many rows it holds. */
+  const snapshot = async (table: string): Promise<string> =>
+    tableSnapshot(database, table);
 
-  /** How many rows `table` holds. */
-  async function count(table: string): Promise<number> {
-    const [row] = await database.dataSource.query<{ count: string }[]>(
-      `select count(*) from ${table}`,
-    );
-
-    return Number(row?.count);
-  }
+  const count = async (table: string): Promise<number> =>
+    tableCount(database, table);
 
   /** The decisions recorded, as `form decision definition`, in form order. */
   async function decisions(): Promise<string[]> {
@@ -475,22 +443,71 @@ describe(ImportReviewService, () => {
     await expect(coinageOf("unnew")).resolves.toBe("Written elsewhere.");
   });
 
-  it("refuses a file that is not a review file of this version, and a text that is not a string", async () => {
+  it("completes an import interrupted after the coinage, or after a revised coinage, when the same file is run again", async () => {
     expect.hasAssertions();
 
-    const text = await exported();
+    const base = await exported();
+    const coinages = database.module.get(RecordCoinagesService);
+    const file = (form: string, text: string): string =>
+      mark(base, form, "approved", text);
 
-    await expect(
-      service.importReview({ text: "unnew,approved" }),
-    ).rejects.toThrow(ReviewFormatError);
-    await expect(
-      service.importReview({
-        text: text.replace("sempientor-review 1", "sempientor-review 9"),
-      }),
-    ).rejects.toThrow(/Unsupported review format/);
-    await expect(service.importReview({ text: 7 } as never)).rejects.toThrow(
-      ZodError,
+    await coinages.recordCoinage({
+      candidateId: await idOf("unnew"),
+      definition: DEFINITION,
+    });
+    await service.importReview({ text: file("unsinge", "First.") });
+    await coinages.reviseCoinage({
+      candidateId: await idOf("unsinge"),
+      definition: "Second.",
+    });
+
+    const summary = await service.importReview({
+      text: mark(file("unnew", DEFINITION), "unsinge", "approved", "Second."),
+    });
+
+    expect(summary.errors).toStrictEqual([]);
+    expect(summary.approved).toMatchObject({ imported: 1, updated: 1 });
+    await expect(decisions()).resolves.toStrictEqual([
+      `unnew approved ${DEFINITION}`,
+      "unsinge approved Second.",
+    ]);
+  });
+
+  it("reports a Decision line after the Definition with its row number and records nothing for it", async () => {
+    expect.hasAssertions();
+
+    const text = mark(await exported(), "unnew", "pending", DEFINITION).replace(
+      `- Definition: ${DEFINITION}`,
+      `- Definition: ${DEFINITION}\n- Decision: approved`,
     );
+    const summary = await service.importReview({ text });
+
+    expect(summary.errors).toStrictEqual([
+      expect.objectContaining({
+        message: expect.stringContaining('"- Decision:" line after'),
+        row: 1,
+      }),
+    ]);
+    await expect(count("review_decisions")).resolves.toBe(0);
+    await expect(count("coinages")).resolves.toBe(0);
+  });
+
+  it("flags a duplicate of a candidate whose first section had an error", async () => {
+    expect.hasAssertions();
+
+    const id = await idOf("unnew");
+    const section = (n: number, decision: string): string =>
+      `\n## ${n}. unnew\n- Candidate: ${id}\n- Decision: ${decision}\n- Definition:\n`;
+    const summary = await service.importReview({
+      text: `# Candidate review (sempientor-review 1)\n${section(1, "maybe")}${section(2, "rejected")}`,
+    });
+
+    expect(
+      summary.errors.map(({ message, row }) => [row, message]),
+    ).toStrictEqual([
+      [1, 'Decision "maybe" is not approved, rejected or pending'],
+      [2, "Candidate already appears in row 1"],
+    ]);
     await expect(count("review_decisions")).resolves.toBe(0);
   });
 });

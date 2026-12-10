@@ -7,6 +7,8 @@ import {
   HEADING_PATTERN,
   isUuid,
   ReviewFormatError,
+  STRAY_KEY_PATTERN,
+  STRAY_KEYS,
 } from "./import-review.constants";
 
 import type {
@@ -36,7 +38,10 @@ export function isRow(entry: ReviewRow | ReviewRowIssue): entry is ReviewRow {
 }
 
 /** The issue a row's failure reports. */
-export function issueOf(row: ReviewRow, message: string): ReviewRowIssue {
+export function issueOf(
+  row: Pick<ReviewRowIssue, "candidateId" | "line" | "row">,
+  message: string,
+): ReviewRowIssue {
   return {
     candidateId: row.candidateId,
     line: row.line,
@@ -223,7 +228,9 @@ function readKeys(body: readonly string[]): {
   readonly candidate: string | undefined;
   readonly decision: string | undefined;
   readonly definition: string;
+  readonly stray: string | undefined;
 } {
+  let stray: string | undefined;
   let candidate: string | undefined;
   let decision: string | undefined;
   const definition: string[] = [];
@@ -231,6 +238,12 @@ function readKeys(body: readonly string[]): {
 
   for (const line of body) {
     if (inDefinition) {
+      if (STRAY_KEY_PATTERN.test(line)) {
+        stray ??= STRAY_KEYS.get(
+          line.slice(2, line.indexOf(":")).toLowerCase(),
+        );
+      }
+
       definition.push(line);
     } else if (line.startsWith("- Definition:")) {
       inDefinition = true;
@@ -242,12 +255,17 @@ function readKeys(body: readonly string[]): {
     }
   }
 
-  return { candidate, decision, definition: definition.join("\n").trim() };
+  return {
+    candidate,
+    decision,
+    definition: definition.join("\n").trim(),
+    stray,
+  };
 }
 
 /** A section as a row to apply, or an issue saying why it cannot be. */
 function readSection(section: Section, row: number): ReadSection {
-  const { candidate, decision, definition } = readKeys(section.body);
+  const { candidate, decision, definition, stray } = readKeys(section.body);
   const identity = readIdentity(section.heading, candidate);
   const candidateId =
     candidate !== undefined && isUuid(candidate) ? candidate : null;
@@ -257,6 +275,13 @@ function readSection(section: Section, row: number): ReadSection {
   });
 
   if ("message" in identity) return failure(identity);
+
+  if (stray !== undefined) {
+    return failure({
+      identified: true,
+      message: `a "- ${stray}:" line after "- Definition:" is part of the definition; move it above the Definition`,
+    });
+  }
 
   const marked = readDecision(decision);
 

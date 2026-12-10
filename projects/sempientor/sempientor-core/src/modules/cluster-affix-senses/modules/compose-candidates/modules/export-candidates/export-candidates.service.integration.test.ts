@@ -1,7 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
@@ -12,15 +8,11 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
+import { seedReviewSurvey } from "../../../../../../../testing/review-survey";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
-import { IngestionService } from "../../../../../ingestion/ingestion.service";
 import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
-import { MorphemizeService } from "../../../../../morphemize/morphemize.service";
 import { ClusterAffixSensesModule } from "../../../../cluster-affix-senses.module";
-import { ClusterAffixSensesService } from "../../../../cluster-affix-senses.service";
 import { ComposeCandidatesModule } from "../../compose-candidates.module";
-import { ComposeCandidatesService } from "../../compose-candidates.service";
 import { AssayCandidatesModule } from "../assay-candidates/assay-candidates.module";
 import { AssayCandidatesService } from "../assay-candidates/assay-candidates.service";
 import { ModelVerdictsModule } from "../assay-candidates/modules/model-verdicts/model-verdicts.module";
@@ -36,24 +28,6 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine entries of nine words that bear `un-` or `-er`. */
-const WORDS_FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../../../testing/fixtures/affix-sense-lexicon.jsonl",
-);
-
-/** The genuine entries of five bases: fair, kind, new, wrap and singe. */
-const BASES_FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../../../testing/fixtures/composition-lexicon.jsonl",
-);
-
-/** The model the controlled vectors claim to come from. */
-const MODEL = "test/controlled-directions";
-
-/** The width of the stored vectors. */
-const WIDTH = 4096;
 
 /** The survivors in rank order when only the assays have run. */
 const SURVIVORS = ["unnew", "unsinge", "fairer", "kinder", "wraper"];
@@ -73,6 +47,7 @@ const goldenText = (survey: string, unnew: string, unsinge: string): string =>
     "- A Decision is read without regard to case or surrounding spaces.",
     "- A Definition runs to the next heading, so none of its lines may start with",
     "  two number signs and a space; such a section is rejected.",
+    "- Keep Candidate and Decision above the Definition; one below it rejects the section.",
     "- Lines of evidence are ignored. Windows line endings and trailing spaces are fine.",
     "",
     "## 1. unnew",
@@ -110,31 +85,11 @@ const goldenText = (survey: string, unnew: string, unsinge: string): string =>
 /** A definition a person might write for a coinage. */
 const DEFINITION = "Not new in the way that matters.";
 
-/** The one direction every sense points in. */
-const DIRECTION = 0;
-
-/** The vector every sense gets: one direction, varied a little by position. */
-function vectorOf(variation: number): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  vector[DIRECTION] = 1;
-  vector[DIRECTION + 10] = 0.05 * variation;
-
-  return vector;
-}
-
 describe(ExportCandidatesService, () => {
   let assays: AssayCandidatesService;
-  let baseLines: string[];
   let database: DatabaseTestingModule;
   let service: ExportCandidatesService;
   let surveyId: string;
-  let wordLines: string[];
-
-  /** The stream of `lines`. */
-  function stream(lines: string[]): Readable {
-    return Readable.from(lines.map((line) => `${line}\n`));
-  }
 
   /** The id of the candidate spelled `form`. */
   async function idOf(form: string): Promise<string> {
@@ -179,11 +134,6 @@ describe(ExportCandidatesService, () => {
   }
 
   beforeAll(async () => {
-    const words = await readFile(WORDS_FIXTURE, "utf8");
-    const bases = await readFile(BASES_FIXTURE, "utf8");
-
-    wordLines = words.split("\n").filter(Boolean);
-    baseLines = bases.split("\n").filter(Boolean);
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -206,51 +156,7 @@ describe(ExportCandidatesService, () => {
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
-    await database.dataSource.query(
-      "truncate table review_decisions, coinages, surveys, ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
-    );
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: stream([...wordLines, ...baseLines]),
-    });
-    await database.module
-      .get(MorphemizeService)
-      .morphemize({ identity: "lexicon", stream: stream(wordLines) });
-
-    const senses = await database.dataSource.query<
-      { id: string; position: number }[]
-    >(`select id, position from senses order by id`);
-
-    // Hand-built vectors are the disclosed test input that makes the clusters.
-    await database.dataSource.query(
-      `update senses set embedding = v.vector::halfvec(${WIDTH}),
-              embedding_model = $3, embedding_dimensions = ${WIDTH}, embedding_version = 'test'
-         from unnest($1::uuid[], $2::text[]) as v(id, vector) where senses.id = v.id`,
-      [
-        senses.map(({ id }) => id),
-        senses.map(({ position }) => vectorLiteral(vectorOf(position))),
-        MODEL,
-      ],
-    );
-    await database.module
-      .get(ClusterAffixSensesService)
-      .clusterAffixSenses({ embeddingModel: MODEL, minimumWords: 1 });
-    ({ surveyId } = await database.module
-      .get(ComposeCandidatesService)
-      .composeCandidates());
-    await assays.assayFormBlocking(surveyId);
-
-    const passed = await database.dataSource.query<{ id: string }[]>(
-      "select id from candidates where form_verdict = 'passed' order by form",
-    );
-
-    await assays.recordVerdicts({
-      assay: "attestation",
-      verdicts: passed.map(({ id }) => ({
-        candidateId: id,
-        verdict: "passed" as const,
-      })),
-    });
+    surveyId = await seedReviewSurvey(database);
   });
 
   afterAll(async () => {

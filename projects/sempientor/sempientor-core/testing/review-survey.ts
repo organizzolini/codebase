@@ -64,6 +64,30 @@ export async function judgePassed(
   });
 }
 
+/** The review text with `form`'s decision and definition set, as a person marks it up. */
+export function markReview(
+  text: string,
+  form: string,
+  decision: string,
+  definition = "",
+): string {
+  const lines = text.split("\n");
+  const start = lines.findIndex(
+    (line) => line.startsWith("## ") && line.endsWith(` ${form}`),
+  );
+  const decided = lines.findIndex(
+    (line, index) => index > start && line.startsWith("- Decision:"),
+  );
+  const defined = lines.findIndex(
+    (line, index) => index > decided && line.startsWith("- Definition:"),
+  );
+
+  lines[decided] = `- Decision: ${decision}`;
+  lines[defined] = `- Definition: ${definition}`;
+
+  return lines.join("\n");
+}
+
 /**
  * Rebuilds the fixture survey through the real services, leaving five
  * candidates that pass both deterministic assays. Returns the survey's id.
@@ -128,6 +152,28 @@ export async function seedReviewSurvey(
   });
 
   return composed.surveyId;
+}
+
+/** How many rows `table` holds. */
+export async function tableCount(
+  database: ReviewDatabase,
+  table: string,
+): Promise<number> {
+  const [row] = await database.dataSource.query<{ count: string }[]>(
+    `select count(*) from ${table}`,
+  );
+
+  return Number(row?.count);
+}
+
+/** Every row of `table` as JSON, so two moments can be compared. */
+export async function tableSnapshot(
+  database: ReviewDatabase,
+  table: string,
+): Promise<string> {
+  return JSON.stringify(
+    await database.dataSource.query(`select * from ${table} order by id`),
+  );
 }
 
 /** The lines of a fixture, and any extra lines, as a stream the ingestion reads. */

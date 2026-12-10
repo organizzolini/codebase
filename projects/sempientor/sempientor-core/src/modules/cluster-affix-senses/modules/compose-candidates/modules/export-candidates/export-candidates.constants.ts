@@ -25,6 +25,7 @@ export const REVIEW_INSTRUCTIONS = [
   "- A Decision is read without regard to case or surrounding spaces.",
   "- A Definition runs to the next heading, so none of its lines may start with",
   "  two number signs and a space; such a section is rejected.",
+  "- Keep Candidate and Decision above the Definition; one below it rejects the section.",
   "- Lines of evidence are ignored. Windows line endings and trailing spaces are fine.",
 ] as const;
 

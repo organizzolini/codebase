@@ -22,6 +22,15 @@ export const isUuid = (value: string): boolean =>
 /** The first line of a review file, naming its format. */
 export const HEADER_PATTERN = /^# Candidate review \((.*)\)$/;
 
+/** A Decision or Candidate line, which after the Definition is misplaced. */
+export const STRAY_KEY_PATTERN = /^- (?:Decision|Candidate):/i;
+
+/** The misplaced keys by their lower-case spelling, as the file spells them. */
+export const STRAY_KEYS: ReadonlyMap<string, string> = new Map([
+  ["candidate", "Candidate"],
+  ["decision", "Decision"],
+]);
+
 /** A section's heading, `## <rank>. <form>`. */
 export const HEADING_PATTERN = /^## \d+\. (\S.*)$/;
 

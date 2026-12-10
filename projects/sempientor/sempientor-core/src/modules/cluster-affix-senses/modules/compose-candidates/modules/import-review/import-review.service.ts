@@ -132,9 +132,8 @@ export class ImportReviewService {
     surveyId: null | string,
     seen: Map<string, number>,
   ): Promise<EntryOutcome> {
-    if (!isRow(entry)) return { issue: entry, kind: "error" };
-
-    const earlier = seen.get(entry.candidateId);
+    const earlier =
+      entry.candidateId === null ? undefined : seen.get(entry.candidateId);
 
     if (earlier !== undefined) {
       return {
@@ -143,7 +142,9 @@ export class ImportReviewService {
       };
     }
 
-    seen.set(entry.candidateId, entry.row);
+    if (entry.candidateId !== null) seen.set(entry.candidateId, entry.row);
+
+    if (!isRow(entry)) return { issue: entry, kind: "error" };
 
     if (entry.decision === "pending") return { kind: "skipped" };
 

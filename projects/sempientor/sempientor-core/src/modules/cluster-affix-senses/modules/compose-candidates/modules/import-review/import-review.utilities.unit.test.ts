@@ -126,7 +126,7 @@ describe("import-review utilities", () => {
       ]);
     });
 
-    it("counts the first Candidate and Decision line of a section only, and a key after the Definition is part of it", () => {
+    it("counts the first Candidate and Decision line of a section only, and a repeated Definition line is part of the definition", () => {
       expect.hasAssertions();
 
       const [row] = rowsOf(
@@ -138,15 +138,44 @@ describe("import-review utilities", () => {
           "- Decision: approved",
           "- Definition: One.",
           "- Definition: Two.",
-          "- Decision: pending",
         ),
       );
 
       expect(row).toMatchObject({
         candidateId: FIRST,
         decision: "rejected",
-        definition: "One.\n- Definition: Two.\n- Decision: pending",
+        definition: "One.\n- Definition: Two.",
       });
+    });
+
+    it("reports a Decision or Candidate line after the Definition, naming the first one found, instead of reading the row", () => {
+      expect.hasAssertions();
+
+      const issues = issuesOf(
+        file(
+          "## 1. unnew",
+          `- Candidate: ${FIRST}`,
+          "- Decision: pending",
+          "- Definition: Familiar.",
+          "- decision: approved",
+          `- Candidate: ${SECOND}`,
+          "## 2. unsinge",
+          `- Candidate: ${SECOND}`,
+          "- Decision: rejected",
+          "- Definition: Scorched.",
+          "  - Decision: approved",
+        ),
+      );
+
+      expect(issues).toStrictEqual([
+        {
+          candidateId: FIRST,
+          line: 5,
+          message:
+            'a "- Decision:" line after "- Definition:" is part of the definition; move it above the Definition',
+          row: 1,
+        },
+      ]);
     });
 
     it("does not take an indented line for a key", () => {

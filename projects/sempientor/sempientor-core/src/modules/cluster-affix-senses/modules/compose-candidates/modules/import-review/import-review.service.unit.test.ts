@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { ZodError } from "zod";
 
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RecordCoinagesService } from "../record-coinages/record-coinages.service";
 
+import { ReviewFormatError } from "./import-review.constants";
 import { ImportReviewService } from "./import-review.service";
 
 /** The services the import depends on. */
@@ -40,6 +42,21 @@ describe(ImportReviewService, () => {
 
     await expect(instance.importReview({ text: TEXT })).rejects.toThrow(
       "connection lost",
+    );
+  });
+
+  it("refuses a file that is not a review file, and a text that is not a string", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(ImportReviewService, {
+      mocks: MOCKS,
+    });
+
+    await expect(
+      instance.importReview({ text: "unnew,approved" }),
+    ).rejects.toThrow(ReviewFormatError);
+    await expect(instance.importReview({ text: 7 } as never)).rejects.toThrow(
+      ZodError,
     );
   });
 });
