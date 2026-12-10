@@ -77,18 +77,46 @@ export class ReviewExportCommand extends CommandRunner {
     return value;
   }
 
+  /** Parses `--overwrite`, a flag. */
+  @Option({
+    description: "Replace the output file if it already exists",
+    flags: "--overwrite",
+  })
+  parseOverwrite(): boolean {
+    return true;
+  }
+
   /** Exports the batch to the output file and logs what it holds. */
   async run(
     passedParameters: string[],
     options: ReviewExportCommandOptions,
   ): Promise<void> {
     const [surveyId] = passedParameters;
-    const { output, ...input } = options;
+    const { output, overwrite, ...input } = options;
     const { exported, text, total } = await this.exportService.exportCandidates(
       { ...input, surveyId: surveyId ?? "" },
     );
 
-    await writeFile(output, text, "utf8");
+    try {
+      await writeFile(output, text, {
+        encoding: "utf8",
+        flag: overwrite === true ? "w" : "wx",
+      });
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "EEXIST"
+      ) {
+        throw new Error(
+          `${output} already exists; pass --overwrite to replace it`,
+          { cause: error },
+        );
+      }
+
+      throw error;
+    }
+
     this.logger.log("📝 Exported candidates for review", undefined, {
       exported,
       output,

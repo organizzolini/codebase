@@ -57,6 +57,7 @@ describe(ReviewExportCommand, () => {
     expect(instance.parseIncludePending()).toBe(true);
     expect(instance.parseLimit("20")).toBe(20);
     expect(instance.parseOffset("5")).toBe(5);
+    expect(instance.parseOverwrite()).toBe(true);
     expect(instance.parseOutput("review.md")).toBe("review.md");
   });
 
@@ -81,13 +82,55 @@ describe(ReviewExportCommand, () => {
     expect(writeFile).toHaveBeenCalledExactlyOnceWith(
       "review.md",
       "# review\n",
-      "utf8",
+      {
+        encoding: "utf8",
+        flag: "wx",
+      },
     );
     expect(logger.log).toHaveBeenCalledWith(
       expect.stringContaining("Exported"),
       undefined,
       { exported: 2, output: "review.md", surveyId: "survey", total: 9 },
     );
+  });
+
+  it("replaces an existing output file only with --overwrite", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await build();
+
+    await instance.run(["survey"], { output: "review.md", overwrite: true });
+
+    expect(writeFile).toHaveBeenCalledWith("review.md", "# review\n", {
+      encoding: "utf8",
+      flag: "w",
+    });
+  });
+
+  it("refuses to overwrite an existing output file and names the flag", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await build();
+
+    vi.mocked(writeFile).mockRejectedValueOnce(
+      Object.assign(new Error("exists"), { code: "EEXIST" }),
+    );
+
+    await expect(
+      instance.run(["survey"], { output: "review.md" }),
+    ).rejects.toThrow("review.md already exists; pass --overwrite");
+  });
+
+  it("lets another write error through unchanged", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await build();
+
+    vi.mocked(writeFile).mockRejectedValueOnce(new Error("disk full"));
+
+    await expect(
+      instance.run(["survey"], { output: "review.md" }),
+    ).rejects.toThrow("disk full");
   });
 
   it("lets an error through, so the command exits non-zero", async () => {

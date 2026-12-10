@@ -84,7 +84,7 @@ nx run sempientor-cli:start --args="review-export <surveyId> --output review.md"
 nx run sempientor-cli:start --args="review-export <surveyId> --output review.md --limit 20 --offset 20 --include-pending"
 ```
 
-Writes the top surviving candidates of a survey to a Markdown file for review away from a terminal: each candidate with how it was composed, its assay verdicts and the occupancy count, then a `Decision` and a `Definition` to fill in. Candidates are ranked by the assay results; `--limit` is 50 by default and at most 1000, `--offset` skips from the top, `--include-pending` also exports candidates whose assays have not all run, and `--output` is required. Candidates already recorded as coinages are left out. It reads only the database and calls no hosted model, and running it again on the same database writes the same file. The file format is in the `sempientor-core` README.
+Writes the top surviving candidates of a survey to a Markdown file for review away from a terminal: each candidate with how it was composed, its assay verdicts and the occupancy count, then a `Decision` and a `Definition` to fill in. Candidates are ranked by the assay results; `--limit` is 50 by default and at most 1000, `--offset` skips from the top, `--include-pending` also exports candidates whose assays have not all run, `--output` is required and an existing file is refused unless `--overwrite` is passed. Candidates already recorded as coinages are left out. It reads only the database and calls no hosted model, and running it again on the same database writes the same file. The file format is in the `sempientor-core` README.
 
 ## Retrieval quality
 

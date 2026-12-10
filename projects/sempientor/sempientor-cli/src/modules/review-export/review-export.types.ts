@@ -13,4 +13,7 @@ export interface ReviewExportCommandOptions {
 
   /** The file the review is written to. */
   readonly output: string;
+
+  /** Replace the output file if it already exists. */
+  readonly overwrite?: boolean;
 }
