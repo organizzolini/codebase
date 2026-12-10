@@ -65,7 +65,9 @@ On the Nx path, first match wins:
    wildcard, a directory outside them is refused.
 2. No `project` input: a new project, placed by its `type` input beside projects
    of that type, else by the first untagged instance glob, else refused.
-3. A `module` input: that existing module. An unknown module is an error.
+3. A `module` input: that existing module, an instance or a folder of that name
+   inside any folder named like the generator's scoped directory, at any depth.
+   An unknown module is an error.
 4. The generator's own scoped directory, from its first tagged pattern.
 5. The directory already holding the most instances of that generator.
 6. The project root.

@@ -54,8 +54,9 @@ views — and each feature folder holds component folders. A component folder
 that outgrows twelve entries moves its parts into child component folders
 under its own `components/`, and a hook folder into child hook folders under
 `hooks/`, the way a module nests child modules under `modules/`. The folder
-generators write all of them; the file generators add another component or
-hook to a folder that exists, so a component can still be split into parts.
+generators write all of them (pass `--directory` naming the parent's
+`components/` or `hooks/` folder for a child); the file generators add another component or
+hook to a folder that exists at any depth, so a component can still be split into parts.
 Code several components or hooks share goes in the folder that owns it most
 naturally, under its own name, such as `calendar-window.utilities.ts` inside
 `src/components/calendar-display/events-calendar/`. `constants/`, `types/`, `utilities/`, and
