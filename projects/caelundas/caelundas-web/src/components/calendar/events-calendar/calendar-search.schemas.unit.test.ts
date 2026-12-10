@@ -173,6 +173,16 @@ describe("calendar search schemas", () => {
       expect(read({ group: "type" })["group"]).toBeUndefined();
     });
 
+    it("keeps the first three levels of a grouping, the most the strip nests", () => {
+      const levels = ["a", "b", "c", "d", "e"].map((field) => ({
+        field: `tag:${field}`,
+      }));
+
+      expect(read({ group: levels })["group"]).toStrictEqual(
+        levels.slice(0, 3),
+      );
+    });
+
     it("reads the tags a grouping level picks, and forgets what is not a list of ids", () => {
       expect(
         read({

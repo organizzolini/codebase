@@ -9,9 +9,9 @@ import type {
 // 🔑 Public Constants
 
 /**
- * The most levels a grouping nests.
+ * The most levels the Group strip nests, though the API takes up to 16.
  */
-export const MAXIMUM_GROUP_LEVELS = 16;
+export const MAXIMUM_GROUP_LEVELS = 3;
 
 /**
  * The deepest a tag grouping may reach beneath its root.

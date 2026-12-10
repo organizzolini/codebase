@@ -151,7 +151,7 @@ describe("event grouping", () => {
       ],
     },
     {
-      expected: "GroupElementStart / MonthBodyStart / Hour",
+      expected: "GroupElementStart / MonthBody",
       group: [
         { field: "tag:tag-element" },
         { field: "month" },
