@@ -72,7 +72,6 @@ describe(ImportReviewService, () => {
   /** Every row of `table` as JSON, and how many rows it holds. */
   const snapshot = async (table: string): Promise<string> =>
     tableSnapshot(database, table);
-
   const count = async (table: string): Promise<number> =>
     tableCount(database, table);
 

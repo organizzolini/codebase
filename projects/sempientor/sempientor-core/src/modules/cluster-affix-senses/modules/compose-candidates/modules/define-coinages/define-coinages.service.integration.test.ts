@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { DailyQuotaExhaustedError } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -9,11 +8,14 @@ import {
 } from "@codebase/sempientor-db";
 
 import {
+  CANDIDATE_TAG,
+  DraftingModel,
+} from "../../../../../../../testing/drafting-model";
+import {
   markReview as mark,
   seedReviewSurvey,
   tableCount,
 } from "../../../../../../../testing/review-survey";
-import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
 import { NO_USAGE } from "../../../../../model/model.constants";
 import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
@@ -31,69 +33,13 @@ import { RecordCoinagesService } from "../record-coinages/record-coinages.servic
 import { DefineCoinagesModule } from "./define-coinages.module";
 import { DefineCoinagesService } from "./define-coinages.service";
 
-import type { ModelResult } from "../../../../../model/model.types";
-import type { InferenceTier } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { z } from "zod";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** A definition a person wrote, which a run must never replace. */
 const HUMAN = "Not new in the way that matters: worn into familiarity.";
-
-/** The candidate headings in a prompt: its number and its form. */
-const CANDIDATE_TAG = /<candidate n="(\d+)">\n(.*)\n/gu;
-
-/**
- * A writer that answers from the prompt it is sent, one definition per
- * candidate it finds. These replies are synthetic, written for the test:
- * none was captured from a hosted model.
- */
-class DraftingModel extends DeterministicModelService {
-  /** Forms the reply leaves out. */
-  omitted = new Set<string>();
-
-  /** The prompts it was sent, in order. */
-  prompts: string[] = [];
-
-  /** Requests it answers before the daily quota is spent, or none. */
-  quotaAfter: number | undefined;
-
-  /** Raw replies by form, in place of the usual definition. */
-  raw: Record<string, unknown> = {};
-
-  override async generateStructured<Output extends Record<string, unknown>>(
-    _tier: InferenceTier,
-    schema: z.ZodType<Output>,
-    prompt: string,
-  ): Promise<ModelResult<Output>> {
-    // A real call is asynchronous, so the replay yields before it answers.
-    await Promise.resolve();
-
-    if (
-      this.quotaAfter !== undefined &&
-      this.prompts.length >= this.quotaAfter
-    ) {
-      throw new DailyQuotaExhaustedError(1000);
-    }
-
-    this.prompts.push(prompt);
-
-    const definitions = [...prompt.matchAll(CANDIDATE_TAG)]
-      .map((tag) => ({ form: tag[2] ?? "", number: Number(tag[1]) }))
-      .filter(({ form }) => !this.omitted.has(form))
-      .map(({ form, number }) => ({
-        candidate: number,
-        definition: this.raw[form] ?? `Describes what ${form} would be.`,
-      }));
-
-    return {
-      output: schema.parse({ definitions }),
-      usage: NO_USAGE,
-    };
-  }
-}
 
 describe(DefineCoinagesService, () => {
   let database: DatabaseTestingModule;

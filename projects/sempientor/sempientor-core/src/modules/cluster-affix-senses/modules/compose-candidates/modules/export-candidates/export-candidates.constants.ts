@@ -34,6 +34,7 @@ export const PENDING_DECISION = "pending";
 
 /** A survey and the batch of it to export. */
 export const exportCandidatesInputSchema = z.strictObject({
+  includeDecided: z.boolean().default(false),
   includePending: z.boolean().default(false),
   limit: z
     .number()
@@ -49,7 +50,7 @@ export const exportCandidatesInputSchema = z.strictObject({
 /** The survey a batch is exported from. */
 export const SURVEY_EXISTS_SQL = `select id from surveys where id = $1`;
 
-// $1 survey, $2 include pending, $3 limit, $4 offset. Out: a failed assay, a failed latest meaning verdict, a coinage, or any recorded decision.
+// $1 survey, $2 include pending, $3 limit, $4 offset, $5 include decided. Out: a failed assay, a failed latest meaning verdict, and unless $5 a coinage or any recorded decision.
 // Rank: assayed, model-judged, fewest occupancies, most support, fewest parts, form, id.
 /** One batch of ranked surviving candidates with their evidence. */
 export const EXPORT_CANDIDATES_SQL = `
@@ -71,8 +72,13 @@ export const EXPORT_CANDIDATES_SQL = `
                        left join morpheme_senses s on s.id = p.sense_id
                       where p.candidate_id = c.id), '[]'::json) as parts,
            v.verdict as "meaningVerdict", v."model", v.model_version as "modelVersion",
-           v.created_at as "meaningAt"
+           v.created_at as "meaningAt",
+           coalesce(d.decision::text, case when k.id is not null then 'approved' end) as "currentDecision",
+           case when d.decision = 'rejected' then null
+                else coalesce(k.definition, d.definition) end as "currentDefinition"
       from candidates c
+      left join review_decisions d on d.candidate_id = c.id
+      left join coinages k on k.candidate_id = c.id
       left join lateral (
         select mv.verdict, mv."model", mv.model_version, mv.created_at
           from model_verdicts mv
@@ -83,8 +89,7 @@ export const EXPORT_CANDIDATES_SQL = `
        and (c.form_verdict = 'passed' or ($2 and c.form_verdict is null))
        and (c.attestation_verdict = 'passed' or ($2 and c.attestation_verdict is null))
        and (v.verdict is null or v.verdict = 'passed')
-       and not exists (select 1 from coinages k where k.candidate_id = c.id)
-       and not exists (select 1 from review_decisions d where d.candidate_id = c.id))
+       and ($5 or (k.id is null and d.id is null)))
   select e.*, count(*) over()::int as total
     from evidence e
    order by (e."formVerdict" is null or e."attestationVerdict" is null),

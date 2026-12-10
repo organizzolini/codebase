@@ -8,7 +8,11 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { seedReviewSurvey } from "../../../../../../../testing/review-survey";
+import { DraftingModel } from "../../../../../../../testing/drafting-model";
+import {
+  markReview as mark,
+  seedReviewSurvey,
+} from "../../../../../../../testing/review-survey";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
 import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
 import { ClusterAffixSensesModule } from "../../../../cluster-affix-senses.module";
@@ -17,6 +21,10 @@ import { AssayCandidatesModule } from "../assay-candidates/assay-candidates.modu
 import { AssayCandidatesService } from "../assay-candidates/assay-candidates.service";
 import { ModelVerdictsModule } from "../assay-candidates/modules/model-verdicts/model-verdicts.module";
 import { ModelVerdictsService } from "../assay-candidates/modules/model-verdicts/model-verdicts.service";
+import { DefineCoinagesModule } from "../define-coinages/define-coinages.module";
+import { DefineCoinagesService } from "../define-coinages/define-coinages.service";
+import { ImportReviewModule } from "../import-review/import-review.module";
+import { ImportReviewService } from "../import-review/import-review.service";
 import { RecordCoinagesModule } from "../record-coinages/record-coinages.module";
 import { RecordCoinagesService } from "../record-coinages/record-coinages.service";
 
@@ -103,7 +111,12 @@ describe(ExportCandidatesService, () => {
 
   /** The forms of a batch, in rank order. */
   async function ranked(
-    input: { includePending?: boolean; limit?: number; offset?: number } = {},
+    input: {
+      includeDecided?: boolean;
+      includePending?: boolean;
+      limit?: number;
+      offset?: number;
+    } = {},
   ): Promise<string[]> {
     const { candidates } = await service.exportCandidates({
       surveyId,
@@ -147,6 +160,8 @@ describe(ExportCandidatesService, () => {
         ModelVerdictsModule,
         RecordCoinagesModule,
         ExportCandidatesModule,
+        ImportReviewModule,
+        DefineCoinagesModule,
       ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
@@ -398,6 +413,68 @@ describe(ExportCandidatesService, () => {
 
     expect([result.exported, result.total]).toStrictEqual([0, 0]);
     expect(result.text).not.toContain("## ");
+  });
+
+  it("lists decided candidates prefilled only on request, so a machine draft can be corrected and re-imported", async () => {
+    expect.hasAssertions();
+
+    const importer = database.module.get(ImportReviewService);
+    const marked = (text: string, form: string, definition: string): string =>
+      mark(text, form, "approved", definition);
+    const model = new DraftingModel();
+    const defined = new DefineCoinagesService(
+      database.dataSource,
+      database.module.get(RecordCoinagesService),
+      model,
+    );
+    const { text: first } = await service.exportCandidates({ surveyId });
+
+    await importer.importReview({
+      text: mark(mark(first, "unnew", "approved"), "kinder", "rejected"),
+    });
+    await defined.defineCoinages({ surveyId });
+
+    await expect(ranked()).resolves.toStrictEqual([
+      "unsinge",
+      "fairer",
+      "wraper",
+    ]);
+    await expect(ranked({ includeDecided: true })).resolves.toStrictEqual(
+      SURVIVORS,
+    );
+
+    const { text } = await service.exportCandidates({
+      includeDecided: true,
+      surveyId,
+    });
+
+    expect(text).toContain(
+      "- Decision: approved\n- Definition: Describes what unnew would be.\n",
+    );
+    expect(text).toContain("- Decision: rejected\n- Definition:\n");
+
+    const edited = marked(text, "unnew", "Not new, and proud of it.");
+    const summary = await importer.importReview({ text: edited });
+
+    expect(summary).toMatchObject({
+      changed: true,
+      coinages: { recorded: 0, revised: 1 },
+      errors: [],
+    });
+    await expect(
+      database.dataSource.query(
+        `select k.definition as coinage, d.definition as decision
+           from coinages k join review_decisions d using (candidate_id)`,
+      ),
+    ).resolves.toStrictEqual([
+      {
+        coinage: "Not new, and proud of it.",
+        decision: "Not new, and proud of it.",
+      },
+    ]);
+    await expect(
+      importer.importReview({ text: edited }),
+    ).resolves.toMatchObject({ changed: false, errors: [] });
   });
 
   it("refuses an unknown survey and an invalid batch", async () => {

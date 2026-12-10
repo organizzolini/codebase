@@ -12,6 +12,8 @@ const candidate = (
 ): CandidateEvidence => ({
   attestationSource: null,
   attestationVerdict: "passed",
+  currentDecision: null,
+  currentDefinition: null,
   form: "unnew",
   formVerdict: "passed",
   id: ID,
@@ -50,6 +52,18 @@ describe("export candidates utilities", () => {
           "",
         ].join("\n"),
       );
+    });
+
+    it("prefills the current decision and definition", () => {
+      const text = renderCandidate(
+        candidate({
+          currentDecision: "approved",
+          currentDefinition: "Not new.",
+        }),
+        1,
+      );
+
+      expect(text).toContain("- Decision: approved\n- Definition: Not new.\n");
     });
 
     it("marks assays not yet run and an unjudged meaning", () => {

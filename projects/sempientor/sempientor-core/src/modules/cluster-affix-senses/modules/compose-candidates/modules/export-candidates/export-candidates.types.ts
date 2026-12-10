@@ -11,6 +11,12 @@ export interface CandidateEvidence {
   /** The attestation assay verdict, null until assayed. */
   readonly attestationVerdict: null | string;
 
+  /** The recorded decision, null if none. */
+  readonly currentDecision: null | string;
+
+  /** The recorded definition, null if none or rejected. */
+  readonly currentDefinition: null | string;
+
   /** The spelling of the candidate. */
   readonly form: string;
 

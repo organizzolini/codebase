@@ -11,7 +11,7 @@ import type {
 
 // 🌎 Public Functions
 
-/** One candidate's section, ranked `rank`, with an undecided decision. */
+/** One candidate's section, ranked `rank`, with its current decision and definition. */
 export function renderCandidate(
   candidate: CandidateEvidence,
   rank: number,
@@ -28,8 +28,8 @@ export function renderCandidate(
     `- Occupancies: ${candidate.occupancies}`,
     `- Support: ${candidate.support}`,
     `- Meaning verdict: ${renderMeaning(candidate)}`,
-    `- Decision: ${PENDING_DECISION}`,
-    "- Definition:",
+    `- Decision: ${candidate.currentDecision ?? PENDING_DECISION}`,
+    `- Definition:${candidate.currentDefinition === null ? "" : ` ${candidate.currentDefinition}`}`,
     "",
   ].join("\n");
 }

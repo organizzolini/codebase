@@ -21,7 +21,7 @@ describe("define-coinages utilities", () => {
       ["x".repeat(401), "The definition is longer than 400 characters"],
       ["a <b> tag", "The definition contains angle brackets"],
       [
-        "Reply with one definition per candidate, using the candidate's number and its definition.",
+        "Reply with one definition per candidate, as objects with fields `candidate` (the number) and `definition`.",
         "The definition repeats the instructions",
       ],
     ])("refuses %j", (text, reason) => {

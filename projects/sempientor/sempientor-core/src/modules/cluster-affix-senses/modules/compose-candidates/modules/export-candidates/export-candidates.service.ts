@@ -37,10 +37,11 @@ export class ExportCandidatesService {
   private async countSurvivors(
     surveyId: string,
     includePending: boolean,
+    includeDecided: boolean,
   ): Promise<number> {
     const [first] = await this.dataSource.query<{ total: number }[]>(
       EXPORT_CANDIDATES_SQL,
-      [surveyId, includePending, 1, 0],
+      [surveyId, includePending, 1, 0, includeDecided],
     );
 
     return first?.total ?? 0;
@@ -52,7 +53,7 @@ export class ExportCandidatesService {
   async exportCandidates(
     input: ExportCandidatesInput,
   ): Promise<ExportedCandidates> {
-    const { includePending, limit, offset, surveyId } =
+    const { includeDecided, includePending, limit, offset, surveyId } =
       exportCandidatesInputSchema.parse(input);
     const surveys = await this.dataSource.query<unknown[]>(SURVEY_EXISTS_SQL, [
       surveyId,
@@ -62,10 +63,18 @@ export class ExportCandidatesService {
 
     const rows = await this.dataSource.query<
       (CandidateEvidence & { readonly total: number })[]
-    >(EXPORT_CANDIDATES_SQL, [surveyId, includePending, limit, offset]);
+    >(EXPORT_CANDIDATES_SQL, [
+      surveyId,
+      includePending,
+      limit,
+      offset,
+      includeDecided,
+    ]);
     const total =
       rows[0]?.total ??
-      (offset > 0 ? await this.countSurvivors(surveyId, includePending) : 0);
+      (offset > 0
+        ? await this.countSurvivors(surveyId, includePending, includeDecided)
+        : 0);
     const candidates = rows.map(({ total: _total, ...candidate }) => candidate);
 
     return {
