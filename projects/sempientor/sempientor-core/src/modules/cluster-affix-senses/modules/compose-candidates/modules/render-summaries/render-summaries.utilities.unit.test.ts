@@ -1,0 +1,170 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  canonicalJson,
+  describeStage,
+  renderSummaries,
+  renderSurvey,
+  surveySlug,
+  surveyState,
+} from "./render-summaries.utilities";
+
+import type { SurveyCounts } from "./render-summaries.types";
+
+/** A survey of ten candidates nothing has judged, which each test varies. */
+const BASE: SurveyCounts = {
+  approved: 0,
+  attestationFailed: 0,
+  attestationPassed: 0,
+  awaitingReview: 0,
+  coinages: 0,
+  eligible: 0,
+  formFailed: 0,
+  formPassed: 0,
+  generated: 10,
+  kind: "morphological",
+  meaningFailed: 0,
+  meaningPassed: 0,
+  occupied: 0,
+  parameters: { language: "en" },
+  rejected: 0,
+};
+
+describe("render summaries utilities", () => {
+  describe(canonicalJson, () => {
+    it("orders keys at every depth, so equal values give equal text", () => {
+      expect(canonicalJson({ a: null, b: [{ c: 2, d: 1 }] })).toBe(
+        canonicalJson({ a: null, b: [{ c: 2, d: 1 }] }),
+      );
+      expect(canonicalJson({ a: null, b: [{ c: 2, d: 1 }] })).toBe(
+        '{"a":null,"b":[{"c":2,"d":1}]}',
+      );
+    });
+
+    it("writes a value JSON cannot hold as null", () => {
+      expect(canonicalJson(undefined)).toBe("null");
+    });
+  });
+
+  describe(describeStage, () => {
+    it.each([
+      [{ failed: 0, passed: 0, total: 0 }, "nothing"],
+      [
+        { failed: 0, passed: 0, total: 4 },
+        "Not run: none of the 4 has been judged.",
+      ],
+      [{ failed: 4, passed: 0, total: 4 }, "All 4 failed."],
+      [{ failed: 0, passed: 4, total: 4 }, "All 4 passed."],
+      [{ failed: 1, passed: 3, total: 4 }, "3 passed, 1 failed."],
+      [
+        { failed: 1, passed: 2, total: 4 },
+        "2 passed, 1 failed, 1 not yet run.",
+      ],
+    ])("says %j as %j", (counts, text) => {
+      expect(describeStage(counts, "nothing")).toBe(text);
+    });
+  });
+
+  describe(surveyState, () => {
+    it.each([
+      [{ generated: 0 }, "empty"],
+      [{ parameters: { survey: "phonotactic" } }, "inapplicable"],
+      [{}, "untried"],
+      [{ formFailed: 10, formPassed: 0 }, "partial"],
+      [
+        {
+          attestationPassed: 10,
+          eligible: 10,
+          formPassed: 10,
+          meaningPassed: 10,
+        },
+        "assayed",
+      ],
+      [{ attestationFailed: 10, formFailed: 10 }, "assayed"],
+    ])("reads %j as %j", (change, state) => {
+      expect(surveyState({ ...BASE, ...change })).toBe(state);
+    });
+  });
+
+  describe(surveySlug, () => {
+    it("names a survey by its label and a hash of its kind and parameters", () => {
+      expect(surveySlug(BASE)).toMatch(/^morphological-[\da-z]{13}$/u);
+      expect(surveySlug({ ...BASE, parameters: { language: "fr" } })).not.toBe(
+        surveySlug(BASE),
+      );
+    });
+
+    it("ignores the order of the parameters", () => {
+      expect(
+        surveySlug({ ...BASE, parameters: { a: 1, b: { c: 2, d: 3 } } }),
+      ).toBe(surveySlug({ ...BASE, parameters: { a: 1, b: { c: 2, d: 3 } } }));
+    });
+
+    it("labels a phonotactic survey by its marker", () => {
+      expect(
+        surveySlug({ ...BASE, parameters: { survey: "phonotactic" } }),
+      ).toMatch(/^phonotactic-/u);
+    });
+  });
+
+  describe(renderSurvey, () => {
+    it("says a survey with no parameters has none", () => {
+      expect(renderSurvey({ ...BASE, parameters: {} })).toContain(
+        "## Parameters\n\nNone recorded.",
+      );
+    });
+
+    it("shows empty and non-text parameter values", () => {
+      const text = renderSurvey({
+        ...BASE,
+        parameters: { depth: 2, form: "", list: [1, "a"] },
+      });
+
+      expect(text).toContain('- depth: 2\n- form: ""\n- list: \\[1,"a"\\]');
+    });
+
+    it("escapes a parameter that carries Markdown", () => {
+      expect(
+        renderSurvey({ ...BASE, parameters: { "# k": "*x* <b> [l](u)" } }),
+      ).toContain(String.raw`- \# k: \*x\* \<b\> \[l\](u)`);
+    });
+
+    it("says a single candidate in the singular", () => {
+      expect(renderSurvey({ ...BASE, generated: 1, occupied: 1 })).toContain(
+        "- Generated: 1 candidate\n- Occupied by an attested word: 1 candidate\n",
+      );
+    });
+  });
+
+  describe(renderSummaries, () => {
+    it("keeps two surveys that order alike, as the pure function allows", () => {
+      expect(renderSummaries([BASE, BASE]).files).toHaveLength(3);
+    });
+
+    it("lists no survey in an index that says so", () => {
+      const { count, files } = renderSummaries([]);
+
+      expect(count).toBe(0);
+      expect(files).toHaveLength(1);
+      expect(files[0]?.text).toContain(
+        "- Surveys: 0\n\nNo surveys have been recorded yet.",
+      );
+    });
+
+    it("orders surveys by label and parameters whatever order they arrive in", () => {
+      const surveys = [
+        { ...BASE, parameters: { language: "fr" } },
+        { ...BASE, parameters: { survey: "phonotactic" } },
+        { ...BASE, parameters: { language: "de" } },
+        { ...BASE, kind: "other", parameters: { language: "de" } },
+      ];
+      const forward = renderSummaries(surveys);
+      const backward = renderSummaries(surveys.toReversed());
+
+      expect(backward).toStrictEqual(forward);
+      expect(forward.files.map(({ name }) => name.split("-")[0])).toStrictEqual(
+        ["index.md", "morphological", "morphological", "other", "phonotactic"],
+      );
+    });
+  });
+});

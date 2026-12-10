@@ -298,6 +298,15 @@ for each approved candidate. Change nothing else. When the file is read back:
 - **Escaping.** A definition or gloss is put on one line and its Markdown characters are escaped, so a definition cannot open a heading, list, quote, table, image, link or tag, and `://` is broken so a URL does not become a link. It aims to read as plain text, but bare `www.` addresses and email addresses may still render as links.
 - It reads only the database and calls no hosted model. It does not record where the source data came from or on what terms it may be shared.
 
+## Survey summaries
+
+`SempientorRenderSummariesService` renders one Markdown summary per survey, and an index of them. Import `SempientorRenderSummariesModule`, which needs only the database. `renderSummaries()` returns `{ count, files }`, each file a `{ name, text }` with the index (`index.md`) first.
+
+- **What a summary says.** The survey's kind and parameters, how many candidates it generated and how many an attested word occupies, then each assay's outcome: form blocking and attestation over every candidate, and meaning blocking over the candidates that passed both of those, as the assay itself selects them. A stage reads `Not run: none of the N has been judged.`, `All N failed.`, `All N passed.`, or the split of passed, failed and not yet run, so a survey whose every candidate failed an assay is told apart from one never assayed. A survey with no candidates says `Found no candidates`, and a phonotactic survey, which the assays refuse, says assays do not apply. Then the survivors (passed all three, by each candidate's newest meaning verdict of any model), those still awaiting meaning blocking, and review: approved, rejected, coinages recorded, and survivors with no decision yet. A coinage with no decision counts as approved, as the export reads it.
+- **Naming.** A file is `<label>-<hash>.md`: the label is `phonotactic` for a survey whose parameters carry the marker, else its kind, and the hash is the first 64 bits of the SHA-256 of the kind and key-sorted parameters, in 13 base 36 digits. No database id enters it, so a rebuilt database names the same survey the same way. The index lists surveys by label, then by sorted parameters in code unit order.
+- **Stable.** No time or id appears, so the same data renders the same bytes. Parameters are escaped as the dictionary escapes text.
+- It reads only the database and calls no hosted model. It never removes a file, so a survey whose parameters changed leaves its old summary behind.
+
 ## Test
 
 ```bash
