@@ -12,6 +12,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate: `review-import` makes one from an approved row that has a definition and `review-define` drafts one for a row that has none.
 - **corpus**: The word counts a user supplies, which the `load-frequencies` command reads and `assay` attests candidates against.
 - **db**: Suffix of the sempientor-db library, which the command line imports for its database connection.
+- **dictionary**: The Markdown file the `render-dictionary` command writes, listing every recorded coinage alphabetically with its definition and derivation.
 - **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
 - **diverge**: To disagree with the dictionary: an affix diverges when its induced senses do not pair off with the dictionary's own glosses, and the `induce` diff reports it.
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.

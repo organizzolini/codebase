@@ -16,6 +16,7 @@ import { LearnPhonotacticsModule } from "./modules/learn-phonotactics/learn-phon
 import { LoadFrequenciesModule } from "./modules/load-frequencies/load-frequencies.module";
 import { MorphemizeModule } from "./modules/morphemize/morphemize.module";
 import { RetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";
+import { RenderDictionaryModule } from "./modules/review-export/modules/render-dictionary/render-dictionary.module";
 import { ReviewExportModule } from "./modules/review-export/review-export.module";
 import { ReviewDefineModule } from "./modules/review-import/modules/review-define/review-define.module";
 import { ReviewImportModule } from "./modules/review-import/review-import.module";
@@ -52,6 +53,7 @@ import { environmentSchema } from "./sempientor-cli.constants";
     ReviewExportModule,
     ReviewImportModule,
     ReviewDefineModule,
+    RenderDictionaryModule,
   ],
 })
 export class SempientorCliModule {}

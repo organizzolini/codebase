@@ -103,6 +103,15 @@ nx run sempientor-cli:start --args="review-define <surveyId> --batch-size 5 --li
 
 Has the configured model write a definition for each candidate approved without one, then records each as a coinage with that definition, and the same text on the decision, in one transaction. It takes only decisions that are approved with no definition, so a definition a person wrote is never replaced, and rejected or pending candidates are never touched. The model is shown how each candidate is composed and writes several to a request (`--batch-size`, 5 by default, at most 25); `--limit` caps the candidates a run takes (100 by default, at most 1000) and an optional survey narrows it. It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, and `review-import` first. A reply the model got wrong is logged with its reason and the candidate is tried again on the next run; this and the quota stop exit zero, so read the log. When the daily quota is spent it logs a warning and exits zero, keeping what it recorded; run it again to resume at the candidates still awaiting a definition. Any other error exits non-zero. The prompt has never been run against a hosted model. The rules are in the `sempientor-core` README.
 
+## Render dictionary
+
+```bash
+nx run sempientor-cli:start --args="render-dictionary"
+nx run sempientor-cli:start --args="render-dictionary --output output/dictionary.md --overwrite"
+```
+
+Writes every recorded coinage to a Markdown dictionary: alphabetical by word, each entry with its definition and the parts that compose it, under a title, a generated-file note and the entry count. With no coinages it says so. `--output` defaults to `output/dictionary.md` in this project (the command runs from the project root), creating the folder if needed; an existing file is refused unless `--overwrite` is passed, so regenerating a committed dictionary needs the flag. It reads only the database and calls no hosted model, and the text holds no time or id, so the same coinages write the same file. It does not record the source data's licensing terms. What the text holds and how it is escaped are in the `sempientor-core` README.
+
 ## Retrieval quality
 
 ```bash
