@@ -22,6 +22,15 @@ import type { SyllableSlot } from "@codebase/sempientor-db";
 
 // 🌎 Public Functions
 
+/** Orders text by code unit, so row order never depends on the locale. */
+export function compareText(a: string, b: string): number {
+  if (a === b) {
+    return 0;
+  }
+
+  return a < b ? -1 : 1;
+}
+
 /** A counts accumulator holding nothing yet. */
 export function emptyCounts(): PhonotacticCounts {
   return {
@@ -115,40 +124,18 @@ export function toRows(counts: PhonotacticCounts): {
 
     return { following, occurrences, preceding };
   });
-  const precedingTotals = new Map<string, number>();
-
-  for (const { occurrences, preceding } of biphoneEntries) {
-    increment(precedingTotals, preceding, occurrences);
-  }
 
   return {
-    biphones: biphoneEntries
-      .map(({ following, occurrences, preceding }) => ({
-        following,
-        occurrences,
-        preceding,
-        probability:
-          occurrences / (precedingTotals.get(preceding) ?? occurrences),
-      }))
-      .toSorted(
-        (a, b) =>
-          compareText(a.preceding, b.preceding) ||
-          compareText(a.following, b.following),
-      ),
+    biphones: withShares(biphoneEntries, ({ preceding }) => preceding).toSorted(
+      (a, b) =>
+        compareText(a.preceding, b.preceding) ||
+        compareText(a.following, b.following),
+    ),
     segments: SLOTS.flatMap((slot) => segmentRows(slot, counts.segments[slot])),
   };
 }
 
 // 🔏 Private Functions
-
-/** Orders text by code unit, so row order never depends on the locale. */
-function compareText(a: string, b: string): number {
-  if (a === b) {
-    return 0;
-  }
-
-  return a < b ? -1 : 1;
-}
 
 /** Adds `amount` to the entry under `key`. */
 function increment(
@@ -174,20 +161,9 @@ function segmentRows(
 
     return { occurrences, segment, slotIndex: Number(index) };
   });
-  const totals = new Map<number, number>();
 
-  for (const { occurrences, slotIndex } of entries) {
-    totals.set(slotIndex, (totals.get(slotIndex) ?? 0) + occurrences);
-  }
-
-  return entries
-    .map(({ occurrences, segment, slotIndex }) => ({
-      occurrences,
-      probability: occurrences / (totals.get(slotIndex) ?? occurrences),
-      segment,
-      slot,
-      slotIndex,
-    }))
+  return withShares(entries, ({ slotIndex }) => slotIndex)
+    .map((entry) => ({ ...entry, slot }))
     .toSorted(
       (a, b) => a.slotIndex - b.slotIndex || compareText(a.segment, b.segment),
     );
@@ -228,4 +204,30 @@ function toSyllable(segments: readonly string[]): Syllable | undefined {
     nucleus,
     onset: segments.slice(0, first),
   };
+}
+
+/** The entries, each with its share of the occurrences in its group. */
+function withShares<Entry extends { occurrences: number }>(
+  entries: readonly Entry[],
+  groupOf: (entry: Entry) => number | string,
+): (Entry & { probability: number })[] {
+  const groups = new Map<number | string, Entry[]>();
+
+  for (const entry of entries) {
+    const group = groupOf(entry);
+
+    groups.set(group, [...(groups.get(group) ?? []), entry]);
+  }
+
+  return [...groups.values()].flatMap((members) => {
+    const total = members.reduce(
+      (sum, { occurrences }) => sum + occurrences,
+      0,
+    );
+
+    return members.map((member) => ({
+      ...member,
+      probability: member.occurrences / total,
+    }));
+  });
 }

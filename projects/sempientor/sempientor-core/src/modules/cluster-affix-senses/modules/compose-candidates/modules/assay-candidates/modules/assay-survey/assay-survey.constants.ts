@@ -16,6 +16,14 @@ export const assaySurveyInputSchema = blockMeaningInputSchema
     pageSize: blockMeaningInputSchema.shape.limit,
   });
 
+/** The parameter marker of a survey of sounds. */
+export const PHONOTACTIC_MARKER = "phonotactic";
+
+// $1 is the survey. A survey with no marker in its parameters reads null.
+/** The marker a survey's parameters carry. */
+export const SURVEY_MARKER_SQL = `
+  select parameters ->> 'survey' as marker from surveys where id = $1`;
+
 // $1 is the survey. Counts the verdicts form blocking has recorded for it.
 /** How many candidates of the survey failed and passed form blocking. */
 export const FORM_COUNTS_SQL = `

@@ -85,6 +85,13 @@ export type {
   LearnPhonotacticsInput,
   LearnPhonotacticsSummary,
 } from "./modules/pronunciation-backfill/modules/learn-phonotactics/learn-phonotactics.types";
+export { SurveyPhonotacticModule as SempientorSurveyPhonotacticModule } from "./modules/pronunciation-backfill/modules/score-wordlikeness/modules/survey-phonotactic/survey-phonotactic.module";
+export { SurveyPhonotacticService as SempientorSurveyPhonotacticService } from "./modules/pronunciation-backfill/modules/score-wordlikeness/modules/survey-phonotactic/survey-phonotactic.service";
+export type {
+  RankedGap,
+  SurveyPhonotacticInput,
+  SurveyPhonotacticSummary,
+} from "./modules/pronunciation-backfill/modules/score-wordlikeness/modules/survey-phonotactic/survey-phonotactic.types";
 export { FLOOR_PROBABILITY as SEMPIENTOR_WORDLIKENESS_FLOOR } from "./modules/pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.constants";
 export { ScoreWordlikenessModule as SempientorScoreWordlikenessModule } from "./modules/pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.module";
 export { ScoreWordlikenessService as SempientorScoreWordlikenessService } from "./modules/pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.service";

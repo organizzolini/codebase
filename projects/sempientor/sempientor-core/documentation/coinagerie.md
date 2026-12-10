@@ -72,6 +72,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **morpheme**: One atomic piece of words, a form of one kind such as root, prefix or suffix.
 - **morphemization**: One reading of how a word decomposes into ordered morphemes, or the record that it has none.
 - **morphemize**: To link an attested word to the morphemes its etymology templates state, or record that it has none.
+- **morphological**: Describes the survey kind whose candidates are spellings composed from affix senses; a phonotactic survey is stored under it, marked in its parameters.
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
 - **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
@@ -122,6 +123,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
+- **unattested**: Describes an enumerated monosyllable that no English word is pronounced as, which the phonotactic survey records as a gap.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.
 - **unfairly**: A test candidate that neither the fixture lexicon nor the fixture corpus attests, so attestation passes it.

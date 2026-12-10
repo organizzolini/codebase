@@ -1,0 +1,360 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { Readable } from "node:stream";
+
+import { createMock } from "@golevelup/ts-vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { ZodError } from "zod";
+
+import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import {
+  SEMPIENTOR_DATABASE_ENTITIES,
+  SEMPIENTOR_DATABASE_MIGRATIONS,
+  SempientorDatabaseModule,
+} from "@codebase/sempientor-db";
+
+import { AssaySurveyService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
+import { IngestionModule } from "../../../../../ingestion/ingestion.module";
+import { IngestionService } from "../../../../../ingestion/ingestion.service";
+import { PronunciationBackfillModule } from "../../../../pronunciation-backfill.module";
+import { PronunciationBackfillService } from "../../../../pronunciation-backfill.service";
+import { LearnPhonotacticsModule } from "../../../learn-phonotactics/learn-phonotactics.module";
+import { LearnPhonotacticsService } from "../../../learn-phonotactics/learn-phonotactics.service";
+import { ScoreWordlikenessModule } from "../../score-wordlikeness.module";
+import { ScoreWordlikenessService } from "../../score-wordlikeness.service";
+import { scoreTranscription } from "../../score-wordlikeness.utilities";
+
+import { SurveyPhonotacticModule } from "./survey-phonotactic.module";
+import { SurveyPhonotacticService } from "./survey-phonotactic.service";
+
+import type { AssayCandidatesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/assay-candidates.service";
+import type { AttestCandidatesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.service";
+import type { BlockMeaningService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/block-meaning/block-meaning.service";
+import type { LineChunks } from "../../../../../resumable-lines/resumable-lines.types";
+import type {
+  SurveyPhonotacticInput,
+  SurveyPhonotacticSummary,
+} from "./survey-phonotactic.types";
+import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+/** Starting Postgres and running the migrations takes longer than a test. */
+const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
+
+/** The genuine lexicon and CMU dictionary fixtures. */
+const FIXTURES = path.join(
+  import.meta.dirname,
+  "../../../../../../../testing/fixtures",
+);
+
+/** The fixtures are tiny, so every row the corpus shows counts. */
+const SHOWN = { minimumCount: 1 };
+
+/** Every default, spelled out, in an order unlike the schema's. */
+const DEFAULTS = {
+  limit: 10_000,
+  maximumCoda: 3,
+  maximumNucleus: 2,
+  maximumOnset: 3,
+  minimumCount: 1,
+};
+
+describe(SurveyPhonotacticService, () => {
+  let database: DatabaseTestingModule;
+  let survey: SurveyPhonotacticService;
+
+  /** A stream of a fixture file's lines. */
+  async function streamOf(file: string): Promise<LineChunks> {
+    const text = await readFile(path.join(FIXTURES, file), "utf8");
+
+    return Readable.from(
+      text
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => `${line}\n`),
+    );
+  }
+
+  /** Runs the survey over the learned fixtures. */
+  async function run(
+    input: SurveyPhonotacticInput = SHOWN,
+  ): Promise<SurveyPhonotacticSummary> {
+    return survey.surveyPhonotactic(input);
+  }
+
+  /** The forms of a survey's candidates with how many words occupy each. */
+  async function occupancies(surveyId: string): Promise<Map<string, number>> {
+    const rows = await database.dataSource.query<
+      { count: number; form: string }[]
+    >(
+      `select c.form, count(o.id)::int as count
+         from candidates c
+         left join occupancies o on o.candidate_id = c.id
+        where c.survey_id = $1
+        group by c.form`,
+      [surveyId],
+    );
+
+    return new Map(rows.map(({ count, form }) => [form, count]));
+  }
+
+  /** How many rows a table holds. */
+  async function count(table: string): Promise<number> {
+    const [row] = await database.dataSource.query<{ count: number }[]>(
+      `select count(*)::int as count from ${table}`,
+    );
+
+    return row?.count ?? -1;
+  }
+
+  /** Ingests the fixtures and learns their phonotactics. */
+  async function learnFixtures(): Promise<void> {
+    await database.module.get(IngestionService).ingest({
+      identity: "lexicon",
+      stream: await streamOf("english-lexicon.jsonl"),
+    });
+    await database.module.get(PronunciationBackfillService).backfill({
+      identity: "cmu",
+      stream: await streamOf("pronunciation-dictionary.dict"),
+    });
+    await database.module.get(LearnPhonotacticsService).learnPhonotactics();
+  }
+
+  beforeAll(async () => {
+    database = await startDatabaseTestingModule({
+      database: SempientorDatabaseModule,
+      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
+      extensions: ["vector"],
+      imports: [
+        IngestionModule,
+        LearnPhonotacticsModule,
+        PronunciationBackfillModule,
+        ScoreWordlikenessModule,
+        SurveyPhonotacticModule,
+      ],
+      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
+      project: "sempientor",
+    });
+    survey = database.module.get(SurveyPhonotacticService);
+  }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+  beforeEach(async () => {
+    await database.dataSource.query(
+      `truncate table ingestion_checkpoints, pronunciations, senses, words,
+         phonotactic_segments, phonotactic_biphones, surveys cascade`,
+    );
+  });
+
+  afterAll(async () => {
+    await database.close();
+  }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+  it("fails before anything is learned", async () => {
+    expect.hasAssertions();
+
+    await expect(run()).rejects.toThrow(/run learnPhonotactics/u);
+    await expect(count("surveys")).resolves.toBe(0);
+  });
+
+  it("rejects bounds out of range", async () => {
+    expect.hasAssertions();
+
+    await expect(run({ limit: 0 })).rejects.toThrow(ZodError);
+    await expect(run({ maximumNucleus: 0 })).rejects.toThrow(ZodError);
+  });
+
+  it("records an attested monosyllable as occupied by its words and never as a gap", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const summary = await run();
+    const found = await occupancies(summary.surveyId);
+    const lemmas = await database.dataSource.query<{ lemma: string }[]>(
+      `select distinct w.lemma
+         from occupancies o
+         join candidates c on c.id = o.candidate_id
+         join words w on w.id = o.word_id
+        where c.form = '/kæt/'`,
+    );
+
+    // The stressed /ˈkæt/ of cat and the unstressed form are one sequence.
+    expect(found.get("/kæt/")).toBeGreaterThan(0);
+    expect(lemmas).toStrictEqual([{ lemma: "cat" }]);
+    expect(summary.gaps.map(({ form }) => form)).not.toContain("/kæt/");
+    expect(summary.candidatesOccupied).toBe(summary.sequencesAttested);
+    expect(summary.sequencesAttested).toBeGreaterThan(0);
+  });
+
+  it("records a legal sequence no word uses as a gap with its score", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const summary = await run();
+    const found = await occupancies(summary.surveyId);
+    const model = await database.module
+      .get(ScoreWordlikenessService)
+      .loadModel();
+    const gap = summary.gaps.find(({ form }) => form === "/pæt/");
+
+    expect(gap).toBeDefined();
+    expect(found.get("/pæt/")).toBe(0);
+    expect(gap?.score).toBe(scoreTranscription(model, "/pæt/").score);
+    expect(gap?.unseen).toBe(0);
+    expect(summary.candidatesGap).toBe(summary.gaps.length);
+    expect(summary.sequencesUnattested).toBe(summary.gaps.length);
+    expect(summary.sequencesEnumerated).toBe(
+      summary.sequencesAttested + summary.sequencesUnattested,
+    );
+    expect(summary.truncated).toBe(false);
+  });
+
+  it("ranks the recorded gaps by score, ties by form", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const { gaps } = await run();
+    const ordered = gaps.toSorted(
+      (a, b) =>
+        b.score - a.score || (a.form < b.form ? -1 : a.form > b.form ? 1 : 0),
+    );
+
+    expect(gaps).toStrictEqual(ordered);
+    expect(gaps[0]?.form).toBe("/swʌst/");
+    expect(gaps.every(({ score }) => score > 0 && score <= 1)).toBe(true);
+  });
+
+  it("keeps only the highest scoring gaps under the cap and all the occupied ones", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const all = await run();
+
+    await database.dataSource.query("truncate table surveys cascade");
+
+    const capped = await run({ ...SHOWN, limit: 5 });
+
+    expect(capped.gaps).toStrictEqual(all.gaps.slice(0, 5));
+    expect(capped.truncated).toBe(true);
+    expect(capped.sequencesUnattested).toBe(all.sequencesUnattested);
+    expect(capped.candidatesGap).toBe(5);
+    expect(capped.candidatesOccupied).toBe(all.candidatesOccupied);
+    await expect(count("candidates")).resolves.toBe(5 + all.candidatesOccupied);
+  });
+
+  it("reruns under the same parameters to the same survey and adds nothing", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const first = await run();
+    const links = await count("occupancies");
+    const again = await run();
+
+    expect(again.surveyId).toBe(first.surveyId);
+    expect(again.candidatesCreated).toBe(0);
+    expect(again.candidatesExisting).toBe(first.candidatesCreated);
+    expect(again.occupanciesCreated).toBe(0);
+    expect(again.gaps).toStrictEqual(first.gaps);
+    expect(again.candidatesGap).toBe(first.candidatesGap);
+    expect(again.candidatesOccupied).toBe(first.candidatesOccupied);
+    await expect(count("surveys")).resolves.toBe(1);
+    await expect(count("candidates")).resolves.toBe(first.candidatesCreated);
+    await expect(count("occupancies")).resolves.toBe(links);
+    expect(first.occupanciesCreated).toBe(links);
+  });
+
+  it("canonicalizes the parameters, so spelling out the defaults finds the same survey", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const first = await run(SHOWN);
+    const spelled = await run(DEFAULTS);
+    const [stored] = await database.dataSource.query<
+      { kind: string; parameters: Record<string, unknown> }[]
+    >("select kind::text as kind, parameters from surveys");
+
+    expect(spelled.surveyId).toBe(first.surveyId);
+    await expect(count("surveys")).resolves.toBe(1);
+    expect(stored?.parameters).toStrictEqual({
+      limit: 10_000,
+      maximumCoda: 3,
+      maximumNucleus: 2,
+      maximumOnset: 3,
+      minimumCount: 1,
+      survey: "phonotactic",
+    });
+
+    const narrower = await run({ ...SHOWN, maximumCoda: 2 });
+
+    expect(narrower.surveyId).not.toBe(first.surveyId);
+    await expect(count("surveys")).resolves.toBe(2);
+  });
+
+  it("holds each slot to its bound", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const bare = await run({
+      ...SHOWN,
+      maximumCoda: 0,
+      maximumNucleus: 1,
+      maximumOnset: 0,
+    });
+
+    // Only a lone vowel or syllabic consonant both starts and ends a syllable in the fixtures' statistics.
+    expect(bare.gaps.map(({ form }) => form).toSorted()).toStrictEqual(
+      ["/n̩/", "/æ/", "/ɑ/", "/ə/", "/ɔ/", "/ɔː/", "/ɪ/"].toSorted(),
+    );
+    expect(bare.sequencesAttested).toBe(0);
+
+    const rare = await run({ minimumCount: 1_000 });
+
+    expect(rare.sequencesEnumerated).toBe(0);
+    expect(rare.candidatesCreated).toBe(0);
+  });
+
+  it("leaves every sequence a gap when no pronunciation remains", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+    await database.dataSource.query("truncate table pronunciations");
+
+    const summary = await run();
+
+    expect(summary.sequencesAttested).toBe(0);
+    expect(summary.candidatesOccupied).toBe(0);
+    expect(summary.occupanciesCreated).toBe(0);
+    expect(summary.candidatesGap).toBeGreaterThan(0);
+  });
+
+  it("is rejected by the assay command's service, which judges spellings", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const { surveyId } = await run();
+    const assayCandidates = createMock<AssayCandidatesService>();
+    const assay = new AssaySurveyService(
+      assayCandidates,
+      createMock<AttestCandidatesService>(),
+      createMock<BlockMeaningService>(),
+      database.dataSource,
+    );
+
+    await expect(assay.assaySurvey({ surveyId })).rejects.toThrow(
+      /phonotactic survey/u,
+    );
+    expect(assayCandidates.assayFormBlocking).not.toHaveBeenCalled();
+    await expect(
+      database.dataSource.query(
+        "select 1 from candidates where survey_id = $1 and form_verdict is not null",
+        [surveyId],
+      ),
+    ).resolves.toStrictEqual([]);
+  });
+});

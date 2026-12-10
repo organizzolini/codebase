@@ -43,6 +43,18 @@ The integration test counts a four-word subset of the CMU dictionary by hand, le
 - Weighting the segment mean and the pair mean equally is a convention, not something the corpus supports.
 - Known limit: the statistics count every syllable of every word alike, so a stressed monosyllable is scored against distributions diluted by unstressed schwa-bearing syllables.
 
+## Phonotactic survey
+
+`SempientorSurveyPhonotacticService` (in `pronunciation-backfill/modules/score-wordlikeness/modules/survey-phonotactic`) surveys monosyllables: it enumerates the sound sequences the learned statistics permit, scores each with the wordlikeness model, and records them as candidates of a survey in the existing `surveys`, `candidates` and `occupancies` tables, none of which it alters. It needs `learnPhonotactics` run first (it fails, naming it, when nothing is learned), and never calls a hosted model.
+
+- `surveyPhonotactic({ minimumCount, maximumOnset, maximumNucleus, maximumCoda, limit })` enumerates every onset, nucleus and coda whose segments the corpus shows at that position at least `minimumCount` times (default 5, untuned), whose adjacent pairs, `^` and `$` included, it shows as often, and whose slots fit the bounds (defaults 3, 2, 3). Segments are the learner's, so a diphthong is two nucleus segments.
+- A sequence is attested when an English word has a single-syllable phonemic transcription equal to it, stress marks aside, from the lexicon or the backfill. Polysyllables never occupy a monosyllable. Every attested sequence the bounds allow is recorded and linked to its words through `occupancies`, one link per word row as in the morphological survey; every unattested one is a gap.
+- Gaps are ranked by wordlikeness score, ties by form, and only the highest `limit` (default 10000) are recorded; `truncated` says some were left out. Occupied sequences are not capped. The candidate `form` is the sequence as a slashed transcription (`/kæt/`), which no spelling can equal, so no `candidate_parts` rows exist.
+- The score has no column: it is returned in `gaps`, not stored. Rescore any stored form with `scoreSempientorTranscription`.
+- The survey table's `survey_kind` enum has only `morphological`, and the tables stay unaltered, so a phonotactic survey is stored under that kind with `"survey": "phonotactic"` in its parameters, which is what tells the two apart. The parameters are the bounds with their defaults filled in, so a rerun under the same bounds finds the same survey and adds only what it lacks; a rerun after the corpus changes can add candidates but never removes one. Give the enum its own value in a follow-up migration.
+- `assaySurvey` refuses a phonotactic survey with a clear error before recording anything: form blocking compares spellings, attestation looks up spellings in a corpus, and meaning blocking asks a model about a spelling, so none judges a sound sequence.
+- Known limits: the statistics are English only and count every syllable alike (see the limit above), so the ranking favours sequences resembling reduced syllables; enumeration is bounded by what the corpus shows, so an attested monosyllable with a rare segment or a longer cluster is neither enumerated nor recorded; affix and other non-lemma rows with a pronunciation occupy sequences like any word.
+
 ## Morphemization
 
 `SempientorMorphemizeService` reads the same lexicon stream again, because the `words` rows keep only the etymology text, and links each ingested word to the morphemes its structured etymology templates state. It matches an entry to its word by language, lemma, part of speech and etymology number.
