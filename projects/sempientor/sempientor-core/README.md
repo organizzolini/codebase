@@ -290,12 +290,12 @@ for each approved candidate. Change nothing else. When the file is read back:
 
 ## Coinage dictionary
 
-`SempientorRenderDictionaryService` renders every recorded coinage as one Markdown dictionary. Import `SempientorRenderDictionaryModule`, which needs only the database. `renderDictionary()` returns `{ text, count }`.
+`SempientorRenderDictionaryService` renders every recorded coinage as one Markdown dictionary. Import `SempientorRenderDictionaryModule`, which needs only the database. `renderDictionary()` returns `{ text, count, headwords }`, the coinages and distinct words.
 
-- **Entries.** One `##` section per coinage, in the database's byte order of the word (so uppercase sorts before lowercase, whatever the locale), then of the definition. Each shows the definition and a derivation: every part in word order with its kind and, for an affix, the induced definition of the sense applied, or, for a root, the glosses of up to three words spelled as it. A part with neither shows only its form and kind. A word recorded in two surveys is listed twice.
-- **Header.** A title, a note saying the file is generated and not to be edited, and `- Entries: N`. With no coinages the dictionary says so instead of listing any.
+- **Entries.** One `##` section per distinct word, in byte order (so uppercase sorts before lowercase, whatever the locale), never repeating a heading. A word recorded more than once (in two surveys, say) keeps one section: coinages equal in definition and derivation count once, and different ones are numbered `**1.**`, `**2.**` in byte order of the definition, then of the derivation text. Each sense shows its definition and a derivation: every part in word order with its kind and, for an affix, the induced definition of the sense applied, or, for a root, the glosses of up to three words spelled as it. A part with neither shows only its form and kind.
+- **Header.** A title, a note saying the file is generated and not to be edited, `- Headwords: N`, and `- Coinages: M` when that differs. With no coinages the dictionary says so instead of listing any.
 - **Stable.** The text holds no time, id or provenance, and nothing but the recorded coinages and the morphemes and glosses they cite, so the same database renders the same bytes and a committed copy diffs only when a coinage or a cited gloss changes. A drafted definition is not marked as one (see above).
-- **Escaping.** A definition or gloss is put on one line and its Markdown characters are escaped, so a definition cannot open a heading, list, quote, table, link or tag. It reads as plain text; it is never rendered as Markdown.
+- **Escaping.** A definition or gloss is put on one line and its Markdown characters are escaped, so a definition cannot open a heading, list, quote, table, image, link or tag, and `://` is broken so a URL does not become a link. It aims to read as plain text, but bare `www.` addresses and email addresses may still render as links.
 - It reads only the database and calls no hosted model. It does not record where the source data came from or on what terms it may be shared.
 
 ## Test

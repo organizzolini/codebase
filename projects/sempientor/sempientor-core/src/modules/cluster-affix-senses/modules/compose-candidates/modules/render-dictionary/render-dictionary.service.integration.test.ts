@@ -16,6 +16,7 @@ import { IngestionModule } from "../../../../../ingestion/ingestion.module";
 import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
 import { ClusterAffixSensesModule } from "../../../../cluster-affix-senses.module";
 import { ComposeCandidatesModule } from "../../compose-candidates.module";
+import { ComposeCandidatesService } from "../../compose-candidates.service";
 import { AssayCandidatesModule } from "../assay-candidates/assay-candidates.module";
 import { ModelVerdictsModule } from "../assay-candidates/modules/model-verdicts/model-verdicts.module";
 import { DefineCoinagesModule } from "../define-coinages/define-coinages.module";
@@ -54,6 +55,39 @@ describe(RenderDictionaryService, () => {
     await database.module
       .get(ImportReviewService)
       .importReview({ text: marked });
+  }
+
+  /** Composes a second survey of the same candidates, and returns the ids of its candidates by form. */
+  async function secondSurvey(): Promise<Record<string, string>> {
+    const { surveyId: second } = await database.module
+      .get(ComposeCandidatesService)
+      .composeCandidates({ maximumCandidatesPerSense: 49_999 });
+    const rows = await database.dataSource.query<
+      { form: string; id: string }[]
+    >("select form, id from candidates where survey_id = $1", [second]);
+
+    return Object.fromEntries(rows.map(({ form, id }) => [form, id]));
+  }
+
+  /** The id of the first survey's candidate spelled `form`. */
+  async function firstId(form: string): Promise<string> {
+    const [row] = await database.dataSource.query<{ id: string }[]>(
+      "select id from candidates where form = $1 and survey_id = $2",
+      [form, surveyId],
+    );
+
+    return row?.id ?? "";
+  }
+
+  /** Records a coinage for each candidate id with its definition, in the order given. */
+  async function record(
+    coinages: readonly (readonly [string, string])[],
+  ): Promise<void> {
+    for (const [candidateId, definition] of coinages) {
+      await database.module
+        .get(RecordCoinagesService)
+        .recordCoinage({ candidateId, definition });
+    }
   }
 
   /** The headwords of the rendered dictionary, in order. */
@@ -105,7 +139,7 @@ describe(RenderDictionaryService, () => {
 
     expect(count).toBe(0);
     expect(text).toContain(
-      "- Entries: 0\n\nNo coinages have been recorded yet.",
+      "- Headwords: 0\n\nNo coinages have been recorded yet.",
     );
     expect(text).not.toContain("## ");
   });
@@ -132,7 +166,7 @@ describe(RenderDictionaryService, () => {
 
       Generated from the recorded coinages by the render-dictionary command. Do not edit it by hand; record or revise a coinage and render again.
 
-      - Entries: 3
+      - Headwords: 3
 
       ## fairer
 
@@ -235,5 +269,72 @@ describe(RenderDictionaryService, () => {
       "unnew",
       "wraper",
     ]);
+  });
+
+  it("lists a word recorded in two surveys under one heading, once when the senses are equal", async () => {
+    expect.hasAssertions();
+
+    const second = await secondSurvey();
+
+    await record([
+      [await firstId("unnew"), "Not new."],
+      [second["unnew"] ?? "", "Not new."],
+    ]);
+
+    const { count, headwords: listed, text } = await service.renderDictionary();
+
+    expect([count, listed]).toStrictEqual([2, 1]);
+    expect(text).toContain("- Headwords: 1\n- Coinages: 2\n");
+    expect(text.match(/^## /gmu)).toHaveLength(1);
+    expect(text).not.toContain("**1.**");
+  });
+
+  it("numbers the different definitions of a word under one heading, in byte order", async () => {
+    expect.hasAssertions();
+
+    const second = await secondSurvey();
+
+    await record([
+      [second["unnew"] ?? "", "Zealously new."],
+      [await firstId("unnew"), "Not new."],
+    ]);
+
+    const { text } = await service.renderDictionary();
+
+    expect(text.match(/^## /gmu)).toHaveLength(1);
+    expect(text).toContain("**1.** Not new.");
+    expect(text).toContain("**2.** Zealously new.");
+    expect(text.indexOf("**1.**")).toBeLessThan(text.indexOf("**2.**"));
+  });
+
+  it("renders the same bytes however a word's equal definitions with different derivations were recorded", async () => {
+    expect.hasAssertions();
+
+    const second = await secondSurvey();
+    const secondId = second["unnew"] ?? "";
+    const firstUnnew = await firstId("unnew");
+
+    await database.dataSource.query(
+      `delete from candidate_parts where id = (
+         select id from candidate_parts where candidate_id = $1 order by position limit 1)`,
+      [secondId],
+    );
+    await record([
+      [firstUnnew, "Not new."],
+      [secondId, "Not new."],
+    ]);
+
+    const forwards = await service.renderDictionary();
+
+    await database.dataSource.query("delete from coinages");
+    await record([
+      [secondId, "Not new."],
+      [firstUnnew, "Not new."],
+    ]);
+
+    const backwards = await service.renderDictionary();
+
+    expect(forwards.text).toContain("**2.** Not new.");
+    expect(backwards.text).toBe(forwards.text);
   });
 });

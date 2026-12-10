@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   escapeMarkdown,
+  groupHeadwords,
   renderDictionary,
-  renderEntry,
+  renderHeadword,
 } from "./render-dictionary.utilities";
+
+import type { PartRow } from "../assay-candidates/modules/block-meaning/block-meaning.types";
 
 describe("render dictionary utilities", () => {
   describe(escapeMarkdown, () => {
@@ -25,6 +28,7 @@ describe("render dictionary utilities", () => {
       ["## heading", String.raw`\## heading`],
       ["- item", String.raw`\- item`],
       ["+ item", String.raw`\+ item`],
+      ["> quoted", String.raw`\> quoted`],
       ["1. item", String.raw`1\. item`],
       ["12) item", String.raw`12\) item`],
     ])("keeps %j from opening a block", (text, escaped) => {
@@ -36,21 +40,87 @@ describe("render dictionary utilities", () => {
     });
   });
 
-  describe(renderEntry, () => {
+  describe(groupHeadwords, () => {
+    const part = (candidateId: string, form: string): PartRow => ({
+      candidateId,
+      definition: null,
+      form,
+      glosses: [],
+      kind: "root",
+    });
+
+    it("groups a word's coinages, ordering words and senses by bytes", () => {
+      const headwords = groupHeadwords(
+        [
+          { candidateId: "1", definition: "b def", form: "beta" },
+          { candidateId: "2", definition: "z def", form: "alpha" },
+          { candidateId: "3", definition: "a def", form: "alpha" },
+          { candidateId: "4", definition: "Z def", form: "Alpha" },
+        ],
+        [],
+      );
+
+      expect(
+        headwords.map(({ form, senses }) => [
+          form,
+          senses.map(({ definition }) => definition),
+        ]),
+      ).toStrictEqual([
+        ["Alpha", ["Z def"]],
+        ["alpha", ["a def", "z def"]],
+        ["beta", ["b def"]],
+      ]);
+    });
+
+    it("counts coinages equal in definition and derivation once, and unequal derivations apart", () => {
+      const headwords = groupHeadwords(
+        [
+          { candidateId: "1", definition: "same", form: "word" },
+          { candidateId: "2", definition: "same", form: "word" },
+          { candidateId: "3", definition: "same", form: "word" },
+        ],
+        [part("1", "x"), part("2", "x"), part("3", "y")],
+      );
+
+      expect(headwords).toHaveLength(1);
+      expect(
+        headwords[0]?.senses.map(({ parts }) => parts[0]?.form),
+      ).toStrictEqual(["x", "y"]);
+    });
+  });
+
+  describe(renderHeadword, () => {
     it("renders a word, a definition and each part with its description", () => {
       expect(
-        renderEntry({
-          definition: "Not new.",
+        renderHeadword({
           form: "unnew",
-          parts: [
-            { definition: "not", form: "un", glosses: [], kind: "prefix" },
+          senses: [
             {
-              definition: null,
-              form: "new",
-              glosses: ["recent.", "fresh. "],
-              kind: "root",
+              definition: "Not new.",
+              parts: [
+                {
+                  candidateId: "1",
+                  definition: "not",
+                  form: "un",
+                  glosses: [],
+                  kind: "prefix",
+                },
+                {
+                  candidateId: "1",
+                  definition: null,
+                  form: "new",
+                  glosses: ["recent.", "fresh. "],
+                  kind: "root",
+                },
+                {
+                  candidateId: "1",
+                  definition: null,
+                  form: "zed",
+                  glosses: [],
+                  kind: "root",
+                },
+              ],
             },
-            { definition: null, form: "zed", glosses: [], kind: "root" },
           ],
         }),
       ).toStrictEqual([
@@ -67,28 +137,39 @@ describe("render dictionary utilities", () => {
       ]);
     });
 
-    it("omits the derivation of an entry with no parts", () => {
+    it("numbers several senses and omits the derivation of one with no parts", () => {
       expect(
-        renderEntry({ definition: "A word.", form: "word", parts: [] }),
-      ).toStrictEqual(["## word", "", "A word.", ""]);
+        renderHeadword({
+          form: "word",
+          senses: [
+            { definition: "One.", parts: [] },
+            { definition: "Two.", parts: [] },
+          ],
+        }),
+      ).toStrictEqual(["## word", "", "**1.** One.", "", "**2.** Two.", ""]);
     });
   });
 
   describe(renderDictionary, () => {
     it("says so when there are no coinages", () => {
-      expect(renderDictionary([])).toContain(
-        "- Entries: 0\n\nNo coinages have been recorded yet.\n",
+      expect(renderDictionary([], 0)).toContain(
+        "- Headwords: 0\n\nNo coinages have been recorded yet.\n",
       );
     });
 
-    it("counts and lists the entries in the order given, ending in one newline", () => {
-      const text = renderDictionary([
-        { definition: "One.", form: "alpha", parts: [] },
-        { definition: "Two.", form: "beta", parts: [] },
-      ]);
+    it("counts headwords, and coinages only when they differ", () => {
+      const headwords = [
+        { form: "alpha", senses: [{ definition: "One.", parts: [] }] },
+        { form: "beta", senses: [{ definition: "Two.", parts: [] }] },
+      ];
 
-      expect(text).toContain("- Entries: 2\n\n## alpha\n\nOne.\n\n## beta\n");
-      expect(text.endsWith("Two.\n")).toBe(true);
+      expect(renderDictionary(headwords, 2)).toContain(
+        "- Headwords: 2\n\n## alpha\n\nOne.\n\n## beta\n",
+      );
+      expect(renderDictionary(headwords, 3)).toContain(
+        "- Headwords: 2\n- Coinages: 3\n",
+      );
+      expect(renderDictionary(headwords, 2).endsWith("Two.\n")).toBe(true);
     });
   });
 });
