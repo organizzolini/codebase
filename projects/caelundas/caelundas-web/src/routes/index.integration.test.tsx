@@ -793,6 +793,17 @@ describe("index", () => {
       expect(pages.every((request) => request.page?.flat === true)).toBe(true);
     });
 
+    it("fills the window under the toolbar on a wide screen, the month included, so no blank band shows below", async () => {
+      await renderCalendarRoute("/?layout.date=2026-03-01");
+
+      await screen.findByTestId("month");
+
+      const section = document.querySelector("section");
+
+      expect(section?.className).toContain("h-dvh");
+      expect(section?.className).not.toContain("min-h-dvh");
+    });
+
     it("marks the page busy while the pages after the first arrive, and not after", async () => {
       await renderCalendarRoute("/?layout.date=2026-03-01", {
         api: {

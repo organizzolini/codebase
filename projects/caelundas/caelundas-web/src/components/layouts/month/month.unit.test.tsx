@@ -134,14 +134,27 @@ describe(Month, () => {
     ).toBeGreaterThan(0);
   });
 
-  it("keeps a week's height to its bar and days so an open bar pushes the weeks down", () => {
+  it("shares the height among the weeks and lets each cell scroll inside itself", () => {
     renderMonth();
 
     for (const week of document.querySelectorAll(
       "[data-slot=event-calendar-month-week]",
     )) {
-      expect(week.className).toContain("shrink-0");
-      expect(week.className).not.toContain("basis-0");
+      // Equal shares, yet never below the bar and a row's minimum.
+      expect(week.className).toContain("flex-1");
+      expect(week.className).not.toContain("shrink-0");
+      expect(week.className).not.toContain("min-h-0");
+    }
+
+    for (const row of document.querySelectorAll(
+      "[data-slot=event-calendar-month-row]",
+    )) {
+      expect(row.className).toContain("min-h-24");
+      expect(row.className).toContain("flex-1");
+    }
+
+    for (const cell of screen.getAllByTestId("calendar-month-cell")) {
+      expect(cell.className).toContain("overflow-y-auto");
     }
   });
 

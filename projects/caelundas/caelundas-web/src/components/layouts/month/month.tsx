@@ -120,7 +120,7 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
         return (
           <div
             key={sunday}
-            className="flex shrink-0 grow flex-col border-b last:border-b-0"
+            className="flex flex-1 flex-col border-b last:border-b-0"
             data-slot="event-calendar-month-week"
           >
             <CalendarMonthBand
@@ -136,7 +136,7 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
               timeZone={timeZone}
             />
             <div
-              className="grid min-h-32 flex-1 grid-cols-7"
+              className="grid min-h-24 flex-1 grid-cols-7 grid-rows-[minmax(0,1fr)]"
               data-slot="event-calendar-month-row"
               role="row"
             >

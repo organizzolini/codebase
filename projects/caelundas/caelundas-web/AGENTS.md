@@ -166,7 +166,10 @@ live in `testing/calendar/calendar-page.ts`.
 
 ## Layout
 
-The page is the calendar across the whole viewport under a toolbar of two
+The page is the calendar across the whole viewport (a wide screen's page is
+exactly the window's height, the month too: its weeks split what the toolbar
+leaves, each day row never under 6rem, so only a window or phone too short for
+that scrolls the page) under a toolbar of two
 rows: today, previous and next and the
 period's title at the right; then the query bar, whose strips are Layout, Display, View,
 Page, Select, Group, Sort and Filter, each a labelled row of facet chips (the
