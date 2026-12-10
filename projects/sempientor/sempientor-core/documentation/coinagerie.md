@@ -13,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **agentive**: Describes the sense of the suffix er that names who or what does the action, such as singer; a test direction for senses of that kind.
 - **ah**: ARPAbet symbol for the vowel of cut, written ʌ in IPA, or ə when unstressed.
 - **angle**: The direction, in radians from the first axis, of a hand-placed test vector, which fixes its cosine rank against the others.
+- **approximation**: A score that stands in for the real thing and says so, such as a candidate's sound score, which joins the parts' pronunciations and ignores the changes where they meet.
 - **arpabet**: The phone alphabet of the pronunciation dictionary, one or two capital letters per sound with a stress digit on vowels, converted to IPA on the way in.
 - **assay**: A test of a candidate, deterministic like form blocking or a model's judgment of meaning, whose verdict is recorded and never used to discard it.
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
@@ -123,6 +124,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **queen**: A fixture sense in the probe test, placed exactly where the analogy king minus man plus woman points.
 - **queryable**: Anything that runs SQL, the connection or a transaction's manager, which the coinage service accepts so a caller can record a coinage inside its own transaction.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
+- **ranker**: The service that orders composed candidates by score and writes their commentary; the syntax service calls it after composing.
 - **raptor**: A fixture homograph with two numbered etymologies and a hyphenation.
 - **rare**: A hand-built test model whose every seen probability is one in ten million, so the floor must drop below it.
 - **rarer**: The less probable of two seen onsets in the ordering tests, scored lower than the more probable one.

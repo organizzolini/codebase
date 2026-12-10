@@ -1,0 +1,453 @@
+import { describe, expect, expectTypeOf, it } from "vitest";
+
+import { DailyQuotaExhaustedError } from "@codebase/inference";
+
+import {
+  SYNTAX_APPROXIMATIONS,
+  SYNTAX_CANDIDATE_KEYS,
+  SYNTAX_FLAG_KEYS,
+  SYNTAX_PART_KEYS,
+  SYNTAX_REASON_MESSAGES,
+  SYNTAX_RESULT_KEYS,
+  SYNTAX_SCORE_KEYS,
+} from "./syntax.constants";
+import {
+  emptyResult,
+  failureNote,
+  hasQuotaCause,
+  renderSyntax,
+  toCandidates,
+} from "./syntax.utilities";
+
+import type { RankedCandidate } from "../../rank-candidates.types";
+import type {
+  SyntaxCandidate,
+  SyntaxFlags,
+  SyntaxPart,
+  SyntaxReason,
+  SyntaxResult,
+  SyntaxScores,
+} from "./syntax.types";
+
+const REQUEST = {
+  description: "gentle *and* kind",
+  includeDictionary: true,
+  language: "en",
+  limit: 5,
+};
+
+/** A ranked candidate, `un` plus `kind`, with fields to override. */
+function ranked(
+  over: Partial<RankedCandidate["candidate"]> = {},
+): RankedCandidate {
+  return {
+    candidate: {
+      corpusOccurrences: null,
+      fit: 0.6,
+      flags: { attested: false, belowFloor: false, blockedByMeaning: false },
+      form: "unkind",
+      meaning: null,
+      occupants: [],
+      parts: [
+        {
+          appliedSenseId: "a1",
+          definition: "not",
+          form: "un",
+          gloss: "Not.",
+          kind: "prefix",
+          matchedSenseId: "s1",
+          memberCount: 7,
+          morphemeId: "m1",
+          position: 0,
+          similarity: 0.5,
+        },
+        {
+          appliedSenseId: null,
+          definition: null,
+          form: "kind",
+          gloss: "Gentle <and> caring.",
+          kind: "root",
+          matchedSenseId: "s2",
+          memberCount: null,
+          morphemeId: "m2",
+          position: 1,
+          similarity: 0.7,
+        },
+      ],
+      phonotactics: { score: 0.2, transcription: "/x/", unseen: 0 },
+      productivity: 7,
+      reasons: [],
+      ...over,
+    },
+    components: {
+      phonotactic: 0.75,
+      phonotacticScored: true,
+      productivity: 0.28,
+      semantic: 0.65,
+    },
+    rank: 4,
+    score: 0.61,
+  };
+}
+
+/** A result with one fully described candidate. */
+function resultWith(over: Partial<SyntaxResult> = {}): SyntaxResult {
+  return {
+    ...emptyResult(REQUEST, "none-left"),
+    candidates: toCandidates([ranked()], {
+      commented: [
+        {
+          candidate: 0,
+          commentary: "Un negates *kind*.",
+          form: "unkind",
+          rationale: "Joins un and kind.",
+        },
+      ],
+      failed: [],
+      model: "model",
+      outcome: "commented",
+      requests: 1,
+      version: "v1",
+    }),
+    composed: 3,
+    eligible: 1,
+    meaningJudged: true,
+    model: "model",
+    reason: null,
+    version: "v1",
+    ...over,
+  };
+}
+
+describe("syntax utilities", () => {
+  describe("the JSON key lists", () => {
+    it("name every key of a result, a candidate, a part, the scores and the flags", () => {
+      expectTypeOf<keyof SyntaxResult>().toEqualTypeOf<
+        (typeof SYNTAX_RESULT_KEYS)[number]
+      >();
+      expectTypeOf<keyof SyntaxCandidate>().toEqualTypeOf<
+        (typeof SYNTAX_CANDIDATE_KEYS)[number]
+      >();
+      expectTypeOf<keyof SyntaxPart>().toEqualTypeOf<
+        (typeof SYNTAX_PART_KEYS)[number]
+      >();
+      expectTypeOf<keyof SyntaxScores>().toEqualTypeOf<
+        (typeof SYNTAX_SCORE_KEYS)[number]
+      >();
+      expectTypeOf<keyof SyntaxFlags>().toEqualTypeOf<
+        (typeof SYNTAX_FLAG_KEYS)[number]
+      >();
+      expectTypeOf<
+        keyof typeof SYNTAX_REASON_MESSAGES
+      >().toEqualTypeOf<SyntaxReason>();
+
+      expect(SYNTAX_RESULT_KEYS).toHaveLength(14);
+      expect(SYNTAX_CANDIDATE_KEYS).toHaveLength(11);
+    });
+  });
+
+  describe(hasQuotaCause, () => {
+    it("finds a spent quota as the error or anywhere down its causes", () => {
+      const quota = new DailyQuotaExhaustedError(50);
+
+      expect(hasQuotaCause(quota)).toBe(true);
+      expect(hasQuotaCause(new Error("a", { cause: quota }))).toBe(true);
+      expect(
+        hasQuotaCause(
+          new Error("a", { cause: new Error("b", { cause: quota }) }),
+        ),
+      ).toBe(true);
+      expect(hasQuotaCause(new Error("a"))).toBe(false);
+      expect(hasQuotaCause(new Error("a", { cause: "text" }))).toBe(false);
+      expect(hasQuotaCause("text")).toBe(false);
+    });
+  });
+
+  describe(failureNote, () => {
+    const note = { failed: "It failed", quota: "The quota is spent" };
+
+    it("names the quota when it caused the failure", () => {
+      expect(
+        failureNote(
+          note,
+          new Error("a", { cause: new DailyQuotaExhaustedError(5) }),
+        ),
+      ).toBe("The quota is spent");
+    });
+
+    it("gives the message of the cause of a wrapped failure, or of the failure itself", () => {
+      expect(
+        failureNote(note, new Error("wrap", { cause: new Error("deep") })),
+      ).toBe("It failed: deep");
+      expect(failureNote(note, new Error("plain"))).toBe("It failed: plain");
+      expect(failureNote(note, "text")).toBe("It failed: text");
+    });
+  });
+
+  describe(emptyResult, () => {
+    it("is an answer with nothing to show and the details given", () => {
+      expect(
+        emptyResult(REQUEST, "no-matches", {
+          notes: ["n"],
+          quotaExhausted: true,
+        }),
+      ).toStrictEqual({
+        blocked: [],
+        candidates: [],
+        composed: 0,
+        description: "gentle *and* kind",
+        eligible: 0,
+        includeDictionary: true,
+        language: "en",
+        meaningJudged: false,
+        model: null,
+        notes: ["n"],
+        quotaExhausted: true,
+        reason: "no-matches",
+        truncated: false,
+        version: null,
+      });
+    });
+  });
+
+  describe(toCandidates, () => {
+    it("renumbers from 1, projects the parts, scores and flags and carries the commentary of its index", () => {
+      const [first, second] = toCandidates(
+        [ranked(), ranked({ form: "kinder" })],
+        {
+          commented: [
+            {
+              candidate: 1,
+              commentary: "C.",
+              form: "kinder",
+              rationale: "R.",
+            },
+          ],
+          failed: [{ candidate: 0, reason: "nothing came back" }],
+          model: "m",
+          outcome: "commented",
+          requests: 1,
+          version: "v",
+        },
+      );
+
+      expect(first).toMatchObject({
+        attested: false,
+        commentary: null,
+        commentaryFailure: "nothing came back",
+        flags: {
+          belowFloor: false,
+          blockedByMeaning: false,
+          soundScored: true,
+        },
+        form: "unkind",
+        rank: 1,
+        rationale: null,
+        scores: { combined: 0.61, fit: 0.65, reach: 0.28, sound: 0.75 },
+      });
+      expect(first?.parts[0]).toStrictEqual({
+        definition: "not",
+        form: "un",
+        gloss: "Not.",
+        kind: "prefix",
+        memberCount: 7,
+        similarity: 0.5,
+      });
+      expect(second).toMatchObject({
+        commentary: "C.",
+        commentaryFailure: null,
+        form: "kinder",
+        rank: 2,
+        rationale: "R.",
+      });
+    });
+
+    it("carries no commentary when none was written", () => {
+      expect(toCandidates([ranked()], undefined)[0]).toMatchObject({
+        commentary: null,
+        commentaryFailure: null,
+        rationale: null,
+      });
+    });
+  });
+
+  describe(renderSyntax, () => {
+    describe("as JSON", () => {
+      it("is pretty printed with every key in the documented order and no ANSI codes", () => {
+        const text = renderSyntax(resultWith(), "json");
+        const parsed = JSON.parse(text) as Record<string, unknown>;
+        const candidate =
+          (parsed["candidates"] as Record<string, unknown>[]).at(0) ?? {};
+        const keysOf = (value: unknown): string[] =>
+          Object.keys(value as object);
+
+        expect(Object.keys(parsed)).toStrictEqual([...SYNTAX_RESULT_KEYS]);
+        expect(keysOf(candidate)).toStrictEqual([...SYNTAX_CANDIDATE_KEYS]);
+        expect(keysOf(candidate["scores"])).toStrictEqual([
+          ...SYNTAX_SCORE_KEYS,
+        ]);
+        expect(keysOf(candidate["flags"])).toStrictEqual([...SYNTAX_FLAG_KEYS]);
+        expect(keysOf((candidate["parts"] as unknown[]).at(0))).toStrictEqual([
+          ...SYNTAX_PART_KEYS,
+        ]);
+        expect(text).toContain('\n  "description": "gentle *and* kind",');
+        expect(text).not.toContain("\u001B");
+      });
+
+      it("has the same keys for an empty answer", () => {
+        const parsed = JSON.parse(
+          renderSyntax(emptyResult(REQUEST, "no-matches"), "json"),
+        ) as Record<string, unknown>;
+
+        expect(Object.keys(parsed)).toStrictEqual([...SYNTAX_RESULT_KEYS]);
+        expect(parsed["candidates"]).toStrictEqual([]);
+      });
+    });
+
+    describe("as Markdown", () => {
+      const text = renderSyntax(resultWith(), "markdown");
+
+      it("heads the answer with the escaped description and says what was asked and how it went", () => {
+        expect(
+          text.startsWith(String.raw`# Coinages for: gentle \*and\* kind`),
+        ).toBe(true);
+        expect(text).toContain("- Shown: 1 of 1\n");
+        expect(text).toContain("- Existing words: kept and marked");
+        expect(text).toContain(
+          "- Meaning check: a model checked the best fitting candidates against existing words",
+        );
+        expect(text).toContain("- Commentary by: model (v1)");
+      });
+
+      it("lists a candidate with its parts, scores and the model's words, escaped", () => {
+        expect(text).toContain("## 1. unkind (new coinage)");
+        expect(text).toContain(
+          String.raw`- Parts: **un** (prefix, 7 uses, similarity 0.50): not + **kind** (root, similarity 0.70): Gentle \<and\> caring.`,
+        );
+        expect(text).toContain(
+          "- Score: 0.61 (fit 0.65, sound 0.75, reach 0.28)",
+        );
+        expect(text).toContain("- Rationale: Joins un and kind.");
+        expect(text).toContain(String.raw`- Commentary: Un negates \*kind\*.`);
+      });
+
+      it("says the meaning of an unattested candidate was not checked, and nothing of the kind for one that was", () => {
+        const unchecked = renderSyntax(
+          resultWith({
+            candidates: toCandidates(
+              [
+                ranked({
+                  flags: {
+                    attested: false,
+                    belowFloor: null,
+                    blockedByMeaning: null,
+                  },
+                }),
+              ],
+              undefined,
+            ),
+          }),
+          "markdown",
+        );
+
+        expect(unchecked).toContain(
+          "meaning not checked against existing words",
+        );
+        expect(text).not.toContain("not checked");
+      });
+
+      it("marks an existing word and flags its occupants, corpus count, floor and a sound that was not scored", () => {
+        const shown = toCandidates(
+          [
+            {
+              ...ranked({
+                corpusOccurrences: 12,
+                flags: {
+                  attested: true,
+                  belowFloor: true,
+                  blockedByMeaning: null,
+                },
+                occupants: [
+                  { partOfSpeech: "adj", wordId: "w1" },
+                  { partOfSpeech: "noun", wordId: "w2" },
+                ],
+              }),
+              components: {
+                phonotactic: 0.5,
+                phonotacticScored: false,
+                productivity: 0.1,
+                semantic: 0.5,
+              },
+            },
+          ],
+          {
+            commented: [],
+            failed: [{ candidate: 0, reason: "The reply gave nothing" }],
+            model: "m",
+            outcome: "commented",
+            requests: 1,
+            version: null,
+          },
+        );
+        const flagged = renderSyntax(
+          resultWith({ candidates: shown, version: null }),
+          "markdown",
+        );
+
+        expect(flagged).toContain("## 1. unkind (existing word)");
+        expect(flagged).toContain(
+          "- Flags: 2 dictionary entries spell it; 12 corpus occurrences; at or below the wordlikeness floor; sound not scored, so its score is a neutral stand-in",
+        );
+        expect(flagged).toContain("- No commentary: The reply gave nothing");
+        expect(flagged).toContain("- Commentary by: model\n");
+      });
+
+      it("says when the limit left candidates out, when existing words are excluded and when meaning was not checked", () => {
+        const cut = renderSyntax(
+          resultWith({
+            eligible: 4,
+            includeDictionary: false,
+            meaningJudged: false,
+            truncated: true,
+          }),
+          "markdown",
+        );
+
+        expect(cut).toContain("- Shown: 1 of 4, the limit left some out");
+        expect(cut).toContain("- Existing words: excluded");
+        expect(cut).toContain("- Meaning check: not run");
+      });
+
+      it("lists the notes and the candidates dropped for another word's meaning", () => {
+        const noted = renderSyntax(
+          resultWith({ blocked: ["unnew", "fa*r"], notes: ["No *quota*."] }),
+          "markdown",
+        );
+
+        expect(noted).toContain(String.raw`- Note: No \*quota\*.`);
+        expect(noted).toContain(
+          String.raw`- Dropped, since another word already carries the meaning: unnew, fa\*r`,
+        );
+      });
+
+      it("gives the reason, with no shown line, when there is nothing to show", () => {
+        const none = renderSyntax(
+          emptyResult(REQUEST, "no-embeddings"),
+          "markdown",
+        );
+
+        expect(none).toContain(SYNTAX_REASON_MESSAGES["no-embeddings"]);
+        expect(none).not.toContain("- Shown:");
+        expect(none).not.toContain("## 1.");
+      });
+
+      it("always states the approximations", () => {
+        for (const line of SYNTAX_APPROXIMATIONS) {
+          expect(text).toContain(`- ${line}`);
+        }
+
+        expect(text).toContain("## About these scores");
+      });
+    });
+  });
+});

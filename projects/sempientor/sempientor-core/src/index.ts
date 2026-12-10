@@ -83,6 +83,25 @@ export type {
   WordSense,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/morphemize-word/morphemize-word.types";
 export {
+  SYNTAX_FORMATS as SEMPIENTOR_SYNTAX_FORMATS,
+  SYNTAX_MAXIMUM_LIMIT as SEMPIENTOR_SYNTAX_MAXIMUM_LIMIT,
+  SyntaxConfigurationError as SempientorSyntaxConfigurationError,
+  SyntaxInputError as SempientorSyntaxInputError,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/modules/syntax/syntax.constants";
+export { SyntaxModule as SempientorSyntaxModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/modules/syntax/syntax.module";
+export { SyntaxService as SempientorSyntaxService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/modules/syntax/syntax.service";
+export type {
+  SyntaxCandidate,
+  SyntaxFlags,
+  SyntaxFormat,
+  SyntaxInput,
+  SyntaxPart,
+  SyntaxReason,
+  SyntaxResult,
+  SyntaxScores,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/modules/syntax/syntax.types";
+export { renderSyntax as renderSempientorSyntax } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/modules/syntax/syntax.utilities";
+export {
   RankingConfigurationError as SempientorRankingConfigurationError,
   RankingModelError as SempientorRankingModelError,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/rank-candidates.constants";
