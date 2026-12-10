@@ -9,6 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EmbeddingsService } from "../embeddings/embeddings.service";
 import { DailyQuotaExhaustedError } from "../rate-limiter/rate-limiter.constants";
+import { RateLimiterService } from "../rate-limiter/rate-limiter.service";
 
 import {
   INFERENCE_MAXIMUM_ATTEMPTS,
@@ -68,11 +69,17 @@ const environment: Record<string, string> = {
 
 const embeddings = createMock<EmbeddingsService>();
 
+const limiter = createMock<RateLimiterService>();
+
 const moduleOptions = {
   providers: [
     {
       provide: EmbeddingsService,
       useValue: embeddings,
+    },
+    {
+      provide: RateLimiterService,
+      useValue: limiter,
     },
     {
       provide: ConfigService,
@@ -240,6 +247,49 @@ describe(InferenceService, () => {
     });
   });
 
+  describe("rate limit", () => {
+    it("takes a slot for every chat attempt, retries included", async () => {
+      expect.hasAssertions();
+
+      model.invoke
+        .mockRejectedValueOnce(unavailable)
+        .mockResolvedValueOnce(messageWithUsage("ok"));
+      const pending = service.generate("generative", "prompt");
+      await vi.advanceTimersByTimeAsync(1000);
+      await pending;
+
+      expect(limiter.acquire).toHaveBeenCalledTimes(2);
+    });
+
+    it("takes a slot for a structured request", async () => {
+      expect.hasAssertions();
+
+      structured.invoke.mockResolvedValue({
+        parsed: { valid: true },
+        raw: messageWithUsage("{}"),
+      });
+      await service.generateStructured(
+        "validator",
+        z.object({ valid: z.boolean() }),
+        "prompt",
+      );
+
+      expect(limiter.acquire).toHaveBeenCalledTimes(1);
+    });
+
+    it("stops without calling the model when the day's quota is spent", async () => {
+      expect.hasAssertions();
+
+      const exhausted = new DailyQuotaExhaustedError(1000);
+      limiter.acquire.mockRejectedValueOnce(exhausted);
+
+      await expect(service.generate("generative", "prompt")).rejects.toBe(
+        exhausted,
+      );
+      expect(model.invoke).not.toHaveBeenCalled();
+    });
+  });
+
   describe("retries", () => {
     it("waits one, two, four, eight, then ten seconds across six attempts", async () => {
       expect.hasAssertions();
@@ -286,6 +336,8 @@ describe(InferenceService, () => {
         .mockResolvedValueOnce(messageWithUsage("recovered"));
       const pending = service.generate("generative", "prompt");
 
+      // The limiter is awaited first, so the request is in flight a tick later.
+      await vi.advanceTimersByTimeAsync(0);
       controller.abort(
         new DOMException("The operation timed out.", "TimeoutError"),
       );

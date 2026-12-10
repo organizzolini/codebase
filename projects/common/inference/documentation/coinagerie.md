@@ -17,7 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **invoke**:
 - **jitter**: Randomness taken off each embedding retry delay (down to half of it) so concurrent callers do not retry in step; chat retries use none.
 - **langgraph**: The graph library, `@langchain/langgraph`, whose state graphs the checkpointer saves; `ThreadService` reads the channels and pending writes it records.
-- **quota**: The free-model request allowance `RateLimiterService` enforces: 20 requests a minute and 1,000 a day, though the limiter counts only the embedding requests it sees, not the key's generation calls.
+- **quota**: The free-model request allowance `RateLimiterService` enforces: 20 requests a minute and 1,000 a day, and every embedding and chat request takes a slot from it.
 - **refill**: The steady return of one token every three seconds to `RateLimiterService`'s bucket, computed from elapsed time on each `acquire`.
 - **runnable**:
 - **saver**: LangGraph's name for the store that keeps checkpoints; `CheckpointerService.saver()` resolves the `PostgresSaver`, set up once.
