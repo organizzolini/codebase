@@ -90,12 +90,17 @@ export class AssayCandidatesService {
       const batch = verdicts.slice(start, start + BATCH_SIZE);
       const [, count] = await this.dataSource.query<[unknown, number]>(
         `update candidates c
-            set ${column} = v.verdict::assay_verdict, updated_at = now()
-           from unnest($1::uuid[], $2::text[]) as v(id, verdict)
-          where c.id = v.id and c.${column} is distinct from v.verdict::assay_verdict`,
+            set ${column} = v.verdict::assay_verdict,
+                attestation_source = v.source::attestation_source,
+                updated_at = now()
+           from unnest($1::uuid[], $2::text[], $3::text[]) as v(id, verdict, source)
+          where c.id = v.id
+            and (c.${column} is distinct from v.verdict::assay_verdict
+              or c.attestation_source is distinct from v.source::attestation_source)`,
         [
           batch.map(({ candidateId }) => candidateId),
           batch.map(({ verdict }) => verdict),
+          batch.map(({ source }) => source),
         ],
       );
 

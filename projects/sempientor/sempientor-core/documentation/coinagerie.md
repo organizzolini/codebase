@@ -23,7 +23,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **composition**: Applying an affix sense to attested roots to generate the candidate forms of a morphological survey.
 - **con**: The short name of the confix template.
 - **confix**: The template that gives a word as a prefix-like first piece and a suffix-like last piece, such as bio and graphy.
-- **corpus**: The senses a retrieval-quality sample searches: the first four senses of each English entry, minus short glosses, forms of other words and repeats.
+- **corpus**: The senses a retrieval-quality sample searches, or the word counts a user supplies as the frequency table attestation looks words up in.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
 - **derivation**: The affix, with its sense, and the root that spell one candidate; a candidate keeps a single derivation.
@@ -43,6 +43,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
 - **gap**: A candidate form no attested word occupies, kept as a fact about the cell the survey generated.
+- **german**: A test survey whose language parameter is de, which no English lexicon word or corpus row attests.
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **heavy**: Of a test, ranking the whole frozen sample, so it is slow.
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
@@ -102,17 +103,21 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **syllabify**: To split converted phones into syllables, placing the stress mark before the syllable it belongs to.
 - **syllable**: A vowel with the consonants around it, the unit a converted pronunciation is split into with dots.
 - **synonym**: A word the lexicon lists as meaning the same as a sense, whose own senses the quality check expects a query to find.
+- **tally**: To add a batch of attestation findings to a run's counts by what attested each candidate.
 - **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.
+- **unfairly**: A test candidate that neither the fixture lexicon nor the fixture corpus attests, so attestation passes it.
+- **unfasten**: A fixture corpus word, counted twice in the glosses, that no fixture lemma spells, so only the corpus attests it.
 - **unhappy**: A fixture word that shares the un prefix with undoable, used to test that a morpheme another word uses survives.
 - **unkind**: A fixture word and candidate: the negative sense of un applied to kind, occupied by the attested entry of the same spelling.
 - **unmorphemized**: Describes a word the source states no decomposition for, recorded with no parts.
 - **unnew**: A fixture form: the negative sense of the prefix un applied to the adjective new, a gap because no entry spells it.
 - **unproductive**: Describes an affix sense with fewer members than the minimum, which composition leaves out and counts.
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
+- **unseemly**: A test candidate the corpus attests through its capitalized token, once, so only a low occurrence floor passes it.
 - **unsinge**: A fixture form: the reversive sense of the prefix un applied to the verb singe, a gap because no entry spells it.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.

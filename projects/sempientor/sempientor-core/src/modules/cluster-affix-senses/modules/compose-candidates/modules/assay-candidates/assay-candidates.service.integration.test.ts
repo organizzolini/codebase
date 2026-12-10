@@ -171,6 +171,64 @@ describe(AssayCandidatesService, () => {
     ).resolves.toBe(0);
   });
 
+  it("records the source of a failure and revises it, and refuses a source on a pass or an unknown one", async () => {
+    expect.hasAssertions();
+
+    const candidateId = await idOf("unnew");
+    const sourceOf = async (): Promise<null | string> => {
+      const [row] = await database.dataSource.query<
+        { attestation_source: null | string }[]
+      >("select attestation_source from candidates where id = $1", [
+        candidateId,
+      ]);
+
+      return row?.attestation_source ?? null;
+    };
+
+    await service.recordVerdicts({
+      assay: "attestation",
+      verdicts: [{ candidateId, source: "corpus", verdict: "failed" }],
+    });
+
+    await expect(sourceOf()).resolves.toBe("corpus");
+    await expect(
+      service.recordVerdicts({
+        assay: "attestation",
+        verdicts: [{ candidateId, source: "corpus", verdict: "failed" }],
+      }),
+    ).resolves.toBe(0);
+    await expect(
+      service.recordVerdicts({
+        assay: "attestation",
+        verdicts: [{ candidateId, source: "both", verdict: "failed" }],
+      }),
+    ).resolves.toBe(1);
+    await expect(sourceOf()).resolves.toBe("both");
+
+    await service.recordVerdicts({
+      assay: "attestation",
+      verdicts: [{ candidateId, verdict: "passed" }],
+    });
+
+    await expect(sourceOf()).resolves.toBeNull();
+    await expect(
+      service.recordVerdicts({
+        assay: "attestation",
+        verdicts: [
+          { candidateId, source: "corpus", verdict: "passed" as "failed" },
+        ],
+      }),
+    ).rejects.toThrow(ZodError);
+    await expect(
+      service.recordVerdicts({
+        assay: "attestation",
+        verdicts: [
+          { candidateId, source: "dream" as "both", verdict: "failed" },
+        ],
+      }),
+    ).rejects.toThrow(ZodError);
+  });
+
   it("narrows by both assays and by pending, in form order up to a limit", async () => {
     expect.hasAssertions();
 

@@ -16,14 +16,28 @@ export const ASSAY_COLUMNS = {
   form: "form_verdict",
 } as const;
 
-/** A verdict a deterministic assay may record. */
-export const verdictSchema = z.enum(["failed", "passed"]);
+/** Where attestation may find a form already used. */
+export const attestationSourceSchema = z.enum(["both", "corpus", "lexicon"]);
+
+/** A verdict an attestation may record; only a failure names its source. */
+const attestationVerdictSchema = z.discriminatedUnion("verdict", [
+  z.strictObject({
+    candidateId: z.uuid(),
+    source: z.null().default(null),
+    verdict: z.literal("passed"),
+  }),
+  z.strictObject({
+    candidateId: z.uuid(),
+    source: attestationSourceSchema.nullable().default(null),
+    verdict: z.literal("failed"),
+  }),
+]);
 
 /** Attestation verdicts to record, each candidate at most once. */
 export const recordVerdictsInputSchema = z.strictObject({
   assay: z.literal("attestation"),
   verdicts: z
-    .array(z.strictObject({ candidateId: z.uuid(), verdict: verdictSchema }))
+    .array(attestationVerdictSchema)
     .refine(
       (verdicts) =>
         new Set(verdicts.map(({ candidateId }) => candidateId)).size ===
