@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   parseLayoutName,
   parseTimelineScale,
+  toLowerText,
 } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
 import { SKYFIELD_KEYS } from "../../../hooks/params/use-skyfield-parameters/use-skyfield-parameters.constants";
 import { FOLDABLE_STRIPS } from "../../controls/query-strip/query-strip.constants";
@@ -11,10 +12,12 @@ import {
   parseMetrics,
   toMetricSlug,
 } from "../../layouts/metrics/metrics.utilities";
+import { BASE_COLUMNS } from "../../layouts/table/table.constants";
 import {
   parseAllDayMode,
   toAllDaySearch,
 } from "../../layouts/week/components/calendar-all-day/calendar-all-day.utilities";
+import { FILTER_OPERATORS } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.constants";
 import { normalizeEventFilter } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.utilities";
 import {
   MAXIMUM_GROUP_DEPTH,
@@ -32,6 +35,10 @@ import type { FoldableStrip } from "../../controls/query-strip/query-strip.types
 
 const calendarDateSchema = z.iso.date();
 
+const BASE_COLUMN_IDS: ReadonlySet<string> = new Set(
+  BASE_COLUMNS.map((column) => column.id),
+);
+
 // A depth out of range is forgotten rather than the level dropped: the
 // level's depth is brought within its root's tree once the tree is read.
 const groupDepthSchema = z.number().int().min(1).max(MAXIMUM_GROUP_DEPTH);
@@ -46,14 +53,19 @@ const filterValueSchema = z.union([
 const filterRuleSchema = z.object({
   id: z.string(),
   negated: z.boolean().optional(),
-  operator: z.string(),
+  // An old link may spell an operator the API takes in capitals.
+  operator: z.string().transform((operator) => {
+    const lower = operator.toLowerCase();
+
+    return Object.hasOwn(FILTER_OPERATORS, lower) ? lower : operator;
+  }),
   path: z.array(z.string()),
   type: z.literal("rule"),
   value: filterValueSchema.optional(),
 });
 
 const filterGroupSchema = z.object({
-  combinator: z.enum(["and", "or"]),
+  combinator: z.preprocess(toLowerText, z.enum(["and", "or"])),
   id: z.string(),
   get rules() {
     return z.array(z.union([filterRuleSchema, filterGroupSchema]));
@@ -81,20 +93,24 @@ const groupLevelSchema = z.object({
 });
 
 const groupSortSchema = z.object({
-  direction: z.enum(["asc", "desc"]),
+  // Capitals, as the API spells them, are read as the link's lowercase.
+  direction: z.preprocess(toLowerText, z.enum(["asc", "desc"])),
   // A saved link's `first` is read as `start`: the API's sort keys have no `first`.
   key: z
-    .enum([
-      "count",
-      "duration",
-      "end",
-      "first",
-      "metric",
-      "name",
-      "order",
-      "start",
-      "tag",
-    ])
+    .preprocess(
+      toLowerText,
+      z.enum([
+        "count",
+        "duration",
+        "end",
+        "first",
+        "metric",
+        "name",
+        "order",
+        "start",
+        "tag",
+      ]),
+    )
     .transform((key) => (key === "first" ? "start" : key)),
   // The metric a `metric` sort orders by, an old name read as its slug; anything but a slug is forgotten.
   metric: z
@@ -221,7 +237,17 @@ const queryShape = {
   }),
   page: positiveInteger,
   "page.size": positiveInteger,
-  "select.columns": listOf(z.string().min(1)),
+  // A base column spelled in capitals is read as its id; a tag's id is kept as written.
+  "select.columns": listOf(
+    z
+      .string()
+      .min(1)
+      .transform((column) => {
+        const lower = column.toLowerCase();
+
+        return BASE_COLUMN_IDS.has(lower) ? lower : column;
+      }),
+  ),
   "select.metrics": forgiving(parseMetrics),
   sort: listOf(groupSortSchema),
 };

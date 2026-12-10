@@ -195,6 +195,60 @@ describe("calendar search schemas", () => {
     });
   });
 
+  describe("an old link's capitals", () => {
+    it("reads a layout name in capitals as its lowercase", () => {
+      expect(read({ layout: "TABLE" })["layout"]).toBe("table");
+    });
+
+    it("reads a timeline scale in capitals as its lowercase", () => {
+      expect(read({ "layout.scale": "WEEK" })["layout.scale"]).toBe("week");
+    });
+
+    it("reads a sort direction in capitals as its lowercase", () => {
+      expect(
+        read({ sort: [{ direction: "DESC", key: "name" }] })["sort"],
+      ).toStrictEqual([{ direction: "desc", key: "name" }]);
+    });
+
+    it("reads a sort key in capitals as its lowercase", () => {
+      expect(
+        read({ sort: [{ direction: "asc", key: "START" }] })["sort"],
+      ).toStrictEqual([{ direction: "asc", key: "start" }]);
+    });
+
+    it("reads a base column in capitals as its lowercase id, and keeps a tag's id as written", () => {
+      expect(
+        read({ "select.columns": ["NAME", "START", "tag:Body"] })[
+          "select.columns"
+        ],
+      ).toStrictEqual(["name", "start", "tag:Body"]);
+    });
+
+    it("reads a filter's operator and combinator in capitals as their lowercase", () => {
+      const filter = {
+        combinator: "AND",
+        id: "root",
+        rules: [
+          {
+            id: "rule",
+            operator: "IS_ANY_OF",
+            path: ["tag:sign"],
+            type: "rule",
+            value: ["aries"],
+          },
+        ],
+        type: "group",
+      };
+      const read_ = read({ filter })["filter"] as {
+        combinator: string;
+        rules: { operator: string }[];
+      };
+
+      expect(read_.combinator).toBe("and");
+      expect(read_.rules[0]?.operator).toBe("is_any_of");
+    });
+  });
+
   describe("the layout's keys", () => {
     it("reads the layout and the timeline's scale, and forgets what names none", () => {
       expect(read({ layout: "week" })["layout"]).toBe("week");
