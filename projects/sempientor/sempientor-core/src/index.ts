@@ -29,6 +29,14 @@ export type {
   LoadFrequenciesFileInput,
   LoadFrequenciesSummary,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.types";
+export { SurveyNotFoundError as SempientorSurveyNotFoundError } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.constants";
+export { ExportCandidatesModule as SempientorExportCandidatesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.module";
+export { ExportCandidatesService as SempientorExportCandidatesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.service";
+export type {
+  CandidateEvidence,
+  ExportCandidatesInput,
+  ExportedCandidates,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.types";
 export {
   CandidateNotFoundError as SempientorCandidateNotFoundError,
   CoinageConflictError as SempientorCoinageConflictError,

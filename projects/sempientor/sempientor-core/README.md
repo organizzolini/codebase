@@ -216,6 +216,43 @@ The integration test runs it over the genuine fixture words with the determinist
 - `readCoinage({ id })` or `readCoinage({ candidateId })` returns the coinage with the form its candidate spells, or null.
 - It does not check that the candidate passed any assay or was approved: a person's decision is recorded elsewhere, and that step decides when to call it.
 
+## Candidate review export
+
+`SempientorExportCandidatesService` renders the top surviving candidates of a survey, with the evidence behind each, as one Markdown text a person can read and mark up away from a terminal. Import `SempientorExportCandidatesModule`, which needs only the database. `exportCandidates({ surveyId, limit, offset, includePending })` returns `{ text, candidates, exported, total, surveyId }` and throws `SempientorSurveyNotFoundError` for an unknown survey. It only reads, so the same database state gives the same text.
+
+- **Survivors.** A candidate is exported when its form assay and attestation assay both passed, its latest meaning verdict (newest by time across every model, if any model has judged it) did not fail, and it is not already a coinage. `includePending` also admits a candidate whose deterministic assay has not run (a null verdict); a candidate that failed an assay never appears. A candidate no model has judged is exported, since the meaning assay is optional.
+- **Rank.** Fully assayed before pending, then judged and passed by a model before unjudged, then fewest occupying words (a word attested after the survey ranks a candidate lower), then most words behind the applied senses (`Support`), then fewest parts, then form, then id. `limit` is 50 by default and at most 1000; `offset` skips from the top of that ranking, and `total` counts the survivors before the limit (zero if `offset` is past the end).
+- **Format** (version `sempientor-review 1`, named on the first line). Everything before the first second-level heading is a header. Each candidate is one section, `## <rank>. <form>`, then a blank line, then `- Key: value` lines in this order:
+
+```markdown
+# Candidate review (sempientor-review 1)
+
+- Survey: <survey id>
+- Exported: 2 of 5 surviving candidates, from rank 1
+
+Set each Decision to approved, rejected or pending, and write a Definition
+for each approved candidate. Change nothing else.
+
+## 1. unnew
+
+- Candidate: <candidate id>
+- Parts:
+  - un (prefix): not
+  - new (root)
+- Form assay: passed
+- Attestation assay: passed
+- Attestation source: none
+- Occupancies: 0
+- Support: 7
+- Meaning verdict: passed (judge 1, 2026-12-01T10:00:00.000Z)
+- Decision: pending
+- Definition:
+```
+
+- `Candidate` is the candidate's uuid and the stable key of a section. The lines from `Parts` to `Meaning verdict` are evidence, to be read and not changed: a part is `form (kind)`, followed by `: definition` when its applied sense has an induced definition (collapsed to one line); an assay not yet run reads `pending`; `Attestation source` is `none`, `lexicon`, `corpus` or `both`; `Meaning verdict` is `none` or `passed|failed (model version, ISO time)`.
+- `Decision` is for the person to set to `approved`, `rejected` or leave `pending`. `Definition` is the written definition: the text after `- Definition:` on its line and every following line up to the next second-level heading or the end of the file, trimmed. An export always writes an empty `Definition` and `pending`.
+- The export does not store decisions and does not change any candidate.
+
 ## Test
 
 ```bash

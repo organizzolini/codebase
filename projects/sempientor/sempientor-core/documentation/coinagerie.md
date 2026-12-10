@@ -31,6 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **corpus**: The senses a retrieval-quality sample searches, or the word counts a user supplies as the frequency table attestation looks words up in.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
+- **decision**: A reviewer's mark on a candidate in an exported review file: approved, rejected or still pending.
 - **derivation**: The affix, with its sense, and the root that spell one candidate; a candidate keeps a single derivation.
 - **determinism**: The same input giving the same scores, so a rerun's output matches.
 - **dh**: ARPAbet symbol for the consonant of the, written ð in IPA.
@@ -50,6 +51,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gap**: A candidate form no attested word occupies, kept as a fact about the cell the survey generated.
 - **german**: A test survey whose language parameter is de, which no English lexicon word or corpus row attests.
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
+- **golden**: Of a test, pinning the exact text an export renders so a change to the file format fails it.
 - **grapheme**: One base character with its combining marks, the unit a syllable's text is split into before modifiers and affricates are joined.
 - **heavy**: Of a test, ranking the whole frozen sample, so it is slow.
 - **hostile**: Describes a test gloss written to look like prompt markup, used to show a lexicon text cannot open or close a candidate tag.
