@@ -79,6 +79,7 @@ unununkind
 ununununkind
 ununwrap
 unwraper
+wordlikeness
 wraper
 xfoo
 zain

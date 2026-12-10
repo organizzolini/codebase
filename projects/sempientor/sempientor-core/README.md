@@ -33,6 +33,15 @@ The integration test runs it over the ingestion fixture lexicon and the genuine 
 
 The integration test counts a four-word subset of the CMU dictionary by hand, learns from the fixture lexicon's own transcriptions, and checks that every position and preceding segment sums to one.
 
+## Wordlikeness scoring
+
+`SempientorScoreWordlikenessService.loadModel()` (in `pronunciation-backfill/modules/score-wordlikeness`) reads `phonotactic_segments` and `phonotactic_biphones` into an in-memory model, and fails when nothing is learned. `scoreSempientorTranscription(model, "/ˈkæt/")` and `scoreSempientorSyllables(model, syllables)` are pure functions of that model, unit tested directly with no database: the one named exception to the command seam.
+
+- A transcription is split by the learner's own parser, so a candidate lands on the same syllable slots, positions and `^`/`$` pairs as the corpus, after NFD normalisation. An empty one or one without slashes is a `ZodError`; one the parser cannot split is a `RangeError`.
+- The result has `logProbability`, `score` and `unseen`. `logProbability` is the mean log probability of the positioned segments averaged with the mean of the pairs, so length alone does not move it. `score` is its exponential, between 0 and 1, and only compares scores of one model.
+- Nothing is smoothed in storage, so an unseen segment or pair is scored at a floor, `SEMPIENTOR_WORDLIKENESS_FLOOR` (one in a million) unless `{ floor }` is given, and counted in `unseen`. The score stays graded: more unseen events lower it, never to zero.
+- Known limit: the statistics count every syllable of every word alike, so a stressed monosyllable is scored against distributions diluted by unstressed schwa-bearing syllables.
+
 ## Morphemization
 
 `SempientorMorphemizeService` reads the same lexicon stream again, because the `words` rows keep only the etymology text, and links each ingested word to the morphemes its structured etymology templates state. It matches an entry to its word by language, lemma, part of speech and etymology number.

@@ -53,6 +53,12 @@ export interface Syllable {
   onset: string[];
 }
 
+/** One syllable's positioned segments and adjacent pairs. */
+export interface SyllableEvents {
+  pairs: [preceding: string, following: string][];
+  segments: { segment: string; slot: SyllableSlot; slotIndex: number }[];
+}
+
 /** A distinct transcription and how many words carry it. */
 export interface TranscriptionRow {
   ipa: string;

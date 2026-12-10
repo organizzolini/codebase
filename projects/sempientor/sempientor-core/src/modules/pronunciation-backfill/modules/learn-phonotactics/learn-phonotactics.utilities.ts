@@ -16,6 +16,7 @@ import type {
   PhonotacticCounts,
   SegmentRow,
   Syllable,
+  SyllableEvents,
 } from "./learn-phonotactics.types";
 import type { SyllableSlot } from "@codebase/sempientor-db";
 
@@ -56,6 +57,31 @@ export function parseTranscription(ipa: string): Syllable[] | undefined {
   return syllables.length === 0 ? undefined : syllables;
 }
 
+/** One syllable's positioned segments and its adjacent pairs, edge markers included. */
+export function syllableEvents(syllable: Syllable): SyllableEvents {
+  const positioned = SLOTS.flatMap((slot) =>
+    syllable[slot].map((segment, slotIndex) => ({
+      segment,
+      slot,
+      slotIndex,
+    })),
+  );
+  const pairs: [string, string][] = [];
+  let preceding = SYLLABLE_START;
+
+  for (const following of [
+    ...syllable.onset,
+    ...syllable.nucleus,
+    ...syllable.coda,
+    SYLLABLE_END,
+  ]) {
+    pairs.push([preceding, following]);
+    preceding = following;
+  }
+
+  return { pairs, segments: positioned };
+}
+
 /** Adds each syllable's positions and adjacent pairs to `counts`, `weight` times. */
 export function tally(
   counts: PhonotacticCounts,
@@ -63,31 +89,18 @@ export function tally(
   weight: number,
 ): void {
   for (const syllable of syllables) {
-    for (const slot of SLOTS) {
-      for (const [index, value] of syllable[slot].entries()) {
-        increment(
-          counts.segments[slot],
-          `${index}${KEY_SEPARATOR}${value}`,
-          weight,
-        );
-      }
-    }
+    const { pairs, segments } = syllableEvents(syllable);
 
-    const { coda, nucleus, onset } = syllable;
-    const sequence = [
-      SYLLABLE_START,
-      ...onset,
-      ...nucleus,
-      ...coda,
-      SYLLABLE_END,
-    ];
-
-    for (const [index, preceding] of sequence.slice(0, -1).entries()) {
+    for (const { segment, slot, slotIndex } of segments) {
       increment(
-        counts.biphones,
-        [preceding, sequence[index + 1]].join(KEY_SEPARATOR),
+        counts.segments[slot],
+        `${slotIndex}${KEY_SEPARATOR}${segment}`,
         weight,
       );
+    }
+
+    for (const pair of pairs) {
+      increment(counts.biphones, pair.join(KEY_SEPARATOR), weight);
     }
   }
 }

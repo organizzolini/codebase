@@ -85,6 +85,21 @@ export type {
   LearnPhonotacticsInput,
   LearnPhonotacticsSummary,
 } from "./modules/pronunciation-backfill/modules/learn-phonotactics/learn-phonotactics.types";
+export { FLOOR_PROBABILITY as SEMPIENTOR_WORDLIKENESS_FLOOR } from "./modules/pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.constants";
+export { ScoreWordlikenessModule as SempientorScoreWordlikenessModule } from "./modules/pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.module";
+export { ScoreWordlikenessService as SempientorScoreWordlikenessService } from "./modules/pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.service";
+export type {
+  BiphoneProbability,
+  ScoreOptions,
+  SegmentProbability,
+  WordlikenessModel,
+  WordlikenessScore,
+} from "./modules/pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.types";
+export {
+  buildWordlikenessModel as buildSempientorWordlikenessModel,
+  scoreSyllables as scoreSempientorSyllables,
+  scoreTranscription as scoreSempientorTranscription,
+} from "./modules/pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.utilities";
 export { PronunciationBackfillModule as SempientorPronunciationBackfillModule } from "./modules/pronunciation-backfill/pronunciation-backfill.module";
 export { PronunciationBackfillService as SempientorPronunciationBackfillService } from "./modules/pronunciation-backfill/pronunciation-backfill.service";
 export type {

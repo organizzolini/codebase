@@ -75,6 +75,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
 - **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
+- **nfc**: Composed Unicode form, in which a letter and its mark are one character; the scorer converts it to NFD before looking a segment up.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
 - **occupancy**: The record that an attested word occupies a candidate's form; the candidate and the word are both kept.
 - **occupy**: To be an attested word spelled exactly as a candidate form, which the survey records as an occupancy.
@@ -116,9 +117,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **synonym**: A word the lexicon lists as meaning the same as a sense, whose own senses the quality check expects a query to find.
 - **tally**: To add a batch of attestation findings to a run's counts by what attested each candidate.
 - **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
+- **tiny**: A hand-built model of three rows used to check the scoring arithmetic and NFD lookup exactly.
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
+- **unattested**: Describes a sound sequence no word in the corpus carries, scored at the floor where the corpus has no evidence.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.
 - **unfairly**: A test candidate that neither the fixture lexicon nor the fixture corpus attests, so attestation passes it.
@@ -132,12 +135,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
 - **unsearched**: Describes a candidate whose description found no embedded sense to compare, left pending and never sent to the judge.
 - **unseemly**: A test candidate the corpus attests through its capitalized token, once, so only a low occurrence floor passes it.
+- **unseen**: Describes a segment or pair the learned tables have no row for, counted in a score and valued at the floor.
 - **unsinge**: A fixture form: the reversive sense of the prefix un applied to the verb singe, a gap because no entry spells it.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.
 - **verb**: The part of speech of a root such as wrap or singe, which the agent sense of er and the reversive sense of un select.
 - **window**: The pending candidates one blocking run takes after a form, whose last form starts the next window.
 - **winter**: A fixture adjective whose entry has no gloss, used to test that a word with no senses is still written.
+- **wordlikeness**: How English a phoneme sequence sounds, scored as the mean log probability of its positioned segments and pairs.
 - **wordy**: Describes a cluster whose senses belong to at least the minimum number of different words, before occurrences are assigned.
 - **wraper**: A fixture form: the agent sense of the suffix er applied to the verb wrap, a gap because no entry spells it.
 - **zh**: ARPAbet symbol for the consonant of measure, written ʒ in IPA.
