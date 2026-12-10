@@ -57,6 +57,16 @@ export type {
   ImportReviewSummary,
   ReviewRowIssue,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/import-review/import-review.types";
+export { MorphemizeWordModule as SempientorMorphemizeWordModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/morphemize-word/morphemize-word.module";
+export { MorphemizeWordService as SempientorMorphemizeWordService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/morphemize-word/morphemize-word.service";
+export type {
+  AffixSense,
+  MorphemeInSequence,
+  MorphemeSequence,
+  MorphemizedWord,
+  MorphemizeWordInput,
+  WordSense,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/morphemize-word/morphemize-word.types";
 export {
   CandidateNotFoundError as SempientorCandidateNotFoundError,
   CoinageConflictError as SempientorCoinageConflictError,

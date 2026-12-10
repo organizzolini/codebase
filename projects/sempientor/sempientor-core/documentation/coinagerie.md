@@ -61,6 +61,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **golden**: Of a test, pinning the exact text an export renders so a change to the file format fails it.
 - **grapheme**: One base character with its combining marks, the unit a syllable's text is split into before modifiers and affricates are joined.
+- **hat**: A fixture noun that, with `hate`, makes `hating` read two ways, to test that both legal sequences are returned.
 - **headword**: A word the dictionary lists under one heading, however many coinages are recorded for it; a test reads them back from the section headings.
 - **heavy**: Of a test, ranking the whole frozen sample, so it is slow.
 - **hostile**: Describes a test gloss written to look like prompt markup, used to show a lexicon text cannot open or close a candidate tag.
@@ -89,6 +90,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **morpheme**: One atomic piece of words, a form of one kind such as root, prefix or suffix.
 - **morphemization**: One reading of how a word decomposes into ordered morphemes, or the record that it has none.
 - **morphemize**: To link an attested word to the morphemes its etymology templates state, or record that it has none.
+- **morphemized**: Describes a word read as legal morpheme sequences by `morphemizeWord`, as opposed to one linked to its etymology's stated morphemes.
 - **morphological**: Describes the survey kind whose candidates are spellings composed from affix senses; a phonotactic survey is stored under it, marked in its parameters.
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
@@ -102,6 +104,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **outlier**: A sense left out of every stored cluster, because its cluster had too few words or no occurrence chose it.
 - **ow**: ARPAbet symbol for the vowel of go, written oʊ in IPA.
 - **oy**: ARPAbet symbol for the vowel of boy, written ɔɪ in IPA.
+- **peel**: To strip a known prefix or suffix off the edge of a word, restoring the base's spelling, to find the roots it may be built from.
 - **phonotactic**: Describes which sounds may sit where in a syllable, learned from the transcriptions rather than written as rules.
 - **pie**: A fixture homograph with six numbered etymologies, used to test that each is a separate word.
 - **piece**: One morpheme as a template states it, with the kind its template or hyphens give it.

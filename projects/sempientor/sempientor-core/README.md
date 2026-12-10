@@ -67,6 +67,18 @@ The integration test counts a four-word subset of the CMU dictionary by hand, le
 - A rerun replaces changed readings and removes the parts and readings a decomposition no longer has. A morpheme is keyed by language, form and kind, so a reclassified form is a new row; the old row is deleted once no part uses it.
 - A word ingested after a morphemize run is skipped by a rerun of the same stream identity (its file name and size), so rerun under a new file name or size after ingesting more words.
 
+## Word morphemization
+
+`SempientorMorphemizeWordService` (in `cluster-affix-senses/modules/compose-candidates/modules/morphemize-word`, since the module folder is at its breadth limit, and beside the `adjoin` spelling rules it inverts) reads a word as legal morpheme sequences and returns every sense of each morpheme. Import `SempientorMorphemizeWordModule`; it reads only the database, never calls a model or the network, and is not wired to a command yet.
+
+- `morphemizeWord({ word, language, limit })` normalizes the word (trimmed, lowercased, letters only, at most 64) and throws a `ZodError` on bad input; `language` defaults to `en` and `limit` to 5 (at most 50).
+- A sequence is legal when it is stated by an attested word's etymology (the stored morphemizations), or when known prefixes and suffixes (at most four) peel off to leave an attested root of at least two letters, each step checked by `adjoin` so a dropped silent `e` or a `y` written as `i` is restored. Free compounding and part-of-speech selection are not checked, so a legal sequence is not always a sensible one. A whole word is kept as one root only when nothing breaks it down.
+- Sequences are ordered fewest morphemes first, then by productivity (the summed use of the affixes in stored decompositions), then by the sequence's kind and forms as text. `limit` caps them; `sequencesFound` and `truncated` say what it left out. `stated` marks a reading an etymology states.
+- A root carries every dictionary sense of the words spelled as it (not affix entries), in dictionary order. Any other morpheme carries its induced senses from `morpheme_senses` with the number of occurrences that realize each; a definition is null until induced.
+- `attested` says whether a word of the language is spelled as the input, and `attestedSenses` lists its senses. A word nothing can read returns no sequences rather than an error.
+
+The integration test runs it over a small hand-built lexicon, disclosed as synthetic, that has stacked, ambiguous, attested and unreadable words.
+
 ## Model
 
 Inject the model contract with `@Inject(SEMPIENTOR_MODEL)`. `SempientorModelModule`
