@@ -134,6 +134,17 @@ The integration tests run them over the fixture lexicon and a corpus of genuine 
 
 The integration test runs it over the genuine `un-` and `-er` words and their roots in [testing/fixtures](testing/fixtures/README.md).
 
+`SempientorBlockMeaningService` (nested under it) assays whether a different word already carries a candidate's meaning. It is not wired into the command line yet: Task 5 owns the callers and the quota-aware batching.
+
+- A candidate has no sense, so `describeCandidates` builds its description from its parts in word order: an affix is its hyphenated form and its induced definition, a root is its form and the first three glosses of the words spelled as it. The text is the same for the same parts, so it can be embedded again.
+- `blockMeaning({ surveyId, limit, neighbors, embedBatchSize, judgeBatchSize })` takes up to `limit` (500) candidates that both deterministic assays passed and the configured judge has not yet judged. It embeds their descriptions in requests of at most `embedBatchSize` (500) with the model and width of the senses, finds each one's `neighbors` (5) nearest senses through the similarity funnel, and sends the judge `judgeBatchSize` (10) candidates per request, each with its numbered senses.
+- The judge answers, as validated structured output, which listed senses carry the candidate's meaning, not a related one. None passes the candidate and any fails it, recorded in `model_verdicts` as the `meaning` assay with the judge's model and version and a hash of exactly what it was shown. `candidates.form_verdict` and `attestation_verdict` are never touched, so form blocking and meaning blocking stay separate records.
+- The blocking senses are in the run's summary only. The table has no rationale, and re-running the search for the description finds them again while the embeddings are unchanged.
+- Resumable: each group's verdicts are written before the next request, and a rerun takes only candidates with no verdict from this model and version. A candidate the reply omits, or whose reply names a sense that was not listed, stays pending and counts as `unjudged`; one with no embedded sense to search counts as `unsearched` and is never judged.
+- The first valid answer for a candidate wins if a reply repeats it. A spent quota is an error from the model; the groups before it are kept.
+
+The integration test runs it over the genuine fixture words with the deterministic model. Each candidate's nearest sense is a synthetic placement at its description's own vector, and the judge's replies are written for the test, not captured from a real model.
+
 ## Retrieval quality
 
 `SempientorRetrievalQualityService` judges the embedding model by retrieval, the way the 2026-12-02 benchmark did. For each sense that lists synonyms, the query is its gloss alone, and the relevant senses are those headed by a listed synonym, minus the sense itself. It embeds the corpus and queries through the model contract (slices of 500), then scores recall at one, recall at ten and mean reciprocal rank for exact cosine search and for the production funnel: the first 1024 dimensions, the top 100, re-ranked on the full vector.
