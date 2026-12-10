@@ -16,7 +16,7 @@ import type { ReviewExportCommandOptions } from "./review-export.types";
 @Command({
   arguments: "<surveyId>",
   description:
-    "Export the top surviving candidates of a survey, ranked by the assay results, to a Markdown file with each candidate's composition, assay verdicts and a decision and definition to fill in. Candidates already recorded as coinages are left out; running it again on the same database writes the same file",
+    "Export the top surviving candidates of a survey, ranked by the assay results, to a Markdown file with each candidate's composition, assay verdicts and a decision and definition to fill in. Decided candidates, rejected ones included, are left out unless --include-decided. A phonotactic survey needs --include-pending, is in form order rather than ranked by wordlikeness, and also lists attested words, ranked last. Running it again on the same database writes the same file",
   name: "review-export",
 })
 @Injectable()
@@ -43,7 +43,7 @@ export class ReviewExportCommand extends CommandRunner {
   /** Parses `--include-decided`, a flag. */
   @Option({
     description:
-      "Also export candidates already decided, with their current decision and definition, so a definition can be corrected",
+      "List decided candidates with their current decision and definition, to correct a definition or reverse a decision",
     flags: "-d, --include-decided",
   })
   parseIncludeDecided(): boolean {

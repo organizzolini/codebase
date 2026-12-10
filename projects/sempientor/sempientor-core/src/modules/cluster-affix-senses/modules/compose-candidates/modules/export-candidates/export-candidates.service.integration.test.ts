@@ -477,6 +477,33 @@ describe(ExportCandidatesService, () => {
     ).resolves.toMatchObject({ changed: false, errors: [] });
   });
 
+  it("re-imports an unedited decided export unchanged, a rejected row and a multi-line definition included", async () => {
+    expect.hasAssertions();
+
+    const importer = database.module.get(ImportReviewService);
+    const { text: first } = await service.exportCandidates({ surveyId });
+    const definition = "Line one.\nLine two.";
+
+    await importer.importReview({
+      text: mark(
+        mark(first, "unnew", "approved", definition),
+        "kinder",
+        "rejected",
+      ),
+    });
+
+    const { text } = await service.exportCandidates({
+      includeDecided: true,
+      surveyId,
+    });
+    const summary = await importer.importReview({ text });
+
+    expect(summary).toMatchObject({ changed: false, errors: [] });
+    await expect(
+      database.dataSource.query("select definition from coinages"),
+    ).resolves.toStrictEqual([{ definition }]);
+  });
+
   it("refuses an unknown survey and an invalid batch", async () => {
     expect.hasAssertions();
 

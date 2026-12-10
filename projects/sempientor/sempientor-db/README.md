@@ -17,6 +17,10 @@ each entity to `DATABASE_ENTITIES` in
 Keep migrations under `migrations/`. They are never run or synchronized on
 application startup.
 
+### Coinages and decisions
+
+The tie between a coinage and an approved `review_decisions` row, and between their two definitions, is enforced by the application only; the database holds no constraint for it.
+
 ### Embeddings
 
 `senses.embedding` is a nullable `halfvec(4096)` beside `embedding_model`, `embedding_dimensions` and `embedding_version`, which record what produced it. The migration creates an HNSW index on `l2_normalize(subvector(embedding, 1, 1024))::halfvec(1024)` with `halfvec_cosine_ops`, the 1024-dimension slice of the similarity funnel. Both need the pgvector `vector` extension in the `sempientor` schema, which the project role cannot create: see the [persistence README](../../common/persistence/README.md), and pass `extensions: ["vector"]` to `startDatabaseTestingModule` in an integration test. The column is `select: false`, so load it with an explicit `select`.

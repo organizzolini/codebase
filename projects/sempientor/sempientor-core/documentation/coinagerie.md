@@ -24,7 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
 - **coda**: The consonants that close a syllable after its vowel.
 - **coin**: The stem coinage and coinages share, so one word covers both; a person coins a word by approving its candidate.
-- **coinage**: A candidate a person approved, recorded with the definition they wrote and read back with the form it spells. `RecordCoinagesService` in `record-coinages.service.ts` records one per candidate.
+- **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate and read back with the form it spells. `RecordCoinagesService` in `record-coinages.service.ts` records one per candidate.
 - **composable**: Describes an affix kind, prefix or suffix, that attaches to a base by concatenation, so composition can apply it.
 - **composition**: Applying an affix sense to attested roots to generate the candidate forms of a morphological survey.
 - **con**: The short name of the confix template.
