@@ -180,7 +180,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unsinge**: A fixture form: the reversive sense of the prefix un applied to the verb singe, a gap because no entry spells it.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
 - **untried**: The state of a survey no assay has judged any candidate of, which a summary tells apart from one that found nothing.
-- **usable**:
+- **usable**: A reading left after an attested word's own reading is dropped, which a forced inference may infer from.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.
 - **verb**: The part of speech of a root such as wrap or singe, which the agent sense of er and the reversive sense of un select.
 - **window**: The pending candidates one blocking run takes after a form, whose last form starts the next window.
