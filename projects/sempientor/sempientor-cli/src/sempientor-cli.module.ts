@@ -17,6 +17,7 @@ import { LoadFrequenciesModule } from "./modules/load-frequencies/load-frequenci
 import { MorphemizeModule } from "./modules/morphemize/morphemize.module";
 import { RetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";
 import { ReviewExportModule } from "./modules/review-export/review-export.module";
+import { ReviewImportModule } from "./modules/review-import/review-import.module";
 import { SurveyModule } from "./modules/survey/survey.module";
 import { environmentSchema } from "./sempientor-cli.constants";
 
@@ -48,6 +49,7 @@ import { environmentSchema } from "./sempientor-cli.constants";
     LoadFrequenciesModule,
     AssayModule,
     ReviewExportModule,
+    ReviewImportModule,
   ],
 })
 export class SempientorCliModule {}

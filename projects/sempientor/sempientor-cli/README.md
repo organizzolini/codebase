@@ -84,7 +84,15 @@ nx run sempientor-cli:start --args="review-export <surveyId> --output review.md"
 nx run sempientor-cli:start --args="review-export <surveyId> --output review.md --limit 20 --offset 20 --include-pending"
 ```
 
-Writes the top surviving candidates of a survey to a Markdown file for review away from a terminal: each candidate with how it was composed, its assay verdicts and the occupancy count, then a `Decision` and a `Definition` to fill in. Candidates are ranked by the assay results; `--limit` is 50 by default and at most 1000, `--offset` skips from the top, `--include-pending` also exports candidates whose assays have not all run, `--output` is required and an existing file is refused unless `--overwrite` is passed. Candidates already recorded as coinages are left out. It reads only the database and calls no hosted model, and running it again on the same database writes the same file. The file format is in the `sempientor-core` README.
+Writes the top surviving candidates of a survey to a Markdown file for review away from a terminal: each candidate with how it was composed, its assay verdicts and the occupancy count, then a `Decision` and a `Definition` to fill in. Candidates are ranked by the assay results; `--limit` is 50 by default and at most 1000, `--offset` skips from the top, `--include-pending` also exports candidates whose assays have not all run, `--output` is required and an existing file is refused unless `--overwrite` is passed. Candidates already recorded as coinages or with a recorded decision (approved or rejected) are left out. It reads only the database and calls no hosted model, and running it again on the same database writes the same file. The file format is in the `sempientor-core` README.
+
+## Review import
+
+```bash
+nx run sempientor-cli:start --args="review-import review.md"
+```
+
+Reads a file written by `review-export` and marked up away from a terminal: set each `Decision` to `approved`, `rejected` or `pending` and write a `Definition` for each approved candidate. A decision is recorded in its own table beside the machine's verdicts, which are never changed; an approved candidate with a definition becomes a coinage; an approved one without a definition is recorded as awaiting one and counted in the log; a rejected one is recorded and makes no coinage; `pending` records nothing. Reviewed candidates then no longer appear in the next export. Importing the same file again changes nothing, and a changed decision or definition updates the row. It logs the counts per decision and warns about each row it could not import with its row number, then imports the rest and exits zero; a file that is not a review file exits non-zero. It reads only the file and the database and calls no hosted model. The reading rules and what each case does are in the `sempientor-core` README.
 
 ## Retrieval quality
 

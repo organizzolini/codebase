@@ -27,6 +27,8 @@ describe("sempientor-cli module", () => {
     const { AssayModule } = await import("./modules/assay/assay.module");
     const { ReviewExportModule } =
       await import("./modules/review-export/review-export.module");
+    const { ReviewImportModule } =
+      await import("./modules/review-import/review-import.module");
     const { LoadFrequenciesModule } =
       await import("./modules/load-frequencies/load-frequencies.module");
     const { BackfillPronunciationsModule } =
@@ -59,6 +61,7 @@ describe("sempientor-cli module", () => {
         InduceModule,
         AssayModule,
         ReviewExportModule,
+        ReviewImportModule,
         LoadFrequenciesModule,
       ]),
     );
@@ -106,6 +109,10 @@ describe("sempientor-cli module", () => {
       await import("./modules/review-export/review-export.command");
     const { ReviewExportModule } =
       await import("./modules/review-export/review-export.module");
+    const { ReviewImportCommand } =
+      await import("./modules/review-import/review-import.command");
+    const { ReviewImportModule } =
+      await import("./modules/review-import/review-import.module");
     const { SurveyCommand } = await import("./modules/survey/survey.command");
     const { SurveyModule } = await import("./modules/survey/survey.module");
     const { BackfillPronunciationsCommand } =
@@ -127,6 +134,7 @@ describe("sempientor-cli module", () => {
         InduceModule,
         AssayModule,
         ReviewExportModule,
+        ReviewImportModule,
         LoadFrequenciesModule,
         LearnPhonotacticsModule,
         SurveyModule,
@@ -142,6 +150,7 @@ describe("sempientor-cli module", () => {
     expect(module.get(InduceCommand)).toBeInstanceOf(InduceCommand);
     expect(module.get(AssayCommand)).toBeInstanceOf(AssayCommand);
     expect(module.get(ReviewExportCommand)).toBeInstanceOf(ReviewExportCommand);
+    expect(module.get(ReviewImportCommand)).toBeInstanceOf(ReviewImportCommand);
     expect(module.get(LoadFrequenciesCommand)).toBeInstanceOf(
       LoadFrequenciesCommand,
     );

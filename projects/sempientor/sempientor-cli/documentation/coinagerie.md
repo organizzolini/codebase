@@ -9,6 +9,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **backfill**: The command that reads a local pronunciation dictionary into pronunciations for the words the lexicon gave none, resuming after the last committed batch.
 - **biphone**: An adjacent pair of segments in a syllable, with ^ and $ for its edges, whose share the learn-phonotactics command stores per preceding segment.
 - **coda**: The consonants that close a syllable, which `--maximum-coda` bounds in the phonotactic survey.
+- **coinage**: An approved candidate recorded with the definition a person wrote, which `review-import` makes from an approved row that has one.
 - **corpus**: The word counts a user supplies, which the `load-frequencies` command reads and `assay` attests candidates against.
 - **db**: Suffix of the sempientor-db library, which the command line imports for its database connection.
 - **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
@@ -35,6 +36,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
+- **revise**: To replace a recorded coinage's definition with a newer one from a re-imported file, as counted in the import log.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-cli command application.
 - **sense**: One definition of an attested word, with its examples.
 - **survey**: The command that records which candidate forms are occupied and which are gaps, composed from induced affix senses or enumerated as monosyllables.
