@@ -41,6 +41,7 @@ import { ClusterAffixSensesModule } from "../../../../cluster-affix-senses.modul
 import { ClusterAffixSensesService } from "../../../../cluster-affix-senses.service";
 import { MeaningEmbeddingCountError } from "../assay-candidates/modules/block-meaning/block-meaning.constants";
 
+import { MeaningJudgeCountError } from "./compose-candidates-from-matches.constants";
 import { ComposeCandidatesFromMatchesService } from "./compose-candidates-from-matches.service";
 
 import type {
@@ -302,7 +303,7 @@ describe(ComposeCandidatesFromMatchesService, () => {
   beforeEach(async () => {
     vi.restoreAllMocks();
     await database.dataSource.query(
-      `truncate table phonotactic_segments, phonotactic_biphones`,
+      `truncate table phonotactic_segments, phonotactic_biphones, corpus_frequencies`,
     );
     await database.dataSource.query(
       `update senses set embedding = null, embedding_model = null,
@@ -540,6 +541,43 @@ describe(ComposeCandidatesFromMatchesService, () => {
       expect(counts).toMatchObject({ afterForm: 5, composed: 10 });
     });
 
+    it("flags a candidate only the corpus attests, with its count, and none the corpus lacks", async () => {
+      expect.hasAssertions();
+
+      await learn({ lemmas: ["un-", "new", "kind", "fair", "wrap", "singe"] });
+      await database.dataSource.query(
+        `insert into corpus_frequencies (language, word, occurrences)
+         values ('en', 'Unnew', 5), ('de', 'unsinge', 9)`,
+      );
+
+      const { candidates, counts } = await service.compose(matches);
+      const unnew = candidates.find(({ form }) => form === "unnew");
+
+      expect(unnew).toMatchObject({
+        corpusOccurrences: 5,
+        flags: { attested: true },
+        occupants: [],
+        reasons: ["attested"],
+      });
+      expect(candidates.find(({ form }) => form === "unsinge")).toMatchObject({
+        corpusOccurrences: null,
+        flags: { attested: false },
+      });
+      expect(
+        candidates.find(({ form }) => form === "unkind")?.corpusOccurrences,
+      ).toBeNull();
+      expect(counts.afterForm).toBe(4);
+
+      const strict = await service.compose({
+        ...matches,
+        minimumOccurrences: 6,
+      });
+
+      expect(
+        strict.candidates.find(({ form }) => form === "unnew")?.flags.attested,
+      ).toBe(false);
+    });
+
     it("loads no phonotactic model when every candidate is attested", async () => {
       expect.hasAssertions();
 
@@ -731,12 +769,24 @@ describe(ComposeCandidatesFromMatchesService, () => {
       expect(counts).toMatchObject({ afterMeaning: 4, afterPhonotactics: 5 });
     });
 
-    it("leaves a candidate unjudged when the judge answers nothing for it", async () => {
+    it("fails when the judge answers for a different number of candidates", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        service.compose(matches, vi.fn<MeaningJudge>().mockResolvedValue([[]])),
+      ).rejects.toThrow(MeaningJudgeCountError);
+    });
+
+    it("leaves a candidate unjudged when the judge gives no answer for it", async () => {
       expect.hasAssertions();
 
       const { candidates } = await service.compose(
         matches,
-        vi.fn<MeaningJudge>().mockResolvedValue([]),
+        vi.fn<MeaningJudge>(async (inputs) => {
+          await Promise.resolve();
+
+          return inputs.map(() => undefined);
+        }),
       );
 
       expect(

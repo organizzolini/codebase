@@ -64,19 +64,28 @@ export const composeFromMatchesInputSchema = z.strictObject({
     .default(DEFAULT_MAXIMUM_CANDIDATES),
   maximumDepth: z.int().min(1).max(MAXIMUM_DEPTH).default(1),
   maximumMeaningChecks: z.int().min(0).max(500).default(DEFAULT_MEANING_CHECKS),
+  minimumOccurrences: z.int().min(1).default(1),
   minimumProductivity: z.int().min(1).default(1),
   minimumWordlikeness: probability.optional(),
   neighbors: z.int().min(1).max(20).default(DEFAULT_NEIGHBORS),
   roots: z.array(matchedRootSchema).max(50),
 });
 
-// $1 is the language and $2 the candidate forms. A word attests a form spelled exactly as its lemma, as form blocking does.
+// $1 is the language and $2 the candidate forms. A word attests a form its lower case spells, as attestation folds.
 /** The attested words spelled as the candidate forms. */
 export const ATTESTED_SQL = `
-  select w.id as "wordId", w.lemma as form, w.part_of_speech as "partOfSpeech"
+  select w.id as "wordId", lower(w.lemma) as form, w.part_of_speech as "partOfSpeech"
     from words w
-   where w.language = $1 and w.lemma = any($2::text[])
-   order by w.lemma, w.part_of_speech, w.id`;
+   where w.language = $1 and lower(w.lemma) = any($2::text[])
+   order by lower(w.lemma), w.part_of_speech, w.id`;
+
+// $1 is the language, $2 the forms, $3 the occurrence floor; one query, not one per candidate.
+/** The most corpus occurrences of each form, at the floor or above. */
+export const CORPUS_ATTESTED_SQL = `
+  select lower(word) as form, max(occurrences)::float8 as occurrences
+    from corpus_frequencies
+   where language = $1 and occurrences >= $3 and lower(word) = any($2::text[])
+   group by lower(word)`;
 
 // $1 is the matched dictionary sense ids; a sense is said as its word is.
 /** Slashed transcriptions of the senses' words, in a fixed order. */
@@ -91,3 +100,11 @@ export const PRONUNCIATIONS_SQL = `
 /** The induced definitions of the affix senses applied. */
 export const DEFINITIONS_SQL = `
   select id, definition from morpheme_senses where id = any($1::uuid[])`;
+
+/** A judge that answered for a different number of candidates than it was shown. */
+export class MeaningJudgeCountError extends Error {
+  constructor(shown: number, answered: number) {
+    super(`The judge answered for ${answered} of ${shown} candidates.`);
+    this.name = "MeaningJudgeCountError";
+  }
+}

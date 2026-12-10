@@ -49,9 +49,12 @@ export interface CandidatePart {
   readonly similarity: number;
 }
 
-/** A candidate and everything screening learned of it. */
+/** A candidate and its screening; the sound score is approximate. */
 export interface ComposedCandidate {
-  /** The mean similarity of its parts to the description. */
+  /** Occurrences the corpus shows of the form; null when absent. */
+  readonly corpusOccurrences: null | number;
+
+  /** Mean part similarity; affix entries can overstate it. */
   readonly fit: number;
 
   readonly flags: ScreeningFlags;
@@ -72,7 +75,7 @@ export interface ComposedCandidate {
 
 /** What composing and screening returned. */
 export interface ComposedCandidates {
-  /** Matched affixes with no sense to apply, by the floor or the bases. */
+  /** Matched affixes with no sense to apply. */
   readonly affixesSkipped: number;
 
   /** Best fit first, ties by fewer parts then spelling. */
@@ -113,7 +116,7 @@ export interface Occupant {
   readonly wordId: string;
 }
 
-/** How English a candidate sounds; null when no pronunciation was found. */
+/** Real scorer over concatenated part pronunciations; join sound changes ignored. */
 export interface Phonotactics {
   readonly score: null | number;
   readonly transcription: null | string;

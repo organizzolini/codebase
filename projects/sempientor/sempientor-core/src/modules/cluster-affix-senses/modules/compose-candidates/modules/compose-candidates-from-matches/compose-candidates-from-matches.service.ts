@@ -25,8 +25,10 @@ import {
 import {
   ATTESTED_SQL,
   composeFromMatchesInputSchema,
+  CORPUS_ATTESTED_SQL,
   DEFINITIONS_SQL,
   FLOOR_TOLERANCE,
+  MeaningJudgeCountError,
   NEIGHBOR_SLACK,
   PRONUNCIATIONS_SQL,
 } from "./compose-candidates-from-matches.constants";
@@ -207,24 +209,32 @@ export class ComposeCandidatesFromMatchesService {
     };
   }
 
-  /** Form blocking: the attested words spelled as each candidate, in the order of `candidates`. */
+  /** Form blocking: the lexicon words and corpus counts attesting each candidate, in its order. */
   private async screenForm(
     candidates: readonly RawCandidate[],
     language: string,
+    minimumOccurrences: number,
   ): Promise<ComposedCandidate[]> {
+    const forms = candidates.map(({ form }) => form);
     const rows = await this.dataSource.query<(Occupant & { form: string })[]>(
       ATTESTED_SQL,
-      [language, candidates.map(({ form }) => form)],
+      [language, forms],
     );
+    const corpus = await this.dataSource.query<
+      { form: string; occurrences: number }[]
+    >(CORPUS_ATTESTED_SQL, [language, forms, minimumOccurrences]);
 
     return candidates.map((candidate) => {
       const occupants = rows
         .filter(({ form }) => form === candidate.form)
         .map(({ partOfSpeech, wordId }) => ({ partOfSpeech, wordId }));
-      const attested = occupants.length > 0;
+      const corpusOccurrences =
+        corpus.find(({ form }) => form === candidate.form)?.occurrences ?? null;
+      const attested = occupants.length > 0 || corpusOccurrences !== null;
 
       return {
         ...candidate,
+        corpusOccurrences,
         flags: { attested, belowFloor: null, blockedByMeaning: null },
         meaning: null,
         occupants,
@@ -250,6 +260,11 @@ export class ComposeCandidatesFromMatchesService {
 
     const meanings = await this.neighborsOf(survivors, request.neighbors);
     const verdicts = judge === undefined ? [] : await judge(meanings);
+
+    if (judge !== undefined && verdicts.length !== meanings.length) {
+      throw new MeaningJudgeCountError(meanings.length, verdicts.length);
+    }
+
     const checked = new Map(
       meanings.map((meaning, index) => [
         meaning.form,
@@ -353,7 +368,11 @@ export class ComposeCandidatesFromMatchesService {
       roots,
     });
     const kept = ranked.slice(0, parsed.maximumCandidates);
-    const formed = await this.screenForm(kept, language);
+    const formed = await this.screenForm(
+      kept,
+      language,
+      parsed.minimumOccurrences,
+    );
     const sounded = await this.screenSound(formed, parsed.minimumWordlikeness);
     const candidates = await this.screenMeaning(
       sounded,
