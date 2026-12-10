@@ -413,9 +413,32 @@ describe(SyntaxService, () => {
       const result = await service.syntax({ description: "gentle" });
 
       expect(result.notes).toStrictEqual([
-        "Only 1 roots were found near the description, fewer than the 10 asked for",
-        "Only 1 affixes were found near the description, fewer than the 10 asked for",
+        "Only 1 root was found near the description, fewer than the 10 asked for",
+        "Only 1 affix was found near the description, fewer than the 10 asked for",
         "2 matched affixes had no sense to apply and were left out",
+      ]);
+    });
+
+    it("says one affix left out in the singular, and plural roots as plural", async () => {
+      expect.hasAssertions();
+
+      const { composer, matcher, service } = build();
+
+      matcher.matchMorphemes.mockResolvedValue({
+        affixes: MATCHES.affixes,
+        reason: null,
+        roots: MATCHES.roots.slice(0, 5),
+      });
+      composer.compose.mockResolvedValue({
+        ...composedOf(candidate("kinder", 0.8)),
+        affixesSkipped: 1,
+      });
+
+      const result = await service.syntax({ description: "gentle" });
+
+      expect(result.notes).toStrictEqual([
+        "Only 5 roots were found near the description, fewer than the 10 asked for",
+        "1 matched affix had no sense to apply and was left out",
       ]);
     });
 

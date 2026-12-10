@@ -446,6 +446,9 @@ describe("syntax utilities", () => {
           expect(text).toContain(`- ${line}`);
         }
 
+        expect(text).toContain(
+          "- An affix is applied through its heaviest induced sense, shown beside it, while its similarity is that of the nearest dictionary entry to the description.",
+        );
         expect(text).toContain("## About these scores");
       });
     });

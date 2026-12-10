@@ -91,19 +91,19 @@ export function matchNotes(
   affixesSkipped: number,
 ): string[] {
   const asked = String(SYNTAX_MATCHES_ASKED);
-  const short = (kind: string, found: number): string[] =>
+  const short = (singular: string, plural: string, found: number): string[] =>
     found < SYNTAX_MATCHES_ASKED
       ? [
-          `Only ${String(found)} ${kind} were found near the description, fewer than the ${asked} asked for`,
+          `Only ${String(found)} ${found === 1 ? `${singular} was` : `${plural} were`} found near the description, fewer than the ${asked} asked for`,
         ]
       : [];
 
   return [
-    ...short("roots", matches.roots.length),
-    ...short("affixes", matches.affixes.length),
+    ...short("root", "roots", matches.roots.length),
+    ...short("affix", "affixes", matches.affixes.length),
     ...(affixesSkipped > 0
       ? [
-          `${String(affixesSkipped)} matched affixes had no sense to apply and were left out`,
+          `${String(affixesSkipped)} matched ${affixesSkipped === 1 ? "affix had" : "affixes had"} no sense to apply and ${affixesSkipped === 1 ? "was" : "were"} left out`,
         ]
       : []),
   ];
@@ -143,8 +143,6 @@ export function selectShown(
     shown: eligible.slice(0, request.limit),
   };
 }
-
-// 🔏 Private Functions
 
 /** The ranked candidates as shown, renumbered from 1, each with the commentary written for its index, or the reason it has none. */
 export function toCandidates(
@@ -192,6 +190,8 @@ export function toCandidates(
     };
   });
 }
+
+// 🔏 Private Functions
 
 /** One candidate: its parts, scores, flags and the model's words. */
 function candidateLines(candidate: SyntaxCandidate): string[] {
