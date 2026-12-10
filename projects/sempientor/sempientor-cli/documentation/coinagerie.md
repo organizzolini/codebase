@@ -7,7 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **affix**: A prefix or suffix, the morpheme kinds whose senses the `induce` command discovers from the words that bear it.
 - **assay**: The command that runs a survey's candidates through form blocking, attestation and meaning blocking, cheapest first, and stops cleanly when the daily quota is spent.
 - **backfill**: The command that reads a local pronunciation dictionary into pronunciations for the words the lexicon gave none, resuming after the last committed batch.
-- **biphone**:
+- **biphone**: An adjacent pair of segments in a syllable, with ^ and $ for its edges, whose share the learn-phonotactics command stores per preceding segment.
 - **coda**: The consonants that close a syllable, which `--maximum-coda` bounds in the phonotactic survey.
 - **corpus**: The word counts a user supplies, which the `load-frequencies` command reads and `assay` attests candidates against.
 - **db**: Suffix of the sempientor-db library, which the command line imports for its database connection.
@@ -19,7 +19,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **induce**: The command that clusters each affix's word senses, defines each cluster with the model and diffs the result against the dictionary's affix entries.
 - **induction**: The step that has the model write one definition per affix sense from its attested words and their glosses.
 - **ingest**: The command that reads a local lexicon snapshot into the attested words, senses and pronunciations, resuming after the last committed batch.
-- **learn**:
+- **learn**: To count segments and biphones over every phonemic transcription of the stored pronunciations and replace the stored statistics, which the learn-phonotactics command does.
 - **lexicon**: The Wiktionary-derived dictionary of attested words that `ingest` reads and `backfill-pronunciations` fills the gaps of.
 - **morpheme**: One atomic piece of words, a form of one kind such as root, prefix or suffix.
 - **morphemization**: One reading of how an ingested word decomposes into ordered morphemes, which the `morphemize` command writes.
@@ -38,7 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-cli command application.
 - **sense**: One definition of an attested word, with its examples.
 - **survey**: The command that records which candidate forms are occupied and which are gaps, composed from induced affix senses or enumerated as monosyllables.
-- **transcription**:
+- **transcription**: One phonemic IPA string of an English word, which the learn-phonotactics command counts once per lemma and logs as learned or skipped.
 - **unattested**: Describes an enumerated sound sequence that no English word is pronounced as, which the phonotactic survey records as a gap.
 - **unjudged**: Counts the candidates the judge's reply left pending, which the next `assay` run takes again.
 - **unmorphemized**: Describes a word whose etymology templates state no decomposition, recorded by `morphemize` with no parts.
