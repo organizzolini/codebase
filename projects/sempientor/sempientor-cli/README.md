@@ -54,7 +54,7 @@ Composes candidate forms from the induced affix senses and applies each to the a
 nx run sempientor-cli:start --args="load-frequencies --file <path to a word<TAB>count corpus>"
 ```
 
-Loads a local word-frequency corpus, one word, a tab and a whole count per line, into `corpus_frequencies` for `assay` to attest candidates against (`--language` names its language, `en` by default). Nothing is downloaded and a corpus is never committed: bring your own. Logs the lines read, the rows written, the malformed lines skipped, and the line a resumed run started after; rerunning after an interruption continues after the last committed batch, and a finished file is not read twice. A candidate already assayed keeps its attestation verdict, so load the corpus before `assay`.
+Loads a local word-frequency corpus, one word, a tab and a whole count per line, into `corpus_frequencies` for `assay` to attest candidates against (`--language` names its language, `en` by default). Nothing is downloaded and a corpus is never committed: bring your own. Logs the lines read, the rows written, the malformed lines skipped, and the line a resumed run started after; rerunning after an interruption continues after the last committed batch, and a finished file is not read twice. A candidate already assayed keeps its attestation verdict, so load the corpus before `assay`. To re-assay attestation after loading a corpus late, clear the survey's verdicts and run `assay` again: `update sempientor.candidates set attestation_verdict = null, attestation_source = null where survey_id = '<id>'`. A flag that does this for you is a follow-up.
 
 ## Assay
 

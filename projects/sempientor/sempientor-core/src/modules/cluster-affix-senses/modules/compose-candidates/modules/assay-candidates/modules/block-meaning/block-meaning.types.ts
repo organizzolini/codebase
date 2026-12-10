@@ -39,7 +39,7 @@ export interface BlockMeaningSummary {
   /** Judging requests the run sent. */
   readonly judgeRequests: number;
 
-  /** Last form taken to page after; null if none pending. */
+  /** Last form to page after; after a quota stop, last judged. */
   readonly lastForm: null | string;
 
   /** The model that judged. */

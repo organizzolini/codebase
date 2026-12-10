@@ -30,3 +30,7 @@ create type sempientor.attestation_source as enum ('both', 'corpus', 'lexicon');
 alter table candidates add attestation_source sempientor.attestation_source;
 
 comment on column candidates.attestation_source is 'Where attestation found the form used, null unless it failed';
+
+create index candidates_survey_attestation_pending on candidates (
+    survey_id, id
+) where attestation_verdict is NULL;

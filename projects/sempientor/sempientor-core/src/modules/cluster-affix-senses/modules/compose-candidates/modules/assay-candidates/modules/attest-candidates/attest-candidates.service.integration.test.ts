@@ -257,6 +257,35 @@ describe(AttestCandidatesService, () => {
     });
   });
 
+  it("attests a German word and a German corpus row in the German survey", async () => {
+    expect.hasAssertions();
+
+    // Disclosed test input: a German lemma and corpus row, written for this test.
+    await database.dataSource.query(
+      `insert into words (language, lemma, part_of_speech) values ('de', 'Bank', 'noun')`,
+    );
+    await service.loadFrequencies({
+      identity: "german",
+      language: "de",
+      stream: linesOf("hand\t2"),
+    });
+
+    const [german] = await database.dataSource.query<{ id: string }[]>(
+      `insert into surveys (kind, parameters) values ('morphological', '{"language":"de"}')
+       returning id`,
+    );
+    const germanId = german?.id ?? "";
+
+    await addCandidates(germanId, ["bank", "hand", "unkind"]);
+    await service.attestCandidates({ surveyId: germanId });
+
+    await expect(recorded(germanId)).resolves.toStrictEqual({
+      bank: ["failed", "lexicon"],
+      hand: ["failed", "corpus"],
+      unkind: ["passed", null],
+    });
+  });
+
   it("attests against the lexicon alone when no corpus is loaded", async () => {
     expect.hasAssertions();
 

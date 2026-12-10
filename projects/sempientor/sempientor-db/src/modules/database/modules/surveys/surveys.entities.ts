@@ -107,6 +107,9 @@ export class Survey extends PostgresqlUpdatableEntity {
   "attestationVerdict",
   "form",
 ])
+@Index("candidates_survey_attestation_pending", ["surveyId", "id"], {
+  where: '"attestation_verdict" IS NULL',
+})
 @Unique("candidates_survey_form", ["surveyId", "form"])
 export class Candidate extends PostgresqlUpdatableEntity {
   @Column({

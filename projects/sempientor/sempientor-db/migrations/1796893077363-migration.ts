@@ -1,6 +1,6 @@
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
-/** Creates the corpus frequencies table and the attestation source of a candidate. */
+/** Creates the corpus frequencies table, the attestation source and the pending index. */
 export class Migration1796893077363 implements MigrationInterface {
   name = "Migration1796893077363";
 
@@ -10,6 +10,9 @@ export class Migration1796893077363 implements MigrationInterface {
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
     await queryRunner.query(
       `COMMENT ON COLUMN "candidates"."attestation_source" IS 'Where attestation found the form used, null unless it failed'`,
+    );
+    await queryRunner.query(
+      `DROP INDEX "sempientor"."candidates_survey_attestation_pending"`,
     );
     await queryRunner.query(
       `ALTER TABLE "candidates" DROP COLUMN "attestation_source"`,
@@ -37,6 +40,9 @@ export class Migration1796893077363 implements MigrationInterface {
     );
     await queryRunner.query(
       `COMMENT ON COLUMN "candidates"."attestation_source" IS 'Where attestation found the form used, null unless it failed'`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "candidates_survey_attestation_pending" ON "candidates" ("survey_id", "id") WHERE "attestation_verdict" IS NULL`,
     );
   }
 }

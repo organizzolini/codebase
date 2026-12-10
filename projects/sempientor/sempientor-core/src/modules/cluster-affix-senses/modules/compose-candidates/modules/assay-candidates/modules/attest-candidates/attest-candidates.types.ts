@@ -46,7 +46,7 @@ export interface LoadFrequenciesInput {
   /** Lines per transaction; defaults to the resumable lines batch size. */
   readonly batchSize?: number | undefined;
 
-  /** Names the stream, so a rerun finds its checkpoint; a new snapshot needs a new name. */
+  /** Names the stream so a rerun finds its checkpoint. */
   readonly identity: string;
 
   /** The language code of the corpus; defaults to en. */
