@@ -22,7 +22,7 @@ export interface QueryOptionColorProperties {
 export function QueryOptionColor(
   properties: Readonly<QueryOptionColorProperties>,
 ): ReactNode {
-  const { className = "flex", input, name } = properties;
+  const { className = "flex w-44", input, name } = properties;
   const { onValueChange, value } = input;
 
   // 🪝 Hooks

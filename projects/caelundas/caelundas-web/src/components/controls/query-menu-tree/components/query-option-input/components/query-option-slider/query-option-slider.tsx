@@ -22,7 +22,11 @@ export interface QueryOptionSliderProperties {
 export function QueryOptionSlider(
   properties: Readonly<QueryOptionSliderProperties>,
 ): ReactNode {
-  const { className = "flex items-center gap-3", input, name } = properties;
+  const {
+    className = "flex w-44 items-center gap-3",
+    input,
+    name,
+  } = properties;
   const { maximum, minimum, step, unit = "" } = input;
 
   // 🪝 Hooks

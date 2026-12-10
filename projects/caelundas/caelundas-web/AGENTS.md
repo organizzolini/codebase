@@ -247,6 +247,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   and fold, wrapped as one by `useStripLines`) with `QueryFacet` as the facet:
   connected buttons of field, operator or value, and an ellipsis menu. A strip's chips flow beside its button and
   wrap like text rather than taking a line each.
+- **One row size.** Every strip's menu (Layout, Display, View, Page, Select,
+  Group, Sort, Filter) draws its rows with the one `QueryOption`, which alone
+  sets the row (at least 2.75rem high, 0.5rem of padding), its 16px icon (the
+  symbol's `[&_svg]:size-4`), the name in `text-sm` and the note in `text-xs`;
+  no menu passes its own classes. A slider, color or button group sits at the
+  row's right, so no row is taller for its input.
 - **Node menus.** In the Group, Sort and Filter pickers every row reads, left
   to right: a caret (a tag with tags beneath it), a box (a tag that can be
   picked), the tag's icon and name with its note beneath, the count of its

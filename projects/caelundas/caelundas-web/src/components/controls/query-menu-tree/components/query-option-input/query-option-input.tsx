@@ -21,7 +21,7 @@ export interface QueryOptionInputProperties {
 // 🧩 Component
 
 /**
- * Renders the slider, button group or color picker a row holds beneath its name; the row leaves its presses alone.
+ * Renders the slider, button group or color picker a row holds at its right; the row leaves its presses alone.
  */
 export function QueryOptionInput(
   properties: Readonly<QueryOptionInputProperties>,

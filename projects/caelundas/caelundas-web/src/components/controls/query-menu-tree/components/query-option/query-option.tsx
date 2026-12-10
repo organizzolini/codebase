@@ -48,7 +48,7 @@ export function QueryOption(
   properties: Readonly<QueryOptionProperties>,
 ): ReactNode {
   const {
-    className = "hover:bg-accent data-[highlighted=true]:bg-accent flex min-h-8 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none data-[disabled=true]:opacity-50",
+    className = "hover:bg-accent data-[highlighted=true]:bg-accent flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none data-[disabled=true]:opacity-50",
     isHighlighted = false,
     model,
     onHighlight,
@@ -150,12 +150,12 @@ export function QueryOption(
       <span className="flex min-w-0 flex-1 flex-col">
         <QueryOptionName name={node.label} />
         <QueryOptionNote note={node.description} />
-        <QueryOptionInput
-          className="mt-1"
-          input={model.input}
-          name={node.label}
-        />
       </span>
+      <QueryOptionInput
+        className="shrink-0"
+        input={model.input}
+        name={node.label}
+      />
       <QueryOptionCounts text={model.counts} />
       <QueryOptionEllipsis
         ellipsis={model.ellipsis}

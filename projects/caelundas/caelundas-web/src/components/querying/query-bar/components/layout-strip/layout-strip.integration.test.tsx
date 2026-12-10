@@ -1,8 +1,15 @@
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   findLayoutOption,
+  findToolbar,
   pickCalendarLayout,
   pickTimelineScale,
   readCalendarLayout,
@@ -66,6 +73,29 @@ describe("layout menu", () => {
     await waitFor(() => {
       expect(readSearch()).toMatchObject({ "layout.scale": "year" });
     });
+  });
+
+  it("draws a row of the Layout and Display menus with the classes of the Group menu's", async () => {
+    await renderCalendarRoute("/?layout.date=2026-03-01&layout=table");
+
+    const toolbar = await findToolbar();
+    const classesOfFirstRow = async (menu: string): Promise<string> => {
+      fireEvent.click(within(toolbar).getByRole("button", { name: menu }));
+
+      const list = await screen.findByLabelText(`${menu} menu`);
+      const [row] = await within(list).findAllByTestId("query-option");
+
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      await waitFor(() => {
+        expect(screen.queryByLabelText(`${menu} menu`)).toBeNull();
+      });
+
+      return row?.className ?? "";
+    };
+    const group = await classesOfFirstRow("Group");
+
+    await expect(classesOfFirstRow("Layout")).resolves.toBe(group);
+    await expect(classesOfFirstRow("Display")).resolves.toBe(group);
   });
 
   it("keeps the menu open on a pick, so the next pick is one press away", async () => {

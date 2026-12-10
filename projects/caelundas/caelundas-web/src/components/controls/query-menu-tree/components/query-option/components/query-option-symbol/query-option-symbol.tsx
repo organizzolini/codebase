@@ -21,7 +21,8 @@ export interface QueryOptionSymbolProperties {
 export function QueryOptionSymbol(
   properties: Readonly<QueryOptionSymbolProperties>,
 ): ReactNode {
-  const { className = "flex shrink-0 items-center", symbol } = properties;
+  const { className = "flex shrink-0 items-center [&_svg]:size-4", symbol } =
+    properties;
 
   // 🪝 Hooks
 
