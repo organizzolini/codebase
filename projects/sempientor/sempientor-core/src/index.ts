@@ -60,6 +60,7 @@ export type {
 export {
   CandidateNotFoundError as SempientorCandidateNotFoundError,
   CoinageConflictError as SempientorCoinageConflictError,
+  SemanticCellError as SempientorSemanticCellError,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.constants";
 export { RecordCoinagesModule as SempientorRecordCoinagesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.module";
 export { RecordCoinagesService as SempientorRecordCoinagesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.service";

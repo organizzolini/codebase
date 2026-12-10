@@ -6,10 +6,12 @@ import {
   CandidateNotFoundError,
   CoinageConflictError,
   INSERT_COINAGE_SQL,
+  IS_CELL_SQL,
   READ_COINAGE_SQL,
   readCoinageInputSchema,
   recordCoinageInputSchema,
   REVISE_COINAGE_SQL,
+  SemanticCellError,
 } from "./record-coinages.constants";
 
 import type {
@@ -37,6 +39,20 @@ export class RecordCoinagesService {
 
   // 🔑 Public Fields
 
+  // 🔏 Private Methods
+
+  /** Throws if the candidate is a semantic cell, which no coinage may record. */
+  private async refuseCell(
+    candidateId: string,
+    executor: Queryable,
+  ): Promise<void> {
+    const [row] = await executor.query<{ isCell: boolean }[]>(IS_CELL_SQL, [
+      candidateId,
+    ]);
+
+    if (row?.isCell === true) throw new SemanticCellError(candidateId);
+  }
+
   // 🌎 Public Methods
 
   /** A coinage by its id or its candidate, or null when none is recorded; reads through `executor` when given. */
@@ -59,6 +75,9 @@ export class RecordCoinagesService {
     executor: Queryable = this.dataSource,
   ): Promise<RecordedCoinage> {
     const { candidateId, definition } = recordCoinageInputSchema.parse(input);
+
+    await this.refuseCell(candidateId, executor);
+
     const inserted = await executor.query<unknown[]>(INSERT_COINAGE_SQL, [
       candidateId,
       definition,
@@ -76,6 +95,9 @@ export class RecordCoinagesService {
   /** Records a coinage, or replaces its recorded definition with this one; throws if the candidate is missing. */
   async reviseCoinage(input: RecordCoinageInput): Promise<RevisedCoinage> {
     const { candidateId, definition } = recordCoinageInputSchema.parse(input);
+
+    await this.refuseCell(candidateId, this.dataSource);
+
     const [row] = await this.dataSource.query<{ created: boolean }[]>(
       REVISE_COINAGE_SQL,
       [candidateId, definition],

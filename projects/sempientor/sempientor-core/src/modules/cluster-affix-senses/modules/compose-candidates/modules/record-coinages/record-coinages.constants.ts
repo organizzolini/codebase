@@ -19,6 +19,11 @@ export const readCoinageInputSchema = z.union([
   z.strictObject({ candidateId: idSchema }),
 ]);
 
+// $1 candidate. A semantic cell has no word to record a coinage for.
+/** Whether a candidate is an empty semantic cell. */
+export const IS_CELL_SQL = `
+  select exists (select 1 from semantic_cells where candidate_id = $1) as "isCell"`;
+
 // $1 candidate, $2 definition. Records once per candidate; no row returns when the candidate is missing or already recorded.
 /** Inserts a coinage for an existing candidate, keeping any already recorded. */
 export const INSERT_COINAGE_SQL = `
@@ -60,5 +65,15 @@ export class CoinageConflictError extends Error {
       `Candidate ${candidateId} is already a coinage with a different definition.`,
     );
     this.name = "CoinageConflictError";
+  }
+}
+
+/** A semantic cell cannot become a coinage until a word is proposed for it. */
+export class SemanticCellError extends Error {
+  constructor(candidateId: string) {
+    super(
+      `Candidate ${candidateId} is a semantic cell, which has no word yet, so it cannot be a coinage.`,
+    );
+    this.name = "SemanticCellError";
   }
 }

@@ -4,6 +4,7 @@ import {
   binAxes,
   binIndex,
   cellLabel,
+  onlyRow,
   rankEmptyCells,
 } from "./survey-semantic.utilities";
 
@@ -103,6 +104,15 @@ describe("survey semantic utilities", () => {
       expect(
         cellLabel(binAxes([axis("size", 0, 1), axis("heat", 0, 1)], 5), [2, 0]),
       ).toBe("size:3/5 | heat:1/5");
+    });
+  });
+
+  describe(onlyRow, () => {
+    it("returns the first row, and names what is missing when there is none", () => {
+      expect(onlyRow([{ id: "a" }], "none")).toStrictEqual({ id: "a" });
+      expect(() => onlyRow([], "The statement returned no row")).toThrow(
+        "The statement returned no row",
+      );
     });
   });
 

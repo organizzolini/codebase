@@ -106,18 +106,27 @@ describe("probe points utilities", () => {
       ["king", { lemma: "king", partOfSpeech: null, position: null }],
       ["king#noun", { lemma: "king", partOfSpeech: "noun", position: null }],
       ["king#noun#2", { lemma: "king", partOfSpeech: "noun", position: 2 }],
+      [
+        "king#noun#2147483647",
+        { lemma: "king", partOfSpeech: "noun", position: 2_147_483_647 },
+      ],
     ])("reads %s", (reference, expected) => {
       expect(parseSenseReference(reference)).toStrictEqual(expected);
     });
 
-    it.each(["#noun", "king#", "king#noun#x", "king#noun#-1", "a#b#0#c"])(
-      "rejects %s",
-      (reference) => {
-        expect(() => parseSenseReference(reference)).toThrow(
-          ProbeExpressionError,
-        );
-      },
-    );
+    it.each([
+      "#noun",
+      "king#",
+      "king#noun#x",
+      "king#noun#-1",
+      "a#b#0#c",
+      "king#noun#2147483648",
+      "king#noun#99999999999",
+    ])("rejects %s", (reference) => {
+      expect(() => parseSenseReference(reference)).toThrow(
+        ProbeExpressionError,
+      );
+    });
   });
 
   describe(describeCandidate, () => {

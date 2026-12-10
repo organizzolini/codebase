@@ -67,6 +67,7 @@ export const AWAITING_SQL = `
    where d.decision = 'approved'
      and d.definition is null
      and not exists (select 1 from coinages k where k.candidate_id = c.id)
+     and not exists (select 1 from semantic_cells s where s.candidate_id = c.id)
      and ($1::uuid is null or c.survey_id = $1)
    order by c.form, c.id
    limit $2::int`;

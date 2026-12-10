@@ -17,7 +17,7 @@ export function renderCandidate(
   rank: number,
 ): string {
   return [
-    `## ${rank}. ${candidate.form}`,
+    `## ${rank}. ${oneLine(candidate.form)}`,
     "",
     `- Candidate: ${candidate.id}`,
     ...renderOrigin(candidate),

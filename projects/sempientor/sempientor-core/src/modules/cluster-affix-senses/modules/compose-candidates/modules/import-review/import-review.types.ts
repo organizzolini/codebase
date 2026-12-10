@@ -178,6 +178,9 @@ export interface Target {
   /** The candidate's spelling. */
   readonly form: string;
 
+  /** True if the candidate is an empty semantic cell, which has no word to approve. */
+  readonly isCell: boolean;
+
   /** The survey the candidate belongs to. */
   readonly surveyId: string;
 }

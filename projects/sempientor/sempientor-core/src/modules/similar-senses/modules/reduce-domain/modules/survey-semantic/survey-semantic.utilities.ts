@@ -58,6 +58,15 @@ export function cellLabel(
     .join(" | ");
 }
 
+/** The one row a statement must return, or an error naming what was missing. */
+export function onlyRow<Row>(rows: readonly Row[], missing: string): Row {
+  const [row] = rows;
+
+  if (row === undefined) throw new Error(missing);
+
+  return row;
+}
+
 /** Every empty cell of the grid the domain leaves, the best `limit` ranked by how many occupied cells touch them. */
 export function rankEmptyCells(
   { axes, points }: ReducedSubspace,

@@ -4,6 +4,9 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
+/** Largest sense position a reference may name: a Postgres `int`. */
+export const MAXIMUM_POSITION = 2_147_483_647;
+
 /** A sense by id or as `lemma[#pos][#position]`, and a signed weight. */
 export const operandSchema = z.strictObject({
   sense: z.string().min(1),

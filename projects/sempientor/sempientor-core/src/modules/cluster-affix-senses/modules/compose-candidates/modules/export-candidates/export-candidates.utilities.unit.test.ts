@@ -66,6 +66,18 @@ describe("export candidates utilities", () => {
       expect(text).not.toContain("- Parts:");
     });
 
+    it("keeps a heading on one line when a form carries a line break", () => {
+      const [heading, blank] = renderCandidate(
+        candidate({ form: "heat\nlevel:5/5 |\r\nsize:2/5" }),
+        3,
+      ).split("\n");
+
+      expect([heading, blank]).toStrictEqual([
+        "## 3. heat level:5/5 | size:2/5",
+        "",
+      ]);
+    });
+
     it("renders every piece of evidence and an undecided decision", () => {
       expect(renderCandidate(candidate({}), 4)).toBe(
         [

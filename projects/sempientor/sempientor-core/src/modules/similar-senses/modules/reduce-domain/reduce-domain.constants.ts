@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { MAXIMUM_POOL } from "../../similar-senses.constants";
 import { operandsSchema } from "../probe-points/probe-points.constants";
 
 // 🔐 Private Constants
@@ -13,7 +14,7 @@ export const MINIMUM_AXES = 2;
 export const MAXIMUM_AXES = 5;
 
 /** Most senses in a domain, and its candidate pool. */
-export const MAXIMUM_DOMAIN_SIZE = 1000;
+export const MAXIMUM_DOMAIN_SIZE = MAXIMUM_POOL;
 
 /** Senses in a domain when no size is given. */
 export const DEFAULT_DOMAIN_SIZE = 300;

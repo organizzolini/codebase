@@ -8,7 +8,6 @@ import {
   SEMANTIC_SURVEY_MARKER,
   SURVEY_SQL,
 } from "../../../../../cluster-affix-senses/modules/compose-candidates/compose-candidates.constants";
-import { onlyRow } from "../../../../../pronunciation-backfill/modules/score-wordlikeness/modules/survey-phonotactic/survey-phonotactic.utilities";
 import { ReduceDomainService } from "../../reduce-domain.service";
 
 import {
@@ -16,7 +15,7 @@ import {
   SEMANTIC_CELLS_SQL,
   surveySemanticInputSchema,
 } from "./survey-semantic.constants";
-import { rankEmptyCells } from "./survey-semantic.utilities";
+import { onlyRow, rankEmptyCells } from "./survey-semantic.utilities";
 
 import type {
   RankedCell,

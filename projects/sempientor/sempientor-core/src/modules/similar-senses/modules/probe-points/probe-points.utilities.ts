@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   CANCELLATION_RATIO,
   GLOSS_START_LENGTH,
+  MAXIMUM_POSITION,
   ProbeExpressionError,
   ZERO_LENGTH,
 } from "./probe-points.constants";
@@ -105,12 +106,14 @@ export function parseSenseReference(reference: string): SenseReference {
 
 // 🔏 Private Functions
 
-/** One to three non-empty parts, the third a whole number. */
+/** One to three non-empty parts, the third a whole number that fits the `int` column. */
 function isReferenceShape(parts: readonly string[]): boolean {
   return (
     parts.length <= 3 &&
     parts.every(
-      (part, index) => part !== "" && (index < 2 || /^\d+$/.test(part)),
+      (part, index) =>
+        part !== "" &&
+        (index < 2 || (/^\d+$/.test(part) && Number(part) <= MAXIMUM_POSITION)),
     )
   );
 }

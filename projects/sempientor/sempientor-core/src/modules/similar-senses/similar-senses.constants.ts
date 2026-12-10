@@ -5,7 +5,7 @@ import { EMBEDDING_COLUMN_WIDTH } from "../embed-senses/embed-senses.constants";
 // 🔐 Private Constants
 
 /** Most candidates a scan may return; `ef_search` stops at 1000. */
-const MAXIMUM_POOL = 1000;
+export const MAXIMUM_POOL = 1000;
 
 const DEFAULT_POOL = 100;
 
