@@ -7,6 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **affix**: A prefix or suffix, the morpheme kinds whose senses the `induce` command discovers from the words that bear it.
 - **assay**: The command that runs a survey's candidates through form blocking, attestation and meaning blocking, cheapest first, and stops cleanly when the daily quota is spent.
 - **backfill**: The command that reads a local pronunciation dictionary into pronunciations for the words the lexicon gave none, resuming after the last committed batch.
+- **coda**: The consonants that close a syllable, which `--maximum-coda` bounds in the phonotactic survey.
 - **corpus**: The word counts a user supplies, which the `load-frequencies` command reads and `assay` attests candidates against.
 - **db**: Suffix of the sempientor-db library, which the command line imports for its database connection.
 - **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
@@ -22,8 +23,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **morphemization**: One reading of how an ingested word decomposes into ordered morphemes, which the `morphemize` command writes.
 - **morphemize**: The command that reads a local lexicon snapshot into the morphemes composing each ingested word, resuming after the last committed batch.
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
+- **nucleus**: The vowel segments at the heart of a syllable, which `--maximum-nucleus` bounds in the phonotactic survey.
 - **occupancy**: The record that an attested word occupies a candidate's form; the survey command reports how many a run adds.
 - **occupy**: To be an attested word spelled exactly as a candidate form.
+- **onset**: The consonants that open a syllable, which `--maximum-onset` bounds in the phonotactic survey.
+- **phonotactic**: Describes the survey of sound sequences English phonology permits, scored by how English they sound.
 - **productivity**: How many attested words realize an affix sense, which the survey command's minimum filters on.
 - **pronunciation**: One IPA transcription of a word, from the lexicon or from a backfill.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
@@ -31,10 +35,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-cli command application.
 - **sense**: One definition of an attested word, with its examples.
-- **survey**: The command that composes candidate forms from the induced affix senses and records which are occupied and which are gaps.
+- **survey**: The command that records which candidate forms are occupied and which are gaps, composed from induced affix senses or enumerated as monosyllables.
+- **unattested**: Describes an enumerated sound sequence that no English word is pronounced as, which the phonotactic survey records as a gap.
 - **unjudged**: Counts the candidates the judge's reply left pending, which the next `assay` run takes again.
 - **unmorphemized**: Describes a word whose etymology templates state no decomposition, recorded by `morphemize` with no parts.
 - **unproductive**: Describes an affix sense with fewer members than the minimum productivity, which the survey leaves out and counts.
 - **unsearched**: Counts the candidates whose description found no embedded sense to compare, left pending and never judged.
+- **unseen**: Counts the segments and pairs of a sequence that the corpus never shows, which the survey logs beside its score.
 
 <!-- coinagerie:end -->

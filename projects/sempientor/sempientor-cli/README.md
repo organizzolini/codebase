@@ -44,9 +44,12 @@ Discovers each affix's senses in three steps: clusters the embedded senses of th
 ```bash
 nx run sempientor-cli:start --args="survey morphological"
 nx run sempientor-cli:start --args="survey morphological --form un --maximum-depth 2"
+nx run sempientor-cli:start --args="survey phonotactic --maximum-onset 2 --limit 500"
 ```
 
 Composes candidate forms from the induced affix senses and applies each to the attested roots it selects (`--maximum-depth` stacks affixes, `--minimum-productivity` drops thin senses, `--maximum-candidates-per-sense` caps bases, `--form` and `--language` narrow the run). Each candidate is linked to the attested words spelled as it: occupied when one exists, a gap otherwise. Logs the candidates created and existing, the occupied and gap totals, the occupancies added, the senses skipped or unproductive, and how many senses hit the cap. Run `induce` first; no hosted model is called, and a rerun under the same limits adds nothing already recorded.
+
+`survey phonotactic` enumerates the monosyllables the learned phonotactic statistics permit (`--maximum-onset`, `--maximum-nucleus` and `--maximum-coda` bound each slot, `--minimum-count` drops positions and pairs the corpus shows fewer times) and records every one an English word is pronounced as, linked to its words, and the `--limit` that sound most English among those no word is pronounced as. Logs the same counts plus the sequences enumerated, attested and unattested, and the ten best gaps with their scores. The score is logged, not stored. It needs the phonotactic statistics learned and no hosted model; `assay` refuses its surveys, which hold sounds rather than spellings.
 
 ## Load frequencies
 
