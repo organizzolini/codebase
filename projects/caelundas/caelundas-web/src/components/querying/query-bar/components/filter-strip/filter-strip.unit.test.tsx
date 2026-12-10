@@ -140,7 +140,7 @@ describe(FilterStrip, () => {
 
       fireEvent.click(await screen.findByRole("button", { name: "Aries" }));
 
-      const search = await screen.findByPlaceholderText("Search sign...");
+      const search = await screen.findByPlaceholderText("Search signs...");
 
       fireEvent.change(search, { target: { value: "a" } });
       fireEvent.click(
@@ -148,7 +148,7 @@ describe(FilterStrip, () => {
       );
       await screen.findByRole("button", { name: "2 selected" });
 
-      expect(screen.getByPlaceholderText("Search sign...")).toBe(search);
+      expect(screen.getByPlaceholderText("Search signs...")).toBe(search);
       expect(search.isConnected).toBe(true);
       expect((search as HTMLInputElement).value).toBe("a");
     });

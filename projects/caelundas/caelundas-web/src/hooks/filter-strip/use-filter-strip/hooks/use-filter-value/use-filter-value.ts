@@ -2,6 +2,7 @@ import { createElement } from "react";
 
 import { DATE_RANGE_EDITOR } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { FilterValueEditor } from "../../../../../components/querying/query-bar/components/filter-strip/components/filter-value-editor/filter-value-editor";
+import { useEventGroupTags } from "../../../../group-strip/use-event-group-tags/use-event-group-tags";
 import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
 import { VALUE_SEPARATOR } from "../../../../query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.constants";
 import { useQueryMenuItems } from "../../../../query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items";
@@ -33,6 +34,7 @@ export function useFilterValue(
   // 🪝 Hooks
   const { findAncestorValues, keepHiddenValues } = useQueryMenuItems();
   const { toTaggedIds } = useGroupStripItems();
+  const { pluralize } = useEventGroupTags();
   const { getArity } = useFilterRules();
   const { readRuleValues } = useEventFilterTree();
 
@@ -66,7 +68,7 @@ export function useFilterValue(
         );
       },
       parentBoxes: true,
-      placeholder: `Search ${field.label.toLowerCase()}...`,
+      placeholder: `Search ${pluralize(field.label.toLowerCase())}...`,
       selectable: isValue,
       value: picked,
       verb: "Filter",

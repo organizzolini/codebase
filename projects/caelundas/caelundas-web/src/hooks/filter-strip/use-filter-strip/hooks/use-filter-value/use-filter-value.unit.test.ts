@@ -64,13 +64,19 @@ describe(useFilterValue, () => {
     const apply = vi.fn<(value: unknown) => void>();
     const menu = createValueMenu(WEEKDAY, ["1"], apply);
 
-    expect(menu.placeholder).toBe("Search weekday...");
+    expect(menu.placeholder).toBe("Search weekdays...");
     expect(menu.items).toHaveLength(7);
     expect(menu.value).toStrictEqual(["weekday|1"]);
 
     menu.onValueChange(["weekday|1", "weekday|2"]);
 
     expect(apply).toHaveBeenCalledExactlyOnceWith(["1", "2"]);
+  });
+
+  it("asks the search of a tag root by the plural of its name, in lowercase", () => {
+    const menu = createValueMenu(SIGN, [], vi.fn<() => void>());
+
+    expect(menu.placeholder).toBe("Search signs...");
   });
 
   it("names a pick, one by its label and several by their count, and asks for one when none", () => {
@@ -96,7 +102,7 @@ describe(useFilterValue, () => {
     );
 
     expect(segment?.label).toBe("Monday");
-    expect(segment?.menu?.placeholder).toBe("Search weekday...");
+    expect(segment?.menu?.placeholder).toBe("Search weekdays...");
 
     segment?.menu?.onValueChange(["weekday|1", "weekday|3"]);
 
