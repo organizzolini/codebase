@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  checkDefinition,
+  definitionPrompt,
+  echoesInstructions,
+  interpretReply,
+} from "./define-coinages.utilities";
+
+describe("define-coinages utilities", () => {
+  describe(checkDefinition, () => {
+    it("trims a definition and puts it on one line", () => {
+      expect(checkDefinition("  Gentler,\n\n more   kind.  ")).toStrictEqual({
+        definition: "Gentler, more kind.",
+      });
+    });
+
+    it.each([
+      ["", "The definition is empty"],
+      ["  \n ", "The definition is empty"],
+      ["x".repeat(401), "The definition is longer than 400 characters"],
+      ["a <b> tag", "The definition contains angle brackets"],
+      [
+        "Reply with one definition per candidate, using the candidate's number and its definition.",
+        "The definition repeats the instructions",
+      ],
+    ])("refuses %j", (text, reason) => {
+      expect(checkDefinition(text)).toStrictEqual({ reason });
+    });
+
+    it("keeps a definition of exactly the longest length", () => {
+      expect(checkDefinition("x".repeat(400))).toStrictEqual({
+        definition: "x".repeat(400),
+      });
+    });
+  });
+
+  describe(echoesInstructions, () => {
+    it("sees an instruction sentence inside the text, in any case or punctuation", () => {
+      expect(
+        echoesInstructions(
+          "Sure! DO NOT repeat the word itself, and do not quote the list of parts",
+        ),
+      ).toBe(true);
+    });
+
+    it("sees a text that is a stretch of one sentence", () => {
+      expect(echoesInstructions("one sentence of at most forty words")).toBe(
+        true,
+      );
+    });
+
+    it("does not take a short stretch or an ordinary definition for an echo", () => {
+      expect(echoesInstructions("one sentence")).toBe(false);
+      expect(echoesInstructions("Not new: worn into familiarity.")).toBe(false);
+    });
+  });
+
+  describe(interpretReply, () => {
+    it("gives each position its definition, the first of a repeat, and nothing for the rest", () => {
+      expect(
+        interpretReply(
+          {
+            definitions: [
+              { candidate: 2, definition: "second" },
+              { candidate: 2, definition: "again" },
+              { candidate: 0, definition: "before the first" },
+              { candidate: 4, definition: "past the last" },
+              { candidate: 1.5, definition: "not a whole number" },
+              { candidate: 3 },
+              "nonsense",
+            ],
+          },
+          3,
+        ),
+      ).toStrictEqual([undefined, "second", undefined]);
+    });
+  });
+
+  describe(definitionPrompt, () => {
+    it("fences each candidate in a numbered tag with its text on single lines and no angle brackets", () => {
+      const prompt = definitionPrompt([
+        { description: "un- (not)\n+ <new>", form: "un<new>", id: "a" },
+        { description: "-er", form: "kinder", id: "b" },
+      ]);
+
+      expect(prompt).toContain(
+        '<candidate n="1">\nunnew\nParts: un- (not) + new\n</candidate>',
+      );
+      expect(prompt).toContain(
+        '<candidate n="2">\nkinder\nParts: -er\n</candidate>',
+      );
+      expect(
+        prompt.startsWith("Each candidate below is a coined English word"),
+      ).toBe(true);
+    });
+  });
+});

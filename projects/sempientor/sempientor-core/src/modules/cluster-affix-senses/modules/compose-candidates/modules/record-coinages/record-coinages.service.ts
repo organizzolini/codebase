@@ -14,6 +14,7 @@ import {
 
 import type {
   Coinage,
+  Queryable,
   ReadCoinageInput,
   RecordCoinageInput,
   RecordedCoinage,
@@ -38,10 +39,13 @@ export class RecordCoinagesService {
 
   // 🌎 Public Methods
 
-  /** A coinage by its id or its candidate, or null when none is recorded. */
-  async readCoinage(input: ReadCoinageInput): Promise<Coinage | null> {
+  /** A coinage by its id or its candidate, or null when none is recorded; reads through `executor` when given. */
+  async readCoinage(
+    input: ReadCoinageInput,
+    executor: Queryable = this.dataSource,
+  ): Promise<Coinage | null> {
     const key = readCoinageInputSchema.parse(input);
-    const [coinage] = await this.dataSource.query<Coinage[]>(READ_COINAGE_SQL, [
+    const [coinage] = await executor.query<Coinage[]>(READ_COINAGE_SQL, [
       "id" in key ? key.id : null,
       "candidateId" in key ? key.candidateId : null,
     ]);
@@ -49,14 +53,17 @@ export class RecordCoinagesService {
     return coinage ?? null;
   }
 
-  /** Records a candidate with its written definition, once; throws if the candidate is missing or recorded differently. */
-  async recordCoinage(input: RecordCoinageInput): Promise<RecordedCoinage> {
+  /** Records a candidate with its written definition, once, through `executor` (a transaction) when given; throws if the candidate is missing or recorded differently. */
+  async recordCoinage(
+    input: RecordCoinageInput,
+    executor: Queryable = this.dataSource,
+  ): Promise<RecordedCoinage> {
     const { candidateId, definition } = recordCoinageInputSchema.parse(input);
-    const inserted = await this.dataSource.query<unknown[]>(
-      INSERT_COINAGE_SQL,
-      [candidateId, definition],
-    );
-    const coinage = await this.readCoinage({ candidateId });
+    const inserted = await executor.query<unknown[]>(INSERT_COINAGE_SQL, [
+      candidateId,
+      definition,
+    ]);
+    const coinage = await this.readCoinage({ candidateId }, executor);
 
     if (coinage === null) throw new CandidateNotFoundError(candidateId);
     if (coinage.definition !== definition) {

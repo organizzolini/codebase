@@ -29,6 +29,13 @@ export type {
   LoadFrequenciesFileInput,
   LoadFrequenciesSummary,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.types";
+export { DefineCoinagesModule as SempientorDefineCoinagesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.module";
+export { DefineCoinagesService as SempientorDefineCoinagesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.service";
+export type {
+  DefineCoinagesInput,
+  DefineCoinagesSummary,
+  DefinitionFailure,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.types";
 export { SurveyNotFoundError as SempientorSurveyNotFoundError } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.constants";
 export { ExportCandidatesModule as SempientorExportCandidatesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.module";
 export { ExportCandidatesService as SempientorExportCandidatesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.service";

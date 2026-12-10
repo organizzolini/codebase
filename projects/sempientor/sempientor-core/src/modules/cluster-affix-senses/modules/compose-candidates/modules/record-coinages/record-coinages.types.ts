@@ -4,6 +4,7 @@ import type {
   readCoinageInputSchema,
   recordCoinageInputSchema,
 } from "./record-coinages.constants";
+import type { DataSource } from "@codebase/sempientor-db";
 import type { z } from "zod";
 
 /** An approved candidate with the definition a person wrote for it. */
@@ -20,6 +21,9 @@ export interface Coinage {
   /** The coinage's own id. */
   readonly id: string;
 }
+
+/** Anything that runs SQL: the connection, or a transaction's manager. */
+export type Queryable = Pick<DataSource, "query">;
 
 /** A coinage to find, by its id or by its candidate. */
 export type ReadCoinageInput = z.input<typeof readCoinageInputSchema>;

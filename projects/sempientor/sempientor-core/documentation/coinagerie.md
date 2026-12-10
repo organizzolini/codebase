@@ -60,6 +60,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hostile**: Describes a test gloss written to look like prompt markup, used to show a lexicon text cannot open or close a candidate tag.
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
 - **ih**: ARPAbet symbol for the vowel of bit, written ɪ in IPA.
+- **importer**: The test's handle on the review import, which records the decisions a definition run then finds awaiting a definition.
 - **induce**: To discover an affix's senses from the words that bear it; the induce clusters function groups senses and assigns each occurrence of the affix to a cluster.
 - **induction**: Writing a definition for an affix sense from the words that bear it and their dictionary glosses, through the model.
 - **infix**: The template that gives a base word and the infix inserted into it.
@@ -83,6 +84,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
 - **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
+- **nonsense**: A test reply that fits no schema, used to show a group whose reply is unusable is counted and the next group still runs.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
 - **occupancy**: The record that an attested word occupies a candidate's form; the candidate and the word are both kept.
 - **occupy**: To be an attested word spelled exactly as a candidate form, which the survey records as an occupancy.
@@ -99,6 +101,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **productive**: Describes an affix sense with at least the minimum number of members, so composition applies it.
 - **productivity**: How many attested words realize an affix sense, the data-derived weight that keeps rare specialist affixes out of a survey.
 - **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.
+- **queryable**: Anything that runs SQL, the connection or a transaction's manager, which the coinage service accepts so a caller can record a coinage inside its own transaction.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
 - **raptor**: A fixture homograph with two numbered etymologies and a hyphenation.
 - **rare**: A hand-built test model whose every seen probability is one in ten million, so the floor must drop below it.
@@ -131,6 +134,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
+- **unattempted**: Approved candidates a definition run took but never sent to the model because the daily quota ended it first.
 - **unattested**: Describes an enumerated monosyllable that no English word is pronounced as, which the phonotactic survey records as a gap.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.
