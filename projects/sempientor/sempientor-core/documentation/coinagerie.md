@@ -76,10 +76,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **jh**: ARPAbet symbol for the consonant of judge, written dʒ in IPA.
 - **judgment**: A model's verdict on one candidate for one input, kept with the model and version that gave it; a new version adds another.
 - **kinder**: A fixture form: the comparative sense of the suffix er applied to the adjective kind, a candidate rather than an attested word.
+- **king**: A fixture sense in the probe test, the operand an analogy starts from; a construct, not an attested meaning.
 - **leader**: The first sense of a cluster in the opening pass of clustering, which opens a new cluster when no centroid is similar enough.
 - **learn**: To count the segments and biphones of every phonemic transcription in the lexicon and replace the stored probabilities with the shares they give.
 - **legal**: Describes a consonant cluster English allows at the start of a syllable, which decides where a converted pronunciation breaks its syllables.
 - **lexicon**: The Wiktionary-derived dictionary stream ingestion reads, and the source a pronunciation row names.
+- **man**: A fixture sense in the probe test, the operand an analogy subtracts.
 - **morpheme**: One atomic piece of words, a form of one kind such as root, prefix or suffix.
 - **morphemization**: One reading of how a word decomposes into ordered morphemes, or the record that it has none.
 - **morphemize**: To link an attested word to the morphemes its etymology templates state, or record that it has none.
@@ -104,6 +106,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **productive**: Describes an affix sense with at least the minimum number of members, so composition applies it.
 - **productivity**: How many attested words realize an affix sense, the data-derived weight that keeps rare specialist affixes out of a survey.
 - **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.
+- **queen**: A fixture sense in the probe test, placed exactly where the analogy king minus man plus woman points.
 - **queryable**: Anything that runs SQL, the connection or a transaction's manager, which the coinage service accepts so a caller can record a coinage inside its own transaction.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
 - **raptor**: A fixture homograph with two numbered etymologies and a hyphenation.
@@ -124,6 +127,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sound**: An entry of the lexicon that carries an IPA transcription, an audio file or a rhyme; only the IPA is read.
 - **spend**: To use up the daily request quota, after which the embedding run stops.
 - **square**: A coordinate multiplied by itself, summed per vector when computing a cosine similarity.
+- **star**:
 - **stress**: The emphasis on a syllable, one digit on each ARPAbet vowel, written ˈ for primary and ˌ for secondary in IPA.
 - **suf**: The short name of the suffix template.
 - **surprise**: A test input key the induction input schema does not know, which it refuses.
@@ -161,6 +165,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **verb**: The part of speech of a root such as wrap or singe, which the agent sense of er and the reversive sense of un select.
 - **window**: The pending candidates one blocking run takes after a form, whose last form starts the next window.
 - **winter**: A fixture adjective whose entry has no gloss, used to test that a word with no senses is still written.
+- **woman**: A fixture sense in the probe test, the operand an analogy adds.
 - **wordlikeness**: How English a phoneme sequence sounds, scored as the mean log probability of its positioned segments and pairs.
 - **wordy**: Describes a cluster whose senses belong to at least the minimum number of different words, before occurrences are assigned.
 - **wraper**: A fixture form: the agent sense of the suffix er applied to the verb wrap, a gap because no entry spells it.

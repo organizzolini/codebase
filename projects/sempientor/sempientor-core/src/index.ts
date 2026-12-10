@@ -171,6 +171,18 @@ export type {
   QualitySample,
   RetrievalMetrics,
 } from "./modules/retrieval-quality/retrieval-quality.types";
+export {
+  ProbeExpressionError as SempientorProbeExpressionError,
+  ZeroPointError as SempientorZeroPointError,
+} from "./modules/similar-senses/modules/probe-points/probe-points.constants";
+export { ProbePointsModule as SempientorProbePointsModule } from "./modules/similar-senses/modules/probe-points/probe-points.module";
+export { ProbePointsService as SempientorProbePointsService } from "./modules/similar-senses/modules/probe-points/probe-points.service";
+export type {
+  ProbeMatch,
+  ProbeOperand,
+  ProbePointsInput,
+} from "./modules/similar-senses/modules/probe-points/probe-points.types";
+export { parseProbeExpression as parseSempientorProbeExpression } from "./modules/similar-senses/modules/probe-points/probe-points.utilities";
 export { SenseNotEmbeddedError as SempientorSenseNotEmbeddedError } from "./modules/similar-senses/similar-senses.constants";
 export { SimilarSensesModule as SempientorSimilarSensesModule } from "./modules/similar-senses/similar-senses.module";
 export { SimilarSensesService as SempientorSimilarSensesService } from "./modules/similar-senses/similar-senses.service";

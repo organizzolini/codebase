@@ -208,6 +208,15 @@ The integration test runs it over the genuine fixture words with the determinist
 - Only rows with an embedding by the configured model and dimensions take part, since rows of two models share the index while a re-embed runs. Each search sets `hnsw.ef_search` to 100 and `hnsw.iterative_scan` to `strict_order` for its transaction, so the filters cannot leave the index scan short of 100 rows. **This requires pgvector 0.8 or later**: `hnsw.iterative_scan` does not exist before it and the search errors. Under `strict_order` the scan also stops at `hnsw.max_scan_tuples` (default 20,000), so a very heavily filtered scan can return fewer than `count` rows; raise it if that happens.
 - The integration test runs on a real Postgres with pgvector and the genuine fixture senses, with hand-placed vectors of known cosine ranks. It checks the funnel against exact search, a re-rank that reorders the slice's order, the excluded models and nulls, and that the plan names the index. One test also executes the statement through the HNSW index (sequential scans ruled out) over a thousand full-width vectors, most of them of another model and nearest the query: with the two settings it returns the full count and equals exact search, and without them it returns fewer rows. The other tests run on tables small enough that Postgres would scan them in order.
 
+## Point probing
+
+`SempientorProbePointsService.probe` asks what attested senses lie near a point named by other senses. Import `SempientorProbePointsModule`, which binds the model contract to OpenRouter but never calls it, since every vector is read from the database. It only reads; nothing is recorded.
+
+- **Operands.** `{ operands: [{ senseId, weight? }], count, includeOperands }`: one to 20 word senses (rows of `senses`, the only entity embedded) with a non-zero signed weight, default 1. The point is the weighted sum of the operands' **unit** vectors scaled to unit length, so `a + b` is the midpoint direction of two senses, `a - b + c` an analogy, and `a + 0.5*b - 0.5*c` shifts `a` along the axis from `c` to `b`. Each operand needs an embedding by the configured model, else `SenseNotEmbeddedError`; operands that cancel throw `SempientorZeroPointError`.
+- **Result.** The `count` (1 to 50, ten by default) nearest senses with `lemma`, `partOfSpeech`, `gloss` and cosine `distance` (0 is the same direction), closest first, ties by sense id. Operands are left out unless `includeOperands` is true. The search is the similarity funnel of `findSimilar`, so a match's distance is exact on the full vector while the candidate pool comes from the first 1024 dimensions.
+- `parseSempientorProbeExpression(tokens)` reads `a - 0.5*b + c` tokens (each term `[weight*]senseId`, weights positive) into operands and throws `SempientorProbeExpressionError` on anything else.
+- There is no domain filter: senses carry no domain, and none is inferred.
+
 ## Coinages
 
 `SempientorRecordCoinagesService` records an approved candidate as a coinage with the definition a person wrote for it, and reads coinages back. Import `SempientorRecordCoinagesModule`, which needs only the database.
