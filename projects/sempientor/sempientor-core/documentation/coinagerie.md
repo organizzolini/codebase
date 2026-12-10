@@ -159,6 +159,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **synthesizer**: The definition writer `synthesizeDefinitions`, which makes one model request for the readings it is given; the semant service calls it when a definition must be inferred.
 - **tally**: To add a batch of attestation findings to a run's counts by what attested each candidate.
 - **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
+- **transcribe**: To write a candidate's parts as one phonemic transcription, each part's first clean pronunciation joined at the morpheme boundary, so the wordlikeness scorer can read it.
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.

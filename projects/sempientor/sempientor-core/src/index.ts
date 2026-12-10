@@ -29,6 +29,21 @@ export type {
   LoadFrequenciesFileInput,
   LoadFrequenciesSummary,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.types";
+export { ComposeCandidatesFromMatchesModule as SempientorComposeCandidatesFromMatchesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/compose-candidates-from-matches/compose-candidates-from-matches.module";
+export { ComposeCandidatesFromMatchesService as SempientorComposeCandidatesFromMatchesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/compose-candidates-from-matches/compose-candidates-from-matches.service";
+export type {
+  CandidateMeaning,
+  CandidatePart,
+  ComposedCandidate,
+  ComposedCandidates,
+  ComposeFromMatchesInput,
+  ComposeReason,
+  MeaningJudge,
+  MeaningJudgeInput,
+  ScreeningCounts,
+  ScreeningFlags,
+  ScreeningReason,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/compose-candidates-from-matches/compose-candidates-from-matches.types";
 export { DefineCoinagesModule as SempientorDefineCoinagesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.module";
 export { DefineCoinagesService as SempientorDefineCoinagesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.service";
 export type {
