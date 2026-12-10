@@ -32,6 +32,9 @@ export const SYNTAX_REASON_MESSAGES = {
     "The daily model quota is spent, so the description could not be embedded.",
 } as const;
 
+/** The roots and the affixes asked of the matcher, each. */
+export const SYNTAX_MATCHES_ASKED = 10;
+
 /** What a result says when a model step was skipped. */
 export const SYNTAX_NOTES = {
   commentaryFailed:
@@ -48,6 +51,7 @@ export const SYNTAX_NOTES = {
 export const SYNTAX_APPROXIMATIONS = [
   "Sound is scored from the first clean pronunciation of each part's word joined end to end, so changes where the parts meet are ignored: it is approximate.",
   "Meaning is checked against existing words by a model for only the best fitting candidates, so an unchecked candidate is not known to be free of a rival word.",
+  "An affix is applied through its heaviest induced sense, shown beside it, while its similarity is that of the nearest dictionary entry to the description.",
   "Reach is how widely the affixes are used, a weak signal; a coinage is a suggestion, not a verdict, and its commentary is advisory, not history.",
 ] as const;
 

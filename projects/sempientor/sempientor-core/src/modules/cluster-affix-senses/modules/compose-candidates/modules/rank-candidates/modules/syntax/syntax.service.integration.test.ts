@@ -115,7 +115,7 @@ class ScriptedModel extends DeterministicModelService {
   private commentaries(prompt: string): unknown {
     const numbered = [
       ...prompt.matchAll(
-        /<candidate n="(?<number>\d+)" form="(?<form>[^"]+)">/gu,
+        /<candidate n="(?<number>\d+)" form="(?<form>[^"]+)"[^>]*>/gu,
       ),
     ].map(({ groups }) => ({
       form: groups?.["form"] ?? "",
@@ -194,6 +194,12 @@ function rotate(base: number[], other: number[], angle: number): number[] {
       Math.cos(angle) * value + Math.sin(angle) * ((rest[index] ?? 0) / length),
   );
 }
+
+/** What the fixtures leave short of the matches asked for. */
+const FEW_MATCHES = [
+  "Only 5 roots were found near the description, fewer than the 10 asked for",
+  "Only 2 affixes were found near the description, fewer than the 10 asked for",
+];
 
 describe(SyntaxService, () => {
   let database: DatabaseTestingModule;
@@ -407,7 +413,7 @@ describe(SyntaxService, () => {
         composed: 10,
         eligible: 10,
         meaningJudged: true,
-        notes: [],
+        notes: FEW_MATCHES,
         quotaExhausted: false,
         reason: null,
         truncated: true,
@@ -532,7 +538,7 @@ describe(SyntaxService, () => {
 
       expect(result).toMatchObject({
         meaningJudged: false,
-        notes: [SYNTAX_NOTES.meaningQuota],
+        notes: [...FEW_MATCHES, SYNTAX_NOTES.meaningQuota],
         quotaExhausted: true,
         reason: null,
       });
@@ -552,6 +558,7 @@ describe(SyntaxService, () => {
 
       expect(result.meaningJudged).toBe(false);
       expect(result.notes).toStrictEqual([
+        ...FEW_MATCHES,
         `${SYNTAX_NOTES.meaningFailed}: provider unavailable`,
       ]);
       expect(result.quotaExhausted).toBe(false);
@@ -584,7 +591,7 @@ describe(SyntaxService, () => {
       expect(result).toMatchObject({
         meaningJudged: true,
         model: null,
-        notes: [SYNTAX_NOTES.commentaryQuota],
+        notes: [...FEW_MATCHES, SYNTAX_NOTES.commentaryQuota],
         quotaExhausted: true,
       });
       expect(result.candidates).toHaveLength(5);

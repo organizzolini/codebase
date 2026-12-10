@@ -12,6 +12,7 @@ import {
 import { RankCandidatesService } from "../../rank-candidates.service";
 
 import {
+  SYNTAX_MATCHES_ASKED,
   SYNTAX_NOTES,
   SyntaxConfigurationError,
   SyntaxInputError,
@@ -21,6 +22,7 @@ import {
   emptyResult,
   failureNote,
   hasQuotaCause,
+  matchNotes,
   selectShown,
   toCandidates,
 } from "./syntax.utilities";
@@ -191,7 +193,12 @@ export class SyntaxService {
     language: string,
   ): Promise<MorphemeMatches | undefined> {
     try {
-      return await this.matcher.matchMorphemes({ description, language });
+      return await this.matcher.matchMorphemes({
+        affixCount: SYNTAX_MATCHES_ASKED,
+        description,
+        language,
+        rootCount: SYNTAX_MATCHES_ASKED,
+      });
     } catch (error) {
       // The input was parsed before, so a `ZodError` here is the unset embedding model.
       if (error instanceof ZodError || isConfigurationFailure(error)) {
@@ -221,7 +228,14 @@ export class SyntaxService {
 
     if (matches.reason !== null) return emptyResult(request, matches.reason);
 
-    const composition = await this.compose(matches, request.language);
+    const composed = await this.compose(matches, request.language);
+    const composition = {
+      ...composed,
+      notes: [
+        ...matchNotes(matches, composed.composed.affixesSkipped),
+        ...composed.notes,
+      ],
+    };
     const { reason } = composition.composed;
 
     return reason === null

@@ -57,6 +57,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ey**: ARPAbet symbol for the vowel of day, written eɪ in IPA.
 - **fair**: A fixture adjective that is a root of the word unfair, matched in the morpheme matching test by the sense placed nearest the description.
 - **fairer**: A fixture form: the comparative sense of the suffix er applied to the adjective fair, a gap because no entry spells it.
+- **few**:
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
 - **gap**: A candidate form no attested word occupies, kept as a fact about the cell the survey generated.

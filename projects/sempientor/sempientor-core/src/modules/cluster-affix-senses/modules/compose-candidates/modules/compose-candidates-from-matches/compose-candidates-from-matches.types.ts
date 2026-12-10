@@ -156,7 +156,7 @@ export interface ScreeningCounts {
 
 /** What each stage kept: null means not checked. */
 export interface ScreeningFlags {
-  /** An attested word is spelled as it. */
+  /** A lexicon word or a corpus word is spelled as it. */
   readonly attested: boolean;
 
   /** It scores at or below the wordlikeness floor. */

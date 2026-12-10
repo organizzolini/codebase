@@ -541,6 +541,22 @@ describe(ComposeCandidatesFromMatchesService, () => {
       expect(counts).toMatchObject({ afterForm: 5, composed: 10 });
     });
 
+    it("folds a capitalised lemma to attest a lower-case candidate", async () => {
+      expect.hasAssertions();
+
+      await learn({ lemmas: ["un-", "new", "kind", "fair", "wrap", "singe"] });
+      await database.dataSource.query(
+        "update words set lemma = 'Unkind' where lemma = 'unkind'",
+      );
+
+      const { candidates } = await service.compose(matches);
+
+      expect(candidates.find(({ form }) => form === "unkind")).toMatchObject({
+        flags: { attested: true },
+        occupants: [{ partOfSpeech: "adj" }],
+      });
+    });
+
     it("flags a candidate only the corpus attests, with its count, and none the corpus lacks", async () => {
       expect.hasAssertions();
 

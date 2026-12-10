@@ -36,7 +36,7 @@ const MOCKS = [
   RankCandidatesService,
 ];
 
-const MATCHES: MorphemeMatches = {
+const ONE_EACH: MorphemeMatches = {
   affixes: [
     {
       form: "un",
@@ -61,6 +61,17 @@ const MATCHES: MorphemeMatches = {
       wordId: "w2",
     },
   ],
+};
+
+/** As many as the command asks for, so no note. */
+const MATCHES: MorphemeMatches = {
+  ...ONE_EACH,
+  affixes: ONE_EACH.affixes.flatMap((affix) =>
+    Array.from({ length: 10 }, () => affix),
+  ),
+  roots: ONE_EACH.roots.flatMap((root) =>
+    Array.from({ length: 10 }, () => root),
+  ),
 };
 
 const NOTHING: ComposedCandidates = {
@@ -214,8 +225,10 @@ describe(SyntaxService, () => {
       const result = await service.syntax({ description: "  gentle  " });
 
       expect(matcher.matchMorphemes).toHaveBeenCalledExactlyOnceWith({
+        affixCount: 10,
         description: "gentle",
         language: "en",
+        rootCount: 10,
       });
       expect(result).toMatchObject({
         description: "gentle",
@@ -380,6 +393,30 @@ describe(SyntaxService, () => {
 
       expect(result.candidates).toHaveLength(2);
       expect(result.meaningJudged).toBe(false);
+    });
+
+    it("notes fewer roots or affixes than asked and the affixes left out, in plain lines", async () => {
+      expect.hasAssertions();
+
+      const { composer, matcher, service } = build();
+
+      matcher.matchMorphemes.mockResolvedValue({
+        affixes: ONE_EACH.affixes,
+        reason: null,
+        roots: ONE_EACH.roots,
+      });
+      composer.compose.mockResolvedValue({
+        ...composedOf(candidate("kinder", 0.8)),
+        affixesSkipped: 2,
+      });
+
+      const result = await service.syntax({ description: "gentle" });
+
+      expect(result.notes).toStrictEqual([
+        "Only 1 roots were found near the description, fewer than the 10 asked for",
+        "Only 1 affixes were found near the description, fewer than the 10 asked for",
+        "2 matched affixes had no sense to apply and were left out",
+      ]);
     });
 
     it("composes again with no meaning check when the judge fails on a model error, and says why", async () => {

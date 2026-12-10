@@ -59,7 +59,7 @@ export function commentaryPrompt(
     `<description>${plain(description)}</description>`,
     ...ranked.map(
       ({ candidate }, index) =>
-        `<candidate n="${index + 1}" form="${plain(candidate.form)}">\n${candidate.parts
+        `<candidate n="${index + 1}" form="${plain(candidate.form)}" attested="${String(candidate.flags.attested)}">\n${candidate.parts
           .map((part) => describePart(part))
           .join("\n")}\n</candidate>`,
     ),

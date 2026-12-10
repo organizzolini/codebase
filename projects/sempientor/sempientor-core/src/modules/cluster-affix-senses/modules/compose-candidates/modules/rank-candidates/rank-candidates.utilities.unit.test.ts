@@ -343,12 +343,32 @@ describe("rank candidates utilities", () => {
       const prompt = commentaryPrompt("a lack of kindness", [ranked("unkind")]);
 
       expect(prompt).toContain("<description>a lack of kindness</description>");
-      expect(prompt).toContain('<candidate n="1" form="unkind">');
+      expect(prompt).toContain(
+        '<candidate n="1" form="unkind" attested="false">',
+      );
       expect(prompt).toContain(
         '<part n="1" kind="prefix" form="un" similarity="0.50">',
       );
       expect(prompt).toContain("- applied as: not");
       expect(prompt).toContain("- matched sense: Gentle and caring.");
+    });
+
+    it("marks each candidate attested or not and tells the model an existing word is not a coinage", () => {
+      const prompt = commentaryPrompt("kind", [
+        ranked("unkind", {
+          flags: { attested: true, belowFloor: null, blockedByMeaning: null },
+        }),
+        ranked("unnew"),
+      ]);
+
+      expect(prompt).toContain(
+        '<candidate n="1" form="unkind" attested="true">',
+      );
+      expect(prompt).toContain(
+        '<candidate n="2" form="unnew" attested="false">',
+      );
+      expect(prompt).toMatch(/existing word[^.]*never call it a coinage/u);
+      expect(prompt).not.toContain("English");
     });
 
     it("strips angle brackets and quotes from every text it shows", () => {

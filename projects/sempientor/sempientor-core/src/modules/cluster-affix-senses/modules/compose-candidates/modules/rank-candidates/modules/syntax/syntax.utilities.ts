@@ -7,12 +7,14 @@ import {
   SYNTAX_APPROXIMATIONS,
   SYNTAX_CANDIDATE_KEYS,
   SYNTAX_FLAG_KEYS,
+  SYNTAX_MATCHES_ASKED,
   SYNTAX_PART_KEYS,
   SYNTAX_REASON_MESSAGES,
   SYNTAX_RESULT_KEYS,
   SYNTAX_SCORE_KEYS,
 } from "./syntax.constants";
 
+import type { MorphemeMatches } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.types";
 import type {
   CommentedCandidates,
   RankedCandidate,
@@ -83,6 +85,30 @@ export function hasQuotaCause(error: unknown): boolean {
     : false;
 }
 
+/** Plain lines saying when fewer roots or affixes were found than asked, or matched affixes were left out. */
+export function matchNotes(
+  matches: Pick<MorphemeMatches, "affixes" | "roots">,
+  affixesSkipped: number,
+): string[] {
+  const asked = String(SYNTAX_MATCHES_ASKED);
+  const short = (kind: string, found: number): string[] =>
+    found < SYNTAX_MATCHES_ASKED
+      ? [
+          `Only ${String(found)} ${kind} were found near the description, fewer than the ${asked} asked for`,
+        ]
+      : [];
+
+  return [
+    ...short("roots", matches.roots.length),
+    ...short("affixes", matches.affixes.length),
+    ...(affixesSkipped > 0
+      ? [
+          `${String(affixesSkipped)} matched affixes had no sense to apply and were left out`,
+        ]
+      : []),
+  ];
+}
+
 /** The result as pretty JSON in one key order, or as Markdown with every dynamic text escaped. */
 export function renderSyntax(
   result: SyntaxResult,
@@ -117,6 +143,8 @@ export function selectShown(
     shown: eligible.slice(0, request.limit),
   };
 }
+
+// 🔏 Private Functions
 
 /** The ranked candidates as shown, renumbered from 1, each with the commentary written for its index, or the reason it has none. */
 export function toCandidates(
@@ -164,8 +192,6 @@ export function toCandidates(
     };
   });
 }
-
-// 🔏 Private Functions
 
 /** One candidate: its parts, scores, flags and the model's words. */
 function candidateLines(candidate: SyntaxCandidate): string[] {
