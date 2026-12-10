@@ -13,6 +13,7 @@ import {
 } from "vitest";
 import { ZodError } from "zod";
 
+import { DailyQuotaExhaustedError } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -417,6 +418,7 @@ describe(BlockMeaningService, () => {
       model: "deterministic/replay",
       passed: 3,
       pending: 5,
+      quotaExhausted: false,
       unjudged: 0,
       unsearched: 0,
       version: "deterministic-v1",
@@ -724,6 +726,35 @@ describe(BlockMeaningService, () => {
     await expect(
       service.blockMeaning({ neighbors: 1, surveyId }),
     ).rejects.toThrow("network down");
+  });
+
+  it("ends a run cleanly when the daily quota is spent, keeping the groups already recorded", async () => {
+    expect.hasAssertions();
+
+    const candidates = await placeBlockers();
+    const { model, service } = serviceFor(
+      replies(candidates, 2, new Set(["kinder"])),
+    );
+    const judge = vi.spyOn(model, "generateStructured");
+
+    judge.mockImplementationOnce(
+      DeterministicModelService.prototype.generateStructured.bind(model),
+    );
+    judge.mockRejectedValueOnce(new DailyQuotaExhaustedError(1000));
+
+    await expect(
+      service.blockMeaning({ judgeBatchSize: 2, neighbors: 1, surveyId }),
+    ).resolves.toMatchObject({
+      failed: 1,
+      judgeRequests: 1,
+      lastForm: "wraper",
+      passed: 1,
+      quotaExhausted: true,
+    });
+    await expect(recorded()).resolves.toStrictEqual({
+      fairer: ["passed deterministic/replay deterministic-v1"],
+      kinder: ["failed deterministic/replay deterministic-v1"],
+    });
   });
 
   it("keeps a candidate's own root out of its similar senses, and shows the judge a different word", async () => {

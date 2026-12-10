@@ -51,6 +51,9 @@ export interface BlockMeaningSummary {
   /** Pending candidates the run took, whatever came of them. */
   readonly pending: number;
 
+  /** Whether the daily quota ended the run before it finished. */
+  readonly quotaExhausted: boolean;
+
   /** Candidates left pending because the reply omitted or garbled them. */
   readonly unjudged: number;
 
@@ -103,6 +106,7 @@ export interface Run {
   embedRequests: number;
   judged: number;
   judgeRequests: number;
+  quotaExhausted: boolean;
   unjudged: number;
   unsearched: number;
 }

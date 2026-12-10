@@ -1,7 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
-import { InferenceMissError } from "@codebase/inference";
+import {
+  DailyQuotaExhaustedError,
+  InferenceMissError,
+} from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
 import { EMBEDDING_COLUMN_WIDTH } from "../../../../../../../embed-senses/embed-senses.constants";
@@ -42,10 +45,10 @@ import type {
 import type { z } from "zod";
 
 /**
- * Assays whether a different word already carries a pending candidate's meaning:
- * it embeds a description built from the candidate's parts, searches the senses
- * with the similarity funnel, and has the model judge the nearest ones. It
- * records a separate meaning verdict, and form blocking is not touched.
+ * Assays whether a different word already carries a pending candidate's
+ * meaning: it embeds a description built from the candidate's parts, searches
+ * the senses with the similarity funnel, and has the model judge the nearest
+ * ones. A spent daily quota ends the run with `quotaExhausted` set.
  */
 @Injectable()
 export class BlockMeaningService {
@@ -63,6 +66,31 @@ export class BlockMeaningService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Embeds, searches and judges the described candidates slice by slice, adding to the run. */
+  private async assayDescribed(
+    described: readonly CandidateDescription[],
+    run: Run,
+    sizes: {
+      embedBatchSize: number;
+      judgeBatchSize: number;
+      neighbors: number;
+    },
+  ): Promise<void> {
+    for (const slice of chunk(described, sizes.embedBatchSize)) {
+      const found = await this.findNeighbors(slice, sizes.neighbors);
+      const searched = found.filter(
+        (candidate) => candidate.neighbors.length > 0,
+      );
+
+      run.embedRequests += 1;
+      run.unsearched += found.length - searched.length;
+
+      for (const group of chunk(searched, sizes.judgeBatchSize)) {
+        await this.judgeGroup(group, run);
+      }
+    }
+  }
 
   /** Embeds one slice of descriptions and finds each one's nearest senses, best first. */
   private async findNeighbors(
@@ -182,22 +210,24 @@ export class BlockMeaningService {
       embedRequests: 0,
       judged: 0,
       judgeRequests: 0,
+      quotaExhausted: false,
       unjudged: 0,
       unsearched: 0,
     };
 
-    for (const slice of chunk(described, embedBatchSize)) {
-      const found = await this.findNeighbors(slice, neighbors);
-      const searched = found.filter(
-        (candidate) => candidate.neighbors.length > 0,
-      );
-
-      run.embedRequests += 1;
-      run.unsearched += found.length - searched.length;
-
-      for (const group of chunk(searched, judgeBatchSize)) {
-        await this.judgeGroup(group, run);
+    try {
+      await this.assayDescribed(described, run, {
+        embedBatchSize,
+        judgeBatchSize,
+        neighbors,
+      });
+    } catch (error) {
+      // A spent quota ends the run; the groups already recorded stay recorded.
+      if (!(error instanceof DailyQuotaExhaustedError)) {
+        throw error;
       }
+
+      run.quotaExhausted = true;
     }
 
     return {
@@ -209,6 +239,7 @@ export class BlockMeaningService {
       model: this.model.generationModel,
       passed: run.judged - run.blocked.length,
       pending: pending.length,
+      quotaExhausted: run.quotaExhausted,
       unjudged: run.unjudged,
       unsearched: run.unsearched,
       version: this.model.generationVersion,
