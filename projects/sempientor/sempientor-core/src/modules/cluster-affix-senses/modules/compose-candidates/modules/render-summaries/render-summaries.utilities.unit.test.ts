@@ -160,6 +160,14 @@ describe("render summaries utilities", () => {
       expect(renderSummaries([BASE, BASE]).files).toHaveLength(3);
     });
 
+    it("cuts a long parameter value in the index by code points, not halfway through an astral character", () => {
+      const { files } = renderSummaries([
+        { ...BASE, parameters: { note: "😀".repeat(200) } },
+      ]);
+
+      expect(files[0]?.text).toContain(`(note: ${"😀".repeat(113)}…)`);
+    });
+
     it("tells two surveys apart in the index by their parameters, escaped and capped", () => {
       const { files } = renderSummaries([
         { ...BASE, parameters: { depth: 1, language: "en" } },

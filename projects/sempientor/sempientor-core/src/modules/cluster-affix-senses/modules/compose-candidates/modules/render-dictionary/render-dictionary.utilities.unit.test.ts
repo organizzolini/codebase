@@ -180,7 +180,7 @@ describe("render dictionary utilities", () => {
   describe(renderDictionary, () => {
     it("points under the title at the license record", () => {
       expect(renderDictionary([], 0)).toContain(
-        "\n\nSource and license: see [LICENSE.md](LICENSE.md).\n\n- Headwords: 0",
+        "\n\nContains text adapted from Wiktionary, licensed CC BY-SA 4.0; see [LICENSE.md](LICENSE.md).\n\n- Headwords: 0",
       );
     });
 

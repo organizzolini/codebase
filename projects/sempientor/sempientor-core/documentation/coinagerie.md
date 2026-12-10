@@ -115,6 +115,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **reversive**: Describes the sense of the prefix un that undoes an action, such as undo or unwrap, as Wiktionary labels it.
 - **revise**: To replace a recorded coinage's definition with a newer one, which `reviseCoinage` does and `recordCoinage` refuses.
+- **segmenter**:
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-core logic library.
 - **sense**: One definition of an attested word, with its examples, kept in the dictionary order.
 - **similar**: Nearest a sense, point or text by cosine similarity, the question the similar senses search answers.

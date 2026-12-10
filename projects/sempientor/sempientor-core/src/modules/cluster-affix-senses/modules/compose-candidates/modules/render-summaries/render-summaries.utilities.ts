@@ -215,9 +215,13 @@ function indexParameters(parameters: SurveyCounts["parameters"]): string {
   const text = entries
     .map(([key, value]) => `${key}: ${parameterText(value)}`)
     .join(", ");
+  const segments = Array.from(
+    new Intl.Segmenter().segment(text),
+    ({ segment }) => segment,
+  );
   const cut =
-    text.length > INDEX_PARAMETERS_LIMIT
-      ? `${text.slice(0, INDEX_PARAMETERS_LIMIT - 1)}…`
+    segments.length > INDEX_PARAMETERS_LIMIT
+      ? `${segments.slice(0, INDEX_PARAMETERS_LIMIT - 1).join("")}…`
       : text;
 
   return ` (${escapeMarkdown(cut)})`;
