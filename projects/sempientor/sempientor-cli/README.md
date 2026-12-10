@@ -110,7 +110,7 @@ nx run sempientor-cli:start --args="render-dictionary"
 nx run sempientor-cli:start --args="render-dictionary --output output/dictionary.md --overwrite"
 ```
 
-Writes every recorded coinage to a Markdown dictionary: alphabetical by word, each word once with its definitions and the parts that compose them, under a title, a generated-file note and the counts of words and coinages. With no coinages it says so. `--output` defaults to `output/dictionary.md` in this project (the command runs from the project root), creating the folder if needed; an existing file is refused unless `--overwrite` is passed, so regenerating a committed dictionary needs the flag. It reads only the database and calls no hosted model, and the text holds no time or id, so the same coinages write the same file. It does not record the source data's licensing terms. What the text holds and how it is escaped are in the `sempientor-core` README.
+Writes every recorded coinage to a Markdown dictionary: alphabetical by word, each word once with its definitions and the parts that compose them, under a title, a generated-file note and the counts of words and coinages. With no coinages it says so. `--output` defaults to `output/dictionary.md` in this project (the command runs from the project root), creating the folder if needed; an existing file is refused unless `--overwrite` is passed, so regenerating a committed dictionary needs the flag. It reads only the database and calls no hosted model, and the text holds no time or id, so the same coinages write the same file. Its header points at [`output/LICENSE.md`](output/LICENSE.md), the hand-written record of the source data's license; the command never writes that file. What the text holds and how it is escaped are in the `sempientor-core` README.
 
 ## Render summaries
 
@@ -119,7 +119,7 @@ nx run sempientor-cli:start --args="render-summaries"
 nx run sempientor-cli:start --args="render-summaries --output-directory output/surveys --overwrite"
 ```
 
-Writes a Markdown summary of every survey to `output/surveys` in this project (`--output-directory` names another folder), creating it if needed, with an `index.md` listing them. Each summary says how many candidates the survey generated and how each assay narrowed them, so a survey that found nothing, one whose every candidate failed an assay and one that was never assayed read differently. Files are named by the survey's label and a hash of its parameters, never its id, so a rebuilt database names them the same. If any file it would write already exists it writes none and refuses, unless `--overwrite` is passed; the check runs once up front, so the writes that follow are not atomic and a failure part way can leave some files new; it never deletes a file, so a survey whose parameters changed leaves its old summary behind. It reads only the database and calls no hosted model, and the text holds no time or id, so the same data writes the same files. What each summary holds is in the `sempientor-core` README.
+Writes a Markdown summary of every survey to `output/surveys` in this project (`--output-directory` names another folder), creating it if needed, with an `index.md` listing them. Each summary says how many candidates the survey generated and how each assay narrowed them, so a survey that found nothing, one whose every candidate failed an assay and one that was never assayed read differently. Files are named by the survey's label and a hash of its parameters, never its id, so a rebuilt database names them the same. If any file it would write already exists it writes none and refuses, unless `--overwrite` is passed; the check runs once up front, so the writes that follow are not atomic and a failure part way can leave some files new; it never deletes a file, so a survey whose parameters changed leaves its old summary behind. It reads only the database and calls no hosted model, and the text holds no time or id, so the same data writes the same files. Each summary and the index point at `output/LICENSE.md` under their title. What each summary holds is in the `sempientor-core` README.
 
 ## Retrieval quality
 
@@ -139,3 +139,7 @@ nx run sempientor-cli:vitest
 ## 👔 Conformetry
 
 This project was generated from the [nestjs-command-project](../../configuration/conformetry-templates/nestjs-command-project) conformetry template.
+
+## What is committed
+
+`output/dictionary.md`, `output/surveys/` and `output/LICENSE.md` are committed: the dictionary and summaries are the artifact, and the license record travels with them. Spell checking and ESLint skip the dictionary and summaries, which hold invented words and arbitrary text, and coinagerie does not scan them; `LICENSE.md` is checked like any other file. The candidate corpus is not committed: the candidates live in Postgres, and `.gitignore` leaves out `data/`, where the snapshots and the pronunciation and frequency files that feed them belong, and `review*.md` in this folder, the review exports.

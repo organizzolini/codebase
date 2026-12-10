@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -132,5 +134,19 @@ describe(RenderDictionaryCommand, () => {
     service.renderDictionary.mockRejectedValue(new Error("no database"));
 
     await expect(instance.run([], {})).rejects.toThrow("no database");
+  });
+
+  it("has the license record its header and the summaries point at beside the default output", () => {
+    expect.hasAssertions();
+
+    const license = readFileSync(
+      path.join(import.meta.dirname, "../../../../../output/LICENSE.md"),
+      "utf8",
+    );
+
+    expect(license).toContain("CC BY-SA 4.0");
+    expect(license).toContain(
+      "https://en.wiktionary.org/wiki/Wiktionary:Copyrights",
+    );
   });
 });
