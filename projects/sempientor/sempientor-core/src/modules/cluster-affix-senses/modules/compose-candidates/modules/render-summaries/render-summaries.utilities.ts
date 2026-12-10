@@ -215,14 +215,7 @@ function indexParameters(parameters: SurveyCounts["parameters"]): string {
   const text = entries
     .map(([key, value]) => `${key}: ${parameterText(value)}`)
     .join(", ");
-  const segments = Array.from(
-    new Intl.Segmenter().segment(text),
-    ({ segment }) => segment,
-  );
-  const cut =
-    segments.length > INDEX_PARAMETERS_LIMIT
-      ? `${segments.slice(0, INDEX_PARAMETERS_LIMIT - 1).join("")}…`
-      : text;
+  const cut = truncateByCodePoints(text, INDEX_PARAMETERS_LIMIT);
 
   return ` (${escapeMarkdown(cut)})`;
 }
@@ -365,4 +358,20 @@ function renderParameters(parameters: SurveyCounts["parameters"]): string[] {
 /** What kind of survey it is: phonotactic when marked, else its kind. */
 function surveyLabel(survey: SurveyCounts): string {
   return isPhonotactic(survey) ? SURVEY_MARKER : survey.kind;
+}
+
+/** The text, or its first `limit - 1` code points and an ellipsis if longer than `limit`. */
+function truncateByCodePoints(text: string, limit: number): string {
+  let kept = "";
+  let count = 0;
+
+  for (const point of text) {
+    count += 1;
+
+    if (count < limit) {
+      kept += point;
+    }
+  }
+
+  return count > limit ? `${kept}…` : text;
 }

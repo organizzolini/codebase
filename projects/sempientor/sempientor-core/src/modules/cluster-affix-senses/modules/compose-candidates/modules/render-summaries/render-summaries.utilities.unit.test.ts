@@ -160,12 +160,17 @@ describe("render summaries utilities", () => {
       expect(renderSummaries([BASE, BASE]).files).toHaveLength(3);
     });
 
-    it("cuts a long parameter value in the index by code points, not halfway through an astral character", () => {
+    it("counts the index cap in code points and never leaves half an astral character", () => {
       const { files } = renderSummaries([
-        { ...BASE, parameters: { note: "😀".repeat(200) } },
+        { ...BASE, parameters: { note: "𝒜".repeat(200) } },
+        { ...BASE, parameters: { a: `${"x".repeat(115)}𝒜𝒜𝒜` } },
       ]);
+      const text = files[0]?.text ?? "";
 
-      expect(files[0]?.text).toContain(`(note: ${"😀".repeat(113)}…)`);
+      expect(text).toContain(`(note: ${"𝒜".repeat(113)}…)`);
+      expect(text).toContain(`(a: ${"x".repeat(115)}𝒜…)`);
+      expect(text).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/u);
+      expect(text).not.toMatch(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u);
     });
 
     it("tells two surveys apart in the index by their parameters, escaped and capped", () => {
