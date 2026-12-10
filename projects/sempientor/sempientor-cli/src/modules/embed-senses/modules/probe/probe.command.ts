@@ -16,7 +16,7 @@ import type { ProbeCommandOptions } from "./probe.types";
 @Command({
   arguments: "<expression...>",
   description:
-    "Probe a named point between attested meanings and log its nearest senses with their cosine distances. The expression is sense ids joined by + and -, each optionally weighted as 0.5*id: `a + b` is the midpoint of two senses, `a - b + c` an analogy. A sense that is not embedded is refused; run `embed-senses` first. Reads only, calls no model, and leaves out the operands unless --include-operands",
+    "Probe a named point between attested meanings and log its nearest senses with their cosine distances. The expression is senses joined by + and -, each an id or lemma[#pos][#position] and optionally weighted as 0.5*sense (quote it in a shell): `a + b` is the midpoint of two senses, `a - b + c` an analogy. A sense that is not embedded is refused; run `embed-senses` first. Reads only, calls no model but needs OPENROUTER_EMBEDDING_MODEL to match the one that embedded the senses; the nearest senses are approximate; leaves out the operands unless --include-operands",
   name: "probe",
 })
 @Injectable()
@@ -55,7 +55,11 @@ export class ProbeCommand extends CommandRunner {
     flags: "-n, --limit <count>",
   })
   parseLimit(value: string): number {
-    return Number.parseInt(value, 10);
+    if (!/^\d+$/.test(value)) {
+      throw new Error(`--limit needs a whole number, not "${value}".`);
+    }
+
+    return Number(value);
   }
 
   /** Probes the point the expression names and logs its nearest senses. */

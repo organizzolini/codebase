@@ -133,11 +133,13 @@ Embeds a sample of senses with the configured model and logs recall at one and t
 ## Probe
 
 ```bash
-nx run sempientor-cli:start --args="probe <sense id> + <sense id>"
-nx run sempientor-cli:start --args="probe <king> - <man> + <woman> --limit 5"
+nx run sempientor-cli:start --args="probe king#noun#0 - man#noun#0 + woman#noun#0 --limit 5"
+nx run sempientor-cli:start --args="probe encyclopaedia + swap#noun#0"
 ```
 
-Probes a point named by attested word senses and logs the senses nearest it, ranked, with their cosine distances. The expression is sense ids joined by `+` and `-`, each optionally weighted as `0.5*<id>`; `a + b` is the midpoint of two senses and `a - b + c` an analogy. `--limit` (`-n`, ten by default, at most 50) sets how many senses are listed and `--include-operands` (`-i`) lets the operands appear among them. It needs `embed-senses` first, refuses a sense that has no embedding, reads only the database, and records nothing. See the [core README](../sempientor-core/README.md#point-probing) for how the point is computed.
+Probes a point named by attested word senses and logs the senses nearest it, ranked, with their cosine distances. The expression is senses joined by `+` and `-`, each optionally weighted as `0.5*<sense>`; `a + b` is the midpoint of two senses and `a - b + c` an analogy. A sense is an id or a name `lemma[#pos][#position]` (the position counts from zero); a bare name works only when the word has one sense, and otherwise the error lists the candidates to choose from. In a shell, quote a weighted term so the `*` is not expanded: `probe 'king#noun#0' + '0.5*man#noun#0'`. `--limit` (`-n`, ten by default, at most 50) sets how many senses are listed and `--include-operands` (`-i`) lets the operands appear among them.
+
+It needs `embed-senses` first and `OPENROUTER_EMBEDDING_MODEL`, which must name the model that embedded the senses: it makes no model call, but only senses embedded by that model are probed, and a sense with no embedding is refused. It reads only the database and records nothing. "Nearest" is approximate: the index takes a pool of 100 candidates by the first 1024 dimensions and the full vectors re-rank it, so each distance shown is exact but a truly nearer sense can be missed; there is no exact mode. See the [core README](../sempientor-core/README.md#point-probing) for how the point is computed.
 
 ## Test
 

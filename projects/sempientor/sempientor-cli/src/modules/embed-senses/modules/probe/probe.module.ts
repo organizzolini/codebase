@@ -5,8 +5,8 @@ import { SempientorProbePointsModule } from "@codebase/sempientor-core";
 import { ProbeCommand } from "./probe.command";
 
 /**
- * Registers the `probe` command over the probe points service, whose model
- * binds to OpenRouter and reads its variables on first use, never in a probe.
+ * Registers the `probe` command over the probe points service. A probe calls no
+ * model but reads `OPENROUTER_EMBEDDING_MODEL` on first use, never at boot.
  */
 @Module({
   controllers: [],

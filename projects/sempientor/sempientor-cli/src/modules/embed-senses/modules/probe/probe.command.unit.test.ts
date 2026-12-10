@@ -43,6 +43,8 @@ describe(ProbeCommand, () => {
 
     expect(instance.parseIncludeOperands()).toBe(true);
     expect(instance.parseLimit("7")).toBe(7);
+    expect(() => instance.parseLimit("7abc")).toThrow("whole number");
+    expect(() => instance.parseLimit("")).toThrow("whole number");
   });
 
   it("probes the expression and logs the matches ranked", async () => {
@@ -62,8 +64,8 @@ describe(ProbeCommand, () => {
       count: 3,
       includeOperands: true,
       operands: [
-        { senseId: FIRST, weight: 1 },
-        { senseId: SECOND, weight: -0.5 },
+        { sense: FIRST, weight: 1 },
+        { sense: SECOND, weight: -0.5 },
       ],
     });
     expect(logger.log).toHaveBeenCalledWith("🧭 Probed the point", undefined, {
