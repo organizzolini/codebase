@@ -17,6 +17,7 @@ import {
   WORD_SENSES_SQL,
 } from "./morphemize-word.constants";
 import {
+  caseVariants,
   groupStatedParts,
   mergeSequences,
   preferDecomposed,
@@ -66,7 +67,7 @@ export class MorphemizeWordService {
     const stated = groupStatedParts(
       await manager.query<StatedPartRow[]>(STATED_PARTS_SQL, [
         language,
-        word,
+        caseVariants([word]),
         AFFIX_PARTS_OF_SPEECH,
       ]),
     );
@@ -77,7 +78,7 @@ export class MorphemizeWordService {
     const splits = splitWord(word, affixes, DEPTH_LIMIT);
     const roots = await manager.query<RootForm[]>(ROOTS_SQL, [
       language,
-      [...new Set(splits.map(({ root }) => root))],
+      caseVariants([...new Set(splits.map(({ root }) => root))]),
       AFFIX_PARTS_OF_SPEECH,
     ]);
     const rootByForm = new Map(roots.map((root) => [root.form, root]));
@@ -90,28 +91,42 @@ export class MorphemizeWordService {
     return preferDecomposed(mergeSequences([...stated, ...segmented]));
   }
 
-  /** The senses of every morpheme of the sequences: roots by form, others by row. */
+  /** The senses of every morpheme: roots by form, reusing `known`, others by row. */
   private async loadSenses(
     manager: EntityManager,
-    language: string,
-    sequences: readonly PlainSequence[],
+    request: {
+      known: ReadonlyMap<string, WordSense[]>;
+      language: string;
+      sequences: readonly PlainSequence[];
+    },
   ): Promise<{
     affix: Map<string, AffixSense[]>;
     root: Map<string, WordSense[]>;
   }> {
-    const morphemes = sequences.flatMap((sequence) => sequence.morphemes);
-    const roots = morphemes.filter(({ kind }) => kind === "root");
-    const others = morphemes.filter(({ kind }) => kind !== "root");
-    const wordRows = await manager.query<WordSenseRow[]>(WORD_SENSES_SQL, [
-      language,
-      [...new Set(roots.map(({ form }) => form))],
-      AFFIX_PARTS_OF_SPEECH,
-    ]);
+    const { known, language, sequences } = request;
+    const rootForms = new Set<string>();
+    const affixIds = new Set<string>();
+
+    for (const morpheme of sequences.flatMap(({ morphemes }) => morphemes)) {
+      if (morpheme.kind === "root") {
+        rootForms.add(morpheme.form);
+      } else {
+        affixIds.add(morpheme.morphemeId);
+      }
+    }
+
+    const missing = [...rootForms].filter((form) => !known.has(form));
+    const wordRows =
+      missing.length === 0
+        ? []
+        : await manager.query<WordSenseRow[]>(WORD_SENSES_SQL, [
+            language,
+            caseVariants(missing),
+            AFFIX_PARTS_OF_SPEECH,
+          ]);
     const senseRows = await manager.query<
       (AffixSense & { morphemeId: string })[]
-    >(AFFIX_SENSES_SQL, [
-      [...new Set(others.flatMap(({ morphemeId }) => morphemeId ?? []))],
-    ]);
+    >(AFFIX_SENSES_SQL, [[...affixIds]]);
     const affix = new Map<string, AffixSense[]>();
 
     for (const { morphemeId, ...sense } of senseRows) {
@@ -121,7 +136,10 @@ export class MorphemizeWordService {
       ]);
     }
 
-    return { affix, root: wordSensesByForm(wordRows) };
+    return {
+      affix,
+      root: new Map([...known, ...wordSensesByForm(wordRows)]),
+    };
   }
 
   // 🌎 Public Methods
@@ -134,32 +152,39 @@ export class MorphemizeWordService {
     const { language, limit, word } = morphemizeWordInputSchema.parse(input);
 
     return this.dataSource.transaction("REPEATABLE READ", async (manager) => {
+      await manager.query("set transaction read only");
+
       const attestedRows = await manager.query<WordSenseRow[]>(
         WORD_SENSES_SQL,
-        [language, [word], AFFIX_PARTS_OF_SPEECH],
+        [language, caseVariants([word]), AFFIX_PARTS_OF_SPEECH],
       );
+      const attestedByForm = wordSensesByForm(attestedRows);
       const ranked = rankSequences(
         await this.findSequences(manager, language, word),
       );
       const chosen = ranked.slice(0, limit);
-      const senses = await this.loadSenses(manager, language, chosen);
+      const senses = await this.loadSenses(manager, {
+        known: attestedByForm,
+        language,
+        sequences: chosen,
+      });
       const sequences: MorphemeSequence[] = chosen.map((sequence) => ({
-        morphemes: sequence.morphemes.map(({ form, kind, morphemeId }) => ({
-          form,
-          kind,
-          morphemeId,
+        affixUsage: sequence.affixUsage,
+        morphemes: sequence.morphemes.map((morpheme) => ({
+          form: morpheme.form,
+          kind: morpheme.kind,
+          morphemeId: morpheme.morphemeId,
           senses:
-            kind === "root"
-              ? (senses.root.get(form) ?? [])
-              : (senses.affix.get(morphemeId ?? "") ?? []),
+            morpheme.kind === "root"
+              ? (senses.root.get(morpheme.form) ?? [])
+              : (senses.affix.get(morpheme.morphemeId) ?? []),
         })),
-        productivity: sequence.productivity,
         stated: sequence.stated,
       }));
 
       return {
         attested: attestedRows.length > 0,
-        attestedSenses: wordSensesByForm(attestedRows).get(word) ?? [],
+        attestedSenses: attestedByForm.get(word) ?? [],
         language,
         sequences,
         sequencesFound: ranked.length,

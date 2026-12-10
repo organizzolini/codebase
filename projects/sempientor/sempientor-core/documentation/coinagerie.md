@@ -84,7 +84,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **king**: A fixture sense in the probe test, the operand an analogy starts from; a construct, not an attested meaning.
 - **leader**: The first sense of a cluster in the opening pass of clustering, which opens a new cluster when no centroid is similar enough.
 - **learn**: To count the segments and biphones of every phonemic transcription in the lexicon and replace the stored probabilities with the shares they give.
-- **legal**: Describes a consonant cluster English allows at the start of a syllable, which decides where a converted pronunciation breaks its syllables.
+- **legal**: Describes a consonant cluster English allows at the start of a syllable, which decides where a converted pronunciation breaks its syllables; and a morpheme sequence an etymology states or known affixes peel into attested roots to spell a word.
 - **lexicon**: The Wiktionary-derived dictionary stream ingestion reads, and the source a pronunciation row names.
 - **man**: A fixture sense in the probe test, the operand an analogy subtracts.
 - **morpheme**: One atomic piece of words, a form of one kind such as root, prefix or suffix.
@@ -112,7 +112,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **positional**: Describes a template argument given by its place, numbered from 1, not by a name.
 - **probability**: The share of a position's, or a preceding segment's, occurrences that one segment accounts for, so the shares of each position or segment sum to one.
 - **productive**: Describes an affix sense with at least the minimum number of members, so composition applies it.
-- **productivity**: How many attested words realize an affix sense, the data-derived weight that keeps rare specialist affixes out of a survey.
+- **productivity**: How many attested words realize an affix sense, the data-derived weight that keeps rare specialist affixes out of a survey. Not the `affixUsage` that ranks a word's sequences, which counts the decomposition parts using an affix.
 - **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.
 - **queen**: A fixture sense in the probe test, placed exactly where the analogy king minus man plus woman points.
 - **queryable**: Anything that runs SQL, the connection or a transaction's manager, which the coinage service accepts so a caller can record a coinage inside its own transaction.

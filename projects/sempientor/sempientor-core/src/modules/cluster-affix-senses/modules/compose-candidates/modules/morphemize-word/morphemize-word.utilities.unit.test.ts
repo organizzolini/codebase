@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  caseVariants,
   groupStatedParts,
   mergeSequences,
   plainSequence,
@@ -12,7 +13,7 @@ import {
   wordSensesByForm,
 } from "./morphemize-word.utilities";
 
-import type { Affix } from "./morphemize-word.types";
+import type { Affix, PlainRootPiece } from "./morphemize-word.types";
 
 /** An affix of a form and kind, used `usage` times. */
 function affix(form: string, kind: "prefix" | "suffix", usage = 1): Affix {
@@ -20,12 +21,7 @@ function affix(form: string, kind: "prefix" | "suffix", usage = 1): Affix {
 }
 
 /** A root piece. */
-function root(form: string): {
-  form: string;
-  kind: string;
-  morphemeId: null;
-  usage: number;
-} {
+function root(form: string): PlainRootPiece {
   return { form, kind: "root", morphemeId: null, usage: 0 };
 }
 
@@ -102,6 +98,32 @@ describe("morphemize-word utilities", () => {
       ).toStrictEqual(["ui"]);
     });
 
+    it("reaches the full depth of four affixes and no further", () => {
+      const stacked = ["un", "re", "read", "ing", "er"].join("");
+      const four = [
+        affix("un", "prefix"),
+        affix("re", "prefix"),
+        affix("ing", "suffix"),
+        affix("er", "suffix"),
+      ];
+
+      expect(
+        splitWord(stacked, four, 4).map((split) => shape(split)),
+      ).toContain("un+re+read+ing+er");
+      expect(
+        splitWord(stacked, four, 3).map((split) => shape(split)),
+      ).not.toContain("un+re+read+ing+er");
+    });
+
+    it("stays bounded on a long word made of one affix", () => {
+      const splits = splitWord("un".repeat(32), [affix("un", "prefix")], 4);
+
+      expect(splits).toHaveLength(5);
+      expect(Math.max(...splits.map(({ prefixes }) => prefixes.length))).toBe(
+        4,
+      );
+    });
+
     it("lists each split once", () => {
       const shapes = splitWord("unhappiness", affixes, 4).map((split) =>
         shape(split),
@@ -112,7 +134,22 @@ describe("morphemize-word utilities", () => {
   });
 
   describe(rankSequences, () => {
-    it("orders by length, then productivity, then key", () => {
+    it("ranks a stated reading before a shorter peeled one", () => {
+      const peeled = plainSequence(
+        [affix("un", "prefix"), root("happiness")],
+        false,
+      );
+      const stated = plainSequence(
+        [affix("un", "prefix"), root("happy"), affix("ness", "suffix")],
+        true,
+      );
+
+      expect(
+        rankSequences([peeled, stated]).map((sequence) => sequence.stated),
+      ).toStrictEqual([true, false]);
+    });
+
+    it("orders by length, then affixUsage, then key", () => {
       const three = plainSequence(
         [affix("un", "prefix"), root("a"), affix("ness", "suffix")],
         false,
@@ -148,12 +185,19 @@ describe("morphemize-word utilities", () => {
     });
   });
 
+  describe(caseVariants, () => {
+    it("lists each spelling once", () => {
+      expect(caseVariants(["read"])).toStrictEqual(["read", "Read", "READ"]);
+      expect(caseVariants(["a"])).toStrictEqual(["a", "A"]);
+    });
+  });
+
   describe(mergeSequences, () => {
-    it("merges equal pieces and keeps the stated reading", () => {
+    it("merges equal pieces and keeps the first, which is stated", () => {
       const pieces = [root("a"), affix("er", "suffix")];
       const merged = mergeSequences([
-        plainSequence(pieces, false),
         plainSequence(pieces, true),
+        plainSequence(pieces, false),
         plainSequence(pieces, false),
       ]);
 
@@ -163,15 +207,19 @@ describe("morphemize-word utilities", () => {
   });
 
   describe(preferDecomposed, () => {
-    it("drops the whole word as one root when a decomposition exists", () => {
+    it("drops the whole word as one root when an etymology states a breakdown", () => {
       const whole = plainSequence([root("unhappy")], false);
-      const split = plainSequence(
-        [affix("un", "prefix"), root("happy")],
-        false,
-      );
+      const split = plainSequence([affix("un", "prefix"), root("happy")], true);
 
       expect(preferDecomposed([whole, split])).toStrictEqual([split]);
       expect(preferDecomposed([whole])).toStrictEqual([whole]);
+    });
+
+    it("keeps the whole word beside a peeled breakdown no etymology states", () => {
+      const whole = plainSequence([root("read")], false);
+      const peeled = plainSequence([affix("re", "prefix"), root("ad")], false);
+
+      expect(preferDecomposed([whole, peeled])).toStrictEqual([whole, peeled]);
       expect(preferDecomposed([])).toStrictEqual([]);
     });
   });
@@ -182,7 +230,7 @@ describe("morphemize-word utilities", () => {
         morphemizationId: string,
         position: number,
         form: string,
-        kind: string,
+        kind: "prefix" | "root",
       ): Parameters<typeof groupStatedParts>[0][number] => ({
         form,
         kind,
@@ -201,7 +249,7 @@ describe("morphemize-word utilities", () => {
         "prefix:un|root:happy",
         "root:doable",
       ]);
-      expect(sequences.map(({ productivity }) => productivity)).toStrictEqual([
+      expect(sequences.map(({ affixUsage }) => affixUsage)).toStrictEqual([
         2, 0,
       ]);
       expect(sequences.every(({ stated }) => stated)).toBe(true);
@@ -220,7 +268,7 @@ describe("morphemize-word utilities", () => {
       );
 
       expect(sequenceKey(sequence)).toBe("prefix:un|root:happy|suffix:ness");
-      expect(sequence.productivity).toBe(7);
+      expect(sequence.affixUsage).toBe(7);
       expect(sequence.stated).toBe(false);
       expect(sequence.morphemes[1]?.morphemeId).toBe("root-id");
     });

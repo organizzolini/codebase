@@ -4,6 +4,7 @@ import { MINIMUM_ROOT_LENGTH } from "./morphemize-word.constants";
 
 import type {
   Affix,
+  PlainAffixPiece,
   PlainSequence,
   RootForm,
   Split,
@@ -13,6 +14,19 @@ import type {
 } from "./morphemize-word.types";
 
 // 🌎 Public Functions
+
+/** The spellings a lemma may take: lowercase, capitalized and upper case. */
+export function caseVariants(forms: readonly string[]): string[] {
+  return [
+    ...new Set(
+      forms.flatMap((form) => [
+        form,
+        form.charAt(0).toUpperCase() + form.slice(1),
+        form.toUpperCase(),
+      ]),
+    ),
+  ];
+}
 
 /** Reads stated decompositions, one sequence per morphemization, as stated. */
 export function groupStatedParts(
@@ -42,7 +56,7 @@ export function groupStatedParts(
   );
 }
 
-/** Merges sequences by their pieces; one stated anywhere stays stated. */
+/** Merges sequences by their pieces, the first of each kept; stated come first. */
 export function mergeSequences(
   sequences: readonly PlainSequence[],
 ): PlainSequence[] {
@@ -50,9 +64,8 @@ export function mergeSequences(
 
   for (const sequence of sequences) {
     const key = sequenceKey(sequence);
-    const known = merged.get(key);
 
-    if (known === undefined || (sequence.stated && !known.stated)) {
+    if (!merged.has(key)) {
       merged.set(key, sequence);
     }
   }
@@ -60,38 +73,41 @@ export function mergeSequences(
   return [...merged.values()];
 }
 
-/** Builds a sequence, its productivity the usage of its non-root pieces. */
+/** Builds a sequence, its affixUsage the usage of its non-root pieces. */
 export function plainSequence(
   morphemes: PlainSequence["morphemes"],
   stated: boolean,
 ): PlainSequence {
   return {
-    morphemes,
-    productivity: morphemes.reduce(
+    affixUsage: morphemes.reduce(
       (total, { kind, usage }) => (kind === "root" ? total : total + usage),
       0,
     ),
+    morphemes,
     stated,
   };
 }
 
-/** Keeps the whole word as one root only when nothing breaks it down. */
+/** Drops the whole word as one root only when an etymology states a breakdown. */
 export function preferDecomposed(
   sequences: readonly PlainSequence[],
 ): PlainSequence[] {
-  return sequences.some(({ morphemes }) => morphemes.length > 1)
+  return sequences.some(
+    ({ morphemes, stated }) => stated && morphemes.length > 1,
+  )
     ? sequences.filter(({ morphemes }) => morphemes.length > 1)
     : [...sequences];
 }
 
-/** Orders sequences: fewest morphemes, then most productive, then by pieces. */
+/** Orders sequences: stated first, then fewest morphemes, most used affixes, key. */
 export function rankSequences(
   sequences: readonly PlainSequence[],
 ): PlainSequence[] {
   return sequences.toSorted(
     (a, b) =>
+      Number(b.stated) - Number(a.stated) ||
       a.morphemes.length - b.morphemes.length ||
-      b.productivity - a.productivity ||
+      b.affixUsage - a.affixUsage ||
       compareForms(sequenceKey(a), sequenceKey(b)),
   );
 }
@@ -223,12 +239,7 @@ function peelSuffixes(
 }
 
 /** An affix as a piece of a sequence. */
-function plainAffix({
-  form,
-  kind,
-  morphemeId,
-  usage,
-}: Affix): PlainSequence["morphemes"][number] {
+function plainAffix({ form, kind, morphemeId, usage }: Affix): PlainAffixPiece {
   return { form, kind, morphemeId, usage };
 }
 

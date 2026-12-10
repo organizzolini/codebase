@@ -26,7 +26,7 @@ export const morphemizeWordInputSchema = z.strictObject({
     .regex(/^\p{L}+$/u, "must be letters only"),
 });
 
-// $1 is the language, $2 the lowercased forms, $3 the affix parts of speech. A
+// $1 is the language, $2 the forms in their case variants, $3 the affix parts of speech. A
 // word with no gloss still returns a row, so it still counts as attested.
 /** Senses of the words spelled as the forms, in dictionary order. */
 export const WORD_SENSES_SQL = `
@@ -35,11 +35,11 @@ export const WORD_SENSES_SQL = `
          s.position, s.gloss, s.examples
     from words w
     left join senses s on s.word_id = w.id
-   where w.language = $1 and lower(w.lemma) = any($2::text[])
+   where w.language = $1 and w.lemma = any($2::text[])
      and w.part_of_speech <> all($3::text[])
    order by form, w.part_of_speech, w.etymology_number, w.id, s.position, s.id`;
 
-// $1 is the language, $2 the lowercased word, $3 the affix parts of speech.
+// $1 is the language, $2 the word's case variants, $3 the affix parts of speech.
 /** Every stated decomposition of the word, parts in word order. */
 export const STATED_PARTS_SQL = `
   select z.id as "morphemizationId", p.position, m.id as "morphemeId", m.form,
@@ -49,7 +49,7 @@ export const STATED_PARTS_SQL = `
     join morphemizations z on z.word_id = w.id and z.status = 'decomposed'
     join morphemization_parts p on p.morphemization_id = z.id
     join morphemes m on m.id = p.morpheme_id
-   where w.language = $1 and lower(w.lemma) = $2 and w.part_of_speech <> all($3::text[])
+   where w.language = $1 and w.lemma = any($2::text[]) and w.part_of_speech <> all($3::text[])
    order by z.id, p.position`;
 
 // $1 is the language, $2 the peelable kinds. Usage is how many words state it.
@@ -62,14 +62,14 @@ export const AFFIXES_SQL = `
    group by m.id
    order by m.form, m.kind::text, m.id`;
 
-// $1 is the language, $2 the candidate root forms, $3 the affix parts of speech.
+// $1 is the language, $2 the candidate roots' case variants, $3 the affix parts of speech.
 /** The candidate roots some attested word is spelled as, with their morpheme. */
 export const ROOTS_SQL = `
   select r.form,
          (select m.id from morphemes m
            where m.language = $1 and m.kind = 'root' and m.form = r.form) as "morphemeId"
     from (select distinct lower(w.lemma) as form from words w
-           where w.language = $1 and lower(w.lemma) = any($2::text[])
+           where w.language = $1 and w.lemma = any($2::text[])
              and w.part_of_speech <> all($3::text[])) r
    order by r.form`;
 

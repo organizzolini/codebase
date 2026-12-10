@@ -48,6 +48,16 @@ const ENTRIES: Entry[] = [
   { glosses: ["Able to be undone."], lemma: "undoable", partOfSpeech: "adj" },
   { glosses: [], lemma: "kind", partOfSpeech: "adj" },
   { glosses: ["Relating to a suffix."], lemma: "ness", partOfSpeech: "suffix" },
+  { glosses: ["To look at words."], lemma: "read", partOfSpeech: "verb" },
+  { glosses: ["An advertisement."], lemma: "ad", partOfSpeech: "noun" },
+  {
+    glosses: ["The quality of being kind."],
+    lemma: "kindness",
+    partOfSpeech: "noun",
+  },
+  { glosses: ["Cruelty."], lemma: "unkindness", partOfSpeech: "noun" },
+  { glosses: ["Ill."], lemma: "unwell", partOfSpeech: "adj" },
+  { glosses: ["A metalworker."], lemma: "Smith", partOfSpeech: "noun" },
   {
     glosses: ["Content."],
     language: "fr",
@@ -62,6 +72,8 @@ const AFFIXES = [
   { definitions: ["state of being"], form: "ness", kind: "suffix" },
   { definitions: [null], form: "ing", kind: "suffix" },
   { definitions: [], form: "able", kind: "suffix" },
+  { definitions: [], form: "re", kind: "prefix" },
+  { definitions: [], form: "ad", kind: "suffix" },
 ] as const;
 
 describe(MorphemizeWordService, () => {
@@ -125,7 +137,7 @@ describe(MorphemizeWordService, () => {
       }
     }
 
-    for (const form of ["happy", "doable"]) {
+    for (const form of ["happy", "doable", "kind", "well"]) {
       await one(
         "insert into morphemes (form, kind, language) values ($1, 'root', 'en') returning id",
         [form],
@@ -150,12 +162,21 @@ describe(MorphemizeWordService, () => {
       { form: "un", kind: "prefix" },
       { form: "happy", kind: "root" },
     ]);
-    // `un` is used twice and `able` never, which ranks `un+doable` first.
+    // `un` is used four times and `able` never, which ranks `un+doable` first.
     await state("undoable", [
       { form: "un", kind: "prefix" },
       { form: "doable", kind: "root" },
     ]);
 
+    await state("unkindness", [
+      { form: "un", kind: "prefix" },
+      { form: "kind", kind: "root" },
+      { form: "ness", kind: "suffix" },
+    ]);
+    await state("unwell", [
+      { form: "un", kind: "prefix" },
+      { form: "well", kind: "root" },
+    ]);
     await state("happiness", [
       { form: "happy", kind: "root" },
       { form: "ness", kind: "suffix" },
@@ -239,6 +260,50 @@ describe(MorphemizeWordService, () => {
       expect(result.sequences[0]?.morphemes[0]?.senses).toHaveLength(2);
     });
 
+    it("keeps a monosyllabic root whole, with a prefix-spelled peel below it", async () => {
+      const result = await service.morphemizeWord({ word: "read" });
+
+      expect(
+        result.sequences.map(({ morphemes, stated }) => [
+          morphemes.map(({ form }) => form).join("+"),
+          stated,
+        ]),
+      ).toStrictEqual([
+        ["read", false],
+        ["re+ad", false],
+      ]);
+      expect(result.sequences[0]?.morphemes[0]?.senses).toHaveLength(1);
+    });
+
+    it("ranks a stated reading before a shorter peeled one", async () => {
+      const result = await service.morphemizeWord({ word: "unkindness" });
+
+      expect(
+        result.sequences.map(({ morphemes, stated }) => [
+          morphemes.map(({ form }) => form).join("+"),
+          stated,
+        ]),
+      ).toStrictEqual([
+        ["un+kind+ness", true],
+        ["un+kindness", false],
+      ]);
+    });
+
+    it("gives a stated root with no dictionary entry no senses", async () => {
+      const result = await service.morphemizeWord({ word: "unwell" });
+      const well = result.sequences[0]?.morphemes[1];
+
+      expect(well).toMatchObject({ form: "well", kind: "root" });
+      expect(well?.senses).toStrictEqual([]);
+    });
+
+    it("finds a capitalized lemma from the lowercase input", async () => {
+      const result = await service.morphemizeWord({ word: "smith" });
+
+      expect(result.attested).toBe(true);
+      expect(result.attestedSenses[0]?.gloss).toBe("A metalworker.");
+    });
+
     it("is still attested when the entry has no sense", async () => {
       const result = await service.morphemizeWord({ word: "kind" });
 
@@ -292,7 +357,7 @@ describe(MorphemizeWordService, () => {
       );
     });
 
-    it("ranks an ambiguous word by productivity, then caps it", async () => {
+    it("ranks an ambiguous word by affixUsage, then caps it", async () => {
       const all = await service.morphemizeWord({ word: "undoable" });
       const capped = await service.morphemizeWord({
         limit: 1,
@@ -304,9 +369,9 @@ describe(MorphemizeWordService, () => {
           morphemes.map(({ form }) => form).join("+"),
         ),
       ).toStrictEqual(["un+doable", "undo+able"]);
-      expect(
-        all.sequences.map(({ productivity }) => productivity),
-      ).toStrictEqual([2, 0]);
+      expect(all.sequences.map(({ affixUsage }) => affixUsage)).toStrictEqual([
+        4, 0,
+      ]);
       expect(all.sequences.map(({ stated }) => stated)).toStrictEqual([
         true,
         false,

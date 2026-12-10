@@ -1,6 +1,7 @@
 // 🏷️ Types
 
 import type { morphemizeWordInputSchema } from "./morphemize-word.constants";
+import type { MorphemeKind } from "@codebase/sempientor-db";
 import type { z } from "zod";
 
 /** A prefix or suffix the lexicon knows. */
@@ -30,7 +31,7 @@ export interface AffixSense {
 /** One morpheme of a sequence, with every sense it carries. */
 export interface MorphemeInSequence {
   readonly form: string;
-  readonly kind: string;
+  readonly kind: MorphemeKind;
 
   /** The morpheme's row, null for a root no etymology has stated. */
   readonly morphemeId: null | string;
@@ -41,10 +42,10 @@ export interface MorphemeInSequence {
 
 /** One legal way to read the word as morphemes, in word order. */
 export interface MorphemeSequence {
-  readonly morphemes: MorphemeInSequence[];
+  /** The summed use of its affixes in stated decompositions. */
+  readonly affixUsage: number;
 
-  /** The total usage of the affixes, the measure of productivity. */
-  readonly productivity: number;
+  readonly morphemes: MorphemeInSequence[];
 
   /** Whether an attested word's etymology states this reading. */
   readonly stated: boolean;
@@ -75,18 +76,29 @@ export interface MorphemizedWord {
 /** What a request may be told. */
 export type MorphemizeWordInput = z.input<typeof morphemizeWordInputSchema>;
 
-/** A morpheme before its senses are loaded. */
-export interface PlainMorpheme {
+/** An affix piece of a sequence, always a stored morpheme. */
+export interface PlainAffixPiece {
   readonly form: string;
-  readonly kind: string;
+  readonly kind: Exclude<MorphemeKind, "root">;
+  readonly morphemeId: string;
+  readonly usage: number;
+}
+
+/** A morpheme before its senses are loaded. */
+export type PlainMorpheme = PlainAffixPiece | PlainRootPiece;
+
+/** A root piece; no morpheme row if no etymology states it. */
+export interface PlainRootPiece {
+  readonly form: string;
+  readonly kind: "root";
   readonly morphemeId: null | string;
   readonly usage: number;
 }
 
 /** A sequence before its senses are loaded. */
 export interface PlainSequence {
+  readonly affixUsage: number;
   readonly morphemes: PlainMorpheme[];
-  readonly productivity: number;
   readonly stated: boolean;
 }
 
@@ -106,7 +118,7 @@ export interface Split {
 /** One part of a stated decomposition, as the database returns it. */
 export interface StatedPartRow {
   readonly form: string;
-  readonly kind: string;
+  readonly kind: MorphemeKind;
   readonly morphemeId: string;
   readonly morphemizationId: string;
   readonly position: number;
