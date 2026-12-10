@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useChipMenu } from "./use-chip-menu";
+import { useFacetMenu } from "./use-facet-menu";
 
-describe(useChipMenu, () => {
+describe(useFacetMenu, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useChipMenu());
+    const { result } = renderHook(() => useFacetMenu());
 
     expect(result.current).toStrictEqual({
       moveListItem: expect.anything(),
@@ -13,7 +13,7 @@ describe(useChipMenu, () => {
     });
   });
 
-  const { result } = renderHook(() => useChipMenu());
+  const { result } = renderHook(() => useFacetMenu());
   const { moveListItem, toReverseItem } = result.current;
 
   it("moves an item one place left or right", () => {

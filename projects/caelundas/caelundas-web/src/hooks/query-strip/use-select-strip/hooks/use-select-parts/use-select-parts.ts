@@ -1,4 +1,4 @@
-import { useChipMenu } from "../../../../controls/use-chip-menu/use-chip-menu";
+import { useFacetMenu } from "../../../../controls/use-facet-menu/use-facet-menu";
 import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
 import { useTable } from "../../../../skyfield/use-table/use-table";
 
@@ -12,7 +12,7 @@ import type { UseSelectPartsResult } from "./use-select-parts.types";
 export function useSelectParts(): UseSelectPartsResult {
   // 🪝 Hooks
   const { resolveColumns } = useTable();
-  const { moveListItem } = useChipMenu();
+  const { moveListItem } = useFacetMenu();
   const { isOfferedRow } = useGroupStripItems();
 
   // 🏗 Setup

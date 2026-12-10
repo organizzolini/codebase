@@ -38,9 +38,9 @@ export interface UseSortLevelsResult {
     bySlug: ReadonlyMap<string, MetricFieldsFragment>,
   ) => CascaderNode[];
   /**
-   * What a sort's chip does: flip, move, keep only, or remove.
+   * What a sort's facet does: flip, move, keep only, or remove.
    */
-  createSortChipActions: (
+  createSortFacetActions: (
     sorts: readonly EventSortLevelInput[],
     index: number,
     context: Readonly<{

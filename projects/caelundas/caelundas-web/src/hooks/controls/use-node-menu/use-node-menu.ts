@@ -67,7 +67,7 @@ function toAriaChecked(state: NodeState): "mixed" | boolean {
   return state === "indeterminate" ? "mixed" : state === "checked";
 }
 /**
- * The count chip's text: the tags picked beneath a tag over all of them, or nothing when none is.
+ * The count pill's text: the tags picked beneath a tag over all of them, or nothing when none is.
  */
 function toCountText(picked: number, total: number): string | undefined {
   return picked === 0 ? undefined : `${String(picked)}/${String(total)}`;

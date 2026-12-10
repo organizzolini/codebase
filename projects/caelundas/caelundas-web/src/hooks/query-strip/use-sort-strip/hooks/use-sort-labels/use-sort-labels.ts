@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 // 🧩 Hook
 
 /**
- * Gives how a sort's chip reads: its name, its icon, and the whole name of a tag sort.
+ * Gives how a sort's facet reads: its name, its icon, and the whole name of a tag sort.
  */
 export function useSortLabels(): UseSortLabelsResult {
   // 🪝 Hooks
@@ -32,10 +32,10 @@ export function useSortLabels(): UseSortLabelsResult {
 
   // 🎁 Result
   return {
-    getSortChipIcon,
+    getSortFacetIcon,
     getSortIcon,
     labelSort,
-    labelSortChip,
+    labelSortFacet,
     listSortNames,
     pathSort,
   };
@@ -56,9 +56,9 @@ function findSortMetric(
 }
 
 /**
- * The symbol that leads a sort's chip: a metric's own icon, else the sort's.
+ * The symbol that leads a sort's facet: a metric's own icon, else the sort's.
  */
-function getSortChipIcon(
+function getSortFacetIcon(
   sort: EventSortLevelInput,
   fields: readonly EventGroupField[],
   bySlug: ReadonlyMap<string, MetricFieldsFragment>,
@@ -75,7 +75,7 @@ function getSortChipIcon(
 }
 
 /**
- * The symbol that leads a sort's chip: its key's icon, or for a tag its row's symbol in the list.
+ * The symbol that leads a sort's facet: its key's icon, or for a tag its row's symbol in the list.
  */
 function getSortIcon(
   sort: EventSortLevelInput,
@@ -118,7 +118,7 @@ function labelKey(key: null | SortKey | undefined): string {
 }
 
 /**
- * The name a sort's chip shows: its key's, or for a tag its root's, then the tag when it is not the root's own.
+ * The name a sort's facet shows: its key's, or for a tag its root's, then the tag when it is not the root's own.
  */
 function labelSort(
   sort: EventSortLevelInput,
@@ -146,9 +146,9 @@ function labelSort(
 }
 
 /**
- * The name a sort's chip shows: a metric's label, else the sort's.
+ * The name a sort's facet shows: a metric's label, else the sort's.
  */
-function labelSortChip(
+function labelSortFacet(
   sort: EventSortLevelInput,
   fields: readonly EventGroupField[],
   bySlug: ReadonlyMap<string, MetricFieldsFragment>,
@@ -161,7 +161,7 @@ function labelSortChip(
 }
 
 /**
- * The names the sorts' chips show, in order; the default sort's is its own.
+ * The names the sorts' facets show, in order; the default sort's is its own.
  */
 function listSortNames(
   sorts: readonly EventSortLevelInput[],
@@ -178,7 +178,7 @@ function listSortNames(
     names.push(
       isDefault
         ? DEFAULT_SORT_LABEL
-        : labelSortChip(sort, context.fields, context.bySlug),
+        : labelSortFacet(sort, context.fields, context.bySlug),
     );
   }
 

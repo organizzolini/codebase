@@ -66,10 +66,10 @@ describe(useSortLabels, () => {
     const { result } = renderHook(() => useSortLabels());
 
     expect(Object.keys(result.current)).toStrictEqual([
-      "getSortChipIcon",
+      "getSortFacetIcon",
       "getSortIcon",
       "labelSort",
-      "labelSortChip",
+      "labelSortFacet",
       "listSortNames",
       "pathSort",
     ]);
@@ -131,7 +131,7 @@ describe(useSortLabels, () => {
   describe("listSortNames", () => {
     const context = { bySlug: CATALOG.bySlug, fields: [] };
 
-    it("names a chip for each sort", () => {
+    it("names a facet for each sort", () => {
       expect(
         listSortNames(
           [

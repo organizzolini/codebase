@@ -36,7 +36,7 @@ export interface UseEventGroupTagsResult {
    */
   pluralize: (word: string) => string;
   /**
-   * What a chip says of a level's tags.
+   * What a facet says of a level's tags.
    */
   summarizeTags: (
     field: Pick<EventGroupField, "icon" | "id" | "label" | "nodes" | "values">,

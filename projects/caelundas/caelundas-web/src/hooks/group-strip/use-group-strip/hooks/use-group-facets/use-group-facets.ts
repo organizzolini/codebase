@@ -56,7 +56,7 @@ export function useGroupFacets(
   const groups = use(TableGroupsContext);
   const { createGroupHandlers, replaceGroupRun } = replace;
   const { getGroupHint } = useGroupLevels();
-  const { getCollapseHandlers, listGroupChipNames, toGroupRuns, toRunLevels } =
+  const { getCollapseHandlers, listGroupFacetNames, toGroupRuns, toRunLevels } =
     runsApi;
 
   // 🏗 Setup
@@ -143,7 +143,7 @@ export function useGroupFacets(
     facets,
     hint: getGroupHint(layout),
     menu: createOpenerMenu({ applyValues, isPickedRow, items, rowValues }),
-    names: listGroupChipNames({ fields, isDefaultGrouping: isDefault, runs }),
+    names: listGroupFacetNames({ fields, isDefaultGrouping: isDefault, runs }),
   };
 }
 

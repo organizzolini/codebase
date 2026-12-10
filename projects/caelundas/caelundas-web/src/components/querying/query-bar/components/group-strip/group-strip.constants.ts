@@ -6,7 +6,7 @@ import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-field
 
 export const TITLE = "Group";
 
-/** What a group chip's tags menu search asks for. */
+/** What a group facet's tags menu search asks for. */
 export const GROUP_PLACEHOLDER = "Group by...";
 
 /** The Tag row, which picks the default. */

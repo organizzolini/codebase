@@ -81,7 +81,7 @@ describe(useGroupStripReplace, () => {
 
   describe("group-strip-replace utilities", () => {
     describe(replaceGroupRun, () => {
-      it("puts the ticked tags in the chip's place, one level a root", () => {
+      it("puts the ticked tags in the facet's place, one level a root", () => {
         expect(
           replaceGroupRun(["aspect", "major"], {
             fields: FIELDS,
@@ -102,7 +102,7 @@ describe(useGroupStripReplace, () => {
         ]);
       });
 
-      it("moves a period another chip holds, leaving no copy", () => {
+      it("moves a period another facet holds, leaving no copy", () => {
         expect(
           replaceGroupRun(["day"], {
             fields: FIELDS,
@@ -119,7 +119,7 @@ describe(useGroupStripReplace, () => {
         ).toStrictEqual([DAY]);
       });
 
-      it("brings in the tags another chip holds of a root now picked here, so a root keeps one level", () => {
+      it("brings in the tags another facet holds of a root now picked here, so a root keeps one level", () => {
         expect(
           replaceGroupRun(["sun", "moon"], {
             fields: FIELDS,
@@ -132,7 +132,7 @@ describe(useGroupStripReplace, () => {
         ).toStrictEqual([{ field: "tag:body", tags: ["sun", "moon"] }]);
       });
 
-      it("replaces only the chip's levels, keeping the others in order", () => {
+      it("replaces only the facet's levels, keeping the others in order", () => {
         expect(
           replaceGroupRun(["day"], {
             fields: FIELDS,
@@ -142,7 +142,7 @@ describe(useGroupStripReplace, () => {
         ).toStrictEqual([DAY, WEEKDAY]);
       });
 
-      it("removes the chip when nothing is ticked, the default once none is left", () => {
+      it("removes the facet when nothing is ticked, the default once none is left", () => {
         expect(
           replaceGroupRun([], {
             fields: FIELDS,
@@ -243,7 +243,7 @@ describe(useGroupStripReplace, () => {
     });
 
     describe("replaceGroupRun appending", () => {
-      it("adds the ticked tags at the end when the chip holds no level", () => {
+      it("adds the ticked tags at the end when the facet holds no level", () => {
         expect(
           replaceGroupRun(["sun"], {
             fields: FIELDS,

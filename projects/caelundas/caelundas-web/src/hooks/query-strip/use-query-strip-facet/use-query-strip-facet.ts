@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 // 🧩 Hook
 
 /**
- * Gives the menus a chip opens: a one-row chip's list with its row picked, and a several-tag chip's with its tags ticked.
+ * Gives the menus a facet opens: a one-row facet's list with its row picked, and a several-tag facet's with its tags ticked.
  */
 export function useQueryStripFacet(): UseQueryStripFacetResult {
   // 🪝 Hooks
@@ -53,7 +53,7 @@ export function useQueryStripFacet(): UseQueryStripFacetResult {
 // 🔏 Private Functions
 
 /**
- * The menu of a one-row chip: the whole list, its row picked, the newly picked row handed on.
+ * The menu of a one-row facet: the whole list, its row picked, the newly picked row handed on.
  */
 function toFacetMenu(
   items: readonly CascaderNode[],
@@ -85,7 +85,7 @@ function toFacetMenu(
 }
 
 /**
- * A chip's menu as the props of the tree it opens: boxes and tags for a several-tag menu, round radios for a one-row one.
+ * A facet's menu as the props of the tree it opens: boxes and tags for a several-tag menu, round radios for a one-row one.
  */
 function toMenuModel(menu: FacetMenu, placeholder: string): QueryMenuModel {
   const many = menu.many === true;
@@ -143,7 +143,7 @@ function toSegmentButton(
 }
 
 /**
- * The menu of a several-tag chip: the whole list, its tags ticked, a box press handed on.
+ * The menu of a several-tag facet: the whole list, its tags ticked, a box press handed on.
  */
 function toTagsMenu(
   items: readonly CascaderNode[],

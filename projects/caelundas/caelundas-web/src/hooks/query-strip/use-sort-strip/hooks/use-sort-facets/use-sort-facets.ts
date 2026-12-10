@@ -35,10 +35,10 @@ export function useSortFacets(
 
   // 🪝 Hooks
   const { createFacetMenu, createMenuModel, keepHiddenValues } = menus;
-  const { getSortChipIcon, labelSortChip, listSortNames, pathSort } =
+  const { getSortFacetIcon, labelSortFacet, listSortNames, pathSort } =
     useSortLabels();
   const {
-    createSortChipActions,
+    createSortFacetActions,
     isSortChoice,
     replaceSortAt,
     toSorts,
@@ -55,18 +55,18 @@ export function useSortFacets(
     facets.push({
       direction,
       ellipsis: {
-        ...createSortChipActions(sorts, index, {
+        ...createSortFacetActions(sorts, index, {
           isDefault,
           onSortChange: onChange,
         }),
         onFold: fold,
         reverseTo: direction === "ASC" ? "DESC" : "ASC",
       },
-      icon: getSortChipIcon(current, fields, bySlug),
+      icon: getSortFacetIcon(current, fields, bySlug),
       key: `${current.sortKey ?? ""}|${current.tag ?? current.metric ?? ""}`,
       label: isDefault
         ? DEFAULT_SORT_LABEL
-        : labelSortChip(current, fields, bySlug),
+        : labelSortFacet(current, fields, bySlug),
       menu: createMenuModel(
         createFacetMenu(items, {
           defaultExpanded: SORT_EXPANDED,

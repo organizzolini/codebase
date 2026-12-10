@@ -28,7 +28,7 @@ export interface DerivedGroupDefinition {
    */
   id: string;
   /**
-   * The edge and period, as a chip names it.
+   * The edge and period, as a facet names it.
    */
   label: string;
   period: DerivedPeriodId;
@@ -165,7 +165,7 @@ export interface ResolvedGroupLevel {
 }
 
 /**
- * What a chip says of the tags a level picks.
+ * What a facet says of the tags a level picks.
  */
 export interface TagSummary {
   /**

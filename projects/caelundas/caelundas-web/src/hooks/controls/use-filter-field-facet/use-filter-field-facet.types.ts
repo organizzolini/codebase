@@ -7,11 +7,11 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * What a filter chip needs to switch its rule to another field.
+ * What a filter facet needs to switch its rule to another field.
  */
-export interface UseFilterFieldChipResult {
+export interface UseFilterFieldFacetResult {
   /**
-   * Lists the fields a chip can switch to, tag roots under a Tag row.
+   * Lists the fields a facet can switch to, tag roots under a Tag row.
    */
   createFieldItems: (fields: readonly EventFilterField[]) => CascaderNode[];
   /**

@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
 import { DEFAULT_GROUP_LABEL } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
-import { useChipMenu } from "../../controls/use-chip-menu/use-chip-menu";
+import { useFacetMenu } from "../../controls/use-facet-menu/use-facet-menu";
 import { useEventGroupTags } from "../use-event-group-tags/use-event-group-tags";
 import { useGroupLevels } from "../use-group-strip/hooks/use-group-levels/use-group-levels";
 
@@ -17,13 +17,13 @@ import type { ReactNode } from "react";
 // 🧩 Hook
 
 /**
- * Gives what the Group strip says of its runs of levels: their chips' names, icons and paths.
+ * Gives what the Group strip says of its runs of levels: their facets' names, icons and paths.
  */
 export function useGroupStripRuns(): UseGroupStripRunsResult {
   // 🪝 Hooks
   const { summarizeTags } = useEventGroupTags();
   const { getCollapseHandlers, toGroupValue } = useGroupLevels();
-  const { moveListItem } = useChipMenu();
+  const { moveListItem } = useFacetMenu();
 
   // 🏗 Setup
 
@@ -61,19 +61,19 @@ export function useGroupStripRuns(): UseGroupStripRunsResult {
     },
     [summarizeTags],
   );
-  const listGroupChipNames = useCallback(
+  const listGroupFacetNames = useCallback(
     (
-      chips: Readonly<{
+      facets: Readonly<{
         fields: readonly EventGroupField[];
         isDefaultGrouping: boolean;
         runs: readonly GroupRun[];
       }>,
     ): string[] => {
-      const names = chips.isDefaultGrouping ? [DEFAULT_GROUP_LABEL] : [];
+      const names = facets.isDefaultGrouping ? [DEFAULT_GROUP_LABEL] : [];
 
       // A loop rather than a mapping callback keeps the call stacks shallow.
-      for (const run of chips.isDefaultGrouping ? [] : chips.runs) {
-        names.push(labelGroupRun(run, chips.fields));
+      for (const run of facets.isDefaultGrouping ? [] : facets.runs) {
+        names.push(labelGroupRun(run, facets.fields));
       }
 
       return names;
@@ -108,7 +108,7 @@ export function useGroupStripRuns(): UseGroupStripRunsResult {
     getCollapseHandlers,
     iconGroupRun,
     labelGroupRun,
-    listGroupChipNames,
+    listGroupFacetNames,
     moveListItem,
     pathGroupRun,
     toGroupRuns,

@@ -4,7 +4,7 @@ import { METRIC_BRANCHES } from "../../../../../components/layouts/metrics/metri
 import { parseMetrics } from "../../../../../components/layouts/metrics/metrics.utilities";
 import { METRICS_PLACEHOLDER } from "../../../../../components/querying/query-bar/components/select-strip/select-strip.constants";
 import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
-import { useChipMenu } from "../../../../controls/use-chip-menu/use-chip-menu";
+import { useFacetMenu } from "../../../../controls/use-facet-menu/use-facet-menu";
 import { useMetricCatalog } from "../../../../layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useMetricValues } from "../../../../params/use-metric-values/use-metric-values";
 
@@ -30,7 +30,7 @@ export function useSelectMetrics(
   // 🪝 Hooks
   const { getMetricOptions, resolveMetrics } = useMetricValues();
   const { catalog } = useMetricCatalog();
-  const { moveListItem } = useChipMenu();
+  const { moveListItem } = useFacetMenu();
 
   // 🏗 Setup
   const metrics = resolveMetrics(catalog, layout, linked);

@@ -36,7 +36,7 @@ describe(useQueryStripFacet, () => {
   });
 
   describe("createFacetMenu", () => {
-    it("lists the whole tree, with the chip's values picked", () => {
+    it("lists the whole tree, with the facet's values picked", () => {
       const menu = createFacetMenu(ITEMS, {
         defaultExpanded: ["body"],
         onPick: () => {},

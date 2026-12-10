@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { useChipMenu } from "../../controls/use-chip-menu/use-chip-menu";
+import { useFacetMenu } from "../../controls/use-facet-menu/use-facet-menu";
 
 import type {
   HeaderActionContext,
@@ -12,7 +12,7 @@ import type {
   EventSortLevelInput,
   SortDirection,
 } from "../../../graphql/generated/operations";
-import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
+import type { UseFacetMenuResult } from "../../controls/use-facet-menu/use-facet-menu.types";
 import type { UseTableColumnHeadsResult } from "./use-table-column-heads.types";
 
 // 🧩 Hook
@@ -22,7 +22,7 @@ import type { UseTableColumnHeadsResult } from "./use-table-column-heads.types";
  */
 export function useTableColumnHeads(): UseTableColumnHeadsResult {
   // 🪝 Hooks
-  const { moveListItem } = useChipMenu();
+  const { moveListItem } = useFacetMenu();
 
   // 🏗 Setup
 
@@ -69,7 +69,7 @@ function clearColumnSort(
 function createColumnActions(
   column: TableColumn,
   context: Readonly<HeaderActionContext>,
-  moveListItem: UseChipMenuResult["moveListItem"],
+  moveListItem: UseFacetMenuResult["moveListItem"],
 ): HeaderActions {
   const { ids, onColumnsChange } = context;
   const index = ids.indexOf(column.id);
@@ -106,7 +106,7 @@ function createColumnActions(
 function createHeaderActions(
   column: TableColumn,
   context: Readonly<HeaderActionContext>,
-  moveListItem: UseChipMenuResult["moveListItem"],
+  moveListItem: UseFacetMenuResult["moveListItem"],
 ): HeaderActions {
   return {
     ...createColumnActions(column, context, moveListItem),

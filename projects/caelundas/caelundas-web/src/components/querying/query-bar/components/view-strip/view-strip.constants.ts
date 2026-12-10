@@ -29,7 +29,7 @@ export const ALL_EVENTS_ID = "all-events";
 
 export const CUSTOM_ID = "custom";
 
-/** The icon of the chip while the link matches no view. */
+/** The icon of the facet while the link matches no view. */
 export const CUSTOM_VIEW_ICON = "pencil-ruler";
 
 /** The views, in menu order. */

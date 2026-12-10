@@ -18,7 +18,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives what the Group menu does when its list changes: a box press edits levels, a chip replaces its run.
+ * Gives what the Group menu does when its list changes: a box press edits levels, a facet replaces its run.
  */
 export function useGroupStripReplace(): UseGroupStripReplaceResult {
   // 🪝 Hooks
@@ -109,7 +109,7 @@ export function useGroupStripReplace(): UseGroupStripReplaceResult {
 // 🔏 Private Functions
 
 /**
- * The levels with the chip's removed and its replacements spliced in; a root's other levels join, its twin goes.
+ * The levels with the facet's removed and its replacements spliced in; a root's other levels join, its twin goes.
  */
 function spliceRun(
   grouping: readonly EventGroupLevelInput[],
@@ -144,7 +144,7 @@ function spliceRun(
 }
 
 /**
- * The replacement with the tags the levels outside the chip hold of its root.
+ * The replacement with the tags the levels outside the facet hold of its root.
  */
 function withJoined(
   replacement: EventGroupLevelInput,

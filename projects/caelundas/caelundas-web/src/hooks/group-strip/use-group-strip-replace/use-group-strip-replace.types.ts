@@ -27,13 +27,13 @@ export interface GroupHandlersResult {
 }
 
 /**
- * What a chip's replacement is read against.
+ * What a facet's replacement is read against.
  */
 export interface ReplaceGroupRunContext {
   fields: readonly EventGroupField[];
   grouping: readonly EventGroupLevelInput[];
   /**
-   * The indexes of the chip's levels in the grouping.
+   * The indexes of the facet's levels in the grouping.
    */
   levels: readonly number[];
 }
@@ -49,7 +49,7 @@ export interface UseGroupStripReplaceResult {
     context: Readonly<GroupHandlersContext>,
   ) => GroupHandlersResult;
   /**
-   * The grouping after a chip's tags are replaced by those ticked.
+   * The grouping after a facet's tags are replaced by those ticked.
    */
   replaceGroupRun: (
     ticked: readonly string[],

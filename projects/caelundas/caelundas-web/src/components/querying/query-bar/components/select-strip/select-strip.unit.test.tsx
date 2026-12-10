@@ -245,7 +245,7 @@ describe(SelectStrip, () => {
       return fold;
     }
 
-    it("shows the Select button and a count of its chips, and unfolds when it is pressed", async () => {
+    it("shows the Select button and a count of its facets, and unfolds when it is pressed", async () => {
       const fold = await renderFolded(true);
       const strip = screen.getByTestId("select-strip");
 
@@ -263,7 +263,7 @@ describe(SelectStrip, () => {
       expect(fold.onUnfold).toHaveBeenCalledTimes(1);
     });
 
-    it("folds from a chip's menu while it is unfolded", async () => {
+    it("folds from a facet's menu while it is unfolded", async () => {
       const fold = await renderFolded(false);
 
       fireEvent.click(screen.getByRole("button", { name: "Start options" }));

@@ -30,7 +30,7 @@ async function openGroupBy(): Promise<HTMLElement> {
 }
 
 /**
- * The Group strip's text: its button, then one chip per level of the grouping.
+ * The Group strip's text: its button, then one facet per level of the grouping.
  */
 async function readGrouping(): Promise<string> {
   const strip = await within(await findToolbar()).findByTestId("group-strip");
@@ -119,7 +119,7 @@ describe("event grouping", () => {
     await expect(readGrouping()).resolves.toBe("GroupBodySimple");
   });
 
-  it("returns to the Tags chip when the last level is removed from the link", async () => {
+  it("returns to the Tags facet when the last level is removed from the link", async () => {
     await renderCalendarRoute(
       groupedLink("2026-03-04", [{ field: "tag:tag-aspect" }]),
     );

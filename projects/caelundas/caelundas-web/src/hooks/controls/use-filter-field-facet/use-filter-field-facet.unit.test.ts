@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { fieldRule, filterGroup } from "../../../../testing/event-filters";
 
-import { useFilterFieldChip } from "./use-filter-field-chip";
+import { useFilterFieldFacet } from "./use-filter-field-facet";
 
 import type {
   EventFilterField,
@@ -16,12 +16,12 @@ const WEEKDAY: Pick<EventFilterField, "defaultOperator" | "id"> = {
 };
 
 const { createFieldItems, moveRuleField } = renderHook(() =>
-  useFilterFieldChip(),
+  useFilterFieldFacet(),
 ).result.current;
 
-describe(useFilterFieldChip, () => {
+describe(useFilterFieldFacet, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useFilterFieldChip());
+    const { result } = renderHook(() => useFilterFieldFacet());
 
     expect(result.current).toStrictEqual({
       createFieldItems: expect.any(Function),

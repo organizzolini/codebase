@@ -22,7 +22,7 @@ export interface QueryOptionCountsProperties {
 // 🧩 Component
 
 /**
- * Renders the small muted chip counting what lies beneath an option, or the rows a page holds.
+ * Renders the small muted pill counting what lies beneath an option, or the rows a page holds.
  */
 export function QueryOptionCounts(
   properties: Readonly<QueryOptionCountsProperties>,

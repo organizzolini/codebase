@@ -10,15 +10,15 @@ import type {
   EventFilterQuery,
   EventFilterRule,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { UseFilterFieldChipResult } from "./use-filter-field-chip.types";
+import type { UseFilterFieldFacetResult } from "./use-filter-field-facet.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
 
 /**
- * Gives a filter chip what it needs to switch its rule to another field: the fields it offers and the moved query.
+ * Gives a filter facet what it needs to switch its rule to another field: the fields it offers and the moved query.
  */
-export function useFilterFieldChip(): UseFilterFieldChipResult {
+export function useFilterFieldFacet(): UseFilterFieldFacetResult {
   // 🪝 Hooks
   const { createTagParent } = useGroupLevels();
 
@@ -26,7 +26,7 @@ export function useFilterFieldChip(): UseFilterFieldChipResult {
 
   // 💪 Handlers
   /**
-   * The fields a chip can switch to, tag roots under one row.
+   * The fields a facet can switch to, tag roots under one row.
    */
   const createFieldItems = useCallback(
     (fields: readonly EventFilterField[]): CascaderNode[] => {

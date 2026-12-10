@@ -188,7 +188,7 @@ describe(QueryBar, () => {
       ).toBeNull();
     });
 
-    it("writes a strip folded from a chip's menu beside the ones already folded", async () => {
+    it("writes a strip folded from a facet's menu beside the ones already folded", async () => {
       const { getSearch } = await renderFolded("select");
 
       fireEvent.click(

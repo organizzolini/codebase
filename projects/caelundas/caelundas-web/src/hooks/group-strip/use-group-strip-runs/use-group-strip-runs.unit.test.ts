@@ -16,7 +16,7 @@ const {
   flattenGroupRuns,
   iconGroupRun,
   labelGroupRun,
-  listGroupChipNames,
+  listGroupFacetNames,
   pathGroupRun,
   toGroupRuns,
   toRunLevels,
@@ -79,7 +79,7 @@ describe(useGroupStripRuns, () => {
       getCollapseHandlers: expect.any(Function),
       iconGroupRun: expect.any(Function),
       labelGroupRun: expect.any(Function),
-      listGroupChipNames: expect.any(Function),
+      listGroupFacetNames: expect.any(Function),
       moveListItem: expect.any(Function),
       pathGroupRun: expect.any(Function),
       toGroupRuns: expect.any(Function),
@@ -250,10 +250,10 @@ describe(useGroupStripRuns, () => {
       });
     });
 
-    describe(listGroupChipNames, () => {
-      it("names a chip for each run", () => {
+    describe(listGroupFacetNames, () => {
+      it("names a facet for each run", () => {
         expect(
-          listGroupChipNames({
+          listGroupFacetNames({
             fields: FIELDS,
             isDefaultGrouping: false,
             runs: toGroupRuns([{ field: ASPECT }, { field: "year" }]),
@@ -261,9 +261,9 @@ describe(useGroupStripRuns, () => {
         ).toStrictEqual(["Aspect", "Start / Year"]);
       });
 
-      it("names the one Tags chip of the default grouping", () => {
+      it("names the one Tags facet of the default grouping", () => {
         expect(
-          listGroupChipNames({
+          listGroupFacetNames({
             fields: FIELDS,
             isDefaultGrouping: true,
             runs: [],

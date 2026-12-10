@@ -78,7 +78,7 @@ describe(GroupStrip, () => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
   });
 
-  it("draws its button and chips as one strip, as the filter strip does", async () => {
+  it("draws its button and facets as one strip, as the filter strip does", async () => {
     await renderStrip();
 
     const strip = screen.getByRole("group", { name: "Group" });
@@ -103,14 +103,14 @@ describe(GroupStrip, () => {
     expect(screen.getByTestId("group-strip").className).toBe("group-strip");
   });
 
-  it("draws one Tags chip while the link names no grouping", async () => {
+  it("draws one Tags facet while the link names no grouping", async () => {
     await renderStrip([], true);
 
     expect(screen.getByTestId("group-strip").textContent).toBe("GroupTags");
   });
 
   it.each(["month", "week", "day", "table", "timeline"] as const)(
-    "draws the one Tags chip on the %s too",
+    "draws the one Tags facet on the %s too",
     async (layout) => {
       await renderStrip([], true, layout);
 
@@ -118,7 +118,7 @@ describe(GroupStrip, () => {
     },
   );
 
-  it("cannot remove the Tags chip, so some grouping always stays", async () => {
+  it("cannot remove the Tags facet, so some grouping always stays", async () => {
     const { getSearch } = await renderStrip([], true);
 
     fireEvent.click(screen.getByRole("button", { name: "Tags options" }));
@@ -132,7 +132,7 @@ describe(GroupStrip, () => {
     expect(getSearch().group).toBeUndefined();
   });
 
-  it("draws one chip per level, in order, joined to the Group button", async () => {
+  it("draws one facet per level, in order, joined to the Group button", async () => {
     await renderStrip([TYPE]);
 
     const group = screen.getByTestId("group-strip");
@@ -147,7 +147,7 @@ describe(GroupStrip, () => {
     expect(screen.getByTitle("Type › Aspect")).toBeDefined();
   });
 
-  it("opens a chip on the whole tree, and a branch's name only opens it", async () => {
+  it("opens a facet on the whole tree, and a branch's name only opens it", async () => {
     const { getSearch } = await renderStrip([TYPE]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type" }));
@@ -335,7 +335,7 @@ describe(GroupStrip, () => {
   );
 
   it.each(["table", "timeline"] as const)(
-    "puts Collapse all and Expand all in each chip's menu in the %s, as the groups allow",
+    "puts Collapse all and Expand all in each facet's menu in the %s, as the groups allow",
     async (layout) => {
       const collapseAll = vi.fn();
       const expandAll = vi.fn();
@@ -375,7 +375,7 @@ describe(GroupStrip, () => {
     },
   );
 
-  it("reads the Charts' open groups as none until one is toggled, so its chips offer only Expand all", async () => {
+  it("reads the Charts' open groups as none until one is toggled, so its facets offer only Expand all", async () => {
     await renderWithSearch(
       <TableGroupsContext
         value={{
@@ -466,7 +466,7 @@ describe(GroupStrip, () => {
       return fold;
     }
 
-    it("shows the Group button and a count of its chips, and unfolds when it is pressed", async () => {
+    it("shows the Group button and a count of its facets, and unfolds when it is pressed", async () => {
       const fold = await renderFolded(true);
       const strip = screen.getByTestId("group-strip");
 
@@ -482,7 +482,7 @@ describe(GroupStrip, () => {
       expect(fold.onUnfold).toHaveBeenCalledTimes(1);
     });
 
-    it("counts the one Tags chip of the default grouping", async () => {
+    it("counts the one Tags facet of the default grouping", async () => {
       await renderFolded(true, [], true);
 
       expect(screen.getByRole("button", { name: /1 Facet,/u }).title).toBe(
@@ -490,7 +490,7 @@ describe(GroupStrip, () => {
       );
     });
 
-    it("folds from a chip's menu while it is unfolded", async () => {
+    it("folds from a facet's menu while it is unfolded", async () => {
       const fold = await renderFolded(false);
 
       expect(screen.queryByTestId("strip-fold-button")).toBeNull();

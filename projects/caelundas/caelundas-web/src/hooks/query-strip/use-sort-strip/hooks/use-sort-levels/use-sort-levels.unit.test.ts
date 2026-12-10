@@ -83,7 +83,7 @@ const {
   toSorts,
   toSortValue,
 } = renderHook(() => useSortLevels()).result.current;
-const { getSortChipIcon, labelSortChip } = renderHook(() => useSortLabels())
+const { getSortFacetIcon, labelSortFacet } = renderHook(() => useSortLabels())
   .result.current;
 
 describe(useSortLevels, () => {
@@ -94,7 +94,7 @@ describe(useSortLevels, () => {
       createKeyItems: expect.any(Function),
       createLayoutSortItems: expect.any(Function),
       createMetricSortItems: expect.any(Function),
-      createSortChipActions: expect.any(Function),
+      createSortFacetActions: expect.any(Function),
       createSortItems: expect.any(Function),
       flipSortAt: expect.any(Function),
       isSortChoice: expect.any(Function),
@@ -334,19 +334,19 @@ describe(useSortLevels, () => {
     });
 
     it("names the sort and draws the icon of its metric", () => {
-      expect(labelSortChip(BY_SPANS, FIELDS, CATALOG.bySlug)).toBe(
+      expect(labelSortFacet(BY_SPANS, FIELDS, CATALOG.bySlug)).toBe(
         "Progressive events",
       );
       expect(
-        labelSortChip(
+        labelSortFacet(
           { sortDirection: "ASC", sortKey: "METRIC" },
           FIELDS,
           CATALOG.bySlug,
         ),
       ).toBe("Metric");
-      expect(getSortChipIcon(BY_SPANS, FIELDS, CATALOG.bySlug)).toBeDefined();
+      expect(getSortFacetIcon(BY_SPANS, FIELDS, CATALOG.bySlug)).toBeDefined();
       expect(
-        getSortChipIcon(
+        getSortFacetIcon(
           { sortDirection: "ASC", sortKey: "METRIC" },
           FIELDS,
           CATALOG.bySlug,
@@ -364,13 +364,13 @@ describe(useSortLevels, () => {
         metric: "unknown-slug",
       };
 
-      expect(labelSortChip(unknown, FIELDS, CATALOG.bySlug)).toBe("Metric");
-      expect(getSortChipIcon(unknown, FIELDS, CATALOG.bySlug)).toBeUndefined();
+      expect(labelSortFacet(unknown, FIELDS, CATALOG.bySlug)).toBe("Metric");
+      expect(getSortFacetIcon(unknown, FIELDS, CATALOG.bySlug)).toBeUndefined();
     });
 
     it("names and draws the other sorts as before", () => {
-      expect(labelSortChip(NAME_ASC, FIELDS, CATALOG.bySlug)).toBe("Name");
-      expect(getSortChipIcon(NAME_ASC, FIELDS, CATALOG.bySlug)).toBeDefined();
+      expect(labelSortFacet(NAME_ASC, FIELDS, CATALOG.bySlug)).toBe("Name");
+      expect(getSortFacetIcon(NAME_ASC, FIELDS, CATALOG.bySlug)).toBeDefined();
     });
 
     it("offers a view its own sorts", () => {
@@ -411,14 +411,14 @@ describe(useSortLevels, () => {
       { sortDirection: "ASC", sortKey: "COUNT" },
     ];
 
-    it("puts the picked sort in the chip's place, keeping its direction", () => {
+    it("puts the picked sort in the facet's place, keeping its direction", () => {
       expect(replaceSortAt(SORTS, 0, "START")).toStrictEqual([
         { sortDirection: "DESC", sortKey: "START" },
         { sortDirection: "ASC", sortKey: "COUNT" },
       ]);
     });
 
-    it("moves a sort another chip holds, leaving no copy", () => {
+    it("moves a sort another facet holds, leaving no copy", () => {
       expect(replaceSortAt(SORTS, 1, "NAME")).toStrictEqual([
         { sortDirection: "ASC", sortKey: "NAME" },
       ]);

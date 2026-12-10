@@ -118,7 +118,7 @@ describe("date range facet in the Filter strip", () => {
     });
   });
 
-  it("applies a week from its chip", async () => {
+  it("applies a week from its button", async () => {
     await renderCalendarRoute(
       "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
     );

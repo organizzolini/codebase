@@ -8,13 +8,13 @@ import type {
 import type { ReactNode } from "react";
 
 /**
- * How a sort's chip reads.
+ * How a sort's facet reads.
  */
 export interface UseSortLabelsResult {
   /**
-   * The symbol that leads a sort's chip: a metric's own icon, else the sort's.
+   * The symbol that leads a sort's facet: a metric's own icon, else the sort's.
    */
-  getSortChipIcon: (
+  getSortFacetIcon: (
     sort: EventSortLevelInput,
     fields: readonly EventGroupField[],
     bySlug: ReadonlyMap<string, MetricFieldsFragment>,
@@ -34,15 +34,15 @@ export interface UseSortLabelsResult {
     fields: readonly EventGroupField[],
   ) => string;
   /**
-   * The name a sort's chip shows: a metric's label, else the sort's.
+   * The name a sort's facet shows: a metric's label, else the sort's.
    */
-  labelSortChip: (
+  labelSortFacet: (
     sort: EventSortLevelInput,
     fields: readonly EventGroupField[],
     bySlug: ReadonlyMap<string, MetricFieldsFragment>,
   ) => string;
   /**
-   * The names the sorts' chips show, in order.
+   * The names the sorts' facets show, in order.
    */
   listSortNames: (
     sorts: readonly EventSortLevelInput[],

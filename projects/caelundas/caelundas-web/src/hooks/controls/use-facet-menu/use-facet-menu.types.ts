@@ -18,9 +18,9 @@ export interface ReverseItem {
 }
 
 /**
- * What a chip's menu needs to reorder lists and name Reverse.
+ * What a facet's menu needs to reorder lists and name Reverse.
  */
-export interface UseChipMenuResult {
+export interface UseFacetMenuResult {
   /**
    * Moves the item at an index one place left or right.
    */

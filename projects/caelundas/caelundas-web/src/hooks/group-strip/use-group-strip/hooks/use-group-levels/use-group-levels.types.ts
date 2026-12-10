@@ -15,7 +15,7 @@ export interface UseGroupLevelsResult {
    */
   createTagParent: (roots: CascaderNode[]) => CascaderNode;
   /**
-   * What a chip's menu offers to collapse or expand its levels.
+   * What a facet's menu offers to collapse or expand its levels.
    */
   getCollapseHandlers: (
     layout: LayoutName,
@@ -34,7 +34,7 @@ export interface UseGroupLevelsResult {
    */
   hasGroupRows: (layout: LayoutName) => boolean;
   /**
-   * The name a level's chip shows.
+   * The name a level's facet shows.
    */
   labelGroupLevel: (
     level: EventGroupLevelInput,

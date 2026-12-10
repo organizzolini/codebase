@@ -1,7 +1,7 @@
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupRun } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
-import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
+import type { UseFacetMenuResult } from "../../controls/use-facet-menu/use-facet-menu.types";
 import type { UseGroupLevelsResult } from "../use-group-strip/hooks/use-group-levels/use-group-levels.types";
 import type { ReactNode } from "react";
 
@@ -16,25 +16,25 @@ export interface UseGroupStripRunsResult {
    */
   flattenGroupRuns: (runs: readonly GroupRun[]) => EventGroupLevelInput[];
   /**
-   * The folding a chip's buttons do over the table's groups.
+   * The folding a facet's buttons do over the table's groups.
    */
   getCollapseHandlers: UseGroupLevelsResult["getCollapseHandlers"];
   /**
-   * The symbol leading a run's chip.
+   * The symbol leading a run's facet.
    */
   iconGroupRun: (
     run: GroupRun,
     fields: readonly EventGroupField[],
   ) => ReactNode;
   /**
-   * The name a run's chip shows.
+   * The name a run's facet shows.
    */
   labelGroupRun: (run: GroupRun, fields: readonly EventGroupField[]) => string;
   /**
-   * The names of the chips the strip draws.
+   * The names of the facets the strip draws.
    */
-  listGroupChipNames: (
-    chips: Readonly<{
+  listGroupFacetNames: (
+    facets: Readonly<{
       fields: readonly EventGroupField[];
       isDefaultGrouping: boolean;
       runs: readonly GroupRun[];
@@ -43,7 +43,7 @@ export interface UseGroupStripRunsResult {
   /**
    * The list with the item at an index moved a step.
    */
-  moveListItem: UseChipMenuResult["moveListItem"];
+  moveListItem: UseFacetMenuResult["moveListItem"];
   /**
    * A run's whole name for its tooltip.
    */

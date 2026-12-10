@@ -67,7 +67,7 @@ describe(SortStrip, () => {
     expect(screen.getByTestId("sort-strip").className).toBe("sort-strip");
   });
 
-  it("draws its button and chips as one strip, as the filter strip does", async () => {
+  it("draws its button and facets as one strip, as the filter strip does", async () => {
     await renderStrip(NO_SORT);
 
     const strip = screen.getByRole("group", { name: "Sort" });
@@ -94,7 +94,7 @@ describe(SortStrip, () => {
     expect(screen.getByText("Tag order")).toBeDefined();
   });
 
-  it("offers the default chip every menu action but removing it", async () => {
+  it("offers the default facet every menu action but removing it", async () => {
     await renderStrip(NO_SORT);
 
     fireEvent.click(screen.getByRole("button", { name: "Tag order options" }));
@@ -126,7 +126,7 @@ describe(SortStrip, () => {
     expect(screen.getByText("Type")).toBeDefined();
   });
 
-  it("opens a tag sort's chip on the whole tree, and replaces it with the pick", async () => {
+  it("opens a tag sort's facet on the whole tree, and replaces it with the pick", async () => {
     const tag: UrlSort = { direction: "asc", key: "tag", tag: "tag:type" };
     const { getSearch } = await renderWithSearch(
       <SortStrip
@@ -258,7 +258,7 @@ describe(SortStrip, () => {
     });
   });
 
-  it("sorts the default chip's groups the other way from its ellipsis menu", async () => {
+  it("sorts the default facet's groups the other way from its ellipsis menu", async () => {
     const { getSearch } = await renderStrip(NO_SORT);
 
     fireEvent.click(screen.getByRole("button", { name: "Tag order options" }));
@@ -273,7 +273,7 @@ describe(SortStrip, () => {
     });
   });
 
-  it("offers Ascending for a descending sort, and does not reverse it when the chip is pressed", async () => {
+  it("offers Ascending for a descending sort, and does not reverse it when the facet is pressed", async () => {
     const { getSearch } = await renderStrip([COUNT_DESC]);
 
     fireEvent.click(screen.getByText("Count"));
@@ -492,7 +492,7 @@ describe(SortStrip, () => {
       return fold;
     }
 
-    it("shows the Sort button and a count of its chips, and unfolds when it is pressed", async () => {
+    it("shows the Sort button and a count of its facets, and unfolds when it is pressed", async () => {
       const fold = await renderFolded(true, TWO);
       const strip = screen.getByRole("group", { name: "Sort" });
 
@@ -516,7 +516,7 @@ describe(SortStrip, () => {
       );
     });
 
-    it("folds from a chip's menu while it is unfolded", async () => {
+    it("folds from a facet's menu while it is unfolded", async () => {
       const fold = await renderFolded(false, TWO);
 
       fireEvent.click(screen.getByRole("button", { name: "Name options" }));

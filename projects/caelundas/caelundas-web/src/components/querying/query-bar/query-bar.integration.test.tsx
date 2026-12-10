@@ -42,7 +42,7 @@ async function findStrip(testId: string): Promise<HTMLElement> {
 }
 
 /**
- * Folds a strip through the ellipsis menu of its chip, named by the label its button carries.
+ * Folds a strip through the ellipsis menu of its facet, named by the label its button carries.
  */
 async function foldFrom(strip: HTMLElement, label: string): Promise<void> {
   fireEvent.click(within(strip).getByRole("button", { name: label }));
@@ -67,7 +67,7 @@ describe("folding the query strips", () => {
     cleanup();
   });
 
-  it("folds Select to its button and a count through a chip's menu, writing it to the link, and unfolds it again", async () => {
+  it("folds Select to its button and a count through a facet's menu, writing it to the link, and unfolds it again", async () => {
     await renderCalendarRoute(TABLE);
 
     const strip = await findStrip("select-strip");
@@ -160,13 +160,13 @@ describe("folding the query strips", () => {
     expect(api.requests.eventPages).toHaveLength(loads);
 
     const filters = await findStrip("filter-strip");
-    const [chip] = await within(filters).findAllByRole(
+    const [facet] = await within(filters).findAllByRole(
       "button",
       { name: / options$/u },
       BUILDER_WAIT,
     );
 
-    fireEvent.click(chip ?? filters);
+    fireEvent.click(facet ?? filters);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
     await waitFor(() => {
       expect(readLink()["fold"]).toBe("sort,filter");

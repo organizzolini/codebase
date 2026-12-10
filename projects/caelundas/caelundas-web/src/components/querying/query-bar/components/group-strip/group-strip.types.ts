@@ -4,7 +4,7 @@ import type { EventGroupLevelInput } from "../../../../../graphql/generated/oper
 import type { CascaderNode } from "@codebase/presentation";
 
 /**
- * The consecutive levels of one field, shown as one chip.
+ * The consecutive levels of one field, shown as one facet.
  */
 export interface GroupRun {
   field: string;

@@ -90,7 +90,7 @@ function createTagParent(roots: CascaderNode[]): CascaderNode {
   };
 }
 
-/** What a chip's menu offers for its run's levels: collapse all, expand all, in the table and timeline. */
+/** What a facet's menu offers for its run's levels: collapse all, expand all, in the table and timeline. */
 function getCollapseHandlers(
   layout: LayoutName,
   groups: TableGroupsValue,
@@ -134,7 +134,7 @@ function hasGroupRows(layout: LayoutName): boolean {
   return layout === "table" || layout === "timeline" || isMetricLayout(layout);
 }
 
-/** The name a level's chip shows: its field's label, then the tag whose children it groups by when that is not the root's own. */
+/** The name a level's facet shows: its field's label, then the tag whose children it groups by when that is not the root's own. */
 function labelGroupLevel(
   level: EventGroupLevelInput,
   fields: readonly EventGroupField[],

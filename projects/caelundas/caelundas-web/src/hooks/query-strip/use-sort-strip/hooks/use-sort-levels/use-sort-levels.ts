@@ -18,7 +18,7 @@ import type {
   MetricFieldsFragment,
   SortKey,
 } from "../../../../../graphql/generated/operations";
-import type { UseChipMenuResult } from "../../../../controls/use-chip-menu/use-chip-menu.types";
+import type { UseFacetMenuResult } from "../../../../controls/use-facet-menu/use-facet-menu.types";
 import type { QueryFacetEllipsisCapabilities } from "../../../use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type { UseSortLevelsResult } from "./use-sort-levels.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -26,7 +26,7 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Gives how the sort strip reads and writes its sorts: the choices a layout offers, each sort's chip, and the sorts a click leaves.
+ * Gives how the sort strip reads and writes its sorts: the choices a layout offers, each sort's facet, and the sorts a click leaves.
  */
 export function useSortLevels(): UseSortLevelsResult {
   // 🪝 Hooks
@@ -64,11 +64,11 @@ export function useSortLevels(): UseSortLevelsResult {
     },
     [createSortItems, getSelectedColumnIds, restrictSortKeys],
   );
-  const createSortChipActions = useCallback<
-    UseSortLevelsResult["createSortChipActions"]
+  const createSortFacetActions = useCallback<
+    UseSortLevelsResult["createSortFacetActions"]
   >(
     (sorts, index, context) =>
-      toSortChipActions(sorts, index, { ...context, moveListItem }),
+      toSortFacetActions(sorts, index, { ...context, moveListItem }),
     [moveListItem],
   );
   const isSortChoice = useCallback<UseSortLevelsResult["isSortChoice"]>(
@@ -83,7 +83,7 @@ export function useSortLevels(): UseSortLevelsResult {
     createKeyItems,
     createLayoutSortItems,
     createMetricSortItems,
-    createSortChipActions,
+    createSortFacetActions,
     createSortItems,
     flipSortAt,
     isSortChoice,
@@ -276,14 +276,14 @@ function replaceSortAt(
 }
 
 /**
- * What a sort's chip does: flip, move left or right, keep only, or remove, where it can.
+ * What a sort's facet does: flip, move left or right, keep only, or remove, where it can.
  */
-function toSortChipActions(
+function toSortFacetActions(
   sorts: readonly EventSortLevelInput[],
   index: number,
   context: Readonly<{
     isDefault: boolean;
-    moveListItem: UseChipMenuResult["moveListItem"];
+    moveListItem: UseFacetMenuResult["moveListItem"];
     onSortChange: (sort: EventSortLevelInput[]) => void;
   }>,
 ): Pick<

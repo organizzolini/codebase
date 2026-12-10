@@ -52,7 +52,7 @@ export interface FacetMenuContext {
    */
   selectable?: ((node: CascaderNode) => boolean) | undefined;
   /**
-   * The values the chip holds.
+   * The values the facet holds.
    */
   value: readonly string[];
   /**
@@ -62,7 +62,7 @@ export interface FacetMenuContext {
 }
 
 /**
- * What a several-tag chip's menu is made from.
+ * What a several-tag facet's menu is made from.
  */
 export interface TagsMenuContext {
   /**
@@ -78,7 +78,7 @@ export interface TagsMenuContext {
    */
   selectable?: ((node: CascaderNode) => boolean) | undefined;
   /**
-   * The values the chip holds.
+   * The values the facet holds.
    */
   value: readonly string[];
   /**
@@ -88,18 +88,18 @@ export interface TagsMenuContext {
 }
 
 /**
- * The menus a chip opens.
+ * The menus a facet opens.
  */
 export interface UseQueryStripFacetResult {
   /**
-   * The menu of a one-row chip, its row picked.
+   * The menu of a one-row facet, its row picked.
    */
   createFacetMenu: (
     items: readonly CascaderNode[],
     context: Readonly<FacetMenuContext>,
   ) => FacetMenu;
   /**
-   * A chip's menu as the props of the tree it opens.
+   * A facet's menu as the props of the tree it opens.
    */
   createMenuModel: (menu: FacetMenu, placeholder: string) => QueryMenuModel;
   /**
@@ -121,7 +121,7 @@ export interface UseQueryStripFacetResult {
     >,
   ) => QueryFacetButtonProperties;
   /**
-   * The menu of a several-tag chip, its tags ticked.
+   * The menu of a several-tag facet, its tags ticked.
    */
   createTagsMenu: (
     items: readonly CascaderNode[],
