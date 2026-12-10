@@ -79,6 +79,7 @@ unununkind
 ununununkind
 ununwrap
 unwraper
+wiktextract
 wordlikeness
 wraper
 xfoo
