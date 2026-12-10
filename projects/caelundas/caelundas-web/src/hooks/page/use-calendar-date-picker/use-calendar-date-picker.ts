@@ -4,16 +4,17 @@ import {
   getLayoutDays,
   parseCalendarDate,
 } from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
+import { TIMELINE_SCALES } from "../../layout/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
+
 import {
   DATE_PICKER_MODES,
   LAYOUT_UNITS,
   MODE_MONTHS,
   MODE_RANKS,
   MONTH_LABELS,
-} from "../../../components/page/calendar-date-picker/calendar-date-picker.constants";
-import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
-import { TIMELINE_SCALES } from "../../layout/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
+} from "./use-calendar-date-picker.constants";
 
 import type {
   DatePickerMode,

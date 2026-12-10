@@ -1,5 +1,5 @@
-import type { LayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
-import type { DatePickerMode } from "./calendar-date-picker.types";
+import type { DatePickerMode } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 
 // 🔐 Private Constants
 
