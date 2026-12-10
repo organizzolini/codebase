@@ -56,6 +56,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **golden**: Of a test, pinning the exact text an export renders so a change to the file format fails it.
 - **grapheme**: One base character with its combining marks, the unit a syllable's text is split into before modifiers and affricates are joined.
+- **headword**: Of a test, the word a dictionary entry is listed under, read back from the rendered section headings to show their order.
 - **heavy**: Of a test, ranking the whole frozen sample, so it is slow.
 - **hostile**: Describes a test gloss written to look like prompt markup, used to show a lexicon text cannot open or close a candidate tag.
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.

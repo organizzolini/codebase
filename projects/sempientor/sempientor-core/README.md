@@ -288,6 +288,16 @@ for each approved candidate. Change nothing else. When the file is read back:
 - **No provenance.** Provenance is not recorded: once written, a machine-drafted definition cannot be told from a person's, since `coinages` and `review_decisions` hold only the text, and the model name appears only in the summary of the run that wrote it. The next review import reads the draft as the definition this process wrote, so a person who edits it in a later file replaces it through `reviseCoinage`; a decided candidate leaves the export unless it is asked for (see `includeDecided` above), which is how a person corrects a draft.
 - The prompt and the reply shape have never been run against a hosted model. The integration test uses a deterministic model subclass that answers from the prompt it is sent, with synthetic replies written for the test, since no reply was captured from a real model.
 
+## Coinage dictionary
+
+`SempientorRenderDictionaryService` renders every recorded coinage as one Markdown dictionary. Import `SempientorRenderDictionaryModule`, which needs only the database. `renderDictionary()` returns `{ text, count }`.
+
+- **Entries.** One `##` section per coinage, in the database's byte order of the word (so uppercase sorts before lowercase, whatever the locale), then of the definition. Each shows the definition and a derivation: every part in word order with its kind and, for an affix, the induced definition of the sense applied, or, for a root, the glosses of up to three words spelled as it. A part with neither shows only its form and kind. A word recorded in two surveys is listed twice.
+- **Header.** A title, a note saying the file is generated and not to be edited, and `- Entries: N`. With no coinages the dictionary says so instead of listing any.
+- **Stable.** The text holds no time, id or provenance, and nothing but the recorded coinages and the morphemes and glosses they cite, so the same database renders the same bytes and a committed copy diffs only when a coinage or a cited gloss changes. A drafted definition is not marked as one (see above).
+- **Escaping.** A definition or gloss is put on one line and its Markdown characters are escaped, so a definition cannot open a heading, list, quote, table, link or tag. It reads as plain text; it is never rendered as Markdown.
+- It reads only the database and calls no hosted model. It does not record where the source data came from or on what terms it may be shared.
+
 ## Test
 
 ```bash
