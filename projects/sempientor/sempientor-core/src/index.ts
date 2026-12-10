@@ -83,6 +83,21 @@ export type {
   WordSense,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/morphemize-word/morphemize-word.types";
 export {
+  RankingConfigurationError as SempientorRankingConfigurationError,
+  RankingModelError as SempientorRankingModelError,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/rank-candidates.constants";
+export { RankCandidatesModule as SempientorRankCandidatesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/rank-candidates.module";
+export { RankCandidatesService as SempientorRankCandidatesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/rank-candidates.service";
+export type {
+  CandidateCommentary,
+  CommentaryFailure,
+  CommentedCandidates,
+  CommentInput,
+  RankComponents,
+  RankedCandidate,
+  RankOptions,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/rank-candidates.types";
+export {
   CandidateNotFoundError as SempientorCandidateNotFoundError,
   CoinageConflictError as SempientorCoinageConflictError,
   SemanticCellError as SempientorSemanticCellError,

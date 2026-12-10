@@ -51,6 +51,13 @@ export function checkEntry(entry: unknown): CheckedSynthesis {
   };
 }
 
+/** The text cut to the sense cap, with an ellipsis when it was cut. */
+export function clip(text: string): string {
+  return text.length > MAX_SENSE_LENGTH
+    ? `${text.slice(0, MAX_SENSE_LENGTH)}…`
+    : text;
+}
+
 /** Each reading's first entry in the reply, by index; a reading it does not name stays undefined. */
 export function interpretReply(
   output: z.output<typeof synthesisReplySchema>,
@@ -67,6 +74,16 @@ export function interpretReply(
   }
 
   return named;
+}
+
+/** The text on one line with its whitespace collapsed, trimmed. */
+export function oneLine(text: string): string {
+  return text.replaceAll(/\s+/gu, " ").trim();
+}
+
+/** The text on one line with no angle brackets or quotes, so it cannot open or close a tag or attribute. */
+export function plain(text: string): string {
+  return oneLine(text.replaceAll(/[<>"]/gu, ""));
 }
 
 /** A reading's entry as a synthesis, or the reason it has none: no usable reply, no entry, or an entry that fails its checks. */
@@ -103,13 +120,6 @@ export function synthesisPrompt(
 
 // 🔏 Private Functions
 
-/** The text cut to the sense cap, with an ellipsis when it was cut. */
-function clip(text: string): string {
-  return text.length > MAX_SENSE_LENGTH
-    ? `${text.slice(0, MAX_SENSE_LENGTH)}…`
-    : text;
-}
-
 /** A morpheme with its form, kind and the senses shown, or the statement that none is known. */
 function describeMorpheme(morpheme: MorphemeInSequence, index: number): string {
   const shown = morpheme.senses.slice(0, MAX_SENSES_SHOWN);
@@ -137,16 +147,6 @@ function numberOf(entry: unknown): number {
   const parsed = synthesisEntrySchema.pick({ sequence: true }).safeParse(entry);
 
   return parsed.success ? parsed.data.sequence : 0;
-}
-
-/** The text on one line with its whitespace collapsed, trimmed. */
-function oneLine(text: string): string {
-  return text.replaceAll(/\s+/gu, " ").trim();
-}
-
-/** The text on one line with no angle brackets or quotes, so it cannot open or close a tag or attribute. */
-function plain(text: string): string {
-  return oneLine(text.replaceAll(/[<>"]/gu, ""));
 }
 
 /** Why the fields cannot be kept, or undefined when each is written, within its cap and free of angle brackets. */
