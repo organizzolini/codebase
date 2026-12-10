@@ -12,8 +12,8 @@ const SUMMARY = {
   biphones: 80,
   rowsChanged: 121,
   segments: 41,
-  transcriptionsLearned: 30,
-  transcriptionsSkipped: 3,
+  wordTranscriptionsLearned: 30,
+  wordTranscriptionsSkipped: 3,
 };
 
 describe(LearnPhonotacticsCommand, () => {
