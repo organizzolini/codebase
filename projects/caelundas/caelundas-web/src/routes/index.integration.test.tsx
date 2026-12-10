@@ -665,11 +665,15 @@ describe("index", () => {
       await screen.findByRole("menuitemcheckbox", { name: /^Start · Month/u }),
     );
 
+    // The grouping already holds three levels, the most the client nests, so
+    // the fourth the pick would add is left out of the link.
     await waitFor(() => {
-      expect(JSON.stringify(router.state.location.search.group)).toContain(
-        "month",
-      );
+      expect(router.state.location.search.group).toHaveLength(3);
     });
+
+    expect(JSON.stringify(router.state.location.search.group)).not.toContain(
+      "month",
+    );
   });
 
   it("drops a tag the Sort menu leaves out from the link, in place", async () => {
