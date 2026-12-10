@@ -314,7 +314,7 @@ describe("syntax utilities", () => {
         expect(text).toContain("- Shown: 1 of 1\n");
         expect(text).toContain("- Existing words: kept and marked");
         expect(text).toContain(
-          "- Meaning check: a model checked the best fitting candidates against existing words",
+          "- Meaning check: a model gave a verdict for the best fitting candidates only",
         );
         expect(text).toContain("- Commentary by: model (v1)");
       });
@@ -415,7 +415,7 @@ describe("syntax utilities", () => {
 
         expect(cut).toContain("- Shown: 1 of 4, the limit left some out");
         expect(cut).toContain("- Existing words: excluded");
-        expect(cut).toContain("- Meaning check: not run");
+        expect(cut).toContain("- Meaning check: no verdict for any candidate");
       });
 
       it("lists the notes and the candidates dropped for another word's meaning", () => {

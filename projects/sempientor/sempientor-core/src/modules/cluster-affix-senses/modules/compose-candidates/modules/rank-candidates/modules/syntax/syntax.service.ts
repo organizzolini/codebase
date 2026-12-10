@@ -61,7 +61,7 @@ export class SyntaxService {
   /** Ranks the composed candidates, drops the blocked and, if asked, the existing, shows the best with commentary. */
   private async answer(
     request: SyntaxRequest,
-    { composed, judged, notes, quotaExhausted }: SyntaxComposition,
+    { composed, notes, quotaExhausted }: SyntaxComposition,
   ): Promise<SyntaxResult> {
     const { blocked, eligible, shown } = selectShown(
       this.ranker.rank(composed.candidates),
@@ -71,7 +71,9 @@ export class SyntaxService {
       blocked,
       composed: composed.counts.composed,
       eligible: eligible.length,
-      meaningJudged: judged,
+      meaningJudged: composed.candidates.some(
+        ({ flags }) => flags.blockedByMeaning !== null,
+      ),
       notes,
       quotaExhausted,
       truncated: eligible.length > shown.length,
@@ -152,7 +154,6 @@ export class SyntaxService {
           { ...input, maximumMeaningChecks: JUDGE_CEILING },
           this.ranker.meaningJudge(),
         ),
-        judged: true,
         notes: [],
         quotaExhausted: false,
       };
@@ -170,7 +171,6 @@ export class SyntaxService {
           ...input,
           maximumMeaningChecks: 0,
         }),
-        judged: false,
         notes: [
           failureNote(
             {
@@ -227,7 +227,6 @@ export class SyntaxService {
     return reason === null
       ? this.answer(request, composition)
       : emptyResult(request, reason, {
-          meaningJudged: composition.judged,
           notes: composition.notes,
           quotaExhausted: composition.quotaExhausted,
         });

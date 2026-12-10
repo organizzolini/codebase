@@ -397,7 +397,7 @@ describe(SyntaxService, () => {
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   describe("the known query", () => {
-    it("composes the matched morphemes, marks existing words and ranks the best fit first with commentary for each", async () => {
+    it("composes the matched morphemes, marks existing words and ranks gaps ahead of existing words and sound-neutral parts, with commentary for each", async () => {
       expect.hasAssertions();
 
       const result = await service.syntax({ description: DESCRIPTION });

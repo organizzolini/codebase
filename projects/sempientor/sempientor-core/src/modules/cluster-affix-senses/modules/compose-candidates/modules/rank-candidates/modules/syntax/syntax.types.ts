@@ -38,10 +38,9 @@ export interface SyntaxCandidate {
   readonly scores: SyntaxScores;
 }
 
-/** The composed candidates, and whether a model checked their meaning. */
+/** The composed candidates and what the steps that made them noted. */
 export interface SyntaxComposition {
   readonly composed: ComposedCandidates;
-  readonly judged: boolean;
   readonly notes: string[];
   readonly quotaExhausted: boolean;
 }
@@ -106,7 +105,7 @@ export interface SyntaxResult {
   readonly includeDictionary: boolean;
   readonly language: string;
 
-  /** Whether a model checked meaning against existing words. */
+  /** Whether a meaning verdict exists for at least one composed candidate; a candidate with none was not checked. */
   readonly meaningJudged: boolean;
 
   /** The model that wrote commentary, null when none did. */

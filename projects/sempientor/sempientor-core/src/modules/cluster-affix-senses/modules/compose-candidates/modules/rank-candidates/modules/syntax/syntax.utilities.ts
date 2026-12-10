@@ -280,7 +280,7 @@ function renderMarkdown(result: SyntaxResult): string {
         ]
       : []),
     `- Existing words: ${result.includeDictionary ? "kept and marked" : "excluded"}`,
-    `- Meaning check: ${result.meaningJudged ? "a model checked the best fitting candidates against existing words" : "not run"}`,
+    `- Meaning check: ${result.meaningJudged ? "a model gave a verdict for the best fitting candidates only" : "no verdict for any candidate"}`,
     ...(result.model === null
       ? []
       : [

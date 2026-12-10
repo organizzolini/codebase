@@ -311,13 +311,15 @@ describe(SyntaxService, () => {
   });
 
   describe("composing", () => {
-    it("composes with the judge over the first 25 candidates and says the meaning was judged", async () => {
+    it("composes with the judge over the first 25 candidates and says the meaning was judged when a candidate has a verdict", async () => {
       expect.hasAssertions();
 
       const { composer, ranker, service } = build();
       const judge = vi.spyOn(ranker, "meaningJudge");
 
-      composer.compose.mockResolvedValue(composedOf(candidate("kinder", 0.8)));
+      composer.compose.mockResolvedValue(
+        composedOf(candidate("kinder", 0.8, { blocked: false })),
+      );
 
       const result = await service.syntax({ description: "gentle" });
 
@@ -334,7 +336,7 @@ describe(SyntaxService, () => {
       expect(result.notes).toStrictEqual([]);
     });
 
-    it("answers the composer's reason when nothing was composed, keeping a judged flag", async () => {
+    it("answers the composer's reason when nothing was composed, with no meaning verdict", async () => {
       expect.hasAssertions();
 
       const { composer, service } = build();
@@ -348,9 +350,36 @@ describe(SyntaxService, () => {
         service.syntax({ description: "gentle" }),
       ).resolves.toMatchObject({
         candidates: [],
-        meaningJudged: true,
+        meaningJudged: false,
         reason: "no-affixes",
       });
+    });
+
+    it("says no meaning was judged when the judge's reply gave no candidate a verdict", async () => {
+      expect.hasAssertions();
+
+      const { composer, service } = build();
+
+      composer.compose.mockResolvedValue(composedOf(candidate("kinder", 0.8)));
+
+      await expect(
+        service.syntax({ description: "gentle" }),
+      ).resolves.toMatchObject({ meaningJudged: false });
+    });
+
+    it("says no meaning was judged when no survivor had neighbors to judge against", async () => {
+      expect.hasAssertions();
+
+      const { composer, service } = build();
+
+      composer.compose.mockResolvedValue(
+        composedOf(candidate("kinder", 0.8), candidate("fairer", 0.7)),
+      );
+
+      const result = await service.syntax({ description: "gentle" });
+
+      expect(result.candidates).toHaveLength(2);
+      expect(result.meaningJudged).toBe(false);
     });
 
     it("composes again with no meaning check when the judge fails on a model error, and says why", async () => {
