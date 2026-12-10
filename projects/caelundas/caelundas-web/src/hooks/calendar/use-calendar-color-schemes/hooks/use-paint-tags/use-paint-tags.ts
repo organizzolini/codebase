@@ -1,4 +1,4 @@
-import { usePaintRoots } from "../use-paint-roots/use-paint-roots";
+import { usePaintTagRoots } from "../use-paint-tag-roots/use-paint-tag-roots";
 
 import type {
   LevelPainter,
@@ -18,7 +18,7 @@ import type { UsePaintTagsResult } from "./use-paint-tags.types";
  */
 export function usePaintTags(): UsePaintTagsResult {
   // 🪝 Hooks
-  const { paintNode } = usePaintRoots();
+  const { paintNode } = usePaintTagRoots();
 
   // 🏗 Setup
 

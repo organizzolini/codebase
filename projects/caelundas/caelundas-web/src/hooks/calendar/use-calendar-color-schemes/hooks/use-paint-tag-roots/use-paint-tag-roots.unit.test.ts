@@ -1,15 +1,15 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { usePaintRoots } from "./use-paint-roots";
+import { usePaintTagRoots } from "./use-paint-tag-roots";
 
-describe(usePaintRoots, () => {
+describe(usePaintTagRoots, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => usePaintRoots());
+    const { result } = renderHook(() => usePaintTagRoots());
 
     expect(result.current).toStrictEqual({
       paintNode: expect.any(Function),
-      paintRoots: expect.any(Function),
+      paintTagRoots: expect.any(Function),
     });
   });
 });

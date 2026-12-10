@@ -10,9 +10,9 @@ import type { UseTagOptionResult } from "../../../../controls/use-tag-option/use
 // 🏷️ Types
 
 /**
- * What paint roots gives.
+ * What the tag root painter gives.
  */
-export interface UsePaintRootsResult {
+export interface UsePaintTagRootsResult {
   /**
    * Colors a tag, and the tags beneath it from its color.
    */
@@ -20,7 +20,7 @@ export interface UsePaintRootsResult {
   /**
    * Gives each tag root a palette color, its tags near.
    */
-  paintRoots: (
+  paintTagRoots: (
     fields: readonly EventGroupField[],
     level: EventGroupLevelInput,
     paint: Readonly<{

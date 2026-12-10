@@ -5,7 +5,7 @@ import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/component
 import { useTagOption } from "../../controls/use-tag-option/use-tag-option";
 import { useCalendarColors } from "../use-calendar-colors/use-calendar-colors";
 
-import { usePaintRoots } from "./hooks/use-paint-roots/use-paint-roots";
+import { usePaintTagRoots } from "./hooks/use-paint-tag-roots/use-paint-tag-roots";
 import { usePaintTags } from "./hooks/use-paint-tags/use-paint-tags";
 import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
 
@@ -26,7 +26,7 @@ export function useCalendarColorSchemes(): UseCalendarColorSchemesResult {
   // 🪝 Hooks
   const { paintValues } = usePaintValues();
   const { paintTags } = usePaintTags();
-  const { paintRoots } = usePaintRoots();
+  const { paintTagRoots } = usePaintTagRoots();
   const { getEventColor } = useCalendarColors();
   const { readDepth } = useTagOption();
 
@@ -48,7 +48,7 @@ export function useCalendarColorSchemes(): UseCalendarColorSchemesResult {
 
         // The levels over every root's tags color by the roots, in the first.
         if (level.field === ALL_TAGS_FIELD) {
-          painter = paintRoots(fields, level, { offset: used, readDepth });
+          painter = paintTagRoots(fields, level, { offset: used, readDepth });
         } else if (field !== undefined && !seen.has(field.id)) {
           seen.add(field.id);
           painter =

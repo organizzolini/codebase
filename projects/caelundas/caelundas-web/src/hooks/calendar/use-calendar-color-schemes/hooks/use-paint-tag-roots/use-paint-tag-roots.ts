@@ -14,14 +14,14 @@ import type { EventFilterOption } from "../../../../../components/querying/query
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { UseTagOptionResult } from "../../../../controls/use-tag-option/use-tag-option.types";
-import type { UsePaintRootsResult } from "./use-paint-roots.types";
+import type { UsePaintTagRootsResult } from "./use-paint-tag-roots.types";
 
 // 🧩 Hook
 
 /**
- * Gives the paint roots functions.
+ * Assigns palette colors, not drawing: each tag root a group level holds whole, such as Body or Sign, takes one color and its tags tint near it. A root is the top tag of a tag field.
  */
-export function usePaintRoots(): UsePaintRootsResult {
+export function usePaintTagRoots(): UsePaintTagRootsResult {
   // 🪝 Hooks
   const { deriveChildColor, readOklch } = useCalendarColorDerive();
 
@@ -31,7 +31,7 @@ export function usePaintRoots(): UsePaintRootsResult {
   /**
    * Gives each tag root a palette color, its tags near it; an event takes its first root's. Only the roots' level paints.
    */
-  function paintRoots(
+  function paintTagRoots(
     fields: readonly EventGroupField[],
     level: EventGroupLevelInput,
     paint: Readonly<{
@@ -129,7 +129,7 @@ export function usePaintRoots(): UsePaintRootsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { paintNode, paintRoots };
+  return { paintNode, paintTagRoots };
 }
 
 // 🔏 Private Functions
