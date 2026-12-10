@@ -19,7 +19,7 @@ comment on column semantic_cells.created_by is 'Identifier of the user or proces
 comment on column semantic_cells.candidate_id is 'The candidate that stands for the cell';
 comment on column semantic_cells.cell is 'The cell''s bounds on each axis, its nearest senses and its grid';
 comment on column semantic_cells.occupied_neighbors is 'How many cells next to this one a sense occupies';
-comment on column semantic_cells.rank is 'One-based place of the cell among the survey''s recorded cells';
+comment on column semantic_cells.rank is 'One-based place of the cell when it was recorded; a later run can tie';
 
 comment on table semantic_cells is 'The empty cell of a reduced semantic space a candidate stands for';
 

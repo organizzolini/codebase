@@ -35,7 +35,8 @@ export class SemanticCell extends PostgresqlCreatableEntity {
   occupiedNeighbors!: number;
 
   @Column("smallint", {
-    comment: "One-based place of the cell among the survey's recorded cells",
+    comment:
+      "One-based place of the cell when it was recorded; a later run can tie",
   })
   rank!: number;
 }
