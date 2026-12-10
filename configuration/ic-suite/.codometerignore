@@ -35,6 +35,7 @@ projects/common/presentation/src/lib/
 # ignore both for the same reason.
 projects/lexico/lexico-cli/data/
 projects/meanderaw/meanderaw-cli/output/
+projects/sempientor/sempientor-cli/output/
 projects/lexico/lexico-cli/src/modules/library/library.constants.ts
 projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.constants.ts
 **/library.json
