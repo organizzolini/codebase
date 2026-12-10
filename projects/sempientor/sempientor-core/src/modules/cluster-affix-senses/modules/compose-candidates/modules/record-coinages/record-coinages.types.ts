@@ -32,3 +32,9 @@ export interface RecordedCoinage extends Coinage {
   /** True if this call recorded it, false if already there. */
   readonly created: boolean;
 }
+
+/** A coinage, and whether this call recorded or replaced its definition. */
+export interface RevisedCoinage extends RecordedCoinage {
+  /** True if this call replaced a different recorded definition. */
+  readonly revised: boolean;
+}

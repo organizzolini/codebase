@@ -27,6 +27,16 @@ export const INSERT_COINAGE_SQL = `
   on conflict on constraint coinages_candidate do nothing
   returning id`;
 
+// $1 candidate, $2 definition. Records, or replaces a different definition; no row returns when nothing changed or the candidate is missing.
+/** Inserts a coinage, or replaces a differing definition. */
+export const REVISE_COINAGE_SQL = `
+  insert into coinages (candidate_id, definition)
+  select c.id, $2 from candidates c where c.id = $1
+  on conflict on constraint coinages_candidate
+  do update set definition = excluded.definition, updated_at = now()
+   where coinages.definition is distinct from excluded.definition
+  returning (xmax = 0) as created`;
+
 // $1 coinage id, $2 candidate id; one of them is null.
 /** A coinage with the form its candidate spells. */
 export const READ_COINAGE_SQL = `

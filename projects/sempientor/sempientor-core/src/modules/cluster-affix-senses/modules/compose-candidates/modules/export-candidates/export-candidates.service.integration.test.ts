@@ -207,7 +207,7 @@ describe(ExportCandidatesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table coinages, surveys, ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table review_decisions, coinages, surveys, ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
     );
     await database.module.get(IngestionService).ingest({
       identity: "lexicon",
@@ -302,6 +302,25 @@ describe(ExportCandidatesService, () => {
     await expect(ranked()).resolves.toStrictEqual(
       SURVIVORS.filter((form) => form !== "unnew"),
     );
+  });
+
+  it("excludes a candidate with a recorded decision, approved or rejected", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      `insert into review_decisions (candidate_id, decision) values ($1, 'rejected'), ($2, 'approved')`,
+      [await idOf("unnew"), await idOf("kinder")],
+    );
+
+    await expect(ranked()).resolves.toStrictEqual([
+      "unsinge",
+      "fairer",
+      "wraper",
+    ]);
+
+    const { exported, total } = await service.exportCandidates({ surveyId });
+
+    expect([exported, total]).toStrictEqual([3, 3]);
   });
 
   it("ranks the model's approval first and a later-attested occupant last", async () => {

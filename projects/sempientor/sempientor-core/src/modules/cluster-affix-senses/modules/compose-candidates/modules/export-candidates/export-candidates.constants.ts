@@ -48,7 +48,7 @@ export const exportCandidatesInputSchema = z.strictObject({
 /** The survey a batch is exported from. */
 export const SURVEY_EXISTS_SQL = `select id from surveys where id = $1`;
 
-// $1 survey, $2 include pending, $3 limit, $4 offset. Out: a failed assay, a failed latest meaning verdict, or a coinage.
+// $1 survey, $2 include pending, $3 limit, $4 offset. Out: a failed assay, a failed latest meaning verdict, a coinage, or any recorded decision.
 // Rank: assayed, model-judged, fewest occupancies, most support, fewest parts, form, id.
 /** One batch of ranked surviving candidates with their evidence. */
 export const EXPORT_CANDIDATES_SQL = `
@@ -82,7 +82,8 @@ export const EXPORT_CANDIDATES_SQL = `
        and (c.form_verdict = 'passed' or ($2 and c.form_verdict is null))
        and (c.attestation_verdict = 'passed' or ($2 and c.attestation_verdict is null))
        and (v.verdict is null or v.verdict = 'passed')
-       and not exists (select 1 from coinages k where k.candidate_id = c.id))
+       and not exists (select 1 from coinages k where k.candidate_id = c.id)
+       and not exists (select 1 from review_decisions d where d.candidate_id = c.id))
   select e.*, count(*) over()::int as total
     from evidence e
    order by (e."formVerdict" is null or e."attestationVerdict" is null),

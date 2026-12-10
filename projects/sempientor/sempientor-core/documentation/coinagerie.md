@@ -23,6 +23,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
 - **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
 - **coda**: The consonants that close a syllable after its vowel.
+- **coin**: The stem coinage and coinages share, so one word covers both; a person coins a word by approving its candidate.
 - **coinage**: A candidate a person approved, recorded with the definition they wrote and read back with the form it spells. `RecordCoinagesService` in `record-coinages.service.ts` records one per candidate.
 - **composable**: Describes an affix kind, prefix or suffix, that attaches to a base by concatenation, so composition can apply it.
 - **composition**: Applying an affix sense to attested roots to generate the candidate forms of a morphological survey.
@@ -30,6 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **confix**: The template that gives a word as a prefix-like first piece and a suffix-like last piece, such as bio and graphy.
 - **corpus**: The senses a retrieval-quality sample searches, or the word counts a user supplies as the frequency table attestation looks words up in.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
+- **cut**: Of a definition, ended early by a line that starts a new section, which the review import reports instead of recording.
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
 - **decision**: A reviewer's mark on a candidate in an exported review file: approved, rejected or still pending.
 - **derivation**: The affix, with its sense, and the root that spell one candidate; a candidate keeps a single derivation.
@@ -44,6 +46,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **er**: ARPAbet symbol for the r-coloured vowel of bird, written ɝ in IPA, or ɚ when unstressed.
 - **ety**: The newer Wiktionary template that names a decomposition template in its second argument, as :af.
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
+- **exporter**: A test's handle on `ExportCandidatesService`, used to show that reviewed candidates leave the next export.
 - **ey**: ARPAbet symbol for the vowel of day, written eɪ in IPA.
 - **fairer**: A fixture form: the comparative sense of the suffix er applied to the adjective fair, a gap because no entry spells it.
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
@@ -105,6 +108,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **resumable**: Describes reading a line stream in batches that each commit together with the stream's checkpoint, so a rerun continues after the last committed batch.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **reversive**: Describes the sense of the prefix un that undoes an action, such as undo or unwrap, as Wiktionary labels it.
+- **revise**: To replace a recorded coinage's definition with a newer one, which `reviseCoinage` does and `recordCoinage` refuses.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-core logic library.
 - **sense**: One definition of an attested word, with its examples, kept in the dictionary order.
 - **similar**: Nearest a sense, point or text by cosine similarity, the question the similar senses search answers.

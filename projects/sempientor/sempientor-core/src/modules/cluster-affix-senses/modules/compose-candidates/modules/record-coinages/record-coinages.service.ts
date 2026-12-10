@@ -9,6 +9,7 @@ import {
   READ_COINAGE_SQL,
   readCoinageInputSchema,
   recordCoinageInputSchema,
+  REVISE_COINAGE_SQL,
 } from "./record-coinages.constants";
 
 import type {
@@ -16,12 +17,14 @@ import type {
   ReadCoinageInput,
   RecordCoinageInput,
   RecordedCoinage,
+  RevisedCoinage,
 } from "./record-coinages.types";
 
 /**
  * Records an approved candidate as a coinage with the definition a person
  * wrote for it, and reads coinages back. A candidate is recorded once: the
- * same definition again changes nothing and a different one is refused.
+ * same definition again changes nothing and a different one is refused, unless
+ * the caller asks to revise it.
  */
 @Injectable()
 export class RecordCoinagesService {
@@ -61,5 +64,21 @@ export class RecordCoinagesService {
     }
 
     return { ...coinage, created: inserted.length > 0 };
+  }
+
+  /** Records a coinage, or replaces its recorded definition with this one; throws if the candidate is missing. */
+  async reviseCoinage(input: RecordCoinageInput): Promise<RevisedCoinage> {
+    const { candidateId, definition } = recordCoinageInputSchema.parse(input);
+    const [row] = await this.dataSource.query<{ created: boolean }[]>(
+      REVISE_COINAGE_SQL,
+      [candidateId, definition],
+    );
+    const coinage = await this.readCoinage({ candidateId });
+
+    if (coinage === null) throw new CandidateNotFoundError(candidateId);
+
+    const created = row?.created === true;
+
+    return { ...coinage, created, revised: row !== undefined && !created };
   }
 }

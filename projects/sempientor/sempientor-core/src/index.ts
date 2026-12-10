@@ -38,6 +38,19 @@ export type {
   ExportedCandidates,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.types";
 export {
+  ReviewFormatError as SempientorReviewFormatError,
+  ReviewRowError as SempientorReviewRowError,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/import-review/import-review.constants";
+export { ImportReviewModule as SempientorImportReviewModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/import-review/import-review.module";
+export { ImportReviewService as SempientorImportReviewService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/import-review/import-review.service";
+export type {
+  AwaitingDefinition,
+  DecisionTally,
+  ImportReviewInput,
+  ImportReviewSummary,
+  ReviewRowIssue,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/import-review/import-review.types";
+export {
   CandidateNotFoundError as SempientorCandidateNotFoundError,
   CoinageConflictError as SempientorCoinageConflictError,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.constants";
@@ -47,6 +60,7 @@ export type {
   ReadCoinageInput,
   RecordCoinageInput,
   RecordedCoinage,
+  RevisedCoinage,
   Coinage as SempientorCoinage,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.types";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";

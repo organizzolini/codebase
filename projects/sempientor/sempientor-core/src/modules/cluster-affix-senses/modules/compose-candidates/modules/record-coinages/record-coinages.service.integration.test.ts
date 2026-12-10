@@ -262,4 +262,73 @@ describe(RecordCoinagesService, () => {
     );
     await expect(service.readCoinage({} as never)).rejects.toThrow(ZodError);
   });
+
+  it("revises a recorded definition to a newer one, which recordCoinage would refuse", async () => {
+    expect.hasAssertions();
+
+    const candidateId = await idOf("unnew");
+    const first = await service.recordCoinage({
+      candidateId,
+      definition: DEFINITION,
+    });
+    const revised = await service.reviseCoinage({
+      candidateId,
+      definition: " Newer words. ",
+    });
+
+    expect(revised).toStrictEqual({
+      ...first,
+      created: false,
+      definition: "Newer words.",
+      revised: true,
+    });
+    await expect(service.readCoinage({ candidateId })).resolves.toMatchObject({
+      definition: "Newer words.",
+    });
+    await expect(countCoinages()).resolves.toBe(1);
+  });
+
+  it("records through revise when nothing is recorded, and changes nothing for the same definition", async () => {
+    expect.hasAssertions();
+
+    const candidateId = await idOf("unnew");
+    const created = await service.reviseCoinage({
+      candidateId,
+      definition: DEFINITION,
+    });
+    const [{ updatedAt: before } = { updatedAt: null }] =
+      await database.dataSource.query<{ updatedAt: Date }[]>(
+        `select updated_at as "updatedAt" from coinages`,
+      );
+    const again = await service.reviseCoinage({
+      candidateId,
+      definition: DEFINITION,
+    });
+    const [{ updatedAt: after } = { updatedAt: null }] =
+      await database.dataSource.query<{ updatedAt: Date }[]>(
+        `select updated_at as "updatedAt" from coinages`,
+      );
+
+    expect(created).toMatchObject({ created: true, revised: false });
+    expect(again).toStrictEqual({ ...created, created: false, revised: false });
+    expect(after).toStrictEqual(before);
+    await expect(countCoinages()).resolves.toBe(1);
+  });
+
+  it("refuses to revise a candidate that does not exist or with a blank definition", async () => {
+    expect.hasAssertions();
+
+    const candidateId = "0192d3a0-0000-7000-8000-000000000000";
+
+    await expect(
+      service.reviseCoinage({ candidateId, definition: DEFINITION }),
+    ).rejects.toThrow(new CandidateNotFoundError(candidateId));
+    await expect(
+      service.reviseCoinage({
+        candidateId: await idOf("unnew"),
+        definition: " ",
+      }),
+    ).rejects.toThrow(ZodError);
+    await expect(countCoinages()).resolves.toBe(0);
+  });
 });
