@@ -10,7 +10,7 @@ import {
   SempientorSurveySemanticService,
 } from "@codebase/sempientor-core";
 
-import { TOP_GAPS } from "./survey.constants";
+import { KIND_OPTIONS, toFlag, TOP_GAPS } from "./survey.constants";
 
 import type { SurveyCommandOptions } from "./survey.types";
 
@@ -48,6 +48,54 @@ export class SurveyCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Throws, naming the kind, when an option the kind does not take is set. */
+  private rejectStrayOptions(
+    kind: keyof typeof KIND_OPTIONS,
+    options: SurveyCommandOptions,
+  ): void {
+    const accepted: readonly string[] = KIND_OPTIONS[kind];
+    const stray = Object.entries(options)
+      .map(([name]) => name)
+      .filter((name) => !accepted.includes(name))
+      .map((name) => toFlag(name));
+
+    if (stray.length > 0) {
+      throw new Error(
+        `The ${kind} survey does not take ${stray.join(", ")}; it takes ${accepted.map((name) => toFlag(name)).join(", ")}.`,
+      );
+    }
+  }
+
+  /** Surveys the empty cells of a reduced space and logs the counts with the ten best cells. */
+  private async surveySemantic(
+    seeds: readonly string[],
+    options: SurveyCommandOptions,
+  ): Promise<void> {
+    this.rejectStrayOptions("semantic", options);
+
+    const { axis = [], bins, limit, partOfSpeech, size } = options;
+    const { axes, cells, ...summary } =
+      await this.semanticService.surveySemantic({
+        axes: axis.map((text) => parseSempientorAxis(text)),
+        bins,
+        limit,
+        partOfSpeech,
+        seeds: parseSempientorProbeExpression([...seeds]),
+        size,
+      });
+
+    this.logger.log("🧭 Surveyed the semantic gaps", undefined, {
+      ...summary,
+      axes: axes.map(({ bins: count, name }) => ({ bins: count, name })),
+      topCells: cells.slice(0, TOP_GAPS).map((cell) => ({
+        form: cell.form,
+        nearest: cell.cell.neighbors.map(({ lemma }) => lemma),
+        occupiedNeighbors: cell.occupiedNeighbors,
+        rank: cell.rank,
+      })),
+    });
+  }
 
   // 🌎 Public Methods
 
@@ -188,32 +236,14 @@ export class SurveyCommand extends CommandRunner {
     const [kind, ...seeds] = passedParameters;
 
     if (kind === "semantic") {
-      const { axis = [], bins, limit, partOfSpeech, size } = options;
-      const { axes, cells, ...summary } =
-        await this.semanticService.surveySemantic({
-          axes: axis.map((text) => parseSempientorAxis(text)),
-          bins,
-          limit,
-          partOfSpeech,
-          seeds: parseSempientorProbeExpression(seeds),
-          size,
-        });
-
-      this.logger.log("🧭 Surveyed the semantic gaps", undefined, {
-        ...summary,
-        axes: axes.map(({ bins: count, name }) => ({ bins: count, name })),
-        topCells: cells.slice(0, TOP_GAPS).map((cell) => ({
-          form: cell.form,
-          nearest: cell.cell.neighbors.map(({ lemma }) => lemma),
-          occupiedNeighbors: cell.occupiedNeighbors,
-          rank: cell.rank,
-        })),
-      });
+      await this.surveySemantic(seeds, options);
 
       return;
     }
 
     if (kind === "phonotactic") {
+      this.rejectStrayOptions(kind, options);
+
       const { gaps, ...summary } =
         await this.phonotacticService.surveyPhonotactic(options);
 
@@ -230,6 +260,8 @@ export class SurveyCommand extends CommandRunner {
         `Unknown survey kind "${kind ?? ""}"; use "morphological", "phonotactic" or "semantic".`,
       );
     }
+
+    this.rejectStrayOptions(kind, options);
 
     const { senses, ...summary } =
       await this.composeService.composeCandidates(options);

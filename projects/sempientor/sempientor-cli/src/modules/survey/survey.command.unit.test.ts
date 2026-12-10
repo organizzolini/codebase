@@ -292,6 +292,32 @@ describe(SurveyCommand, () => {
     });
   });
 
+  it.each([
+    ["morphological", { size: 5 }, "--size"],
+    [
+      "morphological",
+      { limit: 5, maximumOnset: 2 },
+      "--limit, --maximum-onset",
+    ],
+    ["phonotactic", { bins: 4, size: 5 }, "--bins, --size"],
+    ["phonotactic", { form: "un" }, "--form"],
+    ["semantic", { maximumDepth: 2 }, "--maximum-depth"],
+  ])(
+    "refuses an option the %s survey does not take, naming the kind and the option, and calls no service",
+    async (kind, options, flags) => {
+      expect.hasAssertions();
+
+      const { compose, instance, phonotactic, semantic } = await build();
+
+      await expect(instance.run([kind], options)).rejects.toThrow(
+        `The ${kind} survey does not take ${flags}; it takes`,
+      );
+      expect(compose.composeCandidates).not.toHaveBeenCalled();
+      expect(phonotactic.surveyPhonotactic).not.toHaveBeenCalled();
+      expect(semantic.surveySemantic).not.toHaveBeenCalled();
+    },
+  );
+
   it("rejects a kind other than morphological, phonotactic or semantic", async () => {
     const { compose, instance, phonotactic } = await build();
 
