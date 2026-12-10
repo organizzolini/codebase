@@ -110,7 +110,7 @@ nx run sempientor-cli:start --args="render-dictionary"
 nx run sempientor-cli:start --args="render-dictionary --output output/dictionary.md --overwrite"
 ```
 
-Writes every recorded coinage to a Markdown dictionary: alphabetical by word, each entry with its definition and the parts that compose it, under a title, a generated-file note and the entry count. With no coinages it says so. `--output` defaults to `output/dictionary.md` in this project (the command runs from the project root), creating the folder if needed; an existing file is refused unless `--overwrite` is passed, so regenerating a committed dictionary needs the flag. It reads only the database and calls no hosted model, and the text holds no time or id, so the same coinages write the same file. It does not record the source data's licensing terms. What the text holds and how it is escaped are in the `sempientor-core` README.
+Writes every recorded coinage to a Markdown dictionary: alphabetical by word, each word once with its definitions and the parts that compose them, under a title, a generated-file note and the counts of words and coinages. With no coinages it says so. `--output` defaults to `output/dictionary.md` in this project (the command runs from the project root), creating the folder if needed; an existing file is refused unless `--overwrite` is passed, so regenerating a committed dictionary needs the flag. It reads only the database and calls no hosted model, and the text holds no time or id, so the same coinages write the same file. It does not record the source data's licensing terms. What the text holds and how it is escaped are in the `sempientor-core` README.
 
 ## Retrieval quality
 

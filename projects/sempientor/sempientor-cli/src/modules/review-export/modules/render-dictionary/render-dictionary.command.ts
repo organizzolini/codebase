@@ -13,7 +13,7 @@ import type { RenderDictionaryCommandOptions } from "./render-dictionary.types";
 
 /**
  * Writes every recorded coinage to a Markdown dictionary file, alphabetical by
- * word with each definition and derivation, and logs how many it holds.
+ * word with each definition and derivation, and logs how many coinages and words it holds.
  */
 @Command({
   description: `Render every recorded coinage as a Markdown dictionary, alphabetical by word, each with its definition and the parts that compose it, to ${DEFAULT_DICTIONARY_OUTPUT} unless --output names another file. An existing file is refused unless --overwrite. It reads only the database, so running it again on the same coinages writes the same file`,
@@ -64,7 +64,8 @@ export class RenderDictionaryCommand extends CommandRunner {
     options: RenderDictionaryCommandOptions,
   ): Promise<void> {
     const { output = DEFAULT_DICTIONARY_OUTPUT, overwrite } = options;
-    const { count, text } = await this.renderService.renderDictionary();
+    const { count, headwords, text } =
+      await this.renderService.renderDictionary();
 
     await mkdir(path.dirname(output), { recursive: true });
 
@@ -90,6 +91,7 @@ export class RenderDictionaryCommand extends CommandRunner {
 
     this.logger.log("📖 Rendered the coinage dictionary", undefined, {
       count,
+      headwords,
       output,
     });
   }

@@ -28,7 +28,8 @@ async function build(): Promise<Built> {
   const service = built.mock(SempientorRenderDictionaryService);
 
   service.renderDictionary.mockResolvedValue({
-    count: 2,
+    count: 3,
+    headwords: 2,
     text: "# dictionary\n",
   });
 
@@ -71,7 +72,7 @@ describe(RenderDictionaryCommand, () => {
     expect(logger.log).toHaveBeenCalledWith(
       expect.stringContaining("Rendered"),
       undefined,
-      { count: 2, output: "output/dictionary.md" },
+      { count: 3, headwords: 2, output: "output/dictionary.md" },
     );
   });
 
@@ -111,6 +112,16 @@ describe(RenderDictionaryCommand, () => {
     vi.mocked(writeFile).mockRejectedValueOnce(new Error("disk full"));
 
     await expect(instance.run([], {})).rejects.toThrow("disk full");
+  });
+
+  it("lets a write rejection that is not an error through unchanged", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await build();
+
+    vi.mocked(writeFile).mockRejectedValueOnce("disk-full-text");
+
+    await expect(instance.run([], {})).rejects.toBe("disk-full-text");
   });
 
   it("lets a render error through, so the command exits non-zero", async () => {
