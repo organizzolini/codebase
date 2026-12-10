@@ -47,6 +47,8 @@ describe("sempientor-cli module", () => {
       await import("./modules/morphemize/morphemize.module");
     const { SemantModule } =
       await import("./modules/morphemize/modules/semant/semant.module");
+    const { SyntaxModule } =
+      await import("./modules/morphemize/modules/syntax/syntax.module");
     const { EmbedSensesModule } =
       await import("./modules/embed-senses/embed-senses.module");
     const { RetrievalQualityModule } =
@@ -69,6 +71,7 @@ describe("sempientor-cli module", () => {
         LearnPhonotacticsModule,
         MorphemizeModule,
         SemantModule,
+        SyntaxModule,
         EmbedSensesModule,
         RetrievalQualityModule,
         ProbeModule,
@@ -155,6 +158,10 @@ describe("sempientor-cli module", () => {
       await import("./modules/morphemize/modules/semant/semant.command");
     const { SemantModule } =
       await import("./modules/morphemize/modules/semant/semant.module");
+    const { SyntaxCommand } =
+      await import("./modules/morphemize/modules/syntax/syntax.command");
+    const { SyntaxModule } =
+      await import("./modules/morphemize/modules/syntax/syntax.module");
     const { SurveyCommand } = await import("./modules/survey/survey.command");
     const { SurveyModule } = await import("./modules/survey/survey.module");
     const { BackfillPronunciationsCommand } =
@@ -172,6 +179,7 @@ describe("sempientor-cli module", () => {
         LoggerModule,
         ConnectionStandInModule,
         SemantModule,
+        SyntaxModule,
         EmbedSensesModule,
         RetrievalQualityModule,
         ProbeModule,
@@ -222,6 +230,7 @@ describe("sempientor-cli module", () => {
     expect(module.get(ProbeCommand)).toBeInstanceOf(ProbeCommand);
     expect(module.get(ReduceCommand)).toBeInstanceOf(ReduceCommand);
     expect(module.get(SemantCommand)).toBeInstanceOf(SemantCommand);
+    expect(module.get(SyntaxCommand)).toBeInstanceOf(SyntaxCommand);
 
     vi.unstubAllEnvs();
   });

@@ -17,6 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dictionary**: The Markdown file the `render-dictionary` command writes, listing every recorded coinage alphabetically with its definition and derivation.
 - **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
 - **diverge**: To disagree with the dictionary: an affix diverges when its induced senses do not pair off with the dictionary's own glosses, and the `induce` diff reports it.
+- **eligible**: The candidates `syntax` could show: those left once the meaning-blocked, and existing words when the dictionary is excluded, are dropped, counted before `--limit` cuts the list.
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
 - **gap**: A candidate form no attested word occupies; the survey command reports how many a run leaves.
@@ -42,12 +43,15 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **productivity**: How many attested words realize an affix sense, which the survey command's minimum filters on.
 - **pronunciation**: One IPA transcription of a word, from the lexicon or from a backfill.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
+- **rationale**: One sentence from the model on why a candidate's parts were joined for the description, printed under each candidate by `syntax`.
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **revise**: To replace a recorded coinage's definition with a newer one from a re-imported file, as counted in the import log.
 - **semant**: The command that says what a word means, from its dictionary definitions or inferred from its morphemes, printed as Markdown or JSON.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-cli command application.
 - **sense**: One definition of an attested word, with its examples.
+- **similarity**: Cosine similarity of a matched sense to the description, shown beside each part of a `syntax` candidate; 1 is the same direction.
+- **sound**: A candidate's wordlikeness mapped to between 0 and 1 and shown by `syntax`; approximate, since it scores the parts' pronunciations joined end to end.
 - **survey**: The command that records which candidate forms are occupied and which are gaps, composed from induced affix senses or enumerated as monosyllables.
 - **synthesis**: What the model infers for one reading in `semant`: a primary definition, alternatives, a part of speech and commentary.
 - **transcription**: One phonemic IPA string of an English word, which the learn-phonotactics command counts once per lemma and logs as learned or skipped.
