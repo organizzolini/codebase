@@ -10,6 +10,7 @@ import { SynthesizeDefinitionsService } from "../synthesize-definitions/synthesi
 
 import {
   SEMANT_FAILURE_REASONS,
+  SEMANT_NOTES,
   SemantConfigurationError,
   SemantInputError,
   SemantModelError,
@@ -207,7 +208,33 @@ describe(SemantService, () => {
   });
 
   describe("an attested word with the dictionary excluded", () => {
-    it("synthesizes anyway", async () => {
+    it("synthesizes from the readings other than the word itself, and says so", async () => {
+      expect.hasAssertions();
+
+      const { instance, synthesizer } = await build({
+        ...UNHAPPY,
+        attested: true,
+        attestedSenses: [HAPPY_SENSE],
+      });
+      const result = await instance.semant({
+        includeDictionary: false,
+        word: "unhappy",
+      });
+
+      expect(synthesizer.synthesizeDefinitions).toHaveBeenCalledExactlyOnceWith(
+        { limit: 3, sequences: [UNHAPPY_SEQUENCE], word: "unhappy" },
+      );
+      expect(result).toMatchObject({
+        attested: true,
+        dictionary: null,
+        includeDictionary: false,
+        note: SEMANT_NOTES.dropped,
+        source: "synthesis",
+      });
+      expect(result.readings).toHaveLength(1);
+    });
+
+    it("is none with the reason when the word has no reading but itself", async () => {
       expect.hasAssertions();
 
       const { instance, synthesizer } = await build(HAPPY);
@@ -216,15 +243,23 @@ describe(SemantService, () => {
         word: "happy",
       });
 
-      expect(synthesizer.synthesizeDefinitions).toHaveBeenCalledExactlyOnceWith(
-        { limit: 3, sequences: HAPPY.sequences, word: "happy" },
-      );
+      expect(synthesizer.synthesizeDefinitions).not.toHaveBeenCalled();
       expect(result).toMatchObject({
         attested: true,
-        dictionary: null,
-        includeDictionary: false,
-        source: "synthesis",
+        note: SEMANT_NOTES.none,
+        readings: [],
+        source: "none",
       });
+    });
+
+    it("keeps every reading and says nothing of one when the dictionary is wanted but has no gloss", async () => {
+      expect.hasAssertions();
+
+      const { instance } = await build({ ...HAPPY, attestedSenses: [] });
+      const result = await instance.semant({ word: "happy" });
+
+      expect(result).toMatchObject({ note: null, source: "synthesis" });
+      expect(result.readings).toHaveLength(1);
     });
   });
 
@@ -294,22 +329,6 @@ describe(SemantService, () => {
       });
     });
 
-    it("is also none when attested but asked without the dictionary", async () => {
-      expect.hasAssertions();
-
-      const { instance } = await build({
-        ...HAPPY,
-        sequences: [],
-        sequencesFound: 0,
-      });
-      const result = await instance.semant({
-        includeDictionary: false,
-        word: "happy",
-      });
-
-      expect(result).toMatchObject({ attested: true, source: "none" });
-    });
-
     it("synthesizes when the word is attested without a gloss", async () => {
       expect.hasAssertions();
 
@@ -345,12 +364,12 @@ describe(SemantService, () => {
       ]);
     });
 
-    it.each([
-      [new TypeError('Configuration key "OPENROUTER_API_KEY" does not exist')],
-      [new ZodError([])],
-    ])("is a configuration error when a variable is missing", async (cause) => {
+    it("is a configuration error when the API key variable is missing", async () => {
       expect.hasAssertions();
 
+      const cause = new TypeError(
+        'Configuration key "OPENROUTER_API_KEY" does not exist',
+      );
       const { instance, synthesizer } = await build(UNHAPPY);
 
       synthesizer.synthesizeDefinitions.mockRejectedValue(
@@ -363,6 +382,22 @@ describe(SemantService, () => {
 
       expect(error).toBeInstanceOf(SemantConfigurationError);
       expect((error as Error).message).toContain("OPENROUTER_API_KEY");
+      expect((error as Error).cause).toBe(cause);
+    });
+
+    it("is a configuration error when the synthesizer cannot read the model variable", async () => {
+      expect.hasAssertions();
+
+      const cause = new ZodError([]);
+      const { instance, synthesizer } = await build(UNHAPPY);
+
+      synthesizer.synthesizeDefinitions.mockRejectedValue(cause);
+
+      const error: unknown = await instance
+        .semant({ word: "unhappy" })
+        .catch((error_: unknown) => error_);
+
+      expect(error).toBeInstanceOf(SemantConfigurationError);
       expect((error as Error).cause).toBe(cause);
     });
 

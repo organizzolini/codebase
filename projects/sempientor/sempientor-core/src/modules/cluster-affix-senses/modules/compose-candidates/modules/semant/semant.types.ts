@@ -56,6 +56,9 @@ export interface SemantResult {
   /** The model that inferred, null when none was asked. */
   readonly model: null | string;
 
+  /** Said when excluding the dictionary left out the word's own reading, else null. */
+  readonly note: null | string;
+
   /** Whether a spent daily quota stopped the inference. */
   readonly quotaExhausted: boolean;
   readonly readings: SemantReading[];

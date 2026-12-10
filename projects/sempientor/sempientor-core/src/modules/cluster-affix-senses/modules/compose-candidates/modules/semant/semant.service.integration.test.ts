@@ -22,9 +22,15 @@ import { MorphemizeWordService } from "../morphemize-word/morphemize-word.servic
 import { SynthesizeDefinitionsService } from "../synthesize-definitions/synthesize-definitions.service";
 import { synthesisPrompt } from "../synthesize-definitions/synthesize-definitions.utilities";
 
-import { SemantModelError } from "./semant.constants";
+import {
+  SEMANT_NOTES,
+  SEMANT_READING_KEYS,
+  SEMANT_RESULT_KEYS,
+  SEMANT_SYNTHESIS_KEYS,
+  SemantModelError,
+} from "./semant.constants";
 import { SemantService } from "./semant.service";
-import { renderSemant } from "./semant.utilities";
+import { isWholeWord, renderSemant } from "./semant.utilities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { MockInstance } from "vitest";
@@ -206,39 +212,80 @@ describe(SemantService, () => {
     );
   });
 
-  it("forces synthesis for an attested word when the dictionary is excluded", async () => {
-    const reply = {
-      sequences: [
-        {
-          alternatives: [],
-          commentary: "A single root.",
-          partOfSpeech: "adj",
-          primary: "In a state of pleasure.",
-          sequence: 1,
-        },
-      ],
-    };
+  it("forces synthesis for an attested word from its other readings, leaving out the word itself", async () => {
     const { sequences } = await morphemizer.morphemizeWord({
       limit: 3,
-      word: "happy",
+      word: "happiness",
     });
+    const others = sequences.filter(
+      ({ morphemes }) =>
+        !isWholeWord({ affixUsage: 0, morphemes, stated: false }),
+    );
     const { generate, service } = serviceWith({
-      [synthesisPrompt("happy", sequences)]: reply,
+      [synthesisPrompt("happiness", others)]: REPLY,
     });
+    const result = await service.semant({
+      includeDictionary: false,
+      word: "happiness",
+    });
+
+    expect(others.length).toBeLessThan(sequences.length);
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({
+      attested: true,
+      dictionary: null,
+      note: SEMANT_NOTES.dropped,
+      source: "synthesis",
+    });
+    expect(
+      result.readings.map(({ morphemes }) =>
+        morphemes.map(({ form }) => form).join("+"),
+      ),
+    ).toStrictEqual(["happy+ness"]);
+  });
+
+  it("says forcing a word with no reading but itself inferred nothing, without calling the model", async () => {
+    const { generate, service } = serviceWith();
     const result = await service.semant({
       includeDictionary: false,
       word: "happy",
     });
 
-    expect(generate).toHaveBeenCalledTimes(1);
+    expect(generate).not.toHaveBeenCalled();
     expect(result).toMatchObject({
       attested: true,
-      dictionary: null,
-      source: "synthesis",
+      note: SEMANT_NOTES.none,
+      readings: [],
+      source: "none",
     });
-    expect(result.readings[0]?.synthesis?.primary).toBe(
-      "In a state of pleasure.",
-    );
+  });
+
+  it("renders the same JSON keys in the same order for every source", async () => {
+    const dictionary = await serviceWith().service.semant({ word: "happy" });
+    const synthesis = await serviceWith(
+      await replayFor("unhappiness", 2),
+    ).service.semant({ limit: 2, word: "unhappiness" });
+    const none = await serviceWith().service.semant({ word: "zzz" });
+
+    for (const result of [dictionary, synthesis, none]) {
+      const parsed = JSON.parse(renderSemant(result, "json")) as Record<
+        string,
+        unknown
+      >;
+
+      expect(Object.keys(parsed)).toStrictEqual([...SEMANT_RESULT_KEYS]);
+    }
+
+    const reading = (
+      JSON.parse(renderSemant(synthesis, "json")) as {
+        readings: Record<string, unknown>[];
+      }
+    ).readings[0];
+
+    expect(Object.keys(reading ?? {})).toStrictEqual([...SEMANT_READING_KEYS]);
+    expect(Object.keys(reading?.["synthesis"] ?? {})).toStrictEqual([
+      ...SEMANT_SYNTHESIS_KEYS,
+    ]);
   });
 
   it("synthesizes a word the dictionary lacks from its morphemes, within the limit", async () => {

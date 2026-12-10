@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { ZodError } from "zod";
 
+import {
+  SEMANT_NOTES,
+  SEMANT_READING_KEYS,
+  SEMANT_RESULT_KEYS,
+  SEMANT_SYNTHESIS_KEYS,
+} from "./semant.constants";
 import {
   groupDictionary,
   isConfigurationFailure,
+  isWholeWord,
   renderSemant,
   toReadings,
   verdictsOf,
@@ -91,6 +97,7 @@ const SYNTHESIZED: SemantResult = {
   includeDictionary: true,
   language: "en",
   model: "vendor/model:free",
+  note: null,
   quotaExhausted: false,
   readings: toReadings([SEQUENCE], [{ failure: null, synthesis: SYNTHESIS }]),
   requests: 1,
@@ -141,13 +148,12 @@ describe("semant utilities", () => {
   });
 
   describe(isConfigurationFailure, () => {
-    it("is true for a missing OpenRouter variable and for a failed schema", () => {
+    it("is true for a missing OpenRouter variable", () => {
       expect(
         isConfigurationFailure(
           new TypeError('Configuration key "OPENROUTER_MODEL" does not exist'),
         ),
       ).toBe(true);
-      expect(isConfigurationFailure(new ZodError([]))).toBe(true);
     });
 
     it("is false for any other failure", () => {
@@ -199,28 +205,38 @@ describe("semant utilities", () => {
     });
   });
 
+  describe(isWholeWord, () => {
+    it("is true for a single root and false for any other reading", () => {
+      expect(
+        isWholeWord({
+          affixUsage: 0,
+          morphemes: [
+            { form: "a", kind: "root", morphemeId: null, senses: [] },
+          ],
+          stated: false,
+        }),
+      ).toBe(true);
+      expect(isWholeWord(SEQUENCE)).toBe(false);
+      expect(
+        isWholeWord({
+          affixUsage: 0,
+          morphemes: [
+            { form: "a", kind: "prefix", morphemeId: null, senses: [] },
+          ],
+          stated: false,
+        }),
+      ).toBe(false);
+    });
+  });
+
   describe(renderSemant, () => {
     describe("as JSON", () => {
       it("is pretty printed with the keys in a fixed order and no ANSI codes", () => {
         const text = renderSemant(SYNTHESIZED, "json");
         const parsed = JSON.parse(text) as Record<string, unknown>;
 
-        expect(Object.keys(parsed)).toStrictEqual([
-          "attested",
-          "dictionary",
-          "includeDictionary",
-          "language",
-          "model",
-          "quotaExhausted",
-          "readings",
-          "requests",
-          "sequencesFound",
-          "source",
-          "truncated",
-          "version",
-          "word",
-        ]);
-        expect(text).toContain('\n  "attested": false,');
+        expect(Object.keys(parsed)).toStrictEqual([...SEMANT_RESULT_KEYS]);
+        expect(text).toContain('\n  "word": "unkindness",');
         expect(text).not.toContain("\u001B");
         expect(parsed["readings"]).toStrictEqual([
           {
@@ -232,6 +248,16 @@ describe("semant utilities", () => {
             synthesis: SYNTHESIS,
           },
         ]);
+        expect(
+          Object.keys(
+            (parsed["readings"] as Record<string, unknown>[])[0] ?? {},
+          ),
+        ).toStrictEqual([...SEMANT_READING_KEYS]);
+        expect(
+          Object.keys(
+            (parsed["readings"] as { synthesis: object }[])[0]?.synthesis ?? {},
+          ),
+        ).toStrictEqual([...SEMANT_SYNTHESIS_KEYS]);
       });
 
       it("is the same text for the same result", () => {
@@ -318,6 +344,38 @@ describe("semant utilities", () => {
           "Nothing was inferred for this reading: The reply gave nothing.",
         );
         expect(failed).not.toContain("### Inferred definition");
+      });
+
+      it("does not double the full stop of a failure that ends with one", () => {
+        const failed = renderSemant(
+          {
+            ...SYNTHESIZED,
+            readings: toReadings(
+              [SEQUENCE],
+              [{ failure: "The reading did not fit.", synthesis: null }],
+            ),
+          },
+          "markdown",
+        );
+
+        expect(failed).toContain("did not fit.");
+        expect(failed).not.toContain("did not fit..");
+      });
+
+      it("shows the note, and not the generic none message, when one is given", () => {
+        const noted = renderSemant(
+          {
+            ...SYNTHESIZED,
+            attested: true,
+            note: SEMANT_NOTES.none,
+            readings: [],
+            source: "none",
+          },
+          "markdown",
+        );
+
+        expect(noted).toContain(`- Note: ${SEMANT_NOTES.none}`);
+        expect(noted).not.toContain("No reading of the word as morphemes");
       });
 
       it("escapes hostile text from the lexicon and the model", () => {

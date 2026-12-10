@@ -24,6 +24,49 @@ export const SEMANT_FAILURE_REASONS = {
   quota: "The daily model quota is spent, so nothing was inferred",
 } as const;
 
+/** A result's JSON keys in order: word, how answered, answer, cost. */
+export const SEMANT_RESULT_KEYS = [
+  "word",
+  "language",
+  "attested",
+  "includeDictionary",
+  "source",
+  "note",
+  "dictionary",
+  "readings",
+  "sequencesFound",
+  "truncated",
+  "model",
+  "version",
+  "requests",
+  "quotaExhausted",
+] as const;
+
+/** The JSON keys of a reading in order. */
+export const SEMANT_READING_KEYS = [
+  "sequence",
+  "stated",
+  "affixUsage",
+  "morphemes",
+  "synthesis",
+  "failure",
+] as const;
+
+/** The JSON keys of an inferred definition in order. */
+export const SEMANT_SYNTHESIS_KEYS = [
+  "primary",
+  "partOfSpeech",
+  "alternatives",
+  "commentary",
+] as const;
+
+/** What a result says when the word's own reading was left out. */
+export const SEMANT_NOTES = {
+  dropped:
+    "The reading of the word as itself was left out, since its senses are the dictionary's, so inferring from it would be circular",
+  none: "Inferring was forced, but the word has no reading other than itself, so nothing was inferred",
+} as const;
+
 /** A request: the morphemizer's word and language, readings, the dictionary toggle. */
 export const semantInputSchema = morphemizeWordInputSchema.extend({
   includeDictionary: z.boolean().default(true),

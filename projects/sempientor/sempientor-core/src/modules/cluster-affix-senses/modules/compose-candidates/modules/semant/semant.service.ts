@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { ZodError } from "zod";
 
 import { DailyQuotaExhaustedError } from "@codebase/inference";
 
@@ -8,6 +9,7 @@ import { SynthesizeDefinitionsService } from "../synthesize-definitions/synthesi
 
 import {
   SEMANT_FAILURE_REASONS,
+  SEMANT_NOTES,
   SemantConfigurationError,
   SemantInputError,
   semantInputSchema,
@@ -16,11 +18,15 @@ import {
 import {
   groupDictionary,
   isConfigurationFailure,
+  isWholeWord,
   toReadings,
   verdictsOf,
 } from "./semant.utilities";
 
-import type { MorphemizedWord } from "../morphemize-word/morphemize-word.types";
+import type {
+  MorphemeSequence,
+  MorphemizedWord,
+} from "../morphemize-word/morphemize-word.types";
 import type { SemantInput, SemantResult } from "./semant.types";
 
 /**
@@ -46,15 +52,21 @@ export class SemantService {
   /** The inference over the readings, or a result saying the quota stopped it; any other model error is typed. */
   private async infer(
     morphemized: MorphemizedWord,
-    request: { includeDictionary: boolean; limit: number },
+    request: {
+      includeDictionary: boolean;
+      limit: number;
+      note: null | string;
+      sequences: readonly MorphemeSequence[];
+    },
   ): Promise<SemantResult> {
-    const { attested, sequences, sequencesFound, truncated, word } =
-      morphemized;
+    const { attested, sequencesFound, truncated, word } = morphemized;
+    const { sequences } = request;
     const base = {
       attested,
       dictionary: null,
       includeDictionary: request.includeDictionary,
       language: morphemized.language,
+      note: request.note,
       sequencesFound,
       source: "synthesis" as const,
       truncated,
@@ -80,6 +92,8 @@ export class SemantService {
         version: definitions.version,
       };
     } catch (error) {
+      if (error instanceof ZodError) throw new SemantConfigurationError(error);
+
       if (!(error instanceof SynthesisModelError)) throw error;
 
       if (error.cause instanceof DailyQuotaExhaustedError) {
@@ -125,6 +139,7 @@ export class SemantService {
       includeDictionary,
       language: morphemized.language,
       model: null,
+      note: null,
       quotaExhausted: false,
       requests: 0,
       sequencesFound: morphemized.sequencesFound,
@@ -142,10 +157,28 @@ export class SemantService {
       };
     }
 
-    if (morphemized.sequences.length === 0) {
-      return { ...shared, dictionary: null, readings: [], source: "none" };
+    const forced = !includeDictionary && morphemized.attested;
+    const sequences = forced
+      ? morphemized.sequences.filter((sequence) => !isWholeWord(sequence))
+      : morphemized.sequences;
+    const dropped = sequences.length < morphemized.sequences.length;
+    const note = dropped ? SEMANT_NOTES.dropped : null;
+
+    if (sequences.length === 0) {
+      return {
+        ...shared,
+        dictionary: null,
+        note: dropped ? SEMANT_NOTES.none : null,
+        readings: [],
+        source: "none",
+      };
     }
 
-    return this.infer(morphemized, { includeDictionary, limit });
+    return this.infer(morphemized, {
+      includeDictionary,
+      limit,
+      note,
+      sequences,
+    });
   }
 }

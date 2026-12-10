@@ -1,8 +1,11 @@
-import { ZodError } from "zod";
-
 import { escapeMarkdown } from "../render-dictionary/render-dictionary.utilities";
 
-import { MARKDOWN_SENSES_SHOWN } from "./semant.constants";
+import {
+  MARKDOWN_SENSES_SHOWN,
+  SEMANT_READING_KEYS,
+  SEMANT_RESULT_KEYS,
+  SEMANT_SYNTHESIS_KEYS,
+} from "./semant.constants";
 
 import type {
   AffixSense,
@@ -53,22 +56,28 @@ export function groupDictionary(
   return entries.map(({ entry }) => entry);
 }
 
-/** Whether a model error is a missing variable: a configuration key Nest cannot read, or the generation model unset. */
+/** Whether a model error is a missing variable: a configuration key Nest cannot read. */
 export function isConfigurationFailure(error: unknown): boolean {
   return (
-    error instanceof ZodError ||
-    (error instanceof Error &&
-      error.message.startsWith('Configuration key "OPENROUTER_'))
+    error instanceof Error &&
+    error.message.startsWith('Configuration key "OPENROUTER_')
   );
 }
 
-/** The result as text: pretty JSON in a fixed key order, or Markdown with every dynamic text escaped. */
+/** Whether a reading is a single root, which for a word of the lexicon is the word itself. */
+export function isWholeWord(sequence: MorphemeSequence): boolean {
+  return (
+    sequence.morphemes.length === 1 && sequence.morphemes[0]?.kind === "root"
+  );
+}
+
+/** The result as pretty JSON in one key order for every source, or as Markdown with every dynamic text escaped. */
 export function renderSemant(
   result: SemantResult,
   format: SemantFormat,
 ): string {
   return format === "json"
-    ? JSON.stringify(result, undefined, 2)
+    ? JSON.stringify(orderedResult(result), undefined, 2)
     : renderMarkdown(result);
 }
 
@@ -151,8 +160,16 @@ function inferenceLines(reading: SemantReading): string[] {
     ? []
     : [
         "",
-        `Nothing was inferred for this reading: ${escapeMarkdown(failure)}.`,
+        `Nothing was inferred for this reading: ${escapeMarkdown(failure)}${failure.endsWith(".") ? "" : "."}`,
       ];
+}
+
+/** The object's values under the keys given, in that order. */
+function inOrder<Item extends object>(
+  item: Item,
+  keys: readonly (keyof Item & string)[],
+): Record<string, unknown> {
+  return Object.fromEntries(keys.map((key) => [key, item[key]]));
 }
 
 /** The model's id with its implementation version in parentheses, when it has one. */
@@ -173,6 +190,28 @@ function morphemeLines(morpheme: MorphemeInSequence): string[] {
     ...shown.map((sense) => `  - ${senseLine(sense)}`),
     ...(hidden > 0 ? [`  - and ${String(hidden)} more senses`] : []),
   ];
+}
+
+/** The same result with its keys, and each reading's and inference's, in the documented order. */
+function orderedResult(result: SemantResult): Record<string, unknown> {
+  return inOrder(
+    {
+      ...result,
+      readings: result.readings.map((reading) =>
+        inOrder(
+          {
+            ...reading,
+            synthesis:
+              reading.synthesis === null
+                ? null
+                : inOrder(reading.synthesis, SEMANT_SYNTHESIS_KEYS),
+          },
+          SEMANT_READING_KEYS,
+        ),
+      ),
+    },
+    SEMANT_RESULT_KEYS,
+  );
 }
 
 /** One reading: its morphemes with their senses, then its inference. */
@@ -210,9 +249,10 @@ function renderMarkdown(result: SemantResult): string {
       : [
           `- Model: ${modelName(result.model, result.version)}, ${String(result.requests)} request`,
         ]),
+    ...(result.note === null ? [] : [`- Note: ${escapeMarkdown(result.note)}`]),
     ...(result.dictionary === null ? [] : dictionaryLines(result.dictionary)),
     ...result.readings.flatMap((reading) => readingLines(reading)),
-    ...(result.source === "none"
+    ...(result.source === "none" && result.note === null
       ? [
           "",
           "No reading of the word as morphemes the lexicon knows was found, so no definition can be inferred.",
