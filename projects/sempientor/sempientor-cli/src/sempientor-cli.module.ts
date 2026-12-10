@@ -10,6 +10,7 @@ import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 import { AssayModule } from "./modules/assay/assay.module";
 import { BackfillPronunciationsModule } from "./modules/backfill-pronunciations/backfill-pronunciations.module";
 import { EmbedSensesModule } from "./modules/embed-senses/embed-senses.module";
+import { ProbeModule } from "./modules/embed-senses/modules/probe/probe.module";
 import { InduceModule } from "./modules/induce/induce.module";
 import { IngestModule } from "./modules/ingest/ingest.module";
 import { LearnPhonotacticsModule } from "./modules/learn-phonotactics/learn-phonotactics.module";
@@ -46,6 +47,7 @@ import { environmentSchema } from "./sempientor-cli.constants";
     MorphemizeModule,
     EmbedSensesModule,
     RetrievalQualityModule,
+    ProbeModule,
     InduceModule,
     LearnPhonotacticsModule,
     SurveyModule,

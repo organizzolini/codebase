@@ -130,6 +130,15 @@ nx run sempientor-cli:start --args="retrieval-quality --lexicon <path to a kaikk
 
 Embeds a sample of senses with the configured model and logs recall at one and ten and mean reciprocal rank for exact search and for the 1024-dimension funnel. It exits non-zero below an MRR of 0.78 or when the funnel trails exact search by more than 0.01; the gate is advisory, so not in CI. It spends about 15 requests of the daily quota per 7,500 senses, so run it on demand or when the model changes, not in CI. The committed sample is [`retrieval-quality-sample.json`](../sempientor-core/testing/fixtures/retrieval-quality-sample.json), a small one; see the [core README](../sempientor-core/README.md) for what is still open.
 
+## Probe
+
+```bash
+nx run sempientor-cli:start --args="probe <sense id> + <sense id>"
+nx run sempientor-cli:start --args="probe <king> - <man> + <woman> --limit 5"
+```
+
+Probes a point named by attested word senses and logs the senses nearest it, ranked, with their cosine distances. The expression is sense ids joined by `+` and `-`, each optionally weighted as `0.5*<id>`; `a + b` is the midpoint of two senses and `a - b + c` an analogy. `--limit` (`-n`, ten by default, at most 50) sets how many senses are listed and `--include-operands` (`-i`) lets the operands appear among them. It needs `embed-senses` first, refuses a sense that has no embedding, reads only the database, and records nothing. See the [core README](../sempientor-core/README.md#point-probing) for how the point is computed.
+
 ## Test
 
 ```bash

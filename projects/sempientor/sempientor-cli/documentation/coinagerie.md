@@ -18,6 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
 - **gap**: A candidate form no attested word occupies; the survey command reports how many a run leaves.
+- **gloss**: The definition text of a word sense, which the probe command prints beside each matching sense.
 - **headword**: A word the dictionary lists under one heading, however many coinages are recorded for it; the render command logs how many.
 - **induce**: The command that clusters each affix's word senses, defines each cluster with the model and diffs the result against the dictionary's affix entries.
 - **induction**: The step that has the model write one definition per affix sense from its attested words and their glosses.
