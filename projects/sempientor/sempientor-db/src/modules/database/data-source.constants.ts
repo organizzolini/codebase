@@ -27,6 +27,7 @@ import {
   PhonotacticSegment,
 } from "./modules/phonotactics/phonotactics.entities";
 import { ReviewDecision } from "./modules/review-decisions/review-decisions.entities";
+import { SemanticCell } from "./modules/semantic-cells/semantic-cells.entities";
 import {
   Candidate,
   CandidatePart,
@@ -57,6 +58,7 @@ export const DATABASE_ENTITIES = [
   PhonotacticSegment,
   Pronunciation,
   ReviewDecision,
+  SemanticCell,
   Sense,
   Survey,
   Word,

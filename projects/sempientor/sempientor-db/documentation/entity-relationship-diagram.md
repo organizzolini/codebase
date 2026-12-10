@@ -2,9 +2,9 @@
 
 <!-- postgresql-erd:start -->
 
-[candidates (15 tables)](#candidates-15-tables) · [Standalone tables](#standalone-tables)
+[candidates (16 tables)](#candidates-16-tables) · [Standalone tables](#standalone-tables)
 
-## candidates (15 tables)
+## candidates (16 tables)
 
 ```mermaid
 erDiagram
@@ -28,6 +28,7 @@ erDiagram
   occupancies }o--|| words : word
   pronunciations }o--|| words : word
   review_decisions }o--|| candidates : candidate
+  semantic_cells }o--|| candidates : candidate
   senses }o--|| words : word
   words ||--o{ pronunciations : pronunciations
   words ||--o{ senses : senses
@@ -156,6 +157,15 @@ erDiagram
     string definition "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
+  }
+  semantic_cells {
+    string id PK "not nullable"
+    string candidateId "not nullable"
+    json cell "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    int occupiedNeighbors "not nullable"
+    int rank "not nullable"
   }
   senses {
     string id PK "not nullable"

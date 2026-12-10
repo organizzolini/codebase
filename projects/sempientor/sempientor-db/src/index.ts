@@ -43,6 +43,7 @@ export {
   reviewDecisionKind,
 } from "./modules/database/modules/review-decisions/review-decisions.entities";
 export type { ReviewDecisionKind } from "./modules/database/modules/review-decisions/review-decisions.entities";
+export { SemanticCell } from "./modules/database/modules/semantic-cells/semantic-cells.entities";
 export {
   assayVerdict,
   attestationSource,
