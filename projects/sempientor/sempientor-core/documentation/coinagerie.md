@@ -47,6 +47,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **german**: A test survey whose language parameter is de, which no English lexicon word or corpus row attests.
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **heavy**: Of a test, ranking the whole frozen sample, so it is slow.
+- **hostile**: Describes a test gloss written to look like prompt markup, used to show a lexicon text cannot open or close a candidate tag.
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
 - **ih**: ARPAbet symbol for the vowel of bit, written ɪ in IPA.
 - **induce**: To discover an affix's senses from the words that bear it; the induce clusters function groups senses and assigns each occurrence of the affix to a cluster.
@@ -126,6 +127,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.
 - **verb**: The part of speech of a root such as wrap or singe, which the agent sense of er and the reversive sense of un select.
+- **window**: The pending candidates one blocking run takes after a form, whose last form starts the next window.
 - **winter**: A fixture adjective whose entry has no gloss, used to test that a word with no senses is still written.
 - **wordy**: Describes a cluster whose senses belong to at least the minimum number of different words, before occurrences are assigned.
 - **wraper**: A fixture form: the agent sense of the suffix er applied to the verb wrap, a gap because no entry spells it.

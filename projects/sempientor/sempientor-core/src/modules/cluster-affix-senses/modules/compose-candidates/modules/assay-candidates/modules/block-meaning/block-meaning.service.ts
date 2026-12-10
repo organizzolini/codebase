@@ -1,5 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { ZodError } from "zod";
 
+import { InferenceMissError } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
 import { EMBEDDING_COLUMN_WIDTH } from "../../../../../../../embed-senses/embed-senses.constants";
@@ -10,11 +12,12 @@ import { ModelVerdictsService } from "../model-verdicts/model-verdicts.service";
 
 import {
   blockMeaningInputSchema,
+  DESCRIPTION_PARTS_SQL,
   JUDGE_TIER,
   judgmentsSchema,
   MeaningEmbeddingCountError,
   NEIGHBOR_SENSES_SQL,
-  PARTS_SQL,
+  OWN_ROOT_SLACK,
   ROOT_GLOSS_LIMIT,
 } from "./block-meaning.constants";
 import {
@@ -23,6 +26,7 @@ import {
   groupDescriptions,
   judgedInput,
   judgmentPrompt,
+  withoutOwnRoots,
 } from "./block-meaning.utilities";
 
 import type { Model } from "../../../../../../../model/model.types";
@@ -35,6 +39,7 @@ import type {
   PartRow,
   Run,
 } from "./block-meaning.types";
+import type { z } from "zod";
 
 /**
  * Assays whether a different word already carries a pending candidate's meaning:
@@ -83,14 +88,19 @@ export class BlockMeaningService {
         );
       }
 
-      const similar = await this.similarSenses.findSimilar({ count, point });
+      // Fetches extra, since the candidate's own roots may fill the first places.
+      const similar = await this.similarSenses.findSimilar({
+        count: count + OWN_ROOT_SLACK,
+        point,
+      });
+      const senses = await this.dataSource.query<Neighbor[]>(
+        NEIGHBOR_SENSES_SQL,
+        [similar.map(({ senseId }) => senseId)],
+      );
 
       found.push({
         ...candidate,
-        neighbors: await this.dataSource.query<Neighbor[]>(
-          NEIGHBOR_SENSES_SQL,
-          [similar.map(({ senseId }) => senseId)],
-        ),
+        neighbors: withoutOwnRoots(senses, candidate.rootForms, count),
       });
     }
 
@@ -102,12 +112,17 @@ export class BlockMeaningService {
     group: readonly NeighboredCandidate[],
     run: Run,
   ): Promise<void> {
-    const { output } = await this.model.generateStructured(
-      JUDGE_TIER,
-      judgmentsSchema,
-      judgmentPrompt(group.map((candidate) => judgedInput(candidate))),
-    );
-    const applied = applyJudgments(group, output);
+    const reply = await this.reply(group);
+
+    run.judgeRequests += 1;
+
+    if (reply === undefined) {
+      run.unjudged += group.length;
+
+      return;
+    }
+
+    const applied = applyJudgments(group, reply);
 
     await this.modelVerdicts.recordVerdicts({
       assay: "meaning",
@@ -117,17 +132,44 @@ export class BlockMeaningService {
     });
     run.blocked.push(...applied.blocked);
     run.judged += applied.judgments.length;
-    run.judgeRequests += 1;
     run.unjudged += applied.unjudged;
+  }
+
+  /** The judge's structured reply to a group, or nothing when it fits no schema; other errors surface. */
+  private async reply(
+    group: readonly NeighboredCandidate[],
+  ): Promise<undefined | z.output<typeof judgmentsSchema>> {
+    try {
+      const { output } = await this.model.generateStructured(
+        JUDGE_TIER,
+        judgmentsSchema,
+        judgmentPrompt(group.map((candidate) => judgedInput(candidate))),
+      );
+
+      return output;
+    } catch (error) {
+      if (error instanceof ZodError || error instanceof InferenceMissError) {
+        return undefined;
+      }
+
+      throw error;
+    }
   }
 
   // 🌎 Public Methods
 
   /** Judges pending candidates in fixed-size groups, recording each group's verdicts before the next request. */
   async blockMeaning(input: BlockMeaningInput): Promise<BlockMeaningSummary> {
-    const { embedBatchSize, judgeBatchSize, limit, neighbors, surveyId } =
-      blockMeaningInputSchema.parse(input);
+    const {
+      afterForm,
+      embedBatchSize,
+      judgeBatchSize,
+      limit,
+      neighbors,
+      surveyId,
+    } = blockMeaningInputSchema.parse(input);
     const pending = await this.modelVerdicts.pendingCandidates({
+      afterForm,
       assay: "meaning",
       limit,
       model: this.model.generationModel,
@@ -163,6 +205,7 @@ export class BlockMeaningService {
       embedRequests: run.embedRequests,
       failed: run.blocked.length,
       judgeRequests: run.judgeRequests,
+      lastForm: pending.at(-1)?.form ?? null,
       model: this.model.generationModel,
       passed: run.judged - run.blocked.length,
       pending: pending.length,
@@ -176,7 +219,7 @@ export class BlockMeaningService {
   async describeCandidates(
     candidates: readonly { form: string; id: string }[],
   ): Promise<CandidateDescription[]> {
-    const rows = await this.dataSource.query<PartRow[]>(PARTS_SQL, [
+    const rows = await this.dataSource.query<PartRow[]>(DESCRIPTION_PARTS_SQL, [
       candidates.map(({ id }) => id),
       ROOT_GLOSS_LIMIT,
     ]);

@@ -49,6 +49,7 @@ export const latestVerdictsInputSchema = z.strictObject({
 /** What a pending query asks; model and version go together. */
 export const pendingCandidatesInputSchema = z
   .strictObject({
+    afterForm: z.string().optional(),
     assay: modelAssaySchema,
     limit: z.number().int().min(1).default(DEFAULT_PENDING_LIMIT),
     model: modelSchema.optional(),
@@ -81,12 +82,13 @@ export const LATEST_VERDICTS_SQL = `
    where assay = $1::model_assay and candidate_id = any($2::uuid[])
    order by candidate_id, created_at desc, id desc`;
 
-// $1 survey, $2 assay, $3 model and $4 version (both null for any model), $5 limit. Only candidates both deterministic assays passed.
+// $1 survey, $2 assay, $3 model and $4 version (both null for any model), $5 limit, $6 a form to start after (null for the first). Only candidates both deterministic assays passed.
 /** Candidates with no verdict yet from the model, or from any model. */
 export const PENDING_CANDIDATES_SQL = `
   select c.id, c.form
     from candidates c
    where c.survey_id = $1
+     and ($6::text is null or c.form > $6)
      and c.form_verdict = 'passed'
      and c.attestation_verdict = 'passed'
      and not exists (

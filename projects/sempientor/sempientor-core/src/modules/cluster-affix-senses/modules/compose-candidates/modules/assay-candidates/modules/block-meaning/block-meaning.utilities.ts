@@ -1,4 +1,8 @@
-import { JUDGE_INSTRUCTIONS, MORPHEME_LABELS } from "./block-meaning.constants";
+import {
+  JUDGE_INSTRUCTIONS,
+  judgmentSchema,
+  MORPHEME_LABELS,
+} from "./block-meaning.constants";
 
 import type { judgmentsSchema } from "./block-meaning.constants";
 import type {
@@ -32,7 +36,7 @@ export function applyJudgments(
     if (senseIds !== undefined) {
       judgments.push({
         candidateId: candidate.candidateId,
-        input: judgedInput(candidate),
+        input: `${JUDGE_INSTRUCTIONS}\n\n${judgedInput(candidate)}`,
         verdict: senseIds.length > 0 ? "failed" : "passed",
       });
 
@@ -70,16 +74,23 @@ export function describeParts(parts: readonly PartRow[]): string {
     .join(" + ");
 }
 
-/** Each candidate's description from its parts, in the order of `candidates`. */
+/** Each candidate's description and root forms from its parts, in the order of `candidates`. */
 export function groupDescriptions(
   candidates: readonly { form: string; id: string }[],
   rows: readonly PartRow[],
 ): CandidateDescription[] {
-  return candidates.map(({ form, id }) => ({
-    candidateId: id,
-    description: describeParts(rows.filter((row) => row.candidateId === id)),
-    form,
-  }));
+  return candidates.map(({ form, id }) => {
+    const parts = rows.filter((row) => row.candidateId === id);
+
+    return {
+      candidateId: id,
+      description: describeParts(parts),
+      form,
+      rootForms: parts
+        .filter(({ kind }) => kind === "root")
+        .map((part) => part.form),
+    };
+  });
 }
 
 /** The reply as the sense ids each candidate's judgment names, by position; one missing, repeated or naming no listed sense gives nothing. */
@@ -92,13 +103,18 @@ export function interpretJudgments(
     (): string[] | undefined => undefined,
   );
 
-  for (const { candidate, carriedBy } of output.judgments) {
+  for (const entry of output.judgments) {
+    const parsed = judgmentSchema.safeParse(entry);
+    // An entry that does not fit names candidate 0, which no list has.
+    const { candidate, carriedBy } = parsed.success
+      ? parsed.data
+      : { candidate: 0, carriedBy: [] };
     const listed = neighborLists[candidate - 1];
 
     if (
       listed !== undefined &&
       judged[candidate - 1] === undefined &&
-      carriedBy.every((number) => number <= listed.length)
+      carriedBy.every((number) => number >= 1 && number <= listed.length)
     ) {
       const carried = new Set(carriedBy);
 
@@ -111,27 +127,47 @@ export function interpretJudgments(
   return judged;
 }
 
-/** What the judge is shown of a candidate, and what is hashed as its input. */
+/** What the judge is shown of a candidate, and with the instructions what is hashed as its input. */
 export function judgedInput(candidate: NeighboredCandidate): string {
   const senses = candidate.neighbors.map(
     ({ gloss, lemma, partOfSpeech }, index) =>
-      `${index + 1}. ${lemma} (${partOfSpeech}): ${gloss}`,
+      `${index + 1}. ${plain(lemma)} (${plain(partOfSpeech)}): ${plain(gloss)}`,
   );
 
   return [
-    candidate.form,
-    `Meaning: ${candidate.description}`,
+    plain(candidate.form),
+    `Meaning: ${plain(candidate.description)}`,
     "Similar senses:",
     ...senses,
   ].join("\n");
 }
 
-/** The request for one group: the instructions, then each candidate numbered from one. */
+/** The request for one group: the instructions, then each candidate in its own numbered tag. */
 export function judgmentPrompt(inputs: readonly string[]): string {
   return [
     JUDGE_INSTRUCTIONS,
-    ...inputs.map((input, index) => `Candidate ${index + 1}: ${input}`),
+    ...inputs.map(
+      (input, index) => `<candidate n="${index + 1}">\n${input}\n</candidate>`,
+    ),
   ].join("\n\n");
 }
 
+/** The senses of a candidate's neighbors that are not words spelled as one of its roots, the first `count`. */
+export function withoutOwnRoots(
+  neighbors: readonly Neighbor[],
+  rootForms: readonly string[],
+  count: number,
+): Neighbor[] {
+  const roots = new Set(rootForms);
+
+  return neighbors
+    .filter(({ lemma }) => !roots.has(lemma.toLowerCase()))
+    .slice(0, count);
+}
+
 // 🔏 Private Functions
+
+/** The text on one line with no angle brackets, so it cannot open or close a tag. */
+function plain(text: string): string {
+  return text.replaceAll(/[\r\n]+/gu, " ").replaceAll(/[<>]/gu, "");
+}

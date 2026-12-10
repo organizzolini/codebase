@@ -165,15 +165,21 @@ describe(BlockMeaningService, () => {
       { gloss: string; id: string; lemma: string; partOfSpeech: string }[]
     >(
       `select s.id, s.gloss, w.lemma, w.part_of_speech as "partOfSpeech"
-         from senses s join words w on w.id = s.word_id
-        order by s.id limit $1`,
-      [described.length],
+         from senses s join words w on w.id = s.word_id order by s.id`,
     );
+    // Each candidate's blocker is a sense of a word that is none of its own roots, used once.
+    const chosen: typeof senses = [];
 
-    for (const [index, { description }] of described.entries()) {
+    for (const { description, rootForms } of described) {
+      const sense = senses.find(
+        ({ id, lemma }) =>
+          !rootForms.includes(lemma) && !chosen.some((used) => used.id === id),
+      );
+
+      chosen.push(sense ?? { gloss: "", id: "", lemma: "", partOfSpeech: "" });
       await database.dataSource.query(
         "update senses set embedding = $2::halfvec(4096) where id = $1",
-        [senses[index]?.id, vectorLiteral(hashVector(description, WIDTH))],
+        [sense?.id, vectorLiteral(hashVector(description, WIDTH))],
       );
     }
 
@@ -181,10 +187,10 @@ describe(BlockMeaningService, () => {
       ...candidate,
       neighbors: [
         {
-          gloss: senses[index]?.gloss ?? "",
-          lemma: senses[index]?.lemma ?? "",
-          partOfSpeech: senses[index]?.partOfSpeech ?? "",
-          senseId: senses[index]?.id ?? "",
+          gloss: chosen[index]?.gloss ?? "",
+          lemma: chosen[index]?.lemma ?? "",
+          partOfSpeech: chosen[index]?.partOfSpeech ?? "",
+          senseId: chosen[index]?.id ?? "",
         },
       ],
     }));
@@ -214,6 +220,11 @@ describe(BlockMeaningService, () => {
         },
       ]),
     );
+  }
+
+  /** The prompt the judge is sent for exactly these candidates. */
+  function promptOf(group: NeighboredCandidate[]): string {
+    return judgmentPrompt(group.map((candidate) => judgedInput(candidate)));
   }
 
   /** What the verdicts table holds for the survey, by form. */
@@ -402,6 +413,7 @@ describe(BlockMeaningService, () => {
       embedRequests: 1,
       failed: 2,
       judgeRequests: 3,
+      lastForm: "wraper",
       model: "deterministic/replay",
       passed: 3,
       pending: 5,
@@ -602,6 +614,232 @@ describe(BlockMeaningService, () => {
 
     expect(prompt).toContain("\n3. ");
     expect(prompt).not.toContain("\n4. ");
+  });
+
+  it("pages past candidates that stay pending, so they cannot crowd out later ones", async () => {
+    expect.hasAssertions();
+
+    const candidates = await placeBlockers();
+    const head = serviceFor({
+      [promptOf(candidates.slice(0, 3))]: { judgments: [] },
+    });
+    const window = { limit: 3, neighbors: 1, surveyId };
+
+    // Three omitted answers: the same three stay at the head of the pending list.
+    await expect(head.service.blockMeaning(window)).resolves.toMatchObject({
+      lastForm: "unnew",
+      passed: 0,
+      unjudged: 3,
+    });
+    await expect(head.service.blockMeaning(window)).resolves.toMatchObject({
+      lastForm: "unnew",
+      unjudged: 3,
+    });
+
+    const tail = serviceFor(
+      replies(candidates.slice(3), 10, new Set(["wraper"])),
+    );
+
+    await expect(
+      tail.service.blockMeaning({ ...window, afterForm: "unnew" }),
+    ).resolves.toMatchObject({
+      failed: 1,
+      lastForm: "wraper",
+      passed: 1,
+      pending: 2,
+    });
+    await expect(
+      tail.service.blockMeaning({ ...window, afterForm: "wraper" }),
+    ).resolves.toMatchObject({ lastForm: null, pending: 0 });
+  });
+
+  it("ignores a judgment with a bad value or extra key and leaves only that candidate unjudged", async () => {
+    expect.hasAssertions();
+
+    const candidates = await placeBlockers();
+    const { service } = serviceFor({
+      [promptOf(candidates)]: {
+        judgments: [
+          { candidate: 0, carriedBy: [] },
+          { candidate: 1, carriedBy: [0] },
+          { candidate: 2, carriedBy: [1], extra: "kept out" },
+          "nonsense",
+          { candidate: 4, carriedBy: [] },
+        ],
+        note: "extra key",
+      },
+    });
+
+    await expect(
+      service.blockMeaning({ neighbors: 1, surveyId }),
+    ).resolves.toMatchObject({
+      failed: 1,
+      judgeRequests: 1,
+      passed: 1,
+      unjudged: 3,
+    });
+    await expect(recorded()).resolves.toStrictEqual({
+      kinder: ["failed deterministic/replay deterministic-v1"],
+      unsinge: ["passed deterministic/replay deterministic-v1"],
+    });
+  });
+
+  it("counts a whole group unjudged when its reply fits no schema, and goes on to the next", async () => {
+    expect.hasAssertions();
+
+    const candidates = await placeBlockers();
+    const { service } = serviceFor({
+      [promptOf(candidates.slice(0, 2))]: { judgments: "none" },
+      [promptOf(candidates.slice(2, 4))]: {
+        judgments: [
+          { candidate: 1, carriedBy: [] },
+          { candidate: 2, carriedBy: [] },
+        ],
+      },
+    });
+
+    await expect(
+      service.blockMeaning({
+        judgeBatchSize: 2,
+        limit: 4,
+        neighbors: 1,
+        surveyId,
+      }),
+    ).resolves.toMatchObject({ judgeRequests: 2, passed: 2, unjudged: 2 });
+    await expect(recorded()).resolves.toStrictEqual({
+      unnew: ["passed deterministic/replay deterministic-v1"],
+      unsinge: ["passed deterministic/replay deterministic-v1"],
+    });
+  });
+
+  it("does not swallow an error that is not a schema miss", async () => {
+    expect.hasAssertions();
+
+    const { model, service } = serviceFor();
+
+    vi.spyOn(model, "generateStructured").mockRejectedValue(
+      new Error("network down"),
+    );
+
+    await expect(
+      service.blockMeaning({ neighbors: 1, surveyId }),
+    ).rejects.toThrow("network down");
+  });
+
+  it("keeps a candidate's own root out of its similar senses, and shows the judge a different word", async () => {
+    expect.hasAssertions();
+
+    const allPending = await pending();
+    const unnewPending = allPending.filter(({ form }) => form === "unnew");
+    const [unnew] = await serviceFor().service.describeCandidates(unnewPending);
+    const [newSense] = await database.dataSource.query<{ id: string }[]>(
+      `select s.id from senses s join words w on w.id = s.word_id
+        where w.lemma = 'new' order by s.id limit 1`,
+    );
+    const [other] = await database.dataSource.query<
+      { id: string; lemma: string }[]
+    >(
+      `select s.id, w.lemma from senses s join words w on w.id = s.word_id
+        where w.lemma = 'undo' order by s.id limit 1`,
+    );
+    const direction = hashVector(unnew?.description ?? "", WIDTH);
+    const off = hashVector("something else", WIDTH);
+
+    // The root's own sense is the nearest hit; a different word's sense is next.
+    await database.dataSource.query(
+      "update senses set embedding = $2::halfvec(4096) where id = $1",
+      [newSense?.id, vectorLiteral(direction)],
+    );
+    await database.dataSource.query(
+      "update senses set embedding = $2::halfvec(4096) where id = $1",
+      [
+        other?.id,
+        vectorLiteral(
+          direction.map(
+            (value, index) => value * 0.8 + (off[index] ?? 0) * 0.6,
+          ),
+        ),
+      ],
+    );
+
+    const { model, service } = serviceFor();
+    const judge = vi.spyOn(model, "generateStructured").mockResolvedValue({
+      output: { judgments: [] },
+      usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+    });
+
+    await service.blockMeaning({
+      afterForm: "kinder",
+      limit: 1,
+      neighbors: 1,
+      surveyId,
+    });
+
+    const prompt = judge.mock.calls[0]?.[2] ?? "";
+
+    expect(prompt).toContain("\nunnew\n");
+    expect(prompt).toContain("1. undo (");
+    expect(prompt).not.toContain("1. new (");
+    expect(prompt).not.toContain("2. ");
+  });
+
+  it("describes a candidate of two affixes with every part in word order", async () => {
+    expect.hasAssertions();
+
+    const composed = await database.module
+      .get(ComposeCandidatesService)
+      .composeCandidates({ maximumDepth: 2 });
+    const { service } = serviceFor();
+    const described = await service.describeCandidates(
+      await database.dataSource.query(
+        "select id, form from candidates where survey_id = $1 and form = 'unfairer'",
+        [composed.surveyId],
+      ),
+    );
+
+    expect(described.map(({ description }) => description)).toStrictEqual([
+      "un- (sense 1 of un) + fair (Beautiful, of a pleasing appearance, with a pure and fresh quality.; Unblemished (figuratively or literally); clean and pure; innocent.; Light in color, pale, particularly with regard to skin tone but also referring to blond and red hair.) + -er (sense 0 of er)",
+    ]);
+    expect(described[0]?.rootForms).toStrictEqual(["fair"]);
+  });
+
+  it("records a different input hash when the similar senses differ", async () => {
+    expect.hasAssertions();
+
+    const candidates = await placeBlockers();
+    const first = serviceFor(replies(candidates, 10, new Set()));
+
+    await first.service.blockMeaning({ neighbors: 1, surveyId });
+
+    // A new model version makes them pending again; two neighbors instead of one change the input.
+    const second = serviceFor(
+      {},
+      Object.assign(new DeterministicModelService(), {
+        generationVersion: "deterministic-v2",
+      }),
+    );
+    const judge = vi
+      .spyOn(second.model, "generateStructured")
+      .mockResolvedValue({
+        output: {
+          judgments: candidates.map((_, index) => ({
+            candidate: index + 1,
+            carriedBy: [],
+          })),
+        },
+        usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+      });
+
+    await second.service.blockMeaning({ neighbors: 2, surveyId });
+
+    expect(judge).toHaveBeenCalledTimes(1);
+
+    const rows = await database.dataSource.query<{ hashes: string }[]>(
+      `select count(distinct input_hash)::text as hashes from model_verdicts m
+         join candidates c on c.id = m.candidate_id where c.form = 'unnew'`,
+    );
+
+    expect(rows[0]?.hashes).toBe("2");
   });
 
   it("refuses a reply that embeds fewer descriptions than it was sent", async () => {

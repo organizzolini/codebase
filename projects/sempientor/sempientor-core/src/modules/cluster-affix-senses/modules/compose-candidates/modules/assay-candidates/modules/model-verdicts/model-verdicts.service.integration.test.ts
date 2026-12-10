@@ -272,6 +272,24 @@ describe(ModelVerdictsService, () => {
     ]);
   });
 
+  it("pages the pending candidates after a form, in form order", async () => {
+    expect.hasAssertions();
+
+    const all = await pendingForms();
+    const [, second] = all;
+
+    await expect(
+      service
+        .pendingCandidates({
+          afterForm: second ?? "",
+          assay: "meaning",
+          limit: 1,
+          surveyId,
+        })
+        .then((rows) => rows.map(({ form }) => form)),
+    ).resolves.toStrictEqual(all.slice(2, 3));
+  });
+
   it("refuses a model without its version, a repeated judgment in a batch, and a bad survey id", async () => {
     expect.hasAssertions();
 

@@ -39,6 +39,9 @@ export interface BlockMeaningSummary {
   /** Judging requests the run sent. */
   readonly judgeRequests: number;
 
+  /** The last pending form the run took, to page after; null if none. */
+  readonly lastForm: null | string;
+
   /** The model that judged. */
   readonly model: string;
 
@@ -63,6 +66,9 @@ export interface CandidateDescription {
   readonly candidateId: string;
   readonly description: string;
   readonly form: string;
+
+  /** The forms of the candidate's roots, whose own senses are no blocker. */
+  readonly rootForms: readonly string[];
 }
 
 /** A sense of an existing word, near a candidate in meaning. */
