@@ -139,6 +139,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
 - **unattempted**: Approved candidates a definition run took but never sent to the model because the daily quota ended it first.
 - **unattested**: Describes an enumerated monosyllable that no English word is pronounced as, which the phonotactic survey records as a gap.
+- **undecided**: Describes a survivor with no review decision and no coinage yet, which the export lists and a summary counts as awaiting review.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.
 - **unfairly**: A test candidate that neither the fixture lexicon nor the fixture corpus attests, so attestation passes it.

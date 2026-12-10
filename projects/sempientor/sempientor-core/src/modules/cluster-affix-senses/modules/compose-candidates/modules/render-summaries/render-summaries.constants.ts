@@ -17,6 +17,12 @@ export const EMPTY_INDEX_LINE = "No surveys have been recorded yet.";
 /** Base 36 digits of the parameter hash that name a file. */
 export const SLUG_LENGTH = 13;
 
+/** The most characters of parameters an index line shows. */
+export const INDEX_PARAMETERS_LIMIT = 120;
+
+/** What the meaning line says while form or attestation is unfinished. */
+export const WAITING_LINE = "Waiting on form blocking and attestation.";
+
 /** Why a phonotactic survey has no assay outcomes. */
 export const PHONOTACTIC_ASSAYS_LINE =
   "Assays do not apply: a phonotactic survey lists sound sequences, and the form, attestation and meaning assays judge spellings.";

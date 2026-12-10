@@ -6,10 +6,12 @@ import { escapeMarkdown } from "../render-dictionary/render-dictionary.utilities
 import {
   EMPTY_INDEX_LINE,
   INDEX_FILE,
+  INDEX_PARAMETERS_LIMIT,
   PHONOTACTIC_ASSAYS_LINE,
   SLUG_LENGTH,
   STATE_LINES,
   SUMMARY_NOTE,
+  WAITING_LINE,
 } from "./render-summaries.constants";
 
 import type {
@@ -55,11 +57,11 @@ export function describeStage(
   }
 
   if (failed === total) {
-    return `All ${total} failed.`;
+    return total === 1 ? "The 1 failed." : `All ${total} failed.`;
   }
 
   if (passed === total) {
-    return `All ${total} passed.`;
+    return total === 1 ? "The 1 passed." : `All ${total} passed.`;
   }
 
   return [
@@ -197,6 +199,27 @@ function fileOf(survey: SurveyCounts): {
   };
 }
 
+/** The survey's sorted parameters in parentheses, cut with an ellipsis past the limit, escaped; empty when it has none. */
+function indexParameters(parameters: SurveyCounts["parameters"]): string {
+  const entries = Object.entries(parameters).toSorted(([a], [b]) =>
+    compare(a, b),
+  );
+
+  if (entries.length === 0) {
+    return "";
+  }
+
+  const text = entries
+    .map(([key, value]) => `${key}: ${parameterText(value)}`)
+    .join(", ");
+  const cut =
+    text.length > INDEX_PARAMETERS_LIMIT
+      ? `${text.slice(0, INDEX_PARAMETERS_LIMIT - 1)}…`
+      : text;
+
+  return ` (${escapeMarkdown(cut)})`;
+}
+
 /** Whether the value is a list. */
 function isList(value: unknown): value is unknown[] {
   return Array.isArray(value);
@@ -210,6 +233,17 @@ function isPhonotactic({ parameters }: SurveyCounts): boolean {
 /** Whether the value is an object with keys, and not a list or null. */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** What the meaning line says with nothing to judge: waiting on the earlier assays, or that none passed both. */
+function meaningNothing(survey: SurveyCounts): string {
+  const incomplete =
+    survey.formPassed + survey.formFailed < survey.generated ||
+    survey.attestationPassed + survey.attestationFailed < survey.generated;
+
+  return incomplete
+    ? WAITING_LINE
+    : "Nothing to judge: no candidate has passed both form blocking and attestation.";
 }
 
 /** A parameter's value as text; an empty string shows as two quotes so the line is not blank. */
@@ -267,7 +301,7 @@ function renderAssays(survey: SurveyCounts, state: SurveyState): string[] {
         passed: survey.meaningPassed,
         total: survey.eligible,
       },
-      "Nothing to judge: no candidate has passed both form blocking and attestation.",
+      meaningNothing(survey),
     )}`,
     "",
     "## Survivors",
@@ -289,7 +323,7 @@ function renderIndex(
       : [
           ...files.map(
             ({ name, survey }) =>
-              `- [${name.replace(/\.md$/u, "")}](${name}): ${surveyLabel(survey)} survey, ${plural(survey.generated, "candidate")}. ${STATE_LINES[surveyState(survey)]}`,
+              `- [${name.replace(/\.md$/u, "")}](${name}): ${surveyLabel(survey)} survey${indexParameters(survey.parameters)}, ${plural(survey.generated, "candidate")}. ${STATE_LINES[surveyState(survey)]}`,
           ),
           "",
         ];

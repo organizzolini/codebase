@@ -30,14 +30,22 @@ const BASE: SurveyCounts = {
   rejected: 0,
 };
 
+// JSON.parse keeps this key order, which a formatter would sort in an object literal.
+/** Keys out of order at two depths and in a list. */
+const UNSORTED = '{"e":[{"g":5,"f":4}],"b":{"d":3,"c":2},"a":1}';
+
+/** The same value with every key in order. */
+const SORTED = '{"a":1,"b":{"c":2,"d":3},"e":[{"f":4,"g":5}]}';
+
 describe("render summaries utilities", () => {
   describe(canonicalJson, () => {
     it("orders keys at every depth, so equal values give equal text", () => {
-      expect(canonicalJson({ a: null, b: [{ c: 2, d: 1 }] })).toBe(
-        canonicalJson({ a: null, b: [{ c: 2, d: 1 }] }),
-      );
-      expect(canonicalJson({ a: null, b: [{ c: 2, d: 1 }] })).toBe(
-        '{"a":null,"b":[{"c":2,"d":1}]}',
+      const unsorted: unknown = JSON.parse(UNSORTED);
+      const sorted: unknown = JSON.parse(SORTED);
+
+      expect(canonicalJson(unsorted)).toBe(canonicalJson(sorted));
+      expect(canonicalJson(unsorted)).toBe(
+        '{"a":1,"b":{"c":2,"d":3},"e":[{"f":4,"g":5}]}',
       );
     });
 
@@ -53,6 +61,8 @@ describe("render summaries utilities", () => {
         { failed: 0, passed: 0, total: 4 },
         "Not run: none of the 4 has been judged.",
       ],
+      [{ failed: 1, passed: 0, total: 1 }, "The 1 failed."],
+      [{ failed: 0, passed: 1, total: 1 }, "The 1 passed."],
       [{ failed: 4, passed: 0, total: 4 }, "All 4 failed."],
       [{ failed: 0, passed: 4, total: 4 }, "All 4 passed."],
       [{ failed: 1, passed: 3, total: 4 }, "3 passed, 1 failed."],
@@ -95,9 +105,12 @@ describe("render summaries utilities", () => {
     });
 
     it("ignores the order of the parameters", () => {
-      expect(
-        surveySlug({ ...BASE, parameters: { a: 1, b: { c: 2, d: 3 } } }),
-      ).toBe(surveySlug({ ...BASE, parameters: { a: 1, b: { c: 2, d: 3 } } }));
+      const unsorted = JSON.parse(UNSORTED) as Record<string, unknown>;
+      const sorted = JSON.parse(SORTED) as Record<string, unknown>;
+
+      expect(surveySlug({ ...BASE, parameters: unsorted })).toBe(
+        surveySlug({ ...BASE, parameters: sorted }),
+      );
     });
 
     it("labels a phonotactic survey by its marker", () => {
@@ -139,6 +152,45 @@ describe("render summaries utilities", () => {
   describe(renderSummaries, () => {
     it("keeps two surveys that order alike, as the pure function allows", () => {
       expect(renderSummaries([BASE, BASE]).files).toHaveLength(3);
+    });
+
+    it("tells two surveys apart in the index by their parameters, escaped and capped", () => {
+      const { files } = renderSummaries([
+        { ...BASE, parameters: { depth: 1, language: "en" } },
+        { ...BASE, parameters: { depth: 2, language: "en" } },
+        { ...BASE, parameters: { note: `*${"x".repeat(300)}` } },
+        { ...BASE, parameters: {} },
+      ]);
+      const lines = (files[0]?.text ?? "")
+        .split("\n")
+        .filter((line) => line.startsWith("- ["));
+
+      expect(lines.at(-1)).toContain("morphological survey, 10 candidates");
+      expect(
+        lines.some((line) => line.includes("(depth: 1, language: en)")),
+      ).toBe(true);
+      expect(
+        lines.some((line) => line.includes("(depth: 2, language: en)")),
+      ).toBe(true);
+      expect(lines.find((line) => line.includes("note:"))).toMatch(
+        /\(note: \\\*x+…\), 10 candidates/u,
+      );
+    });
+
+    it("waits on the earlier assays rather than saying nothing passed them", () => {
+      const waiting = renderSurvey({ ...BASE, formFailed: 7, formPassed: 3 });
+      const failed = renderSurvey({
+        ...BASE,
+        attestationFailed: 10,
+        formFailed: 10,
+      });
+
+      expect(waiting).toContain(
+        "- Meaning blocking: Waiting on form blocking and attestation.",
+      );
+      expect(failed).toContain(
+        "- Meaning blocking: Nothing to judge: no candidate has passed both",
+      );
     });
 
     it("lists no survey in an index that says so", () => {

@@ -155,7 +155,7 @@ describe(RenderSummariesService, () => {
       .importReview({ text: marked });
   }
 
-  it("says an assayed survey's meaning assay has not run when it has not", async () => {
+  it("says the meaning assay has not run when form blocking and attestation have", async () => {
     expect.hasAssertions();
 
     const text = await summary("morphological", "language: en");
@@ -191,6 +191,9 @@ describe(RenderSummariesService, () => {
       "- Form blocking: Not run: none of the 10 has been judged.",
     );
     expect(never).toContain(
+      "- Meaning blocking: Waiting on form blocking and attestation.",
+    );
+    expect(failed).toContain(
       "- Meaning blocking: Nothing to judge: no candidate has passed both form blocking and attestation.",
     );
     expect(failed).toContain("- Status: Assayed");
@@ -274,6 +277,44 @@ describe(RenderSummariesService, () => {
     expect(after).toContain(
       "- Approved: 3\n- Rejected: 1\n- Coinages recorded: 3",
     );
+  });
+
+  it("agrees with the export on the survivors and the undecided", async () => {
+    expect.hasAssertions();
+
+    const forms = await survivors();
+
+    for (const form of forms) {
+      await judgePassed(database, form);
+    }
+
+    await decide({ [forms[0] ?? ""]: ["approved", "A word."] });
+
+    const exporter = database.module.get(ExportCandidatesService);
+    const all = await exporter.exportCandidates({
+      includeDecided: true,
+      surveyId,
+    });
+    const undecided = await exporter.exportCandidates({ surveyId });
+    const text = await summary("morphological", "language: en");
+
+    expect(text).toContain(`- Survived all three assays: ${all.total}`);
+    expect(text).toContain(`- Survivors awaiting review: ${undecided.total}`);
+    expect(all.total).toBe(forms.length);
+    expect(undecided.total).toBe(forms.length - 1);
+  });
+
+  it("shows each survey's parameters in the index so surveys differ there", async () => {
+    expect.hasAssertions();
+
+    await insertSurvey({ language: "zz", maximumDepth: 2 });
+
+    const { files } = await service.renderSummaries();
+
+    expect(files[0]?.text).toContain(
+      "(language: en, maximumCandidatesPerSense: 50000, maximumDepth: 1, minimumProductivity: 1)",
+    );
+    expect(files[0]?.text).toContain("(language: zz, maximumDepth: 2)");
   });
 
   it("summarizes a phonotactic survey by its marker and says assays do not apply", async () => {
