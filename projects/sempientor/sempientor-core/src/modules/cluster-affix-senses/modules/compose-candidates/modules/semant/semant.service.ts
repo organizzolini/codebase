@@ -1,10 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { ZodError } from "zod";
 
 import { DailyQuotaExhaustedError } from "@codebase/inference";
 
 import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
-import { SynthesisModelError } from "../synthesize-definitions/synthesize-definitions.constants";
+import {
+  SynthesisConfigurationError,
+  SynthesisModelError,
+} from "../synthesize-definitions/synthesize-definitions.constants";
 import { SynthesizeDefinitionsService } from "../synthesize-definitions/synthesize-definitions.service";
 
 import {
@@ -18,7 +20,7 @@ import {
 import {
   groupDictionary,
   isConfigurationFailure,
-  isWholeWord,
+  selectReadings,
   toReadings,
   verdictsOf,
 } from "./semant.utilities";
@@ -57,10 +59,12 @@ export class SemantService {
       limit: number;
       note: null | string;
       sequences: readonly MorphemeSequence[];
+      sequencesFound: number;
+      truncated: boolean;
     },
   ): Promise<SemantResult> {
-    const { attested, sequencesFound, truncated, word } = morphemized;
-    const { sequences } = request;
+    const { attested, word } = morphemized;
+    const { sequences, sequencesFound, truncated } = request;
     const base = {
       attested,
       dictionary: null,
@@ -92,7 +96,9 @@ export class SemantService {
         version: definitions.version,
       };
     } catch (error) {
-      if (error instanceof ZodError) throw new SemantConfigurationError(error);
+      if (error instanceof SynthesisConfigurationError) {
+        throw new SemantConfigurationError(error.cause);
+      }
 
       if (!(error instanceof SynthesisModelError)) throw error;
 
@@ -128,12 +134,20 @@ export class SemantService {
     if (!parsed.success) throw new SemantInputError(parsed.error);
 
     const { includeDictionary, language, limit, word } = parsed.data;
+    // One reading more than asked for, since forcing inference drops the word's own
+    // reading, which ranks first; `truncated` and `sequencesFound` are computed after.
     const morphemized = await this.morphemizer.morphemizeWord({
       language,
-      limit,
+      limit: limit + 1,
       word,
     });
     const entries = groupDictionary(morphemized.attestedSenses);
+    const answeredByDictionary = includeDictionary && entries.length > 0;
+    const { found, note, sequences } = selectReadings(
+      morphemized,
+      answeredByDictionary,
+      limit,
+    );
     const shared = {
       attested: morphemized.attested,
       includeDictionary,
@@ -142,33 +156,26 @@ export class SemantService {
       note: null,
       quotaExhausted: false,
       requests: 0,
-      sequencesFound: morphemized.sequencesFound,
-      truncated: morphemized.truncated,
+      sequencesFound: found,
+      truncated: found > sequences.length,
       version: null,
       word: morphemized.word,
     };
 
-    if (includeDictionary && entries.length > 0) {
+    if (answeredByDictionary) {
       return {
         ...shared,
         dictionary: entries,
-        readings: toReadings(morphemized.sequences),
+        readings: toReadings(sequences),
         source: "dictionary",
       };
     }
-
-    const forced = !includeDictionary && morphemized.attested;
-    const sequences = forced
-      ? morphemized.sequences.filter((sequence) => !isWholeWord(sequence))
-      : morphemized.sequences;
-    const dropped = sequences.length < morphemized.sequences.length;
-    const note = dropped ? SEMANT_NOTES.dropped : null;
 
     if (sequences.length === 0) {
       return {
         ...shared,
         dictionary: null,
-        note: dropped ? SEMANT_NOTES.none : null,
+        note: note === null ? null : SEMANT_NOTES.none,
         readings: [],
         source: "none",
       };
@@ -179,6 +186,8 @@ export class SemantService {
       limit,
       note,
       sequences,
+      sequencesFound: shared.sequencesFound,
+      truncated: shared.truncated,
     });
   }
 }

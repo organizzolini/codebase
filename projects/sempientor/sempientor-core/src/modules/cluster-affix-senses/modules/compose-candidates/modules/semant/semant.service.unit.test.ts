@@ -5,7 +5,10 @@ import { DailyQuotaExhaustedError } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
-import { SynthesisModelError } from "../synthesize-definitions/synthesize-definitions.constants";
+import {
+  SynthesisConfigurationError,
+  SynthesisModelError,
+} from "../synthesize-definitions/synthesize-definitions.constants";
 import { SynthesizeDefinitionsService } from "../synthesize-definitions/synthesize-definitions.service";
 
 import {
@@ -201,7 +204,7 @@ describe(SemantService, () => {
 
       expect(morphemizer.morphemizeWord).toHaveBeenCalledExactlyOnceWith({
         language: "de",
-        limit: 4,
+        limit: 5,
         word: "happy",
       });
     });
@@ -252,14 +255,75 @@ describe(SemantService, () => {
       });
     });
 
-    it("keeps every reading and says nothing of one when the dictionary is wanted but has no gloss", async () => {
+    it("asks for one reading more than the limit, so dropping the word's own leaves the limit", async () => {
       expect.hasAssertions();
 
-      const { instance } = await build({ ...HAPPY, attestedSenses: [] });
+      const { instance, morphemizer, synthesizer } = await build({
+        ...UNHAPPY,
+        attested: true,
+        attestedSenses: [HAPPY_SENSE],
+        sequences: [SECOND_SEQUENCE, UNHAPPY_SEQUENCE],
+        sequencesFound: 2,
+        truncated: false,
+      });
+      const result = await instance.semant({
+        includeDictionary: false,
+        limit: 1,
+        word: "unhappy",
+      });
+
+      expect(morphemizer.morphemizeWord).toHaveBeenCalledExactlyOnceWith({
+        language: "en",
+        limit: 2,
+        word: "unhappy",
+      });
+      expect(synthesizer.synthesizeDefinitions).toHaveBeenCalledExactlyOnceWith(
+        { limit: 1, sequences: [UNHAPPY_SEQUENCE], word: "unhappy" },
+      );
+      expect(result).toMatchObject({
+        note: SEMANT_NOTES.dropped,
+        sequencesFound: 1,
+        source: "synthesis",
+        truncated: false,
+      });
+    });
+
+    it("counts what the limit left out without the dropped reading", async () => {
+      expect.hasAssertions();
+
+      const { instance } = await build({
+        ...UNHAPPY,
+        attested: true,
+        attestedSenses: [HAPPY_SENSE],
+        sequences: [SECOND_SEQUENCE, UNHAPPY_SEQUENCE, UNHAPPY_SEQUENCE],
+        sequencesFound: 5,
+        truncated: true,
+      });
+      const result = await instance.semant({
+        includeDictionary: false,
+        limit: 1,
+        word: "unhappy",
+      });
+
+      expect(result.readings).toHaveLength(1);
+      expect(result).toMatchObject({ sequencesFound: 4, truncated: true });
+    });
+
+    it("treats an attested word with no gloss as forced, dropping its own reading and saying so", async () => {
+      expect.hasAssertions();
+
+      const { instance, synthesizer } = await build({
+        ...HAPPY,
+        attestedSenses: [],
+      });
       const result = await instance.semant({ word: "happy" });
 
-      expect(result).toMatchObject({ note: null, source: "synthesis" });
-      expect(result.readings).toHaveLength(1);
+      expect(synthesizer.synthesizeDefinitions).not.toHaveBeenCalled();
+      expect(result).toMatchObject({
+        note: SEMANT_NOTES.none,
+        readings: [],
+        source: "none",
+      });
     });
   });
 
@@ -328,15 +392,6 @@ describe(SemantService, () => {
         source: "none",
       });
     });
-
-    it("synthesizes when the word is attested without a gloss", async () => {
-      expect.hasAssertions();
-
-      const { instance } = await build({ ...HAPPY, attestedSenses: [] });
-      const result = await instance.semant({ word: "happy" });
-
-      expect(result.source).toBe("synthesis");
-    });
   });
 
   describe("a model error", () => {
@@ -385,13 +440,26 @@ describe(SemantService, () => {
       expect((error as Error).cause).toBe(cause);
     });
 
-    it("is a configuration error when the synthesizer cannot read the model variable", async () => {
+    it("lets a ZodError that is not a missing model variable through unlabelled", async () => {
       expect.hasAssertions();
 
       const cause = new ZodError([]);
       const { instance, synthesizer } = await build(UNHAPPY);
 
       synthesizer.synthesizeDefinitions.mockRejectedValue(cause);
+
+      await expect(instance.semant({ word: "unhappy" })).rejects.toBe(cause);
+    });
+
+    it("is a configuration error when the synthesizer cannot read the model variable", async () => {
+      expect.hasAssertions();
+
+      const cause = new ZodError([]);
+      const { instance, synthesizer } = await build(UNHAPPY);
+
+      synthesizer.synthesizeDefinitions.mockRejectedValue(
+        new SynthesisConfigurationError(cause),
+      );
 
       const error: unknown = await instance
         .semant({ word: "unhappy" })

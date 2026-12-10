@@ -11,6 +11,7 @@ import { MODEL } from "../../../../../model/model.constants";
 
 import {
   SYNTHESIS_FAILURE_REASONS,
+  SynthesisConfigurationError,
   SynthesisModelError,
 } from "./synthesize-definitions.constants";
 import { SynthesizeDefinitionsService } from "./synthesize-definitions.service";
@@ -185,6 +186,31 @@ describe(SynthesizeDefinitionsService, () => {
     });
     expect(model.generateStructured).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [new ZodError([]), SynthesisConfigurationError],
+    [new Error("broken"), Error],
+  ])(
+    "reads the model name before any request, failing with %s",
+    async (failure, expected) => {
+      const model = createMock<Model>();
+
+      Object.defineProperty(model, "generationModel", {
+        get(): string {
+          throw failure;
+        },
+      });
+
+      const service = new SynthesizeDefinitionsService(model);
+      const error: unknown = await service
+        .synthesizeDefinitions({ sequences: [UNKIND], word: "unkind" })
+        .catch((error_: unknown) => error_);
+
+      expect(error).toBeInstanceOf(expected);
+      expect(error === failure).toBe(expected === Error);
+      expect(model.generateStructured).not.toHaveBeenCalled();
+    },
+  );
 
   it("rejects an empty word and a limit out of range", async () => {
     const service = serviceReplying([], {});

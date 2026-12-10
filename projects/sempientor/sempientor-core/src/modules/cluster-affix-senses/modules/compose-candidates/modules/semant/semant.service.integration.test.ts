@@ -244,6 +244,29 @@ describe(SemantService, () => {
     ).toStrictEqual(["happy+ness"]);
   });
 
+  it("still has a reading to infer from when forcing an attested word with a limit of one", async () => {
+    const { sequences } = await morphemizer.morphemizeWord({
+      limit: 3,
+      word: "happiness",
+    });
+    const others = sequences.filter(
+      ({ morphemes }) =>
+        !isWholeWord({ affixUsage: 0, morphemes, stated: false }),
+    );
+    const { service } = serviceWith({
+      [synthesisPrompt("happiness", others.slice(0, 1))]: REPLY,
+    });
+    const result = await service.semant({
+      includeDictionary: false,
+      limit: 1,
+      word: "happiness",
+    });
+
+    expect(result.source).toBe("synthesis");
+    expect(result.readings).toHaveLength(1);
+    expect(result.sequencesFound).toBe(others.length);
+  });
+
   it("says forcing a word with no reading but itself inferred nothing, without calling the model", async () => {
     const { generate, service } = serviceWith();
     const result = await service.semant({

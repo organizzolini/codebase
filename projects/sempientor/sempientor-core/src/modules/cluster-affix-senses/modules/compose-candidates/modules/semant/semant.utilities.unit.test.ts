@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 import {
   SEMANT_NOTES,
@@ -19,8 +19,11 @@ import type {
   MorphemeSequence,
   WordSense,
 } from "../morphemize-word/morphemize-word.types";
-import type { SynthesizedDefinitions } from "../synthesize-definitions/synthesize-definitions.types";
-import type { SemantResult } from "./semant.types";
+import type {
+  Synthesis,
+  SynthesizedDefinitions,
+} from "../synthesize-definitions/synthesize-definitions.types";
+import type { SemantReading, SemantResult } from "./semant.types";
 
 /** A lexicon sense with the given gloss, position and entry. */
 function wordSense(
@@ -202,6 +205,41 @@ describe("semant utilities", () => {
         },
         { failure: "bad", synthesis: null },
       ]);
+    });
+
+    it("ignores an index outside the readings given", () => {
+      const stray: SynthesizedDefinitions = {
+        failed: [{ reason: "bad", sequence: 5 }],
+        model: "m",
+        outcome: "synthesized",
+        requests: 1,
+        synthesized: [{ ...SYNTHESIS, sequence: -1 }],
+        version: "v",
+        word: "w",
+      };
+
+      expect(verdictsOf(stray, 1)).toStrictEqual([
+        {
+          failure: "The synthesizer returned nothing for the reading",
+          synthesis: null,
+        },
+      ]);
+    });
+  });
+
+  describe("the JSON key lists", () => {
+    it("name every key of a result, a reading and an inference", () => {
+      expectTypeOf<keyof SemantResult>().toEqualTypeOf<
+        (typeof SEMANT_RESULT_KEYS)[number]
+      >();
+      expectTypeOf<keyof SemantReading>().toEqualTypeOf<
+        (typeof SEMANT_READING_KEYS)[number]
+      >();
+      expectTypeOf<keyof Synthesis>().toEqualTypeOf<
+        (typeof SEMANT_SYNTHESIS_KEYS)[number]
+      >();
+
+      expect(SEMANT_RESULT_KEYS).toHaveLength(14);
     });
   });
 

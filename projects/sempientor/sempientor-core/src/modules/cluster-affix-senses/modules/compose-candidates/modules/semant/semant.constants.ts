@@ -64,7 +64,7 @@ export const SEMANT_SYNTHESIS_KEYS = [
 export const SEMANT_NOTES = {
   dropped:
     "The reading of the word as itself was left out, since its senses are the dictionary's, so inferring from it would be circular",
-  none: "Inferring was forced, but the word has no reading other than itself, so nothing was inferred",
+  none: "The word has no reading other than itself, so nothing was inferred",
 } as const;
 
 /** A request: the morphemizer's word and language, readings, the dictionary toggle. */

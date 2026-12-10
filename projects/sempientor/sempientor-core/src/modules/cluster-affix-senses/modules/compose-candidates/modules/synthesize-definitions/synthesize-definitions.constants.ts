@@ -81,6 +81,14 @@ Use only the morphemes and senses given; do not add morphemes or invent senses. 
 For each reading, give: \`primary\`, one sentence of at most forty words defining the word as the morphemes combine; \`alternatives\`, at most ${MAX_ALTERNATIVES} other plausible definitions of the same kind, or an empty list; \`partOfSpeech\`, one lowercase part-of-speech label in the style of the dictionary labels shown for root senses, such as ${PART_OF_SPEECH_EXAMPLES.join(", ")}; and \`commentary\`, at most sixty words saying how the senses of the morphemes compose.
 Do not repeat the word itself as its definition. Reply with one object per reading, as the field \`sequences\`, each with the field \`sequence\` (the reading's number) and the four fields above.`;
 
+/** The generation model's name cannot be read, so no request was sent. */
+export class SynthesisConfigurationError extends Error {
+  constructor(cause: unknown) {
+    super("The generation model is not configured.", { cause });
+    this.name = "SynthesisConfigurationError";
+  }
+}
+
 /** A model failure the synthesis could not recover from. */
 export class SynthesisModelError extends Error {
   constructor(cause: unknown) {

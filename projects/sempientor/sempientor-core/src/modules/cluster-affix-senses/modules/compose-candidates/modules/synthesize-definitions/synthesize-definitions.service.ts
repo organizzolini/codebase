@@ -6,6 +6,7 @@ import { InferenceMissError } from "@codebase/inference";
 import { MODEL } from "../../../../../model/model.constants";
 
 import {
+  SynthesisConfigurationError,
   SynthesisModelError,
   synthesisReplySchema,
   SYNTHESIZE_TIER,
@@ -43,6 +44,18 @@ export class SynthesizeDefinitionsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The generation model's name; an unset variable is a `SynthesisConfigurationError`, so no request is spent on it. */
+  private modelName(): string {
+    try {
+      return this.model.generationModel;
+    } catch (error) {
+      if (error instanceof ZodError)
+        throw new SynthesisConfigurationError(error);
+
+      throw error;
+    }
+  }
 
   /** The model's structured reply, or nothing when it fits no schema; any other error is a model error. */
   private async reply(
@@ -86,6 +99,7 @@ export class SynthesizeDefinitionsService {
       };
     }
 
+    const model = this.modelName();
     const reply = await this.reply(synthesisPrompt(word, kept));
     const named =
       reply === undefined ? undefined : interpretReply(reply, kept.length);
@@ -104,7 +118,7 @@ export class SynthesizeDefinitionsService {
 
     return {
       failed,
-      model: this.model.generationModel,
+      model,
       outcome: "synthesized",
       requests: 1,
       synthesized,

@@ -2,6 +2,7 @@ import { escapeMarkdown } from "../render-dictionary/render-dictionary.utilities
 
 import {
   MARKDOWN_SENSES_SHOWN,
+  SEMANT_NOTES,
   SEMANT_READING_KEYS,
   SEMANT_RESULT_KEYS,
   SEMANT_SYNTHESIS_KEYS,
@@ -11,6 +12,7 @@ import type {
   AffixSense,
   MorphemeInSequence,
   MorphemeSequence,
+  MorphemizedWord,
   WordSense,
 } from "../morphemize-word/morphemize-word.types";
 import type { SynthesizedDefinitions } from "../synthesize-definitions/synthesize-definitions.types";
@@ -81,6 +83,25 @@ export function renderSemant(
     : renderMarkdown(result);
 }
 
+/** The readings to answer with, limited, without an attested word's own unless the dictionary answers; says if it was dropped. */
+export function selectReadings(
+  morphemized: MorphemizedWord,
+  answeredByDictionary: boolean,
+  limit: number,
+): { found: number; note: null | string; sequences: MorphemeSequence[] } {
+  const forced = morphemized.attested && !answeredByDictionary;
+  const usable = forced
+    ? morphemized.sequences.filter((sequence) => !isWholeWord(sequence))
+    : morphemized.sequences;
+  const dropped = morphemized.sequences.length - usable.length;
+
+  return {
+    found: morphemized.sequencesFound - dropped,
+    note: dropped > 0 ? SEMANT_NOTES.dropped : null,
+    sequences: usable.slice(0, limit),
+  };
+}
+
 /** The sequences as numbered readings, each with the verdict at its index; a sequence with no verdict was not sought. */
 export function toReadings(
   sequences: readonly MorphemeSequence[],
@@ -96,7 +117,7 @@ export function toReadings(
   }));
 }
 
-/** One verdict per sequence given to the synthesizer, by its 0-based index. */
+/** One verdict per sequence given to the synthesizer, by its 0-based index; an index outside them is ignored. */
 export function verdictsOf(
   definitions: SynthesizedDefinitions,
   size: number,
@@ -107,11 +128,15 @@ export function verdictsOf(
   }));
 
   for (const { sequence, ...synthesis } of definitions.synthesized) {
-    verdicts[sequence] = { failure: null, synthesis };
+    if (sequence >= 0 && sequence < size) {
+      verdicts[sequence] = { failure: null, synthesis };
+    }
   }
 
   for (const { reason, sequence } of definitions.failed) {
-    verdicts[sequence] = { failure: reason, synthesis: null };
+    if (sequence >= 0 && sequence < size) {
+      verdicts[sequence] = { failure: reason, synthesis: null };
+    }
   }
 
   return verdicts;
