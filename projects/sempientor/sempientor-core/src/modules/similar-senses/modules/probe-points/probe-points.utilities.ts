@@ -1,6 +1,17 @@
-import { ProbeExpressionError, ZERO_LENGTH } from "./probe-points.constants";
+import { z } from "zod";
 
-import type { ProbeOperand } from "./probe-points.types";
+import {
+  CANCELLATION_RATIO,
+  GLOSS_START_LENGTH,
+  ProbeExpressionError,
+  ZERO_LENGTH,
+} from "./probe-points.constants";
+
+import type {
+  ProbeOperand,
+  ReferenceCandidate,
+  SenseReference,
+} from "./probe-points.types";
 
 // 🌎 Public Functions
 
@@ -9,6 +20,7 @@ export function combineOperands(
   terms: readonly { vector: readonly number[]; weight: number }[],
 ): null | number[] {
   const sum: number[] = [];
+  let total = 0;
 
   for (const { vector, weight } of terms) {
     const unit = normalize(vector);
@@ -17,12 +29,26 @@ export function combineOperands(
       return null;
     }
 
+    total += Math.abs(weight);
+
     for (const [dimension, value] of unit.entries()) {
       sum[dimension] = (sum[dimension] ?? 0) + weight * value;
     }
   }
 
-  return normalize(sum);
+  return Math.hypot(...sum) < CANCELLATION_RATIO * total
+    ? null
+    : normalize(sum);
+}
+
+/** A candidate sense as `lemma#pos#position`, its etymology, gloss start and id. */
+export function describeCandidate(candidate: ReferenceCandidate): string {
+  const etymology =
+    candidate.etymologyNumber > 0
+      ? ` (etymology ${candidate.etymologyNumber})`
+      : "";
+
+  return `  ${candidate.lemma}#${candidate.partOfSpeech}#${candidate.position}${etymology}: ${candidate.gloss.slice(0, GLOSS_START_LENGTH)} [${candidate.id}]`;
 }
 
 /** Reads `id`, `0.5*id` and `a + b - c` tokens into signed operands. */
@@ -54,7 +80,40 @@ export function parseProbeExpression(
   return operands;
 }
 
+/** Reads a sense id, or `lemma`, `lemma#pos` or `lemma#pos#position`. */
+export function parseSenseReference(reference: string): SenseReference {
+  if (z.uuid().safeParse(reference).success) {
+    return { id: reference };
+  }
+
+  const parts = reference.split("#");
+
+  if (!isReferenceShape(parts)) {
+    throw new ProbeExpressionError(
+      `"${reference}" is not an id or lemma[#pos][#position]`,
+    );
+  }
+
+  const [, partOfSpeech, position] = parts;
+
+  return {
+    lemma: String(parts[0]),
+    partOfSpeech: partOfSpeech ?? null,
+    position: position === undefined ? null : Number(position),
+  };
+}
+
 // 🔏 Private Functions
+
+/** One to three non-empty parts, the third a whole number. */
+function isReferenceShape(parts: readonly string[]): boolean {
+  return (
+    parts.length <= 3 &&
+    parts.every(
+      (part, index) => part !== "" && (index < 2 || /^\d+$/.test(part)),
+    )
+  );
+}
 
 /** The vector scaled to unit length, or null when it has none. */
 function normalize(vector: readonly number[]): null | number[] {
@@ -77,11 +136,11 @@ function readTerm(token: string, sign: number): ProbeOperand {
   }
 
   if (stars === 0) {
-    return { senseId, weight: sign };
+    return { sense: senseId, weight: sign };
   }
 
   return {
-    senseId,
+    sense: senseId,
     weight: sign * readWeight(token, token.slice(0, token.indexOf("*"))),
   };
 }

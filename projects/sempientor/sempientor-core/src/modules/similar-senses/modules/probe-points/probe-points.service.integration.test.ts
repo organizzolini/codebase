@@ -19,7 +19,11 @@ import { IngestionService } from "../../../ingestion/ingestion.service";
 import { SenseNotEmbeddedError } from "../../similar-senses.constants";
 import { SimilarSensesService } from "../../similar-senses.service";
 
-import { ZeroPointError } from "./probe-points.constants";
+import {
+  AmbiguousSenseError,
+  UnknownSenseError,
+  ZeroPointError,
+} from "./probe-points.constants";
 import { ProbePointsService } from "./probe-points.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -76,12 +80,28 @@ describe(ProbePointsService, () => {
   async function place(
     id: string | undefined,
     vector: number[],
+    model = BASE_MODEL,
   ): Promise<void> {
     await database.dataSource.query(
       `update senses set embedding = $2::halfvec(4096), embedding_model = $3,
               embedding_dimensions = $4, embedding_version = 'test' where id = $1`,
-      [id, vectorLiteral(vector), BASE_MODEL, WIDTH],
+      [id, vectorLiteral(vector), model, WIDTH],
     );
+  }
+
+  /** The id of the sense a lemma, part of speech and position name. */
+  async function senseOf(
+    lemma: string,
+    partOfSpeech: string,
+    position: number,
+  ): Promise<string> {
+    const [row] = await database.dataSource.query<{ id: string }[]>(
+      `select s.id from senses s join words w on w.id = s.word_id
+        where w.lemma = $1 and w.part_of_speech = $2 and s.position = $3`,
+      [lemma, partOfSpeech, position],
+    );
+
+    return row?.id ?? "";
   }
 
   beforeAll(async () => {
@@ -139,7 +159,7 @@ describe(ProbePointsService, () => {
 
     const matches = await probe.probe({
       count: 3,
-      operands: [{ senseId: ids[0] ?? "" }, { senseId: ids[1] ?? "" }],
+      operands: [{ sense: ids[0] ?? "" }, { sense: ids[1] ?? "" }],
     });
 
     expect(matches.map(({ senseId }) => senseId)).toStrictEqual([
@@ -170,9 +190,9 @@ describe(ProbePointsService, () => {
 
     const [best] = await probe.probe({
       operands: [
-        { senseId: ids[2] ?? "" },
-        { senseId: ids[0] ?? "", weight: -1 },
-        { senseId: ids[1] ?? "" },
+        { sense: ids[2] ?? "" },
+        { sense: ids[0] ?? "", weight: -1 },
+        { sense: ids[1] ?? "" },
       ],
     });
 
@@ -187,7 +207,7 @@ describe(ProbePointsService, () => {
     await place(ids[1], unit(sparse({ 0: 1, 1: 0.5 })));
     await place(ids[2], unit(sparse({ 0: 1, 2: 1 })));
 
-    const operands = [{ senseId: ids[0] ?? "" }];
+    const operands = [{ sense: ids[0] ?? "" }];
     const without = await probe.probe({ count: 1, operands });
     const withOperands = await probe.probe({
       count: 2,
@@ -221,7 +241,7 @@ describe(ProbePointsService, () => {
 
     const matches = await probe.probe({
       count: 4,
-      operands: [{ senseId: ids[0] ?? "" }],
+      operands: [{ sense: ids[0] ?? "" }],
     });
 
     expect(matches.map(({ senseId }) => senseId)).toStrictEqual([
@@ -262,7 +282,7 @@ describe(ProbePointsService, () => {
     await place(ids[3], sparse({ 1: 1 }));
 
     const matches = await probe.probe({
-      operands: [{ senseId: ids[0] ?? "" }],
+      operands: [{ sense: ids[0] ?? "" }],
     });
 
     expect(matches.map(({ senseId }) => senseId)).toStrictEqual(
@@ -278,8 +298,8 @@ describe(ProbePointsService, () => {
     await expect(
       probe.probe({
         operands: [
-          { senseId: ids[0] ?? "" },
-          { senseId: ids[0] ?? "", weight: -1 },
+          { sense: ids[0] ?? "" },
+          { sense: ids[0] ?? "", weight: -1 },
         ],
       }),
     ).rejects.toThrow(ZeroPointError);
@@ -293,13 +313,13 @@ describe(ProbePointsService, () => {
     await expect(
       probe.probe({
         operands: [
-          { senseId: ids[0] ?? "" },
-          { senseId: "00000000-0000-4000-8000-000000000000" },
+          { sense: ids[0] ?? "" },
+          { sense: "00000000-0000-4000-8000-000000000000" },
         ],
       }),
     ).rejects.toThrow(SenseNotEmbeddedError);
     await expect(
-      probe.probe({ operands: [{ senseId: ids[1] ?? "" }] }),
+      probe.probe({ operands: [{ sense: ids[1] ?? "" }] }),
     ).rejects.toThrow(SenseNotEmbeddedError);
   });
 
@@ -310,12 +330,147 @@ describe(ProbePointsService, () => {
 
     for (const count of [0, 51]) {
       await expect(
-        probe.probe({ count, operands: [{ senseId: ids[0] ?? "" }] }),
+        probe.probe({ count, operands: [{ sense: ids[0] ?? "" }] }),
       ).rejects.toThrow(ZodError);
     }
 
     await expect(
-      probe.probe({ operands: [{ senseId: ids[0] ?? "", weight: 0 }] }),
+      probe.probe({ operands: [{ sense: ids[0] ?? "", weight: 0 }] }),
     ).rejects.toThrow(ZodError);
+  });
+
+  describe("named senses", () => {
+    it("resolves lemma#pos#position and a bare lemma, and an analogy by words equals the one by ids", async () => {
+      expect.hasAssertions();
+
+      const word = await senseOf("word", "verb", 0);
+      const swap = await senseOf("swap", "noun", 0);
+      const encyclopaedia = await senseOf("encyclopaedia", "noun", 0);
+      const target = await senseOf("able", "verb", 1);
+      const man = sparse({ 0: 1 });
+      const woman = unit(sparse({ 0: 1, 1: 1 }));
+      const king = sparse({ 2: 1 });
+
+      await place(word, man);
+      await place(swap, woman);
+      await place(encyclopaedia, king);
+      await place(
+        target,
+        unit(
+          king.map(
+            (value, index) => value + (woman[index] ?? 0) - (man[index] ?? 0),
+          ),
+        ),
+      );
+
+      const byWords = await probe.probe({
+        operands: [
+          { sense: "encyclopaedia" },
+          { sense: "word#verb#0", weight: -1 },
+          { sense: "swap#noun" },
+        ],
+      });
+      const byIds = await probe.probe({
+        operands: [
+          { sense: encyclopaedia },
+          { sense: word, weight: -1 },
+          { sense: swap },
+        ],
+      });
+
+      expect(byWords[0]?.senseId).toBe(target);
+      expect(byWords).toStrictEqual(byIds);
+    });
+
+    it("lists the candidates when a name fits several senses", async () => {
+      expect.hasAssertions();
+
+      const error = await probe
+        .probe({ operands: [{ sense: "raptor#noun#0" }] })
+        .catch((error_: unknown) => error_);
+
+      expect(error).toBeInstanceOf(AmbiguousSenseError);
+      expect(String(error)).toContain(
+        "raptor#noun#0 (etymology 1): A bird of prey.",
+      );
+      expect(String(error)).toContain(
+        "raptor#noun#0 (etymology 2): One of the ",
+      );
+      await expect(
+        probe.probe({ operands: [{ sense: "cat" }] }),
+      ).rejects.toThrow(AmbiguousSenseError);
+    });
+
+    it("refuses a name no sense has", async () => {
+      expect.hasAssertions();
+
+      for (const sense of ["zzzz", "word#verb#9", "word#noun"]) {
+        await expect(probe.probe({ operands: [{ sense }] })).rejects.toThrow(
+          UnknownSenseError,
+        );
+      }
+    });
+  });
+
+  it("probes a duplicated operand as one sense counted twice", async () => {
+    expect.hasAssertions();
+
+    await place(ids[0], sparse({ 0: 1 }));
+    await place(ids[1], unit(sparse({ 0: 1, 1: 0.5 })));
+    await place(ids[2], unit(sparse({ 0: 1, 2: 1 })));
+
+    const once = await probe.probe({
+      count: 2,
+      operands: [{ sense: ids[0] ?? "" }],
+    });
+    const twice = await probe.probe({
+      count: 2,
+      operands: [{ sense: ids[0] ?? "" }, { sense: ids[0] ?? "" }],
+    });
+
+    expect(twice).toStrictEqual(once);
+    expect(twice.map(({ senseId }) => senseId)).toStrictEqual([ids[1], ids[2]]);
+  });
+
+  it("ignores a sense another model embedded", async () => {
+    expect.hasAssertions();
+
+    await place(ids[0], sparse({ 0: 1 }), "other/model");
+
+    await expect(
+      probe.probe({ operands: [{ sense: ids[0] ?? "" }] }),
+    ).rejects.toThrow(SenseNotEmbeddedError);
+  });
+
+  it("weighs operands by direction, not raw length", async () => {
+    expect.hasAssertions();
+
+    await place(ids[0], sparse({ 0: 100 }));
+    await place(ids[1], sparse({ 1: 0.01 }));
+    await place(ids[2], unit(sparse({ 0: 1, 1: 1 })));
+    await place(ids[3], sparse({ 0: 1 }));
+
+    const [best] = await probe.probe({
+      operands: [{ sense: ids[0] ?? "" }, { sense: ids[1] ?? "" }],
+    });
+
+    expect(best?.senseId).toBe(ids[2]);
+    expect(best?.distance).toBeCloseTo(0, 3);
+  });
+
+  it("refuses operands that cancel to within the stored precision", async () => {
+    expect.hasAssertions();
+
+    await place(ids[0], sparse({ 0: 1 }));
+    await place(ids[1], unit(sparse({ 0: 1, 1: 0.0002 })));
+
+    await expect(
+      probe.probe({
+        operands: [
+          { sense: ids[0] ?? "" },
+          { sense: ids[1] ?? "", weight: -1 },
+        ],
+      }),
+    ).rejects.toThrow(ZeroPointError);
   });
 });

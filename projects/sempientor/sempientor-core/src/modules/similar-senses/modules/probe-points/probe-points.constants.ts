@@ -2,15 +2,18 @@ import { z } from "zod";
 
 // 🔐 Private Constants
 
-const operandSchema = z.strictObject({
-  senseId: z.uuid(),
+// 🔑 Public Constants
+
+/** A sense by id or as `lemma[#pos][#position]`, and a signed weight. */
+export const operandSchema = z.strictObject({
+  sense: z.string().min(1),
   weight: z
     .number()
-    .refine((weight) => Number.isFinite(weight) && weight !== 0)
+    .refine((weight) => Number.isFinite(weight) && weight !== 0, {
+      error: "A weight must be a finite number other than zero.",
+    })
     .default(1),
 });
-
-// 🔑 Public Constants
 
 /** Most operands a point may combine. */
 export const MAXIMUM_OPERANDS = 20;
@@ -18,8 +21,14 @@ export const MAXIMUM_OPERANDS = 20;
 /** Most matches one probe returns. */
 export const MAXIMUM_COUNT = 50;
 
-/** A length below this counts as the zero vector. */
+/** A vector shorter than this is the zero vector. */
 export const ZERO_LENGTH = 1e-9;
+
+/** A sum shorter than this share of the weights is zero. */
+export const CANCELLATION_RATIO = 1e-3;
+
+/** Longest gloss start quoted when listing candidate senses. */
+export const GLOSS_START_LENGTH = 60;
 
 /** The operands, how many matches, and whether operands may match. */
 export const probePointsInputSchema = z.strictObject({
@@ -36,16 +45,42 @@ export const MATCH_DETAILS_SQL = `select s.id as "senseId",
  where s.id = any($1::uuid[])
  order by array_position($1::uuid[], s.id)`;
 
+/** The senses a `lemma[#pos][#position]` reference may name, in order. */
+export const REFERENCE_SENSES_SQL = `select s.id, w.lemma, w.part_of_speech as "partOfSpeech",
+       w.etymology_number as "etymologyNumber", s.position, s.gloss
+  from senses s join words w on w.id = s.word_id
+ where w.lemma = $1 and ($2::text is null or w.part_of_speech = $2)
+   and ($3::int is null or s.position = $3)
+ order by w.part_of_speech, w.etymology_number, s.position`;
+
 /** The stored vectors of operands the configured model embedded. */
 export const OPERAND_VECTORS_SQL = `select id, embedding::text as vector from senses
  where id = any($1::uuid[]) and embedding is not null
    and embedding_model = $2 and embedding_dimensions = $3`;
+
+/** A reference that names several senses, listed so one can be chosen. */
+export class AmbiguousSenseError extends Error {
+  constructor(reference: string, candidates: readonly string[]) {
+    super(
+      `"${reference}" names ${candidates.length} senses; use one of:\n${candidates.join("\n")}`,
+    );
+    this.name = "AmbiguousSenseError";
+  }
+}
 
 /** An expression that is not `[weight*]id` terms joined by `+` and `-`. */
 export class ProbeExpressionError extends Error {
   constructor(reason: string) {
     super(`Cannot read the probe expression: ${reason}.`);
     this.name = "ProbeExpressionError";
+  }
+}
+
+/** A reference that names no sense. */
+export class UnknownSenseError extends Error {
+  constructor(reference: string) {
+    super(`No sense matches "${reference}".`);
+    this.name = "UnknownSenseError";
   }
 }
 

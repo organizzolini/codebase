@@ -172,7 +172,9 @@ export type {
   RetrievalMetrics,
 } from "./modules/retrieval-quality/retrieval-quality.types";
 export {
+  AmbiguousSenseError as SempientorAmbiguousSenseError,
   ProbeExpressionError as SempientorProbeExpressionError,
+  UnknownSenseError as SempientorUnknownSenseError,
   ZeroPointError as SempientorZeroPointError,
 } from "./modules/similar-senses/modules/probe-points/probe-points.constants";
 export { ProbePointsModule as SempientorProbePointsModule } from "./modules/similar-senses/modules/probe-points/probe-points.module";

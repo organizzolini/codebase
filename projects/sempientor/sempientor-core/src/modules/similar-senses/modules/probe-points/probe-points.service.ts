@@ -8,18 +8,25 @@ import { SenseNotEmbeddedError } from "../../similar-senses.constants";
 import { SimilarSensesService } from "../../similar-senses.service";
 
 import {
+  AmbiguousSenseError,
   MATCH_DETAILS_SQL,
   OPERAND_VECTORS_SQL,
   probePointsInputSchema,
+  REFERENCE_SENSES_SQL,
+  UnknownSenseError,
   ZeroPointError,
 } from "./probe-points.constants";
-import { combineOperands } from "./probe-points.utilities";
+import {
+  combineOperands,
+  describeCandidate,
+  parseSenseReference,
+} from "./probe-points.utilities";
 
 import type { Model } from "../../../model/model.types";
 import type {
-  CheckedProbePointsInput as ParsedInput,
   ProbeMatch,
   ProbePointsInput,
+  ReferenceCandidate,
 } from "./probe-points.types";
 
 /**
@@ -43,7 +50,9 @@ export class ProbePointsService {
   // 🔏 Private Methods
 
   /** The point the operands name; throws when a sense has no embedding or they cancel. */
-  private async pointOf(operands: ParsedInput["operands"]): Promise<number[]> {
+  private async pointOf(
+    operands: readonly { senseId: string; weight: number }[],
+  ): Promise<number[]> {
     const ids = [...new Set(operands.map(({ senseId }) => senseId))];
     const rows = await this.dataSource.query<{ id: string; vector: string }[]>(
       OPERAND_VECTORS_SQL,
@@ -71,14 +80,48 @@ export class ProbePointsService {
     return point;
   }
 
+  /** The id of the sense a reference names; ambiguity and absence are errors. */
+  private async resolve(reference: string): Promise<string> {
+    const parsed = parseSenseReference(reference);
+
+    if ("id" in parsed) {
+      return parsed.id;
+    }
+
+    const rows = await this.dataSource.query<ReferenceCandidate[]>(
+      REFERENCE_SENSES_SQL,
+      [parsed.lemma, parsed.partOfSpeech, parsed.position],
+    );
+    const [only] = rows;
+
+    if (only === undefined) {
+      throw new UnknownSenseError(reference);
+    }
+
+    if (rows.length > 1) {
+      throw new AmbiguousSenseError(
+        reference,
+        rows.map((row) => describeCandidate(row)),
+      );
+    }
+
+    return only.id;
+  }
+
   // 🌎 Public Methods
 
   /** The `count` senses nearest the point, closest first, leaving out its operands unless asked. */
   async probe(input: ProbePointsInput): Promise<ProbeMatch[]> {
     const { count, includeOperands, operands } =
       probePointsInputSchema.parse(input);
-    const point = await this.pointOf(operands);
-    const operandIds = new Set(operands.map(({ senseId }) => senseId));
+    const resolved = await Promise.all(
+      operands.map(async ({ sense, weight }) => ({
+        senseId: await this.resolve(sense),
+        weight,
+      })),
+    );
+    const point = await this.pointOf(resolved);
+    const operandIds = new Set(resolved.map(({ senseId }) => senseId));
     const skipped = includeOperands ? 0 : operandIds.size;
     const found = await this.similarSenses.findSimilar({
       count: count + skipped,
