@@ -19,6 +19,8 @@ describe("render dictionary utilities", () => {
       ["*bold* and _italic_", String.raw`\*bold\* and \_italic\_`],
       ["`code` [link](x) <b>", String.raw`\`code\` \[link\](x) \<b\>`],
       [String.raw`a | b ~ c & d \ e`, String.raw`a \| b \~ c \& d \\ e`],
+      ["![x](y)", String.raw`!\[x\](y)`],
+      ["http://example.com", String.raw`http:\//example.com`],
     ])("escapes the characters of %j", (text, escaped) => {
       expect(escapeMarkdown(text)).toBe(escaped);
     });
@@ -70,6 +72,31 @@ describe("render dictionary utilities", () => {
         ["alpha", ["a def", "z def"]],
         ["beta", ["b def"]],
       ]);
+    });
+
+    it("orders words by UTF-8 bytes, astral characters after the basic plane", () => {
+      const forms = groupHeadwords(
+        ["\u{1F600}", "z", "\u00E9", "\uFF21"].map((form, index) => ({
+          candidateId: String(index),
+          definition: "d",
+          form,
+        })),
+        [],
+      ).map(({ form }) => form);
+
+      expect(forms).toStrictEqual(["z", "\u00E9", "\uFF21", "\u{1F600}"]);
+    });
+
+    it("counts definitions that differ only in whitespace once", () => {
+      const headwords = groupHeadwords(
+        [
+          { candidateId: "1", definition: "Not  new.", form: "word" },
+          { candidateId: "2", definition: " Not\nnew. ", form: "word" },
+        ],
+        [],
+      );
+
+      expect(headwords[0]?.senses).toHaveLength(1);
     });
 
     it("counts coinages equal in definition and derivation once, and unequal derivations apart", () => {

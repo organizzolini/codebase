@@ -29,9 +29,17 @@ export function groupHeadwords(
   rows: readonly PartRow[],
 ): DictionaryHeadword[] {
   const byForm = new Map<string, Map<string, DictionarySense>>();
+  const partsOf = new Map<string, PartRow[]>();
+
+  for (const row of rows) {
+    partsOf.set(row.candidateId, [
+      ...(partsOf.get(row.candidateId) ?? []),
+      row,
+    ]);
+  }
 
   for (const { candidateId, definition, form } of coinages) {
-    const parts = rows.filter((row) => row.candidateId === candidateId);
+    const parts = partsOf.get(candidateId) ?? [];
     const senses = byForm.get(form) ?? new Map<string, DictionarySense>();
 
     senses.set(senseKey(definition, parts), { definition, parts });
@@ -127,5 +135,8 @@ function renderSense(
 
 /** What makes two coinages of one word the same sense: the definition and the derivation text. */
 function senseKey(definition: string, parts: readonly PartRow[]): string {
-  return [definition, ...derivation(parts)].join("\n");
+  return [
+    definition.replaceAll(/\s+/gu, " ").trim(),
+    ...derivation(parts),
+  ].join("\n");
 }
