@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { FLOOR_PROBABILITY } from "../../../../../pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.constants";
+
 import {
   COMMENT_FAILURE_REASONS,
   DEFAULT_AFFIX_SHARE,
   DEFAULT_NEUTRAL_PHONOTACTICS,
   DEFAULT_WEIGHTS,
-  PHONOTACTIC_ZERO,
   PRODUCTIVITY_SATURATION,
 } from "./rank-candidates.constants";
 import {
@@ -170,9 +171,9 @@ describe("rank candidates utilities", () => {
     describe("sound", () => {
       it.each([
         [1, 1],
-        [Math.sqrt(PHONOTACTIC_ZERO), 0.5],
-        [PHONOTACTIC_ZERO, 0],
-        [PHONOTACTIC_ZERO / 10, 0],
+        [Math.sqrt(FLOOR_PROBABILITY), 0.5],
+        [FLOOR_PROBABILITY, 0],
+        [FLOOR_PROBABILITY / 10, 0],
         [0, 0],
       ])("maps a score of %s to %s by log", (score, expected) => {
         expect(

@@ -1,7 +1,4 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { ZodError } from "zod";
-
-import { InferenceMissError } from "@codebase/inference";
 
 import { MODEL } from "../../../../../model/model.constants";
 import {
@@ -13,6 +10,10 @@ import {
   judgedInput,
   judgmentPrompt,
 } from "../assay-candidates/modules/block-meaning/block-meaning.utilities";
+import {
+  readModelName,
+  structuredReply,
+} from "../synthesize-definitions/synthesize-definitions.utilities";
 
 import {
   COMMENT_TIER,
@@ -63,6 +64,14 @@ export class RankCandidatesService {
 
   // 🔏 Private Methods
 
+  /** Reads the generation model's name, so an unset one fails before any request. */
+  private configured(): string {
+    return readModelName(
+      this.model,
+      (cause) => new RankingConfigurationError(cause),
+    );
+  }
+
   /** One judging request over the first `JUDGE_CEILING` candidates with neighbors; the rest stay unjudged. */
   private async judge(
     candidates: readonly MeaningJudgeInput[],
@@ -77,12 +86,10 @@ export class RankCandidatesService {
 
     if (sent.length === 0) return verdicts;
 
-    this.modelName();
+    this.configured();
 
-    const reply = await this.reply(
-      JUDGE_TIER,
-      judgmentsSchema,
-      judgmentPrompt(
+    const reply = await this.reply({
+      prompt: judgmentPrompt(
         sent.map(({ candidate }) =>
           judgedInput({
             ...candidate,
@@ -91,7 +98,9 @@ export class RankCandidatesService {
           }),
         ),
       ),
-    );
+      schema: judgmentsSchema,
+      tier: JUDGE_TIER,
+    });
 
     if (reply === undefined) return verdicts;
 
@@ -107,38 +116,17 @@ export class RankCandidatesService {
     return verdicts;
   }
 
-  /** The generation model's name; an unset variable is a `RankingConfigurationError`, so no request is spent on it. */
-  private modelName(): string {
-    try {
-      return this.model.generationModel;
-    } catch (error) {
-      if (error instanceof ZodError) throw new RankingConfigurationError(error);
-
-      throw error;
-    }
-  }
-
-  /** The model's structured reply, or nothing when it fits no schema; any other error is a model error. */
-  private async reply<Output extends Record<string, unknown>>(
-    tier: Parameters<Model["generateStructured"]>[0],
-    schema: z.ZodType<Output>,
-    prompt: string,
-  ): Promise<Output | undefined> {
-    try {
-      const { output } = await this.model.generateStructured(
-        tier,
-        schema,
-        prompt,
-      );
-
-      return output;
-    } catch (error) {
-      if (error instanceof ZodError || error instanceof InferenceMissError) {
-        return undefined;
-      }
-
-      throw new RankingModelError(error);
-    }
+  /** The model's structured reply, or nothing when it fits no schema; other errors are `RankingModelError`. */
+  private async reply<Output extends Record<string, unknown>>(request: {
+    prompt: string;
+    schema: z.ZodType<Output>;
+    tier: Parameters<Model["generateStructured"]>[0];
+  }): Promise<Output | undefined> {
+    return structuredReply(
+      this.model,
+      request,
+      (cause) => new RankingModelError(cause),
+    );
   }
 
   // 🌎 Public Methods
@@ -159,12 +147,12 @@ export class RankCandidatesService {
       };
     }
 
-    const model = this.modelName();
-    const reply = await this.reply(
-      COMMENT_TIER,
-      commentaryReplySchema,
-      commentaryPrompt(description, kept),
-    );
+    const model = this.configured();
+    const reply = await this.reply({
+      prompt: commentaryPrompt(description, kept),
+      schema: commentaryReplySchema,
+      tier: COMMENT_TIER,
+    });
     const named =
       reply === undefined ? undefined : interpretCommentary(reply, kept.length);
     const commented: CandidateCommentary[] = [];

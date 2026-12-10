@@ -1,7 +1,10 @@
+import { FLOOR_PROBABILITY } from "../../../../../pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.constants";
 import {
   clip,
   oneLine,
+  placeEntries,
   plain,
+  settleEntry,
 } from "../synthesize-definitions/synthesize-definitions.utilities";
 
 import {
@@ -10,7 +13,6 @@ import {
   commentaryEntrySchema,
   MAX_COMMENTARY_LENGTH,
   MAX_RATIONALE_LENGTH,
-  PHONOTACTIC_ZERO,
   PRODUCTIVITY_SATURATION,
 } from "./rank-candidates.constants";
 
@@ -69,17 +71,7 @@ export function interpretCommentary(
   output: z.output<typeof commentaryReplySchema>,
   size: number,
 ): unknown[] {
-  const named = Array.from({ length: size }, (): unknown => undefined);
-
-  for (const entry of output.commentaries) {
-    const index = numberOf(entry) - 1;
-
-    if (index >= 0 && index < size && named[index] === undefined) {
-      named[index] = entry;
-    }
-  }
-
-  return named;
+  return placeEntries(output.commentaries, size, numberOf);
 }
 
 /** Scores and orders candidates by the weighted mean of the components, best first, ties by spelling then fewer parts; none is dropped. */
@@ -136,13 +128,10 @@ export function settleCommentary(
   named: readonly unknown[] | undefined,
   candidate: number,
 ): CheckedCommentary {
-  if (named === undefined) return { reason: COMMENT_FAILURE_REASONS.badReply };
-
-  const entry = named[candidate];
-
-  return entry === undefined
-    ? { reason: COMMENT_FAILURE_REASONS.missing }
-    : checkCommentary(entry);
+  return settleEntry(named, candidate, {
+    check: checkCommentary,
+    reasons: COMMENT_FAILURE_REASONS,
+  });
 }
 
 // 🔏 Private Functions
@@ -181,11 +170,11 @@ function numberOf(entry: unknown): number {
   return parsed.success ? parsed.data.candidate : 0;
 }
 
-/** The score as plausibility: 1 for probability 1 down to 0 at the scorer's floor, by log; the neutral value when unrated. */
+/** The score as plausibility: 1 for probability 1 down to 0 at the scorer's default floor (1e-6), by log; the neutral value when unrated. */
 function phonotacticFit(phonotactics: Phonotactics, neutral: number): number {
   return phonotactics.score === null
     ? neutral
-    : unit(1 - Math.log(phonotactics.score) / Math.log(PHONOTACTIC_ZERO));
+    : unit(1 - Math.log(phonotactics.score) / Math.log(FLOOR_PROBABILITY));
 }
 
 /** Why the fields cannot be kept, or undefined when each is written, within its cap and free of angle brackets. */
