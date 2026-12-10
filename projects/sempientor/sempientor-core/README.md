@@ -208,6 +208,14 @@ The integration test runs it over the genuine fixture words with the determinist
 - Only rows with an embedding by the configured model and dimensions take part, since rows of two models share the index while a re-embed runs. Each search sets `hnsw.ef_search` to 100 and `hnsw.iterative_scan` to `strict_order` for its transaction, so the filters cannot leave the index scan short of 100 rows. **This requires pgvector 0.8 or later**: `hnsw.iterative_scan` does not exist before it and the search errors. Under `strict_order` the scan also stops at `hnsw.max_scan_tuples` (default 20,000), so a very heavily filtered scan can return fewer than `count` rows; raise it if that happens.
 - The integration test runs on a real Postgres with pgvector and the genuine fixture senses, with hand-placed vectors of known cosine ranks. It checks the funnel against exact search, a re-rank that reorders the slice's order, the excluded models and nulls, and that the plan names the index. One test also executes the statement through the HNSW index (sequential scans ruled out) over a thousand full-width vectors, most of them of another model and nearest the query: with the two settings it returns the full count and equals exact search, and without them it returns fewer rows. The other tests run on tables small enough that Postgres would scan them in order.
 
+## Coinages
+
+`SempientorRecordCoinagesService` records an approved candidate as a coinage with the definition a person wrote for it, and reads coinages back. Import `SempientorRecordCoinagesModule`, which needs only the database.
+
+- `recordCoinage({ candidateId, definition })` refuses a definition that is empty or only whitespace, trims the rest, and returns the coinage with `created` true. A candidate is recorded once: the same definition again returns `created` false and writes nothing, and a different definition throws `SempientorCoinageConflictError` and keeps the first. A candidate that does not exist throws `SempientorCandidateNotFoundError`.
+- `readCoinage({ id })` or `readCoinage({ candidateId })` returns the coinage with the form its candidate spells, or null.
+- It does not check that the candidate passed any assay or was approved: a person's decision is recorded elsewhere, and that step decides when to call it.
+
 ## Test
 
 ```bash

@@ -29,6 +29,18 @@ export type {
   LoadFrequenciesFileInput,
   LoadFrequenciesSummary,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.types";
+export {
+  CandidateNotFoundError as SempientorCandidateNotFoundError,
+  CoinageConflictError as SempientorCoinageConflictError,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.constants";
+export { RecordCoinagesModule as SempientorRecordCoinagesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.module";
+export { RecordCoinagesService as SempientorRecordCoinagesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.service";
+export type {
+  ReadCoinageInput,
+  RecordCoinageInput,
+  RecordedCoinage,
+  Coinage as SempientorCoinage,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.types";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";
 export { CoreService as SempientorCoreService } from "./modules/core/core.service";
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";

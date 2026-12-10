@@ -23,6 +23,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
 - **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
 - **coda**: The consonants that close a syllable after its vowel.
+- **coinage**: A candidate a person approved, recorded with the definition they wrote and read back with the form it spells. `RecordCoinagesService` in `record-coinages.service.ts` records one per candidate.
 - **composable**: Describes an affix kind, prefix or suffix, that attaches to a base by concatenation, so composition can apply it.
 - **composition**: Applying an affix sense to attested roots to generate the candidate forms of a morphological survey.
 - **con**: The short name of the confix template.
