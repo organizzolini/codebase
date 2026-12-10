@@ -31,6 +31,21 @@ export class ExportCandidatesService {
 
   // 🔑 Public Fields
 
+  // 🔏 Private Methods
+
+  /** How many candidates survive, read from the first rank when a batch is empty. */
+  private async countSurvivors(
+    surveyId: string,
+    includePending: boolean,
+  ): Promise<number> {
+    const [first] = await this.dataSource.query<{ total: number }[]>(
+      EXPORT_CANDIDATES_SQL,
+      [surveyId, includePending, 1, 0],
+    );
+
+    return first?.total ?? 0;
+  }
+
   // 🌎 Public Methods
 
   /** Renders the top surviving candidates of a survey; throws if the survey is missing. */
@@ -48,7 +63,9 @@ export class ExportCandidatesService {
     const rows = await this.dataSource.query<
       (CandidateEvidence & { readonly total: number })[]
     >(EXPORT_CANDIDATES_SQL, [surveyId, includePending, limit, offset]);
-    const total = rows[0]?.total ?? 0;
+    const total =
+      rows[0]?.total ??
+      (offset > 0 ? await this.countSurvivors(surveyId, includePending) : 0);
     const candidates = rows.map(({ total: _total, ...candidate }) => candidate);
 
     return {

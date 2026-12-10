@@ -67,7 +67,13 @@ const goldenText = (survey: string, unnew: string, unsinge: string): string =>
     "- Exported: 2 of 5 surviving candidates, from rank 1",
     "",
     "Set each Decision to approved, rejected or pending, and write a Definition",
-    "for each approved candidate. Change nothing else.",
+    "for each approved candidate. Change nothing else. When the file is read back:",
+    "- A section is identified by its Candidate id, never by its rank.",
+    "- The first Candidate, Decision and Definition line of a section counts.",
+    "- A Decision is read without regard to case or surrounding spaces.",
+    "- A Definition runs to the next heading, so none of its lines may start with",
+    "  two number signs and a space; such a section is rejected.",
+    "- Lines of evidence are ignored. Windows line endings and trailing spaces are fine.",
     "",
     "## 1. unnew",
     "",
@@ -331,6 +337,71 @@ describe(ExportCandidatesService, () => {
     await expect(ranked({ limit: 2, offset: 4 })).resolves.toStrictEqual(
       SURVIVORS.slice(4),
     );
+  });
+
+  it("reports the survivors when the offset is past the end", async () => {
+    expect.hasAssertions();
+
+    const result = await service.exportCandidates({ offset: 100, surveyId });
+
+    expect([result.exported, result.total]).toStrictEqual([0, 5]);
+    expect(result.text).toContain(
+      "- Exported: none, rank 101 is past the 5 surviving candidates",
+    );
+  });
+
+  it("ranks by most support before form", async () => {
+    expect.hasAssertions();
+
+    const { candidates } = await service.exportCandidates({ surveyId });
+    const [first, second] = candidates;
+
+    expect(first?.form).toBe("unnew");
+    expect(second?.form).toBe("unsinge");
+    expect(first?.support).toBeGreaterThan(
+      candidates.find(({ form }) => form === "fairer")?.support ?? Infinity,
+    );
+  });
+
+  it("ranks fewest parts before form when support is equal", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      `delete from candidate_parts p using candidates c
+        where c.id = p.candidate_id and c.form = 'wraper' and p.sense_id is null`,
+    );
+
+    const { candidates } = await service.exportCandidates({ surveyId });
+    const fairer = candidates.find(({ form }) => form === "fairer");
+    const wraper = candidates.find(({ form }) => form === "wraper");
+
+    expect(wraper?.support).toBe(fairer?.support);
+    expect(wraper?.parts).toHaveLength(1);
+    expect(fairer?.parts).toHaveLength(2);
+    expect(candidates.map(({ form }) => form)).toStrictEqual([
+      "unnew",
+      "unsinge",
+      "wraper",
+      "fairer",
+      "kinder",
+    ]);
+  });
+
+  it("ranks by form when support and parts are equal", async () => {
+    expect.hasAssertions();
+
+    const { candidates } = await service.exportCandidates({ surveyId });
+    const [fairer, kinder, wraper] = candidates.slice(2);
+
+    expect([fairer?.support, kinder?.support]).toStrictEqual([
+      wraper?.support,
+      wraper?.support,
+    ]);
+    expect(candidates.slice(2).map(({ form }) => form)).toStrictEqual([
+      "fairer",
+      "kinder",
+      "wraper",
+    ]);
   });
 
   it("leaves out a candidate not yet assayed unless pending is included, and ranks it after", async () => {

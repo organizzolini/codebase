@@ -16,6 +16,18 @@ export const MAXIMUM_BATCH_LIMIT = 1000;
 /** The format name and version on the first line of an export. */
 export const REVIEW_FORMAT = "sempientor-review 1";
 
+/** The instructions written under the header of every export. */
+export const REVIEW_INSTRUCTIONS = [
+  "Set each Decision to approved, rejected or pending, and write a Definition",
+  "for each approved candidate. Change nothing else. When the file is read back:",
+  "- A section is identified by its Candidate id, never by its rank.",
+  "- The first Candidate, Decision and Definition line of a section counts.",
+  "- A Decision is read without regard to case or surrounding spaces.",
+  "- A Definition runs to the next heading, so none of its lines may start with",
+  "  two number signs and a space; such a section is rejected.",
+  "- Lines of evidence are ignored. Windows line endings and trailing spaces are fine.",
+] as const;
+
 /** The decision of a candidate no one has decided. */
 export const PENDING_DECISION = "pending";
 

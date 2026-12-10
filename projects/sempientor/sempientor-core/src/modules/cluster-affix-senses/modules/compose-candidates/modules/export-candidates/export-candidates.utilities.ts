@@ -1,4 +1,8 @@
-import { PENDING_DECISION, REVIEW_FORMAT } from "./export-candidates.constants";
+import {
+  PENDING_DECISION,
+  REVIEW_FORMAT,
+  REVIEW_INSTRUCTIONS,
+} from "./export-candidates.constants";
 
 import type {
   CandidateEvidence,
@@ -42,10 +46,9 @@ export function renderReview(input: {
     `# Candidate review (${REVIEW_FORMAT})`,
     "",
     `- Survey: ${surveyId}`,
-    `- Exported: ${candidates.length} of ${total} surviving candidates, from rank ${offset + 1}`,
+    exportedLine(candidates.length, offset, total),
     "",
-    "Set each Decision to approved, rejected or pending, and write a Definition",
-    "for each approved candidate. Change nothing else.",
+    ...REVIEW_INSTRUCTIONS,
     "",
   ];
 
@@ -58,6 +61,15 @@ export function renderReview(input: {
 }
 
 // 🔏 Private Functions
+
+/** The count line: what the batch holds, or that its rank is past the end. */
+function exportedLine(count: number, offset: number, total: number): string {
+  if (count === 0 && total > 0) {
+    return `- Exported: none, rank ${offset + 1} is past the ${total} surviving candidates`;
+  }
+
+  return `- Exported: ${count} of ${total} surviving candidates, from rank ${offset + 1}`;
+}
 
 /** The text on one line, its whitespace collapsed. */
 function oneLine(text: string): string {

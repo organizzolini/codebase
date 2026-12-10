@@ -103,5 +103,18 @@ describe("export candidates utilities", () => {
       );
       expect(text).not.toContain("## ");
     });
+
+    it("says the rank is past the end instead of counting zero of zero", () => {
+      const text = renderReview({
+        candidates: [],
+        offset: 100,
+        surveyId: ID,
+        total: 5,
+      });
+
+      expect(text).toContain(
+        "- Exported: none, rank 101 is past the 5 surviving candidates",
+      );
+    });
   });
 });
