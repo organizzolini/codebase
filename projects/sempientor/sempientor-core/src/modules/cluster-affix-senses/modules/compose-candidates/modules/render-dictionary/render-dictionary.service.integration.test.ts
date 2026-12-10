@@ -166,6 +166,8 @@ describe(RenderDictionaryService, () => {
 
       Generated from the recorded coinages by the render-dictionary command. Do not edit it by hand; record or revise a coinage and render again.
 
+      Source and license: see [LICENSE.md](LICENSE.md).
+
       - Headwords: 3
 
       ## fairer

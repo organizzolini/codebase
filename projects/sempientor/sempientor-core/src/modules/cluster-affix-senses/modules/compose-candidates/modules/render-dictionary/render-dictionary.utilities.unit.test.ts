@@ -178,6 +178,12 @@ describe("render dictionary utilities", () => {
   });
 
   describe(renderDictionary, () => {
+    it("points under the title at the license record", () => {
+      expect(renderDictionary([], 0)).toContain(
+        "\n\nSource and license: see [LICENSE.md](LICENSE.md).\n\n- Headwords: 0",
+      );
+    });
+
     it("says so when there are no coinages", () => {
       expect(renderDictionary([], 0)).toContain(
         "- Headwords: 0\n\nNo coinages have been recorded yet.\n",

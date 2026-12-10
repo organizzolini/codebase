@@ -11,6 +11,10 @@ export const INDEX_FILE = "index.md";
 export const SUMMARY_NOTE =
   "Generated from the recorded survey by the render-summaries command. Do not edit it by hand; run it again after the survey or its assays change.";
 
+/** Where the summaries' source and license are recorded. */
+export const SUMMARY_LICENSE_LINE =
+  "Source and license: see [LICENSE.md](../LICENSE.md).";
+
 /** What the index says when no survey is recorded. */
 export const EMPTY_INDEX_LINE = "No surveys have been recorded yet.";
 

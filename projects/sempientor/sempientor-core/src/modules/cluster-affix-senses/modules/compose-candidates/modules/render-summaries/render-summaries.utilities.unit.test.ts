@@ -121,6 +121,12 @@ describe("render summaries utilities", () => {
   });
 
   describe(renderSurvey, () => {
+    it("points under the title at the license record one folder up", () => {
+      expect(renderSurvey(BASE)).toContain(
+        "\n\nSource and license: see [LICENSE.md](../LICENSE.md).\n\n- Kind:",
+      );
+    });
+
     it("says a survey with no parameters has none", () => {
       expect(renderSurvey({ ...BASE, parameters: {} })).toContain(
         "## Parameters\n\nNone recorded.",
@@ -190,6 +196,12 @@ describe("render summaries utilities", () => {
       );
       expect(failed).toContain(
         "- Meaning blocking: Nothing to judge: no candidate has passed both",
+      );
+    });
+
+    it("points the index at the license record too", () => {
+      expect(renderSummaries([]).files[0]?.text).toContain(
+        "\n\nSource and license: see [LICENSE.md](../LICENSE.md).\n\n- Surveys:",
       );
     });
 

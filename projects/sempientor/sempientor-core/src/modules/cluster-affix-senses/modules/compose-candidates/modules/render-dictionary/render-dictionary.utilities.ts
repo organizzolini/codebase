@@ -1,4 +1,5 @@
 import {
+  DICTIONARY_LICENSE_LINE,
   DICTIONARY_NOTE,
   EMPTY_DICTIONARY_LINE,
 } from "./render-dictionary.constants";
@@ -69,6 +70,8 @@ export function renderDictionary(
     "# Sempientor dictionary",
     "",
     DICTIONARY_NOTE,
+    "",
+    DICTIONARY_LICENSE_LINE,
     "",
     ...counts,
     "",
