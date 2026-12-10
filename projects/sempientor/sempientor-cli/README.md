@@ -77,6 +77,15 @@ nx run sempientor-cli:start --args="assay <surveyId> --minimum-occurrences 2 --j
 
 Assays a survey's candidates, cheapest first: form blocking, attestation against the lexicon and the loaded corpus (`--minimum-occurrences` sets the corpus floor), then meaning blocking, which embeds the survivors, finds each one's `--neighbors` nearest senses and has the configured model judge them `--judge-batch-size` candidates to a request (`--limit` caps how many candidates it takes). No candidate is deleted; every verdict is recorded. Logs how many candidates each assay removed, the requests sent, and the candidates meaning blocking failed with the senses named. It needs `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` and `OPENROUTER_EMBEDDING_MODEL`, and `survey`, `embed-senses` and `induce` first. Every request goes through the shared rate limiter. When the daily quota is spent it logs a warning and exits zero; run it again after the window and it resumes at the candidates still pending. `--limit` counts only candidates the judge answered. Any other error exits non-zero, including a provider-side 429 (not the local counter), which is retried and then rethrown.
 
+## Review export
+
+```bash
+nx run sempientor-cli:start --args="review-export <surveyId> --output review.md"
+nx run sempientor-cli:start --args="review-export <surveyId> --output review.md --limit 20 --offset 20 --include-pending"
+```
+
+Writes the top surviving candidates of a survey to a Markdown file for review away from a terminal: each candidate with how it was composed, its assay verdicts and the occupancy count, then a `Decision` and a `Definition` to fill in. Candidates are ranked by the assay results; `--limit` is 50 by default and at most 1000, `--offset` skips from the top, `--include-pending` also exports candidates whose assays have not all run, and `--output` is required. Candidates already recorded as coinages are left out. It reads only the database and calls no hosted model, and running it again on the same database writes the same file. The file format is in the `sempientor-core` README.
+
 ## Retrieval quality
 
 ```bash
