@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   emptyCounts,
   parseTranscription,
+  syllableEvents,
   tally,
   toRows,
 } from "./learn-phonotactics.utilities";
@@ -155,6 +156,42 @@ describe("learn phonotactics utilities", () => {
           },
         ],
       });
+    });
+  });
+
+  describe(syllableEvents, () => {
+    it("lists each segment with its slot and index, and each adjacent pair with edge markers", () => {
+      expect.hasAssertions();
+
+      expect(
+        syllableEvents(syllable(["s", "t"], ["æ"], ["k", "t"])),
+      ).toStrictEqual({
+        pairs: [
+          ["^", "s"],
+          ["s", "t"],
+          ["t", "æ"],
+          ["æ", "k"],
+          ["k", "t"],
+          ["t", "$"],
+        ],
+        // In slot order: coda, nucleus, onset.
+        segments: [
+          { segment: "k", slot: "coda", slotIndex: 0 },
+          { segment: "t", slot: "coda", slotIndex: 1 },
+          { segment: "æ", slot: "nucleus", slotIndex: 0 },
+          { segment: "s", slot: "onset", slotIndex: 0 },
+          { segment: "t", slot: "onset", slotIndex: 1 },
+        ],
+      });
+    });
+
+    it("joins the edge markers directly when onset and coda are empty", () => {
+      expect.hasAssertions();
+
+      expect(syllableEvents(syllable([], ["a"], [])).pairs).toStrictEqual([
+        ["^", "a"],
+        ["a", "$"],
+      ]);
     });
   });
 });

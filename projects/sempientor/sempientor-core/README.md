@@ -39,7 +39,8 @@ The integration test counts a four-word subset of the CMU dictionary by hand, le
 
 - A transcription is split by the learner's own parser, so a candidate lands on the same syllable slots, positions and `^`/`$` pairs as the corpus, after NFD normalisation. An empty one or one without slashes is a `ZodError`; one the parser cannot split is a `RangeError`.
 - The result has `logProbability`, `score` and `unseen`. `logProbability` is the mean log probability of the positioned segments averaged with the mean of the pairs, so length alone does not move it. `score` is its exponential, between 0 and 1, and only compares scores of one model.
-- Nothing is smoothed in storage, so an unseen segment or pair is scored at a floor, `SEMPIENTOR_WORDLIKENESS_FLOOR` (one in a million) unless `{ floor }` is given, and counted in `unseen`. The score stays graded: more unseen events lower it, never to zero.
+- Nothing is smoothed in storage, so an unseen segment or pair is scored at the model's floor and counted in `unseen`. The floor is `SEMPIENTOR_WORDLIKENESS_FLOOR` (one in a million), or the `{ floor }` given to `buildSempientorWordlikenessModel`, whichever is lower, and never more than half the rarest seen probability, so an unseen event cannot outscore a seen one on any corpus; `model.floor` is the value used. The score stays graded: more unseen events lower it, never to zero.
+- Weighting the segment mean and the pair mean equally is a convention, not something the corpus supports.
 - Known limit: the statistics count every syllable of every word alike, so a stressed monosyllable is scored against distributions diluted by unstressed schwa-bearing syllables.
 
 ## Morphemization

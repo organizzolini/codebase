@@ -64,9 +64,8 @@ describe("wordlikeness scoring", () => {
         (transcription) => scoreTranscription(model, transcription).score,
       );
 
-      for (const [index, score] of scores.slice(1).entries()) {
-        expect(score).toBeLessThan(scores[index] ?? 0);
-      }
+      expect(new Set(scores).size).toBe(TIERS.length);
+      expect(scores).toStrictEqual(scores.toSorted((x, y) => y - x));
     });
 
     it("counts a cluster the corpus shows, stɹ in extract, as seen", () => {
@@ -127,23 +126,16 @@ describe("wordlikeness scoring", () => {
       expect(unseen.score).toBeLessThan(seen.score / 1000);
     });
 
-    it("takes the floor as a parameter", () => {
+    it("orders sequences that are all seen by their learned probability", () => {
       expect.hasAssertions();
 
-      const defaulted = scoreTranscription(model, "/ˈŋæŋ/");
-      const explicit = scoreTranscription(model, "/ˈŋæŋ/", {
-        floor: FLOOR_PROBABILITY,
-      });
-      const raised = scoreTranscription(model, "/ˈŋæŋ/", { floor: 1e-3 });
+      // k opens more of the fixture's syllables than b does.
+      const frequent = scoreTranscription(model, "/ˈkæt/");
+      const rarer = scoreTranscription(model, "/ˈbæt/");
 
-      expect(explicit).toStrictEqual(defaulted);
-      expect(raised.score).toBeGreaterThan(defaulted.score);
-      expect(() => scoreTranscription(model, "/ˈkæt/", { floor: 0 })).toThrow(
-        ZodError,
-      );
-      expect(() => scoreTranscription(model, "/ˈkæt/", { floor: 1 })).toThrow(
-        ZodError,
-      );
+      expect(frequent.unseen).toBe(0);
+      expect(rarer.unseen).toBe(0);
+      expect(frequent.score).toBeGreaterThan(rarer.score);
     });
 
     it("is deterministic", () => {
@@ -174,7 +166,7 @@ describe("wordlikeness scoring", () => {
     // One position and pair of each kind, with a nucleus stored decomposed.
     const decomposed = "ã";
     const composed = "ã";
-    const tiny = buildWordlikenessModel(
+    const handBuilt = buildWordlikenessModel(
       [
         { probability: 0.5, segment: "k", slot: "onset", slotIndex: 0 },
         {
@@ -194,7 +186,7 @@ describe("wordlikeness scoring", () => {
     it("averages the log probability of segments and of pairs", () => {
       expect.hasAssertions();
 
-      const { logProbability, unseen } = scoreSyllables(tiny, [
+      const { logProbability, unseen } = scoreSyllables(handBuilt, [
         { coda: [], nucleus: [decomposed], onset: ["k"] },
       ]);
       const segments = (Math.log(0.5) + Math.log(0.25)) / 2;
@@ -207,19 +199,124 @@ describe("wordlikeness scoring", () => {
     it("normalises candidate segments to NFD before lookup", () => {
       expect.hasAssertions();
 
-      const nfc = scoreSyllables(tiny, [
+      const composedScore = scoreSyllables(handBuilt, [
         { coda: [], nucleus: [composed], onset: ["k"] },
       ]);
 
-      expect(nfc.unseen).toBe(0);
-      expect(scoreTranscription(tiny, `/ˈk${composed}/`)).toStrictEqual(nfc);
-      expect(scoreTranscription(tiny, `/ˈk${decomposed}/`)).toStrictEqual(nfc);
+      expect(composedScore.unseen).toBe(0);
+      expect(scoreTranscription(handBuilt, `/ˈk${composed}/`)).toStrictEqual(
+        composedScore,
+      );
+      expect(scoreTranscription(handBuilt, `/ˈk${decomposed}/`)).toStrictEqual(
+        composedScore,
+      );
     });
 
     it("rejects no syllables", () => {
       expect.hasAssertions();
 
-      expect(() => scoreSyllables(tiny, [])).toThrow(RangeError);
+      expect(() => scoreSyllables(handBuilt, [])).toThrow(RangeError);
+    });
+  });
+
+  describe("the floor", () => {
+    /** Rows for one onset k and one nucleus a, each seen with `probability`. */
+    function modelWith(probability: number, floor?: number): WordlikenessModel {
+      return buildWordlikenessModel(
+        [
+          { probability, segment: "k", slot: "onset", slotIndex: 0 },
+          { probability, segment: "a", slot: "nucleus", slotIndex: 0 },
+        ],
+        [
+          { following: "k", preceding: "^", probability },
+          { following: "a", preceding: "k", probability },
+          { following: "$", preceding: "a", probability },
+        ],
+        floor === undefined ? {} : { floor },
+      );
+    }
+
+    it("keeps the configured floor while it is below half the rarest seen probability", () => {
+      expect.hasAssertions();
+
+      expect(modelWith(0.25).floor).toBe(FLOOR_PROBABILITY);
+      expect(modelWith(0.25, 1e-3).floor).toBe(1e-3);
+    });
+
+    it("drops below half the rarest seen probability on a large corpus", () => {
+      expect.hasAssertions();
+
+      expect(modelWith(1.5e-6).floor).toBe(7.5e-7);
+      expect(modelWith(1e-4, 1e-3).floor).toBe(5e-5);
+    });
+
+    it("never lets an unseen event outscore a seen one", () => {
+      expect.hasAssertions();
+
+      const rare = modelWith(1e-7);
+      const seen = scoreTranscription(rare, "/ˈka/");
+      const unseen = scoreTranscription(rare, "/ˈaa/");
+
+      expect(seen.unseen).toBe(0);
+      expect(unseen.unseen).toBeGreaterThan(0);
+      expect(unseen.score).toBeGreaterThan(0);
+      expect(unseen.score).toBeLessThan(seen.score);
+    });
+
+    it("lets a raised floor lift an unseen score", () => {
+      expect.hasAssertions();
+
+      expect(
+        scoreTranscription(modelWith(0.25, 1e-3), "/ˈaa/").score,
+      ).toBeGreaterThan(scoreTranscription(modelWith(0.25), "/ˈaa/").score);
+    });
+
+    it("rejects a floor outside zero and one", () => {
+      expect.hasAssertions();
+
+      expect(() => modelWith(0.25, 0)).toThrow(ZodError);
+      expect(() => modelWith(0.25, 1)).toThrow(ZodError);
+    });
+  });
+
+  describe("seen-only ordering", () => {
+    /** One onset position where k holds `kShare` and p the rest, both always followed by a. */
+    function split(kShare: number): WordlikenessModel {
+      return buildWordlikenessModel(
+        [
+          { probability: kShare, segment: "k", slot: "onset", slotIndex: 0 },
+          {
+            probability: 1 - kShare,
+            segment: "p",
+            slot: "onset",
+            slotIndex: 0,
+          },
+          { probability: 1, segment: "a", slot: "nucleus", slotIndex: 0 },
+        ],
+        [
+          { following: "k", preceding: "^", probability: kShare },
+          { following: "p", preceding: "^", probability: 1 - kShare },
+          { following: "a", preceding: "k", probability: 1 },
+          { following: "a", preceding: "p", probability: 1 },
+          { following: "$", preceding: "a", probability: 1 },
+        ],
+      );
+    }
+
+    it("ranks the more probable onset higher, and reverses when the counts swap", () => {
+      expect.hasAssertions();
+
+      const frequentK = split(0.75);
+      const frequentP = split(0.25);
+
+      expect(scoreTranscription(frequentK, "/ˈka/").unseen).toBe(0);
+      expect(scoreTranscription(frequentK, "/ˈpa/").unseen).toBe(0);
+      expect(scoreTranscription(frequentK, "/ˈka/").score).toBeGreaterThan(
+        scoreTranscription(frequentK, "/ˈpa/").score,
+      );
+      expect(scoreTranscription(frequentP, "/ˈpa/").score).toBeGreaterThan(
+        scoreTranscription(frequentP, "/ˈka/").score,
+      );
     });
   });
 });

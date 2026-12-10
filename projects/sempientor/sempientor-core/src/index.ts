@@ -90,7 +90,7 @@ export { ScoreWordlikenessModule as SempientorScoreWordlikenessModule } from "./
 export { ScoreWordlikenessService as SempientorScoreWordlikenessService } from "./modules/pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.service";
 export type {
   BiphoneProbability,
-  ScoreOptions,
+  ModelOptions,
   SegmentProbability,
   WordlikenessModel,
   WordlikenessScore,

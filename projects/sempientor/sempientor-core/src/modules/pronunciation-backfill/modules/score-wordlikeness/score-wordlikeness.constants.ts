@@ -4,11 +4,11 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** Probability given to a segment or pair the corpus never shows. */
+/** Highest probability given to a segment or pair the corpus never shows. */
 export const FLOOR_PROBABILITY = 1e-6;
 
-/** What a score is told; each field defaults. */
-export const scoreOptionsSchema = z.strictObject({
+/** What building a model is told; each field defaults. */
+export const modelOptionsSchema = z.strictObject({
   floor: z.number().gt(0).lt(1).default(FLOOR_PROBABILITY),
 });
 

@@ -114,11 +114,11 @@ describe(ScoreWordlikenessService, () => {
     expect(model.biphones.size).toBe(summary.biphones);
 
     const attested = scoreTranscription(model, "/ˈkæt/");
-    const unattested = scoreTranscription(model, "/ˈŋæŋ/");
+    const absent = scoreTranscription(model, "/ˈŋæŋ/");
 
     expect(attested.unseen).toBe(0);
-    expect(unattested.unseen).toBeGreaterThan(0);
-    expect(unattested.score).toBeGreaterThan(0);
-    expect(unattested.score).toBeLessThan(attested.score);
+    expect(absent.unseen).toBeGreaterThan(0);
+    expect(absent.score).toBeGreaterThan(0);
+    expect(absent.score).toBeLessThan(attested.score);
   });
 });

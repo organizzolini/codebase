@@ -75,7 +75,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
 - **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
-- **nfc**: Composed Unicode form, in which a letter and its mark are one character; the scorer converts it to NFD before looking a segment up.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
 - **occupancy**: The record that an attested word occupies a candidate's form; the candidate and the word are both kept.
 - **occupy**: To be an attested word spelled exactly as a candidate form, which the survey records as an occupancy.
@@ -94,6 +93,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
 - **raptor**: A fixture homograph with two numbered etymologies and a hyphenation.
+- **rare**: A hand-built test model whose every seen probability is one in ten million, so the floor must drop below it.
+- **rarer**: The less probable of two seen onsets in the ordering tests, scored lower than the more probable one.
+- **rarest**: The lowest probability among a model's seen segments and pairs, half of which caps the unseen floor.
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
 - **resumable**: Describes reading a line stream in batches that each commit together with the stream's checkpoint, so a rerun continues after the last committed batch.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
@@ -117,11 +119,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **synonym**: A word the lexicon lists as meaning the same as a sense, whose own senses the quality check expects a query to find.
 - **tally**: To add a batch of attestation findings to a run's counts by what attested each candidate.
 - **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
-- **tiny**: A hand-built model of three rows used to check the scoring arithmetic and NFD lookup exactly.
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
-- **unattested**: Describes a sound sequence no word in the corpus carries, scored at the floor where the corpus has no evidence.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.
 - **unfairly**: A test candidate that neither the fixture lexicon nor the fixture corpus attests, so attestation passes it.

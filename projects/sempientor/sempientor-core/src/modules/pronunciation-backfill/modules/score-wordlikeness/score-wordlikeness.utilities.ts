@@ -5,14 +5,14 @@ import {
 } from "../learn-phonotactics/learn-phonotactics.utilities";
 
 import {
-  scoreOptionsSchema,
+  modelOptionsSchema,
   transcriptionSchema,
 } from "./score-wordlikeness.constants";
 
 import type { Syllable } from "../learn-phonotactics/learn-phonotactics.types";
 import type {
   BiphoneProbability,
-  ScoreOptions,
+  ModelOptions,
   SegmentProbability,
   WordlikenessModel,
   WordlikenessScore,
@@ -20,11 +20,18 @@ import type {
 
 // 🌎 Public Functions
 
-/** Indexes the learned rows by position and by pair. */
+/** Indexes the learned rows, and sets the floor to the lesser of the option and half the rarest seen probability. */
 export function buildWordlikenessModel(
   segments: readonly SegmentProbability[],
   biphones: readonly BiphoneProbability[],
+  options: ModelOptions = {},
 ): WordlikenessModel {
+  const { floor } = modelOptionsSchema.parse(options);
+  const rarest = Math.min(
+    ...segments.map(({ probability }) => probability),
+    ...biphones.map(({ probability }) => probability),
+  );
+
   return {
     biphones: new Map(
       biphones.map(({ following, preceding, probability }) => [
@@ -32,6 +39,7 @@ export function buildWordlikenessModel(
         probability,
       ]),
     ),
+    floor: Math.min(floor, rarest / 2),
     segments: new Map(
       segments.map(({ probability, segment, slot, slotIndex }) => [
         [slot, slotIndex, segment].join(KEY_SEPARATOR),
@@ -45,10 +53,7 @@ export function buildWordlikenessModel(
 export function scoreSyllables(
   model: WordlikenessModel,
   syllables: readonly Syllable[],
-  options: ScoreOptions = {},
 ): WordlikenessScore {
-  const { floor } = scoreOptionsSchema.parse(options);
-
   if (syllables.length === 0) {
     throw new RangeError("Nothing to score: no syllables.");
   }
@@ -70,7 +75,8 @@ export function scoreSyllables(
       ),
     ),
   );
-  const logProbability = (meanLog(segments, floor) + meanLog(pairs, floor)) / 2;
+  const logProbability =
+    (meanLog(segments, model.floor) + meanLog(pairs, model.floor)) / 2;
 
   return {
     logProbability,
@@ -84,7 +90,6 @@ export function scoreSyllables(
 export function scoreTranscription(
   model: WordlikenessModel,
   transcription: string,
-  options: ScoreOptions = {},
 ): WordlikenessScore {
   const syllables = parseTranscription(
     transcriptionSchema.parse(transcription),
@@ -96,7 +101,7 @@ export function scoreTranscription(
     );
   }
 
-  return scoreSyllables(model, syllables, options);
+  return scoreSyllables(model, syllables);
 }
 
 // 🔏 Private Functions

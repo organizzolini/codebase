@@ -1,4 +1,4 @@
-import type { scoreOptionsSchema } from "./score-wordlikeness.constants";
+import type { modelOptionsSchema } from "./score-wordlikeness.constants";
 import type { SyllableSlot } from "@codebase/sempientor-db";
 import type { z } from "zod";
 
@@ -11,8 +11,8 @@ export interface BiphoneProbability {
   probability: number;
 }
 
-/** What a score is told. */
-export type ScoreOptions = z.input<typeof scoreOptionsSchema>;
+/** What building a model is told. */
+export type ModelOptions = z.input<typeof modelOptionsSchema>;
 
 /** One learned segment probability, as the table stores it. */
 export interface SegmentProbability {
@@ -25,6 +25,8 @@ export interface SegmentProbability {
 /** The learned probabilities in memory, keyed by position or pair. */
 export interface WordlikenessModel {
   biphones: ReadonlyMap<string, number>;
+  /** Probability of an unseen event: below half of every seen one. */
+  floor: number;
   segments: ReadonlyMap<string, number>;
 }
 
@@ -34,6 +36,6 @@ export interface WordlikenessScore {
   logProbability: number;
   /** `exp(logProbability)`, between 0 and 1; higher sounds more English. */
   score: number;
-  /** Segments and pairs the model has no row for, scored at the floor. */
+  /** Segments and pairs with no learned row, scored at the floor. */
   unseen: number;
 }
