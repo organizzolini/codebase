@@ -13,6 +13,7 @@ import { Morpheme } from "../morphemization/morphemization.entities";
 
 import {
   assayVerdict,
+  attestationSource,
   Candidate,
   CandidatePart,
   modelAssay,
@@ -148,6 +149,36 @@ describe("surveys entities", () => {
         [candidate.id],
       ),
     ).rejects.toThrow(/assay_verdict/);
+  });
+
+  it("records where attestation found a failed candidate and rejects an unknown source", async () => {
+    expect.hasAssertions();
+
+    const survey = await saveSurvey();
+    const candidate = await saveCandidate(survey, "unkind");
+    const candidates = database.repository(Candidate);
+
+    await expect(
+      candidates.findOneByOrFail({ id: candidate.id }),
+    ).resolves.toMatchObject({ attestationSource: null });
+
+    await candidates.update(candidate.id, {
+      attestationSource: attestationSource.both,
+      attestationVerdict: assayVerdict.failed,
+    });
+
+    await expect(
+      candidates.findOneByOrFail({ id: candidate.id }),
+    ).resolves.toMatchObject({
+      attestationSource: "both",
+      attestationVerdict: "failed",
+    });
+    await expect(
+      database.dataSource.query(
+        "update candidates set attestation_source = 'dream' where id = $1",
+        [candidate.id],
+      ),
+    ).rejects.toThrow(/attestation_source/);
   });
 
   it("lets an upsert by kind and parameters keep one survey", async () => {

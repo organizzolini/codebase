@@ -7,6 +7,7 @@ export {
 export { DATABASE_PROJECT as SEMPIENTOR_PROJECT } from "./modules/database/database.constants";
 export { DatabaseModule as SempientorDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as SempientorDatabaseService } from "./modules/database/database.service";
+export { CorpusFrequency } from "./modules/database/modules/corpus-frequencies/corpus-frequencies.entities";
 export {
   IngestionCheckpoint,
   Pronunciation,
@@ -32,6 +33,7 @@ export type {
 } from "./modules/database/modules/morphemization/morphemization.entities";
 export {
   assayVerdict,
+  attestationSource,
   Candidate,
   CandidatePart,
   modelAssay,
@@ -42,6 +44,7 @@ export {
 } from "./modules/database/modules/surveys/surveys.entities";
 export type {
   AssayVerdict,
+  AttestationSource,
   ModelAssay,
   SurveyKind,
 } from "./modules/database/modules/surveys/surveys.entities";

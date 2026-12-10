@@ -42,6 +42,20 @@ export type AssayVerdict = (typeof assayVerdict)[keyof typeof assayVerdict];
 /** The assay verdicts, as the enum column lists them. */
 export const assayVerdicts = Object.values(assayVerdict);
 
+/** Where attestation found a candidate's form already used. */
+export const attestationSource = {
+  both: "both",
+  corpus: "corpus",
+  lexicon: "lexicon",
+} as const;
+
+/** Union of attestation source values. */
+export type AttestationSource =
+  (typeof attestationSource)[keyof typeof attestationSource];
+
+/** The attestation sources, as the enum column lists them. */
+export const attestationSources = Object.values(attestationSource);
+
 /** A probabilistic assay, whose verdict only a model can give. */
 export const modelAssay = {
   meaning: "meaning",
@@ -95,6 +109,15 @@ export class Survey extends PostgresqlUpdatableEntity {
 ])
 @Unique("candidates_survey_form", ["surveyId", "form"])
 export class Candidate extends PostgresqlUpdatableEntity {
+  @Column({
+    comment: "Where attestation found the form used, null unless it failed",
+    enum: attestationSources,
+    enumName: "attestation_source",
+    nullable: true,
+    type: "enum",
+  })
+  attestationSource?: AttestationSource | null;
+
   @Column({
     comment: "Attestation assay verdict, null until assayed",
     enum: assayVerdicts,

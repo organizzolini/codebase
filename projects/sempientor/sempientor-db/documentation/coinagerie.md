@@ -9,6 +9,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **assay**: A deterministic test of a candidate, such as form blocking, whose verdict is stored on the candidate.
 - **bake**: The root verb of the baker fixture, a Morpheme of kind root that the suffix er attaches to.
 - **checkpoint**: The row that records how many lines of one lexicon stream are committed, so ingestion can resume.
+- **corpus**: The frequency table of words and occurrence counts a user supplies, derived data kept out of version control.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **creatable**: Base entity of rows written once and never updated, so it carries a created time and no updated time.
 - **db**: Suffix of the sempientor-db library, which owns the sempientor entities, migrations and data source.

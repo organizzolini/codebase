@@ -31,6 +31,7 @@ erDiagram
   words ||--o{ senses : senses
   candidates {
     string id PK "not nullable"
+    enum attestationSource "nullable"
     enum attestationVerdict "nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -179,6 +180,16 @@ erDiagram
 ```mermaid
 erDiagram
   direction LR
+  corpus_frequencies {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string language "not nullable"
+    int occurrences "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string word "not nullable"
+  }
   ingestion_checkpoints {
     string id PK "not nullable"
     int committedLines "not nullable"
