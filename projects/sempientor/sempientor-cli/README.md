@@ -112,6 +112,15 @@ nx run sempientor-cli:start --args="render-dictionary --output output/dictionary
 
 Writes every recorded coinage to a Markdown dictionary: alphabetical by word, each word once with its definitions and the parts that compose them, under a title, a generated-file note and the counts of words and coinages. With no coinages it says so. `--output` defaults to `output/dictionary.md` in this project (the command runs from the project root), creating the folder if needed; an existing file is refused unless `--overwrite` is passed, so regenerating a committed dictionary needs the flag. It reads only the database and calls no hosted model, and the text holds no time or id, so the same coinages write the same file. It does not record the source data's licensing terms. What the text holds and how it is escaped are in the `sempientor-core` README.
 
+## Render summaries
+
+```bash
+nx run sempientor-cli:start --args="render-summaries"
+nx run sempientor-cli:start --args="render-summaries --output-directory output/surveys --overwrite"
+```
+
+Writes a Markdown summary of every survey to `output/surveys` in this project (`--output-directory` names another folder), creating it if needed, with an `index.md` listing them. Each summary says how many candidates the survey generated and how each assay narrowed them, so a survey that found nothing, one whose every candidate failed an assay and one that was never assayed read differently. Files are named by the survey's label and a hash of its parameters, never its id, so a rebuilt database names them the same. If any file it would write already exists it writes none and refuses, unless `--overwrite` is passed; it never deletes a file, so a survey whose parameters changed leaves its old summary behind. It reads only the database and calls no hosted model, and the text holds no time or id, so the same data writes the same files. What each summary holds is in the `sempientor-core` README.
+
 ## Retrieval quality
 
 ```bash
