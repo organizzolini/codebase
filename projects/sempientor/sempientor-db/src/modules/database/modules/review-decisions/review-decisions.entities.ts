@@ -50,7 +50,7 @@ export class ReviewDecision extends PostgresqlUpdatableEntity {
   decision!: ReviewDecisionKind;
 
   @Column("text", {
-    comment: "The definition the person wrote, null if none or rejected",
+    comment: "The definition recorded with the decision",
     nullable: true,
   })
   definition?: null | string;

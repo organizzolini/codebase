@@ -24,7 +24,7 @@ comment on column review_decisions.updated_at is 'Timestamp when the record was 
 comment on column review_decisions.updated_by is 'Identifier of the user or process that last updated the record';
 comment on column review_decisions.candidate_id is 'The candidate that was decided';
 comment on column review_decisions.decision is 'Whether the person approved or rejected the candidate';
-comment on column review_decisions.definition is 'The definition the person wrote, null if none or rejected';
+comment on column review_decisions.definition is 'The definition recorded with the decision';
 
 comment on table review_decisions is 'A person''s decision about a candidate, beside the machine verdicts';
 
