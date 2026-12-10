@@ -36,7 +36,6 @@ describe(useFilterOpener, () => {
       useFilterOpener({
         cascader: CASCADER,
         fields: FIELDS,
-        offered: FIELDS,
         onChange: vi.fn<() => void>(),
         query: filterGroup("and"),
       }),
@@ -56,7 +55,6 @@ describe(useFilterOpener, () => {
       useFilterOpener({
         cascader: CASCADER,
         fields: FIELDS,
-        offered: FIELDS,
         onChange,
         query: filterGroup("and"),
       }),

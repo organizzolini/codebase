@@ -19,10 +19,6 @@ export interface UseFilterOpenerOptions {
    * Every field, which names a rule's own.
    */
   fields: readonly EventFilterField[];
-  /**
-   * The fields the menu offers.
-   */
-  offered: readonly EventFilterField[];
   onChange: (query: EventFilterQuery) => void;
   query: EventFilterQuery;
 }

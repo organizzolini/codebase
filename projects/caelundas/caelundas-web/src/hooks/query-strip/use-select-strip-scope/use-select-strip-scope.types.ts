@@ -1,4 +1,3 @@
-import type { EventFilterField } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 // 🏷️ Types
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
@@ -24,21 +23,6 @@ export interface UseSelectStripScopeResult {
   getSelectedColumnIds: (
     columns: readonly string[] | undefined,
   ) => readonly string[];
-  /**
-   * Whether a tag root or a tag of it is among the selected columns.
-   */
-  isTagSelected: (
-    rootId: string,
-    tagIds: readonly string[],
-    selected: readonly string[],
-  ) => boolean;
-  /**
-   * The filter fields that fit a selected column.
-   */
-  restrictFilterFields: (
-    fields: readonly EventFilterField[],
-    selected: readonly string[],
-  ) => EventFilterField[];
   /**
    * The tag roots a sort may rank by.
    */

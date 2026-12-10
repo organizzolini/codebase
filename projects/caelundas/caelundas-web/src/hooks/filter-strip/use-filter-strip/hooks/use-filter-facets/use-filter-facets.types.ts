@@ -35,10 +35,6 @@ export interface FilterFacetsContext {
    * How the strip folds; its facets cannot fold when absent.
    */
   fold: StripFold | undefined;
-  /**
-   * The fields the field menu offers.
-   */
-  offered: readonly EventFilterField[];
   onChange: (query: EventFilterQuery) => void;
 }
 

@@ -85,8 +85,8 @@ export function useFilterFacets(): UseFilterFacetsResult {
     query: EventFilterQuery,
     context: Readonly<FilterFacetsContext>,
   ): QueryFacetModel[] => {
-    const { createValueSegment, fields, fold, offered, onChange } = context;
-    const choices = offered.filter((candidate) => !isOwnedField(candidate.id));
+    const { createValueSegment, fields, fold, onChange } = context;
+    const choices = fields.filter((candidate) => !isOwnedField(candidate.id));
     const picks = { choices, items: createFieldItems(choices), onChange };
     const facets: QueryFacetModel[] = [];
 

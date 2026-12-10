@@ -19,13 +19,7 @@ import type {
 export function useFilterOpener(
   options: Readonly<UseFilterOpenerOptions>,
 ): UseFilterOpenerResult {
-  const {
-    cascader,
-    fields: allFields,
-    offered: allOffered,
-    onChange,
-    query,
-  } = options;
+  const { cascader, fields: allFields, onChange, query } = options;
 
   // 🪝 Hooks
   const { createFilterItems, isValue, toFilterQuery, toFilterValue } = cascader;
@@ -35,10 +29,9 @@ export function useFilterOpener(
   // 🏗 Setup
   // Weekday is picked in the date range facet's menu, not in this tree.
   const fields = useMemo(() => withoutWeekday(allFields), [allFields]);
-  const offered = useMemo(() => withoutWeekday(allOffered), [allOffered]);
   const items = useMemo(
-    () => createFilterItems(offered),
-    [createFilterItems, offered],
+    () => createFilterItems(fields),
+    [createFilterItems, fields],
   );
   const current = toFilterValue(fields, query);
 

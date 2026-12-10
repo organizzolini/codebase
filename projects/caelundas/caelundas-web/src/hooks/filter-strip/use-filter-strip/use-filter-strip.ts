@@ -2,7 +2,6 @@ import { Funnel } from "lucide-react";
 
 import { TITLE } from "../../../components/querying/query-bar/components/filter-strip/filter-strip.constants";
 import { useFilterCascader } from "../../query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader";
-import { useSelectQuery } from "../../query/use-select-query/use-select-query";
 
 import { useFilterFacets } from "./hooks/use-filter-facets/use-filter-facets";
 import { useFilterOpener } from "./hooks/use-filter-opener/use-filter-opener";
@@ -22,26 +21,16 @@ import type {
 export function useFilterStrip(
   options: Readonly<UseFilterStripOptions>,
 ): UseFilterStripResult {
-  const {
-    date,
-    effectiveFilter,
-    facets: data,
-    fold,
-    layout,
-    views = [],
-  } = options;
+  const { date, effectiveFilter, facets: data, fold, views = [] } = options;
 
   // 🪝 Hooks
-  const { value: columns } = useSelectQuery(layout, data);
-  const { fields, offered, onChange, query } = useFilterScope({
-    columns,
+  const { fields, onChange, query } = useFilterScope({
     effectiveFilter,
     facets: data,
-    layout,
     views,
   });
   const cascader = useFilterCascader();
-  const menu = useFilterOpener({ cascader, fields, offered, onChange, query });
+  const menu = useFilterOpener({ cascader, fields, onChange, query });
   const { createValueMenu, createValueSegment } = useFilterValue({ cascader });
   const { createFilterFacets, listFacetNames } = useFilterFacets();
 
@@ -52,7 +41,6 @@ export function useFilterStrip(
     date,
     fields,
     fold,
-    offered,
     onChange,
   });
 

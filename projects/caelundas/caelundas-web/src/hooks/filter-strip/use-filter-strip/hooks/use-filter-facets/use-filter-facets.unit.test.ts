@@ -61,7 +61,6 @@ function createFacets(
     date,
     fields: FIELDS,
     fold: FOLD,
-    offered: FIELDS,
     onChange,
   });
 }

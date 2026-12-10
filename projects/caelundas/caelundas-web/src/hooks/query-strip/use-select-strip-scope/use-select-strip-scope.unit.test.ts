@@ -6,7 +6,6 @@ import {
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { useEventFilterFields } from "../../filter-strip/use-event-filter-fields/use-event-filter-fields";
 
 import { useSelectStripScope } from "./use-select-strip-scope";
 
@@ -56,13 +55,9 @@ const FACETS = [
 const {
   dropHiddenSorts,
   getSelectedColumnIds,
-  isTagSelected,
-  restrictFilterFields,
   restrictGroupFields,
   restrictSortKeys,
 } = renderHook(() => useSelectStripScope()).result.current;
-const { createEventFilterFields } = renderHook(() => useEventFilterFields())
-  .result.current;
 
 describe(useSelectStripScope, () => {
   it("returns its result", () => {
@@ -71,8 +66,6 @@ describe(useSelectStripScope, () => {
     expect(result.current).toStrictEqual({
       dropHiddenSorts: expect.any(Function),
       getSelectedColumnIds: expect.any(Function),
-      isTagSelected: expect.any(Function),
-      restrictFilterFields: expect.any(Function),
       restrictGroupFields: expect.any(Function),
       restrictSortKeys: expect.any(Function),
     });
@@ -164,14 +157,6 @@ describe(useSelectStripScope, () => {
     });
   });
 
-  describe("isTagSelected", () => {
-    it("is true for a selected root, or a selected tag beneath it", () => {
-      expect(isTagSelected("tag:body", ["venus"], ["tag:body"])).toBe(true);
-      expect(isTagSelected("tag:body", ["venus"], ["venus"])).toBe(true);
-      expect(isTagSelected("tag:body", ["venus"], ["name"])).toBe(false);
-    });
-  });
-
   describe("restrictGroupFields", () => {
     const fields = createEventGroupFields(FACETS);
 
@@ -195,27 +180,6 @@ describe(useSelectStripScope, () => {
       expect(
         restrictGroupFields(fields, ["name", "start", "end"]),
       ).toStrictEqual([]);
-    });
-  });
-
-  describe("restrictFilterFields", () => {
-    const fields = createEventFilterFields(FACETS);
-    const ids = (selected: readonly string[]): string[] =>
-      restrictFilterFields(fields, selected).map((field) => field.id);
-
-    it("offers a tag root for its own column or a tag beneath it", () => {
-      expect(ids(["tag:body"])).toStrictEqual(["tag:body"]);
-      expect(ids(["aries"])).toStrictEqual(["tag:zodiac"]);
-    });
-
-    it("offers the date, weekday and hour fields for Start or End, and text for Name", () => {
-      expect(ids(["start"])).toStrictEqual(["date", "weekday", "hour"]);
-      expect(ids(["name"])).toStrictEqual(["text"]);
-    });
-
-    it("offers the duration fields only when both Start and End are selected", () => {
-      expect(ids(["start", "end"])).toContain("duration-minutes");
-      expect(ids(["start"])).not.toContain("duration-minutes");
     });
   });
 

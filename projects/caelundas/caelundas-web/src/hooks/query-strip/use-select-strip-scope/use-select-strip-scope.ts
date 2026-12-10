@@ -1,8 +1,6 @@
-import { DERIVED_FIELD_IDS } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { getSelectedColumnIds } from "../../../components/querying/query-bar/components/select-strip/select-strip-scope.utilities";
 import { SORT_OPTIONS } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
 
-import type { EventFilterField } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventSortLevelInput,
@@ -13,7 +11,7 @@ import type { UseSelectStripScopeResult } from "./use-select-strip-scope.types";
 // 🧩 Hook
 
 /**
- * Gives how the selected columns scope the other strips: the sorts, sort keys, tag roots and filter fields that fit them.
+ * Gives how the selected columns scope the other strips: the sorts, sort keys and tag roots that fit them.
  */
 export function useSelectStripScope(): UseSelectStripScopeResult {
   // 🪝 Hooks
@@ -28,8 +26,6 @@ export function useSelectStripScope(): UseSelectStripScopeResult {
   return {
     dropHiddenSorts,
     getSelectedColumnIds,
-    isTagSelected,
-    restrictFilterFields,
     restrictGroupFields,
     restrictSortKeys,
   };
@@ -68,27 +64,6 @@ function dropHiddenSorts(
 }
 
 /**
- * Whether a derived filter field fits a selected column: Name for text, Start and End for duration.
- */
-function isDerivedFieldSelected(
-  id: string,
-  selected: readonly string[],
-): boolean {
-  const start = selected.includes("start");
-  const end = selected.includes("end");
-
-  if (id === DERIVED_FIELD_IDS.text) {
-    return selected.includes("name");
-  }
-
-  if (id === DERIVED_FIELD_IDS.durationMinutes) {
-    return start && end;
-  }
-
-  return start || end;
-}
-
-/**
  * Whether a sort needs no column, or the one it orders by is among those offered.
  */
 function isSortOfColumn(
@@ -110,49 +85,6 @@ function isSortOfColumn(
     (root) =>
       root.id === sort.tag || root.nodes.some((node) => node.id === sort.tag),
   );
-}
-
-/**
- * Whether a tag root or a tag of it is among the selected columns.
- */
-function isTagSelected(
-  rootId: string,
-  tagIds: readonly string[],
-  selected: readonly string[],
-): boolean {
-  return (
-    selected.includes(rootId) || tagIds.some((id) => selected.includes(id))
-  );
-}
-
-/**
- * The filter fields that fit a selected column: tag roots and the derived fields of Name, Start and End.
- */
-function restrictFilterFields(
-  fields: readonly EventFilterField[],
-  selected: readonly string[],
-): EventFilterField[] {
-  const kept: EventFilterField[] = [];
-
-  for (const field of fields) {
-    const options =
-      "options" in field && Array.isArray(field.options)
-        ? (field.options as readonly { value: string }[])
-        : [];
-    const keep = field.id.startsWith("tag:")
-      ? isTagSelected(
-          field.id,
-          options.map((option) => option.value),
-          selected,
-        )
-      : isDerivedFieldSelected(field.id, selected);
-
-    if (keep) {
-      kept.push(field);
-    }
-  }
-
-  return kept;
 }
 
 /**

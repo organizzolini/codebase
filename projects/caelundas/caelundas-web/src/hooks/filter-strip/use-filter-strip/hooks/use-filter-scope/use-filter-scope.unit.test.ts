@@ -31,10 +31,8 @@ describe(useFilterScope, () => {
     const { result } = renderHook(
       () =>
         useFilterScope({
-          columns: [],
           effectiveFilter: undefined,
           facets: FACETS,
-          layout: "month",
           views: [],
         }),
       { wrapper },
@@ -42,48 +40,27 @@ describe(useFilterScope, () => {
 
     expect(result.current).toStrictEqual({
       fields: expect.any(Array),
-      offered: expect.any(Array),
       onChange: expect.any(Function),
       query: expect.anything(),
     });
   });
 
-  it("offers every field outside the table", async () => {
-    const { wrapper } = await createSearchWrapper({});
+  it("offers every tag root, whatever columns a table shows", async () => {
+    const { wrapper } = await createSearchWrapper({
+      "select.columns": ["name", "start", "end"],
+    });
     const { result } = renderHook(
       () =>
         useFilterScope({
-          columns: [],
           effectiveFilter: undefined,
           facets: FACETS,
-          layout: "month",
           views: [],
         }),
       { wrapper },
     );
 
-    expect(result.current.offered).toBe(result.current.fields);
     expect(result.current.fields.map((field) => field.id)).toContain(
       "tag:tag-sign",
-    );
-  });
-
-  it("offers a table the fields of the columns it shows", async () => {
-    const { wrapper } = await createSearchWrapper({});
-    const { result } = renderHook(
-      () =>
-        useFilterScope({
-          columns: [],
-          effectiveFilter: undefined,
-          facets: FACETS,
-          layout: "table",
-          views: [],
-        }),
-      { wrapper },
-    );
-
-    expect(result.current.offered.length).toBeLessThanOrEqual(
-      result.current.fields.length,
     );
   });
 });
