@@ -24,7 +24,7 @@ interface Built extends BuiltTestingModule<ReviewImportCommand> {
 }
 
 /** The command built over a mocked service that answers with a small summary. */
-async function build(errors = false): Promise<Built> {
+async function build(): Promise<Built> {
   const built = await buildTestingModule(ReviewImportCommand, {
     mocks: MOCKS,
   });
@@ -36,14 +36,12 @@ async function build(errors = false): Promise<Built> {
     awaitingDefinition: [{ candidateId: "a", form: "unnew", row: 1 }],
     changed: true,
     coinages: { recorded: 1, revised: 0 },
-    errors: errors
-      ? [{ candidateId: "b", line: 12, message: "bad decision", row: 3 }]
-      : [],
+    errors: [{ candidateId: "b", line: 12, message: "bad", row: 3 }],
     rejected: NONE,
     rows: 4,
     skipped: 1,
     surveyId: null,
-    text: "summary",
+    text: "summary text with every error",
   });
 
   return { ...built, service };
@@ -62,7 +60,7 @@ describe(ReviewImportCommand, () => {
     await expectLoggerContext(ReviewImportCommand, { mocks: MOCKS });
   });
 
-  it("reads the file, imports its text and logs the counts", async () => {
+  it("reads the file, imports its text and logs the whole summary text", async () => {
     expect.hasAssertions();
 
     const { instance, logger, service } = await build();
@@ -73,34 +71,10 @@ describe(ReviewImportCommand, () => {
     expect(service.importReview).toHaveBeenCalledExactlyOnceWith({
       text: "# review\n",
     });
-    expect(logger.log).toHaveBeenCalledWith(
-      expect.stringContaining("Imported"),
+    expect(logger.log).toHaveBeenCalledExactlyOnceWith(
+      "📥 Imported review decisions\nsummary text with every error",
       undefined,
-      {
-        approved: { ...NONE, imported: 2 },
-        awaitingDefinition: 1,
-        changed: true,
-        coinages: { recorded: 1, revised: 0 },
-        errors: 0,
-        file: "review.md",
-        rejected: NONE,
-        skipped: 1,
-      },
-    );
-    expect(logger.warn).not.toHaveBeenCalled();
-  });
-
-  it("warns about each row that was not imported, with its row number", async () => {
-    expect.hasAssertions();
-
-    const { instance, logger } = await build(true);
-
-    await instance.run(["review.md"]);
-
-    expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
-      "⚠️ Skipped row 3 (line 12): bad decision",
-      undefined,
-      { candidateId: "b" },
+      { file: "review.md" },
     );
   });
 

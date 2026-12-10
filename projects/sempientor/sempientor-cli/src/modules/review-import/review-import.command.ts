@@ -9,7 +9,7 @@ import { SempientorImportReviewService } from "@codebase/sempientor-core";
 /**
  * Reads a marked-up review file back, recording each decision beside the
  * machine's verdicts and each approved definition as a coinage, then logs the
- * counts and warns about each row that could not be imported.
+ * summary: counts, approvals awaiting a definition and each row's error.
  */
 @Command({
   arguments: "<file>",
@@ -44,25 +44,12 @@ export class ReviewImportCommand extends CommandRunner {
     const text = await readFile(file ?? "", "utf8");
     const summary = await this.importService.importReview({ text });
 
-    this.logger.log("📥 Imported review decisions", undefined, {
-      approved: summary.approved,
-      awaitingDefinition: summary.awaitingDefinition.length,
-      changed: summary.changed,
-      coinages: summary.coinages,
-      errors: summary.errors.length,
-      file,
-      rejected: summary.rejected,
-      skipped: summary.skipped,
-    });
-
-    for (const { candidateId, line, message, row } of summary.errors) {
-      this.logger.warn(
-        `⚠️ Skipped row ${row} (line ${line}): ${message}`,
-        undefined,
-        {
-          candidateId,
-        },
-      );
-    }
+    this.logger.log(
+      `📥 Imported review decisions\n${summary.text}`,
+      undefined,
+      {
+        file,
+      },
+    );
   }
 }
