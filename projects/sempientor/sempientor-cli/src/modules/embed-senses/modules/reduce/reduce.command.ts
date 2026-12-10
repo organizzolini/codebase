@@ -17,7 +17,7 @@ import type { ReduceCommandOptions } from "./reduce.types";
 @Command({
   arguments: "<seed...>",
   description:
-    "Place the senses nearest a seed on 2 to 5 named axes. The seed is a probe expression (senses joined by + and -, each an id or lemma[#pos][#position]); each --axis is `name=positive vs negative`, the poles probe expressions too, and a sense's coordinate is its cosine along the axis scaled so the poles sit at +1 and -1. The domain is the nearest senses, at most 100, optionally of one --part-of-speech; the nearest are approximate. Reads only, calls no model but needs OPENROUTER_EMBEDDING_MODEL to match the one that embedded the senses",
+    "Place the senses nearest a seed on 2 to 5 named axes. The seed is a probe expression (senses joined by + and -, each an id or lemma[#pos][#position]); each --axis is `name=positive vs negative`, the poles probe expressions too, and a sense's coordinate is its cosine along the axis in pole units, so the poles sit at +1 and -1 and close poles widen the range. The domain is the nearest senses, 300 by default and at most 1000, optionally of one --part-of-speech applied inside the search; the nearest are approximate. Reads only, calls no model but needs OPENROUTER_EMBEDDING_MODEL to match the one that embedded the senses",
   name: "reduce",
 })
 @Injectable()
@@ -85,7 +85,7 @@ export class ReduceCommand extends CommandRunner {
 
   /** Parses `--size`, the most senses in the domain. */
   @Option({
-    description: "Senses in the domain, at most 100 and 100 by default",
+    description: "Senses in the domain, 300 by default and at most 1000",
     flags: "-s, --size <count>",
   })
   parseSize(value: string): number {
