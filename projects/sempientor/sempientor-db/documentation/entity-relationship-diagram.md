@@ -199,6 +199,29 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  phonotactic_biphones {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string following "not nullable"
+    int occurrences "not nullable"
+    string preceding "not nullable"
+    float probability "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  phonotactic_segments {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    int occurrences "not nullable"
+    float probability "not nullable"
+    string segment "not nullable"
+    enum slot "not nullable"
+    int slotIndex "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
 ```
 
 <!-- postgresql-erd:end -->

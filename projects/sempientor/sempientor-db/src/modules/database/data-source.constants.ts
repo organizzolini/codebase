@@ -22,6 +22,10 @@ import {
   MorphemizationPart,
 } from "./modules/morphemization/morphemization.entities";
 import {
+  PhonotacticBiphone,
+  PhonotacticSegment,
+} from "./modules/phonotactics/phonotactics.entities";
+import {
   Candidate,
   CandidatePart,
   ModelVerdict,
@@ -46,6 +50,8 @@ export const DATABASE_ENTITIES = [
   Morphemization,
   MorphemizationPart,
   Occupancy,
+  PhonotacticBiphone,
+  PhonotacticSegment,
   Pronunciation,
   Sense,
   Survey,
