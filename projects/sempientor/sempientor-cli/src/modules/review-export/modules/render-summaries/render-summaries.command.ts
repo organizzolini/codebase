@@ -39,14 +39,22 @@ export class RenderSummariesCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /** Whether a file is already there. */
+  /** Whether a file is already there; only a missing one is absent, any other error is thrown. */
   private async exists(file: string): Promise<boolean> {
     try {
       await access(file);
 
       return true;
-    } catch {
-      return false;
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "ENOENT"
+      ) {
+        return false;
+      }
+
+      throw error;
     }
   }
 

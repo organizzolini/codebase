@@ -34,7 +34,9 @@ async function build(): Promise<Built> {
       { name: "morphological-abc.md", text: "# survey\n" },
     ],
   });
-  vi.mocked(access).mockRejectedValue(new Error("missing"));
+  vi.mocked(access).mockRejectedValue(
+    Object.assign(new Error("missing"), { code: "ENOENT" }),
+  );
 
   return { ...built, service };
 }
@@ -91,11 +93,35 @@ describe(RenderSummariesCommand, () => {
 
     vi.mocked(access).mockResolvedValue(undefined);
     vi.mocked(writeFile).mockClear();
+    vi.mocked(mkdir).mockClear();
 
     await expect(instance.run([], { outputDirectory: "docs" })).rejects.toThrow(
       "docs/index.md, docs/morphological-abc.md already exist; pass --overwrite",
     );
     expect(writeFile).not.toHaveBeenCalled();
+    expect(mkdir).not.toHaveBeenCalled();
+  });
+
+  it("does not take an unreadable file for a missing one", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await build();
+
+    vi.mocked(access).mockRejectedValue(
+      Object.assign(new Error("denied"), { code: "EACCES" }),
+    );
+
+    await expect(instance.run([], {})).rejects.toThrow("denied");
+  });
+
+  it("does not take a rejection that is not an error for a missing file", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await build();
+
+    vi.mocked(access).mockRejectedValue("odd");
+
+    await expect(instance.run([], {})).rejects.toBe("odd");
   });
 
   it("replaces existing files with --overwrite", async () => {
