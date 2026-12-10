@@ -10,6 +10,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **biphone**: An adjacent pair of segments in a syllable, with ^ and $ for its edges, whose share the learn-phonotactics command stores per preceding segment.
 - **coda**: The consonants that close a syllable, which `--maximum-coda` bounds in the phonotactic survey.
 - **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate: `review-import` makes one from an approved row that has a definition and `review-define` drafts one for a row that has none.
+- **coordinate**: A sense's position along one named axis, which the reduce command lists per point, with the poles at +1 and -1.
 - **corpus**: The word counts a user supplies, which the `load-frequencies` command reads and `assay` attests candidates against.
 - **db**: Suffix of the sempientor-db library, which the command line imports for its database connection.
 - **dictionary**: The Markdown file the `render-dictionary` command writes, listing every recorded coinage alphabetically with its definition and derivation.
@@ -34,6 +35,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **occupy**: To be an attested word spelled exactly as a candidate form.
 - **onset**: The consonants that open a syllable, which `--maximum-onset` bounds in the phonotactic survey.
 - **phonotactic**: Describes the survey of sound sequences English phonology permits, scored by how English they sound.
+- **pole**: One end of a named axis, given to the reduce command as a probe expression on either side of vs.
 - **productivity**: How many attested words realize an affix sense, which the survey command's minimum filters on.
 - **pronunciation**: One IPA transcription of a word, from the lexicon or from a backfill.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.

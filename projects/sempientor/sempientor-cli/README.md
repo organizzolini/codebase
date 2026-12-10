@@ -141,6 +141,16 @@ Probes a point named by attested word senses and logs the senses nearest it, ran
 
 It needs `embed-senses` first and `OPENROUTER_EMBEDDING_MODEL`, which must name the model that embedded the senses: it makes no model call, but only senses embedded by that model are probed, and a sense with no embedding is refused. It reads only the database and records nothing. "Nearest" is approximate: the index takes a pool of 100 candidates by the first 1024 dimensions and the full vectors re-rank it, so each distance shown is exact but a truly nearer sense can be missed; there is no exact mode. See the [core README](../sempientor-core/README.md#point-probing) for how the point is computed.
 
+## Reduce
+
+```bash
+nx run sempientor-cli:start --args="reduce 'swap#noun#0' --axis 'size=big#adj#0 vs small#adj#0' --axis 'age=old#adj#0 vs new#adj#0' --part-of-speech adj --limit 10"
+```
+
+Places the senses nearest a seed on two to five named axes and logs each axis's summary (minimum, maximum, mean, spread) and the first points with a coordinate per axis. The seed is a probe expression, as for `probe`. Each `--axis` (`-a`) is `name=positive vs negative`, the poles probe expressions too; a coordinate is the sense's cosine along the axis scaled so the positive pole sits at +1 and the negative at -1. The domain is the nearest senses (`--size`, `-s`, at most and by default 100), optionally of one `--part-of-speech` (`-p`), applied after the search, so a rare part of speech can leave fewer or none. `--limit` (`-n`, 20 by default) sets how many points are listed.
+
+It needs `embed-senses` first and `OPENROUTER_EMBEDDING_MODEL`, as `probe` does, makes no model call and records nothing. See the [core README](../sempientor-core/README.md#domain-reduction) for how the domain and the coordinates are defined.
+
 ## Test
 
 ```bash

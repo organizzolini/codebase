@@ -51,6 +51,8 @@ describe("sempientor-cli module", () => {
       await import("./modules/retrieval-quality/retrieval-quality.module");
     const { ProbeModule } =
       await import("./modules/embed-senses/modules/probe/probe.module");
+    const { ReduceModule } =
+      await import("./modules/embed-senses/modules/reduce/reduce.module");
     const imports: unknown = Reflect.getMetadata(
       "imports",
       SempientorCliModule,
@@ -67,6 +69,7 @@ describe("sempientor-cli module", () => {
         EmbedSensesModule,
         RetrievalQualityModule,
         ProbeModule,
+        ReduceModule,
         InduceModule,
         AssayModule,
         ReviewExportModule,
@@ -117,6 +120,10 @@ describe("sempientor-cli module", () => {
       await import("./modules/embed-senses/modules/probe/probe.command");
     const { ProbeModule } =
       await import("./modules/embed-senses/modules/probe/probe.module");
+    const { ReduceCommand } =
+      await import("./modules/embed-senses/modules/reduce/reduce.command");
+    const { ReduceModule } =
+      await import("./modules/embed-senses/modules/reduce/reduce.module");
     const { LearnPhonotacticsCommand } =
       await import("./modules/learn-phonotactics/learn-phonotactics.command");
     const { LearnPhonotacticsModule } =
@@ -160,6 +167,7 @@ describe("sempientor-cli module", () => {
         EmbedSensesModule,
         RetrievalQualityModule,
         ProbeModule,
+        ReduceModule,
         InduceModule,
         AssayModule,
         ReviewExportModule,
@@ -204,6 +212,7 @@ describe("sempientor-cli module", () => {
       RetrievalQualityCommand,
     );
     expect(module.get(ProbeCommand)).toBeInstanceOf(ProbeCommand);
+    expect(module.get(ReduceCommand)).toBeInstanceOf(ReduceCommand);
 
     vi.unstubAllEnvs();
   });
