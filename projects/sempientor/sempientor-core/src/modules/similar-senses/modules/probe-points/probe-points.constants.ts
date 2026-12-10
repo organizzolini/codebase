@@ -18,6 +18,12 @@ export const operandSchema = z.strictObject({
 /** Most operands a point may combine. */
 export const MAXIMUM_OPERANDS = 20;
 
+/** One to twenty operands that combine into one point. */
+export const operandsSchema = z
+  .array(operandSchema)
+  .min(1)
+  .max(MAXIMUM_OPERANDS);
+
 /** Most matches one probe returns. */
 export const MAXIMUM_COUNT = 50;
 
@@ -34,7 +40,7 @@ export const GLOSS_START_LENGTH = 60;
 export const probePointsInputSchema = z.strictObject({
   count: z.int().min(1).max(MAXIMUM_COUNT).default(10),
   includeOperands: z.boolean().default(false),
-  operands: z.array(operandSchema).min(1).max(MAXIMUM_OPERANDS),
+  operands: operandsSchema,
 });
 
 /** Lemma, part of speech and gloss of matched senses, closest first. */

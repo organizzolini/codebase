@@ -30,6 +30,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **composition**: Applying an affix sense to attested roots to generate the candidate forms of a morphological survey.
 - **con**: The short name of the confix template.
 - **confix**: The template that gives a word as a prefix-like first piece and a suffix-like last piece, such as bio and graphy.
+- **coordinate**: A sense's position along one named axis: its cosine along the axis direction, scaled so the positive pole is +1 and the negative pole -1.
 - **corpus**: The senses a retrieval-quality sample searches, or the word counts a user supplies as the frequency table attestation looks words up in.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **cut**: Of a definition, ended early by a line that starts a new section, which the review import reports instead of recording.
@@ -102,6 +103,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **phonotactic**: Describes which sounds may sit where in a syllable, learned from the transcriptions rather than written as rules.
 - **pie**: A fixture homograph with six numbered etymologies, used to test that each is a separate word.
 - **piece**: One morpheme as a template states it, with the kind its template or hyphens give it.
+- **pole**: One end of a named axis, a probe expression whose point the axis runs to or from.
 - **positional**: Describes a template argument given by its place, numbered from 1, not by a name.
 - **probability**: The share of a position's, or a preceding segment's, occurrences that one segment accounts for, so the shares of each position or segment sum to one.
 - **productive**: Describes an affix sense with at least the minimum number of members, so composition applies it.
@@ -121,6 +123,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **revise**: To replace a recorded coinage's definition with a newer one, which `reviseCoinage` does and `recordCoinage` refuses.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-core logic library.
 - **sense**: One definition of an attested word, with its examples, kept in the dictionary order.
+- **separation**: The distance between an axis's two pole points, which scales the coordinates along it.
 - **similar**: Nearest a sense, point or text by cosine similarity, the question the similar senses search answers.
 - **similarity**: How alike two embedding vectors are, measured here by cosine.
 - **singer**: A fixture word of the suffix er in its agent sense, built on the verb singe, whose etymology states singe and er.
@@ -128,8 +131,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sound**: An entry of the lexicon that carries an IPA transcription, an audio file or a rhyme; only the IPA is read.
 - **spend**: To use up the daily request quota, after which the embedding run stops.
 - **square**: A coordinate multiplied by itself, summed per vector when computing a cosine similarity.
-- **star**:
+- **star**: The `*` that joins a weight to a sense in a probe expression, of which a term may hold only one.
 - **stress**: The emphasis on a syllable, one digit on each ARPAbet vowel, written ˈ for primary and ˌ for secondary in IPA.
+- **subspace**: The few named axes a domain's senses are placed on, so each position reads as a meaning a person can name.
 - **suf**: The short name of the suffix template.
 - **surprise**: A test input key the induction input schema does not know, which it refuses.
 - **survey**: One run of a kind of gap search under the parameters it recorded; its candidates are the forms it generated.

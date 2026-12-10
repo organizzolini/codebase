@@ -217,7 +217,16 @@ The integration test runs it over the genuine fixture words with the determinist
 - **Result.** The `count` (1 to 50, ten by default) nearest senses with `lemma`, `partOfSpeech`, `gloss` and cosine `distance` (0 is the same direction), closest first, ties by sense id. Operands are left out unless `includeOperands` is true.
 - **Nearest is approximate.** The search is the similarity funnel of `findSimilar`: the HNSW index takes a pool of 100 candidates by the first 1024 dimensions, and the full 4096-dimension vectors re-rank that pool. The distance of every returned sense is exact, but a truly nearer sense the first stage left out of the pool can be missed. There is no exact path.
 - `parseSempientorProbeExpression(tokens)` reads `a - 0.5*b + c` tokens (each term `[weight*]sense`, weights positive) into operands and throws `SempientorProbeExpressionError` on anything else.
-- There is no domain filter: senses carry no domain, and none is inferred.
+- A probe has no domain filter: senses carry no domain, and none is stored. [Domain reduction](#domain-reduction) defines one as a query.
+
+## Domain reduction
+
+`SempientorReduceDomainService.reduceDomain` places the senses of one domain on a handful of named axes, so a position means something a person can read. Import `SempientorReduceDomainModule`; like a probe it makes no model call but reads `OPENROUTER_EMBEDDING_MODEL`. It reads only and records nothing; the survey that bins the points into cells is a later step.
+
+- **Input.** `{ seeds, axes, size?, partOfSpeech? }`. `seeds` is a probe expression (the `operands` of a probe, one to 20 senses by id or `lemma[#pos][#position]`). `axes` is two to five of `{ name, positive, negative }`, each pole a probe expression too, with unique names (ignoring case) of up to 40 characters. A `ZodError` refuses anything else, and `parseSempientorAxis` reads `name=positive vs negative` text into one axis.
+- **Domain.** Senses have no domain column, so a domain is a query: the `size` embedded senses nearest the seed point (cosine, by the similarity funnel), at most 100 (the funnel's candidate pool; 100 by default), kept to one `partOfSpeech` if given. The seed's own senses belong to it. A part of speech is applied after the search over that pool, so a rare one can leave fewer than `size`, or none: `SempientorEmptyDomainError`. Nearest is approximate, as for a probe.
+- **Axes.** A pole is a point as a probe computes it. The axis runs from the negative pole to the positive, and a sense's coordinate is its cosine along that direction scaled by half the pole separation, so the positive pole sits at +1, the negative at -1, the midpoint between them at 0, and a sense orthogonal to the axis at 0. Every axis has the same scale, and coordinates are not centred on the domain. Poles that coincide, to within a thousandth, throw `SempientorZeroAxisError`; an unknown pole or seed, or one with no embedding, throws the probe's errors.
+- **Result.** `{ axes, points }`: per axis its name, both poles, the poles' own coordinates (+1 and -1), `poleDistance` (the cosine distance between them) and `minimum`, `maximum`, `mean` and `spread` (standard deviation) over the domain; per point its `senseId`, `lemma`, `partOfSpeech`, `gloss` and `coordinates`, one per axis in axis order, nearest the seed first. The same input gives byte-identical output.
 
 ## Coinages
 

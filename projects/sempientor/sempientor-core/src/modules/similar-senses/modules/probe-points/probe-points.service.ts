@@ -11,6 +11,7 @@ import {
   AmbiguousSenseError,
   MATCH_DETAILS_SQL,
   OPERAND_VECTORS_SQL,
+  operandsSchema,
   probePointsInputSchema,
   REFERENCE_SENSES_SQL,
   UnknownSenseError,
@@ -25,6 +26,7 @@ import {
 import type { Model } from "../../../model/model.types";
 import type {
   ProbeMatch,
+  ProbeOperand,
   ProbePointsInput,
   ReferenceCandidate,
 } from "./probe-points.types";
@@ -108,18 +110,32 @@ export class ProbePointsService {
     return only.id;
   }
 
-  // 🌎 Public Methods
-
-  /** The `count` senses nearest the point, closest first, leaving out its operands unless asked. */
-  async probe(input: ProbePointsInput): Promise<ProbeMatch[]> {
-    const { count, includeOperands, operands } =
-      probePointsInputSchema.parse(input);
-    const resolved = await Promise.all(
+  /** The operands with each sense reference resolved to an id. */
+  private async resolveOperands(
+    operands: readonly { sense: string; weight: number }[],
+  ): Promise<{ senseId: string; weight: number }[]> {
+    return Promise.all(
       operands.map(async ({ sense, weight }) => ({
         senseId: await this.resolve(sense),
         weight,
       })),
     );
+  }
+
+  // 🌎 Public Methods
+
+  /** The unit point the operands name, with the checks `probe` makes of them. */
+  async pointOfOperands(operands: readonly ProbeOperand[]): Promise<number[]> {
+    const checked = operandsSchema.parse(operands);
+
+    return this.pointOf(await this.resolveOperands(checked));
+  }
+
+  /** The `count` senses nearest the point, closest first, leaving out its operands unless asked. */
+  async probe(input: ProbePointsInput): Promise<ProbeMatch[]> {
+    const { count, includeOperands, operands } =
+      probePointsInputSchema.parse(input);
+    const resolved = await this.resolveOperands(operands);
     const point = await this.pointOf(resolved);
     const operandIds = new Set(resolved.map(({ senseId }) => senseId));
     const skipped = includeOperands ? 0 : operandIds.size;

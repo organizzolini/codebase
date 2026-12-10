@@ -185,6 +185,20 @@ export type {
   ProbePointsInput,
 } from "./modules/similar-senses/modules/probe-points/probe-points.types";
 export { parseProbeExpression as parseSempientorProbeExpression } from "./modules/similar-senses/modules/probe-points/probe-points.utilities";
+export {
+  EmptyDomainError as SempientorEmptyDomainError,
+  ZeroAxisError as SempientorZeroAxisError,
+} from "./modules/similar-senses/modules/reduce-domain/reduce-domain.constants";
+export { ReduceDomainModule as SempientorReduceDomainModule } from "./modules/similar-senses/modules/reduce-domain/reduce-domain.module";
+export { ReduceDomainService as SempientorReduceDomainService } from "./modules/similar-senses/modules/reduce-domain/reduce-domain.service";
+export type {
+  ReducedAxis,
+  AxisInput as ReduceDomainAxisInput,
+  ReduceDomainInput,
+  ReducedPoint,
+  ReducedSubspace,
+} from "./modules/similar-senses/modules/reduce-domain/reduce-domain.types";
+export { parseAxis as parseSempientorAxis } from "./modules/similar-senses/modules/reduce-domain/reduce-domain.utilities";
 export { SenseNotEmbeddedError as SempientorSenseNotEmbeddedError } from "./modules/similar-senses/similar-senses.constants";
 export { SimilarSensesModule as SempientorSimilarSensesModule } from "./modules/similar-senses/similar-senses.module";
 export { SimilarSensesService as SempientorSimilarSensesService } from "./modules/similar-senses/similar-senses.service";
