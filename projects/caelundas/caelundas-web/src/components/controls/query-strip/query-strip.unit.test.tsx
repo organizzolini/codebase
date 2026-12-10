@@ -29,6 +29,19 @@ describe(QueryStrip, () => {
     expect(screen.getByTestId("query-strip").className).toBe("query-strip");
   });
 
+  it("leaves its box out of the toolbar's flow by default", () => {
+    render(
+      <QueryStrip
+        fold={undefined}
+        names={[]}
+        opener={<button type="button">Sort</button>}
+        title="Sort"
+      />,
+    );
+
+    expect(screen.getByTestId("query-strip").className).toBe("contents");
+  });
+
   it("is a group named by its title", () => {
     render(
       <QueryStrip

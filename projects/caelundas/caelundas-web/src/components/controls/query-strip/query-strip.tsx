@@ -49,8 +49,15 @@ export interface QueryStripProperties {
 export function QueryStrip(
   properties: Readonly<QueryStripProperties>,
 ): ReactNode {
-  const { children, className, fold, names, opener, pinned, title } =
-    properties;
+  const {
+    children,
+    className = "contents",
+    fold,
+    names,
+    opener,
+    pinned,
+    title,
+  } = properties;
 
   // 🪝 Hooks
   const { reference } = useStripLines();
