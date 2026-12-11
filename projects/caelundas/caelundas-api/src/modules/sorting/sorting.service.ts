@@ -4,14 +4,18 @@ import { TAG_ROOT_PREFIX } from "../tags/tags.constants";
 import { TagsService } from "../tags/tags.service";
 
 import { SortingOrderService } from "./modules/order/sorting-order.service";
-import { SORT_KEYS, sortLevelSchema } from "./sorting.constants";
+import {
+  RESERVED_METRIC_SLUGS,
+  SORT_KEYS,
+  sortLevelSchema,
+} from "./sorting.constants";
 
 import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { Facet, FacetRow, TagIndex } from "../tags/tags.types";
 import type { EventSortLevelEntity } from "./event-sort-level.entities";
-import type { SortLevel, TagRanks } from "./sorting.types";
+import type { SortLevel, SortLevelKey, TagRanks } from "./sorting.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -33,6 +37,11 @@ export class SortingService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** A tag sort's key: the tag's order, or with no tag the groups' own tag order. */
+  private readTagKey(tag: null | string | undefined): SortLevelKey {
+    return tag === undefined || tag === null ? "order" : "tag";
+  }
 
   // 🌎 Public Methods
 
@@ -95,17 +104,22 @@ export class SortingService {
         );
       }
 
-      if (result.data.key === "metric") {
+      const { key, metric, tag } = result.data;
+      const reads: SortLevelKey | undefined =
+        key === "tag"
+          ? this.readTagKey(tag)
+          : RESERVED_METRIC_SLUGS.find((slug) => slug === metric);
+
+      if (reads === undefined) {
         throw new BadRequestException(
-          "A sort by metric is not available on events and groups yet.",
+          `A sort by metric reads only ${RESERVED_METRIC_SLUGS.join(", ")} on events and groups; other metrics are not available yet.`,
         );
       }
 
       return {
         direction: result.data.direction ?? "asc",
-        key: result.data.key,
-        metric: result.data.metric ?? undefined,
-        tag: result.data.tag ?? undefined,
+        key: reads,
+        tag: key === "tag" ? (tag ?? undefined) : undefined,
       } satisfies SortLevel;
     });
 

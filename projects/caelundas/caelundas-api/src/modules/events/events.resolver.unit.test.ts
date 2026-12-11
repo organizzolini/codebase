@@ -387,11 +387,11 @@ describe(EventsResolver, () => {
     await expect(
       resolver.events({
         filter: DATE_FILTER,
-        sort: [{ sortDirection: "desc", sortKey: "name" }],
+        sort: [{ metric: "name", sortDirection: "desc", sortKey: "metric" }],
       }),
     ).resolves.toBe(ordered);
     expect(sanitizeSort).toHaveBeenLastCalledWith(
-      [{ sortDirection: "desc", sortKey: "name" }],
+      [{ metric: "name", sortDirection: "desc", sortKey: "metric" }],
       index,
     );
     expect(orderEvents).toHaveBeenLastCalledWith(read, levels, index);
@@ -413,7 +413,7 @@ describe(EventsResolver, () => {
           colorBy: { field: "hour" },
           levels: [{ field: "year" }],
         },
-        sort: [{ sortKey: "count" }],
+        sort: [{ metric: "count", sortKey: "metric" }],
       }),
     ).resolves.toBe(groups);
     expect(findGroups).toHaveBeenLastCalledWith(RANGE, PARSED_DATE_FILTER, {
@@ -528,7 +528,7 @@ describe(EventsResolver, () => {
         filter: DATE_FILTER,
         grouping: { levels: [{ field: "year" }] },
         page: { number: 1, size: 1 },
-        sort: [{ sortDirection: "desc", sortKey: "name" }],
+        sort: [{ metric: "name", sortDirection: "desc", sortKey: "metric" }],
       });
 
       expect(result.groups.map((group) => group.id)).toStrictEqual(["y"]);

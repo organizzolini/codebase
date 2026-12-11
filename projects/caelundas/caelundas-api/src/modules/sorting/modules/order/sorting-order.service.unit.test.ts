@@ -431,14 +431,6 @@ describe(SortingOrderService, () => {
         ).toStrictEqual(["April 2026", "January 2026", "March 2026"]);
       });
 
-      it("leaves the order of a metric sort to the metrics query", () => {
-        expect.hasAssertions();
-
-        expect(
-          keys(service.orderGroups([beta, alpha], [asc("metric")], RANKS)),
-        ).toStrictEqual(["beta", "alpha"]);
-      });
-
       it("breaks a tie with the next level and orders every level of the tree", () => {
         expect.hasAssertions();
 

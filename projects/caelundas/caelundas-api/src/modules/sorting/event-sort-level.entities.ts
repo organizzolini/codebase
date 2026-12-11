@@ -16,15 +16,9 @@ registerEnumType(SortDirection, {
   name: "SortDirection",
 });
 
-/** What a sort level orders by; first is read as start, so it is not offered. */
+/** What a sort level orders by: a tag, or a metric by its slug. */
 export const SortKey = {
-  COUNT: "count",
-  DURATION: "duration",
-  END: "end",
   METRIC: "metric",
-  NAME: "name",
-  ORDER: "order",
-  START: "start",
   TAG: "tag",
 } as const;
 
@@ -44,7 +38,8 @@ registerEnumType(SortKey, {
 @InputType("EventSortLevelInput")
 export class EventSortLevelEntity {
   @Field(() => String, {
-    description: "For the metric key, the slug of the metric.",
+    description:
+      "For the metric key, the slug of what to order by: name, count, duration, start or end. Other metrics are rejected on events and groups for now.",
     nullable: true,
   })
   metric?: null | string;
@@ -57,13 +52,13 @@ export class EventSortLevelEntity {
 
   @Field(() => SortKey, {
     description:
-      "What to order by: order (tag order), name, count, start, end, duration, tag or metric. Events are ordered by name, start, end, duration and tag; groups by every key but metric, which is rejected for now. Group names are the headings the web shows.",
+      "What to order by: tag or metric. A tag sort with no tag orders groups by their own tag order. Events are ordered by name, start, end, duration and tag; groups by every one of those and count too. Group names are the headings the web shows.",
   })
   sortKey!: SortKey;
 
   @Field(() => String, {
     description:
-      "For the tag key, tag:<root tag id> or the id of the tag whose children's order ranks the events; it must be sortable.",
+      "For the tag key, tag:<root tag id> or the id of the tag whose children's order ranks the events; it must be sortable. Left out, groups are ordered by their own tag order.",
     nullable: true,
   })
   tag?: null | string;

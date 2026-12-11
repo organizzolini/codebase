@@ -7,6 +7,7 @@ import { TagsService } from "../tags/tags.service";
 
 import { SortDirection, SortKey } from "./event-sort-level.entities";
 import { SortingOrderService } from "./modules/order/sorting-order.service";
+import { RESERVED_METRIC_SLUGS } from "./sorting.constants";
 import { SortingService } from "./sorting.service";
 
 import type { TagSpec } from "../../../testing/tag-index";
@@ -79,7 +80,7 @@ describe(SortingService, () => {
       expect(service.sanitize(null, index)).toStrictEqual([]);
     });
 
-    it("defaults the direction to ascending", async () => {
+    it("reads a tag sort with no tag as the groups' tag order, and defaults the direction to ascending", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
@@ -88,22 +89,18 @@ describe(SortingService, () => {
       expect(
         service.sanitize(
           [
-            { sortKey: SortKey.COUNT },
-            {
-              metric: "events",
-              sortDirection: SortDirection.DESC,
-              sortKey: SortKey.NAME,
-            },
+            { sortKey: SortKey.TAG },
+            { sortDirection: SortDirection.DESC, sortKey: SortKey.TAG },
           ],
           index,
         ),
       ).toStrictEqual([
-        { direction: "asc", key: "count", metric: undefined, tag: undefined },
-        { direction: "desc", key: "name", metric: "events", tag: undefined },
+        { direction: "asc", key: "order", tag: undefined },
+        { direction: "desc", key: "order", tag: undefined },
       ]);
     });
 
-    it("reads the sort key and direction", async () => {
+    it("reads the reserved metric slugs as name, count, duration, start and end", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
@@ -111,15 +108,23 @@ describe(SortingService, () => {
 
       expect(
         service.sanitize(
-          [{ sortDirection: SortDirection.DESC, sortKey: SortKey.START }],
+          RESERVED_METRIC_SLUGS.map((metric) => ({
+            metric,
+            sortDirection: SortDirection.DESC,
+            sortKey: SortKey.METRIC,
+          })),
           index,
         ),
-      ).toStrictEqual([
-        { direction: "desc", key: "start", metric: undefined, tag: undefined },
-      ]);
+      ).toStrictEqual(
+        RESERVED_METRIC_SLUGS.map((metric) => ({
+          direction: "desc",
+          key: metric,
+          tag: undefined,
+        })),
+      );
     });
 
-    it("rejects a sort by metric, which events and groups cannot yet be ordered by", async () => {
+    it("rejects a sort by a catalog metric, or by a metric with no slug, which events and groups cannot yet be ordered by", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
@@ -130,6 +135,9 @@ describe(SortingService, () => {
           [{ metric: "events", sortKey: SortKey.METRIC }],
           index,
         ),
+      ).toThrow("metric");
+      expect(() =>
+        service.sanitize([{ sortKey: SortKey.METRIC }], index),
       ).toThrow("metric");
     });
 
@@ -155,9 +163,7 @@ describe(SortingService, () => {
 
       expect(
         service.sanitize([{ sortKey: SortKey.TAG, tag: "tag:sign" }], index),
-      ).toStrictEqual([
-        { direction: "asc", key: "tag", metric: undefined, tag: "tag:sign" },
-      ]);
+      ).toStrictEqual([{ direction: "asc", key: "tag", tag: "tag:sign" }]);
     });
   });
 
