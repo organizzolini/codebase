@@ -65,13 +65,14 @@ function toDayOpenChange(layout: LayoutName, day: string): LayoutQueryChange {
 }
 
 /**
- * The link change for a layout: the range's end stays behind with it.
+ * The link change for a layout: the range's end stays behind with it, and the scale with any layout but the timeline.
  */
 function toLayoutChange(layout: LayoutName): LayoutQueryChange {
   return {
     layout,
     "layout.ad": undefined,
     "layout.end": undefined,
+    ...(layout === "timeline" ? {} : { "layout.scale": undefined }),
     page: undefined,
   };
 }
