@@ -29,7 +29,7 @@ import {
   groupDescriptions,
   judgedInput,
   judgmentPrompt,
-  withoutOwnRoots,
+  withoutRootsAndAffixes,
 } from "./block-meaning.utilities";
 
 import type { Model } from "../../../../../../../model/model.types";
@@ -116,7 +116,7 @@ export class BlockMeaningService {
         );
       }
 
-      // Fetches extra, since the candidate's own roots may fill the first places.
+      // Fetches extra, since the candidate's own roots and affix entries may fill the first places.
       const similar = await this.similarSenses.findSimilar({
         count: count + OWN_ROOT_SLACK,
         point,
@@ -128,7 +128,7 @@ export class BlockMeaningService {
 
       found.push({
         ...candidate,
-        neighbors: withoutOwnRoots(senses, candidate.rootForms, count),
+        neighbors: withoutRootsAndAffixes(senses, candidate.rootForms, count),
       });
     }
 

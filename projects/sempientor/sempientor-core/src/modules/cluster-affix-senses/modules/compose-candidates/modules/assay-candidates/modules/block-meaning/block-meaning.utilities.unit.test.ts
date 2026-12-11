@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
-import { JUDGE_INSTRUCTIONS } from "./block-meaning.constants";
+import { JUDGE_INSTRUCTIONS, judgmentsSchema } from "./block-meaning.constants";
 import {
   applyJudgments,
   chunk,
@@ -9,7 +10,7 @@ import {
   interpretJudgments,
   judgedInput,
   judgmentPrompt,
-  withoutOwnRoots,
+  withoutRootsAndAffixes,
 } from "./block-meaning.utilities";
 
 import type {
@@ -235,7 +236,7 @@ describe("block meaning utilities", () => {
       expect.hasAssertions();
       expect(
         interpretJudgments(
-          {
+          judgmentsSchema.parse({
             judgments: [
               "nonsense",
               { candidate: 0, carriedBy: [] },
@@ -244,7 +245,7 @@ describe("block meaning utilities", () => {
               { candidate: 1.5, carriedBy: [] },
               { candidate: 2, carriedBy: [1], note: "extra" },
             ],
-          },
+          }),
           [UNFAIR.neighbors, WRAPER.neighbors],
         ),
       ).toStrictEqual([undefined, ["s3"]]);
@@ -267,24 +268,82 @@ describe("block meaning utilities", () => {
     });
   });
 
-  describe(withoutOwnRoots, () => {
+  describe(withoutRootsAndAffixes, () => {
+    const make = (
+      lemma: string,
+      senseId: string,
+      partOfSpeech = "adj",
+    ): Neighbor => ({ gloss: "g", lemma, partOfSpeech, senseId });
+
     it("drops senses of the roots' words, whatever their case, and keeps the first count", () => {
       expect.hasAssertions();
-
-      const make = (lemma: string, senseId: string): Neighbor => ({
-        gloss: "g",
-        lemma,
-        partOfSpeech: "adj",
-        senseId,
-      });
-
       expect(
-        withoutOwnRoots(
+        withoutRootsAndAffixes(
           [make("Fair", "1"), make("unjust", "2"), make("partial", "3")],
           ["fair"],
           1,
         ),
       ).toStrictEqual([make("unjust", "2")]);
+    });
+
+    it("drops affix entries of every kind, so a candidate's own affix cannot block it", () => {
+      expect.hasAssertions();
+      expect(
+        withoutRootsAndAffixes(
+          [
+            make("un-", "1", "prefix"),
+            make("-er", "2", "suffix"),
+            make("-x-", "3", "infix"),
+            make("-y-", "4", "interfix"),
+            make("z-…", "5", "circumfix"),
+            make("unjust", "6"),
+          ],
+          [],
+          5,
+        ),
+      ).toStrictEqual([make("unjust", "6")]);
+    });
+  });
+
+  describe("the judge's reply contract", () => {
+    it("tells the provider the shape of each judgment, never an open item", () => {
+      expect.hasAssertions();
+
+      const schema = z.toJSONSchema(judgmentsSchema);
+      const items = (
+        schema.properties as Record<string, { items: Record<string, unknown> }>
+      )["judgments"]?.items;
+
+      expect(items).toMatchObject({
+        properties: {
+          candidate: { type: "integer" },
+          carriedBy: { items: { type: "integer" }, type: "array" },
+        },
+        required: ["candidate", "carriedBy"],
+        type: "object",
+      });
+    });
+
+    it("names both keys in the instructions", () => {
+      expect.hasAssertions();
+      expect(JUDGE_INSTRUCTIONS).toContain("candidate");
+      expect(JUDGE_INSTRUCTIONS).toContain("carriedBy");
+    });
+
+    it("reads a reply in that shape and turns one bad entry among good ones into an ignored one", () => {
+      expect.hasAssertions();
+      expect(
+        interpretJudgments(
+          judgmentsSchema.parse({
+            judgments: [
+              { candidate: 1, carriedBy: [2] },
+              "2. None",
+              { candidate: 3, carriedBy: [] },
+            ],
+          }),
+          [UNFAIR.neighbors, WRAPER.neighbors, WRAPER.neighbors],
+        ),
+      ).toStrictEqual([["s2"], undefined, []]);
     });
   });
 

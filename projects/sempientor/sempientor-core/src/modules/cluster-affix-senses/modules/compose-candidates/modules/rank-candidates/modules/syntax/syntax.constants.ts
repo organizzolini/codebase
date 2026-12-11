@@ -43,6 +43,8 @@ export const SYNTAX_NOTES = {
     "The daily model quota is spent, so the candidates are listed without commentary",
   meaningFailed:
     "The model could not check meaning, so no candidate was checked against the meaning of existing words",
+  meaningNoVerdict:
+    "The model checked meaning but its reply gave a verdict for no candidate, so none was checked against the meaning of existing words",
   meaningQuota:
     "The daily model quota is spent, so no candidate was checked against the meaning of existing words",
 } as const;

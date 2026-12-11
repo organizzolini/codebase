@@ -1,8 +1,6 @@
-import {
-  JUDGE_INSTRUCTIONS,
-  judgmentSchema,
-  MORPHEME_LABELS,
-} from "./block-meaning.constants";
+import { AFFIX_PARTS_OF_SPEECH } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.constants";
+
+import { JUDGE_INSTRUCTIONS, MORPHEME_LABELS } from "./block-meaning.constants";
 
 import type { judgmentsSchema } from "./block-meaning.constants";
 import type {
@@ -104,11 +102,7 @@ export function interpretJudgments(
   );
 
   for (const entry of output.judgments) {
-    const parsed = judgmentSchema.safeParse(entry);
-    // An entry that does not fit names candidate 0, which no list has.
-    const { candidate, carriedBy } = parsed.success
-      ? parsed.data
-      : { candidate: 0, carriedBy: [] };
+    const { candidate, carriedBy } = entry;
     const listed = neighborLists[candidate - 1];
 
     if (
@@ -152,8 +146,8 @@ export function judgmentPrompt(inputs: readonly string[]): string {
   ].join("\n\n");
 }
 
-/** The senses of a candidate's neighbors that are not words spelled as one of its roots, the first `count`. */
-export function withoutOwnRoots(
+/** The first `count` neighbor senses that are of neither a word spelled as one of the roots nor an affix entry. */
+export function withoutRootsAndAffixes(
   neighbors: readonly Neighbor[],
   rootForms: readonly string[],
   count: number,
@@ -161,7 +155,11 @@ export function withoutOwnRoots(
   const roots = new Set(rootForms);
 
   return neighbors
-    .filter(({ lemma }) => !roots.has(lemma.toLowerCase()))
+    .filter(
+      ({ lemma, partOfSpeech }) =>
+        !roots.has(lemma.toLowerCase()) &&
+        !AFFIX_PARTS_OF_SPEECH.includes(partOfSpeech),
+    )
     .slice(0, count);
 }
 

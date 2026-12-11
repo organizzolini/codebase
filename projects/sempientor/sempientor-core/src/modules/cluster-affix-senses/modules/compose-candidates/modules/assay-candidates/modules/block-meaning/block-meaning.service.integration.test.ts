@@ -864,6 +864,66 @@ describe(BlockMeaningService, () => {
     expect(prompt).not.toContain("2. ");
   });
 
+  it("keeps a candidate's own affix entry out of its similar senses, and still lets a different word block it", async () => {
+    expect.hasAssertions();
+
+    const allPending = await pending();
+    const unnewPending = allPending.filter(({ form }) => form === "unnew");
+    const [unnew] = await serviceFor().service.describeCandidates(unnewPending);
+    // Disclosed test input: the lexicon fixtures hold no affix entry, so one word becomes `un-`.
+    const [affix] = await database.dataSource.query<{ id: string }[]>(
+      `select s.id from senses s join words w on w.id = s.word_id
+        where w.lemma = 'undo' order by s.id limit 1`,
+    );
+
+    await database.dataSource.query(
+      "update words set lemma = 'un-', part_of_speech = 'prefix' where lemma = 'undo'",
+    );
+
+    const [other] = await database.dataSource.query<{ id: string }[]>(
+      `select s.id from senses s join words w on w.id = s.word_id
+        where w.lemma = 'unfold' order by s.id limit 1`,
+    );
+    const direction = hashVector(unnew?.description ?? "", WIDTH);
+    const off = hashVector("something else", WIDTH);
+
+    // The affix entry is the nearest hit; a different word's sense is next.
+    await database.dataSource.query(
+      "update senses set embedding = $2::halfvec(4096) where id = $1",
+      [affix?.id, vectorLiteral(direction)],
+    );
+    await database.dataSource.query(
+      "update senses set embedding = $2::halfvec(4096) where id = $1",
+      [
+        other?.id,
+        vectorLiteral(
+          direction.map(
+            (value, index) => value * 0.8 + (off[index] ?? 0) * 0.6,
+          ),
+        ),
+      ],
+    );
+
+    const { model, service } = serviceFor();
+    const judge = vi.spyOn(model, "generateStructured").mockResolvedValue({
+      output: { judgments: [{ candidate: 1, carriedBy: [1] }] },
+      usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+    });
+    const summary = await service.blockMeaning({
+      afterForm: "kinder",
+      limit: 1,
+      neighbors: 1,
+      surveyId,
+    });
+    const prompt = judge.mock.calls[0]?.[2] ?? "";
+
+    expect(prompt).toContain("1. unfold (");
+    expect(prompt).not.toContain("un- (prefix)");
+    expect(summary.blocked).toStrictEqual([
+      expect.objectContaining({ form: "unnew", senseIds: [other?.id] }),
+    ]);
+  });
+
   it("describes a candidate of two affixes with every part in word order", async () => {
     expect.hasAssertions();
 

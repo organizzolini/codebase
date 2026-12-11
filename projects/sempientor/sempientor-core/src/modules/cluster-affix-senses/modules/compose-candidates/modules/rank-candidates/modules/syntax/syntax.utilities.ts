@@ -8,6 +8,7 @@ import {
   SYNTAX_CANDIDATE_KEYS,
   SYNTAX_FLAG_KEYS,
   SYNTAX_MATCHES_ASKED,
+  SYNTAX_NOTES,
   SYNTAX_PART_KEYS,
   SYNTAX_REASON_MESSAGES,
   SYNTAX_RESULT_KEYS,
@@ -15,6 +16,7 @@ import {
 } from "./syntax.constants";
 
 import type { MorphemeMatches } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.types";
+import type { ComposedCandidate } from "../../../compose-candidates-from-matches/compose-candidates-from-matches.types";
 import type {
   CommentedCandidates,
   RankedCandidate,
@@ -189,6 +191,20 @@ export function toCandidates(
       },
     };
   });
+}
+
+/** A note when the judge was sent candidates with neighbors yet gave a verdict for none; otherwise none. */
+export function verdictNotes(
+  candidates: readonly Pick<ComposedCandidate, "flags" | "meaning">[],
+): string[] {
+  const sent = candidates.some(
+    ({ meaning }) => (meaning?.neighbors.length ?? 0) > 0,
+  );
+  const judged = candidates.some(
+    ({ flags }) => flags.blockedByMeaning !== null,
+  );
+
+  return sent && !judged ? [SYNTAX_NOTES.meaningNoVerdict] : [];
 }
 
 // 🔏 Private Functions
