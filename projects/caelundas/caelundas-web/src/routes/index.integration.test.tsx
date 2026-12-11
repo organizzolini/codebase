@@ -559,6 +559,18 @@ describe("index", () => {
     expect(within(strip).getByText("End / Month")).toBeDefined();
   });
 
+  it("keeps the layout a first load names once the page has settled", async () => {
+    await renderCalendarRoute("/?layout=table");
+    const router = getRenderedRouter();
+
+    await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+    await new Promise((resolve) => {
+      setTimeout(resolve, 500);
+    });
+
+    expect(router.state.location.search).toMatchObject({ layout: "table" });
+  });
+
   it("opens the week from a month's day and the day from the week's heading, keeping the rest of the link", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-04&layout.symbols=emojis");
     const router = getRenderedRouter();
