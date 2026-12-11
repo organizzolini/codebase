@@ -319,7 +319,7 @@ function listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] {
 }
 
 /**
- * The weeks, Sunday to Saturday, that touch the month a cursor opens: one chip each.
+ * The weeks, Sunday to Saturday, that touch the month a cursor opens: one pill each.
  */
 function listWeekCells(cursor: string): PeriodCell[] {
   const last = getPeriod("month", cursor).to;

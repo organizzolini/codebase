@@ -1,23 +1,23 @@
 import { createElement } from "react";
 
 import {
-  CHIP_BARE_CLASS_NAME,
-  CHIP_PILL_CLASS_NAME,
-} from "../../../components/controls/chip/chip.constants";
+  BARE_PILL_CLASS_NAME,
+  DEFAULT_PILL_CLASS_NAME,
+} from "../../../components/controls/pill/pill.constants";
 import { NAME_TINT_PERCENT } from "../../../components/layouts/table/components/table-name-cell/table-name-cell.constants";
 import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
 import { useNameTint } from "../../params/use-name-tint/use-name-tint";
 
 import type { CalendarGroupReference } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { ChipProperties } from "../../../components/controls/chip/chip";
-import type { GroupChipOptions, UseChipResult } from "./use-chip.types";
+import type { PillProperties } from "../../../components/controls/pill/pill";
+import type { GroupPillOptions, UsePillResult } from "./use-pill.types";
 
 // 🧩 Hook
 
 /**
- * Gives the properties that set a chip to draw a group or a tag.
+ * Gives the properties that set a pill to draw a group or a tag.
  */
-export function useChip(): UseChipResult {
+export function usePill(): UsePillResult {
   // 🪝 Hooks
   const { getNameTint } = useNameTint();
 
@@ -26,12 +26,12 @@ export function useChip(): UseChipResult {
   // 💪 Handlers
 
   /**
-   * Sets a chip to draw a group as its icon, name and count; a button when given a handler.
+   * Sets a pill to draw a group as its icon, name and count; a button when given a handler.
    */
-  function getGroupChipProperties(
+  function getGroupPillProperties(
     group: CalendarGroupReference,
-    options: Readonly<GroupChipOptions>,
-  ): ChipProperties {
+    options: Readonly<GroupPillOptions>,
+  ): PillProperties {
     const {
       bare = false,
       className = "",
@@ -44,7 +44,7 @@ export function useChip(): UseChipResult {
 
     return {
       ariaLabel: `${group.label}, ${String(count)} events`,
-      className: `${bare ? CHIP_BARE_CLASS_NAME : CHIP_PILL_CLASS_NAME} ${className}`,
+      className: `${bare ? BARE_PILL_CLASS_NAME : DEFAULT_PILL_CLASS_NAME} ${className}`,
       count,
       dense,
       expanded,
@@ -60,7 +60,7 @@ export function useChip(): UseChipResult {
       labelClassName: "truncate @max-[8rem]:hidden",
       onPress: onToggle,
       style: bare ? undefined : getNameTint(color ?? null, NAME_TINT_PERCENT),
-      testId: "calendar-group-chip",
+      testId: "calendar-group-pill",
       title: `${group.label}: ${String(count)}`,
     };
   }
@@ -68,15 +68,15 @@ export function useChip(): UseChipResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { getGroupChipProperties, getTagChipProperties };
+  return { getGroupPillProperties, getTagPillProperties };
 }
 
 // 🔏 Private Functions
 
 /**
- * Sets a chip to draw a tag: the symbol that leads its name, then the name.
+ * Sets a pill to draw a tag: the symbol that leads its name, then the name.
  */
-function getTagChipProperties(id: string, label: string): ChipProperties {
+function getTagPillProperties(id: string, label: string): PillProperties {
   return {
     className: "inline-flex items-center gap-1",
     icon: createElement(TagLead, { id, label }),

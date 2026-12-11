@@ -25,7 +25,7 @@ import type { ReactNode } from "react";
 // 🧩 Hook
 
 /**
- * Registers the timeline's groups with the shared state the chips act on, and closes the rows it says; the first path starts open.
+ * Registers the timeline's groups with the shared state the pills act on, and closes the rows it says; the first path starts open.
  */
 export function useTimelineGroups(
   rows: TimelineRows,

@@ -11,7 +11,7 @@ import type { RefObject as ReferenceObject } from "react";
 // 🧩 Hook
 
 /**
- * Counts the `data-fit-item` chips of a row that fit its width before a "+N" button.
+ * Counts the `data-fit-item` pills of a row that fit its width before a "+N" button.
  */
 export function useFittingCount(
   reference: ReferenceObject<HTMLElement | null>,

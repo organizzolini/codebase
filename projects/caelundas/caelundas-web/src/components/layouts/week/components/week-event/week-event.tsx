@@ -1,5 +1,5 @@
 import { useWeekEdges } from "../../../../../hooks/layout/use-week-edges/use-week-edges";
-import { EventChip } from "../../../../controls/chip/components/event-chip/event-chip";
+import { EventPill } from "../../../../controls/pill/components/event-pill/event-pill";
 import { EventHoverOverlay } from "../../../../events/event-hover-overlay/event-hover-overlay";
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
 import { CalendarGroupBlock } from "../calendar-group-block/calendar-group-block";
@@ -36,7 +36,7 @@ export interface WeekEventProperties {
 // 🧩 Component
 
 /**
- * Draws an hour-view event: a group block as its chip and, open, its events, else its chip, marked when a long event's block.
+ * Draws an hour-view event: a group block as its pill and, open, its events, else its pill, marked when a long event's block.
  */
 export function WeekEvent(
   properties: Readonly<WeekEventProperties>,
@@ -93,7 +93,7 @@ export function WeekEvent(
           className="sticky top-0 flex h-(--ec-event-min-h,2.25rem) items-center"
           data-testid="calendar-grid-event-label"
         >
-          <EventChip
+          <EventPill
             description={description}
             event={record}
           />

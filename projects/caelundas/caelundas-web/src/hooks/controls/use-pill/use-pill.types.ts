@@ -1,18 +1,18 @@
 import type { CalendarGroupReference } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { ChipProperties } from "../../../components/controls/chip/chip";
+import type { PillProperties } from "../../../components/controls/pill/pill";
 
 // 🏷️ Types
 
 /**
- * How a chip draws a group.
+ * How a pill draws a group.
  */
-export interface GroupChipOptions {
+export interface GroupPillOptions {
   /**
    * Draws it bare, for an event's box that carries its color.
    */
   bare?: boolean;
   /**
-   * Classes added to the chip.
+   * Classes added to the pill.
    */
   className?: string;
   /**
@@ -24,7 +24,7 @@ export interface GroupChipOptions {
    */
   count: number;
   /**
-   * Packs the chip tighter.
+   * Packs the pill tighter.
    */
   dense?: boolean;
   /**
@@ -32,24 +32,24 @@ export interface GroupChipOptions {
    */
   expanded?: boolean | undefined;
   /**
-   * Turns the chip into a button that opens or closes the group.
+   * Turns the pill into a button that opens or closes the group.
    */
   onToggle?: (() => void) | undefined;
 }
 
 /**
- * What sets a chip to draw a group or a tag.
+ * What sets a pill to draw a group or a tag.
  */
-export interface UseChipResult {
+export interface UsePillResult {
   /**
-   * Sets a chip to draw a group: icon, name and count.
+   * Sets a pill to draw a group: icon, name and count.
    */
-  getGroupChipProperties: (
+  getGroupPillProperties: (
     group: CalendarGroupReference,
-    options: Readonly<GroupChipOptions>,
-  ) => ChipProperties;
+    options: Readonly<GroupPillOptions>,
+  ) => PillProperties;
   /**
-   * Sets a chip to draw a tag: its lead symbol, then its name.
+   * Sets a pill to draw a tag: its lead symbol, then its name.
    */
-  getTagChipProperties: (id: string, label: string) => ChipProperties;
+  getTagPillProperties: (id: string, label: string) => PillProperties;
 }

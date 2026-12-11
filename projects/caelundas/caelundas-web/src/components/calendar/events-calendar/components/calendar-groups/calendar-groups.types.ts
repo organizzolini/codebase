@@ -4,7 +4,7 @@ import type { CalendarEventRecord } from "../calendar-loader/calendar-records.ty
 // 🏷️ Types
 
 /**
- * A cell's group: its events and its chip's color.
+ * A cell's group: its events and its pill's color.
  */
 export interface CalendarEventGroup extends CalendarGroupReference {
   /**

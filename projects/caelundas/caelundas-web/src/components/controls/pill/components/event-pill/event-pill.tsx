@@ -4,7 +4,7 @@ import { useEventLabel } from "../../../../../hooks/events/use-event-label/use-e
 import { CalendarSymbolsContext } from "../../../../events/event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../../../../events/event-glyphs/event-glyphs";
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
-import { Chip } from "../../chip";
+import { Pill } from "../../pill";
 
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 /**
  * The event to draw, and extra text for screen readers.
  */
-export interface EventChipProperties {
+export interface EventPillProperties {
   className?: string;
   /**
    * The event's tags and duration, spelled out for a screen reader.
@@ -28,8 +28,8 @@ export interface EventChipProperties {
 /**
  * Draws an event as its glyphs; a screen reader gets the name and description in full.
  */
-export function EventChip(
-  properties: Readonly<EventChipProperties>,
+export function EventPill(
+  properties: Readonly<EventPillProperties>,
 ): ReactNode {
   const { className = "min-w-0", description, event } = properties;
 
@@ -71,9 +71,9 @@ export function EventChip(
 
   // 🎨 Markup
   return (
-    <Chip
+    <Pill
       className={className}
-      testId="calendar-event-chip"
+      testId="calendar-event-pill"
     >
       <EventQueryMenu event={event}>
         {symbolsNode}
@@ -81,6 +81,6 @@ export function EventChip(
           <span className="sr-only">{spoken}</span>
         )}
       </EventQueryMenu>
-    </Chip>
+    </Pill>
   );
 }

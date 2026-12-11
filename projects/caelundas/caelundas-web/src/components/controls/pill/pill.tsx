@@ -1,16 +1,19 @@
-import { CHIP_BUTTON_CLASS_NAME, CHIP_PILL_CLASS_NAME } from "./chip.constants";
-import { ChipContent } from "./components/chip-content/chip-content";
+import { PillContent } from "./components/pill-content/pill-content";
+import {
+  DEFAULT_PILL_CLASS_NAME,
+  PILL_BUTTON_CLASS_NAME,
+} from "./pill.constants";
 
 import type { CSSProperties, ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * What a chip says and how it is drawn.
+ * What a pill says and how it is drawn.
  */
-export interface ChipProperties {
+export interface PillProperties {
   /**
-   * Names a button chip for a screen reader.
+   * Names a button pill for a screen reader.
    */
   ariaLabel?: string | undefined;
   /**
@@ -18,7 +21,7 @@ export interface ChipProperties {
    */
   children?: ReactNode;
   /**
-   * Replaces the default pill; draw it bare inside a box with `CHIP_BARE_CLASS_NAME`.
+   * Replaces the default pill; draw it bare inside a box with `BARE_PILL_CLASS_NAME`.
    */
   className?: string;
   count?: number | undefined;
@@ -27,7 +30,7 @@ export interface ChipProperties {
    */
   dense?: boolean | undefined;
   /**
-   * Whether what the chip opens is open; sets its chevron and `aria-expanded`.
+   * Whether what the pill opens is open; sets its chevron and `aria-expanded`.
    */
   expanded?: boolean | undefined;
   /**
@@ -40,11 +43,11 @@ export interface ChipProperties {
    */
   labelClassName?: string | undefined;
   /**
-   * The chip is a button with a handler, and plain with none.
+   * The pill is a button with a handler, and plain with none.
    */
   onPress?: (() => void) | undefined;
   /**
-   * Tints the chip.
+   * Tints the pill.
    */
   style?: CSSProperties | undefined;
   testId?: string | undefined;
@@ -56,11 +59,11 @@ export interface ChipProperties {
 /**
  * Draws a pill of a label, an icon and a count, tinted by its style; a button when given a handler.
  */
-export function Chip(properties: Readonly<ChipProperties>): ReactNode {
+export function Pill(properties: Readonly<PillProperties>): ReactNode {
   const {
     ariaLabel,
     children,
-    className = CHIP_PILL_CLASS_NAME,
+    className = DEFAULT_PILL_CLASS_NAME,
     count,
     dense = false,
     expanded,
@@ -76,10 +79,10 @@ export function Chip(properties: Readonly<ChipProperties>): ReactNode {
   // 🪝 Hooks
 
   // 🏗 Setup
-  // A testId names a chip to the tests of what draws it.
+  // A testId names a pill to the tests of what draws it.
   const identity = testId === undefined ? {} : { "data-testid": testId };
   const content = (
-    <ChipContent
+    <PillContent
       count={count}
       dense={dense}
       expanded={expanded}
@@ -89,7 +92,7 @@ export function Chip(properties: Readonly<ChipProperties>): ReactNode {
       labelClassName={labelClassName}
     >
       {children}
-    </ChipContent>
+    </PillContent>
   );
 
   // 💪 Handlers
@@ -102,8 +105,8 @@ export function Chip(properties: Readonly<ChipProperties>): ReactNode {
       <button
         aria-expanded={expanded}
         aria-label={ariaLabel}
-        className={`${className} ${CHIP_BUTTON_CLASS_NAME}`}
-        data-testid="chip"
+        className={`${className} ${PILL_BUTTON_CLASS_NAME}`}
+        data-testid="pill"
         onClick={onPress}
         {...identity}
         style={style}
@@ -119,7 +122,7 @@ export function Chip(properties: Readonly<ChipProperties>): ReactNode {
   return (
     <div
       className={className}
-      data-testid="chip"
+      data-testid="pill"
       {...identity}
       style={style}
       title={title}

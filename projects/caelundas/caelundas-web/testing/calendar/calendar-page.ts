@@ -14,16 +14,16 @@ export const BUILDER_TEST = { timeout: 30_000 };
 export const BUILDER_WAIT = { timeout: 10_000 };
 
 /**
- * Waits for the month's cell of a day to show its events as group chips, and returns the cell.
+ * Waits for the month's cell of a day to show its events as group pills, and returns the cell.
  */
 export async function findDayCell(day: string): Promise<HTMLElement> {
   return waitFor(() => {
     const cell = document.querySelector<HTMLElement>(`[data-day="${day}"]`);
-    const chip = document.querySelector(
-      `[data-day="${day}"] :is([data-testid=calendar-group-chip], [data-testid=calendar-event-chip])`,
+    const pill = document.querySelector(
+      `[data-day="${day}"] :is([data-testid=calendar-group-pill], [data-testid=calendar-event-pill])`,
     );
 
-    if (cell === null || chip === null) {
+    if (cell === null || pill === null) {
       throw new Error(`No group in the cell of ${day}`);
     }
 
@@ -90,7 +90,7 @@ export async function findLayoutOption(value: string): Promise<HTMLElement> {
 }
 
 /**
- * Waits for an event chip matching a name in the month's groups, and returns the first.
+ * Waits for an event pill matching a name in the month's groups, and returns the first.
  */
 export async function findMonthEvent(name: RegExp): Promise<HTMLElement> {
   const [first] = await findMonthEvents(name);
@@ -103,7 +103,7 @@ export async function findMonthEvent(name: RegExp): Promise<HTMLElement> {
 }
 
 /**
- * Waits for an event chip matching a name in the month's groups, and returns all that match.
+ * Waits for an event pill matching a name in the month's groups, and returns all that match.
  */
 export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
   return waitFor(() => {
@@ -163,31 +163,31 @@ export async function pickTimelineScale(label: string): Promise<void> {
 }
 
 /**
- * Opens the month's groups, and returns the first event chip matching a name, or null.
+ * Opens the month's groups, and returns the first event pill matching a name, or null.
  */
 export function queryMonthEvent(name: RegExp): HTMLElement | null {
   return queryMonthEvents(name).at(0) ?? null;
 }
 
 /**
- * Opens every group the month shows, and lists the event chips whose text matches a name.
+ * Opens every group the month shows, and lists the event pills whose text matches a name.
  */
 export function queryMonthEvents(name: RegExp): HTMLElement[] {
-  for (const chip of document.querySelectorAll<HTMLElement>(
-    "[data-testid=calendar-group-chip][aria-expanded=false]",
+  for (const pill of document.querySelectorAll<HTMLElement>(
+    "[data-testid=calendar-group-pill][aria-expanded=false]",
   )) {
-    fireEvent.click(chip);
+    fireEvent.click(pill);
   }
 
   return [
     ...document.querySelectorAll<HTMLElement>(
-      "[data-testid=calendar-event-chip]",
+      "[data-testid=calendar-event-pill]",
     ),
-  ].filter((chip) => name.test(chip.textContent));
+  ].filter((pill) => name.test(pill.textContent));
 }
 
 /**
- * What the toolbar's Layout chip says is shown, such as "Week".
+ * What the toolbar's Layout pill says is shown, such as "Week".
  */
 export async function readCalendarLayout(): Promise<string> {
   const group = await within(await findToolbar()).findByRole("group", {

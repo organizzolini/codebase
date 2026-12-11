@@ -178,21 +178,21 @@ describe(EventsCalendar, () => {
     it("draws each event in the color of its kind", () => {
       renderWeek(true);
 
-      const chip = document.querySelector<HTMLElement>(
+      const pill = document.querySelector<HTMLElement>(
         "[data-slot='event-calendar-event']",
       );
 
-      expect(chip?.getAttribute("style")).toContain("#10b981");
+      expect(pill?.getAttribute("style")).toContain("#10b981");
     });
 
     it("draws events in the default color with colors off", () => {
       renderWeek(false);
 
-      const chip = document.querySelector<HTMLElement>(
+      const pill = document.querySelector<HTMLElement>(
         "[data-slot='event-calendar-event']",
       );
 
-      expect(chip?.getAttribute("style")).not.toContain("#10b981");
+      expect(pill?.getAttribute("style")).not.toContain("#10b981");
     });
   });
 });

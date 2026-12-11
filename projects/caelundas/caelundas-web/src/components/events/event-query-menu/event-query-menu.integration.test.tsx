@@ -12,12 +12,12 @@ import { renderCalendarRoute } from "../../../../testing/render-route";
 vi.setConfig({ testTimeout: 30_000 });
 
 /**
- * The pills of a list of open events whose text holds a name, opening every closed group chip first.
+ * The pills of a list of open events whose text holds a name, opening every closed group pill first.
  */
 async function findPills(name: string): Promise<HTMLElement[]> {
-  for (const chip of await screen.findAllByTestId("calendar-group-chip")) {
-    if (chip.getAttribute("aria-expanded") === "false") {
-      fireEvent.click(chip);
+  for (const pill of await screen.findAllByTestId("calendar-group-pill")) {
+    if (pill.getAttribute("aria-expanded") === "false") {
+      fireEvent.click(pill);
     }
   }
 
@@ -111,9 +111,9 @@ describe("the event menu on every surface", () => {
 
     const cell = await findDayCell("2026-03-12");
 
-    for (const chip of within(cell).getAllByTestId("calendar-group-chip")) {
-      if (chip.getAttribute("aria-expanded") === "false") {
-        fireEvent.click(chip);
+    for (const pill of within(cell).getAllByTestId("calendar-group-pill")) {
+      if (pill.getAttribute("aria-expanded") === "false") {
+        fireEvent.click(pill);
       }
     }
 

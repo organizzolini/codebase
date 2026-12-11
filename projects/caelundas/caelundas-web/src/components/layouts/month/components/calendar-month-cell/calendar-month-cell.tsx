@@ -12,7 +12,7 @@ import { CalendarDayLink } from "../../../../calendar/events-calendar/components
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
 import { CalendarOverflowList } from "../../../../events/calendar-overflow-list/calendar-overflow-list";
-import { DAY_CHIP_CLASS_NAME, MONTH_GROUP_CAP } from "../../month.constants";
+import { DAY_PILL_CLASS_NAME, MONTH_GROUP_CAP } from "../../month.constants";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
@@ -84,7 +84,7 @@ export function CalendarMonthCell(
   const hidden = groups.length - MONTH_GROUP_CAP;
   const number = (
     <span
-      className={`${DAY_CHIP_CLASS_NAME} ${isToday ? "bg-primary text-primary-foreground border-transparent" : ""}`}
+      className={`${DAY_PILL_CLASS_NAME} ${isToday ? "bg-primary text-primary-foreground border-transparent" : ""}`}
       data-slot="event-calendar-month-day-number"
     >
       {formatDayHeading(new Date(`${day}T12:00:00.000Z`), "UTC")}

@@ -212,7 +212,7 @@ describe("metric layouts", () => {
     expect(screen.queryByText("Compare to previous period")).toBeNull();
   });
 
-  it("registers the metrics' groups, so a chip can expand them all, none being open", async () => {
+  it("registers the metrics' groups, so a pill can expand them all, none being open", async () => {
     await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
     await screen.findAllByTestId("metric-chart");
 

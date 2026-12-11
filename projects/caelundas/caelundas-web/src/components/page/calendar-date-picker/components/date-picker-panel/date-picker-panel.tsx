@@ -36,7 +36,7 @@ export interface DatePickerPanelProperties {
 // 🧩 Component
 
 /**
- * Renders mode chips over the calendar, week chips or grid of its mode; every pick applies at once.
+ * Renders mode pills over the calendar, week pills or grid of its mode; every pick applies at once.
  */
 export function DatePickerPanel(
   properties: Readonly<DatePickerPanelProperties>,

@@ -24,7 +24,7 @@ export function useNameTint(): UseNameTintResult {
 // 🔏 Private Functions
 
 /**
- * The tint of a colored event's name, as the calendar's chips draw it; none without a color.
+ * The tint of a colored event's name, as the calendar's pills draw it; none without a color.
  */
 function getNameTint(
   color: null | string,

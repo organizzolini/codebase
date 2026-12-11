@@ -59,7 +59,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
 - **dignity**:
 - **dimension**:
-- **dominant**: The color most of a group's events share, which colors its chip when the color scheme gives its tag none.
+- **dominant**: The color most of a group's events share, which colors its pill when the color scheme gives its tag none.
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
 - **dusk**: Evening twilight stage, labeled Astronomical Dusk, Astronomical Twilight Evening or Civil Dusk, each with its own icon.
 - **earth**: Earth-centered reference in the Eclipse Frame filter, and the element name of earth signs in the Element filter.

@@ -1,23 +1,23 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { Fragment } from "react";
 
-import { CHIP_COUNT_CLASS_NAME } from "../../chip.constants";
+import { PILL_COUNT_CLASS_NAME } from "../../pill.constants";
 
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * What a chip says: its icon, label, count and extras.
+ * What a pill says: its icon, label, count and extras.
  */
-export interface ChipContentProperties {
+export interface PillContentProperties {
   children?: ReactNode;
   count?: number | undefined;
   dense: boolean;
   expanded?: boolean | undefined;
   icon?: ReactNode;
   /**
-   * Whether the chip is a button, which draws its chevron.
+   * Whether the pill is a button, which draws its chevron.
    */
   isButton: boolean;
   label?: string | undefined;
@@ -27,10 +27,10 @@ export interface ChipContentProperties {
 // 🧩 Component
 
 /**
- * The inside of a chip: a chevron when it presses, its icon, its label unless dense, its count and extras.
+ * The inside of a pill: a chevron when it presses, its icon, its label unless dense, its count and extras.
  */
-export function ChipContent(
-  properties: Readonly<ChipContentProperties>,
+export function PillContent(
+  properties: Readonly<PillContentProperties>,
 ): ReactNode {
   const {
     children,
@@ -70,8 +70,8 @@ export function ChipContent(
       {children}
       {count === undefined ? null : (
         <span
-          className={CHIP_COUNT_CLASS_NAME}
-          data-testid="chip-count"
+          className={PILL_COUNT_CLASS_NAME}
+          data-testid="pill-count"
         >
           {count}
         </span>

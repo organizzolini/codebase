@@ -127,7 +127,7 @@ describe(Week, () => {
     expect(document.body.textContent).not.toMatch(/[«»]/u);
   });
 
-  it("merges events of one group that run together into a chip that opens in place", () => {
+  it("merges events of one group that run together into a pill that opens in place", () => {
     renderGrid({
       events: [
         createRecord("a", "2026-03-04T10:00:00Z"),
@@ -137,11 +137,11 @@ describe(Week, () => {
       layout: "week",
     });
 
-    expect(screen.queryAllByTestId("calendar-event-chip")).toHaveLength(0);
+    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
 
-    fireEvent.click(screen.getByTestId("calendar-group-chip"));
+    fireEvent.click(screen.getByTestId("calendar-group-pill"));
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(3);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(3);
   });
 
   it("lists each event of an open group block with its own start and end", () => {
@@ -155,7 +155,7 @@ describe(Week, () => {
 
     expect(screen.queryByTestId("calendar-group-block-body")).toBeNull();
 
-    fireEvent.click(screen.getByTestId("calendar-group-chip"));
+    fireEvent.click(screen.getByTestId("calendar-group-pill"));
 
     const body = screen.getByTestId("calendar-group-block-body");
 

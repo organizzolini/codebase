@@ -3,18 +3,18 @@ import { describe, expect, it } from "vitest";
 
 import { TagIconsContext } from "../../../../tags/tag-lead/tag-lead-icons.constants";
 
-import { TagChips } from "./tag-chips";
+import { TagPills } from "./tag-pills";
 
-describe(TagChips, () => {
+describe(TagPills, () => {
   it("applies its class name", () => {
-    render(<TagChips className="tag-chips" />);
+    render(<TagPills className="tag-pills" />);
 
-    expect(screen.getByTestId("tag-chips").className).toBe("tag-chips");
+    expect(screen.getByTestId("tag-pills").className).toBe("tag-pills");
   });
 
   it("draws a pill for each tag, titled with its path and tinted by its root", () => {
     render(
-      <TagChips
+      <TagPills
         tags={[
           { depth: 1, id: "a", name: "Aspect", path: "Aspect / Simple" },
           { depth: 1, id: "b", name: "Leo", path: "Sign / Leo" },
@@ -32,7 +32,7 @@ describe(TagChips, () => {
   it("draws each tag's icon, from the facets, beside its name", () => {
     render(
       <TagIconsContext value={new Map([["a", "shapes"]])}>
-        <TagChips
+        <TagPills
           tags={[{ depth: 1, id: "a", name: "Aspect", path: "Aspect" }]}
         />
       </TagIconsContext>,
@@ -48,7 +48,7 @@ describe(TagChips, () => {
 
   it("draws a tag under two parents once, though it arrives once a path", () => {
     render(
-      <TagChips
+      <TagPills
         tags={[
           {
             depth: 2,

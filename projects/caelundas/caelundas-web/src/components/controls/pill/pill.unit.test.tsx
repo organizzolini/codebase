@@ -1,30 +1,30 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { Chip } from "./chip";
+import { Pill } from "./pill";
 
-describe(Chip, () => {
+describe(Pill, () => {
   it("applies its class name", () => {
     render(
-      <Chip
-        className="chip"
+      <Pill
+        className="pill"
         label="Type"
       />,
     );
 
-    expect(screen.getByTestId("chip").className).toBe("chip");
+    expect(screen.getByTestId("pill").className).toBe("pill");
   });
 
   it("shows its label and count, and is no button without a handler", () => {
     render(
-      <Chip
+      <Pill
         count={3}
         label="Type"
       />,
     );
 
     expect(screen.getByText("Type")).toBeDefined();
-    expect(screen.getByTestId("chip-count").textContent).toBe("3");
+    expect(screen.getByTestId("pill-count").textContent).toBe("3");
     expect(screen.queryByRole("button")).toBeNull();
   });
 
@@ -32,7 +32,7 @@ describe(Chip, () => {
     const onPress = vi.fn<() => void>();
 
     render(
-      <Chip
+      <Pill
         ariaLabel="Type, 3"
         expanded={false}
         label="Type"
@@ -51,7 +51,7 @@ describe(Chip, () => {
 
   it("draws a chevron down while open, and none when dense or plain", () => {
     const { container, rerender } = render(
-      <Chip
+      <Pill
         label="Type"
         onPress={() => {}}
         expanded
@@ -61,7 +61,7 @@ describe(Chip, () => {
     expect(container.querySelector(".lucide-chevron-down")).not.toBeNull();
 
     rerender(
-      <Chip
+      <Pill
         label="Type"
         onPress={() => {}}
         dense
@@ -75,12 +75,12 @@ describe(Chip, () => {
 
   it("draws its icon and extras", () => {
     render(
-      <Chip
+      <Pill
         icon={<i data-testid="icon" />}
         label="Type"
       >
         <b>extra</b>
-      </Chip>,
+      </Pill>,
     );
 
     expect(screen.getByTestId("icon")).toBeDefined();

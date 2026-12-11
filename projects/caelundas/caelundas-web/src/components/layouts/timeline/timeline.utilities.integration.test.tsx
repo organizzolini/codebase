@@ -128,7 +128,7 @@ describe("calendar timeline", () => {
     await expect(findTimelineRows()).resolves.toContain("Mars1");
   });
 
-  it("collapses and expands every group of a chip's level from its menu", async () => {
+  it("collapses and expands every group of a pill's level from its menu", async () => {
     await renderCalendarRoute(
       `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}`,
     );

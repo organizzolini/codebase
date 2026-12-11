@@ -1,6 +1,6 @@
 import { useCalendarTagColors } from "../../../../../hooks/controls/use-calendar-tag-colors/use-calendar-tag-colors";
-import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
-import { Chip } from "../../chip";
+import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
+import { Pill } from "../../pill";
 
 import type { EventTagFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { CSSProperties, ReactNode } from "react";
@@ -10,7 +10,7 @@ import type { CSSProperties, ReactNode } from "react";
 /**
  * The tags to draw as pills.
  */
-export interface TagChipsProperties {
+export interface TagPillsProperties {
   className?: string;
   tags?: readonly EventTagFieldsFragment[];
 }
@@ -20,12 +20,12 @@ export interface TagChipsProperties {
 /**
  * Draws each tag as a pill tinted in its tree's color, with its path from the root as the title.
  */
-export function TagChips(properties: Readonly<TagChipsProperties>): ReactNode {
+export function TagPills(properties: Readonly<TagPillsProperties>): ReactNode {
   const { className, tags = [] } = properties;
 
   // 🪝 Hooks
   const { getTagColor } = useCalendarTagColors();
-  const { getTagChipProperties } = useChip();
+  const { getTagPillProperties } = usePill();
 
   // 🏗 Setup
   // A tag under two parents arrives once a path but is one pill.
@@ -49,7 +49,7 @@ export function TagChips(properties: Readonly<TagChipsProperties>): ReactNode {
   return (
     <div
       className={className}
-      data-testid="tag-chips"
+      data-testid="tag-pills"
     >
       <ul
         aria-label="Tags"
@@ -67,7 +67,7 @@ export function TagChips(properties: Readonly<TagChipsProperties>): ReactNode {
               } satisfies CSSProperties
             }
           >
-            <Chip {...getTagChipProperties(tag.id, tag.name)} />
+            <Pill {...getTagPillProperties(tag.id, tag.name)} />
           </li>
         ))}
       </ul>

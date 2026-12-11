@@ -67,7 +67,7 @@ function getRenderedRouter(): ReturnType<typeof getRouter> {
 vi.setConfig({ testTimeout: 45_000 });
 
 /**
- * The box of the month's Mars Conjunct Venus pill that its right-click menu hangs on, which holds the chip.
+ * The box of the month's Mars Conjunct Venus pill that its right-click menu hangs on, which holds the pill.
  */
 async function findPillTrigger(): Promise<HTMLElement> {
   const event = await findMonthEvent(/^Mars Conjunct Venus/u);
@@ -401,7 +401,7 @@ describe("index", () => {
   );
 
   it(
-    "shows the active filters as chips beside a count",
+    "shows the active filters as pills beside a count",
     BUILDER_TEST,
     async () => {
       await renderCalendarRoute(
@@ -416,16 +416,16 @@ describe("index", () => {
         ),
       );
 
-      const chips = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
+      const pills = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
 
-      await within(chips).findByText("Body", {}, BUILDER_WAIT);
+      await within(pills).findByText("Body", {}, BUILDER_WAIT);
 
-      expect(within(chips).getAllByText(/^(Body|Sign|Aspect)$/u)).toHaveLength(
+      expect(within(pills).getAllByText(/^(Body|Sign|Aspect)$/u)).toHaveLength(
         3,
       );
 
       fireEvent.click(
-        within(chips).getByRole("button", { name: "Sign options" }),
+        within(pills).getByRole("button", { name: "Sign options" }),
       );
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Remove" }, BUILDER_WAIT),
@@ -436,12 +436,12 @@ describe("index", () => {
         expect(
           queryMonthEvent(/^Mars Conjunct Venus/u) ?? undefined,
         ).toBeDefined();
-        expect(within(chips).queryByText("Sign")).toBeNull();
+        expect(within(pills).queryByText("Sign")).toBeNull();
       }, BUILDER_WAIT);
     },
   );
 
-  it("draws the chips beside the count on a phone", async () => {
+  it("draws the pills beside the count on a phone", async () => {
     setViewportWidth(375);
     await renderCalendarRoute(
       filterLink(
@@ -450,12 +450,12 @@ describe("index", () => {
       ),
     );
 
-    const chips = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
+    const pills = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
 
     await expect(
-      within(chips).findByText("Body", {}, BUILDER_WAIT),
+      within(pills).findByText("Body", {}, BUILDER_WAIT),
     ).resolves.toBeDefined();
-    expect(within(chips).getByRole("button", { name: "Filter" })).toBeDefined();
+    expect(within(pills).getByRole("button", { name: "Filter" })).toBeDefined();
   });
 
   it("turns the colors off and on again from the Display menu", async () => {
@@ -785,7 +785,7 @@ describe("index", () => {
 
       await waitFor(() => {
         expect(
-          within(cell).getByTestId("calendar-group-chip").textContent,
+          within(cell).getByTestId("calendar-group-pill").textContent,
         ).toContain("840");
       });
 

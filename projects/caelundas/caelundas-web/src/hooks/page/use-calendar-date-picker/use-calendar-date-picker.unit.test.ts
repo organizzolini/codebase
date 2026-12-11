@@ -287,7 +287,7 @@ describe(useCalendarDatePicker, () => {
     });
   });
 
-  describe("week chips", () => {
+  describe("week pills", () => {
     it("labels a week as a compact range", () => {
       expect(formatWeekLabel({ from: "2026-11-22", to: "2026-11-28" })).toBe(
         "Nov 22 – 28",

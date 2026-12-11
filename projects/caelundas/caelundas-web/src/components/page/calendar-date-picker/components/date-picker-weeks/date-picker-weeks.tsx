@@ -23,7 +23,7 @@ export interface DatePickerWeeksProperties {
 // 🧩 Component
 
 /**
- * Renders a chip for each week touching a month, such as Nov 22 – 28, with arrows between months; a chip picks its week.
+ * Renders a pill for each week touching a month, such as Nov 22 – 28, with arrows between months; a pill picks its week.
  */
 export function DatePickerWeeks(
   properties: Readonly<DatePickerWeeksProperties>,

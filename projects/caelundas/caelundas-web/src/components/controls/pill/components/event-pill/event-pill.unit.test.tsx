@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CalendarSymbolsContext } from "../../../../events/event-glyphs/calendar-symbols.constants";
 
-import { EventChip } from "./event-chip";
+import { EventPill } from "./event-pill";
 
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 
@@ -20,22 +20,22 @@ const EVENT: CalendarEventRecord = {
   timezone: "America/New_York",
 };
 
-describe(EventChip, () => {
+describe(EventPill, () => {
   it("applies its class name", () => {
     render(
-      <EventChip
-        className="calendar-event-chip"
+      <EventPill
+        className="calendar-event-pill"
         event={EVENT}
       />,
     );
 
-    expect(screen.getByTestId("calendar-event-chip").className).toBe(
-      "calendar-event-chip",
+    expect(screen.getByTestId("calendar-event-pill").className).toBe(
+      "calendar-event-pill",
     );
   });
 
   it("draws the glyphs alone", () => {
-    render(<EventChip event={EVENT} />);
+    render(<EventPill event={EVENT} />);
 
     expect(screen.getByTestId("event-glyphs").className).not.toContain(
       "sr-only",
@@ -47,7 +47,7 @@ describe(EventChip, () => {
 
   it("spells out the name and description for a screen reader", () => {
     render(
-      <EventChip
+      <EventPill
         description="Aspect / Simple. Instant"
         event={EVENT}
       />,
@@ -62,7 +62,7 @@ describe(EventChip, () => {
 
   it("draws an event with no glyphs by its name, said once", () => {
     render(
-      <EventChip
+      <EventPill
         description="Duration"
         event={{ ...EVENT, name: "Mars Retrograde", note: "" }}
       />,
@@ -73,13 +73,13 @@ describe(EventChip, () => {
   });
 
   it("draws the glyphs as icons, or as emoji when the symbols are emojis", () => {
-    const { container, rerender } = render(<EventChip event={EVENT} />);
+    const { container, rerender } = render(<EventPill event={EVENT} />);
 
     expect(container.querySelectorAll("[data-icon]").length).toBeGreaterThan(0);
 
     rerender(
       <CalendarSymbolsContext value="emojis">
-        <EventChip event={EVENT} />
+        <EventPill event={EVENT} />
       </CalendarSymbolsContext>,
     );
 
@@ -88,7 +88,7 @@ describe(EventChip, () => {
   });
 
   it("draws symbols larger than a name, in glyphs or emojis", () => {
-    const { rerender } = render(<EventChip event={EVENT} />);
+    const { rerender } = render(<EventPill event={EVENT} />);
 
     expect(screen.getByTestId("calendar-event-symbols").className).toContain(
       "text-[1.4em]",
@@ -96,7 +96,7 @@ describe(EventChip, () => {
 
     rerender(
       <CalendarSymbolsContext value="emojis">
-        <EventChip event={EVENT} />
+        <EventPill event={EVENT} />
       </CalendarSymbolsContext>,
     );
 
@@ -105,7 +105,7 @@ describe(EventChip, () => {
     );
 
     rerender(
-      <EventChip event={{ ...EVENT, name: "Mars Retrograde", note: "" }} />,
+      <EventPill event={{ ...EVENT, name: "Mars Retrograde", note: "" }} />,
     );
 
     expect(screen.queryByTestId("calendar-event-symbols")).toBeNull();

@@ -58,13 +58,13 @@ describe(Month, () => {
     const band = screen.getByTestId("calendar-all-month-bar");
 
     expect(within(band).getByText("March")).toBeDefined();
-    expect(within(band).getByTestId("chip-count").textContent).toBe("1");
+    expect(within(band).getByTestId("pill-count").textContent).toBe("1");
     expect(
       screen
         .getAllByTestId("calendar-month-cell")
         .every(
           (cell) =>
-            cell.querySelector("[data-testid=calendar-group-chip]") === null,
+            cell.querySelector("[data-testid=calendar-group-pill]") === null,
         ),
     ).toBe(true);
   });
@@ -76,7 +76,7 @@ describe(Month, () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
@@ -106,7 +106,7 @@ describe(Month, () => {
         .getAllByTestId("calendar-month-cell")
         .every(
           (cell) =>
-            cell.querySelector("[data-testid=calendar-group-chip]") === null,
+            cell.querySelector("[data-testid=calendar-group-pill]") === null,
         ),
     ).toBe(true);
   });

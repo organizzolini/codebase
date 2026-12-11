@@ -7,10 +7,10 @@ import {
 } from "@codebase/presentation";
 
 import { useFittingCount } from "../../../../../hooks/calendar/use-calendar-grid-renderers/hooks/use-fitting-count/use-fitting-count";
-import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
+import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
 import { useAllDay } from "../../../../../hooks/layout/use-all-day/use-all-day";
 import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
-import { Chip } from "../../../../controls/chip/chip";
+import { Pill } from "../../../../controls/pill/pill";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarEventGroup } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
@@ -35,7 +35,7 @@ export interface CalendarAllDayIconsProperties {
 // 🧩 Component
 
 /**
- * Draws a day's groups as icon chips that fit, plus a "+N" popover for the rest.
+ * Draws a day's groups as icon pills that fit, plus a "+N" popover for the rest.
  */
 export function CalendarAllDayIcons(
   properties: Readonly<CalendarAllDayIconsProperties>,
@@ -44,7 +44,7 @@ export function CalendarAllDayIcons(
 
   // 🪝 Hooks
   const { partitionGroups } = useAllDay();
-  const { getGroupChipProperties } = useChip();
+  const { getGroupPillProperties } = usePill();
   const row = useReference<HTMLDivElement>(null);
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
 
@@ -85,8 +85,8 @@ export function CalendarAllDayIcons(
               data-fit-item=""
               inert={index < fitting ? undefined : true}
             >
-              <Chip
-                {...getGroupChipProperties(group, {
+              <Pill
+                {...getGroupPillProperties(group, {
                   className: "h-6 shrink-0",
                   color: group.color,
                   count: group.events.length,
@@ -116,9 +116,9 @@ export function CalendarAllDayIcons(
                 className="flex w-auto max-w-64 flex-col gap-1"
               >
                 {hidden.map((group) => (
-                  <Chip
+                  <Pill
                     key={group.id}
-                    {...getGroupChipProperties(group, {
+                    {...getGroupPillProperties(group, {
                       color: group.color,
                       count: group.events.length,
                       onToggle: () => {

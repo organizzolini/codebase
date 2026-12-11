@@ -36,7 +36,7 @@ export interface CalendarAllDayProperties {
 // 🧩 Component
 
 /**
- * Renders the all-day row as Icon chips, Name chips or open Cards, beside its one button.
+ * Renders the all-day row as Icon pills, Name pills or open Cards, beside its one button.
  */
 export function CalendarAllDay(
   properties: Readonly<CalendarAllDayProperties>,

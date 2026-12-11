@@ -78,7 +78,7 @@ function getAllDayRecords(
 }
 
 /**
- * How many chips fit the row's width: all, or as many as leave room for "+N".
+ * How many pills fit the row's width: all, or as many as leave room for "+N".
  */
 function getFittingCount(
   widths: readonly number[],
@@ -125,7 +125,7 @@ function getNextAllDayMode(mode: AllDayMode): AllDayMode {
 }
 
 /**
- * A day's groups as chips in the slim row, and as cards opened from it.
+ * A day's groups as pills in the slim row, and as cards opened from it.
  */
 function partitionGroups(
   groups: readonly CalendarEventGroup[],
