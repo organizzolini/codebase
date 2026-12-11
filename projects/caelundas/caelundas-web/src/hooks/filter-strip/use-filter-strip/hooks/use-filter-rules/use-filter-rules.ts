@@ -29,10 +29,12 @@ export function useFilterRules(): UseFilterRulesResult {
 
   // 🎁 Result
   return {
+    canMoveRule,
     getArity,
     isRequiredRule,
     listOperators,
     listRules,
+    moveRule,
     removeRule,
     setOperator,
     setValue,
@@ -40,6 +42,20 @@ export function useFilterRules(): UseFilterRulesResult {
 }
 
 // 🔏 Private Functions
+
+/**
+ * Whether a top-level rule has a neighbor to swap places with, the date range, which stays first, not counting.
+ */
+function canMoveRule(
+  query: EventFilterQuery,
+  id: string,
+  step: -1 | 1,
+): boolean {
+  const slots = listMovableSlots(query);
+  const at = slots.findIndex((slot) => query.rules[slot]?.id === id);
+
+  return at !== -1 && slots[at + step] !== undefined;
+}
 
 /**
  * The kind of value an operator takes: none, one, a list, or a range.
@@ -56,6 +72,21 @@ function getArity(field: Readonly<EventFilterField>, operator: string): string {
  */
 function isRequiredRule(rule: Readonly<EventFilterRule>): boolean {
   return rule.path[0] === DERIVED_FIELD_IDS.date;
+}
+
+/**
+ * The places of the top-level nodes a rule may swap with: all but the date range.
+ */
+function listMovableSlots(query: EventFilterQuery): number[] {
+  const slots: number[] = [];
+
+  for (const [slot, node] of query.rules.entries()) {
+    if (node.type !== "rule" || !isRequiredRule(node)) {
+      slots.push(slot);
+    }
+  }
+
+  return slots;
 }
 
 /**
@@ -82,6 +113,33 @@ function listRules(query: EventFilterQuery): EventFilterRule[] {
   }
 
   return rules;
+}
+
+/**
+ * The tree with a top-level rule swapped with its neighbor before or after it; unchanged when it has none.
+ */
+function moveRule(
+  query: EventFilterQuery,
+  id: string,
+  step: -1 | 1,
+): EventFilterQuery {
+  const slots = listMovableSlots(query);
+  const at = slots.findIndex((slot) => query.rules[slot]?.id === id);
+  const from = slots[at];
+  const to = slots[at + step];
+  const rule = from === undefined ? undefined : query.rules[from];
+  const neighbor = to === undefined ? undefined : query.rules[to];
+
+  if (from === undefined || to === undefined || !rule || !neighbor) {
+    return query;
+  }
+
+  const rules = [...query.rules];
+
+  rules[from] = neighbor;
+  rules[to] = rule;
+
+  return { ...query, rules };
 }
 
 /**

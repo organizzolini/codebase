@@ -20,7 +20,9 @@ import type {
   EventFilterQuery,
   EventFilterRule,
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { QueryFacetEllipsisCapabilities } from "../../../../query-strip/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type { UseQueryStripFacetResult } from "../../../../query-strip/use-query-strip-facet/use-query-strip-facet.types";
+import type { UseFilterRulesResult } from "../use-filter-rules/use-filter-rules.types";
 import type {
   FilterFacetsContext,
   UseFilterFacetsResult,
@@ -36,6 +38,7 @@ export function useFilterFacets(): UseFilterFacetsResult {
   // 🪝 Hooks
   const { createFieldItems, moveRuleField } = useFilterFieldFacet();
   const { createFacetMenu, createMenuModel } = useQueryStripFacet();
+  const filterRules = useFilterRules();
   const {
     isRequiredRule,
     listOperators,
@@ -43,7 +46,7 @@ export function useFilterFacets(): UseFilterFacetsResult {
     removeRule,
     setOperator,
     setValue,
-  } = useFilterRules();
+  } = filterRules;
   const { createDateFacet, createWeekdayMenu } = useFilterDateRange();
 
   // 🏗 Setup
@@ -85,7 +88,7 @@ export function useFilterFacets(): UseFilterFacetsResult {
     query: EventFilterQuery,
     context: Readonly<FilterFacetsContext>,
   ): QueryFacetModel[] => {
-    const { createValueSegment, fields, fold, onChange } = context;
+    const { createValueSegment, fields, onChange } = context;
     const choices = fields.filter((candidate) => !isOwnedField(candidate.id));
     const picks = { choices, items: createFieldItems(choices), onChange };
     const facets: QueryFacetModel[] = [];
@@ -120,7 +123,7 @@ export function useFilterFacets(): UseFilterFacetsResult {
 
       facets.push({
         closeOnPick: true,
-        ellipsis: { onFold: fold?.onFold, onRemove: remove },
+        ellipsis: createEllipsis(filterRules, context, { id: rule.id, query }),
         icon: field.icon,
         key: rule.id,
         label: field.label,
@@ -159,6 +162,33 @@ export function useFilterFacets(): UseFilterFacetsResult {
 }
 
 // 🔏 Private Functions
+
+/**
+ * What a rule's ellipsis does: fold, remove, and swap it with its neighbor, which nothing at an end does.
+ */
+function createEllipsis(
+  rules: Pick<UseFilterRulesResult, "canMoveRule" | "moveRule" | "removeRule">,
+  context: Readonly<FilterFacetsContext>,
+  rule: Readonly<{ id: string; query: EventFilterQuery }>,
+): QueryFacetEllipsisCapabilities {
+  const { fold, onChange } = context;
+  const { id, query } = rule;
+  const toMove = (step: -1 | 1): (() => void) | undefined =>
+    rules.canMoveRule(query, id, step)
+      ? () => {
+          onChange(rules.moveRule(query, id, step));
+        }
+      : undefined;
+
+  return {
+    onFold: fold?.onFold,
+    onMoveLeft: toMove(-1),
+    onMoveRight: toMove(1),
+    onRemove: () => {
+      onChange(rules.removeRule(query, id));
+    },
+  };
+}
 
 /**
  * The operators of a field the API takes, as the rows of a flat menu with a symbol each.

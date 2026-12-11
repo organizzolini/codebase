@@ -10,8 +10,15 @@ import { useFilterRules } from "./use-filter-rules";
 
 import type { EventFilterField } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
-const { isRequiredRule, listRules, removeRule, setOperator, setValue } =
-  renderHook(() => useFilterRules()).result.current;
+const {
+  canMoveRule,
+  isRequiredRule,
+  listRules,
+  moveRule,
+  removeRule,
+  setOperator,
+  setValue,
+} = renderHook(() => useFilterRules()).result.current;
 
 const FIELD: EventFilterField = {
   id: "hour",
@@ -30,10 +37,12 @@ describe(useFilterRules, () => {
     const { result } = renderHook(() => useFilterRules());
 
     expect(result.current).toStrictEqual({
+      canMoveRule: expect.any(Function),
       getArity: expect.any(Function),
       isRequiredRule: expect.any(Function),
       listOperators: expect.any(Function),
       listRules: expect.any(Function),
+      moveRule: expect.any(Function),
       removeRule: expect.any(Function),
       setOperator: expect.any(Function),
       setValue: expect.any(Function),
@@ -52,6 +61,19 @@ describe(useFilterRules, () => {
   it("holds only the date rule required", () => {
     expect(isRequiredRule(fieldRule("date", "between", []))).toBe(true);
     expect(isRequiredRule(HOUR)).toBe(false);
+  });
+
+  it("swaps a rule with its neighbor, the date range staying where it is", () => {
+    const date = fieldRule("date", "between", [], { id: "date" });
+    const tree = filterGroup("and", date, HOUR, TEXT);
+
+    expect(canMoveRule(tree, "hour", -1)).toBe(false);
+    expect(canMoveRule(tree, "hour", 1)).toBe(true);
+    expect(canMoveRule(tree, "text", 1)).toBe(false);
+    expect(canMoveRule(tree, "date", 1)).toBe(false);
+    expect(moveRule(tree, "hour", 1).rules).toStrictEqual([date, TEXT, HOUR]);
+    expect(moveRule(tree, "text", -1).rules).toStrictEqual([date, TEXT, HOUR]);
+    expect(moveRule(tree, "hour", -1)).toBe(tree);
   });
 
   it("removes a rule and the group it empties, never the root", () => {

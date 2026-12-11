@@ -21,6 +21,10 @@ export interface FilterOperatorChange {
  */
 export interface UseFilterRulesResult {
   /**
+   * Whether a top-level rule has a neighbor to swap places with, the date range not counting.
+   */
+  canMoveRule: (query: EventFilterQuery, id: string, step: -1 | 1) => boolean;
+  /**
    * The kind of value an operator takes: none, one, a list, or a range.
    */
   getArity: (field: Readonly<EventFilterField>, operator: string) => string;
@@ -36,6 +40,14 @@ export interface UseFilterRulesResult {
    * Every rule of a tree, nested ones included, in order.
    */
   listRules: (query: EventFilterQuery) => EventFilterRule[];
+  /**
+   * The tree with a top-level rule swapped with its neighbor before or after it.
+   */
+  moveRule: (
+    query: EventFilterQuery,
+    id: string,
+    step: -1 | 1,
+  ) => EventFilterQuery;
   /**
    * The tree without a rule, and the groups it empties.
    */

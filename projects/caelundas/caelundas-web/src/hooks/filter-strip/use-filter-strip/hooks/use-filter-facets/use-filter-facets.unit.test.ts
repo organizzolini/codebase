@@ -92,6 +92,29 @@ describe(useFilterFacets, () => {
     expect(facets[0]?.ellipsis?.onFold).toBe(FOLD.onFold);
   });
 
+  it("moves a rule left or right past its neighbor, and neither past the ends", () => {
+    const onChange = vi.fn<(next: EventFilterQuery) => void>();
+    const first = fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], {
+      id: "first",
+    });
+    const second = fieldRule("tag:tag-sign", "is_any_of", [], { id: "second" });
+    const [one, two] = createFacets(
+      filterGroup("and", first, second),
+      onChange,
+    );
+
+    expect(one?.ellipsis?.onMoveLeft).toBeUndefined();
+    expect(two?.ellipsis?.onMoveRight).toBeUndefined();
+
+    one?.ellipsis?.onMoveRight?.();
+
+    expect(onChange.mock.lastCall?.[0].rules).toStrictEqual([second, first]);
+
+    two?.ellipsis?.onMoveLeft?.();
+
+    expect(onChange.mock.lastCall?.[0].rules).toStrictEqual([second, first]);
+  });
+
   it("keeps an unknown field's rule drawn and removable", () => {
     const onChange = vi.fn<() => void>();
     const query = filterGroup(
