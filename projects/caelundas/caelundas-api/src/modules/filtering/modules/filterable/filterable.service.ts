@@ -130,7 +130,9 @@ export class FilterableService {
   /**
    * Whether a filter holds a rule the branches could split.
    */
-  private hasBranchRule(filter: GraphQLData<EventFilterGroupInputEntity>): boolean {
+  private hasBranchRule(
+    filter: GraphQLData<EventFilterGroupInputEntity>,
+  ): boolean {
     return (
       (filter.rules ?? []).some((rule) => this.isBranchRule(rule)) ||
       (filter.groups ?? []).some((group) => this.hasBranchRule(group))
@@ -212,8 +214,8 @@ export class FilterableService {
    * The filter with each rule's operator read from its typed filterOperator, which wins over the string operator when both are sent; a rule with neither is a bad request.
    */
   private withOperators(
-    filter: EventFilterGroupInputEntity,
-  ): EventFilterGroupInputEntity {
+    filter: GraphQLData<EventFilterGroupInputEntity>,
+  ): GraphQLData<EventFilterGroupInputEntity> {
     return {
       combinator: filter.combinator,
       groups: (filter.groups ?? []).map((group) => this.withOperators(group)),
@@ -235,9 +237,9 @@ export class FilterableService {
    * A copy of a rule with other values, keeping its negation, operator and path.
    */
   private withValues(
-    rule: EventFilterRuleInputEntity,
+    rule: GraphQLData<EventFilterRuleInputEntity>,
     values: string[],
-  ): EventFilterRuleInputEntity {
+  ): GraphQLData<EventFilterRuleInputEntity> {
     return {
       ...(rule.negated === undefined ? {} : { negated: rule.negated }),
       operator: rule.operator ?? "",

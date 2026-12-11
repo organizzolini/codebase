@@ -1,4 +1,5 @@
 import type { EventTagRootEntity } from "../tags/modules/facets/event-facet.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🔐 Private Constants
 
@@ -36,7 +37,7 @@ export const DURATION = "Duration";
 /**
  * The fields derived from each event's times, under the ids group links use: always groupable, never selectable or sortable, filterable only where the filter has a field of that id.
  */
-export const DERIVED_TAG_ROOTS: readonly EventTagRootEntity[] = [
+export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
   {
     icon: "calendar",
     id: "year",

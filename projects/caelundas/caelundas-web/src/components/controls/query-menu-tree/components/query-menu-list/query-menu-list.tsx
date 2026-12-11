@@ -61,7 +61,7 @@ export function QueryMenuList(
     if (typeof row?.scrollIntoView === "function") {
       row.scrollIntoView({ block: "nearest" });
     }
-  }, [highlighted, listReference.current]);
+  }, [highlighted, listReference]);
 
   // 🏁 Early Returns
 

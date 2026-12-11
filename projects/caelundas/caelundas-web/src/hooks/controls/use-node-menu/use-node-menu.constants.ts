@@ -1,7 +1,8 @@
 import { CornerDownRight, Leaf, Network } from "lucide-react";
+import { createElement } from "react";
 
 import type { NodeRelation } from "./use-node-menu.types";
-import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
@@ -9,13 +10,25 @@ import type { LucideIcon } from "lucide-react";
 
 /** The tags a node menu takes: descendants, then children and leaves nested. */
 export const NODE_RELATIONS: readonly {
-  Icon: LucideIcon;
+  icon: ReactNode;
   indented: boolean;
   relation: NodeRelation;
 }[] = [
-  { Icon: Network, indented: false, relation: "descendants" },
-  { Icon: CornerDownRight, indented: true, relation: "children" },
-  { Icon: Leaf, indented: true, relation: "leaves" },
+  {
+    icon: createElement(Network, { "aria-hidden": "true" }),
+    indented: false,
+    relation: "descendants",
+  },
+  {
+    icon: createElement(CornerDownRight, { "aria-hidden": "true" }),
+    indented: true,
+    relation: "children",
+  },
+  {
+    icon: createElement(Leaf, { "aria-hidden": "true" }),
+    indented: true,
+    relation: "leaves",
+  },
 ];
 
 /** The small, muted pill counting the tags picked beneath a parent. */

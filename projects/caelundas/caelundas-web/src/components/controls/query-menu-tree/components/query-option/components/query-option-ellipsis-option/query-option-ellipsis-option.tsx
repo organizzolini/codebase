@@ -41,9 +41,9 @@ export function QueryOptionEllipsisOption(
   const { toAriaChecked, toNodeMenuLabel } = useNodeMenu();
 
   // 🏗 Setup
-  const { Icon, indented } = NODE_RELATIONS.find(
+  const { icon, indented } = NODE_RELATIONS.find(
     (entry) => entry.relation === relation,
-  ) ?? { Icon: undefined, indented: false };
+  ) ?? { icon: undefined, indented: false };
 
   // 💪 Handlers
   const handleClick = (): void => {
@@ -64,7 +64,7 @@ export function QueryOptionEllipsisOption(
       role="menuitemcheckbox"
     >
       <StateBox state={state} />
-      {Icon === undefined ? null : <Icon aria-hidden="true" />}
+      {icon}
       {toNodeMenuLabel(verb, relation)}
     </DropdownMenuItem>
   );

@@ -1,8 +1,8 @@
+import { graphql, type GraphQLResponseResolver, type RequestHandlerOptions } from 'msw'
 /** Internal type. DO NOT USE DIRECTLY. */
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
-import { graphql, type GraphQLResponseResolver, type RequestHandlerOptions } from 'msw'
 /** How a filter group joins the conditions and groups in it. */
 export type EventFilterCombinator =
   | 'AND'
