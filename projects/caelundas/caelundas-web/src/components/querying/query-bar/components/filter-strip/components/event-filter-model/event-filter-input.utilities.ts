@@ -66,9 +66,21 @@ export function withDateRule(
   }
 
   // An OR cannot hold the rule every event must meet, so it nests under an AND.
-  return filter.combinator === "AND"
-    ? { ...filter, rules: [date, ...(filter.rules ?? [])] }
-    : { combinator: "AND", groups: [filter], rules: [date] };
+  if (filter.combinator !== "AND") {
+    return { combinator: "AND", groups: [filter], rules: [date] };
+  }
+
+  // The layout owns the period, so a date rule of the link's own is not kept: it would narrow the events beyond the range the page shows.
+  const others: EventFilterRuleInput[] = [];
+
+  // A loop rather than a filter callback, which would count as one more frame.
+  for (const rule of filter.rules ?? []) {
+    if (rule.path[0] !== DERIVED_FIELD_IDS.date) {
+      others.push(rule);
+    }
+  }
+
+  return { ...filter, rules: [date, ...others] };
 }
 
 // 🔏 Private Functions

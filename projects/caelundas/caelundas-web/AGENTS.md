@@ -549,7 +549,9 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
   `eventGroups`, `eventPage`, `facets` and `metrics` take only a `filter`. The
   days come from the layout, `layout.date`, `layout.end` and `layout.scale`,
   worked out here by `getLayoutDays`, a day wider either side. The date
-  control beside the strip opens the date picker that sets them.
+  control beside the strip opens the date picker that sets them. A `date` rule in a
+  link's own `filter` is left out of the read (`withDateRule`): the layout's days
+  stand in its place, as the control shows them.
 - The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
