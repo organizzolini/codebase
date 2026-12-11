@@ -3,13 +3,17 @@ import { useCallback } from "react";
 import { flattenFilterRules } from "@codebase/presentation";
 
 import { SIGN_ROOT_NAME } from "../../../../../components/events/event-query-menu/event-query-menu.constants";
-import { TAG_FIELD_PREFIX } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import {
+  DERIVED_FIELD_IDS,
+  TAG_FIELD_PREFIX,
+} from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { SHARED_SEPARATOR } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
 import { useEventFilterFields } from "../../../../filter-strip/use-event-filter-fields/use-event-filter-fields";
 import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
 import { useGroupLevels } from "../../../../group-strip/use-group-strip/hooks/use-group-levels/use-group-levels";
 
 import {
+  ADD_FIELD_PREFIX,
   COMBINATOR,
   OPTION_DEPTH,
   TAG_ALSO_UNDER,
@@ -124,9 +128,64 @@ function createFilterItems(
     };
   }
 
+  others.push(...toAddNodes(listAddFields(fields)));
+
   return roots.length === 0
     ? others
     : [{ ...createTagParent(roots), value: TAG_PARENT_VALUE }, ...others];
+}
+
+/**
+ * The rules the list does not edit: not a pick field's own, nor an added field's whose box is clear.
+ */
+function keepRules(
+  rules: readonly EventFilterRule[],
+  edited: Readonly<{
+    addFields: readonly EventFilterField[];
+    pickFields: readonly EventFilterField[];
+    ticked: readonly string[];
+  }>,
+): EventFilterRule[] {
+  const kept: EventFilterRule[] = [];
+
+  for (const rule of rules) {
+    const isPicked = edited.pickFields.some(
+      (field) =>
+        field.id === rule.path[0] && field.defaultOperator === rule.operator,
+    );
+    const isDropped = edited.addFields.some(
+      (field) =>
+        field.id === rule.path[0] &&
+        !edited.ticked.includes(`${ADD_FIELD_PREFIX}${field.id}`),
+    );
+
+    if (!isPicked && !isDropped) {
+      kept.push(rule);
+    }
+  }
+
+  return kept;
+}
+
+/**
+ * The fields a row adds a rule for: those with no values to pick, bar the date range.
+ */
+function listAddFields(
+  fields: readonly EventFilterField[],
+): EventFilterField[] {
+  const adds: EventFilterField[] = [];
+
+  for (const field of fields) {
+    if (
+      field.id !== DERIVED_FIELD_IDS.date &&
+      !(field.type === "multiselect" && field.options !== undefined) &&
+      !field.id.startsWith(TAG_FIELD_PREFIX)
+    ) {
+      adds.push(field);
+    }
+  }
+
+  return adds;
 }
 
 /**
@@ -172,6 +231,27 @@ function nestOptions(entries: readonly OptionEntry[]): CascaderNode[] {
 }
 
 /**
+ * One row for each field a list adds a rule for, which ticks once the field has a rule.
+ */
+function toAddNodes(fields: readonly EventFilterField[]): CascaderNode[] {
+  const nodes: CascaderNode[] = [];
+
+  for (const field of fields) {
+    nodes.push({
+      ...(field.description === undefined
+        ? {}
+        : { description: field.description }),
+      ...(field.icon === undefined ? {} : { icon: field.icon }),
+      keywords: [field.label],
+      label: field.label,
+      value: `${ADD_FIELD_PREFIX}${field.id}`,
+    });
+  }
+
+  return nodes;
+}
+
+/**
  * One option as a node: its note and count beneath its name, its icon and keywords, and its value under the field's.
  */
 function toCascaderNode(
@@ -192,6 +272,33 @@ function toCascaderNode(
   };
 }
 
+/**
+ * A draft rule for each added field ticked with no rule yet: its default operator and no value, which the link leaves out.
+ */
+function toDraftRules(
+  ticked: readonly string[],
+  addFields: readonly EventFilterField[],
+  kept: readonly EventFilterRule[],
+): EventFilterRule[] {
+  const drafts: EventFilterRule[] = [];
+
+  for (const field of addFields) {
+    const isRuled = kept.some((rule) => rule.path[0] === field.id);
+
+    if (!isRuled && ticked.includes(`${ADD_FIELD_PREFIX}${field.id}`)) {
+      drafts.push({
+        id: `${field.id}-added`,
+        operator: field.defaultOperator ?? "",
+        path: [field.id],
+        type: "rule",
+        value: null,
+      });
+    }
+  }
+
+  return drafts;
+}
+
 /** The filter ticked values mean: one rule per field with picks, all must hold, after the rules the list does not edit. */
 function toFilterQuery(
   ticked: readonly string[],
@@ -199,41 +306,21 @@ function toFilterQuery(
   query: EventFilterQuery,
 ): EventFilterQuery {
   const pickFields = listPickFields(fields);
-  const kept: EventFilterRule[] = [];
-  const picked: EventFilterRule[] = [];
-
-  for (const rule of flattenFilterRules(query)) {
-    const isPicked = pickFields.some(
-      (field) =>
-        field.id === rule.path[0] && field.defaultOperator === rule.operator,
-    );
-
-    if (!isPicked) {
-      kept.push(rule);
-    }
-  }
-
-  for (const field of pickFields) {
-    const prefix = `${field.id}${VALUE_SEPARATOR}`;
-    const values = ticked
-      .filter((leaf) => leaf.startsWith(prefix))
-      .map((leaf) => leaf.slice(prefix.length));
-
-    if (values.length > 0) {
-      picked.push({
-        id: `${field.id}-picked`,
-        operator: field.defaultOperator ?? "",
-        path: [field.id],
-        type: "rule",
-        value: values,
-      });
-    }
-  }
+  const addFields = listAddFields(fields);
+  const kept = keepRules(flattenFilterRules(query), {
+    addFields,
+    pickFields,
+    ticked,
+  });
 
   return {
     combinator: COMBINATOR,
     id: query.id,
-    rules: [...kept, ...picked],
+    rules: [
+      ...kept,
+      ...toPickedRules(ticked, pickFields),
+      ...toDraftRules(ticked, addFields, kept),
+    ],
     type: "group",
   };
 }
@@ -259,7 +346,42 @@ function toFilterValue(
     }
   }
 
+  for (const field of listAddFields(fields)) {
+    if (flattenFilterRules(query).some((rule) => rule.path[0] === field.id)) {
+      value.push(`${ADD_FIELD_PREFIX}${field.id}`);
+    }
+  }
+
   return value;
+}
+
+/**
+ * One rule for each pick field with ticked values.
+ */
+function toPickedRules(
+  ticked: readonly string[],
+  pickFields: readonly EventFilterField[],
+): EventFilterRule[] {
+  const picked: EventFilterRule[] = [];
+
+  for (const field of pickFields) {
+    const prefix = `${field.id}${VALUE_SEPARATOR}`;
+    const values = ticked
+      .filter((leaf) => leaf.startsWith(prefix))
+      .map((leaf) => leaf.slice(prefix.length));
+
+    if (values.length > 0) {
+      picked.push({
+        id: `${field.id}-picked`,
+        operator: field.defaultOperator ?? "",
+        path: [field.id],
+        type: "rule",
+        value: values,
+      });
+    }
+  }
+
+  return picked;
 }
 
 /**

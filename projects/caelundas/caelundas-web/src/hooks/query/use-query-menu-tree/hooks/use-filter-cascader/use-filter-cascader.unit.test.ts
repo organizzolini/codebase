@@ -209,7 +209,7 @@ describe(useFilterCascader, () => {
       ]);
       expect(labels).not.toContain("Type");
       expect(labels).toContain("Weekday");
-      expect(labels).not.toContain("Text");
+      expect(labels).toContain("Text");
       expect(labels).not.toContain("Date");
       expect(type?.children?.map((child) => child.label)).toStrictEqual([
         "Aspect",
@@ -309,7 +309,11 @@ describe(useFilterCascader, () => {
         ],
       });
 
-      expect(value).toStrictEqual(["tag:type|aspect", "tag:type|major"]);
+      expect(value).toStrictEqual([
+        "tag:type|aspect",
+        "tag:type|major",
+        "add|text",
+      ]);
     });
 
     it("ticks nothing for a rule with the other operator or no list", () => {
@@ -355,7 +359,7 @@ describe(useFilterCascader, () => {
     });
 
     it("keeps the rules the list does not edit, and replaces the ones it does", () => {
-      const query = toFilterQuery(["tag:type|ingress"], FIELDS, {
+      const query = toFilterQuery(["tag:type|ingress", "add|text"], FIELDS, {
         ...EMPTY,
         rules: [
           {
@@ -389,6 +393,53 @@ describe(useFilterCascader, () => {
       });
 
       expect(query.rules).toStrictEqual([]);
+    });
+  });
+
+  describe("the fields with no set of values", () => {
+    const addRows = (): string[] =>
+      createFilterItems(FIELDS)
+        .map((node) => node.value)
+        .filter((value) => value.startsWith("add|"));
+
+    it("offers Hour, Duration and Text as rows to add, not the date range or weekday", () => {
+      expect(addRows()).toStrictEqual([
+        "add|hour",
+        "add|duration-minutes",
+        "add|text",
+      ]);
+      expect(isValue({ label: "Hour", value: "add|hour" })).toBe(true);
+    });
+
+    it("starts a draft rule with its default operator and no value when one is ticked", () => {
+      const query = toFilterQuery(["add|hour"], FIELDS, EMPTY);
+
+      expect(query.rules).toStrictEqual([
+        {
+          id: "hour-added",
+          operator: expect.any(String),
+          path: ["hour"],
+          type: "rule",
+          value: null,
+        },
+      ]);
+    });
+
+    it("keeps a field's own rule and ticks its row, and drops the rule once cleared", () => {
+      const rule = {
+        id: "hour-rule",
+        operator: "eq",
+        path: ["hour"],
+        type: "rule" as const,
+        value: 9,
+      };
+      const query = { ...EMPTY, rules: [rule] };
+
+      expect(toFilterValue(FIELDS, query)).toStrictEqual(["add|hour"]);
+      expect(toFilterQuery(["add|hour"], FIELDS, query).rules).toStrictEqual([
+        rule,
+      ]);
+      expect(toFilterQuery([], FIELDS, query).rules).toStrictEqual([]);
     });
   });
 });

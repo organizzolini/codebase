@@ -9,6 +9,9 @@ import { z } from "zod";
  */
 export const OPTION_DEPTH = z.object({ depth: z.number().int().min(0) });
 
+/** The prefix of a row that adds a rule. */
+export const ADD_FIELD_PREFIX = "add|";
+
 /** The separator between a field's id and a value. */
 export const VALUE_SEPARATOR = "|";
 

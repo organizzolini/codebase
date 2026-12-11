@@ -469,6 +469,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   button, then an ellipsis with Fold and Remove. The facets wrap onto more rows
   at every width, a phone's too, and the date navigator is joined to the Filter
   button as everywhere.
+- The Filter menu also lists the fields with no set of values to pick (Hour,
+  Duration, Text) as rows that add a draft rule on that field; the date range
+  and weekday stay in the date menu. Clearing the row's box removes the rule.
 - A rule whose field is picked but has no value yet is a draft: `useFilterQuery`
   holds it in state and writes the link only when the finished rules change, so
   a draft does not reload the calendar and never reaches the URL
