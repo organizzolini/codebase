@@ -4,7 +4,7 @@ import { useTableColumnHeads } from "../../../../../hooks/layout/use-table-colum
 import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
 import { TableHeaderCell } from "../table-header-cell/table-header-cell";
 
-import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { TableColumn } from "../../table.types";
 import type { ReactNode } from "react";
 
@@ -15,10 +15,8 @@ export interface TableColumnHeadsProperties {
   className?: string;
   columns: readonly TableColumn[];
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
-  onSortChange?:
-    | ((sort: EventSortLevelInput[] | undefined) => void)
-    | undefined;
-  sort?: readonly EventSortLevelInput[] | undefined;
+  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  sort?: readonly QuerySortLevel[] | undefined;
 }
 
 // 🧩 Component

@@ -3,10 +3,8 @@ import type {
   QueryMenuModel,
 } from "../../../../../components/controls/query-strip/query-strip.types";
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type {
-  EventSortLevelInput,
-  MetricFieldsFragment,
-} from "../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { UseQueryStripFacetResult } from "../../../use-query-strip-facet/use-query-strip-facet.types";
 import type { UseSortLevelsResult } from "../use-sort-levels/use-sort-levels.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -33,8 +31,8 @@ export interface UseSortFacetsProperties {
    * The menu builders, given by the strip so the stack stays shallow.
    */
   menus: UseQueryStripFacetResult;
-  onChange: (sorts: EventSortLevelInput[]) => void;
-  sorts: readonly EventSortLevelInput[];
+  onChange: (sorts: QuerySortLevel[]) => void;
+  sorts: readonly QuerySortLevel[];
 }
 
 /**

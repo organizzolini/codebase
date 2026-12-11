@@ -1,4 +1,4 @@
-import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 
 // 🏷️ Types
@@ -47,7 +47,7 @@ export interface CellGroupOrdering {
   /**
    * The sorts that measure a group, such as count; the cell orders them.
    */
-  aggregates: readonly EventSortLevelInput[];
+  aggregates: readonly QuerySortLevel[];
   /**
    * Whether the API ordered the events, so groups keep their order.
    */

@@ -17,6 +17,7 @@ import {
   RANGE_OPERATORS,
 } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.constants";
 import { DERIVED_FIELD_IDS } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { toSortLevelInputs } from "../../../../querying/query-bar/components/sort-strip/sort-strip.utilities";
 import {
   CACHED_READS,
   PAGES_CACHE,
@@ -87,7 +88,7 @@ export async function findEventGroups(
   const { eventGroups } = await queryApi(EventGroupsDocument, {
     filter: withDateRule(query.filter ?? null, query.days),
     grouping: query.grouping ?? null,
-    sort: query.sort ?? null,
+    sort: toSortLevelInputs(query.sort ?? []),
   });
 
   return eventGroups;
@@ -108,7 +109,7 @@ export async function findEventPage(
       grouping: query.grouping ?? null,
       page: query.page,
       select: query.select ?? null,
-      sort: query.sort ?? null,
+      sort: toSortLevelInputs(query.sort ?? []),
     });
 
   keepPage(key, read);

@@ -1,4 +1,5 @@
-import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
+import type { SortKey } from "../../../../../graphql/generated/operations";
+import type { QuerySortKey, QuerySortLevel } from "./sort-strip.types";
 
 // 🔐 Private Constants
 
@@ -62,7 +63,7 @@ export const METRICS_PARENT = "metrics";
 export const METRIC_SORT_PREFIX = "metric:";
 
 /** The default sort: each group's tag order, first to last. */
-export const DEFAULT_SORTS: readonly EventSortLevelInput[] = [
+export const DEFAULT_SORTS: readonly QuerySortLevel[] = [
   { sortDirection: "ASC", sortKey: "ORDER" },
 ];
 
@@ -71,3 +72,24 @@ export const DEFAULT_SORT_LABEL = "Tag order";
 
 /** The branches the Sort list first opens. */
 export const SORT_EXPANDED = ["ORDER", TAG_SORT_PARENT, METRICS_PARENT];
+
+/** The API's key for each of the web's. */
+export const API_KEYS: Readonly<Record<QuerySortKey, SortKey>> = {
+  COUNT: "METRIC",
+  DURATION: "METRIC",
+  END: "METRIC",
+  METRIC: "METRIC",
+  NAME: "METRIC",
+  ORDER: "TAG",
+  START: "METRIC",
+  TAG: "TAG",
+};
+
+/** The metric slug of each key that orders by a measure. */
+export const METRIC_SLUGS: Readonly<Partial<Record<QuerySortKey, string>>> = {
+  COUNT: "count",
+  DURATION: "duration",
+  END: "end",
+  NAME: "name",
+  START: "start",
+};

@@ -4,9 +4,9 @@ import type {
   CellGroupOrdering,
 } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventGroupLevelInput,
-  EventSortLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
 
@@ -49,7 +49,7 @@ export interface UseCalendarGroupsResult {
    * What a sort asks of a cell's groups: whether the API.
    */
   toGroupSort: (
-    sorts: readonly EventSortLevelInput[] | undefined,
+    sorts: readonly QuerySortLevel[] | undefined,
     roots: ReadonlyMap<string, number> | undefined,
   ) => CellGroupOrdering;
 }

@@ -23,17 +23,17 @@ import {
   MAXIMUM_GROUP_LEVELS,
 } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
 
-import type {
-  EventSortLevelInput,
-  SortDirection,
-  SortKey,
-} from "../../../graphql/generated/operations";
+import type { SortDirection } from "../../../graphql/generated/operations";
 import type { FoldableStrip } from "../../controls/query-strip/query-strip.types";
 import type { LooseEventFilterGroup } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.types";
 import type {
   EventFilterNode,
   EventFilterQuery,
 } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type {
+  QuerySortKey,
+  QuerySortLevel,
+} from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 
 // 🔐 Private Constants
 
@@ -142,7 +142,7 @@ const SORT_DIRECTIONS_TO_URL: Readonly<
 > = { ASC: "asc", DESC: "desc" };
 
 /** The API's sort key for each the link holds. */
-const SORT_KEYS_FROM_URL: Readonly<Record<UrlSort["key"], SortKey>> = {
+const SORT_KEYS_FROM_URL: Readonly<Record<UrlSort["key"], QuerySortKey>> = {
   count: "COUNT",
   duration: "DURATION",
   end: "END",
@@ -154,7 +154,7 @@ const SORT_KEYS_FROM_URL: Readonly<Record<UrlSort["key"], SortKey>> = {
 };
 
 /** The link's sort key for each the API holds. */
-const SORT_KEYS_TO_URL: Readonly<Record<SortKey, UrlSort["key"]>> = {
+const SORT_KEYS_TO_URL: Readonly<Record<QuerySortKey, UrlSort["key"]>> = {
   COUNT: "count",
   DURATION: "duration",
   END: "end",
@@ -339,8 +339,8 @@ export function toFoldSearch(
  */
 export function toSortLevels(
   sorts: readonly UrlSort[] | undefined,
-): EventSortLevelInput[] {
-  const levels: EventSortLevelInput[] = [];
+): QuerySortLevel[] {
+  const levels: QuerySortLevel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const sort of sorts ?? []) {
@@ -361,7 +361,7 @@ export function toSortLevels(
  * The link's sorts for sort levels; a missing direction is ascending.
  */
 export function toUrlSorts(
-  levels: readonly EventSortLevelInput[] | undefined,
+  levels: readonly QuerySortLevel[] | undefined,
 ): undefined | UrlSort[] {
   if (levels === undefined) {
     return undefined;
@@ -380,7 +380,7 @@ export function toUrlSorts(
 /**
  * The link's sort for a level.
  */
-function toUrlSort(level: EventSortLevelInput): UrlSort {
+function toUrlSort(level: QuerySortLevel): UrlSort {
   return {
     direction: SORT_DIRECTIONS_TO_URL[level.sortDirection ?? "ASC"],
     key: SORT_KEYS_TO_URL[level.sortKey],

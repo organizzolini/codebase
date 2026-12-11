@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import type { SortKey } from "../../../../../graphql/generated/operations";
+import type { QuerySortKey } from "../../../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { CellGroupOrdering } from "./calendar-groups.types";
 
 // 🔐 Private Constants
@@ -10,21 +10,14 @@ import type { CellGroupOrdering } from "./calendar-groups.types";
 /**
  * The sort keys that measure a group, which the cell orders.
  */
-export const AGGREGATE_SORT_KEYS: ReadonlySet<SortKey> = new Set<SortKey>([
-  "COUNT",
-  "ORDER",
-]);
+export const AGGREGATE_SORT_KEYS: ReadonlySet<QuerySortKey> =
+  new Set<QuerySortKey>(["COUNT", "ORDER"]);
 
 /**
  * The sort keys the API orders events by.
  */
-export const EVENT_ORDERED_SORT_KEYS: ReadonlySet<SortKey> = new Set<SortKey>([
-  "DURATION",
-  "END",
-  "NAME",
-  "START",
-  "TAG",
-]);
+export const EVENT_ORDERED_SORT_KEYS: ReadonlySet<QuerySortKey> =
+  new Set<QuerySortKey>(["DURATION", "END", "NAME", "START", "TAG"]);
 
 /**
  * Whether a sort ordered the events, and the roots' order.

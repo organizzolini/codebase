@@ -16,10 +16,8 @@ import { useSortLabels } from "../use-sort-labels/use-sort-labels";
 
 import { useSortLevels } from "./use-sort-levels";
 
-import type {
-  EventSortLevelInput,
-  FacetFieldsFragment,
-} from "../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { CascaderNode } from "@codebase/presentation";
 
 /**
@@ -61,12 +59,12 @@ const FACETS = [
 ];
 const FIELDS = createEventGroupFields(FACETS);
 const TAGS = toTags(FACETS);
-const NAME_ASC: EventSortLevelInput = { sortDirection: "ASC", sortKey: "NAME" };
-const COUNT_DESC: EventSortLevelInput = {
+const NAME_ASC: QuerySortLevel = { sortDirection: "ASC", sortKey: "NAME" };
+const COUNT_DESC: QuerySortLevel = {
   sortDirection: "DESC",
   sortKey: "COUNT",
 };
-const IN_SIMPLE: EventSortLevelInput = {
+const IN_SIMPLE: QuerySortLevel = {
   sortDirection: "ASC",
   sortKey: "TAG",
   tag: "simple",
@@ -280,7 +278,7 @@ describe(useSortLevels, () => {
   });
 
   describe("metric sorts", () => {
-    const BY_SPANS: EventSortLevelInput = {
+    const BY_SPANS: QuerySortLevel = {
       metric: "progressive-events",
       sortDirection: "ASC",
       sortKey: "METRIC",
@@ -322,7 +320,7 @@ describe(useSortLevels, () => {
     });
 
     it("keeps a metric sort's direction, and ignores a metric that is not a slug", () => {
-      const descending: EventSortLevelInput = {
+      const descending: QuerySortLevel = {
         ...BY_SPANS,
         sortDirection: "DESC",
       };
@@ -359,7 +357,7 @@ describe(useSortLevels, () => {
     });
 
     it("names a metric sort of a metric the catalog lacks plainly", () => {
-      const unknown: EventSortLevelInput = {
+      const unknown: QuerySortLevel = {
         ...BY_SPANS,
         metric: "unknown-slug",
       };
@@ -406,7 +404,7 @@ describe(useSortLevels, () => {
   });
 
   describe("replaceSortAt", () => {
-    const SORTS: EventSortLevelInput[] = [
+    const SORTS: QuerySortLevel[] = [
       { sortDirection: "DESC", sortKey: "NAME" },
       { sortDirection: "ASC", sortKey: "COUNT" },
     ];

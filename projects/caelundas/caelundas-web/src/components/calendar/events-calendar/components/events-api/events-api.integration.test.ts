@@ -264,7 +264,7 @@ describe("events api", () => {
       grouping: { levels: [{ field: "month" }] },
       page: PAGE,
       select: null,
-      sort: null,
+      sort: [],
     });
     expect(event?.start).toStrictEqual(new Date(period.start));
     expect(event?.groups).toStrictEqual([
@@ -367,7 +367,9 @@ describe("events api", () => {
     const asked = {
       filter: DATE_FILTER,
       grouping: { levels: [{ field: "month" }] },
-      sort: [{ sortDirection: "DESC", sortKey: "NAME" }],
+      sort: [
+        { metric: "name", sortDirection: "DESC", sortKey: "METRIC", tag: null },
+      ],
     };
 
     expect({ events, groups }).toStrictEqual({

@@ -6,7 +6,7 @@ import { useMetricHelpers } from "./hooks/use-metric-helpers/use-metric-helpers"
 import { useMetrics } from "./hooks/use-metrics/use-metrics";
 
 import type { MetricsData } from "../../../components/layouts/metrics/metrics.types";
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   UseMetricLayoutOptions,
   UseMetricLayoutResult,
@@ -69,7 +69,7 @@ export function useMetricLayout(
    */
   function addSortMetrics(
     shown: readonly string[],
-    sorts: readonly EventSortLevelInput[] | undefined,
+    sorts: readonly QuerySortLevel[] | undefined,
   ): readonly string[] {
     const wanted = new Set(shown);
 

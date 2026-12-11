@@ -1,11 +1,11 @@
 import type {
   EventGroupLevelInput,
-  EventSortLevelInput,
   FacetValueFieldsFragment,
   SortDirection,
 } from "../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -94,8 +94,8 @@ export interface EventQueryValue {
   isDefaultGrouping: boolean;
   onFilterChange: (filter: EventFilterQuery) => void;
   onGroupingChange: (grouping: EventGroupLevelInput[]) => void;
-  onSortChange: (sort: EventSortLevelInput[] | undefined) => void;
-  sort: readonly EventSortLevelInput[] | undefined;
+  onSortChange: (sort: QuerySortLevel[] | undefined) => void;
+  sort: readonly QuerySortLevel[] | undefined;
 }
 
 /**
@@ -103,6 +103,6 @@ export interface EventQueryValue {
  */
 export interface SortChoice {
   select: (token: string) => () => void;
-  sorts: readonly EventSortLevelInput[];
+  sorts: readonly QuerySortLevel[];
   tokens: readonly string[];
 }

@@ -8,10 +8,8 @@ import type {
 } from "../../../components/layouts/table/components/table-column-heads/table-column-heads.types";
 import type { HeaderActions } from "../../../components/layouts/table/components/table-header-cell/table-header-cell.types";
 import type { TableColumn } from "../../../components/layouts/table/table.types";
-import type {
-  EventSortLevelInput,
-  SortDirection,
-} from "../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type { SortDirection } from "../../../graphql/generated/operations";
 import type { UseFacetMenuResult } from "../../controls/use-facet-menu/use-facet-menu.types";
 import type { UseTableColumnHeadsResult } from "./use-table-column-heads.types";
 
@@ -51,9 +49,9 @@ export function useTableColumnHeads(): UseTableColumnHeadsResult {
  * The sorts without the column's, or nothing when none are left.
  */
 function clearColumnSort(
-  sort: readonly EventSortLevelInput[],
+  sort: readonly QuerySortLevel[],
   column: TableColumn,
-): EventSortLevelInput[] | undefined {
+): QuerySortLevel[] | undefined {
   const target = getColumnSort(column);
   const rest =
     target === undefined
@@ -166,7 +164,7 @@ function getColumnSort(column: TableColumn): SortTarget | undefined {
  * The direction the column is the primary sort in, or nothing when another sort leads.
  */
 function getSortDirection(
-  sort: readonly EventSortLevelInput[],
+  sort: readonly QuerySortLevel[],
   column: TableColumn,
 ): SortDirection | undefined {
   const target = getColumnSort(column);
@@ -182,7 +180,7 @@ function getSortDirection(
 /**
  * Whether a sort orders by the target.
  */
-function isSameTarget(sort: EventSortLevelInput, target: SortTarget): boolean {
+function isSameTarget(sort: QuerySortLevel, target: SortTarget): boolean {
   return sort.sortKey === target.sortKey && sort.tag === target.tag;
 }
 
@@ -190,10 +188,10 @@ function isSameTarget(sort: EventSortLevelInput, target: SortTarget): boolean {
  * The sorts with the column's put first in a direction, replacing its earlier entry.
  */
 function setColumnSort(
-  sort: readonly EventSortLevelInput[],
+  sort: readonly QuerySortLevel[],
   column: TableColumn,
   direction: SortDirection,
-): EventSortLevelInput[] {
+): QuerySortLevel[] {
   const target = getColumnSort(column);
 
   if (target === undefined) {

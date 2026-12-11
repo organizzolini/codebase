@@ -16,10 +16,10 @@ import type {
   CellGroupOrdering,
 } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventGroupKeyFieldsFragment,
   EventGroupLevelInput,
-  EventSortLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
 import type { UseCalendarGroupsResult } from "./use-calendar-groups.types";
@@ -293,11 +293,11 @@ function isDefaultGrouping(grouping: readonly EventGroupLevelInput[]): boolean {
  * What a sort asks of a cell's groups: whether the API ordered the events, and the sorts that measure a group.
  */
 function toGroupSort(
-  sorts: readonly EventSortLevelInput[] | undefined,
+  sorts: readonly QuerySortLevel[] | undefined,
   roots: ReadonlyMap<string, number> | undefined,
 ): CellGroupOrdering {
   const levels = sorts ?? [];
-  const aggregates: EventSortLevelInput[] = [];
+  const aggregates: QuerySortLevel[] = [];
 
   // Only the levels before the first event sort count: an earlier level wins.
   for (const level of levels) {

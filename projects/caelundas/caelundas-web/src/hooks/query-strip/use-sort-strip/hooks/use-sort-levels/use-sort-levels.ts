@@ -14,10 +14,10 @@ import { useSelectStripScope } from "../../../use-select-strip-scope/use-select-
 import { useSortParts } from "../use-sort-parts/use-sort-parts";
 
 import type {
-  EventSortLevelInput,
-  MetricFieldsFragment,
-  SortKey,
-} from "../../../../../graphql/generated/operations";
+  QuerySortKey,
+  QuerySortLevel,
+} from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { UseFacetMenuResult } from "../../../../controls/use-facet-menu/use-facet-menu.types";
 import type { QueryFacetEllipsisCapabilities } from "../../../use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type { UseSortLevelsResult } from "./use-sort-levels.types";
@@ -123,7 +123,7 @@ function addMetricItems(
 /**
  * The keys groups are ordered by, all or those offered.
  */
-function createKeyItems(keysOffered?: readonly SortKey[]): CascaderNode[] {
+function createKeyItems(keysOffered?: readonly QuerySortKey[]): CascaderNode[] {
   const items: CascaderNode[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -158,9 +158,9 @@ function createMetricSortItems(
  * The same sorts with the one at an index turned the other way round.
  */
 function flipSortAt(
-  sorts: readonly EventSortLevelInput[],
+  sorts: readonly QuerySortLevel[],
   index: number,
-): EventSortLevelInput[] {
+): QuerySortLevel[] {
   return sorts.map((sort, position) =>
     position === index
       ? {
@@ -205,7 +205,7 @@ function nestMetrics(items: readonly CascaderNode[]): CascaderNode[] {
 /**
  * The sort a ticked value names, ascending, or nothing for a stale value.
  */
-function parseSortToken(token: string): EventSortLevelInput | undefined {
+function parseSortToken(token: string): QuerySortLevel | undefined {
   if (token.startsWith(METRIC_SORT_PREFIX)) {
     const metric = parseMetrics(token.slice(METRIC_SORT_PREFIX.length))?.[0];
 
@@ -251,17 +251,17 @@ function prefixTagItem(item: CascaderNode): CascaderNode {
  * The sorts after the one at an index is replaced by a picked value, keeping its place and direction.
  */
 function replaceSortAt(
-  sorts: readonly EventSortLevelInput[],
+  sorts: readonly QuerySortLevel[],
   index: number,
   picked: string,
-): EventSortLevelInput[] {
+): QuerySortLevel[] {
   const replacement = parseSortToken(picked);
 
   if (replacement === undefined) {
     return [...sorts];
   }
 
-  const next: EventSortLevelInput[] = [];
+  const next: QuerySortLevel[] = [];
 
   // A loop rather than a callback keeps the call stacks shallow.
   for (const [position, sort] of sorts.entries()) {
@@ -279,12 +279,12 @@ function replaceSortAt(
  * What a sort's facet does: flip, move left or right, keep only, or remove, where it can.
  */
 function toSortFacetActions(
-  sorts: readonly EventSortLevelInput[],
+  sorts: readonly QuerySortLevel[],
   index: number,
   context: Readonly<{
     isDefault: boolean;
     moveListItem: UseFacetMenuResult["moveListItem"];
-    onSortChange: (sort: EventSortLevelInput[]) => void;
+    onSortChange: (sort: QuerySortLevel[]) => void;
   }>,
 ): Pick<
   QueryFacetEllipsisCapabilities,
@@ -332,7 +332,7 @@ function toSortFacetActions(
  */
 function toSortItems(
   tags: readonly CascaderNode[],
-  keysOffered: readonly SortKey[] | undefined,
+  keysOffered: readonly QuerySortKey[] | undefined,
 ): CascaderNode[] {
   const items = createKeyItems(keysOffered);
   const [parent] = tags;
@@ -362,11 +362,11 @@ function toSortItems(
 /** The sorts after a list click: sorts still ticked keep their place and direction, newly ticked ones follow, ascending; none is empty. */
 function toSorts(
   next: readonly string[],
-  previous: readonly EventSortLevelInput[],
-): EventSortLevelInput[] {
+  previous: readonly QuerySortLevel[],
+): QuerySortLevel[] {
   const kept = previous.filter((sort) => next.includes(toSortToken(sort)));
   const keptTokens = new Set(kept.map((sort) => toSortToken(sort)));
-  const added: EventSortLevelInput[] = [];
+  const added: QuerySortLevel[] = [];
 
   for (const token of next) {
     const sort = keptTokens.has(token) ? undefined : parseSortToken(token);
@@ -382,7 +382,7 @@ function toSorts(
 /**
  * A sort's token in the list: its key, or the tag a tag sort ranks by after a prefix.
  */
-function toSortToken(sort: EventSortLevelInput): string {
+function toSortToken(sort: QuerySortLevel): string {
   if (sort.sortKey === "METRIC") {
     return `${METRIC_SORT_PREFIX}${sort.metric ?? ""}`;
   }
@@ -395,6 +395,6 @@ function toSortToken(sort: EventSortLevelInput): string {
 /**
  * The values ticked for sorts: one for each.
  */
-function toSortValue(sorts: readonly EventSortLevelInput[]): string[] {
+function toSortValue(sorts: readonly QuerySortLevel[]): string[] {
   return sorts.map((sort) => toSortToken(sort));
 }

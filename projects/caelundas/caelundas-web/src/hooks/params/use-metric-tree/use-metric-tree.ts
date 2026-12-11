@@ -9,7 +9,7 @@ import type {
   MetricNode,
   MetricTreeIds,
 } from "../../../components/layouts/metrics/metrics.types";
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { UseMetricTreeResult } from "./use-metric-tree.types";
 
 // 🧩 Hook
@@ -30,7 +30,7 @@ export function useMetricTree(): UseMetricTreeResult {
    */
   function sortMetricGroups(
     groups: readonly MetricGroup[],
-    sorts: readonly EventSortLevelInput[] | undefined,
+    sorts: readonly QuerySortLevel[] | undefined,
   ): readonly MetricGroup[] {
     if (sorts === undefined || sorts.length === 0) {
       return groups;
@@ -67,7 +67,7 @@ export function useMetricTree(): UseMetricTreeResult {
    * How two groups order under one sort: by tag rank, name, or a metric's value, a missing value counting as zero.
    */
   function compareMetricGroups(
-    sort: EventSortLevelInput,
+    sort: QuerySortLevel,
     pair: readonly [MetricGroup, MetricGroup],
   ): number {
     const [left, right] = pair;
@@ -174,7 +174,7 @@ function flattenMetricGroups(
 /**
  * The metric a sort measures: its own, or the event count or first start; none for a name or order.
  */
-function getSortMetric(sort: EventSortLevelInput): string | undefined {
+function getSortMetric(sort: QuerySortLevel): string | undefined {
   if (sort.sortKey === "COUNT") {
     return "events";
   }

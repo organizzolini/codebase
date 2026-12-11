@@ -3,7 +3,7 @@ import type {
   MetricNode,
   MetricTreeIds,
 } from "../../../components/layouts/metrics/metrics.types";
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -25,12 +25,12 @@ export interface UseMetricTreeResult {
   /**
    * The metric a sort measures: its own, or the event count.
    */
-  getSortMetric: (sort: EventSortLevelInput) => string | undefined;
+  getSortMetric: (sort: QuerySortLevel) => string | undefined;
   /**
    * The tree with every level ordered by the sorts, the first.
    */
   sortMetricGroups: (
     groups: readonly MetricGroup[],
-    sorts: readonly EventSortLevelInput[] | undefined,
+    sorts: readonly QuerySortLevel[] | undefined,
   ) => readonly MetricGroup[];
 }

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useTableColumnHeads } from "./use-table-column-heads";
 
 import type { TableColumn } from "../../../components/layouts/table/table.types";
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
 const {
   clearColumnSort,
@@ -23,7 +23,7 @@ const VENUS: TableColumn = {
   prefix: "Venus",
 };
 const NUMBER: TableColumn = { id: "number", kind: "number", label: "#" };
-const SORTS: EventSortLevelInput[] = [
+const SORTS: QuerySortLevel[] = [
   { sortDirection: "ASC", sortKey: "ORDER" },
   { sortDirection: "DESC", sortKey: "NAME" },
 ];

@@ -232,7 +232,9 @@ describe(loadCalendar, () => {
       group: [{ field: "tag:tag-body" }],
       sort: [{ direction: "desc", key: "name" }],
     } as const;
-    const LEVELS = [{ sortDirection: "DESC", sortKey: "NAME" }];
+    const LEVELS = [
+      { metric: "name", sortDirection: "DESC", sortKey: "METRIC", tag: null },
+    ];
 
     it("sends the link's sort with the timeline's events and asks for the order of its groups", async () => {
       const api = serveCalendarApi({
@@ -292,7 +294,7 @@ describe(loadCalendar, () => {
         sort: undefined,
       });
 
-      expect(api.requests.eventPages[0]?.sort).toBeNull();
+      expect(api.requests.eventPages[0]?.sort).toStrictEqual([]);
       expect(api.requests.eventGroups).toHaveLength(0);
     });
 
@@ -305,7 +307,7 @@ describe(loadCalendar, () => {
         sort: [{ direction: "asc", key: "metric", metric: "events" }],
       });
 
-      expect(api.requests.eventPages[0]?.sort).toBeNull();
+      expect(api.requests.eventPages[0]?.sort).toStrictEqual([]);
       expect(api.requests.eventGroups).toHaveLength(0);
     });
 
@@ -314,7 +316,7 @@ describe(loadCalendar, () => {
 
       await loadCalendar({ ...SORTED, layout: "timeline", sort: [] });
 
-      expect(api.requests.eventPages[0]?.sort).toBeNull();
+      expect(api.requests.eventPages[0]?.sort).toStrictEqual([]);
       expect(api.requests.eventGroups).toHaveLength(0);
     });
   });

@@ -12,7 +12,7 @@ import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
 
 import { Charts } from "./charts";
 
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { MetricLayoutProperties } from "../metrics/metrics-layout.types";
 
 function createProperties(
@@ -132,14 +132,13 @@ describe(Charts, () => {
 
     serveCalendarApi();
 
-    const onSortChange =
-      vi.fn<(sort: EventSortLevelInput[] | undefined) => void>();
-    const ascending: EventSortLevelInput = {
+    const onSortChange = vi.fn<(sort: QuerySortLevel[] | undefined) => void>();
+    const ascending: QuerySortLevel = {
       metric: "events",
       sortDirection: "ASC",
       sortKey: "METRIC",
     };
-    const name: EventSortLevelInput = {
+    const name: QuerySortLevel = {
       sortDirection: "DESC",
       sortKey: "NAME",
     };

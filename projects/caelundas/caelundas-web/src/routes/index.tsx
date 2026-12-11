@@ -48,11 +48,9 @@ import type { CalendarData } from "../components/calendar/events-calendar/compon
 import type { PageData } from "../components/calendar/events-calendar/components/events-api/events-api.types";
 import type { EventFilterQuery } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "../components/querying/query-bar/components/filter-strip/filter-strip.types";
+import type { QuerySortLevel } from "../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
-import type {
-  EventSortLevelInput,
-  FacetFieldsFragment,
-} from "../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../graphql/generated/operations";
 import type { UseCalendarPagesResult } from "../hooks/calendar/use-calendar-pages/use-calendar-pages.types";
 import type { LayoutName } from "../hooks/layout/use-layout-parameters/layout-names.types";
 import type { UseLayoutParametersResult } from "../hooks/layout/use-layout-parameters/use-layout-parameters.types";
@@ -126,7 +124,7 @@ function IndexCalendar(
   // 💪 Handlers
   // The table's headers and the Charts layout still hand over no sorts as `undefined`.
   const handleSortChange = (
-    next: readonly EventSortLevelInput[] | undefined,
+    next: readonly QuerySortLevel[] | undefined,
   ): void => {
     sorting.onChange(next ?? []);
   };

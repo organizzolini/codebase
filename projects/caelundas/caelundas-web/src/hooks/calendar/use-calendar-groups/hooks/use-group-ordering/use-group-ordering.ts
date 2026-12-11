@@ -1,7 +1,7 @@
 import { useEventGroupOrder } from "../../../../group-strip/use-event-group-order/use-event-group-order";
 
 import type { CalendarEventGroup } from "../../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { UseGroupOrderingResult } from "./use-group-ordering.types";
 
 // 🧩 Hook
@@ -21,7 +21,7 @@ export function useGroupOrdering(): UseGroupOrderingResult {
    */
   function orderByAggregates(
     groups: CalendarEventGroup[],
-    sorts: readonly EventSortLevelInput[],
+    sorts: readonly QuerySortLevel[],
   ): CalendarEventGroup[] {
     if (sorts.length === 0) {
       return groups;

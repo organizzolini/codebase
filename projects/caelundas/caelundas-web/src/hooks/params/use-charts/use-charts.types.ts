@@ -9,8 +9,8 @@ import type {
   MetricGroup,
   MetricNode,
 } from "../../../components/layouts/metrics/metrics.types";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
-  EventSortLevelInput,
   MetricFieldsFragment,
   SortDirection,
 } from "../../../graphql/generated/operations";
@@ -41,9 +41,9 @@ export interface UseChartsResult {
    * The sorts after a click on a metric's sort button: appended.
    */
   cycleMetricSort: (
-    sorts: readonly EventSortLevelInput[] | undefined,
+    sorts: readonly QuerySortLevel[] | undefined,
     metric: string,
-  ) => EventSortLevelInput[] | undefined;
+  ) => QuerySortLevel[] | undefined;
   /**
    * The piece at a position of a bar; none.
    */
@@ -61,7 +61,7 @@ export interface UseChartsResult {
    * The way a metric's sort orders the groups; none.
    */
   findMetricSortDirection: (
-    sorts: readonly EventSortLevelInput[] | undefined,
+    sorts: readonly QuerySortLevel[] | undefined,
     metric: string,
   ) => SortDirection | undefined;
   /**

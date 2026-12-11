@@ -62,13 +62,13 @@ export type EventSelectionInput = {
 };
 
 export type EventSortLevelInput = {
-  /** For the metric key, the slug of the metric. */
+  /** For the metric key, the slug of what to order by: name, count, duration, start or end. Other metrics are rejected on events and groups for now. */
   metric?: string | null | undefined;
   /** Which way to order, asc or desc; defaults to asc. */
   sortDirection?: SortDirection | null | undefined;
-  /** What to order by: order (tag order), name, count, start, end, duration, tag or metric. Events are ordered by name, start, end, duration and tag; groups by every key but metric, which is rejected for now. Group names are the headings the web shows. */
+  /** What to order by: tag or metric. A tag sort with no tag orders groups by their own tag order. Events are ordered by name, start, end, duration and tag; groups by every one of those and count too. Group names are the headings the web shows. */
   sortKey: SortKey;
-  /** For the tag key, tag:<root tag id> or the id of the tag whose children's order ranks the events; it must be sortable. */
+  /** For the tag key, tag:<root tag id> or the id of the tag whose children's order ranks the events; it must be sortable. Left out, groups are ordered by their own tag order. */
   tag?: string | null | undefined;
 };
 
@@ -163,13 +163,7 @@ export type SortDirection =
 
 /** What a sort level orders by. */
 export type SortKey =
-  | 'COUNT'
-  | 'DURATION'
-  | 'END'
   | 'METRIC'
-  | 'NAME'
-  | 'ORDER'
-  | 'START'
   | 'TAG';
 
 export type DatasetQueryVariables = Exact<{ [key: string]: never; }>;
