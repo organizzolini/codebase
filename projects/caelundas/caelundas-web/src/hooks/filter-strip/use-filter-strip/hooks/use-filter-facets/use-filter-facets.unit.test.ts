@@ -92,6 +92,20 @@ describe(useFilterFacets, () => {
     expect(facets[0]?.ellipsis?.onFold).toBe(FOLD.onFold);
   });
 
+  it("searches operators, not operations, in the menu of a rule's operation", () => {
+    const [item] = createFacets(
+      filterGroup(
+        "and",
+        fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
+      ),
+    );
+    const operation = item?.segments?.find(
+      (segment) => segment.key === "operation",
+    );
+
+    expect(operation?.menu?.placeholder).toBe("Search operators...");
+  });
+
   it("moves a rule left or right past its neighbor, and neither past the ends", () => {
     const onChange = vi.fn<(next: EventFilterQuery) => void>();
     const first = fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], {

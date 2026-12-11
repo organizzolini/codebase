@@ -263,7 +263,7 @@ function toOperationSegment(
         onPick: tools.onPick,
         value: [rule.operator],
       }),
-      "Search operations...",
+      "Search operators...",
     ),
   };
 }
