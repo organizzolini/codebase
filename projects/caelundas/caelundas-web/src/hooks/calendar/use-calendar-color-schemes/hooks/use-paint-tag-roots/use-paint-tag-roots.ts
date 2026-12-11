@@ -19,7 +19,7 @@ import type { UsePaintTagRootsResult } from "./use-paint-tag-roots.types";
 // 🧩 Hook
 
 /**
- * Assigns palette colors, not drawing: each tag root a group level holds whole, such as Body or Sign, takes one color and its tags tint near it. A root is the top tag of a tag field.
+ * Gives each tag root a group level holds whole, such as Body, a palette color; its tags tint near it.
  */
 export function usePaintTagRoots(): UsePaintTagRootsResult {
   // 🪝 Hooks

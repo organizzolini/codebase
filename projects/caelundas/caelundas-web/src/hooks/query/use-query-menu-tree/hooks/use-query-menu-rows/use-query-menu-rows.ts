@@ -45,7 +45,7 @@ function findNextRow(
 }
 
 /**
- * The rows of every kept item that matches a search, flat, in tree order; a name found beneath two branches is noted with its branch's.
+ * The rows of each kept match of a search, flat; a name found beneath two branches names its branch.
  */
 function listMatchRows(
   items: readonly CascaderNode[],

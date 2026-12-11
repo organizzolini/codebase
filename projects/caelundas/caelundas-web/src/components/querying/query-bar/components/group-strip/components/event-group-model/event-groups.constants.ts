@@ -9,7 +9,7 @@ import type {
 // 🔑 Public Constants
 
 /**
- * The most levels the Group strip nests, though the API takes up to 16.
+ * The most levels the strip nests; the API takes 16.
  */
 export const MAXIMUM_GROUP_LEVELS = 3;
 

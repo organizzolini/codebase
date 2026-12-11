@@ -1,12 +1,36 @@
 import { describe, expect, it } from "vitest";
 
+import { DEFAULT_FILTER_OPERATOR_LABELS } from "@codebase/presentation";
+
 import {
   fieldRule,
   filterGroup,
   tagRule,
 } from "../../../../../../../../testing/event-filters";
 
+import { FILTER_OPERATORS } from "./event-filter-input.constants";
 import { toEventFilterInput } from "./event-filter-input.utilities";
+
+import type { FilterOperator } from "../../../../../../../graphql/generated/operations";
+
+// A record over the generated type: the API's enum gaining or losing a member
+// fails to compile here until the list is brought up to date.
+const API_OPERATORS: Readonly<Record<FilterOperator, true>> = {
+  BETWEEN: true,
+  CONTAINS: true,
+  EQ: true,
+  GT: true,
+  GTE: true,
+  HAS_ALL_OF: true,
+  HAS_ANY_OF: true,
+  IS_ANY_OF: true,
+  IS_NONE_OF: true,
+  LT: true,
+  LTE: true,
+  NEQ: true,
+  NOT_BETWEEN: true,
+  NOT_CONTAINS: true,
+};
 
 describe(toEventFilterInput, () => {
   it("writes nothing for an empty tree or none", () => {
@@ -171,5 +195,18 @@ describe(toEventFilterInput, () => {
         },
       ],
     });
+  });
+
+  it("names the operators the API's enum offers, once each", () => {
+    expect(Object.values(FILTER_OPERATORS).toSorted()).toStrictEqual(
+      Object.keys(API_OPERATORS).toSorted(),
+    );
+  });
+
+  it("names each operator as the vendored ReUI filters catalog does", () => {
+    for (const [name, operator] of Object.entries(FILTER_OPERATORS)) {
+      expect(DEFAULT_FILTER_OPERATOR_LABELS).toHaveProperty(name);
+      expect(operator).toBe(name.toUpperCase());
+    }
   });
 });
