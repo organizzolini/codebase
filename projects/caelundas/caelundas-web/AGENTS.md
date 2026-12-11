@@ -572,8 +572,12 @@ keys (`filter`, `group`, `sort`, `select.columns`, `select.metrics`, `fold`,
 `page`, `page.size`; a view is the strips' keys set together) and
 `useSkyfieldParameters` owns `skyfield.*`. Old links need not keep working,
 apart from the retired layouts above. Sort, select and page are answered by
-the API; a sort by a metric key stays in the web for the metric layouts,
-because the API rejects it on events and groups for now.
+the API; a sort by a catalog metric stays in the web for the metric layouts,
+because the API rejects it on events and groups for now. The link and the strips
+keep the sort keys `order`, `name`, `count`, `duration`, `start`, `end`, `tag` and
+`metric`, so old links parse unchanged; `toSortLevelInputs` writes them as the
+API's two keys: `order` is a tag sort with no tag, and `name`, `count`,
+`duration`, `start` and `end` are metric sorts of the same slug.
 
 ### Verified at each width
 
