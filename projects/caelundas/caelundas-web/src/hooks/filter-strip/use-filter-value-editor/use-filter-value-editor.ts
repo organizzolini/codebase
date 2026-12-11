@@ -33,6 +33,11 @@ export function useFilterValueEditor(
       toValue(text, { kind, maximum, minimum }),
     );
 
+    // A number held to its bounds reads as the bound, not as what was typed.
+    if (kind === "number") {
+      setTexts(written.map((entry) => (entry === null ? "" : String(entry))));
+    }
+
     onApply(count === 1 ? (written[0] ?? null) : written);
   };
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {

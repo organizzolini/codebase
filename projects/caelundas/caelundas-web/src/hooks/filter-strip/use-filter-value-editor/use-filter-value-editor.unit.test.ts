@@ -59,6 +59,7 @@ describe(useFilterValueEditor, () => {
     });
 
     expect(onApply).toHaveBeenLastCalledWith([0, 23]);
+    expect(result.current.texts).toStrictEqual(["0", "23"]);
   });
 
   it("writes a number input as a number, text as text, and a blank as nothing", () => {
