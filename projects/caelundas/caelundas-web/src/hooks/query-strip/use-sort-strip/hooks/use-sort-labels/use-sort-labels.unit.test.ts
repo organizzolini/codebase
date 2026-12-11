@@ -10,7 +10,7 @@ import { createEventGroupFields } from "../../../../../components/querying/query
 
 import { useSortLabels } from "./use-sort-labels";
 
-import type { GroupSort } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
 
 const FIELDS = createEventGroupFields([
   facet({
@@ -41,10 +41,21 @@ const FIELDS = createEventGroupFields([
     ],
   }),
 ]);
-const NAME_ASC: GroupSort = { direction: "asc", key: "name" };
-const COUNT_DESC: GroupSort = { direction: "desc", key: "count" };
-const IN_SIMPLE: GroupSort = { direction: "asc", key: "tag", tag: "simple" };
-const ASPECT: GroupSort = { direction: "asc", key: "tag", tag: "tag:aspect" };
+const NAME_ASC: EventSortLevelInput = { sortDirection: "ASC", sortKey: "NAME" };
+const COUNT_DESC: EventSortLevelInput = {
+  sortDirection: "DESC",
+  sortKey: "COUNT",
+};
+const IN_SIMPLE: EventSortLevelInput = {
+  sortDirection: "ASC",
+  sortKey: "TAG",
+  tag: "simple",
+};
+const ASPECT: EventSortLevelInput = {
+  sortDirection: "ASC",
+  sortKey: "TAG",
+  tag: "tag:aspect",
+};
 
 const { getSortIcon, labelSort, listSortNames, pathSort } = renderHook(() =>
   useSortLabels(),
@@ -55,10 +66,10 @@ describe(useSortLabels, () => {
     const { result } = renderHook(() => useSortLabels());
 
     expect(Object.keys(result.current)).toStrictEqual([
-      "getSortChipIcon",
+      "getSortFacetIcon",
       "getSortIcon",
       "labelSort",
-      "labelSortChip",
+      "labelSortFacet",
       "listSortNames",
       "pathSort",
     ]);
@@ -75,7 +86,7 @@ describe(useSortLabels, () => {
   describe("labelSort", () => {
     it("names a key by its label", () => {
       expect(labelSort(NAME_ASC, FIELDS)).toBe("Name");
-      expect(labelSort(COUNT_DESC, FIELDS)).toBe("Event count");
+      expect(labelSort(COUNT_DESC, FIELDS)).toBe("Count");
     });
 
     it("names a tag root by its label, and a tag after its root", () => {
@@ -85,13 +96,15 @@ describe(useSortLabels, () => {
 
     it("names a tag the data lacks by its id, or a tag sort naming none by its key", () => {
       expect(labelSort({ ...IN_SIMPLE, tag: "gone" }, FIELDS)).toBe("gone");
-      expect(labelSort({ direction: "asc", key: "tag" }, FIELDS)).toBe("tag");
+      expect(labelSort({ sortDirection: "ASC", sortKey: "TAG" }, FIELDS)).toBe(
+        "tag",
+      );
     });
 
     it("names a key that is not a sort option by itself", () => {
-      expect(labelSort({ direction: "asc", key: "metric" }, FIELDS)).toBe(
-        "metric",
-      );
+      expect(
+        labelSort({ sortDirection: "ASC", sortKey: "METRIC" }, FIELDS),
+      ).toBe("metric");
     });
   });
 
@@ -110,7 +123,7 @@ describe(useSortLabels, () => {
 
     it("gives none to a key that is not a sort option", () => {
       expect(
-        getSortIcon({ direction: "asc", key: "metric" }, FIELDS),
+        getSortIcon({ sortDirection: "ASC", sortKey: "METRIC" }, FIELDS),
       ).toBeUndefined();
     });
   });
@@ -118,12 +131,12 @@ describe(useSortLabels, () => {
   describe("listSortNames", () => {
     const context = { bySlug: CATALOG.bySlug, fields: [] };
 
-    it("names a chip for each sort", () => {
+    it("names a facet for each sort", () => {
       expect(
         listSortNames(
           [
-            { direction: "asc", key: "name" },
-            { direction: "desc", key: "metric", metric: "events" },
+            { sortDirection: "ASC", sortKey: "NAME" },
+            { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
           ],
           false,
           context,
@@ -131,10 +144,14 @@ describe(useSortLabels, () => {
       ).toStrictEqual(["Name", "Events"]);
     });
 
-    it("names the default sort Tags", () => {
+    it("names the default sort Tag order", () => {
       expect(
-        listSortNames([{ direction: "asc", key: "order" }], true, context),
-      ).toStrictEqual(["Tags"]);
+        listSortNames(
+          [{ sortDirection: "ASC", sortKey: "ORDER" }],
+          true,
+          context,
+        ),
+      ).toStrictEqual(["Tag order"]);
     });
   });
 });

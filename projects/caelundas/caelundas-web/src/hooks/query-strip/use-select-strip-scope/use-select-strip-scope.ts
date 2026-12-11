@@ -1,16 +1,17 @@
-import { DERIVED_FIELD_IDS } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { getSelectedColumnIds } from "../../../components/querying/query-bar/components/select-strip/select-strip-scope.utilities";
 import { SORT_OPTIONS } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
 
-import type { EventFilterField } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type {
+  EventSortLevelInput,
+  SortKey,
+} from "../../../graphql/generated/operations";
 import type { UseSelectStripScopeResult } from "./use-select-strip-scope.types";
 
 // 🧩 Hook
 
 /**
- * Gives how the selected columns scope the other strips: the sorts, sort keys, tag roots and filter fields that fit them.
+ * Gives how the selected columns scope the other strips: the sorts, sort keys and tag roots that fit them.
  */
 export function useSelectStripScope(): UseSelectStripScopeResult {
   // 🪝 Hooks
@@ -25,8 +26,6 @@ export function useSelectStripScope(): UseSelectStripScopeResult {
   return {
     dropHiddenSorts,
     getSelectedColumnIds,
-    isTagSelected,
-    restrictFilterFields,
     restrictGroupFields,
     restrictSortKeys,
   };
@@ -38,17 +37,17 @@ export function useSelectStripScope(): UseSelectStripScopeResult {
  * The sorts left once columns are unselected: Tags, Event count and metrics stay, the rest only with their column; none for the default.
  */
 function dropHiddenSorts(
-  sorts: readonly GroupSort[] | undefined,
+  sorts: readonly EventSortLevelInput[] | undefined,
   selected: readonly string[],
   fields: readonly EventGroupField[],
-): readonly GroupSort[] | undefined {
+): readonly EventSortLevelInput[] | undefined {
   if (sorts === undefined) {
     return undefined;
   }
 
   const keys = restrictSortKeys(selected);
   const roots = restrictGroupFields(fields, selected);
-  const kept: GroupSort[] = [];
+  const kept: EventSortLevelInput[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const sort of sorts) {
@@ -65,89 +64,27 @@ function dropHiddenSorts(
 }
 
 /**
- * Whether a derived filter field fits a selected column: Name for text, Start and End for duration.
- */
-function isDerivedFieldSelected(
-  id: string,
-  selected: readonly string[],
-): boolean {
-  const start = selected.includes("start");
-  const end = selected.includes("end");
-
-  if (id === DERIVED_FIELD_IDS.text) {
-    return selected.includes("name");
-  }
-
-  if (id === DERIVED_FIELD_IDS.durationMinutes) {
-    return start && end;
-  }
-
-  return start || end;
-}
-
-/**
  * Whether a sort needs no column, or the one it orders by is among those offered.
  */
 function isSortOfColumn(
-  sort: GroupSort,
-  keys: readonly string[],
+  sort: EventSortLevelInput,
+  keys: readonly SortKey[],
   roots: readonly EventGroupField[],
 ): boolean {
-  if (sort.key === "metric") {
+  const key = sort.sortKey;
+
+  if (key === "METRIC") {
     return true;
   }
 
-  if (sort.key !== "tag") {
-    return keys.includes(sort.key);
+  if (key !== "TAG") {
+    return key !== undefined && key !== null && keys.includes(key);
   }
 
   return roots.some(
     (root) =>
       root.id === sort.tag || root.nodes.some((node) => node.id === sort.tag),
   );
-}
-
-/**
- * Whether a tag root or a tag of it is among the selected columns.
- */
-function isTagSelected(
-  rootId: string,
-  tagIds: readonly string[],
-  selected: readonly string[],
-): boolean {
-  return (
-    selected.includes(rootId) || tagIds.some((id) => selected.includes(id))
-  );
-}
-
-/**
- * The filter fields that fit a selected column: tag roots and the derived fields of Name, Start and End.
- */
-function restrictFilterFields(
-  fields: readonly EventFilterField[],
-  selected: readonly string[],
-): EventFilterField[] {
-  const kept: EventFilterField[] = [];
-
-  for (const field of fields) {
-    const options =
-      "options" in field && Array.isArray(field.options)
-        ? (field.options as readonly { value: string }[])
-        : [];
-    const keep = field.id.startsWith("tag:")
-      ? isTagSelected(
-          field.id,
-          options.map((option) => option.value),
-          selected,
-        )
-      : isDerivedFieldSelected(field.id, selected);
-
-    if (keep) {
-      kept.push(field);
-    }
-  }
-
-  return kept;
 }
 
 /**
@@ -178,17 +115,16 @@ function restrictGroupFields(
 /**
  * The sort keys for the selected columns: Tags and Event count, then each of Name, Start, End and Duration with its column.
  */
-function restrictSortKeys(selected: readonly string[]): readonly string[] {
-  const offered: Readonly<Record<string, boolean>> = {
-    count: true,
-    duration: selected.includes("duration"),
-    end: selected.includes("end"),
-    first: selected.includes("start") || selected.includes("end"),
-    name: selected.includes("name"),
-    order: true,
-    start: selected.includes("start"),
+function restrictSortKeys(selected: readonly string[]): readonly SortKey[] {
+  const offered: Readonly<Partial<Record<SortKey, boolean>>> = {
+    COUNT: true,
+    DURATION: selected.includes("duration"),
+    END: selected.includes("end"),
+    NAME: selected.includes("name"),
+    ORDER: true,
+    START: selected.includes("start"),
   };
-  const keys: string[] = [];
+  const keys: SortKey[] = [];
 
   for (const option of SORT_OPTIONS) {
     if (offered[option.key] === true) {

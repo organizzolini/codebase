@@ -77,7 +77,7 @@ describe(useMetrics, () => {
       compareToPrevious: false,
       filter: {
         combinator: "AND",
-        rules: [{ operator: "between", path: ["date"], values: DAYS }],
+        rules: [{ filterOperator: "BETWEEN", path: ["date"], values: DAYS }],
       },
       grouping: [{ field: "tag:body" }, { field: "tag:zodiac" }],
       metrics: ["events"],
@@ -102,7 +102,7 @@ describe(useMetrics, () => {
       filter: {
         rules: [
           {
-            operator: "between",
+            filterOperator: "BETWEEN",
             path: ["date"],
             values: ["2026-03-01", "2026-03-07"],
           },
@@ -145,8 +145,12 @@ describe(useMetrics, () => {
     expect(api.requests.metrics[0]?.filter).toStrictEqual({
       combinator: "AND",
       rules: [
-        { operator: "between", path: ["date"], values: DAYS },
-        { operator: "is_any_of", path: ["tag:body"], values: ["tag-sun"] },
+        { filterOperator: "BETWEEN", path: ["date"], values: DAYS },
+        {
+          filterOperator: "IS_ANY_OF",
+          path: ["tag:body"],
+          values: ["tag-sun"],
+        },
       ],
     });
   });

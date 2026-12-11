@@ -1,6 +1,8 @@
-import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupLevel } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ResolvedView } from "../../../../querying/query-bar/components/view-strip/components/views/views.types";
 import type {
   EventsReadQuery,
@@ -47,7 +49,7 @@ export interface CalendarData {
   /**
    * The levels each event's `groups` were read for; the first colors events.
    */
-  grouping: EventGroupLevel[];
+  grouping: EventGroupLevelInput[];
   /**
    * The order the API gives the groups of the table and timeline under the
    * sort; null when the layout or the link gives none.

@@ -14,7 +14,7 @@ import type {
   TimelineGroup,
   TimelineRows,
 } from "../../../../../components/layouts/timeline/timeline.types";
-import type { EventGroupLevel } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type {
   TimelineGroupList,
   UseTimelineGroupsResult,
@@ -25,11 +25,11 @@ import type { ReactNode } from "react";
 // 🧩 Hook
 
 /**
- * Registers the timeline's groups with the shared state the chips act on, and closes the rows it says; the first path starts open.
+ * Registers the timeline's groups with the shared state the pills act on, and closes the rows it says; the first path starts open.
  */
 export function useTimelineGroups(
   rows: TimelineRows,
-  grouping: readonly EventGroupLevel[],
+  grouping: readonly EventGroupLevelInput[],
 ): UseTimelineGroupsResult {
   // 🪝 Hooks
   const { reduceTableGroups } = useTableGroupsState();

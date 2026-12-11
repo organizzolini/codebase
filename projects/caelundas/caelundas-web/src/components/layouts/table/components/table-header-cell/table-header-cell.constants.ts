@@ -8,6 +8,6 @@ import { ArrowDown, ArrowUp } from "lucide-react";
  * The sort items of a header's menu, one for each direction.
  */
 export const SORT_ITEMS = [
-  { direction: "asc", Icon: ArrowUp, label: "Sort ascending" },
-  { direction: "desc", Icon: ArrowDown, label: "Sort descending" },
+  { direction: "ASC", Icon: ArrowUp, label: "Sort ascending" },
+  { direction: "DESC", Icon: ArrowDown, label: "Sort descending" },
 ] as const;

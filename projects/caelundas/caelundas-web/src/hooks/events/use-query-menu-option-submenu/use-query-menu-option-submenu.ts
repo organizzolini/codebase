@@ -17,7 +17,7 @@ import type { ReactElement } from "react";
  */
 export function useQueryMenuOptionSubmenu(): UseQueryMenuOptionSubmenuResult {
   // 🪝 Hooks
-  const { toCountBadge } = useNodeMenu();
+  const { toCountText } = useNodeMenu();
 
   // 🏗 Setup
 
@@ -36,7 +36,7 @@ export function useQueryMenuOptionSubmenu(): UseQueryMenuOptionSubmenuResult {
           trailing:
             item.count === undefined
               ? undefined
-              : toCountBadge(item.count.picked, item.count.total),
+              : toCountText(item.count.picked, item.count.total),
           value: String(index),
         };
 
@@ -48,7 +48,7 @@ export function useQueryMenuOptionSubmenu(): UseQueryMenuOptionSubmenuResult {
 
       return roots;
     },
-    [toCountBadge],
+    [toCountText],
   );
 
   // ♻️ Lifecycle

@@ -1,8 +1,8 @@
-import { RANGE_OPERATORS } from "./event-filter-input.constants";
 import {
-  DERIVED_FIELD_IDS,
-  DERIVED_OPERATORS,
-} from "./event-filters.constants";
+  FILTER_OPERATORS,
+  RANGE_OPERATORS,
+} from "./event-filter-input.constants";
+import { DERIVED_FIELD_IDS } from "./event-filters.constants";
 
 import type {
   EventFilterGroupInput,
@@ -56,7 +56,7 @@ export function withDateRule(
   days: readonly [string, string],
 ): EventFilterGroupInput {
   const date: EventFilterRuleInput = {
-    operator: DERIVED_OPERATORS.between,
+    filterOperator: "BETWEEN",
     path: [DERIVED_FIELD_IDS.date],
     values: [...days],
   };
@@ -66,9 +66,21 @@ export function withDateRule(
   }
 
   // An OR cannot hold the rule every event must meet, so it nests under an AND.
-  return filter.combinator === "AND"
-    ? { ...filter, rules: [date, ...(filter.rules ?? [])] }
-    : { combinator: "AND", groups: [filter], rules: [date] };
+  if (filter.combinator !== "AND") {
+    return { combinator: "AND", groups: [filter], rules: [date] };
+  }
+
+  // The layout owns the period, so a date rule of the link's own is not kept: it would narrow the events beyond the range the page shows.
+  const others: EventFilterRuleInput[] = [];
+
+  // A loop rather than a filter callback, which would count as one more frame.
+  for (const rule of filter.rules ?? []) {
+    if (rule.path[0] !== DERIVED_FIELD_IDS.date) {
+      others.push(rule);
+    }
+  }
+
+  return { ...filter, rules: [date, ...others] };
 }
 
 // 🔏 Private Functions
@@ -111,10 +123,13 @@ function pushWritten<TWritten>(
  */
 function toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null {
   const values = toRuleValues(rule.value);
+  const filterOperator = Object.hasOwn(FILTER_OPERATORS, rule.operator)
+    ? FILTER_OPERATORS[rule.operator]
+    : undefined;
   const isRange = RANGE_OPERATORS.has(rule.operator);
 
   if (
-    rule.operator === "" ||
+    filterOperator === undefined ||
     rule.path.length === 0 ||
     values.length === 0 ||
     (isRange && values.length !== 2)
@@ -124,7 +139,7 @@ function toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null {
 
   return {
     ...(rule.negated === true ? { negated: true } : {}),
-    operator: rule.operator,
+    filterOperator,
     path: [...rule.path],
     values,
   };

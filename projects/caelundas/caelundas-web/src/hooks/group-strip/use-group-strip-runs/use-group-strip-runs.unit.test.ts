@@ -2,12 +2,13 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  DERIVED_FACETS,
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { useGroupStripChange } from "../use-group-strip-change/use-group-strip-change";
-import { useGroupStrip } from "../use-group-strip/use-group-strip";
+import { useGroupLevels } from "../use-group-strip/hooks/use-group-levels/use-group-levels";
 
 import { useGroupStripRuns } from "./use-group-strip-runs";
 
@@ -15,12 +16,12 @@ const {
   flattenGroupRuns,
   iconGroupRun,
   labelGroupRun,
-  listGroupChipNames,
+  listGroupFacetNames,
   pathGroupRun,
   toGroupRuns,
   toRunLevels,
 } = renderHook(() => useGroupStripRuns()).result.current;
-const { toGroupValue } = renderHook(() => useGroupStrip()).result.current;
+const { toGroupValue } = renderHook(() => useGroupLevels()).result.current;
 const { toGrouping } = renderHook(() => useGroupStripChange()).result.current;
 
 const FIELDS = createEventGroupFields([
@@ -65,6 +66,7 @@ const FIELDS = createEventGroupFields([
       }),
     ],
   }),
+  ...DERIVED_FACETS,
 ]);
 const ASPECT = "tag:aspect";
 
@@ -77,7 +79,7 @@ describe(useGroupStripRuns, () => {
       getCollapseHandlers: expect.any(Function),
       iconGroupRun: expect.any(Function),
       labelGroupRun: expect.any(Function),
-      listGroupChipNames: expect.any(Function),
+      listGroupFacetNames: expect.any(Function),
       moveListItem: expect.any(Function),
       pathGroupRun: expect.any(Function),
       toGroupRuns: expect.any(Function),
@@ -147,6 +149,38 @@ describe(useGroupStripRuns, () => {
 
         expect(run === undefined ? "" : pathGroupRun(run, FIELDS)).toBe(
           "Aspect › Compound",
+        );
+      });
+
+      it("writes the root alone beneath a tag named as the root", () => {
+        const fields = createEventGroupFields([
+          facet({
+            id: "body",
+            name: "Body",
+            values: [
+              facetValue({
+                count: 1,
+                depth: 1,
+                id: "body-tag",
+                name: "Body",
+                path: "Body",
+              }),
+            ],
+          }),
+        ]);
+        const [run] = toGroupRuns([{ field: "tag:body", parent: "body-tag" }]);
+
+        expect(run === undefined ? "" : pathGroupRun(run, fields)).toBe("Body");
+      });
+
+      it("writes a field the data lacks by its id, in the path and the label", () => {
+        const [run] = toGroupRuns([{ field: "tag:gone" }]);
+
+        expect(run === undefined ? "" : pathGroupRun(run, FIELDS)).toBe(
+          "tag:gone",
+        );
+        expect(run === undefined ? "" : labelGroupRun(run, FIELDS)).toBe(
+          "tag:gone",
         );
       });
 
@@ -227,47 +261,23 @@ describe(useGroupStripRuns, () => {
       });
     });
 
-    describe(listGroupChipNames, () => {
-      const state = {
-        groupIds: ["/0:alpha", "/0:beta"],
-        picked: [
-          { color: undefined, id: "/0:alpha", label: "Alpha" },
-          { color: undefined, id: "/0:gone", label: "Gone" },
-        ],
-      };
-
-      it("names a chip for each run, then each group picked that the layout still holds", () => {
+    describe(listGroupFacetNames, () => {
+      it("names a facet for each run", () => {
         expect(
-          listGroupChipNames({
+          listGroupFacetNames({
             fields: FIELDS,
             isDefaultGrouping: false,
-            layout: "charts",
             runs: toGroupRuns([{ field: ASPECT }, { field: "year" }]),
-            state,
           }),
-        ).toStrictEqual(["Aspect", "Start / Year", "Alpha"]);
+        ).toStrictEqual(["Aspect", "Start / Year"]);
       });
 
-      it("names no picked group in a view that lists none", () => {
+      it("names the one Tags facet of the default grouping", () => {
         expect(
-          listGroupChipNames({
-            fields: FIELDS,
-            isDefaultGrouping: false,
-            layout: "month",
-            runs: toGroupRuns([{ field: ASPECT }]),
-            state,
-          }),
-        ).toStrictEqual(["Aspect"]);
-      });
-
-      it("names the one Tags chip of the default grouping", () => {
-        expect(
-          listGroupChipNames({
+          listGroupFacetNames({
             fields: FIELDS,
             isDefaultGrouping: true,
-            layout: "table",
             runs: [],
-            state: { groupIds: [], picked: [] },
           }),
         ).toStrictEqual(["Tags"]);
       });

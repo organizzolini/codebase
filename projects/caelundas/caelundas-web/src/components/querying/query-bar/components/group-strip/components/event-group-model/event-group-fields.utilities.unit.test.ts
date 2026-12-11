@@ -55,6 +55,7 @@ describe("event group fields", () => {
         "end-day",
         "end-weekday",
         "end-hour",
+        "duration",
       ]);
       expect(
         fields.find(({ id }) => id === "tag:tag-aspect")?.levels,
@@ -63,6 +64,10 @@ describe("event group fields", () => {
   });
 
   describe("derived fields", () => {
+    it("describes a derived root the page has no period for, with no edge", () => {
+      expect(fieldOf("duration").edge).toBeUndefined();
+    });
+
     it("names a period of the start and of the end, nested beneath their edge", () => {
       expect(fieldOf("month")).toMatchObject({
         description: "The month an event starts in",

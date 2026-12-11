@@ -45,6 +45,8 @@ const SlotContext = createContext<ReactNode>(null);
  * The router and link a component stands on.
  */
 export interface SearchWrapper extends RenderedSearch {
+  /** The entries in history; a push adds one, a replace none. */
+  getHistoryLength: () => number;
   /** Wraps what `render` draws in a router opened on the link. */
   wrapper: (properties: { children: ReactNode }) => ReactNode;
 }
@@ -84,6 +86,7 @@ export async function createSearchWrapper(
   await router.load();
 
   return {
+    getHistoryLength: () => history.length,
     getSearch: () =>
       validateCalendarSearch(defaultParseSearch(history.location.search)),
     setSearch: async (next) => {

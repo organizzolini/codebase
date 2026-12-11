@@ -1,10 +1,23 @@
-import type { CalendarNavigation } from "../../../components/page/calendar-navigation-group/calendar-navigation-group.types";
 import type {
   LayoutName,
   TimelineScale,
 } from "../../layout/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
+
+/**
+ * Moves the layout and titles its period: calendar or timeline.
+ */
+export interface CalendarNavigation {
+  /**
+   * Whether the days the layout shows include today.
+   */
+  isToday?: boolean;
+  next: () => void;
+  prev: () => void;
+  title: string;
+  today: () => void;
+}
 
 /**
  * The layout on screen and its anchor day.

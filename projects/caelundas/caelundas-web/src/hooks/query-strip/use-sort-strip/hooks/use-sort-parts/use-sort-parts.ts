@@ -1,4 +1,4 @@
-import { useChipMenu } from "../../../../controls/use-chip-menu/use-chip-menu";
+import { useFacetMenu } from "../../../../controls/use-facet-menu/use-facet-menu";
 import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
 import { useMetricValues } from "../../../../params/use-metric-values/use-metric-values";
 
@@ -12,7 +12,7 @@ import type { UseSortPartsResult } from "./use-sort-parts.types";
 export function useSortParts(): UseSortPartsResult {
   // 🪝 Hooks
   const { resolveMetrics } = useMetricValues();
-  const { moveListItem } = useChipMenu();
+  const { moveListItem } = useFacetMenu();
   const { isOfferedRow } = useGroupStripItems();
 
   // 🏗 Setup

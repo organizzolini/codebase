@@ -1,6 +1,6 @@
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
+import type { UrlSort } from "../../../../calendar/events-calendar/calendar-search.schemas";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupLevel } from "../group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
 
 // 🏷️ Types
 
@@ -69,8 +69,8 @@ export interface ViewMatch extends ViewSelection {
  */
 export interface ViewSelection {
   filter: EventFilterQuery;
-  group: EventGroupLevel[] | undefined;
-  sort: GroupSort[] | undefined;
+  group: EventGroupLevelInput[] | undefined;
+  sort: undefined | UrlSort[];
 }
 
 /**

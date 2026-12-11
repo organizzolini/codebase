@@ -2,6 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  DERIVED_FACETS,
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
@@ -10,7 +11,7 @@ import { createEventGroupFields } from "../../../components/querying/query-bar/c
 
 import { useGroupStripReplace } from "./use-group-strip-replace";
 
-import type { EventGroupLevel } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
 const { createGroupHandlers, replaceGroupRun } = renderHook(() =>
   useGroupStripReplace(),
@@ -58,11 +59,15 @@ const FIELDS = createEventGroupFields([
       }),
     ],
   }),
+  ...DERIVED_FACETS,
 ]);
-const DAY: EventGroupLevel = { field: "day" };
-const WEEKDAY: EventGroupLevel = { field: "weekday" };
-const IN_ASPECT: EventGroupLevel = { field: "tag:type", parent: "aspect" };
-const TYPES: EventGroupLevel = { field: "tag:type", tags: ["aspect", "major"] };
+const DAY: EventGroupLevelInput = { field: "day" };
+const WEEKDAY: EventGroupLevelInput = { field: "weekday" };
+const IN_ASPECT: EventGroupLevelInput = { field: "tag:type", parent: "aspect" };
+const TYPES: EventGroupLevelInput = {
+  field: "tag:type",
+  tags: ["aspect", "major"],
+};
 
 describe(useGroupStripReplace, () => {
   it("returns its result", () => {
@@ -76,7 +81,7 @@ describe(useGroupStripReplace, () => {
 
   describe("group-strip-replace utilities", () => {
     describe(replaceGroupRun, () => {
-      it("puts the ticked tags in the chip's place, one level a root", () => {
+      it("puts the ticked tags in the facet's place, one level a root", () => {
         expect(
           replaceGroupRun(["aspect", "major"], {
             fields: FIELDS,
@@ -97,7 +102,7 @@ describe(useGroupStripReplace, () => {
         ]);
       });
 
-      it("moves a period another chip holds, leaving no copy", () => {
+      it("moves a period another facet holds, leaving no copy", () => {
         expect(
           replaceGroupRun(["day"], {
             fields: FIELDS,
@@ -114,7 +119,7 @@ describe(useGroupStripReplace, () => {
         ).toStrictEqual([DAY]);
       });
 
-      it("brings in the tags another chip holds of a root now picked here, so a root keeps one level", () => {
+      it("brings in the tags another facet holds of a root now picked here, so a root keeps one level", () => {
         expect(
           replaceGroupRun(["sun", "moon"], {
             fields: FIELDS,
@@ -127,7 +132,7 @@ describe(useGroupStripReplace, () => {
         ).toStrictEqual([{ field: "tag:body", tags: ["sun", "moon"] }]);
       });
 
-      it("replaces only the chip's levels, keeping the others in order", () => {
+      it("replaces only the facet's levels, keeping the others in order", () => {
         expect(
           replaceGroupRun(["day"], {
             fields: FIELDS,
@@ -137,7 +142,7 @@ describe(useGroupStripReplace, () => {
         ).toStrictEqual([DAY, WEEKDAY]);
       });
 
-      it("removes the chip when nothing is ticked, the default once none is left", () => {
+      it("removes the facet when nothing is ticked, the default once none is left", () => {
         expect(
           replaceGroupRun([], {
             fields: FIELDS,
@@ -203,7 +208,8 @@ describe(useGroupStripReplace, () => {
       });
 
       it("replaces the default with a pick", () => {
-        const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
+        const onGroupingChange =
+          vi.fn<(grouping: EventGroupLevelInput[]) => void>();
         const { applyValues } = createGroupHandlers({
           ...DEFAULT,
           onGroupingChange,
@@ -221,7 +227,8 @@ describe(useGroupStripReplace, () => {
       });
 
       it("edits the levels of a grouping that is not the default", () => {
-        const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
+        const onGroupingChange =
+          vi.fn<(grouping: EventGroupLevelInput[]) => void>();
         const { applyValues } = createGroupHandlers({
           ...DEFAULT,
           grouping: [DAY],
@@ -236,7 +243,7 @@ describe(useGroupStripReplace, () => {
     });
 
     describe("replaceGroupRun appending", () => {
-      it("adds the ticked tags at the end when the chip holds no level", () => {
+      it("adds the ticked tags at the end when the facet holds no level", () => {
         expect(
           replaceGroupRun(["sun"], {
             fields: FIELDS,

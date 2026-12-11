@@ -3,7 +3,7 @@ import type {
   CellGroupOrdering,
 } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { SubGroups } from "../../../components/calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.types";
-import type { EventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { CSSProperties } from "react";
 
 // 🏷️ Types
@@ -31,7 +31,7 @@ export interface UseOpenGroupsResult {
     group: CalendarEventGroup,
     options: Readonly<{
       colors: ReadonlyMap<string, string> | undefined;
-      grouping: EventGrouping | undefined;
+      grouping: readonly EventGroupLevelInput[] | undefined;
       level: number;
       sort: CellGroupOrdering;
     }>,

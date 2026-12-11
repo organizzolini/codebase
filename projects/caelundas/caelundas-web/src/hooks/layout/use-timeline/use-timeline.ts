@@ -5,7 +5,6 @@ import {
   COUNT_PILL_CLASS_NAME,
 } from "../../../components/layouts/timeline/timeline.constants";
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { buildEventGroups } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 import { useEventLabel } from "../../events/use-event-label/use-event-label";
 import { useEventGroupTree } from "../../group-strip/use-event-group-tree/use-event-group-tree";
 import { useTableGroupRow } from "../../skyfield/use-table-group-row/use-table-group-row";
@@ -21,10 +20,8 @@ import type {
   TimelineGroup,
   TimelineRows,
 } from "../../../components/layouts/timeline/timeline.types";
-import type {
-  EventGrouping,
-  EventGroupNode,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type {
   TimelineRowsOptions,
   UseTimelineResult,
@@ -45,7 +42,7 @@ export function useTimeline(): UseTimelineResult {
   const { toUngroupedRows } = useUngroupedRows();
   const { createNodeColors } = useTableGroupRow();
   const { getEventLabel } = useEventLabel();
-  const { orderEventGroups } = useEventGroupTree();
+  const { buildEventGroups, orderEventGroups } = useEventGroupTree();
 
   // 🏗 Setup
 
@@ -53,7 +50,7 @@ export function useTimeline(): UseTimelineResult {
   const toTimelineRows = useCallback(
     (
       events: readonly CalendarEventRecord[],
-      grouping: EventGrouping,
+      grouping: readonly EventGroupLevelInput[],
       options: Readonly<TimelineRowsOptions>,
     ): TimelineRows => {
       const { facets, groupOrder, tagColors } = options;
@@ -102,7 +99,7 @@ export function useTimeline(): UseTimelineResult {
         resources,
       };
     },
-    [orderEventGroups],
+    [buildEventGroups, orderEventGroups],
   );
 
   /**

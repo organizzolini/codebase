@@ -1,6 +1,7 @@
-import { readLayoutParameters } from "../../../hooks/layout/use-layout-parameters/use-layout-parameters.utilities";
-import { readQueryParameters } from "../../../hooks/params/use-query-parameters/query-params-read.utilities";
-import { readSkyfieldParameters } from "../../../hooks/params/use-skyfield-parameters/use-skyfield-parameters.utilities";
+import {
+  calendarSearchSchema,
+  pageSearchSchema,
+} from "./calendar-search.schemas";
 
 import type { CalendarSearch } from "./calendar-search.types";
 
@@ -27,16 +28,16 @@ export function getCalendarReloadKey(
 export function readCalendarSearch(
   search: Readonly<Record<string, unknown>>,
 ): CalendarSearch {
-  return { ...readLayoutParameters(search), ...readQueryParameters(search) };
+  return pageSearchSchema.parse(search);
 }
 
 /**
- * Reads every search parameter, one reader per hook; a bad value falls back to its default.
+ * Reads every search parameter, one schema; a bad value falls back to its default.
  */
 export function validateCalendarSearch(
   search: Readonly<Record<string, unknown>>,
 ): CalendarSearch {
-  return { ...readCalendarSearch(search), ...readSkyfieldParameters(search) };
+  return calendarSearchSchema.parse(search);
 }
 
 // 🔏 Private Functions

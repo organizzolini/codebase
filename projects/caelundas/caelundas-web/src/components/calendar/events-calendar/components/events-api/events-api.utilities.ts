@@ -5,7 +5,7 @@ import {
   DatasetDocument,
   EventGroupsDocument,
   EventPageDocument,
-  FacetsDocument,
+  TagRootsDocument,
   ViewsDocument,
 } from "../../../../../graphql/generated/operations";
 import { withDateRule } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
@@ -23,7 +23,7 @@ import type {
   CalendarEventFieldsFragment,
   EventPageQuery,
   FacetFieldsFragment,
-  FacetsQuery,
+  TagRootsQuery,
   ViewsQuery,
 } from "../../../../../graphql/generated/operations";
 import type {
@@ -114,11 +114,11 @@ export async function findEventPage(
 export async function findFacets(
   days?: readonly [string, string],
 ): Promise<FacetFieldsFragment[]> {
-  const { facets }: FacetsQuery = await queryApi(FacetsDocument, {
+  const { tagRoots }: TagRootsQuery = await queryApi(TagRootsDocument, {
     filter: days === undefined ? null : withDateRule(null, days),
   });
 
-  return facets;
+  return tagRoots;
 }
 
 /**

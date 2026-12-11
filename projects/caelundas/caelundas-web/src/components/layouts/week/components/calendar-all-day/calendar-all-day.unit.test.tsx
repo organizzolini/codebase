@@ -119,21 +119,21 @@ describe(CalendarAllDay, () => {
   it("groups the day's events, each group closed", () => {
     renderAllDay("grouped");
 
-    expect(screen.getAllByTestId("calendar-group-chip")).toHaveLength(2);
+    expect(screen.getAllByTestId("calendar-group-pill")).toHaveLength(2);
     expect(screen.queryByTestId("calendar-group-list")).toBeNull();
   });
 
   it("opens a group in place and closes it again", () => {
     renderAllDay("grouped");
 
-    const chip = screen.getByRole("button", { name: "Aspect, 1 events" });
+    const pill = screen.getByRole("button", { name: "Aspect, 1 events" });
 
-    fireEvent.click(chip);
+    fireEvent.click(pill);
 
-    expect(chip.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
+    expect(pill.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(1);
 
-    fireEvent.click(chip);
+    fireEvent.click(pill);
 
     expect(screen.queryByTestId("calendar-group-list")).toBeNull();
   });
@@ -141,7 +141,7 @@ describe(CalendarAllDay, () => {
   it("opens every group as a card of its events when expanded, each closing from its header", () => {
     renderAllDay("expanded");
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(2);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
 
     const [header] = screen.getAllByRole("button", { name: /events$/u });
 
@@ -151,13 +151,13 @@ describe(CalendarAllDay, () => {
       fireEvent.click(header);
     }
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(1);
   });
 
   it("is one slim row of counts when contracted", () => {
     renderAllDay("contracted");
 
-    expect(screen.getAllByTestId("chip-count")).toHaveLength(2);
+    expect(screen.getAllByTestId("pill-count")).toHaveLength(2);
     expect(screen.queryByTestId("calendar-group-list")).toBeNull();
   });
 
@@ -211,24 +211,24 @@ describe(CalendarAllDay, () => {
     expect(onModeChange).toHaveBeenCalledWith("expanded");
   });
 
-  it("opens one level of a chip's group, as the Name state does, its subgroups closed", () => {
+  it("opens one level of a pill's group, as the Name state does, its subgroups closed", () => {
     renderNested("contracted");
     fireEvent.click(
       screen.getAllByRole("button", { name: "Aspect, 2 events" })[0] as Element,
     );
 
     expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(3);
-    expect(screen.queryAllByTestId("calendar-event-chip")).toHaveLength(0);
+    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
-  it("opens the group of a slim row's chip that is clicked in place, the row staying Icon and the other groups chips", () => {
+  it("opens the group of a slim row's pill that is clicked in place, the row staying Icon and the other groups pills", () => {
     const onModeChange = vi.fn<(mode: AllDayMode) => void>();
 
     renderAllDay("contracted", onModeChange);
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
     expect(onModeChange).not.toHaveBeenCalled();
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(1);
     expect(
       screen.getByRole("button", { name: "Sign, 1 events" }),
     ).toBeDefined();
@@ -239,15 +239,15 @@ describe(CalendarAllDay, () => {
     ).toBe("true");
   });
 
-  it("closes an opened group from its header, back to a chip in the row", () => {
+  it("closes an opened group from its header, back to a pill in the row", () => {
     renderAllDay("contracted");
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
-    expect(screen.queryAllByTestId("calendar-event-chip")).toHaveLength(0);
+    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
-  it("ends a slim row too narrow for its chips with a +N button listing the rest, each opening its group in place", () => {
+  it("ends a slim row too narrow for its pills with a +N button listing the rest, each opening its group in place", () => {
     const onModeChange = vi.fn<(mode: AllDayMode) => void>();
 
     const offset = vi
@@ -268,14 +268,14 @@ describe(CalendarAllDay, () => {
       fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
       expect(onModeChange).not.toHaveBeenCalled();
-      expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
+      expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(1);
     } finally {
       offset.mockRestore();
       client.mockRestore();
     }
   });
 
-  it("offers no +N button when every chip fits", () => {
+  it("offers no +N button when every pill fits", () => {
     renderAllDay("contracted");
 
     expect(screen.queryByTestId("calendar-all-day-more")).toBeNull();

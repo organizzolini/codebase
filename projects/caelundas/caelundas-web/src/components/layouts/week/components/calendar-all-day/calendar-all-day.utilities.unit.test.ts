@@ -30,12 +30,12 @@ describe("the all-day row's utilities", () => {
   describe(getFittingCount, () => {
     const gaps = { gap: 4, moreWidth: 40 };
 
-    it("shows every chip when they fit the width", () => {
+    it("shows every pill when they fit the width", () => {
       expect(getFittingCount([30, 30, 30], 100, gaps)).toBe(3);
     });
 
     it("shows as many as fit with room left for the +N button", () => {
-      // 30 + 4 + 30 + 4 + 40 = 108 fits 110; a third chip would not.
+      // 30 + 4 + 30 + 4 + 40 = 108 fits 110; a third pill would not.
       expect(getFittingCount([30, 30, 30, 30], 110, gaps)).toBe(2);
     });
 
@@ -47,7 +47,7 @@ describe("the all-day row's utilities", () => {
       expect(getFittingCount([30, 30], 0, gaps)).toBe(2);
     });
 
-    it("shows no chips of an empty row", () => {
+    it("shows no pills of an empty row", () => {
       expect(getFittingCount([], 100, gaps)).toBe(0);
     });
   });

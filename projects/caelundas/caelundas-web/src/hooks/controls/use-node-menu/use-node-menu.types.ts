@@ -1,10 +1,12 @@
-import type {
-  NodeRelation,
-  NodeState,
-} from "../../../components/controls/node-menu/node-menu.types";
-import type { MouseEvent, ReactNode, SyntheticEvent } from "react";
+import type { MouseEvent, SyntheticEvent } from "react";
 
 // 🏷️ Types
+
+/** Which tags beneath a tag a menu item takes. */
+export type NodeRelation = "children" | "descendants" | "leaves";
+
+/** How many of an item's tags are picked: all, some or none. */
+export type NodeState = "checked" | "indeterminate" | "unchecked";
 
 /**
  * What a menu of a tag's children, descendants and leaves needs.
@@ -26,10 +28,6 @@ export interface UseNodeMenuResult {
    * Reads a state as the `aria-checked` of its menu item.
    */
   toAriaChecked: (state: NodeState) => "mixed" | boolean;
-  /**
-   * Draws the picked count right of a tag, or nothing for none.
-   */
-  toCountBadge: (picked: number, total: number) => ReactNode;
   /**
    * Words the picked count as picked over total, or nothing for none.
    */

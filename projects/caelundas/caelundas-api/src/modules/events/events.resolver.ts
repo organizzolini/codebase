@@ -3,7 +3,7 @@ import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
 import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
-import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
+import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-filter.entities";
 import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
@@ -11,10 +11,16 @@ import { EventPageEntity } from "../paging/event-page.entities";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
-import { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+import {
+  EventFacetEntity,
+  EventTagRootEntity,
+} from "../tags/modules/facets/event-facet.entities";
 import { TagsService } from "../tags/tags.service";
 
-import { EVENT_FILTER_ARGUMENT_DESCRIPTION } from "./events.constants";
+import {
+  DERIVED_TAG_ROOTS,
+  EVENT_FILTER_ARGUMENT_DESCRIPTION,
+} from "./events.constants";
 import { CalendarEventEntity, EventsDatasetEntity } from "./events.entities";
 import { EventPageArguments, EventsArguments } from "./events.inputs";
 import { EventsService } from "./events.service";
@@ -50,7 +56,7 @@ export class EventsResolver {
    */
   private readFilter(
     query: Readonly<{
-      filter?: GraphQLData<EventFilterGroupEntity> | null | undefined;
+      filter?: GraphQLData<EventFilterGroupInputEntity> | null | undefined;
     }>,
     index: TagIndex,
     options: Readonly<{ required: boolean }>,
@@ -67,6 +73,18 @@ export class EventsResolver {
     }
 
     return { filter, range: { dates } };
+  }
+
+  /**
+   * The tag roots counted over the filter, shared by facets and tagRoots.
+   */
+  private async readTagRoots(
+    filter: GraphQLData<EventFilterGroupInputEntity> | null | undefined,
+  ): Promise<GraphQLData<EventFacetEntity>[]> {
+    const index = await this.tagsService.index();
+    const read = this.readFilter({ filter }, index, { required: false });
+
+    return this.eventsService.findFacets(read.range, read.filter, index);
   }
 
   // 🔎 Queries
@@ -206,6 +224,7 @@ export class EventsResolver {
    * The tag facets, counted over the events that meet the filter.
    */
   @Query(() => [EventFacetEntity], {
+    deprecationReason: "Use tagRoots, which names the same roots.",
     description:
       "Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given.",
     name: "facets",
@@ -214,15 +233,37 @@ export class EventsResolver {
     @Arguments("filter", {
       description: EVENT_FILTER_ARGUMENT_DESCRIPTION,
       nullable: true,
-      type: () => EventFilterGroupEntity,
+      type: () => EventFilterGroupInputEntity,
     })
-    filter?: GraphQLData<EventFilterGroupEntity> | null,
+    filter?: GraphQLData<EventFilterGroupInputEntity> | null,
   ): Promise<GraphQLData<EventFacetEntity>[]> {
-    const index = await this.tagsService.index();
-    const query = { filter };
-    const read = this.readFilter(query, index, { required: false });
+    return this.readTagRoots(filter);
+  }
 
-    return this.eventsService.findFacets(read.range, read.filter, index);
+  /**
+   * The tag roots, counted over the events that meet the filter.
+   */
+  @Query(() => [EventTagRootEntity], {
+    description:
+      "Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given, then the fields derived from each event's times.",
+    name: "tagRoots",
+  })
+  public async tagRoots(
+    @Arguments("filter", {
+      description: EVENT_FILTER_ARGUMENT_DESCRIPTION,
+      nullable: true,
+      type: () => EventFilterGroupInputEntity,
+    })
+    filter?: GraphQLData<EventFilterGroupInputEntity> | null,
+  ): Promise<GraphQLData<EventTagRootEntity>[]> {
+    const roots = await this.readTagRoots(filter);
+
+    return [
+      ...roots.map((root) =>
+        Object.assign(new EventTagRootEntity(), root, { isDerived: false }),
+      ),
+      ...DERIVED_TAG_ROOTS,
+    ];
   }
 
   // 🖋️ Mutations

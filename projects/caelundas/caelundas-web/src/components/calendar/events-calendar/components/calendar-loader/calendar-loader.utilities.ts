@@ -8,8 +8,8 @@ import {
 import { toEventGroupingInput } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-input.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../../querying/query-bar/components/page-strip/page-strip.constants";
 import { toEventSelectInput } from "../../../../querying/query-bar/components/select-strip/select-strip-scope.utilities";
-import { toEventSortInput } from "../../../../querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { toView } from "../../../../querying/query-bar/components/view-strip/components/views/views.utilities";
+import { toSortLevels } from "../../calendar-search.schemas";
 import {
   getLayoutDays,
   parseCalendarDate,
@@ -32,9 +32,12 @@ import {
   GROUPS_CACHE,
 } from "./calendar-loader.constants";
 
-import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  EventSortLevelInput,
+  FacetFieldsFragment,
+} from "../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupLevel } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ResolvedView } from "../../../../querying/query-bar/components/view-strip/components/views/views.types";
 import type { CalendarSearch } from "../../calendar-search.types";
 import type {
@@ -372,7 +375,7 @@ function resolveDays(search: CalendarSearch): {
 function resolveGrouping(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
-): EventGroupLevel[] {
+): EventGroupLevelInput[] {
   const fields = createEventGroupFields(facets);
   const resolved = resolveEventGrouping(search.group ?? [], fields);
 
@@ -408,7 +411,7 @@ function toGroupQuery(
  */
 function toQueriedGrouping(
   search: CalendarSearch,
-  grouping: readonly EventGroupLevel[],
+  grouping: readonly EventGroupLevelInput[],
 ): ReturnType<typeof toEventGroupingInput> {
   const isSectioned =
     search.layout === "timeline" ||
@@ -441,8 +444,15 @@ function toQueriedSelect(
  */
 function toQueriedSort(
   search: CalendarSearch,
-): ReturnType<typeof toEventSortInput> | undefined {
-  const levels = toEventSortInput(search.sort ?? []);
+): EventSortLevelInput[] | undefined {
+  const levels: EventSortLevelInput[] = [];
+
+  // The metric layouts order a metric sort; the API rejects it on events and groups.
+  for (const level of toSortLevels(search.sort)) {
+    if (level.sortKey !== "METRIC") {
+      levels.push(level);
+    }
+  }
 
   return levels.length > 0 ? levels : undefined;
 }
@@ -454,7 +464,7 @@ function toQueries(
   search: CalendarSearch,
   context: Readonly<{
     filter: EventsReadQuery["filter"];
-    grouping: readonly EventGroupLevel[];
+    grouping: readonly EventGroupLevelInput[];
     read: DateSpan;
   }>,
 ): { query: EventsReadQuery; selected: EventsReadQuery } {

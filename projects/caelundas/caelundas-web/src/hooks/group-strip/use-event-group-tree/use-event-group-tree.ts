@@ -1,3 +1,5 @@
+import { useBuildEventGroups } from "./hooks/use-build-event-groups/use-build-event-groups";
+
 import type { GroupOrder } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { UseEventGroupTreeResult } from "./use-event-group-tree.types";
@@ -5,10 +7,11 @@ import type { UseEventGroupTreeResult } from "./use-event-group-tree.types";
 // 🧩 Hook
 
 /**
- * Gives the order of a group tree: each level as the API listed its groups, unlisted last.
+ * Gives a group tree: its building from events, and the order of each level as the API listed its groups, unlisted last.
  */
 export function useEventGroupTree(): UseEventGroupTreeResult {
   // 🪝 Hooks
+  const { buildEventGroups } = useBuildEventGroups();
 
   // 🏗 Setup
 
@@ -17,7 +20,7 @@ export function useEventGroupTree(): UseEventGroupTreeResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { orderEventGroups };
+  return { buildEventGroups, orderEventGroups };
 }
 
 // 🔏 Private Functions

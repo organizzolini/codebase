@@ -210,6 +210,41 @@ describe(PathsService, () => {
       ).rejects.toThrow("has no module named no-such-module");
     });
 
+    it("finds a module nested in another one's folder named like the scoped directory", async () => {
+      const nestedPath = path.join(workspaceRoot, "nested.config.json");
+      const nestedRoot = path.join(
+        workspaceRoot,
+        "packages/widgets/src/widgets",
+      );
+
+      await writeFile(
+        nestedPath,
+        JSON.stringify([
+          {
+            instances: [
+              { patterns: ["src/widgets/*"], tags: ["type:package"] },
+            ],
+            name: "widget",
+            templatePath: "templates/widget",
+          },
+        ]),
+        "utf8",
+      );
+      await mkdir(path.join(nestedRoot, "alpha/widgets/beta"), {
+        recursive: true,
+      });
+
+      await expect(
+        service.resolveGenerationPath({
+          configurationPath: nestedPath,
+          generatorName: "widget",
+          inputs: { module: "beta", name: "my-widget", project: "widgets" },
+          tree,
+          workspaceRoot,
+        }),
+      ).resolves.toBe(path.join(nestedRoot, "alpha/widgets/beta"));
+    });
+
     it("falls back to the project root when it has no modules yet", async () => {
       await expect(
         service.resolveGenerationPath({
