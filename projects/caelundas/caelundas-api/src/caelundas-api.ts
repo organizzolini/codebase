@@ -8,7 +8,7 @@ import { environmentSchema } from "./caelundas-api.constants";
 import { CaelundasApiModule } from "./caelundas-api.module";
 import { CorsService } from "./modules/cors/cors.service";
 
-import type { INestApplication } from "@nestjs/common";
+import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
 
 /**
  * Bootstraps the NestJS GraphQL API application.
@@ -22,12 +22,13 @@ async function bootstrap(): Promise<void> {
     port: environment.CAELUNDAS_API_LIGHTSHIP_PORT,
   });
 
+  const options: Readonly<NestApplicationOptions> = {
+    bufferLogs: true,
+    logger,
+  };
   const application: INestApplication = await NestFactory.create(
     CaelundasApiModule,
-    {
-      bufferLogs: true,
-      logger,
-    },
+    options,
   );
 
   application.enableCors(

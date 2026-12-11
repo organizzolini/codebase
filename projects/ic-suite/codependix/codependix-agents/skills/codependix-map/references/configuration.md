@@ -1,0 +1,122 @@
+# Writing a codependix configuration
+
+Two kinds of file carry it:
+
+- **The workspace configuration**, named with `--config <path>`: `include` and
+  `exclude`, the boundary rules, the whole-workspace exports, and the two
+  required per-project path settings.
+- **Each project's own file**, found at `projectConfigurationPath` under the
+  project's root: where that one project's graphs are exported.
+
+A project with no such file exports nothing, and a workspace configuration
+without `include` selects no project. Either way the run exits 0 and writes
+nothing.
+
+```ts
+import { type CodependixConfiguration } from "@codependix/configuration";
+
+const codependixConfiguration: CodependixConfiguration = {
+  exclude: ["fixtures/**"],
+  include: ["**"],
+  projectConfigurationPath: "codependix.config.ts",
+  projectTsconfigPath: "tsconfig.json",
+  workspace: {
+    nxProjects: {
+      markdown: { anchor: "codependix-workspace" },
+      target: "markdown",
+    },
+  },
+};
+
+export default codependixConfiguration;
+```
+
+```ts
+// <project root>/codependix.config.ts, at projectConfigurationPath
+import { type CodependixProjectConfiguration } from "@codependix/configuration";
+
+const projectConfiguration: CodependixProjectConfiguration = {
+  nxProjects: {
+    json: { path: "output/nx-graph.json" },
+    markdown: { anchor: "codependix-nx-projects" },
+    target: "both",
+  },
+};
+
+export default projectConfiguration;
+```
+
+The graph types are `nxProjects`, `nestjsModules`, and `fileImports`
+(TypeScript and Python share the last). There is no `defaults` and no
+`projects` field. To share settings, export one object from a shared module and
+spread it into each project file. A graph type a project does not have costs
+nothing: a non-NestJS project never appears in the NestJS pass, and a project
+with no tsconfig at `projectTsconfigPath` and no `language:python` tag never
+appears in file imports.
+
+## Where files are found
+
+`--config` has no default filename and no search; `ts`, `mts`, `cts`, `js`,
+`mjs`, `cjs`, and `json` load, and a missing path fails the run.
+`projectConfigurationPath` and `projectTsconfigPath` are required in the
+workspace file, relative to each project's root; only that exact path is read.
+
+## `target` is explicit
+
+`"both"` writes the JSON and Markdown destinations, `"json"` or `"markdown"`
+only that one, and `"none"` nothing: the default for every unset target. A
+`"both"` or `"json"` target with no `json` destination, or a `"both"` or
+`"markdown"` target with no `markdown` destination, is rejected.
+
+## Markdown has two shapes
+
+```ts
+// Anchor mode: spliced into a named block inside an existing file.
+{ markdown: { anchor: "codependix-nx-projects" }, target: "markdown" }
+{ markdown: { anchor: "codependix-nx-projects", path: "docs/graphs.md" }, target: "markdown" }
+
+// Standalone mode: the export is the whole contents of the file.
+{ markdown: { path: "output/graph.md" }, target: "markdown" }
+```
+
+An `anchor` splices between two comment markers in the file at `path`
+(default `README.md`). With no `anchor`, `path` is required and the file is
+wholly codependix's. A destination naming neither is rejected. A missing block
+or file is created on `--write`. Paths in a project file resolve against that
+project's root; `workspace` destinations resolve against the workspace root.
+
+## `include` and `exclude`
+
+Globs matched against a project's Nx name and its workspace-relative root.
+`include` defaults to **nothing**, `exclude` to empty: write
+`include: ["**"]` for the whole workspace. An excluded project exports nothing,
+whatever its own file says. `--include` and `--exclude` override a list for one
+run and are refused when the configuration never declared it; `--projects` and
+`--tags` widen it, and `exclude` still wins. Neither list reaches the boundary
+gate or the whole-workspace exports, which is why a configuration without
+`include` exports nothing while `--check boundaries` stays green.
+
+## The whole-workspace graph
+
+`workspace` takes all three graph types with the same destination shapes, each
+exported **once for the repository**, unaffected by `include`/`exclude`, with
+files and modules qualified `project/name`.
+
+## NestJS containers
+
+`nestjsModules.rootModules` maps an Nx project name to the module that
+bootstraps it: `export` is the class, `file` its path relative to the project
+root. A `framework:nestjs` project named there is explored outward from it, so
+a module nothing imports is absent. A project not named is a library, rooted in
+a synthetic module built from every `*.module.ts` under `src/`.
+
+## `projectGraph`
+
+`projectGraph: "artifacts/graph.json"` is a path, relative to the workspace
+root, to the JSON `nx graph --file=graph.json` emits, read instead of resolving
+the working directory's own graph. It is **trusted**: a stale or edited file
+yields a wrong diagram, not a failure. NestJS and file-import levels still need
+real files on disk.
+
+Rules the graphs are judged against: [boundary-rules.md](boundary-rules.md).
+The per-project gate's registration: [nx-gate.md](nx-gate.md).

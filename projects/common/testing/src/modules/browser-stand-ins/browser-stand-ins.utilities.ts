@@ -22,16 +22,19 @@ export function createServerFunctionStandIn(
  * every query reports no match and no listener is ever called.
  */
 export function matchMediaStandIn(query: string): MediaQueryList {
-  return {
+  const list = {
     addEventListener: ignore,
-    addListener: ignore,
     dispatchEvent: () => false,
     matches: false,
     media: query,
     onchange: null,
     removeEventListener: ignore,
-    removeListener: ignore,
   };
+
+  return Object.assign(list, {
+    addListener: ignore,
+    removeListener: ignore,
+  }) as MediaQueryList;
 }
 
 // 🔏 Private Functions

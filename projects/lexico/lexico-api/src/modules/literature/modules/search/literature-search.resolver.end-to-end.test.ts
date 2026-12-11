@@ -19,7 +19,11 @@ import {
 } from "../../../../../testing/literature-search-pagination";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { INestApplication } from "@nestjs/common";
+import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
+
+const QUIET_APPLICATION_OPTIONS: Readonly<NestApplicationOptions> = {
+  logger: false,
+};
 
 /** A GraphQL response body: data when execution succeeded, errors when not. */
 interface GraphqlResponse<Data> {
@@ -84,7 +88,10 @@ describe("literature search end-to-end suite", () => {
     // ⏳ ConfigModule reads the environment when the module is imported, so
     // the root module is imported only once the database's login is stubbed.
     const { LexicoApiModule } = await import("../../../../lexico-api.module");
-    application = await NestFactory.create(LexicoApiModule, { logger: false });
+    application = await NestFactory.create(
+      LexicoApiModule,
+      QUIET_APPLICATION_OPTIONS,
+    );
     await application.listen(0, "127.0.0.1");
     endpoint = `${await application.getUrl()}/graphql`;
   }, DATABASE_TIMEOUT_MILLISECONDS);

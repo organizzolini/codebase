@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "additionalProperties": false,
+  "description": "Fail a project when markdownlint-cli2 finds an issue under its root. Batched on checks, so one markdownlint-cli2 run judges every project Nx hands it.",
+  "properties": {
+    "configuration": {
+      "description": "Workspace-relative path of the markdownlint-cli2 configuration.",
+      "type": "string"
+    },
+    "fix": {
+      "default": false,
+      "description": "Let markdownlint-cli2 fix what it can. A task that fixes is never batched.",
+      "type": "boolean"
+    }
+  },
+  "required": ["configuration"],
+  "title": "Markdown lint",
+  "type": "object"
+}

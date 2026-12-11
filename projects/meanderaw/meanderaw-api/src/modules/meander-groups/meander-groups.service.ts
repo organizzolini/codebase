@@ -25,6 +25,7 @@ import type {
   GroupLevel,
   ShapeGroupField,
 } from "./meander-groups.types";
+import type { GraphQLData } from "@codebase/interface";
 import type { Repository } from "typeorm";
 
 /** Counts the meanders a filter keeps, grouped, exactly. */
@@ -122,9 +123,9 @@ export class MeanderGroupsService {
   private nest(
     rows: readonly { count: number; keys: readonly string[] }[],
     fields: readonly string[],
-  ): MeanderGroupEntity[] {
-    const roots: MeanderGroupEntity[] = [];
-    const nodes = new Map<string, MeanderGroupEntity>();
+  ): GraphQLData<MeanderGroupEntity>[] {
+    const roots: GraphQLData<MeanderGroupEntity>[] = [];
+    const nodes = new Map<string, GraphQLData<MeanderGroupEntity>>();
 
     for (const row of rows) {
       let branch = roots;
@@ -155,9 +156,9 @@ export class MeanderGroupsService {
 
   /** Sorts every list of groups by key, in place. */
   private ordered(
-    roots: MeanderGroupEntity[],
-    nodes: ReadonlyMap<string, MeanderGroupEntity>,
-  ): MeanderGroupEntity[] {
+    roots: GraphQLData<MeanderGroupEntity>[],
+    nodes: ReadonlyMap<string, GraphQLData<MeanderGroupEntity>>,
+  ): GraphQLData<MeanderGroupEntity>[] {
     for (const list of [roots, ...[...nodes.values()].map((n) => n.groups)]) {
       list.sort((left, right) => KEY_ORDER.compare(left.value, right.value));
     }
@@ -212,7 +213,7 @@ export class MeanderGroupsService {
   async group(arguments_: {
     filter?: unknown;
     groupBy: readonly { field: string }[];
-  }): Promise<MeanderGroupEntity[]> {
+  }): Promise<GraphQLData<MeanderGroupEntity>[]> {
     const parsed = groupByArgumentsSchema.safeParse(arguments_.groupBy);
 
     if (!parsed.success) {

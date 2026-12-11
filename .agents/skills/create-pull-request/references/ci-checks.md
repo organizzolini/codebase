@@ -2,16 +2,17 @@
 
 All PRs must pass these checks before merging:
 
-| Check                | Command                                                                    | Description                                                                                                                    |
-| -------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Branch Name          | `validate-branch-name`                                                     | Branch follows naming conventions                                                                                              |
-| PR Title             | `commitlint`, `compliance pull-request`                                    | Title follows commit message format and names at most 3 scopes                                                                 |
-| PR Body              | `compliance pull-request`                                                  | Required sections: 🌰 Summary, 📝 Details, 🧪 Testing, 🔗 Related, each in its shape and within its word limit                 |
-| Issue Link           | `compliance pull-request`                                                  | Pull request closes or references an issue (`closingIssuesReferences` is not empty)                                            |
-| Release Significance | `compliance pull-request`                                                  | Title's type is at least as significant as the most significant commit, and the title names at least one scope its commits use |
-| Static               | `nx affected --target=typecheck-code,format-code,lint-code,deprecate-code` | Typecheck and type coverage; formatting and spelling; ESLint and oxlint; knip and fallow                                       |
-| Guard                | `nx affected --target=guard-code`                                          | Depth, boundaries, glossaries, conformance, and the repository's own sync checks                                               |
-| Test                 | `nx affected --target=vitest --configuration=coverage`                     | Unit and integration tests against the coverage gates                                                                          |
+| Check                | Command                                                          | Description                                                                                                                    |
+| -------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Branch Name          | `validate-branch-name`                                           | Branch follows naming conventions                                                                                              |
+| PR Title             | `commitlint`, `compliance pull-request`                          | Title follows commit message format and names at most 3 scopes                                                                 |
+| PR Body              | `compliance pull-request`                                        | Required sections: 🌰 Summary, 📝 Details, 🧪 Testing, 🔗 Related, each in its shape and within its word limit                 |
+| Issue Link           | `compliance pull-request`                                        | Pull request closes or references an issue (`closingIssuesReferences` is not empty)                                            |
+| Release Significance | `compliance pull-request`                                        | Title's type is at least as significant as the most significant commit, and the title names at least one scope its commits use |
+| Static               | `nx affected --target=typecheck-code,format-code,deprecate-code` | Typecheck and type coverage; formatting and spelling; knip and fallow                                                          |
+| Lint                 | `nx affected --target=lint-code`                                 | ESLint and oxlint, plus the shell, SQL, Python, Docker, Helm, Kubernetes, Terraform, and workflow linters                      |
+| Guard                | `nx affected --target=guard-code`                                | Depth, boundaries, glossaries, conformance, and the repository's own sync checks                                               |
+| Test                 | `nx affected --target=vitest --configuration=coverage`           | Unit and integration tests against the coverage gates                                                                          |
 
 There is no `lint`, `format`, or `clean` target in this workspace. `nx affected
 --target=lint` exits 0 printing "No tasks were run", so it is a check that

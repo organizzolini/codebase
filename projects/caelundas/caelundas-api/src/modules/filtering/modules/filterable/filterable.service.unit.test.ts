@@ -8,7 +8,6 @@ import { FilterableService } from "./filterable.service";
 import type { TagSpec } from "../../../../../testing/tag-index";
 import type { TagsService } from "../../../tags/tags.service";
 import type { TagIndex } from "../../../tags/tags.types";
-import type { EventFilterGroupEntity } from "../rules/event-filter.entities";
 
 /** The service over a graph of the given roots. */
 async function build(roots: readonly TagSpec[]): Promise<{
@@ -231,7 +230,10 @@ describe(FilterableService, () => {
       rules: [{ operator: "between", path: ["date"], values: ["a", "b"] }],
     };
     const filter = service.sanitize(
-      { combinator: "or", groups: [nested] } as EventFilterGroupEntity,
+      {
+        combinator: "or",
+        groups: [nested],
+      } as unknown as Parameters<typeof service.sanitize>[0],
       index,
     );
 

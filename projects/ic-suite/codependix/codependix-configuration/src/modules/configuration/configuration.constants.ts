@@ -18,7 +18,7 @@ const boundarySelectorSchema = z
   .refine(
     (selector) => Object.values(selector).some((value) => value !== undefined),
     {
-      message:
+      error:
         "A selector needs at least one of id, path, project, or tags — otherwise nothing says which nodes it means.",
     },
   );

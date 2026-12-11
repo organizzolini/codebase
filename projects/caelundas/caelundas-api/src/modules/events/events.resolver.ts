@@ -22,6 +22,7 @@ import { EventsService } from "./events.service";
 import type { EventFilterGroup } from "../filtering/filtering.types";
 import type { TagIndex } from "../tags/tags.types";
 import type { EventsRange } from "./events-read.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Serves the dataset, events and facets queries over the Caelundas Postgres.
@@ -49,7 +50,7 @@ export class EventsResolver {
    */
   private readFilter(
     query: Readonly<{
-      filter?: EventFilterGroupEntity | null | undefined;
+      filter?: GraphQLData<EventFilterGroupEntity> | null | undefined;
     }>,
     index: TagIndex,
     options: Readonly<{ required: boolean }>,
@@ -79,7 +80,7 @@ export class EventsResolver {
     name: "dataset",
     nullable: true,
   })
-  public async dataset(): Promise<EventsDatasetEntity | null> {
+  public async dataset(): Promise<GraphQLData<EventsDatasetEntity> | null> {
     return this.eventsService.describeDataset();
   }
 
@@ -92,8 +93,9 @@ export class EventsResolver {
     name: "eventGroups",
   })
   public async eventGroups(
-    @Arguments() query: EventsArguments,
-  ): Promise<EventGroupNodeEntity[]> {
+    @Arguments({ type: () => EventsArguments })
+    query: GraphQLData<EventsArguments>,
+  ): Promise<GraphQLData<EventGroupNodeEntity>[]> {
     const index = await this.tagsService.index();
     const levels = this.sortingService.sanitize(query.sort, index);
     const { filter, range } = this.readFilter(query, index, {
@@ -120,8 +122,9 @@ export class EventsResolver {
     name: "eventPage",
   })
   public async eventPage(
-    @Arguments() query: EventPageArguments,
-  ): Promise<EventPageEntity> {
+    @Arguments({ type: () => EventPageArguments })
+    query: GraphQLData<EventPageArguments>,
+  ): Promise<GraphQLData<EventPageEntity>> {
     const index = await this.tagsService.index();
     const levels = this.sortingService.sanitize(query.sort, index);
     const selection = this.selectingService.sanitize(query.select, index);
@@ -172,8 +175,9 @@ export class EventsResolver {
     name: "events",
   })
   public async events(
-    @Arguments() query: EventsArguments,
-  ): Promise<CalendarEventEntity[]> {
+    @Arguments({ type: () => EventsArguments })
+    query: GraphQLData<EventsArguments>,
+  ): Promise<GraphQLData<CalendarEventEntity>[]> {
     const index = await this.tagsService.index();
     const levels = this.sortingService.sanitize(query.sort, index);
     const selection = this.selectingService.sanitize(query.select, index);
@@ -212,8 +216,8 @@ export class EventsResolver {
       nullable: true,
       type: () => EventFilterGroupEntity,
     })
-    filter?: EventFilterGroupEntity | null,
-  ): Promise<EventFacetEntity[]> {
+    filter?: GraphQLData<EventFilterGroupEntity> | null,
+  ): Promise<GraphQLData<EventFacetEntity>[]> {
     const index = await this.tagsService.index();
     const query = { filter };
     const read = this.readFilter(query, index, { required: false });

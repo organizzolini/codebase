@@ -64,191 +64,192 @@ overrides:
   undici@>=7.0.0 <7.30.1: ^7.30.1
   ws@>=8.0.0 <8.23.0: ^8.23.0
 catalog:
-  "@apollo/server": ^5.5.1
+  "@apollo/server": ^5.5.2
   "@as-integrations/express5": ^1.1.2
-  "@commitlint/cli": ^21.0.1
-  "@commitlint/config-conventional": ^21.0.1
-  "@commitlint/types": ^21.0.1
-  "@eslint-react/eslint-plugin": ^5.8.4
+  "@commitlint/cli": ^21.3.0
+  "@commitlint/config-conventional": ^21.3.0
+  "@commitlint/types": ^21.3.0
+  "@eslint-react/eslint-plugin": ^5.30.7
   "@eslint/js": ^10.0.1
   "@eslint/markdown": ^9.0.0
-  "@microsoft/api-extractor": ^7.52.1
-  "@golevelup/ts-vitest": ^4.0.0
+  "@microsoft/api-extractor": ^7.60.2
+  "@golevelup/ts-vitest": ^4.0.1
   "@graphql-codegen/cli": ^8.0.0
   "@graphql-codegen/typed-document-node": ^8.0.0
-  "@graphql-codegen/typescript": ^7.0.0
+  "@graphql-codegen/typescript": ^7.0.1
   "@graphql-codegen/typescript-msw": ^5.0.0
-  "@graphql-codegen/typescript-operations": ^7.0.0
+  "@graphql-codegen/typescript-operations": ^7.0.3
   "@graphql-typed-document-node/core": ^3.2.0
   "@langchain/core": ^1.5.1
   "@langchain/langgraph": ^1.7.5
   "@langchain/langgraph-checkpoint-postgres": ^1.1.4
   "@langchain/openrouter": ^0.4.26
   "@mozilla/readability": ^0.6.0
-  "@nestjs/apollo": ^14.0.2
-  "@nestjs/common": ^11.1.21 || ^12.0.1
-  "@nestjs/config": ^12.0.0
-  "@nestjs/core": ^11.1.21 || ^12.0.1
-  "@nestjs/graphql": ^14.0.0
-  "@nestjs/platform-express": ^12.0.1
-  "@nestjs/testing": ^12.0.1
-  "@nestjs/typeorm": ^12.0.1
-  "@nx/devkit": ^24.0.0
-  "@nx/eslint": ^24.0.0
-  "@nx/eslint-plugin": ^24.0.0
-  "@nx/js": ^24.0.0
-  "@nx/react": ^24.0.0
-  "@nx/vite": ^24.0.0
-  "@nx/vitest": ^24.0.0
-  "@nx/web": ^24.0.0
+  "@nestjs/apollo": ^14.2.2
+  "@nestjs/common": ^11.1.21 || ^12.6.3
+  "@nestjs/config": ^12.1.1
+  "@nestjs/core": ^11.1.21 || ^12.6.3
+  "@nestjs/graphql": ^14.2.2
+  "@nestjs/platform-express": ^12.6.3
+  "@nestjs/testing": ^12.6.3
+  "@nestjs/typeorm": ^12.0.3
+  "@nx/devkit": ^24.1.0
+  "@nx/eslint": ^24.1.0
+  "@nx/eslint-plugin": ^24.1.0
+  "@nx/js": ^24.1.0
+  "@nx/react": ^24.1.0
+  "@nx/vite": ^24.1.0
+  "@nx/vitest": ^24.1.0
+  "@nx/web": ^24.1.0
   "@semantic-release/changelog": ^7.0.0
   "@semantic-release/commit-analyzer": ^13.0.1
   "@semantic-release/git": ^11.0.1
-  "@semantic-release/github": ^12.0.8
-  "@semantic-release/npm": ^13.1.5
+  "@semantic-release/github": ^12.0.11
+  "@semantic-release/npm": ^13.2.0
   "@semantic-release/release-notes-generator": ^14.1.1
-  "@swc-node/register": ^1.11.1
-  "@swc/core": ^1.15.40
-  "@swc/helpers": ^0.5.21
-  "@tailwindcss/vite": ^4.3.0
+  "@swc-node/register": ^1.12.1
+  "@swc/core": ^1.16.22
+  "@swc/helpers": ^0.5.24
+  "@tailwindcss/vite": ^4.3.5
   # Exact pin: rolldown imports its decorator helpers from this package, so it must stay at the version rolldown's oxc is built from.
-  "@oxc-project/runtime": 0.156.0
-  "@photostructure/tz-lookup": ^11.6.0
+  "@oxc-project/runtime": 0.160.0
+  "@photostructure/tz-lookup": ^11.8.0
   "@tanstack/react-router": ^1.170.46
-  "@tanstack/react-router-devtools": ^1.167.3
-  "@tanstack/react-start": ^1.169.5
-  "@testcontainers/postgresql": ^12.0.3
-  "@testing-library/react": ^16.3.2
+  "@tanstack/react-router-devtools": ^1.167.4
+  "@tanstack/react-start": ^1.170.0
+  "@testcontainers/postgresql": ^12.2.2
+  "@testing-library/react": ^16.3.3
   "@types/cheerio-tableparser": ^1.0.0
   "@types/eslint-plugin-jsx-a11y": ^6.10.1
   "@types/jsdom": ^30.0.0
-  "@types/lodash": ^4.17.24
+  "@types/lodash": ^4.17.28
   "@types/mdast": ^4.0.4
   "@types/mustache": ^4.2.6
-  "@types/node": ^26.5.1
+  "@types/node": ^26.6.11
   "@types/number-to-words": ^1.2.3
   "@types/pluralize": ^0.0.33
   "@types/prompts": ^2.4.9
-  "@types/react": ^19.2.15
-  "@types/react-dom": ^19.2.3
-  "@vitejs/plugin-react": ^6.0.2
-  "@vitest/coverage-v8": ^5.1.0
+  "@types/react": ^19.3.3
+  "@types/react-dom": ^19.3.0
+  "@vitejs/plugin-react": ^6.3.0
+  "@vitest/coverage-v8": ^5.1.2
   "@vitest/eslint-plugin": ^1.6.28
-  "@vitest/ui": ^5.1.0
-  autoprefixer: ^10.5.0
+  "@vitest/ui": ^5.1.2
+  autoprefixer: ^10.7.1
   aws4fetch: ^1.0.20
-  cheerio: ^1.0.0
+  cheerio: ^1.2.0
   cheerio-tableparser: ^1.0.1
   class-variance-authority: ^0.7.1
   cmdk: ^1.1.1
   commitlint-plugin-gitmoji: ^2.2.6
-  commitlint-plugin-tense: ^1.0.10
-  cspell: ^10.0.0
-  dependency-cruiser: ^18.2.0
-  domhandler: ^6.0.1
+  commitlint-plugin-tense: ^1.0.12
+  cspell: ^10.6.0
+  dependency-cruiser: ^18.9.0
+  # Keep aligned with cheerio@1.2.0's internal domhandler@5 so DOM node classes and ElementType enums unify.
+  domhandler: ^5.0.3
   embla-carousel-react: ^8.6.0
-  eslint: ^10.4.0
-  eslint-config-prettier: ^10.1.8
+  eslint: ^10.16.0
+  eslint-config-prettier: ^10.1.9
   eslint-plugin-better-max-params: ^1.0.0
-  eslint-plugin-import-x: ^4.16.2
-  eslint-plugin-jsdoc: ^65.0.1
-  eslint-plugin-jsonc: ^3.1.2
+  eslint-plugin-import-x: ^4.18.1
+  eslint-plugin-jsdoc: ^65.6.1
+  eslint-plugin-jsonc: ^3.4.2
   eslint-plugin-jsx-a11y: ^6.10.2
-  eslint-plugin-perfectionist: ^5.9.0
-  eslint-plugin-project-structure: ^3.14.3
-  eslint-plugin-tsdoc: ^0.5.2
+  eslint-plugin-perfectionist: ^5.14.0
+  eslint-plugin-project-structure: ^3.14.6
+  eslint-plugin-tsdoc: ^0.5.4
   eslint-plugin-unicorn: ^64.0.0
-  eslint-plugin-yml: ^3.3.2
-  fallow: ^3.24.1
+  eslint-plugin-yml: ^3.10.1
+  fallow: ^3.51.0
   graphql: ^17.1.0
   husky: ^9.1.7
   graphql-codegen-typescript-validation-schema: ^0.19.0
-  ignore: 7.0.16
-  input-otp: ^1.4.2
+  ignore: 7.0.17
+  input-otp: ^1.5.0
   jiti: ^2.7.0
-  jsdom: ^31.0.0
+  jsdom: ^31.0.1
   json5: ^2.2.3
-  jscpd: ^5.0.12
+  jscpd: ^5.4.3
   jsonc-parser: ^3.3.1
-  knip: ^6.14.2
+  knip: ^6.49.0
   license-checker-rseidelsohn: ^5.0.1
-  lightship: ^9.0.4
-  lint-staged: ^17.0.5
+  lightship: ^9.1.0
+  lint-staged: ^17.6.3
   lodash: ^4.18.1
-  lucide-react: ^1.16.0
-  markdownlint-cli2: ^0.24.0
-  msw: ^2.11.5
+  lucide-react: ^1.84.0
+  markdownlint-cli2: ^0.24.2
+  msw: ^2.15.0
   mdast: ^3.0.0
   mdast-util-to-string: ^4.0.0
   mustache: ^4.2.0
-  moment: ^2.30.1
-  moment-timezone: ^0.6.2
+  moment: ^2.31.0
+  moment-timezone: ^0.6.6
   nest-commander: ^3.21.0
   next-themes: ^0.4.6
-  number-to-words: ^1.2.4
-  nx: ^24.0.0
-  oxfmt: ^0.79.0
-  oxlint: ^1.66.0
-  pg: ^8.21.0
-  pino: ^10.3.1
+  number-to-words: ^1.2.5
+  nx: ^24.1.0
+  oxfmt: ^0.80.0
+  oxlint: ^1.95.0
+  pg: ^8.23.1
+  pino: ^10.4.0
   pluralize: ^8.0.0
-  postcss: ^8.5.24
-  prettier: ^3.8.3
+  postcss: ^8.5.34
+  prettier: ^3.10.1
   prompts: ^2.4.2
-  react: ^19.2.6
-  react-day-picker: ^10.0.1
-  react-dom: ^19.2.6
-  react-resizable-panels: ^4.11.2
-  recharts: ^3.8.1
+  react: ^19.3.1
+  react-day-picker: ^10.0.2
+  react-dom: ^19.3.1
+  react-resizable-panels: ^4.27.0
+  recharts: ^3.11.3
   reflect-metadata: ^0.2.2
   remark: ^15.0.1
   remark-frontmatter: ^5.0.0
   remark-gfm: ^4.0.1
   # Exact pin, kept version-aligned with @oxc-project/runtime above.
-  rolldown: 1.2.18
+  rolldown: 1.3.4
   semantic-release: ^26.0.1
-  sonner: ^2.0.7
-  squawk-cli: ^2.55.0
-  sweph: ^2.10.3-b-1
-  stylelint: ^18.0.0
-  stylelint-config-standard: ^41.0.0
+  sonner: ^2.0.8
+  squawk-cli: ^2.74.0
+  sweph: ^2.10.4
+  stylelint: ^18.1.0
+  stylelint-config-standard: ^41.1.0
   stylelint-config-tailwindcss: ^1.0.1
-  syncpack: ^15.3.1
-  tailwindcss: ^4.3.0
+  syncpack: ^15.3.5
+  tailwindcss: ^4.3.5
   tailwindcss-animate: ^1.0.7
-  tslib: ^2.8.1
-  tsx: ^4.22.3
-  type-coverage: ^2.29.7
-  typeorm: ^1.1.0
+  tslib: ^2.9.1
+  tsx: ^4.23.15
+  type-coverage: ^2.31.2
+  typeorm: ^1.1.3
   typeorm-naming-strategies: ^4.1.0
   typescript: ^6.0.3
-  typescript-eslint: ^8.59.4
+  typescript-eslint: ^8.74.0
   validate-branch-name: ^1.3.2
-  verdaccio: ^7.1.0
-  vite: 8.3.8
-  vite-plugin-dts: ^5.0.1
+  verdaccio: ^7.1.3
+  vite: 8.4.0
+  vite-plugin-dts: ^5.1.2
   vite-plugin-static-copy: ^4.1.1
   vite-tsconfig-paths: ^6.1.1
-  vitest: ^5.1.0
+  vitest: ^5.1.2
   wink-lemmatizer: ^3.0.4
-  yaml: ^2.9.0
-  zod: ^4.4.3
+  yaml: ^2.9.1
+  zod: ^4.6.7
   openwiki: ^0.9.0
-  skills: ^1.5.20
+  skills: ^1.9.1
   typescript-7: npm:typescript@7.0.2
-  pino-pretty: ^13.1.3
+  pino-pretty: ^13.2.0
   dataloader: ^2.2.3
-  cn: ^0.5.0
+  cn: ^0.5.2
   '@base-ui/react': ^1.9.0
-  '@tanstack/react-virtual': ^3.14.26
+  '@tanstack/react-virtual': ^3.14.29
   '@dnd-kit/core': ^6.3.1
   '@dnd-kit/modifiers': ^9.0.0
   '@dnd-kit/sortable': ^10.0.0
   '@dnd-kit/utilities': ^3.2.2
   '@tanstack/react-table': ^9.3.1
-  shiki: ^4.5.0
+  shiki: ^4.6.0
   date-fns: ^4.4.0
-  '@headless-tree/core': ^1.7.0
+  '@headless-tree/core': ^1.8.1
   '@date-fns/tz': ^1.5.0
   react-phone-number-input: ^3.4.18
   astronomy-engine: 2.1.19
@@ -260,11 +261,10 @@ catalogs:
   # nest-commander pins a discovery package whose peers accept only 11, and a
   # second copy of NestJS breaks every CLI's dependency injection.
   ic-suite:
-    "@nestjs/common": ^11.1.21 || ^12.0.1
-    "@nestjs/core": ^11.1.21 || ^12.0.1
+    "@nestjs/common": ^11.1.21 || ^12.6.3
+    "@nestjs/core": ^11.1.21 || ^12.6.3
 patchedDependencies:
-  nx@24.0.0: patches/nx@24.0.0.patch
-  type-coverage-core@2.30.1: patches/type-coverage-core@2.30.1.patch
+  type-coverage-core@2.31.2: patches/type-coverage-core@2.31.2.patch
 permissions:
   fallow:
     skills: false

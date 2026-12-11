@@ -13,14 +13,13 @@ import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
 import {
-  AuthorEra,
   mockLexemeCardQuery,
   mockSearchEnglishQuery,
   mockSearchLatinQuery,
   mockTextReaderQuery,
   mockWordCandidatesQuery,
-  TextCollection,
 } from "../graphql/generated/mocks";
+import { AuthorEra, TextCollection } from "../graphql/generated/operations";
 import { getRouter } from "../router";
 
 import { Route } from "./texts.$slug";
@@ -772,7 +771,7 @@ describe("texts.$slug", () => {
             data: {
               lexeme: {
                 etymology: null,
-                id: String(variables.id),
+                id: variables.id,
                 inflection: null,
                 lemma: "arma",
                 partOfSpeech: "noun",

@@ -300,14 +300,8 @@ const config: KnipConfig = {
     // `schema` target runs the entry file by path, never by import.
     "projects/common/interface": {
       entry: ["src/interface.main.ts", "src/interface.repl.ts"],
-      // The command-project template lists these as devDependencies: the
-      // command line is run by path through `@swc-node/register` (`@swc/core`
-      // compiles for it), and `@codebase/observability` is the logger it boots.
-      ignoreDependencies: [
-        "@codebase/observability",
-        "@swc-node/register",
-        "@swc/core",
-      ],
+      // `@codebase/observability` is the logger the command line boots.
+      ignoreDependencies: ["@codebase/observability"],
       project: ["src/**/*.ts", "testing/**/*.ts"],
     },
 
@@ -403,19 +397,13 @@ const config: KnipConfig = {
 
     // integration: NestJS CLI tool for the Continuous Integration plumbing steps
     integration: {
-      entry: ["src/integration.main.ts", "src/integration.repl.ts"], // Main CLI entry + the REPL its own target runs
-      ignore: [
-        "testing/**", // Test fixtures and setup
-      ],
+      entry: ["src/integration.repl.ts"],
       project: "src/**/*.ts",
     },
 
     // deployment: NestJS CLI tool for the CI release steps
     deployment: {
-      entry: ["src/deployment.main.ts", "src/deployment.repl.ts"], // Main CLI entry + the REPL its own target runs
-      ignore: [
-        "testing/**", // Test fixtures and setup
-      ],
+      entry: ["src/deployment.repl.ts"],
       project: "src/**/*.ts",
     },
 
@@ -430,18 +418,14 @@ const config: KnipConfig = {
 
     // installation: NestJS CLI tool for developer-machine setup after Node exists
     installation: {
-      entry: ["src/installation.main.ts", "src/installation.repl.ts"], // Main CLI entry + the REPL its own target runs
-      ignore: [
-        "testing/**", // Test fixtures and setup
-      ],
+      entry: ["src/installation.repl.ts"],
       project: "src/**/*.ts",
     },
 
     // callidescope packages: the call-stack linting CLI and the configuration
     // it reads.
     "projects/ic-suite/callidescope/callidescope-cli": {
-      entry: ["src/callidescope-cli.main.ts", "src/callidescope-cli.repl.ts"],
-      ignore: ["src/**/*.test.ts", "testing/**"],
+      entry: ["src/callidescope-cli.repl.ts"],
       project: "src/**/*.ts",
     },
     "projects/ic-suite/callidescope/callidescope-configuration": {
@@ -486,8 +470,7 @@ const config: KnipConfig = {
     },
     // codometer packages: the measurement CLI and the configuration it reads
     "projects/ic-suite/codometer/codometer-cli": {
-      entry: ["src/codometer-cli.main.ts", "src/codometer-cli.repl.ts"],
-      ignore: ["src/**/*.test.ts", "testing/**"],
+      entry: ["src/codometer-cli.repl.ts"],
       project: "src/**/*.ts",
     },
     "projects/ic-suite/codometer/codometer-configuration": {
@@ -498,7 +481,7 @@ const config: KnipConfig = {
 
     // coinagerie packages: the vocabulary CLI, booted by its main and its repl
     "projects/ic-suite/coinagerie/coinagerie-cli": {
-      entry: ["src/coinagerie-cli.main.ts", "src/coinagerie-cli.repl.ts"],
+      entry: ["src/coinagerie-cli.repl.ts"],
       project: "src/**/*.ts",
     },
 
@@ -533,7 +516,7 @@ const config: KnipConfig = {
 
     // conformetry packages: NestJS service/command application scaffolds
     "projects/ic-suite/conformetry/conformetry-cli": {
-      entry: ["src/conformetry-cli.main.ts", "src/conformetry-cli.repl.ts"],
+      entry: ["src/conformetry-cli.repl.ts"],
       project: "src/**/*.ts",
     },
     "projects/ic-suite/conformetry/conformetry-core": {

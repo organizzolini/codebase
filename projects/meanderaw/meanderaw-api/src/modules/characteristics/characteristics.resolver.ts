@@ -5,6 +5,8 @@ import { CHARACTERISTICS_QUERY_DESCRIPTION } from "./characteristics.constants";
 import { CharacteristicEntity } from "./characteristics.entities";
 import { CharacteristicsService } from "./characteristics.service";
 
+import type { GraphQLData } from "@codebase/interface";
+
 /** Serves the characteristic catalog. */
 @Resolver(() => CharacteristicEntity)
 export class CharacteristicsResolver {
@@ -22,7 +24,7 @@ export class CharacteristicsResolver {
     description: CHARACTERISTICS_QUERY_DESCRIPTION,
     name: "characteristics",
   })
-  async characteristics(): Promise<CharacteristicEntity[]> {
+  async characteristics(): Promise<GraphQLData<CharacteristicEntity>[]> {
     return this.characteristicsService.findAll();
   }
 

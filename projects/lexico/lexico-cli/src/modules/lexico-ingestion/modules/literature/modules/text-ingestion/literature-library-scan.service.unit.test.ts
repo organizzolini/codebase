@@ -22,7 +22,7 @@ function createDirectoryEntry(name: string): Dirent {
     isDirectory: (): boolean => true,
     isFile: (): boolean => false,
     name,
-  } as Dirent;
+  } as unknown as Dirent;
 }
 
 function createFileEntry(name: string): Dirent {
@@ -30,7 +30,7 @@ function createFileEntry(name: string): Dirent {
     isDirectory: (): boolean => false,
     isFile: (): boolean => true,
     name,
-  } as Dirent;
+  } as unknown as Dirent;
 }
 
 describe(LiteratureLibraryScanService, () => {

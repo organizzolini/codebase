@@ -46,15 +46,21 @@ async function runSeed(
   beforeSeeding: (application: INestApplicationContext) => void = () => {},
 ): Promise<SeedRun> {
   const failures: Error[] = [];
+  const options: Readonly<
+    Extract<
+      Parameters<typeof CommandFactory.createWithoutRunning>[1],
+      { bufferLogs?: boolean }
+    >
+  > = {
+    abortOnError: false,
+    logger: false,
+    serviceErrorHandler: (error: Error) => {
+      failures.push(error);
+    },
+  };
   const application = await CommandFactory.createWithoutRunning(
     AffirmancyCliModule,
-    {
-      abortOnError: false,
-      logger: false,
-      serviceErrorHandler: (error) => {
-        failures.push(error);
-      },
-    },
+    options,
   );
 
   try {

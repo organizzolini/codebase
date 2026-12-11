@@ -1,12 +1,12 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LiteratureAttributesService } from "./literature-attributes.service";
 
 import type { LibraryEntry } from "../../literature.types";
-import type { Text } from "@codebase/lexico-db";
 import type { Repository } from "typeorm";
 
 describe(LiteratureAttributesService, () => {
@@ -138,8 +138,8 @@ describe(LiteratureAttributesService, () => {
     it("soft-deletes the old numbered part texts of an EDCS author", async () => {
       const repository = createMock<Repository<Text>>();
       repository.find.mockResolvedValueOnce([
-        { id: "part-1" } as Text,
-        { id: "part-2" } as Text,
+        Object.assign(new Text(), { id: "part-1" }),
+        Object.assign(new Text(), { id: "part-2" }),
       ]);
 
       const removed = await service.removeReplacedTexts(

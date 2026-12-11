@@ -58,12 +58,13 @@ export const NO_KEY_INSTRUCTIONS = [
   "     https://github.com/settings/gpg/new",
 ];
 
-/** Infrastructure tools in install order; gitleaks guards the pre-commit hook. */
+/** Infrastructure tools in install order; gitleaks and parallel serve the hook. */
 export const INFRASTRUCTURE_TOOLS: InfrastructureTool[] = [
   { name: "gitleaks" },
   { name: "terraform" },
   { name: "trivy" },
   { name: "jq" },
+  { name: "parallel" },
   { name: "gh" },
   { name: "helm" },
   { formula: "kubernetes-cli", name: "kubectl" },

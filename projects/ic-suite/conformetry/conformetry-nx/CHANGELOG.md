@@ -1,3 +1,25 @@
+## 0.0.127 (2026-12-08)
+
+### 🩹 Fixes
+
+- **dependencies:** 🔧 bump the minor-and-patch group across 1 directory with 92 updates ([#2876](https://github.com/organizzolini/codebase/pull/2876))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.126
+- Updated conformetry-generation to 0.0.126
+- Updated conformetry-validation to 0.0.125
+- Updated conformetry-output to 0.0.125
+
+## 0.0.126 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.125
+- Updated conformetry-generation to 0.0.125
+- Updated conformetry-validation to 0.0.124
+- Updated conformetry-output to 0.0.124
+
 ## 0.0.125 (2026-12-07)
 
 ### 🚀 Features

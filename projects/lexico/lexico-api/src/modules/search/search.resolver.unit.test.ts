@@ -16,6 +16,8 @@ import { ORPHANED_GRAPHQL_TYPES } from "../lexemes/lexemes.constants";
 import { LexemeType } from "../lexemes/modules/lexeme-queries/lexeme.entities";
 
 import { SearchMatchingService } from "./modules/matching/search-matching.service";
+import { SearchEnglishArguments } from "./modules/search-arguments/search-english-arguments.entities";
+import { SearchLatinArguments } from "./modules/search-arguments/search-latin-arguments.entities";
 import {
   LexemeSearchConnection,
   LexemeSearchResult,
@@ -73,13 +75,15 @@ describe(SearchResolver, () => {
       createSearchMatcher(),
       new GraphqlServerService(),
     );
-    const result = await resolver.searchLatin({
-      after: "after-c",
-      before: "before-c",
-      first: 10,
-      last: 5,
-      query: "amō",
-    });
+    const result = await resolver.searchLatin(
+      Object.assign(new SearchLatinArguments(), {
+        after: "after-c",
+        before: "before-c",
+        first: 10,
+        last: 5,
+        query: "amō",
+      }),
+    );
 
     expect(mockService.searchLatin).toHaveBeenCalledWith("amō", {
       after: "after-c",
@@ -139,13 +143,15 @@ describe(SearchResolver, () => {
       createSearchMatcher(),
       new GraphqlServerService(),
     );
-    const result = await resolver.searchEnglish({
-      after: "cursor-1",
-      before: "cursor-2",
-      first: 20,
-      last: 10,
-      query: "love",
-    });
+    const result = await resolver.searchEnglish(
+      Object.assign(new SearchEnglishArguments(), {
+        after: "cursor-1",
+        before: "cursor-2",
+        first: 20,
+        last: 10,
+        query: "love",
+      }),
+    );
 
     expect(mockService.searchEnglish).toHaveBeenCalledWith("love", {
       after: "cursor-1",

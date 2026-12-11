@@ -122,7 +122,7 @@ describe(LimitsCommand, () => {
   // The headline is per refusal class rather than one word for all three, so a
   // listing says which kind of file it could not read — the same headlines a
   // trace, a depth, and a breadth print, because all four read one classifier.
-  it.each([
+  it.each<readonly [string, Error, string]>([
     [
       "a project configuration that could not be read",
       new ProjectConfigurationError({

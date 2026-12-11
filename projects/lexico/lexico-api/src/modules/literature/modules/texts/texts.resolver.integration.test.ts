@@ -23,7 +23,11 @@ import {
   walkBackward,
   walkForward,
 } from "../../../../../testing/relay-connection-walk";
+import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 
+import { TextArguments } from "./text-argument.entities";
+import { TextLookupInput } from "./text-lookup-input.entities";
+import { TextsArguments } from "./texts-arguments.entities";
 import { TextsResolver } from "./texts.resolver";
 
 import type { LineType } from "../lines/line.entities";
@@ -56,12 +60,18 @@ describe("texts resolver integration suite", () => {
 
   /** Pages every child text of a text. */
   async function childTextsOf(text: Text): Promise<Connection<TextType>> {
-    return resolver.childTexts(toTextType(text), {});
+    return resolver.childTexts(
+      toTextType(text),
+      Object.assign(new PaginationArguments(), {}),
+    );
   }
 
   /** Pages every line of a text. */
   async function linesOf(text: Text): Promise<Connection<LineType>> {
-    return resolver.linesForText(toTextType(text), {});
+    return resolver.linesForText(
+      toTextType(text),
+      Object.assign(new PaginationArguments(), {}),
+    );
   }
 
   beforeAll(async () => {
@@ -90,7 +100,9 @@ describe("texts resolver integration suite", () => {
     it("finds a text by id with its author and parent text", async () => {
       expect.hasAssertions();
 
-      const text = await resolver.text({ id: catalog.proem.id });
+      const text = await resolver.text(
+        Object.assign(new TextArguments(), { id: catalog.proem.id }),
+      );
 
       expect(text?.slug).toBe("vergil/aeneid/1/proem");
       expect(text?.author.slug).toBe("vergil");
@@ -103,10 +115,12 @@ describe("texts resolver integration suite", () => {
     it("prefers the id when both an id and a slug are given", async () => {
       expect.hasAssertions();
 
-      const text = await resolver.text({
-        id: catalog.eclogues.id,
-        slug: "vergil/aeneid",
-      });
+      const text = await resolver.text(
+        Object.assign(new TextArguments(), {
+          id: catalog.eclogues.id,
+          slug: "vergil/aeneid",
+        }),
+      );
 
       expect(text?.title).toBe("Eclogues");
     });
@@ -114,7 +128,9 @@ describe("texts resolver integration suite", () => {
     it("finds a text by its hierarchical slug", async () => {
       expect.hasAssertions();
 
-      const text = await resolver.text({ slug: "vergil/aeneid/2" });
+      const text = await resolver.text(
+        Object.assign(new TextArguments(), { slug: "vergil/aeneid/2" }),
+      );
 
       expect(text?.id).toBe(catalog.bookTwo.id);
       expect(text?.type).toBe("book");
@@ -123,10 +139,20 @@ describe("texts resolver integration suite", () => {
     it("finds a text through the lookup input by id or by slug", async () => {
       expect.hasAssertions();
 
-      const byId = await resolver.text({ lookup: { id: catalog.eclogues.id } });
-      const bySlug = await resolver.text({
-        lookup: { slug: "vergil/eclogues" },
-      });
+      const byId = await resolver.text(
+        Object.assign(new TextArguments(), {
+          lookup: Object.assign(new TextLookupInput(), {
+            id: catalog.eclogues.id,
+          }),
+        }),
+      );
+      const bySlug = await resolver.text(
+        Object.assign(new TextArguments(), {
+          lookup: Object.assign(new TextLookupInput(), {
+            slug: "vergil/eclogues",
+          }),
+        }),
+      );
 
       expect(byId?.title).toBe("Eclogues");
       expect(bySlug?.id).toBe(catalog.eclogues.id);
@@ -135,18 +161,30 @@ describe("texts resolver integration suite", () => {
     it("returns null when neither an id nor a slug is given", async () => {
       expect.hasAssertions();
 
-      await expect(resolver.text({})).resolves.toBeNull();
-      await expect(resolver.text({ lookup: {} })).resolves.toBeNull();
+      await expect(
+        resolver.text(Object.assign(new TextArguments(), {})),
+      ).resolves.toBeNull();
+      await expect(
+        resolver.text(
+          Object.assign(new TextArguments(), {
+            lookup: Object.assign(new TextLookupInput(), {}),
+          }),
+        ),
+      ).resolves.toBeNull();
     });
 
     it("returns null for an id or slug no text has", async () => {
       expect.hasAssertions();
 
       await expect(
-        resolver.text({ id: UNKNOWN_ENTITY_ID }),
+        resolver.text(
+          Object.assign(new TextArguments(), { id: UNKNOWN_ENTITY_ID }),
+        ),
       ).resolves.toBeNull();
       await expect(
-        resolver.text({ slug: "vergil/georgics" }),
+        resolver.text(
+          Object.assign(new TextArguments(), { slug: "vergil/georgics" }),
+        ),
       ).resolves.toBeNull();
     });
   });
@@ -155,7 +193,9 @@ describe("texts resolver integration suite", () => {
     it("lists every text by title with the total count", async () => {
       expect.hasAssertions();
 
-      const connection = await resolver.texts({});
+      const connection = await resolver.texts(
+        Object.assign(new TextsArguments(), {}),
+      );
 
       expect(titlesOf(connection.edges.map((edge) => edge.node))).toStrictEqual(
         [...TEXT_TITLES_IN_ORDER],
@@ -168,8 +208,12 @@ describe("texts resolver integration suite", () => {
     it("filters by author across every level of their hierarchy", async () => {
       expect.hasAssertions();
 
-      const vergil = await resolver.texts({ authorId: catalog.vergil.id });
-      const caesar = await resolver.texts({ authorId: catalog.caesar.id });
+      const vergil = await resolver.texts(
+        Object.assign(new TextsArguments(), { authorId: catalog.vergil.id }),
+      );
+      const caesar = await resolver.texts(
+        Object.assign(new TextsArguments(), { authorId: catalog.caesar.id }),
+      );
 
       expect(titlesOf(vergil.edges.map((edge) => edge.node))).toStrictEqual([
         "Aeneid",
@@ -187,9 +231,11 @@ describe("texts resolver integration suite", () => {
     it("filters by parent text to its direct children only", async () => {
       expect.hasAssertions();
 
-      const connection = await resolver.texts({
-        parentTextId: catalog.aeneid.id,
-      });
+      const connection = await resolver.texts(
+        Object.assign(new TextsArguments(), {
+          parentTextId: catalog.aeneid.id,
+        }),
+      );
 
       expect(titlesOf(connection.edges.map((edge) => edge.node))).toStrictEqual(
         ["Book I", "Book II"],
@@ -200,14 +246,18 @@ describe("texts resolver integration suite", () => {
     it("applies the author and parent text filters together", async () => {
       expect.hasAssertions();
 
-      const matching = await resolver.texts({
-        authorId: catalog.vergil.id,
-        parentTextId: catalog.bookOne.id,
-      });
-      const mismatched = await resolver.texts({
-        authorId: catalog.caesar.id,
-        parentTextId: catalog.aeneid.id,
-      });
+      const matching = await resolver.texts(
+        Object.assign(new TextsArguments(), {
+          authorId: catalog.vergil.id,
+          parentTextId: catalog.bookOne.id,
+        }),
+      );
+      const mismatched = await resolver.texts(
+        Object.assign(new TextsArguments(), {
+          authorId: catalog.caesar.id,
+          parentTextId: catalog.aeneid.id,
+        }),
+      );
 
       expect(titlesOf(matching.edges.map((edge) => edge.node))).toStrictEqual([
         "Proem",
@@ -219,7 +269,9 @@ describe("texts resolver integration suite", () => {
     it("returns an empty connection for an author with no texts", async () => {
       expect.hasAssertions();
 
-      const connection = await resolver.texts({ authorId: catalog.cicero.id });
+      const connection = await resolver.texts(
+        Object.assign(new TextsArguments(), { authorId: catalog.cicero.id }),
+      );
 
       expect(connection.edges).toStrictEqual([]);
       expect(connection.totalCount).toBe(0);
@@ -233,7 +285,13 @@ describe("texts resolver integration suite", () => {
       expect.hasAssertions();
 
       const pages = await walkForward(async (after) =>
-        resolver.texts({ after, authorId: catalog.vergil.id, first: 2 }),
+        resolver.texts(
+          Object.assign(new TextsArguments(), {
+            after,
+            authorId: catalog.vergil.id,
+            first: 2,
+          }),
+        ),
       );
 
       expect(pages.map((page) => page.edges.length)).toStrictEqual([2, 2, 1]);
@@ -252,7 +310,9 @@ describe("texts resolver integration suite", () => {
       expect.hasAssertions();
 
       const pages = await walkBackward(async (before) =>
-        resolver.texts({ before, last: 3 }),
+        resolver.texts(
+          Object.assign(new TextsArguments(), { before, last: 3 }),
+        ),
       );
 
       expect(pages.map((page) => page.edges.length)).toStrictEqual([3, 3, 1]);
@@ -269,11 +329,13 @@ describe("texts resolver integration suite", () => {
     it("bounds a page by both an after and a before cursor", async () => {
       expect.hasAssertions();
 
-      const all = await resolver.texts({});
+      const all = await resolver.texts(Object.assign(new TextsArguments(), {}));
       const after = all.edges[0]?.cursor ?? null;
       const before = all.edges[4]?.cursor ?? null;
 
-      const connection = await resolver.texts({ after, before });
+      const connection = await resolver.texts(
+        Object.assign(new TextsArguments(), { after, before }),
+      );
 
       expect(titlesOf(connection.edges.map((edge) => edge.node))).toStrictEqual(
         ["Book I", "Book II", "Carmina"],
@@ -300,7 +362,9 @@ describe("texts resolver integration suite", () => {
     it("resolves no parent for a top-level text", async () => {
       expect.hasAssertions();
 
-      const aeneid = await resolver.text({ slug: "vergil/aeneid" });
+      const aeneid = await resolver.text(
+        Object.assign(new TextArguments(), { slug: "vergil/aeneid" }),
+      );
       const parent =
         aeneid === null ? undefined : await resolver.parentText(aeneid);
 
@@ -311,7 +375,9 @@ describe("texts resolver integration suite", () => {
     it("climbs from a section to its book and on to the corpus", async () => {
       expect.hasAssertions();
 
-      const proem = await resolver.text({ slug: "vergil/aeneid/1/proem" });
+      const proem = await resolver.text(
+        Object.assign(new TextArguments(), { slug: "vergil/aeneid/1/proem" }),
+      );
       const book = proem === null ? null : await resolver.parentText(proem);
       const corpus = book === null ? null : await resolver.parentText(book);
 

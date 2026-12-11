@@ -24,7 +24,7 @@ const rangeSchema = z
       typeof range.min !== "number" ||
       typeof range.max !== "number" ||
       range.min <= range.max,
-    { message: "A range's min must not exceed its max" },
+    { error: "A range's min must not exceed its max" },
   );
 
 /** Validates the groups, listed outermost first. */

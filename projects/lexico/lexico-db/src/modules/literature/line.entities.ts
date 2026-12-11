@@ -10,13 +10,13 @@ import type { Token } from "./token.entities";
 import type { Relation } from "typeorm";
 
 /**
- * Represents a single line of text from a classical Latin work.
+ * Represents a single line of text from a classical Latin work. Its natural key is its text and index.
  */
 @Entity({
   comment: "A single line of classical Latin literature",
   name: "lines",
 })
-@Index(["text", "index"], { unique: true })
+@Index("lines_natural_key", ["text", "index"], { unique: true })
 export class Line extends PostgresqlDeletableEntity {
   @Index()
   @ManyToOne("Author", { eager: false, onDelete: "CASCADE" })

@@ -9,9 +9,6 @@ import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig(() => ({
   build: {
-    commonjsOptions: {
-      transformMixedEsModules: true,
-    },
     emptyOutDir: true,
     lib: {
       entry: "src/index.ts",
@@ -22,13 +19,15 @@ export default defineConfig(() => ({
     outDir: "dist",
     reportCompressedSize: true,
     rolldownOptions: {
-      external: ["react", "react-dom", "react/jsx-runtime", /^@radix-ui\/.*/],
-      output: {
-        globals: {
-          react: "React",
-          "react-dom": "ReactDOM",
-        },
-      },
+      external: (id) =>
+        !(
+          id.startsWith(".") ||
+          id.startsWith("/") ||
+          path.isAbsolute(id) ||
+          id.startsWith("@oxc-project/runtime") ||
+          id.startsWith("@swc/helpers") ||
+          id.startsWith("tslib")
+        ),
     },
   },
   cacheDir: "../../node_modules/.vite/projects/common/presentation",

@@ -1,6 +1,20 @@
 {
   "$schema": "../node_modules/nx/schemas/executors.json",
   "executors": {
+    "dependency-cruiser": {
+      "batchImplementation": "./src/executors/dependency-cruiser/batch-executor",
+      "description": "Fail a project when dependency-cruiser reports an error violation under its root, from one depcruise run for every project Nx batches.",
+      "implementation": "./src/executors/dependency-cruiser/executor",
+      "preferBatch": true,
+      "schema": "./src/executors/dependency-cruiser/schema.json"
+    },
+    "eslint": {
+      "batchImplementation": "./src/executors/eslint/batch-executor",
+      "description": "Fail a project when ESLint reports an error under its root, using a persistent worker pool across batched projects.",
+      "implementation": "./src/executors/eslint/executor",
+      "preferBatch": true,
+      "schema": "./src/executors/eslint/schema.json"
+    },
     "knip": {
       "batchImplementation": "./src/executors/knip/batch-executor",
       "description": "Fail a project when knip reports an issue in its workspace, from one knip run for every project Nx batches.",
@@ -8,12 +22,40 @@
       "preferBatch": true,
       "schema": "./src/executors/knip/schema.json"
     },
+    "markdown-lint": {
+      "batchImplementation": "./src/executors/markdown-lint/batch-executor",
+      "description": "Fail a project when markdownlint-cli2 finds an issue under its root, from one markdownlint-cli2 run for every project Nx batches.",
+      "implementation": "./src/executors/markdown-lint/executor",
+      "preferBatch": true,
+      "schema": "./src/executors/markdown-lint/schema.json"
+    },
+    "oxfmt": {
+      "batchImplementation": "./src/executors/oxfmt/batch-executor",
+      "description": "Fail a project when oxfmt finds an unformatted file under its root, from one oxfmt run for every project Nx batches.",
+      "implementation": "./src/executors/oxfmt/executor",
+      "preferBatch": true,
+      "schema": "./src/executors/oxfmt/schema.json"
+    },
+    "oxlint": {
+      "batchImplementation": "./src/executors/oxlint/batch-executor",
+      "description": "Fail a project when oxlint reports an error under its src directory, from one oxlint run for every project Nx batches.",
+      "implementation": "./src/executors/oxlint/executor",
+      "preferBatch": true,
+      "schema": "./src/executors/oxlint/schema.json"
+    },
     "spell-check": {
       "batchImplementation": "./src/executors/spell-check/batch-executor",
       "description": "Fail a project when cspell finds a misspelling under its root, from one cspell run for every project Nx batches.",
       "implementation": "./src/executors/spell-check/executor",
       "preferBatch": true,
       "schema": "./src/executors/spell-check/schema.json"
+    },
+    "yaml-lint": {
+      "batchImplementation": "./src/executors/yaml-lint/batch-executor",
+      "description": "Fail a project when yamllint finds an error under its root, from one yamllint run for every project Nx batches.",
+      "implementation": "./src/executors/yaml-lint/executor",
+      "preferBatch": true,
+      "schema": "./src/executors/yaml-lint/schema.json"
     }
   }
 }

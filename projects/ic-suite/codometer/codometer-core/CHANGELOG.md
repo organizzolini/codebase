@@ -1,3 +1,11 @@
+## 0.0.123 (2026-12-08)
+
+This was a version bump only for codometer-core to align it with other projects, there were no code changes.
+
+## 0.0.122 (2026-12-07)
+
+This was a version bump only for codometer-core to align it with other projects, there were no code changes.
+
 ## 0.0.121 (2026-12-07)
 
 ### 🚀 Features
