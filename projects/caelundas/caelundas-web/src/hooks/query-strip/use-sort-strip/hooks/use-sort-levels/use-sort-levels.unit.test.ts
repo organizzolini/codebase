@@ -154,6 +154,7 @@ describe(useSortLevels, () => {
       const metrics = createSortItems(TAGS)[1];
 
       expect(metrics?.label).toBe("Metrics");
+      expect(metrics?.data).toStrictEqual({ folder: true, plain: true });
       expect(isSortChoice(metrics ?? { label: "", value: "" })).toBe(false);
     });
 

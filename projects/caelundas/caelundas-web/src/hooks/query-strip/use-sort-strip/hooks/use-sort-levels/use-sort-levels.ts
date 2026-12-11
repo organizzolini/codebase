@@ -190,7 +190,7 @@ function nestMetrics(items: readonly CascaderNode[]): CascaderNode[] {
   if (measures.length > 0) {
     rows.push({
       children: measures,
-      data: { folder: true },
+      data: { folder: true, plain: true },
       description: "What each group measures.",
       icon: createElement(TagIcon, { name: "ruler" }),
       keywords: ["Metrics"],

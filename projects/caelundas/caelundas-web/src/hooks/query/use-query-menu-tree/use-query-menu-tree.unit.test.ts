@@ -292,6 +292,34 @@ describe(useQueryMenuTree, () => {
     });
   });
 
+  describe("a plain branch", () => {
+    it("has no ellipsis, since its items are no tags to act on", () => {
+      const { result } = renderHook(() => useQueryMenuTree());
+      const items: CascaderNode[] = [
+        {
+          children: [{ label: "Name", value: "NAME" }],
+          data: { folder: true, plain: true },
+          label: "Metrics",
+          value: "metrics",
+        },
+      ];
+      const tree = result.current.createTreeModel(items, {
+        cascade: false,
+        multiple: true,
+        onValueChange: vi.fn<(value: string[]) => void>(),
+        value: [],
+        verb: "Sort",
+      });
+      const rows = result.current.listRows(items, {
+        keep: tree.keep,
+        open: [],
+        query: "",
+      });
+
+      expect(tree.modelOf(rowAt(rows, 0)).ellipsis).toBeUndefined();
+    });
+  });
+
   describe("keys", () => {
     it("moves the highlight down and up the drawn rows", () => {
       const { result, rows } = setUp();
