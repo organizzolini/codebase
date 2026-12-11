@@ -55,7 +55,6 @@ export function QueryOptionEllipsisButton(
       aria-label={`${verb} by tags beneath ${name}`}
       className={className}
       data-testid="query-option-ellipsis-button"
-      onMouseUp={keepPress}
       onPointerDown={keepPress}
       onPointerUp={keepPress}
       size="icon-xs"

@@ -94,4 +94,21 @@ describe(QueryOptionEllipsis, () => {
 
     expect(onSelect).toHaveBeenCalledWith("leaves");
   });
+
+  it("lets the release over its button reach the document, or the menu would press an item twice", () => {
+    const onRelease = vi.fn<() => void>();
+
+    render(
+      <QueryOptionEllipsis
+        ellipsis={{ onSelect: vi.fn<() => void>(), states: STATES }}
+        name="Planet"
+        verb="Select"
+      />,
+    );
+    document.addEventListener("mouseup", onRelease);
+    fireEvent.mouseUp(screen.getByRole("button"));
+    document.removeEventListener("mouseup", onRelease);
+
+    expect(onRelease).toHaveBeenCalledTimes(1);
+  });
 });

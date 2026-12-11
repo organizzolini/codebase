@@ -189,6 +189,31 @@ describe(SelectStrip, () => {
     });
   });
 
+  it("selects a tag's children from the Select menu when no columns are chosen yet", async () => {
+    const { getSearch } = await renderWithSearch(
+      <SelectStrip
+        facets={FACETS}
+        layout="table"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Select by tags beneath Type",
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", {
+        name: "Select by children",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(getSearch()["select.columns"]).toContain("aspect");
+    });
+  });
+
   it("replaces a selected facet from its menu while preserving other selections", async () => {
     const { getSearch } = await renderStrip(["name", "tag:type"]);
 
