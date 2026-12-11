@@ -67,18 +67,13 @@ function listMatchRows(
     }
   }
 
-  const counts = new Map<string, number>();
-
-  for (const { node } of found) {
-    counts.set(node.label, (counts.get(node.label) ?? 0) + 1);
-  }
-
   return found.map(({ node, parentLabel }) => ({
     depth: 0,
     isBranch: false,
     isExpanded: false,
     node:
-      parentLabel !== undefined && (counts.get(node.label) ?? 0) > 1
+      parentLabel !== undefined &&
+      found.filter((other) => other.node.label === node.label).length > 1
         ? {
             ...node,
             description:

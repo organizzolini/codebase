@@ -82,6 +82,13 @@ describe(useSortFacets, () => {
     expect(only?.ellipsis?.onReverse).toBeDefined();
   });
 
+  it("reads a sort with no direction as ascending", () => {
+    const { result } = render([{ sortKey: "NAME" }]);
+
+    expect(result.current.facets[0]?.direction).toBe("ASC");
+    expect(result.current.facets[0]?.ellipsis?.reverseTo).toBe("DESC");
+  });
+
   it("offers the direction Reverse turns to", () => {
     const { result } = render([NAME_ASC, COUNT_DESC]);
 

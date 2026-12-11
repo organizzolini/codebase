@@ -173,6 +173,17 @@ describe(useGroupStripRuns, () => {
         expect(run === undefined ? "" : pathGroupRun(run, fields)).toBe("Body");
       });
 
+      it("writes a field the data lacks by its id, in the path and the label", () => {
+        const [run] = toGroupRuns([{ field: "tag:gone" }]);
+
+        expect(run === undefined ? "" : pathGroupRun(run, FIELDS)).toBe(
+          "tag:gone",
+        );
+        expect(run === undefined ? "" : labelGroupRun(run, FIELDS)).toBe(
+          "tag:gone",
+        );
+      });
+
       it("writes the root alone for its own children", () => {
         const [run] = toGroupRuns([{ field: ASPECT }]);
 

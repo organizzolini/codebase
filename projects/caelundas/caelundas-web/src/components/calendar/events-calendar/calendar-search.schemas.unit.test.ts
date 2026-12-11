@@ -205,6 +205,15 @@ describe("calendar search schemas", () => {
     });
   });
 
+  describe("a search that is no object", () => {
+    it("is refused, not read as keys", () => {
+      expect(calendarSearchSchema.safeParse("layout=table").success).toBe(
+        false,
+      );
+      expect(calendarSearchSchema.safeParse(null).success).toBe(false);
+    });
+  });
+
   describe("an old link's capitals", () => {
     it("reads a layout name in capitals as its lowercase", () => {
       expect(read({ layout: "TABLE" })["layout"]).toBe("table");

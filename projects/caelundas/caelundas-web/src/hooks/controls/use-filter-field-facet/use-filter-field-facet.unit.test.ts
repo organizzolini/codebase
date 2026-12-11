@@ -69,6 +69,42 @@ describe(useFilterFieldFacet, () => {
       ]);
     });
 
+    it("leaves the operator empty for a field with no default", () => {
+      const next = moveRuleField(filterGroup("and", sign), "sign", {
+        id: "weekday",
+      });
+
+      expect(next.rules).toStrictEqual([
+        {
+          id: "sign",
+          operator: "",
+          path: ["weekday"],
+          type: "rule",
+          value: null,
+        },
+      ]);
+    });
+
+    it("keeps a group the moved rule leaves other rules in", () => {
+      const weekday = fieldRule("weekday", "is_any_of", [1], { id: "weekday" });
+      const nested: EventFilterNode = {
+        combinator: "or",
+        id: "nested",
+        rules: [weekday, hour],
+        type: "group",
+      };
+      const next = moveRuleField(
+        filterGroup("and", sign, nested),
+        "sign",
+        WEEKDAY,
+      );
+
+      expect(next.rules).toStrictEqual([
+        { ...weekday, id: "sign" },
+        { ...nested, rules: [hour] },
+      ]);
+    });
+
     it("moves a rule already on the field, dropping it from its old spot", () => {
       const weekday = fieldRule("weekday", "is_none_of", [1], {
         id: "weekday",
