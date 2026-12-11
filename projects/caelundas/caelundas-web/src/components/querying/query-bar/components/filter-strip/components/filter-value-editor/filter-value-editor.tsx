@@ -26,6 +26,14 @@ export interface FilterValueEditorProperties {
    * The field's name, which names each input.
    */
   label: string;
+  /**
+   * The most a number input takes.
+   */
+  maximum?: number | undefined;
+  /**
+   * The least a number input takes.
+   */
+  minimum?: number | undefined;
   onApply: (value: EventFilterValue) => void;
   value: EventFilterValue | undefined;
 }
@@ -38,11 +46,12 @@ export interface FilterValueEditorProperties {
 export function FilterValueEditor(
   properties: Readonly<FilterValueEditorProperties>,
 ): ReactNode {
-  const { className, count, kind, label, onApply, value } = properties;
+  const { className, count, kind, label, maximum, minimum, onApply, value } =
+    properties;
 
   // 🪝 Hooks
   const { handleApply, handleChange, handleKeyDown, texts } =
-    useFilterValueEditor({ count, kind, onApply, value });
+    useFilterValueEditor({ count, kind, maximum, minimum, onApply, value });
 
   // 🏗 Setup
   const inputType = kind === "date" ? "date" : kind;
@@ -65,6 +74,8 @@ export function FilterValueEditor(
               aria-label={
                 count === 1 ? label : `${label} ${ENDS[index] ?? "to"}`
               }
+              max={maximum}
+              min={minimum}
               onChange={(event) => {
                 handleChange(index, event.target.value);
               }}

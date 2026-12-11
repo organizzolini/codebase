@@ -22,6 +22,14 @@ export interface EventFilterField {
   keywords?: string[];
   label: string;
   /**
+   * The most a number field takes.
+   */
+  maximum?: number;
+  /**
+   * The least a number field takes.
+   */
+  minimum?: number;
+  /**
    * The operators the field offers, else its type's.
    */
   operators?: EventFilterOperator[];

@@ -35,6 +35,32 @@ describe(useFilterValueEditor, () => {
     expect(two.result.current.texts).toStrictEqual(["7", ""]);
   });
 
+  it("writes a number within the bounds the field declares", () => {
+    const onApply = vi.fn<(value: unknown) => void>();
+    const { result } = renderHook(() =>
+      useFilterValueEditor({
+        count: 2,
+        kind: "number",
+        maximum: 23,
+        minimum: 0,
+        onApply,
+        value: null,
+      }),
+    );
+
+    act(() => {
+      result.current.handleChange(0, "-4");
+    });
+    act(() => {
+      result.current.handleChange(1, "912");
+    });
+    act(() => {
+      result.current.handleApply();
+    });
+
+    expect(onApply).toHaveBeenLastCalledWith([0, 23]);
+  });
+
   it("writes a number input as a number, text as text, and a blank as nothing", () => {
     const onApply = vi.fn<(value: unknown) => void>();
     const number = renderHook(() =>

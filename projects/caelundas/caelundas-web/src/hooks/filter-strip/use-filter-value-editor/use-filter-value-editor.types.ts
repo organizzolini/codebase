@@ -15,6 +15,14 @@ export interface UseFilterValueEditorOptions {
    * Days, numbers or text.
    */
   kind: "date" | "number" | "text";
+  /**
+   * The most a number input takes; a larger number is written as this.
+   */
+  maximum?: number | undefined;
+  /**
+   * The least a number input takes; a smaller number is written as this.
+   */
+  minimum?: number | undefined;
   onApply: (value: EventFilterValue) => void;
   value: EventFilterValue | undefined;
 }

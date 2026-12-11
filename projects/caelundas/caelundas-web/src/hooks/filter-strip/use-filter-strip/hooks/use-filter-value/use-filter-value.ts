@@ -96,6 +96,8 @@ export function useFilterValue(
           count: arity === "range" ? 2 : 1,
           kind: toKind(field),
           label: field.label,
+          maximum: field.maximum,
+          minimum: field.minimum,
           onApply: apply,
           value: rule.value,
         }),

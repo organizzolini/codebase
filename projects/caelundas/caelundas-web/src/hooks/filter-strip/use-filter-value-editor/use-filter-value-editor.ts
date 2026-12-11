@@ -15,7 +15,7 @@ import type { KeyboardEvent } from "react";
 export function useFilterValueEditor(
   options: Readonly<UseFilterValueEditorOptions>,
 ): UseFilterValueEditorResult {
-  const { count, kind, onApply, value } = options;
+  const { count, kind, maximum, minimum, onApply, value } = options;
 
   // 🪝 Hooks
   const [texts, setTexts] = useState<string[]>(() => readTexts(value, count));
@@ -29,7 +29,9 @@ export function useFilterValueEditor(
     );
   };
   const handleApply = (): void => {
-    const written = texts.map((text) => toValue(text, kind));
+    const written = texts.map((text) =>
+      toValue(text, { kind, maximum, minimum }),
+    );
 
     onApply(count === 1 ? (written[0] ?? null) : written);
   };
@@ -68,11 +70,15 @@ function readTexts(
 }
 
 /**
- * What an input's text means: a number for a number input, else the text; nothing for a blank.
+ * What an input's text means: a number within the bounds for a number input, else the text; nothing for a blank.
  */
 function toValue(
   text: string,
-  kind: "date" | "number" | "text",
+  input: Readonly<{
+    kind: "date" | "number" | "text";
+    maximum: number | undefined;
+    minimum: number | undefined;
+  }>,
 ): null | number | string {
   if (text.trim() === "") {
     return null;
@@ -80,5 +86,12 @@ function toValue(
 
   const number = Number(text);
 
-  return kind === "number" && Number.isFinite(number) ? number : text;
+  if (input.kind !== "number" || !Number.isFinite(number)) {
+    return text;
+  }
+
+  return Math.min(
+    input.maximum ?? Number.POSITIVE_INFINITY,
+    Math.max(input.minimum ?? Number.NEGATIVE_INFINITY, number),
+  );
 }

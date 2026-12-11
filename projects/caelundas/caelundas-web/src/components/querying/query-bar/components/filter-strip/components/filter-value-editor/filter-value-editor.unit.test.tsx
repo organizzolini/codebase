@@ -47,6 +47,32 @@ describe(FilterValueEditor, () => {
     expect(onApply).toHaveBeenLastCalledWith("mars");
   });
 
+  it("limits a number input to the bounds of its field", () => {
+    const onApply = vi.fn<(value: unknown) => void>();
+
+    render(
+      <FilterValueEditor
+        count={1}
+        kind="number"
+        label="Hour"
+        maximum={23}
+        minimum={0}
+        onApply={onApply}
+        value={null}
+      />,
+    );
+
+    const input = screen.getByLabelText("Hour");
+
+    expect(input.getAttribute("min")).toBe("0");
+    expect(input.getAttribute("max")).toBe("23");
+
+    fireEvent.change(input, { target: { value: "912" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(onApply).toHaveBeenLastCalledWith(23);
+  });
+
   it("applies a number as a number, and nothing for a blank one", () => {
     const onApply = vi.fn<(value: unknown) => void>();
 
