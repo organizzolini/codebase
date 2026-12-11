@@ -153,8 +153,8 @@ is the zodiac everywhere: `useSkyfieldSettings` reads the keys through
 `use-skyfield-controls` mappings remove a key set back to its default, and the
 Default skyfield row removes them all but `skyfield.debug`. The strip's rows are
 data (`use-display-strip.constants.ts`): checkbox, button group, slider or color
-picker, drawn by the query menu tree's input parts and written to the link when a
-drag or pick ends.
+picker, drawn by the query menu tree's input parts and written to the link as a
+drag or pick goes, a slider on each step its thumb reaches.
 
 The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then

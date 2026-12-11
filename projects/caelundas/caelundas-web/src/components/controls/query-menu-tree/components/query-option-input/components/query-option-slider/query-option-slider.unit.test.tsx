@@ -64,7 +64,7 @@ describe(QueryOptionSlider, () => {
     }
   });
 
-  it("reads the value out and writes it on a keyboard step", () => {
+  it("reads the value out and writes it as the thumb moves, not on release", () => {
     const onValueChange = vi.fn<(value: number) => void>();
 
     render(
@@ -79,9 +79,6 @@ describe(QueryOptionSlider, () => {
     fireEvent.change(thumb, { target: { value: "0.5" } });
 
     expect(screen.getByText("0.5")).toBeDefined();
-
-    fireEvent.keyUp(thumb, { key: "ArrowRight" });
-
     expect(onValueChange).toHaveBeenLastCalledWith(0.5);
   });
 });

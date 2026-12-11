@@ -6,7 +6,7 @@ import type { UseQueryMenuSliderResult } from "./use-query-menu-slider.types";
 // 🧩 Hook
 
 /**
- * Gives a slider row's number, held while dragged, and writes a step of its declared range when released.
+ * Gives a slider row's number, held while dragged, and writes each step of its declared range as it is reached.
  */
 export function useQueryMenuSlider(
   input: Readonly<QueryMenuSliderInput>,
@@ -20,24 +20,25 @@ export function useQueryMenuSlider(
 
   // 🏗 Setup
   const range = { maximum, minimum, step };
+  // A drag made from another value has given way to the link.
+  const shown = dragged?.from === value ? dragged.to : value;
 
   // 💪 Handlers
   const onChange: UseQueryMenuSliderResult["onChange"] = (next) => {
-    setDragged({ from: value, to: toStep(next, range) });
-  };
-  const onCommit: UseQueryMenuSliderResult["onCommit"] = (next) => {
-    onValueChange(toStep(next, range));
+    const stepped = toStep(next, range);
+
+    setDragged({ from: value, to: stepped });
+
+    // Each step the thumb reaches is written, so the page follows the drag; a move within a step writes nothing.
+    if (stepped !== shown) {
+      onValueChange(stepped);
+    }
   };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  // A drag made from another value has given way to the link.
-  return {
-    onChange,
-    onCommit,
-    shown: dragged?.from === value ? dragged.to : value,
-  };
+  return { onChange, shown };
 }
 
 // 🔏 Private Functions

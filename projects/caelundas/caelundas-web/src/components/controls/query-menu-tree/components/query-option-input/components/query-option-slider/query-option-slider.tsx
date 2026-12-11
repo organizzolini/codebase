@@ -17,7 +17,7 @@ export interface QueryOptionSliderProperties {
 // 🧩 Component
 
 /**
- * Draws a number option as a slider with a readout, written on release.
+ * Draws a number option as a slider with a readout, written as it is dragged.
  */
 export function QueryOptionSlider(
   properties: Readonly<QueryOptionSliderProperties>,
@@ -30,7 +30,7 @@ export function QueryOptionSlider(
   const { maximum, minimum, step, unit = "" } = input;
 
   // 🪝 Hooks
-  const { onChange, onCommit, shown } = useQueryMenuSlider(input);
+  const { onChange, shown } = useQueryMenuSlider(input);
 
   // 🏗 Setup
 
@@ -51,7 +51,6 @@ export function QueryOptionSlider(
         max={maximum}
         min={minimum}
         onValueChange={onChange}
-        onValueCommitted={onCommit}
         step={step}
         value={[shown]}
       />

@@ -20,7 +20,6 @@ describe(useQueryMenuSlider, () => {
 
     expect(result.current).toStrictEqual({
       onChange: expect.any(Function),
-      onCommit: expect.any(Function),
       shown: 0.3,
     });
   });
@@ -42,17 +41,30 @@ describe(useQueryMenuSlider, () => {
     expect(result.current.shown).toBe(0.5);
   });
 
-  it("writes a step of the range when released, to the decimals of the step", () => {
+  it("writes each new step of the range as it is reached, to the decimals of the step", () => {
+    const onValueChange = vi.fn<(value: number) => void>();
+    const { result } = renderHook(() =>
+      useQueryMenuSlider({ ...INPUT, onValueChange, value: 0.5 }),
+    );
+
+    act(() => {
+      result.current.onChange(0.1 * 3);
+    });
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(0.3);
+  });
+
+  it("writes nothing for a move within the step it is at", () => {
     const onValueChange = vi.fn<(value: number) => void>();
     const { result } = renderHook(() =>
       useQueryMenuSlider({ ...INPUT, onValueChange }),
     );
 
     act(() => {
-      result.current.onCommit(0.1 * 3);
+      result.current.onChange(0.31);
     });
 
-    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(0.3);
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("steps from the minimum, not from zero", () => {
@@ -68,7 +80,7 @@ describe(useQueryMenuSlider, () => {
     );
 
     act(() => {
-      result.current.onCommit([10.3]);
+      result.current.onChange([10.3]);
     });
 
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith(10.5);
