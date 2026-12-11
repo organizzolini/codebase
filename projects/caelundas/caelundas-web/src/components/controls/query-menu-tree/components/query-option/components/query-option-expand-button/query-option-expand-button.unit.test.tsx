@@ -53,6 +53,23 @@ describe(QueryOptionExpandButton, () => {
     ).toBe("true");
   });
 
+  it("keeps the caret's own look when open, without the ghost button's filled background", () => {
+    render(
+      <QueryOptionExpandButton
+        name="Sign"
+        onToggle={vi.fn<() => void>()}
+        isBranch
+        isExpanded
+      />,
+    );
+
+    const { className } = screen.getByRole("button", { name: "Collapse Sign" });
+
+    expect(className).toContain("aria-expanded:bg-transparent");
+    expect(className).toContain("aria-expanded:text-muted-foreground");
+    expect(className).not.toContain("aria-expanded:bg-muted");
+  });
+
   it("draws only a spacer for a leaf", () => {
     render(
       <QueryOptionExpandButton

@@ -27,7 +27,7 @@ export function QueryOptionExpandButton(
   properties: Readonly<QueryOptionExpandButtonProperties>,
 ): ReactNode {
   const {
-    className = "text-muted-foreground size-5 shrink-0",
+    className = "text-muted-foreground aria-expanded:text-muted-foreground aria-expanded:bg-transparent aria-expanded:hover:bg-muted size-5 shrink-0",
     isBranch,
     isExpanded,
     name,
