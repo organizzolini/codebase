@@ -75,6 +75,7 @@ export function useCalendarDatePicker(): UseCalendarDatePickerResult {
     getMonthCursor,
     getPeriod,
     getPickerRange,
+    getRangeMode,
     isGridMode,
     listOfferedModes,
     listPeriodCells,
@@ -264,6 +265,21 @@ function getPickerRange(
     from: toDay(visible.start.getTime()),
     to: toDay(visible.end.getTime() - DAY_MILLISECONDS),
   };
+}
+
+/**
+ * The finest mode whose span the range is, or the day mode for a range that is none of them.
+ */
+function getRangeMode(range: DateRangeValue): DatePickerMode {
+  for (const { id } of DATE_PICKER_MODES) {
+    const span = getPeriod(id, range.from);
+
+    if (span.from === range.from && span.to === range.to) {
+      return id;
+    }
+  }
+
+  return "day";
 }
 
 /**

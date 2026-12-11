@@ -18,6 +18,7 @@ const {
   getMonthCursor,
   getPeriod,
   getPickerRange,
+  getRangeMode,
   isGridMode,
   listOfferedModes,
   listPeriodCells,
@@ -45,6 +46,7 @@ describe(useCalendarDatePicker, () => {
       getMonthCursor: expect.any(Function),
       getPeriod: expect.any(Function),
       getPickerRange: expect.any(Function),
+      getRangeMode: expect.any(Function),
       isGridMode: expect.any(Function),
       listOfferedModes: expect.any(Function),
       listPeriodCells: expect.any(Function),
@@ -308,6 +310,24 @@ describe(useCalendarDatePicker, () => {
         "Nov 29 – Dec 5",
       ]);
       expect(listWeekCells("2026-08-01")[0]?.label).toBe("Jul 26 – Aug 1");
+    });
+
+    it("names the mode whose span a range is, and the day mode for any other", () => {
+      expect(getRangeMode({ from: "2026-12-01", to: "2026-12-31" })).toBe(
+        "month",
+      );
+      expect(getRangeMode({ from: "2026-11-29", to: "2026-12-05" })).toBe(
+        "week",
+      );
+      expect(getRangeMode({ from: "2026-12-04", to: "2026-12-04" })).toBe(
+        "day",
+      );
+      expect(getRangeMode({ from: "2026-07-01", to: "2026-12-31" })).toBe(
+        "half-year",
+      );
+      expect(getRangeMode({ from: "2026-12-02", to: "2026-12-20" })).toBe(
+        "day",
+      );
     });
 
     it("names and moves the month cursor", () => {

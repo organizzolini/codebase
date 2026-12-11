@@ -55,12 +55,15 @@ export function DatePickerPanel(
   const {
     getLayoutHint,
     getPeriod,
+    getRangeMode,
     isGridMode,
     resolveMode,
     toLocalDate,
     toLocalDay,
   } = useCalendarDatePicker();
-  const [pickedMode, setPickedMode] = useState<DatePickerMode>("day");
+  const [pickedMode, setPickedMode] = useState<DatePickerMode>(() =>
+    getRangeMode(range),
+  );
   // The first day of a range being picked, until its last is clicked.
   const [pending, setPending] = useState<string | undefined>();
   const [month, setMonth] = useState(() => toLocalDate(range.from));

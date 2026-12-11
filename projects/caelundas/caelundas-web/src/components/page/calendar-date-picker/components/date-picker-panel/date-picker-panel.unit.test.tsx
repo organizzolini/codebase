@@ -55,6 +55,26 @@ describe(DatePickerPanel, () => {
     );
   });
 
+  it("opens on the mode whose span the range is", () => {
+    render(
+      <DatePickerPanel
+        onApply={() => {}}
+        onClose={() => {}}
+        range={{ from: "2026-12-01", to: "2026-12-31" }}
+        timeZone="UTC"
+      />,
+    );
+
+    expect(
+      screen
+        .getByRole("button", { name: "Month" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      screen.getByRole("button", { name: "Day" }).getAttribute("aria-pressed"),
+    ).toBe("false");
+  });
+
   it("has no Apply or Cancel", () => {
     renderPanel();
 
