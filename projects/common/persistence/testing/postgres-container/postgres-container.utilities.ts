@@ -23,7 +23,7 @@ import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 
 /**
  * The SQL the image runs on first start: the role, database, and schema the
- * local Docker init creates, then each extension in that schema, for testing.
+ * local Docker init creates, plus each extension.
  */
 export function postgresInitializationSql(
   connection: PostgresConnection,
@@ -116,6 +116,9 @@ async function startFirstAvailableImage(
   for (const image of images) {
     try {
       return await new PostgreSqlContainer(image)
+        .withEnvironment({
+          POSTGRES_INITDB_ARGS: "--locale-provider=builtin --locale=C.UTF-8",
+        })
         .withCopyContentToContainer([
           {
             content: initializationSql,
