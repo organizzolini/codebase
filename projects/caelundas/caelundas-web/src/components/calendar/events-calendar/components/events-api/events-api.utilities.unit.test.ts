@@ -130,7 +130,7 @@ describe("events api", () => {
           eventPage: {
             groups: [],
             nodes: [],
-            pageInfo: { count: 1, number: 1, size: 10 },
+            pageInfo: { count: 1, limit: 10, page: 1 },
             totalCount: 0,
           },
         });

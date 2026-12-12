@@ -176,18 +176,14 @@ export class EventsResolver {
           });
     const paged = this.pagingService.apply(events, groups, page);
     const nodes = this.selectingService.apply(paged.events, selection);
-    const pageInfo = {
-      count: paged.count,
-      number: paged.number,
-      size: paged.size,
-    };
+    const { count, limit } = paged;
 
     return {
       events: nodes,
       groups: paged.groups,
       nodes,
-      page: pageInfo,
-      pageInfo,
+      page: { count, number: paged.page, size: limit },
+      pageInfo: { count, limit, page: paged.page },
       total: paged.total,
       totalCount: paged.total,
     };

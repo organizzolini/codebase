@@ -107,7 +107,11 @@ export async function findEventPage(
     queryApi(EventPageDocument, {
       filter: withDateRule(query.filter ?? null, query.days),
       grouping: query.grouping ?? null,
-      page: query.page,
+      page: {
+        flat: query.page.flat,
+        limit: query.page.size,
+        page: query.page.number,
+      },
       select: query.select ?? null,
       sort: toSortLevelInputs(query.sort ?? []),
     });
@@ -123,10 +127,12 @@ export async function findEventPage(
     events.push(toEventRecord(event));
   }
 
+  const { count, limit, page } = eventPage.pageInfo;
+
   return {
     events,
     groupOrder: eventPage.groups,
-    page: { ...eventPage.pageInfo, total: eventPage.totalCount },
+    page: { count, number: page, size: limit, total: eventPage.totalCount },
   };
 }
 

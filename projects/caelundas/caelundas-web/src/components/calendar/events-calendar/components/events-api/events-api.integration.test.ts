@@ -34,6 +34,8 @@ import {
 const { findMetrics } = renderHook(() => useEventsApi()).result.current;
 
 const PAGE = { flat: true, number: 1, size: 10 };
+/** The page as the API reads it. */
+const PAGE_INPUT = { flat: true, limit: 10, page: 1 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
 const DAYS = ["2026-01-01", "2026-01-31"] as const;
 const DATE_FILTER = {
@@ -242,7 +244,7 @@ describe("events api", () => {
                   timezone: "UTC",
                 },
               ],
-              pageInfo: { count: 1, number: 1, size: 10 },
+              pageInfo: { count: 1, limit: 10, page: 1 },
               totalCount: 1,
             },
           },
@@ -262,7 +264,7 @@ describe("events api", () => {
     expect(received).toStrictEqual({
       filter: DATE_FILTER,
       grouping: { levels: [{ field: "month" }] },
-      page: PAGE,
+      page: PAGE_INPUT,
       select: null,
       sort: [],
     });
@@ -299,7 +301,7 @@ describe("events api", () => {
                   timezone: "UTC",
                 },
               ],
-              pageInfo: { count: 1, number: 1, size: 10 },
+              pageInfo: { count: 1, limit: 10, page: 1 },
               totalCount: 1,
             },
           },
@@ -335,7 +337,7 @@ describe("events api", () => {
             eventPage: {
               groups: [],
               nodes: [],
-              pageInfo: { count: 0, number: 1, size: 10 },
+              pageInfo: { count: 0, limit: 10, page: 1 },
               totalCount: 0,
             },
           },
@@ -373,7 +375,7 @@ describe("events api", () => {
     };
 
     expect({ events, groups }).toStrictEqual({
-      events: { ...asked, page: PAGE, select: null },
+      events: { ...asked, page: PAGE_INPUT, select: null },
       groups: asked,
     });
     expect(order).toStrictEqual([

@@ -271,10 +271,9 @@ export function serveCalendarApi(
 
       return answer(() => {
         const found = findEvents(events, tree, variables);
-        const { flat, number, size } = variables.page ?? {
-          number: 1,
-          size: 100,
-        };
+        const flat = variables.page?.flat;
+        const limit = variables.page?.limit ?? 100;
+        const number = variables.page?.page ?? 1;
         const groups = findPageGroups(found, {
           eventGroups: options.eventGroups,
           facets: findFacets(events, tree, roots, {
@@ -284,15 +283,15 @@ export function serveCalendarApi(
           levels: flat === true ? [] : (variables.grouping?.levels ?? []),
         });
         const rows = groups.length > 0 ? groups : found;
-        const count = Math.max(1, Math.ceil(rows.length / size));
+        const count = Math.max(1, Math.ceil(rows.length / limit));
         const place = Math.min(number, count);
-        const from = (place - 1) * size;
+        const from = (place - 1) * limit;
 
         return {
           eventPage: {
-            groups: groups.slice(from, from + size),
-            nodes: groups.length > 0 ? found : found.slice(from, from + size),
-            pageInfo: { count, number: place, size },
+            groups: groups.slice(from, from + limit),
+            nodes: groups.length > 0 ? found : found.slice(from, from + limit),
+            pageInfo: { count, limit, page: place },
             totalCount: rows.length,
           },
         };

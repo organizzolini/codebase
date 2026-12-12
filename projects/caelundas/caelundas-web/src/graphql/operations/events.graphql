@@ -87,6 +87,6 @@ fragment PageGroupNode on EventGroupNode {
 
 fragment PageInfoFields on NumberedPageInfo {
   count
-  number
-  size
+  limit
+  page
 }

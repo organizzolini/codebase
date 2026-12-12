@@ -78,10 +78,10 @@ describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
     const sort = [
       { metric: "start", sortDirection: "DESC", sortKey: "METRIC" },
     ];
-    const first = await read({ grouping, page: { number: 1, size: 2 }, sort });
+    const first = await read({ grouping, page: { limit: 2, page: 1 }, sort });
     const second = await read({
       grouping,
-      page: { number: 2, size: 2 },
+      page: { limit: 2, page: 2 },
       sort,
     });
 
@@ -107,18 +107,18 @@ describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
       `query EventPage($filter: EventFilterGroupInput!, $page: EventPageInput) {
         eventPage(filter: $filter, page: $page) {
           totalCount
-          pageInfo { count number size }
+          pageInfo { count limit page }
           nodes { name }
         }
       }`,
-      { filter: MARCH_FILTER, page: { number: 2, size: 3 } },
+      { filter: MARCH_FILTER, page: { limit: 3, page: 2 } },
     );
 
     expect(body.errors).toBeUndefined();
     expect(body.data).toStrictEqual({
       eventPage: {
         nodes: [{ name: "Equinox Watch" }],
-        pageInfo: { count: 2, number: 2, size: 3 },
+        pageInfo: { count: 2, limit: 3, page: 2 },
         totalCount: 4,
       },
     });
@@ -131,7 +131,7 @@ describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
       `query EventPage($filter: EventFilterGroupInput!, $page: EventPageInput) {
         eventPage(filter: $filter, page: $page) { total }
       }`,
-      { filter: MARCH_FILTER, page: { number: 0, size: 10 } },
+      { filter: MARCH_FILTER, page: { limit: 10, page: 0 } },
     );
 
     expect(body.errors?.[0]?.message).toMatch(/page starts at 1/u);

@@ -306,7 +306,7 @@ type EventPageInfo {
 }
 
 """
-The page of top-level rows wanted: groups when grouped, events otherwise. A page holds 1 to 1000 rows, and one past the last page is read as the last.
+The page of top-level rows wanted: groups when grouped, events otherwise. A page holds 1 to 1000 rows, 100 when no limit is given, and one past the last page is read as the last.
 """
 input EventPageInput {
   """
@@ -314,11 +314,17 @@ input EventPageInput {
   """
   flat: Boolean
 
-  """The page's place among the pages, from 1."""
-  number: Int!
+  """The most rows a page holds; the API's default when absent."""
+  limit: Int
 
-  """How many rows a page holds."""
-  size: Int!
+  """The page's place among the pages, from 1."""
+  number: Int @deprecated(reason: "Send page.")
+
+  """The page's place among the pages, from 1; the first when absent."""
+  page: Int
+
+  """How many top-level rows a page holds."""
+  size: Int @deprecated(reason: "Send limit.")
 }
 
 input EventSelectionInput {
@@ -603,11 +609,11 @@ type NumberedPageInfo {
   """How many pages the whole list takes: at least one."""
   count: Int!
 
-  """The page's place, from 1, kept within the pages there are."""
-  number: Int!
+  """The most rows a page holds."""
+  limit: Int!
 
-  """How many rows a page holds at most."""
-  size: Int!
+  """The page's place, from 1, kept within the pages there are."""
+  page: Int!
 }
 
 type Query {

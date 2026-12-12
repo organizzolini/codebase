@@ -2,7 +2,6 @@ import type {
   EventFilterGroupInput,
   EventGroupingInput,
   EventSelectionInput,
-  PageInfoFieldsFragment,
 } from "../../../../../graphql/generated/operations";
 import type { QuerySortLevel } from "../../../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
@@ -35,7 +34,12 @@ export interface EventsReadQuery {
 /**
  * Where a page sits: its place and size, and the total rows.
  */
-export type PageData = PageInfoFieldsFragment & { total: number };
+export interface PageData {
+  count: number;
+  number: number;
+  size: number;
+  total: number;
+}
 
 /**
  * A page's place from 1 and size; `flat` counts events.

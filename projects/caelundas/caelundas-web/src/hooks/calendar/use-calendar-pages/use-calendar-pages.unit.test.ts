@@ -87,7 +87,7 @@ describe(useCalendarPages, () => {
     });
 
     expect(
-      api.requests.eventPages.map((request) => request.page?.number),
+      api.requests.eventPages.map((request) => request.page?.page),
     ).toStrictEqual([2, 3, 4]);
     expect(
       result.current.events.map((event) => event.id).slice(0, 2),
