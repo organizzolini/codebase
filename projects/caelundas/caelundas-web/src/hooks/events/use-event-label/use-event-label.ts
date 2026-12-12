@@ -1,13 +1,11 @@
 import {
+  CLUSTER_ID_PREFIX,
   SPACES,
   WORD_START,
-} from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.constants";
+} from "./use-event-label.constants";
 
-import { CLUSTER_ID_PREFIX } from "./use-event-label.constants";
-
-import type { EventLabel } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { UseEventLabelResult } from "./use-event-label.types";
+import type { EventLabel, UseEventLabelResult } from "./use-event-label.types";
 
 // 🧩 Hook
 

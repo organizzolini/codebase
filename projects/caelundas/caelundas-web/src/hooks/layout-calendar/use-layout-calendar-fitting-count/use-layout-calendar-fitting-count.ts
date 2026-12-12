@@ -4,7 +4,8 @@ import {
   FIT_GAP,
   FIT_MORE_WIDTH,
 } from "../../../components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day.constants";
-import { useAllDay } from "../use-all-day/use-all-day";
+
+import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
 import type { UseLayoutCalendarFittingCountResult } from "./use-layout-calendar-fitting-count.types";
 import type { RefObject as ReferenceObject } from "react";

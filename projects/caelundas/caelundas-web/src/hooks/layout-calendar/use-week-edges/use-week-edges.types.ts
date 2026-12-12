@@ -1,10 +1,23 @@
-import type {
-  EdgeBlocks,
-  EdgeOptions,
-} from "../../../components/layouts/layout-calendar/components/calendar-edges/calendar-edges.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types
+
+/**
+ * The blocks marking long events' ends, and each one's event.
+ */
+export interface EdgeBlocks {
+  blocks: CalendarEventRecord[];
+  origins: Map<string, CalendarEventRecord>;
+}
+
+/**
+ * The view's days as `YYYY-MM-DD`, and their zone.
+ */
+export interface EdgeOptions {
+  firstDay: string;
+  lastDay: string;
+  timeZone: string;
+}
 
 /**
  * What week edges gives.

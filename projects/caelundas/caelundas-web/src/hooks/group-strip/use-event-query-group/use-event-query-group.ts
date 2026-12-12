@@ -1,10 +1,10 @@
 import { createElement, useCallback } from "react";
 
-import { TagIcon } from "../../../components/events/tag-icon/tag-icon";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
+import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useEventQueryMenu } from "../../filter-strip/use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../../filter-strip/use-event-query-tags/use-event-query-tags";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";

@@ -1,4 +1,4 @@
-import type { TimelineScale } from "../../../../../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { TimelineScale } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { DateSpan } from "../data-loader/calendar-records.types";
 
 // 🏷️ Types

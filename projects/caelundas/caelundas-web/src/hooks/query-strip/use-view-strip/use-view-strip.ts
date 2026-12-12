@@ -1,7 +1,6 @@
 import { Eye } from "lucide-react";
 import { createElement } from "react";
 
-import { TagIcon } from "../../../components/events/tag-icon/tag-icon";
 import { EMPTY_EVENT_FILTER } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { toEventFilterInput } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
@@ -13,6 +12,7 @@ import {
   TITLE,
   VIEWS,
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.constants";
+import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useFilterQuery } from "../../query/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../../query/use-group-query/use-group-query";
 import { useSortQuery } from "../../query/use-sort-query/use-sort-query";

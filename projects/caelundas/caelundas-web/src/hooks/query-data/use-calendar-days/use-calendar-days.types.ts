@@ -1,5 +1,5 @@
 import type { LayoutDaysOptions } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.types";
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
 

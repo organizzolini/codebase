@@ -1,4 +1,4 @@
-import type { EventLabel } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.types";
+import type { EventLabel } from "../use-event-label/use-event-label.types";
 import type { UseCardGlyphsResult } from "./use-card-glyphs.types";
 
 // 🧩 Hook

@@ -1,14 +1,17 @@
+import { COUNT_FORMAT } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.constants";
+
 import {
   DAY_MINUTES,
   DEFAULT_MAX_UNITS,
   SPAN_SEPARATORS,
   SPAN_UNITS,
   ZERO_SPAN,
-} from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
-import { COUNT_FORMAT } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.constants";
+} from "./use-duration-span.constants";
 
-import type { DurationSpanOptions } from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-span/calendar-metrics-span.types";
-import type { UseDurationSpanResult } from "./use-duration-span.types";
+import type {
+  DurationSpanOptions,
+  UseDurationSpanResult,
+} from "./use-duration-span.types";
 
 // 🧩 Hook
 

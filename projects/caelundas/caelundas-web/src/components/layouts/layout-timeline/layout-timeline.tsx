@@ -1,6 +1,6 @@
 import { Gantt, GanttView } from "@codebase/presentation";
 
-import { useLayoutTimeline } from "../../../hooks/layout-timeline/use-layout-timeline/use-layout-timeline";
+import { useLayoutTimeline } from "../../../hooks/layouts/use-layout-timeline/use-layout-timeline";
 
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
 import {
@@ -19,8 +19,8 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
-import type { TimelineScale } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { TimelineScale } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { TimelineBar } from "../../events/event-timeline/event-timeline.types";
 import type {
   CalendarEventRecord,

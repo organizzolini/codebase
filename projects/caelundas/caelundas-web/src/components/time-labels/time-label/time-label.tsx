@@ -1,7 +1,7 @@
-import { useTimeLabel } from "../../../hooks/time-labels/use-time-label/use-time-label";
+import { useTimeLabel } from "../../../hooks/events/use-time-label/use-time-label";
 import { TimeLabelMenu } from "../time-label-menu/time-label-menu";
 
-import type { TimeLabelLevel } from "../../../hooks/time-labels/use-time-label-levels/use-time-label-levels.types";
+import type { TimeLabelLevel } from "../../../hooks/events/use-time-label/hooks/use-time-label-levels/use-time-label-levels.types";
 import type { DayOpener } from "./time-label.types";
 import type { ReactNode } from "react";
 

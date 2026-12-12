@@ -1,4 +1,4 @@
-import { TagIcon } from "../../../../events/tag-icon/tag-icon";
+import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
 import { ChartBarRow } from "../chart-bar-row/chart-bar-row";
 import { ChartPlot } from "../chart-plot/chart-plot";
 import { ChartSortButton } from "../chart-sort-button/chart-sort-button";

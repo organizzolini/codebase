@@ -1,5 +1,5 @@
-import { COMPACT_SPAN } from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
 import { useDurationSpan } from "../use-duration-span/use-duration-span";
+import { COMPACT_SPAN } from "../use-duration-span/use-duration-span.constants";
 import { useMetricValues } from "../use-metric-values/use-metric-values";
 
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";

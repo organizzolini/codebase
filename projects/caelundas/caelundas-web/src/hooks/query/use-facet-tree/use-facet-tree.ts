@@ -1,8 +1,6 @@
 import { createElement, useMemo } from "react";
 
 import { ZODIAC_DIMENSIONS } from "../../../components/events/event-menu/event-menu.constants";
-import { TagIcon } from "../../../components/events/tag-icon/tag-icon";
-import { TagLead } from "../../../components/events/tag-lead/tag-lead";
 import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,
@@ -22,6 +20,8 @@ import {
   createEventGroupFields,
   listOfferedValues,
 } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
+import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
 
 import { FACET_MENUS } from "./use-facet-tree.constants";
 

@@ -1,5 +1,5 @@
-import type { GridLayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";
-import type { UseLayoutCalendarMonthResult } from "../../../use-layout-calendar-month/use-layout-calendar-month.types";
+import type { GridLayoutName } from "../../../../layouts/use-layout-parameters/layout-names.types";
+import type { UseLayoutCalendarMonthResult } from "./hooks/use-layout-calendar-month/use-layout-calendar-month.types";
 
 // 🏷️ Types
 

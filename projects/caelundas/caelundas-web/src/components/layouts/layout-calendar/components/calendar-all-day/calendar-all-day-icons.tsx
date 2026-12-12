@@ -7,7 +7,7 @@ import {
 } from "@codebase/presentation";
 
 import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
-import { useAllDay } from "../../../../../hooks/layout-calendar/use-all-day/use-all-day";
+import { useAllDay } from "../../../../../hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/use-all-day";
 import { useLayoutCalendarFittingCount } from "../../../../../hooks/layout-calendar/use-layout-calendar-fitting-count/use-layout-calendar-fitting-count";
 import { Pill } from "../../../../controls/pill/pill";
 import { CalendarOpenGroups } from "../calendar-open-groups/calendar-open-groups";

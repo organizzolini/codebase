@@ -90,10 +90,11 @@ src/
                                  # layout-database-charts, layout-database-totals and
                                  # layout-database-metrics (charts and totals share it)
     events/                      # An event drawn, and each layout's way of drawing it: event-calendar,
-                                 # event-group-calendar, event-timeline, event-group-timeline,
-                                 # event-database-totals, event-group-database-totals, with the card, row,
-                                 # tooltip, glyphs, overflow list, cluster dialog, the right-click
-                                 # event-menu, and the tag icon, lead, pills and icons provider
+                                 # event-timeline, event-database-totals, with the card, row, tooltip,
+                                 # glyphs, overflow list, cluster dialog and the right-click event-menu
+    event-groups/                # A group of events in each layout: event-group-calendar,
+                                 # event-group-timeline and event-group-database-totals
+    tags/                        # The tag icon, lead, pills and icons provider
     time-labels/                 # time-label, time-label-menu and time-label-option
     layout-states/               # layout-empty, layout-error, page-not-found, virtual-list
                                  # and layout-skeleton
@@ -118,21 +119,22 @@ src/
     query-data/                  # The data layer's hooks: use-events-api, use-calendar-loader,
                                  # use-calendar-days, use-calendar-groups, use-calendar-format and
                                  # the color hooks
-    events/, time-labels/        # The hooks under event drawing and the time labels
+    events/                      # The hooks under event drawing and its time labels
     layouts/                     # The routed page: use-layouts, use-calendar-viewport,
-                                 # use-calendar-pages, use-layout-group-expansion
-    layout-calendar/             # use-layout-calendar and its month, week, day, all-day, cluster
-                                 # and group-block hooks
-    layout-timeline/             # use-layout-timeline and its rows, tree, scale, window,
-                                 # clusters (use-bar-clustering, use-cluster-run) and lanes
-    layout-database/             # The table, charts, totals and metrics hooks, among them
+                                 # use-calendar-pages, use-layout-group-expansion, the link's
+                                 # layout keys and names (use-layout-parameters, use-layout-names)
+                                 # and use-layout-timeline, whose rows, tree, scale, window,
+                                 # clusters, lanes and bar dialog sit in its hooks/
+    layout-calendar/             # use-layout-calendar, whose scale, grid and week hooks sit in
+                                 # its hooks/, and the cluster, month, week-edge and all-day hooks
+    layout-database/             # The metrics, charts and totals hooks, among them
                                  # use-layout-metrics and use-metric-catalog
-    layout-states/               # use-virtual-list, use-virtual-window and the empty-state hooks
-    controls/, page/, tags/      # The hooks under the pills, page chrome and tag icons
-    params/                      # The skyfield's link keys (use-skyfield-parameters)
-    layout/                      # The layout's link keys and names (use-layout-parameters,
-                                 # use-layout-names)
-    skyfield/                    # The skyfield's link overrides, settings and request
+    layout-database-table/       # The table hooks every layout reads (use-table and its cells,
+                                 # groups, group row and navigation) and use-layout-database-table
+    controls/                    # The hooks under the pills and the tag icons and leads
+    page/                        # The hooks under page chrome: the date picker, the skyfield
+                                 # (use-skyfield, use-skyfield-parameters) and the virtual list
+                                 # and its empty-state helpers
 testing/
   graphql-api.ts                 # Serves generated MSW handlers over the shared server
   calendar/calendar-api.ts, calendar/calendar-fixture.ts
@@ -171,7 +173,7 @@ the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
 read, as for an unknown constellation name; `toSkyfieldInput` turns them into
 the query's input. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, and `skyfield.ecliptic` with its three style keys
-the ecliptic, both drawn by the API. the skyfield controls (`src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/`)
+the ecliptic, both drawn by the API. the skyfield controls (`src/hooks/page/use-skyfield/hooks/use-skyfield-controls/`)
 are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
@@ -189,7 +191,7 @@ The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.
 
-The layouts' route tests live in `src/components/layouts/layouts/layouts.utilities.integration.test.tsx`, beside
+The layouts' route tests live in `src/components/layouts/layouts/layouts.integration.test.tsx`, beside
 the route's own, only to keep each file under the line limit; shared steps
 live in `testing/calendar/calendar-page.ts`.
 
@@ -205,7 +207,7 @@ Page, Select, Group, Sort and Filter, each a labelled row of facets (the
 Layout strip lists the layouts). The menus' triggers carry an icon and no arrow. Times render in the zone the dataset's events carry.
 
 - The layouts are month, week, day, timeline, table, charts and totals, listed in
-  `src/hooks/layout/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
+  `src/hooks/layouts/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
   layout is added or cut there. The `layout` search parameter holds the one picked.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
@@ -627,7 +629,7 @@ and the title shows whole. The Filter button opens its menu as a popover at each
 
 No view is withheld at any width. One that stops working at some width is
 cut by deleting it from `LAYOUT_NAMES` and the records keyed by it in
-`src/hooks/layout/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
+`src/hooks/layouts/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
 every other place that names it. Not checked: the "+N more" list of a busy
 month, as the seeded data holds no busy day, and keyboard-only scrolling of the
 table and the timeline in browsers that do not make a scrollable region

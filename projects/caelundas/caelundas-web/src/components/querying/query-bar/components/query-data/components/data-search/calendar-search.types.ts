@@ -1,6 +1,6 @@
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
-import type { LayoutParameters } from "../../../../../../../hooks/layout/use-layout-parameters/use-layout-parameters.types";
-import type { SkyfieldParameters } from "../../../../../../../hooks/params/use-skyfield-parameters/use-skyfield-parameters.types";
+import type { LayoutParameters } from "../../../../../../../hooks/layouts/use-layout-parameters/use-layout-parameters.types";
+import type { SkyfieldParameters } from "../../../../../../../hooks/page/use-skyfield-parameters/use-skyfield-parameters.types";
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { UrlSort } from "./calendar-search.schemas";
 

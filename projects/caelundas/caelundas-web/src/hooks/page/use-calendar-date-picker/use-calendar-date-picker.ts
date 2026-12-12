@@ -4,8 +4,8 @@ import {
   getLayoutDays,
   parseCalendarDate,
 } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
-import { TIMELINE_SCALES } from "../../layout/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
+import { TIMELINE_SCALES } from "../../layouts/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../../layouts/use-layout-parameters/layout-names.utilities";
 import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 
 import {
@@ -26,7 +26,7 @@ import type {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../layout/use-layout-parameters/layout-names.types";
+} from "../../layouts/use-layout-parameters/layout-names.types";
 import type { UseCalendarDatePickerResult } from "./use-calendar-date-picker.types";
 
 // 🧩 Hook

@@ -5,12 +5,12 @@ import {
   NO_GROUPING,
   NO_NATIVE_TOOLTIP,
 } from "../../../components/layouts/layout-calendar/layout-calendar.constants";
-import { useCalendarGridRenderers } from "../use-calendar-grid-renderers/use-calendar-grid-renderers";
 import { useLayoutCalendarClusters } from "../use-layout-calendar-clusters/use-layout-calendar-clusters";
-import { useWeekEvents } from "../use-week-events/use-week-events";
 
+import { useCalendarGridRenderers } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
 import { useGroupSort } from "./hooks/use-group-sort/use-group-sort";
 import { useLayoutCalendarScale } from "./hooks/use-layout-calendar-scale/use-layout-calendar-scale";
+import { useWeekEvents } from "./hooks/use-week-events/use-week-events";
 
 import type {
   UseLayoutCalendarProperties,

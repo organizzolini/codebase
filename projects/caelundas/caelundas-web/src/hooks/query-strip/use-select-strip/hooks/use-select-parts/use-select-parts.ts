@@ -1,6 +1,6 @@
 import { useFacetMenu } from "../../../../controls/use-facet-menu/use-facet-menu";
 import { useGroupStripItems } from "../../../../group-strip/use-group-strip-items/use-group-strip-items";
-import { useTable } from "../../../../layout-database/use-table/use-table";
+import { useTable } from "../../../../layout-database-table/use-table/use-table";
 
 import type { UseSelectPartsResult } from "./use-select-parts.types";
 

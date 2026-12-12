@@ -5,10 +5,10 @@ import {
   ContextMenuTrigger,
 } from "@codebase/presentation";
 
-import { useTimeLabelLevels } from "../../../hooks/time-labels/use-time-label-levels/use-time-label-levels";
+import { useTimeLabelLevels } from "../../../hooks/events/use-time-label/hooks/use-time-label-levels/use-time-label-levels";
 import { TimeLabelOption } from "../time-label-option/time-label-option";
 
-import type { TimeLabelLevel } from "../../../hooks/time-labels/use-time-label-levels/use-time-label-levels.types";
+import type { TimeLabelLevel } from "../../../hooks/events/use-time-label/hooks/use-time-label-levels/use-time-label-levels.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

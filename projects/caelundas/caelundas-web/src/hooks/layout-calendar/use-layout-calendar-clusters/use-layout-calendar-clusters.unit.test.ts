@@ -5,7 +5,7 @@ import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CLUSTER_TUNING } from "./use-layout-calendar-clusters.constants";
 
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 
 function event(
   id: string,

@@ -1,7 +1,7 @@
+import { useTotals } from "../use-layout-database-totals/hooks/use-totals/use-totals";
 import { useMetricValues } from "../use-metric-values/use-metric-values";
-import { useTotals } from "../use-totals/use-totals";
 
-import type { RowFigures } from "../../../components/events/event-group-database-totals/event-group-database-totals.types";
+import type { RowFigures } from "../../../components/event-groups/event-group-database-totals/event-group-database-totals.types";
 import type { MetricGroup } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 import type { UseTotalsSubtotalResult } from "./use-totals-subtotal.types";

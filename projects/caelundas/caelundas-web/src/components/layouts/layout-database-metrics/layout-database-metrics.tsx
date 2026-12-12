@@ -5,7 +5,7 @@ import { LayoutDatabaseTotals } from "../layout-database-totals/layout-database-
 
 import { MetricsPending } from "./components/metrics-pending/metrics-pending";
 
-import type { MetricLayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { MetricLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { MetricLayoutProperties } from "./metrics-layout.types";
 import type { ReactNode } from "react";
 

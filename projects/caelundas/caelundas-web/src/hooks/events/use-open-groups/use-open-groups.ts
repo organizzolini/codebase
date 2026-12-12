@@ -1,7 +1,8 @@
 import { useCalendarGroups } from "../../query-data/use-calendar-groups/use-calendar-groups";
-import { useEventOutline } from "../use-event-outline/use-event-outline";
 import { useNameTint } from "../use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../use-name-tint/use-name-tint.constants";
+
+import { useEventOutline } from "./hooks/use-event-outline/use-event-outline";
 
 import type {
   CalendarEventGroup,

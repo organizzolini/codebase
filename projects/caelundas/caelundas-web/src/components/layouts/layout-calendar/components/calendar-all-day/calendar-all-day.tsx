@@ -1,6 +1,6 @@
 import { use, useMemo } from "react";
 
-import { useAllDay } from "../../../../../hooks/layout-calendar/use-all-day/use-all-day";
+import { useAllDay } from "../../../../../hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/use-all-day";
 import { useCalendarDays } from "../../../../../hooks/query-data/use-calendar-days/use-calendar-days";
 import { useCalendarGroups } from "../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
 import { CellGroupOrderingContext } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";

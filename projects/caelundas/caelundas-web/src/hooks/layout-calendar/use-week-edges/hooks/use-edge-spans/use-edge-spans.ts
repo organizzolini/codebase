@@ -5,7 +5,7 @@ import {
   SECOND_FORMATS,
   SECOND_MILLISECONDS,
   SECONDS_PER_PART,
-} from "../../../../../components/layouts/layout-calendar/components/calendar-edges/calendar-edges.constants";
+} from "../../use-week-edges.constants";
 
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseEdgeSpansResult } from "./use-edge-spans.types";

@@ -1,4 +1,4 @@
-import { useListKeys } from "../../../hooks/layout-states/use-list-keys/use-list-keys";
+import { useListKeys } from "../../../hooks/page/use-list-keys/use-list-keys";
 
 import { SkeletonChartCard } from "./components/skeleton-chart-card/skeleton-chart-card";
 import { SkeletonTotalCard } from "./components/skeleton-total-card/skeleton-total-card";
@@ -10,7 +10,7 @@ import {
   REDUCED_MOTION,
 } from "./layout-skeleton.constants";
 
-import type { MetricLayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { MetricLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

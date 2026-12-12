@@ -1,7 +1,8 @@
 import { useLayoutMetricGroups } from "../use-layout-metric-groups/use-layout-metric-groups";
 import { useLayoutMetrics } from "../use-layout-metrics/use-layout-metrics";
 import { useMetricCatalog } from "../use-metric-catalog/use-metric-catalog";
-import { useTotals } from "../use-totals/use-totals";
+
+import { useTotals } from "./hooks/use-totals/use-totals";
 
 import type {
   UseLayoutDatabaseTotalsOptions,

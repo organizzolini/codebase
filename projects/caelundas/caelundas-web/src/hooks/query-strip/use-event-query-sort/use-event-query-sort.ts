@@ -1,11 +1,11 @@
 import { createElement, useCallback } from "react";
 
-import { TagIcon } from "../../../components/events/tag-icon/tag-icon";
 import {
   DEFAULT_SORTS,
   SORT_OPTIONS,
   TAG_SORT_PREFIX,
 } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
+import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useEventQueryMenu } from "../../filter-strip/use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../../filter-strip/use-event-query-tags/use-event-query-tags";
 import { useCalendarFormat } from "../../query-data/use-calendar-format/use-calendar-format";

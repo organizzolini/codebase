@@ -1,10 +1,10 @@
 import type { DateRangeValue } from "../../../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type { FilterDateRange } from "../../../../../components/querying/query-bar/components/filter-strip/filter-strip.types";
+import type { CalendarNavigation } from "../../../use-calendar-navigation/use-calendar-navigation.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../../layout/use-layout-parameters/layout-names.types";
-import type { CalendarNavigation } from "../../../use-calendar-navigation/use-calendar-navigation.types";
+} from "../../../use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types

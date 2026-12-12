@@ -1,6 +1,6 @@
 import { Skeleton } from "@codebase/presentation";
 
-import { useListKeys } from "../../../../../hooks/layout-states/use-list-keys/use-list-keys";
+import { useListKeys } from "../../../../../hooks/page/use-list-keys/use-list-keys";
 import { REDUCED_MOTION } from "../../../../layout-states/layout-skeleton/layout-skeleton.constants";
 
 import {

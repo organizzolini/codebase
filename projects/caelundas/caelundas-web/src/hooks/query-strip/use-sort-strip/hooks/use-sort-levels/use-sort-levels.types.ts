@@ -6,7 +6,7 @@ import type {
   QuerySortLevel,
 } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../layouts/use-layout-parameters/layout-names.types";
 import type { QueryFacetEllipsisCapabilities } from "../../../use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type { CascaderNode } from "@codebase/presentation";
 

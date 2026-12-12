@@ -1,5 +1,5 @@
 import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
-import { useTable } from "../../../../../hooks/layout-database/use-table/use-table";
+import { useTable } from "../../../../../hooks/layout-database-table/use-table/use-table";
 import { Pill } from "../../../../controls/pill/pill";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 

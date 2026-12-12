@@ -1,4 +1,4 @@
-import { useVirtualList } from "../../../hooks/layout-states/use-virtual-list/use-virtual-list";
+import { useVirtualList } from "../../../hooks/page/use-virtual-list/use-virtual-list";
 
 import type { ReactNode } from "react";
 

@@ -6,7 +6,7 @@ import { LayoutTimelineSkeleton } from "../../../layout-timeline/components/layo
 
 import { COLUMN_COUNTS } from "./layouts-skeleton.constants";
 
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

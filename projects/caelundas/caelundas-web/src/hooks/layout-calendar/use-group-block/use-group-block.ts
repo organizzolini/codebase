@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { MINUTE_MILLISECONDS } from "../../../components/events/event-group-calendar/event-group-calendar.constants";
+import { MINUTE_MILLISECONDS } from "../../../components/event-groups/event-group-calendar/event-group-calendar.constants";
 
 import { useBlockSpans } from "./hooks/use-block-spans/use-block-spans";
 
@@ -9,7 +9,7 @@ import type {
   PlacedSpan,
   Span,
   SpanLayout,
-} from "../../../components/events/event-group-calendar/event-group-calendar.types";
+} from "../../../components/event-groups/event-group-calendar/event-group-calendar.types";
 import type { UseGroupBlockResult } from "./use-group-block.types";
 
 // 🧩 Hook

@@ -1,6 +1,6 @@
 import { Skeleton } from "@codebase/presentation";
 
-import { useListKeys } from "../../../../../hooks/layout-states/use-list-keys/use-list-keys";
+import { useListKeys } from "../../../../../hooks/page/use-list-keys/use-list-keys";
 
 import { RULES, TICK_COUNT } from "./skeleton-chart-card.constants";
 

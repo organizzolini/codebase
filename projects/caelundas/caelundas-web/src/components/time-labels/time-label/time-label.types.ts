@@ -1,4 +1,4 @@
-import type { TimeLabelLevel } from "../../../hooks/time-labels/use-time-label-levels/use-time-label-levels.types";
+import type { TimeLabelLevel } from "../../../hooks/events/use-time-label/hooks/use-time-label-levels/use-time-label-levels.types";
 
 // 🏷️ Types
 

@@ -1,4 +1,4 @@
-import type { LayoutParameters } from "../../layout/use-layout-parameters/use-layout-parameters.types";
+import type { LayoutParameters } from "../../layouts/use-layout-parameters/use-layout-parameters.types";
 
 // 🏷️ Types
 

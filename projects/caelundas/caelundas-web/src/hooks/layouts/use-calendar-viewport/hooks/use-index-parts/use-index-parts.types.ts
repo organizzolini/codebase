@@ -1,4 +1,4 @@
-import type { UseLayoutNamesResult } from "../../../../layout/use-layout-names/use-layout-names.types";
+import type { UseLayoutNamesResult } from "../../../use-layout-names/use-layout-names.types";
 import type { UseLayoutsResult } from "../../../use-layouts/use-layouts.types";
 import type { UseCalendarViewportResult } from "../../use-calendar-viewport.types";
 

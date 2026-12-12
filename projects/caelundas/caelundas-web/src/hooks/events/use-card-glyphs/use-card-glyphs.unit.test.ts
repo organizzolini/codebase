@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useCardGlyphs } from "./use-card-glyphs";
 
-import type { EventLabel } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.types";
+import type { EventLabel } from "../use-event-label/use-event-label.types";
 
 function glyphsOf(
   label: undefined | { details?: string; name: string },

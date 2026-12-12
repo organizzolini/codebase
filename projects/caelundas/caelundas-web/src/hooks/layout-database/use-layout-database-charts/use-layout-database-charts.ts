@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 
-import { useChartParts } from "../use-charts/hooks/use-chart-parts/use-chart-parts";
 import { useLayoutMetricGroups } from "../use-layout-metric-groups/use-layout-metric-groups";
 import { useLayoutMetrics } from "../use-layout-metrics/use-layout-metrics";
 import { useMetricCatalog } from "../use-metric-catalog/use-metric-catalog";
+
+import { useChartParts } from "./hooks/use-chart-parts/use-chart-parts";
 
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 import type {

@@ -3,9 +3,9 @@ import { useMemo } from "react";
 
 import { TableCell, TableRow } from "@codebase/presentation";
 
-import { useTableGroupRow } from "../../../../../hooks/layout-database/use-table-group-row/use-table-group-row";
-import { useTableGroups } from "../../../../../hooks/layout-database/use-table-groups/use-table-groups";
-import { TagLead } from "../../../../events/tag-lead/tag-lead";
+import { useTableGroupRow } from "../../../../../hooks/layout-database-table/use-table-group-row/use-table-group-row";
+import { useTableGroups } from "../../../../../hooks/layout-database-table/use-table-groups/use-table-groups";
+import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 
 import type {

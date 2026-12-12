@@ -9,7 +9,7 @@ import { DatePickerModes } from "../date-picker-modes/date-picker-modes";
 import { DatePickerPeriods } from "../date-picker-periods/date-picker-periods";
 import { DatePickerWeeks } from "../date-picker-weeks/date-picker-weeks";
 
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,

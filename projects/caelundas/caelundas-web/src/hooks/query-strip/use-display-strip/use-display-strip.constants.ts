@@ -8,7 +8,7 @@ import {
   LINE_COLOR,
   LINE_SLIDERS,
   STAR_SLIDERS,
-} from "../../skyfield/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.constants";
+} from "../../page/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.constants";
 
 import type { CalendarSymbols } from "../../../components/events/event-glyphs/calendar-symbols.types";
 import type { DisplayBranch } from "./use-display-strip.types";

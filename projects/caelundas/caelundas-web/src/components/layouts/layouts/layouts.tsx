@@ -1,6 +1,6 @@
-import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layout/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
 import { useCalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation";
+import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layouts/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
 import { useCalendarToolbarFilters } from "../../../hooks/layouts/use-layouts/hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
 import { useLayouts } from "../../../hooks/layouts/use-layouts/use-layouts";
 import { useCalendarColorings } from "../../../hooks/query-data/use-calendar-colorings/use-calendar-colorings";
@@ -24,7 +24,7 @@ import type {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../hooks/layout/use-layout-parameters/layout-names.types";
+} from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "../../querying/query-bar/components/filter-strip/filter-strip.types";

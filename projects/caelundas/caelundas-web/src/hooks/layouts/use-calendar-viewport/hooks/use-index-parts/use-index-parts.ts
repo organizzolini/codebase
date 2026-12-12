@@ -1,4 +1,4 @@
-import { useLayoutNames } from "../../../../layout/use-layout-names/use-layout-names";
+import { useLayoutNames } from "../../../use-layout-names/use-layout-names";
 import { useLayouts } from "../../../use-layouts/use-layouts";
 import { useCalendarViewport } from "../../use-calendar-viewport";
 

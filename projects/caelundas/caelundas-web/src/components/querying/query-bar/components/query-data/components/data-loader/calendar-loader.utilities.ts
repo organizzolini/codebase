@@ -1,4 +1,4 @@
-import { isMetricLayout } from "../../../../../../../hooks/layout/use-layout-parameters/layout-names.utilities";
+import { isMetricLayout } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../page-strip/page-strip.constants";
 import {
   describeDataset,

@@ -1,8 +1,8 @@
 import { createElement } from "react";
 
 import { OPTION_DEPTH } from "../../../../../../../hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.constants";
-import { TagIcon } from "../../../../../../events/tag-icon/tag-icon";
-import { TagLead } from "../../../../../../events/tag-lead/tag-lead";
+import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
+import { TagLead } from "../../../../../../tags/tag-lead/tag-lead";
 import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,

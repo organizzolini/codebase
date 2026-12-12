@@ -4,10 +4,10 @@ import {
   BLOCK_MAXIMUM_MINUTES,
   CARD_MINIMUM_MINUTES,
   HEADER_MINUTES,
-} from "../../../../../components/events/event-group-calendar/event-group-calendar.constants";
+} from "../../../../../components/event-groups/event-group-calendar/event-group-calendar.constants";
 import { CLUSTER_ID_PREFIX } from "../../../../events/use-event-label/use-event-label.constants";
 
-import type { Span } from "../../../../../components/events/event-group-calendar/event-group-calendar.types";
+import type { Span } from "../../../../../components/event-groups/event-group-calendar/event-group-calendar.types";
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   UseOpenBlocksProperties,

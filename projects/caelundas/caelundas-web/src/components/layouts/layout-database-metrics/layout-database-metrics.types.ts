@@ -2,7 +2,7 @@ import type {
   MeasureFieldsFragment,
   MetricFieldsFragment,
 } from "../../../graphql/generated/operations";
-import type { MetricLayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { MetricLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { MetricDirection } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 
 // 🏷️ Types

@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../testing/calendar/calendar-records";
-import { useAllDay } from "../../../../../hooks/layout-calendar/use-all-day/use-all-day";
+import { useAllDay } from "../../../../../hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/use-all-day";
 
 import { parseAllDayMode, toAllDaySearch } from "./calendar-all-day.utilities";
 

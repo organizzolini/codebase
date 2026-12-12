@@ -3,11 +3,11 @@ import type {
   DateRangeValue,
 } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type { EventsDataset } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { UseCalendarDatePickerResult } from "../../page/use-calendar-date-picker/use-calendar-date-picker.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../../layout/use-layout-parameters/layout-names.types";
-import type { UseCalendarDatePickerResult } from "../../page/use-calendar-date-picker/use-calendar-date-picker.types";
+} from "../use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
 

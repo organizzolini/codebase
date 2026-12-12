@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { WIDE_QUERY } from "../../../components/layouts/layouts/components/layouts-viewport/layouts-viewport.constants";
+import { WIDE_QUERY } from "./use-calendar-viewport.constants";
 
 import type { UseCalendarViewportResult } from "./use-calendar-viewport.types";
 

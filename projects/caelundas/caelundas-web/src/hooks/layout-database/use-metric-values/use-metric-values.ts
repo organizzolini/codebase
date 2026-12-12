@@ -1,7 +1,5 @@
 import { createElement } from "react";
 
-import { TagIcon } from "../../../components/events/tag-icon/tag-icon";
-import { COMPACT_SPAN } from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
 import {
   COUNT_FORMAT,
   EMPTY_VALUE,
@@ -11,8 +9,10 @@ import {
   PERCENT_FORMAT,
   SHARE_FORMAT,
 } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.constants";
-import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
+import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
+import { isMetricLayout } from "../../layouts/use-layout-parameters/layout-names.utilities";
 import { useDurationSpan } from "../use-duration-span/use-duration-span";
+import { COMPACT_SPAN } from "../use-duration-span/use-duration-span.constants";
 
 import type {
   MetricCatalog,
@@ -22,7 +22,7 @@ import type {
   MetricFieldsFragment,
   MetricValueFieldsFragment,
 } from "../../../graphql/generated/operations";
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 import type { UseMetricValuesResult } from "./use-metric-values.types";
 import type { CascaderNode } from "@codebase/presentation";
 

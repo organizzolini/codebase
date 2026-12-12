@@ -1,7 +1,7 @@
 import { use, useState } from "react";
 
 import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
-import { EventGroupCalendar } from "../../../../events/event-group-calendar/event-group-calendar";
+import { EventGroupCalendar } from "../../../../event-groups/event-group-calendar/event-group-calendar";
 import { CellGroupOrderingContext } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { CalendarGroupList } from "../calendar-group-list/calendar-group-list";
 

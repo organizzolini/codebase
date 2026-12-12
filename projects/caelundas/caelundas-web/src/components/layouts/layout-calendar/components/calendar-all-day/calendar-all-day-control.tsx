@@ -11,7 +11,7 @@ import {
   ContextMenuTrigger,
 } from "@codebase/presentation";
 
-import { useAllDay } from "../../../../../hooks/layout-calendar/use-all-day/use-all-day";
+import { useAllDay } from "../../../../../hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/use-all-day";
 
 import {
   ALL_DAY_LABELS,

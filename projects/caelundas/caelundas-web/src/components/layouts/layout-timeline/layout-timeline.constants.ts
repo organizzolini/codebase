@@ -1,13 +1,12 @@
 import { createElement } from "react";
 
-import { EventTimelineCard } from "../../events/event-timeline/components/event-timeline-card/event-timeline-card";
-import { EventTimelineMenu } from "../../events/event-timeline/components/event-timeline-menu/event-timeline-menu";
-import { EventTimeline } from "../../events/event-timeline/event-timeline";
-
 import {
   TIMELINE_DAY_INTERVAL,
   TIMELINE_UNIT_WIDTHS,
-} from "./components/timeline-clusters/calendar-timeline-clusters.constants";
+} from "../../../hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-clusters/hooks/use-bar-clustering/use-bar-clustering.constants";
+import { EventTimelineCard } from "../../events/event-timeline/components/event-timeline-card/event-timeline-card";
+import { EventTimelineMenu } from "../../events/event-timeline/components/event-timeline-menu/event-timeline-menu";
+import { EventTimeline } from "../../events/event-timeline/event-timeline";
 
 import type { TimelineBar } from "../../events/event-timeline/event-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";

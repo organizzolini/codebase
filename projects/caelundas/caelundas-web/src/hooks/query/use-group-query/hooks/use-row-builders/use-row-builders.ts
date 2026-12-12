@@ -1,6 +1,6 @@
 import { useEventGroupTree } from "../../../../group-strip/use-event-group-tree/use-event-group-tree";
-import { useTableGroups } from "../../../../layout-database/use-table-groups/use-table-groups";
-import { useTable } from "../../../../layout-database/use-table/use-table";
+import { useTableGroups } from "../../../../layout-database-table/use-table-groups/use-table-groups";
+import { useTable } from "../../../../layout-database-table/use-table/use-table";
 import { useLayoutGroupsState } from "../../../../layouts/use-layout-groups-state/use-layout-groups-state";
 import { useCalendarDays } from "../../../../query-data/use-calendar-days/use-calendar-days";
 

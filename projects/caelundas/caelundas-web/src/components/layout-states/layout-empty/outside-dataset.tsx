@@ -7,7 +7,7 @@ import {
   EmptyTitle,
 } from "@codebase/presentation";
 
-import { useOutsideDataset } from "../../../hooks/layout-states/use-outside-dataset/use-outside-dataset";
+import { useOutsideDataset } from "../../../hooks/page/use-outside-dataset/use-outside-dataset";
 
 import { SURFACE_CLASS_NAMES } from "./layout-empty.constants";
 

@@ -2,10 +2,10 @@ import { useContext } from "react";
 
 import { useEventLabel } from "../../../hooks/events/use-event-label/use-event-label";
 import { useCalendarFormat } from "../../../hooks/query-data/use-calendar-format/use-calendar-format";
+import { TagPills } from "../../tags/tag-pills/tag-pills";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { EventMenu } from "../event-menu/event-menu";
-import { TagPills } from "../tag-pills/tag-pills";
 
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";

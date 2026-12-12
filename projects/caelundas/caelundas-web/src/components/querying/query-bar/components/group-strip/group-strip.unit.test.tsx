@@ -15,8 +15,8 @@ import {
 import { GroupStrip } from "./group-strip";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { LayoutGroupsValue } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutName } from "../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../../../../controls/query-strip/query-strip.types";
 
 const FACETS = [

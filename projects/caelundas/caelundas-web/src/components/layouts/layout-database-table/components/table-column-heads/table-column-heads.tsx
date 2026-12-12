@@ -1,7 +1,7 @@
 import { TableRow } from "@codebase/presentation";
 
-import { useTableColumnHeads } from "../../../../../hooks/layout-database/use-table-column-heads/use-table-column-heads";
-import { useTable } from "../../../../../hooks/layout-database/use-table/use-table";
+import { useTableColumnHeads } from "../../../../../hooks/layout-database-table/use-table-column-heads/use-table-column-heads";
+import { useTable } from "../../../../../hooks/layout-database-table/use-table/use-table";
 import { TableHeaderCell } from "../table-header-cell/table-header-cell";
 
 import type { QuerySortLevel } from "../../../../querying/query-bar/components/sort-strip/sort-strip.types";

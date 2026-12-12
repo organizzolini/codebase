@@ -1,6 +1,6 @@
-import { useLayoutCalendarDay } from "../../../use-layout-calendar-day/use-layout-calendar-day";
-import { useLayoutCalendarMonth } from "../../../use-layout-calendar-month/use-layout-calendar-month";
-import { useLayoutCalendarWeek } from "../../../use-layout-calendar-week/use-layout-calendar-week";
+import { useLayoutCalendarDay } from "./hooks/use-layout-calendar-day/use-layout-calendar-day";
+import { useLayoutCalendarMonth } from "./hooks/use-layout-calendar-month/use-layout-calendar-month";
+import { useLayoutCalendarWeek } from "./hooks/use-layout-calendar-week/use-layout-calendar-week";
 
 import type {
   UseLayoutCalendarScaleProperties,

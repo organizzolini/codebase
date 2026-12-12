@@ -5,8 +5,8 @@ import {
   toEventGroupingInput,
   withDateRule,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+import { useTableNavigation } from "../../layout-database-table/use-table-navigation/use-table-navigation";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";
-import { useTableNavigation } from "../use-table-navigation/use-table-navigation";
 
 import { useMetricsRead } from "./hooks/use-metrics-read/use-metrics-read";
 import { useMetrics } from "./hooks/use-metrics/use-metrics";

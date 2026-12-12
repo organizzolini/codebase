@@ -1,7 +1,7 @@
 import { TableCell, TableRow } from "@codebase/presentation";
 
-import { useEventIndent } from "../../../../../hooks/layout-database/use-event-indent/use-event-indent";
-import { useTable } from "../../../../../hooks/layout-database/use-table/use-table";
+import { useEventIndent } from "../../../../../hooks/layout-database-table/use-event-indent/use-event-indent";
+import { useTable } from "../../../../../hooks/layout-database-table/use-table/use-table";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 import { TableNameCell } from "../table-name-cell/table-name-cell";
 import { TableTagCell } from "../table-tag-cell/table-tag-cell";

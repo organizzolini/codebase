@@ -1,6 +1,6 @@
 import { Skeleton } from "@codebase/presentation";
 
-import { useListKeys } from "../../../../../hooks/layout-states/use-list-keys/use-list-keys";
+import { useListKeys } from "../../../../../hooks/page/use-list-keys/use-list-keys";
 import { REDUCED_MOTION } from "../../../../layout-states/layout-skeleton/layout-skeleton.constants";
 
 import { DAY_SLOTS, HOUR_COUNT, HOUR_REM } from "./skeleton-columns.constants";

@@ -4,8 +4,8 @@ import {
   parseLayoutName,
   parseTimelineScale,
   toLowerText,
-} from "../../../../../../../hooks/layout/use-layout-parameters/layout-names.utilities";
-import { SKYFIELD_KEYS } from "../../../../../../../hooks/params/use-skyfield-parameters/use-skyfield-parameters.constants";
+} from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
+import { SKYFIELD_KEYS } from "../../../../../../../hooks/page/use-skyfield-parameters/use-skyfield-parameters.constants";
 import { FOLDABLE_STRIPS } from "../../../../../../controls/query-strip/query-strip.constants";
 import { parseCalendarSymbols } from "../../../../../../events/event-glyphs/calendar-symbols.utilities";
 import {

@@ -13,7 +13,7 @@ import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
-import type { LayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { EventFilterQuery } from "./components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "./components/filter-strip/filter-strip.types";
 import type { PageData } from "./components/query-data/components/data-api/events-api.types";

@@ -5,8 +5,8 @@ import {
   SIGN_ROOT_NAME,
   ZODIAC_DIMENSIONS,
 } from "../../../components/events/event-menu/event-menu.constants";
-import { TagLead } from "../../../components/events/tag-lead/tag-lead";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
 import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 
 import type { EventQueryTag } from "../../../components/events/event-menu/event-menu.types";

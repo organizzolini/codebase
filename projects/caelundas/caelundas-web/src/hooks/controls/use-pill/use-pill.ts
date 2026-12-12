@@ -4,7 +4,7 @@ import {
   BARE_PILL_CLASS_NAME,
   DEFAULT_PILL_CLASS_NAME,
 } from "../../../components/controls/pill/pill.constants";
-import { TagLead } from "../../../components/events/tag-lead/tag-lead";
+import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
 import { useNameTint } from "../../events/use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../../events/use-name-tint/use-name-tint.constants";
 

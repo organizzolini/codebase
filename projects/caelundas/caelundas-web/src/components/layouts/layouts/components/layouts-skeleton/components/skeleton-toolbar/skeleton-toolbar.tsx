@@ -1,10 +1,10 @@
 import { Skeleton } from "@codebase/presentation";
 
-import { useListKeys } from "../../../../../../../hooks/layout-states/use-list-keys/use-list-keys";
+import { useListKeys } from "../../../../../../../hooks/page/use-list-keys/use-list-keys";
 
 import { TOOLBAR_FACETS, TOOLBAR_HEIGHTS } from "./skeleton-toolbar.constants";
 
-import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

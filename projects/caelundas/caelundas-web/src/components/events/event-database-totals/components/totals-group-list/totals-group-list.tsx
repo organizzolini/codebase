@@ -1,5 +1,5 @@
-import { useTotals } from "../../../../../hooks/layout-database/use-totals/use-totals";
-import { EventGroupDatabaseTotals } from "../../../event-group-database-totals/event-group-database-totals";
+import { useTotals } from "../../../../../hooks/layout-database/use-layout-database-totals/hooks/use-totals/use-totals";
+import { EventGroupDatabaseTotals } from "../../../../event-groups/event-group-database-totals/event-group-database-totals";
 
 import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { MetricGroup } from "../../../../querying/query-bar/components/query-data/components/data-api/events-api.types";

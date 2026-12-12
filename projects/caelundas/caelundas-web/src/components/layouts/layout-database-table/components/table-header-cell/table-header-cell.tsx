@@ -16,8 +16,8 @@ import {
   TableHead,
 } from "@codebase/presentation";
 
-import { useTable } from "../../../../../hooks/layout-database/use-table/use-table";
-import { TagLead } from "../../../../events/tag-lead/tag-lead";
+import { useTable } from "../../../../../hooks/layout-database-table/use-table/use-table";
+import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 
 import { SORT_ITEMS } from "./table-header-cell.constants";

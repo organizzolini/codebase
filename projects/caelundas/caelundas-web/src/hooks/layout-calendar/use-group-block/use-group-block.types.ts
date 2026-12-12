@@ -3,7 +3,7 @@ import type {
   PlacedSpan,
   Span,
   SpanLayout,
-} from "../../../components/events/event-group-calendar/event-group-calendar.types";
+} from "../../../components/event-groups/event-group-calendar/event-group-calendar.types";
 import type { CalendarEventGroup } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CSSProperties } from "react";
 

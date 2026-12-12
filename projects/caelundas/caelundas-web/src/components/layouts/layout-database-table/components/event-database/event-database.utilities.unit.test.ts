@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useEventIndent } from "../../../../../hooks/layout-database/use-event-indent/use-event-indent";
+import { useEventIndent } from "../../../../../hooks/layout-database-table/use-event-indent/use-event-indent";
 
 import { areEventRowsEqual } from "./event-database.utilities";
 

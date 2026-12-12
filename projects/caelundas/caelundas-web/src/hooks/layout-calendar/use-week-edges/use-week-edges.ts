@@ -1,20 +1,20 @@
 import { useCallback } from "react";
 
+import { formatCalendarDate } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
+
+import { useEdgeSpans } from "./hooks/use-edge-spans/use-edge-spans";
 import {
   DAY_MILLISECONDS,
   EDGE_ID_PREFIX,
   MINUTE_MILLISECONDS,
-} from "../../../components/layouts/layout-calendar/components/calendar-edges/calendar-edges.constants";
-import { formatCalendarDate } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
+} from "./use-week-edges.constants";
 
-import { useEdgeSpans } from "./hooks/use-edge-spans/use-edge-spans";
-
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   EdgeBlocks,
   EdgeOptions,
-} from "../../../components/layouts/layout-calendar/components/calendar-edges/calendar-edges.types";
-import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { UseWeekEdgesResult } from "./use-week-edges.types";
+  UseWeekEdgesResult,
+} from "./use-week-edges.types";
 
 // 🧩 Hook
 

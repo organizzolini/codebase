@@ -1,8 +1,9 @@
 import { useCallback } from "react";
 
-import { NO_RANK } from "../../../../../components/layouts/layout-database-metrics/components/calendar-metrics-tree/calendar-metrics-tree.constants";
 import { METRIC_SLUG_PATTERN } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.constants";
 import { SORT_SIGNS } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.constants";
+
+import { NO_RANK } from "./use-metric-compare.constants";
 
 import type { MetricGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";

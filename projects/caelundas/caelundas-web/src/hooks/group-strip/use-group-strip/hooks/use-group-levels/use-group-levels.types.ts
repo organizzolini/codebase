@@ -1,7 +1,7 @@
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";
 import type { LayoutGroupsValue } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutName } from "../../../../layouts/use-layout-parameters/layout-names.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
