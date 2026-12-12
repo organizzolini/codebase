@@ -1,6 +1,6 @@
-import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
+import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
 import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
-import { Chip } from "../../../../controls/chip/chip";
+import { Pill } from "../../../../controls/pill/pill";
 import { PILL_CLASS_NAME } from "../../table.constants";
 
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
@@ -27,7 +27,7 @@ export function TableTagCell(
 
   // 🪝 Hooks
   const { getTagCellEntries } = useTable();
-  const { getTagChipProperties } = useChip();
+  const { getTagPillProperties } = usePill();
 
   // 🏗 Setup
   const entries = getTagCellEntries(record, prefix);
@@ -50,7 +50,7 @@ export function TableTagCell(
           className={`${PILL_CLASS_NAME} text-xs`}
           data-testid="table-tag-pill"
         >
-          <Chip {...getTagChipProperties(entry.id, entry.label)} />
+          <Pill {...getTagPillProperties(entry.id, entry.label)} />
         </span>
       ))}
     </span>

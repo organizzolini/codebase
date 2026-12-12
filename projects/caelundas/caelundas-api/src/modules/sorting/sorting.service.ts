@@ -82,7 +82,12 @@ export class SortingService {
     index: TagIndex,
   ): SortLevel[] {
     const parsed = (levels ?? []).map((level) => {
-      const result = sortLevelSchema.safeParse(level);
+      const result = sortLevelSchema.safeParse({
+        direction: level.sortDirection ?? level.direction,
+        key: level.sortKey ?? level.key,
+        metric: level.metric,
+        tag: level.tag,
+      });
 
       if (!result.success) {
         throw new BadRequestException(

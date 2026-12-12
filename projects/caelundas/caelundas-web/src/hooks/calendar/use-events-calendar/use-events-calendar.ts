@@ -5,8 +5,10 @@ import {
 } from "../../../components/calendar/events-calendar/events-calendar.constants";
 
 import type { EventsDataset } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarToolbarProperties } from "../../../components/page/calendar-toolbar/calendar-toolbar";
+import type {
+  CalendarDatePickerBinding,
+  DateRangeValue,
+} from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type {
   LayoutName,
   TimelineScale,
@@ -52,7 +54,7 @@ function createDatePicker(
     scale: TimelineScale;
     timeZone: string;
   }>,
-): CalendarToolbarProperties["datePicker"] {
+): CalendarDatePickerBinding | undefined {
   const { anchor, dates, lastDay, layout, onRangeChange, scale, timeZone } =
     context;
 

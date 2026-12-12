@@ -1,10 +1,16 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { ALL_MENUS } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import { useTableGroups } from "../use-table-groups/use-table-groups";
 
 import { useTable } from "./use-table";
+
+const ALL_MENUS = {
+  isFilterable: true,
+  isGroupable: true,
+  isSelectable: true,
+  isSortable: true,
+} as const;
 
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableColumn } from "../../../components/layouts/table/table.types";
@@ -593,7 +599,10 @@ describe(useTable, () => {
       expect(toResetKey({ ...data, last: "2026-03-30" })).not.toBe(key);
       expect(toResetKey({ ...data, grouping: [] })).not.toBe(key);
       expect(
-        toResetKey({ ...data, sort: [{ direction: "asc", key: "name" }] }),
+        toResetKey({
+          ...data,
+          sort: [{ sortDirection: "ASC", sortKey: "NAME" }],
+        }),
       ).not.toBe(key);
       expect(toResetKey({ ...data, timeZone: "America/New_York" })).not.toBe(
         key,

@@ -1,6 +1,6 @@
-import { useChip } from "../../../../../../../hooks/controls/use-chip/use-chip";
+import { usePill } from "../../../../../../../hooks/controls/use-pill/use-pill";
 import { useOpenGroups } from "../../../../../../../hooks/events/use-open-groups/use-open-groups";
-import { Chip } from "../../../../../../controls/chip/chip";
+import { Pill } from "../../../../../../controls/pill/pill";
 
 import type { CalendarEventGroup } from "../../calendar-groups.types";
 import type { ReactNode } from "react";
@@ -24,7 +24,7 @@ export interface CalendarGroupCardProperties {
 // 🧩 Component
 
 /**
- * Draws a group as its chip; open, the chip is the header of a card and its events or subgroups nest beneath.
+ * Draws a group as its pill; open, the pill is the header of a card and its events or subgroups nest beneath.
  */
 export function CalendarGroupCard(
   properties: Readonly<CalendarGroupCardProperties>,
@@ -33,7 +33,7 @@ export function CalendarGroupCard(
 
   // 🪝 Hooks
   const { getCardClassName, getCardStyle } = useOpenGroups();
-  const { getGroupChipProperties } = useChip();
+  const { getGroupPillProperties } = usePill();
 
   // 🏗 Setup
 
@@ -52,8 +52,8 @@ export function CalendarGroupCard(
       data-testid="calendar-group-card"
       style={isOpen ? getCardStyle(group.color ?? null) : undefined}
     >
-      <Chip
-        {...getGroupChipProperties(group, {
+      <Pill
+        {...getGroupPillProperties(group, {
           bare: isOpen,
           className: isOpen ? "h-6" : "",
           color: group.color,

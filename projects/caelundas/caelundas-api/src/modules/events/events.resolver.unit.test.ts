@@ -313,6 +313,72 @@ describe(EventsResolver, () => {
     expect(findFacets).toHaveBeenLastCalledWith({ dates: null }, null, index);
   });
 
+  it("answers the tagRoots query over the same filter as facets", async () => {
+    expect.hasAssertions();
+
+    findFacets.mockResolvedValue([]);
+
+    await resolver.tagRoots(DATE_FILTER);
+
+    expect(findFacets).toHaveBeenLastCalledWith(
+      RANGE,
+      PARSED_DATE_FILTER,
+      index,
+    );
+
+    await resolver.tagRoots();
+
+    expect(findFacets).toHaveBeenLastCalledWith({ dates: null }, null, index);
+  });
+
+  it("adds the derived group fields to tagRoots after the real roots, and not to facets", async () => {
+    expect.hasAssertions();
+
+    const real = {
+      icon: null,
+      id: "planet",
+      isDefaultGroup: true,
+      isFilterable: true,
+      isGroupable: true,
+      isSelectable: true,
+      isSortable: true,
+      name: "Planet",
+      note: null,
+      slug: "planet",
+      values: [],
+    };
+
+    findFacets.mockResolvedValue([real]);
+
+    const roots = await resolver.tagRoots();
+    const derived = roots.slice(1);
+
+    expect(roots[0]).toMatchObject({ id: "planet", isDerived: false });
+    expect(derived.map(({ id }) => id)).toStrictEqual([
+      "year",
+      "month",
+      "week",
+      "day",
+      "weekday",
+      "hour",
+      "end-year",
+      "end-month",
+      "end-week",
+      "end-day",
+      "end-weekday",
+      "end-hour",
+      "duration",
+    ]);
+    expect(derived.every(({ isDerived }) => isDerived)).toBe(true);
+    expect(derived.every(({ isGroupable }) => isGroupable)).toBe(true);
+    expect(derived.some(({ isSelectable }) => isSelectable)).toBe(false);
+    expect(derived.some(({ isSortable }) => isSortable)).toBe(false);
+    expect(
+      derived.filter(({ isFilterable }) => isFilterable).map(({ id }) => id),
+    ).toStrictEqual(["weekday", "hour", "duration"]);
+    await expect(resolver.facets()).resolves.toStrictEqual([real]);
+  });
+
   it("orders the events by the sort, and leaves them as read without one", async () => {
     expect.hasAssertions();
 

@@ -61,7 +61,7 @@ describe(TimelineBarContent, () => {
 
     render(<TimelineBarContent occurrence={occurrence} />);
 
-    const label = screen.getByTestId("calendar-event-chip");
+    const label = screen.getByTestId("calendar-event-pill");
 
     expect(label.className).toContain("sticky");
     expect(label.className).toContain("start-1.5");

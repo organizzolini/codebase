@@ -1,9 +1,9 @@
 import { toAllDaySearch } from "../../../../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
-import { useLayoutWriter } from "../use-layout-writer/use-layout-writer";
+import { useDisplayQuery } from "../../../../query/use-display-query/use-display-query";
 
 import type { CalendarSymbols } from "../../../../../components/events/event-glyphs/calendar-symbols.types";
 import type { AllDayMode } from "../../../../../components/layouts/week/components/calendar-all-day/calendar-all-day.types";
-import type { LayoutChange } from "../../use-layout-parameters.types";
+import type { DisplayQueryValue } from "../../../../query/use-display-query/use-display-query.types";
 import type { UseDisplayingResult } from "./use-displaying.types";
 
 // 🧩 Hook
@@ -13,7 +13,7 @@ import type { UseDisplayingResult } from "./use-displaying.types";
  */
 export function useDisplaying(): UseDisplayingResult {
   // 🪝 Hooks
-  const { write } = useLayoutWriter();
+  const { onChange: write } = useDisplayQuery();
 
   // 🏗 Setup
 
@@ -24,13 +24,13 @@ export function useDisplaying(): UseDisplayingResult {
   // 🎁 Result
   return {
     handleAllDayModeChange: (mode) => {
-      write(toAllDayChange(mode), true);
+      write(toAllDayChange(mode));
     },
     handleColorsChange: (enabled) => {
-      write(toColorsChange(enabled), true);
+      write(toColorsChange(enabled));
     },
     handleSymbolsChange: (symbols) => {
-      write(toSymbolsChange(symbols), true);
+      write(toSymbolsChange(symbols));
     },
   };
 }
@@ -40,20 +40,20 @@ export function useDisplaying(): UseDisplayingResult {
 /**
  * The link change for the all-day row: the groups stand for none.
  */
-function toAllDayChange(mode: AllDayMode): LayoutChange {
+function toAllDayChange(mode: AllDayMode): Partial<DisplayQueryValue> {
   return { "layout.ad": toAllDaySearch(mode) };
 }
 
 /**
  * The link change for the colors: on is the default, so it leaves the key out.
  */
-function toColorsChange(enabled: boolean): LayoutChange {
+function toColorsChange(enabled: boolean): Partial<DisplayQueryValue> {
   return { "layout.colors": enabled ? undefined : false };
 }
 
 /**
  * The link change for the symbols: the icons stand for none.
  */
-function toSymbolsChange(symbols: CalendarSymbols): LayoutChange {
+function toSymbolsChange(symbols: CalendarSymbols): Partial<DisplayQueryValue> {
   return { "layout.symbols": symbols === "emojis" ? "emojis" : undefined };
 }

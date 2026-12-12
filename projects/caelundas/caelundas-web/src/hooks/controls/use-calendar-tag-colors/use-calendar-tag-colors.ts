@@ -2,7 +2,7 @@ import { COLOR_PALETTE } from "../../../components/calendar/events-calendar/comp
 import {
   PATH_SEPARATOR,
   TAG_ROOT_ORDER,
-} from "../../../components/controls/chip/components/tag-chips/calendar-tag-colors.constants";
+} from "../../../components/controls/pill/components/tag-pills/calendar-tag-colors.constants";
 
 import type { EventTagFieldsFragment } from "../../../graphql/generated/operations";
 import type { UseCalendarTagColorsResult } from "./use-calendar-tag-colors.types";

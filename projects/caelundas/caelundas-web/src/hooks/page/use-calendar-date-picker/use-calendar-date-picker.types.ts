@@ -71,6 +71,10 @@ export interface UseCalendarDatePickerResult {
     }>,
   ) => DateRangeValue;
   /**
+   * The finest mode whose span a range is, the day mode when it is none.
+   */
+  getRangeMode: (range: DateRangeValue) => DatePickerMode;
+  /**
    * Whether a mode picks by a grid of cells, not days.
    */
   isGridMode: (mode: DatePickerMode) => mode is GridMode;

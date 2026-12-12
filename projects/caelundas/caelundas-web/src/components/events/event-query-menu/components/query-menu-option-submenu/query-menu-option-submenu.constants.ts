@@ -5,7 +5,7 @@
 /**
  * The arrow after a sorted choice's value.
  */
-export const DIRECTION_MARKS = { asc: " ↑", desc: " ↓" } as const;
+export const DIRECTION_MARKS = { ASC: " ↑", DESC: " ↓" } as const;
 
 /**
  * The headings above a submenu's two lists.

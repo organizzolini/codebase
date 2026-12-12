@@ -3,8 +3,10 @@ import type {
   GroupOrder,
 } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TimelineRows } from "../../../components/layouts/timeline/timeline.types";
-import type { EventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type { GanttColumn } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -40,7 +42,7 @@ export interface UseTimelineResult {
    */
   toTimelineRows: (
     events: readonly CalendarEventRecord[],
-    grouping: EventGrouping,
+    grouping: readonly EventGroupLevelInput[],
     options: Readonly<TimelineRowsOptions>,
   ) => TimelineRows;
 }

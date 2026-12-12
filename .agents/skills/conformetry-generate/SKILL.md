@@ -65,7 +65,9 @@ On the Nx path, first match wins:
    wildcard, a directory outside them is refused.
 2. No `project` input: a new project, placed by its `type` input beside projects
    of that type, else by the first untagged instance glob, else refused.
-3. A `module` input: that existing module. An unknown module is an error.
+3. A `module` input: that existing module, an instance or a folder of that name
+   inside any folder named like the generator's scoped directory, at any depth.
+   An unknown module is an error.
 4. The generator's own scoped directory, from its first tagged pattern.
 5. The directory already holding the most instances of that generator.
 6. The project root.
@@ -82,6 +84,10 @@ that produces a folder lands in a child of it.
 2. **Implement inside the generated files.** Do not build a parallel structure
    beside them. The template's section comments and declarations are the
    contract; adding is always allowed, removing is what breaks.
+
+## When a generator cannot nest
+
+A generator cannot scaffold a module folder inside another instance's folder, such as a component whose parts live in `components/` beside it. Write those files by hand in the template's shape, with every file it emits, then run `conformetry-validate` with `--skip-nx-cache`, since a cached pass says nothing about folders you added.
 
 ## When a generator or template must change
 

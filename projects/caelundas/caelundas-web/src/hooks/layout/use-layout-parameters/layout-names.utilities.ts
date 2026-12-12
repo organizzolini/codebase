@@ -25,17 +25,24 @@ export function isMetricLayout(
 }
 
 /**
- * Reads a value as a layout, or nothing.
+ * Reads a value as a layout, or nothing; an old link may spell it in capitals.
  */
 export function parseLayoutName(value: unknown): LayoutName | undefined {
-  return layoutNameSchema.safeParse(value).data;
+  return layoutNameSchema.safeParse(toLowerText(value)).data;
 }
 
 /**
  * Reads a value as a timeline scale, or nothing when it names none.
  */
 export function parseTimelineScale(value: unknown): TimelineScale | undefined {
-  return timelineScaleSchema.safeParse(value).data;
+  return timelineScaleSchema.safeParse(toLowerText(value)).data;
+}
+
+/**
+ * A text in lowercase, any other value as it is.
+ */
+export function toLowerText(value: unknown): unknown {
+  return typeof value === "string" ? value.toLowerCase() : value;
 }
 
 // 🔏 Private Functions

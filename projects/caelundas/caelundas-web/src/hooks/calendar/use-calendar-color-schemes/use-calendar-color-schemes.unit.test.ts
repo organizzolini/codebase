@@ -3,12 +3,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { groupKey } from "../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../testing/calendar/calendar-facets";
-import { COLOR_PALETTE } from "../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.constants";
-import { EVENT_COLOR_RULES } from "../../../components/calendar/events-calendar/components/calendar-colors/calendar-colors.constants";
 import {
   createEventGroupFields,
   getDefaultGrouping,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+} from "../../../components/calendar/events-calendar/calendar-search.utilities";
+import { COLOR_PALETTE } from "../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.constants";
+import { EVENT_COLOR_RULES } from "../../../components/calendar/events-calendar/components/calendar-colors/calendar-colors.constants";
 
 import { useCalendarColorSchemes } from "./use-calendar-color-schemes";
 

@@ -9,7 +9,7 @@ import type { CalendarSymbols } from "./calendar-symbols.types";
 export const DEFAULT_CALENDAR_SYMBOLS: CalendarSymbols = "glyphs";
 
 /**
- * Passes the symbol style to the chips drawing them.
+ * Passes the symbol style to the pills drawing them.
  */
 export const CalendarSymbolsContext = createContext<CalendarSymbols>(
   DEFAULT_CALENDAR_SYMBOLS,

@@ -1,7 +1,6 @@
 import { useTableGroupRow } from "../../../../skyfield/use-table-group-row/use-table-group-row";
 import { useCalendarColorSchemes } from "../../../use-calendar-color-schemes/use-calendar-color-schemes";
 import { useCalendarColors } from "../../../use-calendar-colors/use-calendar-colors";
-import { useEventsCalendar } from "../../use-events-calendar";
 
 import type { UseCalendarColoringsResult } from "./use-calendar-colorings.types";
 
@@ -14,7 +13,6 @@ export function useCalendarColorings(): UseCalendarColoringsResult {
   // 🪝 Hooks
   const { createGroupColors } = useTableGroupRow();
   const { colorEvents } = useCalendarColors();
-  const { createDatePicker } = useEventsCalendar();
   const { createColorScheme } = useCalendarColorSchemes();
 
   // 🏗 Setup
@@ -27,7 +25,6 @@ export function useCalendarColorings(): UseCalendarColoringsResult {
   return {
     colorEvents,
     createColorScheme,
-    createDatePicker,
     createGroupColors,
   };
 }

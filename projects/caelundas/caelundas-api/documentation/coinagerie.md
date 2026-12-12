@@ -24,6 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decan**:
 - **declination**: A sky point's north-south coordinate in degrees.
 - **degree**: The angle unit of skyfield inputs and geometry, as in `latitudeDegrees`.
+- **deprecation**: A query field the API still accepts beside the typed field that replaces it, marked with `deprecationReason` on its `@Field` in `event-sort-level.entities.ts` and `event-filter-rule.entities.ts`.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
 - **dimension**:
 - **divide**:
