@@ -32,6 +32,12 @@ export type {
   MorphemizationStatus,
 } from "./modules/database/modules/morphemization/morphemization.entities";
 export {
+  PhonotacticBiphone,
+  PhonotacticSegment,
+  syllableSlot,
+} from "./modules/database/modules/phonotactics/phonotactics.entities";
+export type { SyllableSlot } from "./modules/database/modules/phonotactics/phonotactics.entities";
+export {
   assayVerdict,
   attestationSource,
   Candidate,

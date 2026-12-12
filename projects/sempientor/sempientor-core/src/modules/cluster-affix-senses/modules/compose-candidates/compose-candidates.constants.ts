@@ -7,6 +7,9 @@ import { z } from "zod";
 /** Affix kinds that attach by concatenation at one edge. */
 export const COMPOSABLE_KINDS = ["prefix", "suffix"] as const;
 
+/** Marks a survey's parameters as a phonotactic survey's. */
+export const SURVEY_MARKER = "phonotactic";
+
 /** Candidates written per statement. */
 export const BATCH_SIZE = 1000;
 

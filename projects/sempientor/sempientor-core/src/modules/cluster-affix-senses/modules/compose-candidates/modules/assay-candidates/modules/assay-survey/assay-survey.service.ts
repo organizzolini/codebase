@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
+import { SURVEY_MARKER } from "../../../../compose-candidates.constants";
 import { AssayCandidatesService } from "../../assay-candidates.service";
 import { AttestCandidatesService } from "../attest-candidates/attest-candidates.service";
 import { BlockMeaningService } from "../block-meaning/block-meaning.service";
@@ -10,6 +11,7 @@ import {
   assaySurveyInputSchema,
   EMPTY_MEANING,
   FORM_COUNTS_SQL,
+  SURVEY_MARKER_SQL,
 } from "./assay-survey.constants";
 import { addPage } from "./assay-survey.utilities";
 
@@ -98,11 +100,32 @@ export class AssaySurveyService {
     return { meaning, quotaExhausted };
   }
 
+  /** Rejects a phonotactic survey, whose candidates are sounds the spelling-based assays would judge wrongly. */
+  private async rejectPhonotactic(surveyId: string): Promise<void> {
+    const [row] = await this.dataSource.query<{ marker: null | string }[]>(
+      SURVEY_MARKER_SQL,
+      [surveyId],
+    );
+
+    if (row === undefined) {
+      throw new Error(`Survey ${surveyId} does not exist.`);
+    }
+
+    if (row.marker === SURVEY_MARKER) {
+      throw new Error(
+        `Survey ${surveyId} is a phonotactic survey: its candidates are sound sequences, and the form, attestation and meaning assays judge spellings.`,
+      );
+    }
+  }
+
   // 🌎 Public Methods
 
-  /** Assays the survey in cost order and reports what each assay removed; a quota stop is not an error. */
+  /** Assays the survey in cost order and reports what each assay removed; a quota stop is not an error; phonotactic surveys are rejected. */
   async assaySurvey(input: AssaySurveyInput): Promise<AssaySurveySummary> {
     const parsed = assaySurveyInputSchema.parse(input);
+
+    await this.rejectPhonotactic(parsed.surveyId);
+
     const form = await this.assayForm(parsed.surveyId);
     const attestation = await this.attestCandidates.attestCandidates({
       minimumOccurrences: parsed.minimumOccurrences,

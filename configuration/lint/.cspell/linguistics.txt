@@ -4,6 +4,8 @@ alef
 arpabet
 axfoo
 bieup
+biphone
+biphones
 cmudict
 coinagerie
 confix
@@ -42,6 +44,7 @@ nkind
 nonword
 pedalian
 phonotactic
+phonotactics
 pieup
 pseudoword
 qaxfoo
@@ -76,6 +79,7 @@ unununkind
 ununununkind
 ununwrap
 unwraper
+wordlikeness
 wraper
 xfoo
 zain

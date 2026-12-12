@@ -30,6 +30,8 @@ describe("sempientor-cli module", () => {
     const { BackfillPronunciationsModule } =
       await import("./modules/backfill-pronunciations/backfill-pronunciations.module");
     const { IngestModule } = await import("./modules/ingest/ingest.module");
+    const { LearnPhonotacticsModule } =
+      await import("./modules/learn-phonotactics/learn-phonotactics.module");
     const { InduceModule } = await import("./modules/induce/induce.module");
     const { MorphemizeModule } =
       await import("./modules/morphemize/morphemize.module");
@@ -48,6 +50,7 @@ describe("sempientor-cli module", () => {
         SempientorCoreModule,
         IngestModule,
         BackfillPronunciationsModule,
+        LearnPhonotacticsModule,
         MorphemizeModule,
         EmbedSensesModule,
         RetrievalQualityModule,
@@ -92,6 +95,16 @@ describe("sempientor-cli module", () => {
       await import("./modules/retrieval-quality/retrieval-quality.command");
     const { RetrievalQualityModule } =
       await import("./modules/retrieval-quality/retrieval-quality.module");
+    const { LearnPhonotacticsCommand } =
+      await import("./modules/learn-phonotactics/learn-phonotactics.command");
+    const { LearnPhonotacticsModule } =
+      await import("./modules/learn-phonotactics/learn-phonotactics.module");
+    const { SurveyCommand } = await import("./modules/survey/survey.command");
+    const { SurveyModule } = await import("./modules/survey/survey.module");
+    const { BackfillPronunciationsCommand } =
+      await import("./modules/backfill-pronunciations/backfill-pronunciations.command");
+    const { BackfillPronunciationsModule } =
+      await import("./modules/backfill-pronunciations/backfill-pronunciations.module");
     const module = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({
@@ -107,6 +120,9 @@ describe("sempientor-cli module", () => {
         InduceModule,
         AssayModule,
         LoadFrequenciesModule,
+        LearnPhonotacticsModule,
+        SurveyModule,
+        BackfillPronunciationsModule,
       ],
     })
       // The checkpointing modules import the real connection; the stand-in replaces it.
@@ -119,6 +135,13 @@ describe("sempientor-cli module", () => {
     expect(module.get(AssayCommand)).toBeInstanceOf(AssayCommand);
     expect(module.get(LoadFrequenciesCommand)).toBeInstanceOf(
       LoadFrequenciesCommand,
+    );
+    expect(module.get(LearnPhonotacticsCommand)).toBeInstanceOf(
+      LearnPhonotacticsCommand,
+    );
+    expect(module.get(SurveyCommand)).toBeInstanceOf(SurveyCommand);
+    expect(module.get(BackfillPronunciationsCommand)).toBeInstanceOf(
+      BackfillPronunciationsCommand,
     );
     expect(module.get(RetrievalQualityCommand)).toBeInstanceOf(
       RetrievalQualityCommand,
