@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * What the hour grid is drawn from, the scale it shows, and where its navigation is reported.
+ * The grid's source, its scale, and where navigation is reported.
  */
 export interface LayoutCalendarWeekProperties {
   calendar: UseLayoutCalendarResult;
@@ -29,7 +29,7 @@ export interface LayoutCalendarWeekProperties {
 // 🧩 Component
 
 /**
- * Renders the week or the day in the vendored event calendar, which draws its hour grid, all-day row and day headings with the renderers it is handed.
+ * Renders the week or day in the vendored event calendar, which draws the grid, all-day row and headings with the renderers handed it.
  */
 export function LayoutCalendarWeek(
   properties: Readonly<LayoutCalendarWeekProperties>,

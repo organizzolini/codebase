@@ -14,7 +14,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the timeline what it draws: rows laid out, markers clustered, bars in lanes and in view, the tree's groups and width, the zoom, and the bar dialog.
+ * Gives what the timeline draws: laid-out rows, clustered markers, bars in lanes and in view, the tree, the zoom and the bar dialog.
  */
 export function useLayoutTimeline(
   options: Readonly<UseLayoutTimelineOptions>,

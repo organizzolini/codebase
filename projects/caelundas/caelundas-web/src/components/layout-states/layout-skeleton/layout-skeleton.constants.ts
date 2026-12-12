@@ -24,7 +24,7 @@ export const CHART_COLUMNS: readonly (readonly number[])[] = [
 export const CARD_COUNT = 6;
 
 /**
- * Each metric layout's grid: two charts across a wide page and one on a narrow one, cards in as many columns as fit.
+ * Each layout's grid: two charts wide, one narrow; cards fill columns.
  */
 export const GRID_CLASS_NAMES = {
   charts:

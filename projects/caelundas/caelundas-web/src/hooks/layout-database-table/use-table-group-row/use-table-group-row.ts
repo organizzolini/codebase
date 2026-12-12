@@ -16,7 +16,7 @@ import type { CSSProperties } from "react";
 // 🧩 Hook
 
 /**
- * Gives the table group row functions.
+ * Places each group row's color, name tint, header height, indent and sticky top.
  */
 export function useTableGroupRow(): UseTableGroupRowResult {
   // 🪝 Hooks
@@ -27,7 +27,7 @@ export function useTableGroupRow(): UseTableGroupRowResult {
 
   // 💪 Handlers
   /**
-   * Colors every group by its node id: a tag's own color from the legend, else a shade near its parent group's.
+   * Colors groups by node id: the legend's color, else a parent's shade.
    */
   const createNodeColors = useCallback(
     (
@@ -73,7 +73,7 @@ export function useTableGroupRow(): UseTableGroupRowResult {
   );
 
   /**
-   * The node colors of the top groups among rows, or none when colors are off.
+   * Top row groups' node colors, or none when colors are off.
    */
   const createRowColors = useCallback(
     (
@@ -98,7 +98,7 @@ export function useTableGroupRow(): UseTableGroupRowResult {
   );
 
   /**
-   * The pill tint of a group, as an event's name is tinted; none when uncolored.
+   * A group's pill tint, like an event name's; none if uncolored.
    */
   const getGroupTint = useCallback(
     (

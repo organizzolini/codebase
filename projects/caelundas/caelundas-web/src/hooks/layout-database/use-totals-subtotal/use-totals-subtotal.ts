@@ -9,7 +9,7 @@ import type { UseTotalsSubtotalResult } from "./use-totals-subtotal.types";
 // 🧩 Hook
 
 /**
- * Gives the totals subtotal functions.
+ * Reads a group's number for a metric, the previous period's, and its share of the whole.
  */
 export function useTotalsSubtotal(): UseTotalsSubtotalResult {
   // 🪝 Hooks

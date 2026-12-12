@@ -5,7 +5,7 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * The merged events, and the header levels their open blocks are sized by.
+ * The merged events and the header levels sizing their open blocks.
  */
 export interface UseOpenBlocksProperties {
   events: readonly CalendarEventRecord[];
@@ -24,7 +24,7 @@ export interface UseOpenBlocksProperties {
 }
 
 /**
- * Which clusters are open, what opens one, and the events with the open ones grown.
+ * The open clusters, what opens one, and events with open ones grown.
  */
 export interface UseOpenBlocksResult {
   /**

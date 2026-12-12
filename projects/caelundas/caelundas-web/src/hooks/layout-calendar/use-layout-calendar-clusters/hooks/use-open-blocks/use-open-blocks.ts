@@ -30,7 +30,7 @@ export function useOpenBlocks(
 
   // 🏗 Setup
   /**
-   * The minutes an open block needs: its header and the room its events take laid out in lanes, never past the cap.
+   * Minutes an open block needs: header plus events in lanes, capped.
    */
   const getOpenBlockMinutes = useCallback(
     (behind: readonly Span[], extraHeaders: number): number =>

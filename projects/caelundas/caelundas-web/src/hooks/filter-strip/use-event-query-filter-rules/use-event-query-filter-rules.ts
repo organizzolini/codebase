@@ -9,7 +9,7 @@ import type { UseEventQueryFilterRulesResult } from "./use-event-query-filter-ru
 // 🧩 Hook
 
 /**
- * Gives the event query filter rules functions.
+ * Decides whether a menu pick is on, toggles its rule in the filter, and scopes the menu's rules.
  */
 export function useEventQueryFilterRules(): UseEventQueryFilterRulesResult {
   // 🪝 Hooks

@@ -17,7 +17,7 @@ import type { UsePaintValuesResult } from "./use-paint-values.types";
 // 🧩 Hook
 
 /**
- * Gives the paint values functions.
+ * Colors a derived field's values from the palette, or by hash when the legend lacks them.
  */
 export function usePaintValues(): UsePaintValuesResult {
   // 🪝 Hooks
@@ -27,7 +27,7 @@ export function usePaintValues(): UsePaintValuesResult {
 
   // 💪 Handlers
   /**
-   * The color at a position in the palette, which starts over after its last.
+   * The palette color at a position, wrapping past the last.
    */
   const pickColor = useCallback(
     (position: number): string =>
@@ -36,8 +36,7 @@ export function usePaintValues(): UsePaintValuesResult {
   );
 
   /**
-   * The color of a key from its own text, for a value with no place in a
-   * legend.
+   * A color hashed from a key's text, for values outside the legend.
    */
   const hashColor = useCallback(
     (key: string): string => {
@@ -55,7 +54,7 @@ export function usePaintValues(): UsePaintValuesResult {
   );
 
   /**
-   * The values of a derived field known ahead, each with the next color: weekdays and hours; periods have too many to list.
+   * A derived field's known values, each the next color; periods excluded.
    */
   const listValues = useCallback(
     (field: EventGroupField): ColorLegendEntry[] => {
@@ -93,7 +92,7 @@ export function usePaintValues(): UsePaintValuesResult {
   );
 
   /**
-   * Colors a derived field by value, reading the keys at the level's index.
+   * Colors a derived field by value, keys read at the level's index.
    */
   const paintValues = useCallback(
     (field: EventGroupField, index: number): LevelPainter => {

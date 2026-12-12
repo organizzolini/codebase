@@ -22,7 +22,7 @@ export function useEdgeSpans(): UseEdgeSpansResult {
 
   // 💪 Handlers
   /**
-   * The span of a long event's last day: from midnight to its real end.
+   * A long event's last-day span: midnight to its real end.
    */
   const getEndEdge = useCallback(
     (
@@ -75,7 +75,7 @@ export function useEdgeSpans(): UseEdgeSpansResult {
   );
 
   /**
-   * The span of a long event's first day: from its real start to midnight.
+   * A long event's first-day span: its real start to midnight.
    */
   const getStartEdge = useCallback(
     (

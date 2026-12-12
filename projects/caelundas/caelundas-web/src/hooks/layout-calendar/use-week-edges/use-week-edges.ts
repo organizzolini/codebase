@@ -19,7 +19,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the week edges functions.
+ * Adds blocks marking where a long event starts and ends, and tells those blocks' ids apart.
  */
 export function useWeekEdges(): UseWeekEdgesResult {
   // 🪝 Hooks
@@ -29,7 +29,7 @@ export function useWeekEdges(): UseWeekEdgesResult {
 
   // 💪 Handlers
   /**
-   * A block standing for a long event over a stretch inside one of its days.
+   * A block for a long event's stretch inside one day.
    */
   const createBlock = useCallback(
     (
@@ -84,7 +84,7 @@ export function useWeekEdges(): UseWeekEdgesResult {
   );
 
   /**
-   * Adds a block for each long event's start day, from its start to midnight, and its end day, from midnight to its end.
+   * Adds blocks for each long event's start day and end day.
    */
   const addEdgeBlocks = useCallback(
     (
@@ -109,7 +109,7 @@ export function useWeekEdges(): UseWeekEdgesResult {
   );
 
   /**
-   * Whether an event id is a block marking where a long event starts or ends.
+   * Whether an id marks where a long event starts or ends.
    */
   const isEdgeId = useCallback((id: string): boolean => {
     return id.startsWith(EDGE_ID_PREFIX);

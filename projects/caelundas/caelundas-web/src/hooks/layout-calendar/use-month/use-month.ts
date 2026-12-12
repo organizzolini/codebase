@@ -15,7 +15,7 @@ import type { UseMonthResult } from "./use-month.types";
 // 🧩 Hook
 
 /**
- * Gives the month functions.
+ * Gives the month's Sunday-to-Saturday weeks and files each event under the days it runs through.
  */
 export function useMonth(): UseMonthResult {
   // 🪝 Hooks
@@ -25,7 +25,7 @@ export function useMonth(): UseMonthResult {
 
   // 💪 Handlers
   /**
-   * The weeks a month draws: from the Sunday on or before its first day to the Saturday on or after its last.
+   * Sunday-to-Saturday weeks covering the month's first through last day.
    */
   const getMonthGrid = useCallback((anchor: Date): MonthGrid => {
     const year = anchor.getUTCFullYear();
@@ -52,7 +52,7 @@ export function useMonth(): UseMonthResult {
   }, []);
 
   /**
-   * Files each event under the days it runs through, setting apart whole-month and whole-week events.
+   * Files events under their days, apart from whole-month and whole-week ones.
    */
   const indexMonthEvents = useCallback(
     (

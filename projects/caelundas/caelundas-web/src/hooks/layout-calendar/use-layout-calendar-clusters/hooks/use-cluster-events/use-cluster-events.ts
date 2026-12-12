@@ -30,7 +30,7 @@ export function useClusterEvents(): UseClusterEventsResult {
 
   // 💪 Handlers
   /**
-   * Splits one group's events into regions of time: an event joins a region it overlaps or starts within the gap of its first event.
+   * Splits events into regions, each event joining one it overlaps or nears.
    */
   const splitRuns = useCallback(
     (
@@ -70,7 +70,7 @@ export function useClusterEvents(): UseClusterEventsResult {
   );
 
   /**
-   * Merges one group's events that start close together in a day into a counted stand-in; long events stay.
+   * Merges events starting close together into counted stand-ins; long events stay.
    */
   const clusterEvents = useCallback(
     (

@@ -21,7 +21,7 @@ export function useBuildMetricCatalog(): UseBuildMetricCatalogResult {
 
   // 💪 Handlers
   /**
-   * Indexes the API's metrics by slug, in the order it gave them, with each layout's default metrics the catalog has.
+   * Indexes the API's metrics by slug, in order, with layout defaults.
    */
   const buildMetricCatalog = useCallback(
     (answer: Readonly<MetricCatalogQuery["metricCatalog"]>): MetricCatalog => {

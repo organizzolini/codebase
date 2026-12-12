@@ -5,7 +5,7 @@ import type { TimeLabelLevel } from "./hooks/use-time-label-levels/use-time-labe
 // 🔑 Public Constants
 
 /**
- * The level a click on a label opens, by the level it is on; levels without one open nothing.
+ * Level a click opens, by label level; missing levels open nothing.
  */
 export const CLICK_TARGETS: Partial<Record<TimeLabelLevel, TimeLabelLevel>> = {
   day: "week",

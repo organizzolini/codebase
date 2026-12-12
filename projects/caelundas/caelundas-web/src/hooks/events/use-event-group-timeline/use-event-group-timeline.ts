@@ -10,7 +10,7 @@ import type { CSSProperties, ReactNode } from "react";
 // 🧩 Hook
 
 /**
- * Gives the row label functions.
+ * Draws a group row's caret and its name pill's class and tint.
  */
 export function useEventGroupTimeline(): UseEventGroupTimelineResult {
   // 🪝 Hooks

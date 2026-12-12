@@ -21,7 +21,7 @@ export function useBlockSpans(): UseBlockSpansResult {
 
   // 💪 Handlers
   /**
-   * The spans of subgroups: each from its earliest start to its latest end.
+   * Each subgroup's span, from its earliest start to latest end.
    */
   const getSpansOf = useCallback(
     (groups: readonly CalendarEventGroup[]): GroupSpan[] => {
@@ -45,7 +45,7 @@ export function useBlockSpans(): UseBlockSpansResult {
   );
 
   /**
-   * Positions a placed span in its block by percent: down by its start, tall by its minutes, across by its lane.
+   * Positions a span in its block by percent: start, minutes, lane.
    */
   const getSpanStyle = useCallback(
     <T extends Span>(

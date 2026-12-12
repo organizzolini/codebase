@@ -18,7 +18,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * What the month is drawn from and how its bars start, and where its navigation is reported.
+ * The month's source, its bars' start, and where navigation is reported.
  */
 export interface LayoutCalendarMonthProperties {
   anchor: Date;

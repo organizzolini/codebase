@@ -17,7 +17,7 @@ export function useAllDayGroups(): UseAllDayGroupsResult {
 
   // 💪 Handlers
   /**
-   * The events that run through each day of the section, by the day's start, each once and in order of start.
+   * Events running through each section day, once each, in start order.
    */
   const getAllDayRecords = useCallback(
     (
@@ -41,7 +41,7 @@ export function useAllDayGroups(): UseAllDayGroupsResult {
   );
 
   /**
-   * A day's groups as pills in the slim row, and as cards opened from it.
+   * A day's groups as slim-row pills, and as cards opened from it.
    */
   const partitionGroups = useCallback(
     (

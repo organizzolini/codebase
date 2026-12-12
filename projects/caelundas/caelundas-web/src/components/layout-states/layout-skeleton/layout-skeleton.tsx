@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The metric layout it stands in for, and the id of its announcement.
+ * The metric layout it stands in for, and its announcement's id.
  */
 export interface LayoutSkeletonProperties {
   className?: string;

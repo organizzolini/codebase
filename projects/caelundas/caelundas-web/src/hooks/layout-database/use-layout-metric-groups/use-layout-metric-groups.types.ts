@@ -8,7 +8,7 @@ import type { QuerySortLevel } from "../../../components/querying/query-bar/comp
 // 🏷️ Types
 
 /**
- * The sorts, and whether to show only the top-level groups until a group is opened or closed.
+ * The sorts, and whether to show only top-level groups until toggled.
  */
 export interface UseLayoutMetricGroupsOptions {
   /**
@@ -19,7 +19,7 @@ export interface UseLayoutMetricGroupsOptions {
 }
 
 /**
- * The groups of the metrics, sorted, which are open, and the ones shown now.
+ * The metrics' groups, sorted, which are open, and those shown.
  */
 export interface UseLayoutMetricGroupsResult {
   /**

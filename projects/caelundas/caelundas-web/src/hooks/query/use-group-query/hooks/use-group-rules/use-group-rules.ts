@@ -19,7 +19,7 @@ import type { UseGroupRulesResult } from "./use-group-rules.types";
 // 🧩 Hook
 
 /**
- * Gives the group rules functions.
+ * Applies the Group facet's rules to the filter: each picked tag root's rule updated, dropped or added.
  */
 export function useGroupRules(): UseGroupRulesResult {
   // 🪝 Hooks

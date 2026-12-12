@@ -7,7 +7,7 @@ import type { CalendarEventRecord } from "../../../components/querying/query-bar
 // 🏷️ Types
 
 /**
- * What the table writes in a cell, and which columns lead or show a time.
+ * A cell's text, and which columns lead or show time.
  */
 export interface UseTableCellsResult {
   /**

@@ -7,7 +7,7 @@ import type { UseIndexPartsResult } from "./use-index-parts.types";
 // 🧩 Hook
 
 /**
- * Gives the index parts functions.
+ * Decides the layout's default, whether the viewport is wide, the render time zone and the viewport subscription.
  */
 export function useIndexParts(): UseIndexPartsResult {
   // 🪝 Hooks

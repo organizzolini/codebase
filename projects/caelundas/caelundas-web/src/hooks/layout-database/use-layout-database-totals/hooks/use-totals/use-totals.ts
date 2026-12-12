@@ -15,7 +15,7 @@ import type { UseTotalsResult } from "./use-totals.types";
 // 🧩 Hook
 
 /**
- * Gives the totals functions.
+ * Pairs each total with its metric, and finds each group's value, color and share of the whole.
  */
 export function useTotals(): UseTotalsResult {
   // 🪝 Hooks

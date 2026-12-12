@@ -60,7 +60,7 @@ export function useTagTops(): UseTagTopsResult {
   );
 
   /**
-   * The tags a level gives a palette color: those it picks, else the children of its parent, else those at its depth.
+   * Tags a level colors: those picked, else parent's children, else its depth.
    */
   const pickTops = useCallback(
     (

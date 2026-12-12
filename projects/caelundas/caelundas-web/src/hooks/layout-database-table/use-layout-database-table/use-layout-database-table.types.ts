@@ -12,7 +12,7 @@ export type UseLayoutDatabaseTableOptions =
   Readonly<LayoutDatabaseTableProperties>;
 
 /**
- * What the table draws: columns, rows and colors, plus the scroll refs and handlers.
+ * The table's columns, rows, colors, scroll refs and handlers.
  */
 export interface UseLayoutDatabaseTableResult extends UseTableRowsResult {
   /**

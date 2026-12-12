@@ -27,8 +27,7 @@ export function useLayoutTimelineBarDialog(
 
   // 💪 Handlers
   /**
-   * What opens when a marker is clicked: the events it holds, titled by their
-   * count, or by the name of the one event.
+   * A clicked marker's events, titled by count, or by name if one.
    */
   const describeBar = useCallback(
     (bar: TimelineBar | undefined): OpenedBar | undefined => {

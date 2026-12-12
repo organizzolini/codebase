@@ -19,7 +19,7 @@ import type { UseCalendarGroupsResult } from "./use-calendar-groups.types";
 // 🧩 Hook
 
 /**
- * Gives the calendar groups functions.
+ * Splits events into groups by the first grouping level, and gives the root order, default test and group sorts.
  */
 export function useCalendarGroups(): UseCalendarGroupsResult {
   // 🪝 Hooks
@@ -36,7 +36,7 @@ export function useCalendarGroups(): UseCalendarGroupsResult {
 
   // 💪 Handlers
   /**
-   * Gathers the events of each group, the groups in the order of their tags and the group of events with none last.
+   * Gathers each group's events, in tag order, the keyless group last.
    */
   const collectBuckets = useCallback(
     (
@@ -87,7 +87,7 @@ export function useCalendarGroups(): UseCalendarGroupsResult {
   );
 
   /**
-   * Splits events into groups of the first grouping level, in tag order, the group with no key last.
+   * Splits events by the first grouping level, in tag order, keyless last.
    */
   const groupCalendarEvents = useCallback(
     (

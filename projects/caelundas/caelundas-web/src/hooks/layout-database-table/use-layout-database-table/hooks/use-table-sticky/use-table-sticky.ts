@@ -13,7 +13,7 @@ import type { UseTableStickyResult } from "./use-table-sticky.types";
 // 🧩 Hook
 
 /**
- * Gives the table sticky functions.
+ * Plans how each row shows under the sticky group stack, and clips the rows to that plan.
  */
 export function useTableSticky(): UseTableStickyResult {
   // 🪝 Hooks

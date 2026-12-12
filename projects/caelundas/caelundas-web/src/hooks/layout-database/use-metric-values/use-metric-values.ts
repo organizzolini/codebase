@@ -29,7 +29,7 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Gives the metric values functions.
+ * Reads and writes metric values and changes, offers the picker's metrics, and resolves a layout's metric list.
  */
 export function useMetricValues(): UseMetricValuesResult {
   // 🪝 Hooks

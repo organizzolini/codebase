@@ -5,7 +5,7 @@ import type { UseSkeletonWidthResult } from "./use-skeleton-width.types";
 // 🧩 Hook
 
 /**
- * Gives the skeleton width functions.
+ * Gives the width assumed on the server, where no window can be asked.
  */
 export function useSkeletonWidth(): UseSkeletonWidthResult {
   // 🪝 Hooks

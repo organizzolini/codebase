@@ -24,7 +24,7 @@ export interface UseCalendarColoringsProperties {
 }
 
 /**
- * The colored events, the scheme that colored them, and the colors of its groups.
+ * The colored events, their scheme, and the colors of its groups.
  */
 export interface UseCalendarColoringsResult {
   events: CalendarEventRecord[];

@@ -22,7 +22,7 @@ export function usePageReaders(): UsePageReadersResult {
 
   // 💪 Handlers
   /**
-   * The notice read for these pages once they settled, else the load's own.
+   * The settled pages' notice, else the load's own.
    */
   const pickEmptiness = useCallback(
     (
@@ -41,7 +41,7 @@ export function usePageReaders(): UsePageReadersResult {
   );
 
   /**
-   * Reads the pages left in turn, never past the last, reporting each page's events; stops once stale.
+   * Reads remaining pages in turn, reporting each one's events; stops once stale.
    */
   const readFollowingPages = useCallback(
     async (

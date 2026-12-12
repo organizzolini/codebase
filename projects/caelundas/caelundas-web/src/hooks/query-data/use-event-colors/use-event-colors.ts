@@ -9,7 +9,7 @@ import type { UseEventColorsResult } from "./use-event-colors.types";
 // 🧩 Hook
 
 /**
- * Gives the event colors functions.
+ * Finds each event's kind and kind color, and colors the events, or leaves them uncolored when colors are off.
  */
 export function useEventColors(): UseEventColorsResult {
   // 🪝 Hooks
@@ -18,8 +18,7 @@ export function useEventColors(): UseEventColorsResult {
 
   // 💪 Handlers
   /**
-   * The kind of an event: the most specific rule any of its tags falls under,
-   * or none when no rule does.
+   * An event's kind: its tags' most specific matching rule, else none.
    */
   const getEventKind = useCallback(
     (event: CalendarEventRecord): EventColorRule | null => {
@@ -42,7 +41,7 @@ export function useEventColors(): UseEventColorsResult {
   );
 
   /**
-   * The color of an event's kind: that of its kind's rule, or none when it has no kind.
+   * An event's kind color, or none when it has no kind.
    */
   const getEventColor = useCallback(
     (event: CalendarEventRecord): null | string =>
@@ -51,7 +50,7 @@ export function useEventColors(): UseEventColorsResult {
   );
 
   /**
-   * Draws each event in the color `colorOf` gives it, or in none when colors are off so layouts use their default.
+   * Colors each event by `colorOf`; none when off, so layouts default.
    */
   const colorEvents = useCallback(
     (

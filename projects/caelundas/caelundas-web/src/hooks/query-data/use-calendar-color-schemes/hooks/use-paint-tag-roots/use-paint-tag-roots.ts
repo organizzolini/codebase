@@ -31,7 +31,7 @@ export function usePaintTagRoots(
 
   // 💪 Handlers
   /**
-   * The color of the first root an event has a tag of, from its deepest tag there.
+   * The color of an event's first tagged root, from its deepest tag.
    */
   const findRootColor = useCallback(
     (
@@ -60,7 +60,7 @@ export function usePaintTagRoots(
   );
 
   /**
-   * The color at a position in the palette, which starts over after its last.
+   * The palette color at a position, wrapping past the last.
    */
   const pickColor = useCallback(
     (position: number): string =>
@@ -69,7 +69,7 @@ export function usePaintTagRoots(
   );
 
   /**
-   * Gives each tag root a palette color, its tags near it; an event takes its first root's. Only the roots' level paints.
+   * Gives each tag root a palette color and its tags near it.
    */
   const paintTagRoots = useCallback(
     (

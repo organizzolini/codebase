@@ -19,7 +19,7 @@ export interface UseGridSectionsProperties {
 }
 
 /**
- * The functions the event calendar draws its all-day row and its "+N more" lists with.
+ * The functions drawing the all-day row and "+N more" lists.
  */
 export interface UseGridSectionsResult {
   renderAllDaySection: (section: {

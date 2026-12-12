@@ -10,7 +10,7 @@ import type { EventLabel, UseEventLabelResult } from "./use-event-label.types";
 // 🧩 Hook
 
 /**
- * Gives the event label functions.
+ * Splits an event's name into symbols and English words, starting where its note says.
  */
 export function useEventLabel(): UseEventLabelResult {
   // 🪝 Hooks

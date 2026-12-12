@@ -19,7 +19,7 @@ import type { UseGroupOfResult } from "./use-group-of.types";
 // 🧩 Hook
 
 /**
- * Gives the group of functions.
+ * Finds each event's primary group key, its deepest key and root place, and names its one group.
  */
 export function useGroupOf(): UseGroupOfResult {
   // 🪝 Hooks
@@ -29,7 +29,7 @@ export function useGroupOf(): UseGroupOfResult {
 
   // 💪 Handlers
   /**
-   * The key of the deepest picked tag, first by path, so an event files under its own tag.
+   * The deepest picked tag's key, first by path, for filing events.
    */
   const findDeepestKey = useCallback(
     (
@@ -53,7 +53,7 @@ export function useGroupOf(): UseGroupOfResult {
   );
 
   /**
-   * A key's root's place in the order of roots, past every root when it has none.
+   * A key's root place in the root order, last if none.
    */
   const getRootPlace = useCallback(
     (
@@ -70,7 +70,7 @@ export function useGroupOf(): UseGroupOfResult {
   );
 
   /**
-   * The key an event is grouped under: by default that of its first root in order, a default root before any other.
+   * An event's group key: its first root's by default, default roots first.
    */
   const getPrimaryKey = useCallback(
     (
@@ -107,7 +107,7 @@ export function useGroupOf(): UseGroupOfResult {
   );
 
   /**
-   * Names the group an event falls under; each falls under one, so a cell's counts add up.
+   * Names an event's one group, so a cell's counts add up.
    */
   const createGroupOf = useCallback(
     (

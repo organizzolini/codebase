@@ -11,7 +11,7 @@ import type { GanttEvent, GanttResource } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Moves the overlapping bars of each row into lanes beneath it, so nothing is drawn over anything; the layout is made anew only when the rows or bars change.
+ * Moves each row's overlapping bars into lanes beneath it so nothing overlaps; remade only when the rows or bars change.
  */
 export function useLayoutTimelineLanes(
   resources: readonly GanttResource[],

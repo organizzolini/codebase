@@ -17,7 +17,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the calendar icons functions.
+ * Splits an event's symbols into icons, one per symbol in order, and text for what has no icon.
  */
 export function useCalendarIcons(): UseCalendarIconsResult {
   // 🪝 Hooks

@@ -21,7 +21,7 @@ export function useEventStamps(): UseEventStampsResult {
   }, []);
 
   /**
-   * Writes the time of day an instant falls on in a zone, such as "10:20 AM"; plain space, not narrow.
+   * An instant's time of day in a zone, "10:20 AM", plain space.
    */
   const formatEventTime = useCallback(
     (date: Date, timeZone: string): string => {
@@ -36,7 +36,7 @@ export function useEventStamps(): UseEventStampsResult {
     [],
   );
 
-  /** Writes one moment's day and time in a zone, with the year on request. */
+  /** Writes a moment's day and time in a zone, year optional. */
   const formatEventStamp = useCallback(
     (date: Date, timeZone: string, withYear = false): string => {
       return date

@@ -14,7 +14,7 @@ import type { UseCalendarFormatResult } from "./use-calendar-format.types";
 // 🧩 Hook
 
 /**
- * Gives the calendar format functions.
+ * Writes event times, ranges, spans and durations, day headings, and the full description screen readers get.
  */
 export function useCalendarFormat(): UseCalendarFormatResult {
   // 🪝 Hooks
@@ -24,7 +24,7 @@ export function useCalendarFormat(): UseCalendarFormatResult {
 
   // 💪 Handlers
   /**
-   * Names a duration in centuries down to minutes, skipping zero units; "Instant" for no duration.
+   * Names a duration from centuries to minutes, skipping zeros; "Instant" for none.
    */
   const formatDuration = useCallback((minutes: number): string => {
     if (minutes === 0) {
@@ -50,8 +50,7 @@ export function useCalendarFormat(): UseCalendarFormatResult {
   }, []);
 
   /**
-   * Spells out an event's tag paths and its duration, for the screen readers
-   * an event's short label leaves them out for.
+   * Spells out an event's tag paths and duration, for screen readers.
    */
   const describeEvent = useCallback(
     (event: CalendarEventRecord): string => {
@@ -82,7 +81,7 @@ export function useCalendarFormat(): UseCalendarFormatResult {
   );
 
   /**
-   * Writes the times an event runs between, such as "10:20 AM – 11:05 AM"; an instant is its time alone.
+   * Writes an event's time range; an instant gets its time alone.
    */
   const formatEventRange = useCallback(
     (event: Readonly<{ end: Date; start: Date }>, timeZone: string): string => {
@@ -96,7 +95,7 @@ export function useCalendarFormat(): UseCalendarFormatResult {
   );
 
   /**
-   * Writes an event's start and end in a zone, adding years when it crosses one.
+   * Writes an event's start and end, with years when it crosses one.
    */
   const formatEventSpan = useCallback(
     (start: Date, end: Date, timeZone: string): string => {
@@ -110,7 +109,7 @@ export function useCalendarFormat(): UseCalendarFormatResult {
   );
 
   /**
-   * Writes when an event is in its own zone: an instant's day and time, or its span and duration.
+   * Writes an event's day and time, or span and duration, per zone.
    */
   const formatEventWhen = useCallback(
     (event: CalendarEventRecord): string => {

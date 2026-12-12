@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 // 🧩 Hook
 
 /**
- * Gives the event outline functions.
+ * Gives the low-alpha outline of nested cards and pills, so it suits any tint.
  */
 export function useEventOutline(): UseEventOutlineResult {
   // 🪝 Hooks

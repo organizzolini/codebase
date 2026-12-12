@@ -17,7 +17,7 @@ import type { UseCalendarDaysResult } from "./use-calendar-days.types";
 // 🧩 Hook
 
 /**
- * Gives the calendar days functions.
+ * Writes day ranges and zoned midnights, tells which days are shown or a whole month, and shifts a range a step.
  */
 export function useCalendarDays(): UseCalendarDaysResult {
   // 🪝 Hooks

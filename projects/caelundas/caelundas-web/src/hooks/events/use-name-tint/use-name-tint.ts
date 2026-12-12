@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 // 🧩 Hook
 
 /**
- * Gives the name tint functions.
+ * Gives a colored event's name tint, as the calendar's pills draw it.
  */
 export function useNameTint(): UseNameTintResult {
   // 🪝 Hooks

@@ -16,7 +16,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the duration span functions.
+ * Writes a duration in minutes as its largest units, such as `8 years, 11 months` or `3 h 20 min`.
  */
 export function useDurationSpan(): UseDurationSpanResult {
   // 🪝 Hooks

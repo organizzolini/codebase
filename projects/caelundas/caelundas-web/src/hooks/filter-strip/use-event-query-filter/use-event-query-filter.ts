@@ -22,7 +22,7 @@ import type { UseEventQueryFilterResult } from "./use-event-query-filter.types";
 // 🧩 Hook
 
 /**
- * Gives the event query filter functions.
+ * Builds an event's Filter by choices from its tags and timings, and says which tags can be filtered.
  */
 export function useEventQueryFilter(): UseEventQueryFilterResult {
   // 🪝 Hooks

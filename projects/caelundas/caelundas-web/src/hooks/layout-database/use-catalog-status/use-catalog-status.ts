@@ -17,7 +17,7 @@ import type { UseCatalogStatusResult } from "./use-catalog-status.types";
 // 🧩 Hook
 
 /**
- * Gives the catalog status functions.
+ * Reads and forgets the kept metric catalog, asks the API for it, and tells how the read stands.
  */
 export function useCatalogStatus(): UseCatalogStatusResult {
   // 🪝 Hooks

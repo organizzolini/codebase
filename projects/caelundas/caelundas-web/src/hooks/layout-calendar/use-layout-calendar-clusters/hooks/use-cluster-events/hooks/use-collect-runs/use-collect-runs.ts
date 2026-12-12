@@ -26,7 +26,7 @@ export function useCollectRuns(
 
   // 💪 Handlers
   /**
-   * The day an event inside one day of the layout falls on, else null.
+   * The day an event within one layout day falls on, else null.
    */
   const getRunDay = useCallback(
     (
@@ -45,7 +45,7 @@ export function useCollectRuns(
   );
 
   /**
-   * Puts an event in the run of its group and day, or apart when it has no day.
+   * Puts an event in its group-and-day run, or apart with no day.
    */
   const placeEvent = useCallback(
     (
@@ -74,7 +74,7 @@ export function useCollectRuns(
   );
 
   /**
-   * Sorts the events into the runs of one group and day, apart from those that stay as they are.
+   * Sorts events into group-and-day runs, apart from those left as they are.
    */
   const collectRuns = useCallback(
     (

@@ -11,7 +11,7 @@ import type {
 // 🏷️ Types
 
 /**
- * One metric's chart: its bars, how its sort reads, and what its clicks do.
+ * One metric's chart: its bars, sort reading and click actions.
  */
 export interface LayoutChart {
   bars: readonly ChartBar[];
@@ -29,7 +29,7 @@ export interface LayoutChart {
 export type UseLayoutDatabaseChartsOptions = Readonly<MetricLayoutProperties>;
 
 /**
- * What the layout draws: a chart per metric, or why there is none, and how a group opens.
+ * A chart per metric, or why none, and how groups open.
  */
 export interface UseLayoutDatabaseChartsResult {
   charts: readonly LayoutChart[];

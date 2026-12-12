@@ -4,7 +4,7 @@ import type { TimeLabelLevel } from "./hooks/use-time-label-levels/use-time-labe
 // 🏷️ Types
 
 /**
- * What time label needs: the period, its level, and what opens a layout.
+ * A time label's period, its level, and what opens a layout.
  */
 export interface UseTimeLabelProperties {
   /**

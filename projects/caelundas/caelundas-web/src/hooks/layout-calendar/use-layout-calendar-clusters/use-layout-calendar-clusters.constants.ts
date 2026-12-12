@@ -11,6 +11,6 @@ export const CLUSTER_TUNING = {
 } as const;
 
 /**
- * What a layout that merges nothing is handed in place of a tuning.
+ * The tuning handed to a layout that merges nothing.
  */
 export const NO_TUNING = { gapMinutes: 0, minimum: 0 } as const;

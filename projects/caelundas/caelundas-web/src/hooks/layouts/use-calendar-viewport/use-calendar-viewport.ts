@@ -16,8 +16,7 @@ export function useCalendarViewport(): UseCalendarViewportResult {
 
   // 💪 Handlers
   /**
-   * Whether the page is at least as wide as a tablet, read synchronously so the
-   * first render already knows, rather than a frame later.
+   * Whether the page is tablet-wide, read synchronously so the first render knows.
    */
   const isWideViewport = useCallback(
     (): boolean => globalThis.matchMedia(WIDE_QUERY).matches,
@@ -25,8 +24,7 @@ export function useCalendarViewport(): UseCalendarViewportResult {
   );
 
   /**
-   * Calls back whenever the page crosses the tablet width, and returns how to
-   * stop, in the shape `useSyncExternalStore` subscribes with.
+   * Calls back on crossing the tablet width; `useSyncExternalStore`'s subscribe shape.
    */
   const subscribeToViewport = useCallback(
     (onChange: () => void): (() => void) => {

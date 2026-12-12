@@ -34,7 +34,7 @@ import type { UseChartsResult } from "./use-charts.types";
 // 🧩 Hook
 
 /**
- * Gives the charts functions.
+ * Builds each chart's bars, series, paint and notice, and cycles its metric sort.
  */
 export function useCharts(): UseChartsResult {
   // 🪝 Hooks

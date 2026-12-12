@@ -14,7 +14,7 @@ import type { UseEventsApiResult } from "./use-events-api.types";
 // 🧩 Hook
 
 /**
- * Gives the events api functions.
+ * Finds the API's metric catalog and metrics.
  */
 export function useEventsApi(): UseEventsApiResult {
   // 🪝 Hooks

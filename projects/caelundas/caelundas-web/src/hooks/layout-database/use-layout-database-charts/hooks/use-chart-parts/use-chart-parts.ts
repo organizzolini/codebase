@@ -7,7 +7,7 @@ import type { UseChartPartsResult } from "./use-chart-parts.types";
 // 🧩 Hook
 
 /**
- * Gives the chart parts functions.
+ * Gathers what the charts layout draws from: bars, group colors, sorts, notice, compact values and metric list.
  */
 export function useChartParts(): UseChartPartsResult {
   // 🪝 Hooks

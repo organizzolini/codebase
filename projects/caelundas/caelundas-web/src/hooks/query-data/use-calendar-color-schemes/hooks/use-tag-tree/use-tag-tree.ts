@@ -16,7 +16,7 @@ export function useTagTree(): UseTagTreeResult {
 
   // 💪 Handlers
   /**
-   * Arranges the tags of a root as a tree, from their depth-first order and depths.
+   * Arranges a root's tags as a tree, from order and depths.
    */
   const buildTagTree = useCallback(
     (

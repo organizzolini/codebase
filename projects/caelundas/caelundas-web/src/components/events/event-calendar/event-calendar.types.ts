@@ -15,7 +15,7 @@ export interface EventCalendarBlockDrawing {
 }
 
 /**
- * How an event is drawn: as the hour grid's pill, a card in a block, or a row of a list.
+ * An event as the grid's pill, a block card, or list row.
  */
 export type EventCalendarDrawing =
   | EventCalendarBlockDrawing
@@ -23,7 +23,7 @@ export type EventCalendarDrawing =
   | EventCalendarListDrawing;
 
 /**
- * The hour grid's pill, with what it says beside the title and time.
+ * The hour grid's pill, with what it adds beside title and time.
  */
 export interface EventCalendarGridDrawing {
   /**

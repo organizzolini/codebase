@@ -21,7 +21,7 @@ import type { UseEventQueryMenuResult } from "./use-event-query-menu.types";
 // 🧩 Hook
 
 /**
- * Gives the event query menu functions.
+ * Reads an event's tags and local time for the menu: its tag list and depths, zodiac nesting, and period, hour and weekday values.
  */
 export function useEventQueryMenu(): UseEventQueryMenuResult {
   // 🪝 Hooks

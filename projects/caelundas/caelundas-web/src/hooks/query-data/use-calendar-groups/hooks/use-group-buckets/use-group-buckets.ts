@@ -27,7 +27,7 @@ export function useGroupBuckets(
 
   // 💪 Handlers
   /**
-   * Orders groups by their tags' order, the group of events with no key last.
+   * Orders groups by tag order, the keyless group last.
    */
   const compareGroups = useCallback(
     (left: CalendarGroupBucket, right: CalendarGroupBucket): number => {
@@ -43,7 +43,7 @@ export function useGroupBuckets(
   );
 
   /**
-   * Keeps groups as they came, the group of events with no key last.
+   * Keeps groups' order, the keyless group last.
    */
   const compareKeyedFirst = useCallback(
     (left: CalendarGroupBucket, right: CalendarGroupBucket): number => {
@@ -53,7 +53,7 @@ export function useGroupBuckets(
   );
 
   /**
-   * An empty bucket for a group, ranked by its key's tag and its root's place.
+   * An empty group bucket, ranked by its key's tag and root place.
    */
   const createBucket = useCallback(
     (
@@ -72,7 +72,7 @@ export function useGroupBuckets(
   );
 
   /**
-   * The color most of the events share, the first met winning a tie; none when none has one.
+   * The events' most common color, first met on ties; none if uncolored.
    */
   const getDominantColor = useCallback(
     (events: readonly CalendarEventRecord[]): string | undefined => {

@@ -9,7 +9,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the virtual window functions.
+ * Lays rows end to end and picks the rows shown for a scroll position, plus overscan.
  */
 export function useVirtualWindow(): UseVirtualWindowResult {
   // 🪝 Hooks
@@ -18,7 +18,7 @@ export function useVirtualWindow(): UseVirtualWindowResult {
 
   // 💪 Handlers
   /**
-   * Lays rows of the given heights end to end, returning each row's top and, last, the height of them all.
+   * Lays rows end to end, returning each top and the total height.
    */
   const getRowOffsets = useCallback((heights: readonly number[]): number[] => {
     const offsets = [0];
@@ -33,7 +33,7 @@ export function useVirtualWindow(): UseVirtualWindowResult {
   }, []);
 
   /**
-   * Picks the rows shown for a scroll position, plus overscan on each side, found by binary search over the offsets.
+   * Picks the rows for a scroll position plus overscan, by binary search.
    */
   const getVirtualWindow = useCallback(
     (input: VirtualWindowInput): VirtualWindow => {

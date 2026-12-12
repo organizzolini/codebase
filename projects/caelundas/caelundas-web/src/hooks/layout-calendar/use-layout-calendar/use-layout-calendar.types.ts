@@ -26,7 +26,7 @@ export interface LayoutCalendarFrame {
 }
 
 /**
- * What the hour grid is handed: the events and the functions that draw them.
+ * The hour grid's events, and the functions that draw them.
  */
 export interface LayoutCalendarGrid extends UseCalendarGridRenderersResult {
   events: CalendarEvent<CalendarEventRecord>[];

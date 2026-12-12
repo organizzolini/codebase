@@ -6,7 +6,7 @@ import type { UseEventGroupOrderResult } from "./use-event-group-order.types";
 // 🧩 Hook
 
 /**
- * Gives the event group order functions.
+ * Orders names naturally along a path, so parents precede children and "Harmonic 2" precedes "Harmonic 10".
  */
 export function useEventGroupOrder(): UseEventGroupOrderResult {
   // 🪝 Hooks

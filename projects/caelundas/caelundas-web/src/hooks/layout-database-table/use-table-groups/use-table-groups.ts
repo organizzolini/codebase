@@ -12,7 +12,7 @@ import type { UseTableGroupsResult } from "./use-table-groups.types";
 // 🧩 Hook
 
 /**
- * Gives the table groups functions.
+ * Counts each group's distinct column values, lists its ids, levels and first path, and keeps the groups the API listed.
  */
 export function useTableGroups(): UseTableGroupsResult {
   // 🪝 Hooks

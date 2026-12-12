@@ -15,7 +15,7 @@ import type { UseTimingPicksResult } from "./use-timing-picks.types";
 // 🧩 Hook
 
 /**
- * Gives the timing picks functions.
+ * Lists the timing rules an event can be filtered to: days, start weekday and hour, duration.
  */
 export function useTimingPicks(): UseTimingPicksResult {
   // 🪝 Hooks

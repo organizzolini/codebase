@@ -17,7 +17,7 @@ import type { UseChartsAxisResult } from "./use-charts-axis.types";
 // 🧩 Hook
 
 /**
- * Gives the charts axis functions.
+ * Builds a chart's value axis and its maximum, and writes each tick short.
  */
 export function useChartsAxis(): UseChartsAxisResult {
   // 🪝 Hooks

@@ -12,7 +12,7 @@ import type { UseLayoutGroupExpansionResult } from "./use-layout-group-expansion
 // 🧩 Hook
 
 /**
- * Gives the groups the page shares, open and loaded so far, with what to do to them; a layout's own state when no provider holds them.
+ * Gives the page's shared open and loaded groups with what changes them; a layout's own state when no provider holds them.
  */
 export function useLayoutGroupExpansion(): UseLayoutGroupExpansionResult {
   // 🪝 Hooks

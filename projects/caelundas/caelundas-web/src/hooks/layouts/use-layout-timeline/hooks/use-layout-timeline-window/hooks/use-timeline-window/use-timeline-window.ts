@@ -15,7 +15,7 @@ import type { GanttEvent } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Gives the timeline window functions.
+ * Picks the on-screen timeline rows plus a margin, and keeps only their bars.
  */
 export function useTimelineWindow(): UseTimelineWindowResult {
   // 🪝 Hooks
@@ -25,7 +25,7 @@ export function useTimelineWindow(): UseTimelineWindowResult {
 
   // 💪 Handlers
   /**
-   * Ids of rows on screen plus a few beyond each edge; `null` until laid out, when every row counts as visible.
+   * On-screen row ids plus a margin; `null` (all visible) before layout.
    */
   const getVisibleTimelineRows = useCallback(
     (
@@ -61,8 +61,7 @@ export function useTimelineWindow(): UseTimelineWindowResult {
   );
 
   /**
-   * Whether two sets of visible rows hold the same ids, so a scroll that
-   * reveals no new row draws nothing again.
+   * Whether two visible-row sets match, so unchanged scrolls skip redrawing.
    */
   const isSameRowSet = useCallback(
     (
@@ -79,7 +78,7 @@ export function useTimelineWindow(): UseTimelineWindowResult {
   );
 
   /**
-   * Bars of the visible rows only, or every bar while all rows count as visible.
+   * Visible rows' bars only, or every bar while all are visible.
    */
   const windowTimelineBars = useCallback(
     (

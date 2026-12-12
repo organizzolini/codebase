@@ -4,7 +4,7 @@ import type { GanttEvent } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * The bars with their crowded markers gathered, and the time one marker covers.
+ * The bars with crowded markers gathered, and the time one marker covers.
  */
 export interface UseLayoutTimelineClustersResult {
   bars: GanttEvent<TimelineBar>[];

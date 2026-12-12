@@ -15,7 +15,7 @@ import type { UseGroupBlockResult } from "./use-group-block.types";
 // 🧩 Hook
 
 /**
- * Gives the group block functions.
+ * Places a group block's subgroup spans as a time grid: each span's range, percent position and lane.
  */
 export function useGroupBlock(): UseGroupBlockResult {
   // 🪝 Hooks
@@ -25,7 +25,7 @@ export function useGroupBlock(): UseGroupBlockResult {
 
   // 💪 Handlers
   /**
-   * Tells each span of the cluster how many lanes it shares, and starts a new cluster.
+   * Tells the cluster's spans their shared lane count, then starts anew.
    */
   const closeCluster = useCallback(
     <T extends Span>(state: LaneState<T>): void => {
@@ -41,7 +41,7 @@ export function useGroupBlock(): UseGroupBlockResult {
   );
 
   /**
-   * Puts a span in the first lane that is free at its start.
+   * Puts a span in the first lane free at its start.
    */
   const placeInLane = useCallback(
     <T extends Span>(
@@ -83,7 +83,7 @@ export function useGroupBlock(): UseGroupBlockResult {
   );
 
   /**
-   * Orders two spans by their start; the sort that takes it keeps those that start together as they came.
+   * Orders spans by start; the sort using it is stable.
    */
   const compareSpanStarts = useCallback(
     (left: Span, right: Span): number =>
@@ -92,7 +92,7 @@ export function useGroupBlock(): UseGroupBlockResult {
   );
 
   /**
-   * Lays spans out as a time grid: at their start and length, in lanes where they overlap.
+   * Lays spans out by start and length, in lanes where they overlap.
    */
   const placeSpans = useCallback(
     <T extends Span>(

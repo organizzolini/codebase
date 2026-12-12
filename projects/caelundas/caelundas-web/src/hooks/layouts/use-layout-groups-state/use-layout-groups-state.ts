@@ -10,7 +10,7 @@ import type { UseLayoutGroupsStateResult } from "./use-layout-groups-state.types
 // 🧩 Hook
 
 /**
- * Gives the table groups state functions.
+ * Reduces the shared group state: toggles, collapse actions and id comparison, unchanged when nothing changes.
  */
 export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
   // 🪝 Hooks

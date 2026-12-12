@@ -13,14 +13,14 @@ export interface TimelineLayout {
 }
 
 /**
- * The timeline's rows and bars, with overlapping bars moved to lanes; the same layout until they change.
+ * The rows and bars with overlaps in lanes; stable until they change.
  */
 export interface UseLayoutTimelineLanesResult {
   layout: TimelineLayout;
 }
 
 /**
- * The scale the lanes are drawn at, and the time one marker covers there.
+ * The lanes' scale, and the time one marker covers there.
  */
 export interface UseLayoutTimelineLanesView {
   scale: TimelineScale;

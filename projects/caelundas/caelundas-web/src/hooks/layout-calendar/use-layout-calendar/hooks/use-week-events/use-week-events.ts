@@ -21,7 +21,7 @@ export function useWeekEvents(): UseWeekEventsResult {
 
   // 💪 Handlers
   /**
-   * The events the event calendar draws: none for the month, and for a block its long event.
+   * The events drawn: none for the month; a block's long event.
    */
   const toCalendarEvents = useCallback(
     (

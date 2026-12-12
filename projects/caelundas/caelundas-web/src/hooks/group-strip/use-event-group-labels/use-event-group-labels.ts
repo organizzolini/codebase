@@ -5,7 +5,7 @@ import type { UseEventGroupLabelsResult } from "./use-event-group-labels.types";
 // 🧩 Hook
 
 /**
- * Gives the event group labels functions.
+ * Writes a derived group key as a heading reads it, such as "Q1 2026" or "3 PM".
  */
 export function useEventGroupLabels(): UseEventGroupLabelsResult {
   // 🪝 Hooks

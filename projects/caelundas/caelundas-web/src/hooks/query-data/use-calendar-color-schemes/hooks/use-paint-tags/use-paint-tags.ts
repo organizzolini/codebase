@@ -16,7 +16,7 @@ import type { UsePaintTagsResult } from "./use-paint-tags.types";
 // 🧩 Hook
 
 /**
- * Gives the paint tags functions.
+ * Gives a level's tags palette colors, and those beneath them colors near each.
  */
 export function usePaintTags(
   paintNode: UsePaintNodeResult["paintNode"],
@@ -29,7 +29,7 @@ export function usePaintTags(
 
   // 💪 Handlers
   /**
-   * Gives each tag a level colors a palette color, and the tags beneath it near that one.
+   * Gives a level's tags palette colors, and those beneath them near each.
    */
   const paintTags = useCallback(
     (

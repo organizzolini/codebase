@@ -15,7 +15,7 @@ export interface EventCalendarListProperties {
   className?: string;
   event: CalendarEventRecord;
   /**
-   * What the row starts with: nothing, the event's start, or its start and end, which a block of the hour grid reads its events by.
+   * What the row starts with: nothing, the event's start, or start and end, which the hour grid's blocks read.
    */
   time: "none" | "range" | "start";
   timeZone: string;

@@ -7,7 +7,7 @@ import type { UseChartColorsResult } from "./use-chart-colors.types";
 // 🧩 Hook
 
 /**
- * Gives the chart colors functions.
+ * Colors every metric group by id: a tag's own color, else a shade near its parent's.
  */
 export function useChartColors(): UseChartColorsResult {
   // 🪝 Hooks

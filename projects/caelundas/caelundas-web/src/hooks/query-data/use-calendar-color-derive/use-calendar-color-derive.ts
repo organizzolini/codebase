@@ -4,7 +4,7 @@ import type { UseCalendarColorDeriveResult } from "./use-calendar-color-derive.t
 // 🧩 Hook
 
 /**
- * Gives the calendar color derive functions.
+ * Derives a child's color from its parent's, spreading hue across siblings, and reads `#rrggbb` or oklch colors.
  */
 export function useCalendarColorDerive(): UseCalendarColorDeriveResult {
   // 🪝 Hooks

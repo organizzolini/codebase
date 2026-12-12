@@ -26,7 +26,7 @@ export function useGroupSettings(): UseGroupSettingsResult {
 
   // 💪 Handlers
   /**
-   * Each tag root's place in the order the API lists them, those that group by default ahead of the rest.
+   * Each tag root's rank: API order, default-grouped roots first.
    */
   const getRootOrder = useCallback(
     (facets: readonly FacetFieldsFragment[]): Map<string, number> => {
@@ -45,7 +45,7 @@ export function useGroupSettings(): UseGroupSettingsResult {
   );
 
   /**
-   * Whether the grouping is the default: every tag root at its first level.
+   * Whether grouping is the default: every root at its first level.
    */
   const isDefaultGrouping = useCallback(
     (grouping: readonly EventGroupLevelInput[]): boolean => {
@@ -57,7 +57,7 @@ export function useGroupSettings(): UseGroupSettingsResult {
   );
 
   /**
-   * Whether a level groups by the tags it picks, which it does only when it is not the default grouping.
+   * Whether a level groups by its picked tags: only when not default.
    */
   const isPickingTags = useCallback(
     (
@@ -71,7 +71,7 @@ export function useGroupSettings(): UseGroupSettingsResult {
   );
 
   /**
-   * What a sort asks of a cell's groups: whether the API ordered the events, and the sorts that measure a group.
+   * A cell's group sort: whether the API ordered, plus measuring sorts.
    */
   const toGroupSort = useCallback(
     (

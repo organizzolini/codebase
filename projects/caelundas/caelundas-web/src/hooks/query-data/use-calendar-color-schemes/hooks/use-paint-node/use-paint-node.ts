@@ -22,7 +22,7 @@ export function usePaintNode(): UsePaintNodeResult {
 
   // 💪 Handlers
   /**
-   * Colors a tag, and the tags beneath it from its color, recording each.
+   * Colors a tag and those beneath it from its color.
    */
   const paintNode = useCallback(
     (context: PaintContext, first: PaintStep): void => {

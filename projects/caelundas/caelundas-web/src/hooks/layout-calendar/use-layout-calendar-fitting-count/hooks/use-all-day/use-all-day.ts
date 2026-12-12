@@ -11,7 +11,7 @@ import type { UseAllDayResult } from "./use-all-day.types";
 // 🧩 Hook
 
 /**
- * Gives the all day functions.
+ * Decides how many pills fit the all-day row, its next mode, each day's groups as pills or cards, and its label.
  */
 export function useAllDay(): UseAllDayResult {
   // 🪝 Hooks
@@ -22,7 +22,7 @@ export function useAllDay(): UseAllDayResult {
 
   // 💪 Handlers
   /**
-   * How many pills fit the row's width: all, or as many as leave room for "+N".
+   * How many pills fit the row: all, or leaving room for "+N".
    */
   const getFittingCount = useCallback(
     (
@@ -65,7 +65,7 @@ export function useAllDay(): UseAllDayResult {
   );
 
   /**
-   * The state after this one, wrapping from every event back to the slim row.
+   * The next state, wrapping from every event back to slim row.
    */
   const getNextAllDayMode = useCallback((mode: AllDayMode): AllDayMode => {
     return NEXT_ALL_DAY_MODE[mode];

@@ -11,7 +11,7 @@ import type { UseLayoutMetricsResult } from "../use-layout-metrics/use-layout-me
 export type UseLayoutDatabaseTotalsOptions = Readonly<MetricLayoutProperties>;
 
 /**
- * What the layout draws: a card per metric with its total, over the groups, which are open.
+ * Each metric's total card, over the groups, and which are open.
  */
 export interface UseLayoutDatabaseTotalsResult
   extends

@@ -9,7 +9,7 @@ import type { UseRowBuildersResult } from "./use-row-builders.types";
 // 🧩 Hook
 
 /**
- * Gives the row builders functions.
+ * Gathers the helpers that build table rows from query groups: group ids, levels, icons, ranges, ordering and reset key.
  */
 export function useRowBuilders(): UseRowBuildersResult {
   // 🪝 Hooks

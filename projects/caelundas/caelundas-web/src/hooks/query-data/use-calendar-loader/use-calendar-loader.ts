@@ -10,7 +10,7 @@ import type { CalendarEvent } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Gives the calendar loader functions.
+ * Maps a database event to the calendar's model, giving instants one minute.
  */
 export function useCalendarLoader(): UseCalendarLoaderResult {
   // 🪝 Hooks
@@ -20,7 +20,7 @@ export function useCalendarLoader(): UseCalendarLoaderResult {
 
   // 💪 Handlers
   /**
-   * Maps a database event to the calendar's model, giving an instant one minute, since zero-length events draw nothing.
+   * Maps a database event; instants get one minute, as zero-length draws nothing.
    */
   const toCalendarEvent = useCallback(
     (record: CalendarEventRecord): CalendarEvent<CalendarEventRecord> => {

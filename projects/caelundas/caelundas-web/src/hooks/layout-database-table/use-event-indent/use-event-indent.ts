@@ -5,7 +5,7 @@ import type { UseEventIndentResult } from "./use-event-indent.types";
 // 🧩 Hook
 
 /**
- * Gives the event indent functions.
+ * Gives how far in an event's first cell is padded, from its group's indent.
  */
 export function useEventIndent(): UseEventIndentResult {
   // 🪝 Hooks

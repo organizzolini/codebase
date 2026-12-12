@@ -20,7 +20,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the calendar layout what its month, week and day share, and picks what differs with the scale: its frame, its events and how they merge.
+ * Gives what the month, week and day layouts share, and picks by scale what differs: the frame, events and merging.
  */
 export function useLayoutCalendar(
   properties: Readonly<UseLayoutCalendarProperties>,

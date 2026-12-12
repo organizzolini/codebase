@@ -12,7 +12,7 @@ import type { GanttColumn } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * The events to lay out, and how the rows group and color them.
+ * The events to lay out, and how rows group and color them.
  */
 export interface UseLayoutTimelineRowsOptions {
   events: readonly CalendarEventRecord[];

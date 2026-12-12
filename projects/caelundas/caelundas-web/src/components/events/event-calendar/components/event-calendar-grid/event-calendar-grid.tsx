@@ -26,7 +26,7 @@ export interface EventCalendarGridProperties {
 // 🧩 Component
 
 /**
- * Draws an hour-grid event as its pill, labeled at the top of the visible part of a tall block, marked when a long event's end.
+ * Draws an hour-grid event as its pill, labeled at the visible top of a tall block, marked when a long event's end.
  */
 export function EventCalendarGrid(
   properties: Readonly<EventCalendarGridProperties>,

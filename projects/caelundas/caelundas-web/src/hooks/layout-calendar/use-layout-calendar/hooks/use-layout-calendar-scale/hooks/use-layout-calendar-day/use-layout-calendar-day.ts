@@ -6,7 +6,7 @@ import type { UseLayoutCalendarDayResult } from "./use-layout-calendar-day.types
 // 🧩 Hook
 
 /**
- * Gives how the day lays out: inside itself, with room to merge only what crowds it, and as a week does on a phone's one narrow column.
+ * Gives how the day lays out: within itself, merging only what crowds it, and as a week on a phone's one column.
  */
 export function useLayoutCalendarDay(
   compact: boolean,

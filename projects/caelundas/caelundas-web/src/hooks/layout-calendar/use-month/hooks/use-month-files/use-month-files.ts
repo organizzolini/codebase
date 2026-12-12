@@ -32,7 +32,7 @@ export function useMonthFiles(): UseMonthFilesResult {
   );
 
   /**
-   * The days within another span, as `YYYY-MM-DD`; a span outside it is none.
+   * Days within another span as `YYYY-MM-DD`; none if outside.
    */
   const clampDays = useCallback(
     (
@@ -73,7 +73,7 @@ export function useMonthFiles(): UseMonthFilesResult {
   );
 
   /**
-   * Files an event week by week: under the week when it fills it, else under its days.
+   * Files an event under a week it fills, else under its days.
    */
   const fileByWeek = useCallback(
     (
@@ -98,7 +98,7 @@ export function useMonthFiles(): UseMonthFilesResult {
   );
 
   /**
-   * The first and last day an event runs through; an end at midnight does not reach into the day it begins.
+   * An event's first and last day; a midnight end skips the next.
    */
   const getEventDays = useCallback(
     (

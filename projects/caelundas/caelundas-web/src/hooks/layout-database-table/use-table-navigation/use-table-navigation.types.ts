@@ -4,7 +4,7 @@ import type { CalendarNavigation } from "../../layouts/use-calendar-navigation/u
 // 🏷️ Types
 
 /**
- * The days the layout measures, and what the toolbar and range are told of them.
+ * The measured days, and what the toolbar and range are told.
  */
 export interface UseTableNavigationOptions {
   anchor: Date;

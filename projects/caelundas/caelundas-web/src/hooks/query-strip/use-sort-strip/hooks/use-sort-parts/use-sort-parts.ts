@@ -7,7 +7,7 @@ import type { UseSortPartsResult } from "./use-sort-parts.types";
 // 🧩 Hook
 
 /**
- * Gives the sort parts functions.
+ * Offers the sort strip's rows: whether one is offered, moving a list item, and resolving metrics.
  */
 export function useSortParts(): UseSortPartsResult {
   // 🪝 Hooks

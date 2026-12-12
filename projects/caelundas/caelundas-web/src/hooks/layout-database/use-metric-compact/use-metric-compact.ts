@@ -8,7 +8,7 @@ import type { UseMetricCompactResult } from "./use-metric-compact.types";
 // 🧩 Hook
 
 /**
- * Gives the metric compact functions.
+ * Writes a metric's number in little room: durations as three abbreviated units, anything else in full.
  */
 export function useMetricCompact(): UseMetricCompactResult {
   // 🪝 Hooks

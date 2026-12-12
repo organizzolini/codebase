@@ -27,7 +27,7 @@ export interface EventGroupCalendarBlockDrawing {
 }
 
 /**
- * A pill that opens in place into a card of the group's events.
+ * A pill that opens in place into the group's event card.
  */
 export interface EventGroupCalendarCardDrawing {
   group: CalendarEventGroup;
@@ -41,7 +41,7 @@ export interface EventGroupCalendarCardDrawing {
 }
 
 /**
- * How a group is drawn: as a block of the hour grid, or a card that opens in place.
+ * A group as an hour-grid block, or a card opening in place.
  */
 export type EventGroupCalendarDrawing =
   | EventGroupCalendarBlockDrawing

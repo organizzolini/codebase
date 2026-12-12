@@ -16,7 +16,7 @@ import type { CSSProperties } from "react";
 // 🧩 Hook
 
 /**
- * Gives the open groups functions.
+ * Decides which group cards start open, how a card is classed and tinted, its subgroups, and how opening toggles.
  */
 export function useOpenGroups(): UseOpenGroupsResult {
   // 🪝 Hooks

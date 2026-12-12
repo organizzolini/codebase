@@ -8,7 +8,7 @@ import type { GanttEvent, GanttResource } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Moves a row's overlapping bars into lanes beneath it, so nothing draws over anything; each extra lane gets an untitled row. Made anew only when the rows, bars or reach change.
+ * Moves a row's overlapping bars into lanes beneath it, an untitled row per extra lane; remade only when rows, bars or reach change.
  */
 export function useLanePacking(
   resources: readonly GanttResource[],
@@ -21,7 +21,7 @@ export function useLanePacking(
 
   // 💪 Handlers
   /**
-   * Copies the rows with a row for each lane a row needs beyond its first, placed straight after it.
+   * Copies rows, adding a row per extra lane right after its row.
    */
   const addLaneRows = useCallback(
     (
@@ -58,7 +58,7 @@ export function useLanePacking(
   );
 
   /**
-   * Puts each bar of a row, already in start order, in the first lane free by then, and says how many lanes that took.
+   * Puts start-ordered bars in the first free lane; returns the lane count.
    */
   const assignLanes = useCallback(
     (

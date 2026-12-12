@@ -20,7 +20,7 @@ export function useWeekNumber(): UseWeekNumberResult {
 
   // 💪 Handlers
   /**
-   * The ISO number of the week a Sunday begins, the one of its Thursday.
+   * The ISO week number of a Sunday's week, by its Thursday.
    */
   const getWeekNumber = useCallback((sunday: string): number => {
     const thursday = new Date(`${addCalendarDays(sunday, 4)}T12:00:00.000Z`);

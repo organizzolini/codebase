@@ -23,7 +23,7 @@ export function useMergeRuns(): UseMergeRunsResult {
 
   // 💪 Handlers
   /**
-   * Stands one cluster in for its events: one block from the earliest start to the latest end, named for their group and count.
+   * A block over the events' span, named for their group and count.
    */
   const createStandIn = useCallback(
     (
@@ -63,7 +63,7 @@ export function useMergeRuns(): UseMergeRunsResult {
   );
 
   /**
-   * Stands one in for every cluster of more than one event, leaving a lone event as it is.
+   * Replaces each multi-event cluster with a stand-in; lone events stay.
    */
   const mergeRuns = useCallback(
     (

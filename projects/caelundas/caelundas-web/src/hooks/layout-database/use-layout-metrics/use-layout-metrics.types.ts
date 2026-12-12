@@ -8,7 +8,7 @@ import type { CalendarNavigation } from "../../layouts/use-calendar-navigation/u
 // 🏷️ Types
 
 /**
- * What the metrics are of (days, filter, grouping, metrics, comparison), the sorts, and what the toolbar and range move.
+ * Days, filter, grouping, metrics, comparison, sorts, and toolbar and range actions.
  */
 export interface UseLayoutMetricsOptions {
   anchor: Date;
@@ -27,7 +27,7 @@ export interface UseLayoutMetricsOptions {
 }
 
 /**
- * The metrics read for the days shown, with their change against the period before, and how the read stands.
+ * The days' metrics, their change from the prior period, and read status.
  */
 export interface UseLayoutMetricsResult {
   /**

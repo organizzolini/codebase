@@ -30,7 +30,7 @@ import type { UseTableResult } from "./use-table.types";
 // 🧩 Hook
 
 /**
- * Gives the table functions.
+ * Resolves the table's columns, widths and rows, and writes each event's cell text, time and day listing.
  */
 export function useTable(): UseTableResult {
   // 🪝 Hooks
@@ -48,7 +48,7 @@ export function useTable(): UseTableResult {
 
   // 💪 Handlers
   /**
-   * How long an event lasts as its largest units, or "Instant" when it lasts no time.
+   * An event's length in its largest units, or "Instant".
    */
   const formatEventDuration = useCallback(
     (record: CalendarEventRecord): string =>
@@ -59,7 +59,7 @@ export function useTable(): UseTableResult {
   );
 
   /**
-   * What a column's cell shows for an event: its name, a time, or the tags it has beneath the column's tag.
+   * A cell's text: name, time, or tags beneath the column's tag.
    */
   const getCellText = useCallback(
     (
@@ -92,7 +92,7 @@ export function useTable(): UseTableResult {
   );
 
   /**
-   * The day the table lists an event under, and whether it was already under way, or `null` if no day lists it.
+   * The listing day and whether the event began earlier; `null` if none.
    */
   const getDayListing = useCallback(
     (

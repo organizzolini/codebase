@@ -10,7 +10,7 @@ import type { UseEventQueryTagsResult } from "./use-event-query-tags.types";
 // 🧩 Hook
 
 /**
- * Gives the event query tags functions.
+ * Builds the event's tag tree as menu rows, enabled by the rule and grayed otherwise.
  */
 export function useEventQueryTags(): UseEventQueryTagsResult {
   // 🪝 Hooks
