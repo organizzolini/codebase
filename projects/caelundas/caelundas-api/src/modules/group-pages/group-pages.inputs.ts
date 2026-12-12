@@ -30,10 +30,31 @@ export class EventGroupExtrasInputEntity {
   columns?: null | string[];
 
   @Field(() => Boolean, {
+    description:
+      "With metrics, also computes them over the days of equal length right before the date rule's, as each value's previous; a group only those days had is returned with no events.",
+    nullable: true,
+  })
+  compareToPrevious?: boolean | null;
+
+  @Field(() => Boolean, {
     description: "Counts each group's events on every local day they cover.",
     nullable: true,
   })
   days?: boolean | null;
+
+  @Field(() => [String], {
+    description:
+      "The slugs of the metrics each group carries the values of, as the metricCatalog query lists them, with the child tags of a group the grouping does not split as previews.",
+    nullable: true,
+  })
+  metrics?: null | string[];
+
+  @Field(() => ID, {
+    description:
+      "Restricts the unique-tags metric to the tags beneath this tag, which itself is not counted.",
+    nullable: true,
+  })
+  tagRoot?: null | string;
 }
 
 // 📥 Arguments

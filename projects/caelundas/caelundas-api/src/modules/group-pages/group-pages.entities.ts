@@ -3,6 +3,8 @@ import { Field, ID, ObjectType } from "@nestjs/graphql";
 import { Numbered } from "@codebase/interface";
 
 import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
+import { MetricGroupEntity } from "../metrics/modules/results/metric-group.entities";
+import { MetricValueEntity } from "../metrics/modules/results/metric-value.entities";
 import { EventPageEntity } from "../paging/event-page.entities";
 
 // 🧬 Entities
@@ -25,6 +27,20 @@ export class EventGroupPageNodeEntity extends EventGroupNodeEntity {
     nullable: true,
   })
   eventPage?: EventPageEntity | null;
+
+  @Field(() => [MetricGroupEntity], {
+    description:
+      "The child tags of the group, when the grouping does not split it, each with its values; set when extras asks for metrics.",
+    nullable: true,
+  })
+  previews?: MetricGroupEntity[] | null;
+
+  @Field(() => [MetricValueEntity], {
+    description:
+      "The metrics extras asks for, in the order asked, over the group's events; set when it asks for metrics.",
+    nullable: true,
+  })
+  values?: MetricValueEntity[] | null;
 }
 
 /**

@@ -1,6 +1,8 @@
+import type { MetricGroupEntity } from "../metrics/modules/results/metric-group.entities";
 import type { Page } from "../paging/paging.types";
 import type { EventSelection } from "../selecting/selecting.types";
 import type { TagIndex } from "../tags/tags.types";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
@@ -13,6 +15,8 @@ export interface GroupPagesContext {
   /** How many levels beneath a parent to open. */
   depth: number;
   index: TagIndex;
+  /** The metric groups by id; null when no metrics are asked for. */
+  metricGroups: null | ReadonlyMap<string, GraphQLData<MetricGroupEntity>>;
   /** The page every level but the requested one starts at, and its size. */
   page: Page;
   selection: EventSelection;

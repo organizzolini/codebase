@@ -29,6 +29,8 @@ export interface MetricsQuery {
   index: TagIndex;
   metrics: readonly string[];
   tagRoot: null | string;
+  /** Keeps every group of a parent, not only the first it may hold. */
+  uncapped?: boolean;
 }
 
 /** One group's metrics in one slot. */
@@ -74,4 +76,6 @@ export interface MetricsTreeSource {
   metrics: readonly CatalogMetric[];
   names: ReadonlyMap<string, string>;
   rows: readonly (readonly MetricsRow[])[];
+  /** Keeps every group of a parent, not only the first it may hold. */
+  uncapped?: boolean;
 }

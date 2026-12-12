@@ -1,18 +1,12 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { FilteringService } from "../filtering/filtering.service";
-import { FilterableService } from "../filtering/modules/filterable/filterable.service";
-import { GroupingService } from "../grouping/grouping.service";
-import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { MeasuresService } from "../measures/measures.service";
 import { MetricCatalogEntity } from "../measures/modules/catalog/metric-catalog.entities";
-import { TagsService } from "../tags/tags.service";
 
 import { MetricsService } from "./metrics.service";
 import { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
 import { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
-import type { MetricsQuery } from "./metrics.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -24,40 +18,9 @@ export class MetricsResolver {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly filterableService: FilterableService,
-    private readonly filteringService: FilteringService,
-    private readonly groupableService: GroupableService,
-    private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
     private readonly metricsService: MetricsService,
-    private readonly tagsService: TagsService,
   ) {}
-
-  // 🔏 Private Methods
-
-  /**
-   * What the service measures: the filter and grouping cleaned of what the menus leave out.
-   */
-  private async toQuery(
-    input: GraphQLData<MetricsInputEntity>,
-  ): Promise<MetricsQuery> {
-    const index = await this.tagsService.index();
-    const { levels } = this.groupableService.sanitize(
-      index,
-      input.grouping ?? undefined,
-    );
-
-    return {
-      compareToPrevious: input.compareToPrevious === true,
-      filter: this.filteringService.parse(
-        this.filterableService.sanitize(input.filter, index),
-      ),
-      grouping: this.groupingService.parse({ levels }),
-      index,
-      metrics: input.metrics,
-      tagRoot: input.tagRoot ?? null,
-    };
-  }
 
   // 🔎 Queries
 
@@ -85,7 +48,9 @@ export class MetricsResolver {
     @Arguments("input", { type: () => MetricsInputEntity })
     input: GraphQLData<MetricsInputEntity>,
   ): Promise<GraphQLData<MetricsResultEntity>> {
-    return this.metricsService.findMetrics(await this.toQuery(input));
+    return this.metricsService.findMetrics(
+      await this.metricsService.toQuery(input),
+    );
   }
 
   // 🖋️ Mutations

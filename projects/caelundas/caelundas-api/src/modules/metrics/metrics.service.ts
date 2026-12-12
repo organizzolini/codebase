@@ -3,7 +3,9 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { EventsService } from "../events/events.service";
 import { FactsService } from "../facts/facts.service";
 import { FilteringService } from "../filtering/filtering.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { GroupingService } from "../grouping/grouping.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { MeasuresService } from "../measures/measures.service";
 import { MeasureRegistryService } from "../measures/modules/registry/measure-registry.service";
 import { TagsService } from "../tags/tags.service";
@@ -19,6 +21,7 @@ import type {
   MetricsRows,
   MetricsSpan,
 } from "./metrics.types";
+import type { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
 import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -33,7 +36,9 @@ export class MetricsService {
   constructor(
     private readonly eventsService: EventsService,
     private readonly factsService: FactsService,
+    private readonly filterableService: FilterableService,
     private readonly filteringService: FilteringService,
+    private readonly groupableService: GroupableService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
     private readonly registry: MeasureRegistryService,
@@ -201,6 +206,7 @@ export class MetricsService {
           ...rows,
           ...(previous?.rows.levels[level] ?? []),
         ]),
+        uncapped: query.uncapped === true,
       }),
       timezone,
       total: this.treeService.toMetricValues(metrics, {
@@ -208,6 +214,30 @@ export class MetricsService {
         current: current.total,
         previous: previous?.total,
       }),
+    };
+  }
+
+  /**
+   * What the service measures: the filter and grouping of an input cleaned of what the menus leave out.
+   */
+  public async toQuery(
+    input: GraphQLData<MetricsInputEntity>,
+  ): Promise<MetricsQuery> {
+    const index = await this.tagsService.index();
+    const { levels } = this.groupableService.sanitize(
+      index,
+      input.grouping ?? undefined,
+    );
+
+    return {
+      compareToPrevious: input.compareToPrevious === true,
+      filter: this.filteringService.parse(
+        this.filterableService.sanitize(input.filter, index),
+      ),
+      grouping: this.groupingService.parse({ levels }),
+      index,
+      metrics: input.metrics,
+      tagRoot: input.tagRoot ?? null,
     };
   }
 }

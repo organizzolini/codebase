@@ -9,11 +9,13 @@ import { FilteringReadService } from "../filtering/modules/read/filtering-read.s
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupingExtrasService } from "../grouping/modules/extras/grouping-extras.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { MetricsService } from "../metrics/metrics.service";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
 import { TagsService } from "../tags/tags.service";
 
+import { GroupPagesMetricsService } from "./group-pages-metrics.service";
 import { GroupPagesService } from "./group-pages.service";
 
 import type { GroupNode } from "../grouping/grouping.types";
@@ -47,6 +49,10 @@ const LEAF_ONE = toLeaf("one", 1, ["a", "b", "c"]);
 const LEAF_TWO = toLeaf("two", 1, ["d"]);
 const TOP = toGroup("top", 0, [LEAF_ONE, LEAF_TWO]);
 
+const findMetrics =
+  vi.fn<(query: { uncapped?: boolean }) => Promise<{ groups: unknown[] }>>();
+const toQuery = vi.fn<(input: unknown) => Promise<{ metrics: string[] }>>();
+
 describe(GroupPagesService, () => {
   let index: TagIndex;
   let service: GroupPagesService;
@@ -55,8 +61,13 @@ describe(GroupPagesService, () => {
     index = await createTagIndex([]);
     ({ instance: service } = await buildTestingModule(GroupPagesService, {
       providers: [
+        GroupPagesMetricsService,
         GroupingExtrasService,
         PagingService,
+        {
+          provide: MetricsService,
+          useValue: { findMetrics, toQuery },
+        },
         {
           provide: EventsService,
           useValue: {
@@ -124,6 +135,8 @@ describe(GroupPagesService, () => {
         { provide: GroupableService, useValue: {} },
         { provide: GroupingExtrasService, useValue: {} },
         { provide: GroupingService, useValue: {} },
+        { provide: GroupPagesMetricsService, useValue: {} },
+        { provide: MetricsService, useValue: {} },
         { provide: PagingService, useValue: {} },
         { provide: SelectingService, useValue: {} },
         { provide: SortingService, useValue: {} },
@@ -181,5 +194,54 @@ describe(GroupPagesService, () => {
     const [plain] = await service.read({});
 
     expect(plain?.nodes[0]?.columnCounts).toBeUndefined();
+  });
+
+  it("gives each group the values and previews the metrics measured, only when asked", async () => {
+    expect.hasAssertions();
+
+    const preview = { children: [], id: "top/1:x", isPreview: true };
+    const values = [{ metric: "events", previous: null, value: 4 }];
+
+    findMetrics.mockResolvedValueOnce({
+      groups: [
+        {
+          children: [preview],
+          id: "top",
+          isPreview: false,
+          values,
+        },
+      ],
+    });
+
+    toQuery.mockResolvedValueOnce({ metrics: ["events"] });
+
+    const [page] = await service.read({
+      depth: 2,
+      extras: { compareToPrevious: true, metrics: ["events"], tagRoot: "root" },
+    });
+
+    expect(page?.nodes[0]?.values).toStrictEqual(values);
+    expect(page?.nodes[0]?.previews).toStrictEqual([preview]);
+    // A group the metrics hold no entry for is unknown, not empty.
+    expect(page?.nodes[0]?.childPage?.nodes[0]?.values).toBeNull();
+    expect(page?.nodes[0]?.childPage?.nodes[0]?.previews).toBeNull();
+    expect(toQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        compareToPrevious: true,
+        metrics: ["events"],
+        tagRoot: "root",
+      }),
+    );
+    // A page reads its own level, so the tree is not cut at the cap.
+    expect(findMetrics).toHaveBeenCalledWith(
+      expect.objectContaining({ uncapped: true }),
+    );
+
+    findMetrics.mockClear();
+
+    const [plain] = await service.read({});
+
+    expect(plain?.nodes[0]?.values).toBeUndefined();
+    expect(findMetrics).not.toHaveBeenCalled();
   });
 });

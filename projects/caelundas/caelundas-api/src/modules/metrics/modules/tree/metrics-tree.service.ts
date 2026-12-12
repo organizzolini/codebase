@@ -129,14 +129,17 @@ export class MetricsTreeService {
   }
 
   /**
-   * Orders the groups and keeps the first of them, as many as a group may have.
+   * Orders the groups and keeps the first of them, as many as a group may have, or all when uncapped.
    */
   private limit(
     groups: GraphQLData<MetricGroupEntity>[],
+    uncapped: boolean,
   ): GraphQLData<MetricGroupEntity>[] {
-    return groups
-      .toSorted((left, right) => this.compareGroups(left, right))
-      .slice(0, MAXIMUM_METRIC_GROUPS);
+    const ordered = groups.toSorted((left, right) =>
+      this.compareGroups(left, right),
+    );
+
+    return uncapped ? ordered : ordered.slice(0, MAXIMUM_METRIC_GROUPS);
   }
 
   /**
@@ -232,10 +235,10 @@ export class MetricsTreeService {
     }
 
     for (const { entity } of drafts.values()) {
-      entity.children = this.limit(entity.children);
+      entity.children = this.limit(entity.children, source.uncapped === true);
     }
 
-    return this.limit(roots);
+    return this.limit(roots, source.uncapped === true);
   }
 
   /**
