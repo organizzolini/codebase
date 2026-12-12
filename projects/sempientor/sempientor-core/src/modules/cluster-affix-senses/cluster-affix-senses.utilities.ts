@@ -1,4 +1,12 @@
 import { MAX_SETTLE_PASSES } from "./cluster-affix-senses.constants";
+import {
+  add,
+  centroidOf,
+  centroidsOf,
+  dot,
+  nearestCentroid,
+} from "./modules/cluster-centroids/centroid.utilities";
+import { mergeClusters } from "./modules/cluster-centroids/merge-clusters.utilities";
 
 import type {
   AttestedPart,
@@ -13,13 +21,13 @@ import type {
 // 🌎 Public Functions
 
 // A vector shorter than another counts as zero in the dimensions it lacks.
-/** Groups vectors by cosine: leader pass, settle, merge pairs at or above `threshold`. */
+/** Groups vectors by cosine: leader pass, settle, then merge and settle until no clusters reach `threshold`. */
 export function clusterVectors(
   vectors: readonly (readonly number[])[],
   threshold: number,
   maximumPasses = MAX_SETTLE_PASSES,
 ): number[][] {
-  let items = settle(
+  const settled = settle(
     leaderItems(
       vectors.map((vector) => unitVector(vector)),
       threshold,
@@ -27,24 +35,7 @@ export function clusterVectors(
     maximumPasses,
   );
 
-  for (;;) {
-    const pair = closestPair(centroidsOf(items));
-
-    if (pair === undefined || pair.similarity < threshold) {
-      return groupsOf(items);
-    }
-
-    // shortcut: every merge recomputes the centroids and searches all pairs, about
-    // merges x clusters^2 x dimensions, and the caller holds every sense in memory.
-    // Fine to a few thousand senses per affix; split or sample a larger one first.
-    items = settle(
-      items.map(({ label, unit }) => ({
-        label: label === pair.right ? pair.left : label,
-        unit,
-      })),
-      maximumPasses,
-    );
-  }
+  return groupsOf(mergeAndSettle(settled, threshold, maximumPasses));
 }
 
 /** Clusters senses and assigns each occurrence to one cluster of enough assigned words. */
@@ -107,14 +98,6 @@ export function unitVector(vector: readonly number[]): number[] {
 
 // 🔏 Private Functions
 
-/** The sum of two vectors, the shorter one zero-padded. */
-function add(left: readonly number[], right: readonly number[]): number[] {
-  return Array.from(
-    { length: Math.max(left.length, right.length) },
-    (_, index) => (left[index] ?? 0) + (right[index] ?? 0),
-  );
-}
-
 /** Assigns occurrences, dropping the thinnest cluster until all have enough words. */
 function assignStable(
   context: {
@@ -173,33 +156,6 @@ function bestCluster(
   )[0]?.[0];
 }
 
-/** A centroid of a label and its sum. */
-function centroidOf(label: number, sum: number[]): Centroid {
-  return { label, length: Math.sqrt(dot(sum, sum)), sum };
-}
-
-/** Cosine of two centroids; zero when either has no length. */
-function centroidSimilarity(left: Centroid, right: Centroid): number {
-  const length = left.length * right.length;
-
-  return length === 0 ? 0 : dot(left.sum, right.sum) / length;
-}
-
-/** The centroid of each label, in label order. */
-function centroidsOf(items: readonly LabelledVector[]): Centroid[] {
-  const sums = new Map<number, number[]>();
-
-  for (const { label, unit } of items) {
-    const sum = sums.get(label);
-
-    sums.set(label, sum === undefined ? [...unit] : add(sum, unit));
-  }
-
-  return [...sums.entries()]
-    .toSorted(([left], [right]) => left - right)
-    .map(([label, sum]) => centroidOf(label, sum));
-}
-
 /** The cluster each occurrence is assigned to, if any. */
 function chooseClusters(
   senses: readonly EmbeddedSense[],
@@ -222,25 +178,6 @@ function chooseClusters(
   }));
 }
 
-/** The most similar pair of centroids, the lowest labels first on a tie. */
-function closestPair(
-  centroids: readonly Centroid[],
-): undefined | { left: number; right: number; similarity: number } {
-  let best: undefined | { left: number; right: number; similarity: number };
-
-  for (const [index, left] of centroids.entries()) {
-    for (const right of centroids.slice(index + 1)) {
-      const similarity = centroidSimilarity(left, right);
-
-      if (best === undefined || similarity > best.similarity) {
-        best = { left: left.label, right: right.label, similarity };
-      }
-    }
-  }
-
-  return best;
-}
-
 /** The cluster with the most words first, then the smallest sense id. */
 function compareClusters(
   left: readonly EmbeddedSense[],
@@ -252,20 +189,18 @@ function compareClusters(
   );
 }
 
-/** The sum of products of two vectors' components, a missing one counting as zero. */
-function dot(left: readonly number[], right: readonly number[]): number {
-  return left.reduce(
-    (total, value, index) => total + value * (right[index] ?? 0),
-    0,
-  );
-}
-
 /** Indexes grouped by label, ordered by each group's first index. */
 function groupsOf(items: readonly LabelledVector[]): number[][] {
   const groups = new Map<number, number[]>();
 
   for (const [index, { label }] of items.entries()) {
-    groups.set(label, [...(groups.get(label) ?? []), index]);
+    const group = groups.get(label);
+
+    if (group === undefined) {
+      groups.set(label, [index]);
+    } else {
+      group.push(index);
+    }
   }
 
   return [...groups.values()];
@@ -276,43 +211,34 @@ function leaderItems(
   units: readonly (readonly number[])[],
   threshold: number,
 ): LabelledVector[] {
-  let centroids: Centroid[] = [];
+  const centroids: Centroid[] = [];
 
   return units.map((unit) => {
     const nearest = nearestCentroid(unit, centroids, centroids.length);
     const label =
       nearest.similarity >= threshold ? nearest.label : centroids.length;
+    const joined = centroids[label];
 
-    centroids =
-      label === centroids.length
-        ? [...centroids, centroidOf(label, [...unit])]
-        : centroids.map((centroid) =>
-            centroid.label === label
-              ? centroidOf(label, add(centroid.sum, unit))
-              : centroid,
-          );
+    centroids[label] = centroidOf(
+      label,
+      joined === undefined ? [...unit] : add(joined.sum, unit),
+    );
 
     return { label, unit };
   });
 }
 
-/** The centroid a unit vector is closest to; the lowest label on a tie, `fallback` if none. */
-function nearestCentroid(
-  unit: readonly number[],
-  centroids: readonly Centroid[],
-  fallback: number,
-): { label: number; similarity: number } {
-  let best = { label: fallback, similarity: Number.NEGATIVE_INFINITY };
+/** Merges what reaches `threshold` and settles, again and again, until a merge changes nothing. */
+function mergeAndSettle(
+  items: readonly LabelledVector[],
+  threshold: number,
+  passes: number,
+): readonly LabelledVector[] {
+  const merged = mergeClusters(items, threshold);
 
-  for (const { label, length, sum } of centroids) {
-    const similarity = length === 0 ? 0 : dot(unit, sum) / length;
-
-    if (similarity > best.similarity) {
-      best = { label, similarity };
-    }
-  }
-
-  return best;
+  return merged.every(({ label }, index) => label === items[index]?.label)
+    ? items
+    : mergeAndSettle(settle(merged, passes), threshold, passes);
 }
 
 // A word with no sense in a kept cluster joins the cluster nearest to any of its
@@ -369,22 +295,25 @@ function nearestClusters(
   });
 }
 
+/** Each vector moved to its nearest centroid, the lowest label on a tie. */
+function reassign(items: readonly LabelledVector[]): LabelledVector[] {
+  const centroids = centroidsOf(items);
+
+  return items.map(({ label, unit }) => ({
+    label: nearestCentroid(unit, centroids, label).label,
+    unit,
+  }));
+}
+
 /** Reassigns each vector to its nearest centroid until none moves or the passes run out. */
 function settle(
   items: readonly LabelledVector[],
   passes: number,
 ): LabelledVector[] {
-  const centroids = centroidsOf(items);
-  const next = items.map(({ label, unit }) => ({
-    label: nearestCentroid(unit, centroids, label).label,
-    unit,
-  }));
-  const labels = (list: readonly LabelledVector[]): string =>
-    list.map((item) => item.label).join(",");
+  const next = reassign(items);
+  const moved = next.some(({ label }, index) => label !== items[index]?.label);
 
-  return passes <= 0 || labels(next) === labels(items)
-    ? next
-    : settle(next, passes - 1);
+  return passes <= 0 || !moved ? next : settle(next, passes - 1);
 }
 
 /** The smallest sense id of a cluster. */
