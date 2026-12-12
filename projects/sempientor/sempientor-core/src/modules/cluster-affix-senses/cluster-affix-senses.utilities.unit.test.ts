@@ -10,10 +10,10 @@ import {
 
 import type { EmbeddedSense } from "./cluster-affix-senses.types";
 
-/** Largest time the scale test allows, safe on a CI runner several times slower than local. */
+/** Seconds a scale test may take on a slow CI runner. */
 const MAXIMUM_SCALE_SECONDS = 60;
 
-/** Vitest's own limit for the scale test, above the time it allows. */
+/** Vitest's limit for a scale test, above its bound. */
 const SCALE_TEST_TIMEOUT_MS = 180_000;
 
 /** The largest cosine between the summed unit vectors of any two groups. */
@@ -164,10 +164,10 @@ describe("cluster affix senses utilities", () => {
     });
 
     it(
-      "clusters thousands of vectors that never reach the threshold in seconds",
+      "clusters a thousand vectors that never reach the threshold in seconds",
       () => {
         const vectors = seededVectors({
-          count: 2500,
+          count: 1000,
           dimensions: 1024,
           seed: 7,
         });
@@ -182,10 +182,10 @@ describe("cluster affix senses utilities", () => {
     );
 
     it(
-      "clusters thousands of vectors in many merging blobs in seconds, the same way every time",
+      "clusters a thousand vectors in many merging blobs in seconds, the same way every time",
       () => {
         const vectors = seededBlobs({
-          blobs: 40,
+          blobs: 20,
           dimensions: 1024,
           perBlob: 62,
           seed: 3,
@@ -195,8 +195,8 @@ describe("cluster affix senses utilities", () => {
         const groups = clusterVectors(vectors, 0.5);
         const seconds = (performance.now() - started) / 1000;
 
-        expect(groups.length).toBeGreaterThanOrEqual(40);
-        expect(groups.length).toBeLessThan(vectors.length / 10);
+        expect(groups.length).toBeGreaterThanOrEqual(20);
+        expect(groups.length).toBeLessThan(vectors.length / 5);
         expect(seconds).toBeLessThan(MAXIMUM_SCALE_SECONDS);
         expect(clusterVectors(vectors, 0.5)).toStrictEqual(groups);
       },

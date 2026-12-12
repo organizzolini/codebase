@@ -1,7 +1,4 @@
-/**
- * Merges the single closest pair of cluster sums, the lowest labels first on a tie, again
- * and again while that pair is at or above `threshold`; returns each vector's label.
- */
+/** Merges the closest pair of cluster sums while one reaches `threshold`; returns each vector's label. */
 export function referenceMerge(
   vectors: readonly (readonly number[])[],
   labels: readonly number[],
