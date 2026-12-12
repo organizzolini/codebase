@@ -44,6 +44,14 @@ export interface DefineCoinagesSummary {
   readonly written: number;
 }
 
+/** A run's tally while it works, which a summary is made from. */
+export interface DefineRun {
+  readonly failed: DefinitionFailure[];
+  quotaExhausted: boolean;
+  requests: number;
+  written: number;
+}
+
 /** A candidate the run could not give a definition, and why. */
 export interface DefinitionFailure {
   readonly candidateId: string;
@@ -55,12 +63,4 @@ export interface DefinitionFailure {
 export interface Described extends AwaitingCandidate {
   /** Its parts in word order, each with what describes it. */
   readonly description: string;
-}
-
-/** A run's tally while it works, which a summary is made from. */
-export interface Run {
-  readonly failed: DefinitionFailure[];
-  quotaExhausted: boolean;
-  requests: number;
-  written: number;
 }

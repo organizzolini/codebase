@@ -40,8 +40,8 @@ import type {
   AwaitingCandidate,
   DefineCoinagesInput,
   DefineCoinagesSummary,
+  DefineRun,
   Described,
-  Run,
 } from "./define-coinages.types";
 import type { z } from "zod";
 
@@ -69,7 +69,7 @@ export class DefineCoinagesService {
   /** Sends one group to the writer and records what its reply holds, adding to the run. */
   private async defineGroup(
     group: readonly Described[],
-    run: Run,
+    run: DefineRun,
   ): Promise<void> {
     const reply = await this.reply(group);
 
@@ -186,7 +186,7 @@ export class DefineCoinagesService {
       [surveyId ?? null, limit],
     );
     const described = await this.describe(awaiting);
-    const run: Run = {
+    const run: DefineRun = {
       failed: [],
       quotaExhausted: false,
       requests: 0,

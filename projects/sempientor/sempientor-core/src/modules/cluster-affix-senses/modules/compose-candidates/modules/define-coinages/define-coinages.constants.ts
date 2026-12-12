@@ -8,10 +8,10 @@ import { z } from "zod";
 export const DEFAULT_BATCH_SIZE = 5;
 
 /** Approved candidates one run takes unless it says otherwise. */
-export const DEFAULT_LIMIT = 100;
+export const DEFINE_DEFAULT_LIMIT = 100;
 
 /** The most approved candidates one run may take. */
-export const MAXIMUM_LIMIT = 1000;
+export const DEFINE_MAXIMUM_LIMIT = 1000;
 
 /** The longest definition kept, in characters. */
 export const MAX_DEFINITION_LENGTH = 400;
@@ -38,7 +38,12 @@ export const FAILURE_REASONS = {
 /** What a run is told; each field defaults. */
 export const defineCoinagesInputSchema = z.strictObject({
   batchSize: z.number().int().min(1).max(25).default(DEFAULT_BATCH_SIZE),
-  limit: z.number().int().min(1).max(MAXIMUM_LIMIT).default(DEFAULT_LIMIT),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(DEFINE_MAXIMUM_LIMIT)
+    .default(DEFINE_DEFAULT_LIMIT),
   surveyId: z.uuid().optional(),
 });
 
