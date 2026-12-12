@@ -11,6 +11,7 @@ import type {
   IndexedGrammarOutcome,
   StoredAffirmation,
 } from "./affirmation-graph.types";
+import type { ClashGroup } from "./modules/distinctness/distinctness.types";
 
 // 🔐 Private Constants
 
@@ -38,6 +39,7 @@ export const AFFIRMATION_MAXIMUM_DELAY_MILLISECONDS = 10_000;
 export const AFFIRMATION_GRAPH_NODES = {
   analyzeDocument: "analyze_document",
   analyzeSources: "analyze_sources",
+  checkDistinctness: "check_distinctness",
   generateDocument: "generate_document",
   planFacets: "plan_facets",
   writeGrammar: "write_grammar",
@@ -71,6 +73,16 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
   storedAffirmations: Annotation<readonly StoredAffirmation[]>({
     default: () => [],
     reducer: (current, update) => upsertStoredAffirmations(current, update),
+  }),
+  /** The groups of clashing affirmations the latest distinctness check found, each keeper first. */
+  clashGroups: Annotation<readonly ClashGroup[]>({
+    default: () => [],
+    reducer: (_current, update) => update,
+  }),
+  /** How many distinctness checks have run. */
+  distinctnessRounds: Annotation<number>({
+    default: () => 0,
+    reducer: (_current, update) => update,
   }),
   /** The analysis of the researched sources the document prompt reads. */
   sourceAnalysis: Annotation<string>(),

@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  findNearDuplicateGroups,
+  mergeClashGroups,
+  sortInGrammarOrder,
+} from "./distinctness.utilities";
+
+import type { StoredAffirmation } from "../../affirmation-graph.types";
+
+describe("distinctness utilities", () => {
+  /** A stored line of the given grammar with the given id, rank and text. */
+  function stored(
+    id: string,
+    grammarId: string,
+    rank: number,
+    text: string,
+  ): StoredAffirmation {
+    return { grammarId, id, rank, text };
+  }
+
+  describe(findNearDuplicateGroups, () => {
+    it('groups the repeated "We trust the unknown together" lines (two ids, keeper the earlier one)', () => {
+      expect(
+        findNearDuplicateGroups([
+          stored("a", "one", 1, "We trust the unknown together"),
+          stored("b", "two", 1, "We trust the unknown together"),
+        ]),
+      ).toStrictEqual([
+        {
+          keeperId: "a",
+          memberIds: ["a", "b"],
+          reason: "the same text",
+        },
+      ]);
+    });
+
+    it('ignores grammar words ("I trust the unknown" and "I will trust the unknown" group)', () => {
+      expect(
+        findNearDuplicateGroups([
+          stored("a", "one", 1, "I trust the unknown"),
+          stored("b", "one", 2, "I will trust the unknown"),
+        ]),
+      ).toStrictEqual([
+        {
+          keeperId: "a",
+          memberIds: ["a", "b"],
+          reason: "overlapping content words",
+        },
+      ]);
+    });
+
+    it("groups lines that only differ by grammar words, which the unfiltered overlap would miss", () => {
+      expect(
+        findNearDuplicateGroups([
+          stored("a", "one", 1, "Shown the way"),
+          stored("b", "one", 2, "I will have been shown the way"),
+        ]),
+      ).toStrictEqual([
+        {
+          keeperId: "a",
+          memberIds: ["a", "b"],
+          reason: "overlapping content words",
+        },
+      ]);
+    });
+
+    it("leaves distinct lines alone (the dog, the cliff, the white rose)", () => {
+      expect(
+        findNearDuplicateGroups([
+          stored("a", "one", 1, "The dog guards the gate"),
+          stored("b", "one", 2, "The cliff holds the wind"),
+          stored("c", "one", 3, "The white rose opens slowly"),
+        ]),
+      ).toStrictEqual([]);
+    });
+  });
+
+  describe(sortInGrammarOrder, () => {
+    it("lists lines by grammar position, then by rank", () => {
+      const grammars = [
+        { emoji: "1", examples: [], id: "two", name: "Two", note: "" },
+        { emoji: "2", examples: [], id: "one", name: "One", note: "" },
+      ];
+
+      expect(
+        sortInGrammarOrder(
+          [
+            stored("a", "one", 2, "first grammar, second rank"),
+            stored("b", "two", 2, "second grammar, second rank"),
+            stored("c", "one", 1, "first grammar, first rank"),
+            stored("d", "two", 1, "second grammar, first rank"),
+          ],
+          grammars,
+        ).map(({ id }) => id),
+      ).toStrictEqual(["d", "b", "c", "a"]);
+    });
+  });
+
+  describe(mergeClashGroups, () => {
+    const lines = [
+      stored("a", "one", 1, "first"),
+      stored("b", "one", 2, "second"),
+      stored("c", "one", 3, "third"),
+      stored("d", "one", 4, "fourth"),
+    ];
+
+    it("ignores unknown ids and groups of one and fixes a keeper outside its group", () => {
+      expect(
+        mergeClashGroups(
+          [],
+          [
+            {
+              keeperId: "zzz",
+              memberIds: ["a", "b", "unknown"],
+              reason: "r1",
+            },
+            { keeperId: "c", memberIds: ["c", "nope"], reason: "r2" },
+          ],
+          lines,
+        ),
+      ).toStrictEqual([{ keeperId: "a", memberIds: ["a", "b"], reason: "r1" }]);
+    });
+
+    it("merges a judged group and a deterministic group that share a line", () => {
+      expect(
+        mergeClashGroups(
+          [{ keeperId: "a", memberIds: ["a", "b"], reason: "same text" }],
+          [{ keeperId: "b", memberIds: ["b", "c"], reason: "same core" }],
+          lines,
+        ),
+      ).toStrictEqual([
+        {
+          keeperId: "a",
+          memberIds: ["a", "b", "c"],
+          reason: "same text; same core",
+        },
+      ]);
+    });
+  });
+});

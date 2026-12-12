@@ -108,8 +108,8 @@ export function outcomesInGrammarOrder(
 }
 
 /**
- * Supersteps a thread takes: research, the three analyses, planning, and one
- * fan-out that runs every grammar, with headroom above that.
+ * Supersteps a thread takes: research, the three analyses, planning, one
+ * fan-out that runs every grammar, and the distinctness check, with headroom above that.
  */
 export function recursionLimitFor(): number {
   return 16;

@@ -11,6 +11,7 @@ import type {
   PromptDocumentInput,
   PromptGenerateAffirmationsInput,
   PromptGrammar,
+  PromptJudgeDistinctnessInput,
   PromptMessage,
   PromptPlanFacetsInput,
   PromptSourceAnalysisInput,
@@ -124,6 +125,18 @@ export class PromptService {
       PROMPT_TEMPLATES.affirmationsGenerateDocumentFromSources,
       { ...this.subjectValues(input.subject), sources: input.sources },
     );
+  }
+
+  /** Asks which stored affirmations repeat one core message, and which line of each group is the keeper. */
+  affirmationsJudgeDistinctness(
+    input: PromptJudgeDistinctnessInput,
+  ): PromptMessage[] {
+    return this.messages(PROMPT_TEMPLATES.affirmationsJudgeDistinctness, {
+      ...this.subjectValues(input.subject),
+      affirmations: input.affirmations
+        .map(({ id, text }) => `- ${id}: ${text}`)
+        .join("\n"),
+    });
   }
 
   /** Lists a subject's facets from its thematic brief, at least one per line wanted. */

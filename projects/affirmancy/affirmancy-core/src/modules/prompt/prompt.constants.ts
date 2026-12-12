@@ -74,3 +74,14 @@ export const validationResultSchema = z.object({
   reason: z.string().nullish(),
   valid: z.boolean(),
 });
+
+/** The judge's answer: clashing groups, each with its keeper and reason. */
+export const distinctnessVerdictSchema = z.object({
+  groups: z.array(
+    z.object({
+      affirmationIds: z.array(z.string()),
+      keeperId: z.string(),
+      reason: z.string(),
+    }),
+  ),
+});

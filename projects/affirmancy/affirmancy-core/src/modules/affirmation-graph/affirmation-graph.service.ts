@@ -10,9 +10,15 @@ import {
 import { InferenceService } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
 
-import { facetPlanSchema } from "../prompt/prompt.constants";
+import {
+  distinctnessVerdictSchema,
+  facetPlanSchema,
+} from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
-import { SEARCH_SOURCES_NODE } from "../research-graph/research-graph.constants";
+import {
+  NO_TOKEN_USAGE,
+  SEARCH_SOURCES_NODE,
+} from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 import { invokeThread } from "../research-graph/research-graph.utilities";
 
@@ -29,8 +35,14 @@ import {
   recursionLimitFor,
   toIdentifiedGrammar,
 } from "./affirmation-graph.utilities";
+import {
+  findNearDuplicateGroups,
+  mergeClashGroups,
+  sortInGrammarOrder,
+} from "./modules/distinctness/distinctness.utilities";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
+import type { ModelCall } from "../research-graph/research-graph-call.types";
 import type {
   AffirmationGraphState,
   AffirmationGraphUpdate,
@@ -41,9 +53,12 @@ import type {
   AffirmationGraphOptions,
   AffirmationGraphRun,
   IdentifiedGrammar,
+  StoredAffirmation,
 } from "./affirmation-graph.types";
+import type { ClashGroup } from "./modules/distinctness/distinctness.types";
 import type { GrammarBranchInput } from "./modules/grammar-branch/grammar-branch.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
+import type { TokenUsage } from "@codebase/inference";
 import type { Repository } from "typeorm";
 
 /**
@@ -72,6 +87,40 @@ export class AffirmationGraphService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Asks the judge which stored lines clash, with every line and its id. */
+  private async judgeDistinctness(
+    state: AffirmationGraphState,
+    lines: readonly StoredAffirmation[],
+  ): Promise<{ call: ModelCall; groups: ClashGroup[]; usage: TokenUsage }> {
+    const messages = this.prompts.affirmationsJudgeDistinctness({
+      affirmations: lines.map(({ id, text }) => ({ id, text })),
+      subject: state.subject,
+    });
+    const result = await this.inference.generateStructured(
+      "analytical",
+      distinctnessVerdictSchema,
+      messages,
+    );
+
+    return {
+      call: {
+        answer: JSON.stringify(result.output),
+        messages,
+        stage: "check_distinctness",
+        tier: "analytical",
+        usage: result.usage,
+      },
+      groups: result.output.groups.map(
+        ({ affirmationIds, keeperId, reason }) => ({
+          keeperId,
+          memberIds: affirmationIds,
+          reason,
+        }),
+      ),
+      usage: result.usage,
+    };
+  }
 
   /** Loads the grammars to write for, each with its axis values and examples. */
   private async loadGrammars(
@@ -185,6 +234,29 @@ export class AffirmationGraphService {
     };
   }
 
+  /** The distinctness check: groups clashing lines by a duplicate check, then the judge, and records the groups without rewriting them. */
+  async checkDistinctness(
+    state: AffirmationGraphState,
+  ): Promise<AffirmationGraphUpdate> {
+    const lines = sortInGrammarOrder(state.storedAffirmations, state.grammars);
+    const deterministic = findNearDuplicateGroups(lines);
+    const judgment =
+      lines.length === 0
+        ? undefined
+        : await this.judgeDistinctness(state, lines);
+
+    return {
+      clashGroups: mergeClashGroups(
+        deterministic,
+        judgment?.groups ?? [],
+        lines,
+      ),
+      distinctnessRounds: state.distinctnessRounds + 1,
+      modelCalls: judgment === undefined ? [] : [judgment.call],
+      tokenUsage: judgment?.usage ?? NO_TOKEN_USAGE,
+    };
+  }
+
   /** The Python pipeline's `generate_document`: the reference document, from the source analysis. */
   async generateDocument(
     state: AffirmationGraphState,
@@ -273,6 +345,9 @@ export class AffirmationGraphService {
       .addNode(nodes.writeGrammar, async (input: GrammarBranchInput) =>
         this.grammarBranch.writeGrammar(input),
       )
+      .addNode(nodes.checkDistinctness, async (state) =>
+        this.checkDistinctness(state),
+      )
       .addEdge(START, SEARCH_SOURCES_NODE)
       .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
       .addEdge(nodes.analyzeSources, nodes.generateDocument)
@@ -301,7 +376,8 @@ export class AffirmationGraphService {
           ),
         [nodes.writeGrammar],
       )
-      .addEdge(nodes.writeGrammar, END)
+      .addEdge(nodes.writeGrammar, nodes.checkDistinctness)
+      .addEdge(nodes.checkDistinctness, END)
       .compile({ checkpointer });
     const state = await invokeThread(threadId, async () =>
       graph.invoke(

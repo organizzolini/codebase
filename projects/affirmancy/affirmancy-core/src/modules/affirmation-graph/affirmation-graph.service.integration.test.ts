@@ -27,6 +27,7 @@ import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import {
+  distinctnessVerdictSchema,
   facetPlanSchema,
   generatedAffirmationsSchema,
   validationResultSchema,
@@ -124,6 +125,10 @@ function answerEveryGrammar(
     async (_tier, schema, messages) => {
       await Promise.resolve();
 
+      if (schema === distinctnessVerdictSchema) {
+        return judgesNothing();
+      }
+
       return schema === generatedAffirmationsSchema
         ? written(...textsFor(messages))
         : verdict(true);
@@ -145,6 +150,10 @@ function answerWithFailingGrammar(
     async (_tier, schema, messages) => {
       await Promise.resolve();
       const text = JSON.stringify(messages);
+
+      if (schema === distinctnessVerdictSchema) {
+        return judgesNothing();
+      }
 
       if (schema !== generatedAffirmationsSchema) {
         return verdict(!text.includes("FAIL"), "Not about the head");
@@ -173,6 +182,17 @@ async function callCounts(threadId: string): Promise<Record<string, number>> {
   }
 
   return counts;
+}
+
+/** The distinctness judge's answer when no lines clash; it costs nothing, so token totals stay the generation's. */
+function judgesNothing(): {
+  output: { groups: never[] };
+  usage: { inputTokens: number; outputTokens: number; totalTokens: number };
+} {
+  return {
+    output: { groups: [] },
+    usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+  };
 }
 
 /** `count` passing verdicts, the answer to `count` validator calls. */
@@ -286,6 +306,16 @@ describe(AffirmationGraphService, () => {
     retryDelay.mockResolvedValue(undefined);
     inference.generate.mockReset();
     inference.generateStructured.mockReset();
+    // The judge runs last, after every queued answer is used, so it gets this default.
+    inference.generateStructured.mockImplementation(async (_tier, schema) => {
+      await Promise.resolve();
+
+      if (schema !== distinctnessVerdictSchema) {
+        throw new Error("no answer was queued for this call");
+      }
+
+      return judgesNothing();
+    });
     research.gatherSources.mockReset();
     research.renderSources.mockReset();
     research.requireSearxng.mockReset();
@@ -377,6 +407,7 @@ describe(AffirmationGraphService, () => {
       await expect(callCounts(result.threadId)).resolves.toStrictEqual({
         analyze_document: 1,
         analyze_sources: 1,
+        check_distinctness: 1,
         generate_affirmations: 1,
         generate_document: 1,
         plan_facets: 1,
@@ -435,6 +466,7 @@ describe(AffirmationGraphService, () => {
           "validator",
           validationResultSchema,
         ]),
+        ["analytical", distinctnessVerdictSchema],
       ]);
 
       const generationInput = (
@@ -655,6 +687,7 @@ describe(AffirmationGraphService, () => {
       expect(waitedMilliseconds()).toStrictEqual([
         1000, 2000, 4000, 8000, 10_000,
       ]);
+      // No line was stored, so the distinctness judge is skipped.
       expect(inference.generateStructured).toHaveBeenCalledTimes(43);
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual(
         [],
@@ -740,6 +773,10 @@ describe(AffirmationGraphService, () => {
           setImmediate(resolve);
         });
         concurrent -= 1;
+
+        if (schema === distinctnessVerdictSchema) {
+          return judgesNothing();
+        }
 
         return schema === generatedAffirmationsSchema
           ? written("I begin anew", "I am steady", "I am whole")
@@ -885,6 +922,10 @@ describe(AffirmationGraphService, () => {
           ) {
             await firstStored;
             throw new Error("model unavailable");
+          }
+
+          if (schema === distinctnessVerdictSchema) {
+            return judgesNothing();
           }
 
           return schema === generatedAffirmationsSchema

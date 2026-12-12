@@ -142,6 +142,20 @@ describe(PromptService, () => {
     expect(user?.content).toContain("BRIEF TEXT");
   });
 
+  it("lists each affirmation with its id for the distinctness judge", async () => {
+    const service = await buildService();
+    const [, user] = service.affirmationsJudgeDistinctness({
+      affirmations: [
+        { id: "row-1", text: "I trust the unknown" },
+        { id: "row-2", text: "I will trust the unknown" },
+      ],
+      subject: SUBJECT,
+    });
+
+    expect(user?.content).toContain("- row-1: I trust the unknown");
+    expect(user?.content).toContain("- row-2: I will trust the unknown");
+  });
+
   it("renders the grammar validation prompt with the affirmation's braces left alone", async () => {
     const service = await buildService();
 

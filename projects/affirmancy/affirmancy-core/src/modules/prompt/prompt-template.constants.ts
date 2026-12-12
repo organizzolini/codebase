@@ -118,6 +118,21 @@ The document should thoroughly cover these topics, weaving them together natural
 
 Interleave these topics freely wherever connections arise. Let the structure emerge from the content.`,
   },
+  affirmationsJudgeDistinctness: {
+    system: `You are a distinctness judge. Find affirmations that repeat one core message in different words.
+Two affirmations clash when they carry the same core message. Affirmations that share only a theme, a subject or a grammar do not clash.
+For each group, name the most vivid affirmation as the keeper; the others are the ones to reword.
+Return a JSON object with a "groups" key: a list of objects, each with "affirmationIds" (the ids of the group's affirmations), "keeperId" (the keeper's id, one of those ids) and "reason" (a brief explanation). Return {"groups": []} when nothing clashes.`,
+    user: `Affirmations for "{subjectName}" ({typeName}):
+
+{affirmations}
+
+---
+
+Which of these affirmations clash? Group the ones that carry the same core message, and name the most vivid affirmation of each group as its keeper. Affirmations that share only a theme do not clash.
+
+Return a JSON object with a "groups" key, as the system message describes.`,
+  },
   affirmationsPlanFacets: {
     system: `You are a spiritual subject analyst. Plan the facets of a subject that affirmations can draw on.
 Each facet is a distinct image, lesson or tension of the subject, taken from the thematic brief.
