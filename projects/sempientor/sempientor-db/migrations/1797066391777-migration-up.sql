@@ -19,6 +19,9 @@ where p.id = m.morphemization_part_id;
 delete from morpheme_sense_members
 where word_affix_id is NULL;
 
+delete from morpheme_sense_members as m using morpheme_sense_members as d
+where d.word_affix_id = m.word_affix_id and d.id < m.id;
+
 alter table morpheme_sense_members drop column morphemization_part_id;
 alter table morpheme_sense_members drop column morpheme_id;
 
@@ -30,13 +33,13 @@ create unique index morpheme_sense_members_word_affix on morpheme_sense_members 
 alter table morpheme_sense_members add unique using index morpheme_sense_members_word_affix;
 create index morpheme_sense_members_affix_id on morpheme_sense_members (affix_id);
 
-alter table morpheme_senses add constraint "FK_8371f264e4aba9872932d2ade78" foreign key (affix_id) references affixes (
+alter table morpheme_senses add constraint morpheme_senses_affix_id_fkey foreign key (affix_id) references affixes (
     id
 ) on delete cascade on update no action;
-alter table morpheme_sense_members add constraint "FK_9c1296f25c9fc2cdd67d105b10a" foreign key (
+alter table morpheme_sense_members add constraint morpheme_sense_members_sense_fkey foreign key (
     sense_id, affix_id
 ) references morpheme_senses (id, affix_id) on delete cascade on update no action;
-alter table morpheme_sense_members add constraint "FK_c84ebdbd8af1b839d9864fca6af" foreign key (
+alter table morpheme_sense_members add constraint morpheme_sense_members_word_affix_fkey foreign key (
     word_affix_id, affix_id
 ) references word_affixes (id, affix_id) on delete cascade on update no action;
 

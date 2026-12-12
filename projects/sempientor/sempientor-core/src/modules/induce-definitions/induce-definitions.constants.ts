@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { AFFIX_KINDS } from "../cluster-affix-senses/cluster-affix-senses.constants";
+import { DISCOVERED_AFFIX_KINDS } from "../cluster-affix-senses/cluster-affix-senses.constants";
 
 // 🔐 Private Constants
 
@@ -26,7 +26,7 @@ export const induceDefinitionsInputSchema = z.strictObject({
   exampleWords: z.int().min(1).max(50).default(DEFAULT_EXAMPLE_WORDS),
   force: z.boolean().default(false),
   form: z.string().min(1).optional(),
-  kind: z.enum(AFFIX_KINDS).optional(),
+  kind: z.enum(DISCOVERED_AFFIX_KINDS).optional(),
   language: z.string().min(1).default("en"),
   limit: z.int().min(1).optional(),
 });

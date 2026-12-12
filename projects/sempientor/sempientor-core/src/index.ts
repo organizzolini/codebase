@@ -1,5 +1,5 @@
 // 📤 Exports
-export { AFFIX_KINDS as SEMPIENTOR_AFFIX_KINDS } from "./modules/cluster-affix-senses/cluster-affix-senses.constants";
+export { DISCOVERED_AFFIX_KINDS as SEMPIENTOR_AFFIX_KINDS } from "./modules/cluster-affix-senses/cluster-affix-senses.constants";
 export { ClusterAffixSensesModule as SempientorClusterAffixSensesModule } from "./modules/cluster-affix-senses/cluster-affix-senses.module";
 export { ClusterAffixSensesService as SempientorClusterAffixSensesService } from "./modules/cluster-affix-senses/cluster-affix-senses.service";
 export type {

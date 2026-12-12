@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { AFFIX_KINDS } from "../../../cluster-affix-senses/cluster-affix-senses.constants";
+import { DISCOVERED_AFFIX_KINDS } from "../../../cluster-affix-senses/cluster-affix-senses.constants";
 
 // 🔐 Private Constants
 
@@ -29,7 +29,7 @@ export const STOP_WORDS: ReadonlySet<string> = new Set([
 /** What a diff run is told; each field defaults. */
 export const diffAffixSensesInputSchema = z.strictObject({
   form: z.string().min(1).optional(),
-  kind: z.enum(AFFIX_KINDS).optional(),
+  kind: z.enum(DISCOVERED_AFFIX_KINDS).optional(),
   language: z.string().min(1).default("en"),
 });
 

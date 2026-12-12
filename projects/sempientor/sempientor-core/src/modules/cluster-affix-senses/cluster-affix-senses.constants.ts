@@ -13,6 +13,9 @@ export const AFFIX_KINDS = [
   "suffix",
 ] as const;
 
+/** The kinds discovery finds, so the only ones induce can select. */
+export const DISCOVERED_AFFIX_KINDS = ["prefix", "suffix"] as const;
+
 /** Leading dimensions of each embedding the clustering compares. */
 export const CLUSTER_SLICE_WIDTH = 1024;
 
@@ -23,7 +26,7 @@ export const MAX_SETTLE_PASSES = 20;
 export const clusterAffixSensesInputSchema = z.strictObject({
   embeddingModel: z.string().min(1).optional(),
   form: z.string().min(1).optional(),
-  kind: z.enum(AFFIX_KINDS).optional(),
+  kind: z.enum(DISCOVERED_AFFIX_KINDS).optional(),
   language: z.string().min(1).default("en"),
   limit: z.int().min(1).default(100),
   minimumWords: z.int().min(1).default(2),

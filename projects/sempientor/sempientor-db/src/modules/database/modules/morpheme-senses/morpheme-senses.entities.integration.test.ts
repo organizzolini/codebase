@@ -424,5 +424,57 @@ describe("morpheme senses entities", () => {
 
       await migrate("down");
     });
+
+    it("collapses members of one word that share an affix across two readings", async () => {
+      expect.hasAssertions();
+
+      const run = async (sql: string): Promise<unknown> =>
+        database.dataSource.query(sql);
+
+      await run(
+        `insert into morphemizations (word_id, alternative, status)
+         select id, 1, 'decomposed' from words where lemma = 'baker'`,
+      );
+      await run(
+        `insert into morphemization_parts (morphemization_id, morpheme_id, position)
+         select z.id, m.id, 0 from morphemizations z, morphemes m
+         where z.alternative = 1 and m.form = 'er'`,
+      );
+      await run(
+        `insert into morpheme_sense_members (morpheme_id, morphemization_part_id, sense_id)
+         select s.morpheme_id, p.id, s.id from morpheme_senses s
+           join morphemization_parts p on p.morpheme_id = s.morpheme_id
+           join morphemizations z on z.id = p.morphemization_id
+         where z.alternative = 1`,
+      );
+
+      await migrate("up");
+
+      await expect(
+        column("select count(*)::text as value from morpheme_sense_members"),
+      ).resolves.toStrictEqual(["1"]);
+
+      await migrate("down");
+    });
+
+    it("drops on the way down a member whose affix has no part", async () => {
+      expect.hasAssertions();
+
+      await migrate("up");
+      await database.dataSource.query(
+        `insert into morpheme_sense_members (affix_id, word_affix_id, sense_id)
+         select l.affix_id, l.id, s.id from word_affixes l
+           join words w on w.id = l.word_id and w.lemma = 'worse'
+           join morpheme_senses s on s.affix_id = l.affix_id`,
+      );
+      await migrate("down");
+
+      await expect(
+        column("select count(*)::text as value from morpheme_sense_members"),
+      ).resolves.toStrictEqual(["1"]);
+
+      await migrate("up");
+      await migrate("down");
+    });
   });
 });

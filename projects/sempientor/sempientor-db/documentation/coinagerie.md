@@ -5,7 +5,6 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **able**: The suffix -able, the example suffix of a Morpheme row in the undoable test fixture.
-- **af**:
 - **affix**:
 - **al**: The suffix -al, which composes the describal candidate fixture as a Morpheme of kind suffix.
 - **assay**: A deterministic test of a candidate, such as form blocking, whose verdict is stored on the candidate.
@@ -24,6 +23,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
 - **doable**: The root of the undoable fixture, one of its two alternative Morphemization readings, next to the prefix un.
 - **er**: The suffix -er, the agent-forming Morpheme of the baker fixture whose induced senses the member tests assign occurrences to.
+- **fkey**:
 - **gloss**: The definition text of a Sense, such as "To represent in words.", kept apart from its example sentences.
 - **halfvec**: The pgvector column type for 16-bit floating point vectors; senses store their embedding as halfvec(4096) so the index can cover them.
 - **happy**: The root of the unhappiness fixture, stored as a Morpheme of kind root.

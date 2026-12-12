@@ -19,7 +19,10 @@ import type { Relation } from "typeorm";
 @Index("morpheme_senses_id_affix", ["id", "affixId"], { unique: true })
 @Unique("morpheme_senses_affix_position", ["affixId", "position"])
 export class MorphemeSense extends PostgresqlUpdatableEntity {
-  @JoinColumn({ name: "affix_id" })
+  @JoinColumn({
+    foreignKeyConstraintName: "morpheme_senses_affix_id_fkey",
+    name: "affix_id",
+  })
   @ManyToOne(() => Affix, { nullable: false, onDelete: "CASCADE" })
   affix?: Relation<Affix>;
 
@@ -68,7 +71,11 @@ export class MorphemeSenseMember extends PostgresqlUpdatableEntity {
   affixId!: string;
 
   @JoinColumn([
-    { name: "sense_id", referencedColumnName: "id" },
+    {
+      foreignKeyConstraintName: "morpheme_sense_members_sense_fkey",
+      name: "sense_id",
+      referencedColumnName: "id",
+    },
     { name: "affix_id", referencedColumnName: "affixId" },
   ])
   @ManyToOne(() => MorphemeSense, { nullable: false, onDelete: "CASCADE" })
@@ -79,7 +86,11 @@ export class MorphemeSenseMember extends PostgresqlUpdatableEntity {
   senseId!: string;
 
   @JoinColumn([
-    { name: "word_affix_id", referencedColumnName: "id" },
+    {
+      foreignKeyConstraintName: "morpheme_sense_members_word_affix_fkey",
+      name: "word_affix_id",
+      referencedColumnName: "id",
+    },
     { name: "affix_id", referencedColumnName: "affixId" },
   ])
   @ManyToOne(() => WordAffix, { nullable: false, onDelete: "CASCADE" })
