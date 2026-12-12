@@ -45,6 +45,8 @@ describe("sempientor-cli module", () => {
     const { InduceModule } = await import("./modules/induce/induce.module");
     const { MorphemizeModule } =
       await import("./modules/morphemize/morphemize.module");
+    const { DiscoverAffixesModule } =
+      await import("./modules/discover-affixes/discover-affixes.module");
     const { SemantModule } =
       await import("./modules/morphemize/modules/semant/semant.module");
     const { SyntaxModule } =
@@ -70,6 +72,7 @@ describe("sempientor-cli module", () => {
         BackfillPronunciationsModule,
         LearnPhonotacticsModule,
         MorphemizeModule,
+        DiscoverAffixesModule,
         SemantModule,
         SyntaxModule,
         EmbedSensesModule,
@@ -154,6 +157,10 @@ describe("sempientor-cli module", () => {
       await import("./modules/review-import/review-import.command");
     const { ReviewImportModule } =
       await import("./modules/review-import/review-import.module");
+    const { DiscoverAffixesCommand } =
+      await import("./modules/discover-affixes/discover-affixes.command");
+    const { DiscoverAffixesModule } =
+      await import("./modules/discover-affixes/discover-affixes.module");
     const { SemantCommand } =
       await import("./modules/morphemize/modules/semant/semant.command");
     const { SemantModule } =
@@ -178,6 +185,7 @@ describe("sempientor-cli module", () => {
         }),
         LoggerModule,
         ConnectionStandInModule,
+        DiscoverAffixesModule,
         SemantModule,
         SyntaxModule,
         EmbedSensesModule,
@@ -229,6 +237,9 @@ describe("sempientor-cli module", () => {
     );
     expect(module.get(ProbeCommand)).toBeInstanceOf(ProbeCommand);
     expect(module.get(ReduceCommand)).toBeInstanceOf(ReduceCommand);
+    expect(module.get(DiscoverAffixesCommand)).toBeInstanceOf(
+      DiscoverAffixesCommand,
+    );
     expect(module.get(SemantCommand)).toBeInstanceOf(SemantCommand);
     expect(module.get(SyntaxCommand)).toBeInstanceOf(SyntaxCommand);
 

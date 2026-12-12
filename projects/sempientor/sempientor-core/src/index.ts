@@ -175,6 +175,12 @@ export { CoreService as SempientorCoreService } from "./modules/core/core.servic
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";
 export { DeterministicModelService as SempientorDeterministicModelService } from "./modules/deterministic-model/deterministic-model.service";
 export type { DeterministicModelOptions } from "./modules/deterministic-model/deterministic-model.types";
+export { DiscoverAffixesModule as SempientorDiscoverAffixesModule } from "./modules/discover-affixes/discover-affixes.module";
+export { DiscoverAffixesService as SempientorDiscoverAffixesService } from "./modules/discover-affixes/discover-affixes.service";
+export type {
+  DiscoverAffixesInput,
+  DiscoverAffixesSummary,
+} from "./modules/discover-affixes/discover-affixes.types";
 export { EmbeddingWidthError as SempientorEmbeddingWidthError } from "./modules/embed-senses/embed-senses.constants";
 export { EmbedSensesModule as SempientorEmbedSensesModule } from "./modules/embed-senses/embed-senses.module";
 export { EmbedSensesService as SempientorEmbedSensesService } from "./modules/embed-senses/embed-senses.service";

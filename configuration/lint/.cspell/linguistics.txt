@@ -14,6 +14,7 @@ digeut
 dotless
 encyclopaedia
 enpr
+etry
 fairerer
 ghain
 giyeok
@@ -63,6 +64,7 @@ thal
 theh
 tian
 tieut
+tion
 undoable
 unfairer
 unjudged

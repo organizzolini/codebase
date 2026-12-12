@@ -9,6 +9,7 @@ import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
 import { AssayModule } from "./modules/assay/assay.module";
 import { BackfillPronunciationsModule } from "./modules/backfill-pronunciations/backfill-pronunciations.module";
+import { DiscoverAffixesModule } from "./modules/discover-affixes/discover-affixes.module";
 import { EmbedSensesModule } from "./modules/embed-senses/embed-senses.module";
 import { ProbeModule } from "./modules/embed-senses/modules/probe/probe.module";
 import { ReduceModule } from "./modules/embed-senses/modules/reduce/reduce.module";
@@ -48,6 +49,7 @@ import { environmentSchema } from "./sempientor-cli.constants";
     IngestModule,
     BackfillPronunciationsModule,
     MorphemizeModule,
+    DiscoverAffixesModule,
     SemantModule,
     SyntaxModule,
     EmbedSensesModule,

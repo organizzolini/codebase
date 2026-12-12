@@ -91,6 +91,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **leader**: The first sense of a cluster in the opening pass of clustering, which opens a new cluster when no centroid is similar enough.
 - **learn**: To count the segments and biphones of every phonemic transcription in the lexicon and replace the stored probabilities with the shares they give.
 - **legal**: Describes a consonant cluster English allows at the start of a syllable, which decides where a converted pronunciation breaks its syllables; and a morpheme sequence an etymology states or known affixes peel into attested roots to spell a word.
+- **letter**:
 - **lexicon**: The Wiktionary-derived dictionary stream ingestion reads, and the source a pronunciation row names.
 - **man**: A fixture sense in the probe test, the operand an analogy subtracts.
 - **morpheme**: One atomic piece of words, a form of one kind such as root, prefix or suffix.
@@ -151,6 +152,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **spend**: To use up the daily request quota, after which the embedding run stops.
 - **square**: A coordinate multiplied by itself, summed per vector when computing a cosine similarity.
 - **star**: The `*` that joins a weight to a sense in a probe expression, of which a term may hold only one.
+- **stem**:
 - **stress**: The emphasis on a syllable, one digit on each ARPAbet vowel, written ˈ for primary and ˌ for secondary in IPA.
 - **subspace**: The few named axes a domain's senses are placed on, so each position reads as a meaning a person can name.
 - **suf**: The short name of the suffix template.
@@ -165,6 +167,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **synthesizer**: The definition writer `synthesizeDefinitions`, which makes one model request for the readings it is given; the semant service calls it when a definition must be inferred.
 - **tally**: To add a batch of attestation findings to a run's counts by what attested each candidate.
 - **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
+- **tion**:
 - **transcribe**: To write a candidate's parts as one phonemic transcription, each part's first clean pronunciation joined at the morpheme boundary, so the wordlikeness scorer can read it.
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
 - **twin**: A test candidate spelled as another but with one more part, which ranks after it on the tie.
