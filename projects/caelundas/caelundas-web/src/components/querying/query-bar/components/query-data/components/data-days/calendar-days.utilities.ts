@@ -64,32 +64,10 @@ export function getLayoutDays(
 }
 
 /**
- * Reads a `YYYY-MM-DD` search parameter as the day the calendar shows,
- * defaulting to today's date where the page is open.
- */
-export function parseCalendarDate(date: string | undefined, today: Date): Date {
-  if (date === undefined) {
-    return anchorDay(today.getFullYear(), today.getMonth(), today.getDate());
-  }
-
-  const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
-
-  return anchorDay(year, month - 1, day);
-}
-
-/**
- * Anchors a calendar day at noon UTC, which falls on that same day in every
- * zone from UTC-11 to UTC+11.
- */
-function anchorDay(year: number, monthIndex: number, day: number): Date {
-  return new Date(Date.UTC(year, monthIndex, day, 12));
-}
-
-/**
  * The days a range layout shows: the anchor through the last day, up to a
  * year, else the anchor's month.
  */
-function getRangeDays(anchor: Date, lastDay?: string): DateSpan {
+export function getRangeDays(anchor: Date, lastDay?: string): DateSpan {
   const year = anchor.getUTCFullYear();
   const month = anchor.getUTCMonth();
   const day = new Date(Date.UTC(year, month, anchor.getUTCDate()));
@@ -115,7 +93,36 @@ function getRangeDays(anchor: Date, lastDay?: string): DateSpan {
   };
 }
 
+/**
+ * Reads a `YYYY-MM-DD` search parameter as the day the calendar shows,
+ * defaulting to today's date where the page is open.
+ */
+export function parseCalendarDate(date: string | undefined, today: Date): Date {
+  if (date === undefined) {
+    return anchorDay(today.getFullYear(), today.getMonth(), today.getDate());
+  }
+
+  const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
+
+  return anchorDay(year, month - 1, day);
+}
+
+/**
+ * An instant a number of whole days later, or earlier for a negative one.
+ */
+export function shiftDays(date: Date, days: number): Date {
+  return new Date(date.getTime() + days * DAY_MILLISECONDS);
+}
+
 // 🔏 Private Functions
+
+/**
+ * Anchors a calendar day at noon UTC, which falls on that same day in every
+ * zone from UTC-11 to UTC+11.
+ */
+function anchorDay(year: number, monthIndex: number, day: number): Date {
+  return new Date(Date.UTC(year, monthIndex, day, 12));
+}
 
 /**
  * The timeline's axis days at a scale, from Sunday for weeks.
@@ -200,11 +207,4 @@ function joinSpans(left: DateSpan, right: DateSpan): DateSpan {
     end: new Date(Math.max(left.end.getTime(), right.end.getTime())),
     start: new Date(Math.min(left.start.getTime(), right.start.getTime())),
   };
-}
-
-/**
- * An instant a number of whole days later, or earlier for a negative one.
- */
-function shiftDays(date: Date, days: number): Date {
-  return new Date(date.getTime() + days * DAY_MILLISECONDS);
 }
