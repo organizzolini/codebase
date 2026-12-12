@@ -12,9 +12,11 @@ import {
   sleep,
   sumTokenUsage,
   toIdentifiedGrammar,
+  toKnownRepeats,
 } from "./affirmation-graph.utilities";
 
 import type { Facet } from "../prompt/prompt.types";
+import type { StoredAffirmation } from "./affirmation-graph.types";
 
 /** Facets named `facet 0` to `facet n - 1`, each with its own imagery and lesson. */
 function facetsNamed(count: number): Facet[] {
@@ -153,6 +155,33 @@ describe("affirmation graph utilities", () => {
           { inputTokens: 10, outputTokens: 20, totalTokens: 30 },
         ]),
       ).toStrictEqual({ inputTokens: 11, outputTokens: 22, totalTokens: 33 });
+    });
+  });
+
+  describe(toKnownRepeats, () => {
+    it("maps each group's ids to the final texts, in member order, skipping unknown ids", () => {
+      const lines: StoredAffirmation[] = [
+        { grammarId: "grammar-1", id: "a", rank: 1, text: "I am steady" },
+        { grammarId: "grammar-2", id: "b", rank: 1, text: "I am whole" },
+        { grammarId: "grammar-3", id: "c", rank: 1, text: "I begin anew" },
+      ];
+
+      expect(
+        toKnownRepeats(
+          [
+            {
+              keeperId: "c",
+              memberIds: ["c", "missing", "a"],
+              reason: "the same text",
+            },
+          ],
+          lines,
+        ),
+      ).toStrictEqual([{ texts: ["I begin anew", "I am steady"] }]);
+    });
+
+    it("returns no repeats for no groups", () => {
+      expect(toKnownRepeats([], [])).toStrictEqual([]);
     });
   });
 

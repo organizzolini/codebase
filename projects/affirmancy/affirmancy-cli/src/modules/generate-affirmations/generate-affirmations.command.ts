@@ -10,6 +10,7 @@ import { PreflightService } from "../preflight/preflight.service";
 import { GenerationFailedError } from "./generate-affirmations.constants";
 import {
   describeFailedSubject,
+  describeResultCounts,
   describeSubject,
   summarizeResult,
 } from "./generate-affirmations.utilities";
@@ -19,6 +20,7 @@ import type {
   SelectedSubject,
 } from "../input/input.types";
 import type { FailedSubject } from "./generate-affirmations.types";
+import type { AffirmationGraphRun } from "@codebase/affirmancy-core";
 
 /**
  * Researches each chosen subject and writes validated affirmations as a new
@@ -63,24 +65,22 @@ export class GenerateAffirmationsCommand extends CommandRunner {
         subject,
         grammarIds === undefined ? {} : { grammarIds },
       );
-      const { exhaustedGrammars, keptAffirmations } = summarizeResult(result);
+      const summary = summarizeResult(result);
       const { inputTokens, outputTokens, totalTokens } = result.tokenUsage;
-      const exhausted =
-        exhaustedGrammars === 0
-          ? ""
-          : `, ${exhaustedGrammars} ${exhaustedGrammars === 1 ? "grammar" : "grammars"} exhausted`;
 
       this.logger.info(
-        `✅ Generated ${description}: thread ${result.threadId}, ${keptAffirmations} affirmations kept${exhausted}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
+        `✅ Generated ${description}: thread ${result.threadId}, ${summary.keptAffirmations} affirmations kept${describeResultCounts(summary)}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
         undefined,
         {
-          exhaustedGrammars,
-          keptAffirmations,
+          exhaustedGrammars: summary.exhaustedGrammars,
+          keptAffirmations: summary.keptAffirmations,
           subject: `${subject.subjectType}/${subject.slug}`,
           threadId: result.threadId,
           totalTokens,
         },
       );
+
+      this.logKnownRepeats(result);
 
       return undefined;
     } catch (error) {
@@ -96,6 +96,15 @@ export class GenerateAffirmationsCommand extends CommandRunner {
       );
 
       return failure;
+    }
+  }
+
+  /** Prints each known repeat group's lines, one row per line, below the summary. */
+  private logKnownRepeats(result: AffirmationGraphRun): void {
+    for (const { texts } of result.distinctness.knownRepeats) {
+      for (const text of texts) {
+        this.logger.info(`🔁 Stayed as written: ${text}`);
+      }
     }
   }
 

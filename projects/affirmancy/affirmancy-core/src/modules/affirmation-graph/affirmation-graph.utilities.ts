@@ -18,9 +18,13 @@ import type {
   GrammarOutcome,
   IdentifiedGrammar,
   IndexedGrammarOutcome,
+  KnownRepeat,
   StoredAffirmation,
 } from "./affirmation-graph.types";
-import type { ClashRewriteInput } from "./modules/distinctness/distinctness.types";
+import type {
+  ClashGroup,
+  ClashRewriteInput,
+} from "./modules/distinctness/distinctness.types";
 import type { Grammar } from "@codebase/affirmancy-db";
 import type { TokenUsage } from "@codebase/inference";
 
@@ -211,6 +215,20 @@ export function toIdentifiedGrammar(
     tense: toGrammarValue(grammar.tense),
     voice: toGrammarValue(grammar.voice),
   };
+}
+
+/** Maps each clashing group to the final texts of its lines, in member order; an id with no stored line is skipped. */
+export function toKnownRepeats(
+  groups: readonly ClashGroup[],
+  storedAffirmations: readonly StoredAffirmation[],
+): KnownRepeat[] {
+  return groups.map(({ memberIds }) => ({
+    texts: memberIds.flatMap((id) => {
+      const line = storedAffirmations.find((stored) => stored.id === id);
+
+      return line === undefined ? [] : [line.text];
+    }),
+  }));
 }
 
 /** Pairs the row ids a store returned, in insert order, with their texts, ranks and facets. */

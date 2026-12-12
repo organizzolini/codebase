@@ -168,8 +168,8 @@ last graph and is what `affirmancy-cli generate-affirmations` calls. It does not
 `ReferenceDocumentService`: that service writes a document straight from the
 sources, while this pipeline goes through the source analysis. It reuses
 `searchSources` and `beginThread` and owns one thread, with the same failure rules
-as the reference document graph. It resolves `{ outcomes, threadId, tokenUsage,
-validationFailures }`.
+as the reference document graph. It resolves `{ distinctness, outcomes, threadId, tokenUsage,
+validationFailures }`, where `distinctness` is the rounds run, the lines rewritten and the known repeat groups' final texts.
 
 ```text
 search_sources -> analyze_sources -> generate_document -> analyze_document

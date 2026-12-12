@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { describeFailedSubject } from "./generate-affirmations.utilities";
+import {
+  describeFailedSubject,
+  summarizeResult,
+} from "./generate-affirmations.utilities";
 
 import type { SelectedSubject } from "../input/input.types";
+import type { AffirmationGraphRun } from "@codebase/affirmancy-core";
 
 describe("generate-affirmations utilities", () => {
   describe(describeFailedSubject, () => {
@@ -15,6 +19,40 @@ describe("generate-affirmations utilities", () => {
 
       expect(describeFailedSubject(subject, new Error("boom"))).toStrictEqual({
         subject: "tarot-card/queen-of-cups",
+      });
+    });
+  });
+
+  describe(summarizeResult, () => {
+    it("counts rewritten lines and known repeats", () => {
+      const result = {
+        distinctness: {
+          knownRepeats: [
+            { texts: ["I am steady", "I am steady"] },
+            { texts: ["I begin anew", "I begin anew", "I begin anew"] },
+          ],
+          rewrittenCount: 3,
+          rounds: 4,
+        },
+        outcomes: [
+          {
+            attempts: 1,
+            exhausted: false,
+            grammarId: "grammar-1",
+            keptCount: 3,
+            rejectedCount: 0,
+          },
+        ],
+        threadId: "thread-1",
+        tokenUsage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+        validationFailures: [],
+      } satisfies AffirmationGraphRun;
+
+      expect(summarizeResult(result)).toStrictEqual({
+        exhaustedGrammars: 0,
+        keptAffirmations: 3,
+        knownRepeatCount: 2,
+        rewrittenCount: 3,
       });
     });
   });

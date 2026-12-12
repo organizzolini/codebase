@@ -1246,6 +1246,9 @@ describe(AffirmationGraphService, () => {
       expect(
         stored.filter(({ text }) => text === "I welcome code0"),
       ).toHaveLength(2);
+      expect(result.distinctness.knownRepeats).toContainEqual({
+        texts: ["I welcome code0", "I welcome code0"],
+      });
     });
 
     it("keeps the original text when every attempt fails validation", async () => {

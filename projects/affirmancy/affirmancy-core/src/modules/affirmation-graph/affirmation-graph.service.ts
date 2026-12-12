@@ -36,6 +36,7 @@ import {
   outcomesInGrammarOrder,
   recursionLimitFor,
   toIdentifiedGrammar,
+  toKnownRepeats,
 } from "./affirmation-graph.utilities";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import {
@@ -417,6 +418,14 @@ export class AffirmationGraphService {
     );
 
     return {
+      distinctness: {
+        knownRepeats: toKnownRepeats(
+          state.knownRepeats,
+          state.storedAffirmations,
+        ),
+        rewrittenCount: state.rewrittenCount,
+        rounds: state.distinctnessRounds,
+      },
       outcomes: outcomesInGrammarOrder(state.outcomes),
       threadId,
       tokenUsage: state.tokenUsage,
