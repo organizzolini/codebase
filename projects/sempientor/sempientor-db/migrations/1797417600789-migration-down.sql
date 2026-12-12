@@ -32,27 +32,29 @@ comment on column morpheme_senses.morpheme_id is 'The morpheme this is a sense o
 alter table morpheme_senses drop column morpheme_id;
 comment on table semantic_gaps is null;
 
+drop index sempientor.semantic_gaps_survey_id;
 drop table semantic_gaps;
 comment on table phonotactic_gaps is null;
+drop index sempientor.phonotactic_gaps_word_id;
+
 drop table phonotactic_gaps;
 comment on table coinage_reading_parts is null;
-
 drop index sempientor.coinage_reading_parts_sense_id;
 drop index sempientor.coinage_reading_parts_morpheme_id;
+
 drop table coinage_reading_parts;
 comment on table coinage_readings is null;
-
 drop index sempientor.coinage_readings_survey_score;
 drop index sempientor.coinage_readings_word_id;
+
 drop index sempientor.coinage_readings_nearest_word_id;
 drop table coinage_readings;
-
 comment on table word_morphemes is null;
 drop index sempientor.word_morphemes_morpheme_id;
+
 drop table word_morphemes;
 comment on table morpheme_speech_parts is null;
-
 drop table morpheme_speech_parts;
 comment on table morpheme_forms is null;
-drop index sempientor.morpheme_forms_word_id;
-drop table morpheme_forms;
+
+drop index sempientor.morpheme_forms_word_id; drop table morpheme_forms;

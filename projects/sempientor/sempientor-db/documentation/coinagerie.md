@@ -24,7 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **doable**: The root of the undoable fixture, one of its two alternative Morphemization readings, next to the prefix un.
 - **er**: The suffix -er, the agent-forming Affix of the baker fixture whose induced senses the member tests assign occurrences to.
 - **familiarity**: The 0 to 1 score of how well known a coinage's base word is, stored beside productivity, typicality and the judge rating on each CoinageReading.
-- **fe**:
+- **fe**: The last two hex digits of the generated primary key constraint name of a table, not a word.
 - **gap**: A form or meaning a survey found unoccupied, kept as a PhonotacticGap for a sound sequence or a SemanticGap for a cell of the reduced semantic space.
 - **gloss**: The definition text of a Sense, such as "To represent in words.", kept apart from its example sentences.
 - **halfvec**: The pgvector column type for 16-bit floating point vectors; senses store their embedding as halfvec(4096) so the index can cover them.

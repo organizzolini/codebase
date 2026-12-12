@@ -103,6 +103,29 @@ describe("coinage readings entities", () => {
     });
   });
 
+  it("defaults the four component scores to zero and the judge rating to one half", async () => {
+    expect.hasAssertions();
+
+    const survey = await saveSurvey();
+    const readings = database.repository(CoinageReading);
+
+    await readings.insert({
+      form: "unkindly",
+      partsKey: "a:b",
+      surveyId: survey.id,
+    });
+
+    await expect(
+      readings.findOneByOrFail({ form: "unkindly" }),
+    ).resolves.toMatchObject({
+      familiarity: 0,
+      judgeRating: 0.5,
+      productivity: 0,
+      score: 0,
+      typicality: 0,
+    });
+  });
+
   it("stores a gloss embedding and the model that made it", async () => {
     expect.hasAssertions();
 

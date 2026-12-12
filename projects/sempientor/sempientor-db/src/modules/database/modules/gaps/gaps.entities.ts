@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlCreatableEntity } from "@codebase/persistence";
 
@@ -41,6 +41,7 @@ export class PhonotacticGap extends PostgresqlCreatableEntity {
     comment: "A word that already has the sound, null if none does",
     nullable: true,
   })
+  @Index("phonotactic_gaps_word_id")
   wordId?: null | string;
 }
 
@@ -75,5 +76,6 @@ export class SemanticGap extends PostgresqlCreatableEntity {
   survey?: Relation<Survey>;
 
   @Column("uuid", { comment: "The survey that found the gap" })
+  @Index("semantic_gaps_survey_id")
   surveyId!: string;
 }

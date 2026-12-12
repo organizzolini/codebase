@@ -87,7 +87,7 @@ create table coinage_readings (
     updated_by uuid,
     breaks_spelling boolean not null default false,
     definition text,
-    familiarity double precision not null,
+    familiarity double precision not null default '0',
     form text not null,
     gloss_embedding halfvec(4096),
     gloss_embedding_model text,
@@ -98,11 +98,11 @@ create table coinage_readings (
     new_sense boolean not null default false,
     part_of_speech_matches boolean not null default false,
     parts_key text not null,
-    productivity double precision not null,
+    productivity double precision not null default '0',
     review_decision sempientor.review_decision,
-    score double precision not null,
+    score double precision not null default '0',
     survey_id uuid not null,
-    typicality double precision not null,
+    typicality double precision not null default '0',
     word_id uuid,
     constraint coinage_readings_survey_form_parts_key unique (survey_id, form, parts_key),
     constraint coinage_readings_judge_rating_unit_interval check (judge_rating between 0 and 1),
@@ -185,7 +185,9 @@ comment on column phonotactic_gaps.form is 'The sound sequence, in IPA';
 comment on column phonotactic_gaps.score is 'How likely the sound sequence is under the learned biphones';
 comment on column phonotactic_gaps.survey_id is 'The survey that found the gap';
 comment on column phonotactic_gaps.word_id is 'A word that already has the sound, null if none does';
+create index phonotactic_gaps_word_id on phonotactic_gaps (word_id);
 comment on table phonotactic_gaps is 'A sound sequence a phonotactic survey found, spelled in IPA';
+
 create table semantic_gaps (
     id uuid not null default uuidv7(),
     created_at timestamp with time zone not null default now(),
@@ -203,60 +205,61 @@ comment on column semantic_gaps.cell is 'The cell''s bounds on each axis, its ne
 comment on column semantic_gaps.occupied_neighbors is 'How many cells next to this one a sense occupies';
 comment on column semantic_gaps.rank is 'One-based place of the cell when it was recorded; a later run can tie';
 comment on column semantic_gaps.survey_id is 'The survey that found the gap';
-
+create index semantic_gaps_survey_id on semantic_gaps (survey_id);
 comment on table semantic_gaps is 'An empty cell of a reduced semantic space a survey found';
 alter table morpheme_senses add morpheme_id uuid;
+
 comment on column morpheme_senses.morpheme_id is 'The morpheme this is a sense of, null until the affix is dropped';
 alter table morpheme_senses add selected_parts_of_speech text array;
-
 comment on column morpheme_senses.selected_parts_of_speech is 'The parts of speech most of its member words have';
 alter table morpheme_sense_members add word_morpheme_id uuid;
+
 comment on column morpheme_sense_members.word_morpheme_id is 'The word''s morpheme split, null until it is moved';
 create index morpheme_senses_morpheme_id on morpheme_senses (morpheme_id);
-
 create index morpheme_sense_members_word_morpheme_id on morpheme_sense_members (word_morpheme_id);
 alter table morpheme_forms add constraint "FK_aa5155ec71a25ec3e921a44b929" foreign key (word_id) references words (
     id
 ) on delete set null on update no action;
+
 alter table morpheme_speech_parts add constraint "FK_cdc41f50b1f067f6dbc948ae4c6" foreign key (
     morpheme_id
 ) references morpheme_forms (id) on delete cascade on update no action;
 alter table word_morphemes add constraint "FK_64a5bbe10807733c7f45aad1bba" foreign key (
     morpheme_id
 ) references morpheme_forms (id) on delete cascade on update no action;
-
 alter table word_morphemes add constraint "FK_05c5989cc41c22f0f44b94ca6cc" foreign key (word_id) references words (
     id
 ) on delete cascade on update no action;
 alter table morpheme_senses add constraint "FK_da4d267783929b0f7d95e5e58c8" foreign key (
     morpheme_id
 ) references morpheme_forms (id) on delete cascade on update no action;
+
 alter table morpheme_sense_members add constraint "FK_5aba79b69d02a2ba6d7610a4e3b" foreign key (
     word_morpheme_id
 ) references word_morphemes (id) on delete cascade on update no action;
 alter table coinage_readings add constraint "FK_bcfce003f6dc5714520072bae60" foreign key (
     nearest_word_id
 ) references words (id) on delete set null on update no action;
-
 alter table coinage_readings add constraint "FK_5fba925c4a8a11139033f9f9a2e" foreign key (
     survey_id
 ) references surveys (id) on delete cascade on update no action;
 alter table coinage_readings add constraint "FK_edfa76b90ea5a4fc6fe1df894c8" foreign key (word_id) references words (
     id
 ) on delete set null on update no action;
+
 alter table coinage_reading_parts add constraint "FK_8649f4c7b2dbc4b1bf24cafb930" foreign key (
     coinage_id
 ) references coinage_readings (id) on delete cascade on update no action;
 alter table coinage_reading_parts add constraint "FK_4d001f1c59e76b86821ee295b24" foreign key (
     morpheme_id
 ) references morpheme_forms (id) on delete restrict on update no action;
-
 alter table coinage_reading_parts add constraint "FK_50350f2e8c131e53a28d906899d" foreign key (
     sense_id
 ) references morpheme_senses (id) on delete set null on update no action;
 alter table phonotactic_gaps add constraint "FK_93e9072d619f72490684bf86e0a" foreign key (
     survey_id
 ) references surveys (id) on delete cascade on update no action;
+
 alter table phonotactic_gaps add constraint "FK_2136ad642f42488f612655d323c" foreign key (word_id) references words (
     id
 ) on delete set null on update no action;

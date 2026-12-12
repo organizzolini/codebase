@@ -67,6 +67,7 @@ export class CoinageReading extends PostgresqlUpdatableEntity {
 
   @Column("double precision", {
     comment: "How familiar the base word is, from zero to one",
+    default: 0,
   })
   familiarity!: number;
 
@@ -139,6 +140,7 @@ export class CoinageReading extends PostgresqlUpdatableEntity {
 
   @Column("double precision", {
     comment: "How often the affix makes a word of the base's part of speech",
+    default: 0,
   })
   productivity!: number;
 
@@ -153,6 +155,7 @@ export class CoinageReading extends PostgresqlUpdatableEntity {
 
   @Column("double precision", {
     comment: "The weighted sum of the components, from zero to one",
+    default: 0,
   })
   score!: number;
 
@@ -165,6 +168,7 @@ export class CoinageReading extends PostgresqlUpdatableEntity {
 
   @Column("double precision", {
     comment: "The chosen sense's share of its morpheme's members",
+    default: 0,
   })
   typicality!: number;
 
