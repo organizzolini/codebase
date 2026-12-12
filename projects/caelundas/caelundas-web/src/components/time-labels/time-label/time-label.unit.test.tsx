@@ -42,6 +42,15 @@ describe(TimeLabel, () => {
     expect(className).not.toContain("hover:underline");
   });
 
+  it("puts the classes of its label on the heading, so their box is the hit area", () => {
+    renderLabel({ labelClassName: "-mx-2 px-2", opener: () => {} });
+
+    expect(screen.getByTestId("time-label-heading").className).toContain(
+      "-mx-2 px-2",
+    );
+    expect(screen.getByTestId("time-label").className).not.toContain("px-2");
+  });
+
   it("opens when clicked, without the click reaching what it sits in", () => {
     const opener = vi.fn<DayOpener>();
     const onOuter = vi.fn<() => void>();

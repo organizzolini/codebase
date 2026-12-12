@@ -19,6 +19,22 @@ describe(TimeLabelOption, () => {
     );
   });
 
+  it("draws its icon, hidden from a screen reader", () => {
+    render(
+      <TimeLabelOption
+        Icon={Calendar}
+        label="Open day"
+      />,
+    );
+
+    expect(
+      screen
+        .getByTestId("time-label-option")
+        .querySelector("svg")
+        ?.getAttribute("aria-hidden"),
+    ).toBe("true");
+  });
+
   it("names its level beside its icon", () => {
     render(
       <TimeLabelOption

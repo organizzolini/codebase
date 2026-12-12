@@ -1,5 +1,6 @@
 import { useCalendarDatePicker } from "../../../../page/use-calendar-date-picker/use-calendar-date-picker";
 import { useLayoutQuery } from "../../../../query/use-layout-query/use-layout-query";
+import { layoutNameSchema } from "../../layout-names.constants";
 
 import type { LayoutQueryChange } from "../../../../query/use-layout-query/use-layout-query.types";
 import type { LayoutName, TimelineScale } from "../../layout-names.types";
@@ -28,7 +29,11 @@ export function useLayout(): UseLayoutResult {
     },
     // A new history entry, so back returns to the layout above; everything else in the link stays.
     handleDayOpen: (layout, day) => {
-      write(toDayOpenChange(layout, day));
+      const opened = layoutNameSchema.safeParse(layout);
+
+      if (opened.success) {
+        write(toDayOpenChange(opened.data, day));
+      }
     },
     handleLayoutChange: (layout) => {
       write(toLayoutChange(layout));

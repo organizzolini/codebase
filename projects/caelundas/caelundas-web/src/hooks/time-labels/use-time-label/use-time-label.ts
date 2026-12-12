@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 
 import { CLICK_TARGETS } from "./use-time-label.constants";
 
-import type { DayLevel } from "../../../components/layouts/layout-calendar-month/layout-calendar-month.types";
+import type { TimeLabelLevel } from "../use-time-label-levels/use-time-label-levels.types";
 import type {
   UseTimeLabelProperties,
   UseTimeLabelResult,
@@ -25,7 +25,7 @@ export function useTimeLabel(
 
   // 💪 Handlers
   const handleOpenLevel = useCallback(
-    (target: DayLevel) => {
+    (target: TimeLabelLevel) => {
       opener?.(target, day);
     },
     [day, opener],

@@ -103,10 +103,9 @@ export function useCalendarGridRenderers(
             TimeLabel,
             {
               // Fills the heading's own box, so the hover is as round as the box and no ellipse.
-              className:
-                "-mx-2 -my-0.5 block rounded-lg px-2 py-0.5 has-[button:hover]:bg-muted dark:has-[button:hover]:bg-muted/50",
               day,
               label: `Open ${day}`,
+              labelClassName: "-mx-2 -my-0.5 block px-2 py-0.5",
               level: isWeek ? "week" : "day",
               opener: onOpenDay,
             },

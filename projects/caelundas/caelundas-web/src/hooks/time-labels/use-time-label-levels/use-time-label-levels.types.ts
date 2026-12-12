@@ -1,4 +1,3 @@
-import type { DayLevel } from "../../../components/layouts/layout-calendar-month/layout-calendar-month.types";
 import type { TIME_LABEL_LEVELS } from "./use-time-label-levels.constants";
 import type { LucideIcon } from "lucide-react";
 
@@ -16,7 +15,7 @@ export interface TimeLabelLevelItem {
   Icon: LucideIcon;
   isCurrent: boolean;
   label: string;
-  level: DayLevel;
+  level: TimeLabelLevel;
 }
 
 /**

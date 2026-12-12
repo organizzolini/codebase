@@ -9,7 +9,6 @@ import { useTimeLabelLevels } from "../../../hooks/time-labels/use-time-label-le
 import { TimeLabelOption } from "../time-label-option/time-label-option";
 
 import type { TimeLabelLevel } from "../../../hooks/time-labels/use-time-label-levels/use-time-label-levels.types";
-import type { DayLevel } from "../../layouts/layout-calendar-month/layout-calendar-month.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -30,7 +29,7 @@ export interface TimeLabelMenuProperties {
   /**
    * Opens a level when its item is chosen.
    */
-  onOpenLevel: (level: DayLevel) => void;
+  onOpenLevel: (level: TimeLabelLevel) => void;
   /**
    * What the items name, such as a weekday, so each reads apart from the next label's.
    */

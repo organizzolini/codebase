@@ -65,6 +65,16 @@ describe(useLayout, () => {
     });
   });
 
+  it("writes nothing for a level no layout shows", () => {
+    navigate.mockClear();
+
+    const { result } = renderHook(() => useLayout());
+
+    result.current.handleDayOpen("year", "2026-03-12");
+
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it("leaves the timeline's scale behind with any other layout", () => {
     const { result } = renderHook(() => useLayout());
 

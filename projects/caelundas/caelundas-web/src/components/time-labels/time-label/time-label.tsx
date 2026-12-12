@@ -22,6 +22,10 @@ export interface TimeLabelProperties {
    */
   label: string;
   /**
+   * Classes for the interactive element itself, so its box is the click and hover target.
+   */
+  labelClassName?: string;
+  /**
    * The level the label is on, marked in its menu.
    */
   level: TimeLabelLevel;
@@ -45,9 +49,10 @@ export function TimeLabel(
 ): ReactNode {
   const {
     children,
-    className = "",
+    className,
     day,
     label,
+    labelClassName = "",
     level,
     opener,
     subject,
@@ -68,7 +73,7 @@ export function TimeLabel(
       <span
         aria-haspopup="menu"
         aria-label={label}
-        className={classes}
+        className={`${classes} ${labelClassName}`}
         data-testid="time-label-heading"
         role="button"
         tabIndex={0}
@@ -78,7 +83,7 @@ export function TimeLabel(
     ) : (
       <button
         aria-label={label}
-        className={classes}
+        className={`${classes} ${labelClassName}`}
         data-testid="time-label-heading"
         onClick={(event) => {
           event.stopPropagation();

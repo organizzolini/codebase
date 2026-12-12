@@ -1,7 +1,4 @@
-import type {
-  DayLevel,
-  DayOpener,
-} from "../../../components/layouts/layout-calendar-month/layout-calendar-month.types";
+import type { DayOpener } from "../../../components/layouts/layout-calendar-month/layout-calendar-month.types";
 import type { TimeLabelLevel } from "../use-time-label-levels/use-time-label-levels.types";
 
 // 🏷️ Types
@@ -29,5 +26,5 @@ export interface UseTimeLabelResult {
   /**
    * Opens a level of the day from the menu.
    */
-  handleOpenLevel: ((target: DayLevel) => void) | undefined;
+  handleOpenLevel: ((target: TimeLabelLevel) => void) | undefined;
 }
