@@ -11,8 +11,9 @@ erDiagram
   direction LR
   candidates ||--o{ candidate_parts : parts
   candidates }o--|| surveys : survey
+  candidate_parts }o--|| affixes : affix
   candidate_parts }o--|| candidates : candidate
-  candidate_parts }o--|| morphemes : morpheme
+  candidate_parts }o--|| morphemes : root
   candidate_parts }o--|| morpheme_senses : sense
   coinages }o--|| candidates : candidate
   model_verdicts }o--|| candidates : candidate
@@ -61,11 +62,12 @@ erDiagram
   }
   candidate_parts {
     string id PK "not nullable"
+    string affixId "nullable"
     string candidateId "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string morphemeId "not nullable"
     int position "not nullable"
+    string rootId "nullable"
     string senseId "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"

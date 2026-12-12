@@ -234,12 +234,12 @@ describe("surveys entities", () => {
     await parts.save([
       parts.create({
         candidateId: candidate.id,
-        morphemeId: describe_.id,
         position: 0,
+        rootId: describe_.id,
       }),
       parts.create({
+        affixId: al.id,
         candidateId: candidate.id,
-        morphemeId: al.id,
         position: 1,
         senseId: relating.id,
       }),
@@ -247,14 +247,14 @@ describe("surveys entities", () => {
 
     const found = await database.repository(Candidate).findOneOrFail({
       order: { parts: { position: "asc" } },
-      relations: { parts: { morpheme: true, sense: true } },
+      relations: { parts: { affix: true, root: true, sense: true } },
       where: { id: candidate.id },
     });
 
     expect(found.form).toBe("describal");
     expect(
-      found.parts.map(({ morpheme, sense }) => [
-        morpheme?.form,
+      found.parts.map(({ affix, root, sense }) => [
+        root?.form ?? affix?.form,
         sense?.id ?? null,
       ]),
     ).toStrictEqual([
@@ -304,8 +304,8 @@ describe("surveys entities", () => {
 
     await parts.save(
       parts.create({
+        affixId: al.id,
         candidateId: candidate.id,
-        morphemeId: al.id,
         position: 0,
       }),
     );
@@ -313,8 +313,8 @@ describe("surveys entities", () => {
     await expect(
       parts.save(
         parts.create({
+          affixId: ing.id,
           candidateId: candidate.id,
-          morphemeId: ing.id,
           position: 0,
         }),
       ),
@@ -406,8 +406,8 @@ describe("surveys entities", () => {
 
     await parts.save(
       parts.create({
+        affixId: al.id,
         candidateId: candidate.id,
-        morphemeId: al.id,
         position: 0,
       }),
     );
@@ -449,8 +449,8 @@ describe("surveys entities", () => {
     const parts = database.repository(CandidatePart);
     const part = await parts.save(
       parts.create({
+        affixId: al.id,
         candidateId: candidate.id,
-        morphemeId: al.id,
         position: 0,
         senseId: relating.id,
       }),
@@ -459,28 +459,33 @@ describe("surveys entities", () => {
     await senses.delete({ id: relating.id });
 
     await expect(parts.findOneByOrFail({ id: part.id })).resolves.toMatchObject(
-      { morphemeId: al.id, senseId: null },
+      { affixId: al.id, senseId: null },
     );
   });
 
-  it("refuses to delete a morpheme a candidate was composed from", async () => {
+  it("refuses to delete a root morpheme or an affix a candidate was composed from", async () => {
     expect.hasAssertions();
 
     const survey = await saveSurvey();
     const candidate = await saveCandidate(survey, "describal");
+    const describe_ = await saveMorpheme("describe", "root");
     const al = await saveMorpheme("al", "suffix");
     const parts = database.repository(CandidatePart);
 
-    await parts.save(
+    await parts.save([
       parts.create({
         candidateId: candidate.id,
-        morphemeId: al.id,
         position: 0,
+        rootId: describe_.id,
       }),
-    );
+      parts.create({ affixId: al.id, candidateId: candidate.id, position: 1 }),
+    ]);
 
     await expect(
-      database.repository(Morpheme).delete({ id: al.id }),
+      database.repository(Morpheme).delete({ id: describe_.id }),
+    ).rejects.toThrow(/violates RESTRICT setting of foreign key/u);
+    await expect(
+      database.repository(Affix).delete({ id: al.id }),
     ).rejects.toThrow(/violates RESTRICT setting of foreign key/u);
   });
 

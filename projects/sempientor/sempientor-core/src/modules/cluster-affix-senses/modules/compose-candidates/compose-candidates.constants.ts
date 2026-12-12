@@ -47,45 +47,41 @@ export const SURVEY_SQL = `
   returning id`;
 
 // $1 is the language, $2 the optional form, $3 the affix parts of speech, $4 the
-// composable kinds. A base counts only from a word of exactly an affix and a root.
+// composable kinds. A base is the stem word of a word bearing the affix, so it
+// needs no morpheme; each sense's members are read once, not once per sense.
 /** Affix senses with members, heaviest first, and their parts of speech. */
 export const SENSES_SQL = `
-  select s.id as "senseId", s.affix_id as "morphemeId", e.form,
-         e.kind::text as kind, s.position, count(t.id)::int as weight,
-         array(
-           select distinct bw.part_of_speech
-             from morpheme_sense_members x
-             join word_affixes xa on xa.id = x.word_affix_id
-             join morphemizations xz on xz.word_id = xa.word_id
-             join morphemization_parts p
-               on p.morphemization_id = xz.id and p.morpheme_id = xa.affix_id
-             join morphemization_parts q
-               on q.morphemization_id = p.morphemization_id and q.id <> p.id
-             join morphemes r on r.id = q.morpheme_id and r.kind = 'root'
-             join words bw
-               on bw.language = e.language and lower(bw.lemma) = r.form
-              and bw.part_of_speech <> all($3::text[])
-            where x.sense_id = s.id
-              and not exists (
-                select 1 from morphemization_parts c
-                 where c.morphemization_id = p.morphemization_id
-                   and c.id not in (p.id, q.id))
-            order by 1) as selects,
-         array(
-           select distinct w.part_of_speech
-             from morpheme_sense_members x
-             join word_affixes xa on xa.id = x.word_affix_id
-             join words w on w.id = xa.word_id
-            where x.sense_id = s.id
-            order by 1) as produces
-    from morpheme_senses s
-    join morphemes e on e.id = s.affix_id
-    join morpheme_sense_members t on t.sense_id = s.id
-   where e.language = $1
-     and e.kind::text = any($4::text[])
-     and ($2::text is null or e.form = $2)
-   group by s.id, e.id
-   order by weight desc, s.position, s.affix_id`;
+  with chosen as (
+    select s.id as sense_id, s.affix_id, s.position, a.form, a.kind::text as kind
+      from morpheme_senses s
+      join affixes a on a.id = s.affix_id
+     where a.language = $1
+       and a.kind::text = any($4::text[])
+       and ($2::text is null or a.form = $2)),
+  produced as (
+    select x.sense_id, count(*)::int as weight,
+           array_agg(distinct w.part_of_speech order by w.part_of_speech) as produces
+      from chosen c
+      join morpheme_sense_members x on x.sense_id = c.sense_id
+      join word_affixes xa on xa.id = x.word_affix_id
+      join words w on w.id = xa.word_id
+     group by x.sense_id),
+  selected as (
+    select x.sense_id,
+           array_agg(distinct bw.part_of_speech order by bw.part_of_speech) as selects
+      from chosen c
+      join morpheme_sense_members x on x.sense_id = c.sense_id
+      join word_affixes xa on xa.id = x.word_affix_id
+      join words bw on bw.id = xa.stem_word_id
+     where bw.part_of_speech <> all($3::text[])
+     group by x.sense_id)
+  select c.sense_id as "senseId", c.affix_id as "affixId", c.form, c.kind,
+         c.position, p.weight, coalesce(e.selects, '{}'::text[]) as selects,
+         p.produces
+    from chosen c
+    join produced p on p.sense_id = c.sense_id
+    left join selected e on e.sense_id = c.sense_id
+   order by p.weight desc, c.position, c.affix_id`;
 
 // $1 is the language, $2 the parts of speech a sense selects, $3 the most rows.
 /** The first roots, in form order, a sense may attach to. */
@@ -107,10 +103,11 @@ export const CANDIDATES_SQL = `
   on conflict on constraint candidates_survey_form do nothing
   returning id, form`;
 
+// A part names a root or an affix, so one of $3 and $4 is null.
 /** Adds the parts of candidates just created, in word order. */
 export const PARTS_SQL = `
-  insert into candidate_parts (candidate_id, position, morpheme_id, sense_id)
-  select * from unnest($1::uuid[], $2::smallint[], $3::uuid[], $4::uuid[])`;
+  insert into candidate_parts (candidate_id, position, root_id, affix_id, sense_id)
+  select * from unnest($1::uuid[], $2::smallint[], $3::uuid[], $4::uuid[], $5::uuid[])`;
 
 // $1 is the survey, $2 the language; a word occupies only a form spelled exactly as its lemma.
 /** Links candidates to the words spelled as them. */

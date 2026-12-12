@@ -21,6 +21,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { linkSingerStem } from "../../../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { hashVector } from "../../../../../../../deterministic-model/deterministic-model.utilities";
 import { EmbedSensesService } from "../../../../../../../embed-senses/embed-senses.service";
@@ -316,6 +317,8 @@ describe(BlockMeaningService, () => {
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(wordLines) });
     await database.module.get(DiscoverAffixesService).discoverAffixes();
+    // Disclosed test input: the stem word of `singer`, as its etymology states.
+    await linkSingerStem(database.dataSource);
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -946,6 +949,35 @@ describe(BlockMeaningService, () => {
       "un- (sense 1 of un) + fair (Beautiful, of a pleasing appearance, with a pure and fresh quality.; Unblemished (figuratively or literally); clean and pure; innocent.; Light in color, pale, particularly with regard to skin tone but also referring to blond and red hair.) + -er (sense 0 of er)",
     ]);
     expect(described[0]?.rootForms).toStrictEqual(["fair"]);
+  });
+
+  it("describes the affix of a candidate that no morphemes row names", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      `delete from morphemization_parts p using morphemes m
+        where m.id = p.morpheme_id and m.form = 'er'`,
+    );
+    await database.dataSource.query(
+      "delete from morphemes where form = 'er' and kind = 'suffix'",
+    );
+
+    const composed = await database.module
+      .get(ComposeCandidatesService)
+      .composeCandidates();
+    const { service } = serviceFor();
+    const described = await service.describeCandidates(
+      await database.dataSource.query(
+        "select id, form from candidates where survey_id = $1 and form = 'kinder'",
+        [composed.surveyId],
+      ),
+    );
+
+    expect(described.map(({ description }) => description)).toStrictEqual([
+      expect.stringMatching(
+        /^kind \(.+\) \+ -er \(sense 0 of er\)$/u,
+      ) as string,
+    ]);
   });
 
   it("records a different input hash when the similar senses differ", async () => {

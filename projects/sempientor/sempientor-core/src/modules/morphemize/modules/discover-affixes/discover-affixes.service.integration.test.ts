@@ -164,7 +164,7 @@ describe(DiscoverAffixesService, () => {
     const lines = files.flat();
 
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
+      "truncate table surveys, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
     await lexicon.ingest({ identity: "lexicon", stream: streamOf(lines) });
     await addWords(ADDED_WORDS);
@@ -445,6 +445,31 @@ describe(DiscoverAffixesService, () => {
     );
 
     expect(Number(senses[0]?.count)).toBe(1);
+    await expect(affixOf("ness", "suffix")).resolves.toBeUndefined();
+  });
+
+  it("keeps an affix a candidate was composed from, so a survey's parts never lose it", async () => {
+    expect.hasAssertions();
+
+    await discover.discoverAffixes();
+
+    const etry = await affixOf("etry", "suffix");
+
+    await database.dataSource.query(
+      "insert into surveys (kind, parameters) values ('morphological', '{}')",
+    );
+    await database.dataSource.query(
+      "insert into candidates (survey_id, form) select id, 'unkind' from surveys",
+    );
+    await database.dataSource.query(
+      "insert into candidate_parts (candidate_id, affix_id, position) select id, $1, 0 from candidates",
+      [etry?.id],
+    );
+    await discover.discoverAffixes({ minimumWords: 4 });
+
+    await expect(affixOf("etry", "suffix")).resolves.toMatchObject({
+      id: etry?.id,
+    });
     await expect(affixOf("ness", "suffix")).resolves.toBeUndefined();
   });
 

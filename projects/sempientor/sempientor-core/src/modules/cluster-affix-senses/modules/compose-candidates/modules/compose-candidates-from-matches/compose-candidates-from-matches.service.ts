@@ -153,6 +153,7 @@ export class ComposeCandidatesFromMatchesService {
     language: string;
     minimumProductivity: number;
   }): Promise<AffixSenseProfile[]> {
+    // A matched affix's morpheme id is its affix id until the matcher reads affixes.
     const wanted = new Set(request.affixes.map(({ morphemeId }) => morphemeId));
     const profiles: AffixSenseProfile[] = [];
 
@@ -169,8 +170,8 @@ export class ComposeCandidatesFromMatchesService {
 
     return profiles
       .filter(
-        ({ morphemeId, selects, weight }) =>
-          wanted.has(morphemeId) &&
+        ({ affixId, selects, weight }) =>
+          wanted.has(affixId) &&
           selects.length > 0 &&
           weight >= request.minimumProductivity,
       )
@@ -348,7 +349,7 @@ export class ComposeCandidatesFromMatchesService {
       minimumProductivity: parsed.minimumProductivity,
     });
     const skipped = affixes.filter(
-      ({ morphemeId }) => !profiles.some((p) => p.morphemeId === morphemeId),
+      ({ morphemeId }) => !profiles.some((p) => p.affixId === morphemeId),
     ).length;
     const derivations = composeDerivations({
       maximumDepth: parsed.maximumDepth,

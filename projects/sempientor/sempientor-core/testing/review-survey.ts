@@ -65,6 +65,15 @@ export async function judgePassed(
   });
 }
 
+/** Links `singer` to the word `singe` as its stem, as its etymology states. */
+export async function linkSingerStem(dataSource: DataSource): Promise<void> {
+  await dataSource.query(
+    `update word_affixes l set stem_word_id = (select id from words where lemma = 'singe')
+      where l.word_id = (select id from words where lemma = 'singer')
+        and l.affix_id in (select id from affixes where form = 'er')`,
+  );
+}
+
 /** The review text with `form`'s decision and definition set, as a person marks it up. */
 export function markReview(
   text: string,
@@ -114,6 +123,7 @@ export async function seedReviewSurvey(
     .get(MorphemizeService)
     .morphemize({ identity: "lexicon", stream: words });
   await database.module.get(DiscoverAffixesService).discoverAffixes();
+  await linkSingerStem(database.dataSource);
 
   const senses = await database.dataSource.query<
     { id: string; position: number }[]

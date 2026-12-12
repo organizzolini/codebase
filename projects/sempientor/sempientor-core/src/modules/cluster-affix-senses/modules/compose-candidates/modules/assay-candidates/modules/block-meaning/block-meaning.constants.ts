@@ -77,7 +77,10 @@ export const MORPHEME_LABELS: Record<MorphemeKind, (form: string) => string> = {
 // glosses of the words spelled as it, an affix by its induced definition.
 /** Each part of the candidates, in word order, with what describes it. */
 export const DESCRIPTION_PARTS_SQL = `
-  select p.candidate_id as "candidateId", m.form, m.kind::text as kind, s.definition,
+  select p.candidate_id as "candidateId",
+         coalesce(m.form, a.form) as form,
+         coalesce(m.kind::text, a.kind::text) as kind,
+         s.definition,
          array(
            select g.gloss
              from words w
@@ -87,7 +90,8 @@ export const DESCRIPTION_PARTS_SQL = `
             order by w.part_of_speech, g.position, g.gloss
             limit $2) as glosses
     from candidate_parts p
-    join morphemes m on m.id = p.morpheme_id
+    left join morphemes m on m.id = p.root_id
+    left join affixes a on a.id = p.affix_id
     left join morpheme_senses s on s.id = p.sense_id
    where p.candidate_id = any($1::uuid[])
    order by p.candidate_id, p.position`;

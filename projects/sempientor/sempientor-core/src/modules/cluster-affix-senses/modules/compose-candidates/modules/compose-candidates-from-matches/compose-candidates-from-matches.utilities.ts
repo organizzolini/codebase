@@ -33,7 +33,7 @@ import type {
 
 // 🌎 Public Functions
 
-/** Orders profiles heaviest first, then by place and morpheme, so a form keeps its first derivation. */
+/** Orders profiles heaviest first, then by place and affix, so a form keeps its first derivation. */
 export function compareProfiles(
   a: AffixSenseProfile,
   b: AffixSenseProfile,
@@ -41,7 +41,7 @@ export function compareProfiles(
   return (
     b.weight - a.weight ||
     a.position - b.position ||
-    compareForms(a.morphemeId, b.morphemeId)
+    compareForms(a.affixId, b.affixId)
   );
 }
 
@@ -233,7 +233,7 @@ function basesFor(
       ({ parts, produces }) =>
         produces.some((partOfSpeech) =>
           profile.selects.includes(partOfSpeech),
-        ) && parts.every(({ morphemeId }) => morphemeId !== profile.morphemeId),
+        ) && parts.every(({ affixId }) => affixId !== profile.affixId),
     )
     .toSorted((a, b) => compareForms(a.form, b.form));
 }
@@ -248,14 +248,15 @@ function describePart(
     roots: readonly MatchedRoot[];
   },
 ): CandidatePart[] {
+  // A matched affix's morpheme id is its affix id until the matcher reads affixes.
   const affix = request.affixes.find(
-    ({ morphemeId }) => morphemeId === part.morphemeId,
+    ({ morphemeId }) => morphemeId === part.affixId,
   );
   const profile = request.profiles.find(
     ({ senseId }) => senseId === part.senseId,
   );
   const root = request.roots.find(
-    ({ morphemeId }) => morphemeId === part.morphemeId,
+    ({ morphemeId }) => morphemeId === part.rootId,
   );
 
   if (affix !== undefined && profile !== undefined) {

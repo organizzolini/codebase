@@ -12,6 +12,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { linkSingerStem } from "../../../../../testing/review-survey";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
@@ -72,6 +73,9 @@ const STACKED_FORMS = [
   "ununwrap",
   "unwraper",
 ];
+
+/** The spelling of a suffix no word list or etymology declares. */
+const DISCOVERED = "etry";
 
 /** The model the controlled vectors claim to come from. */
 const MODEL = "test/controlled-directions";
@@ -149,16 +153,18 @@ describe(ComposeCandidatesService, () => {
     {
       form: string;
       kind: string;
+      senseAffixId: null | string;
       senseId: null | string;
-      senseMorphemeId: null | string;
     }[]
   > {
     return database.dataSource.query(
-      `select m.form, m.kind::text as kind, p.sense_id as "senseId",
-              s.affix_id as "senseMorphemeId"
+      `select coalesce(m.form, a.form) as form,
+              coalesce(m.kind::text, a.kind::text) as kind,
+              p.sense_id as "senseId", s.affix_id as "senseAffixId"
          from candidates c
          join candidate_parts p on p.candidate_id = c.id
-         join morphemes m on m.id = p.morpheme_id
+         left join morphemes m on m.id = p.root_id
+         left join affixes a on a.id = p.affix_id
          left join morpheme_senses s on s.id = p.sense_id
         where c.form = $1 order by p.position`,
       [form],
@@ -170,6 +176,15 @@ describe(ComposeCandidatesService, () => {
     const rows = await database.dataSource.query<{ value: string }[]>(sql);
 
     return rows.map(({ value }) => value).join(",");
+  }
+
+  /** How many senses have a member. */
+  async function sensesWithMembers(): Promise<number> {
+    return Number(
+      await scalar(
+        "select count(distinct sense_id)::text as value from morpheme_sense_members",
+      ),
+    );
   }
 
   /** Every candidate form, sorted. */
@@ -216,6 +231,8 @@ describe(ComposeCandidatesService, () => {
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(wordLines) });
     await database.module.get(DiscoverAffixesService).discoverAffixes();
+    // Disclosed test input: the stem word of `singer`, as its etymology states.
+    await linkSingerStem(database.dataSource);
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -251,7 +268,7 @@ describe(ComposeCandidatesService, () => {
   /** The sense of the affix `form` at `position`. */
   async function senseOf(form: string, position: number): Promise<string> {
     const [row] = await database.dataSource.query<{ id: string }[]>(
-      `select s.id from morpheme_senses s join morphemes e on e.id = s.affix_id
+      `select s.id from morpheme_senses s join affixes e on e.id = s.affix_id
         where e.form = $1 and s.position = $2`,
       [form, position],
     );
@@ -298,10 +315,10 @@ describe(ComposeCandidatesService, () => {
       {
         form: "un",
         kind: "prefix",
+        senseAffixId: expect.any(String) as string,
         senseId: await senseOf("un", 1),
-        senseMorphemeId: expect.any(String) as string,
       },
-      { form: "kind", kind: "root", senseId: null, senseMorphemeId: null },
+      { form: "kind", kind: "root", senseAffixId: null, senseId: null },
     ]);
 
     const singer = await partsOf("singer");
@@ -328,8 +345,8 @@ describe(ComposeCandidatesService, () => {
         `select c.form from candidates c
            join candidate_parts p on p.candidate_id = c.id and p.sense_id is not null
            join morpheme_senses s on s.id = p.sense_id
-           join morphemes m on m.id = s.affix_id
-          where m.form = 'er' and s.position = $1 order by c.form`,
+           join affixes a on a.id = s.affix_id
+          where a.form = 'er' and s.position = $1 order by c.form`,
         [position],
       );
 
@@ -344,7 +361,7 @@ describe(ComposeCandidatesService, () => {
     await expect(formsOf(1)).resolves.toStrictEqual(["singer", "wraper"]);
   });
 
-  it("keeps every part's sense on the part's own morpheme", async () => {
+  it("keeps every part's sense on the part's own affix", async () => {
     expect.hasAssertions();
 
     await service.composeCandidates();
@@ -357,7 +374,7 @@ describe(ComposeCandidatesService, () => {
     await expect(
       database.dataSource.query(
         `select 1 from candidate_parts p join morpheme_senses s on s.id = p.sense_id
-          where s.affix_id <> p.morpheme_id`,
+          where s.affix_id is distinct from p.affix_id`,
       ),
     ).resolves.toStrictEqual([]);
   });
@@ -410,10 +427,10 @@ describe(ComposeCandidatesService, () => {
     );
   }
 
-  /** The id and affix morpheme of the first part of the candidate `form`. */
+  /** The affix id of the part of the candidate `form` that carries a sense. */
   async function affixOf(form: string): Promise<string> {
     const rows = await database.dataSource.query<{ id: string }[]>(
-      `select p.morpheme_id as id from candidates c
+      `select p.affix_id as id from candidates c
          join candidate_parts p on p.candidate_id = c.id
         where c.form = $1 and p.sense_id is not null`,
       [form],
@@ -422,20 +439,15 @@ describe(ComposeCandidatesService, () => {
     return rows.map(({ id }) => id).join(",");
   }
 
-  /**
-   * Adds a prefix with one sense and, per base, a word it forms: a disclosed
-   * synthetic affix, so two affixes can spell one form.
-   */
-  async function addPrefix(
+  /** Adds an unattested affix, with no morphemes row, a sense, and a word per base. */
+  async function addAffix(
     id: string,
     form: string,
     bases: string[],
+    kind: "prefix" | "suffix" = "prefix",
   ): Promise<void> {
     await scalar(
-      `insert into morphemes (id, form, kind, language) values ('${id}', '${form}', 'prefix', 'en') returning id::text as value`,
-    );
-    await scalar(
-      `insert into affixes (id, form, kind, language) values ('${id}', '${form}', 'prefix', 'en') returning id::text as value`,
+      `insert into affixes (id, form, kind, language) values ('${id}', '${form}', '${kind}', 'en') returning id::text as value`,
     );
 
     const sense = await scalar(
@@ -448,34 +460,20 @@ describe(ComposeCandidatesService, () => {
            on conflict on constraint morphemes_natural_key do update set form = excluded.form
          returning id::text as value`,
       );
-      await scalar(
+
+      const stem = await scalar(
         `insert into words (language, lemma, part_of_speech, etymology_number)
          values ('en', '${base}', 'adj', 0)
            on conflict on constraint words_natural_key do update set lemma = excluded.lemma
          returning id::text as value`,
       );
-
       const word = await scalar(
         `insert into words (language, lemma, part_of_speech, etymology_number)
          values ('en', '${form}+${base}', 'adj', 0) returning id::text as value`,
       );
-      const reading = await scalar(
-        `insert into morphemizations (word_id, alternative, status)
-         values ('${word}', 0, 'decomposed') returning id::text as value`,
-      );
-      await scalar(
-        `insert into morphemization_parts (morphemization_id, position, morpheme_id)
-         values ('${reading}', 0, '${id}') returning id::text as value`,
-      );
-
-      await scalar(
-        `insert into morphemization_parts (morphemization_id, position, morpheme_id)
-         select '${reading}', 1, id from morphemes where form = '${base}' and kind = 'root'
-         returning id::text as value`,
-      );
       const link = await scalar(
-        `insert into word_affixes (word_id, affix_id, stem)
-         values ('${word}', '${id}', '${base}') returning id::text as value`,
+        `insert into word_affixes (word_id, affix_id, stem, stem_word_id)
+         values ('${word}', '${id}', '${base}', '${stem}') returning id::text as value`,
       );
 
       await scalar(
@@ -539,8 +537,8 @@ describe(ComposeCandidatesService, () => {
 
     // Disclosed test input: `qa` and `q` each form `qaxfoo`, with equal weight and position.
     // The lower id belongs to `qa`, which sorts after `q`, so the order is not alphabetical.
-    await addPrefix(`${LOWER_ID}1`, "qa", ["xfoo"]);
-    await addPrefix(`${LOWER_ID}2`, "q", ["axfoo"]);
+    await addAffix(`${LOWER_ID}1`, "qa", ["xfoo"]);
+    await addAffix(`${LOWER_ID}2`, "q", ["axfoo"]);
 
     const { created, rerun, weights } = await composeThenFlip(async () => {
       await database.dataSource.query(
@@ -561,8 +559,8 @@ describe(ComposeCandidatesService, () => {
     expect.hasAssertions();
 
     // Disclosed test input: `q` has three occurrences and the higher id, `qa` one and the lower.
-    await addPrefix(`${LOWER_ID}1`, "qa", ["xfoo"]);
-    await addPrefix(`${LOWER_ID}2`, "q", ["axfoo", "x1", "x2"]);
+    await addAffix(`${LOWER_ID}1`, "qa", ["xfoo"]);
+    await addAffix(`${LOWER_ID}2`, "q", ["axfoo", "x1", "x2"]);
 
     const { created, rerun, weights } = await composeThenFlip(async () => {
       await database.dataSource.query(
@@ -633,31 +631,55 @@ describe(ComposeCandidatesService, () => {
 
     const summary = await service.composeCandidates();
 
-    expect(summary).toMatchObject({
-      candidatesCreated: 0,
-      senses: [],
-      sensesSkipped: 5,
-    });
+    expect(summary).toMatchObject({ candidatesCreated: 0, senses: [] });
+    expect(summary.sensesSkipped).toBe(await sensesWithMembers());
   });
 
-  it("composes nothing for affixes that are not prefixes or suffixes", async () => {
+  it("composes from a discovered affix that no morphemes row names and Wiktionary does not attest", async () => {
+    expect.hasAssertions();
+
+    await addAffix(`${LOWER_ID}3`, "etry", ["fair", "kind"], "suffix");
+
+    const { senses } = await service.composeCandidates({ form: "etry" });
+
+    await expect(
+      scalar(
+        "select count(*)::text as value from morphemes where form = 'etry'",
+      ),
+    ).resolves.toBe("0");
+    await expect(
+      scalar("select attested::text as value from affixes where form = 'etry'"),
+    ).resolves.toBe("false");
+    expect(senses).toMatchObject([
+      {
+        affixId: `${LOWER_ID}3`,
+        form: "etry",
+        kind: "suffix",
+        produces: ["adj"],
+        selects: ["adj"],
+        weight: 2,
+      },
+    ]);
+    await expect(forms()).resolves.toStrictEqual(
+      ["fair", "kind", "new"].map((base) => `${base}${DISCOVERED}`),
+    );
+    await expect(partsOf(`fair${DISCOVERED}`)).resolves.toMatchObject([
+      { form: "fair", kind: "root", senseId: null },
+      { form: "etry", kind: "suffix", senseAffixId: `${LOWER_ID}3` },
+    ]);
+  });
+
+  it("selects the part of speech of the stem word, and none when the stem word is gone", async () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
-      "update morphemes set kind = 'infix' where form = 'un'",
-    );
-    await database.dataSource.query(
-      "update morphemes set kind = 'interfix' where form = 'er'",
+      "update word_affixes set stem_word_id = null where affix_id in (select id from affixes where form = 'un')",
     );
 
-    const summary = await service.composeCandidates();
+    const { senses, sensesSkipped } = await service.composeCandidates();
 
-    expect(summary).toMatchObject({
-      candidatesCreated: 0,
-      senses: [],
-      sensesSkipped: 0,
-    });
-    await expect(forms()).resolves.toStrictEqual([]);
+    expect(senses.map(({ form }) => form)).toStrictEqual(["er", "er"]);
+    expect(sensesSkipped).toBe((await sensesWithMembers()) - 2);
   });
 
   it("stacks affixes to the depth asked for, each on a base of the part of speech it selects", async () => {
@@ -685,7 +707,7 @@ describe(ComposeCandidatesService, () => {
 
     const counts = await database.dataSource.query<{ affixes: number }[]>(
       `select count(*)::int as affixes from candidate_parts p
-         join morphemes m on m.id = p.morpheme_id and m.kind <> 'root'
+        where p.affix_id is not null
         group by p.candidate_id order by 1 desc limit 1`,
     );
 
@@ -699,8 +721,8 @@ describe(ComposeCandidatesService, () => {
 
     // Disclosed test input: synthetic prefixes `n` and `u` select adjectives. `u` on `nkind`
     // spells `unkind` at depth two (u, n, kind), which `un` on `kind` already spelled at depth one.
-    await addPrefix(`${LOWER_ID}1`, "n", ["kind"]);
-    await addPrefix(`${LOWER_ID}2`, "u", ["kind"]);
+    await addAffix(`${LOWER_ID}1`, "n", ["kind"]);
+    await addAffix(`${LOWER_ID}2`, "u", ["kind"]);
 
     const first = await service.composeCandidates({ maximumDepth: 2 });
     const parts = await partsOf("unkind");

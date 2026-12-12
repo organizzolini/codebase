@@ -83,12 +83,13 @@ export const UPSERT_AFFIXES = `insert into affixes (language, form, kind, word_c
     set word_count = excluded.word_count, updated_at = now()
   where affixes.word_count is distinct from excluded.word_count`;
 
-/** Deletes undiscovered affixes, except attested or sense-bearing ones; counts them. */
+/** Deletes undiscovered affixes, except attested, sense-bearing or composed-from ones; counts them. */
 export const DELETE_STALE_AFFIXES = `with removed as (
     delete from affixes a
      where a.language = $1
        and not a.attested
        and not exists (select 1 from morpheme_senses s where s.affix_id = a.id)
+       and not exists (select 1 from candidate_parts p where p.affix_id = a.id)
        and not exists (
          select 1 from discovered_affixes d
           where d.kind = a.kind::text and d.form = a.form)

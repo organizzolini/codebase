@@ -204,7 +204,8 @@ export class ComposeCandidatesService {
       await manager.query(PARTS_SQL, [
         parts.map(({ id }) => id),
         parts.map(({ position }) => position),
-        parts.map(({ morphemeId }) => morphemeId),
+        parts.map(({ rootId }) => rootId),
+        parts.map(({ affixId }) => affixId),
         parts.map(({ senseId }) => senseId),
       ]);
       created += added.length;

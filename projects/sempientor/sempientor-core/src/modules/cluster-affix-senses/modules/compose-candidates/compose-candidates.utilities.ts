@@ -46,7 +46,9 @@ export function deriveCandidates(
     profile,
     bases.map(({ form, morphemeId }) => ({
       form,
-      parts: [{ morphemeId, position: 0, senseId: null }],
+      parts: [
+        { affixId: null, position: 0, rootId: morphemeId, senseId: null },
+      ],
       // Placeholder: only the derived form's parts of speech are read for stacking.
       produces: [],
     })),
@@ -93,7 +95,11 @@ function stackParts(
   parts: readonly DerivationPart[],
   kind: "prefix" | "suffix",
 ): DerivationPart[] {
-  const affix = { morphemeId: profile.morphemeId, senseId: profile.senseId };
+  const affix = {
+    affixId: profile.affixId,
+    rootId: null,
+    senseId: profile.senseId,
+  };
 
   return kind === "prefix"
     ? [
