@@ -111,12 +111,18 @@ export const RECOUNT_KEPT_AFFIXES = `with kept as (
          select 1 from discovered_affixes d
           where d.kind = a.kind::text and d.form = a.form)),
   counted as (
-    select k.id, count(*) as count
-      from discovery_lemmas l
-     cross join lateral generate_series(1, length(l.lemma) - $2::int) as s(size)
-      join kept k on (k.kind = 'prefix' and k.form = left(l.lemma, s.size))
-                  or (k.kind = 'suffix' and k.form = right(l.lemma, s.size))
-     group by k.id)
+    select id, count(*) as count from (
+      select k.id
+        from discovery_lemmas l
+       cross join lateral generate_series(1, length(l.lemma) - $2::int) as s(size)
+        join kept k on k.kind = 'prefix' and k.form = left(l.lemma, s.size)
+      union all
+      select k.id
+        from discovery_lemmas l
+       cross join lateral generate_series(1, length(l.lemma) - $2::int) as s(size)
+        join kept k on k.kind = 'suffix' and k.form = right(l.lemma, s.size)
+    ) matches
+     group by id)
   update affixes a
      set word_count = coalesce(c.count, 0), updated_at = now()
     from kept k left join counted c on c.id = k.id
@@ -141,7 +147,11 @@ export const SET_ATTESTED = `with declared as (
      and a.attested is distinct from exists (
            select 1 from declared d where d.form = a.form and d.kind = a.kind::text)`;
 
-/** Deletes the links of an affix no longer discovered, and those whose stem is shorter than `$2` letters. */
+/**
+ * Deletes the links of an affix no longer discovered, and those whose stem is
+ * shorter than `$2` letters. Only discovery writes `word_affixes`, and only for
+ * scanned words, so no link to an ineligible word needs checking for.
+ */
 export const DELETE_STALE_LINKS = `delete from word_affixes wa
   using affixes a
   where wa.affix_id = a.id and a.language = $1
