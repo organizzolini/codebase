@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "additionalProperties": false,
+  "description": "Fail a project when oxfmt finds an unformatted file under its root. Batched on checks, so one oxfmt run judges every project Nx hands it.",
+  "properties": {
+    "configuration": {
+      "description": "Workspace-relative path of the oxfmt configuration.",
+      "type": "string"
+    },
+    "ignorePath": {
+      "default": "configuration/lint/.oxfmtignore",
+      "description": "Workspace-relative path of the oxfmt ignore file.",
+      "type": "string"
+    },
+    "write": {
+      "default": false,
+      "description": "Write formatted files in place. A writing task is never batched.",
+      "type": "boolean"
+    }
+  },
+  "required": ["configuration"],
+  "title": "Oxfmt",
+  "type": "object"
+}

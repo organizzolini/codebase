@@ -56,6 +56,7 @@ testing/
 
 - **Migrations build the schema, never synchronization.** Change `Meander`, then run
   `nx run meanderaw-db:migration:generate` and `nx run meanderaw-db:migration:run`.
+- **Natural keys are named `<table>_natural_key`** (the sync merges on them): `meanders` on `code`, `characteristics` on `key`, both NOT NULL. Every other table has a natural primary key.
 - **Migration timestamps never change.** A migration that has run is history.
 - **The package has no dependency on `meanderaw-cli`.** Evaluator types stay in the CLI;
   the characteristics column is typed loosely here until #2277 replaces it.

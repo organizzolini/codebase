@@ -1,6 +1,22 @@
-import type { TimelineScale } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type {
+  LayoutName,
+  TimelineScale,
+} from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
+
+/**
+ * What the date range's picker takes.
+ */
+export interface CalendarDatePickerBinding {
+  /**
+   * The layout shown, which limits the modes offered.
+   */
+  layout?: LayoutName | undefined;
+  onApply: (range: DateRangeValue) => void;
+  range: DateRangeValue;
+  timeZone: string;
+}
 
 /**
  * How a click picks: a day, or a whole week to year.

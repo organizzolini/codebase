@@ -65,7 +65,7 @@ export const OPACITY_SLIDER: SkySliderControl = {
   label: "Opacity",
   maximum: OPACITY_RANGE.maximum,
   minimum: OPACITY_RANGE.minimum,
-  step: 0.01,
+  step: 0.05,
   unit: "",
 };
 

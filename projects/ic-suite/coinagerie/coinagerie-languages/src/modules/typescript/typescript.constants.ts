@@ -30,10 +30,17 @@ export const QUOTABLE_NAME_OWNER_KINDS: ReadonlySet<ts.SyntaxKind> = new Set([
 ]);
 
 /** Every reserved or contextual keyword, lowercased, read from the compiler. */
-export const TYPESCRIPT_KEYWORDS: string[] = Array.from(
-  { length: ts.SyntaxKind.LastKeyword - ts.SyntaxKind.FirstKeyword + 1 },
-  (_unused, offset) => ts.tokenToString(ts.SyntaxKind.FirstKeyword + offset),
-)
+export const TYPESCRIPT_KEYWORDS: string[] = [
+  ...new Set(
+    Object.values(ts.SyntaxKind).filter(
+      (kind): kind is ts.SyntaxKind =>
+        typeof kind === "number" &&
+        kind >= ts.SyntaxKind.FirstKeyword &&
+        kind <= ts.SyntaxKind.LastKeyword,
+    ),
+  ),
+]
+  .map((kind) => ts.tokenToString(kind))
   .filter((keyword): keyword is string => keyword !== undefined)
   .reduce<string[]>((sorted, keyword) => {
     // Inserted in order rather than sorted afterwards: `toSorted` needs a

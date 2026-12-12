@@ -9,7 +9,7 @@ import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../testing/calendar/calendar-event-query";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { createEventGroupFields } from "../../../components/calendar/events-calendar/calendar-search.utilities";
 import { useEventQueryGroup } from "../../group-strip/use-event-query-group/use-event-query-group";
 import { useEventQuerySort } from "../../query-strip/use-event-query-sort/use-event-query-sort";
 import { useEventQueryFilter } from "../use-event-query-filter/use-event-query-filter";

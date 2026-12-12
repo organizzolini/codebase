@@ -17,6 +17,7 @@ import type { EventRecord } from "../events/events.types";
 import type { TagIndex, TagPath } from "../tags/tags.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
 import type { EventGroupLevel, GroupNode } from "./grouping.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Validates the grouping a query was given and reads each event's group keys
@@ -50,7 +51,10 @@ export class GroupingService {
   /**
    * The keys of a derived field: one value as text, or none for an unknown field.
    */
-  private deriveKeys(field: string, event: EventRecord): EventGroupKeyEntity[] {
+  private deriveKeys(
+    field: string,
+    event: EventRecord,
+  ): GraphQLData<EventGroupKeyEntity>[] {
     const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === field);
 
     if (id === undefined) {
@@ -197,7 +201,7 @@ export class GroupingService {
   /**
    * One tag at one place, as a group key.
    */
-  private toKey(path: TagPath): EventGroupKeyEntity {
+  private toKey(path: TagPath): GraphQLData<EventGroupKeyEntity> {
     return {
       key: path.tagId,
       label: path.name,

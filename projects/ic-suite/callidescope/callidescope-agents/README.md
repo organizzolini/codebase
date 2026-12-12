@@ -26,24 +26,29 @@ holds, most of which are specific to this workspace.
 
 ## The skills
 
-| Skill                                                            | Reach for it when                                                                                                           |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [callidescope-trace](skills/callidescope-trace/SKILL.md)         | Running `callidescope`, `depth`, or `breadth`, and reading what any of them printed — a stack, a breadth row, a caller list |
-| [callidescope-configure](skills/callidescope-configure/SKILL.md) | Telling a run what to do — the flags, and the `callidescope.config.ts` they read alongside                                  |
-| [callidescope-triage](skills/callidescope-triage/SKILL.md)       | A depth or breadth gate failed, a committed report went stale, or a run was refused                                         |
+| Skill                                                      | Reach for it when                                                                                                                                          |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [callidescope-trace](skills/callidescope-trace/SKILL.md)   | Running `callidescope`, `depth`, or `breadth` and reading the output; a run failed or a report went stale; or setting limits, entry points, and exclusions |
+| [callidescope-review](skills/callidescope-review/SKILL.md) | Reviewing a change: reading its call stacks as sentences to catch bad names, forwarding layers, and misplaced domains                                      |
 
-That is conformetry's generate / configure / validate, codometer's measure /
-configure / triage, and codependix's export / configure / triage, one more
-time: run the tool, tell it what to enforce, act on what it said.
+`callidescope-trace` keeps its reading, failure, and configuration guidance in
+small references it opens on demand, so one description covers every moment of
+using the tool without three skills competing for the listing budget:
 
-The line between the first two is what a run _says_ against what a run is
-_told_. `depth <address>` and `breadth <address>` sit with the trace rather
-than on their own, because reading one callable's callers and reading a whole
-workspace's stacks are the same act of reading a call graph — and an agent
-asking "what would this rename touch" is asking to read one, not to configure
-anything. Every flag those commands accept is in the configuration skill
-alongside the flags the workspace run accepts, since a flag is a way of telling
-callidescope what to do whichever command carries it.
+- [`references/failures.md`](skills/callidescope-trace/references/failures.md):
+  routes a non-zero exit to gate failures, stale reports, or rejected runs.
+- [`references/flags-and-checks.md`](skills/callidescope-trace/references/flags-and-checks.md):
+  the flags, and the `callidescope.config.ts` files they read alongside.
+- [`references/reading-results.md`](skills/callidescope-trace/references/reading-results.md):
+  how to read a stack, a verdict, and a React result.
+
+`callidescope-review` is the judgment-based counterpart to the gate: it reads
+the stacks a change touched as sentences, as the sibling toolchains' review
+skills do for their own output.
+
+`depth <address>` and `breadth <address>` sit with the trace rather than on
+their own, because reading one callable's callers and reading a whole
+workspace's stacks are the same act of reading a call graph.
 
 ## Why there are no bundled scripts
 

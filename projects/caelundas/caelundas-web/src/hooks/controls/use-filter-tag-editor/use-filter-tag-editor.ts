@@ -1,10 +1,10 @@
 import { useTagOption } from "../use-tag-option/use-tag-option";
 
+import type { EventFilterOption } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   AlsoUnder,
   UseFilterTagEditorResult,
 } from "./use-filter-tag-editor.types";
-import type { FilterOption } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -21,7 +21,7 @@ export function useFilterTagEditor(): UseFilterTagEditorResult {
   /**
    * A short "also Benefic" and a title of full paths for a tag under several parents; none otherwise.
    */
-  function describeAlsoUnder(item: FilterOption): AlsoUnder | undefined {
+  function describeAlsoUnder(item: EventFilterOption): AlsoUnder | undefined {
     const paths = readAlsoUnder(item);
 
     if (paths.length === 0) {

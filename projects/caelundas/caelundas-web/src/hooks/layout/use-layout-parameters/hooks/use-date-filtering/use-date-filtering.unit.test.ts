@@ -16,6 +16,7 @@ const navigate = vi.hoisted(() =>
 
 vi.mock(import("@tanstack/react-router"), () => ({
   useNavigate: () => navigate as never,
+  useSearch: (() => ({})) as never,
 }));
 
 /**

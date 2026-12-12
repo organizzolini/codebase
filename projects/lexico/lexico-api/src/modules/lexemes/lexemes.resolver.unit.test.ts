@@ -16,7 +16,9 @@ import { LexemesResolver } from "./lexemes.resolver";
 import { LexemesService } from "./lexemes.service";
 import { FormsService } from "./modules/forms/forms.service";
 import { InflectionsService } from "./modules/inflections/inflections.service";
+import { LexemeArguments } from "./modules/lexeme-queries/lexeme-arguments.entities";
 import { LexemeType } from "./modules/lexeme-queries/lexeme.entities";
+import { LexemesArguments } from "./modules/lexeme-queries/lexemes-arguments.entities";
 
 describe(LexemesResolver, () => {
   const mapper = new LexemesService(
@@ -49,7 +51,9 @@ describe(LexemesResolver, () => {
     });
 
     const resolver = new LexemesResolver(mockService);
-    const result = await resolver.lexeme({ id: "lex-1" });
+    const result = await resolver.lexeme(
+      Object.assign(new LexemeArguments(), { id: "lex-1" }),
+    );
 
     expect(mockService.findById).toHaveBeenCalledWith("lex-1");
     expect(result).toBeInstanceOf(LexemeType);
@@ -72,7 +76,9 @@ describe(LexemesResolver, () => {
     });
 
     const resolver = new LexemesResolver(mockService);
-    const result = await resolver.lexemes({ ids: ["lex-1", "lex-2"] });
+    const result = await resolver.lexemes(
+      Object.assign(new LexemesArguments(), { ids: ["lex-1", "lex-2"] }),
+    );
 
     expect(mockService.findByIds).toHaveBeenCalledWith(["lex-1", "lex-2"]);
     expect(result).toStrictEqual([

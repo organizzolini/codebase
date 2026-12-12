@@ -20,7 +20,7 @@ export interface UseAllDayResult {
     segments: readonly EventCalendarSegment<CalendarEventRecord>[],
   ) => Map<number, CalendarEventRecord[]>;
   /**
-   * How many chips fit the row's width: all, or as many.
+   * How many pills fit the row's width: all, or as many.
    */
   getFittingCount: (
     widths: readonly number[],
@@ -32,7 +32,7 @@ export interface UseAllDayResult {
    */
   getNextAllDayMode: (mode: AllDayMode) => AllDayMode;
   /**
-   * A day's groups as chips in the slim row.
+   * A day's groups as pills in the slim row.
    */
   partitionGroups: (
     groups: readonly CalendarEventGroup[],

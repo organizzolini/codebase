@@ -7,7 +7,6 @@ override_resource {
 variables {
   region                        = "us-east"
   node_type                     = "g6-standard-2"
-  bucket_label                  = "organizzolini"
   object_storage_region         = "us-iad-2"
   nx_cache_bucket_label         = "organizzolini-nx-cache"
   terraform_state_bucket_label  = "organizzolini-terraform-state"

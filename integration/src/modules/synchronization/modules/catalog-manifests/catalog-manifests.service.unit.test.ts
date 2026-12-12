@@ -158,6 +158,38 @@ describe(CatalogManifestsService, () => {
         ],
       );
     });
+
+    it("does not descend into hidden or installed directories inside a project folder", () => {
+      expect.hasAssertions();
+
+      existingPaths.add("/workspace/projects");
+      scopeChildren.set("/workspace/projects", ["affirmancy"]);
+      scopeChildren.set("/workspace/projects/affirmancy", [
+        ".venv",
+        "node_modules",
+        "affirmancy-cli",
+      ]);
+      scopeChildren.set("/workspace/projects/affirmancy/.venv", ["lib"]);
+      existingPaths.add(
+        "/workspace/projects/affirmancy/.venv/lib/package.json",
+      );
+      scopeChildren.set("/workspace/projects/affirmancy/node_modules", [
+        "installed",
+      ]);
+      existingPaths.add(
+        "/workspace/projects/affirmancy/node_modules/installed/package.json",
+      );
+      existingPaths.add(
+        "/workspace/projects/affirmancy/affirmancy-cli/package.json",
+      );
+
+      expect(service.resolveWorkspaceManifestPaths("/workspace")).toStrictEqual(
+        [
+          "/workspace/package.json",
+          "/workspace/projects/affirmancy/affirmancy-cli/package.json",
+        ],
+      );
+    });
   });
 
   describe("readManifest", () => {

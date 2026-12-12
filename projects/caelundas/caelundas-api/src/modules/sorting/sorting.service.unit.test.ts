@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createTagIndex, TAGS_PROVIDERS } from "../../../testing/tag-index";
 import { TagsService } from "../tags/tags.service";
 
+import { SortDirection, SortKey } from "./event-sort-level.entities";
 import { SortingOrderService } from "./modules/order/sorting-order.service";
 import { SortingService } from "./sorting.service";
 
@@ -96,6 +97,67 @@ describe(SortingService, () => {
         { direction: "asc", key: "count", metric: undefined, tag: undefined },
         { direction: "desc", key: "name", metric: "events", tag: undefined },
       ]);
+    });
+
+    it("reads the enum sort key and direction as the string ones", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const index = await createTagIndex([]);
+
+      expect(
+        service.sanitize(
+          [{ sortDirection: SortDirection.DESC, sortKey: SortKey.START }],
+          index,
+        ),
+      ).toStrictEqual([
+        { direction: "desc", key: "start", metric: undefined, tag: undefined },
+      ]);
+      expect(
+        service.sanitize([{ direction: "desc", key: "start" }], index),
+      ).toStrictEqual([
+        { direction: "desc", key: "start", metric: undefined, tag: undefined },
+      ]);
+    });
+
+    it("reads the enum sort key over the string one when both are sent", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const index = await createTagIndex([]);
+
+      expect(
+        service.sanitize(
+          [{ direction: "asc", key: "name", sortKey: SortKey.COUNT }],
+          index,
+        ),
+      ).toStrictEqual([
+        { direction: "asc", key: "count", metric: undefined, tag: undefined },
+      ]);
+    });
+
+    it("defaults the direction to ascending for an enum key alone", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const index = await createTagIndex([]);
+
+      expect(
+        service.sanitize([{ sortKey: SortKey.COUNT }], index),
+      ).toStrictEqual([
+        { direction: "asc", key: "count", metric: undefined, tag: undefined },
+      ]);
+    });
+
+    it("rejects a level with neither a sort key nor a key", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const index = await createTagIndex([]);
+
+      expect(() => service.sanitize([{ direction: "desc" }], index)).toThrow(
+        "orders by one of",
+      );
     });
 
     it("rejects a key or a direction the sort lacks", async () => {

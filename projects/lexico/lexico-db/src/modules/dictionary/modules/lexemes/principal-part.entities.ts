@@ -5,13 +5,14 @@ import { PostgresqlDeletableEntity } from "@codebase/persistence";
 import type { Lexeme } from "./lexeme.entities";
 
 /**
- * A named principal part associated with a lexeme.
+ * A named principal part associated with a lexeme. Its natural key is its lexeme and name.
  */
 @Entity({
   comment:
     "A named principal part (e.g. first, infinitive) of a Latin dictionary entry",
   name: "principal_parts",
 })
+@Index("principal_parts_natural_key", ["lexeme", "name"], { unique: true })
 export class PrincipalPart extends PostgresqlDeletableEntity {
   @Index()
   @ManyToOne("Lexeme", "principalParts", {

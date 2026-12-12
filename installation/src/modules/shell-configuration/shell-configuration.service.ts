@@ -10,6 +10,7 @@ import { ExecutionService, LocatorService } from "@codebase/processes";
 import {
   COMPLETION_COMMANDS,
   GPG_TTY_BLOCK,
+  LEGACY_NODE_OPTIONS_BLOCK,
   LEGACY_PROCESSES_MARKER,
   LEGACY_PROCESSES_SCRIPT,
   MARKERS,
@@ -104,6 +105,7 @@ export class ShellConfigurationService {
     );
     this.appendBlock(file, MARKERS.pnpm, PNPM_BLOCK);
     this.appendBlock(file, MARKERS.gpg, GPG_TTY_BLOCK);
+    this.upgradeNodeOptionsBlock(file);
     this.appendBlock(file, MARKERS.nodeOptions, NODE_OPTIONS_BLOCK);
     this.appendCompletions(file);
     this.appendTerraformCompletion(file);
@@ -130,7 +132,7 @@ export class ShellConfigurationService {
     console.info(`   [ -s "${nvmPrefix}/nvm.sh" ] && . "${nvmPrefix}/nvm.sh"`);
     console.info('   export PNPM_HOME="$HOME/.local/share/pnpm"');
     console.info("   export GPG_TTY=$(tty)");
-    console.info('   export NODE_OPTIONS="--max-old-space-size=2048"');
+    console.info(`   ${NODE_OPTIONS_BLOCK}`);
   }
 
   /** Reads a startup file, or an empty string when there is none yet. */
@@ -151,6 +153,19 @@ export class ShellConfigurationService {
     }
 
     lines.splice(start, 2);
+    fs.writeFileSync(file, lines.join("\n"));
+  }
+
+  /** Replaces the limit an earlier run wrote while its line is unedited; a developer's own line stays. */
+  private upgradeNodeOptionsBlock(file: string): void {
+    const lines = this.readStartupFile(file).split("\n");
+    const start = lines.indexOf(MARKERS.nodeOptions);
+
+    if (lines[start + 1] !== LEGACY_NODE_OPTIONS_BLOCK) {
+      return;
+    }
+
+    lines[start + 1] = NODE_OPTIONS_BLOCK;
     fs.writeFileSync(file, lines.join("\n"));
   }
 

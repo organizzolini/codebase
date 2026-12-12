@@ -453,8 +453,14 @@ describe(
     );
 
     describe("tags", () => {
-      async function tag(name: string, parent?: Tag): Promise<Tag> {
+      /** Saves a tag; `key` is overridden to let the guards, not the unique key, refuse a repeat. */
+      async function tag(
+        name: string,
+        parent?: Tag,
+        key?: string,
+      ): Promise<Tag> {
         return tagRepository(database.dataSource).save({
+          key,
           name,
           parent,
           slug: tagPaths.tagSlug(name),
@@ -836,8 +842,12 @@ describe(
         await tag("Mars", planet);
         await tag("Mars", sign);
 
-        await expect(tag("Mars", planet)).rejects.toThrow(/same name or slug/u);
-        await expect(tag("Unique planet")).rejects.toThrow(/another root/u);
+        await expect(tag("Mars", planet, "twin-mars")).rejects.toThrow(
+          /same name or slug/u,
+        );
+        await expect(
+          tag("Unique planet", undefined, "twin-planet"),
+        ).rejects.toThrow(/another root/u);
       });
 
       it("stores each written tag with its slug", async () => {
@@ -941,7 +951,7 @@ describe(
         const benefic = await tags.findOneByOrFail({ name: "Benefic" });
         await edges.delete({ sourceNode: benefic.id, targetNode: venus.id });
         const saved = await tags.save(
-          tags.create({ name: "Venus", slug: "venus" }),
+          tags.create({ key: "twin-venus", name: "Venus", slug: "venus" }),
         );
         await edges.insert({ sourceNode: benefic.id, targetNode: saved.id });
 

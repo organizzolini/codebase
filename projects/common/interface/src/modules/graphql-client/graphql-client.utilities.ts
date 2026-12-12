@@ -42,11 +42,12 @@ export function createGraphqlCodegenConfig(
     generates: {
       [`${generatedDirectory}/mocks.ts`]: {
         config: {
-          importSchemaTypesFrom: `${generatedDirectory}/mocks`,
+          importSchemaTypesFrom: `${generatedDirectory}/operations`,
           namespacedImportName: "Schema",
+          scalars: GRAPHQL_CODEGEN_SCALARS,
           useTypeImports: true,
         },
-        plugins: ["typescript", "typescript-operations", "typescript-msw"],
+        plugins: ["typescript-operations", "typescript-msw"],
       },
       [`${generatedDirectory}/operations.ts`]: {
         config: {

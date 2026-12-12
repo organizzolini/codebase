@@ -1,7 +1,7 @@
 import { useCalendarDays } from "../../../../calendar/use-calendar-days/use-calendar-days";
-import { useLayoutWriter } from "../use-layout-writer/use-layout-writer";
+import { useLayoutQuery } from "../../../../query/use-layout-query/use-layout-query";
 
-import type { LayoutChange } from "../../use-layout-parameters.types";
+import type { LayoutQueryChange } from "../../../../query/use-layout-query/use-layout-query.types";
 import type { UseDateFilteringResult } from "./use-date-filtering.types";
 
 // 🧩 Hook
@@ -12,7 +12,7 @@ import type { UseDateFilteringResult } from "./use-date-filtering.types";
 export function useDateFiltering(timeZone: string): UseDateFilteringResult {
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const { write } = useLayoutWriter();
+  const { onChange: write } = useLayoutQuery();
 
   // 🏗 Setup
 
@@ -21,7 +21,7 @@ export function useDateFiltering(timeZone: string): UseDateFilteringResult {
   /**
    * The link change for a new day, read in the data's zone; a new day is a new list, so its pages start over.
    */
-  function toDateChange(date: Date, zone: string): LayoutChange {
+  function toDateChange(date: Date, zone: string): LayoutQueryChange {
     return {
       "layout.date": formatCalendarDate(date, zone),
       page: undefined,

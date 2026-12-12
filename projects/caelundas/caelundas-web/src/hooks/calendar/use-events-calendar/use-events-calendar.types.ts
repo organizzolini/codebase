@@ -1,6 +1,8 @@
 import type { EventsDataset } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarToolbarProperties } from "../../../components/page/calendar-toolbar/calendar-toolbar";
+import type {
+  CalendarDatePickerBinding,
+  DateRangeValue,
+} from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type {
   LayoutName,
   TimelineScale,
@@ -26,7 +28,7 @@ export interface UseEventsCalendarResult {
       scale: TimelineScale;
       timeZone: string;
     }>,
-  ) => CalendarToolbarProperties["datePicker"];
+  ) => CalendarDatePickerBinding | undefined;
   /**
    * The class names of the layout under the toolbar: a phone's fills the viewport less a strip.
    */

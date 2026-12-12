@@ -82,11 +82,13 @@ describe(QueryBar, () => {
     expect(screen.getByTestId("query-bar").className).toBe("query-bar");
   });
 
-  it("draws View, Group, Sort, then Filter in the timeline", async () => {
+  it("draws Layout, Display, View, Group, Sort, then Filter in the timeline", async () => {
     await renderBar();
 
     expect(listGroups()).toStrictEqual([
-      "Saved view",
+      "Layout",
+      "Display",
+      "View",
       "Group",
       "Sort",
       "Filter",
@@ -114,7 +116,9 @@ describe(QueryBar, () => {
       );
 
       expect(listGroups()).toStrictEqual([
-        "Saved view",
+        "Layout",
+        "Display",
+        "View",
         "Select",
         "Group",
         "Sort",
@@ -142,29 +146,13 @@ describe(QueryBar, () => {
 
   it("draws Layout, Display, View, then the rest, in that order", async () => {
     await renderBar({
-      display: (
-        <div
-          aria-label="Display"
-          role="group"
-        />
-      ),
       layout: "table",
-      layoutStrip: (
-        <div
-          aria-label="Layout"
-          role="group"
-        />
-      ),
       page: { count: 2, number: 1, size: 100, total: 150 },
     });
 
     const names = listGroups();
 
-    expect(names.slice(0, 3)).toStrictEqual([
-      "Layout",
-      "Display",
-      "Saved view",
-    ]);
+    expect(names.slice(0, 3)).toStrictEqual(["Layout", "Display", "View"]);
     expect(names.indexOf("Page")).toBe(3);
   });
 
@@ -176,7 +164,7 @@ describe(QueryBar, () => {
 
     const names = listGroups();
 
-    expect(names.indexOf("Page")).toBe(names.indexOf("Saved view") + 1);
+    expect(names.indexOf("Page")).toBe(names.indexOf("View") + 1);
     expect(names.indexOf("Select")).toBe(names.indexOf("Page") + 1);
     expect(names.indexOf("Select")).toBeLessThan(names.indexOf("Group"));
   });
@@ -200,12 +188,12 @@ describe(QueryBar, () => {
       ).toBeNull();
     });
 
-    it("writes a strip folded from a chip's menu beside the ones already folded", async () => {
+    it("writes a strip folded from a facet's menu beside the ones already folded", async () => {
       const { getSearch } = await renderFolded("select");
 
       fireEvent.click(
         within(screen.getByTestId("sort-strip")).getByRole("button", {
-          name: "Tags options",
+          name: "Tag order options",
         }),
       );
       fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));

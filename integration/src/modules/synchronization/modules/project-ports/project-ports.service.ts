@@ -38,7 +38,7 @@ export class ProjectPortsService {
       .split("\n")
       .map((line) =>
         PORT_LINE_CONTEXT.test(line)
-          ? line.replace(wholeNumber, String(to))
+          ? line.replaceAll(wholeNumber, String(to))
           : line,
       )
       .join("\n");

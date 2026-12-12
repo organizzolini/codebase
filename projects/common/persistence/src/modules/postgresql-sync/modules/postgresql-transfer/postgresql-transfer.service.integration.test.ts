@@ -22,6 +22,10 @@ import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modu
 import { PostgresqlDumpService } from "../../../postgresql-utilities/modules/postgresql-dump/postgresql-dump.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
+import { PostgresqlMergeCatalogService } from "../postgresql-merge/modules/postgresql-merge-catalog/postgresql-merge-catalog.service";
+import { PostgresqlMergeLinksService } from "../postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service";
+import { PostgresqlMergeRowsService } from "../postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service";
+import { PostgresqlMergeSqlService } from "../postgresql-merge/modules/postgresql-merge-sql/postgresql-merge-sql.service";
 import { PostgresqlMergeService } from "../postgresql-merge/postgresql-merge.service";
 import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgresql-port-forward.service";
 
@@ -54,7 +58,11 @@ describe(PostgresqlTransferService, () => {
         ExecutionService,
         PostgresqlCredentialsService,
         PostgresqlDumpService,
+        PostgresqlMergeCatalogService,
+        PostgresqlMergeLinksService,
+        PostgresqlMergeRowsService,
         PostgresqlMergeService,
+        PostgresqlMergeSqlService,
         PostgresqlTablesService,
         PostgresqlUtilitiesService,
       ],

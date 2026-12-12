@@ -8,6 +8,7 @@ export type {
   DeletableEntityFields,
   DeletableFields,
   Edge,
+  GraphQLData,
   GraphQLFields,
   GraphQLObjectOf,
   GraphQLObjectViolations,

@@ -14,6 +14,7 @@ import type {
   ViewGroup,
   ViewRule,
 } from "./views.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Resolves the named views the calendar offers against the tags the data has.
@@ -36,9 +37,9 @@ export class ViewsService {
   private resolveGroup(
     group: ViewGroup,
     context: ResolveContext,
-  ): EventFilterGroupEntity | null {
-    const groups: EventFilterGroupEntity[] = [];
-    const rules: EventFilterRuleEntity[] = [];
+  ): GraphQLData<EventFilterGroupEntity> | null {
+    const groups: GraphQLData<EventFilterGroupEntity>[] = [];
+    const rules: GraphQLData<EventFilterRuleEntity>[] = [];
     let dropped = false;
 
     for (const node of group.rules) {
@@ -73,9 +74,9 @@ export class ViewsService {
    */
   private resolveRule(
     rule: ViewRule,
-    facets: readonly EventFacetEntity[],
-  ): EventFilterRuleEntity | null {
-    let facet: EventFacetEntity | undefined;
+    facets: readonly GraphQLData<EventFacetEntity>[],
+  ): GraphQLData<EventFilterRuleEntity> | null {
+    let facet: GraphQLData<EventFacetEntity> | undefined;
 
     // Loops rather than callbacks, which would add a frame beneath every
     // view's call stack.
@@ -115,7 +116,9 @@ export class ViewsService {
   /**
    * Resolves views in menu order, dropping any whose tags the data lacks.
    */
-  public resolve(facets: readonly EventFacetEntity[]): ResolvedView[] {
+  public resolve(
+    facets: readonly GraphQLData<EventFacetEntity>[],
+  ): ResolvedView[] {
     const resolved: ResolvedView[] = [];
 
     // A loop rather than a mapping callback keeps the call stacks shallow.

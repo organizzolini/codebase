@@ -1,61 +1,30 @@
-import type { TableGroupsValue } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { TagItemsMenu } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
+  QueryStripModel,
+  StripFold,
+} from "../../../components/controls/query-strip/query-strip.types";
+import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
-import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
 /**
- * What the Group strip reads and writes of a grouping.
+ * The data's facets, the fold, the layout and the opening filter.
  */
-export interface UseGroupStripResult {
+export interface UseGroupStripProperties {
   /**
-   * The nested choices: a Tag row of each root and the derived periods.
+   * The filter the calendar opens on, which a link naming none stands for.
    */
-  createGroupItems: (
-    fields: readonly EventGroupField[],
-    menu?: Readonly<TagItemsMenu>,
-  ) => CascaderNode[];
+  effectiveFilter?: EventFilterQuery | undefined;
+  facets: readonly FacetFieldsFragment[];
   /**
-   * The row above the tag roots, which picks the default.
+   * How the strip folds; it does not when absent.
    */
-  createTagParent: (roots: CascaderNode[]) => CascaderNode;
-  /**
-   * What a chip's menu offers to collapse or expand its levels.
-   */
-  getCollapseHandlers: (
-    layout: LayoutName,
-    groups: TableGroupsValue,
-    levels: readonly number[],
-  ) => {
-    onCollapseAll: (() => void) | undefined;
-    onExpandAll: (() => void) | undefined;
-  };
-  /**
-   * What the strip says where the first group only colors.
-   */
-  getGroupHint: (layout: LayoutName) => string | undefined;
-  /**
-   * Whether a layout has groups of rows to open and close.
-   */
-  hasGroupRows: (layout: LayoutName) => boolean;
-  /**
-   * The name a level's chip shows.
-   */
-  labelGroupLevel: (
-    level: EventGroupLevel,
-    fields: readonly EventGroupField[],
-  ) => string;
-  /**
-   * The values ticked for a grouping.
-   */
-  toGroupValue: (
-    grouping: readonly EventGroupLevel[],
-    fields: readonly EventGroupField[],
-    isDefaultGrouping?: boolean,
-  ) => string[];
+  fold?: StripFold | undefined;
+  layout: LayoutName;
 }
+
+/**
+ * The Group strip's model.
+ */
+export type UseGroupStripResult = QueryStripModel;

@@ -7,9 +7,6 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   build: {
-    commonjsOptions: {
-      transformMixedEsModules: true,
-    },
     emptyOutDir: true,
     outDir: "dist",
     reportCompressedSize: true,
@@ -18,8 +15,12 @@ export default defineConfig({
     },
   },
   css: {
-    devSourcemap: true,
     postcss: path.dirname(import.meta.filename),
+  },
+  dev: {
+    sourcemap: {
+      css: true,
+    },
   },
   environments: {
     ssr: {

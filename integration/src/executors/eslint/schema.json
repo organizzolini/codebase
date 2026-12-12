@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "additionalProperties": false,
+  "description": "Fail a project when ESLint reports an error under its root. Batched on checks, using a bounded worker pool that reuses loaded ESLint plugins and TypeScript configuration across projects.",
+  "properties": {
+    "cache": {
+      "default": true,
+      "description": "Read and update the ESLint content cache during checks.",
+      "type": "boolean"
+    },
+    "cacheLocation": {
+      "default": ".eslintcache/",
+      "description": "Workspace-relative directory holding ESLint's cache files.",
+      "type": "string"
+    },
+    "configuration": {
+      "default": "configuration/eslint.config.ts",
+      "description": "Path of the ESLint configuration, relative to the project root.",
+      "type": "string"
+    },
+    "fix": {
+      "default": false,
+      "description": "Let ESLint fix what it can. A task that fixes is never batched.",
+      "type": "boolean"
+    }
+  },
+  "title": "ESLint",
+  "type": "object"
+}

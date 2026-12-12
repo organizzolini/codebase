@@ -88,7 +88,10 @@ describe("meanderaw database module", () => {
         .get(DataSource)
         .query(`SELECT name FROM "meanderaw"."migrations" ORDER BY timestamp`);
 
-      expect(migrations).toStrictEqual([{ name: "Migration1795470728582" }]);
+      expect(migrations).toStrictEqual([
+        { name: "Migration1795470728582" },
+        { name: "Migration1796600000000" },
+      ]);
     });
   });
 
@@ -158,6 +161,34 @@ describe("meanderaw database module", () => {
         { table_name: "meanders" },
         { table_name: "shape_counts" },
       ]);
+
+      await dataSource.destroy();
+    });
+
+    it("names the natural key of every surrogate-id table, and the last migration reverses and reapplies cleanly", async () => {
+      expect.hasAssertions();
+
+      const dataSource = await new DataSource({
+        ...database.dataSource.options,
+        migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
+      }).initialize();
+      const naturalKeys = async (): Promise<string[]> => {
+        const rows = await dataSource.query<{ name: string }[]>(
+          String.raw`select indexname as name from pg_indexes where schemaname = current_schema() and indexname like '%\_natural\_key' order by indexname`,
+        );
+        return rows.map(({ name }) => name);
+      };
+      const expected = ["characteristics_natural_key", "meanders_natural_key"];
+
+      await expect(naturalKeys()).resolves.toStrictEqual(expected);
+
+      await dataSource.undoLastMigration();
+
+      await expect(naturalKeys()).resolves.toStrictEqual([]);
+
+      await dataSource.runMigrations();
+
+      await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
       await dataSource.destroy();
     });

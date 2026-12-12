@@ -83,3 +83,16 @@ export const NUMBER_OPERATORS = {
   neq: "neq",
   notBetween: "not_between",
 } as const;
+
+/**
+ * The id prefix of a filter rule mirroring a Group level's tags.
+ */
+export const GROUP_RULE_PREFIX = "group:";
+
+/**
+ * The operators a Group-owned rule may carry, older links included.
+ */
+export const OWNED_OPERATORS: ReadonlySet<string> = new Set([
+  TAG_OPERATORS.hasAnyOf,
+  TAG_OPERATORS.isAnyOf,
+]);

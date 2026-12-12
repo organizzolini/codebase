@@ -1,4 +1,4 @@
-import { Column, Entity, Index, OneToMany } from "typeorm";
+import { Column, Entity, Index, OneToMany, Unique } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
@@ -22,12 +22,13 @@ export type AuthorEra = (typeof authorEra)[keyof typeof authorEra];
 export const authorEras = Object.values(authorEra) as AuthorEra[];
 
 /**
- * Represents an author of Latin literature.
+ * Represents an author of Latin literature. Its natural key is the unique slug.
  */
 @Entity({
   comment: "An author of Latin literature",
   name: "authors",
 })
+@Unique("authors_natural_key", ["slug"])
 export class Author extends PostgresqlDeletableEntity {
   @Column("bigint", {
     comment: "The year the author died, or their floruit end, negative for BCE",
@@ -64,7 +65,6 @@ export class Author extends PostgresqlDeletableEntity {
   @Column("varchar", {
     comment: "Unique slug identifier (e.g. 'caesar')",
     length: 64,
-    unique: true,
   })
   slug!: string;
 

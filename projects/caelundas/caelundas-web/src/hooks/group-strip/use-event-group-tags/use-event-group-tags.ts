@@ -13,7 +13,7 @@ import type { UseEventGroupTagsResult } from "./use-event-group-tags.types";
 // 🧩 Hook
 
 /**
- * Gives the tag helpers of a grouping: a tag's children, descendants and leaves, and what a chip says of its tags.
+ * Gives the tag helpers of a grouping: a tag's children, descendants and leaves, and what a facet says of its tags.
  */
 export function useEventGroupTags(): UseEventGroupTagsResult {
   // 🪝 Hooks
@@ -90,7 +90,7 @@ function includeRoot(
 }
 
 /**
- * What a chip says of several tags: parents by name, then leaves by name or count and plural.
+ * What a facet says of several tags: parents by name, then leaves by name or count and plural.
  */
 function labelRows(
   field: Pick<EventGroupField, "label" | "values">,
@@ -128,7 +128,7 @@ function labelRows(
  */
 function listChildTags(
   field: Pick<EventGroupField, "values">,
-  parent?: string,
+  parent?: null | string,
 ): string[] {
   const children: string[] = [];
   const above = listParentRows(field.values, parent);
@@ -192,9 +192,9 @@ function listLeafIds(
  */
 function listParentRows(
   values: readonly FacetValueFieldsFragment[],
-  parent: string | undefined,
+  parent: null | string | undefined,
 ): { depth: number; prefix: string }[] {
-  const rows = parent === undefined ? [{ depth: 0, prefix: "" }] : [];
+  const rows = typeof parent === "string" ? [] : [{ depth: 0, prefix: "" }];
 
   for (const value of values) {
     if (value.id === parent) {
@@ -272,7 +272,7 @@ function splitRows(
 }
 
 /**
- * What a chip says of a level's tags: one name, or a count and the nearest shared parent's plural; names for its tooltip.
+ * What a facet says of a level's tags: one name, or a count and the nearest shared parent's plural; names for its tooltip.
  */
 function summarizeTags(
   field: Pick<EventGroupField, "icon" | "id" | "label" | "nodes" | "values">,
