@@ -43,6 +43,8 @@ only when it embeds (optional in the environment schema). Tests bind
 `SempientorDeterministicModelModule.register()`, which replays captures keyed by
 prompt alone and does not enforce the 500-text slice rule `embed` documents.
 
+The contract also names what generates, `generationModel` and `generationVersion`, to record beside generated text. `SempientorModelModule` reads `generationModel` from `OPENROUTER_MODEL` on first use (a `ZodError` when unset); the deterministic model reports `deterministic/replay`.
+
 ## Embedding
 
 `SempientorEmbedSensesService` embeds each sense from `word (part of speech): gloss` into `senses.embedding`, a `halfvec(4096)`, through the model contract, and records the model, dimensions and implementation beside it. Import `SempientorEmbedSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`. The implementation label is recorded for audit only: skipping and resuming look at the model and dimensions, so changing the label re-embeds nothing.
@@ -53,6 +55,42 @@ prompt alone and does not enforce the 500-text slice rule `embed` documents.
 - The column is 4096 wide, so `dimensions` other than 4096, or a model returning another width, throws `SempientorEmbeddingWidthError` before anything is stored.
 
 The integration test embeds the genuine senses of the ingestion fixture with the deterministic model, in a real Postgres with pgvector.
+
+## Affix sense clustering
+
+`SempientorClusterAffixSensesService` discovers an affix's distinct senses from the words that bear it. For an affix it takes every embedded sense of every word with a morphemization part of that morpheme, clusters them by cosine similarity, and stores each cluster as a `morpheme_senses` row, recording which cluster each occurrence of the affix realizes in `morpheme_sense_members`. Import `SempientorClusterAffixSensesModule`; it needs only the database and never calls the model, so unlike the embedding modules it needs no OpenRouter variable.
+
+- `clusterAffixSenses({ form, kind, language, limit, minimumWords, threshold, embeddingModel })` names an affix by form and kind, or takes the most attested affixes (prefix, suffix, circumfix, infix, interfix) up to `limit`, 100 by default. Each affix is one transaction, so an interrupted run keeps the affixes it finished and a rerun recomputes the rest.
+- Only senses embedded by one model take part, with 4096 dimensions. Pass `embeddingModel` explicitly in production. Without it the affix must have exactly one embedding model, width and version across its senses; if they differ (a re-embed in progress) the affix is skipped, untouched, with `skipReason: "mixed-embeddings"`. Each affix run takes a transaction-scoped advisory lock on its morpheme, so concurrent runs serialize.
+- The clustering compares the first 1024 dimensions, as the HNSW index does, normalized to unit length (the prefix is a valid summary only for Matryoshka-style models). A leader pass in sense id order opens a cluster for a sense whose cosine to every centroid is below `threshold` (0.7 by default, an untuned starting value, not calibrated on real embeddings); senses are then moved to their nearest centroid until none moves, and the closest pair of centroids at or above the threshold merges, repeating until none is. A pair exactly at the threshold merges. Ties go to the lowest cluster, so the same data always gives the same clusters. The dominant cost is each merge recomputing the centroids and searching every pair of clusters, about merges times clusters squared times dimensions, and an affix's embedded senses are all held in memory in one transaction. A few thousand senses per affix is practical; split or sample a larger one first.
+- A cluster must hold senses of at least `minimumWords` different words (2 by default), and after each occurrence is assigned it must hold at least that many distinct assigned words. A cluster below that is dropped, the one with the fewest assigned words first (the later on a tie), its occurrences are assigned again, and this repeats until every kept cluster passes. Dropped clusters are counted in the summary as `droppedForWords` (before assignment) and `droppedForAssignment` (after), and their senses count in `outlierSenses`; a genuine minority sense that no word's majority chooses is therefore reported, not stored.
+- Each occurrence goes to exactly one cluster: the one holding most of its word's senses, ties to the cluster of the word's earliest sense. A word whose senses are all outliers (in no kept cluster) goes to the cluster whose centroid is nearest to any of its senses. Both record the word sense chosen, the one nearest the cluster's centroid, in `morpheme_sense_members.word_sense_id`. An occurrence whose word has no embedded sense, or an affix with no kept cluster, stays unassigned and counts in `unassignedParts`; a cluster no occurrence chose is dropped.
+- Positions order the stored senses by descending word count, then smallest sense id, from 0. A rerun rewrites the affix's whole set in one transaction: a stored sense whose occurrences are exactly a new cluster's occurrences keeps its row, its induced definition and its provenance (moving to the cluster's position if that changed); every other stored sense is deleted and replaced, so a changed cluster starts with no definition and positions above the new count disappear. Identity is the exact set of occurrences: moving one occurrence into or out of a cluster discards its induced definition, which the definition task re-induces.
+- An affix with no embedded senses is skipped and left as it was.
+
+The integration test clusters genuine Wiktionary entries of `un-` (Wiktionary labels its negative and reversive uses) and `-er`, in a real Postgres with pgvector. Deterministic hash embeddings have no semantic structure, so the test places each real sense at a hand-built vector along a chosen direction; the vectors are test inputs, and the pure clustering function is unit-tested directly. A real model's clusters are not yet validated against the dictionary's own affix entries.
+
+## Induced definitions
+
+`SempientorInduceDefinitionsService` writes a definition for each affix sense, so a reader sees what the sense means without inferring it from examples. Import `SempientorInduceDefinitionsModule`, which binds the contract to OpenRouter through `SempientorModelModule`; it reads `OPENROUTER_MODEL` on first use, and only when a sense needs a definition.
+
+- `induceDefinitions({ form, kind, language, limit, force, exampleWords })` takes the `morpheme_senses` with no definition, affix by affix in position order, or all of an affix's senses when `force` is set. `limit` caps the senses defined in one run; `exampleWords` (12 by default) caps the words shown for a sense.
+- The prompt names the affix and its kind and lists up to `exampleWords` of the sense's attested words, ordered by occurrence count and then lemma, which for words with one occurrence each (nearly all) is alphabetical, each with the dictionary gloss of the word sense that placed it in the cluster (`word_sense_id`; up to three if its occurrences used several), cut to 120 characters. The same evidence gives the same prompt text.
+- The model returns `{ definition }`, which is trimmed and must be non-empty and at most 200 characters. An empty, whitespace or overlong definition, or an answer that does not fit the schema, is counted in `failures` with its reason and never stored; so is a sense with no attested words, which is not sent to the model. The sense is tried again on the next run.
+- Each definition is written in one guarded statement (`where definition is null`, unless forced) with `induced_model` and `induced_version`, the contract's `generationModel` and `generationVersion` plus `+prompt-2`, the prompt's own version, so a prompt edit is detectable. A sense another run defined meanwhile, or a re-cluster deleted, counts in `skipped`, not `induced`. A run is resumable and idempotent: a sense with a definition is skipped and counted in `skipped`. When the daily quota is spent the run stops, keeps what it wrote and reports `quotaExhausted`.
+- Definitions survive a re-cluster only while the sense's occurrences are unchanged (see above). The `induce` command runs it after clustering (see the CLI README).
+
+The integration test induces definitions for the two `un-` clusters of the clustering test, in a real Postgres, with the deterministic model replaying responses keyed by the exact prompts; it never reaches OpenRouter.
+
+## Affix sense diff
+
+`SempientorDiffAffixSensesService` (in `induce-definitions/modules/diff-affix-senses`, since the module folder is at its breadth limit) compares each induced affix's senses with the glosses of the dictionary's own entries for it, so agreement validates the method and disagreement is visible. It reads only; it never calls the model, so import `SempientorDiffAffixSensesModule` without any OpenRouter variable.
+
+- `diffAffixSenses({ form, kind, language })` reports every affix that has induced senses. The dictionary side is the glosses of the words whose lemma, with hyphens stripped, is the affix's form and whose part of speech is its kind, in etymology then sense order.
+- Agreement is the share of content words two texts have in common (lowercase words of three letters or more, minus a short stop list); a pair agrees at 0.2 or more. Pairs are taken strongest first, each induced sense and each gloss once, ties to the earlier one. The threshold and word lists are untuned.
+- Each affix reports its `matches`, the `unmatchedInduced` definitions, the `unmatchedDictionary` glosses and the induced senses with no definition yet, which are left out of the comparison. It `diverges` unless everything pairs off, so a dictionary that splits senses more finely than the clusters always diverges; the count of each side shows by how much. An affix with no dictionary entry diverges with every induced definition unmatched; a dictionary affix with no induced senses is not reported.
+
+The integration test induces the two `un-` senses of the clustering test, writes their definitions, and diffs them against the three genuine dictionary entries for `un-` (eight glosses) in a real Postgres.
 
 ## Retrieval quality
 

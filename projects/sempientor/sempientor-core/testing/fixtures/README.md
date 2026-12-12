@@ -33,3 +33,19 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 - **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the Wiktextract extract of English Wiktionary, the first 30 MB of the file fetched 2026-12-07 (the first 300 entries).
 - **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.
 - **Size**: small on purpose. The benchmark's 442 queries over 7,000 senses are not reproduced here; see the core README for that follow-up.
+
+## Fixture affix sense lexicon
+
+`affix-sense-lexicon.jsonl` is 9 genuine entries of the same extract, unmodified, one JSON object per line: seven with the prefix `un-` that Wiktionary labels negative (`unfair`, `unkind`, `unhappy`, adjectives) or reversive (the verbs `undo`, `unwrap`, `unfold`, `unclear`), and two with the suffix `-er`, a comparative (`newer`) and an agent (`singer`, etymology 2). They give the affix sense clustering test an affix with more than one sense.
+
+- **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL pages under `/dictionary/English/meaning/`.
+- **Fetched**: 2026-12-08.
+- **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.
+
+## Fixture affix entry lexicon
+
+`affix-entry-lexicon.jsonl` is 3 genuine entries of the same extract, unmodified, one JSON object per line: the dictionary's own entries for the prefix `un-`, one per etymology (negation, reversal and the numeral). They give the affix sense diff test the dictionary's side of the comparison for `un-`.
+
+- **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL page `/dictionary/English/meaning/u/un/un-.jsonl`.
+- **Fetched**: 2026-12-08.
+- **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.

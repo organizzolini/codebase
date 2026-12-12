@@ -119,6 +119,9 @@ export class Morphemization extends PostgresqlUpdatableEntity {
   comment: "One morpheme of a morphemization, at its place in word order",
   name: "morphemization_parts",
 })
+@Index("morphemization_parts_id_morpheme", ["id", "morphemeId"], {
+  unique: true,
+})
 @Unique("morphemization_parts_morphemization_position", [
   "morphemization",
   "position",

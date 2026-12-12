@@ -20,6 +20,12 @@ export const DETERMINISTIC_EMBEDDING_MODEL = "deterministic/text-hash";
 /** Marks which implementation made an embedding; bump when its vectors change. */
 export const DETERMINISTIC_EMBEDDING_VERSION = "deterministic-v1";
 
+/** The model id the deterministic model reports for what it replays. */
+export const DETERMINISTIC_GENERATION_MODEL = "deterministic/replay";
+
+/** Marks which implementation replayed a response; bump when its replay changes. */
+export const DETERMINISTIC_GENERATION_VERSION = "deterministic-v1";
+
 /** Injection token for the deterministic model's options. */
 export const DETERMINISTIC_MODEL_OPTIONS = Symbol(
   "DETERMINISTIC_MODEL_OPTIONS",

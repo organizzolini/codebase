@@ -12,6 +12,10 @@ import {
   Word,
 } from "./modules/lexicon/lexicon.entities";
 import {
+  MorphemeSense,
+  MorphemeSenseMember,
+} from "./modules/morpheme-senses/morpheme-senses.entities";
+import {
   Morpheme,
   Morphemization,
   MorphemizationPart,
@@ -25,6 +29,8 @@ import {
 export const DATABASE_ENTITIES = [
   IngestionCheckpoint,
   Morpheme,
+  MorphemeSense,
+  MorphemeSenseMember,
   Morphemization,
   MorphemizationPart,
   Pronunciation,

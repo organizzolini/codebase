@@ -45,6 +45,7 @@ gojq
 gotoolchain
 gtrgm
 halfvec
+hashtext
 healthcheck
 healthz
 hnsw
@@ -110,8 +111,8 @@ rhysd
 schemaname
 SEARCHPATH
 seccomp
-seqscan
 sendgrid
+seqscan
 setval
 signups
 stackrox

@@ -9,6 +9,7 @@ import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
 import { BackfillPronunciationsModule } from "./modules/backfill-pronunciations/backfill-pronunciations.module";
 import { EmbedSensesModule } from "./modules/embed-senses/embed-senses.module";
+import { InduceModule } from "./modules/induce/induce.module";
 import { IngestModule } from "./modules/ingest/ingest.module";
 import { MorphemizeModule } from "./modules/morphemize/morphemize.module";
 import { RetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";
@@ -36,6 +37,7 @@ import { environmentSchema } from "./sempientor-cli.constants";
     MorphemizeModule,
     EmbedSensesModule,
     RetrievalQualityModule,
+    InduceModule,
   ],
 })
 export class SempientorCliModule {}

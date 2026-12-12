@@ -7,6 +7,8 @@ import {
   DETERMINISTIC_EMBEDDING_DIMENSIONS,
   DETERMINISTIC_EMBEDDING_MODEL,
   DETERMINISTIC_EMBEDDING_VERSION,
+  DETERMINISTIC_GENERATION_MODEL,
+  DETERMINISTIC_GENERATION_VERSION,
   DETERMINISTIC_MODEL_OPTIONS,
   MissingCapturedResponseError,
 } from "./deterministic-model.constants";
@@ -42,6 +44,10 @@ export class DeterministicModelService implements Model {
   readonly embeddingModel = DETERMINISTIC_EMBEDDING_MODEL;
 
   readonly embeddingVersion = DETERMINISTIC_EMBEDDING_VERSION;
+
+  readonly generationModel = DETERMINISTIC_GENERATION_MODEL;
+
+  readonly generationVersion = DETERMINISTIC_GENERATION_VERSION;
 
   // 🔏 Private Methods
 

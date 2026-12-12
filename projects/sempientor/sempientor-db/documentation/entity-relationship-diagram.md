@@ -2,13 +2,17 @@
 
 <!-- postgresql-erd:start -->
 
-[words (6 tables)](#words-6-tables) · [Standalone tables](#standalone-tables)
+[words (8 tables)](#words-8-tables) · [Standalone tables](#standalone-tables)
 
-## words (6 tables)
+## words (8 tables)
 
 ```mermaid
 erDiagram
   direction LR
+  morpheme_senses }o--|| morphemes : morpheme
+  morpheme_sense_members }o--|| morphemization_parts : morphemizationPart
+  morpheme_sense_members }o--|| morpheme_senses : sense
+  morpheme_sense_members }o--|| senses : wordSense
   morphemizations ||--o{ morphemization_parts : parts
   morphemizations }o--|| words : word
   morphemization_parts }o--|| morphemes : morpheme
@@ -26,6 +30,29 @@ erDiagram
     string language "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
+  }
+  morpheme_senses {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string definition "nullable"
+    string inducedModel "nullable"
+    string inducedVersion "nullable"
+    string morphemeId "not nullable"
+    int position "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  morpheme_sense_members {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string morphemeId "not nullable"
+    string morphemizationPartId "not nullable"
+    string senseId "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordSenseId "nullable"
   }
   morphemizations {
     string id PK "not nullable"
