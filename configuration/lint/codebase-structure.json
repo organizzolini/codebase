@@ -278,16 +278,35 @@
       ],
       "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
     },
-    "component-feature-folder": {
+    "component-file": {
+      "name": "^([a-z0-9-]+(.(constants|schemas|types|utilities))?(.(unit|integration).test)?.(ts|tsx)|[a-z0-9-]+.worker.ts)$"
+    },
+    "component-root-folder": {
       "children": [
+        {
+          "children": [
+            {
+              "ruleId": "component-folder"
+            }
+          ],
+          "name": "components"
+        },
+        {
+          "children": [
+            {
+              "ruleId": "hook-folder"
+            }
+          ],
+          "name": "hooks"
+        },
+        {
+          "ruleId": "component-file"
+        },
         {
           "ruleId": "component-folder"
         }
       ],
       "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
-    },
-    "component-file": {
-      "name": "^([a-z0-9-]+(.(constants|schemas|types|utilities))?(.(unit|integration).test)?.(ts|tsx)|[a-z0-9-]+.worker.ts)$"
     },
     "component-folder": {
       "children": [
@@ -803,10 +822,7 @@
             {
               "children": [
                 {
-                  "ruleId": "component-feature-folder"
-                },
-                {
-                  "ruleId": "component-folder"
+                  "ruleId": "component-root-folder"
                 }
               ],
               "name": "components"

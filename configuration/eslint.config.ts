@@ -109,6 +109,7 @@ const WEB_APPLICATION_FILE_KINDS = [
   "**/*.worker.ts",
   "src/client.tsx",
   "src/components/**/*.tsx",
+  "src/components/**/hooks/**/use-*.ts",
   "src/hooks/**/use-*.ts",
   "src/modules/*/*.functions.ts",
   "src/routeTree.gen.ts",
@@ -161,7 +162,7 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
           ...RESTRICTED_SYNTAX,
           {
             message:
-              "This file fits no kind a web application allows. Put it in the component or hook folder it belongs to, src/components/<feature>/<name>/ or src/hooks/use-<name>/, named *.types.ts, *.constants.ts, *.utilities.ts, or *.schemas.ts.",
+              "This file fits no kind a web application allows. Put it in the component or hook folder it belongs to, src/components/<name>/, its hooks/use-<name>/, or src/hooks/use-<name>/, named *.types.ts, *.constants.ts, *.utilities.ts, or *.schemas.ts.",
             selector: "Program",
           },
         ],
@@ -198,7 +199,7 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
     },
     {
       basePath,
-      files: ["src/hooks/**/use-*.ts"],
+      files: ["src/hooks/**/use-*.ts", "src/components/**/hooks/**/use-*.ts"],
       ignores: HOOK_SIBLING_FILES,
       rules: {
         "no-restricted-syntax": [
@@ -212,7 +213,7 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
           },
           {
             message:
-              "A hook file exports one hook. Move this one to its own src/hooks/use-<name>/ folder.",
+              "A hook file exports one hook. Move this one to its own use-<name>/ folder.",
             selector:
               "Program > ExportNamedDeclaration[declaration.type='FunctionDeclaration'] ~ ExportNamedDeclaration[declaration.type='FunctionDeclaration']",
           },
