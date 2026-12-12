@@ -4,7 +4,7 @@ import {
   CAPITAL_LETTER_PATTERN,
   COMBINING_MARKS_PATTERN,
   DIPHTHONG_PATTERN,
-} from "../../literature.constants";
+} from "./literature-word-normalization.constants";
 
 /** Normalizes words to the form the word cache is keyed by. */
 @Injectable()

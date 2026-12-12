@@ -4,10 +4,10 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { Token, Word } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createRepositoryMock } from "../../../../../testing/mocks";
+import { createRepositoryMock } from "../../../../../../../testing/mocks";
 
 import { LiteratureWordLinkingService } from "./literature-word-linking.service";
-import { LiteratureWordNormalizationService } from "./modules/text-ingestion/literature-word-normalization.service";
+import { LiteratureWordNormalizationService } from "./modules/literature-word-normalization/literature-word-normalization.service";
 
 import type { DeepMocked } from "@golevelup/ts-vitest";
 import type { Repository } from "typeorm";

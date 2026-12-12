@@ -13,7 +13,7 @@ import { LibraryService } from "../../library.service";
 
 import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
 
-import type { PerseusMarkdownFile } from "../../providers.types";
+import type { PerseusMarkdownFile } from "./perseus.types";
 
 /**
  * Service for ingesting Perseus DL Latin texts.

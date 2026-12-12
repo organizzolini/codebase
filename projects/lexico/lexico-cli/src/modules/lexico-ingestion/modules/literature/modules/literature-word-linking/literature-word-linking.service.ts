@@ -8,10 +8,11 @@ import {
   ENCLITIC_MINIMUM_BASE_LENGTH,
   ENCLITIC_SUFFIXES,
   RELINK_CHUNK_SIZE,
-} from "./literature.constants";
-import { LiteratureWordNormalizationService } from "./modules/text-ingestion/literature-word-normalization.service";
+} from "./literature-word-linking.constants";
+import { LiteratureWordNormalizationService } from "./modules/literature-word-normalization/literature-word-normalization.service";
 
-import type { RelinkSummary, WordIndex } from "./literature.types";
+import type { RelinkSummary } from "../../literature.types";
+import type { WordIndex } from "./literature-word-linking.types";
 import type { Repository } from "typeorm";
 
 /**

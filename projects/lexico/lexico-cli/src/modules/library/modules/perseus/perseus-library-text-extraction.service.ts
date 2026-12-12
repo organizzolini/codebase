@@ -4,7 +4,7 @@ import _ from "lodash";
 
 import { LibraryService } from "../../library.service";
 
-import type { PerseusMarkdownFile } from "../../providers.types";
+import type { PerseusMarkdownFile } from "./perseus.types";
 import type { AnyNode } from "domhandler";
 
 /**

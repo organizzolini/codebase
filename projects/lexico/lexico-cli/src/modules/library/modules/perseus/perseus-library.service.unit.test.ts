@@ -10,8 +10,8 @@ import { LibraryService } from "../../library.service";
 
 import { PerseusLibraryService } from "./perseus-library.service";
 
-import type { PerseusMarkdownFile } from "../../providers.types";
 import type { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
+import type { PerseusMarkdownFile } from "./perseus.types";
 import type { LoggerService } from "@codebase/observability";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { AnyNode } from "domhandler";

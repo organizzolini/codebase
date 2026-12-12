@@ -5,7 +5,7 @@ import { LibraryService } from "../../library.service";
 
 import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
 
-import type { PerseusMarkdownFile } from "../../providers.types";
+import type { PerseusMarkdownFile } from "./perseus.types";
 import type { AnyNode } from "domhandler";
 
 describe(PerseusLibraryTextExtractionService, () => {
