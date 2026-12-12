@@ -8,8 +8,8 @@ import { useCalendarDays } from "../../../../calendar/use-calendar-days/use-cale
 import { useCalendarFormat } from "../../../../calendar/use-calendar-format/use-calendar-format";
 import { useEventQueryMenu } from "../../../use-event-query-menu/use-event-query-menu";
 
-import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventQueryPick } from "../../../../../components/events/event-query-menu/event-query-menu.types";
+import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseTimingPicksResult } from "./use-timing-picks.types";
 
 // 🧩 Hook

@@ -1,6 +1,6 @@
-import type { PageData } from "../../../components/calendar/events-calendar/components/events-api/events-api.types";
 import type { QueryMenuOptionChoice } from "../../../components/controls/query-menu-option-button-group/query-menu-option-button-group.types";
 import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
+import type { PageData } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types

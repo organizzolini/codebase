@@ -1,5 +1,5 @@
-import { formatCalendarDay } from "../../../../../../calendar/events-calendar/components/calendar-format/calendar-format.utilities";
 import { WEEKDAY_LABELS } from "../../../filter-strip/components/event-filter-model/event-filters.constants";
+import { formatCalendarDay } from "../../../query-data/components/data-format/calendar-format.utilities";
 import { DERIVED_GROUPS } from "../event-group-model/event-groups.constants";
 
 import type { DerivedPeriodId } from "../event-group-model/event-groups.types";

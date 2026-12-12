@@ -1,6 +1,6 @@
 import { useEventGroupOrder } from "../../../../group-strip/use-event-group-order/use-event-group-order";
 
-import type { CalendarEventGroup } from "../../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { UseGroupOrderingResult } from "./use-group-ordering.types";
 

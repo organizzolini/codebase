@@ -1,9 +1,9 @@
+import type { PageData } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type {
   CalendarEmptiness,
   FollowingPages,
-} from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { PageData } from "../../../components/calendar/events-calendar/components/events-api/events-api.types";
+} from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types
 

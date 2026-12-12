@@ -2,15 +2,15 @@ import {
   DATE_FORMATS,
   DAY_MILLISECONDS,
   OFFSET_FORMATS,
-} from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.constants";
+} from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.constants";
 import {
   addCalendarDays,
   getLayoutDays,
   getRangeDays,
   shiftDays,
-} from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
+} from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 
-import type { LayoutDaysOptions } from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.types";
+import type { LayoutDaysOptions } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.types";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseCalendarDaysResult } from "./use-calendar-days.types";
 

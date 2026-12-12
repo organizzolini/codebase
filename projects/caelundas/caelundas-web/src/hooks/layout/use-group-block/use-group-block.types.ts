@@ -1,10 +1,10 @@
-import type { CalendarEventGroup } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type {
   GroupSpan,
   PlacedSpan,
   Span,
   SpanLayout,
-} from "../../../components/layouts/week/components/calendar-group-block/calendar-group-block.types";
+} from "../../../components/layouts/layout-calendar-week/components/calendar-group-block/calendar-group-block.types";
+import type { CalendarEventGroup } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CSSProperties } from "react";
 
 // 🏷️ Types

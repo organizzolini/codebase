@@ -1,9 +1,9 @@
 import type {
   HeaderActionContext,
   SortTarget,
-} from "../../../components/layouts/table/components/table-column-heads/table-column-heads.types";
-import type { HeaderActions } from "../../../components/layouts/table/components/table-header-cell/table-header-cell.types";
-import type { TableColumn } from "../../../components/layouts/table/table.types";
+} from "../../../components/layouts/layout-database-table/components/table-column-heads/table-column-heads.types";
+import type { HeaderActions } from "../../../components/layouts/layout-database-table/components/table-header-cell/table-header-cell.types";
+import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { SortDirection } from "../../../graphql/generated/operations";
 

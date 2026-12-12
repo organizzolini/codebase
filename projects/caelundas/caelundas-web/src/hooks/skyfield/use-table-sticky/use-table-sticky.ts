@@ -2,12 +2,12 @@ import {
   FULL_CLIP,
   NO_ROW,
   STICKY_TOLERANCE,
-} from "../../../components/layouts/table/table.constants";
+} from "../../../components/layouts/layout-database-table/layout-database-table.constants";
 
 import type {
   StickyPlan,
   StickyRow,
-} from "../../../components/layouts/table/table.types";
+} from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { UseTableStickyResult } from "./use-table-sticky.types";
 
 // 🧩 Hook

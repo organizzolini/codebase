@@ -4,8 +4,8 @@ import {
 } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.constants";
 import { CLUSTER_ID_PREFIX } from "../../calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/calendar-clusters.constants";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventLabel } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseEventLabelResult } from "./use-event-label.types";
 
 // 🧩 Hook

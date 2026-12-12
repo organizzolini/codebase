@@ -1,11 +1,11 @@
 import { createElement } from "react";
 
-import { parseMetrics } from "../../../../../components/layouts/metrics/metrics.utilities";
+import { TagIcon } from "../../../../../components/events/tag-icon/tag-icon";
+import { parseMetrics } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.utilities";
 import {
   DEFAULT_SORT_LABEL,
   SORT_OPTIONS,
 } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
-import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
 
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {

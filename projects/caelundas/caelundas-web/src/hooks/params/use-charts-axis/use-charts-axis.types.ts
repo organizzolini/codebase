@@ -2,7 +2,7 @@ import type {
   ChartAxis,
   ChartBar,
   DurationUnit,
-} from "../../../components/layouts/charts/charts.types";
+} from "../../../components/layouts/layout-database-charts/layout-database-charts.types";
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 
 // 🏷️ Types

@@ -1,7 +1,7 @@
-import { MINUTE_MILLISECONDS } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-events.constants";
+import { MINUTE_MILLISECONDS } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-events.constants";
 import { useEventLabel } from "../../events/use-event-label/use-event-label";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseCalendarEventsResult } from "./use-calendar-events.types";
 import type { CalendarEvent } from "@codebase/presentation";
 

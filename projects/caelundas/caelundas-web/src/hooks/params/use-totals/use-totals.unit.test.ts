@@ -8,7 +8,7 @@ import { useTotals } from "./use-totals";
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../components/layouts/metrics/metrics.types";
+} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 
 const { findGroupColor, findGroupValue, getSharePercent, toTotalsCards } =
   renderHook(() => useTotals()).result.current;

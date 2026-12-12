@@ -1,15 +1,15 @@
+import { WEEKDAY_LABELS } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import {
   COLOR_PALETTE,
   HOURS,
-} from "../../../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.constants";
-import { WEEKDAY_LABELS } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.constants";
 import { useEventGroupLabels } from "../../../../group-strip/use-event-group-labels/use-event-group-labels";
 
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   ColorLegendEntry,
   LevelPainter,
-} from "../../../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
-import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 import type { UsePaintValuesResult } from "./use-paint-values.types";
 
 // 🧩 Hook

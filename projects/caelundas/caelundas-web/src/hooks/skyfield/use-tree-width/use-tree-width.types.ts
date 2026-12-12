@@ -2,7 +2,7 @@ import type {
   TreeLimits,
   TreePanelBase,
   TreeWidths,
-} from "../../../components/layouts/timeline/components/timeline-tree-width/timeline-tree-width.types";
+} from "../../../components/layouts/layout-timeline/components/timeline-tree-width/timeline-tree-width.types";
 import type { GanttResource } from "@codebase/presentation";
 import type { CSSProperties } from "react";
 

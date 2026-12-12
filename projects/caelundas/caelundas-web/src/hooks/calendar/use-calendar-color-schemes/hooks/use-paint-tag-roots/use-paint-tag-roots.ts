@@ -1,17 +1,17 @@
-import { COLOR_PALETTE } from "../../../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.constants";
 import { TAG_FIELD_PREFIX } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { COLOR_PALETTE } from "../../../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.constants";
 import { useCalendarColorDerive } from "../../../use-calendar-color-derive/use-calendar-color-derive";
 
+import type { EventFilterOption } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   ColorLegendEntry,
   LevelPainter,
   PaintContext,
   PaintStep,
   TagNode,
-} from "../../../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
-import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventFilterOption } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
+import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { UseTagOptionResult } from "../../../../controls/use-tag-option/use-tag-option.types";
 import type { UsePaintTagRootsResult } from "./use-paint-tag-roots.types";

@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { INITIAL_TABLE_GROUPS } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
+import { INITIAL_TABLE_GROUPS } from "../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
 
 import { useTableGroupsState } from "./use-table-groups-state";
 
-import type { TableGroupsState } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
+import type { TableGroupsState } from "../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.types";
 
 const { areSameIds, getCollapseActions, reduceTableGroups } = renderHook(() =>
   useTableGroupsState(),

@@ -1,6 +1,6 @@
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { DayOpener } from "../../../components/layouts/month/month.types";
-import type { AllDayMode } from "../../../components/layouts/week/components/calendar-all-day/calendar-all-day.types";
+import type { DayOpener } from "../../../components/layouts/layout-calendar-month/layout-calendar-month.types";
+import type { AllDayMode } from "../../../components/layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseCalendarClustersResult } from "./hooks/use-calendar-clusters/use-calendar-clusters.types";
 import type {

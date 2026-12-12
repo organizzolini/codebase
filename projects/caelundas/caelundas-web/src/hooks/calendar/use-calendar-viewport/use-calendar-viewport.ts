@@ -1,4 +1,4 @@
-import { WIDE_QUERY } from "../../../components/calendar/events-calendar/components/calendar-viewport/calendar-viewport.constants";
+import { WIDE_QUERY } from "../../../components/layouts/layouts/components/layouts-viewport/layouts-viewport.constants";
 
 import type { UseCalendarViewportResult } from "./use-calendar-viewport.types";
 

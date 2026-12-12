@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { useLeadMode } from "./use-lead-mode";
 
 import type { CalendarSymbols } from "../../../components/events/event-glyphs/calendar-symbols.types";
-import type { TagLead } from "../../../components/tags/tag-lead/tag-lead-icons.types";
+import type { TagLead } from "../../../components/events/tag-lead/tag-lead-icons.types";
 
 function modeOf(lead: TagLead, symbols: CalendarSymbols): string {
   return renderHook(() => useLeadMode(lead, symbols)).result.current.mode;

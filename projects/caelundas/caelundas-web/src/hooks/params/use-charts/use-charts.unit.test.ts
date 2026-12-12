@@ -6,7 +6,7 @@ import {
   createChartSegment,
 } from "../../../../testing/chart-bars";
 import { getMetric } from "../../../../testing/metrics/metric-catalog";
-import { EMPTY_VALUE } from "../../../components/layouts/metrics/metrics.constants";
+import { EMPTY_VALUE } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.constants";
 import { useMetricCompact } from "../use-metric-compact/use-metric-compact";
 
 import { useCharts } from "./use-charts";
@@ -14,7 +14,7 @@ import { useCharts } from "./use-charts";
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../components/layouts/metrics/metrics.types";
+} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 

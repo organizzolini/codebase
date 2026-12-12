@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
 import { CalendarSymbolsContext } from "../../../../events/event-glyphs/calendar-symbols.constants";
-import { TagIconsContext } from "../../../../tags/tag-lead/tag-lead-icons.constants";
+import { TagIconsContext } from "../../../../events/tag-lead/tag-lead-icons.constants";
 import { Pill } from "../../pill";
 
 import type { ReactNode } from "react";

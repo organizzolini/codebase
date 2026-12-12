@@ -1,8 +1,8 @@
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventQuerySections,
   EventQueryValue,
 } from "../../../components/events/event-query-menu/event-query-menu.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types
 

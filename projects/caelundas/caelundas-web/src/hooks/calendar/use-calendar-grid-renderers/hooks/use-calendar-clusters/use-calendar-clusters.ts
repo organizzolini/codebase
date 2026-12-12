@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 
-import { getLayoutDays } from "../../../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
+import { getLayoutDays } from "../../../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 
 import { CLUSTER_ID_PREFIX } from "./calendar-clusters.constants";
 import { useClusterParts } from "./hooks/use-cluster-parts/use-cluster-parts";
@@ -9,7 +9,7 @@ import {
   CLUSTERED_VIEWS,
 } from "./use-calendar-clusters.constants";
 
-import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   UseCalendarClustersProperties,
   UseCalendarClustersResult,

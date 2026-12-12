@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useTimelineClusters } from "./use-timeline-clusters";
 
-import type { TimelineBar } from "../../../components/layouts/timeline/timeline.types";
+import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { GanttEvent } from "@codebase/presentation";
 
 const { clusterTimelineBars, getClusterSpan } = renderHook(() =>

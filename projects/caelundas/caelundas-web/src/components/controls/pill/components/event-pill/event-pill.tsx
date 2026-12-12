@@ -6,7 +6,7 @@ import { EventGlyphs } from "../../../../events/event-glyphs/event-glyphs";
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
 import { Pill } from "../../pill";
 
-import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

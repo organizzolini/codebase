@@ -1,4 +1,4 @@
-import type { DayOpener } from "../../../../../components/layouts/month/month.types";
+import type { DayOpener } from "../../../../../components/layouts/layout-calendar-month/layout-calendar-month.types";
 import type { DateRangeValue } from "../../../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type { LayoutName, TimelineScale } from "../../layout-names.types";
 

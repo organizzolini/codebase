@@ -1,6 +1,6 @@
-import type { ColorLegendEntry } from "../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
-import type { TableRowModel } from "../../../components/layouts/table/table.types";
+import type { TableRowModel } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { ColorLegendEntry } from "../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 import type { CSSProperties } from "react";
 
 // 🏷️ Types

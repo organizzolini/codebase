@@ -1,12 +1,12 @@
-import { ALL_EVENTS_ROW } from "../../../../../components/layouts/timeline/timeline.constants";
+import { ALL_EVENTS_ROW } from "../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 import { useEventLabel } from "../../../../events/use-event-label/use-event-label";
 
-import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventLabel } from "../../../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.types";
 import type {
   TimelineBar,
   TimelineRows,
-} from "../../../../../components/layouts/timeline/timeline.types";
+} from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseUngroupedRowsResult } from "./use-ungrouped-rows.types";
 import type { GanttEvent } from "@codebase/presentation";
 

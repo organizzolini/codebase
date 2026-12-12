@@ -7,14 +7,14 @@ import {
   PANE_GUTTER_WIDTH,
   REM_WIDTH,
   WIDTH_STEP,
-} from "../../../components/layouts/timeline/components/timeline-tree-width/timeline-tree-width.constants";
-import { COUNT_COLUMN_WIDTH } from "../../../components/layouts/timeline/timeline.constants";
+} from "../../../components/layouts/layout-timeline/components/timeline-tree-width/timeline-tree-width.constants";
+import { COUNT_COLUMN_WIDTH } from "../../../components/layouts/layout-timeline/layout-timeline.constants";
 
 import type {
   TreeLimits,
   TreePanelBase,
   TreeWidths,
-} from "../../../components/layouts/timeline/components/timeline-tree-width/timeline-tree-width.types";
+} from "../../../components/layouts/layout-timeline/components/timeline-tree-width/timeline-tree-width.types";
 import type { UseTreeWidthResult } from "./use-tree-width.types";
 import type { GanttResource } from "@codebase/presentation";
 import type { CSSProperties } from "react";

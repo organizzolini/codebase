@@ -1,4 +1,4 @@
-import type { MetricsData } from "../../../../../components/layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { SettledMetrics } from "./use-metrics.types";
 
 // 🔐 Private Constants

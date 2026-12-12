@@ -1,9 +1,9 @@
-import { DAY_MILLISECONDS } from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.constants";
+import { DAY_MILLISECONDS } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.constants";
 import {
   addCalendarDays,
   getLayoutDays,
   parseCalendarDate,
-} from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
+} from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
 import { TIMELINE_SCALES } from "../../layout/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";

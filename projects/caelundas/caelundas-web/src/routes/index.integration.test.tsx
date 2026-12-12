@@ -812,7 +812,7 @@ describe("index", () => {
     it("fills the window under the toolbar on a wide screen, the month included, so no blank band shows below", async () => {
       await renderCalendarRoute("/?layout.date=2026-03-01");
 
-      await screen.findByTestId("month");
+      await screen.findByTestId("layout-calendar-month");
 
       const section = document.querySelector("section");
 

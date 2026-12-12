@@ -1,7 +1,7 @@
 import type {
   TableGroupsAction,
   TableGroupsState,
-} from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
+} from "../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.types";
 
 // 🏷️ Types
 

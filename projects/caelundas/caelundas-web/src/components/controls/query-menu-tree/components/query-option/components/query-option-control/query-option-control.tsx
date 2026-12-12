@@ -1,4 +1,4 @@
-import { StateBox } from "../../../../../../controls/state-box/state-box";
+import { StateBox } from "../../../../../state-box/state-box";
 
 import type { QueryMenuRowControl } from "../../../../../../../hooks/query/use-query-menu-tree/use-query-menu-tree.types";
 import type { MouseEvent, ReactNode } from "react";

@@ -2,13 +2,13 @@ import {
   OVERFLOW_CLASS_NAMES,
   PHONE_LAYOUT_CLASS_NAME,
   SCROLLING_WEEK_CLASS_NAMES,
-} from "../../../components/calendar/events-calendar/events-calendar.constants";
+} from "../../../components/layouts/layouts/layouts.constants";
 
-import type { EventsDataset } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   CalendarDatePickerBinding,
   DateRangeValue,
 } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
+import type { EventsDataset } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   LayoutName,
   TimelineScale,

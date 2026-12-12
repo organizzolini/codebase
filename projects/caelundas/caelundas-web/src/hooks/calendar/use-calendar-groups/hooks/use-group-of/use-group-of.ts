@@ -1,13 +1,13 @@
+import { ALL_TAGS_FIELD } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import {
   NO_GROUP_ID,
   NO_GROUP_LABEL,
   TAG_PATH_SEPARATOR,
-} from "../../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { ALL_TAGS_FIELD } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { useEventGroupLabels } from "../../../../group-strip/use-event-group-labels/use-event-group-labels";
 
-import type { CalendarGroupReference } from "../../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarGroupReference } from "../../../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   EventGroupKeyFieldsFragment,
   EventGroupLevelInput,

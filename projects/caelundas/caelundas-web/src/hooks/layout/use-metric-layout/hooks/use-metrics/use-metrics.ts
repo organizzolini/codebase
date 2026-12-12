@@ -5,7 +5,7 @@ import {
   toEventFilterInput,
   toEventGroupingInput,
   withDateRule,
-} from "../../../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import { useCalendarDays } from "../../../../calendar/use-calendar-days/use-calendar-days";
 import { useEventsApi } from "../../../../tags/use-events-api/use-events-api";
 
@@ -15,7 +15,7 @@ import {
   NOTHING_SETTLED,
 } from "./use-metrics.constants";
 
-import type { MetricsData } from "../../../../../components/layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { MetricsInput } from "../../../../../graphql/generated/operations";
 import type {
   SettledMetrics,

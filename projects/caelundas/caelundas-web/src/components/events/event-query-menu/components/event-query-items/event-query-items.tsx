@@ -6,7 +6,7 @@ import { useEventQueryGroup } from "../../../../../hooks/group-strip/use-event-q
 import { useEventQuerySort } from "../../../../../hooks/query-strip/use-event-query-sort/use-event-query-sort";
 import { QueryMenuOptionSubmenu } from "../query-menu-option-submenu/query-menu-option-submenu";
 
-import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventQueryValue } from "../../event-query-menu.types";
 import type { ReactNode } from "react";
 

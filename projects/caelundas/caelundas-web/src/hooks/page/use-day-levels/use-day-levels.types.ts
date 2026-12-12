@@ -1,5 +1,5 @@
-import type { DayLevelItem } from "../../../components/calendar/events-calendar/components/calendar-day-link/calendar-day-link.types";
-import type { DayLevel } from "../../../components/layouts/month/month.types";
+import type { DayLevel } from "../../../components/layouts/layout-calendar-month/layout-calendar-month.types";
+import type { DayLevelItem } from "../../../components/layouts/layouts/components/calendar-day-link/calendar-day-link.types";
 
 // 🏷️ Types
 

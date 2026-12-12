@@ -1,17 +1,16 @@
 import { createElement, useCallback } from "react";
 
+import { TagIcon } from "../../../components/events/tag-icon/tag-icon";
 import {
   DEFAULT_SORTS,
   SORT_OPTIONS,
   TAG_SORT_PREFIX,
 } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
-import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useCalendarFormat } from "../../calendar/use-calendar-format/use-calendar-format";
 import { useEventQueryMenu } from "../../filter-strip/use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../../filter-strip/use-event-query-tags/use-event-query-tags";
 import { useSortLevels } from "../use-sort-strip/hooks/use-sort-levels/use-sort-levels";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventQueryItem,
   EventQuerySections,
@@ -19,6 +18,7 @@ import type {
   EventQueryValue,
   SortChoice,
 } from "../../../components/events/event-query-menu/event-query-menu.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortKey } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { UseEventQuerySortResult } from "./use-event-query-sort.types";
 

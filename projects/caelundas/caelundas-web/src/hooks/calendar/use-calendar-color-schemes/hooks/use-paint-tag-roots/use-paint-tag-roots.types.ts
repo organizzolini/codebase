@@ -1,9 +1,9 @@
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   LevelPainter,
   PaintContext,
   PaintStep,
-} from "../../../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
-import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { UseTagOptionResult } from "../../../../controls/use-tag-option/use-tag-option.types";
 

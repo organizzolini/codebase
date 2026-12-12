@@ -2,7 +2,7 @@ import { useMemo } from "react";
 
 import { useTreeWidth } from "../../skyfield/use-tree-width/use-tree-width";
 
-import type { TreePanelBase } from "../../../components/layouts/timeline/components/timeline-tree-width/timeline-tree-width.types";
+import type { TreePanelBase } from "../../../components/layouts/layout-timeline/components/timeline-tree-width/timeline-tree-width.types";
 import type { UseTimelineTreeResult } from "./use-timeline-tree.types";
 import type { GanttResource } from "@codebase/presentation";
 

@@ -6,7 +6,7 @@ import {
   PERCENT_SCALE,
   PREVIOUS_SERIES,
   TOOLTIP_ROWS,
-} from "../../../components/layouts/charts/charts.constants";
+} from "../../../components/layouts/layout-database-charts/layout-database-charts.constants";
 import { useMetricValues } from "../use-metric-values/use-metric-values";
 
 import { useChartColors } from "./hooks/use-chart-colors/use-chart-colors";
@@ -17,11 +17,11 @@ import type {
   ChartPaint,
   ChartSegment,
   ChartsNoticeKind,
-} from "../../../components/layouts/charts/charts.types";
+} from "../../../components/layouts/layout-database-charts/layout-database-charts.types";
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../components/layouts/metrics/metrics.types";
+} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   MetricFieldsFragment,

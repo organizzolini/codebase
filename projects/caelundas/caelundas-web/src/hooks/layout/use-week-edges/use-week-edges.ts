@@ -5,14 +5,14 @@ import {
   SECOND_FORMATS,
   SECOND_MILLISECONDS,
   SECONDS_PER_PART,
-} from "../../../components/layouts/week/components/calendar-edges/calendar-edges.constants";
+} from "../../../components/layouts/layout-calendar-week/components/calendar-edges/calendar-edges.constants";
 import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EdgeBlocks,
   EdgeOptions,
-} from "../../../components/layouts/week/components/calendar-edges/calendar-edges.types";
+} from "../../../components/layouts/layout-calendar-week/components/calendar-edges/calendar-edges.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseWeekEdgesResult } from "./use-week-edges.types";
 
 // 🧩 Hook

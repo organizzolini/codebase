@@ -1,5 +1,5 @@
-import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TimelineRows } from "../../../../../components/layouts/timeline/timeline.types";
+import type { TimelineRows } from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types
 

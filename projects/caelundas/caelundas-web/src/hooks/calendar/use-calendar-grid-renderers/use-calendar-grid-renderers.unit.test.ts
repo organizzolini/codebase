@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useCalendarGridRenderers } from "./use-calendar-grid-renderers";
 
-import type { DayOpener } from "../../../components/layouts/month/month.types";
+import type { DayOpener } from "../../../components/layouts/layout-calendar-month/layout-calendar-month.types";
 
 const CLUSTERED = {
   calendarEvents: [],

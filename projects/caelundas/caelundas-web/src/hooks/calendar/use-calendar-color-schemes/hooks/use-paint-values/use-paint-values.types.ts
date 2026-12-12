@@ -1,5 +1,5 @@
-import type { LevelPainter } from "../../../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { LevelPainter } from "../../../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 
 // 🏷️ Types
 

@@ -1,5 +1,5 @@
 import type { CalendarSymbols } from "../../../components/events/event-glyphs/calendar-symbols.types";
-import type { TagLead } from "../../../components/tags/tag-lead/tag-lead-icons.types";
+import type { TagLead } from "../../../components/events/tag-lead/tag-lead-icons.types";
 import type { UseLeadModeResult } from "./use-lead-mode.types";
 
 // 🧩 Hook

@@ -3,8 +3,8 @@ import { createElement, use, useEffect, useMemo, useReducer } from "react";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
-import { TimelineRowLabel } from "../../../../../components/layouts/timeline/components/timeline-row-label/timeline-row-label";
+} from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
+import { TimelineRowLabel } from "../../../../../components/layouts/layout-timeline/components/timeline-row-label/timeline-row-label";
 import { useTableGroupsState } from "../../../../skyfield/use-table-groups-state/use-table-groups-state";
 import { useTableGroups } from "../../../../skyfield/use-table-groups/use-table-groups";
 
@@ -13,7 +13,7 @@ import { ID_SEPARATOR } from "./use-timeline-groups.constants";
 import type {
   TimelineGroup,
   TimelineRows,
-} from "../../../../../components/layouts/timeline/timeline.types";
+} from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type {
   TimelineGroupList,

@@ -1,5 +1,5 @@
-import { NO_RANK } from "../../../components/layouts/metrics/components/calendar-metrics-tree/calendar-metrics-tree.constants";
-import { METRIC_SLUG_PATTERN } from "../../../components/layouts/metrics/metrics.constants";
+import { NO_RANK } from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-tree/calendar-metrics-tree.constants";
+import { METRIC_SLUG_PATTERN } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.constants";
 import { SORT_SIGNS } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.constants";
 import { useEventGroupOrder } from "../../group-strip/use-event-group-order/use-event-group-order";
 import { useMetricValues } from "../use-metric-values/use-metric-values";
@@ -8,7 +8,7 @@ import type {
   MetricGroup,
   MetricNode,
   MetricTreeIds,
-} from "../../../components/layouts/metrics/metrics.types";
+} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { UseMetricTreeResult } from "./use-metric-tree.types";
 

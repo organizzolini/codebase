@@ -1,5 +1,5 @@
-import type { SettledCatalog } from "../../../components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.types";
-import type { MetricCatalog } from "../../../components/layouts/metrics/metrics.types";
+import type { SettledCatalog } from "../../../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.types";
+import type { MetricCatalog } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { MetricCatalogQuery } from "../../../graphql/generated/operations";
 import type { UseMetricCatalogResult } from "../../layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
 

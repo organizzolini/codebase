@@ -4,10 +4,10 @@ import {
   SPAN_SEPARATORS,
   SPAN_UNITS,
   ZERO_SPAN,
-} from "../../../components/layouts/metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
-import { COUNT_FORMAT } from "../../../components/layouts/metrics/metrics.constants";
+} from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
+import { COUNT_FORMAT } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.constants";
 
-import type { DurationSpanOptions } from "../../../components/layouts/metrics/components/calendar-metrics-span/calendar-metrics-span.types";
+import type { DurationSpanOptions } from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-span/calendar-metrics-span.types";
 import type { UseDurationSpanResult } from "./use-duration-span.types";
 
 // 🧩 Hook

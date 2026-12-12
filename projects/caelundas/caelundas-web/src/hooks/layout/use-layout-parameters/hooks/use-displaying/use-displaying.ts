@@ -1,8 +1,8 @@
-import { toAllDaySearch } from "../../../../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
+import { toAllDaySearch } from "../../../../../components/layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day.utilities";
 import { useDisplayQuery } from "../../../../query/use-display-query/use-display-query";
 
 import type { CalendarSymbols } from "../../../../../components/events/event-glyphs/calendar-symbols.types";
-import type { AllDayMode } from "../../../../../components/layouts/week/components/calendar-all-day/calendar-all-day.types";
+import type { AllDayMode } from "../../../../../components/layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day.types";
 import type { DisplayQueryValue } from "../../../../query/use-display-query/use-display-query.types";
 import type { UseDisplayingResult } from "./use-displaying.types";
 

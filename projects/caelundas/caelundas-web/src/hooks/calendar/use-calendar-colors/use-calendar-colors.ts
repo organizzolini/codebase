@@ -1,7 +1,7 @@
-import { EVENT_COLOR_RULES } from "../../../components/calendar/events-calendar/components/calendar-colors/calendar-colors.constants";
+import { EVENT_COLOR_RULES } from "../../../components/querying/query-bar/components/query-data/components/data-colors/calendar-colors.constants";
 
-import type { EventColorRule } from "../../../components/calendar/events-calendar/components/calendar-colors/calendar-colors.types";
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventColorRule } from "../../../components/querying/query-bar/components/query-data/components/data-colors/calendar-colors.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseCalendarColorsResult } from "./use-calendar-colors.types";
 
 // 🧩 Hook

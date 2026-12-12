@@ -1,8 +1,8 @@
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   MonthGrid,
   MonthIndex,
-} from "../../../components/layouts/month/month.types";
+} from "../../../components/layouts/layout-calendar-month/layout-calendar-month.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types
 

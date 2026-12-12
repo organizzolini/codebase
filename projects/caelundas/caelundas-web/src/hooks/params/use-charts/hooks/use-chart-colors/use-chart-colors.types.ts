@@ -1,4 +1,4 @@
-import type { MetricGroup } from "../../../../../components/layouts/metrics/metrics.types";
+import type { MetricGroup } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 
 // 🏷️ Types
 

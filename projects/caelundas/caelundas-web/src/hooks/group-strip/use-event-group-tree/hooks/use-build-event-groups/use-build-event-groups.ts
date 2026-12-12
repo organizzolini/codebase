@@ -9,7 +9,6 @@ import {
   PATH_SEPARATOR,
 } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.constants";
 
-import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGroupField,
   EventGroupNode,
@@ -22,6 +21,7 @@ import type {
   LevelContext,
   RankedGroupNode,
 } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   EventGroupKeyFieldsFragment,
   EventGroupLevelInput,

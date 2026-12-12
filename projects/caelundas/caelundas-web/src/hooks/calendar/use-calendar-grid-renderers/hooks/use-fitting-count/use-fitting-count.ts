@@ -3,7 +3,7 @@ import { useLayoutEffect, useState } from "react";
 import {
   FIT_GAP,
   FIT_MORE_WIDTH,
-} from "../../../../../components/layouts/week/components/calendar-all-day/calendar-all-day.constants";
+} from "../../../../../components/layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day.constants";
 import { useAllDay } from "../../../../layout/use-all-day/use-all-day";
 
 import type { RefObject as ReferenceObject } from "react";

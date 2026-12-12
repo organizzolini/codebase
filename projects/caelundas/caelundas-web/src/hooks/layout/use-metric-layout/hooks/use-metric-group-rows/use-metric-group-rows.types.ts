@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { MetricNode } from "../../../../../components/layouts/metrics/metrics.types";
+import type { MetricNode } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 
 /**
  * The groups the layout shows now, in order.

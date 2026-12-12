@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { EVENT_COLOR_RULES } from "../../../components/calendar/events-calendar/components/calendar-colors/calendar-colors.constants";
+import { EVENT_COLOR_RULES } from "../../../components/querying/query-bar/components/query-data/components/data-colors/calendar-colors.constants";
 
 import { useCalendarColors } from "./use-calendar-colors";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 const { colorEvents, getEventColor } = renderHook(() => useCalendarColors())
   .result.current;

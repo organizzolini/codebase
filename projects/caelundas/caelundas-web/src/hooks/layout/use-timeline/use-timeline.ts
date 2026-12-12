@@ -1,17 +1,16 @@
 import { createElement, useCallback } from "react";
 
-import { createEventGroupFields } from "../../../components/calendar/events-calendar/calendar-search.utilities";
 import {
   COUNT_COLUMN_WIDTH,
   COUNT_PILL_CLASS_NAME,
-} from "../../../components/layouts/timeline/timeline.constants";
+} from "../../../components/layouts/layout-timeline/layout-timeline.constants";
+import { createEventGroupFields } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { useEventLabel } from "../../events/use-event-label/use-event-label";
 import { useEventGroupTree } from "../../group-strip/use-event-group-tree/use-event-group-tree";
 import { useTableGroupRow } from "../../skyfield/use-table-group-row/use-table-group-row";
 
 import { useUngroupedRows } from "./hooks/use-ungrouped-rows/use-ungrouped-rows";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventLabel } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.types";
 import type {
   PendingGroup,
@@ -19,8 +18,9 @@ import type {
   TimelineBar,
   TimelineGroup,
   TimelineRows,
-} from "../../../components/layouts/timeline/timeline.types";
+} from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type {
   TimelineRowsOptions,

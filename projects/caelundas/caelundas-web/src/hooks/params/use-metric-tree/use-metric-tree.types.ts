@@ -2,7 +2,7 @@ import type {
   MetricGroup,
   MetricNode,
   MetricTreeIds,
-} from "../../../components/layouts/metrics/metrics.types";
+} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types

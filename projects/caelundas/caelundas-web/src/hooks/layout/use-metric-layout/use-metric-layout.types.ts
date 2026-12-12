@@ -2,7 +2,7 @@ import type {
   MetricGroup,
   MetricNode,
   MetricsData,
-} from "../../../components/layouts/metrics/metrics.types";
+} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 // 🏷️ Types
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";

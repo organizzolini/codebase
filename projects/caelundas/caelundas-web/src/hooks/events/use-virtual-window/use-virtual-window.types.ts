@@ -1,7 +1,7 @@
 import type {
   VirtualWindow,
   VirtualWindowInput,
-} from "../../../components/events/virtual-list/calendar-virtual-window.types";
+} from "../../../components/layout-states/virtual-list/calendar-virtual-window.types";
 
 // 🏷️ Types
 

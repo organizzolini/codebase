@@ -5,7 +5,7 @@ import type {
   PickedGroup,
   TableGroupsAction,
   TableGroupsState,
-} from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
+} from "../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.types";
 import type { UseTableGroupsStateResult } from "./use-table-groups-state.types";
 
 // 🧩 Hook

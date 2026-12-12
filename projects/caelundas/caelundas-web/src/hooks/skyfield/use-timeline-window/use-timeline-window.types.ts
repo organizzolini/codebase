@@ -1,8 +1,8 @@
 import type {
   TimelineRowBox,
   TimelineViewport,
-} from "../../../components/layouts/timeline/components/timeline-window/calendar-timeline-window.types";
-import type { TimelineBar } from "../../../components/layouts/timeline/timeline.types";
+} from "../../../components/layouts/layout-timeline/components/timeline-window/calendar-timeline-window.types";
+import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { GanttEvent } from "@codebase/presentation";
 
 // 🏷️ Types

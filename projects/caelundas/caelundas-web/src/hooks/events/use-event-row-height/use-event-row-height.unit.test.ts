@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { EVENT_ROW_MINIMUM_HEIGHT } from "../../../components/events/calendar-event-row/calendar-event-row.constants";
+import { EVENT_ROW_MINIMUM_HEIGHT } from "../../../components/events/event-row/event-row.constants";
 
 import { useEventRowHeight } from "./use-event-row-height";
 

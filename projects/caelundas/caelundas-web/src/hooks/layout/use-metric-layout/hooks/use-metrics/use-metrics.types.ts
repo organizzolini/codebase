@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { MetricsData } from "../../../../../components/layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { EventFilterQuery } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 

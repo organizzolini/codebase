@@ -4,20 +4,20 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
 import { groupKey } from "../../../../../../testing/calendar/calendar-builders";
 import {
-  createEventGroupFields,
-  getDefaultGrouping,
-} from "../../../../../components/calendar/events-calendar/calendar-search.utilities";
-import {
   findEventPage,
   findFacets,
-} from "../../../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+import {
+  createEventGroupFields,
+  getDefaultGrouping,
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { useEventGroupLabels } from "../../../use-event-group-labels/use-event-group-labels";
 import { useEventGroupTree } from "../../use-event-group-tree";
 
 import { useBuildEventGroups } from "./use-build-event-groups";
 
-import type { GroupOrder } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupNode } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { GroupOrder } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 
 const { formatDerivedKey } = renderHook(() => useEventGroupLabels()).result

@@ -5,8 +5,8 @@ import { useBuildEventGroups } from "../../group-strip/use-event-group-tree/hook
 
 import { useTimeline } from "./use-timeline";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // Events can only build groups that hold some, so a group with none is handed the timeline by the tree builder.
 vi.mock(

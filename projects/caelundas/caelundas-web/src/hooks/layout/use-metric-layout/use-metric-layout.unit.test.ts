@@ -3,8 +3,8 @@ import { createElement, use } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
-import { TableGroupsProvider } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider";
-import { TableGroupsContext } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
+import { TableGroupsProvider } from "../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider";
+import { TableGroupsContext } from "../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
 
 import { useMetricLayout } from "./use-metric-layout";
 

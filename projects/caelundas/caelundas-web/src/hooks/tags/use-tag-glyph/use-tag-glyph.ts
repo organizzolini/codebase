@@ -1,4 +1,4 @@
-import { GLYPH_BY_TAG_NAME } from "../../../components/tags/tag-lead/tag-lead-icons.constants";
+import { GLYPH_BY_TAG_NAME } from "../../../components/events/tag-lead/tag-lead-icons.constants";
 
 import type { UseTagGlyphResult } from "./use-tag-glyph.types";
 

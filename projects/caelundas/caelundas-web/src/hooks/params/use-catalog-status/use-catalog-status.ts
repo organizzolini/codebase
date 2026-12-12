@@ -3,12 +3,12 @@ import { useCallback } from "react";
 import {
   CATALOG_CACHE,
   CATALOG_KEY,
-} from "../../../components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
-import { buildMetricCatalog } from "../../../components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.utilities";
+} from "../../../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
+import { buildMetricCatalog } from "../../../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.utilities";
 import { useEventsApi } from "../../tags/use-events-api/use-events-api";
 
-import type { SettledCatalog } from "../../../components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.types";
-import type { MetricCatalog } from "../../../components/layouts/metrics/metrics.types";
+import type { SettledCatalog } from "../../../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.types";
+import type { MetricCatalog } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { MetricCatalogQuery } from "../../../graphql/generated/operations";
 import type { UseMetricCatalogResult } from "../../layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
 import type { UseCatalogStatusResult } from "./use-catalog-status.types";

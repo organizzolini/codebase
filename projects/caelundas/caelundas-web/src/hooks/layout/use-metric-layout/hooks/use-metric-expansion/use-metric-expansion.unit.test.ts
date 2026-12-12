@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useMetricExpansion } from "./use-metric-expansion";
 
-import type { MetricsData } from "../../../../../components/layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 
 const DATA: MetricsData = {
   groups: [

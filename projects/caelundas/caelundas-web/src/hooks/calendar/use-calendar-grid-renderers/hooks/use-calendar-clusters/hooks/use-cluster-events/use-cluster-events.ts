@@ -6,8 +6,8 @@ import {
   NO_GROUP,
 } from "../../calendar-clusters.constants";
 
-import type { CalendarGroupReference } from "../../../../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarGroupReference } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   ClusteredEvents,
   ClusterOptions,

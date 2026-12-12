@@ -3,7 +3,7 @@ import { use, useEffect, useReducer } from "react";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
+} from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
 import { useMetricTree } from "../../../../params/use-metric-tree/use-metric-tree";
 import { useTableGroupsState } from "../../../../skyfield/use-table-groups-state/use-table-groups-state";
 import { NONE_OPEN } from "../../use-metric-layout.constants";
@@ -11,8 +11,8 @@ import { NONE_OPEN } from "../../use-metric-layout.constants";
 import type {
   MetricGroup,
   MetricsData,
-} from "../../../../../components/layouts/metrics/metrics.types";
-import type { PickedGroup } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
+} from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { PickedGroup } from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.types";
 import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
 
 // 🧩 Hook

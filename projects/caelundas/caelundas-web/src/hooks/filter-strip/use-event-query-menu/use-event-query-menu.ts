@@ -5,16 +5,16 @@ import {
   SIGN_ROOT_NAME,
   ZODIAC_DIMENSIONS,
 } from "../../../components/events/event-query-menu/event-query-menu.constants";
+import { TagLead } from "../../../components/events/tag-lead/tag-lead";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
 import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventQueryTag } from "../../../components/events/event-query-menu/event-query-menu.types";
 import type {
   DerivedPeriodId,
   EventGroupField,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { FacetValueFieldsFragment } from "../../../graphql/generated/operations";
 import type { UseEventQueryMenuResult } from "./use-event-query-menu.types";
 

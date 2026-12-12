@@ -1,8 +1,8 @@
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../components/layouts/metrics/metrics.types";
-import type { TotalsCardEntry } from "../../../components/layouts/totals/totals.types";
+} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { TotalsCardEntry } from "../../../components/layouts/layout-database-totals/layout-database-totals.types";
 import type {
   MetricFieldsFragment,
   MetricValueFieldsFragment,

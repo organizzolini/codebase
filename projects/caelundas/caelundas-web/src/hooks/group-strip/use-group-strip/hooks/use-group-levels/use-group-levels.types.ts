@@ -1,4 +1,4 @@
-import type { TableGroupsValue } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
+import type { TableGroupsValue } from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";

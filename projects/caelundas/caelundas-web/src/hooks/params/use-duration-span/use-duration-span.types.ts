@@ -1,4 +1,4 @@
-import type { DurationSpanOptions } from "../../../components/layouts/metrics/components/calendar-metrics-span/calendar-metrics-span.types";
+import type { DurationSpanOptions } from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-span/calendar-metrics-span.types";
 
 // 🏷️ Types
 

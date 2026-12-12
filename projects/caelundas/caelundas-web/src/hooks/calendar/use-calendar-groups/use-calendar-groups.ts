@@ -1,9 +1,9 @@
+import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import {
   AGGREGATE_SORT_KEYS,
   EVENT_ORDERED_SORT_KEYS,
   TAG_PATH_SEPARATOR,
-} from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
+} from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { useEventGroupOrder } from "../../group-strip/use-event-group-order/use-event-group-order";
 
 import { useGroupOf } from "./hooks/use-group-of/use-group-of";
@@ -14,8 +14,8 @@ import type {
   CalendarGroupBucket,
   CalendarGroupReference,
   CellGroupOrdering,
-} from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventGroupKeyFieldsFragment,

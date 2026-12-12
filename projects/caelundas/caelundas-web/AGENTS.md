@@ -67,7 +67,7 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
-`src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts` sends a generated
+`src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts` sends a generated
 document to the API with `queryApi`. The API's address is the
 `VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
 unset.
@@ -164,7 +164,7 @@ The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.
 
-The layouts' route tests live in `src/components/calendar/events-calendar/events-calendar.utilities.integration.test.tsx`, beside
+The layouts' route tests live in `src/components/layouts/layouts/layouts.utilities.integration.test.tsx`, beside
 the route's own, only to keep each file under the line limit; shared steps
 live in `testing/calendar/calendar-page.ts`.
 
@@ -213,7 +213,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   clustering of crowded hours in the day and week views is always on (the retired
   `clusters` parameter is ignored and dropped from a rewritten link). A metric's unit drives its formatting in
   `formatMetricValue`, `formatMetricValueCompact` and `formatMetricChange`
-  (`src/components/layouts/metrics/`): `DURATION` is minutes
+  (`src/components/layouts/layout-database-metrics/`): `DURATION` is minutes
   written as years down to minutes, `COUNT` a separated number (a change names the
   metric's lowercased name, singular for one), `NONE` a percent on a 0 to 100 scale (a change in points) and
   `INSTANT` epoch milliseconds as a date and time in the dataset's zone. The picker
@@ -397,7 +397,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   week, a week's day heading its day (`onDayOpen`), keeping every other link
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
-  (`getLayoutDays` in `src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts`), through a cache
+  (`getLayoutDays` in `src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts`), through a cache
   keyed by days and filter. The table, Charts and Totals show the whole month
   of the date, or from the date through the day the `layout.end` search
   parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
@@ -564,7 +564,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
 - The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
-  by the schemas in `src/components/calendar/events-calendar/calendar-search.schemas.ts`; one that does not parse is
+  by the schemas in `src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts`; one that does not parse is
   dropped. `toEventFilterInput` in `events-api.utilities.ts` turns it into the
   query's filter input, leaving out unfinished rules, and a
   month the filters empty says so apart from one with no events at all.
@@ -610,7 +610,7 @@ focusable by themselves.
 
 ## Key files
 
-- [src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types.ts](src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types.ts): The event, facet, dataset and period types the views share
-- [src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts](src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
+- [src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types.ts](src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types.ts): The event, facet, dataset and period types the views share
+- [src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts](src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

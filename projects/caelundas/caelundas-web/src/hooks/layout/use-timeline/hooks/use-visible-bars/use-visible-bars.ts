@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTimelineWindow } from "../../../../skyfield/use-timeline-window/use-timeline-window";
 import { useVisibleRows } from "../use-visible-rows/use-visible-rows";
 
-import type { TimelineLayout } from "../../../../../components/layouts/timeline/components/timeline-lanes/calendar-timeline-lanes.types";
+import type { TimelineLayout } from "../../../../../components/layouts/layout-timeline/components/timeline-lanes/calendar-timeline-lanes.types";
 import type { UseVisibleBarsResult } from "./use-visible-bars.types";
 
 // 🧩 Hook

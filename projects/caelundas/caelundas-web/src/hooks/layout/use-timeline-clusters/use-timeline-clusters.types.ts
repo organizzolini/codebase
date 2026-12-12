@@ -1,4 +1,4 @@
-import type { TimelineBar } from "../../../components/layouts/timeline/timeline.types";
+import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { TimelineScale } from "../use-layout-parameters/layout-names.types";
 import type { GanttEvent } from "@codebase/presentation";
 

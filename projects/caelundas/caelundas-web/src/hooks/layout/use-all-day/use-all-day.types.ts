@@ -1,6 +1,6 @@
-import type { CalendarEventGroup } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { AllDayMode } from "../../../components/layouts/week/components/calendar-all-day/calendar-all-day.types";
+import type { AllDayMode } from "../../../components/layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day.types";
+import type { CalendarEventGroup } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 
 // 🏷️ Types

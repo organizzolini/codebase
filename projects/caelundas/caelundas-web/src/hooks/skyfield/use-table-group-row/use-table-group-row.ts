@@ -2,13 +2,13 @@ import {
   GROUP_ROW_HEIGHT_REM,
   GROUP_TINT_PERCENT,
   INDENT_REM,
-} from "../../../components/layouts/table/table.constants";
+} from "../../../components/layouts/layout-database-table/layout-database-table.constants";
 import { useCalendarColorDerive } from "../../calendar/use-calendar-color-derive/use-calendar-color-derive";
 import { useNameTint } from "../../params/use-name-tint/use-name-tint";
 
-import type { ColorLegendEntry } from "../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
-import type { TableRowModel } from "../../../components/layouts/table/table.types";
+import type { TableRowModel } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { ColorLegendEntry } from "../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 import type { UseTableGroupRowResult } from "./use-table-group-row.types";
 import type { CSSProperties } from "react";
 

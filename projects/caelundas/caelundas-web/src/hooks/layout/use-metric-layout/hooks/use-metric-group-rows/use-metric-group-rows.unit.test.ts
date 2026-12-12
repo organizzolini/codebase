@@ -6,7 +6,7 @@ import { useMetricGroupRows } from "./use-metric-group-rows";
 import type {
   MetricGroup,
   MetricsData,
-} from "../../../../../components/layouts/metrics/metrics.types";
+} from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 
 function group(id: string, children?: readonly MetricGroup[]): MetricGroup {
   return {

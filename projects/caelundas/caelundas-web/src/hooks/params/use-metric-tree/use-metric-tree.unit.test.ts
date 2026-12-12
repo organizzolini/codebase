@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useMetricTree } from "./use-metric-tree";
 
-import type { MetricGroup } from "../../../components/layouts/metrics/metrics.types";
+import type { MetricGroup } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 
 const { describeMetricGroups, flattenMetricGroups, sortMetricGroups } =
   renderHook(() => useMetricTree()).result.current;

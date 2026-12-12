@@ -1,8 +1,8 @@
+import type { TimelineRows } from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
-} from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TimelineRows } from "../../../components/layouts/timeline/timeline.types";
+} from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   EventGroupLevelInput,
   FacetFieldsFragment,

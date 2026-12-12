@@ -5,7 +5,7 @@ import { useMetricGroupRows } from "./hooks/use-metric-group-rows/use-metric-gro
 import { useMetricHelpers } from "./hooks/use-metric-helpers/use-metric-helpers";
 import { useMetrics } from "./hooks/use-metrics/use-metrics";
 
-import type { MetricsData } from "../../../components/layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   UseMetricLayoutOptions,

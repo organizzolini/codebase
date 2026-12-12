@@ -1,8 +1,8 @@
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EdgeBlocks,
   EdgeOptions,
-} from "../../../components/layouts/week/components/calendar-edges/calendar-edges.types";
+} from "../../../components/layouts/layout-calendar-week/components/calendar-edges/calendar-edges.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types
 

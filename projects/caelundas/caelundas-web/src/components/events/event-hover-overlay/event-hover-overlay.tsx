@@ -1,6 +1,6 @@
-import { CalendarEventTooltip } from "../calendar-event-tooltip/calendar-event-tooltip";
+import { EventTooltip } from "../event-tooltip/event-tooltip";
 
-import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -42,12 +42,12 @@ export function EventHoverOverlay(
       className={className}
       data-testid="event-hover-overlay"
     >
-      <CalendarEventTooltip
+      <EventTooltip
         className="size-full"
         event={event}
       >
         <span className="block size-full" />
-      </CalendarEventTooltip>
+      </EventTooltip>
     </div>
   );
 }

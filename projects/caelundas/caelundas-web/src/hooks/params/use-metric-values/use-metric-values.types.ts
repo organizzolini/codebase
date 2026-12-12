@@ -1,7 +1,7 @@
 import type {
   MetricCatalog,
   MetricChange,
-} from "../../../components/layouts/metrics/metrics.types";
+} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type {
   MetricFieldsFragment,
   MetricValueFieldsFragment,

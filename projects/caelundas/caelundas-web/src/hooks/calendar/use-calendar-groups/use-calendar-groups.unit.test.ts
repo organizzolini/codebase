@@ -9,7 +9,7 @@ import { createRecord } from "../../../../testing/calendar/calendar-records";
 
 import { useCalendarGroups } from "./use-calendar-groups";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventGroupKeyFieldsFragment } from "../../../graphql/generated/operations";
 
 const {

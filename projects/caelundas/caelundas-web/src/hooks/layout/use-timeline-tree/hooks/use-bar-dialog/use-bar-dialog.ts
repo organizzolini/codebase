@@ -1,9 +1,9 @@
 import { createElement, useState } from "react";
 
-import { CalendarClusterDialog } from "../../../../../components/events/calendar-cluster-dialog/calendar-cluster-dialog";
+import { EventClusterDialog } from "../../../../../components/events/event-cluster-dialog/event-cluster-dialog";
 import { useEventLabel } from "../../../../events/use-event-label/use-event-label";
 
-import type { TimelineBar } from "../../../../../components/layouts/timeline/timeline.types";
+import type { TimelineBar } from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { OpenedBar, UseBarDialogResult } from "./use-bar-dialog.types";
 
 // 🧩 Hook
@@ -46,7 +46,7 @@ export function useBarDialog(timeZone: string): UseBarDialogResult {
 
   // 🎁 Result
   return {
-    dialog: createElement(CalendarClusterDialog, {
+    dialog: createElement(EventClusterDialog, {
       members: opened?.records,
       onClose: () => {
         setOpened(undefined);

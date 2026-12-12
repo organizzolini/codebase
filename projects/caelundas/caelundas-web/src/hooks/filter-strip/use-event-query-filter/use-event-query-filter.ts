@@ -1,15 +1,14 @@
 import { createElement } from "react";
 
+import { TagIcon } from "../../../components/events/tag-icon/tag-icon";
 import { NUMERIC_TAG_NAME } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.constants";
 import { TAG_OPERATORS } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useEventQueryFilterRules } from "../use-event-query-filter-rules/use-event-query-filter-rules";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
 import { useTimingPicks } from "./hooks/use-timing-picks/use-timing-picks";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventQueryItem,
   EventQueryPick,
@@ -17,6 +16,7 @@ import type {
   EventQueryTag,
   EventQueryValue,
 } from "../../../components/events/event-query-menu/event-query-menu.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseEventQueryFilterResult } from "./use-event-query-filter.types";
 
 // 🧩 Hook

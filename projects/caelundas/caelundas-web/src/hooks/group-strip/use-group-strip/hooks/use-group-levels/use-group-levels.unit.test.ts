@@ -6,12 +6,12 @@ import {
   facet,
   facetValue,
 } from "../../../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../../../../components/calendar/events-calendar/calendar-search.utilities";
-import { INITIAL_TABLE_GROUPS } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
+import { INITIAL_TABLE_GROUPS } from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
+import { createEventGroupFields } from "../../../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 
 import { useGroupLevels } from "./use-group-levels";
 
-import type { TableGroupsValue } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
+import type { TableGroupsValue } from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 
 const { getCollapseHandlers, labelGroupLevel, toGroupValue } = renderHook(() =>

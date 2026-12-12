@@ -1,11 +1,11 @@
-import { LABELLED_REACH } from "../../../components/layouts/timeline/components/timeline-lanes/calendar-timeline-lanes.constants";
+import { LABELLED_REACH } from "../../../components/layouts/layout-timeline/components/timeline-lanes/calendar-timeline-lanes.constants";
 import { useTimelineClusters } from "../use-timeline-clusters/use-timeline-clusters";
 
-import type { TimelineLayout } from "../../../components/layouts/timeline/components/timeline-lanes/calendar-timeline-lanes.types";
+import type { TimelineLayout } from "../../../components/layouts/layout-timeline/components/timeline-lanes/calendar-timeline-lanes.types";
 import type {
   TimelineBar,
   TimelineRows,
-} from "../../../components/layouts/timeline/timeline.types";
+} from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { TimelineScale } from "../use-layout-parameters/layout-names.types";
 import type { UseTimelineLanesResult } from "./use-timeline-lanes.types";
 import type { GanttEvent, GanttResource } from "@codebase/presentation";

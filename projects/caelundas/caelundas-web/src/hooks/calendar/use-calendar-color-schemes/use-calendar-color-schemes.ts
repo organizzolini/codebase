@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
-import { EVENT_COLOR_RULES } from "../../../components/calendar/events-calendar/components/calendar-colors/calendar-colors.constants";
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
+import { EVENT_COLOR_RULES } from "../../../components/querying/query-bar/components/query-data/components/data-colors/calendar-colors.constants";
 import { useTagOption } from "../../controls/use-tag-option/use-tag-option";
 import { useCalendarColors } from "../use-calendar-colors/use-calendar-colors";
 
@@ -9,11 +9,11 @@ import { usePaintTagRoots } from "./hooks/use-paint-tag-roots/use-paint-tag-root
 import { usePaintTags } from "./hooks/use-paint-tags/use-paint-tags";
 import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
 
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   ColorScheme,
   LevelPainter,
-} from "../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
-import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+} from "../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseCalendarColorSchemesResult } from "./use-calendar-color-schemes.types";
 

@@ -5,7 +5,7 @@ import { getMetric } from "../../../../testing/metrics/metric-catalog";
 
 import { useTotalsSubtotal } from "./use-totals-subtotal";
 
-import type { MetricGroup } from "../../../components/layouts/metrics/metrics.types";
+import type { MetricGroup } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 
 const { readRowFigures } = renderHook(() => useTotalsSubtotal()).result.current;
 

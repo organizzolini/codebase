@@ -1,4 +1,4 @@
-import { NAME_TINT_PERCENT } from "../../../components/layouts/table/components/table-name-cell/table-name-cell.constants";
+import { NAME_TINT_PERCENT } from "../../../components/layouts/layout-database-table/components/table-name-cell/table-name-cell.constants";
 import { useCalendarGroups } from "../../calendar/use-calendar-groups/use-calendar-groups";
 import { useNameTint } from "../../params/use-name-tint/use-name-tint";
 import { useEventOutline } from "../use-event-outline/use-event-outline";
@@ -6,8 +6,8 @@ import { useEventOutline } from "../use-event-outline/use-event-outline";
 import type {
   CalendarEventGroup,
   CellGroupOrdering,
-} from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { SubGroups } from "../../../components/calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.types";
+} from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { SubGroups } from "../../../components/querying/query-bar/components/query-data/components/data-groups/components/calendar-open-groups/calendar-open-groups.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseOpenGroupsResult } from "./use-open-groups.types";
 import type { CSSProperties } from "react";

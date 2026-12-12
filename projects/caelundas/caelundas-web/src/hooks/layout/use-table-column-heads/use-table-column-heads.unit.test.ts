@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useTableColumnHeads } from "./use-table-column-heads";
 
-import type { TableColumn } from "../../../components/layouts/table/table.types";
+import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
 const {

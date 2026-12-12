@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { useBarDialog } from "./use-bar-dialog";
 
-import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TimelineBar } from "../../../../../components/layouts/timeline/timeline.types";
+import type { TimelineBar } from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { GanttOccurrence } from "@codebase/presentation";
 
 const RECORD: CalendarEventRecord = {

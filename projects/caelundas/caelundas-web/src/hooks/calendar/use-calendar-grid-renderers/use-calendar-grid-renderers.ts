@@ -1,13 +1,13 @@
 import { createElement, useCallback } from "react";
 
-import { CalendarDayLink } from "../../../components/calendar/events-calendar/components/calendar-day-link/calendar-day-link";
-import { CalendarOverflowList } from "../../../components/events/calendar-overflow-list/calendar-overflow-list";
-import { CalendarAllDay } from "../../../components/layouts/week/components/calendar-all-day/calendar-all-day";
-import { WeekEvent } from "../../../components/layouts/week/components/week-event/week-event";
+import { EventOverflowList } from "../../../components/events/event-overflow-list/event-overflow-list";
+import { CalendarAllDay } from "../../../components/layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day";
+import { WeekEvent } from "../../../components/layouts/layout-calendar-week/components/week-event/week-event";
+import { CalendarDayLink } from "../../../components/layouts/layouts/components/calendar-day-link/calendar-day-link";
 import { useCalendarDays } from "../use-calendar-days/use-calendar-days";
 import { useCalendarFormat } from "../use-calendar-format/use-calendar-format";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   UseCalendarGridRenderersProperties,
   UseCalendarGridRenderersResult,
@@ -66,7 +66,7 @@ export function useCalendarGridRenderers(
   // every event loaded rather than only the ones its cell left out.
   const renderMoreContent = useCallback(
     (moreProperties: { day: Date }) =>
-      createElement(CalendarOverflowList, {
+      createElement(EventOverflowList, {
         day: formatCalendarDate(moreProperties.day, timeZone),
         events,
         timeZone,

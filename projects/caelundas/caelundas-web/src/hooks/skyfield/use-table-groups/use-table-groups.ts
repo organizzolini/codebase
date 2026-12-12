@@ -1,12 +1,12 @@
 import { DERIVED_GROUP_ICONS } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
 import { useTable } from "../use-table/use-table";
 
+import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
+import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
-} from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TableColumn } from "../../../components/layouts/table/table.types";
-import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+} from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseTableGroupsResult } from "./use-table-groups.types";
 
 // 🧩 Hook

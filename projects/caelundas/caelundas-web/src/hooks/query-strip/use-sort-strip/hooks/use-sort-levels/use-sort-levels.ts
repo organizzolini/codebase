@@ -1,6 +1,7 @@
 import { createElement, useCallback } from "react";
 
-import { parseMetrics } from "../../../../../components/layouts/metrics/metrics.utilities";
+import { TagIcon } from "../../../../../components/events/tag-icon/tag-icon";
+import { parseMetrics } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.utilities";
 import {
   METRIC_SORT_PREFIX,
   METRICS_PARENT,
@@ -8,7 +9,6 @@ import {
   TAG_SORT_PARENT,
   TAG_SORT_PREFIX,
 } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
-import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
 import { isMetricLayout } from "../../../../layout/use-layout-parameters/layout-names.utilities";
 import { useSelectStripScope } from "../../../use-select-strip-scope/use-select-strip-scope";
 import { useSortParts } from "../use-sort-parts/use-sort-parts";

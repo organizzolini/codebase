@@ -1,8 +1,8 @@
-import type { TimelineLayout } from "../../../components/layouts/timeline/components/timeline-lanes/calendar-timeline-lanes.types";
+import type { TimelineLayout } from "../../../components/layouts/layout-timeline/components/timeline-lanes/calendar-timeline-lanes.types";
 import type {
   TimelineBar,
   TimelineRows,
-} from "../../../components/layouts/timeline/timeline.types";
+} from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { TimelineScale } from "../use-layout-parameters/layout-names.types";
 import type { GanttEvent, GanttResource } from "@codebase/presentation";
 

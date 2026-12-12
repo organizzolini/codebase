@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { TagIconsContext } from "../../../../tags/tag-lead/tag-lead-icons.constants";
+import { TagIconsContext } from "../../../../events/tag-lead/tag-lead-icons.constants";
 
 import { TagPills } from "./tag-pills";
 

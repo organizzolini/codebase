@@ -1,4 +1,4 @@
-import type { LayoutDaysOptions } from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.types";
+import type { LayoutDaysOptions } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.types";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types

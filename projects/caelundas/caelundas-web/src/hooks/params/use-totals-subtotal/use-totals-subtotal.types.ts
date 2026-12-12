@@ -1,5 +1,5 @@
-import type { MetricGroup } from "../../../components/layouts/metrics/metrics.types";
-import type { RowFigures } from "../../../components/layouts/totals/components/totals-subtotal/totals-subtotal.types";
+import type { MetricGroup } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { RowFigures } from "../../../components/layouts/layout-database-totals/components/totals-subtotal/totals-subtotal.types";
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 
 // 🏷️ Types

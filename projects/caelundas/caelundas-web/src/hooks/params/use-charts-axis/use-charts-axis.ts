@@ -4,13 +4,13 @@ import {
   SMALLEST_UNIT,
   TICK_FORMAT,
   TICK_GAPS,
-} from "../../../components/layouts/charts/charts.constants";
+} from "../../../components/layouts/layout-database-charts/layout-database-charts.constants";
 
 import type {
   ChartAxis,
   ChartBar,
   DurationUnit,
-} from "../../../components/layouts/charts/charts.types";
+} from "../../../components/layouts/layout-database-charts/layout-database-charts.types";
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 import type { UseChartsAxisResult } from "./use-charts-axis.types";
 

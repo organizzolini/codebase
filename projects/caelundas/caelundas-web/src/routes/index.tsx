@@ -12,28 +12,28 @@ import {
 } from "react";
 
 import {
-  createEventGroupFields,
-  getCalendarReloadKey,
-  validateCalendarSearch,
-} from "../components/calendar/events-calendar/calendar-search.utilities";
-import { parseCalendarDate } from "../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
-import { CalendarEmpty } from "../components/calendar/events-calendar/components/calendar-empty/calendar-empty";
-import { CalendarError } from "../components/calendar/events-calendar/components/calendar-error/calendar-error";
-import { loadedKeys } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
-import { loadCalendar } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities";
-import { CalendarSkeleton } from "../components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton";
-import { EventsCalendar } from "../components/calendar/events-calendar/events-calendar";
-import {
   CalendarSymbolsContext,
   DEFAULT_CALENDAR_SYMBOLS,
 } from "../components/events/event-glyphs/calendar-symbols.constants";
 import { EventQueryContext } from "../components/events/event-query-menu/event-query-menu.constants";
-import { MetricCatalogProvider } from "../components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider";
-import { TableGroupsProvider } from "../components/layouts/table/components/table-groups-provider/table-groups-provider";
-import { parseAllDayMode } from "../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
+import { TagIconsProvider } from "../components/events/tag-icons-provider/tag-icons-provider";
+import { LayoutEmpty } from "../components/layout-states/layout-empty/layout-empty";
+import { LayoutError } from "../components/layout-states/layout-error/layout-error";
+import { parseAllDayMode } from "../components/layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day.utilities";
+import { MetricCatalogProvider } from "../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider";
+import { TableGroupsProvider } from "../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider";
+import { LayoutsSkeleton } from "../components/layouts/layouts/components/layouts-skeleton/layouts-skeleton";
+import { Layouts } from "../components/layouts/layouts/layouts";
 import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { parseCalendarDate } from "../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
+import { loadedKeys } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
+import { loadCalendar } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
+import {
+  createEventGroupFields,
+  getCalendarReloadKey,
+  validateCalendarSearch,
+} from "../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
-import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
 import { useCalendarPages } from "../hooks/calendar/use-calendar-pages/use-calendar-pages";
 import { useIndexParts } from "../hooks/calendar/use-calendar-viewport/hooks/use-index-parts/use-index-parts";
 import { LAYOUT_PERIODS } from "../hooks/layout/use-layout-parameters/layout-names.constants";
@@ -44,10 +44,10 @@ import { useGroupQuery } from "../hooks/query/use-group-query/use-group-query";
 import { useSelectQuery } from "../hooks/query/use-select-query/use-select-query";
 import { useSortQuery } from "../hooks/query/use-sort-query/use-sort-query";
 
-import type { CalendarData } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
-import type { PageData } from "../components/calendar/events-calendar/components/events-api/events-api.types";
 import type { EventFilterQuery } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "../components/querying/query-bar/components/filter-strip/filter-strip.types";
+import type { PageData } from "../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { CalendarData } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.types";
 import type { QuerySortLevel } from "../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
@@ -152,7 +152,7 @@ function IndexCalendar(
           >
             <TableGroupsProvider className="contents">
               <EventQueryContext value={eventQuery}>
-                <EventsCalendar
+                <Layouts
                   allDayMode={parseAllDayMode(search["layout.ad"])}
                   anchor={anchor}
                   className="min-h-0 flex-1"
@@ -215,7 +215,7 @@ function IndexEmptiness(
   const { onChange: handleFilterChange } = useFilterQuery({ effectiveFilter });
 
   return (
-    <CalendarEmpty
+    <LayoutEmpty
       className="pointer-events-none absolute inset-x-0 top-1/3 z-40 flex justify-center px-4"
       emptiness={emptiness}
       onClearFilters={() => {
@@ -237,7 +237,7 @@ function IndexError(properties: Readonly<ErrorComponentProps>): ReactNode {
   const router: { invalidate: () => Promise<void> } = useRouter();
 
   return (
-    <CalendarError
+    <LayoutError
       error={error}
       onRetry={() => {
         void router.invalidate();
@@ -350,7 +350,7 @@ function IndexPage(): ReactNode {
  * Renders the skeleton of the layout the link names while the first load runs.
  */
 function IndexPending(): ReactNode {
-  return <CalendarSkeleton layout={Route.useSearch().layout} />;
+  return <LayoutsSkeleton layout={Route.useSearch().layout} />;
 }
 
 /**

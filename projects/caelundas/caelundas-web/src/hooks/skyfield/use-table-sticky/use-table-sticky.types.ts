@@ -1,7 +1,7 @@
 import type {
   StickyPlan,
   StickyRow,
-} from "../../../components/layouts/table/table.types";
+} from "../../../components/layouts/layout-database-table/layout-database-table.types";
 
 // 🏷️ Types
 

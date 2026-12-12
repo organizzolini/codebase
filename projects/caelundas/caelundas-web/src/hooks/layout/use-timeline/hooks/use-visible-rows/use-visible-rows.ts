@@ -1,7 +1,7 @@
-import { TIMELINE_VIEWPORT } from "../../../../../components/layouts/timeline/timeline.constants";
+import { TIMELINE_VIEWPORT } from "../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 import { useTimelineWindow } from "../../../../skyfield/use-timeline-window/use-timeline-window";
 
-import type { TimelineRowBox } from "../../../../../components/layouts/timeline/components/timeline-window/calendar-timeline-window.types";
+import type { TimelineRowBox } from "../../../../../components/layouts/layout-timeline/components/timeline-window/calendar-timeline-window.types";
 import type { UseVisibleRowsResult } from "./use-visible-rows.types";
 
 // 🧩 Hook

@@ -1,13 +1,13 @@
 import { createElement, useCallback, useMemo } from "react";
 
-import { DEFAULT_COLUMN_IDS } from "../../../../../components/layouts/table/table.constants";
+import { TagIcon } from "../../../../../components/events/tag-icon/tag-icon";
+import { TagLead } from "../../../../../components/events/tag-lead/tag-lead";
+import { DEFAULT_COLUMN_IDS } from "../../../../../components/layouts/layout-database-table/layout-database-table.constants";
 import { ALL_TAGS_FIELD } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import {
   COLUMN_OPTIONS,
   COLUMNS_PLACEHOLDER,
 } from "../../../../../components/querying/query-bar/components/select-strip/select-strip.constants";
-import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
-import { TagLead } from "../../../../../components/tags/tag-lead/tag-lead";
 import { useQueryStripFacet } from "../../../use-query-strip-facet/use-query-strip-facet";
 import { useSelectParts } from "../use-select-parts/use-select-parts";
 

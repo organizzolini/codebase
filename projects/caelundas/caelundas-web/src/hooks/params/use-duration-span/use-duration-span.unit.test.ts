@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useDurationSpan } from "./use-duration-span";
 
-import type { DurationSpanOptions } from "../../../components/layouts/metrics/components/calendar-metrics-span/calendar-metrics-span.types";
+import type { DurationSpanOptions } from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-span/calendar-metrics-span.types";
 
 const { formatDurationSpan } = renderHook(() => useDurationSpan()).result
   .current;

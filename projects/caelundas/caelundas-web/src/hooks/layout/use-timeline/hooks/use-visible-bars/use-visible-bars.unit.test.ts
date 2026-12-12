@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useVisibleBars } from "./use-visible-bars";
 
-import type { TimelineLayout } from "../../../../../components/layouts/timeline/components/timeline-lanes/calendar-timeline-lanes.types";
-import type { TimelineBar } from "../../../../../components/layouts/timeline/timeline.types";
+import type { TimelineLayout } from "../../../../../components/layouts/layout-timeline/components/timeline-lanes/calendar-timeline-lanes.types";
+import type { TimelineBar } from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { GanttEvent } from "@codebase/presentation";
 
 const ROWS = 40;

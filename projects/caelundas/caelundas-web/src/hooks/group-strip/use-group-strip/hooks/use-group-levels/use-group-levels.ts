@@ -1,15 +1,15 @@
 import { createElement, useCallback } from "react";
 
+import { TagIcon } from "../../../../../components/events/tag-icon/tag-icon";
 import {
   COLOR_HINT,
   TAG_PARENT,
 } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
-import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
 import { isMetricLayout } from "../../../../layout/use-layout-parameters/layout-names.utilities";
 import { NONE_OPEN } from "../../../../layout/use-metric-layout/use-metric-layout.constants";
 import { useEventGroupTags } from "../../../use-event-group-tags/use-event-group-tags";
 
-import type { TableGroupsValue } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
+import type { TableGroupsValue } from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventGroupLevelInput,

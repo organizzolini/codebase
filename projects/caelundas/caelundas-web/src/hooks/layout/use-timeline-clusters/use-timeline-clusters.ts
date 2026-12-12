@@ -4,10 +4,10 @@ import {
   MINUTE_MILLISECONDS,
   PREVIEW_LENGTH,
   TIMELINE_UNIT_WIDTHS,
-} from "../../../components/layouts/timeline/components/timeline-clusters/calendar-timeline-clusters.constants";
+} from "../../../components/layouts/layout-timeline/components/timeline-clusters/calendar-timeline-clusters.constants";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TimelineBar } from "../../../components/layouts/timeline/timeline.types";
+import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { TimelineScale } from "../use-layout-parameters/layout-names.types";
 import type { UseTimelineClustersResult } from "./use-timeline-clusters.types";
 import type { GanttEvent } from "@codebase/presentation";

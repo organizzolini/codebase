@@ -3,16 +3,16 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { groupKey } from "../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../testing/calendar/calendar-facets";
+import { COLOR_PALETTE } from "../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.constants";
+import { EVENT_COLOR_RULES } from "../../../components/querying/query-bar/components/query-data/components/data-colors/calendar-colors.constants";
 import {
   createEventGroupFields,
   getDefaultGrouping,
-} from "../../../components/calendar/events-calendar/calendar-search.utilities";
-import { COLOR_PALETTE } from "../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.constants";
-import { EVENT_COLOR_RULES } from "../../../components/calendar/events-calendar/components/calendar-colors/calendar-colors.constants";
+} from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 
 import { useCalendarColorSchemes } from "./use-calendar-color-schemes";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 const { createColorScheme } = renderHook(() => useCalendarColorSchemes()).result
   .current;

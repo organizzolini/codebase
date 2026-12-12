@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useTimelineLanes } from "./use-timeline-lanes";
 
-import type { TimelineBar } from "../../../components/layouts/timeline/timeline.types";
+import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { GanttEvent, GanttResource } from "@codebase/presentation";
 
 const { packTimelineLanes } = renderHook(() => useTimelineLanes()).result

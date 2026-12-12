@@ -6,7 +6,7 @@ import { useTableSticky } from "./use-table-sticky";
 import type {
   StickyPlan,
   StickyRow,
-} from "../../../components/layouts/table/table.types";
+} from "../../../components/layouts/layout-database-table/layout-database-table.types";
 
 const { clipUnderStickyStack, planStickyRows } = renderHook(() =>
   useTableSticky(),

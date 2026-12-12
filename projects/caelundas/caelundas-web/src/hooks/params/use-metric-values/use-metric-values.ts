@@ -1,6 +1,7 @@
 import { createElement } from "react";
 
-import { COMPACT_SPAN } from "../../../components/layouts/metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
+import { TagIcon } from "../../../components/events/tag-icon/tag-icon";
+import { COMPACT_SPAN } from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
 import {
   COUNT_FORMAT,
   EMPTY_VALUE,
@@ -9,15 +10,14 @@ import {
   MINUTE_MILLISECONDS,
   PERCENT_FORMAT,
   SHARE_FORMAT,
-} from "../../../components/layouts/metrics/metrics.constants";
-import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
+} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.constants";
 import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
 import { useDurationSpan } from "../use-duration-span/use-duration-span";
 
 import type {
   MetricCatalog,
   MetricChange,
-} from "../../../components/layouts/metrics/metrics.types";
+} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type {
   MetricFieldsFragment,
   MetricValueFieldsFragment,

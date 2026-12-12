@@ -1,11 +1,11 @@
 import {
   GENERIC_TAG_ICON,
   ICON_BY_TAG_NAME,
-} from "../../../components/tags/tag-lead/tag-lead-icons.constants";
+} from "../../../components/events/tag-lead/tag-lead-icons.constants";
 import { useIconName } from "../use-icon-name/use-icon-name";
 import { useTagGlyph } from "../use-tag-glyph/use-tag-glyph";
 
-import type { TagLead } from "../../../components/tags/tag-lead/tag-lead-icons.types";
+import type { TagLead } from "../../../components/events/tag-lead/tag-lead-icons.types";
 import type { UseTagLeadResult } from "./use-tag-lead.types";
 
 // 🧩 Hook

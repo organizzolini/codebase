@@ -1,10 +1,10 @@
-import { queryApi } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
+import { queryApi } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import {
   MetricCatalogDocument,
   MetricsDocument,
 } from "../../../graphql/generated/operations";
 
-import type { MetricsData } from "../../../components/layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type {
   MetricCatalogQuery,
   MetricsInput,

@@ -1,11 +1,11 @@
-import { FULL_PERCENT } from "../../../components/layouts/totals/totals.constants";
+import { FULL_PERCENT } from "../../../components/layouts/layout-database-totals/layout-database-totals.constants";
 import { useMetricValues } from "../use-metric-values/use-metric-values";
 
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../components/layouts/metrics/metrics.types";
-import type { TotalsCardEntry } from "../../../components/layouts/totals/totals.types";
+} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { TotalsCardEntry } from "../../../components/layouts/layout-database-totals/layout-database-totals.types";
 import type {
   MetricFieldsFragment,
   MetricValueFieldsFragment,

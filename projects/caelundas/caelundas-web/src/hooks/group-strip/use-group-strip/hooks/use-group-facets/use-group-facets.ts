@@ -1,7 +1,7 @@
 import { Tags } from "lucide-react";
 import { createElement, use } from "react";
 
-import { TableGroupsContext } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
+import { TableGroupsContext } from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,

@@ -1,5 +1,5 @@
 import type { EventGroupKeyFieldsFragment } from "../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../query-data/components/data-loader/calendar-records.types";
 import type { EventGroupNode } from "../event-group-model/event-groups.types";
 
 // 🏷️ Types

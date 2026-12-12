@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useOverflowRows } from "./use-overflow-rows";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { OverflowRow } from "./use-overflow-rows.types";
 
 function event(

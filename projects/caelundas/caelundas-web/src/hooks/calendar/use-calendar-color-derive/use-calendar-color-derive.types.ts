@@ -1,4 +1,4 @@
-import type { OklchColor } from "../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
+import type { OklchColor } from "../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 
 // 🏷️ Types
 

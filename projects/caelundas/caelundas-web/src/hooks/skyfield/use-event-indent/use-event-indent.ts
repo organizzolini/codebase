@@ -1,4 +1,4 @@
-import { INDENT_REM } from "../../../components/layouts/table/table.constants";
+import { INDENT_REM } from "../../../components/layouts/layout-database-table/layout-database-table.constants";
 
 import type { UseEventIndentResult } from "./use-event-indent.types";
 

@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { queryApi } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
+import { queryApi } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import { SkyfieldDocument } from "../../../graphql/generated/operations";
 
 import { useConstellationName } from "./hooks/use-constellation-name/use-constellation-name";

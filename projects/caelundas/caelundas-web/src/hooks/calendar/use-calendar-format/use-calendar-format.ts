@@ -2,9 +2,9 @@ import {
   COUNT_FORMAT,
   DURATION_UNITS,
   MINUTES_PER_YEAR,
-} from "../../../components/calendar/events-calendar/components/calendar-format/calendar-format.constants";
+} from "../../../components/querying/query-bar/components/query-data/components/data-format/calendar-format.constants";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseCalendarFormatResult } from "./use-calendar-format.types";
 
 // 🧩 Hook

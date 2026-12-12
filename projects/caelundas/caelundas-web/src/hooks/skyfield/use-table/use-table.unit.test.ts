@@ -12,13 +12,13 @@ const ALL_MENUS = {
   isSortable: true,
 } as const;
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TableColumn } from "../../../components/layouts/table/table.types";
+import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type {
   EventGroupField,
   EventGroupNode,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 const {
   createTableNavigation,

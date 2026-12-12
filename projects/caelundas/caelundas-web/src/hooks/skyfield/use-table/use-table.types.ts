@@ -1,16 +1,16 @@
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   DayRange,
   TableColumn,
   TablePaging,
   TableRowModel,
   TagCellEntry,
-} from "../../../components/layouts/table/table.types";
+} from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type {
   EventGroupField,
   EventGroupNode,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { CalendarNavigation } from "../../calendar/use-calendar-navigation/use-calendar-navigation.types";
 
 // 🏷️ Types

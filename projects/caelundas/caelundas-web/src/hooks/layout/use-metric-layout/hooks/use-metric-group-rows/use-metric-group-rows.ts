@@ -2,7 +2,7 @@ import { useMemo } from "react";
 
 import { useMetricTree } from "../../../../params/use-metric-tree/use-metric-tree";
 
-import type { MetricsData } from "../../../../../components/layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { UseMetricGroupRowsResult } from "./use-metric-group-rows.types";
 
 // 🧩 Hook

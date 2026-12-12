@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useTimelineWindow } from "./use-timeline-window";
 
-import type { TimelineBar } from "../../../components/layouts/timeline/timeline.types";
+import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { GanttEvent } from "@codebase/presentation";
 
 const { getVisibleTimelineRows, isSameRowSet, windowTimelineBars } = renderHook(

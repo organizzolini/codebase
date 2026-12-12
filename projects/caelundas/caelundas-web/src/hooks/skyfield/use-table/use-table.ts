@@ -1,5 +1,4 @@
-import { addCalendarDays } from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
-import { COMPACT_SPAN } from "../../../components/layouts/metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
+import { COMPACT_SPAN } from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
 import {
   BASE_COLUMNS,
   COLUMN_WIDTH_REM,
@@ -7,24 +6,25 @@ import {
   FLAT_LIST_ID,
   NO_LIMITS,
   TIME_FORMATS,
-} from "../../../components/layouts/table/table.constants";
+} from "../../../components/layouts/layout-database-table/layout-database-table.constants";
 import { DEFAULT_PAGE_SIZE } from "../../../components/querying/query-bar/components/page-strip/page-strip.constants";
+import { addCalendarDays } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
 import { useDurationSpan } from "../../params/use-duration-span/use-duration-span";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   DayRange,
   TableColumn,
   TablePaging,
   TableRowModel,
   TagCellEntry,
-} from "../../../components/layouts/table/table.types";
+} from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type {
   EventGroupField,
   EventGroupNode,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { CalendarNavigation } from "../../calendar/use-calendar-navigation/use-calendar-navigation.types";
 import type { UseTableResult } from "./use-table.types";
 
