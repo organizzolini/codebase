@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 import { postgresDataSourceOptions } from "../../src/modules/postgresql/postgresql.utilities";
 import { CreateWidgets1767225600000 } from "../fixtures/migrations/1767225600000-create-widgets";
 
-import { POSTGRES_CONTAINER_IMAGES } from "./postgres-container.constants";
+import {
+  POSTGRES_CONTAINER_IMAGES,
+  ROARINGBITMAP_DOCKERFILE,
+} from "./postgres-container.constants";
 import { startPostgresContainer } from "./postgres-container.utilities";
 
 import type { MigrationInterface } from "typeorm";
@@ -100,6 +103,64 @@ describe(startPostgresContainer, () => {
       );
 
       expect(rows).toStrictEqual([{ id: 1 }]);
+    } finally {
+      if (dataSource.isInitialized) await dataSource.destroy();
+      await container.stop();
+    }
+  });
+
+  it("starts a roaring image whose extension the project role can use", async () => {
+    expect.hasAssertions();
+
+    const container = await startPostgresContainer({
+      dockerfile: ROARINGBITMAP_DOCKERFILE,
+      extensions: ["roaringbitmap"],
+      migrations: [],
+      project: "fixture",
+    });
+    const dataSource = new DataSource(
+      postgresDataSourceOptions(container.connection, {
+        entities: [],
+        migrations: [],
+      }),
+    );
+
+    try {
+      await dataSource.initialize();
+      await dataSource.query(
+        "CREATE EXTENSION IF NOT EXISTS roaringbitmap SCHEMA fixture",
+      );
+      const owners: { rolsuper: boolean }[] = await dataSource.query(
+        "SELECT r.rolsuper FROM pg_extension e JOIN pg_roles r ON r.oid = e.extowner WHERE e.extname = 'roaringbitmap'",
+      );
+
+      expect(owners).toStrictEqual([{ rolsuper: true }]);
+
+      const rows: {
+        selected: string;
+        shared: number;
+        union_size: number;
+        version: string;
+        wide_type: string;
+      }[] = await dataSource.query(
+        `SELECT
+          (SELECT extversion FROM pg_extension WHERE extname = 'roaringbitmap') AS version,
+          rb_and_cardinality(rb_build('{1,2,3}'), rb_build('{2,3,4}'))::integer AS shared,
+          rb_to_array(rb_select(rb_build('{1,2,3,4,5}'), 2, 1))::text AS selected,
+          (SELECT rb_cardinality(rb_or_agg(bitmap))::integer
+            FROM (VALUES (rb_build('{1,2}')), (rb_build('{2,3}'))) AS bitmaps(bitmap)) AS union_size,
+          to_regtype('roaringbitmap64')::text AS wide_type`,
+      );
+
+      expect(rows).toStrictEqual([
+        {
+          selected: "{2,3}",
+          shared: 2,
+          union_size: 3,
+          version: "1.3",
+          wide_type: "roaringbitmap64",
+        },
+      ]);
     } finally {
       if (dataSource.isInitialized) await dataSource.destroy();
       await container.stop();

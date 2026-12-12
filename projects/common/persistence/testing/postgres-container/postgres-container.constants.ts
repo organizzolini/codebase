@@ -1,4 +1,9 @@
+import path from "node:path";
+
 // 🔐 Private Constants
+
+/** Each Dockerfile-and-base build's image name, built once per process; a rejected build is dropped. */
+export const builtDockerfileImages = new Map<string, Promise<string>>();
 
 // 🔑 Public Constants
 
@@ -7,6 +12,12 @@ export const POSTGRES_CONTAINER_IMAGES = [
   "pgvector/pgvector:0.8.7-pg18",
   "mirror.gcr.io/pgvector/pgvector:0.8.7-pg18",
 ] as const;
+
+/** The Postgres 18 image with pg_roaringbitmap, built from its Dockerfile beside the compose file. */
+export const ROARINGBITMAP_DOCKERFILE = path.resolve(
+  import.meta.dirname,
+  "../../infrastructure/docker/postgres-roaringbitmap.Dockerfile",
+);
 
 /** Where the official image runs scripts from on its first start. */
 export const POSTGRES_CONTAINER_INITIALIZATION_PATH =

@@ -1,7 +1,11 @@
 name: codebase
 services:
   postgres:
-    image: pgvector/pgvector:0.8.7-pg18
+    # Built from the Dockerfile beside this file: the pgvector base plus pg_roaringbitmap.
+    build:
+      context: .
+      dockerfile: postgres-roaringbitmap.Dockerfile
+    image: codebase/postgres-roaringbitmap:18
     container_name: postgres
     env_file: ../../../../../.env
     environment:
