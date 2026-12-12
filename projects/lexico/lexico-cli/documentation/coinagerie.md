@@ -22,6 +22,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **bishop**:
 - **boethius**:
 - **book**: A division of a literary work, set as type book or text by the Latin Library builder and the EDCS provider.
+- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **cassian**:
 - **claudianus**:
 - **conjunction**: Part-of-speech tag for conjunctions, which the part-of-speech constants also assign to idioms, particles, and phrases.

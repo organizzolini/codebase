@@ -7,6 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **able**: The suffix -able, the example suffix of a Morpheme row in the undoable test fixture.
 - **al**: The suffix -al, which composes the describal candidate fixture as a Morpheme of kind suffix.
 - **bake**: The root verb of the baker fixture, a Morpheme of kind root that the suffix er attaches to.
+- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **checkpoint**: The row that records how many lines of one lexicon stream are committed, so ingestion can resume.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **db**: Suffix of the sempientor-db library, which owns the sempientor entities, migrations and data source.

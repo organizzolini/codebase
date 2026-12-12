@@ -11,6 +11,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **border**: The border styling utility that frames cards, inputs, and cells, the most used class family in the presentation package.
 - **br**: The HTML line-break element, used in code-block output to render an empty line with no tokens.
 - **brightness**: The colour-picker brightness channel, one of the axes the picker exposes alongside hue and saturation.
+- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **coordinate**: Pointer or screen coordinate used by drag-and-drop in data-grid, calendar, and gantt to place drop indicators.
 - **crosshair**:
 - **cut**: Cell-selection action that clears the source cells after a copy, applied as a clear-or-cut batch in data-grid.

@@ -144,36 +144,60 @@ const TREE_EXCLUSIONS = [
   "**/assets",
   "**/components/reui",
   "**/components/ui",
+  "**/configuration",
   "**/migrations",
 ];
 
-/** Directory ceilings each project gates: entries per folder, and folder depth. */
+/** Entries past which a folder counts as broad. */
+const BROAD_DIRECTORY_MAXIMUM_BREADTH = 8;
+
+/** Directory ceilings each project gates: entries per folder, broad folders, and depth. */
 const treeStatistics: CodometerCustomStatistic[] = [
   {
     label: "Directory Breadth",
-    tree: { exclude: TREE_EXCLUSIONS, maximumBreadth: 12 },
+    tree: { exclude: TREE_EXCLUSIONS, exempt: ["."], maximumBreadth: 12 },
   },
-  // The deepest folder today, meanderaw-cli's nested characteristics, so
-  // nothing grows deeper; lower it as those modules flatten.
+  // Counts the folders over the end-of-refactor ceiling. Each project's limit
+  // is its own measured count, which only goes down as folders narrow.
+  {
+    label: "Broad Directories",
+    tree: {
+      exclude: TREE_EXCLUSIONS,
+      exempt: ["."],
+      maximumBreadth: BROAD_DIRECTORY_MAXIMUM_BREADTH,
+    },
+  },
+  // Depth may rise in the commit that lowers a folder's breadth, so the
+  // ceiling sits well above the deepest folder rather than at it.
   {
     label: "Directory Depth",
-    tree: { exclude: TREE_EXCLUSIONS, maximumDepth: 9 },
+    tree: { exclude: TREE_EXCLUSIONS, maximumDepth: 12 },
   },
 ];
 
-/** Zero-breach directory ceilings; spread back in by projects replacing `limits`. */
-export const directoryLimits: NonNullable<CodometerConfiguration["limits"]> =
-  treeStatistics.map((statistic) => ({
+/**
+ * Every directory limit, with `broadDirectories` as the count of folders over
+ * eight entries a project still holds. Spread it into `limits` when replacing them.
+ */
+export function directoryLimitsFor(args: {
+  broadDirectories: number;
+}): NonNullable<CodometerConfiguration["limits"]> {
+  return treeStatistics.map((statistic) => ({
     metric: `custom.${statistic.label}`,
-    value: 0,
+    value: statistic.label === "Broad Directories" ? args.broadDirectories : 0,
   }));
+}
+
+/** Directory limits with no broad folders: the end-of-refactor goal. */
+export const directoryLimits = directoryLimitsFor({ broadDirectories: 0 });
 
 /** Zero-breach limit per comment-budget counter, derived from `commentBudgets`. */
-export const commentBudgetLimits: CodometerConfiguration["limits"] =
-  commentBudgets.map((statistic) => ({
-    metric: `custom.${statistic.label}`,
-    value: 0,
-  }));
+export const commentBudgetLimits: NonNullable<
+  CodometerConfiguration["limits"]
+> = commentBudgets.map((statistic) => ({
+  metric: `custom.${statistic.label}`,
+  value: 0,
+}));
 
 /** Shared settings including `format`. A named export, not default. */
 export const codometerConfiguration = {

@@ -5,6 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **apart**: Distinguishable from one another. Only a test comment uses it, saying two validation failures were once told apart by message text and are now told apart by structured data; it names no code of its own.
+- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **crash**: An abnormal non-zero exit of a child tool or persistent worker process before it returns a structured verdict, reported as a task failure by the batch executors in `oxlint/batch-executor.ts` and `dependency-cruiser/batch-executor.ts`.
 - **crlf**: Carriage-return plus line-feed, the Windows line ending. The ESLint worker's line reader sets `crlfDelay` to infinity so a CRLF pair always counts as one line break in the messages it exchanges with the runner, in `eslint.worker.ts`.
 - **db**: The file extension of an Nx task database, such as the `other-v3.db` a test writes beside the cache.

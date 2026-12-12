@@ -1,6 +1,6 @@
 import {
   codometerConfiguration,
-  directoryLimits,
+  directoryLimitsFor,
 } from "../../../../configuration/ic-suite/codometer.config.js";
 
 /**
@@ -23,7 +23,7 @@ export default {
     },
   ],
   limits: [
-    ...directoryLimits,
+    ...directoryLimitsFor({ broadDirectories: 0 }),
     { metric: "Library bundle.size", severity: "warn", value: "384 KB" },
     { metric: "Library bundle.size", value: "512 KB" },
   ],

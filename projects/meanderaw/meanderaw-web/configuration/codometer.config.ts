@@ -1,5 +1,13 @@
-import { codometerConfiguration } from "@codebase/configuration/codometer.config";
+import {
+  codometerConfiguration,
+  commentBudgetLimits,
+  directoryLimitsFor,
+} from "@codebase/configuration/codometer.config";
 
 export default {
   ...codometerConfiguration,
+  limits: [
+    ...commentBudgetLimits,
+    ...directoryLimitsFor({ broadDirectories: 4 }),
+  ],
 };

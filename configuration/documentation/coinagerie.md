@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **band**: Appears only inside the word bandit, the Python security scanner named in the Python project templates.
 - **boundary**: The layer rule that codependix checks on every built graph, forbidding imports the workspace declares out of bounds.
 - **breadth**: The number of distinct callables one callable calls directly. Callidescope reports it in each project's Breadth table and gates it with `maximumBreadth`. Defined here once for every project.
+- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **budget**: The comment-length cap codometer enforces per language, such as the TypeScript comment budget in the codometer config.
 - **db**: A banned abbreviation for database, which the naming rule rewrites to database and cspell flags in prose.
 - **depth**: Callidescope metric for the longest call stack, gated per project by maximumDepth in callidescope configuration.

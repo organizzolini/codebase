@@ -5,6 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **analytical**:
+- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **checkpoint**: One saved state of a thread: LangGraph writes one to the `checkpoints` table after each step, with its metadata and channel values, and `ThreadService` reads a thread's newest one to tell how the thread ended.
 - **checkpointer**: The `CheckpointerService` that owns the one `PostgresSaver` an application's graphs save checkpoints with; it opens the saver lazily on first use and ends its connection pool at shutdown.
 - **creative**:

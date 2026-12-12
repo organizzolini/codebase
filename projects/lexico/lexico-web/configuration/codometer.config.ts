@@ -1,6 +1,6 @@
 import {
   codometerConfiguration,
-  directoryLimits,
+  directoryLimitsFor,
 } from "@codebase/configuration/codometer.config";
 
 // 🎯 Targets
@@ -62,7 +62,7 @@ export default {
     },
   ],
   limits: [
-    ...directoryLimits,
+    ...directoryLimitsFor({ broadDirectories: 8 }),
     { metric: "Client entry JavaScript.size", value: "384 KB" },
     { metric: "Client route JavaScript.size", value: "260 KB" },
     { metric: "Client CSS.size", value: "48 KB" },

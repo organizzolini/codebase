@@ -6,6 +6,9 @@ import {
   DEFAULT_PROJECT_README_HEADING,
 } from "@callidescope/configuration";
 
+// Breadth only descends, from what a project measures today. Depth may rise
+// in the commit that lowers breadth, since narrowing a callable adds frames.
+
 /** Starting defaults every project spreads and overrides, never ceilings. */
 export const workspaceLimits = {
   /**
@@ -22,53 +25,20 @@ export const workspaceLimits = {
   maximumCallableBreadth: 2,
   /**
    * The depth `projectDefaults` carries into a project that overrides nothing
-   * of its own — and no longer this repository's ratchet.
+   * of its own.
    *
-   * **The ratchet is thirty-eight numbers now**, one per project that declares
-   * its own, every one of them set from a boundary-tested run at its gate's own
-   * scope: it passes at the number written and fails one below it. That is what
-   * a ratchet is, and it is what this single number could never be. Seventeen
-   * is the deepest stack anywhere in the repository, so as one workspace-wide
-   * limit it gated the three projects near it and nothing else — `logging` at
-   * four had thirteen frames of free rein, which is to say no gate at all.
+   * Each traced project declaring its own `callidescope.config.ts` is judged by
+   * that number: boundary-tested, passing at the value written and failing one
+   * below. Lower a project's depth there, never here. Depth may rise in the
+   * commit that lowers breadth, because narrowing a callable adds frames.
    * `nx run callidescope-cli:start -- limits --config
-   * configuration/ic-suite/callidescope.config.ts` prints the whole set and the file
-   * each number is written in.
+   * configuration/ic-suite/callidescope.config.ts` prints every number and the
+   * file it is written in.
    *
-   * **Lowering this number is not how the ratchet descends.** Every traced
-   * project now writes its own complete file, with its own boundary-tested
-   * number beside the spread — the thirty-eight this section counts — so no
-   * traced project reads this value as the number it is judged by any more.
-   * The eight projects with no stack to gate are the ones `## The projects
-   * traced by nothing` above names, and they hold no configuration file to
-   * read a lowered number from either. What a number here still sets is the
-   * starting point `projectDefaults` hands a project that has not yet
-   * measured and declared its own — a new project, not an existing one, since
-   * every existing traced project's own file is what a gate reads. To tighten
-   * a project already declaring its own, write the boundary-tested number in
-   * that project's own `callidescope.config.ts` instead.
-   *
-   * The history is still worth keeping, because it is what the per-project
-   * numbers were measured against. Set to the issue's suggested six, one
-   * workspace limit failed on arrival with dozens of findings — a backlog
-   * rather than a gate, and a red pipeline nobody can act on teaches people to
-   * ignore it. It came down from 19 by removing three frames that were not
-   * layers: a `FormsService` method that forwarded its arguments unchanged to
-   * the forms builder, a rung of lexico-cli's finite-verb cascade whose
-   * whole body re-ran three guards the rungs above had already applied, and a
-   * caelundas method that destructured six fields and passed the same six on.
-   * Nothing was merged that was doing work.
-   *
-   * Three stacks sit at 17 and are why it stopped there:
+   * Seventeen is the deepest stack anywhere in the repository:
    * `LexicoIngestionCommand.run`, and callidescope-nx's `depthExecutor` and
-   * `breadthExecutor`. Both of those projects now write that number in a file
-   * of their own, where it gates the project owning the stack and nobody
-   * else — which is the whole difference this ticket made. Sixteen
-   * is one frame from each and neither frame is obviously spare — lexico's
-   * seventeen are a command, a recursion pair, a parse, and the
-   * mood/voice/tense/number/person descent, each of which earns its frame.
-   * Reaching 16 by collapsing one of those would buy the number and cost the
-   * code, which is the trade this comment exists to refuse.
+   * `breadthExecutor`. Reaching 16 by collapsing one of those frames would buy
+   * the number and cost the code, which is the trade this comment refuses.
    */
   maximumCallableDepth: 17,
 } satisfies CallidescopeLimits;
@@ -88,16 +58,12 @@ export const projectDefaults = {
   exclude: [],
   limits: {
     /**
-     * Left unset here, and never actually taken by anything: every traced
-     * project's own `limits` now names a real, boundary-tested
-     * `maximumCallableBreadth`, `workspaceLimits` included for `configuration/` and
-     * the six conformetry leaf analyzers. The field stays `undefined` rather
-     * than a number, because this object carries no gate scope of its own to
-     * measure one against — a value written here would be a guess rather
-     * than a measurement, and every project that spreads this object
-     * overrides `limits` wholesale rather than merging into it.
+     * The end-of-refactor breadth. A project spreading these defaults is held
+     * to it; one measuring wider writes its own number, which only descends.
      */
-    maximumCallableBreadth: undefined,
+    maximumCallableBreadth: 8,
+    /** The same ceiling for the components a React project renders. */
+    maximumComponentBreadth: 8,
     maximumCallableDepth: workspaceLimits.maximumCallableDepth,
   },
   write: {

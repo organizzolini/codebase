@@ -5,6 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **arcade**: A pattern characteristic for a unit with no cross or bare dot, stored as a true boolean on each meander row that holds it.
+- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **characteristic**: A measured property of a Code's repeating unit, described by one catalog row and stored as a bridge row on each meander that holds it.
 - **chk**: The prefix TypeORM gives a check constraint's generated name, such as the one that keeps a bridge value above 0.
 - **comb**: A pattern characteristic named for a comb-shaped ink layout, stored as a true boolean on each meander row that holds it.

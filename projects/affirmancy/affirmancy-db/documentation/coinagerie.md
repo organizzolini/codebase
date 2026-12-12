@@ -25,6 +25,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **beth**: The second Hebrew letter in `hebrew-letter.constants.ts`, a Double letter on path 12 from Kether to Binah that governs the planet Mercury.
 - **binah**: The third Sefirah in `sefirah.constants.ts`, Understanding, in the world Atziluth with the color Black and the Third Eye chakra; the Binah emoji is the candle with its variation selector kept.
 - **briah**: The second Kabbalah world, Creation, held in `KabbalahWorld` and shown by the Sefirot of the world Briah, such as Binah, in `sefirah.constants.ts`.
+- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **celestial**: A folder under astrology that groups the planet, asteroid, node and weekday entities, which are the bodies and days of the sky.
 - **chemical**: The alchemical element (Sulfur, Salt, Mercury) paired with a modality, held in `chemical` of `Modality` in `modality.entities.ts`; unrelated to modern chemistry.
 - **chesed**: The fourth Sefirah in `sefirah.constants.ts`, Mercy, in the world Briah with the color Blue and the Throat chakra.

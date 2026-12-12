@@ -1,7 +1,7 @@
 import {
   codometerConfiguration,
   compiledJavaScriptTarget,
-  directoryLimits,
+  directoryLimitsFor,
 } from "../../../../../configuration/ic-suite/codometer.config.js";
 
 export default {
@@ -13,7 +13,7 @@ export default {
     },
   ],
   limits: [
-    ...directoryLimits,
+    ...directoryLimitsFor({ broadDirectories: 1 }),
     { metric: "Compiled JavaScript.size", value: "48 KB" },
   ],
 };
