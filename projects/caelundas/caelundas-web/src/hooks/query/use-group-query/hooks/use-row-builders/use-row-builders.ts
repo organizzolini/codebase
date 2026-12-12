@@ -1,8 +1,8 @@
-import { useEventGroupTree } from "../../../../group-strip/use-event-group-tree/use-event-group-tree";
 import { useTableGroups } from "../../../../layout-database-table/use-table-groups/use-table-groups";
 import { useTable } from "../../../../layout-database-table/use-table/use-table";
 import { useLayoutGroupsState } from "../../../../layouts/use-layout-groups-state/use-layout-groups-state";
 import { useCalendarDays } from "../../../../query-data/use-calendar-days/use-calendar-days";
+import { useEventGroups } from "../../../../query-data/use-event-groups/use-event-groups";
 
 import type { UseRowBuildersResult } from "./use-row-builders.types";
 
@@ -24,7 +24,7 @@ export function useRowBuilders(): UseRowBuildersResult {
     toResetKey,
   } = useTableGroups();
   const { toTableRows } = useTable();
-  const { buildEventGroups, orderEventGroups } = useEventGroupTree();
+  const { buildEventGroups, orderEventGroups } = useEventGroups();
 
   // 🏗 Setup
 

@@ -7,7 +7,7 @@ import type { UseBuildEventGroupsResult } from "./hooks/use-build-event-groups/u
 /**
  * What the group tree gives beyond building it.
  */
-export interface UseEventGroupTreeResult {
+export interface UseEventGroupsResult {
   /**
    * Groups events into a tree, a level each.
    */

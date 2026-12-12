@@ -5,8 +5,8 @@ import {
   COUNT_PILL_CLASS_NAME,
 } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 import { useEventLabel } from "../../../../../../events/use-event-label/use-event-label";
-import { useEventGroupTree } from "../../../../../../group-strip/use-event-group-tree/use-event-group-tree";
 import { useTableGroupRow } from "../../../../../../layout-database-table/use-table-group-row/use-table-group-row";
+import { useEventGroups } from "../../../../../../query-data/use-event-groups/use-event-groups";
 import { useUngroupedRows } from "../use-ungrouped-rows/use-ungrouped-rows";
 
 import type { TimelineBar } from "../../../../../../../components/events/event-timeline/event-timeline.types";
@@ -39,7 +39,7 @@ export function useTimeline(): UseTimelineResult {
   const { toUngroupedRows } = useUngroupedRows();
   const { createNodeColors } = useTableGroupRow();
   const { getEventLabel } = useEventLabel();
-  const { buildEventGroups, orderEventGroups } = useEventGroupTree();
+  const { buildEventGroups, orderEventGroups } = useEventGroups();
 
   // 🏗 Setup
 

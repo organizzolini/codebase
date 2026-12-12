@@ -1,17 +1,17 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useEventGroupTree } from "./use-event-group-tree";
+import { useEventGroups } from "./use-event-groups";
 
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 
 const { buildEventGroups, orderEventGroups } = renderHook(() =>
-  useEventGroupTree(),
+  useEventGroups(),
 ).result.current;
 
-describe(useEventGroupTree, () => {
+describe(useEventGroups, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useEventGroupTree());
+    const { result } = renderHook(() => useEventGroups());
 
     expect(result.current).toStrictEqual({
       buildEventGroups,

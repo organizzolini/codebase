@@ -11,8 +11,8 @@ import {
   createEventGroupFields,
   getDefaultGrouping,
 } from "../../../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
-import { useEventGroupLabels } from "../../../use-event-group-labels/use-event-group-labels";
-import { useEventGroupTree } from "../../use-event-group-tree";
+import { useEventGroupLabels } from "../../../../group-strip/use-event-group-labels/use-event-group-labels";
+import { useEventGroups } from "../../use-event-groups";
 
 import { useBuildEventGroups } from "./use-build-event-groups";
 
@@ -26,8 +26,7 @@ const { formatDerivedKey } = renderHook(() => useEventGroupLabels()).result
 // Flat, so a page holds the events and not their groups.
 const PAGE = { flat: true, number: 1, size: 1000 };
 const DAYS = ["2026-01-01", "2026-12-31"] as const;
-const { orderEventGroups } = renderHook(() => useEventGroupTree()).result
-  .current;
+const { orderEventGroups } = renderHook(() => useEventGroups()).result.current;
 const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
   .current;
 let fields: ReturnType<typeof createEventGroupFields> = [];

@@ -2,14 +2,14 @@ import { useBuildEventGroups } from "./hooks/use-build-event-groups/use-build-ev
 
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupOrder } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { UseEventGroupTreeResult } from "./use-event-group-tree.types";
+import type { UseEventGroupsResult } from "./use-event-groups.types";
 
 // 🧩 Hook
 
 /**
  * Gives a group tree: its building from events, and the order of each level as the API listed its groups, unlisted last.
  */
-export function useEventGroupTree(): UseEventGroupTreeResult {
+export function useEventGroups(): UseEventGroupsResult {
   // 🪝 Hooks
   const { buildEventGroups } = useBuildEventGroups();
 
