@@ -254,6 +254,15 @@ describe(useMetricTree, () => {
     });
   });
 
+  it("keeps its sort function through a rerender", () => {
+    const { rerender, result } = renderHook(() => useMetricTree());
+    const first = result.current.sortMetricGroups;
+
+    rerender();
+
+    expect(result.current.sortMetricGroups).toBe(first);
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useMetricTree());
 

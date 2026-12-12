@@ -1,10 +1,10 @@
 import { use, useMemo, useReducer } from "react";
 
-import { useTableGroupsState } from "../use-table-groups-state/use-table-groups-state";
+import { useLayoutGroupsState } from "../use-layout-groups-state/use-layout-groups-state";
 
 import {
-  INITIAL_TABLE_GROUPS,
-  TableGroupsContext,
+  INITIAL_LAYOUT_GROUPS,
+  LayoutGroupsContext,
 } from "./use-layout-group-expansion.constants";
 
 import type { UseLayoutGroupExpansionResult } from "./use-layout-group-expansion.types";
@@ -16,9 +16,12 @@ import type { UseLayoutGroupExpansionResult } from "./use-layout-group-expansion
  */
 export function useLayoutGroupExpansion(): UseLayoutGroupExpansionResult {
   // 🪝 Hooks
-  const { getCollapseActions, reduceTableGroups } = useTableGroupsState();
-  const shared = use(TableGroupsContext);
-  const [state, dispatch] = useReducer(reduceTableGroups, INITIAL_TABLE_GROUPS);
+  const { getCollapseActions, reduceLayoutGroups } = useLayoutGroupsState();
+  const shared = use(LayoutGroupsContext);
+  const [state, dispatch] = useReducer(
+    reduceLayoutGroups,
+    INITIAL_LAYOUT_GROUPS,
+  );
 
   // 🏗 Setup
   const own = useMemo(

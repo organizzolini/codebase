@@ -2,7 +2,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { createElement } from "react";
 
 import { GROUP_TINT_PERCENT } from "../../../components/layouts/layout-database-table/layout-database-table.constants";
-import { useNameTint } from "../../layout-database/use-name-tint/use-name-tint";
+import { useNameTint } from "../../events/use-name-tint/use-name-tint";
 
 import type { UseRowLabelResult } from "./use-row-label.types";
 import type { CSSProperties, ReactNode } from "react";

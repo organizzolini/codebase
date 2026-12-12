@@ -3,10 +3,10 @@ import { createElement, use, useEffect, useMemo, useReducer } from "react";
 import { TimelineRowLabel } from "../../../../../components/layouts/layout-timeline/components/timeline-row-label/timeline-row-label";
 import { useTableGroups } from "../../../../layout-database/use-table-groups/use-table-groups";
 import {
-  INITIAL_TABLE_GROUPS,
-  TableGroupsContext,
+  INITIAL_LAYOUT_GROUPS,
+  LayoutGroupsContext,
 } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { useTableGroupsState } from "../../../../layouts/use-table-groups-state/use-table-groups-state";
+import { useLayoutGroupsState } from "../../../../layouts/use-layout-groups-state/use-layout-groups-state";
 
 import { ID_SEPARATOR } from "./use-timeline-groups.constants";
 
@@ -32,12 +32,12 @@ export function useTimelineGroups(
   grouping: readonly EventGroupLevelInput[],
 ): UseTimelineGroupsResult {
   // 🪝 Hooks
-  const { reduceTableGroups } = useTableGroupsState();
+  const { reduceLayoutGroups } = useLayoutGroupsState();
   const { getLevelIcons } = useTableGroups();
-  const shared = use(TableGroupsContext);
+  const shared = use(LayoutGroupsContext);
   const [own, dispatchOwn] = useReducer(
-    reduceTableGroups,
-    INITIAL_TABLE_GROUPS,
+    reduceLayoutGroups,
+    INITIAL_LAYOUT_GROUPS,
   );
   const { idsKey, levelsKey, pathKey } = useMemo(() => {
     const list = listTimelineGroups(rows);

@@ -1,7 +1,7 @@
 import { useEventGroupTree } from "../../../../group-strip/use-event-group-tree/use-event-group-tree";
 import { useTableGroups } from "../../../../layout-database/use-table-groups/use-table-groups";
 import { useTable } from "../../../../layout-database/use-table/use-table";
-import { useTableGroupsState } from "../../../../layouts/use-table-groups-state/use-table-groups-state";
+import { useLayoutGroupsState } from "../../../../layouts/use-layout-groups-state/use-layout-groups-state";
 import { useCalendarDays } from "../../../../query-data/use-calendar-days/use-calendar-days";
 
 import type { UseRowBuildersResult } from "./use-row-builders.types";
@@ -14,7 +14,7 @@ import type { UseRowBuildersResult } from "./use-row-builders.types";
 export function useRowBuilders(): UseRowBuildersResult {
   // 🪝 Hooks
   const { getRangeDates } = useCalendarDays();
-  const { reduceTableGroups } = useTableGroupsState();
+  const { reduceLayoutGroups } = useLayoutGroupsState();
   const {
     getLevelIcons,
     keepListedGroups,
@@ -42,7 +42,7 @@ export function useRowBuilders(): UseRowBuildersResult {
     listGroupIds,
     listGroupLevels,
     orderEventGroups,
-    reduceTableGroups,
+    reduceLayoutGroups,
     toResetKey,
     toTableRows,
   };

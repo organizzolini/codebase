@@ -1,4 +1,4 @@
-import { NAME_TINT_PERCENT } from "../../../components/layouts/layout-database-table/components/table-name-cell/table-name-cell.constants";
+import { NAME_TINT_PERCENT } from "./use-name-tint.constants";
 
 import type { UseNameTintResult } from "./use-name-tint.types";
 import type { CSSProperties } from "react";

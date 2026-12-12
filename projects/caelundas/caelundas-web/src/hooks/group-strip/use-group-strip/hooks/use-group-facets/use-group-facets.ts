@@ -9,7 +9,7 @@ import {
   FIRST_FACET_KEY,
   GROUP_PLACEHOLDER,
 } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
-import { TableGroupsContext } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LayoutGroupsContext } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useGroupStripItems } from "../../../use-group-strip-items/use-group-strip-items";
 import { useGroupLevels } from "../use-group-levels/use-group-levels";
 
@@ -53,7 +53,7 @@ export function useGroupFacets(
 
   // 🪝 Hooks
   const { isPickedRow, toRowValues, toTaggedIds } = useGroupStripItems();
-  const groups = use(TableGroupsContext);
+  const groups = use(LayoutGroupsContext);
   const { createGroupHandlers, replaceGroupRun } = replace;
   const { getGroupHint } = useGroupLevels();
   const { getCollapseHandlers, listGroupFacetNames, toGroupRuns, toRunLevels } =

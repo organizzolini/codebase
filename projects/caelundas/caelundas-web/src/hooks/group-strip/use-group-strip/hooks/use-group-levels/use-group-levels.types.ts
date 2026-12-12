@@ -1,7 +1,7 @@
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";
-import type { TableGroupsValue } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutGroupsValue } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -19,7 +19,7 @@ export interface UseGroupLevelsResult {
    */
   getCollapseHandlers: (
     layout: LayoutName,
-    groups: TableGroupsValue,
+    groups: LayoutGroupsValue,
     levels: readonly number[],
   ) => {
     onCollapseAll: (() => void) | undefined;

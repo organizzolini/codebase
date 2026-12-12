@@ -2,12 +2,12 @@ import { use } from "react";
 
 import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
 import { useEventOutline } from "../../../../../hooks/events/use-event-outline/use-event-outline";
+import { useNameTint } from "../../../../../hooks/events/use-name-tint/use-name-tint";
+import { NAME_TINT_PERCENT } from "../../../../../hooks/events/use-name-tint/use-name-tint.constants";
 import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
-import { useNameTint } from "../../../../../hooks/layout-database/use-name-tint/use-name-tint";
 import { useGroupBlock } from "../../../../../hooks/layout/use-group-block/use-group-block";
 import { Pill } from "../../../../controls/pill/pill";
 import { CellGroupOrderingContext } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
-import { NAME_TINT_PERCENT } from "../../../layout-database-table/components/table-name-cell/table-name-cell.constants";
 
 import { CalendarBlockEvent } from "./calendar-block-event";
 import {

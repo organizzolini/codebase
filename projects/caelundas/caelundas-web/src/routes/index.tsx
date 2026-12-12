@@ -21,7 +21,7 @@ import { LayoutEmpty } from "../components/layout-states/layout-empty/layout-emp
 import { LayoutError } from "../components/layout-states/layout-error/layout-error";
 import { parseAllDayMode } from "../components/layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day.utilities";
 import { MetricCatalogProvider } from "../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider";
-import { TableGroupsProvider } from "../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider";
+import { LayoutGroupsProvider } from "../components/layouts/layouts/components/layout-groups-provider/layout-groups-provider";
 import { LayoutsSkeleton } from "../components/layouts/layouts/components/layouts-skeleton/layouts-skeleton";
 import { Layouts } from "../components/layouts/layouts/layouts";
 import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
@@ -150,7 +150,7 @@ function IndexCalendar(
             className="contents"
             facets={loaded.facets}
           >
-            <TableGroupsProvider className="contents">
+            <LayoutGroupsProvider className="contents">
               <EventQueryContext value={eventQuery}>
                 <Layouts
                   allDayMode={parseAllDayMode(search["layout.ad"])}
@@ -192,7 +192,7 @@ function IndexCalendar(
                   timeZone={timeZone}
                 />
               </EventQueryContext>
-            </TableGroupsProvider>
+            </LayoutGroupsProvider>
           </TagIconsProvider>
         </MetricCatalogProvider>
       </CalendarSymbolsContext>

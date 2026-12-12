@@ -58,6 +58,26 @@ describe(TotalsGroupList, () => {
     );
   });
 
+  it("keeps its class name off the nested lists", () => {
+    const parent = createGroup("a", 6, [createGroup("a1", 4)]);
+
+    render(
+      <TotalsGroupList
+        {...createProperties({
+          expanded: new Set(["a"]),
+          groups: [parent],
+        })}
+        className="outer"
+      />,
+    );
+
+    const lists = screen.getAllByTestId("totals-group-list");
+
+    expect(lists).toHaveLength(2);
+    expect(lists[0]?.className).toContain("outer");
+    expect(lists[1]?.className).not.toContain("outer");
+  });
+
   it("lists a card for each group", () => {
     render(<TotalsGroupList {...createProperties()} />);
 

@@ -1,16 +1,16 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { INITIAL_TABLE_GROUPS } from "../use-layout-group-expansion/use-layout-group-expansion.constants";
+import { INITIAL_LAYOUT_GROUPS } from "../use-layout-group-expansion/use-layout-group-expansion.constants";
 
-import { useTableGroupsState } from "./use-table-groups-state";
+import { useLayoutGroupsState } from "./use-layout-groups-state";
 
-import type { TableGroupsState } from "../use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutGroupsState } from "../use-layout-group-expansion/use-layout-group-expansion.types";
 
-const { areSameIds, getCollapseActions, reduceTableGroups, toggleExpanded } =
-  renderHook(() => useTableGroupsState()).result.current;
+const { areSameIds, getCollapseActions, reduceLayoutGroups, toggleExpanded } =
+  renderHook(() => useLayoutGroupsState()).result.current;
 
-describe(useTableGroupsState, () => {
+describe(useLayoutGroupsState, () => {
   describe(areSameIds, () => {
     it("is true for the same ids in the same order", () => {
       expect(areSameIds(["a", "b"], ["a", "b"])).toBe(true);
@@ -90,57 +90,57 @@ describe(useTableGroupsState, () => {
     });
   });
 
-  describe(reduceTableGroups, () => {
-    const state: TableGroupsState = {
-      ...INITIAL_TABLE_GROUPS,
+  describe(reduceLayoutGroups, () => {
+    const state: LayoutGroupsState = {
+      ...INITIAL_LAYOUT_GROUPS,
       groupIds: ["a", "b"],
       groupLevels: [0, 1],
     };
 
     it("opens every group of the levels, and closes them all", () => {
-      const open = reduceTableGroups(state, {
+      const open = reduceLayoutGroups(state, {
         levels: [0, 1],
         type: "expand-all",
       });
 
       expect([...open.expanded]).toStrictEqual(["a", "b"]);
       expect(
-        reduceTableGroups(open, { levels: [0, 1], type: "collapse-all" })
+        reduceLayoutGroups(open, { levels: [0, 1], type: "collapse-all" })
           .expanded.size,
       ).toBe(0);
     });
 
     it("leaves the groups of other levels as they are", () => {
-      const open = reduceTableGroups(state, {
+      const open = reduceLayoutGroups(state, {
         levels: [1],
         type: "expand-all",
       });
 
       expect([...open.expanded]).toStrictEqual(["b"]);
 
-      const both = reduceTableGroups(open, {
+      const both = reduceLayoutGroups(open, {
         levels: [0],
         type: "expand-all",
       });
 
       expect([...both.expanded].toSorted()).toStrictEqual(["a", "b"]);
       expect([
-        ...reduceTableGroups(both, { levels: [0], type: "collapse-all" })
+        ...reduceLayoutGroups(both, { levels: [0], type: "collapse-all" })
           .expanded,
       ]).toStrictEqual(["b"]);
     });
 
     it("opens a closed group, and closes an open one", () => {
-      const open = reduceTableGroups(state, { id: "a", type: "toggle" });
+      const open = reduceLayoutGroups(state, { id: "a", type: "toggle" });
 
       expect([...open.expanded]).toStrictEqual(["a"]);
       expect(
-        reduceTableGroups(open, { id: "a", type: "toggle" }).expanded.size,
+        reduceLayoutGroups(open, { id: "a", type: "toggle" }).expanded.size,
       ).toBe(0);
     });
 
     it("toggles on the groups a layout shows when it hands them over", () => {
-      const open = reduceTableGroups(
+      const open = reduceLayoutGroups(
         { ...state, expanded: new Set(["a", "b"]) },
         { base: new Set(), id: "a", type: "toggle" },
       );
@@ -151,7 +151,7 @@ describe(useTableGroupsState, () => {
     it("opens or closes the levels over the groups a layout shows when it hands them over", () => {
       const lazy = { ...state, expanded: new Set(["a", "b"]) };
       const base = new Set<string>();
-      const open = reduceTableGroups(lazy, {
+      const open = reduceLayoutGroups(lazy, {
         base,
         levels: [0],
         type: "expand-all",
@@ -159,7 +159,7 @@ describe(useTableGroupsState, () => {
 
       expect([...open.expanded]).toStrictEqual(["a"]);
       expect(
-        reduceTableGroups(open, {
+        reduceLayoutGroups(open, {
           base: open.expanded,
           levels: [0],
           type: "collapse-all",
@@ -169,7 +169,7 @@ describe(useTableGroupsState, () => {
 
     it("remembers a group opened by name and forgets it once closed", () => {
       const named = { color: "red", id: "a", label: "Alpha" };
-      const open = reduceTableGroups(state, {
+      const open = reduceLayoutGroups(state, {
         id: "a",
         picked: named,
         type: "toggle",
@@ -177,19 +177,19 @@ describe(useTableGroupsState, () => {
 
       expect(open.picked).toStrictEqual([named]);
       expect(
-        reduceTableGroups(open, { id: "a", type: "toggle" }).picked,
+        reduceLayoutGroups(open, { id: "a", type: "toggle" }).picked,
       ).toStrictEqual([]);
     });
 
     it("does not remember a group opened without a name", () => {
       expect(
-        reduceTableGroups(state, { id: "a", type: "toggle" }).picked,
+        reduceLayoutGroups(state, { id: "a", type: "toggle" }).picked,
       ).toStrictEqual([]);
     });
 
     it("opens the groups named and remembers the last, once", () => {
       const named = { color: undefined, id: "b", label: "Beta" };
-      const open = reduceTableGroups(state, {
+      const open = reduceLayoutGroups(state, {
         ids: ["a", "b"],
         picked: named,
         type: "open",
@@ -199,7 +199,7 @@ describe(useTableGroupsState, () => {
       expect(open.picked).toStrictEqual([named]);
       expect(open.touched).toBe(true);
       expect(
-        reduceTableGroups(open, {
+        reduceLayoutGroups(open, {
           ids: ["a", "b"],
           picked: named,
           type: "open",
@@ -208,7 +208,7 @@ describe(useTableGroupsState, () => {
     });
 
     it("opens the groups named over the ones a layout shows", () => {
-      const open = reduceTableGroups(
+      const open = reduceLayoutGroups(
         { ...state, expanded: new Set(["x"]) },
         {
           base: new Set(),
@@ -222,29 +222,29 @@ describe(useTableGroupsState, () => {
     });
 
     it("forgets a remembered group a bulk change closes", () => {
-      const open = reduceTableGroups(state, {
+      const open = reduceLayoutGroups(state, {
         ids: ["a", "b"],
         picked: { color: undefined, id: "b", label: "Beta" },
         type: "open",
       });
 
       expect(
-        reduceTableGroups(open, { levels: [1], type: "collapse-all" }).picked,
+        reduceLayoutGroups(open, { levels: [1], type: "collapse-all" }).picked,
       ).toStrictEqual([]);
       expect(
-        reduceTableGroups(open, { levels: [0], type: "collapse-all" }).picked,
+        reduceLayoutGroups(open, { levels: [0], type: "collapse-all" }).picked,
       ).toHaveLength(1);
     });
 
     it("forgets every remembered group when the data is reset", () => {
-      const open = reduceTableGroups(state, {
+      const open = reduceLayoutGroups(state, {
         ids: ["a"],
         picked: { color: undefined, id: "a", label: "Alpha" },
         type: "open",
       });
 
       expect(
-        reduceTableGroups(open, {
+        reduceLayoutGroups(open, {
           firstPath: ["a"],
           groupIds: ["a", "b"],
           groupLevels: [0, 1],
@@ -263,27 +263,27 @@ describe(useTableGroupsState, () => {
 
       expect(state.touched).toBe(false);
       expect(
-        reduceTableGroups(state, { id: "a", type: "toggle" }).touched,
+        reduceLayoutGroups(state, { id: "a", type: "toggle" }).touched,
       ).toBe(true);
       expect(
-        reduceTableGroups(state, { levels, type: "expand-all" }).touched,
+        reduceLayoutGroups(state, { levels, type: "expand-all" }).touched,
       ).toBe(true);
       expect(
-        reduceTableGroups(state, { levels, type: "collapse-all" }).touched,
+        reduceLayoutGroups(state, { levels, type: "collapse-all" }).touched,
       ).toBe(true);
 
-      const touched = reduceTableGroups(state, { id: "a", type: "toggle" });
+      const touched = reduceLayoutGroups(state, { id: "a", type: "toggle" });
 
       expect(
-        reduceTableGroups(touched, { ...data, type: "register" }).touched,
+        reduceLayoutGroups(touched, { ...data, type: "register" }).touched,
       ).toBe(true);
       expect(
-        reduceTableGroups(touched, { ...data, type: "reset" }).touched,
+        reduceLayoutGroups(touched, { ...data, type: "reset" }).touched,
       ).toBe(false);
     });
 
     it("loads a list a page past what shows, by its own id", () => {
-      const more = reduceTableGroups(state, {
+      const more = reduceLayoutGroups(state, {
         listId: "a",
         shown: 100,
         type: "more",
@@ -293,9 +293,9 @@ describe(useTableGroupsState, () => {
     });
 
     it("opens only the first path again when the data is reset", () => {
-      const reset = reduceTableGroups(
-        reduceTableGroups(
-          reduceTableGroups(state, { levels: [0, 1], type: "expand-all" }),
+      const reset = reduceLayoutGroups(
+        reduceLayoutGroups(
+          reduceLayoutGroups(state, { levels: [0, 1], type: "expand-all" }),
           {
             listId: "a",
             shown: 100,
@@ -315,16 +315,16 @@ describe(useTableGroupsState, () => {
     });
 
     it("keeps which groups are open when a layout registers the groups already known", () => {
-      const first = reduceTableGroups(state, {
+      const first = reduceLayoutGroups(state, {
         firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "reset",
       });
-      const opened = reduceTableGroups(first, { id: "b", type: "toggle" });
+      const opened = reduceLayoutGroups(first, { id: "b", type: "toggle" });
 
       expect(
-        reduceTableGroups(opened, {
+        reduceLayoutGroups(opened, {
           firstPath: ["a"],
           groupIds: ["a", "b"],
           groupLevels: [0, 1],
@@ -334,14 +334,14 @@ describe(useTableGroupsState, () => {
     });
 
     it("opens only the first path of groups it does not know, keeping the rest", () => {
-      const first = reduceTableGroups(state, {
+      const first = reduceLayoutGroups(state, {
         firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "reset",
       });
-      const registered = reduceTableGroups(
-        reduceTableGroups(first, { id: "b", type: "toggle" }),
+      const registered = reduceLayoutGroups(
+        reduceLayoutGroups(first, { id: "b", type: "toggle" }),
         {
           firstPath: ["x"],
           groupIds: ["x", "y"],
@@ -359,20 +359,20 @@ describe(useTableGroupsState, () => {
     });
 
     it("keeps a closed group closed when another layout registers and the first comes back", () => {
-      const first = reduceTableGroups(state, {
+      const first = reduceLayoutGroups(state, {
         firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "reset",
       });
-      const closed = reduceTableGroups(first, { id: "a", type: "toggle" });
-      const away = reduceTableGroups(closed, {
+      const closed = reduceLayoutGroups(first, { id: "a", type: "toggle" });
+      const away = reduceLayoutGroups(closed, {
         firstPath: ["x"],
         groupIds: ["x", "y"],
         groupLevels: [0, 1],
         type: "register",
       });
-      const back = reduceTableGroups(away, {
+      const back = reduceLayoutGroups(away, {
         firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
@@ -385,7 +385,7 @@ describe(useTableGroupsState, () => {
     });
 
     it("takes the groups of the new data on a reset", () => {
-      const reset = reduceTableGroups(state, {
+      const reset = reduceLayoutGroups(state, {
         firstPath: ["x"],
         groupIds: ["x", "y"],
         groupLevels: [0, 1],
@@ -397,7 +397,7 @@ describe(useTableGroupsState, () => {
     });
 
     it("is the same state when a reset or the sizes change nothing", () => {
-      const first = reduceTableGroups(state, {
+      const first = reduceLayoutGroups(state, {
         firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
@@ -405,7 +405,7 @@ describe(useTableGroupsState, () => {
       });
 
       expect(
-        reduceTableGroups(first, {
+        reduceLayoutGroups(first, {
           firstPath: ["a"],
           groupIds: ["a", "b"],
           groupLevels: [0, 1],
@@ -427,12 +427,12 @@ describe(useTableGroupsState, () => {
   });
 
   it("returns its result", () => {
-    const { result } = renderHook(() => useTableGroupsState());
+    const { result } = renderHook(() => useLayoutGroupsState());
 
     expect(result.current).toStrictEqual({
       areSameIds: expect.any(Function),
       getCollapseActions: expect.any(Function),
-      reduceTableGroups: expect.any(Function),
+      reduceLayoutGroups: expect.any(Function),
       toggleExpanded: expect.any(Function),
     });
   });

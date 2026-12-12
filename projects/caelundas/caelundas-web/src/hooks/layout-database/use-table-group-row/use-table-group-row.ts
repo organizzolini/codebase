@@ -3,8 +3,8 @@ import {
   GROUP_TINT_PERCENT,
   INDENT_REM,
 } from "../../../components/layouts/layout-database-table/layout-database-table.constants";
+import { useNameTint } from "../../events/use-name-tint/use-name-tint";
 import { useCalendarColorDerive } from "../../query-data/use-calendar-color-derive/use-calendar-color-derive";
-import { useNameTint } from "../use-name-tint/use-name-tint";
 
 import type { TableRowModel } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";

@@ -5,8 +5,8 @@ import {
   DEFAULT_PILL_CLASS_NAME,
 } from "../../../components/controls/pill/pill.constants";
 import { TagLead } from "../../../components/events/tag-lead/tag-lead";
-import { NAME_TINT_PERCENT } from "../../../components/layouts/layout-database-table/components/table-name-cell/table-name-cell.constants";
-import { useNameTint } from "../../layout-database/use-name-tint/use-name-tint";
+import { useNameTint } from "../../events/use-name-tint/use-name-tint";
+import { NAME_TINT_PERCENT } from "../../events/use-name-tint/use-name-tint.constants";
 
 import type { PillProperties } from "../../../components/controls/pill/pill";
 import type { CalendarGroupReference } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";

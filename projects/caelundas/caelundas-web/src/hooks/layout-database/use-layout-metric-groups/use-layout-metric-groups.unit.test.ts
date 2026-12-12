@@ -3,8 +3,8 @@ import { createElement, use } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
-import { TableGroupsProvider } from "../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider";
-import { TableGroupsContext } from "../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LayoutGroupsProvider } from "../../../components/layouts/layouts/components/layout-groups-provider/layout-groups-provider";
+import { LayoutGroupsContext } from "../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useLayoutMetrics } from "../use-layout-metrics/use-layout-metrics";
 
 import { useLayoutMetricGroups } from "./use-layout-metric-groups";
@@ -44,7 +44,7 @@ function useLayout(
 }
 
 function wrapper({ children }: { children: ReactNode }): ReactNode {
-  return createElement(TableGroupsProvider, null, children);
+  return createElement(LayoutGroupsProvider, null, children);
 }
 
 describe(useLayoutMetricGroups, () => {
@@ -172,7 +172,7 @@ describe(useLayoutMetricGroups, () => {
     const options = createOptions({ rootsUntilTouched: true });
     const { result } = renderHook(
       () => ({
-        groups: use(TableGroupsContext),
+        groups: use(LayoutGroupsContext),
         layout: useLayout(options),
       }),
       { wrapper },
@@ -205,7 +205,7 @@ describe(useLayoutMetricGroups, () => {
     const options = createOptions({ rootsUntilTouched: true });
     const { result } = renderHook(
       () => ({
-        groups: use(TableGroupsContext),
+        groups: use(LayoutGroupsContext),
         layout: useLayout(options),
       }),
       { wrapper },
@@ -236,7 +236,7 @@ describe(useLayoutMetricGroups, () => {
     const options = createOptions({ rootsUntilTouched: true });
     const { result } = renderHook(
       () => ({
-        groups: use(TableGroupsContext),
+        groups: use(LayoutGroupsContext),
         layout: useLayout(options),
       }),
       { wrapper },
@@ -307,6 +307,30 @@ describe(useLayoutMetricGroups, () => {
       "/0:beta/1:one",
       "/0:alpha",
     ]);
+  });
+
+  it("keeps its groups' identity across a rerender with the same inputs, sorted", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+
+    const options = createOptions({
+      sort: [{ sortDirection: "DESC", sortKey: "NAME" }],
+    });
+    const { rerender, result } = renderHook(() => useLayout(options), {
+      wrapper,
+    });
+
+    await waitFor(() => {
+      expect(result.current.status).toBe("ready");
+    });
+
+    const { colorGroups, data } = result.current;
+
+    rerender();
+
+    expect(result.current.data).toBe(data);
+    expect(result.current.colorGroups).toBe(colorGroups);
   });
 
   it("keeps its own open groups without a provider", async () => {

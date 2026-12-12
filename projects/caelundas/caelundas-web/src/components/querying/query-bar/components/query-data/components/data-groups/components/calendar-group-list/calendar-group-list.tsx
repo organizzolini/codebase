@@ -1,10 +1,10 @@
 import { useEventOutline } from "../../../../../../../../../hooks/events/use-event-outline/use-event-outline";
-import { useNameTint } from "../../../../../../../../../hooks/layout-database/use-name-tint/use-name-tint";
+import { useNameTint } from "../../../../../../../../../hooks/events/use-name-tint/use-name-tint";
+import { NAME_TINT_PERCENT } from "../../../../../../../../../hooks/events/use-name-tint/use-name-tint.constants";
 import { useCalendarFormat } from "../../../../../../../../../hooks/query-data/use-calendar-format/use-calendar-format";
 import { EventPill } from "../../../../../../../../controls/pill/components/event-pill/event-pill";
 import { EventHoverOverlay } from "../../../../../../../../events/event-hover-overlay/event-hover-overlay";
 import { EventMenu } from "../../../../../../../../events/event-menu/event-menu";
-import { NAME_TINT_PERCENT } from "../../../../../../../../layouts/layout-database-table/components/table-name-cell/table-name-cell.constants";
 
 import type { CalendarEventRecord } from "../../../data-loader/calendar-records.types";
 import type { ReactNode } from "react";

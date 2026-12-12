@@ -1,18 +1,18 @@
 import { DEFAULT_PAGE_SIZE } from "../../../components/querying/query-bar/components/page-strip/page-strip.constants";
 
 import type {
+  LayoutGroupsAction,
+  LayoutGroupsState,
   PickedGroup,
-  TableGroupsAction,
-  TableGroupsState,
 } from "../use-layout-group-expansion/use-layout-group-expansion.types";
-import type { UseTableGroupsStateResult } from "./use-table-groups-state.types";
+import type { UseLayoutGroupsStateResult } from "./use-layout-groups-state.types";
 
 // 🧩 Hook
 
 /**
  * Gives the table groups state functions.
  */
-export function useTableGroupsState(): UseTableGroupsStateResult {
+export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
   // 🪝 Hooks
 
   // 🏗 Setup
@@ -21,10 +21,10 @@ export function useTableGroupsState(): UseTableGroupsStateResult {
   /**
    * The shared state after a change, the same state when nothing changes, so nothing draws again.
    */
-  function reduceTableGroups(
-    state: TableGroupsState,
-    action: TableGroupsAction,
-  ): TableGroupsState {
+  function reduceLayoutGroups(
+    state: LayoutGroupsState,
+    action: LayoutGroupsAction,
+  ): LayoutGroupsState {
     if (
       action.type === "collapse-all" ||
       action.type === "expand-all" ||
@@ -50,9 +50,9 @@ export function useTableGroupsState(): UseTableGroupsStateResult {
    * The state after a change to which groups are open, or to which groups there are.
    */
   function reduceGroupActions(
-    state: TableGroupsState,
+    state: LayoutGroupsState,
     action: Extract<
-      TableGroupsAction,
+      LayoutGroupsAction,
       {
         type:
           | "collapse-all"
@@ -63,7 +63,7 @@ export function useTableGroupsState(): UseTableGroupsStateResult {
           | "toggle";
       }
     >,
-  ): TableGroupsState {
+  ): LayoutGroupsState {
     if (action.type === "collapse-all" || action.type === "expand-all") {
       return setLevelsExpanded(state, action);
     }
@@ -84,11 +84,11 @@ export function useTableGroupsState(): UseTableGroupsStateResult {
 
     // A layout that arrives keeps which groups are open: it opens only the first path of groups no layout has shown yet.
     if (action.type === "register") {
-      return registerTableGroups(state, action);
+      return registerLayoutGroups(state, action);
     }
 
     if (action.type === "reset") {
-      return resetTableGroups(state, action);
+      return resetLayoutGroups(state, action);
     }
 
     const expanded = toggleExpanded(action.base ?? state.expanded, action.id);
@@ -104,7 +104,7 @@ export function useTableGroupsState(): UseTableGroupsStateResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { areSameIds, getCollapseActions, reduceTableGroups, toggleExpanded };
+  return { areSameIds, getCollapseActions, reduceLayoutGroups, toggleExpanded };
 }
 
 // 🔏 Private Functions
@@ -126,7 +126,7 @@ function areSameIds(
  * What can be done to the groups at some levels: close some while one is open, open some while one is closed.
  */
 function getCollapseActions(
-  state: Pick<TableGroupsState, "expanded" | "groupIds" | "groupLevels">,
+  state: Pick<LayoutGroupsState, "expanded" | "groupIds" | "groupLevels">,
   levels: readonly number[],
 ): { canCollapse: boolean; canExpand: boolean } {
   let open = 0;
@@ -156,7 +156,7 @@ function hasSameMembers(
  * The groups opened by name that are still open, with one more when it is open.
  */
 function keepPickedGroups(
-  state: Pick<TableGroupsState, "picked">,
+  state: Pick<LayoutGroupsState, "picked">,
   expanded: ReadonlySet<string>,
   added?: PickedGroup,
 ): readonly PickedGroup[] {
@@ -172,14 +172,14 @@ function keepPickedGroups(
 /**
  * The state once a layout shows its groups: seen ones keep their state, and the first path of unseen ones opens.
  */
-function registerTableGroups(
-  state: TableGroupsState,
+function registerLayoutGroups(
+  state: LayoutGroupsState,
   data: Readonly<{
     firstPath: readonly string[];
     groupIds: readonly string[];
     groupLevels: readonly number[];
   }>,
-): TableGroupsState {
+): LayoutGroupsState {
   const expanded = new Set(state.expanded);
   const seen = new Set(state.seen);
 
@@ -214,14 +214,14 @@ function registerTableGroups(
 /**
  * The state after the table's data changed: every list starts over at the first page, and only the first path of groups is open.
  */
-function resetTableGroups(
-  state: TableGroupsState,
+function resetLayoutGroups(
+  state: LayoutGroupsState,
   data: Readonly<{
     firstPath: readonly string[];
     groupIds: readonly string[];
     groupLevels: readonly number[];
   }>,
-): TableGroupsState {
+): LayoutGroupsState {
   if (
     areSameIds(state.groupIds, data.groupIds) &&
     areSameIds(state.groupLevels.map(String), data.groupLevels.map(String)) &&
@@ -249,9 +249,9 @@ function resetTableGroups(
  * The state after the groups at some levels are all closed or all opened, the other levels left as they are.
  */
 function setLevelsExpanded(
-  state: TableGroupsState,
-  action: Extract<TableGroupsAction, { type: "collapse-all" | "expand-all" }>,
-): TableGroupsState {
+  state: LayoutGroupsState,
+  action: Extract<LayoutGroupsAction, { type: "collapse-all" | "expand-all" }>,
+): LayoutGroupsState {
   const expanded = new Set(action.base ?? state.expanded);
 
   for (const [index, id] of state.groupIds.entries()) {

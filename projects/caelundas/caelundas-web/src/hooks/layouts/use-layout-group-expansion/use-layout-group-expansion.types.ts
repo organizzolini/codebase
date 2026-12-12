@@ -1,19 +1,9 @@
 import type { Dispatch } from "react";
 
-// 🏷️ Types
-/**
- * A group opened by clicking it, named for the Group strip.
- */
-export interface PickedGroup {
-  color: string | undefined;
-  id: string;
-  label: string;
-}
-
 /**
  * Every change to the shared state.
  */
-export type TableGroupsAction =
+export type LayoutGroupsAction =
   | {
       /**
        * The open groups to toggle on, when a layout shows fewer than the state holds.
@@ -60,9 +50,9 @@ export type TableGroupsAction =
   | { listId: string; shown: number; type: "more" };
 
 /**
- * What the toolbar and table share: open groups and list loading.
+ * What the toolbar and layouts share: open groups and list loading.
  */
-export interface TableGroupsState {
+export interface LayoutGroupsState {
   /**
    * The groups whose contents show; the rest show only their headers.
    */
@@ -91,9 +81,9 @@ export interface TableGroupsState {
 }
 
 /**
- * What the toolbar and table share, and how to change it.
+ * What the toolbar and layouts share, and how to change it.
  */
-export interface TableGroupsValue {
+export interface LayoutGroupsValue {
   /**
    * Whether a group at the levels is open, so there is something to close.
    */
@@ -106,13 +96,23 @@ export interface TableGroupsValue {
    */
   canExpand: (levels: readonly number[], base?: ReadonlySet<string>) => boolean;
   collapseAll: (levels: readonly number[], base?: ReadonlySet<string>) => void;
-  dispatch: Dispatch<TableGroupsAction>;
+  dispatch: Dispatch<LayoutGroupsAction>;
   expandAll: (levels: readonly number[], base?: ReadonlySet<string>) => void;
   /**
-   * False when no provider holds the state, so the table keeps its own.
+   * False when no provider holds the state: the layout keeps its own.
    */
   provided: boolean;
-  state: TableGroupsState;
+  state: LayoutGroupsState;
+}
+
+// 🏷️ Types
+/**
+ * A group opened by clicking it, named for the Group strip.
+ */
+export interface PickedGroup {
+  color: string | undefined;
+  id: string;
+  label: string;
 }
 
 /**
@@ -122,5 +122,5 @@ export interface UseLayoutGroupExpansionResult {
   /**
    * Which groups are open and how far each list has loaded, with what to do to them; one object until the state changes.
    */
-  groups: TableGroupsValue;
+  groups: LayoutGroupsValue;
 }

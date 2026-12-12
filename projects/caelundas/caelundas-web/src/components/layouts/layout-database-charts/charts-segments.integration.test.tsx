@@ -5,7 +5,7 @@ import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
 import { stubChartSize } from "../../../../testing/chart-size";
 import { renderWithSearch } from "../../../../testing/render-with-search";
 import { GroupStrip } from "../../querying/query-bar/components/group-strip/group-strip";
-import { TableGroupsProvider } from "../layout-database-table/components/table-groups-provider/table-groups-provider";
+import { LayoutGroupsProvider } from "../layouts/components/layout-groups-provider/layout-groups-provider";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
@@ -47,7 +47,7 @@ function readBars(): string[] {
 async function renderChartWithStrip(): Promise<void> {
   serveCalendarApi();
   await renderWithSearch(
-    <TableGroupsProvider>
+    <LayoutGroupsProvider>
       <GroupStrip
         facets={[]}
         layout="charts"
@@ -62,7 +62,7 @@ async function renderChartWithStrip(): Promise<void> {
         sort={undefined}
         timeZone="America/New_York"
       />
-    </TableGroupsProvider>,
+    </LayoutGroupsProvider>,
     { group: GROUPING },
   );
 }

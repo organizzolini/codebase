@@ -7,12 +7,12 @@ import {
   facetValue,
   groupKey,
 } from "../../../../testing/calendar/calendar-builders";
-import { TableGroupsContext } from "../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LayoutGroupsContext } from "../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LayoutGroupsProvider } from "../layouts/components/layout-groups-provider/layout-groups-provider";
 
-import { TableGroupsProvider } from "./components/table-groups-provider/table-groups-provider";
 import { LayoutDatabaseTable } from "./layout-database-table";
 
-import type { TableGroupsValue } from "../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutGroupsValue } from "../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
@@ -199,12 +199,12 @@ describe(LayoutDatabaseTable, () => {
     const many = Array.from({ length: 250 }, (_value, index) =>
       event(`m${String(index)}`, { id: "aspect", name: "Aspect" }),
     );
-    const shared: { current: TableGroupsValue | undefined } = {
+    const shared: { current: LayoutGroupsValue | undefined } = {
       current: undefined,
     };
 
     function Reader(): null {
-      shared.current = use(TableGroupsContext);
+      shared.current = use(LayoutGroupsContext);
 
       return null;
     }
@@ -214,7 +214,7 @@ describe(LayoutDatabaseTable, () => {
       extra: Partial<Parameters<typeof LayoutDatabaseTable>[0]> = {},
     ): ReactNode {
       return (
-        <TableGroupsProvider>
+        <LayoutGroupsProvider>
           <Reader />
           <LayoutDatabaseTable
             anchor={new Date("2026-03-01T12:00:00.000Z")}
@@ -225,7 +225,7 @@ describe(LayoutDatabaseTable, () => {
             timeZone="UTC"
             {...extra}
           />
-        </TableGroupsProvider>
+        </LayoutGroupsProvider>
       );
     }
 

@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
-import { TableGroupsProvider } from "../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider";
+import { LayoutGroupsProvider } from "../../../components/layouts/layouts/components/layout-groups-provider/layout-groups-provider";
 
 import { useLayoutGroupExpansion } from "./use-layout-group-expansion";
 
@@ -75,7 +75,7 @@ describe(useLayoutGroupExpansion, () => {
 
   it("shares the state a provider holds, so two layouts open the same groups", () => {
     const wrapper = ({ children }: { children: ReactNode }): ReactNode =>
-      createElement(TableGroupsProvider, null, children);
+      createElement(LayoutGroupsProvider, null, children);
     const { result } = renderHook(
       () => ({
         first: useLayoutGroupExpansion(),

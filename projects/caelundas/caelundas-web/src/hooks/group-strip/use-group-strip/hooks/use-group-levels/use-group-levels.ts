@@ -15,7 +15,7 @@ import type {
   FacetValueFieldsFragment,
 } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";
-import type { TableGroupsValue } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutGroupsValue } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { UseGroupLevelsResult } from "./use-group-levels.types";
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -93,7 +93,7 @@ function createTagParent(roots: CascaderNode[]): CascaderNode {
 /** What a facet's menu offers for its run's levels: collapse all, expand all, in the table and timeline. */
 function getCollapseHandlers(
   layout: LayoutName,
-  groups: TableGroupsValue,
+  groups: LayoutGroupsValue,
   levels: readonly number[],
 ): {
   onCollapseAll: (() => void) | undefined;

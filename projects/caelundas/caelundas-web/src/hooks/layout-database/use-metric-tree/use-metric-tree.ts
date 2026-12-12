@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+
 import { NO_RANK } from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-tree/calendar-metrics-tree.constants";
 import { METRIC_SLUG_PATTERN } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.constants";
 import { SORT_SIGNS } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.constants";
@@ -10,6 +12,7 @@ import type {
   MetricTreeIds,
 } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type { UseMetricValuesResult } from "../use-metric-values/use-metric-values.types";
 import type { UseMetricTreeResult } from "./use-metric-tree.types";
 
 // 🧩 Hook
@@ -28,69 +31,46 @@ export function useMetricTree(): UseMetricTreeResult {
   /**
    * The tree with every level ordered by the sorts, the first sort first; the same tree when there are none.
    */
-  function sortMetricGroups(
-    groups: readonly MetricGroup[],
-    sorts: readonly QuerySortLevel[] | undefined,
-  ): readonly MetricGroup[] {
-    if (sorts === undefined || sorts.length === 0) {
-      return groups;
-    }
+  const sortMetricGroups = useCallback(
+    (
+      groups: readonly MetricGroup[],
+      sorts: readonly QuerySortLevel[] | undefined,
+    ): readonly MetricGroup[] => {
+      if (sorts === undefined || sorts.length === 0) {
+        return groups;
+      }
 
-    const compare = (left: MetricGroup, right: MetricGroup): number => {
-      for (const sort of sorts) {
-        const result = compareMetricGroups(sort, [left, right]);
+      const compare = (left: MetricGroup, right: MetricGroup): number => {
+        for (const sort of sorts) {
+          const result = compareMetricGroups(sort, [left, right], {
+            compareNatural,
+            findMetricValue,
+          });
 
-        if (result !== 0) {
-          return result;
+          if (result !== 0) {
+            return result;
+          }
+        }
+
+        return 0;
+      };
+      const sorted = groups.map((group) => ({ ...group })).toSorted(compare);
+      // A loop rather than recursion keeps the stack flat however deep it goes.
+      const pending = [...sorted];
+
+      for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
+        if (node.children !== undefined) {
+          node.children = node.children
+            .map((child) => ({ ...child }))
+            .toSorted(compare);
+          pending.push(...node.children);
         }
       }
 
-      return 0;
-    };
-    const sorted = groups.map((group) => ({ ...group })).toSorted(compare);
-    // A loop rather than recursion keeps the stack flat however deep it goes.
-    const pending = [...sorted];
-
-    for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
-      if (node.children !== undefined) {
-        node.children = node.children
-          .map((child) => ({ ...child }))
-          .toSorted(compare);
-        pending.push(...node.children);
-      }
-    }
-
-    return sorted;
-  }
-
-  /**
-   * How two groups order under one sort: by tag rank, name, or a metric's value, a missing value counting as zero.
-   */
-  function compareMetricGroups(
-    sort: QuerySortLevel,
-    pair: readonly [MetricGroup, MetricGroup],
-  ): number {
-    const [left, right] = pair;
-    const sign = SORT_SIGNS[sort.sortDirection ?? "ASC"];
-    const metric = getSortMetric(sort);
-
-    if (metric !== undefined) {
-      return sign * (readValue(left, metric) - readValue(right, metric));
-    }
-
-    if (sort.sortKey === "NAME") {
-      return sign * compareNatural(left.label, right.label);
-    }
-
-    return sign * compareNatural(left.rank ?? NO_RANK, right.rank ?? NO_RANK);
-  }
-
-  /**
-   * A group's number for a metric, zero when it has none.
-   */
-  function readValue(group: MetricGroup, metric: string): number {
-    return findMetricValue(group.values, metric)?.value ?? 0;
-  }
+      return sorted;
+    },
+    [compareNatural, findMetricValue],
+  );
 
   // ♻️ Lifecycle
 
@@ -104,6 +84,38 @@ export function useMetricTree(): UseMetricTreeResult {
 }
 
 // 🔏 Private Functions
+
+/**
+ * How two groups order under one sort: by tag rank, name, or a metric's value, a missing one counting as zero.
+ */
+function compareMetricGroups(
+  sort: QuerySortLevel,
+  pair: readonly [MetricGroup, MetricGroup],
+  reads: {
+    compareNatural: (left: string, right: string) => number;
+    findMetricValue: UseMetricValuesResult["findMetricValue"];
+  },
+): number {
+  const [left, right] = pair;
+  const sign = SORT_SIGNS[sort.sortDirection ?? "ASC"];
+  const metric = getSortMetric(sort);
+
+  if (metric !== undefined) {
+    return (
+      sign *
+      (readValue(left, metric, reads.findMetricValue) -
+        readValue(right, metric, reads.findMetricValue))
+    );
+  }
+
+  if (sort.sortKey === "NAME") {
+    return sign * reads.compareNatural(left.label, right.label);
+  }
+
+  return (
+    sign * reads.compareNatural(left.rank ?? NO_RANK, right.rank ?? NO_RANK)
+  );
+}
 
 /**
  * The sorted ids of every group, each one's level, and the first path: what the table's shared state is told.
@@ -196,4 +208,15 @@ function getSortMetric(sort: QuerySortLevel): string | undefined {
   }
 
   return METRIC_SLUG_PATTERN.test(sort.metric) ? sort.metric : undefined;
+}
+
+/**
+ * A group's number for a metric, zero when it has none.
+ */
+function readValue(
+  group: MetricGroup,
+  metric: string,
+  find: UseMetricValuesResult["findMetricValue"],
+): number {
+  return find(group.values, metric)?.value ?? 0;
 }

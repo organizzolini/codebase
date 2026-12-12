@@ -1,7 +1,7 @@
 import type { UseEventGroupTreeResult } from "../../../../group-strip/use-event-group-tree/use-event-group-tree.types";
 import type { UseTableGroupsResult } from "../../../../layout-database/use-table-groups/use-table-groups.types";
 import type { UseTableResult } from "../../../../layout-database/use-table/use-table.types";
-import type { UseTableGroupsStateResult } from "../../../../layouts/use-table-groups-state/use-table-groups-state.types";
+import type { UseLayoutGroupsStateResult } from "../../../../layouts/use-layout-groups-state/use-layout-groups-state.types";
 import type { UseCalendarDaysResult } from "../../../../query-data/use-calendar-days/use-calendar-days.types";
 
 // 🏷️ Types
@@ -43,9 +43,9 @@ export interface UseRowBuildersResult {
    */
   orderEventGroups: UseEventGroupTreeResult["orderEventGroups"];
   /**
-   * The reduceTableGroups of useTableGroupsState.
+   * The reduceLayoutGroups of useLayoutGroupsState.
    */
-  reduceTableGroups: UseTableGroupsStateResult["reduceTableGroups"];
+  reduceLayoutGroups: UseLayoutGroupsStateResult["reduceLayoutGroups"];
   /**
    * The toResetKey of useTableGroups.
    */

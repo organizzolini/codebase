@@ -83,9 +83,14 @@ export function TotalsGroupList(
           {open ? (
             <div className="pl-2">
               <TotalsGroupList
-                {...properties}
                 ancestors={[...ancestors, group]}
+                compare={compare}
+                expanded={expanded}
+                groupColors={groupColors}
                 groups={children}
+                metric={metric}
+                onToggle={onToggle}
+                timeZone={timeZone}
                 whole={findGroupValue(group, metric.slug)}
               />
             </div>
@@ -107,7 +112,9 @@ export function TotalsGroupList(
   // 🎨 Markup
   return (
     <div
-      className={`@container flex flex-col gap-1.5 ${className ?? ""}`}
+      className={["@container flex flex-col gap-1.5", className]
+        .join(" ")
+        .trim()}
       data-testid="totals-group-list"
     >
       <ul className="grid grid-cols-1 gap-2 @sm:grid-cols-2">{cards}</ul>

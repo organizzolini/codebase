@@ -1,12 +1,12 @@
 import { useLayoutGroupExpansion } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion";
-import { TableGroupsContext } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LayoutGroupsContext } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** What the toolbar and the table share the groups and pages of. */
-export interface TableGroupsProviderProperties {
+export interface LayoutGroupsProviderProperties {
   children?: ReactNode;
   className?: string;
 }
@@ -16,8 +16,8 @@ export interface TableGroupsProviderProperties {
 /**
  * Holds the table's closed groups and pages, so the table and the toolbar's strips agree.
  */
-export function TableGroupsProvider(
-  properties: Readonly<TableGroupsProviderProperties>,
+export function LayoutGroupsProvider(
+  properties: Readonly<LayoutGroupsProviderProperties>,
 ): ReactNode {
   const { children, className } = properties;
 
@@ -34,13 +34,13 @@ export function TableGroupsProvider(
 
   // 🎨 Markup
   return (
-    <TableGroupsContext value={groups}>
+    <LayoutGroupsContext value={groups}>
       <div
         className={className}
-        data-testid="table-groups-provider"
+        data-testid="layout-groups-provider"
       >
         {children}
       </div>
-    </TableGroupsContext>
+    </LayoutGroupsContext>
   );
 }

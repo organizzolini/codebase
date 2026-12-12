@@ -7,8 +7,8 @@ import {
 } from "react";
 
 import {
-  INITIAL_TABLE_GROUPS,
-  TableGroupsContext,
+  INITIAL_LAYOUT_GROUPS,
+  LayoutGroupsContext,
 } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useRowBuilders } from "../use-row-builders/use-row-builders";
 
@@ -47,15 +47,15 @@ export function useTableRows(
     listGroupIds,
     listGroupLevels,
     orderEventGroups,
-    reduceTableGroups,
+    reduceLayoutGroups,
     toResetKey,
     toTableRows,
   } = useRowBuilders();
-  const shared = use(TableGroupsContext);
+  const shared = use(LayoutGroupsContext);
   const seenKey = useReference<null | string>(null);
   const [own, dispatchOwn] = useReducer(
-    reduceTableGroups,
-    INITIAL_TABLE_GROUPS,
+    reduceLayoutGroups,
+    INITIAL_LAYOUT_GROUPS,
   );
   // The API cut the page, sorted its events and counted its groups: only the page's groups stay, in its order and with its counts.
   const groups = useMemo(

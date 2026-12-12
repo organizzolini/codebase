@@ -13,7 +13,7 @@ import {
 } from "../../../../testing/calendar/calendar-page";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
 import { renderCalendarRoute } from "../../../../testing/render-route";
-import { TableGroupsProvider } from "../layout-database-table/components/table-groups-provider/table-groups-provider";
+import { LayoutGroupsProvider } from "../layouts/components/layout-groups-provider/layout-groups-provider";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
@@ -287,10 +287,10 @@ describe("charts layout", () => {
     async () => {
       serveCalendarApi();
       renderWithCatalog(
-        <TableGroupsProvider>
+        <LayoutGroupsProvider>
           <LayoutDatabaseCharts {...createProperties()} />
           <LayoutDatabaseCharts {...createProperties()} />
-        </TableGroupsProvider>,
+        </LayoutGroupsProvider>,
       );
 
       await screen.findAllByRole("button", { name: "Alpha: 6" });

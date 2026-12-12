@@ -1,6 +1,6 @@
 import type {
-  TableGroupsAction,
-  TableGroupsState,
+  LayoutGroupsAction,
+  LayoutGroupsState,
 } from "../use-layout-group-expansion/use-layout-group-expansion.types";
 
 // 🏷️ Types
@@ -8,7 +8,7 @@ import type {
 /**
  * What table groups state gives.
  */
-export interface UseTableGroupsStateResult {
+export interface UseLayoutGroupsStateResult {
   /**
    * Whether two lists hold the same ids in the same order.
    */
@@ -17,16 +17,16 @@ export interface UseTableGroupsStateResult {
    * What can be done to the groups at some levels: close.
    */
   getCollapseActions: (
-    state: Pick<TableGroupsState, "expanded" | "groupIds" | "groupLevels">,
+    state: Pick<LayoutGroupsState, "expanded" | "groupIds" | "groupLevels">,
     levels: readonly number[],
   ) => { canCollapse: boolean; canExpand: boolean };
   /**
    * The shared state after a change, the same state when nothing.
    */
-  reduceTableGroups: (
-    state: TableGroupsState,
-    action: TableGroupsAction,
-  ) => TableGroupsState;
+  reduceLayoutGroups: (
+    state: LayoutGroupsState,
+    action: LayoutGroupsAction,
+  ) => LayoutGroupsState;
   /**
    * The open groups with one more opened, or closed again.
    */

@@ -2,38 +2,38 @@ import { act, render, screen } from "@testing-library/react";
 import { use } from "react";
 import { describe, expect, it } from "vitest";
 
-import { TableGroupsContext } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LayoutGroupsContext } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 
-import { TableGroupsProvider } from "./table-groups-provider";
+import { LayoutGroupsProvider } from "./layout-groups-provider";
 
-import type { TableGroupsValue } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutGroupsValue } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.types";
 
-function renderShared(): { current: TableGroupsValue | undefined } {
-  const shared: { current: TableGroupsValue | undefined } = {
+function renderShared(): { current: LayoutGroupsValue | undefined } {
+  const shared: { current: LayoutGroupsValue | undefined } = {
     current: undefined,
   };
 
   function Reader(): null {
-    shared.current = use(TableGroupsContext);
+    shared.current = use(LayoutGroupsContext);
 
     return null;
   }
 
   render(
-    <TableGroupsProvider>
+    <LayoutGroupsProvider>
       <Reader />
-    </TableGroupsProvider>,
+    </LayoutGroupsProvider>,
   );
 
   return shared;
 }
 
-describe(TableGroupsProvider, () => {
+describe(LayoutGroupsProvider, () => {
   it("applies its class name", () => {
-    render(<TableGroupsProvider className="table-groups-provider" />);
+    render(<LayoutGroupsProvider className="layout-groups-provider" />);
 
-    expect(screen.getByTestId("table-groups-provider").className).toBe(
-      "table-groups-provider",
+    expect(screen.getByTestId("layout-groups-provider").className).toBe(
+      "layout-groups-provider",
     );
   });
 

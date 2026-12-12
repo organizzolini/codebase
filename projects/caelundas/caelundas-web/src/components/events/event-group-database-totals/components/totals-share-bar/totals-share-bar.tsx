@@ -38,7 +38,9 @@ export function TotalsShareBar(
   return (
     <div
       aria-hidden="true"
-      className={`bg-muted h-1 overflow-hidden rounded-full ${className ?? ""}`}
+      className={["bg-muted h-1 overflow-hidden rounded-full", className]
+        .join(" ")
+        .trim()}
       data-testid="totals-share"
     >
       <div
