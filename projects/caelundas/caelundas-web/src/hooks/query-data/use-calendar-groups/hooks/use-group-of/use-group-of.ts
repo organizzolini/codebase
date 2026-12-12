@@ -33,12 +33,12 @@ export function useGroupOf(): UseGroupOfResult {
    */
   const findDeepestKey = useCallback(
     (
-      keys: readonly EventGroupKeyFieldsFragment[],
+      keys: readonly EventGroupKeyFieldsFragment[] | undefined,
     ): EventGroupKeyFieldsFragment | undefined => {
       let deepest: EventGroupKeyFieldsFragment | undefined;
       let most = -1;
 
-      for (const key of keys) {
+      for (const key of keys ?? []) {
         const names = (key.path ?? "").split(TAG_PATH_SEPARATOR).length;
 
         if (names > most) {
@@ -76,19 +76,24 @@ export function useGroupOf(): UseGroupOfResult {
     (
       event: CalendarEventRecord,
       options: Readonly<{
-        isDefault: boolean;
         level: number;
-        picksTags?: boolean;
         roots: ReadonlyMap<string, number> | undefined;
       }>,
     ): EventGroupKeyFieldsFragment | undefined => {
-      const { isDefault, level, picksTags, roots } = options;
+      const { level, roots } = options;
       const keys = event.groups[level] ?? [];
       let best: EventGroupKeyFieldsFragment | undefined;
       let bestOrder = Number.POSITIVE_INFINITY;
 
-      for (const key of isDefault && roots !== undefined ? keys : []) {
-        const order = getRootPlace(key, roots);
+      if (roots === undefined) {
+        return keys[0];
+      }
+
+      for (const key of keys) {
+        const order =
+          roots.get(
+            `${key.path ?? key.label}`.split(TAG_PATH_SEPARATOR, 1).join(""),
+          ) ?? Number.POSITIVE_INFINITY;
 
         if (order < bestOrder) {
           best = key;
@@ -96,13 +101,9 @@ export function useGroupOf(): UseGroupOfResult {
         }
       }
 
-      if (picksTags === true) {
-        return findDeepestKey(keys);
-      }
-
       return best ?? keys[0];
     },
-    [findDeepestKey, getRootPlace],
+    [],
   );
 
   /**
@@ -120,12 +121,12 @@ export function useGroupOf(): UseGroupOfResult {
       const picksTags = !isDefault && first?.tags !== undefined;
 
       return (event) => {
-        const key = getPrimaryKey(event, {
-          isDefault,
-          level,
-          picksTags,
-          roots,
-        });
+        const key = picksTags
+          ? findDeepestKey(event.groups[level])
+          : getPrimaryKey(event, {
+              level,
+              roots: isDefault ? roots : undefined,
+            });
 
         return key === undefined
           ? { id: NO_GROUP_ID, key: null, label: NO_GROUP_LABEL }
@@ -140,11 +141,11 @@ export function useGroupOf(): UseGroupOfResult {
             };
       };
     },
-    [formatDerivedKey, getPrimaryKey],
+    [findDeepestKey, formatDerivedKey, getPrimaryKey],
   );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { createGroupOf };
+  return { createGroupOf, findDeepestKey, getPrimaryKey, getRootPlace };
 }

@@ -135,4 +135,15 @@ describe(useWeekEdges, () => {
       isEdgeId: expect.any(Function),
     });
   });
+
+  it("keeps each member the same across renders", () => {
+    const { rerender, result } = renderHook(() => useWeekEdges());
+    const first = result.current;
+
+    rerender();
+
+    for (const key of Object.keys(first) as (keyof typeof first)[]) {
+      expect(result.current[key]).toBe(first[key]);
+    }
+  });
 });

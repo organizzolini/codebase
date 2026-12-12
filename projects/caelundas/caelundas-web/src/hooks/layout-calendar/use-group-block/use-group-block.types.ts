@@ -14,13 +14,6 @@ import type { CSSProperties } from "react";
  */
 export interface UseGroupBlockResult {
   /**
-   * The minutes an open block needs: its header and the room.
-   */
-  getOpenBlockMinutes: (
-    members: readonly Span[],
-    extraHeaders?: number,
-  ) => number;
-  /**
    * The spans of subgroups: each from its earliest start.
    */
   getSpansOf: (groups: readonly CalendarEventGroup[]) => GroupSpan[];

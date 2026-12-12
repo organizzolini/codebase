@@ -5,8 +5,9 @@ import { createRecord } from "../../../../testing/calendar/calendar-records";
 
 import { useGroupBlock } from "./use-group-block";
 
-const { getOpenBlockMinutes, getSpansOf, getSpanStyle, placeSpans } =
-  renderHook(() => useGroupBlock()).result.current;
+const { getSpansOf, getSpanStyle, placeSpans } = renderHook(() =>
+  useGroupBlock(),
+).result.current;
 
 const span = (start: string, end: string): { end: Date; start: Date } => ({
   end: new Date(`2026-03-04T${end}:00Z`),
@@ -109,30 +110,24 @@ describe(useGroupBlock, () => {
     });
   });
 
-  describe(getOpenBlockMinutes, () => {
-    it("is the header and the room the events take, so a short span still fits its cards", () => {
-      const events = [span("10:00", "10:05"), span("10:00", "10:05")];
-
-      // Two overlapping short events side by side need one card's height.
-      expect(getOpenBlockMinutes(events)).toBe(26 + 23);
-    });
-
-    it("adds a header for each nested level, and stops at the cap", () => {
-      expect(getOpenBlockMinutes([span("10:00", "10:05")], 1)).toBe(
-        26 * 2 + 23,
-      );
-      expect(getOpenBlockMinutes([span("00:00", "23:00")])).toBe(600);
-    });
-  });
-
   it("returns its result", () => {
     const { result } = renderHook(() => useGroupBlock());
 
     expect(result.current).toStrictEqual({
-      getOpenBlockMinutes: expect.any(Function),
       getSpansOf: expect.any(Function),
       getSpanStyle: expect.any(Function),
       placeSpans: expect.any(Function),
     });
+  });
+
+  it("keeps each member the same across renders", () => {
+    const { rerender, result } = renderHook(() => useGroupBlock());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.getSpansOf).toBe(first.getSpansOf);
+    expect(result.current.getSpanStyle).toBe(first.getSpanStyle);
+    expect(result.current.placeSpans).toBe(first.placeSpans);
   });
 });

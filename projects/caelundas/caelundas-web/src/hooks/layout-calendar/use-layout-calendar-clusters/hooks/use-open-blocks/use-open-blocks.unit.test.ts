@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../testing/calendar/calendar-records";
+import { useGroupBlock } from "../../../use-group-block/use-group-block";
 import { CLUSTER_ID_PREFIX } from "../../calendar-clusters.constants";
 
 import { useOpenBlocks } from "./use-open-blocks";
@@ -17,10 +18,12 @@ const CLUSTER = {
     "2026-03-04T10:06:00Z",
   ),
 };
+const { placeSpans } = renderHook(() => useGroupBlock()).result.current;
 const PROPERTIES = {
   events: [CLUSTER],
   levels: 0,
   members: new Map([[CLUSTER.id, MEMBERS]]),
+  placeSpans,
 };
 
 describe(useOpenBlocks, () => {

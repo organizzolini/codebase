@@ -301,4 +301,15 @@ describe(useClusterEvents, () => {
       ["m30", "m40", "m50"],
     ]);
   });
+
+  it("keeps each member the same across renders", () => {
+    const { rerender, result } = renderHook(() => useClusterEvents());
+    const first = result.current;
+
+    rerender();
+
+    for (const key of Object.keys(first) as (keyof typeof first)[]) {
+      expect(result.current[key]).toBe(first[key]);
+    }
+  });
 });

@@ -414,4 +414,17 @@ describe(useCalendarGroups, () => {
       toGroupSort: expect.any(Function),
     });
   });
+
+  // groupCalendarEvents stays as it is until useGroupOrdering's orderByAggregates is made stable, in the next task.
+  it("keeps each member the same across renders", () => {
+    const { rerender, result } = renderHook(() => useCalendarGroups());
+    const { groupCalendarEvents: _groupCalendarEvents, ...first } =
+      result.current;
+
+    rerender();
+
+    for (const key of Object.keys(first) as (keyof typeof first)[]) {
+      expect(result.current[key]).toBe(first[key]);
+    }
+  });
 });

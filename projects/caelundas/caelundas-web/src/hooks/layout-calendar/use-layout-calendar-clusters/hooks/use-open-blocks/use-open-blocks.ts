@@ -1,8 +1,13 @@
 import { useCallback, useMemo, useState } from "react";
 
-import { useGroupBlock } from "../../../use-group-block/use-group-block";
+import {
+  BLOCK_MAXIMUM_MINUTES,
+  CARD_MINIMUM_MINUTES,
+  HEADER_MINUTES,
+} from "../../../../../components/events/event-group-calendar/event-group-calendar.constants";
 import { CLUSTER_ID_PREFIX } from "../../calendar-clusters.constants";
 
+import type { Span } from "../../../../../components/events/event-group-calendar/event-group-calendar.types";
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   UseOpenBlocksProperties,
@@ -18,13 +23,24 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
 export function useOpenBlocks(
   properties: Readonly<UseOpenBlocksProperties>,
 ): UseOpenBlocksResult {
-  const { events, levels, members } = properties;
+  const { events, levels, members, placeSpans } = properties;
 
   // 🪝 Hooks
-  const { getOpenBlockMinutes } = useGroupBlock();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
 
   // 🏗 Setup
+  /**
+   * The minutes an open block needs: its header and the room its events take laid out in lanes, never past the cap.
+   */
+  const getOpenBlockMinutes = useCallback(
+    (behind: readonly Span[], extraHeaders: number): number =>
+      Math.min(
+        HEADER_MINUTES * (1 + extraHeaders) +
+          placeSpans(behind, CARD_MINIMUM_MINUTES).minutes,
+        BLOCK_MAXIMUM_MINUTES,
+      ),
+    [placeSpans],
+  );
   const shown = useMemo(() => {
     const open: CalendarEventRecord[] = [];
 

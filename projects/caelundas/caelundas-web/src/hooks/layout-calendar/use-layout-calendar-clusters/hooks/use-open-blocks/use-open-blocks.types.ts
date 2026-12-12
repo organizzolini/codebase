@@ -1,4 +1,5 @@
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { UseGroupBlockResult } from "../../../use-group-block/use-group-block.types";
 import type { EventCalendarOccurrence } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -16,6 +17,10 @@ export interface UseOpenBlocksProperties {
    * The events behind each cluster, by the cluster's id.
    */
   members: ReadonlyMap<string, readonly CalendarEventRecord[]>;
+  /**
+   * Lays spans out as a time grid, to size an open block.
+   */
+  placeSpans: UseGroupBlockResult["placeSpans"];
 }
 
 /**

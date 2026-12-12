@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { getLayoutDays } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { useCalendarGroups } from "../../query-data/use-calendar-groups/use-calendar-groups";
+import { useGroupBlock } from "../use-group-block/use-group-block";
 import { useWeekEdges } from "../use-week-edges/use-week-edges";
 
 import { useClusterEvents } from "./hooks/use-cluster-events/use-cluster-events";
@@ -37,6 +38,7 @@ export function useLayoutCalendarClusters(
   const { createGroupOf, isDefaultGrouping } = useCalendarGroups();
   const { addEdgeBlocks } = useWeekEdges();
   const { clusterEvents } = useClusterEvents();
+  const { placeSpans } = useGroupBlock();
   const groupOf = useMemo(
     () => createGroupOf(grouping, roots),
     [createGroupOf, grouping, roots],
@@ -83,6 +85,7 @@ export function useLayoutCalendarClusters(
     // Each level a link names past the first nests a header inside the block.
     levels: isDefaultGrouping(grouping) ? 0 : grouping.length - 1,
     members: clustered.members,
+    placeSpans,
   });
 
   // 🏗 Setup
