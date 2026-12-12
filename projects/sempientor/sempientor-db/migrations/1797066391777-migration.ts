@@ -12,7 +12,7 @@ export class Migration1797066391777 implements MigrationInterface {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
     await queryRunner.query(
-      `ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "morpheme_sense_members_word_affix_fkey"; ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "morpheme_sense_members_sense_fkey"; ALTER TABLE "morpheme_senses" DROP CONSTRAINT "morpheme_senses_affix_id_fkey"`,
+      `ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "morpheme_sense_members_affix_word"; ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "morpheme_sense_members_sense"; ALTER TABLE "morpheme_senses" DROP CONSTRAINT "morpheme_senses_affix"`,
     );
     await queryRunner.query(
       `ALTER TABLE "morpheme_senses" ADD "morpheme_id" uuid; UPDATE "morpheme_senses" SET "morpheme_id" = "affix_id"; ${requireColumn("morpheme_senses", "morpheme_id")}; ALTER TABLE "morpheme_senses" DROP COLUMN "affix_id"`,
@@ -73,7 +73,7 @@ export class Migration1797066391777 implements MigrationInterface {
       `CREATE UNIQUE INDEX "word_affixes_id_affix" ON "word_affixes" ("id", "affix_id"); CREATE UNIQUE INDEX "morpheme_senses_affix_position" ON "morpheme_senses" ("affix_id", "position"); ALTER TABLE "morpheme_senses" ADD UNIQUE USING INDEX "morpheme_senses_affix_position"; CREATE UNIQUE INDEX "morpheme_senses_id_affix" ON "morpheme_senses" ("id", "affix_id"); CREATE UNIQUE INDEX "morpheme_sense_members_word_affix" ON "morpheme_sense_members" ("word_affix_id"); ALTER TABLE "morpheme_sense_members" ADD UNIQUE USING INDEX "morpheme_sense_members_word_affix"; CREATE INDEX "morpheme_sense_members_affix_id" ON "morpheme_sense_members" ("affix_id")`,
     );
     await queryRunner.query(
-      `ALTER TABLE "morpheme_senses" ADD CONSTRAINT "morpheme_senses_affix_id_fkey" FOREIGN KEY ("affix_id") REFERENCES "affixes"("id") ON DELETE CASCADE ON UPDATE NO ACTION; ALTER TABLE "morpheme_sense_members" ADD CONSTRAINT "morpheme_sense_members_sense_fkey" FOREIGN KEY ("sense_id", "affix_id") REFERENCES "morpheme_senses"("id","affix_id") ON DELETE CASCADE ON UPDATE NO ACTION; ALTER TABLE "morpheme_sense_members" ADD CONSTRAINT "morpheme_sense_members_word_affix_fkey" FOREIGN KEY ("word_affix_id", "affix_id") REFERENCES "word_affixes"("id","affix_id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `ALTER TABLE "morpheme_senses" ADD CONSTRAINT "morpheme_senses_affix" FOREIGN KEY ("affix_id") REFERENCES "affixes"("id") ON DELETE CASCADE ON UPDATE NO ACTION; ALTER TABLE "morpheme_sense_members" ADD CONSTRAINT "morpheme_sense_members_sense" FOREIGN KEY ("sense_id", "affix_id") REFERENCES "morpheme_senses"("id","affix_id") ON DELETE CASCADE ON UPDATE NO ACTION; ALTER TABLE "morpheme_sense_members" ADD CONSTRAINT "morpheme_sense_members_affix_word" FOREIGN KEY ("word_affix_id", "affix_id") REFERENCES "word_affixes"("id","affix_id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
       `COMMENT ON COLUMN "morpheme_senses"."affix_id" IS 'The affix this is a sense of'; COMMENT ON TABLE "morpheme_sense_members" IS 'The induced sense of an affix realized by one word bearing it'; COMMENT ON COLUMN "morpheme_sense_members"."affix_id" IS 'The affix of the sense, shared with the word affix'; COMMENT ON COLUMN "morpheme_sense_members"."sense_id" IS 'The induced sense the word affix realizes'; COMMENT ON COLUMN "morpheme_sense_members"."word_affix_id" IS 'The word bearing the affix, with its stem'`,

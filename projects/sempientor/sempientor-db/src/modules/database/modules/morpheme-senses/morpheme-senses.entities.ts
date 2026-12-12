@@ -20,7 +20,7 @@ import type { Relation } from "typeorm";
 @Unique("morpheme_senses_affix_position", ["affixId", "position"])
 export class MorphemeSense extends PostgresqlUpdatableEntity {
   @JoinColumn({
-    foreignKeyConstraintName: "morpheme_senses_affix_id_fkey",
+    foreignKeyConstraintName: "morpheme_senses_affix",
     name: "affix_id",
   })
   @ManyToOne(() => Affix, { nullable: false, onDelete: "CASCADE" })
@@ -72,7 +72,7 @@ export class MorphemeSenseMember extends PostgresqlUpdatableEntity {
 
   @JoinColumn([
     {
-      foreignKeyConstraintName: "morpheme_sense_members_sense_fkey",
+      foreignKeyConstraintName: "morpheme_sense_members_sense",
       name: "sense_id",
       referencedColumnName: "id",
     },
@@ -87,7 +87,7 @@ export class MorphemeSenseMember extends PostgresqlUpdatableEntity {
 
   @JoinColumn([
     {
-      foreignKeyConstraintName: "morpheme_sense_members_word_affix_fkey",
+      foreignKeyConstraintName: "morpheme_sense_members_affix_word",
       name: "word_affix_id",
       referencedColumnName: "id",
     },

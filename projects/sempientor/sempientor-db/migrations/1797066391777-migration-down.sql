@@ -2,9 +2,9 @@ set local lock_timeout = '10s';
 
 set local statement_timeout = '5min';
 
-alter table morpheme_sense_members drop constraint "morpheme_sense_members_word_affix_fkey";
-alter table morpheme_sense_members drop constraint "morpheme_sense_members_sense_fkey";
-alter table morpheme_senses drop constraint "morpheme_senses_affix_id_fkey";
+alter table morpheme_sense_members drop constraint "morpheme_sense_members_affix_word";
+alter table morpheme_sense_members drop constraint "morpheme_sense_members_sense";
+alter table morpheme_senses drop constraint "morpheme_senses_affix";
 
 alter table morpheme_sense_members add morpheme_id uuid;
 alter table morpheme_sense_members add morphemization_part_id uuid;

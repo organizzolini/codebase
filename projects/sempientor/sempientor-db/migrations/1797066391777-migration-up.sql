@@ -33,13 +33,13 @@ create unique index morpheme_sense_members_word_affix on morpheme_sense_members 
 alter table morpheme_sense_members add unique using index morpheme_sense_members_word_affix;
 create index morpheme_sense_members_affix_id on morpheme_sense_members (affix_id);
 
-alter table morpheme_senses add constraint morpheme_senses_affix_id_fkey foreign key (affix_id) references affixes (
+alter table morpheme_senses add constraint morpheme_senses_affix foreign key (affix_id) references affixes (
     id
 ) on delete cascade on update no action;
-alter table morpheme_sense_members add constraint morpheme_sense_members_sense_fkey foreign key (
+alter table morpheme_sense_members add constraint morpheme_sense_members_sense foreign key (
     sense_id, affix_id
 ) references morpheme_senses (id, affix_id) on delete cascade on update no action;
-alter table morpheme_sense_members add constraint morpheme_sense_members_word_affix_fkey foreign key (
+alter table morpheme_sense_members add constraint morpheme_sense_members_affix_word foreign key (
     word_affix_id, affix_id
 ) references word_affixes (id, affix_id) on delete cascade on update no action;
 
