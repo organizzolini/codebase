@@ -188,6 +188,49 @@ describe(DistinctnessService, () => {
     ).toStrictEqual(["Tide"]);
   });
 
+  it("stores the rewrite without a facet tag when neither the line nor the rewrite has a known one", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { affirmation: "I warm the dark", facetName: "Invented" },
+      usage: USAGE,
+    });
+    const { instance, mock } = await buildTestingModule(DistinctnessService, {
+      mocks: [CandidateReviewService, GenerationService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockResolvedValue(
+      review("I warm the dark", true),
+    );
+
+    const update = await instance.rewriteClash(
+      rewriteInput({
+        replacing: {
+          grammarId: "grammar-one",
+          id: "line-2",
+          rank: 2,
+          text: "I hold the sea again",
+        },
+      }),
+    );
+
+    expect(update.storedAffirmations).toStrictEqual([
+      {
+        grammarId: "grammar-one",
+        id: "line-2",
+        rank: 2,
+        text: "I warm the dark",
+      },
+    ]);
+  });
+
   it("keeps the original text when every attempt fails validation", async () => {
     expect.hasAssertions();
 

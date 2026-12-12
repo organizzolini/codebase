@@ -1,17 +1,19 @@
 import type { Facet } from "../../../prompt/prompt.types";
 import type { StoredAffirmation } from "../../affirmation-graph.types";
-import type { WrittenAffirmation } from "./grammar-branch.types";
+import type { PendingFacet, WrittenAffirmation } from "./grammar-branch.types";
 
 // 🌎 Public Functions
 
-/** The positions of the facets no kept line was written for yet, in the grammar's facet order. */
-export function pendingFacetIndexes(
+/** The facets no kept line was written for yet, with their positions, in the grammar's facet order. */
+export function pendingFacets(
   facets: readonly Facet[],
   kept: readonly WrittenAffirmation[],
-): number[] {
+): PendingFacet[] {
   const covered = new Set(kept.map(({ facetIndex }) => facetIndex));
 
-  return facets.flatMap((_facet, index) => (covered.has(index) ? [] : [index]));
+  return facets.flatMap((facet, index) =>
+    covered.has(index) ? [] : [{ facet, index }],
+  );
 }
 
 /** Replaces each stored affirmation whose id is in the update, in place, and appends the ids that are new. */

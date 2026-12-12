@@ -45,8 +45,15 @@ export interface GrammarBranchUpdate {
   readonly validationFailures: readonly string[];
 }
 
+/** A facet still to write for, with its position. */
+export interface PendingFacet {
+  readonly facet: Facet;
+  readonly index: number;
+}
+
 /** A written text and the position of its facet. */
 export interface WrittenAffirmation {
   readonly facetIndex: number;
+  readonly facetName: string;
   readonly text: string;
 }

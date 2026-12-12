@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  pendingFacetIndexes,
+  pendingFacets,
   upsertStoredAffirmations,
 } from "./grammar-branch.utilities";
 
@@ -40,7 +40,7 @@ describe("grammar branch utilities", () => {
     });
   });
 
-  describe(pendingFacetIndexes, () => {
+  describe(pendingFacets, () => {
     it("lists the facets no kept line covers, in facet order", () => {
       const facets = ["a", "b", "c"].map((name) => ({
         imagery: name,
@@ -49,8 +49,13 @@ describe("grammar branch utilities", () => {
       }));
 
       expect(
-        pendingFacetIndexes(facets, [{ facetIndex: 1, text: "kept" }]),
-      ).toStrictEqual([0, 2]);
+        pendingFacets(facets, [
+          { facetIndex: 1, facetName: "b", text: "kept" },
+        ]),
+      ).toStrictEqual([
+        { facet: facets[0], index: 0 },
+        { facet: facets[2], index: 2 },
+      ]);
     });
   });
 });

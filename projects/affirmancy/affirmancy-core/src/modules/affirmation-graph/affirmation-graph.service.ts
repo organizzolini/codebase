@@ -371,11 +371,7 @@ export class AffirmationGraphService {
       .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
       .addEdge(nodes.analyzeSources, nodes.generateDocument)
       .addEdge(nodes.generateDocument, nodes.analyzeDocument)
-      .addConditionalEdges(
-        nodes.analyzeDocument,
-        (state) => (state.grammars.length > 0 ? nodes.planFacets : END),
-        [nodes.planFacets, END],
-      )
+      .addEdge(nodes.analyzeDocument, nodes.planFacets)
       .addConditionalEdges(
         nodes.planFacets,
         (state) =>

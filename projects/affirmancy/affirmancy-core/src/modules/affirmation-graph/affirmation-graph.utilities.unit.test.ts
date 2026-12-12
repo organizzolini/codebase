@@ -4,18 +4,22 @@ import { Grammar } from "@codebase/affirmancy-db";
 
 import {
   assignFacets,
+  clashRewriteInputs,
   cleanAffirmationText,
   describeMissingAffirmations,
   describeValidationFailure,
+  facetsOfGrammar,
   recursionLimitFor,
   retryDelayMilliseconds,
   sleep,
   sumTokenUsage,
   toIdentifiedGrammar,
   toKnownRepeats,
+  toStoredAffirmations,
 } from "./affirmation-graph.utilities";
 
 import type { Facet } from "../prompt/prompt.types";
+import type { AffirmationGraphState } from "./affirmation-graph-node.types";
 import type { StoredAffirmation } from "./affirmation-graph.types";
 
 /** Facets named `facet 0` to `facet n - 1`, each with its own imagery and lesson. */
@@ -25,6 +29,37 @@ function facetsNamed(count: number): Facet[] {
     lesson: `lesson ${index}`,
     name: `facet ${index}`,
   }));
+}
+
+/** A thread state with nothing in it except the given parts. */
+function stateWith(
+  overrides: Partial<AffirmationGraphState>,
+): AffirmationGraphState {
+  return {
+    clashGroups: [],
+    distinctnessRounds: 0,
+    document: "",
+    documentAnalysis: "",
+    facets: [],
+    grammarFacets: [],
+    grammars: [],
+    knownRepeats: [],
+    modelCalls: [],
+    outcomes: [],
+    query: "",
+    reviews: [],
+    rewrittenCount: 0,
+    sourceAnalysis: "",
+    sources: "",
+    storedAffirmations: [],
+    subject: { name: "Head", typeName: "Color" },
+    subjectId: "subject-1",
+    subjectType: "color",
+    threadId: "thread-1",
+    tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+    validationFailures: [],
+    ...overrides,
+  };
 }
 
 describe("affirmation graph utilities", () => {
@@ -275,6 +310,49 @@ describe("affirmation graph utilities", () => {
         name: "Indicative",
         note: "States a fact",
       });
+    });
+  });
+
+  describe(clashRewriteInputs, () => {
+    it("fails for a clash group that names a line with no stored affirmation", () => {
+      const state = stateWith({
+        clashGroups: [
+          { keeperId: "a", memberIds: ["a", "gone"], reason: "same" },
+        ],
+        grammars: [
+          { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
+        ],
+        storedAffirmations: [
+          { grammarId: "one", id: "a", rank: 1, text: "I hold the sea" },
+        ],
+      });
+
+      expect(() => clashRewriteInputs(state)).toThrow(
+        "There is no stored affirmation with the id gone",
+      );
+    });
+  });
+
+  describe(facetsOfGrammar, () => {
+    it("fails for a position that has no facets", () => {
+      const state = stateWith({ grammarFacets: [] });
+
+      expect(() => facetsOfGrammar(state, 2)).toThrow(
+        "There are no facets at position 2",
+      );
+    });
+  });
+
+  describe(toStoredAffirmations, () => {
+    it("fails when the store returned more ids than there are texts", () => {
+      expect(() =>
+        toStoredAffirmations({
+          facetNames: [],
+          grammarId: "one",
+          ids: ["a", "b"],
+          texts: ["only one"],
+        }),
+      ).toThrow("There is no text for the stored affirmation b");
     });
   });
 });

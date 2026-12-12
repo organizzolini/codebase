@@ -88,21 +88,14 @@ export function mergeClashGroups(
       const groups = sanitized.filter(({ keeperId }) =>
         component.includes(keeperId),
       );
-      const [earliest] = groups;
 
-      if (earliest === undefined) {
-        return [];
-      }
-
-      return [
-        {
-          keeperId: earliest.keeperId,
-          memberIds: lines
-            .map(({ id }) => id)
-            .filter((id) => component.includes(id)),
-          reason: [...new Set(groups.map(({ reason }) => reason))].join("; "),
-        },
-      ];
+      return groups.slice(0, 1).map(({ keeperId }) => ({
+        keeperId,
+        memberIds: lines
+          .map(({ id }) => id)
+          .filter((id) => component.includes(id)),
+        reason: [...new Set(groups.map(({ reason }) => reason))].join("; "),
+      }));
     },
   );
 }

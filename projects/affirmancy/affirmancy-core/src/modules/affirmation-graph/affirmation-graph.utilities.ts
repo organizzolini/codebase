@@ -40,16 +40,13 @@ export function assignFacets(
     throw new Error("There are no facets to assign");
   }
 
+  const cycled = Array.from(
+    { length: grammarCount * linesPerGrammar },
+    (_line, line) => line % facets.length,
+  ).flatMap((position) => facets.slice(position, position + 1));
+
   return Array.from({ length: grammarCount }, (_grammar, grammar) =>
-    Array.from({ length: linesPerGrammar }, (_line, line) => {
-      const facet = facets[(grammar * linesPerGrammar + line) % facets.length];
-
-      if (facet === undefined) {
-        throw new Error("There are no facets to assign");
-      }
-
-      return facet;
-    }),
+    cycled.slice(grammar * linesPerGrammar, (grammar + 1) * linesPerGrammar),
   );
 }
 

@@ -18,7 +18,7 @@ import {
 } from "../../affirmation-graph.utilities";
 import { CandidateReviewService } from "../candidate-review/candidate-review.service";
 
-import { pendingFacetIndexes } from "./grammar-branch.utilities";
+import { pendingFacets } from "./grammar-branch.utilities";
 
 import type { ModelCall } from "../../../research-graph/research-graph-call.types";
 import type {
@@ -30,6 +30,7 @@ import type {
   GrammarBranchAttempt,
   GrammarBranchInput,
   GrammarBranchUpdate,
+  PendingFacet,
   WrittenAffirmation,
 } from "./grammar-branch.types";
 import type { TokenUsage } from "@codebase/inference";
@@ -57,7 +58,7 @@ export class GrammarBranchService {
   /** Asks the creative tier for one affirmation per pending facet and ties each answer to the facet it was requested for. */
   private async generateCandidates(
     input: GrammarBranchInput,
-    pendingIndexes: readonly number[],
+    pending: readonly PendingFacet[],
   ): Promise<{
     call: ModelCall;
     candidates: WrittenAffirmation[];
@@ -65,7 +66,7 @@ export class GrammarBranchService {
   }> {
     const messages = this.prompts.affirmationsGenerateAffirmations({
       documentAnalysis: input.documentAnalysis,
-      facets: pendingIndexes.flatMap((index) => input.facets.at(index) ?? []),
+      facets: pending.map(({ facet }) => facet),
       grammar: input.grammar,
       subject: input.subject,
     });
@@ -76,16 +77,15 @@ export class GrammarBranchService {
     );
 
     // The facet is fixed by position before a text that cleans to nothing is dropped, so the drop leaves a shortfall.
-    const candidates = result.output.affirmations
-      .slice(0, pendingIndexes.length)
-      .flatMap((written, position) => {
-        const text = cleanAffirmationText(written);
-        const facetIndex = pendingIndexes.at(position);
+    const candidates = pending.flatMap(({ facet, index }, position) => {
+      const text = cleanAffirmationText(
+        result.output.affirmations.at(position) ?? "",
+      );
 
-        return text === "" || facetIndex === undefined
-          ? []
-          : [{ facetIndex, text }];
-      });
+      return text === ""
+        ? []
+        : [{ facetIndex: index, facetName: facet.name, text }];
+    });
 
     return {
       call: {
@@ -144,9 +144,7 @@ export class GrammarBranchService {
     );
 
     return toStoredAffirmations({
-      facetNames: ordered.map(
-        ({ facetIndex }) => input.facets.at(facetIndex)?.name ?? "",
-      ),
+      facetNames: ordered.map(({ facetName }) => facetName),
       grammarId: input.grammar.id,
       ids,
       texts,
@@ -157,10 +155,10 @@ export class GrammarBranchService {
   private async writeAttempt(
     input: GrammarBranchInput,
     attempt: number,
-    pendingIndexes: readonly number[],
+    pending: readonly PendingFacet[],
   ): Promise<GrammarBranchAttempt> {
-    const wanted = pendingIndexes.length;
-    const generated = await this.generateCandidates(input, pendingIndexes);
+    const wanted = pending.length;
+    const generated = await this.generateCandidates(input, pending);
     const judged = await this.reviewCandidates(
       input,
       attempt,
@@ -201,7 +199,7 @@ export class GrammarBranchService {
 
     while (
       attempt < AFFIRMATION_MAXIMUM_ATTEMPTS &&
-      pendingFacetIndexes(input.facets, kept).length > 0
+      pendingFacets(input.facets, kept).length > 0
     ) {
       attempt += 1;
 
@@ -212,7 +210,7 @@ export class GrammarBranchService {
       const result = await this.writeAttempt(
         input,
         attempt,
-        pendingFacetIndexes(input.facets, kept),
+        pendingFacets(input.facets, kept),
       );
 
       kept.push(...result.passed);
@@ -226,7 +224,7 @@ export class GrammarBranchService {
       outcomes: [
         {
           attempts: attempt,
-          exhausted: pendingFacetIndexes(input.facets, kept).length > 0,
+          exhausted: pendingFacets(input.facets, kept).length > 0,
           grammarId: input.grammar.id,
           grammarIndex: input.grammarIndex,
           keptCount: kept.length,

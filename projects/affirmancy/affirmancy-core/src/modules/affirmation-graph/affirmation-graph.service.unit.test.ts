@@ -422,6 +422,16 @@ describe(AffirmationGraphService, () => {
     ]);
   });
 
+  it("run fails before the thread starts when the database has no grammar", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildThread({});
+
+    await expect(
+      instance.run({ subjectId: "subject-1", subjectType: "color" }),
+    ).rejects.toThrow("There are no grammars");
+  });
+
   it("checkDistinctness skips the judge with no stored lines and still counts the round", async () => {
     expect.hasAssertions();
 

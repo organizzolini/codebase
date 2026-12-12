@@ -174,7 +174,7 @@ distinctness checks run, the lines rewritten over all of them, and the known rep
 
 ```text
 search_sources -> analyze_sources -> generate_document -> analyze_document
-  -> (no grammars: END) plan_facets -> [per grammar, parallel] write_grammar
+  -> plan_facets -> [per grammar, parallel] write_grammar
   -> check_distinctness -> (groups left, checks run <= 3) [per non-keeper line, parallel]
        rewrite_clashes -> check_distinctness -> ... -> END
 ```
