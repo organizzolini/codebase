@@ -29,6 +29,24 @@ const GENERATORS = ["component", "module"].map((kind) => {
   };
 });
 
+/** Files added to an existing component: the file pattern makes each component a file instance too. */
+const FILE_GENERATOR = {
+  description: "A file in a component folder",
+  inputs: {
+    module: { description: "Component to add to", type: "string" },
+    name: { description: "Name in kebab-case", type: "string" },
+    project: { description: "Project name", type: "string" },
+  },
+  instances: [
+    {
+      patterns: ["src/components/*", "src/components/*/*.md"],
+      tags: ["type:application"],
+    },
+  ],
+  name: "file",
+  templatePath: "templates/file",
+};
+
 /** A generator whose instances nest, through a recursive pattern. */
 const NESTED_GENERATOR = {
   description: "A unit folder, nested or not",
@@ -46,7 +64,7 @@ describe("generating under a parent", () => {
   /** Writes a workspace with `events-calendar` as a top-level component and module. */
   async function writeWorkspace(
     workspaceRoot: string,
-    generators: object[] = GENERATORS,
+    generators: object[] = [FILE_GENERATOR, ...GENERATORS],
   ): Promise<void> {
     const files: Record<string, string> = {
       "app/project.json": JSON.stringify({
@@ -54,11 +72,12 @@ describe("generating under a parent", () => {
         root: "app",
         tags: ["type:application"],
       }),
+      "app/src/components/calendar-day/calendar-day.md": "# day\n",
       "app/src/components/card/card.md": "# card\n",
       "app/src/components/events-calendar/components/card/card.md": "# card\n",
       "app/src/components/events-calendar/events-calendar.md": "# calendar\n",
       "app/src/modules/events-calendar/events-calendar.md": "# calendar\n",
-      ...(generators === GENERATORS
+      ...(generators.includes(FILE_GENERATOR)
         ? {}
         : {
             "app/src/units/alpha/units/beta/beta.md":
@@ -79,6 +98,7 @@ describe("generating under a parent", () => {
       // as empty when the caller leaves it out.
       "templates/component/{{nameKebabCase}}/{{nameKebabCase}}.md":
         "# x{{parent}}\n",
+      "templates/file/{{nameKebabCase}}.md": "# file\n",
       "templates/module/{{nameKebabCase}}/{{nameKebabCase}}.md": "# x\n",
     };
 
@@ -143,6 +163,16 @@ describe("generating under a parent", () => {
     await expect(
       generate("component", { name: "day-cell", project: "app" }),
     ).resolves.toStrictEqual(["app/src/components/day-cell/day-cell.md"]);
+  });
+
+  it("adds a file to a component's own folder, not a folder inside it", async () => {
+    await expect(
+      generate("file", {
+        module: "calendar-day",
+        name: "notes",
+        project: "app",
+      }),
+    ).resolves.toStrictEqual(["app/src/components/calendar-day/notes.md"]);
   });
 
   it("refuses an unknown parent, naming the scope root", async () => {

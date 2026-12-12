@@ -552,6 +552,34 @@ describe(PathsService, () => {
       ).resolves.toBe(path.join(workspaceRoot, "packages/widgets/src/modules"));
     });
 
+    it("writes into the module folder, not a same-named file instance inside it", async () => {
+      const modulesPath = path.join(
+        workspaceRoot,
+        "packages/widgets/src/modules",
+      );
+      const isolatedService = createIsolatedService([
+        {
+          fileScope: [path.join(modulesPath, "differences/differences.ts")],
+          name: "differences",
+          path: path.join(modulesPath, "differences"),
+        },
+        { name: "differences", path: modulesPath },
+      ]);
+
+      await expect(
+        isolatedService.resolveGenerationPath({
+          configurationPath,
+          inputs: {
+            module: "differences",
+            name: "my-widget",
+            project: "widgets",
+          },
+          tree,
+          workspaceRoot,
+        }),
+      ).resolves.toBe(path.join(modulesPath, "differences"));
+    });
+
     it("breaks a tie between equally common parents alphabetically", async () => {
       const isolatedService = createIsolatedService([
         {

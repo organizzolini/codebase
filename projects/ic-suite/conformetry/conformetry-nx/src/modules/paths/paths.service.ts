@@ -199,14 +199,14 @@ export class PathsService {
   /**
    * Finds the directory holding an existing module of the given name.
    *
-   * Used when a generator adds files to an existing module.
+   * Used when a generator adds files to an existing module. Only a folder instance is a module: a file instance of the same name already sits inside it.
    */
   private resolveModulePath(args: {
     instances: Instance[];
     moduleName: string;
   }): string | undefined {
     const instance = args.instances.find((entry) => {
-      return entry.name === args.moduleName;
+      return entry.name === args.moduleName && entry.fileScope === undefined;
     });
 
     return instance === undefined
