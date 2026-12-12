@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { seededBlobs, seededVectors } from "../../../testing/seeded-vectors";
+
 import {
   clusterVectors,
   induceClusters,
@@ -7,6 +9,44 @@ import {
 } from "./cluster-affix-senses.utilities";
 
 import type { EmbeddedSense } from "./cluster-affix-senses.types";
+
+/** Seconds a scale test may take on a slow CI runner. */
+const MAXIMUM_SCALE_SECONDS = 60;
+
+/** Vitest's limit for a scale test, above its bound. */
+const SCALE_TEST_TIMEOUT_MS = 180_000;
+
+/** The largest cosine between the summed unit vectors of any two groups. */
+function closestGroups(
+  vectors: readonly (readonly number[])[],
+  groups: readonly (readonly number[])[],
+): number {
+  const sums = groups.map((group) =>
+    group.reduce<number[]>(
+      (sum, index) =>
+        sum.map(
+          (value, at) =>
+            value +
+            (vectors[index]?.[at] ?? 0) / Math.hypot(...(vectors[index] ?? [])),
+        ),
+      vectors[0]?.map(() => 0) ?? [],
+    ),
+  );
+  const cosines = sums.flatMap((left, at) =>
+    sums
+      .slice(at + 1)
+      .map(
+        (right) =>
+          left.reduce(
+            (total, value, index) => total + value * (right[index] ?? 0),
+            0,
+          ) /
+          (Math.hypot(...left) * Math.hypot(...right)),
+      ),
+  );
+
+  return Math.max(-1, ...cosines);
+}
 
 /** A sense of a word, in the plane of the first two axes. */
 function sense(
@@ -121,6 +161,64 @@ describe("cluster affix senses utilities", () => {
       expect(clusterVectors(vectors, 0.8)).toStrictEqual(
         clusterVectors(vectors, 0.8),
       );
+    });
+
+    it(
+      "clusters a thousand vectors that never reach the threshold in seconds",
+      () => {
+        const vectors = seededVectors({
+          count: 1000,
+          dimensions: 1024,
+          seed: 7,
+        });
+        const started = performance.now();
+        const groups = clusterVectors(vectors, 0.7);
+        const seconds = (performance.now() - started) / 1000;
+
+        expect(groups).toHaveLength(vectors.length);
+        expect(seconds).toBeLessThan(MAXIMUM_SCALE_SECONDS);
+      },
+      SCALE_TEST_TIMEOUT_MS,
+    );
+
+    it(
+      "clusters a thousand vectors in many merging blobs in seconds, the same way every time",
+      () => {
+        const vectors = seededBlobs({
+          blobs: 20,
+          dimensions: 1024,
+          perBlob: 62,
+          seed: 3,
+          spread: 1.1,
+        });
+        const started = performance.now();
+        const groups = clusterVectors(vectors, 0.5);
+        const seconds = (performance.now() - started) / 1000;
+
+        expect(groups.length).toBeGreaterThanOrEqual(20);
+        expect(groups.length).toBeLessThan(vectors.length / 5);
+        expect(seconds).toBeLessThan(MAXIMUM_SCALE_SECONDS);
+        expect(clusterVectors(vectors, 0.5)).toStrictEqual(groups);
+      },
+      SCALE_TEST_TIMEOUT_MS,
+    );
+
+    it("leaves no two clusters whose centroids reach the threshold", () => {
+      for (const seed of [1, 2, 3, 4, 5, 6]) {
+        const vectors = seededBlobs({
+          blobs: 5,
+          dimensions: 8,
+          perBlob: 8,
+          seed,
+          spread: 1.5,
+        });
+
+        for (const threshold of [0.4, 0.6, 0.8]) {
+          expect(
+            closestGroups(vectors, clusterVectors(vectors, threshold)),
+          ).toBeLessThan(threshold);
+        }
+      }
     });
   });
 
