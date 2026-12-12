@@ -415,11 +415,9 @@ describe(useCalendarGroups, () => {
     });
   });
 
-  // groupCalendarEvents stays as it is until useGroupOrdering's orderByAggregates is made stable, in the next task.
   it("keeps each member the same across renders", () => {
     const { rerender, result } = renderHook(() => useCalendarGroups());
-    const { groupCalendarEvents: _groupCalendarEvents, ...first } =
-      result.current;
+    const first = { ...result.current };
 
     rerender();
 

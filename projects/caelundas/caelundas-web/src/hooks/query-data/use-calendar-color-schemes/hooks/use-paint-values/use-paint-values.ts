@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+
 import { WEEKDAY_LABELS } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import {
   COLOR_PALETTE,
@@ -25,96 +27,105 @@ export function usePaintValues(): UsePaintValuesResult {
 
   // 💪 Handlers
   /**
-   * Colors a derived field by value, reading the keys at the level's index.
+   * The color at a position in the palette, which starts over after its last.
    */
-  function paintValues(field: EventGroupField, index: number): LevelPainter {
-    const legend = listValues(field);
+  const pickColor = useCallback(
+    (position: number): string =>
+      String(COLOR_PALETTE[position % COLOR_PALETTE.length]),
+    [],
+  );
 
-    return {
-      colorOf: (event) => {
-        const keys = event.groups[index] ?? [];
+  /**
+   * The color of a key from its own text, for a value with no place in a
+   * legend.
+   */
+  const hashColor = useCallback(
+    (key: string): string => {
+      let hash = 0;
 
-        for (const entry of legend) {
-          if (keys.some(({ key }) => key === entry.key)) {
-            return entry.color;
-          }
-        }
+      for (const character of key) {
+        hash =
+          (hash * 31 + Number(character.codePointAt(0))) %
+          COLOR_PALETTE.length ** 4;
+      }
 
-        // A value with no place in a legend, such as one year of many, gets a
-        // color from its own text.
-        const [first] = keys;
-
-        return legend.length === 0 && first !== undefined
-          ? hashColor(first.key)
-          : null;
-      },
-      legend,
-      tops: 0,
-    };
-  }
+      return pickColor(hash);
+    },
+    [pickColor],
+  );
 
   /**
    * The values of a derived field known ahead, each with the next color: weekdays and hours; periods have too many to list.
    */
-  function listValues(field: EventGroupField): ColorLegendEntry[] {
-    const keys: { key: string; label: string }[] = [];
+  const listValues = useCallback(
+    (field: EventGroupField): ColorLegendEntry[] => {
+      const keys: { key: string; label: string }[] = [];
 
-    switch (field.id) {
-      case "end-hour":
-      case "hour": {
-        for (const hour of HOURS) {
-          keys.push({ key: hour, label: formatDerivedKey("hour", hour) });
+      switch (field.id) {
+        case "end-hour":
+        case "hour": {
+          for (const hour of HOURS) {
+            keys.push({ key: hour, label: formatDerivedKey("hour", hour) });
+          }
+
+          break;
         }
+        case "end-weekday":
+        case "weekday": {
+          for (const [day, label] of WEEKDAY_LABELS.entries()) {
+            keys.push({ key: String(day), label });
+          }
 
-        break;
-      }
-      case "end-weekday":
-      case "weekday": {
-        for (const [day, label] of WEEKDAY_LABELS.entries()) {
-          keys.push({ key: String(day), label });
+          break;
         }
-
-        break;
+        // No default
       }
-      // No default
-    }
 
-    const legend: ColorLegendEntry[] = [];
+      const legend: ColorLegendEntry[] = [];
 
-    for (const [position, entry] of keys.entries()) {
-      legend.push({ ...entry, color: pickColor(position), depth: 0 });
-    }
+      for (const [position, entry] of keys.entries()) {
+        legend.push({ ...entry, color: pickColor(position), depth: 0 });
+      }
 
-    return legend;
-  }
+      return legend;
+    },
+    [formatDerivedKey, pickColor],
+  );
+
+  /**
+   * Colors a derived field by value, reading the keys at the level's index.
+   */
+  const paintValues = useCallback(
+    (field: EventGroupField, index: number): LevelPainter => {
+      const legend = listValues(field);
+
+      return {
+        colorOf: (event) => {
+          const keys = event.groups[index] ?? [];
+
+          for (const entry of legend) {
+            if (keys.some(({ key }) => key === entry.key)) {
+              return entry.color;
+            }
+          }
+
+          // A value with no place in a legend, such as one year of many, gets a
+          // color from its own text.
+          const [first] = keys;
+
+          return legend.length === 0 && first !== undefined
+            ? hashColor(first.key)
+            : null;
+        },
+        legend,
+        tops: 0,
+      };
+    },
+    [hashColor, listValues],
+  );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return { paintValues };
-}
-
-// 🔏 Private Functions
-
-/**
- * The color of a key from its own text, for a value with no place in a
- * legend.
- */
-function hashColor(key: string): string {
-  let hash = 0;
-
-  for (const character of key) {
-    hash =
-      (hash * 31 + Number(character.codePointAt(0))) %
-      COLOR_PALETTE.length ** 4;
-  }
-
-  return pickColor(hash);
-}
-
-/**
- * The color at a position in the palette, which starts over after its last.
- */
-function pickColor(position: number): string {
-  return String(COLOR_PALETTE[position % COLOR_PALETTE.length]);
 }

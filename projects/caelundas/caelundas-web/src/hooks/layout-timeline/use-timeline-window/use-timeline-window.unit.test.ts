@@ -87,4 +87,17 @@ describe(useTimelineWindow, () => {
       windowTimelineBars: expect.any(Function),
     });
   });
+
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useTimelineWindow());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.getVisibleTimelineRows).toBe(
+      first.getVisibleTimelineRows,
+    );
+    expect(result.current.isSameRowSet).toBe(first.isSameRowSet);
+    expect(result.current.windowTimelineBars).toBe(first.windowTimelineBars);
+  });
 });

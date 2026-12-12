@@ -59,39 +59,43 @@ export function useTimelineWindow(): UseTimelineWindowResult {
     [getRowOffsets, getVirtualWindow],
   );
 
+  /**
+   * Whether two sets of visible rows hold the same ids, so a scroll that
+   * reveals no new row draws nothing again.
+   */
+  const isSameRowSet = useCallback(
+    (
+      left: null | ReadonlySet<string>,
+      right: null | ReadonlySet<string>,
+    ): boolean => {
+      if (left === null || right === null) {
+        return left === right;
+      }
+
+      return left.size === right.size && [...left].every((id) => right.has(id));
+    },
+    [],
+  );
+
+  /**
+   * Bars of the visible rows only, or every bar while all rows count as visible.
+   */
+  const windowTimelineBars = useCallback(
+    (
+      bars: GanttEvent<TimelineBar>[],
+      visible: null | ReadonlySet<string>,
+    ): GanttEvent<TimelineBar>[] => {
+      if (visible === null) {
+        return bars;
+      }
+
+      return bars.filter((bar) => visible.has(bar.resourceId ?? ""));
+    },
+    [],
+  );
+
   // ♻️ Lifecycle
 
   // 🎁 Result
   return { getVisibleTimelineRows, isSameRowSet, windowTimelineBars };
-}
-
-// 🔏 Private Functions
-
-/**
- * Whether two sets of visible rows hold the same ids, so a scroll that
- * reveals no new row draws nothing again.
- */
-function isSameRowSet(
-  left: null | ReadonlySet<string>,
-  right: null | ReadonlySet<string>,
-): boolean {
-  if (left === null || right === null) {
-    return left === right;
-  }
-
-  return left.size === right.size && [...left].every((id) => right.has(id));
-}
-
-/**
- * Bars of the visible rows only, or every bar while all rows count as visible.
- */
-function windowTimelineBars(
-  bars: GanttEvent<TimelineBar>[],
-  visible: null | ReadonlySet<string>,
-): GanttEvent<TimelineBar>[] {
-  if (visible === null) {
-    return bars;
-  }
-
-  return bars.filter((bar) => visible.has(bar.resourceId ?? ""));
 }

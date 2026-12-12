@@ -12,4 +12,14 @@ describe(useEventsApi, () => {
       findMetrics: expect.anything(),
     });
   });
+
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useEventsApi());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.findMetricCatalog).toBe(first.findMetricCatalog);
+    expect(result.current.findMetrics).toBe(first.findMetrics);
+  });
 });

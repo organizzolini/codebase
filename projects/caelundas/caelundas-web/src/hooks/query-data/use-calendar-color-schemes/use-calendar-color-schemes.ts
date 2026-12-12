@@ -5,6 +5,7 @@ import { EVENT_COLOR_RULES } from "../../../components/querying/query-bar/compon
 import { useTagOption } from "../../controls/use-tag-option/use-tag-option";
 import { useEventColors } from "../use-event-colors/use-event-colors";
 
+import { usePaintNode } from "./hooks/use-paint-node/use-paint-node";
 import { usePaintTagRoots } from "./hooks/use-paint-tag-roots/use-paint-tag-roots";
 import { usePaintTags } from "./hooks/use-paint-tags/use-paint-tags";
 import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
@@ -25,8 +26,9 @@ import type { UseCalendarColorSchemesResult } from "./use-calendar-color-schemes
 export function useCalendarColorSchemes(): UseCalendarColorSchemesResult {
   // 🪝 Hooks
   const { paintValues } = usePaintValues();
-  const { paintTags } = usePaintTags();
-  const { paintTagRoots } = usePaintTagRoots();
+  const { paintNode } = usePaintNode();
+  const { paintTags } = usePaintTags(paintNode);
+  const { paintTagRoots } = usePaintTagRoots(paintNode);
   const { getEventColor } = useEventColors();
   const { readDepth } = useTagOption();
 

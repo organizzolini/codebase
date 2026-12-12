@@ -273,4 +273,18 @@ describe(useMetricTree, () => {
       sortMetricGroups: expect.any(Function),
     });
   });
+
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useMetricTree());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.describeMetricGroups).toBe(
+      first.describeMetricGroups,
+    );
+    expect(result.current.flattenMetricGroups).toBe(first.flattenMetricGroups);
+    expect(result.current.getSortMetric).toBe(first.getSortMetric);
+    expect(result.current.sortMetricGroups).toBe(first.sortMetricGroups);
+  });
 });

@@ -11,4 +11,13 @@ describe(useGroupOrdering, () => {
       orderByAggregates: expect.any(Function),
     });
   });
+
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useGroupOrdering());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.orderByAggregates).toBe(first.orderByAggregates);
+  });
 });
