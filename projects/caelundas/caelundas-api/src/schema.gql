@@ -237,6 +237,11 @@ type EventGroupNode {
   count: Int!
 
   """
+  Whether the group has children in the whole tree, even where the children are left out.
+  """
+  hasChildren: Boolean!
+
+  """
   Unique in the tree: the ids of the ancestors and the group's own key, which a client's own tree builds the same way.
   """
   id: ID!
@@ -248,6 +253,9 @@ type EventGroupNode {
 
   """The group's name: a tag's own, the key, or No <field>."""
   label: String!
+
+  """The group's depth in the tree: 0 for the top level."""
+  level: Int!
 }
 
 input EventGroupingInput {

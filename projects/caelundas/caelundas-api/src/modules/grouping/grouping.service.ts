@@ -16,7 +16,7 @@ import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 import type { EventRecord } from "../events/events.types";
 import type { TagIndex, TagPath } from "../tags/tags.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
-import type { EventGroupLevel, GroupNode } from "./grouping.types";
+import type { EventGroupLevel, GroupLevel, GroupNode } from "./grouping.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -46,6 +46,16 @@ export class GroupingService {
     return (index.paths.get(id) ?? []).toSorted((left, right) =>
       this.naturalOrder.compareText(left.rankPath, right.rankPath),
     );
+  }
+
+  /**
+   * Copies the nodes, keeping children `depth - 1` levels below each one.
+   */
+  private clip(nodes: readonly GroupNode[], depth: number): GroupNode[] {
+    return nodes.map((node) => ({
+      ...node,
+      children: depth > 1 ? this.clip(node.children, depth - 1) : [],
+    }));
   }
 
   /**
@@ -96,6 +106,24 @@ export class GroupingService {
     return !event.directTagIds.some(
       (direct) => direct !== id && index.ancestors.get(direct)?.has(id),
     );
+  }
+
+  /**
+   * The node with an id, searched through the whole tree.
+   */
+  private locate(
+    nodes: readonly GroupNode[],
+    id: string,
+  ): GroupNode | undefined {
+    for (const node of nodes) {
+      const found = node.id === id ? node : this.locate(node.children, id);
+
+      if (found !== undefined) {
+        return found;
+      }
+    }
+
+    return undefined;
   }
 
   /**
@@ -227,6 +255,27 @@ export class GroupingService {
           : this.deriveKeys(level.field, event),
       );
     }
+  }
+
+  /**
+   * The children of each parent, or the top level with no parent, kept `depth`
+   * levels deep: an unknown parent has no nodes.
+   */
+  public level(
+    tree: readonly GroupNode[],
+    options: { depth: number; parents: readonly string[] },
+  ): GroupLevel[] {
+    if (options.parents.length === 0) {
+      return [{ nodes: this.clip(tree, options.depth), parent: null }];
+    }
+
+    return options.parents.map((parent) => ({
+      nodes: this.clip(
+        this.locate(tree, parent)?.children ?? [],
+        options.depth,
+      ),
+      parent,
+    }));
   }
 
   /**

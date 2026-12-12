@@ -18,6 +18,12 @@ export class EventGroupNodeEntity {
   })
   count!: number;
 
+  @Field(() => Boolean, {
+    description:
+      "Whether the group has children in the whole tree, even where the children are left out.",
+  })
+  hasChildren!: boolean;
+
   @Field(() => ID, {
     description:
       "Unique in the tree: the ids of the ancestors and the group's own key, which a client's own tree builds the same way.",
@@ -35,4 +41,9 @@ export class EventGroupNodeEntity {
     description: "The group's name: a tag's own, the key, or No <field>.",
   })
   label!: string;
+
+  @Field(() => Int, {
+    description: "The group's depth in the tree: 0 for the top level.",
+  })
+  level!: number;
 }

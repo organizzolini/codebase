@@ -12,7 +12,7 @@ import { GroupingLabelsService } from "./modules/labels/grouping-labels.service"
 import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
-import type { EventGroupLevel } from "./grouping.types";
+import type { EventGroupLevel, GroupNode } from "./grouping.types";
 
 const naturalOrder = new NaturalOrderService();
 const service = new GroupingService(
@@ -46,6 +46,19 @@ const INDEX = createTagIndex([
     name: "Body",
   },
 ]);
+
+/** Two days in two months of one year, grouped by year, month and day. */
+async function datedTree(): Promise<GroupNode[]> {
+  const events = [
+    event({ startLocalDay: "2026-03-01" }),
+    event({ startLocalDay: "2026-04-01" }),
+  ];
+  const levels = [level("year"), level("month"), level("day")];
+
+  service.annotate(events, levels, await INDEX);
+
+  return service.tree(events, levels, new Map());
+}
 
 /** An event carrying the tags put on it, and the fields a test sets. */
 function event(
@@ -251,6 +264,166 @@ describe(GroupingService, () => {
       expect(
         service.tree([subject], [level("year")], new Map())[0],
       ).toMatchObject({ count: 1, key: "2026", label: "2026" });
+    });
+  });
+
+  describe("level", () => {
+    it("marks each node with its level and whether it has children", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(tree).toMatchObject([{ hasChildren: true, level: 0 }]);
+      expect(tree[0]?.children[0]).toMatchObject({
+        children: [{ hasChildren: false, level: 2 }],
+        hasChildren: true,
+        level: 1,
+      });
+    });
+
+    it("answers the top level with no parents", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(service.level(tree, { depth: 1, parents: [] })).toMatchObject([
+        {
+          nodes: [{ children: [], hasChildren: true, id: "/0:2026", level: 0 }],
+          parent: null,
+        },
+      ]);
+    });
+
+    it("answers one parent's children", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(
+        service.level(tree, { depth: 1, parents: ["/0:2026"] }),
+      ).toMatchObject([
+        {
+          nodes: [
+            {
+              children: [],
+              hasChildren: true,
+              id: "/0:2026/1:2026-03",
+              level: 1,
+            },
+            {
+              children: [],
+              hasChildren: true,
+              id: "/0:2026/1:2026-04",
+              level: 1,
+            },
+          ],
+          parent: "/0:2026",
+        },
+      ]);
+    });
+
+    it("answers two parents at different levels, one entry each in order", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(
+        service.level(tree, {
+          depth: 1,
+          parents: ["/0:2026/1:2026-03", "/0:2026"],
+        }),
+      ).toMatchObject([
+        {
+          nodes: [
+            {
+              children: [],
+              hasChildren: false,
+              id: "/0:2026/1:2026-03/2:2026-03-01",
+              level: 2,
+            },
+          ],
+          parent: "/0:2026/1:2026-03",
+        },
+        {
+          nodes: [
+            { id: "/0:2026/1:2026-03", level: 1 },
+            { id: "/0:2026/1:2026-04", level: 1 },
+          ],
+          parent: "/0:2026",
+        },
+      ]);
+    });
+
+    it("keeps every level down to the depth asked for over three levels", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      const [top] = service.level(tree, { depth: 3, parents: [] });
+
+      expect(top?.nodes[0]?.children[0]).toMatchObject({
+        children: [
+          {
+            children: [],
+            hasChildren: false,
+            id: "/0:2026/1:2026-03/2:2026-03-01",
+            level: 2,
+          },
+        ],
+        hasChildren: true,
+        id: "/0:2026/1:2026-03",
+        level: 1,
+      });
+    });
+
+    it("cuts children below the depth, keeping hasChildren, and leaves the tree unchanged", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(service.level(tree, { depth: 2, parents: [] })).toMatchObject([
+        {
+          nodes: [
+            {
+              children: [
+                { children: [], hasChildren: true, level: 1 },
+                { children: [], hasChildren: true, level: 1 },
+              ],
+            },
+          ],
+        },
+      ]);
+      expect(tree[0]?.children[0]?.children).toHaveLength(1);
+    });
+
+    it("answers no nodes for an unknown parent", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(
+        service.level(tree, { depth: 1, parents: ["/0:1999"] }),
+      ).toStrictEqual([{ nodes: [], parent: "/0:1999" }]);
+    });
+
+    it("answers the children of a No group named by its trailing colon", async () => {
+      expect.hasAssertions();
+
+      const events = [event({ startLocalDay: "2026-03-01" })];
+      const levels = [level(`tag:${ROOT}`), level("year")];
+
+      service.annotate(events, levels, await INDEX);
+
+      const tree = service.tree(events, levels, new Map());
+
+      expect(service.level(tree, { depth: 1, parents: ["/0:"] })).toMatchObject(
+        [
+          {
+            nodes: [{ hasChildren: false, id: "/0:/1:2026", level: 1 }],
+            parent: "/0:",
+          },
+        ],
+      );
     });
   });
 

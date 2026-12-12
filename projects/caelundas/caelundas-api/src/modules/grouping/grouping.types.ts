@@ -27,6 +27,13 @@ export interface GroupLabels {
   names: ReadonlyMap<string, string>;
 }
 
+/** The children of one parent, or the top level, as a depth allows. */
+export interface GroupLevel {
+  nodes: GroupNode[];
+  /** The parent's id, or null for the top level. */
+  parent: null | string;
+}
+
 /** What splitting a parent into one level's groups reads of the level. */
 export interface GroupLevelContext extends GroupLabels {
   index: number;
@@ -39,11 +46,15 @@ export interface GroupNode {
   /** How many distinct events the group holds. */
   count: number;
   events: EventRecord[];
+  /** Whether the group has children in the full tree. */
+  hasChildren: boolean;
   /** Unique in the tree: the keys of its ancestors and its own. */
   id: string;
   /** The group's own key, or null for the events with no value at its level. */
   key: null | string;
   label: string;
+  /** The group's depth in the tree: 0 at the top. */
+  level: number;
   /** What orders the group among its siblings by default. */
   rank: string;
   /** The group's tag path; null for a "No ..." group, undefined at the top. */

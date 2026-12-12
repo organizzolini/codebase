@@ -482,9 +482,11 @@ describe(EventsResolver, () => {
       children: [],
       count: events.length,
       events,
+      hasChildren: false,
       id,
       key: id,
       label: id,
+      level: 0,
       rank: id,
     });
 

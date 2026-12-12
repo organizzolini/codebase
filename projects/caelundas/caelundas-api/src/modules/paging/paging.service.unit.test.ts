@@ -18,9 +18,11 @@ function toGroup(id: string, events: EventRecord[]): GroupNode {
     children: [],
     count: events.length,
     events,
+    hasChildren: false,
     id,
     key: id,
     label: id,
+    level: 0,
     rank: id,
   };
 }
