@@ -9,7 +9,6 @@
     "@tanstack/react-start": "catalog:",
     "graphql": "catalog:",
     "lucide-react": "catalog:",
-    "msw": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "catalog:"
@@ -18,7 +17,6 @@
     "@codebase/testing": "workspace:*",
     "@graphql-codegen/typed-document-node": "catalog:",
     "@graphql-codegen/typescript": "catalog:",
-    "@graphql-codegen/typescript-msw": "catalog:",
     "@graphql-codegen/typescript-operations": "catalog:",
     "@nx/eslint-plugin": "catalog:",
     "@tailwindcss/vite": "catalog:",
@@ -31,6 +29,7 @@
     "autoprefixer": "catalog:",
     "graphql-codegen-typescript-validation-schema": "catalog:",
     "jsdom": "catalog:",
+    "msw": "catalog:",
     "postcss": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",

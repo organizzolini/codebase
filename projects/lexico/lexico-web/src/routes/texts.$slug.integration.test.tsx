@@ -12,14 +12,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
+import { lexicoApi } from "../../testing/lexico-api";
 import {
-  mockLexemeCardQuery,
-  mockSearchEnglishQuery,
-  mockSearchLatinQuery,
-  mockTextReaderQuery,
-  mockWordCandidatesQuery,
-} from "../graphql/generated/mocks";
-import { AuthorEra, TextCollection } from "../graphql/generated/operations";
+  AuthorEra,
+  LexemeCardDocument,
+  SearchEnglishDocument,
+  SearchLatinDocument,
+  TextCollection,
+  TextReaderDocument,
+  WordCandidatesDocument,
+} from "../graphql/generated/operations";
 import { getRouter } from "../router";
 
 import { Route } from "./texts.$slug";
@@ -27,7 +29,7 @@ import { Route } from "./texts.$slug";
 import type {
   TextReaderQuery,
   WordCandidatesQuery,
-} from "../graphql/generated/mocks";
+} from "../graphql/generated/operations";
 
 type ReaderLine = ReaderText["lines"]["edges"][number]["node"];
 type ReaderPage = ReaderText["lines"];
@@ -157,7 +159,7 @@ function stubReader(
   links: Parameters<typeof text>[1] = {},
 ): void {
   graphqlMockServer.use(
-    mockTextReaderQuery(({ variables }) => {
+    lexicoApi.query(TextReaderDocument, ({ variables }) => {
       const found = pages.find(
         (candidate) => candidate.after === (variables.after ?? null),
       );
@@ -231,7 +233,7 @@ async function openHistory(): Promise<HTMLElement> {
 /** Answers word-card lookups with the given candidates. */
 function stubWordCandidates(candidates: WordCandidate[]): void {
   graphqlMockServer.use(
-    mockWordCandidatesQuery(() =>
+    lexicoApi.query(WordCandidatesDocument, () =>
       HttpResponse.json({ data: { wordCandidates: candidates } }),
     ),
   );
@@ -244,7 +246,9 @@ describe("texts.$slug", () => {
     scrollIntoView.mockClear();
     stubReader([{ after: null, page: FIRST_PAGE }]);
     graphqlMockServer.use(
-      mockLexemeCardQuery(() => HttpResponse.json({ data: { lexeme: null } })),
+      lexicoApi.query(LexemeCardDocument, () =>
+        HttpResponse.json({ data: { lexeme: null } }),
+      ),
     );
   });
 
@@ -725,7 +729,7 @@ describe("texts.$slug", () => {
 
     it("records a lookup that failed", async () => {
       graphqlMockServer.use(
-        mockWordCandidatesQuery(() => HttpResponse.error()),
+        lexicoApi.query(WordCandidatesDocument, () => HttpResponse.error()),
       );
       await renderRoute(getRouter(), "/texts/vergil-aeneid-1");
 
@@ -766,7 +770,7 @@ describe("texts.$slug", () => {
 
     it("shows the full dictionary card of each word looked up, as the search page does", async () => {
       graphqlMockServer.use(
-        mockLexemeCardQuery(({ variables }) =>
+        lexicoApi.query(LexemeCardDocument, ({ variables }) =>
           HttpResponse.json({
             data: {
               lexeme: {
@@ -1007,10 +1011,10 @@ describe("texts.$slug", () => {
 
     it("opens a search from the history on the search page", async () => {
       graphqlMockServer.use(
-        mockSearchLatinQuery(() =>
+        lexicoApi.query(SearchLatinDocument, () =>
           HttpResponse.json({ data: { searchLatin: { edges: [] } } }),
         ),
-        mockSearchEnglishQuery(() =>
+        lexicoApi.query(SearchEnglishDocument, () =>
           HttpResponse.json({ data: { searchEnglish: { edges: [] } } }),
         ),
       );
