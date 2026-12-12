@@ -62,6 +62,21 @@ describe(GenerateCommand, () => {
     vi.mocked(
       configurationService.loadConformetryConfiguration,
     ).mockResolvedValue(CONFIGURATION);
+    vi.mocked(configurationService.describeInputs).mockImplementation(
+      (inputs) => ({
+        optionalNames: Object.entries(inputs)
+          .filter(([, definition]) => definition["optional"] === true)
+          .map(([name]) => name),
+        properties: Object.fromEntries(
+          Object.entries(inputs).map(
+            ([name, { optional: _marker, ...rest }]) => [name, rest],
+          ),
+        ),
+        requiredNames: Object.entries(inputs)
+          .filter(([, definition]) => definition["optional"] !== true)
+          .map(([name]) => name),
+      }),
+    );
     vi.mocked(configurationService.resolveGeneratorInputs).mockResolvedValue({
       name: "my-widget",
     });

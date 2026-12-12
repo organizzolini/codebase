@@ -15,7 +15,12 @@ import { InputService } from "./input.service";
  */
 @Module({
   controllers: [],
-  exports: [InputOptionsService, InputPromptingService, InputService],
+  exports: [
+    InputOptionsService,
+    InputPromptingService,
+    InputSchemaService,
+    InputService,
+  ],
   imports: [],
   providers: [
     InputOptionsService,

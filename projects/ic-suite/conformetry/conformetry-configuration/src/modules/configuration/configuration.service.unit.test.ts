@@ -7,6 +7,7 @@ import { createFileTree, createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { InputPromptingService } from "../input/input-prompting.service";
+import { InputSchemaService } from "../input/input-schema.service";
 import { InputService } from "../input/input.service";
 import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
 import { InstanceGroupService } from "../instance-group/instance-group.service";
@@ -47,6 +48,7 @@ function writeTypescriptConfiguration(source: string): string {
 describe(ConfigurationService, () => {
   let service: ConfigurationService;
   let inputPromptingService: InputPromptingService;
+  let inputSchemaService: InputSchemaService;
   let inputService: InputService;
   let instanceDiscoveryService: InstanceDiscoveryService;
   let instanceGroupService: InstanceGroupService;
@@ -57,6 +59,7 @@ describe(ConfigurationService, () => {
     const built = await buildTestingModule(ConfigurationService, {
       mocks: [
         InputPromptingService,
+        InputSchemaService,
         InputService,
         InstanceDiscoveryService,
         InstanceGroupService,
@@ -67,6 +70,7 @@ describe(ConfigurationService, () => {
 
     service = built.instance;
     inputPromptingService = built.mock(InputPromptingService);
+    inputSchemaService = built.mock(InputSchemaService);
     inputService = built.mock(InputService);
     instanceDiscoveryService = built.mock(InstanceDiscoveryService);
     instanceGroupService = built.mock(InstanceGroupService);
@@ -78,6 +82,7 @@ describe(ConfigurationService, () => {
     const { instance } = await buildTestingModule(ConfigurationService, {
       mocks: [
         InputPromptingService,
+        InputSchemaService,
         InputService,
         InstanceDiscoveryService,
         InstanceGroupService,
@@ -294,6 +299,15 @@ describe(ConfigurationService, () => {
         ),
       ).toBe(result);
       expect(renderingService.renderPath).toHaveBeenCalledWith({});
+    });
+
+    it("delegates describeInputs", () => {
+      const result =
+        mockValue<ReturnType<typeof inputSchemaService.describeInputs>>();
+      vi.mocked(inputSchemaService.describeInputs).mockReturnValue(result);
+
+      expect(service.describeInputs({})).toBe(result);
+      expect(inputSchemaService.describeInputs).toHaveBeenCalledWith({});
     });
 
     it("delegates resolveGeneratorInputs", async () => {

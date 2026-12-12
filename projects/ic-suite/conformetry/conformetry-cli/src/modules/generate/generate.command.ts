@@ -3,7 +3,6 @@ import path from "node:path";
 
 import {
   ConfigurationService,
-  describeInputs,
   InputError,
   missingDirectoryError,
 } from "@conformetry/configuration";
@@ -209,9 +208,8 @@ export class GenerateCommand extends CommandRunner {
     inputs: Record<string, string>;
     optionalInputNames: string[];
   }> {
-    const { optionalNames, properties, requiredNames } = describeInputs(
-      args.definition.inputs,
-    );
+    const { optionalNames, properties, requiredNames } =
+      this.configurationService.describeInputs(args.definition.inputs);
     const schema: JsonSchemaDefinition = {
       properties,
       required: requiredNames,

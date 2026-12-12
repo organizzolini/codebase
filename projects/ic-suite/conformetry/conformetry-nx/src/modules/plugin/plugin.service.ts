@@ -1,10 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import {
-  ConfigurationService,
-  describeInputs,
-} from "@conformetry/configuration";
+import { ConfigurationService } from "@conformetry/configuration";
 import { GenerationService } from "@conformetry/generation";
 import { ReportingService } from "@conformetry/output";
 import { ValidationService } from "@conformetry/validation";
@@ -220,7 +217,9 @@ export class PluginService {
           definition.templatePath,
         ),
       },
-      optionalInputNames: describeInputs(definition.inputs).optionalNames,
+      optionalInputNames: this.configurationService.describeInputs(
+        definition.inputs,
+      ).optionalNames,
     };
   }
 

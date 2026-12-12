@@ -7,6 +7,7 @@ import { createJiti } from "jiti";
 import { parse as parseJsonc } from "jsonc-parser";
 
 import { InputPromptingService } from "../input/input-prompting.service";
+import { InputSchemaService } from "../input/input-schema.service";
 import { InputService } from "../input/input.service";
 import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
 import { InstanceGroupService } from "../instance-group/instance-group.service";
@@ -37,6 +38,7 @@ import type { TemplateDefinition } from "../template-discovery/template-discover
 import type {
   ConformetryConfiguration,
   ConformetryGeneratorDefinition,
+  ConformetryGeneratorInputDefinition,
   ParsedGeneratorEntry,
 } from "./configuration.types";
 import type { GeneratorHooks } from "@conformetry/core";
@@ -52,6 +54,7 @@ export class ConfigurationService {
 
   constructor(
     private readonly inputPromptingService: InputPromptingService,
+    private readonly inputSchemaService: InputSchemaService,
     private readonly inputService: InputService,
     private readonly instanceDiscoveryService: InstanceDiscoveryService,
     private readonly instanceGroupService: InstanceGroupService,
@@ -167,6 +170,13 @@ export class ConfigurationService {
     workingDirectory: string;
   }): TemplateDefinition[] {
     return this.templateDiscoveryService.collectTemplates(args);
+  }
+
+  /** Splits a generator's inputs into required names, optional names, and plain fragments. */
+  public describeInputs(
+    inputs: Record<string, ConformetryGeneratorInputDefinition>,
+  ): ReturnType<InputSchemaService["describeInputs"]> {
+    return this.inputSchemaService.describeInputs(inputs);
   }
 
   /** Expands instance globs into the instances that exist. */

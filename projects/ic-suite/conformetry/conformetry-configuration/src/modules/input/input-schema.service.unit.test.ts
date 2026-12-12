@@ -19,6 +19,38 @@ describe(InputSchemaService, () => {
     expect(instance).toBeInstanceOf(InputSchemaService);
   });
 
+  describe("describeInputs", () => {
+    it("lists a plain input as required and keeps its fragment", () => {
+      expect(
+        service.describeInputs({ name: { type: "string" } }),
+      ).toStrictEqual({
+        optionalNames: [],
+        properties: { name: { type: "string" } },
+        requiredNames: ["name"],
+      });
+    });
+
+    it("lists an optional input apart and strips the marker from its fragment", () => {
+      expect(
+        service.describeInputs({
+          name: { type: "string" },
+          parent: { optional: true, type: "string" },
+        }),
+      ).toStrictEqual({
+        optionalNames: ["parent"],
+        properties: { name: { type: "string" }, parent: { type: "string" } },
+        requiredNames: ["name"],
+      });
+    });
+
+    it("reads only a literal true as optional", () => {
+      expect(
+        service.describeInputs({ name: { optional: "yes", type: "string" } })
+          .requiredNames,
+      ).toStrictEqual(["name"]);
+    });
+  });
+
   describe("describeInput", () => {
     it("marks an input listed in required", () => {
       expect(

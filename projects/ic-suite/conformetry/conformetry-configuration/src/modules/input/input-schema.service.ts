@@ -1,6 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import type { JsonSchemaDefinition } from "../configuration/configuration.types";
+import { OPTIONAL_INPUT_KEY } from "./input.constants";
+
+import type {
+  ConformetryGeneratorInputDefinition,
+  JsonSchemaDefinition,
+} from "../configuration/configuration.types";
 import type { SchemaInput } from "./input.types";
 
 /**
@@ -117,6 +122,32 @@ export class InputSchemaService {
       isRequired: requiredNames.includes(args.inputName),
       propertySchema: args.schema.properties?.[args.inputName],
     };
+  }
+
+  /**
+   * Splits a generator's inputs into required names, optional names, and plain fragments.
+   *
+   * The optional marker is removed from each fragment.
+   */
+  public describeInputs(
+    inputs: Record<string, ConformetryGeneratorInputDefinition>,
+  ): {
+    optionalNames: string[];
+    properties: Record<string, ConformetryGeneratorInputDefinition>;
+    requiredNames: string[];
+  } {
+    const optionalNames: string[] = [];
+    const requiredNames: string[] = [];
+    const properties: Record<string, ConformetryGeneratorInputDefinition> = {};
+
+    for (const [name, definition] of Object.entries(inputs)) {
+      const { [OPTIONAL_INPUT_KEY]: marker, ...fragment } = definition;
+
+      properties[name] = fragment;
+      (marker === true ? optionalNames : requiredNames).push(name);
+    }
+
+    return { optionalNames, properties, requiredNames };
   }
 
   /** Reads the string members of a schema `enum`. */
