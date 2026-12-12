@@ -16,10 +16,9 @@ export interface PendingGroup {
 }
 
 /**
- * Laid-out rows: their nested rows and member events, by id.
+ * Laid-out rows: their colors, counts, and group details, by id.
  */
 export interface RowLayout {
-  children: Map<string, GanttResource[]>;
   /**
    * Each group node's color by node id; none when colors are off.
    */
@@ -29,7 +28,6 @@ export interface RowLayout {
    */
   counts: Map<string, number>;
   groups: Map<string, TimelineGroup>;
-  members: Map<string, Set<string>>;
 }
 
 /**
@@ -42,7 +40,7 @@ export interface TimelineGroup {
    */
   fallback: boolean;
   /**
-   * The group's tag id; null for a fallback, and for the upper rows of a deep tag's path.
+   * The group's tag id; null for a fallback.
    */
   key: null | string;
   level: number;

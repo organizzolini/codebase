@@ -7,6 +7,7 @@ import { useTimeline } from "./use-timeline";
 
 import type { EventGroupNode } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { GanttResource } from "@codebase/presentation";
 
 // Events can only build groups that hold some, so a group with none is handed the timeline by the tree builder.
 vi.mock(
@@ -26,6 +27,22 @@ const { toTimelineRows } = renderHook(() => useTimeline()).result.current;
 
 const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
   .current;
+
+/**
+ * The titles of the rows the timeline draws for a tree, each with the titles nested beneath it.
+ */
+function drawTree(tree: EventGroupNode[]): {
+  groups: ReadonlyMap<string, unknown>;
+  rows: unknown[];
+} {
+  vi.mocked(buildEventGroups).mockReturnValueOnce(tree);
+
+  const drawn = toTimelineRows([record(0)], [{ field: "year" }], {
+    fields: [],
+  });
+
+  return { groups: drawn.groups, rows: toTitles(drawn.resources) };
+}
 
 /**
  * The timeline's rows for a tree with empty groups among it, as the titles of the rows read.
@@ -64,6 +81,7 @@ function node(
   id: string,
   events: CalendarEventRecord[],
   children: EventGroupNode[] = [],
+  path: readonly string[] = [id],
 ): EventGroupNode {
   return {
     children,
@@ -73,7 +91,7 @@ function node(
     key: id,
     label: id,
     level: 0,
-    path: [id],
+    path,
   };
 }
 
@@ -97,6 +115,23 @@ function record(minute: number): CalendarEventRecord {
   };
 }
 
+/**
+ * A row's title for a row with no rows nested, else the title keyed to its nested rows' titles.
+ */
+function toTitles(resources: readonly GanttResource[]): unknown[] {
+  const titles: unknown[] = [];
+
+  for (const resource of resources) {
+    const nested = toTitles(resource.children ?? []);
+
+    titles.push(
+      nested.length === 0 ? resource.title : { [resource.title]: nested },
+    );
+  }
+
+  return titles;
+}
+
 describe(useTimeline, () => {
   it("returns its result", () => {
     const { result } = renderHook(() => useTimeline());
@@ -112,6 +147,40 @@ describe(useTimeline, () => {
       const { titles } = listRowTitles();
 
       expect(titles).toStrictEqual(["full", "empty", "hollow"]);
+    });
+
+    it("draws no row for a tag not ticked between a root and the ticked tags beneath it", () => {
+      const sun = node("sun", [record(0)], [], ["Moon", "Sun"]);
+      const mercury = node("mercury", [record(0)], [], ["Planet", "Mercury"]);
+      const { rows } = drawTree([node("aries", [record(0)], [sun, mercury])]);
+
+      expect(rows).toStrictEqual([
+        { aries: [{ sun: [""] }, { mercury: [""] }] },
+      ]);
+    });
+
+    it("nests a tag ticked beneath another ticked tag under it", () => {
+      const sun = node("sun", [record(0)], [], ["Moon", "Sun"]);
+      const moon = node("moon", [record(0)], [sun], ["Moon"]);
+      const { rows } = drawTree([moon]);
+
+      expect(rows).toStrictEqual([{ moon: [{ sun: [""] }] }]);
+    });
+
+    it("keeps a derived field's row and flags the group with no value as a fallback", () => {
+      const none: EventGroupNode = {
+        ...node("none", [record(0)]),
+        key: null,
+        label: "No Year",
+        path: ["No Year"],
+      };
+      const { groups, rows } = drawTree([node("2026", [record(0)]), none]);
+
+      expect(rows).toStrictEqual([{ 2026: [""] }, { "No Year": [""] }]);
+      expect([...groups.values()]).toStrictEqual([
+        expect.objectContaining({ fallback: false, key: "2026" }),
+        expect.objectContaining({ fallback: true, key: null }),
+      ]);
     });
 
     it("lists every event on one row when ungrouped", () => {
