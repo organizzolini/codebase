@@ -5,6 +5,7 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import { Migration1797066391777 } from "../../../../../migrations/1797066391777-migration";
 import { Migration1797244800321 } from "../../../../../migrations/1797244800321-migration";
 import { Migration1797331200456 } from "../../../../../migrations/1797331200456-migration";
+import { Migration1797417600789 } from "../../../../../migrations/1797417600789-migration";
 import {
   DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
@@ -12,6 +13,7 @@ import {
 import { DatabaseModule } from "../../database.module";
 import { Affix, WordAffix } from "../affixes/affixes.entities";
 import { Word } from "../lexicon/lexicon.entities";
+import { MorphemeForm, WordMorpheme } from "../morphemes/morphemes.entities";
 
 import { MorphemeSense, MorphemeSenseMember } from "./morpheme-senses.entities";
 
@@ -129,6 +131,48 @@ describe("morpheme senses entities", () => {
       inducedVersion: "1",
       position: 0,
     });
+  });
+
+  it("links a sense and a member to the morpheme tables and keeps selected parts of speech", async () => {
+    expect.hasAssertions();
+
+    const er = await saveAffix("er");
+    const { word, wordAffix } = await saveOccurrence("baker", er);
+    const forms = database.repository(MorphemeForm);
+    const form = await forms.save(forms.create({ form: "er", kind: "suffix" }));
+    const splits = database.repository(WordMorpheme);
+    const split = await splits.save(
+      splits.create({
+        morphemeId: form.id,
+        position: 1,
+        split: 0,
+        wordId: word.id,
+      }),
+    );
+    const sense = await database.repository(MorphemeSense).save(
+      database.repository(MorphemeSense).create({
+        affixId: er.id,
+        morphemeId: form.id,
+        position: 0,
+        selectedPartsOfSpeech: ["verb"],
+      }),
+    );
+    const member = await database.repository(MorphemeSenseMember).save(
+      database.repository(MorphemeSenseMember).create({
+        affixId: er.id,
+        senseId: sense.id,
+        wordAffixId: wordAffix.id,
+        wordMorphemeId: split.id,
+      }),
+    );
+
+    await expect(
+      database.repository(MorphemeSense).findOneByOrFail({ id: sense.id }),
+    ).resolves.toMatchObject({
+      morphemeId: form.id,
+      selectedPartsOfSpeech: ["verb"],
+    });
+    expect(member.wordMorphemeId).toBe(split.id);
   });
 
   it("stores a sense with no definition until one is induced", async () => {
@@ -415,8 +459,10 @@ describe("morpheme senses entities", () => {
     }
 
     // The other tests read the migrated shape, so step out and back in. The later
-    // migration moved the parts' morphemes, so it steps out of the way first.
+    // migrations moved the parts' morphemes and re-added a morpheme_id column, so
+    // they step out of the way first.
     beforeAll(async () => {
+      await migrate("down", new Migration1797417600789());
       await migrate("down", new Migration1797244800321());
       await migrate("down");
     });
@@ -431,6 +477,7 @@ describe("morpheme senses entities", () => {
     afterAll(async () => {
       await migrate("up");
       await migrate("up", new Migration1797244800321());
+      await migrate("up", new Migration1797417600789());
     });
 
     it("keys a sense and its members to the affix, keeping the definition", async () => {

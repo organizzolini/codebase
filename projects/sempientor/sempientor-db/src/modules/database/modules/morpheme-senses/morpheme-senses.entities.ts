@@ -4,6 +4,7 @@ import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
 import { Affix, WordAffix } from "../affixes/affixes.entities";
 import { Sense } from "../lexicon/lexicon.entities";
+import { MorphemeForm, WordMorpheme } from "../morphemes/morphemes.entities";
 
 import type { Relation } from "typeorm";
 
@@ -63,10 +64,28 @@ export class MorphemeSense extends PostgresqlUpdatableEntity {
   })
   inducedVersion?: null | string;
 
+  @JoinColumn({ name: "morpheme_id" })
+  @ManyToOne(() => MorphemeForm, { nullable: true, onDelete: "CASCADE" })
+  morpheme?: Relation<MorphemeForm>;
+
+  @Column("uuid", {
+    comment: "The morpheme this is a sense of, null until the affix is dropped",
+    nullable: true,
+  })
+  @Index("morpheme_senses_morpheme_id")
+  morphemeId?: null | string;
+
   @Column("smallint", {
     comment: "Zero-based place of the sense among its affix's senses",
   })
   position!: number;
+
+  @Column("text", {
+    array: true,
+    comment: "The parts of speech most of its member words have",
+    nullable: true,
+  })
+  selectedPartsOfSpeech?: null | string[];
 }
 
 /**
@@ -114,6 +133,17 @@ export class MorphemeSenseMember extends PostgresqlUpdatableEntity {
 
   @Column("uuid", { comment: "The word bearing the affix, with its stem" })
   wordAffixId!: string;
+
+  @JoinColumn({ name: "word_morpheme_id" })
+  @ManyToOne(() => WordMorpheme, { nullable: true, onDelete: "CASCADE" })
+  wordMorpheme?: Relation<WordMorpheme>;
+
+  @Column("uuid", {
+    comment: "The word's morpheme split, null until it is moved",
+    nullable: true,
+  })
+  @Index("morpheme_sense_members_word_morpheme_id")
+  wordMorphemeId?: null | string;
 
   @JoinColumn({ name: "word_sense_id" })
   @ManyToOne(() => Sense, { nullable: true, onDelete: "SET NULL" })

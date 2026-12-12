@@ -14,8 +14,16 @@ export {
   WordAffix,
 } from "./modules/database/modules/affixes/affixes.entities";
 export type { AffixKind } from "./modules/database/modules/affixes/affixes.entities";
+export {
+  CoinageReading,
+  CoinageReadingPart,
+} from "./modules/database/modules/coinages/coinage-readings.entities";
 export { Coinage } from "./modules/database/modules/coinages/coinages.entities";
 export { CorpusFrequency } from "./modules/database/modules/corpus-frequencies/corpus-frequencies.entities";
+export {
+  PhonotacticGap,
+  SemanticGap,
+} from "./modules/database/modules/gaps/gaps.entities";
 export {
   IngestionCheckpoint,
   Pronunciation,
@@ -28,6 +36,11 @@ export {
   MorphemeSense,
   MorphemeSenseMember,
 } from "./modules/database/modules/morpheme-senses/morpheme-senses.entities";
+export {
+  MorphemeForm,
+  MorphemePartOfSpeech,
+  WordMorpheme,
+} from "./modules/database/modules/morphemes/morphemes.entities";
 export {
   Morpheme,
   morphemeKind,

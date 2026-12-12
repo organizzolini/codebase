@@ -23,6 +23,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
 - **doable**: The root of the undoable fixture, one of its two alternative Morphemization readings, next to the prefix un.
 - **er**: The suffix -er, the agent-forming Affix of the baker fixture whose induced senses the member tests assign occurrences to.
+- **familiarity**: The 0 to 1 score of how well known a coinage's base word is, stored beside productivity, typicality and the judge rating on each CoinageReading.
+- **fe**:
+- **gap**: A form or meaning a survey found unoccupied, kept as a PhonotacticGap for a sound sequence or a SemanticGap for a cell of the reduced semantic space.
 - **gloss**: The definition text of a Sense, such as "To represent in words.", kept apart from its example sentences.
 - **halfvec**: The pgvector column type for 16-bit floating point vectors; senses store their embedding as halfvec(4096) so the index can cover them.
 - **happy**: The root of the unhappiness fixture, stored as a Morpheme of kind root.
@@ -52,15 +55,18 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pronunciation**: Entity holding one IPA transcription of a Word with its accent and its source, so a dictionary backfill is told apart from a lexicon entry.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the schema these tables live in.
 - **sense**: Entity holding one definition of a Word, with its gloss, examples and zero-based position among the word's senses.
+- **similarity**: The cosine closeness of a coinage reading's composed gloss to the nearest existing word's sense, stored as nearest_word_similarity.
 - **smallint**: The two-byte Postgres integer type of a Sense position and a Word etymology number, whose values stay small.
 - **stem**: What a word is left with once an affix is taken off, kept as letters in the WordAffix stem column; the stem word, when one is spelled the same, is the root a candidate can compose with the affix.
 - **substr**: The Postgres function that takes part of a text from a position, which the migration that moved affixes out of morphemes uses to cut the stem of a prefixed lemma when it links existing words to affixes.
 - **subvector**: The pgvector function that takes a range of a vector's dimensions; the index uses the first 1024 of each embedding.
 - **survey**: Entity recording one run of a kind of gap search with its parameters, unique by kind and parameters, and owning the Candidates it generated.
 - **syllable**: The unit a transcription is split into at its stress marks and dots, each holding one nucleus with its onset and coda.
+- **typicality**: The 0 to 1 score of the chosen affix sense's share of its morpheme's members, stored on each CoinageReading.
 - **un**: The prefix un-, which opens the unhappiness and undoable fixtures as an Affix of kind prefix.
 - **unmorphemized**: The Morphemization status of a Word the source does not decompose, recorded with no parts rather than skipped.
 - **updatable**: The PostgresqlUpdatableEntity base from @codebase/persistence, which gives each lexicon table its audit columns without soft deletion.
 - **verb**: The part of speech of a word naming an action, as a Word fixture's partOfSpeech value and the sense definitions that describe the root an affix attaches to.
+- **wiktionary**: The dictionary whose entries and etymologies mark a morpheme or a split as attested, recorded in the in_wiktionary column.
 
 <!-- coinagerie:end -->

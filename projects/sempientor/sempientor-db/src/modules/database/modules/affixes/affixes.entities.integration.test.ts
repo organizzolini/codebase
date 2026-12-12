@@ -6,6 +6,7 @@ import { Migration1796931113421 } from "../../../../../migrations/1796931113421-
 import { Migration1797066391777 } from "../../../../../migrations/1797066391777-migration";
 import { Migration1797158400123 } from "../../../../../migrations/1797158400123-migration";
 import { Migration1797244800321 } from "../../../../../migrations/1797244800321-migration";
+import { Migration1797417600789 } from "../../../../../migrations/1797417600789-migration";
 import {
   DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
@@ -345,6 +346,7 @@ describe("affixes entities", () => {
 
     // The later migrations moved what this one reads, so step them back out of the way.
     beforeAll(async () => {
+      await migrate("down", new Migration1797417600789());
       await migrate("down", new Migration1797244800321());
       await migrate("down", new Migration1797158400123());
       await migrate("down", new Migration1797066391777());
@@ -363,6 +365,7 @@ describe("affixes entities", () => {
       await migrate("up", new Migration1797066391777());
       await migrate("up", new Migration1797158400123());
       await migrate("up", new Migration1797244800321());
+      await migrate("up", new Migration1797417600789());
     });
 
     it("leaves every morpheme and its parts for the later migrations to move", async () => {

@@ -2,9 +2,9 @@
 
 <!-- postgresql-erd:start -->
 
-[candidates (18 tables)](#candidates-18-tables) · [Standalone tables](#standalone-tables)
+[words (25 tables)](#words-25-tables) · [Standalone tables](#standalone-tables)
 
-## candidates (18 tables)
+## words (25 tables)
 
 ```mermaid
 erDiagram
@@ -16,10 +16,20 @@ erDiagram
   candidate_parts }o--|| morphemes : root
   candidate_parts }o--|| morpheme_senses : sense
   coinages }o--|| candidates : candidate
+  coinage_readings }o--|| words : nearestWord
+  coinage_readings }o--|| surveys : survey
+  coinage_readings }o--|| words : word
+  coinage_reading_parts }o--|| coinage_readings : coinage
+  coinage_reading_parts }o--|| morpheme_forms : morpheme
+  coinage_reading_parts }o--|| morpheme_senses : sense
   model_verdicts }o--|| candidates : candidate
+  morpheme_forms }o--|| words : word
+  morpheme_speech_parts }o--|| morpheme_forms : morpheme
   morpheme_senses }o--|| affixes : affix
+  morpheme_senses }o--|| morpheme_forms : morpheme
   morpheme_sense_members }o--|| morpheme_senses : sense
   morpheme_sense_members }o--|| word_affixes : wordAffix
+  morpheme_sense_members }o--|| word_morphemes : wordMorpheme
   morpheme_sense_members }o--|| senses : wordSense
   morphemizations ||--o{ morphemization_parts : parts
   morphemizations }o--|| words : word
@@ -28,15 +38,20 @@ erDiagram
   morphemization_parts }o--|| morphemes : root
   occupancies }o--|| candidates : candidate
   occupancies }o--|| words : word
+  phonotactic_gaps }o--|| surveys : survey
+  phonotactic_gaps }o--|| words : word
   pronunciations }o--|| words : word
   review_decisions }o--|| candidates : candidate
   semantic_cells }o--|| candidates : candidate
+  semantic_gaps }o--|| surveys : survey
   senses }o--|| words : word
   words ||--o{ pronunciations : pronunciations
   words ||--o{ senses : senses
   word_affixes }o--|| affixes : affix
   word_affixes }o--|| words : stemWord
   word_affixes }o--|| words : word
+  word_morphemes }o--|| morpheme_forms : morpheme
+  word_morphemes }o--|| words : word
   affixes {
     string id PK "not nullable"
     boolean attested "not nullable"
@@ -82,6 +97,43 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  coinage_readings {
+    string id PK "not nullable"
+    boolean breaksSpelling "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string definition "nullable"
+    float familiarity "not nullable"
+    string form "not nullable"
+    halfvec glossEmbedding "nullable"
+    string glossEmbeddingModel "nullable"
+    float judgeRating "not nullable"
+    enum meaningVerdict "nullable"
+    string nearestWordId "nullable"
+    float nearestWordSimilarity "nullable"
+    boolean newSense "not nullable"
+    boolean partOfSpeechMatches "not nullable"
+    string partsKey "not nullable"
+    float productivity "not nullable"
+    enum reviewDecision "nullable"
+    float score "not nullable"
+    string surveyId "not nullable"
+    float typicality "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordId "nullable"
+  }
+  coinage_reading_parts {
+    string id PK "not nullable"
+    string coinageId "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string morphemeId "not nullable"
+    int position "not nullable"
+    string senseId "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   model_verdicts {
     string id PK "not nullable"
     enum assay "not nullable"
@@ -103,6 +155,29 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  morpheme_forms {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string form "not nullable"
+    boolean inWiktionary "not nullable"
+    enum kind "not nullable"
+    string language "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    int wordCount "not nullable"
+    string wordId "nullable"
+  }
+  morpheme_speech_parts {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string morphemeId "not nullable"
+    string partOfSpeech "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    int wordCount "not nullable"
+  }
   morpheme_senses {
     string id PK "not nullable"
     string affixId "not nullable"
@@ -113,7 +188,9 @@ erDiagram
     string embeddingModel "nullable"
     string inducedModel "nullable"
     string inducedVersion "nullable"
+    string morphemeId "nullable"
     int position "not nullable"
+    string selectedPartsOfSpeech "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -126,6 +203,7 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
     string wordAffixId "not nullable"
+    string wordMorphemeId "nullable"
     string wordSenseId "nullable"
   }
   morphemizations {
@@ -158,6 +236,15 @@ erDiagram
     string updatedBy "nullable"
     string wordId "not nullable"
   }
+  phonotactic_gaps {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string form "not nullable"
+    float score "not nullable"
+    string surveyId "not nullable"
+    string wordId "nullable"
+  }
   pronunciations {
     string id PK "not nullable"
     string accent "not nullable"
@@ -187,6 +274,15 @@ erDiagram
     string createdBy "nullable"
     int occupiedNeighbors "not nullable"
     int rank "not nullable"
+  }
+  semantic_gaps {
+    string id PK "not nullable"
+    json cell "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    int occupiedNeighbors "not nullable"
+    int rank "not nullable"
+    string surveyId "not nullable"
   }
   senses {
     string id PK "not nullable"
@@ -232,6 +328,18 @@ erDiagram
     string createdBy "nullable"
     string stem "not nullable"
     string stemWordId "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordId "not nullable"
+  }
+  word_morphemes {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    boolean inWiktionary "not nullable"
+    string morphemeId "not nullable"
+    int position "not nullable"
+    int split "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
     string wordId "not nullable"

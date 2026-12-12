@@ -6,8 +6,13 @@ import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
 import { Affix, WordAffix } from "./modules/affixes/affixes.entities";
+import {
+  CoinageReading,
+  CoinageReadingPart,
+} from "./modules/coinages/coinage-readings.entities";
 import { Coinage } from "./modules/coinages/coinages.entities";
 import { CorpusFrequency } from "./modules/corpus-frequencies/corpus-frequencies.entities";
+import { PhonotacticGap, SemanticGap } from "./modules/gaps/gaps.entities";
 import {
   IngestionCheckpoint,
   Pronunciation,
@@ -18,6 +23,11 @@ import {
   MorphemeSense,
   MorphemeSenseMember,
 } from "./modules/morpheme-senses/morpheme-senses.entities";
+import {
+  MorphemeForm,
+  MorphemePartOfSpeech,
+  WordMorpheme,
+} from "./modules/morphemes/morphemes.entities";
 import {
   Morpheme,
   Morphemization,
@@ -47,24 +57,31 @@ export const DATABASE_ENTITIES = [
   Candidate,
   CandidatePart,
   Coinage,
+  CoinageReading,
+  CoinageReadingPart,
   CorpusFrequency,
   IngestionCheckpoint,
   ModelVerdict,
   Morpheme,
+  MorphemeForm,
+  MorphemePartOfSpeech,
   MorphemeSense,
   MorphemeSenseMember,
   Morphemization,
   MorphemizationPart,
   Occupancy,
   PhonotacticBiphone,
+  PhonotacticGap,
   PhonotacticSegment,
   Pronunciation,
   ReviewDecision,
   SemanticCell,
+  SemanticGap,
   Sense,
   Survey,
   Word,
   WordAffix,
+  WordMorpheme,
 ] as const;
 
 // TypeScript in the source tree, JavaScript where a build writes them.
