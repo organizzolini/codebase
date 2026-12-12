@@ -47,6 +47,7 @@ nx g conformetry:<generator> --name=<name> --project=<project> --dry-run
 | Inputs        | every declared input is required    | every declared input is required                                            |
 | Missing input | prompts at a terminal, else refuses | prompts at a terminal, else refuses naming the flag                         |
 | Destination   | resolved from the workspace         | `--directory` required, no default                                          |
+| Nesting       | `parent` input, with `project`      | `--parent <name>`, with `--directory` as the scope root to search           |
 
 - **Pass every input explicitly**, plus `--template` and `--directory` at the
   command line. An agent shell is not a terminal, so nothing is prompted: a
@@ -65,12 +66,16 @@ On the Nx path, first match wins:
    wildcard, a directory outside them is refused.
 2. No `project` input: a new project, placed by its `type` input beside projects
    of that type, else by the first untagged instance glob, else refused.
-3. A `module` input: that existing module. An unknown module is an error.
-4. The generator's own scoped directory, from its first tagged pattern.
-5. The directory already holding the most instances of that generator.
-6. The project root.
+3. A `parent` input: a new unit nested under an existing one, in
+   `<parent>/<scope folder>/`. See [Generating under a parent](#generating-under-a-parent).
+4. A `module` input: that existing module, an instance or a folder of that name
+   inside any folder named like the generator's scoped directory, at any depth.
+   An unknown module is an error.
+5. The generator's own scoped directory, from its first tagged pattern.
+6. The directory already holding the most instances of that generator.
+7. The project root.
 
-Steps 4 and 5 are why a generator usually needs no destination. On the
+Steps 5 and 6 are why a generator usually needs no destination. On the
 command-line host only `--directory` applies: the parent folder, so a template
 that produces a folder lands in a child of it.
 
@@ -88,6 +93,24 @@ missing slash glues the folder and the name into one segment.
    contract; adding is always allowed, removing is what breaks. A generated
    file the project does not use stays anyway, because `conformetry-validate`
    requires every file the generator emits.
+
+## Generating under a parent
+
+Modules, components and hooks nest the same way: `<kind>/<name>/<kind>/<child>`.
+Name the existing unit, and the new one lands in its `<kind>/` folder.
+
+- **Nx plugin:** pass `parent: <unit>` beside `project`. The unit is searched
+  for under the generator's scoped directory, such as `src/components`.
+- **Command line:** pass `--parent <unit>`, and `--directory <scope root>` names
+  the folder to search, such as `projects/x/src/components`. Without `--parent`,
+  `--directory` is the destination as before.
+
+Both entry points write the same tree: `parent: "events-calendar"` writes
+`src/components/events-calendar/components/<name>/`, and `--parent use-query-strip`
+writes `src/hooks/use-query-strip/hooks/<name>/`. The unit sits directly in the
+scope root, or in a folder named like it, at any depth. An unknown parent is an
+error naming the scope root, and a name matching two units is an error listing
+both paths: pass the generator a parent that is unique.
 
 ## When a generator or template must change
 

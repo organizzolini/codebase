@@ -1,3 +1,4 @@
+import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -5,7 +6,10 @@ import {
   InputError,
   missingDirectoryError,
 } from "@conformetry/configuration";
-import { GenerationService } from "@conformetry/generation";
+import {
+  GenerationService,
+  resolveParentDirectory,
+} from "@conformetry/generation";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -171,7 +175,7 @@ export class GenerateCommand extends CommandRunner {
   /**
    * The directory to write into, or a refusal when none was named.
    *
-   * Checked before any input is asked for.
+   * Checked before any input is asked for. With `--parent`, the named directory is the scope root to search, as the Nx generator searches its scoped directory, and the folder beneath the parent is returned.
    */
   private requireDirectory(
     options: GenerateCommandOptions,
@@ -184,7 +188,16 @@ export class GenerateCommand extends CommandRunner {
       throw missingDirectoryError({ generatorName: templateName });
     }
 
-    return options.directory;
+    return options.parent === undefined
+      ? options.directory
+      : resolveParentDirectory({
+          parent: options.parent,
+          reader: {
+            children: (folder) => readdirSync(folder),
+            isFile: (entry) => statSync(entry).isFile(),
+          },
+          scopeRoot: options.directory,
+        });
   }
 
   /**
@@ -243,6 +256,16 @@ export class GenerateCommand extends CommandRunner {
     flags: "--directory [path]",
   })
   public parseDirectory(value: string | undefined): string | undefined {
+    return this.configurationService.parseOptionalOption(value);
+  }
+
+  /** Parses the unit a new one is nested under, found beneath `--directory`. */
+  @Option({
+    description:
+      "Existing unit under --directory to nest the new one in, such as a component or hook",
+    flags: "--parent [name]",
+  })
+  public parseParent(value: string | undefined): string | undefined {
     return this.configurationService.parseOptionalOption(value);
   }
 

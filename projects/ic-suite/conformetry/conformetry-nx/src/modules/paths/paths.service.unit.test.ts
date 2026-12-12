@@ -245,6 +245,51 @@ describe(PathsService, () => {
       ).resolves.toBe(path.join(nestedRoot, "alpha/widgets/beta"));
     });
 
+    it("places a unit under the parent named, in a folder named like the scoped directory", async () => {
+      const nestedPath = path.join(workspaceRoot, "parent.config.json");
+      const nestedRoot = path.join(
+        workspaceRoot,
+        "packages/widgets/src/widgets",
+      );
+
+      await writeFile(
+        nestedPath,
+        JSON.stringify([
+          {
+            instances: [
+              { patterns: ["src/widgets/*"], tags: ["type:package"] },
+            ],
+            name: "widget",
+            templatePath: "templates/widget",
+          },
+        ]),
+        "utf8",
+      );
+      await mkdir(path.join(nestedRoot, "alpha"), { recursive: true });
+
+      await expect(
+        service.resolveGenerationPath({
+          configurationPath: nestedPath,
+          generatorName: "widget",
+          inputs: { name: "my-widget", parent: "alpha", project: "widgets" },
+          tree,
+          workspaceRoot,
+        }),
+      ).resolves.toBe(path.join(nestedRoot, "alpha/widgets"));
+    });
+
+    it("refuses a parent for a generator with no scoped directory", async () => {
+      await expect(
+        service.resolveGenerationPath({
+          configurationPath,
+          generatorName: "not-a-generator",
+          inputs: { name: "my-widget", parent: "alpha", project: "widgets" },
+          tree,
+          workspaceRoot,
+        }),
+      ).rejects.toThrow("has no scoped directory");
+    });
+
     it("falls back to the project root when it has no modules yet", async () => {
       await expect(
         service.resolveGenerationPath({

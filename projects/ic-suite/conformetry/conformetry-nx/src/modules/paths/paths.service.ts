@@ -5,6 +5,7 @@ import {
   InputError,
   missingDirectoryError,
 } from "@conformetry/configuration";
+import { resolveParentDirectory } from "@conformetry/generation";
 import { Injectable } from "@nestjs/common";
 import { getProjects, readProjectConfiguration } from "@nx/devkit";
 
@@ -14,10 +15,15 @@ import { ScopeService } from "../scope/scope.service";
 import {
   DIRECTORY_INPUT_NAME,
   MODULE_INPUT_NAME,
+  PARENT_INPUT_NAME,
   PROJECT_INPUT_NAME,
   TYPE_INPUT_NAME,
 } from "./paths.constants";
-import { findNestedModulePath } from "./paths.utilities";
+import {
+  findModulePath,
+  inferModuleParentPath,
+  matchesSegments,
+} from "./paths.utilities";
 
 import type {
   AllowedDirectories,
@@ -79,44 +85,6 @@ export class PathsService {
     );
   }
 
-  /** Matches directory segments against pattern segments, honouring `**`. */
-  private matchesSegments(args: {
-    directorySegments: string[];
-    patternSegments: string[];
-  }): boolean {
-    const [segment, ...restPattern] = args.patternSegments;
-
-    if (segment === undefined) {
-      return args.directorySegments.length === 0;
-    }
-
-    if (segment === "**") {
-      return (
-        args.directorySegments.some((_, skipped) => {
-          return this.matchesSegments({
-            directorySegments: args.directorySegments.slice(skipped),
-            patternSegments: restPattern,
-          });
-        }) ||
-        this.matchesSegments({
-          directorySegments: [],
-          patternSegments: restPattern,
-        })
-      );
-    }
-
-    const [first, ...restDirectory] = args.directorySegments;
-
-    return (
-      first !== undefined &&
-      this.toSegmentExpression(segment).test(first) &&
-      this.matchesSegments({
-        directorySegments: restDirectory,
-        patternSegments: restPattern,
-      })
-    );
-  }
-
   /**
    * Locates a named module, refusing one the project does not have.
    *
@@ -133,7 +101,7 @@ export class PathsService {
     workspaceRoot: string;
   }): Promise<string> {
     const modulePath =
-      this.resolveModulePath({
+      findModulePath({
         instances: args.instances,
         moduleName: args.moduleName,
       }) ?? (await this.resolveNestedModulePath(args));
@@ -145,6 +113,38 @@ export class PathsService {
     }
 
     return modulePath;
+  }
+
+  /**
+   * Places a new unit beneath an existing one of the generator's scope.
+   *
+   * Refuses a generator with no scope, since there is no root to search.
+   */
+  private async requireParentPath(args: {
+    configurationPath: string;
+    generatorName: string | undefined;
+    parentName: string;
+    projectRootPath: string;
+    tree: Tree;
+    workspaceRoot: string;
+  }): Promise<string> {
+    const scopedDirectory = await this.resolveScopedDirectory({
+      configurationPath: args.configurationPath,
+      generatorName: args.generatorName,
+    });
+
+    if (scopedDirectory === undefined) {
+      throw new Error(
+        `Generator ${args.generatorName} has no scoped directory, so it cannot place ${args.parentName}'s children. Give the generator instances under one folder, or pass --directory.`,
+      );
+    }
+
+    return this.resolveParentPath({
+      parent: args.parentName,
+      scopeRoot: path.join(args.projectRootPath, scopedDirectory),
+      tree: args.tree,
+      workspaceRoot: args.workspaceRoot,
+    });
   }
 
   /**
@@ -204,51 +204,40 @@ export class PathsService {
   }
 
   /**
-   * Infers where a project keeps its modules, from existing ones.
+   * The folder a `parent` or `module` input names, if either is given.
    *
-   * The directory holding the most wins; no modules, no guess.
+   * `parent` is where a new unit nests; `module` is an existing module to add files to.
    */
-  private resolveModuleParentPath(args: {
-    instances: Instance[];
-    projectRootPath: string;
-  }): string | undefined {
-    const countsByParent = new Map<string, number>();
+  private async resolveNamedUnitPath(
+    args: ResolveGenerationPathArguments & {
+      instances: Instance[];
+      projectName: string;
+      projectRootPath: string;
+    },
+  ): Promise<string | undefined> {
+    const parentName = args.inputs[PARENT_INPUT_NAME];
+    const moduleName = args.inputs[MODULE_INPUT_NAME];
 
-    for (const instance of args.instances) {
-      // An instance's path is already the parent: the template supplies the
-      // folder, so nothing is stripped here.
-      const parentPath = instance.path;
+    const shared = {
+      configurationPath: args.configurationPath,
+      generatorName: args.generatorName,
+      projectRootPath: args.projectRootPath,
+      tree: args.tree,
+      workspaceRoot: args.workspaceRoot,
+    };
 
-      if (!parentPath.startsWith(args.projectRootPath + path.sep)) {
-        continue;
-      }
-
-      countsByParent.set(parentPath, (countsByParent.get(parentPath) ?? 0) + 1);
+    if (parentName !== undefined) {
+      return await this.requireParentPath({ ...shared, parentName });
     }
 
-    return [...countsByParent.entries()].toSorted(
-      ([left, leftCount], [right, rightCount]) => {
-        return rightCount - leftCount || left.localeCompare(right);
-      },
-    )[0]?.[0];
-  }
-
-  /**
-   * Finds the directory holding an existing module of the given name.
-   *
-   * Used when a generator adds files to an existing module.
-   */
-  private resolveModulePath(args: {
-    instances: Instance[];
-    moduleName: string;
-  }): string | undefined {
-    const instance = args.instances.find((entry) => {
-      return entry.name === args.moduleName;
-    });
-
-    return instance === undefined
+    return moduleName === undefined
       ? undefined
-      : path.join(instance.path, instance.name);
+      : await this.requireModulePath({
+          ...shared,
+          instances: args.instances,
+          moduleName,
+          projectName: args.projectName,
+        });
   }
 
   /**
@@ -271,12 +260,14 @@ export class PathsService {
 
     return scopedDirectory === undefined
       ? undefined
-      : findNestedModulePath({
-          moduleName: args.moduleName,
-          scopeRoot: path.join(args.projectRootPath, scopedDirectory),
-          tree: args.tree,
-          workspaceRoot: args.workspaceRoot,
-        });
+      : path.dirname(
+          this.resolveParentPath({
+            parent: args.moduleName,
+            scopeRoot: path.join(args.projectRootPath, scopedDirectory),
+            tree: args.tree,
+            workspaceRoot: args.workspaceRoot,
+          }),
+        );
   }
 
   /**
@@ -323,6 +314,32 @@ export class PathsService {
     return directory;
   }
 
+  /**
+   * Finds the folder a new unit goes in, beneath an existing unit of the scope.
+   *
+   * Reads through the tree, so a unit generated earlier in the same run is found.
+   */
+  private resolveParentPath(args: {
+    parent: string;
+    scopeRoot: string;
+    tree: Tree;
+    workspaceRoot: string;
+  }): string {
+    const resolved = resolveParentDirectory({
+      parent: args.parent,
+      reader: {
+        children: (directory) => args.tree.children(directory),
+        isFile: (filePath) => args.tree.isFile(filePath),
+      },
+      scopeRoot: path
+        .relative(args.workspaceRoot, args.scopeRoot)
+        .split(path.sep)
+        .join("/"),
+    });
+
+    return path.resolve(args.workspaceRoot, resolved);
+  }
+
   /** Places an instance inside an existing project: scope first, then layout. */
   private async resolveProjectParentPath(args: {
     configurationPath: string;
@@ -340,7 +357,7 @@ export class PathsService {
     }
 
     return (
-      this.resolveModuleParentPath({
+      inferModuleParentPath({
         instances: args.instances,
         projectRootPath: args.projectRootPath,
       }) ?? args.projectRootPath
@@ -393,16 +410,6 @@ export class PathsService {
     return undefined;
   }
 
-  /** Escapes a segment so only `*` acts as a wildcard in it. */
-  private toSegmentExpression(segment: string): RegExp {
-    const escaped = segment
-      .split("*")
-      .map((part) => part.replaceAll(/[$()+.?[\\\]^{|}]/g, String.raw`\$&`))
-      .join("[^/]*");
-
-    return new RegExp(`^${escaped}$`);
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -414,7 +421,7 @@ export class PathsService {
     directory: string;
     pattern: string;
   }): boolean {
-    return this.matchesSegments({
+    return matchesSegments({
       directorySegments: path.posix.normalize(args.directory).split("/"),
       patternSegments: args.pattern.split("/"),
     });
@@ -466,19 +473,15 @@ export class PathsService {
       },
       workspaceRoot: args.workspaceRoot,
     });
-    const moduleName = args.inputs[MODULE_INPUT_NAME];
+    const unitPath = await this.resolveNamedUnitPath({
+      ...args,
+      instances,
+      projectName,
+      projectRootPath,
+    });
 
-    if (moduleName !== undefined) {
-      return await this.requireModulePath({
-        configurationPath: args.configurationPath,
-        generatorName: args.generatorName,
-        instances,
-        moduleName,
-        projectName,
-        projectRootPath,
-        tree: args.tree,
-        workspaceRoot: args.workspaceRoot,
-      });
+    if (unitPath !== undefined) {
+      return unitPath;
     }
 
     return await this.resolveProjectParentPath({

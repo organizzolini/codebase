@@ -2,6 +2,12 @@
 
 import type { FileSystemAdapter, GeneratorDefinition } from "@conformetry/core";
 
+/** Lists folders for parent resolution, so Nx passes its `Tree` and the CLI the filesystem. */
+export interface FolderReader {
+  children(directory: string): string[];
+  isFile(path: string): boolean;
+}
+
 /** Post-generation formatting; the no-op default leaves it to the host. */
 export interface FormatterAdapter {
   formatFiles(filePaths: string[]): Promise<void>;

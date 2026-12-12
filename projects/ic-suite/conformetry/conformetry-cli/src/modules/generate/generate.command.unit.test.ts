@@ -1,9 +1,12 @@
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
+
 import { ConfigurationService, InputError } from "@conformetry/configuration";
 import { GenerationService } from "@conformetry/generation";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { captureExitCode } from "@codebase/testing";
+import { captureExitCode, useTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GenerateCommand } from "./generate.command";
@@ -34,6 +37,8 @@ describe(GenerateCommand, () => {
   let commandLogger: BuiltTestingModule<GenerateCommand>["logger"];
 
   let readExitCode: ReturnType<typeof captureExitCode>;
+
+  const readScopeRoot = useTemporaryDirectory("generate-command-parent");
 
   beforeAll(async () => {
     const built = await buildTestingModule(GenerateCommand, {
@@ -169,6 +174,24 @@ describe(GenerateCommand, () => {
 
       expect(generationService.runGenerator).toHaveBeenCalledWith(
         expect.objectContaining({ instancePath: "/tmp/out" }),
+      );
+    });
+
+    it("writes into the folder beneath the parent, searched for under the directory", async () => {
+      const scope = path.join(readScopeRoot(), "hooks");
+
+      await mkdir(path.join(scope, "use-query-strip"), { recursive: true });
+      await command.run([], {
+        config: CONFIGURATION_PATH,
+        directory: scope,
+        parent: "use-query-strip",
+        template: "widget",
+      });
+
+      expect(generationService.runGenerator).toHaveBeenCalledWith(
+        expect.objectContaining({
+          instancePath: path.join(scope, "use-query-strip/hooks"),
+        }),
       );
     });
 
@@ -397,6 +420,7 @@ describe(GenerateCommand, () => {
     it("parses each option through the input service", () => {
       expect(command.parseConfig("path")).toBeDefined();
       expect(command.parseDirectory("dir")).toBeDefined();
+      expect(command.parseParent("use-query-strip")).toBeDefined();
       expect(command.parseTemplate("widget")).toBeDefined();
     });
   });
