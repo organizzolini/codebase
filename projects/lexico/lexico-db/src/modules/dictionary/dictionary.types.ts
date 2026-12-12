@@ -18,7 +18,7 @@ import type {
   nounGender,
   prepositionCase,
   verbConjugation,
-} from "./database.constants";
+} from "./dictionary.constants";
 
 // 🏷️ Types
 

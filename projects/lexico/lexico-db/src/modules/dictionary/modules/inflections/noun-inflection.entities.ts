@@ -3,14 +3,11 @@ import { ChildEntity, Column } from "typeorm";
 import {
   inflectionDeclensionValues,
   nounGenders,
-} from "../../../database/database.constants";
+} from "../../dictionary.constants";
 
 import { Inflection } from "./inflection.entities";
 
-import type {
-  NounDeclension,
-  NounGender,
-} from "../../../database/database.types";
+import type { NounDeclension, NounGender } from "../../dictionary.types";
 
 /**
  * Inflection metadata for noun lexemes.

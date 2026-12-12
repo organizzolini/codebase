@@ -2,7 +2,7 @@ import { Column, Entity, Index, OneToMany, OneToOne, Unique } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
-import { Form } from "../forms/form.entities";
+import { Form } from "../forms/forms.entities";
 import { Inflection } from "../inflections/inflection.entities";
 import { WordLexeme } from "../words/word-lexeme.entities";
 

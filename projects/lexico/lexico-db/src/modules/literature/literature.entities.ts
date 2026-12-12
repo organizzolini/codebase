@@ -12,9 +12,82 @@ import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "./literature.constants";
 
-import type { Author } from "./author.entities";
-import type { Line } from "./line.entities";
+import type { Word } from "../dictionary/modules/words/word.entities";
 import type { Relation } from "typeorm";
+
+/** The periods an author is grouped into for filtering and sorting. */
+export const authorEra = {
+  archaic: "Archaic",
+  classical: "Classical",
+  imperial: "Imperial",
+  late: "Late",
+  medieval: "Medieval",
+  neoLatin: "Neo-Latin",
+} as const;
+
+/** Union of allowed author era string literals. */
+export type AuthorEra = (typeof authorEra)[keyof typeof authorEra];
+
+export const authorEras = Object.values(authorEra) as AuthorEra[];
+
+/**
+ * Represents an author of Latin literature. Its natural key is the unique slug.
+ */
+@Entity({
+  comment: "An author of Latin literature",
+  name: "authors",
+})
+@Unique("authors_natural_key", ["slug"])
+export class Author extends PostgresqlDeletableEntity {
+  @Column("bigint", {
+    comment: "The year the author died, or their floruit end, negative for BCE",
+    nullable: true,
+    transformer: BIGINT_NUMBER_TRANSFORMER,
+  })
+  @Index()
+  endYear?: null | number;
+
+  @Column({
+    comment:
+      "The period the author belongs to, derived from startYear and endYear",
+    enum: authorEras,
+    nullable: true,
+    type: "enum",
+  })
+  @Index()
+  era?: AuthorEra | null;
+
+  @Column("varchar", {
+    comment: "The author's full name, where the source gives one",
+    length: 128,
+    nullable: true,
+  })
+  fullName?: null | string;
+
+  @Column("jsonb", { comment: "Unstructured metadata", nullable: true })
+  metadata?: null | Record<string, unknown>;
+
+  @Column("varchar", { comment: "The display name of the author", length: 64 })
+  @Index()
+  name!: string;
+
+  @Column("varchar", {
+    comment: "Unique slug identifier (e.g. 'caesar')",
+    length: 64,
+  })
+  slug!: string;
+
+  @Column("bigint", {
+    comment: "The year the author was born, or their floruit, negative for BCE",
+    nullable: true,
+    transformer: BIGINT_NUMBER_TRANSFORMER,
+  })
+  @Index()
+  startYear?: null | number;
+
+  @OneToMany("Text", "author", { cascade: true })
+  texts!: Text[];
+}
 
 /** The sources a text can be ingested from. */
 export const textCollection = {
@@ -31,6 +104,42 @@ export type TextCollection =
 export const textCollections = Object.values(
   textCollection,
 ) as TextCollection[];
+
+/**
+ * Represents a single line of text from a classical Latin work. Its natural key is its text and index.
+ */
+@Entity({
+  comment: "A single line of classical Latin literature",
+  name: "lines",
+})
+@Index("lines_natural_key", ["text", "index"], { unique: true })
+export class Line extends PostgresqlDeletableEntity {
+  @Index()
+  @ManyToOne("Author", { eager: false, onDelete: "CASCADE" })
+  author!: Relation<Author>;
+
+  @Column("varchar", { comment: "The raw text data content of the line" })
+  data!: string;
+
+  @Column("bigint", {
+    comment: "The sequential 0-based index of the line within its text",
+    transformer: BIGINT_NUMBER_TRANSFORMER,
+  })
+  index!: number;
+
+  @Column("varchar", {
+    comment:
+      "The display label for the line (e.g. section number or roman numeral)",
+    length: 32,
+  })
+  label!: string;
+
+  @ManyToOne("Text", "lines", { eager: true, onDelete: "CASCADE" })
+  text!: Relation<Text>;
+
+  @OneToMany("Token", "line", { cascade: true })
+  tokens!: Token[];
+}
 
 /**
  * Represents a text or a collection of texts (like a book or corpus). Its natural key is the unique slug.
@@ -190,4 +299,47 @@ export class Text extends PostgresqlDeletableEntity {
     nullable: true,
   })
   workIdentifier?: null | string;
+}
+
+/**
+ * Represents a single token (word or punctuation) parsed from a line of text. Its natural key is its line and index.
+ */
+@Entity({
+  comment:
+    "A single parsed token (word or punctuation) from a line of literature",
+  name: "tokens",
+})
+@Index("tokens_natural_key", ["line", "index"], { unique: true })
+@Index(["text", "index"])
+export class Token extends PostgresqlDeletableEntity {
+  @Index()
+  @ManyToOne("Author", { eager: false, onDelete: "CASCADE" })
+  author!: Relation<Author>;
+
+  @Column("varchar", { comment: "The raw string value of the token" })
+  @Index()
+  data!: string;
+
+  @Column("bigint", {
+    comment: "The 0-based index of this token within its parent line",
+    transformer: BIGINT_NUMBER_TRANSFORMER,
+  })
+  index!: number;
+
+  @Column("boolean", {
+    comment:
+      "True if the token represents punctuation or whitespace, false if it is a word",
+  })
+  isPunctuation!: boolean;
+
+  @ManyToOne("Line", "tokens", { eager: false, onDelete: "CASCADE" })
+  line!: Relation<Line>;
+
+  @ManyToOne("Text", { eager: false, onDelete: "CASCADE" })
+  text!: Relation<Text>;
+
+  @Index()
+  @JoinColumn()
+  @ManyToOne("Word", { eager: false, nullable: true })
+  word?: null | Relation<Word>;
 }

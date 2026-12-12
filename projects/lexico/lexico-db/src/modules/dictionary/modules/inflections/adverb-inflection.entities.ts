@@ -1,16 +1,10 @@
 import { ChildEntity, Column } from "typeorm";
 
-import {
-  adverbDegrees,
-  adverbTypes,
-} from "../../../database/database.constants";
+import { adverbDegrees, adverbTypes } from "../../dictionary.constants";
 
 import { Inflection } from "./inflection.entities";
 
-import type {
-  AdverbDegree,
-  AdverbType,
-} from "../../../database/database.types";
+import type { AdverbDegree, AdverbType } from "../../dictionary.types";
 
 /**
  * Inflection metadata for adverb lexemes.

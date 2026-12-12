@@ -1,10 +1,10 @@
 import { ChildEntity, Column } from "typeorm";
 
-import { verbConjugationValues } from "../../../database/database.constants";
+import { verbConjugationValues } from "../../dictionary.constants";
 
 import { Inflection } from "./inflection.entities";
 
-import type { VerbConjugation } from "../../../database/database.types";
+import type { VerbConjugation } from "../../dictionary.types";
 
 /**
  * Inflection metadata for verb lexemes.

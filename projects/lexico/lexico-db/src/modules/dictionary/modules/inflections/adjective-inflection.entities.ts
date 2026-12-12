@@ -3,14 +3,14 @@ import { ChildEntity, Column } from "typeorm";
 import {
   adjectiveDegreeValues,
   inflectionDeclensionValues,
-} from "../../../database/database.constants";
+} from "../../dictionary.constants";
 
 import { Inflection } from "./inflection.entities";
 
 import type {
   AdjectiveDeclension,
   AdjectiveDegree,
-} from "../../../database/database.types";
+} from "../../dictionary.types";
 
 /**
  * Inflection metadata for adjective lexemes.

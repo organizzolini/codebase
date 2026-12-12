@@ -1,6 +1,14 @@
 // 📤 Exports
 export { LEXICO_DATABASE_MIGRATIONS } from "./modules/database/data-source.constants";
 export {
+  DatabaseModule,
+  DatabaseModule as LexicoDatabaseModule,
+} from "./modules/database/database.module";
+export {
+  DatabaseService,
+  DatabaseService as LexicoDatabaseService,
+} from "./modules/database/database.service";
+export {
   adjectiveDeclensionValues,
   adjectiveDegreeValues,
   adverbDegrees as adverbDegreeValues,
@@ -21,15 +29,7 @@ export {
   nounGenders,
   prepositionCases,
   verbConjugationValues,
-} from "./modules/database/database.constants";
-export {
-  DatabaseModule,
-  DatabaseModule as LexicoDatabaseModule,
-} from "./modules/database/database.module";
-export {
-  DatabaseService,
-  DatabaseService as LexicoDatabaseService,
-} from "./modules/database/database.service";
+} from "./modules/dictionary/dictionary.constants";
 export type {
   AdjectiveDeclension,
   AdjectiveDegree,
@@ -50,16 +50,18 @@ export type {
   NounGender,
   PrepositionCase,
   VerbConjugation,
-} from "./modules/database/database.types";
-export { AdjectivalForm } from "./modules/dictionary/modules/forms/adjectival-form.entities";
-export { AdverbForm } from "./modules/dictionary/modules/forms/adverb-form.entities";
-export { FiniteVerbForm } from "./modules/dictionary/modules/forms/finite-verb-form.entities";
-export { Form } from "./modules/dictionary/modules/forms/form.entities";
-export { GerundForm } from "./modules/dictionary/modules/forms/gerund-form.entities";
-export { InfinitiveForm } from "./modules/dictionary/modules/forms/infinitive-form.entities";
-export { NominalForm } from "./modules/dictionary/modules/forms/nominal-form.entities";
-export { ParticipleForm } from "./modules/dictionary/modules/forms/participle-form.entities";
-export { SupineForm } from "./modules/dictionary/modules/forms/supine-form.entities";
+} from "./modules/dictionary/dictionary.types";
+export {
+  AdjectivalForm,
+  AdverbForm,
+  FiniteVerbForm,
+  Form,
+  GerundForm,
+  InfinitiveForm,
+  NominalForm,
+  ParticipleForm,
+  SupineForm,
+} from "./modules/dictionary/modules/forms/forms.entities";
 export { AdjectiveInflection } from "./modules/dictionary/modules/inflections/adjective-inflection.entities";
 export { AdverbInflection } from "./modules/dictionary/modules/inflections/adverb-inflection.entities";
 export { Inflection } from "./modules/dictionary/modules/inflections/inflection.entities";
@@ -85,14 +87,12 @@ export {
   type AuthorEra,
   authorEra,
   authorEras,
-} from "./modules/literature/author.entities";
-export { Line } from "./modules/literature/line.entities";
-export {
+  Line,
   Text,
   type TextCollection,
   textCollection,
   textCollections,
-} from "./modules/literature/text.entities";
-export { Token } from "./modules/literature/token.entities";
+  Token,
+} from "./modules/literature/literature.entities";
 export { InjectRepository, TypeOrmModule } from "@nestjs/typeorm";
 export { DataSource, In, Repository } from "typeorm";

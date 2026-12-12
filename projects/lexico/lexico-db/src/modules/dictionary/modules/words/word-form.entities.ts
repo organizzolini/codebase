@@ -2,7 +2,7 @@ import { Entity, Index, ManyToOne } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
-import { Form } from "../forms/form.entities";
+import { Form } from "../forms/forms.entities";
 
 import type { Word } from "./word.entities";
 import type { Relation } from "typeorm";
