@@ -34,7 +34,7 @@ export function facetNameAfterRewrite(
     : oldFacetName;
 }
 
-/** Groups lines whose normalized text is equal, or whose content words overlap enough; a group's keeper is its earliest line. */
+/** Groups lines with equal text or enough shared content words; groups close transitively, and a group's keeper is its earliest line. */
 export function findNearDuplicateGroups(
   lines: readonly StoredAffirmation[],
 ): ClashGroup[] {

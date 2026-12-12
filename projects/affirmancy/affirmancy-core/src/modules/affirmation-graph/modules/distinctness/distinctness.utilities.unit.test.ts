@@ -37,7 +37,7 @@ describe("distinctness utilities", () => {
       ]);
     });
 
-    it('ignores grammar words ("I trust the unknown" and "I will trust the unknown" group)', () => {
+    it('groups lines with the same content words ("I trust the unknown" and "I will trust the unknown")', () => {
       expect(
         findNearDuplicateGroups([
           stored("a", "one", 1, "I trust the unknown"),
@@ -62,6 +62,46 @@ describe("distinctness utilities", () => {
         {
           keeperId: "a",
           memberIds: ["a", "b"],
+          reason: "overlapping content words",
+        },
+      ]);
+    });
+
+    it('keeps "I trust the unknown" and "I fear the unknown" apart, since they share one content word of three', () => {
+      expect(
+        findNearDuplicateGroups([
+          stored("a", "one", 1, "I trust the unknown"),
+          stored("b", "one", 2, "I fear the unknown"),
+        ]),
+      ).toStrictEqual([]);
+    });
+
+    it("groups two lines that share exactly the overlap threshold, three content words of five", () => {
+      expect(
+        findNearDuplicateGroups([
+          stored("a", "one", 1, "Ember tide stone river"),
+          stored("b", "one", 2, "Ember tide stone ocean"),
+        ]),
+      ).toStrictEqual([
+        {
+          keeperId: "a",
+          memberIds: ["a", "b"],
+          reason: "overlapping content words",
+        },
+      ]);
+    });
+
+    it("puts three lines in one group when the first matches the second and the second the third, but the first not the third", () => {
+      expect(
+        findNearDuplicateGroups([
+          stored("a", "one", 1, "Ember tide stone river"),
+          stored("b", "one", 2, "Tide stone river harbor"),
+          stored("c", "one", 3, "Stone river harbor lantern"),
+        ]),
+      ).toStrictEqual([
+        {
+          keeperId: "a",
+          memberIds: ["a", "b", "c"],
           reason: "overlapping content words",
         },
       ]);
