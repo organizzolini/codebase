@@ -1,5 +1,5 @@
 import type { EventGroupField } from "../../../group-strip/components/event-group-model/event-groups.types";
-import type { QuerySortLevel } from "../../../sort-strip/sort-strip.types";
+import type { GroupOrder } from "../data-loader/calendar-records.types";
 
 // 🏷️ Types
 
@@ -20,19 +20,11 @@ export interface CalendarGroupReference {
  */
 export interface CellGroupOrdering {
   /**
-   * The sorts that measure a group, such as count; the cell orders them.
-   */
-  aggregates: readonly QuerySortLevel[];
-  /**
    * The tag roots and derived fields a grouping names.
    */
   fields: readonly EventGroupField[];
   /**
-   * Whether the API ordered the events, so groups keep their order.
+   * The API's order of the groups of the whole range; tag order when absent.
    */
-  isSorted: boolean;
-  /**
-   * Each root's place in order, default ones first.
-   */
-  roots: ReadonlyMap<string, number> | undefined;
+  groupOrder?: null | readonly GroupOrder[] | undefined;
 }

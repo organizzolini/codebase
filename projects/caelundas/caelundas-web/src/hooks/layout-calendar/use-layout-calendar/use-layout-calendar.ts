@@ -33,16 +33,16 @@ export function useLayoutCalendar(
     facets = NO_FACETS,
     groupColors,
     grouping = NO_GROUPING,
+    groupOrder,
     layout,
     onAllDayModeChange,
     onOpenDay,
-    sort,
     timeZone,
   } = properties;
 
   // 🪝 Hooks
   const { toCalendarEvents } = useWeekEvents();
-  const { groupSort } = useGroupSort({ facets, sort });
+  const { groupSort } = useGroupSort({ facets, groupOrder });
   const scale = useLayoutCalendarScale({ compact, layout });
   const clustered = useLayoutCalendarClusters({
     anchor,
@@ -50,6 +50,7 @@ export function useLayoutCalendar(
     fields: groupSort.fields,
     groupColors,
     grouping,
+    groupOrder,
     layout,
     timeZone,
     tuning: scale.tuning,

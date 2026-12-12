@@ -28,6 +28,7 @@ export function useLayoutCalendarClusters(
     fields,
     groupColors,
     grouping,
+    groupOrder,
     layout,
     timeZone,
     tuning,
@@ -54,6 +55,7 @@ export function useLayoutCalendarClusters(
     fields,
     firstDay,
     grouping,
+    groupOrder,
     lastDay,
     timeZone,
   });

@@ -118,7 +118,7 @@ export async function loadCalendar(
   const { events, following, groupOrder, page } = await readEvents(
     search,
     toQueries(search, { filter, grouping, read }),
-    { visible },
+    { grouping, visible },
   );
   const settle = { dataset, filtered: filter !== null, visible };
   const emptiness = await describeLoadedEmptiness(
@@ -260,12 +260,15 @@ async function readConstants(): Promise<{
 }
 
 /**
- * Reads the period's events: the table's page, or a first flat page the rest follows; the timeline adds its group order.
+ * Reads the period's events: the table's page, or a first flat page the rest follows; a sorted grid or timeline adds its group order.
  */
 async function readEvents(
   search: CalendarSearch,
   queries: Readonly<{ query: EventsReadQuery; selected: EventsReadQuery }>,
-  context: Readonly<{ visible: DateSpan }>,
+  context: Readonly<{
+    grouping: readonly EventGroupLevelInput[];
+    visible: DateSpan;
+  }>,
 ): Promise<{
   events: CalendarEventRecord[];
   following: null | Omit<FollowingPages, "settle">;
@@ -287,7 +290,7 @@ async function readEvents(
     return { ...(await findEventPage(paged)), following: null };
   }
 
-  const ordered = toGroupQuery(search, query);
+  const ordered = toGroupQuery(search, query, context.grouping);
   const flat = {
     ...selected,
     page: { flat: true, limit: CALENDAR_PAGE_SIZE, page: 1 },
@@ -393,17 +396,21 @@ function toDays(span: DateSpan): readonly [string, string] {
 }
 
 /**
- * The query for the API's group order: the timeline's events under a sort and grouping; none otherwise.
+ * The query for the API's group order, under a sort and the full grouping; none for the table, metrics or no sort.
  */
 function toGroupQuery(
   search: CalendarSearch,
   query: EventsReadQuery,
+  grouping: readonly EventGroupLevelInput[],
 ): EventsReadQuery | null {
-  return search.layout !== "timeline" ||
+  const groups = toEventGroupingInput(grouping);
+
+  return search.layout === "table" ||
+    isMetricLayout(search.layout) ||
     query.sort === undefined ||
-    query.grouping === null
+    groups === null
     ? null
-    : query;
+    : { ...query, grouping: groups };
 }
 
 /**
@@ -440,7 +447,7 @@ function toQueriedSelect(
 }
 
 /**
- * The link's sort, which the API applies to the events of every layout, and to the groups of the table and timeline.
+ * The link's sort, which the API applies to the events of every layout, and to the groups of every layout but the metrics.
  */
 function toQueriedSort(search: CalendarSearch): QuerySortLevel[] | undefined {
   const levels: QuerySortLevel[] = [];

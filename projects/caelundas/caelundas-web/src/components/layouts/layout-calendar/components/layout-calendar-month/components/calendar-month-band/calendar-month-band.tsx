@@ -67,11 +67,14 @@ export function CalendarMonthBand(
 
   // 🪝 Hooks
   const { buildCalendarGroups } = useEventGroups();
-  const sort = use(CellGroupOrderingContext);
+  const ordering = use(CellGroupOrderingContext);
   const groups = useMemo(
     () =>
-      buildCalendarGroups(events, grouping, { colors: groupColors, ...sort }),
-    [buildCalendarGroups, events, groupColors, grouping, sort],
+      buildCalendarGroups(events, grouping, {
+        colors: groupColors,
+        ...ordering,
+      }),
+    [buildCalendarGroups, events, groupColors, grouping, ordering],
   );
 
   // 🏗 Setup

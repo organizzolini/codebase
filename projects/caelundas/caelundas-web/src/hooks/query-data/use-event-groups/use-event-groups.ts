@@ -1,15 +1,11 @@
 import { useCallback } from "react";
 
-import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
-
-import { useArrangeEventGroups } from "./hooks/use-arrange-event-groups/use-arrange-event-groups";
 import { useBuildEventGroups } from "./hooks/use-build-event-groups/use-build-event-groups";
+import { useColorEventGroups } from "./hooks/use-color-event-groups/use-color-event-groups";
+import { useOrderEventGroups } from "./hooks/use-order-event-groups/use-order-event-groups";
 
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type {
   CalendarGroupOptions,
@@ -19,18 +15,19 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives a group tree: its building from events, ordered as the API listed its groups or as the calendar orders and colors them.
+ * Gives a group tree: its building from events, ordered as the API listed its groups, and colored for the calendar.
  */
 export function useEventGroups(): UseEventGroupsResult {
   // 🪝 Hooks
   const { buildEventGroups } = useBuildEventGroups();
-  const { arrangeEventGroups } = useArrangeEventGroups();
+  const { colorEventGroups } = useColorEventGroups();
+  const { orderEventGroups } = useOrderEventGroups();
 
   // 🏗 Setup
 
   // 💪 Handlers
   /**
-   * Builds a cell's group tree, ordered as the calendar does, and colored.
+   * Builds a cell's group tree, in the API's order, and colored.
    */
   const buildCalendarGroups = useCallback(
     (
@@ -38,64 +35,21 @@ export function useEventGroups(): UseEventGroupsResult {
       grouping: readonly EventGroupLevelInput[],
       options: Readonly<CalendarGroupOptions>,
     ): EventGroupNode[] => {
-      const { aggregates, colors, fields, isSorted, roots } = options;
-      const [first] = grouping;
-      const places = new Map<CalendarEventRecord, number>();
+      const { colors, fields, groupOrder } = options;
 
-      for (const [index, event] of events.entries()) {
-        places.set(event, index);
-      }
-
-      return arrangeEventGroups(buildEventGroups(events, grouping, fields), {
-        aggregates,
+      return colorEventGroups(
+        orderEventGroups(
+          buildEventGroups(events, grouping, fields),
+          groupOrder,
+        ),
         colors,
-        isDefault: first?.field === ALL_TAGS_FIELD && first.depth === undefined,
-        isSorted,
-        places,
-        roots,
-      });
+      );
     },
-    [arrangeEventGroups, buildEventGroups],
+    [buildEventGroups, colorEventGroups, orderEventGroups],
   );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return { buildCalendarGroups, buildEventGroups, orderEventGroups };
-}
-
-// 🔏 Private Functions
-
-/**
- * Orders each level of a group tree by the API's order, by id; unlisted groups go last.
- */
-function orderEventGroups(
-  nodes: EventGroupNode[],
-  order: null | readonly GroupOrder[] | undefined,
-): EventGroupNode[] {
-  if (order === undefined || order === null) {
-    return nodes;
-  }
-
-  const places = new Map<string, number>();
-  const queue = [...order];
-
-  // A loop rather than recursion keeps the stack flat however deep it goes.
-  for (let entry = queue.shift(); entry !== undefined; entry = queue.shift()) {
-    places.set(entry.id, places.size);
-    queue.push(...(entry.children ?? []));
-  }
-
-  const compare = (left: EventGroupNode, right: EventGroupNode): number =>
-    (places.get(left.id) ?? Number.MAX_SAFE_INTEGER) -
-    (places.get(right.id) ?? Number.MAX_SAFE_INTEGER);
-  const sorted = nodes.toSorted(compare);
-  const pending = [...sorted];
-
-  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
-    node.children = node.children.toSorted(compare);
-    pending.push(...node.children);
-  }
-
-  return sorted;
 }

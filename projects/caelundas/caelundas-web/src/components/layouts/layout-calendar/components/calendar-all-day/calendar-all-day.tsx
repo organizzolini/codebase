@@ -56,7 +56,7 @@ export function CalendarAllDay(
   const { formatCalendarDate } = useCalendarDays();
   const { buildCalendarGroups } = useEventGroups();
   const { formatAllDayLabel, getAllDayRecords } = useAllDay();
-  const sort = use(CellGroupOrderingContext);
+  const ordering = use(CellGroupOrderingContext);
   const columns = useMemo(() => {
     const byDay = getAllDayRecords(segments);
     const built: {
@@ -71,7 +71,7 @@ export function CalendarAllDay(
         day: formatCalendarDate(day, timeZone),
         groups: buildCalendarGroups(byDay.get(day.getTime()) ?? [], grouping, {
           colors: groupColors,
-          ...sort,
+          ...ordering,
         }),
         time: day.getTime(),
       });
@@ -83,7 +83,7 @@ export function CalendarAllDay(
     groupColors,
     grouping,
     segments,
-    sort,
+    ordering,
     timeZone,
     getAllDayRecords,
     buildCalendarGroups,
