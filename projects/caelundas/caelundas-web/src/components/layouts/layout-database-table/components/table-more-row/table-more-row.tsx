@@ -2,7 +2,7 @@ import { ChevronsDown } from "lucide-react";
 
 import { TableCell, TableRow } from "@codebase/presentation";
 
-import { useTableGroupRow } from "../../../../../hooks/skyfield/use-table-group-row/use-table-group-row";
+import { useTableGroupRow } from "../../../../../hooks/layout-database/use-table-group-row/use-table-group-row";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 
 import type { TableRowModel } from "../../layout-database-table.types";

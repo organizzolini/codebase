@@ -1,5 +1,5 @@
+import { useTable } from "../../../../layout-database/use-table/use-table";
 import { useMetricTree } from "../../../../params/use-metric-tree/use-metric-tree";
-import { useTable } from "../../../../skyfield/use-table/use-table";
 
 import type { UseMetricHelpersResult } from "./use-metric-helpers.types";
 

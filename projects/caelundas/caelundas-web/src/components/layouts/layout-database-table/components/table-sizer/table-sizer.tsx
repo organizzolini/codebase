@@ -1,6 +1,6 @@
 import { TableHead, TableHeader, TableRow } from "@codebase/presentation";
 
-import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
+import { useTable } from "../../../../../hooks/layout-database/use-table/use-table";
 
 import type { TableColumn } from "../../layout-database-table.types";
 import type { ReactNode } from "react";

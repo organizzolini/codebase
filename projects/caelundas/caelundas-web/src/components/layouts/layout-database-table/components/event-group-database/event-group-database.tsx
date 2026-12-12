@@ -3,8 +3,8 @@ import { useMemo } from "react";
 
 import { TableCell, TableRow } from "@codebase/presentation";
 
-import { useTableGroupRow } from "../../../../../hooks/skyfield/use-table-group-row/use-table-group-row";
-import { useTableGroups } from "../../../../../hooks/skyfield/use-table-groups/use-table-groups";
+import { useTableGroupRow } from "../../../../../hooks/layout-database/use-table-group-row/use-table-group-row";
+import { useTableGroups } from "../../../../../hooks/layout-database/use-table-groups/use-table-groups";
 import { TagLead } from "../../../../events/tag-lead/tag-lead";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 
@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /** A group row's data, columns, zone, and open-close handler. */
-export interface TableGroupRowProperties {
+export interface EventGroupDatabaseProperties {
   className?: string;
   columns: readonly TableColumn[];
   levelIcons?: readonly (string | undefined)[] | undefined;
@@ -35,8 +35,8 @@ export interface TableGroupRowProperties {
 /**
  * Renders a group as a row with a cell per column: the group column holds its pill, the rest count distinct values.
  */
-export function TableGroupRow(
-  properties: Readonly<TableGroupRowProperties>,
+export function EventGroupDatabase(
+  properties: Readonly<EventGroupDatabaseProperties>,
 ): ReactNode {
   const {
     className,
@@ -71,7 +71,7 @@ export function TableGroupRow(
     <TableRow
       className={`sticky z-[5] hover:bg-transparent has-aria-expanded:bg-transparent ${className ?? ""}`}
       data-depth={row.depth}
-      data-testid="table-group-row"
+      data-testid="event-group-database"
       style={{ height: getGroupHeight(), top: getGroupTop(row.depth) }}
     >
       {columns.map((column, index) => (

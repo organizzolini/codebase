@@ -11,9 +11,9 @@ vi.setConfig({ testTimeout: 30_000 });
  * The names of the events the table lists, in order.
  */
 async function readEventNames(): Promise<string[]> {
-  await screen.findAllByTestId("table-event-row");
+  await screen.findAllByTestId("event-database");
 
-  return screen.getAllByTestId("table-event-row").map((row) => row.textContent);
+  return screen.getAllByTestId("event-database").map((row) => row.textContent);
 }
 
 /**

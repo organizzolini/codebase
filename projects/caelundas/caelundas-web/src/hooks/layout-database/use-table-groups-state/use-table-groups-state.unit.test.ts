@@ -7,9 +7,8 @@ import { useTableGroupsState } from "./use-table-groups-state";
 
 import type { TableGroupsState } from "../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.types";
 
-const { areSameIds, getCollapseActions, reduceTableGroups } = renderHook(() =>
-  useTableGroupsState(),
-).result.current;
+const { areSameIds, getCollapseActions, reduceTableGroups, toggleExpanded } =
+  renderHook(() => useTableGroupsState()).result.current;
 
 describe(useTableGroupsState, () => {
   describe(areSameIds, () => {
@@ -416,6 +415,17 @@ describe(useTableGroupsState, () => {
     });
   });
 
+  describe(toggleExpanded, () => {
+    it("opens a closed group and closes an open one, leaving the input as it was", () => {
+      const none = new Set<string>();
+      const open = toggleExpanded(none, "a");
+
+      expect([...open]).toStrictEqual(["a"]);
+      expect([...toggleExpanded(open, "a")]).toStrictEqual([]);
+      expect(none.size).toBe(0);
+    });
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useTableGroupsState());
 
@@ -423,6 +433,7 @@ describe(useTableGroupsState, () => {
       areSameIds: expect.any(Function),
       getCollapseActions: expect.any(Function),
       reduceTableGroups: expect.any(Function),
+      toggleExpanded: expect.any(Function),
     });
   });
 });

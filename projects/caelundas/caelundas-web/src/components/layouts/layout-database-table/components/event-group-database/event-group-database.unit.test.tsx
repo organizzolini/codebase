@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { TableGroupRow } from "./table-group-row";
+import { EventGroupDatabase } from "./event-group-database";
 
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
@@ -72,7 +72,7 @@ function renderRow(
   render(
     <table>
       <tbody>
-        <TableGroupRow
+        <EventGroupDatabase
           columns={COLUMNS}
           nodeColors={nodeColors}
           onToggle={onToggle}
@@ -87,7 +87,28 @@ function renderRow(
   return onToggle;
 }
 
-describe(TableGroupRow, () => {
+describe(EventGroupDatabase, () => {
+  it("applies its class name", () => {
+    render(
+      <table>
+        <tbody>
+          <EventGroupDatabase
+            className="event-group-database"
+            columns={COLUMNS}
+            row={ROW}
+            timeZone="UTC"
+          />
+        </tbody>
+      </table>,
+    );
+
+    expect(
+      screen
+        .getByTestId("event-group-database")
+        .classList.contains("event-group-database"),
+    ).toBe(true);
+  });
+
   it("tints its pill with the color of its tag", () => {
     renderRow(ROW, undefined, new Map([["group-id", "rgb(255, 0, 0)"]]));
 
@@ -115,18 +136,10 @@ describe(TableGroupRow, () => {
     ).toBe("");
   });
 
-  it("applies its class name", () => {
-    renderRow(ROW, "table-group-row");
-
-    expect(screen.getByTestId("table-group-row").className).toContain(
-      "table-group-row",
-    );
-  });
-
   it("sticks beneath the headers it is nested in, frosted rather than opaque", () => {
     renderRow(ROW);
 
-    const row = screen.getByTestId("table-group-row");
+    const row = screen.getByTestId("event-group-database");
 
     expect(row.className).toContain("sticky");
     expect(row.className).toContain("hover:bg-transparent");

@@ -25,9 +25,7 @@ const {
   getCellText,
   getColumnWidth,
   getTableWidth,
-  getTagCellEntries,
   resolveColumns,
-  toggleExpanded,
   toTableRows,
 } = renderHook(() => useTable()).result.current;
 const {
@@ -467,17 +465,6 @@ describe(useTable, () => {
     });
   });
 
-  describe(toggleExpanded, () => {
-    it("opens a closed group and closes an open one, leaving the input as it was", () => {
-      const none = new Set<string>();
-      const open = toggleExpanded(none, "a");
-
-      expect([...open]).toStrictEqual(["a"]);
-      expect([...toggleExpanded(open, "a")]).toStrictEqual([]);
-      expect(none.size).toBe(0);
-    });
-  });
-
   describe(listFirstPath, () => {
     it("is the first group at each level, down the first branch", () => {
       const path = listFirstPath([
@@ -520,20 +507,6 @@ describe(useTable, () => {
       expect(
         listGroupLevels([group("b", {}), group("a", { children: [inner] })]),
       ).toStrictEqual([0, 1, 0]);
-    });
-  });
-
-  describe(getTagCellEntries, () => {
-    const event = record("a", "2026-03-04T10:00:00.000Z");
-
-    it("lists the tags beneath a path, not the tag at it", () => {
-      expect(getTagCellEntries(event, "Aspect / Simple")).toStrictEqual([
-        { id: "major", label: "Major" },
-      ]);
-    });
-
-    it("is empty when no tag lies beneath the path", () => {
-      expect(getTagCellEntries(event, "Body")).toStrictEqual([]);
     });
   });
 
@@ -716,7 +689,6 @@ describe(useTable, () => {
       isPositionColumn: expect.any(Function),
       isTimeColumn: expect.any(Function),
       resolveColumns: expect.any(Function),
-      toggleExpanded: expect.any(Function),
       toTableRows: expect.any(Function),
     });
   });

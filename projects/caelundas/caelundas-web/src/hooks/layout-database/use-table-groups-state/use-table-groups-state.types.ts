@@ -27,4 +27,8 @@ export interface UseTableGroupsStateResult {
     state: TableGroupsState,
     action: TableGroupsAction,
   ) => TableGroupsState;
+  /**
+   * The open groups with one more opened, or closed again.
+   */
+  toggleExpanded: (expanded: ReadonlySet<string>, id: string) => Set<string>;
 }

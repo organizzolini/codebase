@@ -1,7 +1,7 @@
 import { TableCell, TableRow } from "@codebase/presentation";
 
+import { useTable } from "../../../../../hooks/layout-database/use-table/use-table";
 import { useEventIndent } from "../../../../../hooks/skyfield/use-event-indent/use-event-indent";
-import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 import { TableNameCell } from "../table-name-cell/table-name-cell";
 import { TableTagCell } from "../table-tag-cell/table-tag-cell";
@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /** An event row's data, columns, and the zone its times are in. */
-export interface TableEventRowProperties {
+export interface EventDatabaseProperties {
   className?: string;
   columns: readonly TableColumn[];
   row: Extract<TableRowModel, { kind: "event" }>;
@@ -27,8 +27,8 @@ export interface TableEventRowProperties {
 /**
  * Renders an event as a table row, a cell for each column, the first indented beneath its groups.
  */
-export function TableEventRow(
-  properties: Readonly<TableEventRowProperties>,
+export function EventDatabase(
+  properties: Readonly<EventDatabaseProperties>,
 ): ReactNode {
   const { className, columns, row, timeZone } = properties;
 
@@ -48,7 +48,7 @@ export function TableEventRow(
   return (
     <TableRow
       className={className}
-      data-testid="table-event-row"
+      data-testid="event-database"
     >
       {columns.map((column, index) => (
         <TableCell

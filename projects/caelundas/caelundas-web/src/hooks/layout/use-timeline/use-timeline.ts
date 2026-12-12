@@ -7,7 +7,7 @@ import {
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { useEventLabel } from "../../events/use-event-label/use-event-label";
 import { useEventGroupTree } from "../../group-strip/use-event-group-tree/use-event-group-tree";
-import { useTableGroupRow } from "../../skyfield/use-table-group-row/use-table-group-row";
+import { useTableGroupRow } from "../../layout-database/use-table-group-row/use-table-group-row";
 
 import { useUngroupedRows } from "./hooks/use-ungrouped-rows/use-ungrouped-rows";
 

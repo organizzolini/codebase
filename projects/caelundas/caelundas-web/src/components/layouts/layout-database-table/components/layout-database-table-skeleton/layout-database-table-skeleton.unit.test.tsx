@@ -1,22 +1,27 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { SkeletonTable } from "./skeleton-table";
-import { TABLE_HEADS, TABLE_ROWS } from "./skeleton-table.constants";
+import { LayoutDatabaseTableSkeleton } from "./layout-database-table-skeleton";
+import {
+  TABLE_HEADS,
+  TABLE_ROWS,
+} from "./layout-database-table-skeleton.constants";
 
-describe(SkeletonTable, () => {
+describe(LayoutDatabaseTableSkeleton, () => {
   it("applies its class name", () => {
-    render(<SkeletonTable className="skeleton-table" />);
-
-    expect(screen.getByTestId("skeleton-table").className).toContain(
-      "skeleton-table",
+    render(
+      <LayoutDatabaseTableSkeleton className="layout-database-table-skeleton" />,
     );
+
+    expect(
+      screen.getByTestId("layout-database-table-skeleton").className,
+    ).toContain("layout-database-table-skeleton");
   });
 
   it("keys every pill apart, so React logs no duplicate key", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    render(<SkeletonTable />);
+    render(<LayoutDatabaseTableSkeleton />);
 
     expect(error).not.toHaveBeenCalled();
 
@@ -24,7 +29,7 @@ describe(SkeletonTable, () => {
   });
 
   it("draws a pill for each column head", () => {
-    render(<SkeletonTable />);
+    render(<LayoutDatabaseTableSkeleton />);
 
     expect(screen.getByTestId("skeleton-table-heads").children).toHaveLength(
       TABLE_HEADS.length,
@@ -32,7 +37,7 @@ describe(SkeletonTable, () => {
   });
 
   it("draws group rows with a pill for each count and event rows with a pill for each time", () => {
-    render(<SkeletonTable />);
+    render(<LayoutDatabaseTableSkeleton />);
 
     const groups = screen.getAllByTestId("skeleton-table-group");
     const events = screen.getAllByTestId("skeleton-table-event");
@@ -43,7 +48,7 @@ describe(SkeletonTable, () => {
   });
 
   it("indents each group by its depth", () => {
-    render(<SkeletonTable />);
+    render(<LayoutDatabaseTableSkeleton />);
 
     const pills = screen
       .getAllByTestId("skeleton-table-group")
@@ -55,9 +60,9 @@ describe(SkeletonTable, () => {
   });
 
   it("has no interactive element and fills nothing behind its rows", () => {
-    render(<SkeletonTable />);
+    render(<LayoutDatabaseTableSkeleton />);
 
-    const table = screen.getByTestId("skeleton-table");
+    const table = screen.getByTestId("layout-database-table-skeleton");
 
     expect(table.querySelectorAll("button, a, input")).toHaveLength(0);
     expect(table.className).not.toMatch(/\bbg-|blur/);

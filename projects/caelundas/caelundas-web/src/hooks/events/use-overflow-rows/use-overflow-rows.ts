@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { useTable } from "../../skyfield/use-table/use-table";
+import { useTable } from "../../layout-database/use-table/use-table";
 import { useEventRowHeight } from "../use-event-row-height/use-event-row-height";
 
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";

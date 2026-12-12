@@ -1,26 +1,10 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef as useReference,
-} from "react";
-
 import { Table as TableRoot } from "@codebase/presentation";
 
-import { useTableRows } from "../../../hooks/query/use-group-query/hooks/use-table-rows/use-table-rows";
-import { useTableGroupRow } from "../../../hooks/skyfield/use-table-group-row/use-table-group-row";
-import { useTableSticky } from "../../../hooks/skyfield/use-table-sticky/use-table-sticky";
-import { useTable } from "../../../hooks/skyfield/use-table/use-table";
-import { createEventGroupFields } from "../../querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { useLayoutDatabaseTable } from "../../../hooks/layout-database/use-layout-database-table/use-layout-database-table";
 
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
 import { TableSizer } from "./components/table-sizer/table-sizer";
-import {
-  GROUP_COLUMN,
-  NO_COLUMNS,
-  NUMBER_COLUMN,
-} from "./layout-database-table.constants";
 
 import type {
   EventGroupLevelInput,
@@ -33,7 +17,7 @@ import type {
   GroupOrder,
 } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
-import type { ReactNode, UIEvent } from "react";
+import type { ReactNode } from "react";
 
 // 🔖 Type
 
@@ -80,87 +64,28 @@ export interface LayoutDatabaseTableProperties {
 export function LayoutDatabaseTable(
   properties: Readonly<LayoutDatabaseTableProperties>,
 ): ReactNode {
-  const {
-    anchor,
-    className,
-    columns: columnIds = NO_COLUMNS,
-    events,
-    facets,
-    firstPosition,
-    groupColors,
-    grouping,
-    groupOrder,
-    lastDay,
-    onColumnsChange,
-    onNavigationChange,
-    onRangeChange,
-    onSortChange,
-    sort,
-    timeZone,
-  } = properties;
+  const { className, onColumnsChange, onSortChange, sort, timeZone } =
+    properties;
 
   // 🪝 Hooks
-  const { createRowColors } = useTableGroupRow();
-  const { clipUnderStickyStack } = useTableSticky();
-  const { createTableNavigation, getTableWidth, resolveColumns } = useTable();
-  const grouped = grouping.length > 0;
-  const { columns, fields } = useMemo(() => {
-    const groupFields = createEventGroupFields(facets);
-    const picked = resolveColumns(columnIds, groupFields);
-
-    return {
-      columns: [grouped ? GROUP_COLUMN : NUMBER_COLUMN, ...picked],
-      fields: groupFields,
-    };
-  }, [columnIds, facets, grouped, resolveColumns]);
-  const { levelIcons, more, rows, toggle } = useTableRows({
-    anchor,
-    events,
-    fields,
-    firstPosition,
-    grouping,
-    groupOrder,
-    lastDay,
-    sort,
-    timeZone,
-  });
-
-  const nodeColors = useMemo(
-    () => createRowColors(rows, groupColors),
-    [groupColors, rows, createRowColors],
-  );
+  const {
+    bodyReference,
+    columns,
+    headReference,
+    levelIcons,
+    more,
+    nodeColors,
+    rows,
+    syncScroll,
+    tableStyle,
+    toggle,
+  } = useLayoutDatabaseTable(properties);
 
   // 🏗 Setup
-  const headReference = useReference<HTMLDivElement>(null);
-  const bodyReference = useReference<HTMLDivElement>(null);
-  const tableStyle = { width: getTableWidth(columns) };
 
   // 💪 Handlers
-  const syncScroll = (event: UIEvent<HTMLDivElement>): void => {
-    if (headReference.current !== null) {
-      headReference.current.scrollLeft = event.currentTarget.scrollLeft;
-    }
-
-    clipUnderStickyStack(event.currentTarget);
-  };
 
   // ♻️ Lifecycle
-  useLayoutEffect(() => {
-    clipUnderStickyStack(bodyReference.current);
-  }, [bodyReference, columns, rows, clipUnderStickyStack]);
-
-  useEffect(() => {
-    onNavigationChange(
-      createTableNavigation({ anchor, lastDay, onRangeChange, timeZone }),
-    );
-  }, [
-    anchor,
-    lastDay,
-    onNavigationChange,
-    onRangeChange,
-    timeZone,
-    createTableNavigation,
-  ]);
 
   // 🏁 Early Returns
   // 🎨 Markup

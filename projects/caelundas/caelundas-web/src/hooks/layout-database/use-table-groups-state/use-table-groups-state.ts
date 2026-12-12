@@ -1,5 +1,4 @@
 import { DEFAULT_PAGE_SIZE } from "../../../components/querying/query-bar/components/page-strip/page-strip.constants";
-import { useTable } from "../use-table/use-table";
 
 import type {
   PickedGroup,
@@ -15,7 +14,6 @@ import type { UseTableGroupsStateResult } from "./use-table-groups-state.types";
  */
 export function useTableGroupsState(): UseTableGroupsStateResult {
   // 🪝 Hooks
-  const { toggleExpanded } = useTable();
 
   // 🏗 Setup
 
@@ -106,7 +104,7 @@ export function useTableGroupsState(): UseTableGroupsStateResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { areSameIds, getCollapseActions, reduceTableGroups };
+  return { areSameIds, getCollapseActions, reduceTableGroups, toggleExpanded };
 }
 
 // 🔏 Private Functions
@@ -272,4 +270,20 @@ function setLevelsExpanded(
     picked: keepPickedGroups(state, expanded),
     touched: true,
   };
+}
+
+/**
+ * The open groups with one more opened, or closed again if it was open.
+ */
+function toggleExpanded(
+  expanded: ReadonlySet<string>,
+  id: string,
+): Set<string> {
+  const next = new Set(expanded);
+
+  if (!next.delete(id)) {
+    next.add(id);
+  }
+
+  return next;
 }

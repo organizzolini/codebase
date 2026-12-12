@@ -1,5 +1,5 @@
+import type { UseTableResult } from "../../../../layout-database/use-table/use-table.types";
 import type { UseMetricTreeResult } from "../../../../params/use-metric-tree/use-metric-tree.types";
-import type { UseTableResult } from "../../../../skyfield/use-table/use-table.types";
 
 // 🏷️ Types
 

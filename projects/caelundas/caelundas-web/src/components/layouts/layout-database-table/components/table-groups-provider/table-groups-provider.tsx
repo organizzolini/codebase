@@ -1,11 +1,6 @@
-import { useMemo, useReducer } from "react";
+import { useLayoutGroupExpansion } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion";
 
-import { useTableGroupsState } from "../../../../../hooks/skyfield/use-table-groups-state/use-table-groups-state";
-
-import {
-  INITIAL_TABLE_GROUPS,
-  TableGroupsContext,
-} from "./table-groups-provider.constants";
+import { TableGroupsContext } from "./table-groups-provider.constants";
 
 import type { ReactNode } from "react";
 
@@ -28,32 +23,7 @@ export function TableGroupsProvider(
   const { children, className } = properties;
 
   // 🪝 Hooks
-  const { getCollapseActions, reduceTableGroups } = useTableGroupsState();
-  const [state, dispatch] = useReducer(reduceTableGroups, INITIAL_TABLE_GROUPS);
-  const value = useMemo(
-    () => ({
-      canCollapse: (levels: readonly number[], base?: ReadonlySet<string>) =>
-        getCollapseActions(
-          { ...state, expanded: base ?? state.expanded },
-          levels,
-        ).canCollapse,
-      canExpand: (levels: readonly number[], base?: ReadonlySet<string>) =>
-        getCollapseActions(
-          { ...state, expanded: base ?? state.expanded },
-          levels,
-        ).canExpand,
-      collapseAll: (levels: readonly number[], base?: ReadonlySet<string>) => {
-        dispatch({ base, levels, type: "collapse-all" });
-      },
-      dispatch,
-      expandAll: (levels: readonly number[], base?: ReadonlySet<string>) => {
-        dispatch({ base, levels, type: "expand-all" });
-      },
-      provided: true,
-      state,
-    }),
-    [state, getCollapseActions],
-  );
+  const { groups } = useLayoutGroupExpansion();
 
   // 🏗 Setup
 
@@ -65,7 +35,7 @@ export function TableGroupsProvider(
 
   // 🎨 Markup
   return (
-    <TableGroupsContext value={value}>
+    <TableGroupsContext value={groups}>
       <div
         className={className}
         data-testid="table-groups-provider"

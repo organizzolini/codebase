@@ -5,8 +5,8 @@ import {
   TableGroupsContext,
 } from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
 import { TimelineRowLabel } from "../../../../../components/layouts/layout-timeline/components/timeline-row-label/timeline-row-label";
-import { useTableGroupsState } from "../../../../skyfield/use-table-groups-state/use-table-groups-state";
-import { useTableGroups } from "../../../../skyfield/use-table-groups/use-table-groups";
+import { useTableGroupsState } from "../../../../layout-database/use-table-groups-state/use-table-groups-state";
+import { useTableGroups } from "../../../../layout-database/use-table-groups/use-table-groups";
 
 import { ID_SEPARATOR } from "./use-timeline-groups.constants";
 

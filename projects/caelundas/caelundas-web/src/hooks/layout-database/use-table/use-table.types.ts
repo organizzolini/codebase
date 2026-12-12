@@ -88,10 +88,6 @@ export interface UseTableResult {
     fields: readonly EventGroupField[],
   ) => TableColumn[];
   /**
-   * The open groups with one more opened, or closed again.
-   */
-  toggleExpanded: (expanded: ReadonlySet<string>, id: string) => Set<string>;
-  /**
    * The table's rows, depth first: each group, then what is open.
    */
   toTableRows: (

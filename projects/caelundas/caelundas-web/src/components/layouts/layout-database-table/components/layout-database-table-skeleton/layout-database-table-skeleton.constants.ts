@@ -1,6 +1,6 @@
-import { listKeys } from "../../layouts-skeleton.utilities";
+import { listKeys } from "../../../layouts/components/layouts-skeleton/layouts-skeleton.utilities";
 
-import type { SkeletonTableRow } from "./skeleton-table.types";
+import type { SkeletonTableRow } from "./layout-database-table-skeleton.types";
 
 // 🔐 Private Constants
 

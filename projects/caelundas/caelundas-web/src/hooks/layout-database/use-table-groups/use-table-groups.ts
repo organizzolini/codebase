@@ -1,5 +1,5 @@
 import { DERIVED_GROUP_ICONS } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
-import { useTable } from "../use-table/use-table";
+import { useTableCells } from "../use-table-cells/use-table-cells";
 
 import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -16,7 +16,8 @@ import type { UseTableGroupsResult } from "./use-table-groups.types";
  */
 export function useTableGroups(): UseTableGroupsResult {
   // 🪝 Hooks
-  const { formatCellTime, getTagCellEntries, isPositionColumn } = useTable();
+  const { formatCellTime, getTagCellEntries, isPositionColumn } =
+    useTableCells();
 
   // 🏗 Setup
 

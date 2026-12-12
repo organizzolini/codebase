@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { TableEventRow } from "./table-event-row";
+import { EventDatabase } from "./event-database";
 
 import type {
   TableColumn,
@@ -36,7 +36,7 @@ function renderRow(className?: string): void {
   render(
     <table>
       <tbody>
-        <TableEventRow
+        <EventDatabase
           columns={COLUMNS}
           row={ROW}
           timeZone="UTC"
@@ -47,13 +47,24 @@ function renderRow(className?: string): void {
   );
 }
 
-describe(TableEventRow, () => {
+describe(EventDatabase, () => {
   it("applies its class name", () => {
-    renderRow("table-event-row");
-
-    expect(screen.getByTestId("table-event-row").className).toContain(
-      "table-event-row",
+    render(
+      <table>
+        <tbody>
+          <EventDatabase
+            className="event-database"
+            columns={COLUMNS}
+            row={ROW}
+            timeZone="UTC"
+          />
+        </tbody>
+      </table>,
     );
+
+    expect(
+      screen.getByTestId("event-database").classList.contains("event-database"),
+    ).toBe(true);
   });
 
   it("draws a cell for each column", () => {
@@ -86,7 +97,7 @@ describe(TableEventRow, () => {
     render(
       <table>
         <tbody>
-          <TableEventRow
+          <EventDatabase
             columns={[
               { id: "tag:body", kind: "tag", label: "Body", prefix: "Body" },
             ]}
@@ -112,7 +123,7 @@ describe(TableEventRow, () => {
     render(
       <table>
         <tbody>
-          <TableEventRow
+          <EventDatabase
             columns={[
               { id: "group", kind: "group", label: "Group" },
               { id: "name", kind: "name", label: "Name" },

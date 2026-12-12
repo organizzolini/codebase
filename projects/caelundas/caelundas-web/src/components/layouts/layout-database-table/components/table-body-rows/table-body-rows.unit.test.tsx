@@ -56,7 +56,7 @@ describe(TableBodyRows, () => {
       </table>,
     );
 
-    expect(screen.getAllByTestId("table-event-row")).toHaveLength(1);
+    expect(screen.getAllByTestId("event-database")).toHaveLength(1);
     expect(screen.getAllByTestId("table-more-row")).toHaveLength(1);
   });
 

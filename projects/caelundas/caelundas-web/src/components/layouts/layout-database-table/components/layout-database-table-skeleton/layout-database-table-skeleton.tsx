@@ -1,13 +1,13 @@
 import { Skeleton } from "@codebase/presentation";
 
-import { REDUCED_MOTION } from "../../layouts-skeleton.constants";
+import { REDUCED_MOTION } from "../../../layouts/components/layouts-skeleton/layouts-skeleton.constants";
 
 import {
   INDENT_REM,
   TABLE_COLUMNS,
   TABLE_HEADS,
   TABLE_ROWS,
-} from "./skeleton-table.constants";
+} from "./layout-database-table-skeleton.constants";
 
 import type { ReactNode } from "react";
 
@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 /**
  * The classes that lay out the stand-in.
  */
-export interface SkeletonTableProperties {
+export interface LayoutDatabaseTableSkeletonProperties {
   className?: string;
 }
 
@@ -25,8 +25,8 @@ export interface SkeletonTableProperties {
 /**
  * Draws column heads, then group rows with count pills and event rows with name and time pills.
  */
-export function SkeletonTable(
-  properties: Readonly<SkeletonTableProperties>,
+export function LayoutDatabaseTableSkeleton(
+  properties: Readonly<LayoutDatabaseTableSkeletonProperties>,
 ): ReactNode {
   const { className } = properties;
 
@@ -45,7 +45,7 @@ export function SkeletonTable(
   return (
     <div
       className={`flex min-h-0 flex-1 flex-col overflow-hidden border-t ${REDUCED_MOTION} ${className ?? ""}`}
-      data-testid="skeleton-table"
+      data-testid="layout-database-table-skeleton"
     >
       <div className="w-full min-w-[64rem]">
         <div

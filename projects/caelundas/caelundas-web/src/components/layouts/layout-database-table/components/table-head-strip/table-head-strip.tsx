@@ -1,6 +1,6 @@
 import { Table, TableHeader } from "@codebase/presentation";
 
-import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
+import { useTable } from "../../../../../hooks/layout-database/use-table/use-table";
 import { TableColumnHeads } from "../table-column-heads/table-column-heads";
 import { TableSizer } from "../table-sizer/table-sizer";
 

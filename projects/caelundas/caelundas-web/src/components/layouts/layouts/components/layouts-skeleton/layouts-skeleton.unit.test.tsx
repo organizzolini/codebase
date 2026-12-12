@@ -39,7 +39,7 @@ describe(LayoutsSkeleton, () => {
     ["month", "grid", "skeleton-month"],
     ["week", "columns", "skeleton-columns"],
     ["day", "columns", "skeleton-columns"],
-    ["table", "list", "skeleton-table"],
+    ["table", "list", "layout-database-table-skeleton"],
     ["charts", "bars", "skeleton-bars"],
     ["totals", "cards", "skeleton-cards"],
     ["timeline", "timeline", "skeleton-timeline"],
@@ -125,7 +125,7 @@ describe(LayoutsSkeleton, () => {
     });
 
     it.each([
-      ["table", "skeleton-table"],
+      ["table", "layout-database-table-skeleton"],
       ["timeline", "skeleton-timeline"],
       ["charts", "skeleton-bars"],
       ["totals", "skeleton-cards"],

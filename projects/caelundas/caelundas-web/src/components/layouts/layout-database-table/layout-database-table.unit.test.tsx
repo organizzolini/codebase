@@ -135,8 +135,8 @@ describe(LayoutDatabaseTable, () => {
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toStrictEqual(["#", "Name", "Start", "End"]);
-    expect(screen.getAllByTestId("table-event-row")).toHaveLength(3);
-    expect(screen.queryByTestId("table-group-row")).toBeNull();
+    expect(screen.getAllByTestId("event-database")).toHaveLength(3);
+    expect(screen.queryByTestId("event-group-database")).toBeNull();
   });
 
   it("heads the columns the link names, in its order", () => {
@@ -150,8 +150,8 @@ describe(LayoutDatabaseTable, () => {
   it("opens only the first group, and shows just the header of the rest", () => {
     renderTable({ grouping: [{ field: "tag:type" }] });
 
-    expect(screen.getAllByTestId("table-group-row")).toHaveLength(2);
-    expect(screen.getAllByTestId("table-event-row")).toHaveLength(2);
+    expect(screen.getAllByTestId("event-group-database")).toHaveLength(2);
+    expect(screen.getAllByTestId("event-database")).toHaveLength(2);
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toStrictEqual(["Group", "Name", "Start", "End"]);
@@ -172,11 +172,11 @@ describe(LayoutDatabaseTable, () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Ingress/u }));
 
-    expect(screen.getAllByTestId("table-event-row")).toHaveLength(3);
+    expect(screen.getAllByTestId("event-database")).toHaveLength(3);
 
     fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
-    expect(screen.getAllByTestId("table-event-row")).toHaveLength(1);
+    expect(screen.getAllByTestId("event-database")).toHaveLength(1);
   });
 
   it("titles the days it lists to the toolbar", () => {
@@ -232,7 +232,7 @@ describe(LayoutDatabaseTable, () => {
     it("shows every event of an ungrouped page, numbered from where the page starts", () => {
       render(tree(many, { firstPosition: 301 }));
 
-      expect(screen.getAllByTestId("table-event-row")).toHaveLength(250);
+      expect(screen.getAllByTestId("event-database")).toHaveLength(250);
       expect(screen.queryByTestId("table-more-row")).toBeNull();
       expect(positions().slice(0, 2)).toStrictEqual(["301", "302"]);
       expect(positions().at(-1)).toBe("550");
@@ -247,7 +247,7 @@ describe(LayoutDatabaseTable, () => {
     it("shows a page of a group's events and loads a page more when pressed", () => {
       render(tree(many, { grouping: [{ field: "tag:type" }] }));
 
-      expect(screen.getAllByTestId("table-event-row")).toHaveLength(100);
+      expect(screen.getAllByTestId("event-database")).toHaveLength(100);
 
       fireEvent.click(
         screen
@@ -255,7 +255,7 @@ describe(LayoutDatabaseTable, () => {
           .querySelector("button") as HTMLElement,
       );
 
-      expect(screen.getAllByTestId("table-event-row")).toHaveLength(200);
+      expect(screen.getAllByTestId("event-database")).toHaveLength(200);
     });
 
     it("keeps what a group loaded when it draws again with the same data made anew", () => {
@@ -275,7 +275,7 @@ describe(LayoutDatabaseTable, () => {
         ),
       );
 
-      expect(screen.getAllByTestId("table-event-row")).toHaveLength(200);
+      expect(screen.getAllByTestId("event-database")).toHaveLength(200);
     });
 
     it("starts over when the events really change", () => {
@@ -289,7 +289,7 @@ describe(LayoutDatabaseTable, () => {
       );
       rerender(tree(many.slice(0, 150), { grouping }));
 
-      expect(screen.getAllByTestId("table-event-row")).toHaveLength(100);
+      expect(screen.getAllByTestId("event-database")).toHaveLength(100);
     });
 
     it("keeps only the groups the API put on the page", () => {

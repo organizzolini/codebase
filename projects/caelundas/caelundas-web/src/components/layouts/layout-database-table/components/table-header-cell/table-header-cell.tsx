@@ -16,7 +16,7 @@ import {
   TableHead,
 } from "@codebase/presentation";
 
-import { useTable } from "../../../../../hooks/skyfield/use-table/use-table";
+import { useTable } from "../../../../../hooks/layout-database/use-table/use-table";
 import { TagLead } from "../../../../events/tag-lead/tag-lead";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 

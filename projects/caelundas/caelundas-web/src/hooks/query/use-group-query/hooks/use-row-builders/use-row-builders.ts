@@ -1,8 +1,8 @@
 import { useEventGroupTree } from "../../../../group-strip/use-event-group-tree/use-event-group-tree";
+import { useTableGroupsState } from "../../../../layout-database/use-table-groups-state/use-table-groups-state";
+import { useTableGroups } from "../../../../layout-database/use-table-groups/use-table-groups";
+import { useTable } from "../../../../layout-database/use-table/use-table";
 import { useCalendarDays } from "../../../../query-data/use-calendar-days/use-calendar-days";
-import { useTableGroupsState } from "../../../../skyfield/use-table-groups-state/use-table-groups-state";
-import { useTableGroups } from "../../../../skyfield/use-table-groups/use-table-groups";
-import { useTable } from "../../../../skyfield/use-table/use-table";
 
 import type { UseRowBuildersResult } from "./use-row-builders.types";
 

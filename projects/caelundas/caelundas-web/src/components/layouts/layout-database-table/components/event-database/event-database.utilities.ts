@@ -1,4 +1,4 @@
-import type { EventRowComparison } from "./table-event-row.types";
+import type { EventRowComparison } from "./event-database.types";
 
 // 🌎 Public Functions
 

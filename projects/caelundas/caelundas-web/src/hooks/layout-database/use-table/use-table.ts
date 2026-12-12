@@ -5,19 +5,18 @@ import {
   DEFAULT_COLUMN_IDS,
   FLAT_LIST_ID,
   NO_LIMITS,
-  TIME_FORMATS,
 } from "../../../components/layouts/layout-database-table/layout-database-table.constants";
 import { DEFAULT_PAGE_SIZE } from "../../../components/querying/query-bar/components/page-strip/page-strip.constants";
 import { addCalendarDays } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { useDurationSpan } from "../../params/use-duration-span/use-duration-span";
 import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
+import { useTableCells } from "../use-table-cells/use-table-cells";
 
 import type {
   DayRange,
   TableColumn,
   TablePaging,
   TableRowModel,
-  TagCellEntry,
 } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type {
@@ -38,6 +37,7 @@ export function useTable(): UseTableResult {
   const { formatCalendarDate, getRangeDates, shiftDayRange, toTodayRange } =
     useCalendarDays();
   const { formatDurationSpan } = useDurationSpan();
+  const cells = useTableCells();
 
   // 🏗 Setup
 
@@ -104,14 +104,14 @@ export function useTable(): UseTableResult {
     }
 
     if (column.kind === "tag") {
-      return getTagCellText(record, column.prefix ?? "");
+      return cells.getTagCellText(record, column.prefix ?? "");
     }
 
     if (column.kind === "duration") {
       return formatEventDuration(record);
     }
 
-    return formatCellTime(
+    return cells.formatCellTime(
       column.kind === "start" ? record.start : record.end,
       timeZone,
     );
@@ -141,18 +141,17 @@ export function useTable(): UseTableResult {
   // 🎁 Result
   return {
     createTableNavigation,
-    formatCellTime,
+    formatCellTime: cells.formatCellTime,
     formatEventDuration,
     getCellText,
     getColumnWidth,
     getDayListing,
     getDayRange,
     getTableWidth,
-    getTagCellEntries,
-    isPositionColumn,
-    isTimeColumn,
+    getTagCellEntries: cells.getTagCellEntries,
+    isPositionColumn: cells.isPositionColumn,
+    isTimeColumn: cells.isTimeColumn,
     resolveColumns,
-    toggleExpanded,
     toTableRows,
   };
 }
@@ -237,24 +236,6 @@ function findColumn(
 }
 
 /**
- * A time as the table writes it, in the data's zone.
- */
-function formatCellTime(date: Date, timeZone: string): string {
-  let format = TIME_FORMATS.get(timeZone);
-
-  if (format === undefined) {
-    format = new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone,
-    });
-    TIME_FORMATS.set(timeZone, format);
-  }
-
-  return format.format(date);
-}
-
-/**
  * A column's width as a CSS length.
  */
 function getColumnWidth(column: TableColumn): string {
@@ -298,60 +279,6 @@ function getTableWidth(columns: readonly TableColumn[]): string {
 }
 
 /**
- * The tags an event has beneath a path, each once, with their ids and paths past it.
- */
-function getTagCellEntries(
-  record: CalendarEventRecord,
-  prefix: string,
-): TagCellEntry[] {
-  const entries: TagCellEntry[] = [];
-  const seen = new Set<string>();
-
-  for (const tag of record.tags) {
-    const label = tag.path.slice(prefix.length + 3);
-
-    if (tag.path.startsWith(`${prefix} / `) && !seen.has(label)) {
-      seen.add(label);
-      entries.push({ id: tag.id, label });
-    }
-  }
-
-  return entries;
-}
-
-/**
- * The names of the tags an event has at or beneath a path, a tag beneath it by its path past the prefix.
- */
-function getTagCellText(record: CalendarEventRecord, prefix: string): string {
-  const names = new Set<string>();
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const entry of getTagCellEntries(record, prefix)) {
-    names.add(entry.label);
-  }
-
-  return [...names].join(", ");
-}
-
-/**
- * Whether a column leads the table and says an event's place in its list, rather than a value of it.
- */
-function isPositionColumn(column: TableColumn): boolean {
-  return column.kind === "group" || column.kind === "number";
-}
-
-/**
- * Whether a column shows a time or a length of time, which its cells draw as a pill.
- */
-function isTimeColumn(column: TableColumn): boolean {
-  return (
-    column.kind === "start" ||
-    column.kind === "end" ||
-    column.kind === "duration"
-  );
-}
-
-/**
  * The columns a link's ids name, in order; unknown ids are left out and none means the defaults.
  */
 function resolveColumns(
@@ -371,22 +298,6 @@ function resolveColumns(
   }
 
   return columns;
-}
-
-/**
- * The open groups with one more opened, or closed again if it was open.
- */
-function toggleExpanded(
-  expanded: ReadonlySet<string>,
-  id: string,
-): Set<string> {
-  const next = new Set(expanded);
-
-  if (!next.delete(id)) {
-    next.add(id);
-  }
-
-  return next;
 }
 
 /**

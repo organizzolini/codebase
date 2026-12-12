@@ -4,8 +4,8 @@ import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
 } from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
+import { useTableGroupsState } from "../../../../layout-database/use-table-groups-state/use-table-groups-state";
 import { useMetricTree } from "../../../../params/use-metric-tree/use-metric-tree";
-import { useTableGroupsState } from "../../../../skyfield/use-table-groups-state/use-table-groups-state";
 import { NONE_OPEN } from "../../use-metric-layout.constants";
 
 import type {

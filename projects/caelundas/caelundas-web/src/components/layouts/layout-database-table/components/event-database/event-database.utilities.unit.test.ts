@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { useEventIndent } from "../../../../../hooks/skyfield/use-event-indent/use-event-indent";
 
-import { areEventRowsEqual } from "./table-event-row.utilities";
+import { areEventRowsEqual } from "./event-database.utilities";
 
-import type { EventRowComparison } from "./table-event-row.types";
+import type { EventRowComparison } from "./event-database.types";
 
 const { getEventIndent } = renderHook(() => useEventIndent()).result.current;
 
@@ -29,7 +29,7 @@ const BASE: EventRowComparison = {
   timeZone: "UTC",
 };
 
-describe("table-event-row utilities", () => {
+describe("event-database utilities", () => {
   describe(getEventIndent, () => {
     it("pads a half rem past the group's indent", () => {
       expect(getEventIndent(2)).toBe("3rem");
