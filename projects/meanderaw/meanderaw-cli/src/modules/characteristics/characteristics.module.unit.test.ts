@@ -18,8 +18,6 @@ import { IsChainCharacteristicService } from "./modules/compound/modules/pattern
 import { IsDoubleChainCharacteristicService } from "./modules/compound/modules/pattern/modules/chain-windings/is-double-chain-characteristic.service";
 import { IsBoxesCharacteristicService } from "./modules/compound/modules/pattern/modules/clasp-windings/is-boxes-characteristic.service";
 import { IsClaspsCharacteristicService } from "./modules/compound/modules/pattern/modules/clasp-windings/is-clasps-characteristic.service";
-import { IsArcadeCharacteristicService } from "./modules/compound/modules/pattern/modules/comb-junctions/is-arcade-characteristic.service";
-import { IsCombCharacteristicService } from "./modules/compound/modules/pattern/modules/comb-junctions/is-comb-characteristic.service";
 import { IsCrossCharacteristicService } from "./modules/compound/modules/pattern/modules/crossing-junctions/is-cross-characteristic.service";
 import { IsMeshCharacteristicService } from "./modules/compound/modules/pattern/modules/crossing-junctions/is-mesh-characteristic.service";
 import { IsBarsCharacteristicService } from "./modules/compound/modules/pattern/modules/straight-strands/is-bars-characteristic.service";
@@ -27,6 +25,8 @@ import { IsDotsCharacteristicService } from "./modules/compound/modules/pattern/
 import { IsLinesCharacteristicService } from "./modules/compound/modules/pattern/modules/straight-strands/is-lines-characteristic.service";
 import { IsForkCharacteristicService } from "./modules/compound/modules/pattern/modules/tree-junctions/is-fork-characteristic.service";
 import { IsPureTreeCharacteristicService } from "./modules/compound/modules/pattern/modules/tree-junctions/is-pure-tree-characteristic.service";
+import { IsArcadeCharacteristicService } from "./modules/compound/modules/pattern/modules/tree-junctions/modules/comb-junctions/is-arcade-characteristic.service";
+import { IsCombCharacteristicService } from "./modules/compound/modules/pattern/modules/tree-junctions/modules/comb-junctions/is-comb-characteristic.service";
 import { IsSwirlCharacteristicService } from "./modules/compound/modules/pattern/modules/whirl-windings/is-swirl-characteristic.service";
 import { IsWhirlCharacteristicService } from "./modules/compound/modules/pattern/modules/whirl-windings/is-whirl-characteristic.service";
 import { IsClosedLoopCharacteristicService } from "./modules/compound/modules/structure/is-closed-loop-characteristic.service";

@@ -1,17 +1,17 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { BettiNumber1CountCharacteristicService } from "../../../../../path/modules/topology/betti-number-1-count-characteristic.service";
-import { FreeEndCountCharacteristicService } from "../../../../../path/modules/topology/free-end-count-characteristic.service";
-import { CrossCountCharacteristicService } from "../../../../../submatrix/modules/cross/cross-count-characteristic.service";
-import { ForkCountCharacteristicService } from "../../../../../submatrix/modules/fork/fork-count-characteristic.service";
-import { DotCountCharacteristicService } from "../../../../../submatrix/modules/point/modules/ink-counts/dot-count-characteristic.service";
-import { LongestVerticalRunLengthCharacteristicService } from "../../../../../submatrix/modules/run/longest-vertical-run-length-characteristic.service";
+import { BettiNumber1CountCharacteristicService } from "../../../../../../../path/modules/topology/betti-number-1-count-characteristic.service";
+import { FreeEndCountCharacteristicService } from "../../../../../../../path/modules/topology/free-end-count-characteristic.service";
+import { CrossCountCharacteristicService } from "../../../../../../../submatrix/modules/cross/cross-count-characteristic.service";
+import { ForkCountCharacteristicService } from "../../../../../../../submatrix/modules/fork/fork-count-characteristic.service";
+import { DotCountCharacteristicService } from "../../../../../../../submatrix/modules/point/modules/ink-counts/dot-count-characteristic.service";
+import { LongestVerticalRunLengthCharacteristicService } from "../../../../../../../submatrix/modules/run/longest-vertical-run-length-characteristic.service";
 
 import type {
   CharacteristicContext,
   CharacteristicEvaluator,
   CharacteristicMetadata,
-} from "../../../../../../characteristics.types";
+} from "../../../../../../../../characteristics.types";
 
 /**
  * Whether a Code's repeating unit is an arcade — rails whose teeth hang

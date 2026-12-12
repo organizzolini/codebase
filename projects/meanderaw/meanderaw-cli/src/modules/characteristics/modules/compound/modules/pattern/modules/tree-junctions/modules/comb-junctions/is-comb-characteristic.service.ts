@@ -1,16 +1,16 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { BettiNumber0CountCharacteristicService } from "../../../../../path/modules/topology/betti-number-0-count-characteristic.service";
-import { BettiNumber1CountCharacteristicService } from "../../../../../path/modules/topology/betti-number-1-count-characteristic.service";
-import { TotalTurnCountCharacteristicService } from "../../../../../path/modules/turn/total-turn-count-characteristic.service";
-import { CrossCountCharacteristicService } from "../../../../../submatrix/modules/cross/cross-count-characteristic.service";
-import { ForkCountCharacteristicService } from "../../../../../submatrix/modules/fork/fork-count-characteristic.service";
+import { BettiNumber0CountCharacteristicService } from "../../../../../../../path/modules/topology/betti-number-0-count-characteristic.service";
+import { BettiNumber1CountCharacteristicService } from "../../../../../../../path/modules/topology/betti-number-1-count-characteristic.service";
+import { TotalTurnCountCharacteristicService } from "../../../../../../../path/modules/turn/total-turn-count-characteristic.service";
+import { CrossCountCharacteristicService } from "../../../../../../../submatrix/modules/cross/cross-count-characteristic.service";
+import { ForkCountCharacteristicService } from "../../../../../../../submatrix/modules/fork/fork-count-characteristic.service";
 
 import type {
   CharacteristicContext,
   CharacteristicEvaluator,
   CharacteristicMetadata,
-} from "../../../../../../characteristics.types";
+} from "../../../../../../../../characteristics.types";
 
 /**
  * Whether a Code's repeating unit is a comb — one tree with at least two

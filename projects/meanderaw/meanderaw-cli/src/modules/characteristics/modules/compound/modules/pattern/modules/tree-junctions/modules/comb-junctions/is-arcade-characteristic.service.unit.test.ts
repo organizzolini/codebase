@@ -6,18 +6,18 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CharacteristicContextService } from "../../../../../characteristic-context/characteristic-context.service";
-import { BettiNumber1CountCharacteristicService } from "../../../../../path/modules/topology/betti-number-1-count-characteristic.service";
-import { FreeEndCountCharacteristicService } from "../../../../../path/modules/topology/free-end-count-characteristic.service";
-import { CrossCountCharacteristicService } from "../../../../../submatrix/modules/cross/cross-count-characteristic.service";
-import { ForkCountCharacteristicService } from "../../../../../submatrix/modules/fork/fork-count-characteristic.service";
-import { DotCountCharacteristicService } from "../../../../../submatrix/modules/point/modules/ink-counts/dot-count-characteristic.service";
-import { LongestVerticalRunLengthCharacteristicService } from "../../../../../submatrix/modules/run/longest-vertical-run-length-characteristic.service";
-import { PatternCharacteristicsModule } from "../../pattern-characteristics.module";
+import { CharacteristicContextService } from "../../../../../../../characteristic-context/characteristic-context.service";
+import { BettiNumber1CountCharacteristicService } from "../../../../../../../path/modules/topology/betti-number-1-count-characteristic.service";
+import { FreeEndCountCharacteristicService } from "../../../../../../../path/modules/topology/free-end-count-characteristic.service";
+import { CrossCountCharacteristicService } from "../../../../../../../submatrix/modules/cross/cross-count-characteristic.service";
+import { ForkCountCharacteristicService } from "../../../../../../../submatrix/modules/fork/fork-count-characteristic.service";
+import { DotCountCharacteristicService } from "../../../../../../../submatrix/modules/point/modules/ink-counts/dot-count-characteristic.service";
+import { LongestVerticalRunLengthCharacteristicService } from "../../../../../../../submatrix/modules/run/longest-vertical-run-length-characteristic.service";
+import { PatternCharacteristicsModule } from "../../../../pattern-characteristics.module";
 
 import { IsArcadeCharacteristicService } from "./is-arcade-characteristic.service";
 
-import type { CharacteristicContext } from "../../../../../../characteristics.types";
+import type { CharacteristicContext } from "../../../../../../../../characteristics.types";
 
 describe(IsArcadeCharacteristicService, () => {
   describe("with the real characteristic services", () => {

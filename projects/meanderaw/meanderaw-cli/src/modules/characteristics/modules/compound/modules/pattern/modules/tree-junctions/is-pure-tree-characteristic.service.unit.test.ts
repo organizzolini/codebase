@@ -10,10 +10,10 @@ import { CrossCountCharacteristicService } from "../../../../../submatrix/module
 import { ForkCountCharacteristicService } from "../../../../../submatrix/modules/fork/fork-count-characteristic.service";
 import { DotCountCharacteristicService } from "../../../../../submatrix/modules/point/modules/ink-counts/dot-count-characteristic.service";
 import { PatternCharacteristicsModule } from "../../pattern-characteristics.module";
-import { IsArcadeCharacteristicService } from "../comb-junctions/is-arcade-characteristic.service";
-import { IsCombCharacteristicService } from "../comb-junctions/is-comb-characteristic.service";
 
 import { IsPureTreeCharacteristicService } from "./is-pure-tree-characteristic.service";
+import { IsArcadeCharacteristicService } from "./modules/comb-junctions/is-arcade-characteristic.service";
+import { IsCombCharacteristicService } from "./modules/comb-junctions/is-comb-characteristic.service";
 
 import type { CharacteristicContext } from "../../../../../../characteristics.types";
 

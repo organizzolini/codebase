@@ -265,5 +265,16 @@ describe(CorpusService, () => {
         DuplicateCorpusCodeError,
       );
     });
+
+    it("raises the same ingestion failure when building the row throws, after the lookup", async () => {
+      vi.mocked(codeService.symmetricalCodes).mockImplementationOnce(() => {
+        throw new Error("rotation walk failed");
+      });
+
+      await expect(service.ingest([entry])).rejects.toThrow(
+        DuplicateCorpusCodeError,
+      );
+      expect(databaseService.findOneByCode).toHaveBeenCalledWith("01x04y2");
+    });
   });
 });
