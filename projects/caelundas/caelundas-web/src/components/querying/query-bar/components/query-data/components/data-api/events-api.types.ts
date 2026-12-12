@@ -71,15 +71,15 @@ export interface MetricsData {
 }
 
 /**
- * Where a page sits: its place and size, and the total rows.
+ * Where a page sits among the pages, and the total rows.
  */
 export type PageData = PageInfoFieldsFragment & { total: number };
 
 /**
- * A page's place from 1 and size; `flat` counts events.
+ * A page's place from 1 and row limit; `flat` counts events.
  */
 export interface PageQuery {
   flat?: boolean;
-  number: number;
-  size: number;
+  limit: number;
+  page: number;
 }

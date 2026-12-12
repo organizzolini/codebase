@@ -22,7 +22,7 @@ function follow(first: number): FollowingPages {
     next: first,
     query: {
       days: ["2026-03-12", "2026-03-12"],
-      page: { flat: true, number: 1, size: 3 },
+      page: { flat: true, limit: 3, page: 1 },
     },
     settle: {
       dataset: {
@@ -58,7 +58,7 @@ describe(useCalendarPages, () => {
         emptiness: null,
         events: [],
         following: null,
-        page: { count: 4, number: 3, size: 25, total: 90 },
+        page: { count: 4, limit: 25, page: 3, total: 90 },
       }),
     );
 
@@ -87,7 +87,7 @@ describe(useCalendarPages, () => {
     });
 
     expect(
-      api.requests.eventPages.map((request) => request.page?.number),
+      api.requests.eventPages.map((request) => request.page?.page),
     ).toStrictEqual([2, 3, 4]);
     expect(
       result.current.events.map((event) => event.id).slice(0, 2),

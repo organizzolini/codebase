@@ -41,18 +41,18 @@ export class PagingService {
     page: Page,
   ): PagedRows {
     const total = groups.length > 0 ? groups.length : events.length;
-    const count = Math.max(1, Math.ceil(total / page.size));
-    const number = Math.min(page.number, count);
-    const start = (number - 1) * page.size;
-    const end = start + page.size;
+    const count = Math.max(1, Math.ceil(total / page.limit));
+    const place = Math.min(page.page, count);
+    const start = (place - 1) * page.limit;
+    const end = start + page.limit;
 
     if (groups.length === 0) {
       return {
         count,
         events: events.slice(start, end),
         groups: [],
-        number,
-        size: page.size,
+        limit: page.limit,
+        page: place,
         total,
       };
     }
@@ -70,24 +70,25 @@ export class PagingService {
       count,
       events: events.filter((event) => ids.has(event.id)),
       groups: shown,
-      number,
-      size: page.size,
+      limit: page.limit,
+      page: place,
       total,
     };
   }
 
   /**
-   * The page a query asked for, the first of the default size when it names
-   * none; a place or size out of range is rejected.
+   * The page a query asked for: the first, of the default limit, for any it
+   * leaves out; the deprecated number and size stand in for page and limit.
+   * A place or limit out of range is rejected.
    */
   public sanitize(
-    page: GraphQLData<EventPageInputEntity> | null | undefined,
+    input: GraphQLData<EventPageInputEntity> | null | undefined,
   ): Page {
-    if (page === null || page === undefined) {
-      return { number: 1, size: DEFAULT_PAGE_SIZE };
-    }
-
-    const result = pageSchema.safeParse(page);
+    const result = pageSchema.safeParse({
+      ...input,
+      limit: input?.limit ?? input?.size ?? DEFAULT_PAGE_SIZE,
+      page: input?.page ?? input?.number ?? 1,
+    });
 
     if (!result.success) {
       throw new BadRequestException(

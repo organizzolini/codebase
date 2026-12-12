@@ -116,7 +116,7 @@ export function useCalendarPages<TSource extends CalendarPagesSource>(
     firstPosition:
       loaded.page === null || loaded.page === undefined
         ? undefined
-        : (loaded.page.number - 1) * loaded.page.size + 1,
+        : (loaded.page.page - 1) * loaded.page.limit + 1,
     isLoadingMore: following !== null && !isDone,
   };
 }

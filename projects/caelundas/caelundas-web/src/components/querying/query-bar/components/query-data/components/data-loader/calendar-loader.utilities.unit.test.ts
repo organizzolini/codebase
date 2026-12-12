@@ -426,28 +426,28 @@ describe(loadCalendar, () => {
       const data = await loadCalendar({ ...MARCH, layout: "table" });
 
       expect(api.requests.eventPages[0]?.page).toStrictEqual({
-        number: 1,
-        size: 100,
+        limit: 100,
+        page: 1,
       });
-      expect(data.page).toMatchObject({ count: 1, number: 1, size: 100 });
+      expect(data.page).toMatchObject({ count: 1, limit: 100, page: 1 });
       expect(data.page?.total).toBe(data.groupOrder?.length);
     });
 
-    it("reads the page and size the link names, and answers where the page sits", async () => {
+    it("reads the page and limit the link names, and answers where the page sits", async () => {
       const api = serveCalendarApi();
       const data = await loadCalendar({
         ...MARCH,
         layout: "table",
+        limit: 1,
         page: 2,
-        "page.size": 1,
       });
 
       expect(api.requests.eventPages[0]?.page).toStrictEqual({
-        number: 2,
-        size: 1,
+        limit: 1,
+        page: 2,
       });
       expect(data.groupOrder).toHaveLength(1);
-      expect(data.page).toMatchObject({ number: 2, size: 1 });
+      expect(data.page).toMatchObject({ limit: 1, page: 2 });
     });
 
     it("reads the table's days as the data's zone midnights, so an evening is on its own day", async () => {
@@ -488,8 +488,8 @@ describe(loadCalendar, () => {
       expect(api.requests.events).toHaveLength(0);
       expect(api.requests.eventPages[0]?.page).toStrictEqual({
         flat: true,
-        number: 1,
-        size: 500,
+        limit: 500,
+        page: 1,
       });
       expect(data.page).toBeNull();
       expect(data.following).toBeNull();
@@ -521,7 +521,7 @@ describe(loadCalendar, () => {
 
         const next = await findEventPage({
           ...following.query,
-          page: { ...following.query.page, number: 3 },
+          page: { ...following.query.page, page: 3 },
         });
 
         expect(next.events).toHaveLength(1);
@@ -652,7 +652,7 @@ describe(loadCalendar, () => {
 
       expect(data.emptiness).toStrictEqual({ kind: "filter" });
       expect(api.requests.events).toHaveLength(0);
-      expect(probe?.page).toStrictEqual({ flat: true, number: 1, size: 1 });
+      expect(probe?.page).toStrictEqual({ flat: true, limit: 1, page: 1 });
       expect(probe?.filter?.rules).toHaveLength(1);
       expect(readRequestedDays(probe?.filter)).toStrictEqual([
         visible.start.toISOString().slice(0, 10),

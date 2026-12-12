@@ -24,7 +24,7 @@ const { formatDerivedKey } = renderHook(() => useEventGroupLabels()).result
   .current;
 
 // Flat, so a page holds the events and not their groups.
-const PAGE = { flat: true, number: 1, size: 1000 };
+const PAGE = { flat: true, limit: 1000, page: 1 };
 const DAYS = ["2026-01-01", "2026-12-31"] as const;
 const { orderEventGroups } = renderHook(() => useEventGroups()).result.current;
 const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result

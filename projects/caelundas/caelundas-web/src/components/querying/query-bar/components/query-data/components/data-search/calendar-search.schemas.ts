@@ -239,8 +239,8 @@ const queryShape = {
 
     return levels === undefined || levels.length === 0 ? undefined : levels;
   }),
+  limit: positiveInteger,
   page: positiveInteger,
-  "page.size": positiveInteger,
   // A base column spelled in capitals is read as its id; a tag's id is kept as written.
   "select.columns": listOf(
     z

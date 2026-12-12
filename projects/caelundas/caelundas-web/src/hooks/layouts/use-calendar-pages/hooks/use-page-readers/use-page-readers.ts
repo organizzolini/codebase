@@ -58,7 +58,7 @@ export function usePageReaders(): UsePageReadersResult {
       // One page at a time keeps the API from being asked for every page at once.
       const page = await findEventPage({
         ...following.query,
-        page: { ...following.query.page, number: following.next },
+        page: { ...following.query.page, page: following.next },
       });
 
       if (progress.isStale()) {
