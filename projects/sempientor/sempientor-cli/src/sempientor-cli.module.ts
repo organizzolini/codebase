@@ -9,7 +9,6 @@ import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
 import { AssayModule } from "./modules/assay/assay.module";
 import { BackfillPronunciationsModule } from "./modules/backfill-pronunciations/backfill-pronunciations.module";
-import { DiscoverAffixesModule } from "./modules/discover-affixes/discover-affixes.module";
 import { EmbedSensesModule } from "./modules/embed-senses/embed-senses.module";
 import { ProbeModule } from "./modules/embed-senses/modules/probe/probe.module";
 import { ReduceModule } from "./modules/embed-senses/modules/reduce/reduce.module";
@@ -17,6 +16,7 @@ import { InduceModule } from "./modules/induce/induce.module";
 import { IngestModule } from "./modules/ingest/ingest.module";
 import { LearnPhonotacticsModule } from "./modules/learn-phonotactics/learn-phonotactics.module";
 import { LoadFrequenciesModule } from "./modules/load-frequencies/load-frequencies.module";
+import { DiscoverAffixesModule } from "./modules/morphemize/modules/discover-affixes/discover-affixes.module";
 import { SemantModule } from "./modules/morphemize/modules/semant/semant.module";
 import { SyntaxModule } from "./modules/morphemize/modules/syntax/syntax.module";
 import { MorphemizeModule } from "./modules/morphemize/morphemize.module";

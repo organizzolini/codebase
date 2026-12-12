@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // 🔐 Private Constants
 
-/** A word the scan reads: letters only, in lower case, so no phrase, hyphenated form or name. */
+/** Lower-case letters only: no phrase, hyphenated form or name. */
 const SCANNED_LEMMA = "lemma ~ '^[[:alpha:]]+$' and lemma = lower(lemma)";
 
 // 🔑 Public Constants
@@ -15,7 +15,7 @@ export const discoverAffixesInputSchema = z.object({
   minimumWords: z.int().positive().default(2),
 });
 
-/** Turns JIT off for the run's connection, then makes the temporary tables a run counts into; they last the run's connection, so every chunk's transaction sees them. */
+/** Turns JIT off, then makes temporary tables lasting the run's connection. */
 export const CREATE_WORKING_TABLES = [
   "set jit = off",
   "drop table if exists pg_temp.discovery_lemmas, pg_temp.discovered_affixes",
@@ -28,23 +28,23 @@ export const CREATE_WORKING_TABLES = [
    )`,
 ] as const;
 
-/** Drops the working tables when the run ends, so a pooled connection carries none into the next. */
+/** Drops the working tables so a pooled connection keeps none. */
 export const DROP_WORKING_TABLES =
   "drop table if exists pg_temp.discovery_lemmas, pg_temp.discovered_affixes";
 
-/** Gives the connection back its default, since JIT compiling these statements costs more than running them. */
+/** Restores the connection's JIT default. */
 export const RESET_JIT = "reset jit";
 
 /** Gives the planner the size of the scan list. */
 export const ANALYZE_LEMMAS = "analyze discovery_lemmas";
 
-/** Gives the planner the size of the affixes just written, which no background analyze has seen: without it the link statements pick a plan that runs for minutes. */
+/** Gives the planner fresh sizes; without them link statements crawl. */
 export const ANALYZE_AFFIXES = [
   "analyze discovered_affixes",
   "analyze affixes",
 ] as const;
 
-/** Fills the scan list with each distinct word of the language that the scan reads. */
+/** Fills the scan list with the language's distinct scanned words. */
 export const FILL_LEMMAS = `insert into discovery_lemmas (lemma)
   select distinct lemma from words where language = $1 and ${SCANNED_LEMMA}`;
 
@@ -56,7 +56,7 @@ export const FIRST_LETTERS =
 export const LAST_LETTERS =
   "select distinct right(lemma, 1) as letter from discovery_lemmas order by 1";
 
-/** Counts the prefixes of the words that begin with `$4`, keeping those at least `$3` words share. */
+/** Counts prefixes of words beginning `$4` that `$3` or more share. */
 export const COUNT_PREFIXES = `insert into discovered_affixes (form, kind, word_count)
   select left(l.lemma, s.size), 'prefix', count(*)
     from discovery_lemmas l
@@ -65,7 +65,7 @@ export const COUNT_PREFIXES = `insert into discovered_affixes (form, kind, word_
    group by 1
   having count(*) >= $3`;
 
-/** Counts the suffixes of the words that end with `$4`, keeping those at least `$3` words share. */
+/** Counts suffixes of words ending `$4` that `$3` or more share. */
 export const COUNT_SUFFIXES = `insert into discovered_affixes (form, kind, word_count)
   select right(l.lemma, s.size), 'suffix', count(*)
     from discovery_lemmas l
@@ -74,7 +74,7 @@ export const COUNT_SUFFIXES = `insert into discovered_affixes (form, kind, word_
    group by 1
   having count(*) >= $3`;
 
-/** Writes each counted affix, keeping the id and timestamps of an affix whose count did not change. */
+/** Writes counted affixes, keeping the id of one whose count held. */
 export const UPSERT_AFFIXES = `insert into affixes (language, form, kind, word_count)
   select $1, d.form, d.kind::affix_kind, d.word_count
     from discovered_affixes d
@@ -83,12 +83,7 @@ export const UPSERT_AFFIXES = `insert into affixes (language, form, kind, word_c
     set word_count = excluded.word_count, updated_at = now()
   where affixes.word_count is distinct from excluded.word_count`;
 
-/**
- * Deletes the affixes of the language the count no longer finds, and says how
- * many, except those Wiktionary declares or an induced sense belongs to: they
- * keep their row and id, so neither the morphemize bridge's id guard nor days
- * of paid sense induction is lost.
- */
+/** Deletes undiscovered affixes, except attested or sense-bearing ones; counts them. */
 export const DELETE_STALE_AFFIXES = `with removed as (
     delete from affixes a
      where a.language = $1
@@ -100,10 +95,7 @@ export const DELETE_STALE_AFFIXES = `with removed as (
     returning 1)
   select count(*)::int as count from removed`;
 
-/**
- * Recomputes the word count of each affix that survives below the minimums:
- * the distinct words that really bear it with a stem of at least `$2` letters.
- */
+/** Recounts kept affixes: distinct words bearing them, stem at least `$2`. */
 export const RECOUNT_KEPT_AFFIXES = `with kept as (
     select a.id, a.form, a.kind::text as kind from affixes a
      where a.language = $1
@@ -128,11 +120,7 @@ export const RECOUNT_KEPT_AFFIXES = `with kept as (
     from kept k left join counted c on c.id = k.id
    where a.id = k.id and a.word_count is distinct from coalesce(c.count, 0)`;
 
-/**
- * Sets each affix's attestation to whether a morpheme or a dictionary entry of
- * its kind declares it. shortcut: the morpheme source goes once morphemes stop
- * holding affixes; the dictionary entries alone then declare them.
- */
+/** Attests declared affixes. shortcut: drop the morphemes source later. */
 export const SET_ATTESTED = `with declared as (
     select m.form, m.kind::text as kind from morphemes m
      where m.language = $1 and m.kind in ('prefix', 'suffix')
@@ -147,11 +135,7 @@ export const SET_ATTESTED = `with declared as (
      and a.attested is distinct from exists (
            select 1 from declared d where d.form = a.form and d.kind = a.kind::text)`;
 
-/**
- * Deletes the links of an affix no longer discovered, and those whose stem is
- * shorter than `$2` letters. Only discovery writes `word_affixes`, and only for
- * scanned words, so no link to an ineligible word needs checking for.
- */
+/** Deletes links of undiscovered affixes or short stems; only discovery writes them. */
 export const DELETE_STALE_LINKS = `delete from word_affixes wa
   using affixes a
   where wa.affix_id = a.id and a.language = $1
@@ -161,7 +145,7 @@ export const DELETE_STALE_LINKS = `delete from word_affixes wa
         select 1 from discovered_affixes d
          where d.kind = a.kind::text and d.form = a.form))`;
 
-/** Links each word that begins with `$4` to its prefixes, and to the word spelled as the stem; says how many links it wrote or changed. */
+/** Links words beginning `$4` to prefixes and stem words; counts links. */
 export const LINK_PREFIXES = `with linked as (
     insert into word_affixes (word_id, affix_id, stem, stem_word_id)
     select w.id, a.id, substr(w.lemma, s.size + 1),
@@ -182,7 +166,7 @@ export const LINK_PREFIXES = `with linked as (
     returning 1)
   select count(*)::int as count from linked`;
 
-/** Links each word that ends with `$4` to its suffixes, and to the word spelled as the stem; says how many links it wrote or changed. */
+/** Links words ending `$4` to suffixes and stem words; counts links. */
 export const LINK_SUFFIXES = `with linked as (
     insert into word_affixes (word_id, affix_id, stem, stem_word_id)
     select w.id, a.id, left(w.lemma, length(w.lemma) - s.size),

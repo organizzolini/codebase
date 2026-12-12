@@ -46,7 +46,7 @@ describe("sempientor-cli module", () => {
     const { MorphemizeModule } =
       await import("./modules/morphemize/morphemize.module");
     const { DiscoverAffixesModule } =
-      await import("./modules/discover-affixes/discover-affixes.module");
+      await import("./modules/morphemize/modules/discover-affixes/discover-affixes.module");
     const { SemantModule } =
       await import("./modules/morphemize/modules/semant/semant.module");
     const { SyntaxModule } =
@@ -158,9 +158,9 @@ describe("sempientor-cli module", () => {
     const { ReviewImportModule } =
       await import("./modules/review-import/review-import.module");
     const { DiscoverAffixesCommand } =
-      await import("./modules/discover-affixes/discover-affixes.command");
+      await import("./modules/morphemize/modules/discover-affixes/discover-affixes.command");
     const { DiscoverAffixesModule } =
-      await import("./modules/discover-affixes/discover-affixes.module");
+      await import("./modules/morphemize/modules/discover-affixes/discover-affixes.module");
     const { SemantCommand } =
       await import("./modules/morphemize/modules/semant/semant.command");
     const { SemantModule } =

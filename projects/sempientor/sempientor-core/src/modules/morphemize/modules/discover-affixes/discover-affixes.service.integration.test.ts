@@ -11,22 +11,25 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { IngestionModule } from "../ingestion/ingestion.module";
-import { IngestionService } from "../ingestion/ingestion.service";
-import { MorphemizeModule } from "../morphemize/morphemize.module";
-import { MorphemizeService } from "../morphemize/morphemize.service";
+import { IngestionModule } from "../../../ingestion/ingestion.module";
+import { IngestionService } from "../../../ingestion/ingestion.service";
+import { MorphemizeModule } from "../../morphemize.module";
+import { MorphemizeService } from "../../morphemize.service";
 
 import { DiscoverAffixesModule } from "./discover-affixes.module";
 import { DiscoverAffixesService } from "./discover-affixes.service";
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
+import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** The genuine fixture entries the lexicon is built from. */
-const FIXTURES = path.join(import.meta.dirname, "../../../testing/fixtures");
+const FIXTURES = path.join(
+  import.meta.dirname,
+  "../../../../../testing/fixtures",
+);
 const FIXTURE_FILES = [
   "english-lexicon.jsonl",
   "morphemization-lexicon.jsonl",
@@ -35,7 +38,7 @@ const FIXTURE_FILES = [
   "affix-entry-lexicon.jsonl",
 ];
 
-/** Plain words added beside the fixture so `-tion`, `-etry` and `-ness` are shared by several words. */
+/** Plain words that make `-tion`, `-etry` and `-ness` shared. */
 const ADDED_WORDS = [
   "nation",
   "station",
@@ -50,7 +53,7 @@ const ADDED_WORDS = [
   "happiness",
 ];
 
-/** What a stored affix looks like once its generated columns are left out. */
+/** A stored affix without its generated columns. */
 interface AffixRow {
   attested: boolean;
   form: string;

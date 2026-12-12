@@ -6,7 +6,7 @@ import type { z } from "zod";
 /** What a discovery run may be told; omitted fields take their defaults. */
 export type DiscoverAffixesInput = z.input<typeof discoverAffixesInputSchema>;
 
-/** A discovery run's input once its defaults are filled in. */
+/** A run's input with its defaults filled in. */
 export type DiscoverAffixesOptions = z.output<
   typeof discoverAffixesInputSchema
 >;
@@ -38,7 +38,7 @@ export interface DiscoverAffixesSummary {
   readonly words: number;
 }
 
-/** A statement run once for each first or last letter, so no run holds every word's substrings at once. */
+/** A statement run once per first or last letter. */
 export interface LetterBatch {
   /** The query returning the letters, one `letter` column. */
   readonly letters: string;
@@ -50,7 +50,7 @@ export interface LetterBatch {
   readonly sql: string;
 }
 
-/** One phase of the link run: the kind of affix, the parameters before the letter, and who hears each commit. */
+/** One link phase: its affix kind, parameters and listener. */
 export interface LinkBatch {
   /** Whether the phase links prefixes or suffixes. */
   readonly kind: "prefix" | "suffix";
@@ -62,7 +62,7 @@ export interface LinkBatch {
   readonly parameters: unknown[];
 }
 
-/** One committed chunk of the link phase: the words that begin or end with one letter. */
+/** One committed chunk: the words with one first or last letter. */
 export interface LinkChunk {
   /** Whether the chunk linked prefixes or suffixes. */
   readonly kind: "prefix" | "suffix";
@@ -74,5 +74,5 @@ export interface LinkChunk {
   readonly links: number;
 }
 
-/** Called after each chunk commits; a throw stops the run, and a rerun finishes it. */
+/** Hears each committed chunk; a throw stops the run. */
 export type LinkProgress = (chunk: LinkChunk) => void;

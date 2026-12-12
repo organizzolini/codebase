@@ -37,12 +37,9 @@ import type { QueryRunner } from "typeorm";
 
 /**
  * Finds every prefix and suffix that enough words of a language share, with no
- * model: it counts them in Postgres one first or last letter at a time, so memory
- * stays bounded however large the lexicon. One transaction stores the affixes,
- * marks the ones Wiktionary declares and drops stale ones, keeping any that is
- * declared or has induced senses; then one transaction per letter links words
- * to the affixes they bear. Every step is idempotent, so a rerun finishes an
- * interrupted run and changes only what the lexicon changed.
+ * model, counting in Postgres one letter at a time. One transaction stores,
+ * attests and trims affixes (keeping attested or sense-bearing ones); then one
+ * transaction per letter links words. A rerun finishes an interrupted run.
  */
 @Injectable()
 export class DiscoverAffixesService {

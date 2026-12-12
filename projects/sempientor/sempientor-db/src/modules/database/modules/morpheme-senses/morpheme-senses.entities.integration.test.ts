@@ -36,10 +36,7 @@ interface Occurrence {
 describe("morpheme senses entities", () => {
   let database: DatabaseTestingModule;
 
-  /**
-   * Saves a morpheme of a form and kind. A prefix or a suffix is also saved
-   * as an affix of the same id, the one an induced sense is keyed to.
-   */
+  /** Saves a morpheme; a prefix or suffix also becomes an affix of the same id. */
   async function saveMorpheme(
     form: string,
     kind: Morpheme["kind"],
