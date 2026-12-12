@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { referenceMerge } from "../../../testing/reference-clustering";
-import { seededBlobs, seededRandom } from "../../../testing/seeded-vectors";
+import { referenceMerge } from "../../../../../testing/reference-clustering";
+import {
+  seededBlobs,
+  seededRandom,
+} from "../../../../../testing/seeded-vectors";
 
 import { mergeClusters } from "./merge-clusters.utilities";
 
-import type { LabelledVector } from "./cluster-affix-senses.types";
+import type { LabelledVector } from "../../cluster-affix-senses.types";
 
 /** One labelled unit vector per entry. */
 function labelled(entries: [number, number[]][]): LabelledVector[] {

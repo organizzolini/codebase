@@ -1,4 +1,7 @@
-import type { Centroid, LabelledVector } from "./cluster-affix-senses.types";
+import type {
+  Centroid,
+  LabelledVector,
+} from "../../cluster-affix-senses.types";
 
 // 🌎 Public Functions
 

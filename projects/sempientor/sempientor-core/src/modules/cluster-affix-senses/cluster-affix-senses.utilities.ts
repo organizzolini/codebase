@@ -1,12 +1,12 @@
+import { MAX_SETTLE_PASSES } from "./cluster-affix-senses.constants";
 import {
   add,
   centroidOf,
   centroidsOf,
   dot,
   nearestCentroid,
-} from "./centroid.utilities";
-import { MAX_SETTLE_PASSES } from "./cluster-affix-senses.constants";
-import { mergeClusters } from "./merge-clusters.utilities";
+} from "./modules/cluster-centroids/centroid.utilities";
+import { mergeClusters } from "./modules/cluster-centroids/merge-clusters.utilities";
 
 import type {
   AttestedPart,

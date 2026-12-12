@@ -9,7 +9,7 @@ import type {
   Centroid,
   LabelledVector,
   MergeState,
-} from "./cluster-affix-senses.types";
+} from "../../cluster-affix-senses.types";
 
 // 🌎 Public Functions
 
