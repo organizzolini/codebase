@@ -2,7 +2,8 @@ import { useCallback } from "react";
 
 import { TIMELINE_VIEWPORT } from "../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 
-import type { TimelineRowBox } from "../../../../../components/layouts/layout-timeline/components/timeline-window/calendar-timeline-window.types";
+import { useViewportReaders } from "./hooks/use-viewport-readers/use-viewport-readers";
+
 import type { UseTimelineWindowResult } from "../../../use-timeline-window/use-timeline-window.types";
 import type { UseVisibleRowsResult } from "./use-visible-rows.types";
 
@@ -15,6 +16,7 @@ export function useVisibleRows(
   getVisibleTimelineRows: UseTimelineWindowResult["getVisibleTimelineRows"],
 ): UseVisibleRowsResult {
   // 🪝 Hooks
+  const { readRowBoxes, readViewport } = useViewportReaders();
 
   // 🏗 Setup
 
@@ -82,41 +84,11 @@ export function useVisibleRows(
         viewport?.removeEventListener("scroll", schedule);
       };
     },
-    [getVisibleTimelineRows],
+    [getVisibleTimelineRows, readRowBoxes, readViewport],
   );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return { watchVisibleRows };
-}
-
-// 🔏 Private Functions
-
-/**
- * The timeline body's rows in order, each with its height as laid out.
- */
-function readRowBoxes(viewport: HTMLElement): TimelineRowBox[] {
-  return [...viewport.querySelectorAll<HTMLElement>("[data-gantt-row]")].map(
-    (row) => ({
-      height: row.getBoundingClientRect().height,
-      id: row.dataset["ganttRowId"] ?? "",
-    }),
-  );
-}
-
-/**
- * How far the timeline body has scrolled above its viewport's top, and how tall the viewport is.
- */
-function readViewport(viewport: HTMLElement): {
-  scrollTop: number;
-  viewportHeight: number;
-} {
-  const firstRow = viewport.querySelector<HTMLElement>("[data-gantt-row]");
-  const top = viewport.getBoundingClientRect().top;
-
-  return {
-    scrollTop: top - (firstRow?.getBoundingClientRect().top ?? top),
-    viewportHeight: viewport.clientHeight,
-  };
 }
