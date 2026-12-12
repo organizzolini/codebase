@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   describeFailedSubject,
+  describeResultCounts,
   summarizeResult,
 } from "./generate-affirmations.utilities";
 
@@ -20,6 +21,24 @@ describe("generate-affirmations utilities", () => {
       expect(describeFailedSubject(subject, new Error("boom"))).toStrictEqual({
         subject: "tarot-card/queen-of-cups",
       });
+    });
+  });
+
+  describe(describeResultCounts, () => {
+    const none = {
+      exhaustedGrammars: 0,
+      keptAffirmations: 3,
+      knownRepeatCount: 0,
+      rewrittenCount: 0,
+    };
+
+    it("says one known repeat in the singular and several in the plural", () => {
+      expect(describeResultCounts({ ...none, knownRepeatCount: 1 })).toBe(
+        ", 1 known repeat",
+      );
+      expect(describeResultCounts({ ...none, knownRepeatCount: 2 })).toBe(
+        ", 2 known repeats",
+      );
     });
   });
 

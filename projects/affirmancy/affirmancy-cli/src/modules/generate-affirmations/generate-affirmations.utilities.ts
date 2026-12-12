@@ -35,7 +35,9 @@ export function describeResultCounts({
       ? ""
       : `, ${rewrittenCount} rewritten for distinctness`;
   const repeats =
-    knownRepeatCount === 0 ? "" : `, ${knownRepeatCount} known repeats`;
+    knownRepeatCount === 0
+      ? ""
+      : `, ${knownRepeatCount} known ${knownRepeatCount === 1 ? "repeat" : "repeats"}`;
 
   return `${exhausted}${rewritten}${repeats}`;
 }

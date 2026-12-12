@@ -191,13 +191,13 @@ describe(GenerateAffirmationsCommand, () => {
       await command.run([], { subject: ["mercury"] });
 
       expect(built.logger.info).toHaveBeenCalledWith(
-        "✅ Generated Astrology Planet / Mercury (astrology-planet/mercury): thread thread-1, 7 affirmations kept, 2 rewritten for distinctness, 1 known repeats, 4321 tokens (3000 input, 1321 output)",
+        "✅ Generated Astrology Planet / Mercury (astrology-planet/mercury): thread thread-1, 7 affirmations kept, 2 rewritten for distinctness, 1 known repeat, 4321 tokens (3000 input, 1321 output)",
         undefined,
         expect.objectContaining({ threadId: "thread-1" }),
       );
     });
 
-    it("prints each known repeat group's lines, one per row, below the summary", async () => {
+    it("prints each known repeat group on one row, its lines joined, below the summary", async () => {
       expect.hasAssertions();
 
       input.generateAffirmationsInput.mockResolvedValue({
@@ -223,10 +223,8 @@ describe(GenerateAffirmationsCommand, () => {
       );
 
       expect(printed.slice(summaryIndex + 1)).toStrictEqual([
-        "🔁 Stayed as written: I am steady",
-        "🔁 Stayed as written: I am steady",
-        "🔁 Stayed as written: I begin anew",
-        "🔁 Stayed as written: I begin anew",
+        '🔁 Stayed as written: "I am steady" / "I am steady"',
+        '🔁 Stayed as written: "I begin anew" / "I begin anew"',
       ]);
     });
 

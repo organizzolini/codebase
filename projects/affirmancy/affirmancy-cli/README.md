@@ -93,8 +93,8 @@ missing) and SearxNG (checked once before any subject, so no thread is created f
 the error names `nx run infrastructure:searxng:up`). For each subject it logs the thread id, the
 affirmations kept (summed over every grammar), the grammars that used all their
 attempts without passing (when any), the lines the distinctness pass rewrote (when any), the known
-repeats that stayed as written (when any), and the tokens used (total, input, output). Each known
-repeat's lines are then printed as `🔁 Stayed as written: <text>`, one line per affirmation.
+repeat groups that stayed as written (when any), and the tokens used (total, input, output). Each
+known repeat group is then printed on one row, as `🔁 Stayed as written: "<text>" / "<text>"`.
 
 A subject that fails is logged and its thread stays in the checkpoints as `failed`; the remaining
 subjects still run, and then the command fails, naming each failed subject with the thread id to
