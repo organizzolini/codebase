@@ -75,4 +75,45 @@ describe(useOpenBlocks, () => {
 
     expect(result.current.expanded.size).toBe(0);
   });
+
+  describe("block size", () => {
+    const SHORT = [
+      createRecord("s1", "2026-03-04T10:00:00Z", "2026-03-04T10:05:00Z"),
+      createRecord("s2", "2026-03-04T10:00:00Z", "2026-03-04T10:05:00Z"),
+    ];
+    const grownMinutes = (levels: number, members: typeof MEMBERS): number => {
+      const { result } = renderHook(() =>
+        useOpenBlocks({
+          ...PROPERTIES,
+          levels,
+          members: new Map([[CLUSTER.id, members]]),
+        }),
+      );
+
+      act(() => {
+        result.current.handleEventClick({ eventId: CLUSTER.id } as never);
+      });
+
+      return (
+        ((result.current.shown[0]?.end.getTime() ?? 0) -
+          CLUSTER.start.getTime()) /
+        60_000
+      );
+    };
+
+    it("is the header and the room the events take, so a short span still fits its cards", () => {
+      // Two overlapping short events side by side need one card's height.
+      expect(grownMinutes(0, SHORT)).toBe(26 + 23);
+    });
+
+    it("adds a header for each nested level, and stops at the cap", () => {
+      expect(grownMinutes(1, SHORT)).toBe(26 * 2 + 23);
+
+      const long = [
+        createRecord("l", "2026-03-04T10:00:00Z", "2026-03-04T23:00:00Z"),
+      ];
+
+      expect(grownMinutes(0, long)).toBe(600);
+    });
+  });
 });

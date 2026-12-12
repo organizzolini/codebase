@@ -52,6 +52,19 @@ describe(useGroupBlock, () => {
       expect(placed[0]?.height).toBe(23);
     });
 
+    it("sorts unsorted spans by start, keeping those that start together as they came", () => {
+      const first = { ...span("10:00", "11:00"), id: "first" };
+      const tie = { ...span("10:00", "10:30"), id: "tie" };
+      const early = { ...span("09:00", "09:30"), id: "early" };
+      const { placed } = placeSpans([first, tie, early], 10);
+
+      expect(placed.map(({ item }) => item.id)).toStrictEqual([
+        "early",
+        "first",
+        "tie",
+      ]);
+    });
+
     it("makes the next span's lane free once the last has ended", () => {
       const { placed } = placeSpans(
         [

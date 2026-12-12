@@ -83,23 +83,13 @@ export function useGroupBlock(): UseGroupBlockResult {
   );
 
   /**
-   * The spans in order of start, those that start together as they came; a loop, as a comparator would add a frame.
+   * Orders two spans by their start; the sort that takes it keeps those that start together as they came.
    */
-  const sortSpans = useCallback(<T extends Span>(items: readonly T[]): T[] => {
-    const sorted: T[] = [];
-
-    for (const item of items) {
-      let at = sorted.length;
-
-      while (at > 0 && (sorted[at - 1]?.start ?? item.start) > item.start) {
-        at -= 1;
-      }
-
-      sorted.splice(at, 0, item);
-    }
-
-    return sorted;
-  }, []);
+  const compareSpanStarts = useCallback(
+    (left: Span, right: Span): number =>
+      left.start.getTime() - right.start.getTime(),
+    [],
+  );
 
   /**
    * Lays spans out as a time grid: at their start and length, in lanes where they overlap.
@@ -109,7 +99,7 @@ export function useGroupBlock(): UseGroupBlockResult {
       items: readonly T[],
       minimumMinutes: number,
     ): SpanLayout<T> => {
-      const sorted = sortSpans(items);
+      const sorted = items.toSorted(compareSpanStarts);
       const origin = sorted[0]?.start.getTime() ?? 0;
       const placed: PlacedSpan<T>[] = [];
       const state: LaneState<T> = {
@@ -135,7 +125,7 @@ export function useGroupBlock(): UseGroupBlockResult {
 
       return { minutes, placed };
     },
-    [closeCluster, placeInLane, sortSpans],
+    [closeCluster, compareSpanStarts, placeInLane],
   );
 
   // ♻️ Lifecycle
