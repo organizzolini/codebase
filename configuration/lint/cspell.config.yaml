@@ -46,6 +46,11 @@ ignorePaths:
   # The index lists mosaic tile identifiers, which are coordinates, not words.
   # `.codometerignore` and `.prettierignore` exclude the same directory.
   - "**/projects/meanderaw/meanderaw-cli/output/**"
+  # 📖 The coinage dictionary and survey summaries `render-dictionary` and
+  # `render-summaries` write: coinages are invented words and file names hold
+  # base 36 hashes. The hand-written `LICENSE.md` beside them stays checked.
+  - "**/projects/sempientor/sempientor-cli/output/dictionary.md"
+  - "**/projects/sempientor/sempientor-cli/output/surveys/**"
   # cspell:ignore mermiad
   # 🔬 Callidescope's example output. Traced JSDoc summaries are copied verbatim, so a deliberate
   # misspelling such as `mermiad` is ignored here, since the source's ignore comment is not copied.

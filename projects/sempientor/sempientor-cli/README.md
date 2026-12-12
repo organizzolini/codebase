@@ -103,6 +103,24 @@ nx run sempientor-cli:start --args="review-define <surveyId> --batch-size 5 --li
 
 Has the configured model write a definition for each candidate approved without one, then records each as a coinage with that definition, and the same text on the decision, in one transaction. It takes only decisions that are approved with no definition, so a definition a person wrote is never replaced, and rejected or pending candidates are never touched. The model is shown how each candidate is composed and writes several to a request (`--batch-size`, 5 by default, at most 25); `--limit` caps the candidates a run takes (100 by default, at most 1000) and an optional survey narrows it. It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, and `review-import` first. A reply the model got wrong is logged with its reason and the candidate is tried again on the next run; this and the quota stop exit zero, so read the log. When the daily quota is spent it logs a warning and exits zero, keeping what it recorded; run it again to resume at the candidates still awaiting a definition. Any other error exits non-zero. The prompt has never been run against a hosted model. The rules are in the `sempientor-core` README.
 
+## Render dictionary
+
+```bash
+nx run sempientor-cli:start --args="render-dictionary"
+nx run sempientor-cli:start --args="render-dictionary --output output/dictionary.md --overwrite"
+```
+
+Writes every recorded coinage to a Markdown dictionary: alphabetical by word, each word once with its definitions and the parts that compose them, under a title, a generated-file note and the counts of words and coinages. With no coinages it says so. `--output` defaults to `output/dictionary.md` in this project (the command runs from the project root), creating the folder if needed; an existing file is refused unless `--overwrite` is passed, so regenerating a committed dictionary needs the flag. It reads only the database and calls no hosted model, and the text holds no time or id, so the same coinages write the same file. Its header carries a one-line attribution and points at [`output/LICENSE.md`](output/LICENSE.md), the hand-written record of the source data's license; the command never writes that file. What the text holds and how it is escaped are in the `sempientor-core` README.
+
+## Render summaries
+
+```bash
+nx run sempientor-cli:start --args="render-summaries"
+nx run sempientor-cli:start --args="render-summaries --output-directory output/surveys --overwrite"
+```
+
+Writes a Markdown summary of every survey to `output/surveys` in this project (`--output-directory` names another folder), creating it if needed, with an `index.md` listing them. Each summary says how many candidates the survey generated and how each assay narrowed them, so a survey that found nothing, one whose every candidate failed an assay and one that was never assayed read differently. Files are named by the survey's label and a hash of its parameters, never its id, so a rebuilt database names them the same. If any file it would write already exists it writes none and refuses, unless `--overwrite` is passed; the check runs once up front, so the writes that follow are not atomic and a failure part way can leave some files new; it never deletes a file, so the summary of a survey that was deleted or rebuilt is left behind (a survey with changed parameters is a new survey and gets a new file). It reads only the database and calls no hosted model, and the text holds no time or id, so the same data writes the same files. Each summary and the index point at `output/LICENSE.md` under their title. What each summary holds is in the `sempientor-core` README.
+
 ## Retrieval quality
 
 ```bash
@@ -121,3 +139,7 @@ nx run sempientor-cli:vitest
 ## 👔 Conformetry
 
 This project was generated from the [nestjs-command-project](../../configuration/conformetry-templates/nestjs-command-project) conformetry template.
+
+## What is committed
+
+`output/dictionary.md`, `output/surveys/` and `output/LICENSE.md` are committed: the dictionary and summaries are the artifact, and the license record travels with them. Spell checking and ESLint skip the dictionary and summaries, which hold invented words and arbitrary text, and coinagerie does not scan them; ESLint skips them because `@eslint/markdown`'s `no-invalid-label-refs` crashes on a definition holding `://` and a dotted host, such as a URL, however the text is escaped; `LICENSE.md` is checked like any other file. The candidate corpus is not committed: the candidates live in Postgres, and `.gitignore` leaves out `data/`, where the snapshots and the pronunciation and frequency files that feed them belong, and `review*.md` in this folder, the review exports. The header's relative license link dangles if `--output` or `--output-directory` points outside the default layout.

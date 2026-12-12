@@ -41,6 +41,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dimension**: The length of an embedding vector, 4096 by default, which the deterministic model builds from a text hash and a caller may override.
 - **diverge**: To disagree with the dictionary: an affix diverges when its induced senses do not pair off with the dictionary's own glosses, and the `induce` diff reports it.
 - **eh**: ARPAbet symbol for the vowel of bed, written ɛ in IPA.
+- **eligible**: Describes a candidate that passed form blocking and attestation, so meaning blocking may judge it; a summary counts the meaning assay over these.
 - **encyclopaedia**: A fixture word with a hyphenation and an etymology, used to test that both are carried into the database.
 - **enpr**: A pronunciation respelling the lexicon gives some entries beside the IPA, which ingestion does not read.
 - **er**: ARPAbet symbol for the r-coloured vowel of bird, written ɝ in IPA, or ɚ when unstressed.
@@ -56,11 +57,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **golden**: Of a test, pinning the exact text an export renders so a change to the file format fails it.
 - **grapheme**: One base character with its combining marks, the unit a syllable's text is split into before modifiers and affricates are joined.
+- **headword**: A word the dictionary lists under one heading, however many coinages are recorded for it; a test reads them back from the section headings.
 - **heavy**: Of a test, ranking the whole frozen sample, so it is slow.
 - **hostile**: Describes a test gloss written to look like prompt markup, used to show a lexicon text cannot open or close a candidate tag.
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
 - **ih**: ARPAbet symbol for the vowel of bit, written ɪ in IPA.
 - **importer**: The test's handle on the review import, which records the decisions a definition run then finds awaiting a definition.
+- **inapplicable**: The state of a phonotactic survey, whose candidates are sounds the spelling-based assays do not judge, so a summary says assays do not apply.
 - **induce**: To discover an affix's senses from the words that bear it; the induce clusters function groups senses and assigns each occurrence of the affix to a cluster.
 - **induction**: Writing a definition for an affix sense from the words that bear it and their dictionary glosses, through the model.
 - **infix**: The template that gives a base word and the infix inserted into it.
@@ -136,6 +139,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
 - **unattempted**: Approved candidates a definition run took but never sent to the model because the daily quota ended it first.
 - **unattested**: Describes an enumerated monosyllable that no English word is pronounced as, which the phonotactic survey records as a gap.
+- **undecided**: Describes a survivor with no review decision and no coinage yet, which the export lists and a summary counts as awaiting review.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.
 - **unfairly**: A test candidate that neither the fixture lexicon nor the fixture corpus attests, so attestation passes it.
@@ -152,6 +156,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unseen**: Describes a segment or pair the learned tables have no row for, counted in a score and valued at the floor.
 - **unsinge**: A fixture form: the reversive sense of the prefix un applied to the verb singe, a gap because no entry spells it.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
+- **untried**: The state of a survey no assay has judged any candidate of, which a summary tells apart from one that found nothing.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.
 - **verb**: The part of speech of a root such as wrap or singe, which the agent sense of er and the reversive sense of un select.
 - **window**: The pending candidates one blocking run takes after a form, whose last form starts the next window.

@@ -27,6 +27,10 @@ describe("sempientor-cli module", () => {
     const { AssayModule } = await import("./modules/assay/assay.module");
     const { ReviewDefineModule } =
       await import("./modules/review-import/modules/review-define/review-define.module");
+    const { RenderDictionaryModule } =
+      await import("./modules/review-export/modules/render-dictionary/render-dictionary.module");
+    const { RenderSummariesModule } =
+      await import("./modules/review-export/modules/render-summaries/render-summaries.module");
     const { ReviewExportModule } =
       await import("./modules/review-export/review-export.module");
     const { ReviewImportModule } =
@@ -65,6 +69,8 @@ describe("sempientor-cli module", () => {
         ReviewExportModule,
         ReviewImportModule,
         ReviewDefineModule,
+        RenderDictionaryModule,
+        RenderSummariesModule,
         LoadFrequenciesModule,
       ]),
     );
@@ -108,6 +114,14 @@ describe("sempientor-cli module", () => {
       await import("./modules/learn-phonotactics/learn-phonotactics.command");
     const { LearnPhonotacticsModule } =
       await import("./modules/learn-phonotactics/learn-phonotactics.module");
+    const { RenderDictionaryCommand } =
+      await import("./modules/review-export/modules/render-dictionary/render-dictionary.command");
+    const { RenderDictionaryModule } =
+      await import("./modules/review-export/modules/render-dictionary/render-dictionary.module");
+    const { RenderSummariesCommand } =
+      await import("./modules/review-export/modules/render-summaries/render-summaries.command");
+    const { RenderSummariesModule } =
+      await import("./modules/review-export/modules/render-summaries/render-summaries.module");
     const { ReviewDefineCommand } =
       await import("./modules/review-import/modules/review-define/review-define.command");
     const { ReviewDefineModule } =
@@ -143,6 +157,8 @@ describe("sempientor-cli module", () => {
         ReviewExportModule,
         ReviewImportModule,
         ReviewDefineModule,
+        RenderDictionaryModule,
+        RenderSummariesModule,
         LoadFrequenciesModule,
         LearnPhonotacticsModule,
         SurveyModule,
@@ -160,6 +176,12 @@ describe("sempientor-cli module", () => {
     expect(module.get(ReviewExportCommand)).toBeInstanceOf(ReviewExportCommand);
     expect(module.get(ReviewImportCommand)).toBeInstanceOf(ReviewImportCommand);
     expect(module.get(ReviewDefineCommand)).toBeInstanceOf(ReviewDefineCommand);
+    expect(module.get(RenderDictionaryCommand)).toBeInstanceOf(
+      RenderDictionaryCommand,
+    );
+    expect(module.get(RenderSummariesCommand)).toBeInstanceOf(
+      RenderSummariesCommand,
+    );
     expect(module.get(LoadFrequenciesCommand)).toBeInstanceOf(
       LoadFrequenciesCommand,
     );

@@ -70,6 +70,15 @@ export type {
   RevisedCoinage,
   Coinage as SempientorCoinage,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.types";
+export { RenderDictionaryModule as SempientorRenderDictionaryModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-dictionary/render-dictionary.module";
+export { RenderDictionaryService as SempientorRenderDictionaryService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-dictionary/render-dictionary.service";
+export type { RenderedDictionary } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-dictionary/render-dictionary.types";
+export { RenderSummariesModule as SempientorRenderSummariesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-summaries/render-summaries.module";
+export { RenderSummariesService as SempientorRenderSummariesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-summaries/render-summaries.service";
+export type {
+  RenderedSummaries,
+  SummaryFile,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-summaries/render-summaries.types";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";
 export { CoreService as SempientorCoreService } from "./modules/core/core.service";
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";
