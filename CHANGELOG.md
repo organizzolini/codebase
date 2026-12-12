@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.33.1](https://github.com/organizzolini/codebase/compare/v6.33.0...v6.33.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **documentation:** 📝 reword retargeted so spell-check passes on main ([#2994](https://github.com/organizzolini/codebase/issues/2994)) ([246b2b3](https://github.com/organizzolini/codebase/commit/246b2b3282916e667fc0a6851b43ad509f34542e)), closes [#2993](https://github.com/organizzolini/codebase/issues/2993)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the query-bar rebuild lessons ([#2992](https://github.com/organizzolini/codebase/issues/2992)) ([2bb774e](https://github.com/organizzolini/codebase/commit/2bb774e6cd2ab7bc10c7f63aa09df7968f99b760)), closes [#2991](https://github.com/organizzolini/codebase/issues/2991)
+
 ## [6.33.0](https://github.com/organizzolini/codebase/compare/v6.32.0...v6.33.0) (2026-12-12)
 
 ### ✨ Features
