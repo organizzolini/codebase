@@ -24,6 +24,8 @@ export type {
 } from "./modules/affirmation-graph/affirmation-graph.types";
 export {
   affirmationSchema,
+  distinctnessVerdictSchema,
+  facetPlanSchema,
   generatedAffirmationsSchema,
   validationResultSchema,
 } from "./modules/prompt/prompt.constants";
