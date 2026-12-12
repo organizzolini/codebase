@@ -1,3 +1,13 @@
+## 0.0.26 (2026-12-12)
+
+### 🚀 Features
+
+- **caelundas:** ✨ remove the deprecated query fields from the API ([#2964](https://github.com/organizzolini/codebase/pull/2964), [#2897](https://github.com/organizzolini/codebase/issues/2897))
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ inline the query-bar utilities into the code that uses them ([#2959](https://github.com/organizzolini/codebase/pull/2959), [#2955](https://github.com/organizzolini/codebase/issues/2955))
+
 ## 0.0.25 (2026-12-11)
 
 ### 🚀 Features

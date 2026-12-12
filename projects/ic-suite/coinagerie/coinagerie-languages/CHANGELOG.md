@@ -1,3 +1,7 @@
+## 0.0.63 (2026-12-12)
+
+This was a version bump only for coinagerie-languages to align it with other projects, there were no code changes.
+
 ## 0.0.62 (2026-12-08)
 
 ### 🩹 Fixes

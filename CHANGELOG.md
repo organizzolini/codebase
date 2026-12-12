@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.33.0](https://github.com/organizzolini/codebase/compare/v6.32.0...v6.33.0) (2026-12-12)
+
+### ✨ Features
+
+* **caelundas:** ✨ remove the deprecated query fields from the API ([#2964](https://github.com/organizzolini/codebase/issues/2964)) ([f932edb](https://github.com/organizzolini/codebase/commit/f932edbf67f881e64ec08f502cc42c78fc13a994)), closes [#2897](https://github.com/organizzolini/codebase/issues/2897) [#2895](https://github.com/organizzolini/codebase/issues/2895) [#2959](https://github.com/organizzolini/codebase/issues/2959) [#2952](https://github.com/organizzolini/codebase/issues/2952) [#2915](https://github.com/organizzolini/codebase/issues/2915)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🔧 override css-what to a patched version ([#2989](https://github.com/organizzolini/codebase/issues/2989)) ([5b2630e](https://github.com/organizzolini/codebase/commit/5b2630e944971c29aa9e9e4faeaa3c8e8c21d068)), closes [#2988](https://github.com/organizzolini/codebase/issues/2988)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ inline the query-bar utilities into the code that uses them ([#2959](https://github.com/organizzolini/codebase/issues/2959)) ([e83a003](https://github.com/organizzolini/codebase/commit/e83a00339945ca2fad3e78328347fa897da84a07)), closes [#2955](https://github.com/organizzolini/codebase/issues/2955) [#2895](https://github.com/organizzolini/codebase/issues/2895) [#2952](https://github.com/organizzolini/codebase/issues/2952) [#2956](https://github.com/organizzolini/codebase/issues/2956) [#2957](https://github.com/organizzolini/codebase/issues/2957) [#2958](https://github.com/organizzolini/codebase/issues/2958)
+
 ## [6.32.0](https://github.com/organizzolini/codebase/compare/v6.31.2...v6.32.0) (2026-12-12)
 
 ### ✨ Features
