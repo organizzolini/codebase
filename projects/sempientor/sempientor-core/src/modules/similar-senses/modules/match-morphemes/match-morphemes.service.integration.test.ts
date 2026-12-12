@@ -68,7 +68,7 @@ const ANGLES = {
   kindOther: 0.5,
   new: 0.4,
   singe: 0.55,
-  singer: 0.6,
+  singer: 0.45,
   unEntry: 0.15,
   unEntryOther: 0.3,
   unrelated: 1.3,
@@ -237,6 +237,9 @@ describe(MatchMorphemesService, () => {
       `update senses set embedding = null, embedding_model = null,
               embedding_dimensions = null, embedding_version = null`,
     );
+    await database.dataSource.query(
+      "update morpheme_senses set embedding = null, embedding_model = null",
+    );
   });
 
   afterAll(async () => {
@@ -288,24 +291,19 @@ describe(MatchMorphemesService, () => {
 
     await place(erEntry ?? "", ANGLES.erEntry);
     // The words that bear an affix place its induced sense.
-    await placeMembers("un", ANGLES.derived);
-    await placeMembers("er", ANGLES.singer);
+    await placeCentroids("un", ANGLES.derived);
+    await placeCentroids("er", ANGLES.singer);
 
     return { kind, singe };
   }
 
-  /** Places the word senses that place an affix's induced senses. */
-  async function placeMembers(form: string, angle: number): Promise<void> {
-    const rows = await database.dataSource.query<{ id: string }[]>(
-      `select distinct x.word_sense_id as id
-         from morpheme_sense_members x join affixes a on a.id = x.affix_id
-        where a.form = $1 and x.word_sense_id is not null`,
-      [form],
+  /** Gives each induced sense of an affix a centroid `angle` radians from the description. */
+  async function placeCentroids(form: string, angle: number): Promise<void> {
+    await database.dataSource.query(
+      `update morpheme_senses m set embedding = $2::halfvec(${WIDTH}), embedding_model = $3
+         from affixes a where a.id = m.affix_id and a.form = $1`,
+      [form, vectorLiteral(rotate(described, aside, angle)), BASE_MODEL],
     );
-
-    for (const { id } of rows) {
-      await place(id, angle);
-    }
   }
 
   /** The id of the induced sense of an affix that the word's first sense placed. */
@@ -328,7 +326,7 @@ describe(MatchMorphemesService, () => {
     return row?.id ?? "";
   }
 
-  /** Discovers `zzy`, an affix no etymology or entry declares, borne by `fair` and `wrap` with one induced sense. */
+  /** Discovers `zzy`, an affix nothing declares, with one induced sense whose members no word sense places near. */
   async function discoverUnattested(): Promise<string> {
     const [affix] = await database.dataSource.query<{ id: string }[]>(
       `insert into affixes (form, kind, word_count) values ('zzy', 'suffix', 2) returning id`,
@@ -343,13 +341,16 @@ describe(MatchMorphemesService, () => {
       `with linked as (
          insert into word_affixes (word_id, affix_id, stem)
          select w.id, $1, w.lemma from words w
-          where (w.lemma, w.part_of_speech) in (('fair', 'adj'), ('wrap', 'verb'))
+          where w.part_of_speech not in ('prefix', 'suffix')
+            and not exists (select 1 from senses e where e.word_id = w.id and e.embedding is not null)
+          order by w.lemma limit 2
          returning id, word_id)
        insert into morpheme_sense_members (affix_id, word_affix_id, sense_id, word_sense_id)
        select $1, l.id, $2, (select s.id from senses s where s.word_id = l.word_id and s.position = 0)
          from linked l`,
       [affix?.id, sense?.id],
     );
+    await placeCentroids("zzy", 0.005);
 
     return sense?.id ?? "";
   }
@@ -425,8 +426,6 @@ describe(MatchMorphemesService, () => {
 
     const senseId = await discoverUnattested();
 
-    await place(await senseOf("fair", "adj", 0), 0.005);
-
     const { affixes } = await service.matchMorphemes({
       affixCount: 1,
       description: DESCRIPTION,
@@ -446,6 +445,55 @@ describe(MatchMorphemesService, () => {
         "select attested from affixes where form = 'zzy'",
       ),
     ).resolves.toStrictEqual([{ attested: false }]);
+  });
+
+  it("matches an attested affix that has only a dictionary entry, through the entry's sense", async () => {
+    expect.hasAssertions();
+
+    await placeAll();
+    await database.dataSource.query(
+      `insert into affixes (form, kind, attested) values ('ish', 'suffix', true)`,
+    );
+    await database.dataSource.query(
+      `insert into words (lemma, part_of_speech) values ('-ish', 'suffix')`,
+    );
+
+    const [sense] = await database.dataSource.query<{ id: string }[]>(
+      `insert into senses (word_id, position, gloss)
+       select id, 0, 'Somewhat like.' from words where lemma = '-ish' returning id`,
+    );
+
+    await place(sense?.id ?? "", 0.002);
+
+    const { affixes } = await service.matchMorphemes({
+      affixCount: 1,
+      description: DESCRIPTION,
+    });
+
+    expect(affixes).toMatchObject([
+      {
+        form: "ish",
+        gloss: "Somewhat like.",
+        kind: "suffix",
+        memberCount: 0,
+        senseId: sense?.id,
+      },
+    ]);
+  });
+
+  it("lists an affix once when its induced sense and its entry both match", async () => {
+    expect.hasAssertions();
+
+    await placeAll();
+
+    const { affixes } = await service.matchMorphemes({
+      description: DESCRIPTION,
+    });
+
+    expect(affixes.map(({ form }) => form).toSorted()).toStrictEqual([
+      "er",
+      "un",
+    ]);
   });
 
   it("reads no morpheme row for an affix", async () => {

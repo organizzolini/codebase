@@ -144,6 +144,24 @@ describe(DiscoverAffixesService, () => {
     return rows.map(({ lemma, stem, stem_lemma }) => [lemma, stem, stem_lemma]);
   }
 
+  /** The migration that moves affix parts onto affixes, loaded from its file. */
+  async function partsMigration(): Promise<MigrationInterface> {
+    const [pattern] = SEMPIENTOR_DATABASE_MIGRATIONS;
+    const files: string[] = [];
+
+    for await (const found of glob(
+      pattern.replace("*-migration", "1797244800321-migration"),
+    )) {
+      files.push(found);
+    }
+
+    const { Migration1797244800321 } = (await import(files[0] ?? "")) as {
+      Migration1797244800321: new () => MigrationInterface;
+    };
+
+    return new Migration1797244800321();
+  }
+
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
@@ -506,19 +524,7 @@ describe(DiscoverAffixesService, () => {
   it("keeps an affix a part declared attested through the parts migration, then lets discovery recompute it", async () => {
     expect.hasAssertions();
 
-    const [pattern] = SEMPIENTOR_DATABASE_MIGRATIONS;
-    const files: string[] = [];
-
-    for await (const found of glob(
-      pattern.replace("*-migration", "1797244800321-migration"),
-    )) {
-      files.push(found);
-    }
-
-    const { Migration1797244800321 } = (await import(files[0] ?? "")) as {
-      Migration1797244800321: new () => MigrationInterface;
-    };
-    const migration = new Migration1797244800321();
+    const migration = await partsMigration();
 
     await database.dataSource.query(
       "delete from words where part_of_speech in ('prefix', 'suffix')",
@@ -559,6 +565,48 @@ describe(DiscoverAffixesService, () => {
     });
     await expect(affixOf("ness", "suffix")).resolves.toMatchObject({
       attested: false,
+    });
+  });
+
+  it("keeps an affix with a part attested after the migration, then morphemize, then discover-affixes", async () => {
+    expect.hasAssertions();
+
+    const migration = await partsMigration();
+    const lines = await readLines("morphemization-lexicon.jsonl");
+
+    await database.dataSource.query(
+      "delete from words where part_of_speech in ('prefix', 'suffix')",
+    );
+    await morphemize.morphemize({
+      identity: "lexicon",
+      stream: streamOf(lines),
+    });
+
+    const runner = database.dataSource.createQueryRunner();
+
+    await runner.connect();
+
+    try {
+      await migration.down(runner);
+      await runner.query("update affixes set attested = false");
+      await migration.up(runner);
+    } finally {
+      await runner.release();
+    }
+
+    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
+      attested: true,
+    });
+
+    // The regeneration order the migration names: morphemize, then discover-affixes.
+    await morphemize.morphemize({
+      identity: "lexicon",
+      stream: streamOf(lines),
+    });
+    await discover.discoverAffixes();
+
+    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
+      attested: true,
     });
   });
 

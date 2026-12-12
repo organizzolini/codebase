@@ -66,6 +66,21 @@ export const EMBEDDINGS_SQL = `
      and s.word_id in (select l.word_id from word_affixes l where l.affix_id = $1)
    limit 2`;
 
+// $1 is the affix, $2 and $3 the model and dimensions the member senses must carry.
+/** Sets each induced sense to its members' normalized mean embedding. */
+export const CENTROIDS_SQL = `
+  update morpheme_senses m
+     set embedding = c.centroid, embedding_model = $2, updated_at = now()
+    from (select x.sense_id, l2_normalize(avg(s.embedding)) as centroid
+            from morpheme_sense_members x
+            join senses s on s.id = x.word_sense_id
+           where x.affix_id = $1
+             and s.embedding is not null
+             and s.embedding_model = $2
+             and s.embedding_dimensions = $3
+           group by x.sense_id) c
+   where m.id = c.sense_id`;
+
 /** Every word bearing the affix. */
 export const OCCURRENCES_SQL = `
   select l.id as "wordAffixId", l.word_id as "wordId"

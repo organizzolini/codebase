@@ -18,7 +18,7 @@ import type { InduceCommandOptions } from "./induce.types";
  */
 @Command({
   description:
-    "Induce affix senses: cluster the embedded senses of the words bearing each discovered affix into distinct senses (assigning every word that bears it to one), have the configured model define each cluster, and log how the induced senses diverge from the dictionary's own affix entries. Without --force only senses lacking a definition are sent to the model, so reruns spend nothing on defined senses; with --force every matching sense is redefined, spending one model call each and replacing its definition. A spent daily quota stops the run cleanly and the next run resumes; senses the model could not define are logged and make the command exit non-zero.",
+    "Induce affix senses: store each sense's centroid for syntax matching, cluster the embedded senses of the words bearing each discovered affix into distinct senses (assigning every word that bears it to one), have the configured model define each cluster, and log how the induced senses diverge from the dictionary's own affix entries. Without --force only senses lacking a definition are sent to the model, so reruns spend nothing on defined senses; with --force every matching sense is redefined, spending one model call each and replacing its definition. A spent daily quota stops the run cleanly and the next run resumes; senses the model could not define are logged and make the command exit non-zero.",
   name: "induce",
 })
 @Injectable()

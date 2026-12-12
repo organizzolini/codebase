@@ -4,6 +4,7 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { Migration1797066391777 } from "../../../../../migrations/1797066391777-migration";
 import { Migration1797244800321 } from "../../../../../migrations/1797244800321-migration";
+import { Migration1797331200456 } from "../../../../../migrations/1797331200456-migration";
 import {
   DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
@@ -303,6 +304,49 @@ describe("morpheme senses entities", () => {
     await database.repository(Affix).delete({ id: er.id });
 
     await expect(database.repository(MorphemeSense).count()).resolves.toBe(0);
+  });
+
+  it("indexes the first 1024 dimensions of each induced sense's embedding", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<{ indexdef: string }[]>(
+      "select indexdef from pg_indexes where schemaname = 'sempientor' and indexname = 'morpheme_senses_embedding_slice'",
+    );
+
+    expect(rows[0]?.indexdef).toMatch(
+      /USING hnsw .*l2_normalize.*subvector\(embedding, 1, 1024\).*halfvec\(1024\).*halfvec_cosine_ops/u,
+    );
+  });
+
+  it("drops and restores the centroid columns around senses that stay", async () => {
+    expect.hasAssertions();
+
+    const er = await saveAffix("er");
+
+    await saveSense(er, 0, "one who does");
+
+    const migration = new Migration1797331200456();
+    const runner = database.dataSource.createQueryRunner();
+
+    await runner.connect();
+
+    try {
+      await migration.down(runner);
+
+      await expect(database.repository(MorphemeSense).count()).resolves.toBe(1);
+
+      await migration.up(runner);
+
+      const rows = await database.dataSource.query<
+        { embedding_model: null | string; empty: boolean }[]
+      >(
+        "select embedding is null as empty, embedding_model from morpheme_senses",
+      );
+
+      expect(rows).toStrictEqual([{ embedding_model: null, empty: true }]);
+    } finally {
+      await runner.release();
+    }
   });
 
   describe("the migration that keys members to word affixes", () => {

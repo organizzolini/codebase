@@ -279,22 +279,17 @@ describe(SyntaxService, () => {
     if (only === "roots") return;
 
     // The words that bear an affix place its induced sense.
-    await placeMembers("un", ANGLES.unEntry);
-    await placeMembers("er", ANGLES.erEntry);
+    await placeCentroids("un", ANGLES.unEntry);
+    await placeCentroids("er", ANGLES.erEntry);
   }
 
-  /** Places the word senses that place an affix's induced senses. */
-  async function placeMembers(form: string, angle: number): Promise<void> {
-    const rows = await database.dataSource.query<{ id: string }[]>(
-      `select distinct x.word_sense_id as id
-         from morpheme_sense_members x join affixes a on a.id = x.affix_id
-        where a.form = $1 and x.word_sense_id is not null`,
-      [form],
+  /** Gives each induced sense of an affix a centroid `angle` radians from the query. */
+  async function placeCentroids(form: string, angle: number): Promise<void> {
+    await database.dataSource.query(
+      `update morpheme_senses m set embedding = $2::halfvec(${WIDTH}), embedding_model = $3
+         from affixes a where a.id = m.affix_id and a.form = $1`,
+      [form, vectorLiteral(rotate(described, aside, angle)), BASE_MODEL],
     );
-
-    for (const { id } of rows) {
-      await place(id, angle);
-    }
   }
 
   /** Learns phonotactic statistics from the stored pronunciations of the lemmas. */
@@ -403,6 +398,9 @@ describe(SyntaxService, () => {
     await database.dataSource.query(
       `update senses set embedding = null, embedding_model = null,
               embedding_dimensions = null, embedding_version = null`,
+    );
+    await database.dataSource.query(
+      "update morpheme_senses set embedding = null, embedding_model = null",
     );
     await placeMorphemes();
   });
@@ -617,6 +615,9 @@ describe(SyntaxService, () => {
       await database.dataSource.query(
         `update senses set embedding_model = 'another/model'`,
       );
+      await database.dataSource.query(
+        "update morpheme_senses set embedding_model = 'another/model'",
+      );
 
       await expect(
         service.syntax({ description: DESCRIPTION }),
@@ -633,6 +634,9 @@ describe(SyntaxService, () => {
         `update senses set embedding = null, embedding_model = null,
                 embedding_dimensions = null, embedding_version = null`,
       );
+      await database.dataSource.query(
+        "update morpheme_senses set embedding = null, embedding_model = null",
+      );
       await place(await senseOf("unkind", "adj", 0), ANGLES.derived);
 
       await expect(
@@ -646,6 +650,9 @@ describe(SyntaxService, () => {
       await database.dataSource.query(
         `update senses set embedding = null, embedding_model = null,
                 embedding_dimensions = null, embedding_version = null`,
+      );
+      await database.dataSource.query(
+        "update morpheme_senses set embedding = null, embedding_model = null",
       );
       await placeMorphemes("roots");
 

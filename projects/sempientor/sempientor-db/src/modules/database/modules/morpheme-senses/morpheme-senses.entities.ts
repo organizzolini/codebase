@@ -35,6 +35,22 @@ export class MorphemeSense extends PostgresqlUpdatableEntity {
   })
   definition?: null | string;
 
+  @Column({
+    comment:
+      "The normalized mean of the member word senses, null until induced",
+    length: 4096,
+    nullable: true,
+    select: false,
+    type: "halfvec",
+  })
+  embedding?: null | number[];
+
+  @Column("text", {
+    comment: "The model that embedded the member word senses, null if none",
+    nullable: true,
+  })
+  embeddingModel?: null | string;
+
   @Column("text", {
     comment: "The model that induced the definition, null until it is induced",
     nullable: true,

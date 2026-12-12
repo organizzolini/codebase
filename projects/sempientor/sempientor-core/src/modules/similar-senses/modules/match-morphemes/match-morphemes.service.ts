@@ -6,13 +6,19 @@ import {
   EMBEDDING_COLUMN_WIDTH,
   EmbeddingWidthError,
 } from "../../../embed-senses/embed-senses.constants";
+import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { MODEL } from "../../../model/model.constants";
-import { CANDIDATE_COUNT, MAXIMUM_POOL } from "../../similar-senses.constants";
+import {
+  CANDIDATE_COUNT,
+  MAXIMUM_POOL,
+  SEARCH_SETTINGS_SQL,
+} from "../../similar-senses.constants";
 import { SimilarSensesService } from "../../similar-senses.service";
 
 import {
   AFFIX_MATCHES_SQL,
   AFFIX_PARTS_OF_SPEECH,
+  AFFIX_SCAN_WIDTH,
   ANY_EMBEDDING_SQL,
   matchMorphemesInputSchema,
   ROOT_MATCHES_SQL,
@@ -74,28 +80,22 @@ export class MatchMorphemesService {
     return row?.present === true ? "no-matches" : "no-embeddings";
   }
 
-  /** The best discovered affixes among the senses nearest the point, whatever their part of speech. */
+  /** The best affixes by induced centroid and by dictionary entry, one best sense each. */
   private async matchAffixes(
     point: number[],
     language: string,
     count: number,
   ): Promise<MatchedAffix[]> {
-    const found = await this.similarSenses.findSimilar({
-      count: MAXIMUM_POOL,
-      point,
-      pool: MAXIMUM_POOL,
+    return this.dataSource.transaction(async (manager) => {
+      await manager.query(SEARCH_SETTINGS_SQL, [String(AFFIX_SCAN_WIDTH)]);
+
+      return manager.query<MatchedAffix[]>(AFFIX_MATCHES_SQL, [
+        vectorLiteral(point),
+        this.model.embeddingModel,
+        language,
+        count,
+      ]);
     });
-
-    if (found.length === 0) {
-      return [];
-    }
-
-    return this.dataSource.query<MatchedAffix[]>(AFFIX_MATCHES_SQL, [
-      found.map(({ senseId }) => senseId),
-      found.map(({ similarity }) => similarity),
-      language,
-      count,
-    ]);
   }
 
   /** The best root morphemes among the senses nearest the point. */

@@ -109,6 +109,8 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string definition "nullable"
+    halfvec embedding "nullable"
+    string embeddingModel "nullable"
     string inducedModel "nullable"
     string inducedVersion "nullable"
     int position "not nullable"

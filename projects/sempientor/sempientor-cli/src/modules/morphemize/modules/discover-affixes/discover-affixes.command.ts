@@ -13,7 +13,7 @@ import type { DiscoverAffixesCommandOptions } from "./discover-affixes.types";
  */
 @Command({
   description:
-    "Discover every prefix and suffix that at least --minimum-words single-token lowercase words of a language share (each affix and its remaining stem at least the minimum length), store them with their word counts, link each word to the affixes it bears, and mark the ones Wiktionary declares as attested; deterministic, with no model, and rerunning replaces the earlier result",
+    "Discover every prefix and suffix that at least --minimum-words single-token lowercase words of a language share (each affix and its remaining stem at least the minimum length), store them with their word counts, link each word to the affixes it bears, and mark as attested the ones an etymology part or Wiktionary declares (after the migration that moved affix parts onto affixes, run morphemize before this command, so the parts exist); deterministic, with no model, and rerunning replaces the earlier result",
   name: "discover-affixes",
 })
 @Injectable()

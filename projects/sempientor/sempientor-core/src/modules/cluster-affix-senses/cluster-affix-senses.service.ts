@@ -6,6 +6,7 @@ import { EMBEDDING_COLUMN_WIDTH } from "../embed-senses/embed-senses.constants";
 
 import {
   AFFIXES_SQL,
+  CENTROIDS_SQL,
   clusterAffixSensesInputSchema,
   EMBEDDINGS_SQL,
   OCCURRENCES_SQL,
@@ -30,8 +31,9 @@ import type { EntityManager } from "typeorm";
 
 /**
  * Clusters the embedded senses of the words that bear an affix, in the first
- * 1024 dimensions, into the affix's distinct senses, and assigns each
- * occurrence of the affix to one, recording the word sense that placed it. It never calls the model.
+ * 1024 dimensions, into the affix's distinct senses, assigns each occurrence to
+ * one and records the word sense that placed it, then stores each sense's
+ * centroid. It never calls the model.
  */
 @Injectable()
 export class ClusterAffixSensesService {
@@ -96,6 +98,12 @@ export class ClusterAffixSensesService {
       affixId,
       induced.clusters,
     );
+
+    await manager.query(CENTROIDS_SQL, [
+      affixId,
+      embedding.model,
+      EMBEDDING_COLUMN_WIDTH,
+    ]);
 
     return {
       ...empty,

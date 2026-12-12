@@ -5,8 +5,9 @@ export class Migration1797244800321 implements MigrationInterface {
   name = "Migration1797244800321";
 
   // Up deletes the prefix and suffix morphemes, so down recreates one only where
-  // a part needs it. Declared affixes stay attested; `morphemize` regenerates the
-  // parts, `discover-affixes` the affixes and their links, `survey` candidates.
+  // a part needs it. Declared affixes stay attested. After up, regenerate in this
+  // order: `morphemize` (the parts), `discover-affixes` (attested from them),
+  // then `survey` (the candidates).
   /** Puts affix parts back on prefix and suffix morphemes, recreating any that is gone. */
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);

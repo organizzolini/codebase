@@ -108,6 +108,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
 - **nonsense**: A test reply that fits no schema, used to show a group whose reply is unusable is counted and the next group still runs.
 - **nope**: A test reply or entry that fits no schema, used to show the judge and the commentator treat it as unusable.
+- **norm**:
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
 - **occupancy**: The record that an attested word occupies a candidate's form; the candidate and the word are both kept.
 - **occupy**: To be an attested word spelled exactly as a candidate form, which the survey records as an occupancy.

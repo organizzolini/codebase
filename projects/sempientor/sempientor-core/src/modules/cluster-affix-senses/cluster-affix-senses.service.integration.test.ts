@@ -603,6 +603,34 @@ describe(ClusterAffixSensesService, () => {
     expect(byLemma.get("unfold")?.chosenPosition).toBeLessThan(2);
   });
 
+  it("stores each induced sense's centroid: the normalized mean of its members' word senses, with their model", async () => {
+    expect.hasAssertions();
+
+    await service.clusterAffixSenses({ form: "un" });
+
+    const rows = await database.dataSource.query<
+      { agreement: number; model: string; norm: number }[]
+    >(
+      `select 1 - (m.embedding <=> c.centroid) as agreement,
+              l2_norm(m.embedding) as norm, m.embedding_model as model
+         from morpheme_senses m
+         join affixes a on a.id = m.affix_id and a.form = 'un'
+         cross join lateral (
+           select l2_normalize(avg(s.embedding)) as centroid
+             from morpheme_sense_members x join senses s on s.id = x.word_sense_id
+            where x.sense_id = m.id) c
+        order by m.position`,
+    );
+
+    expect(rows).toHaveLength(2);
+
+    for (const { agreement, model, norm } of rows) {
+      expect(agreement).toBeGreaterThan(0.999);
+      expect(norm).toBeCloseTo(1, 2);
+      expect(model).toBe(MODEL);
+    }
+  });
+
   it("assigns a word whose senses are all outliers to the nearest cluster", async () => {
     expect.hasAssertions();
 
