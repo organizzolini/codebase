@@ -2,18 +2,18 @@ import { Injectable } from "@nestjs/common";
 
 import { TAG_FIELD_PREFIX } from "../../../filtering/modules/predicates/event-filter-fields.constants";
 import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
-import { MAXIMUM_METRIC_GROUPS } from "../../metrics.constants";
 
-import { DURATION_RANKS, RANK_SEPARATOR } from "./metrics-tree.constants";
+import {
+  DURATION_RANKS,
+  MAXIMUM_METRIC_GROUPS,
+  RANK_SEPARATOR,
+} from "./metrics-tree.constants";
 
-import type {
-  MetricsDraft,
-  MetricsRow,
-  MetricsTreeSource,
-} from "../../metrics.types";
 import type { CatalogMetric } from "../measures/measures.types";
 import type { MetricGroupEntity } from "../results/metric-group.entities";
 import type { MetricValueEntity } from "../results/metric-value.entities";
+import type { MetricsRow } from "../rows/metrics-rows.types";
+import type { MetricsDraft, MetricsTreeSource } from "./metrics-tree.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**

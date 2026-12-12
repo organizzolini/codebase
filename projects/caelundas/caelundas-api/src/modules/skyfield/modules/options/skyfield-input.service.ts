@@ -8,7 +8,7 @@ import {
   MILLISECONDS_PER_MINUTE,
   SIZE_BUCKET_PIXELS,
 } from "../../skyfield.constants";
-import { SkyfieldColorsService } from "../drawing/skyfield-colors.service";
+import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
 import type {
   ConstellationSegment,

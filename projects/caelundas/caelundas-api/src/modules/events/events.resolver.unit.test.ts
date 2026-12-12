@@ -25,11 +25,13 @@ import { PagingService } from "./modules/paging/paging.service";
 import { SelectingService } from "./modules/selecting/selecting.service";
 import { SortingService } from "./modules/sorting/sorting.service";
 
-import type { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
-import type { EventsDatasetEntity } from "./events.entities";
+import type {
+  EventGroupNodeEntity,
+  EventsDatasetEntity,
+} from "./events.entities";
 import type { EventRecord } from "./events.types";
 import type { GraphQLData } from "@codebase/interface";
 

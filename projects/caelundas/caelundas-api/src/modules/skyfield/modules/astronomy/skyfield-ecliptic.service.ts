@@ -8,7 +8,7 @@ import {
   OBLIQUITY_DEGREES,
   RADIANS_PER_DEGREE,
 } from "../../skyfield.constants";
-import { SkyfieldColorsService } from "../drawing/skyfield-colors.service";
+import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
 import { SkyfieldProjectionService } from "./skyfield-projection.service";
 

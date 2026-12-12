@@ -6,7 +6,7 @@ import { createEventRecord } from "../../../../../testing/event-record";
 import { createTagIndex } from "../../../../../testing/tags/tag-index";
 
 import type { GroupNode } from "../../../grouping/grouping.types";
-import type { MetricsMeasurer } from "../../metrics.types";
+import type { MetricsMeasurer } from "./metrics-rows.types";
 
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
 const MARS = "0199b1a0-0000-7000-8000-000000000001";

@@ -7,8 +7,8 @@ import { SkyfieldEclipticService } from "../astronomy/skyfield-ecliptic.service"
 import { SkyfieldProjectionService } from "../astronomy/skyfield-projection.service";
 import { SkyfieldSiderealTimeService } from "../astronomy/skyfield-sidereal-time.service";
 import { SkyfieldOptionsService } from "../options/skyfield-options.service";
+import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
-import { SkyfieldColorsService } from "./skyfield-colors.service";
 import { SkyfieldLinesService } from "./skyfield-lines.service";
 import { SkyfieldStarsService } from "./skyfield-stars.service";
 import { SkyfieldSvgService } from "./skyfield-svg.service";

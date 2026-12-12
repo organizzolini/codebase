@@ -7,13 +7,13 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { SkyfieldEclipticService } from "./modules/astronomy/skyfield-ecliptic.service";
 import { SkyfieldProjectionService } from "./modules/astronomy/skyfield-projection.service";
 import { SkyfieldSiderealTimeService } from "./modules/astronomy/skyfield-sidereal-time.service";
-import { SkyfieldColorsService } from "./modules/drawing/skyfield-colors.service";
 import { SkyfieldLinesService } from "./modules/drawing/skyfield-lines.service";
 import { SkyfieldStarsService } from "./modules/drawing/skyfield-stars.service";
 import { SkyfieldSvgService } from "./modules/drawing/skyfield-svg.service";
 import { SkyfieldViewService } from "./modules/drawing/skyfield-view.service";
 import { SkyfieldInputService } from "./modules/options/skyfield-input.service";
 import { SkyfieldOptionsService } from "./modules/options/skyfield-options.service";
+import { SkyfieldColorsService } from "./modules/skyfield-colors/skyfield-colors.service";
 import { SkyfieldResolver } from "./skyfield.resolver";
 import { SkyfieldService } from "./skyfield.service";
 

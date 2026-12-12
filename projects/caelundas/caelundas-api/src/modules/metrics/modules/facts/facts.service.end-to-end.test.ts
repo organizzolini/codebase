@@ -6,9 +6,9 @@ import {
   refreshTagViews,
   seedEvents,
   startEventsApplication,
-} from "../../../testing/events-application";
+} from "../../../../../testing/events-application";
 
-import type { EventsApplication } from "../../../testing/events-application";
+import type { EventsApplication } from "../../../../../testing/events-application";
 
 /** One group of a response. */
 interface GroupResponse {

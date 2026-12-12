@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { MILLISECONDS_PER_DAY } from "../../metrics.constants";
+import { MILLISECONDS_PER_DAY } from "./metrics-rows.constants";
 
 import type { DateRange } from "../../../filtering/filtering.types";
 import type { GroupNode } from "../../../grouping/grouping.types";
@@ -11,7 +11,7 @@ import type {
   MetricsRows,
   MetricsSpan,
   MetricsSpans,
-} from "../../metrics.types";
+} from "./metrics-rows.types";
 
 /**
  * Reads the events of a metrics query into rows, over the spans of its days and the span before.

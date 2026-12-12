@@ -6,13 +6,13 @@ import {
   insertCalendarEvent,
   refreshTagViews,
   startEventsApplication,
-} from "../../../testing/events-application";
-import { tagRepository } from "../../../testing/tags/tag-repository";
+} from "../../../../../../../testing/events-application";
+import { tagRepository } from "../../../../../../../testing/tags/tag-repository";
 
 import type {
   EventsApplication,
   InsertedEvent,
-} from "../../../testing/events-application";
+} from "../../../../../../../testing/events-application";
 import type { Tag } from "@codebase/caelundas-db";
 
 /** One group of a response. */

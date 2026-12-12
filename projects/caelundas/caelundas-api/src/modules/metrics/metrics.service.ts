@@ -5,25 +5,24 @@ import { FilteringService } from "../filtering/filtering.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { TagsService } from "../tags/tags.service";
 
-import { DEFAULT_TIMEZONE } from "./metrics.constants";
 import { FactsService } from "./modules/facts/facts.service";
 import { MeasuresService } from "./modules/measures/measures.service";
 import { MeasureRegistryService } from "./modules/measures/modules/registry/measure-registry.service";
 import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
 import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
-import type {
-  MetricsMeasurer,
-  MetricsQuery,
-  MetricsRows,
-  MetricsSpan,
-  MetricsSpans,
-} from "./metrics.types";
+import type { MetricsQuery } from "./metrics.types";
 import type {
   CatalogMetric,
   MetricCatalog,
 } from "./modules/measures/measures.types";
 import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
+import type {
+  MetricsMeasurer,
+  MetricsRows,
+  MetricsSpan,
+  MetricsSpans,
+} from "./modules/rows/metrics-rows.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -47,6 +46,9 @@ export class MetricsService {
   ) {}
 
   // 🔐 Private Fields
+
+  /** The zone read when the dataset holds no event. */
+  private readonly defaultTimezone = "UTC";
 
   // 🔑 Public Fields
 
@@ -158,7 +160,7 @@ export class MetricsService {
     query: MetricsQuery,
   ): Promise<{ spans: MetricsSpans; timezone: string }> {
     const dataset = await this.eventsService.describeDataset();
-    const timezone = dataset?.timezone ?? DEFAULT_TIMEZONE;
+    const timezone = dataset?.timezone ?? this.defaultTimezone;
     const spans = this.rowsService.toSpans(
       this.filteringService.readDateRange(query.filter),
       timezone,

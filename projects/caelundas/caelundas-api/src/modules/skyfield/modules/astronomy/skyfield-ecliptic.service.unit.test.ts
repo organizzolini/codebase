@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SkyfieldColorsService } from "../drawing/skyfield-colors.service";
+import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
 import { SkyfieldEclipticService } from "./skyfield-ecliptic.service";
 import { SkyfieldProjectionService } from "./skyfield-projection.service";

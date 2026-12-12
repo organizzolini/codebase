@@ -4,6 +4,9 @@ import { DURATION_BUCKETS } from "../../../filtering/modules/predicates/event-fi
 
 // 🔑 Public Constants
 
+/** Most subgroups one group returns, in order. */
+export const MAXIMUM_METRIC_GROUPS = 500;
+
 /** Separates the names of a tag's rank. */
 export const RANK_SEPARATOR = " / ";
 

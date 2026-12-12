@@ -22,7 +22,7 @@ import { NaturalOrderService } from "../tags/modules/natural-order/natural-order
 import { TagsService } from "../tags/tags.service";
 
 import { EventsService } from "./events.service";
-import { SortingOrderService } from "./modules/sorting/modules/order/sorting-order.service";
+import { SortingOrderService } from "./modules/sorting/modules/sorting-order/sorting-order.service";
 import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { CalendarEventRowFields } from "../../../testing/calendar-event-rows";

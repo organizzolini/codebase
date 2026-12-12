@@ -8,8 +8,7 @@ import {
   RADIANS_PER_DEGREE,
 } from "../../skyfield.constants";
 import { SkyfieldProjectionService } from "../astronomy/skyfield-projection.service";
-
-import { SkyfieldColorsService } from "./skyfield-colors.service";
+import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
 import type {
   ConstellationSegment,

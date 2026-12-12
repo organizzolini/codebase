@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SkyfieldProjectionService } from "../astronomy/skyfield-projection.service";
+import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
-import { SkyfieldColorsService } from "./skyfield-colors.service";
 import { SkyfieldLinesService } from "./skyfield-lines.service";
 
 import type {

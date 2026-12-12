@@ -3,7 +3,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
 
-import { SortingOrderService } from "./modules/order/sorting-order.service";
+import { SortingOrderService } from "./modules/sorting-order/sorting-order.service";
 import {
   RESERVED_METRIC_SLUGS,
   SORT_KEYS,
@@ -13,8 +13,10 @@ import {
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
-import type { CalendarEventEntity } from "../../events.entities";
-import type { EventSortLevelEntity } from "./event-sort-level.entities";
+import type {
+  CalendarEventEntity,
+  EventSortLevelEntity,
+} from "../../events.entities";
 import type { SortLevel, SortLevelKey, TagRanks } from "./sorting.types";
 import type { GraphQLData } from "@codebase/interface";
 

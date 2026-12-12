@@ -6,9 +6,11 @@ import {
   createSeedCatalog,
   seedMetrics,
 } from "../../../../../testing/metric-catalog";
-import { MAXIMUM_METRIC_GROUPS } from "../../metrics.constants";
 
-import type { MetricsRow, MetricsTreeSource } from "../../metrics.types";
+import { MAXIMUM_METRIC_GROUPS } from "./metrics-tree.constants";
+
+import type { MetricsRow } from "../rows/metrics-rows.types";
+import type { MetricsTreeSource } from "./metrics-tree.types";
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";
 const MARS = "0199b1a0-0000-7000-8000-000000000001";

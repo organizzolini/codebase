@@ -4,7 +4,6 @@ import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-filter.entities";
-import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import {
@@ -17,8 +16,13 @@ import {
   DERIVED_TAG_ROOTS,
   EVENT_FILTER_ARGUMENT_DESCRIPTION,
 } from "./events.constants";
-import { CalendarEventEntity, EventsDatasetEntity } from "./events.entities";
-import { EventPageArguments, EventsArguments } from "./events.inputs";
+import {
+  CalendarEventEntity,
+  EventGroupNodeEntity,
+  EventPageArguments,
+  EventsArguments,
+  EventsDatasetEntity,
+} from "./events.entities";
 import { EventsService } from "./events.service";
 import { EventPageEntity } from "./modules/paging/event-page.entities";
 import { PagingService } from "./modules/paging/paging.service";
