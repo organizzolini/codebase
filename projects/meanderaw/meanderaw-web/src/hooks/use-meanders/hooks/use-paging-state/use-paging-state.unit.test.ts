@@ -5,7 +5,7 @@ import { fixtureMeander } from "../../../../../testing/meanders-api";
 
 import { usePagingState } from "./use-paging-state";
 
-import type { MeandersPage } from "../../../../components/gallery/meander-gallery/meanders-api.types";
+import type { MeandersPage } from "../../../../components/meanders-api/meanders-api.types";
 
 const { resolvePaging } = renderHook(() => usePagingState()).result.current;
 

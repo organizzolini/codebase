@@ -6,7 +6,7 @@ import {
   DEFAULT_REPEATS,
 } from "./use-gallery-search.constants";
 
-import type { FilterLink } from "../../components/gallery/gallery-filters/components/filter-query/filter-query.types";
+import type { FilterLink } from "../../components/filter-query/filter-query.types";
 import type {
   SortEntry,
   UseGallerySearchResult,

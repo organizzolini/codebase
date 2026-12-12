@@ -1,4 +1,4 @@
-import type { FilterLink } from "../../components/gallery/gallery-filters/components/filter-query/filter-query.types";
+import type { FilterLink } from "../../components/filter-query/filter-query.types";
 import type {
   GALLERY_VIEWS,
   SORT_DIRECTIONS,

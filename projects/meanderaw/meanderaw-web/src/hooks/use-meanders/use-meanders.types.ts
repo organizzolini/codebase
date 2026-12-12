@@ -1,7 +1,7 @@
 import type {
   GalleryMeander,
   MeandersPage,
-} from "../../components/gallery/meander-gallery/meanders-api.types";
+} from "../../components/meanders-api/meanders-api.types";
 import type {
   MeanderFilterGroupInput,
   MeanderSortInput,

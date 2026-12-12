@@ -4,8 +4,8 @@ import {
   linkedFilterSchema,
   linkedRowsSchema,
   MAXIMUM_FILTER_TEXT_LENGTH,
-} from "../../components/gallery/gallery-filters/components/filter-model/filter-model.constants";
-import { MAXIMUM_GROUP_LEVELS } from "../../components/gallery/gallery-group-by/gallery-group-by.constants";
+} from "../../components/filter-model/filter-model.constants";
+import { MAXIMUM_GROUP_LEVELS } from "../../components/gallery-controls/components/gallery-group-by/gallery-group-by.constants";
 
 import { readSorts } from "./use-gallery-search.utilities";
 

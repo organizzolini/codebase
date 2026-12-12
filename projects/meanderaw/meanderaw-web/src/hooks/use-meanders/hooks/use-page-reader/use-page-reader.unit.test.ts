@@ -1,17 +1,16 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { findMeanders } from "../../../../components/gallery/meander-gallery/meanders-api.utilities";
+import { findMeanders } from "../../../../components/meanders-api/meanders-api.utilities";
 
 import { usePageReader } from "./use-page-reader";
 
-import type { MeandersPage } from "../../../../components/gallery/meander-gallery/meanders-api.types";
+import type { MeandersPage } from "../../../../components/meanders-api/meanders-api.types";
 import type { PagingState } from "../../use-meanders.types";
 
-vi.mock(
-  "../../../../components/gallery/meander-gallery/meanders-api.utilities",
-  () => ({ findMeanders: vi.fn<typeof findMeanders>() }),
-);
+vi.mock("../../../../components/meanders-api/meanders-api.utilities", () => ({
+  findMeanders: vi.fn<typeof findMeanders>(),
+}));
 
 const { readPage } = renderHook(() => usePageReader()).result.current;
 
