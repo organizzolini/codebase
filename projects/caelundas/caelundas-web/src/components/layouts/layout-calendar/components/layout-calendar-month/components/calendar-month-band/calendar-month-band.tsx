@@ -1,6 +1,6 @@
 import { use, useMemo } from "react";
 
-import { useCalendarGroups } from "../../../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
+import { useEventGroups } from "../../../../../../../hooks/query-data/use-event-groups/use-event-groups";
 import { CellGroupOrderingContext } from "../../../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { CalendarAllDayControl } from "../../../calendar-all-day/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../calendar-all-day/calendar-all-day-icons";
@@ -66,26 +66,12 @@ export function CalendarMonthBand(
   } = properties;
 
   // 🪝 Hooks
-  const { groupCalendarEvents } = useCalendarGroups();
-  const { aggregates, isSorted, roots } = use(CellGroupOrderingContext);
+  const { buildCalendarGroups } = useEventGroups();
+  const sort = use(CellGroupOrderingContext);
   const groups = useMemo(
     () =>
-      groupCalendarEvents(events, {
-        aggregates,
-        colors: groupColors,
-        grouping,
-        isSorted,
-        roots,
-      }),
-    [
-      aggregates,
-      events,
-      groupColors,
-      grouping,
-      isSorted,
-      roots,
-      groupCalendarEvents,
-    ],
+      buildCalendarGroups(events, grouping, { colors: groupColors, ...sort }),
+    [buildCalendarGroups, events, groupColors, grouping, sort],
   );
 
   // 🏗 Setup
@@ -119,8 +105,6 @@ export function CalendarMonthBand(
         {mode === "contracted" ? (
           <CalendarAllDayIcons
             day={day}
-            groupColors={groupColors}
-            grouping={grouping}
             groups={groups}
             timeZone={timeZone}
           />
@@ -129,8 +113,6 @@ export function CalendarMonthBand(
             key={mode}
             allOpen={mode === "expanded"}
             day={day}
-            groupColors={groupColors}
-            grouping={grouping}
             groups={groups}
             showTime={false}
             timeZone={timeZone}

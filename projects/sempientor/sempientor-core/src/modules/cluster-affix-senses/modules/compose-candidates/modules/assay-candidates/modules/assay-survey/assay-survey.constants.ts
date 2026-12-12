@@ -13,6 +13,7 @@ export const assaySurveyInputSchema = blockMeaningInputSchema
   .extend({
     limit: z.number().int().min(1).optional(),
     minimumOccurrences: attestCandidatesInputSchema.shape.minimumOccurrences,
+    offset: blockMeaningInputSchema.shape.offset,
     pageSize: blockMeaningInputSchema.shape.limit,
   });
 

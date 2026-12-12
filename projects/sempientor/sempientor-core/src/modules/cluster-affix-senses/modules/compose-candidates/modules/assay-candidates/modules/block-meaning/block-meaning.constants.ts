@@ -31,7 +31,6 @@ export const JUDGE_TIER = "validator";
 
 /** What a run is told; each field but the survey defaults. */
 export const blockMeaningInputSchema = z.strictObject({
-  afterForm: z.string().optional(),
   embedBatchSize: z
     .number()
     .int()
@@ -46,7 +45,9 @@ export const blockMeaningInputSchema = z.strictObject({
     .default(DEFAULT_JUDGE_BATCH_SIZE),
   limit: z.number().int().min(1).max(MAXIMUM_LIMIT).default(DEFAULT_LIMIT),
   neighbors: z.number().int().min(1).max(50).default(DEFAULT_NEIGHBORS),
+  offset: z.number().int().min(0).default(0),
   surveyId: z.uuid(),
+  through: z.number().int().min(1).optional(),
 });
 
 /** One judgment, in the shape the provider is told. */
@@ -63,6 +64,7 @@ export const judgmentsSchema = z.object({
   judgments: z.array(judgmentSchema.catch(IGNORED_JUDGMENT)),
 });
 
+// Prefix and suffix are legacy and never written: affixes carry them.
 /** How each morpheme kind is written in a description. */
 export const MORPHEME_LABELS: Record<MorphemeKind, (form: string) => string> = {
   circumfix: (form) => `${form}-…`,
@@ -77,7 +79,10 @@ export const MORPHEME_LABELS: Record<MorphemeKind, (form: string) => string> = {
 // glosses of the words spelled as it, an affix by its induced definition.
 /** Each part of the candidates, in word order, with what describes it. */
 export const DESCRIPTION_PARTS_SQL = `
-  select p.candidate_id as "candidateId", m.form, m.kind::text as kind, s.definition,
+  select p.candidate_id as "candidateId",
+         coalesce(m.form, a.form) as form,
+         coalesce(m.kind::text, a.kind::text) as kind,
+         s.definition,
          array(
            select g.gloss
              from words w
@@ -87,7 +92,8 @@ export const DESCRIPTION_PARTS_SQL = `
             order by w.part_of_speech, g.position, g.gloss
             limit $2) as glosses
     from candidate_parts p
-    join morphemes m on m.id = p.morpheme_id
+    left join morphemes m on m.id = p.root_id
+    left join affixes a on a.id = p.affix_id
     left join morpheme_senses s on s.id = p.sense_id
    where p.candidate_id = any($1::uuid[])
    order by p.candidate_id, p.position`;

@@ -1,3 +1,4 @@
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarGroupReference } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
@@ -14,6 +15,10 @@ export interface UseLayoutCalendarClustersProperties {
   anchor: Date;
   events: readonly CalendarEventRecord[];
   /**
+   * The tag roots and derived fields the grouping names.
+   */
+  fields: readonly EventGroupField[];
+  /**
    * The groups' colors by tag, which clusters are drawn in.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
@@ -22,10 +27,6 @@ export interface UseLayoutCalendarClustersProperties {
    */
   grouping: readonly EventGroupLevelInput[];
   layout: LayoutName;
-  /**
-   * The names of the roots that group by default; every root when absent.
-   */
-  roots?: ReadonlyMap<string, number> | undefined;
   timeZone: string;
   /**
    * How close, and how many, events merge; none when the layout merges nothing, as the month does.

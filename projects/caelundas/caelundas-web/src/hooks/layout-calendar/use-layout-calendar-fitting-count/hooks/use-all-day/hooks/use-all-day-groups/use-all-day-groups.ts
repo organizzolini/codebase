@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import type { CalendarEventGroup } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupNode } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseAllDayGroupsResult } from "./use-all-day-groups.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
@@ -45,14 +45,14 @@ export function useAllDayGroups(): UseAllDayGroupsResult {
    */
   const partitionGroups = useCallback(
     (
-      groups: readonly CalendarEventGroup[],
+      groups: readonly EventGroupNode[],
       open: ReadonlySet<string>,
     ): {
-      closed: CalendarEventGroup[];
-      opened: CalendarEventGroup[];
+      closed: EventGroupNode[];
+      opened: EventGroupNode[];
     } => {
-      const closed: CalendarEventGroup[] = [];
-      const opened: CalendarEventGroup[] = [];
+      const closed: EventGroupNode[] = [];
+      const opened: EventGroupNode[] = [];
 
       // A loop rather than filter callbacks keeps the call stack shallow.
       for (const group of groups) {

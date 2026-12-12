@@ -15,6 +15,29 @@ import type {
 
 // 🌎 Public Functions
 
+/**
+ * Every form a peeled affix may spell: the word's substrings, each with a silent
+ * e added or an i written as y.
+ */
+export function affixForms(word: string): string[] {
+  const forms = new Set<string>();
+
+  for (let start = 0; start < word.length; start += 1) {
+    for (let end = start + 1; end <= word.length; end += 1) {
+      const piece = word.slice(start, end);
+
+      forms.add(piece);
+      forms.add(`${piece}e`);
+
+      if (piece.endsWith("i")) {
+        forms.add(`${piece.slice(0, -1)}y`);
+      }
+    }
+  }
+
+  return [...forms];
+}
+
 /** The spellings a lemma may take: lowercase, capitalized and upper case. */
 export function caseVariants(forms: readonly string[]): string[] {
   return [

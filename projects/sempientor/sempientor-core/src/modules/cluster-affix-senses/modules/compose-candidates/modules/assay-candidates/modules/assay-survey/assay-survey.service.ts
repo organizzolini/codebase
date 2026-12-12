@@ -63,41 +63,41 @@ export class AssaySurveyService {
     };
   }
 
-  /** Pages through the pending candidates until none is left, the limit is met or the quota is spent. */
+  /** Pages through the pending candidates of the window of places from `offset` for `limit`, until none is left or the quota is spent. */
   private async assayMeaning({
     judgeBatchSize,
     limit,
     neighbors,
+    offset,
     pageSize,
     surveyId,
   }: AssaySurveyOptions): Promise<{
     meaning: MeaningSummary;
     quotaExhausted: boolean;
   }> {
-    let afterForm: string | undefined;
     let meaning: MeaningSummary = EMPTY_MEANING;
     let quotaExhausted = false;
-    let remaining = limit ?? Number.POSITIVE_INFINITY;
+    let place = offset;
+    const through = limit === undefined ? undefined : offset + limit;
 
-    while (remaining > 0 && !quotaExhausted) {
+    while (!quotaExhausted) {
       const page = await this.blockMeaning.blockMeaning({
-        afterForm,
         judgeBatchSize,
-        limit: Math.min(remaining, pageSize),
+        limit: pageSize,
         neighbors,
+        offset: place,
         surveyId,
+        through,
       });
 
       meaning = addPage(meaning, page);
       quotaExhausted = page.quotaExhausted;
-      // Only answered candidates count, so unanswered ones at the head do not use up the limit.
-      remaining -= page.passed + page.failed;
 
-      if (page.lastForm === null) {
+      if (page.lastPlace === null) {
         break;
       }
 
-      afterForm = page.lastForm;
+      place = page.lastPlace;
     }
 
     return { meaning, quotaExhausted };

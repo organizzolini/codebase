@@ -20,12 +20,15 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { addSingWord } from "../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
 import { EmbeddingWidthError } from "../../../../../embed-senses/embed-senses.constants";
 import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../ingestion/ingestion.service";
 import { NO_USAGE } from "../../../../../model/model.constants";
+import { DiscoverAffixesModule } from "../../../../../morphemize/modules/discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../../../../../morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
 import { MorphemizeService } from "../../../../../morphemize/morphemize.service";
 import {
@@ -145,23 +148,22 @@ describe(ComposeCandidatesFromMatchesService, () => {
     };
   }
 
-  /** An affix as the matcher returns it, from its first dictionary entry. */
+  /** An affix as the matcher returns it, from its first induced sense. */
   async function affixOf(
     form: "er" | "un",
     kind: "prefix" | "suffix",
   ): Promise<MatchedAffix> {
-    const lemma = kind === "prefix" ? `${form}-` : `-${form}`;
     const [row] = await database.dataSource.query<
       Pick<MatchedAffix, "gloss" | "memberCount" | "morphemeId" | "senseId">[]
     >(
-      `select m.id as "morphemeId", s.id as "senseId", s.gloss,
-              (select count(*) from morpheme_sense_members x where x.morpheme_id = m.id)::int as "memberCount"
-         from morphemes m
-         join words w on w.language = m.language and w.lemma = $3
-         join senses s on s.word_id = w.id
-        where m.kind::text = $2 and m.form = $1
-        order by w.etymology_number, s.position limit 1`,
-      [form, kind, lemma],
+      `select a.id as "morphemeId", m.id as "senseId",
+              coalesce(m.definition, '') as gloss,
+              (select count(*) from morpheme_sense_members x where x.affix_id = a.id)::int as "memberCount"
+         from affixes a
+         join morpheme_senses m on m.affix_id = a.id
+        where a.kind::text = $2 and a.form = $1
+        order by m.position limit 1`,
+      [form, kind],
     );
 
     return {
@@ -238,7 +240,12 @@ describe(ComposeCandidatesFromMatchesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, MorphemizeModule, ClusterAffixSensesModule],
+      imports: [
+        IngestionModule,
+        MorphemizeModule,
+        DiscoverAffixesModule,
+        ClusterAffixSensesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -264,6 +271,8 @@ describe(ComposeCandidatesFromMatchesService, () => {
     await database.module
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(words) });
+    await addSingWord(database.dataSource);
+    await database.module.get(DiscoverAffixesService).discoverAffixes();
     // Clustering reads embeddings: one direction per affix gives each one induced sense.
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

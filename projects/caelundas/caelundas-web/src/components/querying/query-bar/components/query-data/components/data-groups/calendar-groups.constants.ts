@@ -20,25 +20,11 @@ export const EVENT_ORDERED_SORT_KEYS: ReadonlySet<QuerySortKey> =
   new Set<QuerySortKey>(["DURATION", "END", "NAME", "START", "TAG"]);
 
 /**
- * Whether a sort ordered the events, and the roots' order.
+ * What orders a cell's groups, and the fields that name them.
  */
 export const CellGroupOrderingContext = createContext<CellGroupOrdering>({
   aggregates: [],
+  fields: [],
   isSorted: false,
   roots: undefined,
 });
-
-/**
- * The id of the group of events with no key.
- */
-export const NO_GROUP_ID = "none";
-
-/**
- * The name of the group of events with no key.
- */
-export const NO_GROUP_LABEL = "Other";
-
-/**
- * The separator of the names in a tag's path.
- */
-export const TAG_PATH_SEPARATOR = " / ";

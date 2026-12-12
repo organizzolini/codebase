@@ -21,12 +21,15 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { EmbedSensesService } from "../../../../../../../embed-senses/embed-senses.service";
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
 import { NO_USAGE } from "../../../../../../../model/model.constants";
+import { DiscoverAffixesModule } from "../../../../../../../morphemize/modules/discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../../../../../../../morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeModule } from "../../../../../../../morphemize/morphemize.module";
 import { MorphemizeService } from "../../../../../../../morphemize/morphemize.service";
 import { SimilarSensesService } from "../../../../../../../similar-senses/similar-senses.service";
@@ -53,6 +56,9 @@ import type { z } from "zod";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
+
+/** Rebuilding the lexicon, clusters and embeddings per test outlasts the default. */
+const SETUP_TIMEOUT_MILLISECONDS = 60_000;
 
 /** The fixtures directory of the project. */
 const FIXTURES = path.join(
@@ -203,6 +209,13 @@ describe(AssaySurveyService, () => {
     };
   }
 
+  /** Disclosed test input: `un-` bears more words than `-er`, which ranks its candidates first. */
+  async function rankAffixes(): Promise<void> {
+    await database.dataSource.query(
+      "update affixes set word_count = case form when 'un' then 100 when 'er' then 50 else 1 end",
+    );
+  }
+
   /** What the verdicts table holds for the survey, by form. */
   async function judged(): Promise<Record<string, string>> {
     const rows = await database.dataSource.query<
@@ -242,6 +255,7 @@ describe(AssaySurveyService, () => {
         ComposeCandidatesModule,
         IngestionModule,
         MorphemizeModule,
+        DiscoverAffixesModule,
         ModelVerdictsModule,
       ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
@@ -251,7 +265,7 @@ describe(AssaySurveyService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table surveys, corpus_frequencies, ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table surveys, corpus_frequencies, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
     await database.module.get(IngestionService).ingest({
       identity: "lexicon",
@@ -260,6 +274,10 @@ describe(AssaySurveyService, () => {
     await database.module
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(wordLines) });
+    await addSingWord(database.dataSource);
+    await database.module.get(DiscoverAffixesService).discoverAffixes();
+    // Disclosed test input: equal word counts leave every candidate tied among its peers, so form order decides.
+    await database.dataSource.query("update affixes set word_count = 1");
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -289,7 +307,7 @@ describe(AssaySurveyService, () => {
     // Disclosed test input: affix definitions are induced by a model, which no test calls.
     await database.dataSource.query(
       `update morpheme_senses s set definition = 'sense ' || s.position || ' of ' || m.form
-         from morphemes m where m.id = s.morpheme_id`,
+         from affixes m where m.id = s.affix_id`,
     );
     // The senses are embedded the way a run embeds them, by the deterministic model.
     await new EmbedSensesService(
@@ -307,7 +325,7 @@ describe(AssaySurveyService, () => {
       .composeCandidates();
 
     surveyId = composed.surveyId;
-  });
+  }, SETUP_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
     await database.close();
@@ -450,7 +468,7 @@ describe(AssaySurveyService, () => {
     ).rejects.toThrow("network down");
   });
 
-  it("takes at most the limit of candidates and leaves the rest pending for a rerun", async () => {
+  it("takes the window of --limit places and leaves the rest pending for the next offset", async () => {
     expect.hasAssertions();
 
     const model = new ScriptedJudgeModel();
@@ -461,7 +479,7 @@ describe(AssaySurveyService, () => {
       surveyId,
     });
 
-    expect(first.meaning).toMatchObject({ pages: 1, passed: 3, pending: 3 });
+    expect(first.meaning).toMatchObject({ pages: 2, passed: 3, pending: 3 });
     expect(Object.keys(await judged())).toStrictEqual([
       "fairer",
       "unnew",
@@ -471,6 +489,7 @@ describe(AssaySurveyService, () => {
     const second = await assay.assaySurvey({
       limit: 3,
       minimumOccurrences: FLOOR,
+      offset: 3,
       surveyId,
     });
 
@@ -515,7 +534,7 @@ describe(AssaySurveyService, () => {
     expect(rerun.meaning).toMatchObject({ passed: 1, pending: 1 });
   });
 
-  it("counts only answered candidates toward the limit, paging past unanswered ones at the head", async () => {
+  it("leaves a window short of --limit when a candidate in it goes unanswered, and does not borrow one from the next window", async () => {
     expect.hasAssertions();
 
     const model = new ScriptedJudgeModel();
@@ -525,7 +544,7 @@ describe(AssaySurveyService, () => {
     model.omitted.add("unnew");
 
     const summary = await assay.assaySurvey({
-      limit: 1,
+      limit: 3,
       minimumOccurrences: FLOOR,
       pageSize: 1,
       surveyId,
@@ -533,6 +552,60 @@ describe(AssaySurveyService, () => {
 
     expect(summary.meaning).toMatchObject({ passed: 1, unjudged: 2 });
     expect(Object.keys(await judged())).toStrictEqual(["unsinge"]);
+  });
+
+  it("takes the candidates of the widest affixes first, and the next window starts at the offset after it", async () => {
+    expect.hasAssertions();
+
+    await rankAffixes();
+
+    const { assay } = serviceFor(new ScriptedJudgeModel());
+
+    await assay.assaySurvey({ limit: 2, minimumOccurrences: FLOOR, surveyId });
+
+    // `un-` bears more words than `-er`, so its candidates go first, in form order.
+    expect(Object.keys(await judged())).toStrictEqual(["unnew", "unsinge"]);
+
+    await assay.assaySurvey({
+      limit: 2,
+      minimumOccurrences: FLOOR,
+      offset: 2,
+      surveyId,
+    });
+
+    expect(Object.keys(await judged())).toStrictEqual([
+      "fairer",
+      "unnew",
+      "unsinge",
+      "wraper",
+    ]);
+  });
+
+  it("takes the window at --offset in that order, and the next offset takes the next window, with none repeated", async () => {
+    expect.hasAssertions();
+
+    await rankAffixes();
+
+    const { assay } = serviceFor(new ScriptedJudgeModel());
+    const skipped = await assay.assaySurvey({
+      limit: 1,
+      minimumOccurrences: FLOOR,
+      offset: 2,
+      surveyId,
+    });
+
+    expect(skipped.meaning).toMatchObject({ passed: 1 });
+    expect(Object.keys(await judged())).toStrictEqual(["fairer"]);
+
+    const next = await assay.assaySurvey({
+      limit: 1,
+      minimumOccurrences: FLOOR,
+      offset: 3,
+      surveyId,
+    });
+
+    expect(next.meaning).toMatchObject({ passed: 1 });
+    expect(Object.keys(await judged())).toStrictEqual(["fairer", "wraper"]);
   });
 
   it("counts the minimum occurrences against the corpus", async () => {

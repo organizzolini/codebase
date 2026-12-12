@@ -30,6 +30,8 @@ import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
 import { NO_USAGE } from "../../../model/model.constants";
 import { ModelService } from "../../../model/model.service";
+import { DiscoverAffixesModule } from "../../../morphemize/modules/discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../../../morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeModule } from "../../../morphemize/morphemize.module";
 import { MorphemizeService } from "../../../morphemize/morphemize.service";
 import { SimilarSensesService } from "../../similar-senses.service";
@@ -66,6 +68,7 @@ const ANGLES = {
   kindOther: 0.5,
   new: 0.4,
   singe: 0.55,
+  singer: 0.45,
   unEntry: 0.15,
   unEntryOther: 0.3,
   unrelated: 1.3,
@@ -168,7 +171,12 @@ describe(MatchMorphemesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, MorphemizeModule, ClusterAffixSensesModule],
+      imports: [
+        IngestionModule,
+        MorphemizeModule,
+        DiscoverAffixesModule,
+        ClusterAffixSensesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -188,7 +196,7 @@ describe(MatchMorphemesService, () => {
   beforeEach(async () => {
     vi.restoreAllMocks();
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
     await database.module.get(IngestionService).ingest({
       identity: "lexicon",
@@ -202,6 +210,7 @@ describe(MatchMorphemesService, () => {
     await database.module
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(words) });
+    await database.module.get(DiscoverAffixesService).discoverAffixes();
     // Clustering reads embeddings: one direction per affix gives each one induced sense.
     await database.dataSource.query(
       `update senses set embedding = v.vector::halfvec(${WIDTH}),
@@ -227,6 +236,9 @@ describe(MatchMorphemesService, () => {
     await database.dataSource.query(
       `update senses set embedding = null, embedding_model = null,
               embedding_dimensions = null, embedding_version = null`,
+    );
+    await database.dataSource.query(
+      "update morpheme_senses set embedding = null, embedding_model = null",
     );
   });
 
@@ -256,11 +268,7 @@ describe(MatchMorphemesService, () => {
   }
 
   /** Places the senses a description is matched against, at the known angles. */
-  async function placeAll(): Promise<{
-    kind: string;
-    reversiveUn: string;
-    singe: string;
-  }> {
+  async function placeAll(): Promise<{ kind: string; singe: string }> {
     const kind = await senseOf("kind", "adj", 1);
     const singe = await senseOf("singe", "verb", 0);
     const un = await affixSenses("un-");
@@ -275,14 +283,76 @@ describe(MatchMorphemesService, () => {
     // Nearer than every root, but a derived word and affix entries are not roots.
     await place(await senseOf("undo", "verb", 0), ANGLES.derived);
     await place(await senseOf("unkind", "adj", 0), ANGLES.derived);
+    // Wiktionary's affix entries are no part of the match, so these decide nothing.
     await place(un[0] ?? "", ANGLES.unEntryOther);
     await place(reversiveUn, ANGLES.unEntry);
     await place(un.at(-1) ?? "", ANGLES.unrelated);
     const [erEntry] = await affixSenses("-er");
 
     await place(erEntry ?? "", ANGLES.erEntry);
+    // The words that bear an affix place its induced sense.
+    await placeCentroids("un", ANGLES.derived);
+    await placeCentroids("er", ANGLES.singer);
 
-    return { kind, reversiveUn, singe };
+    return { kind, singe };
+  }
+
+  /** Gives each induced sense of an affix a centroid `angle` radians from the description. */
+  async function placeCentroids(form: string, angle: number): Promise<void> {
+    await database.dataSource.query(
+      `update morpheme_senses m set embedding = $2::halfvec(${WIDTH}), embedding_model = $3
+         from affixes a where a.id = m.affix_id and a.form = $1`,
+      [form, vectorLiteral(rotate(described, aside, angle)), BASE_MODEL],
+    );
+  }
+
+  /** The id of the induced sense of an affix that the word's first sense placed. */
+  async function inducedSenseOf(
+    form: string,
+    lemma: string,
+    partOfSpeech: string,
+  ): Promise<string> {
+    const [row] = await database.dataSource.query<{ id: string }[]>(
+      `select x.sense_id as id
+         from morpheme_sense_members x
+         join affixes a on a.id = x.affix_id
+         join senses s on s.id = x.word_sense_id
+         join words w on w.id = s.word_id
+        where a.form = $1 and w.lemma = $2 and w.part_of_speech = $3
+        order by s.position limit 1`,
+      [form, lemma, partOfSpeech],
+    );
+
+    return row?.id ?? "";
+  }
+
+  /** Discovers `zzy`, an affix nothing declares, with one induced sense whose members no word sense places near. */
+  async function discoverUnattested(): Promise<string> {
+    const [affix] = await database.dataSource.query<{ id: string }[]>(
+      `insert into affixes (form, kind, word_count) values ('zzy', 'suffix', 2) returning id`,
+    );
+    const [sense] = await database.dataSource.query<{ id: string }[]>(
+      `insert into morpheme_senses (affix_id, position, definition)
+       values ($1, 0, 'in the manner of') returning id`,
+      [affix?.id],
+    );
+
+    await database.dataSource.query(
+      `with linked as (
+         insert into word_affixes (word_id, affix_id, stem)
+         select w.id, $1, w.lemma from words w
+          where w.part_of_speech not in ('prefix', 'suffix')
+            and not exists (select 1 from senses e where e.word_id = w.id and e.embedding is not null)
+          order by w.lemma limit 2
+         returning id, word_id)
+       insert into morpheme_sense_members (affix_id, word_affix_id, sense_id, word_sense_id)
+       select $1, l.id, $2, (select s.id from senses s where s.word_id = l.word_id and s.position = 0)
+         from linked l`,
+      [affix?.id, sense?.id],
+    );
+    await placeCentroids("zzy", 0.005);
+
+    return sense?.id ?? "";
   }
 
   it("ranks root morphemes by their best sense's cosine, one sense per root, affix entries and derived words left out", async () => {
@@ -321,10 +391,11 @@ describe(MatchMorphemesService, () => {
     }
   });
 
-  it("ranks affix morphemes exactly, one best sense per affix, with the occurrences that give its productivity", async () => {
+  it("ranks affixes by the sense of the word nearest the description, one induced sense each, with the occurrences that give its productivity", async () => {
     expect.hasAssertions();
 
-    const { reversiveUn } = await placeAll();
+    await placeAll();
+
     const { affixes } = await service.matchMorphemes({
       description: DESCRIPTION,
     });
@@ -332,18 +403,112 @@ describe(MatchMorphemesService, () => {
     expect(affixes).toHaveLength(2);
     expect(affixes[0]).toMatchObject({
       form: "un",
-      gloss: await glossOf(reversiveUn),
+      gloss: expect.stringMatching(/\S/u),
       kind: "prefix",
       memberCount: UN_MEMBERS,
-      senseId: reversiveUn,
+      senseId: await inducedSenseOf("un", "unkind", "adj"),
     });
-    expect(affixes[0]?.similarity).toBeCloseTo(Math.cos(ANGLES.unEntry), 2);
+    expect(affixes[0]?.morphemeId).toMatch(UUID);
+    expect(affixes[0]?.similarity).toBeCloseTo(Math.cos(ANGLES.derived), 2);
     expect(affixes[1]).toMatchObject({
       form: "er",
       kind: "suffix",
       memberCount: ER_MEMBERS,
+      senseId: await inducedSenseOf("er", "singer", "noun"),
     });
-    expect(affixes[1]?.similarity).toBeCloseTo(Math.cos(ANGLES.erEntry), 2);
+    expect(affixes[1]?.similarity).toBeCloseTo(Math.cos(ANGLES.singer), 2);
+  });
+
+  it("matches an affix no etymology or entry declares, by its induced sense alone", async () => {
+    expect.hasAssertions();
+
+    await placeAll();
+
+    const senseId = await discoverUnattested();
+
+    const { affixes } = await service.matchMorphemes({
+      affixCount: 1,
+      description: DESCRIPTION,
+    });
+
+    expect(affixes).toMatchObject([
+      {
+        form: "zzy",
+        gloss: "in the manner of",
+        kind: "suffix",
+        memberCount: 2,
+        senseId,
+      },
+    ]);
+    await expect(
+      database.dataSource.query(
+        "select attested from affixes where form = 'zzy'",
+      ),
+    ).resolves.toStrictEqual([{ attested: false }]);
+  });
+
+  it("matches an attested affix that has only a dictionary entry, through the entry's sense", async () => {
+    expect.hasAssertions();
+
+    await placeAll();
+    await database.dataSource.query(
+      `insert into affixes (form, kind, attested) values ('ish', 'suffix', true)`,
+    );
+    await database.dataSource.query(
+      `insert into words (lemma, part_of_speech) values ('-ish', 'suffix')`,
+    );
+
+    const [sense] = await database.dataSource.query<{ id: string }[]>(
+      `insert into senses (word_id, position, gloss)
+       select id, 0, 'Somewhat like.' from words where lemma = '-ish' returning id`,
+    );
+
+    await place(sense?.id ?? "", 0.002);
+
+    const { affixes } = await service.matchMorphemes({
+      affixCount: 1,
+      description: DESCRIPTION,
+    });
+
+    expect(affixes).toMatchObject([
+      {
+        form: "ish",
+        gloss: "Somewhat like.",
+        kind: "suffix",
+        memberCount: 0,
+        senseId: sense?.id,
+      },
+    ]);
+  });
+
+  it("lists an affix once when its induced sense and its entry both match", async () => {
+    expect.hasAssertions();
+
+    await placeAll();
+
+    const { affixes } = await service.matchMorphemes({
+      description: DESCRIPTION,
+    });
+
+    expect(affixes.map(({ form }) => form).toSorted()).toStrictEqual([
+      "er",
+      "un",
+    ]);
+  });
+
+  it("reads no morpheme row for an affix", async () => {
+    expect.hasAssertions();
+
+    await placeAll();
+    await database.dataSource.query(
+      "insert into morphemes (form, kind) values ('qq', 'suffix'), ('un', 'prefix')",
+    );
+
+    const { affixes } = await service.matchMorphemes({
+      description: DESCRIPTION,
+    });
+
+    expect(affixes.map(({ form }) => form)).toStrictEqual(["un", "er"]);
   });
 
   it("caps each list at its own count", async () => {

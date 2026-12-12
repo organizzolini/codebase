@@ -11,7 +11,6 @@ describe(useOpenGroups, () => {
       getCardClassName: expect.anything(),
       getCardStyle: expect.anything(),
       getInitialOpen: expect.anything(),
-      getSubGroups: expect.anything(),
       toggleOpen: expect.anything(),
     });
   });

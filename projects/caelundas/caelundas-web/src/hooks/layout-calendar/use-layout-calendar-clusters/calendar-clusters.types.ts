@@ -40,9 +40,9 @@ export interface ClusterOptions {
    */
   gapMinutes: number;
   /**
-   * The group an event falls under; only events of one group merge.
+   * The groups an event falls in, none for the events with no group; only events of one group merge.
    */
-  groupOf: (event: CalendarEventRecord) => CalendarGroupReference;
+  groupsOf: (event: CalendarEventRecord) => readonly CalendarGroupReference[];
   lastDay: string;
   /**
    * The fewest events that make a cluster; fewer are left as they are, so a

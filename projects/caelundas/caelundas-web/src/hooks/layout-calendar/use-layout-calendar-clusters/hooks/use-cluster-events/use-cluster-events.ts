@@ -1,7 +1,10 @@
 import { useCallback } from "react";
 
 import { formatCalendarDate } from "../../../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
-import { MINUTE_MILLISECONDS } from "../../calendar-clusters.constants";
+import {
+  MINUTE_MILLISECONDS,
+  NO_GROUP,
+} from "../../calendar-clusters.constants";
 
 import { useCollectRuns } from "./hooks/use-collect-runs/use-collect-runs";
 import { useMergeRuns } from "./hooks/use-merge-runs/use-merge-runs";
@@ -82,10 +85,15 @@ export function useClusterEvents(): UseClusterEventsResult {
       }
 
       // Named here, a frame above the runs, which keeps every stack beneath shallow.
-      const groupsOf = new Map<CalendarEventRecord, CalendarGroupReference>();
+      const groupsOf = new Map<
+        CalendarEventRecord,
+        readonly CalendarGroupReference[]
+      >();
 
       for (const event of events) {
-        groupsOf.set(event, options.groupOf(event));
+        const groups = options.groupsOf(event);
+
+        groupsOf.set(event, groups.length === 0 ? [NO_GROUP] : groups);
       }
 
       const { kept, runs } = collectRuns(

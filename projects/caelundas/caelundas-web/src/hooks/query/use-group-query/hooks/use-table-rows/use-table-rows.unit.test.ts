@@ -2,11 +2,11 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useBuildEventGroups } from "../../../../group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
 import {
   LayoutGroupsContext,
   UNPROVIDED_LAYOUT_GROUPS,
 } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { useBuildEventGroups } from "../../../../query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
 
 import { useTableRows } from "./use-table-rows";
 
@@ -18,7 +18,7 @@ import type { ReactNode } from "react";
 
 // Events can only build groups that hold some, so a group with none is handed the table by the tree builder.
 vi.mock(
-  import("../../../../group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups"),
+  import("../../../../query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups"),
   async (importOriginal) => {
     const original = await importOriginal();
     const build = vi.fn(original.useBuildEventGroups().buildEventGroups);

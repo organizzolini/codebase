@@ -2,28 +2,30 @@
 
 <!-- postgresql-erd:start -->
 
-[candidates (16 tables)](#candidates-16-tables) · [Standalone tables](#standalone-tables)
+[candidates (18 tables)](#candidates-18-tables) · [Standalone tables](#standalone-tables)
 
-## candidates (16 tables)
+## candidates (18 tables)
 
 ```mermaid
 erDiagram
   direction LR
   candidates ||--o{ candidate_parts : parts
   candidates }o--|| surveys : survey
+  candidate_parts }o--|| affixes : affix
   candidate_parts }o--|| candidates : candidate
-  candidate_parts }o--|| morphemes : morpheme
+  candidate_parts }o--|| morphemes : root
   candidate_parts }o--|| morpheme_senses : sense
   coinages }o--|| candidates : candidate
   model_verdicts }o--|| candidates : candidate
-  morpheme_senses }o--|| morphemes : morpheme
-  morpheme_sense_members }o--|| morphemization_parts : morphemizationPart
+  morpheme_senses }o--|| affixes : affix
   morpheme_sense_members }o--|| morpheme_senses : sense
+  morpheme_sense_members }o--|| word_affixes : wordAffix
   morpheme_sense_members }o--|| senses : wordSense
   morphemizations ||--o{ morphemization_parts : parts
   morphemizations }o--|| words : word
-  morphemization_parts }o--|| morphemes : morpheme
+  morphemization_parts }o--|| affixes : affix
   morphemization_parts }o--|| morphemizations : morphemization
+  morphemization_parts }o--|| morphemes : root
   occupancies }o--|| candidates : candidate
   occupancies }o--|| words : word
   pronunciations }o--|| words : word
@@ -32,6 +34,21 @@ erDiagram
   senses }o--|| words : word
   words ||--o{ pronunciations : pronunciations
   words ||--o{ senses : senses
+  word_affixes }o--|| affixes : affix
+  word_affixes }o--|| words : stemWord
+  word_affixes }o--|| words : word
+  affixes {
+    string id PK "not nullable"
+    boolean attested "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string form "not nullable"
+    enum kind "not nullable"
+    string language "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    int wordCount "not nullable"
+  }
   candidates {
     string id PK "not nullable"
     enum attestationSource "nullable"
@@ -46,11 +63,12 @@ erDiagram
   }
   candidate_parts {
     string id PK "not nullable"
+    string affixId "nullable"
     string candidateId "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string morphemeId "not nullable"
     int position "not nullable"
+    string rootId "nullable"
     string senseId "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -87,25 +105,27 @@ erDiagram
   }
   morpheme_senses {
     string id PK "not nullable"
+    string affixId "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
     string definition "nullable"
+    halfvec embedding "nullable"
+    string embeddingModel "nullable"
     string inducedModel "nullable"
     string inducedVersion "nullable"
-    string morphemeId "not nullable"
     int position "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
   morpheme_sense_members {
     string id PK "not nullable"
+    string affixId "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string morphemeId "not nullable"
-    string morphemizationPartId "not nullable"
     string senseId "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
+    string wordAffixId "not nullable"
     string wordSenseId "nullable"
   }
   morphemizations {
@@ -120,11 +140,12 @@ erDiagram
   }
   morphemization_parts {
     string id PK "not nullable"
+    string affixId "nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string morphemeId "not nullable"
     string morphemizationId "not nullable"
     int position "not nullable"
+    string rootId "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -203,6 +224,17 @@ erDiagram
     string partOfSpeech "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
+  }
+  word_affixes {
+    string id PK "not nullable"
+    string affixId "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string stem "not nullable"
+    string stemWordId "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordId "not nullable"
   }
 ```
 

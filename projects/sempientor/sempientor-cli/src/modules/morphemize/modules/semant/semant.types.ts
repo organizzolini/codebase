@@ -15,4 +15,7 @@ export interface SemantCommandOptions {
 
   /** How many readings of the word to explore. */
   readonly limit?: number;
+
+  /** How many readings to skip first. */
+  readonly offset?: number;
 }

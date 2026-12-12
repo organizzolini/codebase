@@ -21,12 +21,15 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { hashVector } from "../../../../../../../deterministic-model/deterministic-model.utilities";
 import { EmbedSensesService } from "../../../../../../../embed-senses/embed-senses.service";
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
+import { DiscoverAffixesModule } from "../../../../../../../morphemize/modules/discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../../../../../../../morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeModule } from "../../../../../../../morphemize/morphemize.module";
 import { MorphemizeService } from "../../../../../../../morphemize/morphemize.service";
 import { SimilarSensesService } from "../../../../../../../similar-senses/similar-senses.service";
@@ -292,6 +295,7 @@ describe(BlockMeaningService, () => {
         ComposeCandidatesModule,
         IngestionModule,
         MorphemizeModule,
+        DiscoverAffixesModule,
         ModelVerdictsModule,
       ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
@@ -303,7 +307,7 @@ describe(BlockMeaningService, () => {
   beforeEach(async () => {
     embedded = new DeterministicModelService();
     await database.dataSource.query(
-      "truncate table surveys, ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table surveys, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
     await database.module.get(IngestionService).ingest({
       identity: "lexicon",
@@ -312,6 +316,10 @@ describe(BlockMeaningService, () => {
     await database.module
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(wordLines) });
+    await addSingWord(database.dataSource);
+    await database.module.get(DiscoverAffixesService).discoverAffixes();
+    // Disclosed test input: equal word counts leave every candidate tied among its peers, so form order decides.
+    await database.dataSource.query("update affixes set word_count = 1");
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -341,7 +349,7 @@ describe(BlockMeaningService, () => {
     // Disclosed test input: affix definitions are induced by a model, which no test calls.
     await database.dataSource.query(
       `update morpheme_senses s set definition = 'sense ' || s.position || ' of ' || m.form
-         from morphemes m where m.id = s.morpheme_id`,
+         from affixes m where m.id = s.affix_id`,
     );
     // The senses are now embedded the way a run embeds them, by the deterministic model.
     await new EmbedSensesService(database.dataSource, embedded).embedSenses();
@@ -414,7 +422,7 @@ describe(BlockMeaningService, () => {
       embedRequests: 1,
       failed: 2,
       judgeRequests: 3,
-      lastForm: "wraper",
+      lastPlace: 5,
       model: "deterministic/replay",
       passed: 3,
       pending: 5,
@@ -618,7 +626,7 @@ describe(BlockMeaningService, () => {
     expect(prompt).not.toContain("\n4. ");
   });
 
-  it("pages past candidates that stay pending, so they cannot crowd out later ones", async () => {
+  it("pages past candidates that stay pending by offset, so they cannot crowd out later ones", async () => {
     expect.hasAssertions();
 
     const candidates = await placeBlockers();
@@ -629,12 +637,10 @@ describe(BlockMeaningService, () => {
 
     // Three omitted answers: the same three stay at the head of the pending list.
     await expect(head.service.blockMeaning(window)).resolves.toMatchObject({
-      lastForm: "unnew",
       passed: 0,
       unjudged: 3,
     });
     await expect(head.service.blockMeaning(window)).resolves.toMatchObject({
-      lastForm: "unnew",
       unjudged: 3,
     });
 
@@ -643,16 +649,15 @@ describe(BlockMeaningService, () => {
     );
 
     await expect(
-      tail.service.blockMeaning({ ...window, afterForm: "unnew" }),
+      tail.service.blockMeaning({ ...window, offset: 3 }),
     ).resolves.toMatchObject({
       failed: 1,
-      lastForm: "wraper",
       passed: 1,
       pending: 2,
     });
     await expect(
-      tail.service.blockMeaning({ ...window, afterForm: "wraper" }),
-    ).resolves.toMatchObject({ lastForm: null, pending: 0 });
+      tail.service.blockMeaning({ ...window, offset: 5 }),
+    ).resolves.toMatchObject({ pending: 0 });
   });
 
   it("ignores a judgment with a bad value or extra key and leaves only that candidate unjudged", async () => {
@@ -747,7 +752,6 @@ describe(BlockMeaningService, () => {
     ).resolves.toMatchObject({
       failed: 1,
       judgeRequests: 1,
-      lastForm: "kinder",
       passed: 1,
       quotaExhausted: true,
     });
@@ -779,7 +783,6 @@ describe(BlockMeaningService, () => {
     ).resolves.toMatchObject({
       embedRequests: 1,
       judgeRequests: 1,
-      lastForm: "kinder",
       passed: 2,
       quotaExhausted: true,
     });
@@ -789,7 +792,7 @@ describe(BlockMeaningService, () => {
     });
   });
 
-  it("returns no cursor when the quota is spent before any group is judged", async () => {
+  it("stops cleanly when the quota is spent before any group is judged", async () => {
     expect.hasAssertions();
 
     const { model, service } = serviceFor();
@@ -802,7 +805,6 @@ describe(BlockMeaningService, () => {
       service.blockMeaning({ neighbors: 1, surveyId }),
     ).resolves.toMatchObject({
       judgeRequests: 0,
-      lastForm: null,
       quotaExhausted: true,
     });
   });
@@ -850,9 +852,9 @@ describe(BlockMeaningService, () => {
     });
 
     await service.blockMeaning({
-      afterForm: "kinder",
       limit: 1,
       neighbors: 1,
+      offset: 2,
       surveyId,
     });
 
@@ -910,9 +912,9 @@ describe(BlockMeaningService, () => {
       usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
     });
     const summary = await service.blockMeaning({
-      afterForm: "kinder",
       limit: 1,
       neighbors: 1,
+      offset: 2,
       surveyId,
     });
     const prompt = judge.mock.calls[0]?.[2] ?? "";
@@ -942,6 +944,32 @@ describe(BlockMeaningService, () => {
       "un- (sense 1 of un) + fair (Beautiful, of a pleasing appearance, with a pure and fresh quality.; Unblemished (figuratively or literally); clean and pure; innocent.; Light in color, pale, particularly with regard to skin tone but also referring to blond and red hair.) + -er (sense 0 of er)",
     ]);
     expect(described[0]?.rootForms).toStrictEqual(["fair"]);
+  });
+
+  it("describes the affix of a candidate that no morphemes row names", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      `delete from morphemization_parts p using affixes a
+        where a.id = p.affix_id and a.form = 'er'`,
+    );
+
+    const composed = await database.module
+      .get(ComposeCandidatesService)
+      .composeCandidates();
+    const { service } = serviceFor();
+    const described = await service.describeCandidates(
+      await database.dataSource.query(
+        "select id, form from candidates where survey_id = $1 and form = 'kinder'",
+        [composed.surveyId],
+      ),
+    );
+
+    expect(described.map(({ description }) => description)).toStrictEqual([
+      expect.stringMatching(
+        /^kind \(.+\) \+ -er \(sense 0 of er\)$/u,
+      ) as string,
+    ]);
   });
 
   it("records a different input hash when the similar senses differ", async () => {

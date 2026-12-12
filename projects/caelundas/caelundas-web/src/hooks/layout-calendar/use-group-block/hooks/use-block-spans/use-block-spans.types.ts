@@ -3,7 +3,7 @@ import type {
   PlacedSpan,
   Span,
 } from "../../../../../components/event-groups/event-group-calendar/event-group-calendar.types";
-import type { CalendarEventGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupNode } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CSSProperties } from "react";
 
 // 🏷️ Types
@@ -15,7 +15,7 @@ export interface UseBlockSpansResult {
   /**
    * The spans of subgroups: each from its earliest start.
    */
-  getSpansOf: (groups: readonly CalendarEventGroup[]) => GroupSpan[];
+  getSpansOf: (groups: readonly EventGroupNode[]) => GroupSpan[];
   /**
    * Positions a placed span in its block by percent: down.
    */

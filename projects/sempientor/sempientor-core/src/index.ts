@@ -1,5 +1,4 @@
 // 📤 Exports
-export { AFFIX_KINDS as SEMPIENTOR_AFFIX_KINDS } from "./modules/cluster-affix-senses/cluster-affix-senses.constants";
 export { ClusterAffixSensesModule as SempientorClusterAffixSensesModule } from "./modules/cluster-affix-senses/cluster-affix-senses.module";
 export { ClusterAffixSensesService as SempientorClusterAffixSensesService } from "./modules/cluster-affix-senses/cluster-affix-senses.service";
 export type {
@@ -214,6 +213,12 @@ export type {
   Model as SempientorModel,
   ModelResult as SempientorModelResult,
 } from "./modules/model/model.types";
+export { DiscoverAffixesModule as SempientorDiscoverAffixesModule } from "./modules/morphemize/modules/discover-affixes/discover-affixes.module";
+export { DiscoverAffixesService as SempientorDiscoverAffixesService } from "./modules/morphemize/modules/discover-affixes/discover-affixes.service";
+export type {
+  DiscoverAffixesInput,
+  DiscoverAffixesSummary,
+} from "./modules/morphemize/modules/discover-affixes/discover-affixes.types";
 export { MorphemizeModule as SempientorMorphemizeModule } from "./modules/morphemize/morphemize.module";
 export { MorphemizeService as SempientorMorphemizeService } from "./modules/morphemize/morphemize.service";
 export type {

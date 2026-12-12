@@ -5,7 +5,7 @@ import type {
   PlacedSpan,
   Span,
 } from "../../../../../components/event-groups/event-group-calendar/event-group-calendar.types";
-import type { CalendarEventGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupNode } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { UseBlockSpansResult } from "./use-block-spans.types";
 import type { CSSProperties } from "react";
 
@@ -24,7 +24,7 @@ export function useBlockSpans(): UseBlockSpansResult {
    * Each subgroup's span, from its earliest start to latest end.
    */
   const getSpansOf = useCallback(
-    (groups: readonly CalendarEventGroup[]): GroupSpan[] => {
+    (groups: readonly EventGroupNode[]): GroupSpan[] => {
       const spans: GroupSpan[] = [];
 
       for (const group of groups) {

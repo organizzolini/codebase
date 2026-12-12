@@ -1,4 +1,4 @@
-import { AFFIX_PARTS_OF_SPEECH } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.constants";
+import { AFFIX_PARTS_OF_SPEECH } from "../../../../../../cluster-affix-senses.constants";
 
 import { JUDGE_INSTRUCTIONS, MORPHEME_LABELS } from "./block-meaning.constants";
 

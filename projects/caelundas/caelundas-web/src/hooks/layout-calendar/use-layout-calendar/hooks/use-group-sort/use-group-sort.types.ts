@@ -5,7 +5,7 @@ import type { FacetFieldsFragment } from "../../../../../graphql/generated/opera
 // 🏷️ Types
 
 /**
- * The tag roots and the sorts that order a cell's groups.
+ * The facets that name its roots, and the sorts that order groups.
  */
 export interface UseGroupSortProperties {
   facets: readonly FacetFieldsFragment[];
@@ -13,12 +13,8 @@ export interface UseGroupSortProperties {
 }
 
 /**
- * The roots' order, and how the groups of a cell are ordered.
+ * What builds a cell's groups, and how they are ordered.
  */
 export interface UseGroupSortResult {
   groupSort: CellGroupOrdering;
-  /**
-   * Each default root's place, which ranks the groups a sort by tag orders.
-   */
-  roots: ReadonlyMap<string, number>;
 }

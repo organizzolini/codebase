@@ -23,6 +23,9 @@ export type LatestVerdictsInput = z.input<typeof latestVerdictsInputSchema>;
 export interface PendingCandidate {
   readonly form: string;
   readonly id: string;
+
+  /** Its place in the stated order among every candidate both assays passed. */
+  readonly place: number;
 }
 
 /** What a pending query asks. */

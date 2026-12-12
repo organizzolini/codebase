@@ -47,9 +47,9 @@ describe("compose candidates utilities", () => {
 
   describe(deriveCandidates, () => {
     const profile = {
+      affixId: "affix",
       form: "er",
       kind: "suffix",
-      morphemeId: "affix",
       position: 0,
       produces: ["noun"],
       selects: ["verb"],
@@ -64,8 +64,13 @@ describe("compose candidates utilities", () => {
         {
           form: "singer",
           parts: [
-            { morphemeId: "base", position: 0, senseId: null },
-            { morphemeId: "affix", position: 1, senseId: "sense" },
+            { affixId: null, position: 0, rootId: "base", senseId: null },
+            {
+              affixId: "affix",
+              position: 1,
+              rootId: null,
+              senseId: "sense",
+            },
           ],
           produces: ["noun"],
         },
@@ -79,10 +84,9 @@ describe("compose candidates utilities", () => {
       );
 
       expect(first?.form).toBe("unkind");
-      expect(first?.parts.map(({ morphemeId }) => morphemeId)).toStrictEqual([
-        "affix",
-        "base",
-      ]);
+      expect(
+        first?.parts.map(({ affixId, rootId }) => affixId ?? rootId),
+      ).toStrictEqual(["affix", "base"]);
     });
 
     it("refuses an affix kind that does not attach by concatenation", () => {
@@ -100,15 +104,15 @@ describe("compose candidates utilities", () => {
       ]);
 
       expect(derived).toHaveLength(1);
-      expect(derived[0]?.parts[0]?.morphemeId).toBe("first");
+      expect(derived[0]?.parts[0]?.rootId).toBe("first");
     });
   });
 
   describe(stackCandidates, () => {
     const suffix = {
+      affixId: "er-id",
       form: "er",
       kind: "suffix",
-      morphemeId: "er-id",
       position: 0,
       produces: ["noun"],
       selects: ["adj"],
@@ -118,8 +122,13 @@ describe("compose candidates utilities", () => {
     const unkind = {
       form: "unkind",
       parts: [
-        { morphemeId: "un-id", position: 0, senseId: "un-sense" },
-        { morphemeId: "kind-id", position: 1, senseId: null },
+        {
+          affixId: "un-id",
+          position: 0,
+          rootId: null,
+          senseId: "un-sense",
+        },
+        { affixId: null, position: 1, rootId: "kind-id", senseId: null },
       ],
       produces: ["adj"],
     };
@@ -130,7 +139,12 @@ describe("compose candidates utilities", () => {
           form: "unkinder",
           parts: [
             ...unkind.parts,
-            { morphemeId: "er-id", position: 2, senseId: "er-sense" },
+            {
+              affixId: "er-id",
+              position: 2,
+              rootId: null,
+              senseId: "er-sense",
+            },
           ],
           produces: ["noun"],
         },
@@ -139,14 +153,14 @@ describe("compose candidates utilities", () => {
 
     it("adds a prefix before the first part and moves the rest along", () => {
       const [stacked] = stackCandidates(
-        { ...suffix, form: "re", kind: "prefix", morphemeId: "re-id" },
+        { ...suffix, affixId: "re-id", form: "re", kind: "prefix" },
         [unkind],
       );
 
       expect(stacked?.form).toBe("reunkind");
       expect(
-        stacked?.parts.map(({ morphemeId, position }) => [
-          morphemeId,
+        stacked?.parts.map(({ affixId, position, rootId }) => [
+          affixId ?? rootId,
           position,
         ]),
       ).toStrictEqual([

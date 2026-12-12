@@ -5,8 +5,8 @@ import {
   COUNT_PILL_CLASS_NAME,
 } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 import { useEventLabel } from "../../../../../../events/use-event-label/use-event-label";
-import { useEventGroupTree } from "../../../../../../group-strip/use-event-group-tree/use-event-group-tree";
 import { useTableGroupRow } from "../../../../../../layout-database-table/use-table-group-row/use-table-group-row";
+import { useEventGroups } from "../../../../../../query-data/use-event-groups/use-event-groups";
 import { useUngroupedRows } from "../use-ungrouped-rows/use-ungrouped-rows";
 
 import type { TimelineBar } from "../../../../../../../components/events/event-timeline/event-timeline.types";
@@ -39,7 +39,7 @@ export function useTimeline(): UseTimelineResult {
   const { toUngroupedRows } = useUngroupedRows();
   const { createNodeColors } = useTableGroupRow();
   const { getEventLabel } = useEventLabel();
-  const { buildEventGroups, orderEventGroups } = useEventGroupTree();
+  const { buildEventGroups, orderEventGroups } = useEventGroups();
 
   // 🏗 Setup
 
@@ -61,14 +61,12 @@ export function useTimeline(): UseTimelineResult {
         groupOrder,
       );
       const layout: RowLayout = {
-        children: new Map(),
         colors:
           tagColors === undefined
             ? new Map()
             : createNodeColors(sorted, tagColors),
         counts: new Map(),
         groups: new Map(),
-        members: new Map(),
       };
       const resources: GanttResource[] = [];
       const bars: GanttEvent<TimelineBar>[] = [];
@@ -80,7 +78,7 @@ export function useTimeline(): UseTimelineResult {
         group !== undefined;
         group = pending.pop()
       ) {
-        const row = placeGroupRows(group, layout);
+        const row = placeGroupRow(group, layout);
 
         if (group.node.children.length === 0) {
           // A leaf group's events go on a row of their own beneath its row.
@@ -129,40 +127,23 @@ function addEventsRow(row: PendingGroup["parent"]): { id: string } {
 }
 
 /**
- * Finds or adds one group's path rows under its parent, noting the group's events; a row with nothing nested stays a plain row.
+ * Adds the group's own row under its parent, noting its events; a row with nothing nested stays a plain row.
  */
-function placeGroupRows(
+function placeGroupRow(
   group: PendingGroup,
   layout: RowLayout,
 ): PendingGroup["parent"] {
   const { node, parent } = group;
-  let row = parent;
+  const row = { children: [], id: node.id };
 
-  for (const [index, name] of node.path.entries()) {
-    const id = `${parent.id}/${String(node.level)}:${node.path.slice(0, index + 1).join(" / ")}`;
-    const children = layout.children.get(id) ?? [];
-    const ids = layout.members.get(id) ?? new Set<string>();
-
-    if (!layout.children.has(id)) {
-      row.children.push({ children, id, title: name });
-      layout.children.set(id, children);
-    }
-
-    for (const record of node.events) {
-      ids.add(record.id);
-    }
-
-    layout.members.set(id, ids);
-    layout.counts.set(id, ids.size);
-    // A deep tag's path names its tag and fallback on its last row only.
-    layout.groups.set(id, {
-      color: layout.colors.get(node.id),
-      fallback: index === node.path.length - 1 && node.key === null,
-      key: index === node.path.length - 1 ? node.key : null,
-      level: node.level,
-    });
-    row = { children, id };
-  }
+  parent.children.push({ ...row, title: node.label });
+  layout.counts.set(node.id, node.count);
+  layout.groups.set(node.id, {
+    color: layout.colors.get(node.id),
+    fallback: node.key === null,
+    key: node.key,
+    level: node.level,
+  });
 
   return row;
 }

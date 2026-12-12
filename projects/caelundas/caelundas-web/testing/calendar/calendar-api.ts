@@ -19,7 +19,7 @@ import {
   mockTagRootsQuery,
   mockViewsQuery,
 } from "../../src/graphql/generated/mocks";
-import { useBuildEventGroups } from "../../src/hooks/group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
+import { useBuildEventGroups } from "../../src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
 import { serveGraphqlApi } from "../graphql-api";
 import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
