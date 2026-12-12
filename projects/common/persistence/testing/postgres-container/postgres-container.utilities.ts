@@ -22,10 +22,34 @@ import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 // 🌎 Public Functions
 
 /**
+ * The SQL the image runs on first start: the role, database, and schema the
+ * local Docker init creates, plus each extension.
+ */
+export function postgresInitializationSql(
+  connection: PostgresConnection,
+  extensions: readonly string[] = [],
+): string {
+  return [
+    `CREATE ROLE ${connection.username} LOGIN PASSWORD '${connection.password}';`,
+    `CREATE DATABASE ${connection.database} OWNER ${connection.username};`,
+    String.raw`\connect ${connection.database}`,
+    `CREATE SCHEMA ${connection.schema} AUTHORIZATION ${connection.username};`,
+    ...extensions.map((extension) => {
+      if (!/^[a-z][a-z0-9_]*$/.test(extension)) {
+        throw new Error(`Invalid extension name: ${extension}`);
+      }
+      return `CREATE EXTENSION ${extension} SCHEMA ${connection.schema};`;
+    }),
+    "",
+  ].join("\n");
+}
+
+/**
  * Starts a throwaway Postgres 18 with the local layout and the project's real
  * migrations. Resolves with the role's connection, never the admin login.
  */
 export async function startPostgresContainer({
+  extensions = [],
   images = POSTGRES_CONTAINER_IMAGES,
   migrations,
   project,
@@ -35,10 +59,11 @@ export async function startPostgresContainer({
     project,
   });
   const database = `${project}_testing`;
-  const container = await startFirstAvailableImage(images, {
-    ...layout,
-    database,
-  });
+  const container = await startFirstAvailableImage(
+    images,
+    { ...layout, database },
+    extensions,
+  );
   const connection: PostgresConnection = {
     ...layout,
     database,
@@ -77,33 +102,23 @@ export async function startPostgresContainer({
 // 🔏 Private Functions
 
 /**
- * The SQL the image runs on first start: the role, database, and schema the
- * local Docker init creates, for testing.
- */
-function postgresInitializationSql(connection: PostgresConnection): string {
-  return [
-    `CREATE ROLE ${connection.username} LOGIN PASSWORD '${connection.password}';`,
-    `CREATE DATABASE ${connection.database} OWNER ${connection.username};`,
-    String.raw`\connect ${connection.database}`,
-    `CREATE SCHEMA ${connection.schema} AUTHORIZATION ${connection.username};`,
-    "",
-  ].join("\n");
-}
-
-/**
  * Starts the first image that will start, so a Docker Hub rate limit falls
  * through to the mirror rather than failing the suite.
  */
 async function startFirstAvailableImage(
   images: readonly string[],
   layout: PostgresConnection,
+  extensions: readonly string[],
 ): Promise<StartedPostgreSqlContainer> {
-  const initializationSql = postgresInitializationSql(layout);
+  const initializationSql = postgresInitializationSql(layout, extensions);
   const failures: string[] = [];
 
   for (const image of images) {
     try {
       return await new PostgreSqlContainer(image)
+        .withEnvironment({
+          POSTGRES_INITDB_ARGS: "--locale-provider=builtin --locale=C.UTF-8",
+        })
         .withCopyContentToContainer([
           {
             content: initializationSql,

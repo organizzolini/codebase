@@ -8,8 +8,8 @@ import {
 } from "../../../components/querying/query-bar/components/page-strip/page-strip.constants";
 import { usePageQuery } from "../../query/use-page-query/use-page-query";
 
-import type { PageData } from "../../../components/calendar/events-calendar/components/events-api/events-api.types";
 import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
+import type { PageData } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type {
   UsePageStripProperties,
   UsePageStripResult,

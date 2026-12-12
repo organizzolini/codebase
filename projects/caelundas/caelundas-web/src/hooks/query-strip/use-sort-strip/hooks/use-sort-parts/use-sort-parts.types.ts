@@ -1,6 +1,6 @@
 import type { UseFacetMenuResult } from "../../../../controls/use-facet-menu/use-facet-menu.types";
 import type { UseGroupStripItemsResult } from "../../../../group-strip/use-group-strip-items/use-group-strip-items.types";
-import type { UseMetricValuesResult } from "../../../../params/use-metric-values/use-metric-values.types";
+import type { UseMetricValuesResult } from "../../../../layout-database/use-metric-values/use-metric-values.types";
 
 // 🏷️ Types
 

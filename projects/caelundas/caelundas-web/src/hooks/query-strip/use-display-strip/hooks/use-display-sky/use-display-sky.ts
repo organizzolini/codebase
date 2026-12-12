@@ -1,17 +1,17 @@
 import { Galaxy } from "lucide-react";
 import { createElement } from "react";
 
-import { OPACITY_SLIDER } from "../../../../skyfield/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.constants";
-import { useSkyfieldControls } from "../../../../skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls";
-import { useSkyfieldSettings } from "../../../../skyfield/use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings";
+import { OPACITY_SLIDER } from "../../../../page/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.constants";
+import { useSkyfieldControls } from "../../../../page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls";
+import { useSkyfieldSettings } from "../../../../page/use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings";
 import {
   CONSTELLATION_CHOICES,
   DISPLAY_DESCRIPTIONS,
   SKY_BRANCHES,
 } from "../../use-display-strip.constants";
 
+import type { SkySliderControl } from "../../../../page/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.types";
 import type { QueryMenuInput } from "../../../../query/use-query-menu-tree/use-query-menu-tree.types";
-import type { SkySliderControl } from "../../../../skyfield/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.types";
 import type {
   DisplayBranch,
   DisplayOption,

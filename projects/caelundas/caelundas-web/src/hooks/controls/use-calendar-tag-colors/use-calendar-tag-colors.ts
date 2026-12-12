@@ -1,8 +1,8 @@
-import { COLOR_PALETTE } from "../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.constants";
+import { COLOR_PALETTE } from "../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.constants";
 import {
   PATH_SEPARATOR,
   TAG_ROOT_ORDER,
-} from "../../../components/controls/pill/components/tag-pills/calendar-tag-colors.constants";
+} from "../../../components/tags/tag-pills/calendar-tag-colors.constants";
 
 import type { EventTagFieldsFragment } from "../../../graphql/generated/operations";
 import type { UseCalendarTagColorsResult } from "./use-calendar-tag-colors.types";

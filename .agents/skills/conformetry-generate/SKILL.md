@@ -76,6 +76,10 @@ Steps 4 and 5 are why a generator usually needs no destination. On the
 command-line host only `--directory` applies: the parent folder, so a template
 that produces a folder lands in a child of it.
 
+End a path-valued flag (`--directory`, `--type`, `--workspaceRelativePrefix`)
+with a trailing slash. The generator concatenates it with the name, so a
+missing slash glues the folder and the name into one segment.
+
 ## After generating
 
 1. **Check conformance.** A generated instance conforms by construction, so a

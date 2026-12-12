@@ -1,0 +1,128 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { Readable } from "node:stream";
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import {
+  SEMPIENTOR_DATABASE_ENTITIES,
+  SEMPIENTOR_DATABASE_MIGRATIONS,
+  SempientorDatabaseModule,
+} from "@codebase/sempientor-db";
+
+import { IngestionModule } from "../../../ingestion/ingestion.module";
+import { IngestionService } from "../../../ingestion/ingestion.service";
+import { PronunciationBackfillModule } from "../../pronunciation-backfill.module";
+import { PronunciationBackfillService } from "../../pronunciation-backfill.service";
+import { LearnPhonotacticsModule } from "../learn-phonotactics/learn-phonotactics.module";
+import { LearnPhonotacticsService } from "../learn-phonotactics/learn-phonotactics.service";
+
+import { ScoreWordlikenessModule } from "./score-wordlikeness.module";
+import { ScoreWordlikenessService } from "./score-wordlikeness.service";
+import { scoreTranscription } from "./score-wordlikeness.utilities";
+
+import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
+import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+/** Starting Postgres and running the migrations takes longer than a test. */
+const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
+
+/** The genuine lexicon and CMU dictionary fixtures. */
+const FIXTURES = path.join(
+  import.meta.dirname,
+  "../../../../../testing/fixtures",
+);
+
+describe(ScoreWordlikenessService, () => {
+  let database: DatabaseTestingModule;
+  let learn: LearnPhonotacticsService;
+  let load: ScoreWordlikenessService;
+
+  /** A stream of a fixture file's lines. */
+  async function streamOf(file: string): Promise<LineChunks> {
+    const text = await readFile(path.join(FIXTURES, file), "utf8");
+
+    return Readable.from(
+      text
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => `${line}\n`),
+    );
+  }
+
+  beforeAll(async () => {
+    database = await startDatabaseTestingModule({
+      database: SempientorDatabaseModule,
+      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
+      extensions: ["vector"],
+      imports: [
+        IngestionModule,
+        LearnPhonotacticsModule,
+        PronunciationBackfillModule,
+        ScoreWordlikenessModule,
+      ],
+      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
+      project: "sempientor",
+    });
+    learn = database.module.get(LearnPhonotacticsService);
+    load = database.module.get(ScoreWordlikenessService);
+  }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+  beforeEach(async () => {
+    await database.dataSource.query(
+      `truncate table ingestion_checkpoints, pronunciations, senses, words,
+         phonotactic_segments, phonotactic_biphones cascade`,
+    );
+  });
+
+  afterAll(async () => {
+    await database.close();
+  }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+  it("fails to load a model before anything is learned", async () => {
+    expect.hasAssertions();
+
+    await expect(load.loadModel()).rejects.toThrow(
+      /run the learn-phonotactics command/u,
+    );
+  });
+
+  it("fails to load a model when only the segments are learned", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "insert into phonotactic_segments (slot, slot_index, segment, occurrences, probability) values ('onset', 0, 'k', 1, 1)",
+    );
+
+    await expect(load.loadModel()).rejects.toThrow(
+      /run the learn-phonotactics command/u,
+    );
+  });
+
+  it("scores against the probabilities learnPhonotactics wrote", async () => {
+    expect.hasAssertions();
+
+    await database.module.get(IngestionService).ingest({
+      identity: "lexicon",
+      stream: await streamOf("english-lexicon.jsonl"),
+    });
+    await database.module.get(PronunciationBackfillService).backfill({
+      identity: "cmu",
+      stream: await streamOf("pronunciation-dictionary.dict"),
+    });
+    const summary = await learn.learnPhonotactics();
+    const model = await load.loadModel();
+
+    expect(model.segments.size).toBe(summary.segments);
+    expect(model.biphones.size).toBe(summary.biphones);
+
+    const attested = scoreTranscription(model, "/ˈkæt/");
+    const absent = scoreTranscription(model, "/ˈŋæŋ/");
+
+    expect(attested.unseen).toBe(0);
+    expect(absent.unseen).toBeGreaterThan(0);
+    expect(absent.score).toBeGreaterThan(0);
+    expect(absent.score).toBeLessThan(attested.score);
+  });
+});

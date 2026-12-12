@@ -8,7 +8,7 @@ import {
   PILL_CHROME_WIDTH,
   PILL_GAP,
   PILL_LINE_HEIGHT,
-} from "../../../components/events/calendar-event-row/calendar-event-row.constants";
+} from "../../../components/events/event-row/event-row.constants";
 
 import type { EventTagFieldsFragment } from "../../../graphql/generated/operations";
 import type { UseEventRowHeightResult } from "./use-event-row-height.types";

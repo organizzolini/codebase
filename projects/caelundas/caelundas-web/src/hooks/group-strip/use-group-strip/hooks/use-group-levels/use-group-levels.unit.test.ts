@@ -6,13 +6,13 @@ import {
   facet,
   facetValue,
 } from "../../../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../../../../components/calendar/events-calendar/calendar-search.utilities";
-import { INITIAL_TABLE_GROUPS } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
+import { createEventGroupFields } from "../../../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { INITIAL_LAYOUT_GROUPS } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import { useGroupLevels } from "./use-group-levels";
 
-import type { TableGroupsValue } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
+import type { LayoutGroupsValue } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.types";
 
 const { getCollapseHandlers, labelGroupLevel, toGroupValue } = renderHook(() =>
   useGroupLevels(),
@@ -140,7 +140,7 @@ describe(useGroupLevels, () => {
             dispatch: () => {},
             expandAll: () => {},
             provided: true,
-            state: INITIAL_TABLE_GROUPS,
+            state: INITIAL_LAYOUT_GROUPS,
           },
           [1, 2],
         );
@@ -151,15 +151,15 @@ describe(useGroupLevels, () => {
       });
 
       const groups = (
-        overrides: Partial<TableGroupsValue>,
-      ): TableGroupsValue => ({
+        overrides: Partial<LayoutGroupsValue>,
+      ): LayoutGroupsValue => ({
         canCollapse: () => false,
         canExpand: () => false,
         collapseAll: () => {},
         dispatch: () => {},
         expandAll: () => {},
         provided: true,
-        state: INITIAL_TABLE_GROUPS,
+        state: INITIAL_LAYOUT_GROUPS,
         ...overrides,
       });
 
@@ -231,7 +231,7 @@ describe(useGroupLevels, () => {
           "charts",
           groups({
             canCollapse,
-            state: { ...INITIAL_TABLE_GROUPS, touched: true },
+            state: { ...INITIAL_LAYOUT_GROUPS, touched: true },
           }),
           [0],
         );

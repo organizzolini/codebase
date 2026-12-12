@@ -11,7 +11,7 @@ import { useSelectStrip } from "./use-select-strip";
 
 import type { StripFold } from "../../../components/controls/query-strip/query-strip.types";
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 
 const FACETS: FacetFieldsFragment[] = [
   facet({

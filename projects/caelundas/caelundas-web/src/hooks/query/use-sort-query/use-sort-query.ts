@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import {
   toSortLevels,
   toUrlSorts,
-} from "../../../components/calendar/events-calendar/calendar-search.schemas";
+} from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas";
 
 import type { UseSortQueryResult } from "./use-sort-query.types";
 

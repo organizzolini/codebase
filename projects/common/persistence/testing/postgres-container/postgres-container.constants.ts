@@ -2,10 +2,10 @@
 
 // 🔑 Public Constants
 
-/** Docker Hub, then Google's mirror on rate limits; Postgres 18. */
+/** Docker Hub, then Google's mirror on rate limits; Postgres 18 with pgvector. */
 export const POSTGRES_CONTAINER_IMAGES = [
-  "postgres:18-alpine",
-  "mirror.gcr.io/library/postgres:18-alpine",
+  "pgvector/pgvector:0.8.7-pg18",
+  "mirror.gcr.io/pgvector/pgvector:0.8.7-pg18",
 ] as const;
 
 /** Where the official image runs scripts from on its first start. */

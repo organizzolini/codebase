@@ -4,12 +4,12 @@ import {
   BARE_PILL_CLASS_NAME,
   DEFAULT_PILL_CLASS_NAME,
 } from "../../../components/controls/pill/pill.constants";
-import { NAME_TINT_PERCENT } from "../../../components/layouts/table/components/table-name-cell/table-name-cell.constants";
 import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
-import { useNameTint } from "../../params/use-name-tint/use-name-tint";
+import { useNameTint } from "../../events/use-name-tint/use-name-tint";
+import { NAME_TINT_PERCENT } from "../../events/use-name-tint/use-name-tint.constants";
 
-import type { CalendarGroupReference } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { PillProperties } from "../../../components/controls/pill/pill";
+import type { CalendarGroupReference } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { GroupPillOptions, UsePillResult } from "./use-pill.types";
 
 // 🧩 Hook

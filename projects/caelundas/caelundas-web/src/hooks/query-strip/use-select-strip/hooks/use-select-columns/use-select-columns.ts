@@ -1,6 +1,6 @@
 import { createElement, useCallback, useMemo } from "react";
 
-import { DEFAULT_COLUMN_IDS } from "../../../../../components/layouts/table/table.constants";
+import { DEFAULT_COLUMN_IDS } from "../../../../../components/layouts/layout-database-table/layout-database-table.constants";
 import { ALL_TAGS_FIELD } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import {
   COLUMN_OPTIONS,

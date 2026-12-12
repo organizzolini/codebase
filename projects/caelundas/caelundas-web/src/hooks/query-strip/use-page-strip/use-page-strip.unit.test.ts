@@ -5,7 +5,7 @@ import { createSearchWrapper } from "../../../../testing/render-with-search";
 
 import { usePageStrip } from "./use-page-strip";
 
-import type { PageData } from "../../../components/calendar/events-calendar/components/events-api/events-api.types";
+import type { PageData } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 
 const PAGE: PageData = { count: 4, limit: 25, page: 2, total: 90 };
 

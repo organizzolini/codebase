@@ -1,11 +1,6 @@
 import { createElement, useMemo } from "react";
 
-import {
-  createEventGroupFields,
-  listOfferedValues,
-} from "../../../components/calendar/events-calendar/calendar-search.utilities";
-import { getSelectedColumnIds } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
-import { ZODIAC_DIMENSIONS } from "../../../components/events/event-query-menu/event-query-menu.constants";
+import { ZODIAC_DIMENSIONS } from "../../../components/events/event-menu/event-menu.constants";
 import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,
@@ -20,20 +15,25 @@ import {
   SHARED_SEPARATOR,
   TAG_PARENT,
 } from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
+import { getSelectedColumnIds } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+import {
+  createEventGroupFields,
+  listOfferedValues,
+} from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
 
 import { FACET_MENUS } from "./use-facet-tree.constants";
 
 import type {
-  OfferedValue,
-  TagMenuFlag,
-} from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type {
   DerivedEdge,
   EventGroupField,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TagItemRow } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
+import type {
+  OfferedValue,
+  TagMenuFlag,
+} from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { FacetValueFieldsFragment } from "../../../graphql/generated/operations";
 import type {
   UseFacetTreeProperties,

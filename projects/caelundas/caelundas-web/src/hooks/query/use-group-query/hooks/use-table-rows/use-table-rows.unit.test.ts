@@ -2,17 +2,17 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  TableGroupsContext,
-  UNPROVIDED_TABLE_GROUPS,
-} from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
 import { useBuildEventGroups } from "../../../../group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
+import {
+  LayoutGroupsContext,
+  UNPROVIDED_LAYOUT_GROUPS,
+} from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import { useTableRows } from "./use-table-rows";
 
-import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TableGroupsAction } from "../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupNode } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { LayoutGroupsAction } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { UseTableRowsOptions } from "./use-table-rows.types";
 import type { ReactNode } from "react";
 
@@ -103,13 +103,13 @@ describe(useTableRows, () => {
   });
 
   it("leaves the state to a provider, and tells it the groups", () => {
-    const dispatch = vi.fn<(action: TableGroupsAction) => void>();
+    const dispatch = vi.fn<(action: LayoutGroupsAction) => void>();
     const { result } = renderHook(() => useTableRows(OPTIONS), {
       wrapper: ({ children }: { children: ReactNode }) =>
         createElement(
-          TableGroupsContext,
+          LayoutGroupsContext,
           {
-            value: { ...UNPROVIDED_TABLE_GROUPS, dispatch, provided: true },
+            value: { ...UNPROVIDED_LAYOUT_GROUPS, dispatch, provided: true },
           },
           children,
         ),
@@ -130,16 +130,16 @@ describe(useTableRows, () => {
   });
 
   it("starts over the groups for new data, and registers the same data again", () => {
-    const dispatch = vi.fn<(action: TableGroupsAction) => void>();
+    const dispatch = vi.fn<(action: LayoutGroupsAction) => void>();
     const { rerender } = renderHook(
       (options: UseTableRowsOptions) => useTableRows(options),
       {
         initialProps: OPTIONS,
         wrapper: ({ children }: { children: ReactNode }) =>
           createElement(
-            TableGroupsContext,
+            LayoutGroupsContext,
             {
-              value: { ...UNPROVIDED_TABLE_GROUPS, dispatch, provided: true },
+              value: { ...UNPROVIDED_LAYOUT_GROUPS, dispatch, provided: true },
             },
             children,
           ),

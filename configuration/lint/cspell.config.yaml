@@ -35,6 +35,8 @@ ignorePaths:
   - "**/coverage"
   - "**/dist"
   - "**/projects/lexico/lexico-cli/data/**"
+  # Genuine Wiktionary entries, so their spelling is data, not ours to fix.
+  - "**/projects/sempientor/sempientor-core/testing/fixtures/**"
   - "**/projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.constants.ts"
   - "**/projects/lexico/lexico-cli/src/modules/library/library.constants.ts"
   # Diagrams the persistence render commands draw from database rows, whose
@@ -44,6 +46,11 @@ ignorePaths:
   # The index lists mosaic tile identifiers, which are coordinates, not words.
   # `.codometerignore` and `.prettierignore` exclude the same directory.
   - "**/projects/meanderaw/meanderaw-cli/output/**"
+  # 📖 The coinage dictionary and survey summaries `render-dictionary` and
+  # `render-summaries` write: coinages are invented words and file names hold
+  # base 36 hashes. The hand-written `LICENSE.md` beside them stays checked.
+  - "**/projects/sempientor/sempientor-cli/output/dictionary.md"
+  - "**/projects/sempientor/sempientor-cli/output/surveys/**"
   # cspell:ignore mermiad
   # 🔬 Callidescope's example output. Traced JSDoc summaries are copied verbatim, so a deliberate
   # misspelling such as `mermiad` is ignored here, since the source's ignore comment is not copied.

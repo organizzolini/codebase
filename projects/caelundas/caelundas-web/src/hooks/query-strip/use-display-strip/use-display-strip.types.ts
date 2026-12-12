@@ -1,9 +1,9 @@
 import type { QueryStripModel } from "../../../components/controls/query-strip/query-strip.types";
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 import type {
   SkyColorControl,
   SkySliderControl,
-} from "../../skyfield/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.types";
+} from "../../page/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.types";
 
 // 🏷️ Types
 

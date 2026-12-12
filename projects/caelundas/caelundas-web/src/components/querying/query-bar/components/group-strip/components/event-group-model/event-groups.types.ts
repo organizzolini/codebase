@@ -2,11 +2,11 @@ import type {
   EventGroupLevelInput,
   FacetValueFieldsFragment,
 } from "../../../../../../../graphql/generated/operations";
+import type { EventFilterOption } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type {
   CalendarEventRecord,
   TagMenuFlag,
-} from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventFilterOption } from "../../../filter-strip/components/event-filter-model/event-filters.types";
+} from "../../../query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types

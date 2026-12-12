@@ -58,8 +58,8 @@ generators write all of them (pass `--directory` naming the parent's
 `components/` or `hooks/` folder for a child); the file generators add another component or
 hook to a folder that exists at any depth, so a component can still be split into parts.
 Code several components or hooks share goes in the folder that owns it most
-naturally, under its own name, such as `calendar-window.utilities.ts` inside
-`src/components/calendar-display/events-calendar/`. `constants/`, `types/`, `utilities/`, and
+naturally, under its own name, such as `calendar-all-day.utilities.ts` inside
+`src/components/layouts/layout-calendar/components/calendar-all-day/`. `constants/`, `types/`, `utilities/`, and
 `lib/` folders are not allowed, and any other `.ts` file in `src/` — a barrel
 `index.ts`, a loose helper — fails as a kind it is not. A folder's own
 constants, types, or utilities file is optional: generate it when the folder

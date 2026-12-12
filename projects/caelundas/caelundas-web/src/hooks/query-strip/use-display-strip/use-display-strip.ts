@@ -7,7 +7,7 @@ import {
 import { createElement } from "react";
 
 import { DEFAULT_CALENDAR_SYMBOLS } from "../../../components/events/event-glyphs/calendar-symbols.constants";
-import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
+import { isMetricLayout } from "../../layouts/use-layout-parameters/layout-names.utilities";
 import { useDisplayQuery } from "../../query/use-display-query/use-display-query";
 import { useLayoutQuery } from "../../query/use-layout-query/use-layout-query";
 

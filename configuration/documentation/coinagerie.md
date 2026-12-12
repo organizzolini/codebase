@@ -20,6 +20,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **restrict**: Suffix of the callidescope-restrict target, which traces only the callables a project owns and gates them against its own limits.
 - **selector**: Config key naming which code or projects a rule applies to, such as codometer comment selectors and codependix project selectors.
 - **semaphore**: The GNU `sem` counting lock, shared by every worktree on one machine, that lets only a few Nx runs proceed at once so agents committing together queue instead of thrashing the CPUs.
+- **sempientor**: Domain name of the project that stores and searches word sense embeddings by meaning, and the prefix of its sempientor-db library and SEMPIENTOR_POSTGRES_* variables.
 - **shadow**: Name-hiding check set to error in typescript-eslint so a variable may not reuse an outer scope name.
 - **statistic**: A codometer custom measurement declared with its own label in codometer.config.ts and reported under the custom namespace.
 - **themself**: Appears only inside the word themselves in comments.

@@ -1,4 +1,4 @@
-import { ZODIAC_DIMENSIONS } from "../../../components/events/event-query-menu/event-query-menu.constants";
+import { ZODIAC_DIMENSIONS } from "../../../components/events/event-menu/event-menu.constants";
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import { SHARED_SEPARATOR } from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
 import { TAG_FOLDER } from "../../query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.constants";

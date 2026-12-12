@@ -49,3 +49,40 @@ variable "preset_slug" {
   description = "Slug of the preset the workflow calls as @preset/<slug>."
   type        = string
 }
+
+variable "sempientor_key_name" {
+  description = "Name of the OpenRouter key the sempientor application uses. Created here, so it has its own daily request count."
+  type        = string
+  default     = "sempientor"
+}
+
+variable "sempientor_models" {
+  description = "Ranked :free models the sempientor preset may route text generation to."
+  type        = list(string)
+
+  validation {
+    condition     = length(var.sempientor_models) > 0 && alltrue([for model in var.sempientor_models : endswith(model, ":free")])
+    error_message = "List at least one :free model, so requests stay free."
+  }
+}
+
+variable "sempientor_guardrail_allowed_models" {
+  description = "Models the sempientor guardrail permits besides sempientor_models: the free embedding models and gemma-4-26b, in dated and undated slugs."
+  type        = list(string)
+
+  validation {
+    condition     = alltrue([for model in var.sempientor_guardrail_allowed_models : endswith(model, ":free")])
+    error_message = "List only :free models, so requests stay free."
+  }
+}
+
+variable "sempientor_limit_usd" {
+  description = "Monthly spend cap in USD for the sempientor guardrail."
+  type        = number
+}
+
+variable "sempientor_preset_slug" {
+  description = "Slug of the preset sempientor calls as @preset/<slug>."
+  type        = string
+  default     = "sempientor"
+}
