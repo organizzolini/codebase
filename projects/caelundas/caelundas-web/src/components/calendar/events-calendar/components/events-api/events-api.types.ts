@@ -32,20 +32,20 @@ export interface EventsReadQuery {
 }
 
 /**
- * Where a page sits: its place and size, and the total rows.
+ * Where a page sits: its place, row limit and page count, and the total rows.
  */
 export interface PageData {
   count: number;
-  number: number;
-  size: number;
+  limit: number;
+  page: number;
   total: number;
 }
 
 /**
- * A page's place from 1 and size; `flat` counts events.
+ * A page's place from 1 and row limit; `flat` counts events.
  */
 export interface PageQuery {
   flat?: boolean;
-  number: number;
-  size: number;
+  limit: number;
+  page: number;
 }

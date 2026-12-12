@@ -429,7 +429,7 @@ describe(loadCalendar, () => {
         limit: 100,
         page: 1,
       });
-      expect(data.page).toMatchObject({ count: 1, number: 1, size: 100 });
+      expect(data.page).toMatchObject({ count: 1, limit: 100, page: 1 });
       expect(data.page?.total).toBe(data.groupOrder?.length);
     });
 
@@ -447,7 +447,7 @@ describe(loadCalendar, () => {
         page: 2,
       });
       expect(data.groupOrder).toHaveLength(1);
-      expect(data.page).toMatchObject({ number: 2, size: 1 });
+      expect(data.page).toMatchObject({ limit: 1, page: 2 });
     });
 
     it("reads the table's days as the data's zone midnights, so an evening is on its own day", async () => {
@@ -521,7 +521,7 @@ describe(loadCalendar, () => {
 
         const next = await findEventPage({
           ...following.query,
-          page: { ...following.query.page, number: 3 },
+          page: { ...following.query.page, page: 3 },
         });
 
         expect(next.events).toHaveLength(1);

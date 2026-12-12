@@ -122,7 +122,7 @@ describe("events api", () => {
 
         const query = {
           days: ["2026-01-01", "2026-01-31"] as const,
-          page: { number: 1, size: 10 },
+          page: { limit: 10, page: 1 },
         };
         const failing = findEventPage(query);
         const [key] = [...PAGES_CACHE.keys()];

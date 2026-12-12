@@ -107,11 +107,7 @@ export async function findEventPage(
     queryApi(EventPageDocument, {
       filter: withDateRule(query.filter ?? null, query.days),
       grouping: query.grouping ?? null,
-      page: {
-        flat: query.page.flat,
-        limit: query.page.size,
-        page: query.page.number,
-      },
+      page: query.page,
       select: query.select ?? null,
       sort: toSortLevelInputs(query.sort ?? []),
     });
@@ -132,7 +128,7 @@ export async function findEventPage(
   return {
     events,
     groupOrder: eventPage.groups,
-    page: { count, number: page, size: limit, total: eventPage.totalCount },
+    page: { count, limit, page, total: eventPage.totalCount },
   };
 }
 

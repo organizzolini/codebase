@@ -93,7 +93,7 @@ export async function describeEmptiness(
   // One unfiltered event in the shown days is all the notice asks of the API.
   const probe = await findEventPage({
     days: toDays(visible),
-    page: { flat: true, number: 1, size: 1 },
+    page: { flat: true, limit: 1, page: 1 },
   });
 
   return hasShown(probe.events, visible)
@@ -279,8 +279,8 @@ async function readEvents(
       ...selected,
       days: toDays(context.visible),
       page: {
-        number: search.page ?? 1,
-        size: search["page.size"] ?? DEFAULT_PAGE_SIZE,
+        limit: search["page.size"] ?? DEFAULT_PAGE_SIZE,
+        page: search.page ?? 1,
       },
     };
 
@@ -290,7 +290,7 @@ async function readEvents(
   const ordered = toGroupQuery(search, query);
   const flat = {
     ...selected,
-    page: { flat: true, number: 1, size: CALENDAR_PAGE_SIZE },
+    page: { flat: true, limit: CALENDAR_PAGE_SIZE, page: 1 },
   };
   const [first, groupOrder] = await Promise.all([
     findEventPage(flat),
@@ -338,7 +338,7 @@ async function readUntilShown(
   ) {
     const { events: more } = await findEventPage({
       ...query,
-      page: { ...query.page, number: next },
+      page: { ...query.page, page: next },
     });
 
     events.push(...more);
