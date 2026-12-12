@@ -25,6 +25,7 @@ import {
   matchNotes,
   selectShown,
   toCandidates,
+  verdictNotes,
 } from "./syntax.utilities";
 
 import type { MorphemeMatches } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.types";
@@ -76,7 +77,7 @@ export class SyntaxService {
       meaningJudged: composed.candidates.some(
         ({ flags }) => flags.blockedByMeaning !== null,
       ),
-      notes,
+      notes: [...notes, ...verdictNotes(composed.candidates)],
       quotaExhausted,
       truncated: eligible.length > shown.length,
     };
@@ -92,7 +93,7 @@ export class SyntaxService {
       includeDictionary: request.includeDictionary,
       language: request.language,
       model: written.commentary?.model ?? null,
-      notes: [...notes, ...written.notes],
+      notes: [...details.notes, ...written.notes],
       quotaExhausted: quotaExhausted || written.quotaExhausted,
       reason: null,
       version: written.commentary?.version ?? null,

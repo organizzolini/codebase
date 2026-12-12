@@ -507,6 +507,71 @@ describe(SyntaxService, () => {
       });
     });
 
+    describe("a judge that ran", () => {
+      /** A meaning with `count` neighbors, as a screened candidate carries it. */
+      const meaningWith = (count: number): ComposedCandidate["meaning"] => ({
+        description: "d",
+        nearestSimilarity: 0.9,
+        neighbors: Array.from({ length: count }, (_, index) => ({
+          gloss: "g",
+          lemma: "w",
+          partOfSpeech: "adj",
+          senseId: `n${String(index)}`,
+          similarity: 0.9,
+        })),
+      });
+
+      it("says so when it was sent candidates and gave a verdict for none", async () => {
+        expect.hasAssertions();
+
+        const { composer, service } = build();
+
+        composer.compose.mockResolvedValue(
+          composedOf(candidate("kinder", 0.8, { meaning: meaningWith(2) })),
+        );
+
+        await expect(
+          service.syntax({ description: "gentle" }),
+        ).resolves.toMatchObject({
+          meaningJudged: false,
+          notes: [SYNTAX_NOTES.meaningNoVerdict],
+        });
+      });
+
+      it("says nothing when no candidate had a neighbor to be judged by", async () => {
+        expect.hasAssertions();
+
+        const { composer, service } = build();
+
+        composer.compose.mockResolvedValue(
+          composedOf(candidate("kinder", 0.8, { meaning: meaningWith(0) })),
+        );
+
+        await expect(
+          service.syntax({ description: "gentle" }),
+        ).resolves.toMatchObject({ meaningJudged: false, notes: [] });
+      });
+
+      it("says nothing of it when a verdict came back", async () => {
+        expect.hasAssertions();
+
+        const { composer, service } = build();
+
+        composer.compose.mockResolvedValue(
+          composedOf(
+            candidate("kinder", 0.8, {
+              blocked: false,
+              meaning: meaningWith(2),
+            }),
+          ),
+        );
+
+        await expect(
+          service.syntax({ description: "gentle" }),
+        ).resolves.toMatchObject({ meaningJudged: true, notes: [] });
+      });
+    });
+
     it("types an unset generation model as a configuration error", async () => {
       const { composer, service } = build();
 

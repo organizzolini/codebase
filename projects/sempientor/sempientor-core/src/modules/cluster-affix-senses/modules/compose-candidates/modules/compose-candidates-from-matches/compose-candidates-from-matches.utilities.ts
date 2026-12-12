@@ -1,11 +1,10 @@
 import { parseTranscription } from "../../../../../pronunciation-backfill/modules/learn-phonotactics/learn-phonotactics.utilities";
-import { AFFIX_PARTS_OF_SPEECH } from "../../../../../similar-senses/modules/match-morphemes/match-morphemes.constants";
 import {
   compareForms,
   deriveCandidates,
   stackCandidates,
 } from "../../compose-candidates.utilities";
-import { withoutOwnRoots } from "../assay-candidates/modules/block-meaning/block-meaning.utilities";
+import { withoutRootsAndAffixes } from "../assay-candidates/modules/block-meaning/block-meaning.utilities";
 
 import { COMPOSABLE_ROOT } from "./compose-candidates-from-matches.constants";
 
@@ -186,13 +185,15 @@ export function selectNeighbors(request: {
   const similarity = new Map(
     request.similar.map(({ senseId, similarity: value }) => [senseId, value]),
   );
-  const words = request.senses.filter(
-    ({ partOfSpeech }) => !AFFIX_PARTS_OF_SPEECH.includes(partOfSpeech),
-  );
 
-  return withoutOwnRoots(words, request.rootForms, request.count).map(
-    (sense) => ({ ...sense, similarity: similarity.get(sense.senseId) ?? 0 }),
-  );
+  return withoutRootsAndAffixes(
+    request.senses,
+    request.rootForms,
+    request.count,
+  ).map((sense) => ({
+    ...sense,
+    similarity: similarity.get(sense.senseId) ?? 0,
+  }));
 }
 
 /** The parts said in order, each by its first clean transcription, joined at the morpheme boundary; undefined if one has none. */
