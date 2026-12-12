@@ -147,6 +147,14 @@ export interface LabelledVector {
   readonly unit: readonly number[];
 }
 
+/** Live clusters, their pairwise cosines, and each one's nearest higher-labelled partner. */
+export interface MergeState {
+  readonly alive: boolean[];
+  readonly centroids: Centroid[];
+  readonly nearest: (number | undefined)[];
+  readonly similarities: Float64Array;
+}
+
 /** A sense a morpheme already has, and the occurrences it holds. */
 export interface StoredSense {
   readonly id: string;

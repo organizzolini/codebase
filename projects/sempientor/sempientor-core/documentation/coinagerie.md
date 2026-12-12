@@ -102,6 +102,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
 - **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
+- **noise**: Random scatter added around the shared axis of a test's seeded vectors.
 - **nonsense**: A test reply that fits no schema, used to show a group whose reply is unusable is counted and the next group still runs.
 - **nope**: A test reply or entry that fits no schema, used to show the judge and the commentator treat it as unusable.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
@@ -112,6 +113,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **outlier**: A sense left out of every stored cluster, because its cluster had too few words or no occurrence chose it.
 - **ow**: ARPAbet symbol for the vowel of go, written oʊ in IPA.
 - **oy**: ARPAbet symbol for the vowel of boy, written ɔɪ in IPA.
+- **partner**: The live cluster of a higher label a cluster is most similar to, kept so the closest pair is found without comparing every pair.
 - **peel**: To strip a known prefix or suffix off the edge of a word, restoring the base's spelling, to find the roots it may be built from.
 - **phonotactic**: Describes which sounds may sit where in a syllable, learned from the transcriptions rather than written as rules.
 - **pie**: A fixture homograph with six numbered etymologies, used to test that each is a separate word.
@@ -119,6 +121,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pole**: One end of a named axis, a probe expression whose point the axis runs to or from.
 - **positional**: Describes a template argument given by its place, numbered from 1, not by a name.
 - **probability**: The share of a position's, or a preceding segment's, occurrences that one segment accounts for, so the shares of each position or segment sum to one.
+- **product**: A component of one vector times the same component of another; their sum is the dot product.
 - **productive**: Describes an affix sense with at least the minimum number of members, so composition applies it.
 - **productivity**: How many attested words realize an affix sense, the data-derived weight that keeps rare specialist affixes out of a survey. Not the `affixUsage` that ranks a word's sequences, which counts the decomposition parts using an affix.
 - **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.

@@ -8,6 +8,36 @@ import {
 
 import type { EmbeddedSense } from "./cluster-affix-senses.types";
 
+/** Largest time the scale test allows, safe on a CI runner several times slower than local. */
+const MAXIMUM_SCALE_SECONDS = 60;
+
+/** Vitest's own limit for the scale test, above the time it allows. */
+const SCALE_TEST_TIMEOUT_MS = 180_000;
+
+/** Pseudo-random vectors from a seed: noise of size `noise` around the first axis scaled by `shared`. */
+function seededVectors(options: {
+  count: number;
+  dimensions: number;
+  noise?: number;
+  seed: number;
+  shared?: number;
+}): number[][] {
+  const { count, dimensions, noise = 1, seed, shared = 0 } = options;
+  let state = seed;
+  const next = (): number => {
+    state = (state * 1_664_525 + 1_013_904_223) % 4_294_967_296;
+
+    return (state / 4_294_967_296) * 2 - 1;
+  };
+
+  return Array.from({ length: count }, () =>
+    Array.from(
+      { length: dimensions },
+      (_, index) => (index === 0 ? shared : 0) + next() * noise,
+    ),
+  );
+}
+
 /** A sense of a word, in the plane of the first two axes. */
 function sense(
   senseId: string,
@@ -121,6 +151,41 @@ describe("cluster affix senses utilities", () => {
       expect(clusterVectors(vectors, 0.8)).toStrictEqual(
         clusterVectors(vectors, 0.8),
       );
+    });
+
+    it(
+      "clusters thousands of high-dimension vectors in seconds, the same way every time",
+      () => {
+        const vectors = seededVectors({
+          count: 2500,
+          dimensions: 1024,
+          seed: 7,
+        });
+        const started = performance.now();
+        const groups = clusterVectors(vectors, 0.7);
+        const seconds = (performance.now() - started) / 1000;
+
+        expect(
+          groups.flat().toSorted((left, right) => left - right),
+        ).toStrictEqual(vectors.map((_, index) => index));
+        expect(seconds).toBeLessThan(MAXIMUM_SCALE_SECONDS);
+        expect(clusterVectors(vectors, 0.7)).toStrictEqual(groups);
+      },
+      SCALE_TEST_TIMEOUT_MS,
+    );
+
+    it("merges the leader clusters of a noisy blob into the same groups every time", () => {
+      const vectors = seededVectors({
+        count: 150,
+        dimensions: 64,
+        noise: 0.2,
+        seed: 11,
+        shared: 1,
+      });
+      const groups = clusterVectors(vectors, 0.7);
+
+      expect(groups.length).toBeLessThan(vectors.length / 2);
+      expect(clusterVectors(vectors, 0.7)).toStrictEqual(groups);
     });
   });
 
