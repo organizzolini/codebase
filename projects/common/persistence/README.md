@@ -1038,8 +1038,9 @@ with the package pinned in their Dockerfile:
   on the pgvector base, for the compose service and the test containers.
   Compose rebuilds it after a Dockerfile change only with `docker compose up --build`.
 
-The ghcr package is private by default, so make it public or give the cluster a
-pull secret before it can pull the extension image.
+The ghcr package is private, so the cluster pulls the extension image with the
+`ghcr-pull` Secret: the chart names it in `cluster.imagePullSecrets`, and
+Terraform creates it in the `organizzolini` namespace.
 
 Bump the extension version by hand: the Dockerfile's apt pin and the workflow's
 image tag change together, alongside the cluster image. Dependabot does not
