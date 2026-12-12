@@ -78,16 +78,15 @@ export class PagingService {
 
   /**
    * The page a query asked for: the first, of the default limit, for any it
-   * leaves out; the deprecated number and size stand in for page and limit.
-   * A place or limit out of range is rejected.
+   * leaves out. A place or limit out of range is rejected.
    */
   public sanitize(
     input: GraphQLData<EventPageInputEntity> | null | undefined,
   ): Page {
     const result = pageSchema.safeParse({
       ...input,
-      limit: input?.limit ?? input?.size ?? DEFAULT_PAGE_SIZE,
-      page: input?.page ?? input?.number ?? 1,
+      limit: input?.limit ?? DEFAULT_PAGE_SIZE,
+      page: input?.page ?? 1,
     });
 
     if (!result.success) {
