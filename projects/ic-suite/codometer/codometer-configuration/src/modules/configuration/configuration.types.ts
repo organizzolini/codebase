@@ -204,6 +204,8 @@ export interface CodometerSymbolMatcher {
 export interface CodometerTreeSelector {
   /** Directory globs exempt from the ceiling, with their descendants. */
   exclude?: string[] | undefined;
+  /** Directory globs whose own entries are not judged; their descendants still are. `.` names the measured root. */
+  exempt?: string[] | undefined;
   /** Entries one directory may hold directly, files and folders alike. */
   maximumBreadth?: number | undefined;
   /** Folders deep a directory may sit below the measured root. */

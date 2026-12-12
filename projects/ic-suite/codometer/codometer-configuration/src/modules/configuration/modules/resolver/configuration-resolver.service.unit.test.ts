@@ -73,9 +73,40 @@ describe(ConfigurationResolverService, () => {
 
     expect(resolved.custom[0]?.tree).toStrictEqual({
       exclude: [],
+      exempt: [],
       maximumBreadth: 12,
       maximumDepth: undefined,
     });
+  });
+
+  it("keeps the directories a tree selector exempts", () => {
+    const resolved = service.resolveConfiguration({
+      custom: [
+        {
+          label: "Directory Breadth",
+          tree: { exempt: ["."], maximumBreadth: 12 },
+        },
+      ],
+      format: "markdown",
+    });
+
+    expect(resolved.custom[0]?.tree?.exempt).toStrictEqual(["."]);
+  });
+
+  it("accepts exempt beside maximumBreadth and refuses a non-string entry", () => {
+    const parse = (exempt: unknown[]): unknown =>
+      service.parseConfiguration({
+        custom: [
+          {
+            label: "Directory Breadth",
+            tree: { exempt, maximumBreadth: 12 },
+          },
+        ],
+        format: "json",
+      });
+
+    expect(() => parse(["."])).not.toThrow();
+    expect(() => parse([1])).toThrow(InvalidConfigurationError);
   });
 
   it("accepts a statistic whose only selector is a tree", () => {

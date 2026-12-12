@@ -16,6 +16,12 @@ const files = [
   "src/modules/database/migrations/3-migration.ts",
 ];
 
+const tenEntryFiles = [
+  ...Array.from({ length: 9 }, (_, index) => `root-${index}.md`),
+  ...Array.from({ length: 9 }, (_, index) => `src/source-${index}.ts`),
+  ...Array.from({ length: 10 }, (_, index) => `src/modules/module-${index}.ts`),
+];
+
 describe(TreeService, () => {
   let service: TreeService;
 
@@ -34,7 +40,7 @@ describe(TreeService, () => {
   describe("measureBreadth", () => {
     it("counts files and folders alike, naming the root as a dot", () => {
       expect(
-        service.measureBreadth({ exclude: [], files, maximum: 2 }),
+        service.measureBreadth({ exclude: [], exempt: [], files, maximum: 2 }),
       ).toStrictEqual([
         { directory: ".", measured: 3 },
         { directory: "src/modules/alpha", measured: 3 },
@@ -46,15 +52,44 @@ describe(TreeService, () => {
       expect(
         service.measureBreadth({
           exclude: ["**/migrations", "src/modules/alpha"],
+          exempt: [],
           files,
           maximum: 2,
         }),
       ).toStrictEqual([{ directory: ".", measured: 3 }]);
     });
 
+    it("exempts a root named by a dot but still judges its descendants", () => {
+      expect(
+        service.measureBreadth({
+          exclude: [],
+          exempt: ["."],
+          files: tenEntryFiles,
+          maximum: 9,
+        }),
+      ).toStrictEqual([
+        { directory: "src", measured: 10 },
+        { directory: "src/modules", measured: 10 },
+      ]);
+    });
+
+    it("exempts a named folder's own entries but not its descendants'", () => {
+      expect(
+        service.measureBreadth({
+          exclude: [],
+          exempt: ["src"],
+          files: tenEntryFiles,
+          maximum: 9,
+        }),
+      ).toStrictEqual([
+        { directory: ".", measured: 10 },
+        { directory: "src/modules", measured: 10 },
+      ]);
+    });
+
     it("reports nothing for a tree within its ceiling", () => {
       expect(
-        service.measureBreadth({ exclude: [], files, maximum: 3 }),
+        service.measureBreadth({ exclude: [], exempt: [], files, maximum: 3 }),
       ).toStrictEqual([]);
     });
   });
@@ -62,7 +97,7 @@ describe(TreeService, () => {
   describe("measureDepth", () => {
     it("reports each shallowest breach once, measured by its deepest folder", () => {
       expect(
-        service.measureDepth({ exclude: [], files, maximum: 2 }),
+        service.measureDepth({ exclude: [], exempt: [], files, maximum: 2 }),
       ).toStrictEqual([
         { directory: "src/modules/alpha", measured: 5 },
         { directory: "src/modules/database", measured: 4 },
@@ -73,6 +108,7 @@ describe(TreeService, () => {
       expect(
         service.measureDepth({
           exclude: ["**/migrations", "**/alpha/modules"],
+          exempt: [],
           files,
           maximum: 2,
         }),
@@ -82,9 +118,32 @@ describe(TreeService, () => {
       ]);
     });
 
+    it("ignores exempt, since depth is where a folder sits", () => {
+      expect(
+        service.measureDepth({
+          exclude: [],
+          exempt: ["src/modules/alpha", "."],
+          files,
+          maximum: 2,
+        }),
+      ).toStrictEqual(
+        service.measureDepth({
+          exclude: [],
+          exempt: [],
+          files,
+          maximum: 2,
+        }),
+      );
+    });
+
     it("judges the root's own files at depth zero", () => {
       expect(
-        service.measureDepth({ exclude: [], files: ["README.md"], maximum: 0 }),
+        service.measureDepth({
+          exclude: [],
+          exempt: [],
+          files: ["README.md"],
+          maximum: 0,
+        }),
       ).toStrictEqual([]);
     });
   });

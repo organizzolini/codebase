@@ -70,11 +70,13 @@ export class CustomizationService {
       tree?.maximumBreadth === undefined
         ? this.treeService.measureDepth({
             exclude: tree?.exclude ?? [],
+            exempt: tree?.exempt ?? [],
             files: judged,
             maximum: tree?.maximumDepth ?? 0,
           })
         : this.treeService.measureBreadth({
             exclude: tree.exclude,
+            exempt: tree.exempt,
             files: judged,
             maximum: tree.maximumBreadth,
           });

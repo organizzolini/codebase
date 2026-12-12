@@ -53,6 +53,13 @@ export class TreeService {
     });
   }
 
+  /** Whether a directory's own entries are exempt, the root being matched as `.`. */
+  private isExempt(directory: string, exempt: string[]): boolean {
+    const name = directory === "" ? "." : directory;
+
+    return exempt.some((pattern) => path.matchesGlob(name, pattern));
+  }
+
   /** Names a directory as a breach reports it. */
   private nameDirectory(directory: string): string {
     return directory === "" ? ROOT_DIRECTORY : directory;
@@ -66,7 +73,8 @@ export class TreeService {
       .filter(
         ([directory, names]) =>
           names.size > args.maximum &&
-          !this.isExcluded(directory, args.exclude),
+          !this.isExcluded(directory, args.exclude) &&
+          !this.isExempt(directory, args.exempt),
       )
       .map(([directory, names]) => ({
         directory: this.nameDirectory(directory),

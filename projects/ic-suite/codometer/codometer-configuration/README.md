@@ -368,6 +368,7 @@ limits: [{ metric: "custom.Directory Breadth", value: 0 }],
 | `maximumBreadth` | one of the two | — | Entries one directory may hold directly, files and folders counted alike |
 | `maximumDepth` | one of the two | — | Folders deep a directory may sit, the measured root being depth `0` |
 | `exclude` | no | none | Directory globs exempt from the ceiling, their descendants included |
+| `exempt` | no | none | Directory globs whose own entries are not judged, their descendants still are; `.` names the measured root; breadth only |
 
 A selector names exactly one of the two ceilings; one naming both, or
 neither, is rejected. The tree is rebuilt from the discovered files, so an

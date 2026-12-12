@@ -252,7 +252,7 @@ export class ConfigurationResolverService {
     );
   }
 
-  /** Gives a `tree` selector its exclusions, as an empty list when it named none. */
+  /** Gives a `tree` selector its exclusions and exemptions, as empty lists when it named none. */
   private resolveTreeSelector(
     tree: CodometerTreeSelector | undefined,
   ): ResolvedCodometerTreeSelector | undefined {
@@ -260,6 +260,7 @@ export class ConfigurationResolverService {
       ? undefined
       : {
           exclude: tree.exclude ?? [],
+          exempt: tree.exempt ?? [],
           maximumBreadth: tree.maximumBreadth,
           maximumDepth: tree.maximumDepth,
         };

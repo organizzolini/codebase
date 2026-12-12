@@ -111,9 +111,10 @@ export interface ResolvedCodometerPythonConfiguration {
   command: string;
 }
 
-/** A `tree` selector with its exclusions always present. */
+/** A `tree` selector with its exclusions and exemptions always present. */
 export interface ResolvedCodometerTreeSelector {
   exclude: string[];
+  exempt: string[];
   maximumBreadth: number | undefined;
   maximumDepth: number | undefined;
 }

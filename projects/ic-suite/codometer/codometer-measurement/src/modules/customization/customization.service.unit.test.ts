@@ -58,7 +58,12 @@ describe(CustomizationService, () => {
       statistics: [
         buildStatistic({
           label: "Directory Breadth",
-          tree: { exclude: [], maximumBreadth: 2, maximumDepth: undefined },
+          tree: {
+            exclude: [],
+            exempt: [],
+            maximumBreadth: 2,
+            maximumDepth: undefined,
+          },
         }),
       ],
       symbolCounts: {},
@@ -79,7 +84,12 @@ describe(CustomizationService, () => {
         buildStatistic({
           label: "Directory Depth",
           patterns: ["applications/**"],
-          tree: { exclude: [], maximumBreadth: undefined, maximumDepth: 3 },
+          tree: {
+            exclude: [],
+            exempt: [],
+            maximumBreadth: undefined,
+            maximumDepth: 3,
+          },
         }),
       ],
       symbolCounts: {},

@@ -4,6 +4,8 @@
 export interface MeasureTreeArguments {
   /** Directory globs exempt from the ceiling, with their descendants. */
   exclude: string[];
+  /** Directory globs whose own entries are not judged; `.` is the root. */
+  exempt: string[];
   /** Every discovered file, relative to the measured root. */
   files: string[];
   maximum: number;
