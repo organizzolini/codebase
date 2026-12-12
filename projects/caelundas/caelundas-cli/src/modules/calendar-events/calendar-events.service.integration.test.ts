@@ -27,7 +27,7 @@ import { tagRepository } from "../../../testing/support/tag-repository";
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
 import { CalendarEventsModule } from "./calendar-events.module";
 import { CalendarEventsService } from "./calendar-events.service";
-import { TagPathsService } from "./modules/tags/modules/tag-paths/tag-paths.service";
+import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { TagsService } from "./modules/tags/tags.service";
 
 import type { DetectedCalendarEvent } from "./calendar-events.types";

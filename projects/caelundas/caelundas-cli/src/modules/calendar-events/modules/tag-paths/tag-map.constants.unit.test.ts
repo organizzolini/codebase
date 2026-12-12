@@ -7,10 +7,10 @@ import {
   aspects,
   lunarPhases,
   signs,
-} from "../../../../../caelundas/caelundas.constants";
-import { bodyDisplayName } from "../../../../../caelundas/caelundas.types";
-import { eclipseTypeLabelByType } from "../../../../../caelundas/modules/perfective/modules/eclipses/eclipses.constants";
-import { DECAN_TAG_BY_DECAN } from "../../../../../caelundas/modules/perfective/modules/ingresses/ingresses.constants";
+} from "../../../caelundas/caelundas.constants";
+import { bodyDisplayName } from "../../../caelundas/caelundas.types";
+import { eclipseTypeLabelByType } from "../../../caelundas/modules/perfective/modules/eclipses/eclipses.constants";
+import { DECAN_TAG_BY_DECAN } from "../../../caelundas/modules/perfective/modules/ingresses/ingresses.constants";
 import {
   symbolByMartianPhase,
   symbolByMercurianPhase,
@@ -20,13 +20,13 @@ import {
   symbolByStellium,
   symbolByTripleAspect,
   symbolByVenusianPhase,
-} from "../../../../../caelundas/symbol-caelundas.constants";
-import { TAG_ROOT } from "../../tags.constants";
+} from "../../../caelundas/symbol-caelundas.constants";
+import { TAG_ROOT } from "../tags/tags.constants";
 
 import { mapPlanetaryPhases } from "./tag-map.functions";
 import { TagPathsService } from "./tag-paths.service";
 
-import type { TagPath } from "../../tags.types";
+import type { TagPath } from "../tags/tags.types";
 
 const AT = "2026-03-20T12:00:00Z";
 const BASE = ["Astronomy", "Astrology"];

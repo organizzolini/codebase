@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import { CalendarService } from "../../../calendar/calendar.service";
+import { CalendarService } from "../calendar/calendar.service";
 
 import { DailyCyclesBuilderService } from "./daily-cycles-builder.service";
 import { DailyCyclesService } from "./daily-cycles.service";

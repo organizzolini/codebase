@@ -7,7 +7,7 @@ import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { lunarPhases } from "../../../../caelundas.constants";
 import { isLunarPhase } from "../../../../caelundas.types";
 import { symbolByLunarPhase } from "../../../../symbol-caelundas.constants";
-import { CalendarService } from "../../../calendar/calendar.service";
+import { CalendarService } from "../calendar/calendar.service";
 
 import { LunarApsidesService } from "./modules/lunar-apsides/lunar-apsides.service";
 import {

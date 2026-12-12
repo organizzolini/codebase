@@ -1,11 +1,7 @@
 // 🔐 Private Constants
 
-import type {
-  Aspect,
-  Body,
-  Sign,
-} from "../../../../../caelundas/caelundas.types";
-import type { TagElement } from "../../tags.types";
+import type { Aspect, Body, Sign } from "../../../caelundas/caelundas.types";
+import type { TagElement } from "../tags/tags.types";
 
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;

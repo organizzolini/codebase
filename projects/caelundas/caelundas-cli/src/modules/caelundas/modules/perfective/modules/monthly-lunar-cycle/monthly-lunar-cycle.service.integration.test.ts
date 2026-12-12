@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import { CalendarService } from "../../../calendar/calendar.service";
+import { CalendarService } from "../calendar/calendar.service";
 
 import { LunarApsidesService } from "./modules/lunar-apsides/lunar-apsides.service";
 import { MonthlyLunarCycleService } from "./monthly-lunar-cycle.service";

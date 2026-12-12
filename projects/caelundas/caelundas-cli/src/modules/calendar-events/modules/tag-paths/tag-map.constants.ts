@@ -10,12 +10,12 @@ import {
   minorAspects,
   signs,
   specialtyAspects,
-} from "../../../../../caelundas/caelundas.constants";
-import { bodyDisplayName } from "../../../../../caelundas/caelundas.types";
-import { MINIMUM_STELLIUM_BODIES } from "../../../../../caelundas/modules/aspects/modules/stellium/stellium.constants";
-import { SOLAR_INTERVAL_NAMES } from "../../../../../caelundas/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
-import { eclipseTypeLabelByType } from "../../../../../caelundas/modules/perfective/modules/eclipses/eclipses.constants";
-import { DECAN_TAG_BY_DECAN } from "../../../../../caelundas/modules/perfective/modules/ingresses/ingresses.constants";
+} from "../../../caelundas/caelundas.constants";
+import { bodyDisplayName } from "../../../caelundas/caelundas.types";
+import { MINIMUM_STELLIUM_BODIES } from "../../../caelundas/modules/aspects/modules/stellium/stellium.constants";
+import { SOLAR_INTERVAL_NAMES } from "../../../caelundas/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
+import { eclipseTypeLabelByType } from "../../../caelundas/modules/perfective/modules/eclipses/eclipses.constants";
+import { DECAN_TAG_BY_DECAN } from "../../../caelundas/modules/perfective/modules/ingresses/ingresses.constants";
 import {
   symbolByMartianPhase,
   symbolByMercurianPhase,
@@ -25,8 +25,8 @@ import {
   symbolByStellium,
   symbolByTripleAspect,
   symbolByVenusianPhase,
-} from "../../../../../caelundas/symbol-caelundas.constants";
-import { TAG_ROOT, UNCLASSIFIED_RAW_TAGS } from "../../tags.constants";
+} from "../../../caelundas/symbol-caelundas.constants";
+import { TAG_ROOT, UNCLASSIFIED_RAW_TAGS } from "../tags/tags.constants";
 
 import {
   HALF_NAME_BY_RAW_TAG,
@@ -47,7 +47,7 @@ import {
   signPaths,
 } from "./tag-map.functions";
 
-import type { TagMap, TagPath } from "../../tags.types";
+import type { TagMap, TagPath } from "../tags/tags.types";
 
 /** Every body's display name, as detectors tag it. */
 const BODY_NAMES = bodies.map((body) => bodyDisplayName(body));

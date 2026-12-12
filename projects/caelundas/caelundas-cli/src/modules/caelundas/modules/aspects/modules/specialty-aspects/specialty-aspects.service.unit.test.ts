@@ -6,10 +6,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
 import { aspectBodies as specialtyAspectBodies } from "../../../../caelundas.constants";
-import { ProgressiveAspectService } from "../../../progressive-utilities/progressive-aspect.service";
 import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
 import { AspectsUtilitiesService } from "../utilities/aspects-utilities.service";
 import { AspectEventFormattingService } from "../utilities/modules/formatting/aspect-event-formatting.service";
+import { ProgressiveAspectService } from "../utilities/modules/progressive-aspect/progressive-aspect.service";
 
 import { SpecialtyAspectsEventService } from "./modules/specialty-aspects-event/specialty-aspects-event.service";
 import { SpecialtyAspectsProgressiveService } from "./modules/specialty-aspects-progressive/specialty-aspects-progressive.service";

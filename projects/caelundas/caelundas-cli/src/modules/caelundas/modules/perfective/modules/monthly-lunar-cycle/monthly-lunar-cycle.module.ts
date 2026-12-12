@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { BoundarySearchModule } from "../../../boundary-search/boundary-search.module";
-import { CalendarModule } from "../../../calendar/calendar.module";
+import { CalendarModule } from "../calendar/calendar.module";
 
 import { LunarApsidesModule } from "./modules/lunar-apsides/lunar-apsides.module";
 import { MonthlyLunarCycleService } from "./monthly-lunar-cycle.service";

@@ -9,20 +9,20 @@ import {
   signs,
   specialtyAspects,
 } from "../../../../../caelundas/caelundas.constants";
-import { TAG_ROOT } from "../../tags.constants";
 import {
   BODY_CLASS_BY_BODY,
   FORTUNE_BY_PLANET,
   KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT,
   NATURE_AND_HARMONIC_BY_ASPECT,
   NATURE_AND_HARMONIC_BY_PATTERN,
-} from "../tag-paths/tag-dimensions.constants";
-import { COMPOUND_CLASSES } from "../tag-paths/tag-map.constants";
+} from "../../../tag-paths/tag-dimensions.constants";
+import { COMPOUND_CLASSES } from "../../../tag-paths/tag-map.constants";
 import {
   bodyPaths,
   natureAndHarmonicPaths,
   signPaths,
-} from "../tag-paths/tag-map.functions";
+} from "../../../tag-paths/tag-map.functions";
+import { TAG_ROOT } from "../../tags.constants";
 
 import type { TagPath } from "../../tags.types";
 

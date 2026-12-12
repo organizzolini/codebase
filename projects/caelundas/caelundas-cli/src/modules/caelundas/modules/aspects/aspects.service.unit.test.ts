@@ -8,7 +8,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
 import { BoundarySearchService } from "../boundary-search/boundary-search.service";
-import { ProgressiveAspectService } from "../progressive-utilities/progressive-aspect.service";
 import { ProgressiveUtilitiesService } from "../progressive-utilities/progressive-utilities.service";
 
 import { AspectEdgesService } from "./aspect-edges.service";
@@ -47,6 +46,7 @@ import { CompoundPhaseService } from "./modules/utilities/modules/compound-phase
 import { ProgressiveCompoundEventService } from "./modules/utilities/modules/compound-phases/progressive-compound-event.service";
 import { AspectEventFormattingService } from "./modules/utilities/modules/formatting/aspect-event-formatting.service";
 import { AspectPhaseEmojiService } from "./modules/utilities/modules/formatting/aspect-phase-emoji.service";
+import { ProgressiveAspectService } from "./modules/utilities/modules/progressive-aspect/progressive-aspect.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";

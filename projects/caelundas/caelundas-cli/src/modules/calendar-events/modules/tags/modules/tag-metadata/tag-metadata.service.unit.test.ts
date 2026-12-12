@@ -1,11 +1,11 @@
 import { iconNames } from "lucide-react/dynamic";
 import { describe, expect, it } from "vitest";
 
-import { DURATION_UNITS } from "../tag-paths/tag-dimensions.constants";
+import { DURATION_UNITS } from "../../../tag-paths/tag-dimensions.constants";
 import {
   CONTEXT_TAG_MAPS,
   SHARED_TAG_MAP,
-} from "../tag-paths/tag-map.constants";
+} from "../../../tag-paths/tag-map.constants";
 
 import { TAG_EXTRA_PARENTS } from "./tag-metadata-parents.constants";
 import { TAG_MENU_EXCLUSIONS } from "./tag-metadata.constants";

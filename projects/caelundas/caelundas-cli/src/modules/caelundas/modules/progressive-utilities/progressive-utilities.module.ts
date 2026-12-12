@@ -1,6 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { ProgressiveAspectService } from "./progressive-aspect.service";
 import { ProgressiveUtilitiesService } from "./progressive-utilities.service";
 
 /**
@@ -9,8 +8,8 @@ import { ProgressiveUtilitiesService } from "./progressive-utilities.service";
  */
 @Module({
   controllers: [],
-  exports: [ProgressiveAspectService, ProgressiveUtilitiesService],
+  exports: [ProgressiveUtilitiesService],
   imports: [],
-  providers: [ProgressiveAspectService, ProgressiveUtilitiesService],
+  providers: [ProgressiveUtilitiesService],
 })
 export class ProgressiveUtilitiesModule {}

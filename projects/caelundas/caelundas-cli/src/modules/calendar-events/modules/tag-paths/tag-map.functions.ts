@@ -1,7 +1,7 @@
 import _ from "lodash";
 
-import { bodyDisplayName } from "../../../../../caelundas/caelundas.types";
-import { TAG_ROOT } from "../../tags.constants";
+import { bodyDisplayName } from "../../../caelundas/caelundas.types";
+import { TAG_ROOT } from "../tags/tags.constants";
 
 import {
   BODY_CLASS_BY_BODY,
@@ -11,8 +11,8 @@ import {
   SYNODIC_STAGE_BY_PHASE,
 } from "./tag-dimensions.constants";
 
-import type { Body, Sign } from "../../../../../caelundas/caelundas.types";
-import type { TagMap, TagPath } from "../../tags.types";
+import type { Body, Sign } from "../../../caelundas/caelundas.types";
+import type { TagMap, TagPath } from "../tags/tags.types";
 
 /** The one node a body's raw tag stands for, under its class. */
 export function bodyPaths(body: Body): readonly TagPath[] {

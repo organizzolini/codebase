@@ -2,11 +2,11 @@ import _ from "lodash";
 import moment from "moment-timezone";
 import { describe, expect, it } from "vitest";
 
-import { aspects } from "../../../../../caelundas/caelundas.constants";
+import { aspects } from "../../../caelundas/caelundas.constants";
 
 import { TagPathsService } from "./tag-paths.service";
 
-import type { TagPath } from "../../tags.types";
+import type { TagPath } from "../tags/tags.types";
 
 const AT = "2026-03-20T12:00:00Z";
 const LATER = "2026-03-21T12:00:00Z";

@@ -5,7 +5,7 @@ import { LoggerService } from "@codebase/observability";
 import { HORIZON_REFRACTION_DEGREES } from "../../../../../ephemeris/ephemeris.constants";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import { CalendarService } from "../../../calendar/calendar.service";
+import { CalendarService } from "../calendar/calendar.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
 import type {

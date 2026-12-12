@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { CalendarService } from "../../../../../calendar/calendar.service";
+import { CalendarService } from "../../../calendar/calendar.service";
 import {
   LUNAR_APOGEE_TAG,
   LUNAR_APSIDES_BASE_TAGS,

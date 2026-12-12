@@ -5,7 +5,7 @@ import { SOLAR_INTERVAL_NAMES } from "../../../../../caelundas/modules/perfectiv
 import {
   ELEMENT_BY_SIGN,
   MODALITY_BY_SIGN,
-} from "../tag-paths/tag-dimensions.constants";
+} from "../../../tag-paths/tag-dimensions.constants";
 
 import type { Sign } from "../../../../../caelundas/caelundas.types";
 

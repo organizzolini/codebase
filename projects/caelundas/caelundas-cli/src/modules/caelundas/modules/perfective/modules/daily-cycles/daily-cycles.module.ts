@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { MathModule } from "../../../../../ephemeris/modules/math/math.module";
 import { BoundarySearchModule } from "../../../boundary-search/boundary-search.module";
-import { CalendarModule } from "../../../calendar/calendar.module";
+import { CalendarModule } from "../calendar/calendar.module";
 
 import { DailyCyclesBuilderService } from "./daily-cycles-builder.service";
 import { DailyCyclesService } from "./daily-cycles.service";

@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
+import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
 import type { BuildInstantEventArguments } from "./calendar.types";
 
 /**

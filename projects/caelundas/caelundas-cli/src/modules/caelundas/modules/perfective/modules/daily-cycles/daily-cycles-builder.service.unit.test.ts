@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
-import { CalendarService } from "../../../calendar/calendar.service";
+import { CalendarService } from "../calendar/calendar.service";
 
 import { DailyCyclesBuilderService } from "./daily-cycles-builder.service";
 

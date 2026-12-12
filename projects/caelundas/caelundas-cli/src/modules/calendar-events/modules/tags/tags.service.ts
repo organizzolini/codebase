@@ -3,8 +3,9 @@ import { InjectRepository } from "@nestjs/typeorm";
 
 import { Tag } from "@codebase/caelundas-db";
 
+import { TagPathsService } from "../tag-paths/tag-paths.service";
+
 import { TagMetadataService } from "./modules/tag-metadata/tag-metadata.service";
-import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { TAG_EDGE_ENTITY } from "./tags.constants";
 
 import type { KnownTags, TagEdgeRow, TagPath } from "./tags.types";

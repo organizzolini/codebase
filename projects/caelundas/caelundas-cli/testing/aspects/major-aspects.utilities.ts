@@ -5,7 +5,7 @@ import { MajorAspectEventService } from "../../src/modules/caelundas/modules/asp
 import { MajorAspectProgressiveService } from "../../src/modules/caelundas/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service";
 import { AspectsUtilitiesService } from "../../src/modules/caelundas/modules/aspects/modules/utilities/aspects-utilities.service";
 import { AspectEphemerisService } from "../../src/modules/caelundas/modules/aspects/modules/utilities/modules/calculation/aspect-ephemeris.service";
-import { ProgressiveAspectService } from "../../src/modules/caelundas/modules/progressive-utilities/progressive-aspect.service";
+import { ProgressiveAspectService } from "../../src/modules/caelundas/modules/aspects/modules/utilities/modules/progressive-aspect/progressive-aspect.service";
 import { ProgressiveUtilitiesService } from "../../src/modules/caelundas/modules/progressive-utilities/progressive-utilities.service";
 import { MathService } from "../../src/modules/ephemeris/modules/math/math.service";
 

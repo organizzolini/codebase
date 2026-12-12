@@ -3,11 +3,11 @@ import _ from "lodash";
 
 import { LoggerService } from "@codebase/observability";
 
-import { bodyDisplayName } from "../../caelundas.types";
-import { PHASE_WORD_PATTERN } from "../aspects/aspects.constants";
+import { bodyDisplayName } from "../../../../../../caelundas.types";
+import { PHASE_WORD_PATTERN } from "../../../../aspects.constants";
 
-import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { TypedAspectParts } from "../progressive/progressive.types";
+import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
+import type { TypedAspectParts } from "../../../../../progressive/progressive.types";
 
 /**
  * Shared helper service for building progressive aspect events.

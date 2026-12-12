@@ -10,7 +10,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CalendarEventsService } from "./calendar-events.service";
 import { FactsService } from "./modules/facts/facts.service";
-import { TagPathsService } from "./modules/tags/modules/tag-paths/tag-paths.service";
+import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { TagsService } from "./modules/tags/tags.service";
 
 import type { TagPath } from "./modules/tags/tags.types";

@@ -17,7 +17,7 @@ import {
   COORDINATE_DECIMAL_PLACES,
 } from "./calendar-events.constants";
 import { FactsService } from "./modules/facts/facts.service";
-import { TagPathsService } from "./modules/tags/modules/tag-paths/tag-paths.service";
+import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { TagsService } from "./modules/tags/tags.service";
 
 import type {
