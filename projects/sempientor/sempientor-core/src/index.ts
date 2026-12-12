@@ -15,6 +15,20 @@ export type {
   ComposeCandidatesSummary,
   SenseComposition,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.types";
+export { AssaySurveyModule as SempientorAssaySurveyModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.module";
+export { AssaySurveyService as SempientorAssaySurveyService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
+export type {
+  AssaySurveyInput,
+  AssaySurveySummary,
+  FormSummary,
+  MeaningSummary,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.types";
+export { AttestCandidatesModule as SempientorAttestCandidatesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.module";
+export { AttestCandidatesService as SempientorAttestCandidatesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.service";
+export type {
+  LoadFrequenciesFileInput,
+  LoadFrequenciesSummary,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.types";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";
 export { CoreService as SempientorCoreService } from "./modules/core/core.service";
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";

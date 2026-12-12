@@ -2,11 +2,20 @@ import { describe, expect, it } from "vitest";
 
 import {
   adjoin,
+  compareForms,
   deriveCandidates,
   stackCandidates,
 } from "./compose-candidates.utilities";
 
 describe("compose candidates utilities", () => {
+  describe(compareForms, () => {
+    it("orders forms by code point and ties equal ones", () => {
+      expect(compareForms("kind", "kind")).toBe(0);
+      expect(compareForms("kind", "kinder")).toBe(-1);
+      expect(compareForms("kinder", "kind")).toBe(1);
+    });
+  });
+
   describe(adjoin, () => {
     it("puts a prefix before the base unchanged", () => {
       expect(adjoin("kind", "un", "prefix")).toBe("unkind");

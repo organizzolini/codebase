@@ -48,6 +48,23 @@ nx run sempientor-cli:start --args="survey morphological --form un --maximum-dep
 
 Composes candidate forms from the induced affix senses and applies each to the attested roots it selects (`--maximum-depth` stacks affixes, `--minimum-productivity` drops thin senses, `--maximum-candidates-per-sense` caps bases, `--form` and `--language` narrow the run). Each candidate is linked to the attested words spelled as it: occupied when one exists, a gap otherwise. Logs the candidates created and existing, the occupied and gap totals, the occupancies added, the senses skipped or unproductive, and how many senses hit the cap. Run `induce` first; no hosted model is called, and a rerun under the same limits adds nothing already recorded.
 
+## Load frequencies
+
+```bash
+nx run sempientor-cli:start --args="load-frequencies --file <path to a word<TAB>count corpus>"
+```
+
+Loads a local word-frequency corpus, one word, a tab and a whole count per line, into `corpus_frequencies` for `assay` to attest candidates against (`--language` names its language, `en` by default). Nothing is downloaded and a corpus is never committed: bring your own. Logs the lines read, the rows written, the malformed lines skipped, and the line a resumed run started after; rerunning after an interruption continues after the last committed batch, and a finished file is not read twice. A candidate already assayed keeps its attestation verdict, so load the corpus before `assay`. To re-assay attestation after loading a corpus late, clear the survey's verdicts and run `assay` again: `update sempientor.candidates set attestation_verdict = null, attestation_source = null where survey_id = '<id>'`. A flag that does this for you is a follow-up.
+
+## Assay
+
+```bash
+nx run sempientor-cli:start --args="assay <surveyId>"
+nx run sempientor-cli:start --args="assay <surveyId> --minimum-occurrences 2 --judge-batch-size 20 --limit 2000"
+```
+
+Assays a survey's candidates, cheapest first: form blocking, attestation against the lexicon and the loaded corpus (`--minimum-occurrences` sets the corpus floor), then meaning blocking, which embeds the survivors, finds each one's `--neighbors` nearest senses and has the configured model judge them `--judge-batch-size` candidates to a request (`--limit` caps how many candidates it takes). No candidate is deleted; every verdict is recorded. Logs how many candidates each assay removed, the requests sent, and the candidates meaning blocking failed with the senses named. It needs `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` and `OPENROUTER_EMBEDDING_MODEL`, and `survey`, `embed-senses` and `induce` first. Every request goes through the shared rate limiter. When the daily quota is spent it logs a warning and exits zero; run it again after the window and it resumes at the candidates still pending. `--limit` counts only candidates the judge answered. Any other error exits non-zero, including a provider-side 429 (not the local counter), which is retried and then rethrown.
+
 ## Retrieval quality
 
 ```bash

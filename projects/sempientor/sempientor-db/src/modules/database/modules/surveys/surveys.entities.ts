@@ -8,7 +8,10 @@ import {
   Unique,
 } from "typeorm";
 
-import { PostgresqlUpdatableEntity } from "@codebase/persistence";
+import {
+  PostgresqlCreatableEntity,
+  PostgresqlUpdatableEntity,
+} from "@codebase/persistence";
 
 import { Word } from "../lexicon/lexicon.entities";
 import { MorphemeSense } from "../morpheme-senses/morpheme-senses.entities";
@@ -26,6 +29,43 @@ export type SurveyKind = (typeof surveyKind)[keyof typeof surveyKind];
 
 /** The survey kinds, as the enum column lists them. */
 export const surveyKinds = Object.values(surveyKind);
+
+/** A deterministic assay's finding; null on a candidate means not assayed. */
+export const assayVerdict = {
+  failed: "failed",
+  passed: "passed",
+} as const;
+
+/** Union of assay verdict values. */
+export type AssayVerdict = (typeof assayVerdict)[keyof typeof assayVerdict];
+
+/** The assay verdicts, as the enum column lists them. */
+export const assayVerdicts = Object.values(assayVerdict);
+
+/** Where attestation found a candidate's form already used. */
+export const attestationSource = {
+  both: "both",
+  corpus: "corpus",
+  lexicon: "lexicon",
+} as const;
+
+/** Union of attestation source values. */
+export type AttestationSource =
+  (typeof attestationSource)[keyof typeof attestationSource];
+
+/** The attestation sources, as the enum column lists them. */
+export const attestationSources = Object.values(attestationSource);
+
+/** A probabilistic assay, whose verdict only a model can give. */
+export const modelAssay = {
+  meaning: "meaning",
+} as const;
+
+/** Union of model assay values. */
+export type ModelAssay = (typeof modelAssay)[keyof typeof modelAssay];
+
+/** The model assays, as the enum column lists them. */
+export const modelAssays = Object.values(modelAssay);
 
 /**
  * One run of a survey, with the parameters it ran under.
@@ -54,16 +94,54 @@ export class Survey extends PostgresqlUpdatableEntity {
  * One form a survey generated, whether or not a word occupies it.
  *
  * The natural key is the survey and form; a rerun adds forms and never rewrites one.
+ * A deterministic assay records its verdict here, null until assayed; a failed candidate is kept.
  */
 @Entity({
   comment:
     "One form a survey generated, kept whether or not a word occupies it",
   name: "candidates",
 })
+@Index("candidates_survey_verdicts", [
+  "surveyId",
+  "formVerdict",
+  "attestationVerdict",
+  "form",
+])
+@Index("candidates_survey_attestation_pending", ["surveyId", "id"], {
+  where: '"attestation_verdict" IS NULL',
+})
 @Unique("candidates_survey_form", ["surveyId", "form"])
 export class Candidate extends PostgresqlUpdatableEntity {
+  @Column({
+    comment: "Where attestation found the form used, null unless it failed",
+    enum: attestationSources,
+    enumName: "attestation_source",
+    nullable: true,
+    type: "enum",
+  })
+  attestationSource?: AttestationSource | null;
+
+  @Column({
+    comment: "Attestation assay verdict, null until assayed",
+    enum: assayVerdicts,
+    enumName: "assay_verdict",
+    nullable: true,
+    type: "enum",
+  })
+  attestationVerdict?: AssayVerdict | null;
+
   @Column("text", { comment: "The generated spelling of the candidate" })
   form!: string;
+
+  @Column({
+    comment:
+      "Form blocking verdict, failed if a word occupies it, null until assayed",
+    enum: assayVerdicts,
+    enumName: "assay_verdict",
+    nullable: true,
+    type: "enum",
+  })
+  formVerdict?: AssayVerdict | null;
 
   /** The morphemes composing the candidate, in word order. */
   @OneToMany(() => CandidatePart, (part) => part.candidate)
@@ -121,6 +199,58 @@ export class CandidatePart extends PostgresqlUpdatableEntity {
   })
   @Index("candidate_parts_sense_id")
   senseId?: null | string;
+}
+
+/**
+ * One model's verdict on a candidate for a probabilistic assay.
+ *
+ * The natural key is the candidate, assay, model, version and judged input. A new model version adds a record and never rewrites one, so the history stays.
+ */
+@Entity({
+  comment: "One model's verdict on a candidate for a probabilistic assay",
+  name: "model_verdicts",
+})
+@Unique("model_verdicts_judgment", [
+  "candidateId",
+  "assay",
+  "model",
+  "modelVersion",
+  "inputHash",
+])
+export class ModelVerdict extends PostgresqlCreatableEntity {
+  @Column({
+    comment: "The probabilistic assay the model judged",
+    enum: modelAssays,
+    enumName: "model_assay",
+    type: "enum",
+  })
+  assay!: ModelAssay;
+
+  @JoinColumn({ name: "candidate_id" })
+  @ManyToOne(() => Candidate, { nullable: false, onDelete: "CASCADE" })
+  candidate?: Relation<Candidate>;
+
+  @Column("uuid", { comment: "The candidate the model judged" })
+  candidateId!: string;
+
+  @Column("text", {
+    comment: "Base64url SHA-256 of the input the model was given",
+  })
+  inputHash!: string;
+
+  @Column("text", { comment: "The name of the model that gave the verdict" })
+  model!: string;
+
+  @Column("text", { comment: "The version of the model that gave the verdict" })
+  modelVersion!: string;
+
+  @Column({
+    comment: "The model's finding, failed if it blocks the candidate",
+    enum: assayVerdicts,
+    enumName: "assay_verdict",
+    type: "enum",
+  })
+  verdict!: AssayVerdict;
 }
 
 /**

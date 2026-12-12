@@ -22,8 +22,11 @@ describe("sempientor-cli module", () => {
     vi.resetModules();
   });
 
-  it("imports the database, core, ingest, backfill, morphemize, embed-senses, retrieval-quality and induce modules", async () => {
+  it("imports the database, core and every command module", async () => {
     const { SempientorCliModule } = await import("./sempientor-cli.module");
+    const { AssayModule } = await import("./modules/assay/assay.module");
+    const { LoadFrequenciesModule } =
+      await import("./modules/load-frequencies/load-frequencies.module");
     const { BackfillPronunciationsModule } =
       await import("./modules/backfill-pronunciations/backfill-pronunciations.module");
     const { IngestModule } = await import("./modules/ingest/ingest.module");
@@ -49,6 +52,8 @@ describe("sempientor-cli module", () => {
         EmbedSensesModule,
         RetrievalQualityModule,
         InduceModule,
+        AssayModule,
+        LoadFrequenciesModule,
       ]),
     );
   });
@@ -71,6 +76,12 @@ describe("sempientor-cli module", () => {
     vi.stubEnv("OPENROUTER_EMBEDDING_MODEL", undefined);
 
     const { environmentSchema } = await import("./sempientor-cli.constants");
+    const { AssayCommand } = await import("./modules/assay/assay.command");
+    const { AssayModule } = await import("./modules/assay/assay.module");
+    const { LoadFrequenciesCommand } =
+      await import("./modules/load-frequencies/load-frequencies.command");
+    const { LoadFrequenciesModule } =
+      await import("./modules/load-frequencies/load-frequencies.module");
     const { EmbedSensesCommand } =
       await import("./modules/embed-senses/embed-senses.command");
     const { EmbedSensesModule } =
@@ -94,11 +105,21 @@ describe("sempientor-cli module", () => {
         EmbedSensesModule,
         RetrievalQualityModule,
         InduceModule,
+        AssayModule,
+        LoadFrequenciesModule,
       ],
-    }).compile();
+    })
+      // The checkpointing modules import the real connection; the stand-in replaces it.
+      .overrideProvider(DataSource)
+      .useValue(createMock<DataSource>())
+      .compile();
 
     expect(module.get(EmbedSensesCommand)).toBeInstanceOf(EmbedSensesCommand);
     expect(module.get(InduceCommand)).toBeInstanceOf(InduceCommand);
+    expect(module.get(AssayCommand)).toBeInstanceOf(AssayCommand);
+    expect(module.get(LoadFrequenciesCommand)).toBeInstanceOf(
+      LoadFrequenciesCommand,
+    );
     expect(module.get(RetrievalQualityCommand)).toBeInstanceOf(
       RetrievalQualityCommand,
     );

@@ -5,7 +5,9 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **affix**: A prefix or suffix, the morpheme kinds whose senses the `induce` command discovers from the words that bear it.
+- **assay**: The command that runs a survey's candidates through form blocking, attestation and meaning blocking, cheapest first, and stops cleanly when the daily quota is spent.
 - **backfill**: The command that reads a local pronunciation dictionary into pronunciations for the words the lexicon gave none, resuming after the last committed batch.
+- **corpus**: The word counts a user supplies, which the `load-frequencies` command reads and `assay` attests candidates against.
 - **db**: Suffix of the sempientor-db library, which the command line imports for its database connection.
 - **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
 - **diverge**: To disagree with the dictionary: an affix diverges when its induced senses do not pair off with the dictionary's own glosses, and the `induce` diff reports it.
@@ -30,7 +32,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-cli command application.
 - **sense**: One definition of an attested word, with its examples.
 - **survey**: The command that composes candidate forms from the induced affix senses and records which are occupied and which are gaps.
+- **unjudged**: Counts the candidates the judge's reply left pending, which the next `assay` run takes again.
 - **unmorphemized**: Describes a word whose etymology templates state no decomposition, recorded by `morphemize` with no parts.
 - **unproductive**: Describes an affix sense with fewer members than the minimum productivity, which the survey leaves out and counts.
+- **unsearched**: Counts the candidates whose description found no embedded sense to compare, left pending and never judged.
 
 <!-- coinagerie:end -->

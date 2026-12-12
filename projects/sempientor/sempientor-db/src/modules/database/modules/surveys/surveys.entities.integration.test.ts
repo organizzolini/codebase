@@ -12,8 +12,12 @@ import { MorphemeSense } from "../morpheme-senses/morpheme-senses.entities";
 import { Morpheme } from "../morphemization/morphemization.entities";
 
 import {
+  assayVerdict,
+  attestationSource,
   Candidate,
   CandidatePart,
+  modelAssay,
+  ModelVerdict,
   Occupancy,
   Survey,
   surveyKind,
@@ -115,6 +119,66 @@ describe("surveys entities", () => {
       parameters: PARAMETERS,
     });
     expect(found.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("leaves a new candidate pending and keeps one that failed", async () => {
+    expect.hasAssertions();
+
+    const survey = await saveSurvey();
+    const candidate = await saveCandidate(survey, "unkind");
+    const candidates = database.repository(Candidate);
+    const found = await candidates.findOneByOrFail({ id: candidate.id });
+
+    expect(found.formVerdict).toBeNull();
+    expect(found.attestationVerdict).toBeNull();
+
+    await candidates.update(candidate.id, {
+      attestationVerdict: assayVerdict.passed,
+      formVerdict: assayVerdict.failed,
+    });
+
+    await expect(
+      candidates.findOneByOrFail({ id: candidate.id }),
+    ).resolves.toMatchObject({
+      attestationVerdict: "passed",
+      formVerdict: "failed",
+    });
+    await expect(
+      database.dataSource.query(
+        "update candidates set form_verdict = 'maybe' where id = $1",
+        [candidate.id],
+      ),
+    ).rejects.toThrow(/assay_verdict/);
+  });
+
+  it("records where attestation found a failed candidate and rejects an unknown source", async () => {
+    expect.hasAssertions();
+
+    const survey = await saveSurvey();
+    const candidate = await saveCandidate(survey, "unkind");
+    const candidates = database.repository(Candidate);
+
+    await expect(
+      candidates.findOneByOrFail({ id: candidate.id }),
+    ).resolves.toMatchObject({ attestationSource: null });
+
+    await candidates.update(candidate.id, {
+      attestationSource: attestationSource.both,
+      attestationVerdict: assayVerdict.failed,
+    });
+
+    await expect(
+      candidates.findOneByOrFail({ id: candidate.id }),
+    ).resolves.toMatchObject({
+      attestationSource: "both",
+      attestationVerdict: "failed",
+    });
+    await expect(
+      database.dataSource.query(
+        "update candidates set attestation_source = 'dream' where id = $1",
+        [candidate.id],
+      ),
+    ).rejects.toThrow(/attestation_source/);
   });
 
   it("lets an upsert by kind and parameters keep one survey", async () => {
@@ -410,5 +474,37 @@ describe("surveys entities", () => {
     await expect(
       database.repository(Morpheme).delete({ id: al.id }),
     ).rejects.toThrow(/violates RESTRICT setting of foreign key/u);
+  });
+
+  it("keeps one model verdict per judgment, adds a record per model version, and cascades", async () => {
+    expect.hasAssertions();
+
+    const survey = await saveSurvey();
+    const candidate = await saveCandidate(survey, "describal");
+    const verdicts = database.repository(ModelVerdict);
+    const judgment = {
+      assay: modelAssay.meaning,
+      candidateId: candidate.id,
+      inputHash: "a".repeat(64),
+      model: "fixture-model",
+      modelVersion: "1",
+      verdict: assayVerdict.passed,
+    };
+
+    await verdicts.save(verdicts.create(judgment));
+    await verdicts.save(verdicts.create({ ...judgment, modelVersion: "2" }));
+
+    await expect(verdicts.save(verdicts.create(judgment))).rejects.toThrow(
+      /model_verdicts_judgment/u,
+    );
+    await expect(verdicts.countBy({ candidateId: candidate.id })).resolves.toBe(
+      2,
+    );
+
+    await database.repository(Candidate).delete({ id: candidate.id });
+
+    await expect(verdicts.countBy({ candidateId: candidate.id })).resolves.toBe(
+      0,
+    );
   });
 });

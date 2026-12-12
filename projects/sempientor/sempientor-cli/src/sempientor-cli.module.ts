@@ -7,10 +7,12 @@ import { SempientorCoreModule } from "@codebase/sempientor-core";
 // Kept: the CLI depends on sempientor-db directly, though sempientor-core re-imports it.
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
+import { AssayModule } from "./modules/assay/assay.module";
 import { BackfillPronunciationsModule } from "./modules/backfill-pronunciations/backfill-pronunciations.module";
 import { EmbedSensesModule } from "./modules/embed-senses/embed-senses.module";
 import { InduceModule } from "./modules/induce/induce.module";
 import { IngestModule } from "./modules/ingest/ingest.module";
+import { LoadFrequenciesModule } from "./modules/load-frequencies/load-frequencies.module";
 import { MorphemizeModule } from "./modules/morphemize/morphemize.module";
 import { RetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";
 import { SurveyModule } from "./modules/survey/survey.module";
@@ -40,6 +42,8 @@ import { environmentSchema } from "./sempientor-cli.constants";
     RetrievalQualityModule,
     InduceModule,
     SurveyModule,
+    LoadFrequenciesModule,
+    AssayModule,
   ],
 })
 export class SempientorCliModule {}
