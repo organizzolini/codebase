@@ -185,7 +185,7 @@ export class PartOfSpeechFormsService {
       inflectionTable.length > 0
         ? inflectionTable
         : divisions.first().find("table").first();
-    if (tableHtml.length <= 0) return null;
+    if (tableHtml.length === 0) return null;
 
     const $table = cheerio.load($.html(tableHtml));
     cheerioTableParser($table);
@@ -200,7 +200,7 @@ export class PartOfSpeechFormsService {
     table = table.map((tr: string[]) =>
       tr.map((tc: string) => {
         const c = cheerio.load(tc);
-        if (c("span").length <= 0) return c.text().trim();
+        if (c("span").length === 0) return c.text().trim();
         return c("body").html() ?? "";
       }),
     );

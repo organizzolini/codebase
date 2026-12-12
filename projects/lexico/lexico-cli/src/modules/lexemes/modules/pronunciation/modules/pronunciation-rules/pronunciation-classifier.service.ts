@@ -94,7 +94,7 @@ export class PronunciationClassifierService {
         /pronunciation/i.test($(element).text()),
       )
       .first();
-    if (pronunciationHeader.length <= 0) return;
+    if (pronunciationHeader.length === 0) return;
     for (const pr of pronunciationHeader.next("ul").children()) {
       if (/^audio/i.test($(pr).text())) continue;
       const pronunciationsText = $(pr)
