@@ -115,7 +115,7 @@ class ScriptedModel extends DeterministicModelService {
   private commentaries(prompt: string): unknown {
     const numbered = [
       ...prompt.matchAll(
-        /<candidate n="(?<number>\d+)" form="(?<form>[^"]+)"[^>]*>/gu,
+        /<candidate n="(?<number>\d+)" form="(?<form>[^"]+)"/gu,
       ),
     ].map(({ groups }) => ({
       form: groups?.["form"] ?? "",
