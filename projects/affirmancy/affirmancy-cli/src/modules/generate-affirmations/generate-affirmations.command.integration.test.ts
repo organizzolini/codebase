@@ -17,6 +17,7 @@ import {
   facetPlanSchema,
   generatedAffirmationsSchema,
   ResearchService,
+  validationResultSchema,
 } from "@codebase/affirmancy-core";
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
@@ -222,9 +223,15 @@ function succeedingStubs({ inference, research }: Stubs): void {
         return { output: { groups: [] }, usage: NO_USAGE };
       }
 
-      return schema === generatedAffirmationsSchema
-        ? { output: { affirmations: WRITTEN }, usage: GENERATION_USAGE }
-        : { output: { valid: true }, usage: VALIDATION_USAGE };
+      if (schema === generatedAffirmationsSchema) {
+        return { output: { affirmations: WRITTEN }, usage: GENERATION_USAGE };
+      }
+
+      if (schema === validationResultSchema) {
+        return { output: { valid: true }, usage: VALIDATION_USAGE };
+      }
+
+      throw new Error("The fake inference has no answer for this schema");
     },
   );
 }
