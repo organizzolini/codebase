@@ -665,6 +665,8 @@ describe("texts.$slug", () => {
       await renderRoute(getRouter(), "/texts/vergil-aeneid-1");
 
       fireEvent.click(await screen.findByRole("button", { name: "Arma" }));
+      // The lookup is recorded once the word card has read its candidates.
+      await within(await screen.findByRole("dialog")).findByText("weapons");
       fireEvent.keyDown(document.activeElement ?? document.body, {
         key: "Escape",
       });
@@ -702,6 +704,8 @@ describe("texts.$slug", () => {
       await renderRoute(getRouter(), "/texts/vergil-aeneid-1");
 
       fireEvent.click(await screen.findByRole("button", { name: "Arma" }));
+      // The lookup is recorded once the word card has read its candidates.
+      await within(await screen.findByRole("dialog")).findByText("weapons");
       fireEvent.keyDown(document.activeElement ?? document.body, {
         key: "Escape",
       });
@@ -889,6 +893,8 @@ describe("texts.$slug", () => {
     it("highlights every occurrence of a hovered word and requests a scroll to the clicked one", async () => {
       await renderRoute(getRouter(), "/texts/vergil-aeneid-1");
       fireEvent.click(await screen.findByRole("button", { name: "virumque" }));
+      // The lookup is recorded once the word card has read its candidates.
+      await within(await screen.findByRole("dialog")).findByText("weapons");
       fireEvent.keyDown(document.activeElement ?? document.body, {
         key: "Escape",
       });

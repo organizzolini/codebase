@@ -1,4 +1,4 @@
-import { graphql } from "msw";
+import { graphql } from "msw/graphql";
 
 import { DEFAULT_MEANDERAW_API_URL } from "../src/components/gallery/meander-gallery/meanders-api.constants";
 

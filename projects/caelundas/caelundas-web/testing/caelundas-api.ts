@@ -1,4 +1,4 @@
-import { graphql } from "msw";
+import { graphql } from "msw/graphql";
 
 import { DEFAULT_CAELUNDAS_API_URL } from "../src/components/querying/query-bar/components/query-data/components/data-api/events-api.constants";
 

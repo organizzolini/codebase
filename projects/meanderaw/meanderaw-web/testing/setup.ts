@@ -1,8 +1,9 @@
 import "@codebase/testing/react/setup";
-import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
+import { afterAll, afterEach, aroundEach, beforeAll, beforeEach } from "vitest";
 
 import {
   resetGraphqlMockServer,
+  runInGraphqlMockServerBoundary,
   startGraphqlMockServer,
   stopGraphqlMockServer,
 } from "@codebase/interface/testing";
@@ -17,6 +18,8 @@ globalThis.scrollTo = (): void => {};
 Element.prototype.scrollIntoView = (): void => {};
 Element.prototype.scrollTo = (): void => {};
 Element.prototype.getAnimations = (): Animation[] => [];
+
+aroundEach(runInGraphqlMockServerBoundary);
 
 beforeAll(() => {
   startGraphqlMockServer();

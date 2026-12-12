@@ -11,11 +11,22 @@ export function resetGraphqlMockServer(): void {
 }
 
 /**
+ * Runs a test inside its own msw boundary, so a request answers with the
+ * handlers of the test that sent it, even when the mock server settles it
+ * after that test is over. Pass it to the project's Vitest `aroundEach`.
+ */
+export async function runInGraphqlMockServerBoundary(
+  runTest: () => Promise<void>,
+): Promise<void> {
+  await graphqlMockServer.boundary(runTest)();
+}
+
+/**
  * Starts {@link graphqlMockServer} for a test file, failing any request that has
  * no handler. Call it from the project's Vitest `beforeAll`.
  */
 export function startGraphqlMockServer(): void {
-  graphqlMockServer.listen({ onUnhandledRequest: "error" });
+  graphqlMockServer.listen({ onUnhandledFrame: "error" });
 }
 
 /**

@@ -26,7 +26,7 @@ From `@codebase/interface`, for an API built on `@nestjs/graphql`:
 From `@codebase/interface/client`, for a web client of such an API:
 `createGraphqlCodegenConfig`, the GraphQL Code Generator configuration every
 client shares. A client's `codegen.ts` passes only the schema its API emits and
-gets typed operations, Zod validators, and MSW handlers. Pass `validators: false`
+gets typed operations and Zod validators. Pass `validators: false`
 to skip the validators, as a client does whose nested inputs fail typecheck.
 
 ## graphql-schema
@@ -57,8 +57,11 @@ nx run interface:start
 From `@codebase/interface/testing`:
 
 - For a client: `graphqlMockServer` with `startGraphqlMockServer`,
-  `resetGraphqlMockServer`, and `stopGraphqlMockServer`, the MSW server its
-  tests answer GraphQL requests with.
+  `resetGraphqlMockServer`, and `stopGraphqlMockServer`, the msw server its
+  tests answer GraphQL requests with, through a typed `graphql.link` in each
+  app's `testing/`. Pass `runInGraphqlMockServerBoundary` to Vitest's
+  `aroundEach`, so a request a test leaves in flight answers with that
+  test's handlers rather than the next one's.
 - For a server: `paginateArray`, `paginationMatrix`, `expectedPage`, and
   `summarize`, the oracle a SQL-backed page is checked against.
 

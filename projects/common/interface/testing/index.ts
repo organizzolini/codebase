@@ -1,6 +1,7 @@
 export { graphqlMockServer } from "./graphql-mock-server/graphql-mock-server.constants";
 export {
   resetGraphqlMockServer,
+  runInGraphqlMockServerBoundary,
   startGraphqlMockServer,
   stopGraphqlMockServer,
 } from "./graphql-mock-server/graphql-mock-server.utilities";

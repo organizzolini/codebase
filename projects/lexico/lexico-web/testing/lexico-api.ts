@@ -1,4 +1,4 @@
-import { graphql } from "msw";
+import { graphql } from "msw/graphql";
 
 import { DEFAULT_LEXICO_API_URL } from "../src/components/search/search-results/search-api.constants";
 
