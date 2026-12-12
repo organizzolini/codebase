@@ -99,7 +99,7 @@ export class TranslationsService {
     lexeme: Lexeme,
   ): Translation[] {
     const translationsHeader = $(elt).nextAll("ol").first();
-    if (translationsHeader.length <= 0) return [];
+    if (translationsHeader.length === 0) return [];
 
     let translations: Translation[] = [];
 

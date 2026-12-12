@@ -43,11 +43,11 @@ export class EtymologyService {
       )
       .first();
 
-    if (etymologyHeadingElement.length <= 0) return { etymology: "" };
+    if (etymologyHeadingElement.length === 0) return { etymology: "" };
 
     const etymologyParagraph = etymologyHeadingElement.nextAll("p").first();
     if (
-      etymologyParagraph.length <= 0 ||
+      etymologyParagraph.length === 0 ||
       etymologyParagraph.text().trim().length === 0
     ) {
       return { etymology: "" };
