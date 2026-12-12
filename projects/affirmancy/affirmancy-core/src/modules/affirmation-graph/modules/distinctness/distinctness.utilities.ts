@@ -61,6 +61,14 @@ export function findNearDuplicateGroups(
   });
 }
 
+/** The id of the line a judge's number names; numbers count from 1, and one outside the list names no line. */
+export function idOfLabel(
+  lines: readonly StoredAffirmation[],
+  label: number,
+): string | undefined {
+  return label < 1 ? undefined : lines.at(label - 1)?.id;
+}
+
 /** Merges judged and deterministic groups: drops unknown ids and single-member groups, fixes keepers, joins groups sharing a line. */
 export function mergeClashGroups(
   deterministic: readonly ClashGroup[],

@@ -41,6 +41,7 @@ import {
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import {
   findNearDuplicateGroups,
+  idOfLabel,
   mergeClashGroups,
   sortInGrammarOrder,
 } from "./modules/distinctness/distinctness.utilities";
@@ -96,14 +97,14 @@ export class AffirmationGraphService {
 
   // 🔏 Private Methods
 
-  /** Asks the judge which stored lines clash, with every line and its id. */
+  /** Asks the judge which stored lines clash, with every line numbered from 1, and maps the numbers back to ids; a number that names no line is dropped. */
   private async judgeDistinctness(
     state: AffirmationGraphState,
     lines: readonly StoredAffirmation[],
   ): Promise<{ call: ModelCall; groups: ClashGroup[]; usage: TokenUsage }> {
     const messages = this.prompts.affirmationsJudgeDistinctness({
-      affirmations: lines.map(({ id, text }) => ({ id, text })),
       subject: state.subject,
+      texts: lines.map(({ text }) => text),
     });
     const result = await this.inference.generateStructured(
       "analytical",
@@ -120,9 +121,11 @@ export class AffirmationGraphService {
         usage: result.usage,
       },
       groups: result.output.groups.map(
-        ({ affirmationIds, keeperId, reason }) => ({
-          keeperId,
-          memberIds: affirmationIds,
+        ({ affirmationLabels, keeperLabel, reason }) => ({
+          keeperId: idOfLabel(lines, keeperLabel) ?? "",
+          memberIds: affirmationLabels.flatMap(
+            (label) => idOfLabel(lines, label) ?? [],
+          ),
           reason,
         }),
       ),

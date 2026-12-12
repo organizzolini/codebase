@@ -350,7 +350,11 @@ describe(AffirmationGraphService, () => {
     mock(InferenceService).generateStructured.mockResolvedValueOnce({
       output: {
         groups: [
-          { affirmationIds: ["b", "a"], keeperId: "b", reason: "same sea" },
+          {
+            affirmationLabels: [2, 1],
+            keeperLabel: 2,
+            reason: "same sea",
+          },
         ],
       },
       usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
@@ -368,6 +372,53 @@ describe(AffirmationGraphService, () => {
         stage: "check_distinctness",
         tier: "analytical",
       }),
+    ]);
+  });
+
+  it("checkDistinctness drops a label that names no line and falls back to the first member as keeper", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(
+      AffirmationGraphService,
+      {
+        ...moduleOptions,
+        mocks: [
+          DistinctnessService,
+          GrammarBranchService,
+          InferenceService,
+          ResearchGraphService,
+        ],
+        providers: [...moduleOptions.providers, PromptService],
+      },
+    );
+    const grammars = [
+      { emoji: "1", examples: [], id: "one", name: "One", note: "first" },
+    ];
+    const storedAffirmations = [
+      { grammarId: "one", id: "a", rank: 1, text: "I hold the sea" },
+      { grammarId: "one", id: "b", rank: 2, text: "A tide that asks nothing" },
+      { grammarId: "one", id: "c", rank: 3, text: "The stone remembers" },
+    ];
+
+    mock(InferenceService).generateStructured.mockResolvedValueOnce({
+      output: {
+        groups: [
+          {
+            affirmationLabels: [2, 9, 3],
+            keeperLabel: 0,
+            reason: "same weight",
+          },
+        ],
+      },
+      usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+    });
+
+    const update = await instance.checkDistinctness(
+      distinctnessState({ grammars, storedAffirmations }),
+    );
+
+    expect(update.clashGroups).toStrictEqual([
+      { keeperId: "b", memberIds: ["b", "c"], reason: "same weight" },
     ]);
   });
 

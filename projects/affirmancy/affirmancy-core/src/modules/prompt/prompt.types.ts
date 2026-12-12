@@ -70,13 +70,10 @@ export interface PromptGrammarValue {
   readonly note: string;
 }
 
-/** The distinctness judge's inputs: stored affirmations, each with its id. */
+/** The distinctness judge's inputs: the lines' texts, numbered from 1 in this order. */
 export interface PromptJudgeDistinctnessInput {
-  readonly affirmations: readonly {
-    readonly id: string;
-    readonly text: string;
-  }[];
   readonly subject: PromptSubject;
+  readonly texts: readonly string[];
 }
 
 /** A LangChain chat message; an alias because it needs an index signature. */

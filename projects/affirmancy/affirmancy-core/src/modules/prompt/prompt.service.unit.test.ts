@@ -142,18 +142,17 @@ describe(PromptService, () => {
     expect(user?.content).toContain("BRIEF TEXT");
   });
 
-  it("lists each affirmation with its id for the distinctness judge", async () => {
+  it("lists each affirmation under a short number for the distinctness judge", async () => {
     const service = await buildService();
-    const [, user] = service.affirmationsJudgeDistinctness({
-      affirmations: [
-        { id: "row-1", text: "I trust the unknown" },
-        { id: "row-2", text: "I will trust the unknown" },
-      ],
+    const [system, user] = service.affirmationsJudgeDistinctness({
       subject: SUBJECT,
+      texts: ["I trust the unknown", "I will trust the unknown"],
     });
 
-    expect(user?.content).toContain("- row-1: I trust the unknown");
-    expect(user?.content).toContain("- row-2: I will trust the unknown");
+    expect(user?.content).toContain("- 1: I trust the unknown");
+    expect(user?.content).toContain("- 2: I will trust the unknown");
+    expect(system?.content).toContain("affirmationLabels");
+    expect(system?.content).toContain("keeperLabel");
   });
 
   it("rewrite prompt carries all facets, facet usage counts and the wording to avoid", async () => {

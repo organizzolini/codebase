@@ -122,7 +122,7 @@ Interleave these topics freely wherever connections arise. Let the structure eme
     system: `You are a distinctness judge. Find affirmations that repeat one core message in different words.
 Two affirmations clash when they carry the same core message. Affirmations that share only a theme, a subject or a grammar do not clash.
 For each group, name the most vivid affirmation as the keeper; the others are the ones to reword.
-Return a JSON object with a "groups" key: a list of objects, each with "affirmationIds" (the ids of the group's affirmations), "keeperId" (the keeper's id, one of those ids) and "reason" (a brief explanation). Return {"groups": []} when nothing clashes.`,
+Return a JSON object with a "groups" key: a list of objects, each with "affirmationLabels" (the numbers of the group's affirmations), "keeperLabel" (the keeper's number, one of those numbers) and "reason" (a brief explanation). Return {"groups": []} when nothing clashes.`,
     user: `Affirmations for "{subjectName}" ({typeName}):
 
 {affirmations}

@@ -135,14 +135,14 @@ export class PromptService {
     );
   }
 
-  /** Asks which stored affirmations repeat one core message, and which line of each group is the keeper. */
+  /** Asks which numbered affirmations repeat one core message, and which line of each group is the keeper. */
   affirmationsJudgeDistinctness(
     input: PromptJudgeDistinctnessInput,
   ): PromptMessage[] {
     return this.messages(PROMPT_TEMPLATES.affirmationsJudgeDistinctness, {
       ...this.subjectValues(input.subject),
-      affirmations: input.affirmations
-        .map(({ id, text }) => `- ${id}: ${text}`)
+      affirmations: input.texts
+        .map((text, index) => `- ${index + 1}: ${text}`)
         .join("\n"),
     });
   }

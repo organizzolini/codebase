@@ -81,12 +81,12 @@ export const validationResultSchema = z.object({
   valid: z.boolean(),
 });
 
-/** The judge's answer: clashing groups, each with its keeper and reason. */
+/** The judge's answer: clashing groups, each with its keeper and reason, by line number. */
 export const distinctnessVerdictSchema = z.object({
   groups: z.array(
     z.object({
-      affirmationIds: z.array(z.string()),
-      keeperId: z.string(),
+      affirmationLabels: z.array(z.number().int()),
+      keeperLabel: z.number().int(),
       reason: z.string(),
     }),
   ),
