@@ -1,0 +1,272 @@
+import { useMemo } from "react";
+
+import { createEventGroupFields } from "../query-bar/components/view-strip/components/calendar-search/calendar-search.utilities";
+
+import {
+  EDGE_CLASS_NAMES,
+  OPAQUE_CLASS_NAMES,
+  STICKY_CLASS_NAMES,
+  VENDORED_SURFACE_CLASS_NAMES,
+} from "./calendar-surfaces.constants";
+import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
+import { Metrics } from "./components/metrics/metrics";
+import { Table } from "./components/table/table";
+import { Timeline } from "./components/timeline/timeline";
+import { Week } from "./components/week/week";
+import { useCalendarColorings } from "./hooks/use-calendar-colorings/use-calendar-colorings";
+import { useCalendarNavigation } from "./hooks/use-calendar-navigation/use-calendar-navigation";
+import { useCalendarToolbarFilters } from "./hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
+import { useEventsCalendar } from "./hooks/use-index-parts/hooks/use-events-calendar/use-events-calendar";
+import { DEFAULT_TIMELINE_SCALE } from "./hooks/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
+
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../graphql/generated/operations";
+import type { EventFilterQuery } from "../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { DateRangeValue } from "../query-bar/components/filter-strip/components/filter-facet-date-range/components/calendar-date-picker/calendar-date-picker.types";
+import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
+import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
+import type {
+  CalendarEventRecord,
+  GroupOrder,
+} from "./components/calendar-loader/calendar-records.types";
+import type { AllDayMode } from "./components/week/components/calendar-all-day/calendar-all-day.types";
+import type { DayOpener } from "./components/week/components/month/month.types";
+import type {
+  LayoutName,
+  TimelineScale,
+} from "./hooks/use-layout-parameters/layout-names.types";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/**
+ * The events, opening day, and display zone.
+ */
+export interface LayoutsProperties {
+  /**
+   * How much of the week and day's all-day row shows; the groups when absent.
+   */
+  allDayMode?: AllDayMode | undefined;
+  anchor: Date;
+  className?: string;
+  /**
+   * Whether events are drawn in color; they are when absent.
+   */
+  colors?: boolean;
+  /**
+   * The columns the table shows; its defaults when absent.
+   */
+  columns?: readonly string[] | undefined;
+  /**
+   * Narrows the calendar for a phone: the toolbar lists the layouts in a menu,
+   * and the week scrolls sideways under a sticky hour column.
+   */
+  compact?: boolean;
+  /**
+   * Whether the metric layouts also measure the period before, to show the change; they do not when absent.
+   */
+  compare?: boolean;
+  /**
+   * The filter the metric layouts measure under; none when absent.
+   */
+  eventFilter?: EventFilterQuery | undefined;
+  events: readonly CalendarEventRecord[];
+  /**
+   * The tag roots the data has, which name the groups.
+   */
+  facets: readonly FacetFieldsFragment[];
+  /**
+   * Draws the filter controls the toolbar carries, handed the days to move and pick.
+   */
+  filters?: ((date: FilterDateRange) => ReactNode) | undefined;
+  /**
+   * The place of the table's first event when it is not grouped, from 1; the first when absent.
+   */
+  firstPosition?: number | undefined;
+  /**
+   * The levels the table and timeline are sectioned by; the first colors events.
+   */
+  grouping: readonly EventGroupLevelInput[];
+  /**
+   * The order the API gave the table's and timeline's groups under the sort; as built when absent.
+   */
+  groupOrder?: null | readonly GroupOrder[] | undefined;
+  /**
+   * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
+   */
+  lastDay?: string | undefined;
+  /**
+   * The month when absent.
+   */
+  layout?: LayoutName;
+  /**
+   * The metrics the metric layouts measure, first first; the Charts defaults when absent.
+   */
+  metrics?: readonly string[] | undefined;
+  /**
+   * Called with the all-day row's new state.
+   */
+  onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
+  /**
+   * Called with the table's new columns.
+   */
+  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
+  /**
+   * Called with the new day when the toolbar moves the calendar.
+   */
+  onDateChange: (date: Date) => void;
+  /**
+   * Called when a month's day or a week's day heading opens the layout below it.
+   */
+  onDayOpen?: DayOpener | undefined;
+  /**
+   * Called with the days the toolbar's date picker applies; the title is plain text without it.
+   */
+  onRangeChange?: ((range: DateRangeValue) => void) | undefined;
+  /**
+   * Called with the table's new sorts.
+   */
+  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  /**
+   * The span the timeline shows at once; a month when absent.
+   */
+  scale?: TimelineScale | undefined;
+  /**
+   * How the timeline orders its groups; as built when absent.
+   */
+  sort?: readonly QuerySortLevel[] | undefined;
+  timeZone: string;
+}
+
+// 🧩 Component
+
+/**
+ * Renders one toolbar row over the picked layout: the timeline as a Gantt, the table as rows, every other layout in the event calendar.
+ */
+export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
+  const {
+    anchor,
+    className,
+    colors = true,
+    columns,
+    compact = false,
+    events: loadedEvents,
+    facets,
+    grouping,
+    layout = "month",
+    onColumnsChange,
+    onDateChange,
+    onSortChange,
+    scale = DEFAULT_TIMELINE_SCALE,
+    sort,
+    timeZone,
+  } = properties;
+
+  // 🪝 Hooks
+  const { colorEvents, createColorScheme, createGroupColors } =
+    useCalendarColorings();
+  const { handleNavigationChange, navigation } = useCalendarNavigation({
+    ...properties,
+    layout,
+    scale,
+  });
+  const { toolbarFilters } = useCalendarToolbarFilters({
+    ...properties,
+    layout,
+    navigation,
+    scale,
+  });
+  const scheme = useMemo(
+    () => createColorScheme(grouping, createEventGroupFields(facets)),
+    [createColorScheme, facets, grouping],
+  );
+  const groupColors = useMemo(
+    () => (colors ? createGroupColors(scheme.legend) : undefined),
+    [colors, scheme, createGroupColors],
+  );
+  const events = useMemo(
+    () => colorEvents(loadedEvents, colors, scheme.colorOf),
+    [colors, loadedEvents, scheme, colorEvents],
+  );
+  // 🏗 Setup
+  const groups = {
+    facets,
+    groupColors,
+    grouping,
+    groupOrder: properties.groupOrder,
+    sort,
+  };
+  const shared = {
+    anchor,
+    className: useEventsCalendar().getLayoutClassName(compact),
+    onDateChange,
+    onNavigationChange: handleNavigationChange,
+    timeZone,
+  };
+  // 💪 Handlers
+  // ♻️ Lifecycle
+  // 🏁 Early Returns
+  // 🎨 Markup
+  return (
+    <div
+      className={className}
+      data-testid="layouts"
+    >
+      <div
+        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
+      >
+        <CalendarToolbar
+          compact={compact}
+          filters={toolbarFilters}
+        />
+        {layout === "table" ? (
+          <Table
+            {...shared}
+            columns={columns}
+            events={events}
+            firstPosition={properties.firstPosition}
+            {...groups}
+            lastDay={properties.lastDay}
+            onColumnsChange={onColumnsChange}
+            onRangeChange={properties.onRangeChange}
+            onSortChange={onSortChange}
+          />
+        ) : layout === "timeline" ? (
+          <Timeline
+            {...shared}
+            compact={compact}
+            events={events}
+            {...groups}
+            scale={scale}
+          />
+        ) : isMetricLayout(layout) ? (
+          <Metrics
+            {...shared}
+            compare={properties.compare}
+            filter={properties.eventFilter}
+            {...groups}
+            lastDay={properties.lastDay}
+            layout={layout}
+            metrics={properties.metrics}
+            onRangeChange={properties.onRangeChange}
+            onSortChange={onSortChange}
+          />
+        ) : (
+          <Week
+            {...shared}
+            allDayMode={properties.allDayMode}
+            compact={compact}
+            events={events}
+            {...groups}
+            layout={layout}
+            onAllDayModeChange={properties.onAllDayModeChange}
+            onOpenDay={properties.onDayOpen}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

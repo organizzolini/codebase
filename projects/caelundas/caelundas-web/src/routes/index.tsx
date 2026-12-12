@@ -11,49 +11,49 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { CalendarEmpty } from "../components/calendar-empty/calendar-empty";
+import { CalendarError } from "../components/calendar-error/calendar-error";
+import { CalendarSkeleton } from "../components/calendar-skeleton/calendar-skeleton";
+import { loadedKeys } from "../components/layouts/components/calendar-loader/calendar-loader.constants";
+import { loadCalendar } from "../components/layouts/components/calendar-loader/calendar-loader.utilities";
+import { parseCalendarDate } from "../components/layouts/components/calendar-loader/components/calendar-days/calendar-days.utilities";
+import {
+  CalendarSymbolsContext,
+  DEFAULT_CALENDAR_SYMBOLS,
+} from "../components/layouts/components/event-glyphs/components/calendar-symbols/calendar-symbols.constants";
+import { EventQueryContext } from "../components/layouts/components/event-menu/event-menu.constants";
+import { MetricCatalogProvider } from "../components/layouts/components/metrics/components/metric-catalog-provider/metric-catalog-provider";
+import { TableGroupsProvider } from "../components/layouts/components/table/components/table-groups-provider/table-groups-provider";
+import { parseAllDayMode } from "../components/layouts/components/week/components/calendar-all-day/calendar-all-day.utilities";
+import { useCalendarPages } from "../components/layouts/hooks/use-calendar-pages/use-calendar-pages";
+import { useIndexParts } from "../components/layouts/hooks/use-index-parts/use-index-parts";
+import { LAYOUT_PERIODS } from "../components/layouts/hooks/use-layout-parameters/layout-names.constants";
+import { useLayoutParameters } from "../components/layouts/hooks/use-layout-parameters/use-layout-parameters";
+import { useUnofferedTags } from "../components/layouts/hooks/use-unoffered-tags/use-unoffered-tags";
+import { Layouts } from "../components/layouts/layouts";
+import { EMPTY_EVENT_FILTER } from "../components/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import {
   createEventGroupFields,
   getCalendarReloadKey,
   validateCalendarSearch,
-} from "../components/calendar/events-calendar/calendar-search.utilities";
-import { parseCalendarDate } from "../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
-import { CalendarEmpty } from "../components/calendar/events-calendar/components/calendar-empty/calendar-empty";
-import { CalendarError } from "../components/calendar/events-calendar/components/calendar-error/calendar-error";
-import { loadedKeys } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
-import { loadCalendar } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities";
-import { CalendarSkeleton } from "../components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton";
-import { EventsCalendar } from "../components/calendar/events-calendar/events-calendar";
-import {
-  CalendarSymbolsContext,
-  DEFAULT_CALENDAR_SYMBOLS,
-} from "../components/events/event-glyphs/calendar-symbols.constants";
-import { EventQueryContext } from "../components/events/event-query-menu/event-query-menu.constants";
-import { MetricCatalogProvider } from "../components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider";
-import { TableGroupsProvider } from "../components/layouts/table/components/table-groups-provider/table-groups-provider";
-import { parseAllDayMode } from "../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
-import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { QueryBar } from "../components/querying/query-bar/query-bar";
-import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
-import { useCalendarPages } from "../hooks/calendar/use-calendar-pages/use-calendar-pages";
-import { useIndexParts } from "../hooks/calendar/use-calendar-viewport/hooks/use-index-parts/use-index-parts";
-import { LAYOUT_PERIODS } from "../hooks/layout/use-layout-parameters/layout-names.constants";
-import { useLayoutParameters } from "../hooks/layout/use-layout-parameters/use-layout-parameters";
-import { useUnofferedTags } from "../hooks/page/use-unoffered-tags/use-unoffered-tags";
-import { useFilterQuery } from "../hooks/query/use-filter-query/use-filter-query";
-import { useGroupQuery } from "../hooks/query/use-group-query/use-group-query";
-import { useSelectQuery } from "../hooks/query/use-select-query/use-select-query";
-import { useSortQuery } from "../hooks/query/use-sort-query/use-sort-query";
+} from "../components/query-bar/components/view-strip/components/calendar-search/calendar-search.utilities";
+import { useFilterQuery } from "../components/query-bar/hooks/use-filter-query/use-filter-query";
+import { useGroupQuery } from "../components/query-bar/hooks/use-group-query/use-group-query";
+import { useSelectQuery } from "../components/query-bar/hooks/use-select-query/use-select-query";
+import { useSortQuery } from "../components/query-bar/hooks/use-sort-query/use-sort-query";
+import { QueryBar } from "../components/query-bar/query-bar";
+import { TagIconsProvider } from "../components/tag-icons-provider/tag-icons-provider";
 
-import type { CalendarData } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
-import type { PageData } from "../components/calendar/events-calendar/components/events-api/events-api.types";
-import type { EventFilterQuery } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { FilterDateRange } from "../components/querying/query-bar/components/filter-strip/filter-strip.types";
-import type { QuerySortLevel } from "../components/querying/query-bar/components/sort-strip/sort-strip.types";
-import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
+import type { CalendarData } from "../components/layouts/components/calendar-loader/calendar-loader.types";
+import type { PageData } from "../components/layouts/components/calendar-loader/components/events-api/events-api.types";
+import type { UseCalendarPagesResult } from "../components/layouts/hooks/use-calendar-pages/use-calendar-pages.types";
+import type { LayoutName } from "../components/layouts/hooks/use-layout-parameters/layout-names.types";
+import type { UseLayoutParametersResult } from "../components/layouts/hooks/use-layout-parameters/use-layout-parameters.types";
+import type { EventFilterQuery } from "../components/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { FilterDateRange } from "../components/query-bar/components/filter-strip/filter-strip.types";
+import type { QuerySortLevel } from "../components/query-bar/components/sort-strip/sort-strip.types";
+import type { ResolvedView } from "../components/query-bar/components/view-strip/hooks/use-view-strip/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
-import type { UseCalendarPagesResult } from "../hooks/calendar/use-calendar-pages/use-calendar-pages.types";
-import type { LayoutName } from "../hooks/layout/use-layout-parameters/layout-names.types";
-import type { UseLayoutParametersResult } from "../hooks/layout/use-layout-parameters/use-layout-parameters.types";
 
 // 🧭 Route
 
@@ -152,7 +152,7 @@ function IndexCalendar(
           >
             <TableGroupsProvider className="contents">
               <EventQueryContext value={eventQuery}>
-                <EventsCalendar
+                <Layouts
                   allDayMode={parseAllDayMode(search["layout.ad"])}
                   anchor={anchor}
                   className="min-h-0 flex-1"

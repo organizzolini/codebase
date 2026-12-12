@@ -1,0 +1,69 @@
+import { usePill } from "../../hooks/use-pill/use-pill";
+import { Pill } from "../pill/pill";
+
+import { useOpenGroups } from "./hooks/use-open-groups/use-open-groups";
+
+import type { CalendarEventGroup } from "../../hooks/use-calendar-groups/calendar-groups.types";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/**
+ * One group: a pill when closed, a tinted card when open.
+ */
+export interface CalendarGroupCardProperties {
+  children?: ReactNode;
+  group: CalendarEventGroup;
+  isOpen: boolean;
+  /**
+   * Whether the card sits inside another group's, which outlines it in its color.
+   */
+  nested: boolean;
+  onToggle: () => void;
+}
+
+// 🧩 Component
+
+/**
+ * Draws a group as its pill; open, the pill is the header of a card and its events or subgroups nest beneath.
+ */
+export function CalendarGroupCard(
+  properties: Readonly<CalendarGroupCardProperties>,
+): ReactNode {
+  const { children, group, isOpen, nested, onToggle } = properties;
+
+  // 🪝 Hooks
+  const { getCardClassName, getCardStyle } = useOpenGroups();
+  const { getGroupPillProperties } = usePill();
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  return (
+    <div
+      className={getCardClassName(isOpen, nested)}
+      data-nested={nested}
+      data-open={isOpen || undefined}
+      data-testid="calendar-group-card"
+      style={isOpen ? getCardStyle(group.color ?? null) : undefined}
+    >
+      <Pill
+        {...getGroupPillProperties(group, {
+          bare: isOpen,
+          className: isOpen ? "h-6" : "",
+          color: group.color,
+          count: group.events.length,
+          expanded: isOpen,
+          onToggle,
+        })}
+      />
+      {isOpen ? children : null}
+    </div>
+  );
+}

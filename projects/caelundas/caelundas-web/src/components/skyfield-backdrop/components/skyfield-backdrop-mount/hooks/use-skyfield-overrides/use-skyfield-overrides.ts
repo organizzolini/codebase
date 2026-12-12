@@ -1,0 +1,249 @@
+import { z } from "zod";
+
+import { useConstellationName } from "../use-skyfield/hooks/use-constellation-name/use-constellation-name";
+import {
+  COLOR_DIGITS_PATTERN,
+  DEFAULT_CONSTELLATIONS,
+  DEFAULT_OBSERVER,
+  DEFAULT_OPTIONS,
+  LINE_OPACITY_RANGE,
+  LINE_WIDTH_RANGE,
+  MINIMUM_BOTTOM_ALTITUDE_DEGREES,
+  OPACITY_RANGE,
+} from "../use-skyfield/skyfield.constants";
+
+import type { SkyfieldOverrides } from "../use-skyfield/use-skyfield.types";
+import type { UseSkyfieldOverridesResult } from "./use-skyfield-overrides.types";
+
+// 🧩 Hook
+
+/**
+ * Gives a reader of the backdrop's settings from the link; a key that does not parse falls back to its default.
+ */
+export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
+  // 🪝 Hooks
+  const { normalizeConstellationName } = useConstellationName();
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+  const readSkyfieldOverrides = (
+    search: Readonly<Record<string, unknown>>,
+  ): SkyfieldOverrides => ({
+    backgroundBottomColor: normalizeHexadecimalColor(
+      search["skyfield.bottom"],
+      DEFAULT_OPTIONS.backgroundBottomColor,
+    ),
+    backgroundTopColor: normalizeHexadecimalColor(
+      search["skyfield.top"],
+      DEFAULT_OPTIONS.backgroundTopColor,
+    ),
+    bottomAltitudeDegrees: readNumber(
+      search["skyfield.altBottom"],
+      z.number().min(MINIMUM_BOTTOM_ALTITUDE_DEGREES).max(89),
+      DEFAULT_OPTIONS.bottomAltitudeDegrees,
+    ),
+    constellations: readConstellationNames(
+      search["skyfield.constellations"],
+      normalizeConstellationName,
+    ),
+    debug: z
+      .boolean()
+      .catch(DEFAULT_OPTIONS.debug)
+      .parse(search["skyfield.debug"]),
+    ecliptic: z
+      .boolean()
+      .catch(DEFAULT_OPTIONS.ecliptic)
+      .parse(search["skyfield.ecliptic"]),
+    faintestMagnitude: readNumber(
+      search["skyfield.maxMag"],
+      z.number().min(-2).max(12),
+      DEFAULT_OPTIONS.faintestMagnitude,
+    ),
+    ...readStrokes(search),
+    latitudeDegrees: readNumber(
+      search["skyfield.lat"],
+      z.number().min(-90).max(90),
+      DEFAULT_OBSERVER.latitudeDegrees,
+    ),
+    longitudeDegrees: readNumber(
+      search["skyfield.lon"],
+      z.number().min(-360).max(360),
+      DEFAULT_OBSERVER.longitudeDegrees,
+    ),
+    off: search["skyfield"] === "off",
+    pixelsPerSecond: readNumber(
+      search["skyfield.pixelsPerSecond"],
+      z.number().positive().max(1000),
+      DEFAULT_OPTIONS.pixelsPerSecond,
+    ),
+    skyOpacity: clampNumber(
+      search["skyfield.opacity"],
+      OPACITY_RANGE,
+      DEFAULT_OPTIONS.skyOpacity,
+    ),
+    starScale: readNumber(
+      search["skyfield.starScale"],
+      z.number().positive().max(10),
+      DEFAULT_OPTIONS.starScale,
+    ),
+    verticalFieldOfViewDegrees: readNumber(
+      search["skyfield.vFov"],
+      z.number().positive().max(90),
+      DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
+    ),
+  });
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { readSkyfieldOverrides };
+}
+
+// 🔏 Private Functions
+
+/**
+ * Reads a number clamped to a range, or the fallback for anything else.
+ */
+function clampNumber(
+  value: unknown,
+  range: { maximum: number; minimum: number },
+  fallback: number,
+): number {
+  return isFiniteNumber(value)
+    ? Math.min(range.maximum, Math.max(range.minimum, value))
+    : fallback;
+}
+
+/**
+ * Whether a value is a finite number, as the router reads `0.5` or `2`.
+ */
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+/**
+ * Whether a value is text of three or six hexadecimal digits, with or
+ * without the `#`, as `skyfield.top` and `skyfield.bottom` take.
+ */
+function isHexadecimalColor(value: unknown): boolean {
+  return typeof value === "string" && COLOR_DIGITS_PATTERN.test(value);
+}
+
+/**
+ * Reads a three or six digit hexadecimal color as lowercase `#rrggbb`, or the fallback; a number is never read.
+ */
+function normalizeHexadecimalColor(value: unknown, fallback: string): string {
+  if (typeof value !== "string" || !COLOR_DIGITS_PATTERN.test(value)) {
+    return fallback;
+  }
+
+  const digits = value.replace("#", "").toLowerCase();
+  const full =
+    digits.length === 3
+      ? Array.from(digits, (digit) => `${digit}${digit}`).join("")
+      : digits;
+
+  return `#${full}`;
+}
+
+/**
+ * Reads `skyfield.constellations`: a comma list of names, `all`, `zodiac` or `none`; absent means all of them, `none` or empty no figure.
+ */
+function readConstellationNames(
+  value: unknown,
+  normalizeConstellationName: (name: string) => string,
+): readonly string[] {
+  if (typeof value !== "string") {
+    return DEFAULT_CONSTELLATIONS;
+  }
+
+  const names = value
+    .split(",")
+    .map((name) => normalizeConstellationName(name))
+    .filter((name) => name !== "");
+
+  return names.includes("none") ? [] : names;
+}
+
+/**
+ * Reads a number the schema accepts, or the fallback.
+ */
+function readNumber(
+  value: unknown,
+  schema: z.ZodNumber,
+  fallback: number,
+): number {
+  return schema.catch(fallback).parse(value);
+}
+
+/**
+ * Reads one stroke from the link: `<prefix>Color`, `Opacity` and `Width`, clamped; an unreadable key falls back and is named as rejected.
+ */
+function readStroke(
+  search: Readonly<Record<string, unknown>>,
+  prefix: "skyfield.ecliptic" | "skyfield.line",
+  fallback: { color: string; opacity: number; width: number },
+): { color: string; opacity: number; rejected: string[]; width: number } {
+  const [colorKey, opacityKey, widthKey] = [
+    `${prefix}Color`,
+    `${prefix}Opacity`,
+    `${prefix}Width`,
+  ];
+  const checks = [
+    [colorKey, isHexadecimalColor(search[colorKey])],
+    [opacityKey, isFiniteNumber(search[opacityKey])],
+    [widthKey, isFiniteNumber(search[widthKey])],
+  ] as const;
+
+  return {
+    color: normalizeHexadecimalColor(search[colorKey], fallback.color),
+    opacity: clampNumber(
+      search[opacityKey],
+      LINE_OPACITY_RANGE,
+      fallback.opacity,
+    ),
+    rejected: checks
+      .filter(([key, read]) => search[key] !== undefined && !read)
+      .map(([key]) => key),
+    width: clampNumber(search[widthKey], LINE_WIDTH_RANGE, fallback.width),
+  };
+}
+
+/**
+ * Reads how the figures and the ecliptic are stroked, naming every key the
+ * link gives a value it cannot read.
+ */
+function readStrokes(
+  search: Readonly<Record<string, unknown>>,
+): Pick<
+  SkyfieldOverrides,
+  | "eclipticColor"
+  | "eclipticOpacity"
+  | "eclipticWidth"
+  | "lineColor"
+  | "lineOpacity"
+  | "lineWidth"
+  | "rejectedKeys"
+> {
+  const line = readStroke(search, "skyfield.line", {
+    color: DEFAULT_OPTIONS.lineColor,
+    opacity: DEFAULT_OPTIONS.lineOpacity,
+    width: DEFAULT_OPTIONS.lineWidth,
+  });
+  const ecliptic = readStroke(search, "skyfield.ecliptic", {
+    color: DEFAULT_OPTIONS.eclipticColor,
+    opacity: DEFAULT_OPTIONS.eclipticOpacity,
+    width: DEFAULT_OPTIONS.eclipticWidth,
+  });
+
+  return {
+    eclipticColor: ecliptic.color,
+    eclipticOpacity: ecliptic.opacity,
+    eclipticWidth: ecliptic.width,
+    lineColor: line.color,
+    lineOpacity: line.opacity,
+    lineWidth: line.width,
+    rejectedKeys: [...line.rejected, ...ecliptic.rejected],
+  };
+}

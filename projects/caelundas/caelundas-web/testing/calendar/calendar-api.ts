@@ -1,13 +1,14 @@
 import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 
-import { createEventGroupFields } from "../../src/components/calendar/events-calendar/calendar-search.utilities";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
   GROUPS_CACHE,
   PAGES_CACHE,
-} from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
+} from "../../src/components/layouts/components/calendar-loader/calendar-loader.constants";
+import { useBuildEventGroups } from "../../src/components/layouts/components/timeline/hooks/use-timeline/hooks/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
+import { createEventGroupFields } from "../../src/components/query-bar/components/view-strip/components/calendar-search/calendar-search.utilities";
 import {
   mockDatasetQuery,
   mockEventGroupsQuery,
@@ -19,7 +20,6 @@ import {
   mockTagRootsQuery,
   mockViewsQuery,
 } from "../../src/graphql/generated/mocks";
-import { useBuildEventGroups } from "../../src/hooks/group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
 import { serveGraphqlApi } from "../graphql-api";
 import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";

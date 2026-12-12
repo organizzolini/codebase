@@ -1,4 +1,4 @@
-import { findFacets } from "../../src/components/calendar/events-calendar/components/events-api/events-api.utilities";
+import { findFacets } from "../../src/components/layouts/components/calendar-loader/components/events-api/events-api.utilities";
 
 import { type CalendarApiOptions, serveCalendarApi } from "./calendar-api";
 

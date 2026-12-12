@@ -12,9 +12,9 @@ import {
   FACETS_CACHE,
   GROUPS_CACHE,
   PAGES_CACHE,
-} from "../src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
-import { CATALOG_CACHE } from "../src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
-import { METRICS_CACHE } from "../src/hooks/layout/use-metric-layout/hooks/use-metrics/use-metrics.constants";
+} from "../src/components/layouts/components/calendar-loader/calendar-loader.constants";
+import { CATALOG_CACHE } from "../src/components/layouts/components/metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
+import { METRICS_CACHE } from "../src/components/layouts/components/metrics/hooks/use-metric-layout/hooks/use-metrics/use-metrics.constants";
 
 import { installViewport } from "./viewport";
 

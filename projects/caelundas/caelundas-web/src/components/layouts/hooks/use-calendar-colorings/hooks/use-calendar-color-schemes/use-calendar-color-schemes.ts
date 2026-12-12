@@ -1,0 +1,99 @@
+import { useCallback } from "react";
+
+import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
+import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
+import { useCalendarColors } from "../use-calendar-colors/use-calendar-colors";
+
+import { usePaintTagRoots } from "./hooks/use-paint-tag-roots/use-paint-tag-roots";
+import { usePaintTags } from "./hooks/use-paint-tags/use-paint-tags";
+import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
+import { useTagOption } from "./hooks/use-tag-option/use-tag-option";
+
+import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
+import type { EventGroupField } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { ColorScheme, LevelPainter } from "./calendar-color-schemes.types";
+import type { UseCalendarColorSchemesResult } from "./use-calendar-color-schemes.types";
+
+// 🧩 Hook
+
+/**
+ * Gives the color scheme of a grouping: first-level tags take palette colors, deeper tags derive from them.
+ */
+export function useCalendarColorSchemes(): UseCalendarColorSchemesResult {
+  // 🪝 Hooks
+  const { paintValues } = usePaintValues();
+  const { paintTags } = usePaintTags();
+  const { paintTagRoots } = usePaintTagRoots();
+  const { getEventColor } = useCalendarColors();
+  const { readDepth } = useTagOption();
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+  const createColorScheme = useCallback(
+    (
+      grouping: readonly EventGroupLevelInput[],
+      fields: readonly EventGroupField[],
+    ): ColorScheme => {
+      const painters: LevelPainter[] = [];
+      const seen = new Set<string>();
+      let used = 0;
+
+      for (const [index, level] of grouping.entries()) {
+        const field = fields.find((candidate) => candidate.id === level.field);
+        let painter: LevelPainter | undefined;
+
+        // The levels over every root's tags color by the roots, in the first.
+        if (level.field === ALL_TAGS_FIELD) {
+          painter = paintTagRoots(fields, level, { offset: used, readDepth });
+        } else if (field !== undefined && !seen.has(field.id)) {
+          seen.add(field.id);
+          painter =
+            field.options.length > 0
+              ? paintTags(level, field, { offset: used, readDepth })
+              : paintValues(field, index);
+        }
+
+        if (painter !== undefined) {
+          used += painter.tops;
+          painters.push(painter);
+        }
+      }
+
+      if (painters[0] === undefined) {
+        return {
+          colorOf: getEventColor,
+          legend: EVENT_COLOR_RULES.map((rule) => ({
+            color: rule.color,
+            depth: 0,
+            key: rule.path,
+            label: rule.label,
+          })),
+        };
+      }
+
+      return {
+        colorOf: (event) => {
+          for (const painter of painters) {
+            const color = painter.colorOf(event);
+
+            if (color !== null) {
+              return color;
+            }
+          }
+
+          return getEventColor(event);
+        },
+        legend: painters[0].legend,
+      };
+    },
+    [readDepth],
+  );
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { createColorScheme };
+}
+
+// 🔏 Private Functions

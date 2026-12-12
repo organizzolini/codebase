@@ -1,6 +1,6 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
-import { SkyfieldBackdropMount } from "../components/page/skyfield-backdrop/skyfield-backdrop-mount";
+import { SkyfieldBackdropMount } from "../components/skyfield-backdrop/components/skyfield-backdrop-mount/skyfield-backdrop-mount";
 import applicationCss from "../styles/application.css?url";
 
 import type { ReactNode } from "react";

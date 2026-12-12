@@ -1,6 +1,6 @@
 import { groupKey } from "./calendar-builders";
 
-import type { CalendarEventRecord } from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../src/components/layouts/components/calendar-loader/calendar-records.types";
 import type { EventGroupKeyFieldsFragment } from "../../src/graphql/generated/operations";
 
 /**
