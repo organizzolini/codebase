@@ -118,7 +118,7 @@ describe(SemantService, () => {
 
       for (const [position, definition] of definitions.entries()) {
         await one(
-          "insert into morpheme_senses (morpheme_id, position, definition) values ($1, $2, $3) returning id",
+          "insert into morpheme_senses (affix_id, position, definition) values ($1, $2, $3) returning id",
           [morpheme, position, definition],
         );
       }

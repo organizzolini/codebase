@@ -53,7 +53,7 @@ export const definitionSchema = z
 export const PENDING_SENSES_SQL = `
   select s.id, e.form, e.kind::text as kind, s.position
     from morpheme_senses s
-    join morphemes e on e.id = s.morpheme_id
+    join affixes e on e.id = s.affix_id
    where e.language = $1
      and ($2::text is null or e.form = $2)
      and ($3::text is null or e.kind::text = $3)
@@ -65,7 +65,7 @@ export const PENDING_SENSES_SQL = `
 export const DEFINED_SENSES_SQL = `
   select count(*) as count
     from morpheme_senses s
-    join morphemes e on e.id = s.morpheme_id
+    join affixes e on e.id = s.affix_id
    where e.language = $1
      and ($2::text is null or e.form = $2)
      and ($3::text is null or e.kind::text = $3)
@@ -75,10 +75,9 @@ export const DEFINED_SENSES_SQL = `
 /** The sense's words, most occurrences first, with glosses used. */
 export const SENSE_WORDS_SQL = `
   with used as (
-    select m.word_id, t.word_sense_id
+    select l.word_id, t.word_sense_id
       from morpheme_sense_members t
-      join morphemization_parts p on p.id = t.morphemization_part_id
-      join morphemizations m on m.id = p.morphemization_id
+      join word_affixes l on l.id = t.word_affix_id
      where t.sense_id = $1)
   select w.id, w.lemma, w.part_of_speech as "partOfSpeech",
          count(*) over () as "totalWords",

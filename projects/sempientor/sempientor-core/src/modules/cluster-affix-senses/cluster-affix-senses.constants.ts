@@ -30,21 +30,20 @@ export const clusterAffixSensesInputSchema = z.strictObject({
   threshold: z.number().min(-1).max(1).default(0.7),
 });
 
-/** The affixes to cluster, the most attested first, up to the limit. */
+// $1 is the language, $2 and $3 the optional form and kind, $4 the limit.
+/** The discovered affixes to cluster, the one with the most words first. */
 export const AFFIXES_SQL = `
-  select e.id as "morphemeId", e.form, e.kind
-    from morphemes e
-    join morphemization_parts p on p.morpheme_id = e.id
-   where e.language = $1
-     and e.kind::text = any($2::text[])
-     and ($3::text is null or e.form = $3)
-     and ($4::text is null or e.kind::text = $4)
-   group by e.id, e.form, e.kind
-   order by count(p.id) desc, e.form, e.kind, e.id
-   limit $5`;
+  select a.id as "affixId", a.form, a.kind::text as kind
+    from affixes a
+   where a.language = $1
+     and ($2::text is null or a.form = $2)
+     and ($3::text is null or a.kind::text = $3)
+     and exists (select 1 from word_affixes l where l.affix_id = a.id)
+   order by a.word_count desc, a.id
+   limit $4`;
 
-// $1 is the morpheme, $2 and $3 the model and dimensions the senses must carry.
-/** The embedded senses of the words bearing the morpheme. */
+// $1 is the affix, $2 and $3 the model and dimensions the senses must carry.
+/** The embedded senses of the words bearing the affix. */
 export const SENSES_SQL = `
   select s.id as "senseId", s.word_id as "wordId", s.position,
          subvector(s.embedding, 1, ${CLUSTER_SLICE_WIDTH})::text as vector
@@ -52,42 +51,33 @@ export const SENSES_SQL = `
    where s.embedding is not null
      and s.embedding_model = $2
      and s.embedding_dimensions = $3
-     and s.word_id in (
-       select m.word_id
-         from morphemizations m
-         join morphemization_parts p on p.morphemization_id = m.id
-        where p.morpheme_id = $1)
+     and s.word_id in (select l.word_id from word_affixes l where l.affix_id = $1)
    order by s.id`;
 
-/** Up to two distinct embeddings among the morpheme's senses. */
+/** Up to two distinct embeddings among the affix's senses. */
 export const EMBEDDINGS_SQL = `
   select distinct s.embedding_model as model, s.embedding_dimensions as dimensions,
          s.embedding_version as version
     from senses s
    where s.embedding is not null
-     and s.word_id in (
-       select m.word_id
-         from morphemizations m
-         join morphemization_parts p on p.morphemization_id = m.id
-        where p.morpheme_id = $1)
+     and s.word_id in (select l.word_id from word_affixes l where l.affix_id = $1)
    limit 2`;
 
-/** Every occurrence of the morpheme with the word it is in. */
-export const PARTS_SQL = `
-  select p.id as "partId", m.word_id as "wordId"
-    from morphemization_parts p
-    join morphemizations m on m.id = p.morphemization_id
-   where p.morpheme_id = $1
-   order by p.id`;
+/** Every word bearing the affix. */
+export const OCCURRENCES_SQL = `
+  select l.id as "wordAffixId", l.word_id as "wordId"
+    from word_affixes l
+   where l.affix_id = $1
+   order by l.id`;
 
-/** The senses a morpheme already has, with the occurrences each holds. */
+/** The senses an affix already has, with the word affixes each holds. */
 export const STORED_SENSES_SQL = `
   select s.id, s.position,
-         coalesce(array_agg(t.morphemization_part_id::text)
-                  filter (where t.id is not null), array[]::text[]) as "partIds"
+         coalesce(array_agg(t.word_affix_id::text)
+                  filter (where t.id is not null), array[]::text[]) as "wordAffixIds"
     from morpheme_senses s
     left join morpheme_sense_members t on t.sense_id = s.id
-   where s.morpheme_id = $1
+   where s.affix_id = $1
    group by s.id, s.position`;
 
 /** Checks a vector the database wrote out as text. */

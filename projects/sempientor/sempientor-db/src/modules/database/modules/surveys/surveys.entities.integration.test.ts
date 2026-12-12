@@ -227,7 +227,7 @@ describe("surveys entities", () => {
     const al = await saveMorpheme("al", "suffix");
     const senses = database.repository(MorphemeSense);
     const relating = await senses.save(
-      senses.create({ morphemeId: al.id, position: 0 }),
+      senses.create({ affixId: al.id, position: 0 }),
     );
     const parts = database.repository(CandidatePart);
 
@@ -444,7 +444,7 @@ describe("surveys entities", () => {
     const al = await saveMorpheme("al", "suffix");
     const senses = database.repository(MorphemeSense);
     const relating = await senses.save(
-      senses.create({ morphemeId: al.id, position: 0 }),
+      senses.create({ affixId: al.id, position: 0 }),
     );
     const parts = database.repository(CandidatePart);
     const part = await parts.save(

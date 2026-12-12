@@ -72,6 +72,7 @@ export class Affix extends PostgresqlUpdatableEntity {
   comment: "A word that bears an affix, with the stem left without it",
   name: "word_affixes",
 })
+@Index("word_affixes_id_affix", ["id", "affixId"], { unique: true })
 @Unique("word_affixes_word_affix", ["wordId", "affixId"])
 export class WordAffix extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "affix_id" })

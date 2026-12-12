@@ -2,18 +2,14 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
+import { Migration1797066391777 } from "../../../../../migrations/1797066391777-migration";
 import {
   DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
 } from "../../data-source.constants";
 import { DatabaseModule } from "../../database.module";
-import { Affix } from "../affixes/affixes.entities";
+import { Affix, WordAffix } from "../affixes/affixes.entities";
 import { Word } from "../lexicon/lexicon.entities";
-import {
-  Morpheme,
-  Morphemization,
-  MorphemizationPart,
-} from "../morphemization/morphemization.entities";
 
 import { MorphemeSense, MorphemeSenseMember } from "./morpheme-senses.entities";
 
@@ -22,97 +18,67 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
-/** One word decomposed into a root and the morpheme under test. */
+/** One word that bears the affix under test. */
 interface Occurrence {
-  readonly part: MorphemizationPart;
   readonly word: Word;
+  readonly wordAffix: WordAffix;
 }
 
 /**
- * Round-trips induced morpheme senses and the occurrences assigned to them
+ * Round-trips induced affix senses and the word affixes assigned to them
  * through a throwaway Postgres migrated by the real migrations, and asserts
  * the owner check, the natural keys and the cascades.
  */
 describe("morpheme senses entities", () => {
   let database: DatabaseTestingModule;
 
-  /** Saves a morpheme; a prefix or suffix also becomes an affix of the same id. */
-  async function saveMorpheme(
-    form: string,
-    kind: Morpheme["kind"],
-  ): Promise<Morpheme> {
-    const morphemes = database.repository(Morpheme);
-    const saved = await morphemes.save(morphemes.create({ form, kind }));
+  /** Saves a suffix affix, however nothing else yet bears it. */
+  async function saveAffix(form: string): Promise<Affix> {
+    const affixes = database.repository(Affix);
 
-    if (kind === "prefix" || kind === "suffix") {
-      const affixes = database.repository(Affix);
-
-      await affixes.save(affixes.create({ form, id: saved.id, kind }));
-    }
-
-    return saved;
+    return affixes.save(affixes.create({ form, kind: "suffix" }));
   }
 
   /** Saves an induced sense of an affix at a position. */
   async function saveSense(
-    morpheme: Morpheme,
+    affix: Affix,
     position: number,
     definition: string,
   ): Promise<MorphemeSense> {
     const senses = database.repository(MorphemeSense);
 
     return senses.save(
-      senses.create({ definition, morphemeId: morpheme.id, position }),
+      senses.create({ affixId: affix.id, definition, position }),
     );
   }
 
-  /** Saves a word morphemized into a root then the morpheme; returns the morpheme's part. */
+  /** Saves a word that bears the affix; returns its link to the affix. */
   async function saveOccurrence(
     lemma: string,
-    root: Morpheme,
-    morpheme: Morpheme,
+    affix: Affix,
   ): Promise<Occurrence> {
     const words = database.repository(Word);
     const word = await words.save(
       words.create({ lemma, partOfSpeech: "noun" }),
     );
-    const morphemizations = database.repository(Morphemization);
-    const saved = await morphemizations.save(
-      morphemizations.create({
-        parts: [root, morpheme].map(({ id }, position) =>
-          database
-            .repository(MorphemizationPart)
-            .create({ morphemeId: id, position }),
-        ),
-        status: "decomposed",
-        wordId: word.id,
-      }),
-    );
-    const part = saved.parts.find(
-      ({ morphemeId }) => morphemeId === morpheme.id,
+    const links = database.repository(WordAffix);
+    const wordAffix = await links.save(
+      links.create({ affixId: affix.id, stem: "bak", wordId: word.id }),
     );
 
-    if (part === undefined) {
-      throw new Error(`no part saved for ${lemma}`);
-    }
-
-    return { part, word };
+    return { word, wordAffix };
   }
 
-  /** Assigns a part to a sense under a morpheme. */
+  /** Assigns a word affix to a sense under an affix. */
   async function assign(
-    part: MorphemizationPart,
+    wordAffix: WordAffix,
     sense: MorphemeSense,
-    morphemeId: string,
+    affixId: string,
   ): Promise<MorphemeSenseMember> {
     const members = database.repository(MorphemeSenseMember);
 
     return members.save(
-      members.create({
-        morphemeId,
-        morphemizationPartId: part.id,
-        senseId: sense.id,
-      }),
+      members.create({ affixId, senseId: sense.id, wordAffixId: wordAffix.id }),
     );
   }
 
@@ -128,7 +94,7 @@ describe("morpheme senses entities", () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table morpheme_sense_members, morpheme_senses, affixes, morphemization_parts, morphemizations, morphemes, words cascade",
+      "truncate table morpheme_sense_members, morpheme_senses, word_affixes, affixes, words cascade",
     );
   });
 
@@ -139,25 +105,25 @@ describe("morpheme senses entities", () => {
   it("round-trips an induced sense with its definition and provenance", async () => {
     expect.hasAssertions();
 
-    const er = await saveMorpheme("er", "suffix");
+    const er = await saveAffix("er");
     const senses = database.repository(MorphemeSense);
 
     const saved = await senses.save(
       senses.create({
+        affixId: er.id,
         definition: "one who performs the action of the root verb",
         inducedModel: "fixture-model",
         inducedVersion: "1",
-        morphemeId: er.id,
         position: 0,
       }),
     );
     const found = await senses.findOneByOrFail({ id: saved.id });
 
     expect(found).toMatchObject({
+      affixId: er.id,
       definition: "one who performs the action of the root verb",
       inducedModel: "fixture-model",
       inducedVersion: "1",
-      morphemeId: er.id,
       position: 0,
     });
   });
@@ -165,10 +131,10 @@ describe("morpheme senses entities", () => {
   it("stores a sense with no definition until one is induced", async () => {
     expect.hasAssertions();
 
-    const er = await saveMorpheme("er", "suffix");
+    const er = await saveAffix("er");
     const senses = database.repository(MorphemeSense);
     const saved = await senses.save(
-      senses.create({ morphemeId: er.id, position: 0 }),
+      senses.create({ affixId: er.id, position: 0 }),
     );
 
     await expect(
@@ -180,30 +146,30 @@ describe("morpheme senses entities", () => {
     });
   });
 
-  it("rejects a second sense of a morpheme at the same position", async () => {
+  it("rejects a second sense of an affix at the same position", async () => {
     expect.hasAssertions();
 
-    const er = await saveMorpheme("er", "suffix");
-    const ing = await saveMorpheme("ing", "suffix");
+    const er = await saveAffix("er");
+    const ing = await saveAffix("ing");
 
     await saveSense(er, 0, "one who does");
     await saveSense(ing, 0, "the act of");
 
     await expect(saveSense(er, 0, "more than")).rejects.toThrow(
-      /morpheme_senses_morpheme_position/u,
+      /morpheme_senses_affix_position/u,
     );
   });
 
-  it("lets an upsert by morpheme and position update the sense in place", async () => {
+  it("lets an upsert by affix and position update the sense in place", async () => {
     expect.hasAssertions();
 
-    const er = await saveMorpheme("er", "suffix");
+    const er = await saveAffix("er");
     const saved = await saveSense(er, 1, "provisional");
 
     await database
       .repository(MorphemeSense)
-      .upsert({ definition: "more", morphemeId: er.id, position: 1 }, [
-        "morphemeId",
+      .upsert({ affixId: er.id, definition: "more", position: 1 }, [
+        "affixId",
         "position",
       ]);
 
@@ -213,58 +179,55 @@ describe("morpheme senses entities", () => {
     ).resolves.toMatchObject({ definition: "more" });
   });
 
-  it("assigns an occurrence to the sense it realizes and reads it back", async () => {
+  it("assigns a word affix to the sense it realizes and reads it back", async () => {
     expect.hasAssertions();
 
-    const bake = await saveMorpheme("bake", "root");
-    const er = await saveMorpheme("er", "suffix");
+    const er = await saveAffix("er");
     const agent = await saveSense(er, 0, "one who does");
-    const { part } = await saveOccurrence("baker", bake, er);
+    const { wordAffix } = await saveOccurrence("baker", er);
 
-    const saved = await assign(part, agent, er.id);
+    const saved = await assign(wordAffix, agent, er.id);
     const found = await database.repository(MorphemeSenseMember).findOneOrFail({
-      relations: { morphemizationPart: true, sense: true },
+      relations: { sense: true, wordAffix: true },
       where: { id: saved.id },
     });
 
     expect(found.sense?.definition).toBe("one who does");
-    expect(found.morphemizationPart?.id).toBe(part.id);
-    expect(found.morphemeId).toBe(er.id);
+    expect(found.wordAffix?.id).toBe(wordAffix.id);
+    expect(found.affixId).toBe(er.id);
   });
 
-  it("assigns an occurrence to exactly one sense", async () => {
+  it("assigns a word affix to exactly one sense", async () => {
     expect.hasAssertions();
 
-    const bake = await saveMorpheme("bake", "root");
-    const er = await saveMorpheme("er", "suffix");
+    const er = await saveAffix("er");
     const agent = await saveSense(er, 0, "one who does");
     const comparative = await saveSense(er, 1, "more");
-    const { part } = await saveOccurrence("baker", bake, er);
+    const { wordAffix } = await saveOccurrence("baker", er);
 
-    await assign(part, agent, er.id);
+    await assign(wordAffix, agent, er.id);
 
-    await expect(assign(part, comparative, er.id)).rejects.toThrow(
-      /morpheme_sense_members_morphemization_part/u,
+    await expect(assign(wordAffix, comparative, er.id)).rejects.toThrow(
+      /morpheme_sense_members_word_affix/u,
     );
   });
 
-  it("lets an upsert by part move an occurrence to another sense", async () => {
+  it("lets an upsert by word affix move an occurrence to another sense", async () => {
     expect.hasAssertions();
 
-    const bake = await saveMorpheme("bake", "root");
-    const er = await saveMorpheme("er", "suffix");
+    const er = await saveAffix("er");
     const agent = await saveSense(er, 0, "one who does");
     const comparative = await saveSense(er, 1, "more");
-    const { part } = await saveOccurrence("baker", bake, er);
+    const { wordAffix } = await saveOccurrence("baker", er);
 
-    await assign(part, agent, er.id);
+    await assign(wordAffix, agent, er.id);
     await database.repository(MorphemeSenseMember).upsert(
       {
-        morphemeId: er.id,
-        morphemizationPartId: part.id,
+        affixId: er.id,
         senseId: comparative.id,
+        wordAffixId: wordAffix.id,
       },
-      ["morphemizationPartId"],
+      ["wordAffixId"],
     );
 
     await expect(
@@ -272,56 +235,53 @@ describe("morpheme senses entities", () => {
     ).resolves.toBe(1);
     await expect(
       database.repository(MorphemeSenseMember).findOneByOrFail({
-        morphemizationPartId: part.id,
+        wordAffixId: wordAffix.id,
       }),
     ).resolves.toMatchObject({ senseId: comparative.id });
   });
 
-  it("refuses a sense of a different morpheme than the part", async () => {
+  it("refuses a sense of a different affix than the word affix", async () => {
     expect.hasAssertions();
 
-    const bake = await saveMorpheme("bake", "root");
-    const er = await saveMorpheme("er", "suffix");
-    const ing = await saveMorpheme("ing", "suffix");
+    const er = await saveAffix("er");
+    const ing = await saveAffix("ing");
     const gerund = await saveSense(ing, 0, "the act of");
-    const { part } = await saveOccurrence("baker", bake, er);
+    const { wordAffix } = await saveOccurrence("baker", er);
 
-    await expect(assign(part, gerund, er.id)).rejects.toThrow(
+    await expect(assign(wordAffix, gerund, er.id)).rejects.toThrow(
       /violates foreign key constraint/u,
     );
-    await expect(assign(part, gerund, ing.id)).rejects.toThrow(
+    await expect(assign(wordAffix, gerund, ing.id)).rejects.toThrow(
       /violates foreign key constraint/u,
     );
   });
 
-  it("deletes members with their sense and keeps the part", async () => {
+  it("deletes members with their sense and keeps the word affix", async () => {
     expect.hasAssertions();
 
-    const bake = await saveMorpheme("bake", "root");
-    const er = await saveMorpheme("er", "suffix");
+    const er = await saveAffix("er");
     const agent = await saveSense(er, 0, "one who does");
-    const { part } = await saveOccurrence("baker", bake, er);
+    const { wordAffix } = await saveOccurrence("baker", er);
 
-    await assign(part, agent, er.id);
+    await assign(wordAffix, agent, er.id);
     await database.repository(MorphemeSense).delete({ id: agent.id });
 
     await expect(
       database.repository(MorphemeSenseMember).count(),
     ).resolves.toBe(0);
     await expect(
-      database.repository(MorphemizationPart).countBy({ id: part.id }),
+      database.repository(WordAffix).countBy({ id: wordAffix.id }),
     ).resolves.toBe(1);
   });
 
-  it("deletes members with their part and keeps the sense", async () => {
+  it("deletes members with their word and keeps the sense", async () => {
     expect.hasAssertions();
 
-    const bake = await saveMorpheme("bake", "root");
-    const er = await saveMorpheme("er", "suffix");
+    const er = await saveAffix("er");
     const agent = await saveSense(er, 0, "one who does");
-    const { part, word } = await saveOccurrence("baker", bake, er);
+    const { word, wordAffix } = await saveOccurrence("baker", er);
 
-    await assign(part, agent, er.id);
+    await assign(wordAffix, agent, er.id);
     await database.repository(Word).delete({ id: word.id });
 
     await expect(
@@ -335,11 +295,134 @@ describe("morpheme senses entities", () => {
   it("deletes an affix's senses with the affix", async () => {
     expect.hasAssertions();
 
-    const er = await saveMorpheme("er", "suffix");
+    const er = await saveAffix("er");
 
     await saveSense(er, 0, "one who does");
     await database.repository(Affix).delete({ id: er.id });
 
     await expect(database.repository(MorphemeSense).count()).resolves.toBe(0);
+  });
+
+  describe("the migration that keys members to word affixes", () => {
+    /** Runs one direction of the migration in a transaction of its own. */
+    async function migrate(direction: "down" | "up"): Promise<void> {
+      const runner = database.dataSource.createQueryRunner();
+
+      await runner.connect();
+      await runner.startTransaction();
+
+      try {
+        await new Migration1797066391777()[direction](runner);
+        await runner.commitTransaction();
+      } catch (error) {
+        await runner.rollbackTransaction();
+        throw error;
+      } finally {
+        await runner.release();
+      }
+    }
+
+    /** Selects one column of rows, ordered, as a list. */
+    async function column(sql: string): Promise<string[]> {
+      const rows = await database.dataSource.query<{ value: string }[]>(sql);
+
+      return rows.map(({ value }) => value);
+    }
+
+    /** Seeds baker and worse as bearers of er, both morphemized, and one member each; worse has no part. */
+    async function seedBefore(): Promise<void> {
+      const run = async (sql: string): Promise<unknown> =>
+        database.dataSource.query(sql);
+
+      await run(
+        `insert into morphemes (form, kind) values ('bake', 'root'), ('er', 'suffix')`,
+      );
+      await run(
+        `insert into affixes (id, form, kind) select id, form, 'suffix' from morphemes where form = 'er'`,
+      );
+      await run(
+        `insert into words (lemma, part_of_speech) values ('baker', 'noun'), ('worse', 'adj')`,
+      );
+      await run(
+        `insert into word_affixes (word_id, affix_id, stem)
+         select w.id, a.id, 'x' from words w, affixes a`,
+      );
+      await run(
+        `insert into morphemizations (word_id, status) select id, 'decomposed' from words where lemma = 'baker'`,
+      );
+      await run(
+        `insert into morphemization_parts (morphemization_id, morpheme_id, position)
+         select z.id, m.id, 0 from morphemizations z, morphemes m where m.form = 'er'`,
+      );
+      await run(
+        `insert into morpheme_senses (morpheme_id, position, definition)
+         select id, 0, 'one who' from morphemes where form = 'er'`,
+      );
+      await run(
+        `insert into morpheme_sense_members (morpheme_id, morphemization_part_id, sense_id)
+         select s.morpheme_id, p.id, s.id from morpheme_senses s
+           join morphemization_parts p on p.morpheme_id = s.morpheme_id`,
+      );
+    }
+
+    // The other tests read the migrated shape, so step out and back in.
+    beforeAll(async () => {
+      await migrate("down");
+    });
+
+    beforeEach(async () => {
+      await database.dataSource.query(
+        "truncate table morpheme_sense_members, morpheme_senses, word_affixes, affixes, morphemization_parts, morphemizations, morphemes, words cascade",
+      );
+      await seedBefore();
+    });
+
+    afterAll(async () => {
+      await migrate("up");
+    });
+
+    it("keys a sense and its members to the affix, keeping the definition", async () => {
+      expect.hasAssertions();
+
+      await migrate("up");
+
+      await expect(
+        column(
+          `select a.form || ':' || s.definition as value
+             from morpheme_senses s join affixes a on a.id = s.affix_id`,
+        ),
+      ).resolves.toStrictEqual(["er:one who"]);
+      await expect(
+        column(
+          `select w.lemma as value from morpheme_sense_members t
+             join word_affixes l on l.id = t.word_affix_id
+             join words w on w.id = l.word_id`,
+        ),
+      ).resolves.toStrictEqual(["baker"]);
+
+      await migrate("down");
+    });
+
+    it("rolls back with members present and rolls forward again", async () => {
+      expect.hasAssertions();
+
+      await migrate("up");
+      await migrate("down");
+
+      await expect(
+        column(
+          `select count(*)::text as value from morpheme_sense_members t
+             join morphemization_parts p on p.id = t.morphemization_part_id`,
+        ),
+      ).resolves.toStrictEqual(["1"]);
+
+      await migrate("up");
+
+      await expect(
+        column("select count(*)::text as value from morpheme_sense_members"),
+      ).resolves.toStrictEqual(["1"]);
+
+      await migrate("down");
+    });
   });
 });

@@ -155,13 +155,13 @@ describe(MorphemizeWordService, () => {
 
       for (const [position, definition] of affix.definitions.entries()) {
         await one(
-          "insert into morpheme_senses (morpheme_id, position, definition) values ($1, $2, $3) returning id",
+          "insert into morpheme_senses (affix_id, position, definition) values ($1, $2, $3) returning id",
           [morpheme, position, definition],
         );
       }
     }
 
-    const [unPart] = await state("unhappy", [
+    await state("unhappy", [
       { form: "un", kind: "prefix" },
       { form: "happy", kind: "root" },
     ]);
@@ -185,10 +185,14 @@ describe(MorphemizeWordService, () => {
       { form: "ness", kind: "suffix" },
     ]);
     await database.dataSource.query(
-      `insert into morpheme_sense_members (morphemization_part_id, morpheme_id, sense_id)
-       select $1, m.id, s.id from morphemes m join morpheme_senses s on s.morpheme_id = m.id
-        where m.form = 'un' and s.position = 0`,
-      [unPart],
+      `with l as (
+         insert into word_affixes (word_id, affix_id, stem)
+         select w.id, a.id, 'happy' from words w, affixes a
+          where w.lemma = 'unhappy' and a.form = 'un' and a.kind = 'prefix'
+         returning id, affix_id)
+       insert into morpheme_sense_members (word_affix_id, affix_id, sense_id)
+       select l.id, l.affix_id, s.id from l
+         join morpheme_senses s on s.affix_id = l.affix_id where s.position = 0`,
     );
   }
 

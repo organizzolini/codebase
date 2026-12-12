@@ -428,7 +428,7 @@ describe(DiscoverAffixesService, () => {
     const etry = await affixOf("etry", "suffix");
 
     await database.dataSource.query(
-      "insert into morpheme_senses (morpheme_id, position) values ($1, 0)",
+      "insert into morpheme_senses (affix_id, position) values ($1, 0)",
       [etry?.id],
     );
     await discover.discoverAffixes({ minimumWords: 4 });
@@ -440,7 +440,7 @@ describe(DiscoverAffixesService, () => {
     await expect(stemsOf("etry", "suffix")).resolves.toStrictEqual([]);
 
     const senses = await database.dataSource.query<{ count: string }[]>(
-      "select count(*) from morpheme_senses where morpheme_id = $1",
+      "select count(*) from morpheme_senses where affix_id = $1",
       [etry?.id],
     );
 

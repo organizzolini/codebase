@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { Migration1796931113421 } from "../../../../../migrations/1796931113421-migration";
+import { Migration1797066391777 } from "../../../../../migrations/1797066391777-migration";
 import {
   DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
@@ -13,6 +14,7 @@ import { Word } from "../lexicon/lexicon.entities";
 import { Affix, affixKind, WordAffix } from "./affixes.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { MigrationInterface } from "typeorm";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -249,9 +251,11 @@ describe("affixes entities", () => {
   });
 
   describe("the migration that moves affixes out of the morphemes", () => {
-    /** Runs one direction of the migration in a transaction of its own. */
-    async function migrate(direction: "down" | "up"): Promise<void> {
-      const migration = new Migration1796931113421();
+    /** Runs one direction of a migration in a transaction of its own. */
+    async function migrate(
+      direction: "down" | "up",
+      migration: MigrationInterface = new Migration1796931113421(),
+    ): Promise<void> {
       const runner = database.dataSource.createQueryRunner();
 
       await runner.connect();
@@ -336,6 +340,11 @@ describe("affixes entities", () => {
       );
     }
 
+    // The later migration renamed what this one reads, so step it back out of the way.
+    beforeAll(async () => {
+      await migrate("down", new Migration1797066391777());
+    });
+
     beforeEach(async () => {
       await database.dataSource.query(
         "truncate table candidates, surveys, morpheme_senses, morphemization_parts, morphemizations, morphemes, words cascade",
@@ -343,6 +352,10 @@ describe("affixes entities", () => {
       await migrate("down");
       await seedBefore();
       await migrate("up");
+    });
+
+    afterAll(async () => {
+      await migrate("up", new Migration1797066391777());
     });
 
     it("leaves no prefix or suffix in the morphemes except those a reviewed candidate still uses", async () => {

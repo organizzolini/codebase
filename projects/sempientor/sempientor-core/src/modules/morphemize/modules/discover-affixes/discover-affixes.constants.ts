@@ -88,7 +88,7 @@ export const DELETE_STALE_AFFIXES = `with removed as (
     delete from affixes a
      where a.language = $1
        and not a.attested
-       and not exists (select 1 from morpheme_senses s where s.morpheme_id = a.id)
+       and not exists (select 1 from morpheme_senses s where s.affix_id = a.id)
        and not exists (
          select 1 from discovered_affixes d
           where d.kind = a.kind::text and d.form = a.form)

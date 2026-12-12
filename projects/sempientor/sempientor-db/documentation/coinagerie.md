@@ -5,10 +5,10 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **able**: The suffix -able, the example suffix of a Morpheme row in the undoable test fixture.
+- **af**:
 - **affix**:
 - **al**: The suffix -al, which composes the describal candidate fixture as a Morpheme of kind suffix.
 - **assay**: A deterministic test of a candidate, such as form blocking, whose verdict is stored on the candidate.
-- **bake**: The root verb of the baker fixture, a Morpheme of kind root that the suffix er attaches to.
 - **biphone**: An adjacent pair of segments in a syllable, with the edge markers `^` and `$` standing before the first and after the last; a PhonotacticBiphone row counts one.
 - **checkpoint**: The row that records how many lines of one lexicon stream are committed, so ingestion can resume.
 - **coda**: The consonants that close a syllable after its nucleus, and one of the three slots a PhonotacticSegment position is in.

@@ -18,6 +18,8 @@ import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.ut
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
 import { NO_USAGE } from "../../../../../../../model/model.constants";
+import { DiscoverAffixesModule } from "../../../../../../../morphemize/modules/discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../../../../../../../morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeModule } from "../../../../../../../morphemize/morphemize.module";
 import { MorphemizeService } from "../../../../../../../morphemize/morphemize.service";
 import {
@@ -338,7 +340,12 @@ describe(SyntaxService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, MorphemizeModule, ClusterAffixSensesModule],
+      imports: [
+        IngestionModule,
+        MorphemizeModule,
+        DiscoverAffixesModule,
+        ClusterAffixSensesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -361,6 +368,7 @@ describe(SyntaxService, () => {
     await database.module
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(words) });
+    await database.module.get(DiscoverAffixesService).discoverAffixes();
     // Clustering reads embeddings: one direction per affix gives each one induced sense.
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

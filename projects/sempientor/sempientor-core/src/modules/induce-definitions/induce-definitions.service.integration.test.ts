@@ -19,8 +19,8 @@ import { DeterministicModelService } from "../deterministic-model/deterministic-
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
-import { MorphemizeModule } from "../morphemize/morphemize.module";
-import { MorphemizeService } from "../morphemize/morphemize.service";
+import { DiscoverAffixesModule } from "../morphemize/modules/discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../morphemize/modules/discover-affixes/discover-affixes.service";
 
 import { MAX_DEFINITION_LENGTH } from "./induce-definitions.constants";
 import { InduceDefinitionsService } from "./induce-definitions.service";
@@ -192,9 +192,8 @@ describe(InduceDefinitionsService, () => {
     >(
       `select w.lemma, w.part_of_speech as "partOfSpeech", s.gloss
          from morpheme_sense_members t
-         join morphemization_parts p on p.id = t.morphemization_part_id
-         join morphemizations m on m.id = p.morphemization_id
-         join words w on w.id = m.word_id
+         join word_affixes l on l.id = t.word_affix_id
+         join words w on w.id = l.word_id
          join senses s on s.id = t.word_sense_id
         where w.lemma = any($1::text[]) order by w.lemma, s.position`,
       [lemmas],
@@ -234,7 +233,7 @@ describe(InduceDefinitionsService, () => {
     return database.dataSource.query<Stored[]>(
       `select s.id, s.position, s.definition, s.induced_model as "inducedModel",
               s.induced_version as "inducedVersion"
-         from morpheme_senses s join morphemes e on e.id = s.morpheme_id
+         from morpheme_senses s join affixes e on e.id = s.affix_id
         where e.form = 'un' and e.kind = 'prefix' order by s.position`,
     );
   }
@@ -258,7 +257,11 @@ describe(InduceDefinitionsService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, MorphemizeModule, ClusterAffixSensesModule],
+      imports: [
+        IngestionModule,
+        DiscoverAffixesModule,
+        ClusterAffixSensesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -266,14 +269,12 @@ describe(InduceDefinitionsService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
+      "truncate table ingestion_checkpoints, affixes, senses, pronunciations, words cascade",
     );
     await database.module
       .get(IngestionService)
       .ingest({ identity: "lexicon", stream: stream() });
-    await database.module
-      .get(MorphemizeService)
-      .morphemize({ identity: "lexicon", stream: stream() });
+    await database.module.get(DiscoverAffixesService).discoverAffixes();
     senseIds = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
     >(
@@ -618,8 +619,8 @@ describe(InduceDefinitionsService, () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
-      `insert into morpheme_senses (morpheme_id, position)
-       select id, 5 from morphemes where form = 'un' and kind = 'prefix'`,
+      `insert into morpheme_senses (affix_id, position)
+       select id, 5 from affixes where form = 'un' and kind = 'prefix'`,
     );
     capture("reverses an action", "not");
 

@@ -27,6 +27,8 @@ import { EmbedSensesService } from "../../../../../../../embed-senses/embed-sens
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
+import { DiscoverAffixesModule } from "../../../../../../../morphemize/modules/discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../../../../../../../morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeModule } from "../../../../../../../morphemize/morphemize.module";
 import { MorphemizeService } from "../../../../../../../morphemize/morphemize.service";
 import { SimilarSensesService } from "../../../../../../../similar-senses/similar-senses.service";
@@ -292,6 +294,7 @@ describe(BlockMeaningService, () => {
         ComposeCandidatesModule,
         IngestionModule,
         MorphemizeModule,
+        DiscoverAffixesModule,
         ModelVerdictsModule,
       ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
@@ -312,6 +315,7 @@ describe(BlockMeaningService, () => {
     await database.module
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(wordLines) });
+    await database.module.get(DiscoverAffixesService).discoverAffixes();
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -341,7 +345,7 @@ describe(BlockMeaningService, () => {
     // Disclosed test input: affix definitions are induced by a model, which no test calls.
     await database.dataSource.query(
       `update morpheme_senses s set definition = 'sense ' || s.position || ' of ' || m.form
-         from morphemes m where m.id = s.morpheme_id`,
+         from affixes m where m.id = s.affix_id`,
     );
     // The senses are now embedded the way a run embeds them, by the deterministic model.
     await new EmbedSensesService(database.dataSource, embedded).embedSenses();

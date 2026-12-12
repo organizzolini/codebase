@@ -63,7 +63,7 @@ export const AFFIX_MATCHES_SQL = `
   select best."morphemeId", best.form, best.kind, best."senseId", best.gloss,
          best.similarity,
          (select count(*) from morpheme_sense_members x
-           where x.morpheme_id = best."morphemeId")::int as "memberCount"
+           where x.affix_id = best."morphemeId")::int as "memberCount"
     from (
       select distinct on (m.id)
              m.id as "morphemeId", m.form, m.kind::text as kind,

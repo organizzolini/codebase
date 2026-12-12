@@ -8,6 +8,7 @@ import { AssayCandidatesService } from "../src/modules/cluster-affix-senses/modu
 import { ModelVerdictsService } from "../src/modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/model-verdicts/model-verdicts.service";
 import { vectorLiteral } from "../src/modules/embed-senses/embed-senses.utilities";
 import { IngestionService } from "../src/modules/ingestion/ingestion.service";
+import { DiscoverAffixesService } from "../src/modules/morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeService } from "../src/modules/morphemize/morphemize.service";
 
 import type { DataSource } from "@codebase/sempientor-db";
@@ -96,7 +97,7 @@ export async function seedReviewSurvey(
   database: ReviewDatabase,
 ): Promise<string> {
   await database.dataSource.query(
-    "truncate table review_decisions, coinages, surveys, ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+    "truncate table review_decisions, coinages, surveys, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
   );
 
   const bases = await readFile(BASES_FIXTURE, "utf8");
@@ -112,6 +113,7 @@ export async function seedReviewSurvey(
   await database.module
     .get(MorphemizeService)
     .morphemize({ identity: "lexicon", stream: words });
+  await database.module.get(DiscoverAffixesService).discoverAffixes();
 
   const senses = await database.dataSource.query<
     { id: string; position: number }[]

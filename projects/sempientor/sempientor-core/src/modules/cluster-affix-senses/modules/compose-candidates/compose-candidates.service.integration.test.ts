@@ -15,6 +15,8 @@ import {
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
+import { DiscoverAffixesModule } from "../../../morphemize/modules/discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../../../morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeModule } from "../../../morphemize/morphemize.module";
 import { MorphemizeService } from "../../../morphemize/morphemize.service";
 import { ClusterAffixSensesModule } from "../../cluster-affix-senses.module";
@@ -153,7 +155,7 @@ describe(ComposeCandidatesService, () => {
   > {
     return database.dataSource.query(
       `select m.form, m.kind::text as kind, p.sense_id as "senseId",
-              s.morpheme_id as "senseMorphemeId"
+              s.affix_id as "senseMorphemeId"
          from candidates c
          join candidate_parts p on p.candidate_id = c.id
          join morphemes m on m.id = p.morpheme_id
@@ -192,6 +194,7 @@ describe(ComposeCandidatesService, () => {
       imports: [
         IngestionModule,
         MorphemizeModule,
+        DiscoverAffixesModule,
         ClusterAffixSensesModule,
         ComposeCandidatesModule,
       ],
@@ -212,6 +215,7 @@ describe(ComposeCandidatesService, () => {
     await database.module
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(wordLines) });
+    await database.module.get(DiscoverAffixesService).discoverAffixes();
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -247,7 +251,7 @@ describe(ComposeCandidatesService, () => {
   /** The sense of the affix `form` at `position`. */
   async function senseOf(form: string, position: number): Promise<string> {
     const [row] = await database.dataSource.query<{ id: string }[]>(
-      `select s.id from morpheme_senses s join morphemes e on e.id = s.morpheme_id
+      `select s.id from morpheme_senses s join morphemes e on e.id = s.affix_id
         where e.form = $1 and s.position = $2`,
       [form, position],
     );
@@ -324,7 +328,7 @@ describe(ComposeCandidatesService, () => {
         `select c.form from candidates c
            join candidate_parts p on p.candidate_id = c.id and p.sense_id is not null
            join morpheme_senses s on s.id = p.sense_id
-           join morphemes m on m.id = s.morpheme_id
+           join morphemes m on m.id = s.affix_id
           where m.form = 'er' and s.position = $1 order by c.form`,
         [position],
       );
@@ -353,7 +357,7 @@ describe(ComposeCandidatesService, () => {
     await expect(
       database.dataSource.query(
         `select 1 from candidate_parts p join morpheme_senses s on s.id = p.sense_id
-          where s.morpheme_id <> p.morpheme_id`,
+          where s.affix_id <> p.morpheme_id`,
       ),
     ).resolves.toStrictEqual([]);
   });
@@ -397,11 +401,11 @@ describe(ComposeCandidatesService, () => {
   async function moveMembers(lemmas: string[], senseId: string): Promise<void> {
     await database.dataSource.query(
       `update morpheme_sense_members set sense_id = $1
-        where morphemization_part_id in (
-          select p.id from morphemization_parts p
-            join morphemizations z on z.id = p.morphemization_id
-            join words w on w.id = z.word_id
-           where w.lemma = any($2::text[]) and p.morpheme_id = morpheme_sense_members.morpheme_id)`,
+        where affix_id = (select affix_id from morpheme_senses where id = $1)
+          and word_affix_id in (
+          select l.id from word_affixes l
+            join words w on w.id = l.word_id
+           where w.lemma = any($2::text[]) and l.affix_id = morpheme_sense_members.affix_id)`,
       [senseId, lemmas],
     );
   }
@@ -435,7 +439,7 @@ describe(ComposeCandidatesService, () => {
     );
 
     const sense = await scalar(
-      `insert into morpheme_senses (morpheme_id, position) values ('${id}', 0) returning id::text as value`,
+      `insert into morpheme_senses (affix_id, position) values ('${id}', 0) returning id::text as value`,
     );
 
     for (const base of bases) {
@@ -459,7 +463,7 @@ describe(ComposeCandidatesService, () => {
         `insert into morphemizations (word_id, alternative, status)
          values ('${word}', 0, 'decomposed') returning id::text as value`,
       );
-      const affix = await scalar(
+      await scalar(
         `insert into morphemization_parts (morphemization_id, position, morpheme_id)
          values ('${reading}', 0, '${id}') returning id::text as value`,
       );
@@ -469,9 +473,14 @@ describe(ComposeCandidatesService, () => {
          select '${reading}', 1, id from morphemes where form = '${base}' and kind = 'root'
          returning id::text as value`,
       );
+      const link = await scalar(
+        `insert into word_affixes (word_id, affix_id, stem)
+         values ('${word}', '${id}', '${base}') returning id::text as value`,
+      );
+
       await scalar(
-        `insert into morpheme_sense_members (morphemization_part_id, morpheme_id, sense_id)
-         values ('${affix}', '${id}', '${sense}') returning id::text as value`,
+        `insert into morpheme_sense_members (word_affix_id, affix_id, sense_id)
+         values ('${link}', '${id}', '${sense}') returning id::text as value`,
       );
     }
   }
@@ -535,7 +544,7 @@ describe(ComposeCandidatesService, () => {
 
     const { created, rerun, weights } = await composeThenFlip(async () => {
       await database.dataSource.query(
-        `delete from morpheme_sense_members where morpheme_id = '${LOWER_ID}1'`,
+        `delete from morpheme_sense_members where affix_id = '${LOWER_ID}1'`,
       );
     });
 
@@ -557,7 +566,7 @@ describe(ComposeCandidatesService, () => {
 
     const { created, rerun, weights } = await composeThenFlip(async () => {
       await database.dataSource.query(
-        `delete from morpheme_sense_members where morpheme_id = '${LOWER_ID}2'`,
+        `delete from morpheme_sense_members where affix_id = '${LOWER_ID}2'`,
       );
     });
 

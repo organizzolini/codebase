@@ -5,8 +5,11 @@ import type { z } from "zod";
 
 /** What one affix's clustering did. */
 export interface AffixClustering {
+  /** The affix row. */
+  readonly affixId: string;
+
   /** Occurrences placed in a sense. */
-  readonly assignedParts: number;
+  readonly assignedWords: number;
 
   /** Senses the affix has after the run. */
   readonly clusters: number;
@@ -26,9 +29,6 @@ export interface AffixClustering {
   /** The affix's kind of position. */
   readonly kind: string;
 
-  /** The affix's morpheme row. */
-  readonly morphemeId: string;
-
   /** Embedded senses in no sense, too few words or no occurrence. */
   readonly outlierSenses: number;
 
@@ -42,25 +42,25 @@ export interface AffixClustering {
   readonly skipReason: "mixed-embeddings" | "no-embedded-senses" | null;
 
   /** Occurrences left out: no embedded sense, or no kept cluster. */
-  readonly unassignedParts: number;
+  readonly unassignedWords: number;
 
   /** Stored senses an identical cluster kept, with their definitions. */
   readonly unchangedClusters: number;
 }
 
-/** An occurrence and the word sense that placed it. */
-export interface Assignment {
-  readonly partId: string;
-  readonly wordSenseId: string;
-}
-
 /** An occurrence of the affix in a word. */
-export interface AttestedPart {
-  /** The morphemization part row. */
-  readonly partId: string;
+export interface AffixOccurrence {
+  /** The word affix row. */
+  readonly wordAffixId: string;
 
   /** The word the occurrence is in. */
   readonly wordId: string;
+}
+
+/** An occurrence and the word sense that placed it. */
+export interface Assignment {
+  readonly wordAffixId: string;
+  readonly wordSenseId: string;
 }
 
 /** A cluster's summed unit vectors and that sum's length. */
@@ -78,8 +78,8 @@ export type CheckedClusterAffixSensesInput = z.output<
 /** The cluster and word sense chosen for an occurrence. */
 export interface Choice {
   readonly index: number | undefined;
-  readonly partId: string;
   readonly senseId?: string;
+  readonly wordAffixId: string;
   readonly wordId: string;
 }
 
@@ -120,11 +120,11 @@ export interface InducedCluster {
   /** Each occurrence with the word sense that placed it, by occurrence id. */
   readonly assignments: Assignment[];
 
-  /** Occurrence ids in ascending order. */
-  readonly partIds: string[];
-
   /** The embedded senses in the cluster. */
   readonly senses: readonly EmbeddedSense[];
+
+  /** Occurrence ids in ascending order. */
+  readonly wordAffixIds: string[];
 }
 
 /** The kept clusters in position order, and what fell outside them. */
@@ -138,7 +138,7 @@ export interface InducedClusters {
   readonly droppedForWords: number;
 
   readonly outlierSenses: number;
-  readonly unassignedParts: number;
+  readonly unassignedWords: number;
 }
 
 /** A unit vector and the cluster it belongs to. */
@@ -147,9 +147,9 @@ export interface LabelledVector {
   readonly unit: readonly number[];
 }
 
-/** A sense a morpheme already has, and the occurrences it holds. */
+/** A sense an affix already has, and the word affixes it holds. */
 export interface StoredSense {
   readonly id: string;
-  readonly partIds: string[];
   readonly position: number;
+  readonly wordAffixIds: string[];
 }

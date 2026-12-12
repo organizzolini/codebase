@@ -50,12 +50,15 @@ export const SURVEY_SQL = `
 // composable kinds. A base counts only from a word of exactly an affix and a root.
 /** Affix senses with members, heaviest first, and their parts of speech. */
 export const SENSES_SQL = `
-  select s.id as "senseId", s.morpheme_id as "morphemeId", e.form,
+  select s.id as "senseId", s.affix_id as "morphemeId", e.form,
          e.kind::text as kind, s.position, count(t.id)::int as weight,
          array(
            select distinct bw.part_of_speech
              from morpheme_sense_members x
-             join morphemization_parts p on p.id = x.morphemization_part_id
+             join word_affixes xa on xa.id = x.word_affix_id
+             join morphemizations xz on xz.word_id = xa.word_id
+             join morphemization_parts p
+               on p.morphemization_id = xz.id and p.morpheme_id = xa.affix_id
              join morphemization_parts q
                on q.morphemization_id = p.morphemization_id and q.id <> p.id
              join morphemes r on r.id = q.morpheme_id and r.kind = 'root'
@@ -71,19 +74,18 @@ export const SENSES_SQL = `
          array(
            select distinct w.part_of_speech
              from morpheme_sense_members x
-             join morphemization_parts p on p.id = x.morphemization_part_id
-             join morphemizations z on z.id = p.morphemization_id
-             join words w on w.id = z.word_id
+             join word_affixes xa on xa.id = x.word_affix_id
+             join words w on w.id = xa.word_id
             where x.sense_id = s.id
             order by 1) as produces
     from morpheme_senses s
-    join morphemes e on e.id = s.morpheme_id
+    join morphemes e on e.id = s.affix_id
     join morpheme_sense_members t on t.sense_id = s.id
    where e.language = $1
      and e.kind::text = any($4::text[])
      and ($2::text is null or e.form = $2)
    group by s.id, e.id
-   order by weight desc, s.position, s.morpheme_id`;
+   order by weight desc, s.position, s.affix_id`;
 
 // $1 is the language, $2 the parts of speech a sense selects, $3 the most rows.
 /** The first roots, in form order, a sense may attach to. */

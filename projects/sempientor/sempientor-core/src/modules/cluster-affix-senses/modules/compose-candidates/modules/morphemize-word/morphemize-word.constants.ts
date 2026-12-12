@@ -76,8 +76,8 @@ export const ROOTS_SQL = `
 // $1 is the morpheme ids.
 /** The induced senses of the morphemes, with how many occurrences realize each. */
 export const AFFIX_SENSES_SQL = `
-  select s.id as "senseId", s.morpheme_id as "morphemeId", s.position, s.definition,
+  select s.id as "senseId", s.affix_id as "morphemeId", s.position, s.definition,
          (select count(*) from morpheme_sense_members t where t.sense_id = s.id)::int as members
     from morpheme_senses s
-   where s.morpheme_id = any($1::uuid[])
-   order by s.morpheme_id, s.position, s.id`;
+   where s.affix_id = any($1::uuid[])
+   order by s.affix_id, s.position, s.id`;

@@ -85,7 +85,7 @@ export class DiffAffixSensesService {
       parameters,
     );
     const dictionary = await this.dataSource.query<
-      { gloss: string; morphemeId: string }[]
+      { affixId: string; gloss: string }[]
     >(DICTIONARY_SENSES_SQL, parameters);
     const byAffix = new Map<
       string,
@@ -93,19 +93,19 @@ export class DiffAffixSensesService {
     >();
 
     for (const row of induced) {
-      const { form, kind, morphemeId } = row;
-      const entry = byAffix.get(morphemeId) ?? { form, kind, rows: [] };
+      const { affixId, form, kind } = row;
+      const entry = byAffix.get(affixId) ?? { form, kind, rows: [] };
 
       entry.rows.push(row);
-      byAffix.set(morphemeId, entry);
+      byAffix.set(affixId, entry);
     }
 
-    const affixes = [...byAffix].map(([morphemeId, { form, kind, rows }]) =>
+    const affixes = [...byAffix].map(([affixId, { form, kind, rows }]) =>
       this.diffAffix(
         { form, kind },
         rows,
         dictionary
-          .filter((entry) => entry.morphemeId === morphemeId)
+          .filter((entry) => entry.affixId === affixId)
           .map(({ gloss }) => gloss),
       ),
     );

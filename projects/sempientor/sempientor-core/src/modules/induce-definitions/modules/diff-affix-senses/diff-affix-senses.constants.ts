@@ -36,10 +36,10 @@ export const diffAffixSensesInputSchema = z.strictObject({
 // $1 is the language, $2 and $3 the optional form and kind.
 /** Each induced sense of the matching affixes, in position order. */
 export const INDUCED_SENSES_SQL = `
-  select e.id as "morphemeId", e.form, e.kind::text as kind,
+  select e.id as "affixId", e.form, e.kind::text as kind,
          s.position, s.definition
     from morpheme_senses s
-    join morphemes e on e.id = s.morpheme_id
+    join affixes e on e.id = s.affix_id
    where e.language = $1
      and ($2::text is null or e.form = $2)
      and ($3::text is null or e.kind::text = $3)
@@ -48,8 +48,8 @@ export const INDUCED_SENSES_SQL = `
 // $1 is the language, $2 and $3 the optional form and kind.
 /** The dictionary's glosses for each matching affix, entry by entry. */
 export const DICTIONARY_SENSES_SQL = `
-  select e.id as "morphemeId", s.gloss
-    from morphemes e
+  select e.id as "affixId", s.gloss
+    from affixes e
     join words w
       on w.language = e.language
      and lower(trim(both '-' from w.lemma)) = e.form
@@ -58,5 +58,5 @@ export const DICTIONARY_SENSES_SQL = `
    where e.language = $1
      and ($2::text is null or e.form = $2)
      and ($3::text is null or e.kind::text = $3)
-     and exists (select 1 from morpheme_senses i where i.morpheme_id = e.id)
+     and exists (select 1 from morpheme_senses i where i.affix_id = e.id)
    order by e.id, w.etymology_number, s.position`;
