@@ -64,6 +64,39 @@ describe(CalendarMonthCell, () => {
     ).toStrictEqual(["2", "1"]);
   });
 
+  it("draws a pill per tag root the day's events carry, under the default grouping", () => {
+    renderCell({
+      events: [
+        createRecord("a", "2026-03-10T10:00:00Z", undefined, ["Body"]),
+        createRecord("b", "2026-03-10T11:00:00Z", undefined, ["Temporality"]),
+        createRecord("c", "2026-03-10T12:00:00Z", undefined, ["Sign"]),
+      ],
+    });
+
+    expect(
+      screen.getAllByRole("button").map((button) => button.ariaLabel),
+    ).toStrictEqual([
+      "Body, 1 events",
+      "Sign, 1 events",
+      "Temporality, 1 events",
+    ]);
+  });
+
+  it("draws an event that carries two roots in the pill of each", () => {
+    renderCell({
+      events: [
+        createRecord("a", "2026-03-10T10:00:00Z", undefined, [
+          "Aspect",
+          "Sign",
+        ]),
+      ],
+    });
+
+    expect(
+      screen.getAllByRole("button").map((button) => button.ariaLabel),
+    ).toStrictEqual(["Aspect, 1 events", "Sign, 1 events"]);
+  });
+
   it("opens a group in place, growing the cell", () => {
     renderCell();
 

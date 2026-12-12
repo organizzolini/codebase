@@ -6,6 +6,7 @@ import type { CalendarGroupReference } from "../../../../../../../components/que
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ClusterOptions } from "../../../../calendar-clusters.types";
 import type {
+  Runs,
   UseCollectRunsProperties,
   UseCollectRunsResult,
 } from "./use-collect-runs.types";
@@ -45,29 +46,35 @@ export function useCollectRuns(
   );
 
   /**
-   * Puts an event in its group-and-day run, or apart with no day.
+   * Puts an event in each of its groups' runs, or apart.
    */
   const placeEvent = useCallback(
     (
       places: Readonly<{
         kept: CalendarEventRecord[];
-        runs: Map<
-          string,
-          { events: CalendarEventRecord[]; group: CalendarGroupReference }
-        >;
+        runs: Runs;
       }>,
       event: CalendarEventRecord,
-      where: Readonly<{ day: null | string; group: CalendarGroupReference }>,
+      where: Readonly<{
+        day: null | string;
+        groups: readonly CalendarGroupReference[];
+      }>,
     ): void => {
-      const key = `${where.group.id}|${where.day ?? ""}`;
-      const run = places.runs.get(key);
-
       if (where.day === null) {
         places.kept.push(event);
-      } else if (run === undefined) {
-        places.runs.set(key, { events: [event], group: where.group });
-      } else {
-        run.events.push(event);
+
+        return;
+      }
+
+      for (const group of where.groups) {
+        const key = `${group.id}|${where.day}`;
+        const run = places.runs.get(key);
+
+        if (run === undefined) {
+          places.runs.set(key, { events: [event], group });
+        } else {
+          run.events.push(event);
+        }
       }
     },
     [],
@@ -80,22 +87,16 @@ export function useCollectRuns(
     (
       events: readonly CalendarEventRecord[],
       context: Readonly<{
-        groupsOf: ReadonlyMap<CalendarEventRecord, CalendarGroupReference>;
+        groupsOf: ReadonlyMap<
+          CalendarEventRecord,
+          readonly CalendarGroupReference[]
+        >;
         options: ClusterOptions;
       }>,
-    ): {
-      kept: CalendarEventRecord[];
-      runs: Map<
-        string,
-        { events: CalendarEventRecord[]; group: CalendarGroupReference }
-      >;
-    } => {
+    ): { kept: CalendarEventRecord[]; runs: Runs } => {
       const { groupsOf, options } = context;
       const kept: CalendarEventRecord[] = [];
-      const runs = new Map<
-        string,
-        { events: CalendarEventRecord[]; group: CalendarGroupReference }
-      >();
+      const runs: Runs = new Map();
 
       // The events come in order of start, so every run is already in order.
       for (const event of events) {
@@ -118,7 +119,7 @@ export function useCollectRuns(
 
         placeEvent({ kept, runs }, event, {
           day: getRunDay(startDay, endDay, options),
-          group: groupsOf.get(event) ?? NO_GROUP,
+          groups: groupsOf.get(event) ?? [NO_GROUP],
         });
       }
 

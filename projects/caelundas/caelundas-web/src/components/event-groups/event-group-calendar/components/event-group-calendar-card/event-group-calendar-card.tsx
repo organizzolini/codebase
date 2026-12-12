@@ -2,7 +2,7 @@ import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
 import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
 import { Pill } from "../../../../controls/pill/pill";
 
-import type { CalendarEventGroup } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupNode } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 export interface EventGroupCalendarCardProperties {
   children?: ReactNode;
   className?: string;
-  group: CalendarEventGroup;
+  group: EventGroupNode;
   isOpen: boolean;
   /**
    * Whether the card sits inside another group's, which outlines it in its color.

@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createRecord } from "../../../../testing/calendar/calendar-records";
+
 import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CLUSTER_TUNING } from "./use-layout-calendar-clusters.constants";
 
@@ -33,6 +35,7 @@ const at = (id: string, minute: number): CalendarEventRecord =>
 const EVENTS = [at("a", 0), at("b", 5), at("c", 10)];
 const ANCHOR = new Date(Date.UTC(2026, 2, 4));
 const GROUPING: [] = [];
+const FIELDS: [] = [];
 
 function pickTuning(
   layout: LayoutName,
@@ -58,6 +61,7 @@ function render(
     useLayoutCalendarClusters({
       anchor: new Date(Date.UTC(2026, 2, 4)),
       events,
+      fields: [],
       grouping: [],
       layout,
       timeZone: "UTC",
@@ -82,6 +86,7 @@ describe(useLayoutCalendarClusters, () => {
       useLayoutCalendarClusters({
         anchor: new Date(Date.UTC(2026, 2, 4)),
         events: [],
+        fields: [],
         grouping: [],
         layout: "week",
         timeZone: "UTC",
@@ -104,6 +109,7 @@ describe(useLayoutCalendarClusters, () => {
       useLayoutCalendarClusters({
         anchor: ANCHOR,
         events: EVENTS,
+        fields: FIELDS,
         grouping: GROUPING,
         layout: "week",
         timeZone: "UTC",
@@ -120,6 +126,69 @@ describe(useLayoutCalendarClusters, () => {
     expect(result.current.origins).toBe(first.origins);
     expect(result.current.expanded).toBe(first.expanded);
     expect(result.current.handleEventClick).toBe(first.handleEventClick);
+  });
+
+  describe("by the groups of the first level", () => {
+    const rooted = (
+      id: string,
+      minute: number,
+      roots: string[],
+    ): CalendarEventRecord => ({
+      ...createRecord(
+        id,
+        new Date(Date.UTC(2026, 2, 4, 10, minute)).toISOString(),
+        undefined,
+        roots,
+      ),
+    });
+    const render = (
+      events: readonly CalendarEventRecord[],
+    ): ReturnType<typeof useLayoutCalendarClusters> =>
+      renderHook(() =>
+        useLayoutCalendarClusters({
+          anchor: ANCHOR,
+          events,
+          fields: [],
+          grouping: [{ field: "tag:*", tags: ["Aspect", "Sign"] }],
+          layout: "week",
+          timeZone: "UTC",
+          tuning: CLUSTER_TUNING.week,
+        }),
+      ).result.current;
+
+    it("merges the events of each tag root into a block of its own", () => {
+      const result = render([
+        rooted("a", 0, ["Aspect"]),
+        rooted("b", 5, ["Aspect"]),
+        rooted("c", 0, ["Sign"]),
+        rooted("d", 5, ["Sign"]),
+      ]);
+
+      expect(
+        [...result.groups.values()].map((group) => group.label),
+      ).toStrictEqual(["Aspect", "Sign"]);
+      expect(result.events).toHaveLength(2);
+    });
+
+    it("clusters an event under two roots in the block of each", () => {
+      const result = render([
+        rooted("a", 0, ["Aspect", "Sign"]),
+        rooted("b", 5, ["Aspect", "Sign"]),
+      ]);
+
+      expect(
+        [...result.groups.values()].map((group) => group.label),
+      ).toStrictEqual(["Aspect", "Sign"]);
+      expect(
+        [...result.members.values()].map((members) =>
+          members.map((member) => member.id),
+        ),
+      ).toStrictEqual([
+        ["a", "b"],
+        ["a", "b"],
+      ]);
+      expect(new Set(result.events.map((merged) => merged.id)).size).toBe(2);
+    });
   });
 
   it("merges close events in a week, where the columns are narrow", () => {

@@ -1,15 +1,10 @@
-import { use, useState } from "react";
+import { useState } from "react";
 
 import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
 import { EventGroupCalendar } from "../../../../event-groups/event-group-calendar/event-group-calendar";
-import { CellGroupOrderingContext } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { CalendarGroupList } from "../calendar-group-list/calendar-group-list";
 
-import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type {
-  CalendarEventGroup,
-  SubGroups,
-} from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupNode } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -27,20 +22,14 @@ export interface CalendarOpenGroupsProperties {
    * The day as `YYYY-MM-DD` in the data's zone.
    */
   day: string;
-  groupColors?: ReadonlyMap<string, string> | undefined;
   /**
-   * The grouping, whose levels past this one nest as cards inside the open group.
+   * The groups to draw; an open one nests its own children as cards.
    */
-  grouping?: readonly EventGroupLevelInput[] | undefined;
-  groups: readonly CalendarEventGroup[];
+  groups: readonly EventGroupNode[];
   /**
    * The id of a group that starts open though the rest start closed, each opening one level.
    */
   initialOpen?: string | undefined;
-  /**
-   * The grouping level these groups are of; the first when absent.
-   */
-  level?: number;
   /**
    * Told the id of a group whose header is pressed, as it opens or closes.
    */
@@ -68,11 +57,8 @@ export function CalendarOpenGroups(
     allOpen = false,
     className,
     day,
-    groupColors,
-    grouping,
     groups,
     initialOpen,
-    level = 0,
     onGroupToggle,
     showRange = false,
     showTime = true,
@@ -80,30 +66,17 @@ export function CalendarOpenGroups(
   } = properties;
 
   // 🪝 Hooks
-  const { getInitialOpen, getSubGroups, toggleOpen } = useOpenGroups();
-  const sort = use(CellGroupOrderingContext);
+  const { getInitialOpen, toggleOpen } = useOpenGroups();
   const [toggled, setToggled] = useState<ReadonlySet<string>>(() =>
     getInitialOpen(initialOpen),
   );
 
   // 🏗 Setup
   // A loop rather than a mapping callback keeps the call stack shallow.
-  const cards: {
-    group: CalendarEventGroup;
-    isOpen: boolean;
-    nested: SubGroups;
-  }[] = [];
+  const cards: { group: EventGroupNode; isOpen: boolean }[] = [];
 
   for (const group of groups) {
-    const isOpen = allOpen !== toggled.has(group.id);
-
-    cards.push({
-      group,
-      isOpen,
-      nested: isOpen
-        ? getSubGroups(group, { colors: groupColors, grouping, level, sort })
-        : { groups: [], level },
-    });
+    cards.push({ group, isOpen: allOpen !== toggled.has(group.id) });
   }
 
   // 💪 Handlers
@@ -118,13 +91,13 @@ export function CalendarOpenGroups(
       className={`@container flex min-w-0 flex-wrap gap-1 ${className ?? ""}`}
       data-testid="calendar-open-groups"
     >
-      {cards.map(({ group, isOpen, nested }) => (
+      {cards.map(({ group, isOpen }) => (
         <EventGroupCalendar
           key={group.id}
           drawing={{
             group,
             isOpen,
-            nested: level > 0,
+            nested: group.level > 0,
             onToggle: () => {
               setToggled((previous) => toggleOpen(previous, group.id));
               onGroupToggle?.(group.id);
@@ -132,14 +105,11 @@ export function CalendarOpenGroups(
             variant: "card",
           }}
         >
-          {nested.groups.length > 0 ? (
+          {group.children.length > 0 ? (
             <CalendarOpenGroups
               allOpen={allOpen}
               day={day}
-              groupColors={groupColors}
-              grouping={grouping}
-              groups={nested.groups}
-              level={nested.level}
+              groups={group.children}
               showRange={showRange}
               showTime={showTime}
               timeZone={timeZone}

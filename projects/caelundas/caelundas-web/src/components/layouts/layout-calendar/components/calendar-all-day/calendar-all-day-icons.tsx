@@ -12,8 +12,7 @@ import { useLayoutCalendarFittingCount } from "../../../../../hooks/layout-calen
 import { Pill } from "../../../../controls/pill/pill";
 import { CalendarOpenGroups } from "../calendar-open-groups/calendar-open-groups";
 
-import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { CalendarEventGroup } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupNode } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -26,9 +25,7 @@ export interface CalendarAllDayIconsProperties {
    * The day as `YYYY-MM-DD` in the data's zone.
    */
   day: string;
-  groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: readonly EventGroupLevelInput[] | undefined;
-  groups: readonly CalendarEventGroup[];
+  groups: readonly EventGroupNode[];
   timeZone: string;
 }
 
@@ -40,7 +37,7 @@ export interface CalendarAllDayIconsProperties {
 export function CalendarAllDayIcons(
   properties: Readonly<CalendarAllDayIconsProperties>,
 ): ReactNode {
-  const { day, groupColors, grouping, groups, timeZone } = properties;
+  const { day, groups, timeZone } = properties;
 
   // 🪝 Hooks
   const { partitionGroups } = useAllDay();
@@ -136,8 +133,6 @@ export function CalendarAllDayIcons(
         <CalendarOpenGroups
           key={group.id}
           day={day}
-          groupColors={groupColors}
-          grouping={grouping}
           groups={[group]}
           initialOpen={group.id}
           onGroupToggle={() => {

@@ -42,15 +42,15 @@ export function useLayoutCalendar(
 
   // 🪝 Hooks
   const { toCalendarEvents } = useWeekEvents();
-  const { groupSort, roots } = useGroupSort({ facets, sort });
+  const { groupSort } = useGroupSort({ facets, sort });
   const scale = useLayoutCalendarScale({ compact, layout });
   const clustered = useLayoutCalendarClusters({
     anchor,
     events,
+    fields: groupSort.fields,
     groupColors,
     grouping,
     layout,
-    roots,
     timeZone,
     tuning: scale.tuning,
   });

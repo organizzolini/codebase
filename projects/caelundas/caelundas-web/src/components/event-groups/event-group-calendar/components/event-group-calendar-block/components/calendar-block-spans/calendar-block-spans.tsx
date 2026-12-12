@@ -1,21 +1,16 @@
-import { use } from "react";
-
 import { usePill } from "../../../../../../../hooks/controls/use-pill/use-pill";
 import { useNameTint } from "../../../../../../../hooks/events/use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../../../../../../../hooks/events/use-name-tint/use-name-tint.constants";
 import { useEventOutline } from "../../../../../../../hooks/events/use-open-groups/hooks/use-event-outline/use-event-outline";
-import { useOpenGroups } from "../../../../../../../hooks/events/use-open-groups/use-open-groups";
 import { useGroupBlock } from "../../../../../../../hooks/layout-calendar/use-group-block/use-group-block";
 import { Pill } from "../../../../../../controls/pill/pill";
 import { EventCalendar } from "../../../../../../events/event-calendar/event-calendar";
-import { CellGroupOrderingContext } from "../../../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import {
   CARD_MINIMUM_MINUTES,
   GROUP_MINIMUM_MINUTES,
 } from "../../../../event-group-calendar.constants";
 
-import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
-import type { CalendarEventGroup } from "../../../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupNode } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
@@ -23,13 +18,10 @@ import type { ReactNode } from "react";
 
 /** A block's contents at one level: events, or subgroups. */
 export interface CalendarBlockSpansProperties {
-  groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: readonly EventGroupLevelInput[] | undefined;
   /**
    * The subgroups of this level, drawn instead of the events when there are some.
    */
-  groups: readonly CalendarEventGroup[];
-  level: number;
+  groups: readonly EventGroupNode[];
   members: readonly CalendarEventRecord[];
   timeZone: string;
 }
@@ -42,16 +34,13 @@ export interface CalendarBlockSpansProperties {
 export function CalendarBlockSpans(
   properties: Readonly<CalendarBlockSpansProperties>,
 ): ReactNode {
-  const { groupColors, grouping, groups, level, members, timeZone } =
-    properties;
+  const { groups, members, timeZone } = properties;
 
   // 🪝 Hooks
   const { getEventOutline } = useEventOutline();
-  const { getSubGroups } = useOpenGroups();
   const { getNameTint } = useNameTint();
   const { getSpansOf, getSpanStyle, placeSpans } = useGroupBlock();
   const { getGroupPillProperties } = usePill();
-  const sort = use(CellGroupOrderingContext);
 
   // 🏗 Setup
   const groupLayout = placeSpans(getSpansOf(groups), GROUP_MINIMUM_MINUTES);
@@ -59,19 +48,6 @@ export function CalendarBlockSpans(
     groups.length > 0 ? [] : members,
     CARD_MINIMUM_MINUTES,
   );
-  // A loop rather than a mapping callback keeps the call stack shallow.
-  const cards: { level: number; nested: CalendarEventGroup[] }[] = [];
-
-  for (const { item } of groupLayout.placed) {
-    const next = getSubGroups(item.group, {
-      colors: groupColors,
-      grouping,
-      level,
-      sort,
-    });
-
-    cards.push({ level: next.level, nested: next.groups });
-  }
 
   // 💪 Handlers
 
@@ -85,7 +61,7 @@ export function CalendarBlockSpans(
       className="relative h-full w-full min-w-0"
       data-testid="calendar-block-spans"
     >
-      {groupLayout.placed.map((placed, index) => (
+      {groupLayout.placed.map((placed) => (
         <div
           key={placed.item.group.id}
           className="@container absolute flex min-w-0 flex-col overflow-hidden rounded-md border"
@@ -105,10 +81,7 @@ export function CalendarBlockSpans(
           />
           <div className="relative min-h-0 flex-1">
             <CalendarBlockSpans
-              groupColors={groupColors}
-              grouping={grouping}
-              groups={cards[index]?.nested ?? []}
-              level={cards[index]?.level ?? level}
+              groups={placed.item.group.children}
               members={placed.item.group.events}
               timeZone={timeZone}
             />

@@ -7,7 +7,7 @@ import {
 } from "@codebase/presentation";
 
 import { useCalendarFormat } from "../../../../../../../hooks/query-data/use-calendar-format/use-calendar-format";
-import { useCalendarGroups } from "../../../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
+import { useEventGroups } from "../../../../../../../hooks/query-data/use-event-groups/use-event-groups";
 import { EventOverflowList } from "../../../../../../events/event-overflow-list/event-overflow-list";
 import { CellGroupOrderingContext } from "../../../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { TimeLabel } from "../../../../../../time-labels/time-label/time-label";
@@ -61,26 +61,12 @@ export function CalendarMonthCell(
 
   // 🪝 Hooks
   const { formatDayHeading } = useCalendarFormat();
-  const { groupCalendarEvents } = useCalendarGroups();
-  const { aggregates, isSorted, roots } = use(CellGroupOrderingContext);
+  const { buildCalendarGroups } = useEventGroups();
+  const sort = use(CellGroupOrderingContext);
   const groups = useMemo(
     () =>
-      groupCalendarEvents(events, {
-        aggregates,
-        colors: groupColors,
-        grouping,
-        isSorted,
-        roots,
-      }),
-    [
-      aggregates,
-      events,
-      groupColors,
-      grouping,
-      isSorted,
-      roots,
-      groupCalendarEvents,
-    ],
+      buildCalendarGroups(events, grouping, { colors: groupColors, ...sort }),
+    [buildCalendarGroups, events, groupColors, grouping, sort],
   );
 
   // 🏗 Setup
@@ -125,8 +111,6 @@ export function CalendarMonthCell(
       </div>
       <CalendarOpenGroups
         day={day}
-        groupColors={groupColors}
-        grouping={grouping}
         groups={groups.slice(0, MONTH_GROUP_CAP)}
         timeZone={timeZone}
       />

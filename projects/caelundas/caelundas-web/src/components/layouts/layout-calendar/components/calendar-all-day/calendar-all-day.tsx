@@ -2,7 +2,7 @@ import { use, useMemo } from "react";
 
 import { useAllDay } from "../../../../../hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/use-all-day";
 import { useCalendarDays } from "../../../../../hooks/query-data/use-calendar-days/use-calendar-days";
-import { useCalendarGroups } from "../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
+import { useEventGroups } from "../../../../../hooks/query-data/use-event-groups/use-event-groups";
 import { CellGroupOrderingContext } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { CalendarOpenGroups } from "../calendar-open-groups/calendar-open-groups";
 
@@ -11,7 +11,7 @@ import { CalendarAllDayIcons } from "./calendar-all-day-icons";
 import { ALL_DAY_MAX_HEIGHT } from "./calendar-all-day.constants";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { CalendarEventGroup } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupNode } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { AllDayMode } from "./calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
@@ -54,14 +54,14 @@ export function CalendarAllDay(
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const { groupCalendarEvents } = useCalendarGroups();
+  const { buildCalendarGroups } = useEventGroups();
   const { formatAllDayLabel, getAllDayRecords } = useAllDay();
-  const { aggregates, isSorted, roots } = use(CellGroupOrderingContext);
+  const sort = use(CellGroupOrderingContext);
   const columns = useMemo(() => {
     const byDay = getAllDayRecords(segments);
     const built: {
       day: string;
-      groups: CalendarEventGroup[];
+      groups: EventGroupNode[];
       time: number;
     }[] = [];
 
@@ -69,12 +69,9 @@ export function CalendarAllDay(
     for (const day of days) {
       built.push({
         day: formatCalendarDate(day, timeZone),
-        groups: groupCalendarEvents(byDay.get(day.getTime()) ?? [], {
-          aggregates,
+        groups: buildCalendarGroups(byDay.get(day.getTime()) ?? [], grouping, {
           colors: groupColors,
-          grouping,
-          isSorted,
-          roots,
+          ...sort,
         }),
         time: day.getTime(),
       });
@@ -82,16 +79,14 @@ export function CalendarAllDay(
 
     return built;
   }, [
-    aggregates,
     days,
     groupColors,
     grouping,
-    isSorted,
     segments,
-    roots,
+    sort,
     timeZone,
     getAllDayRecords,
-    groupCalendarEvents,
+    buildCalendarGroups,
     formatCalendarDate,
   ]);
 
@@ -137,8 +132,6 @@ export function CalendarAllDay(
             {isContracted ? (
               <CalendarAllDayIcons
                 day={column.day}
-                groupColors={groupColors}
-                grouping={grouping}
                 groups={column.groups}
                 timeZone={timeZone}
               />
@@ -147,8 +140,6 @@ export function CalendarAllDay(
                 key={mode}
                 allOpen={mode === "expanded"}
                 day={column.day}
-                groupColors={groupColors}
-                grouping={grouping}
                 groups={column.groups}
                 showTime={false}
                 timeZone={timeZone}
