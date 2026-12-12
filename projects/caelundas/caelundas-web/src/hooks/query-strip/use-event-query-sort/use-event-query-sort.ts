@@ -6,9 +6,9 @@ import {
   SORT_OPTIONS,
   TAG_SORT_PREFIX,
 } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
-import { useCalendarFormat } from "../../calendar/use-calendar-format/use-calendar-format";
 import { useEventQueryMenu } from "../../filter-strip/use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../../filter-strip/use-event-query-tags/use-event-query-tags";
+import { useCalendarFormat } from "../../query-data/use-calendar-format/use-calendar-format";
 import { useSortLevels } from "../use-sort-strip/hooks/use-sort-levels/use-sort-levels";
 
 import type {

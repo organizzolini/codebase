@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useCalendarEvents } from "./use-calendar-events";
+import { useCalendarLoader } from "./use-calendar-loader";
 
-describe(useCalendarEvents, () => {
+describe(useCalendarLoader, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useCalendarEvents());
+    const { result } = renderHook(() => useCalendarLoader());
 
     expect(result.current).toStrictEqual({
       toCalendarEvent: expect.anything(),

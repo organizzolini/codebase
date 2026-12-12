@@ -1,4 +1,4 @@
-import { useCalendarDays } from "../../../../../use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../../../../../query-data/use-calendar-days/use-calendar-days";
 import {
   CLUSTER_ID_PREFIX,
   CLUSTER_MINIMUM_MILLISECONDS,

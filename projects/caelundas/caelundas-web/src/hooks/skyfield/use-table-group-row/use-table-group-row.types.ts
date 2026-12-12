@@ -1,6 +1,5 @@
 import type { TableRowModel } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { ColorLegendEntry } from "../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 import type { CSSProperties } from "react";
 
 // 🏷️ Types
@@ -9,12 +8,6 @@ import type { CSSProperties } from "react";
  * What table group row gives.
  */
 export interface UseTableGroupRowResult {
-  /**
-   * The colors of a legend by tag key, so a group.
-   */
-  createGroupColors: (
-    legend: readonly ColorLegendEntry[],
-  ) => ReadonlyMap<string, string>;
   /**
    * Colors every group by its node id: a tag's own color.
    */

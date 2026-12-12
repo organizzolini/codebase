@@ -6,8 +6,8 @@ import {
   toEventGroupingInput,
   withDateRule,
 } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
-import { useCalendarDays } from "../../../../calendar/use-calendar-days/use-calendar-days";
-import { useEventsApi } from "../../../../tags/use-events-api/use-events-api";
+import { useCalendarDays } from "../../../../query-data/use-calendar-days/use-calendar-days";
+import { useEventsApi } from "../../../../query-data/use-events-api/use-events-api";
 
 import {
   CACHED_METRIC_READS,

@@ -1,13 +1,10 @@
-import { useMemo } from "react";
-
 import { useCalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation";
-import { useCalendarColorings } from "../../../hooks/calendar/use-events-calendar/hooks/use-calendar-colorings/use-calendar-colorings";
 import { useCalendarToolbarFilters } from "../../../hooks/calendar/use-events-calendar/hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
 import { useEventsCalendar } from "../../../hooks/calendar/use-events-calendar/use-events-calendar";
 import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layout/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
+import { useCalendarColorings } from "../../../hooks/query-data/use-calendar-colorings/use-calendar-colorings";
 import { CalendarToolbar } from "../../page/calendar-toolbar/calendar-toolbar";
-import { createEventGroupFields } from "../../querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { LayoutCalendarWeek } from "../layout-calendar-week/layout-calendar-week";
 import { LayoutDatabaseMetrics } from "../layout-database-metrics/layout-database-metrics";
 import { LayoutDatabaseTable } from "../layout-database-table/layout-database-table";
@@ -166,8 +163,6 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
-  const { colorEvents, createColorScheme, createGroupColors } =
-    useCalendarColorings();
   const { handleNavigationChange, navigation } = useCalendarNavigation({
     ...properties,
     layout,
@@ -179,18 +174,12 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     navigation,
     scale,
   });
-  const scheme = useMemo(
-    () => createColorScheme(grouping, createEventGroupFields(facets)),
-    [createColorScheme, facets, grouping],
-  );
-  const groupColors = useMemo(
-    () => (colors ? createGroupColors(scheme.legend) : undefined),
-    [colors, scheme, createGroupColors],
-  );
-  const events = useMemo(
-    () => colorEvents(loadedEvents, colors, scheme.colorOf),
-    [colors, loadedEvents, scheme, colorEvents],
-  );
+  const { events, groupColors } = useCalendarColorings({
+    colors,
+    events: loadedEvents,
+    facets,
+    grouping,
+  });
   // 🏗 Setup
   const groups = {
     facets,

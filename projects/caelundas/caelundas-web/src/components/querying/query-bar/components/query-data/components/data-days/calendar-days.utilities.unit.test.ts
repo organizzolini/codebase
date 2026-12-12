@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useCalendarDays } from "../../../../../../../hooks/calendar/use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../../../../../../hooks/query-data/use-calendar-days/use-calendar-days";
 
 import { getLayoutDays, parseCalendarDate } from "./calendar-days.utilities";
 

@@ -4,9 +4,9 @@ import {
   getLayoutDays,
   parseCalendarDate,
 } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
-import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
 import { TIMELINE_SCALES } from "../../layout/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
+import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 
 import {
   DATE_PICKER_MODES,

@@ -6,7 +6,6 @@ import { useTableGroupRow } from "./use-table-group-row";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 
 const {
-  createGroupColors,
   createNodeColors,
   getGroupHeight,
   getGroupIndent,
@@ -15,16 +14,6 @@ const {
 } = renderHook(() => useTableGroupRow()).result.current;
 
 describe(useTableGroupRow, () => {
-  describe(createGroupColors, () => {
-    it("maps each legend key to its color", () => {
-      const colors = createGroupColors([
-        { color: "red", depth: 0, key: "a", label: "A" },
-      ]);
-
-      expect(colors.get("a")).toBe("red");
-    });
-  });
-
   describe(createNodeColors, () => {
     const make = (
       id: string,
@@ -110,7 +99,6 @@ describe(useTableGroupRow, () => {
     const { result } = renderHook(() => useTableGroupRow());
 
     expect(result.current).toStrictEqual({
-      createGroupColors: expect.any(Function),
       createNodeColors: expect.any(Function),
       createRowColors: expect.any(Function),
       getGroupHeight: expect.any(Function),

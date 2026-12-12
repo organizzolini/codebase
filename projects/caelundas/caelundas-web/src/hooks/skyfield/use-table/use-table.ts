@@ -9,8 +9,8 @@ import {
 } from "../../../components/layouts/layout-database-table/layout-database-table.constants";
 import { DEFAULT_PAGE_SIZE } from "../../../components/querying/query-bar/components/page-strip/page-strip.constants";
 import { addCalendarDays } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
-import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
 import { useDurationSpan } from "../../params/use-duration-span/use-duration-span";
+import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 
 import type {
   DayRange,

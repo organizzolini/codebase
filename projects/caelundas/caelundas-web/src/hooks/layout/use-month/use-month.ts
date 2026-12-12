@@ -3,7 +3,7 @@ import {
   MILLISECONDS_PER_DAY,
 } from "../../../components/layouts/layout-calendar-month/layout-calendar-month.constants";
 import { addCalendarDays } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
-import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 
 import type {
   MonthGrid,

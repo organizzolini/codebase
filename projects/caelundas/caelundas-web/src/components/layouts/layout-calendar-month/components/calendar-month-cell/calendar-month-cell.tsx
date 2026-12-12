@@ -6,8 +6,8 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useCalendarFormat } from "../../../../../hooks/calendar/use-calendar-format/use-calendar-format";
-import { useCalendarGroups } from "../../../../../hooks/calendar/use-calendar-groups/use-calendar-groups";
+import { useCalendarFormat } from "../../../../../hooks/query-data/use-calendar-format/use-calendar-format";
+import { useCalendarGroups } from "../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
 import { EventOverflowList } from "../../../../events/event-overflow-list/event-overflow-list";
 import { CellGroupOrderingContext } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { CalendarOpenGroups } from "../../../../querying/query-bar/components/query-data/components/data-groups/components/calendar-open-groups/calendar-open-groups";

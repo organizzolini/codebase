@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef as useReference, useState } from "react";
 
-import { useCalendarDays } from "../use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 
 import type {
   CalendarNavigation,

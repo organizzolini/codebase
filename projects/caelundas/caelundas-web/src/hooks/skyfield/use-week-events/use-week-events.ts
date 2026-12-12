@@ -1,5 +1,5 @@
 import { NO_EVENTS } from "../../../components/layouts/layout-calendar-week/layout-calendar-week.constants";
-import { useCalendarEvents } from "../../calendar/use-calendar-events/use-calendar-events";
+import { useCalendarLoader } from "../../query-data/use-calendar-loader/use-calendar-loader";
 
 import type { CalendarEventsContext } from "../../../components/layouts/layout-calendar-week/layout-calendar-week.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -13,7 +13,7 @@ import type { CalendarEvent } from "@codebase/presentation";
  */
 export function useWeekEvents(): UseWeekEventsResult {
   // 🪝 Hooks
-  const { toCalendarEvent } = useCalendarEvents();
+  const { toCalendarEvent } = useCalendarLoader();
 
   // 🏗 Setup
 

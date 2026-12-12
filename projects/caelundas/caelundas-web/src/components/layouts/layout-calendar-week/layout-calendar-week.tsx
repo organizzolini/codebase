@@ -4,9 +4,9 @@ import { EventCalendar, EventCalendarContent } from "@codebase/presentation";
 
 import { useCalendarClusters } from "../../../hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters";
 import { useCalendarGridRenderers } from "../../../hooks/calendar/use-calendar-grid-renderers/use-calendar-grid-renderers";
-import { useCalendarGroups } from "../../../hooks/calendar/use-calendar-groups/use-calendar-groups";
 import { useEventsCalendar } from "../../../hooks/calendar/use-events-calendar/use-events-calendar";
 import { useLayoutNames } from "../../../hooks/layout/use-layout-names/use-layout-names";
+import { useCalendarGroups } from "../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
 import { CellGroupOrderingContext } from "../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { LayoutCalendarMonth } from "../layout-calendar-month/layout-calendar-month";
 import { NO_NATIVE_TOOLTIP } from "../layouts/layouts.constants";

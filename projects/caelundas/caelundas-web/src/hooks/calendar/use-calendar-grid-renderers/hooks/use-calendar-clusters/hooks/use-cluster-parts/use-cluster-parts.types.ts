@@ -1,7 +1,7 @@
 import type { UseGroupBlockResult } from "../../../../../../layout/use-group-block/use-group-block.types";
 import type { UseWeekEdgesResult } from "../../../../../../layout/use-week-edges/use-week-edges.types";
+import type { UseCalendarGroupsResult } from "../../../../../../query-data/use-calendar-groups/use-calendar-groups.types";
 import type { UseWeekEventsResult } from "../../../../../../skyfield/use-week-events/use-week-events.types";
-import type { UseCalendarGroupsResult } from "../../../../../use-calendar-groups/use-calendar-groups.types";
 import type { UseClusterEventsResult } from "../use-cluster-events/use-cluster-events.types";
 
 // 🏷️ Types

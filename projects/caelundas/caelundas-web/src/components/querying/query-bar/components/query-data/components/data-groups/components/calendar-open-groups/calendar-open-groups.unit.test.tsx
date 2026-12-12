@@ -8,8 +8,8 @@ import {
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../../../../../testing/calendar/calendar-records";
-import { useCalendarGroups } from "../../../../../../../../../hooks/calendar/use-calendar-groups/use-calendar-groups";
 import { useOpenGroups } from "../../../../../../../../../hooks/events/use-open-groups/use-open-groups";
+import { useCalendarGroups } from "../../../../../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
 

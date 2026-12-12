@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useCalendarFormat } from "../../../../../../../hooks/calendar/use-calendar-format/use-calendar-format";
+import { useCalendarFormat } from "../../../../../../../hooks/query-data/use-calendar-format/use-calendar-format";
 
 import type { CalendarEventRecord } from "../data-loader/calendar-records.types";
 

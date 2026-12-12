@@ -1,5 +1,5 @@
-import { useCalendarDays } from "../../../../calendar/use-calendar-days/use-calendar-days";
 import { useEventGroupTree } from "../../../../group-strip/use-event-group-tree/use-event-group-tree";
+import { useCalendarDays } from "../../../../query-data/use-calendar-days/use-calendar-days";
 import { useTableGroupsState } from "../../../../skyfield/use-table-groups-state/use-table-groups-state";
 import { useTableGroups } from "../../../../skyfield/use-table-groups/use-table-groups";
 import { useTable } from "../../../../skyfield/use-table/use-table";

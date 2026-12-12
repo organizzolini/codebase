@@ -1,6 +1,6 @@
-import { useCalendarFormat } from "../../../../../../../../../hooks/calendar/use-calendar-format/use-calendar-format";
 import { useEventOutline } from "../../../../../../../../../hooks/events/use-event-outline/use-event-outline";
 import { useNameTint } from "../../../../../../../../../hooks/params/use-name-tint/use-name-tint";
+import { useCalendarFormat } from "../../../../../../../../../hooks/query-data/use-calendar-format/use-calendar-format";
 import { EventPill } from "../../../../../../../../controls/pill/components/event-pill/event-pill";
 import { EventHoverOverlay } from "../../../../../../../../events/event-hover-overlay/event-hover-overlay";
 import { EventQueryMenu } from "../../../../../../../../events/event-query-menu/event-query-menu";

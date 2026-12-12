@@ -3,12 +3,11 @@ import {
   GROUP_TINT_PERCENT,
   INDENT_REM,
 } from "../../../components/layouts/layout-database-table/layout-database-table.constants";
-import { useCalendarColorDerive } from "../../calendar/use-calendar-color-derive/use-calendar-color-derive";
 import { useNameTint } from "../../params/use-name-tint/use-name-tint";
+import { useCalendarColorDerive } from "../../query-data/use-calendar-color-derive/use-calendar-color-derive";
 
 import type { TableRowModel } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { ColorLegendEntry } from "../../../components/querying/query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 import type { UseTableGroupRowResult } from "./use-table-group-row.types";
 import type { CSSProperties } from "react";
 
@@ -100,7 +99,6 @@ export function useTableGroupRow(): UseTableGroupRowResult {
 
   // 🎁 Result
   return {
-    createGroupColors,
     createNodeColors,
     createRowColors,
     getGroupHeight,
@@ -111,15 +109,6 @@ export function useTableGroupRow(): UseTableGroupRowResult {
 }
 
 // 🔏 Private Functions
-
-/**
- * The colors of a legend by tag key, so a group finds its own.
- */
-function createGroupColors(
-  legend: readonly ColorLegendEntry[],
-): ReadonlyMap<string, string> {
-  return new Map(legend.map((entry) => [entry.key, entry.color]));
-}
 
 /**
  * The height every group header has, as a CSS length, so the offsets of the nested ones are exact.

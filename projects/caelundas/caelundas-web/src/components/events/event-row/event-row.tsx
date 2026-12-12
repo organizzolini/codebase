@@ -1,7 +1,7 @@
 import { useContext } from "react";
 
-import { useCalendarFormat } from "../../../hooks/calendar/use-calendar-format/use-calendar-format";
 import { useEventLabel } from "../../../hooks/events/use-event-label/use-event-label";
+import { useCalendarFormat } from "../../../hooks/query-data/use-calendar-format/use-calendar-format";
 import { TagPills } from "../../controls/pill/components/tag-pills/tag-pills";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";

@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import { EVENT_COLOR_RULES } from "../../../components/querying/query-bar/components/query-data/components/data-colors/calendar-colors.constants";
 
-import { useCalendarColors } from "./use-calendar-colors";
+import { useGroupColors } from "./use-group-colors";
 
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
-const { colorEvents, getEventColor } = renderHook(() => useCalendarColors())
-  .result.current;
+const { colorEvents, getEventColor } = renderHook(() => useGroupColors()).result
+  .current;
 
 function colorOf(path: string): null | string {
   return EVENT_COLOR_RULES.find((rule) => rule.path === path)?.color ?? null;
@@ -37,7 +37,7 @@ function eventWith(
   };
 }
 
-describe(useCalendarColors, () => {
+describe(useGroupColors, () => {
   describe(getEventColor, () => {
     it("colors an event by the kind its tag falls under", () => {
       expect(
@@ -134,7 +134,7 @@ describe(useCalendarColors, () => {
   });
 
   it("returns its result", () => {
-    const { result } = renderHook(() => useCalendarColors());
+    const { result } = renderHook(() => useGroupColors());
 
     expect(result.current).toStrictEqual({
       colorEvents: expect.any(Function),

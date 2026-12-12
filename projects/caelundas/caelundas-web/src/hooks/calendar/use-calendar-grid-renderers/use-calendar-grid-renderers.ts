@@ -4,8 +4,8 @@ import { EventOverflowList } from "../../../components/events/event-overflow-lis
 import { CalendarAllDay } from "../../../components/layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day";
 import { WeekEvent } from "../../../components/layouts/layout-calendar-week/components/week-event/week-event";
 import { CalendarDayLink } from "../../../components/layouts/layouts/components/calendar-day-link/calendar-day-link";
-import { useCalendarDays } from "../use-calendar-days/use-calendar-days";
-import { useCalendarFormat } from "../use-calendar-format/use-calendar-format";
+import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
+import { useCalendarFormat } from "../../query-data/use-calendar-format/use-calendar-format";
 
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {

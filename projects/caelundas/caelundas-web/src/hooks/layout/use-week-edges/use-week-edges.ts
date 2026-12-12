@@ -6,7 +6,7 @@ import {
   SECOND_MILLISECONDS,
   SECONDS_PER_PART,
 } from "../../../components/layouts/layout-calendar-week/components/calendar-edges/calendar-edges.constants";
-import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 
 import type {
   EdgeBlocks,

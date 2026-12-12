@@ -6,7 +6,7 @@ import {
   serveCalendarApi,
 } from "../../../../../../../../testing/calendar/calendar-api";
 import { createBusyEvents } from "../../../../../../../../testing/calendar/calendar-fixture";
-import { useCalendarColors } from "../../../../../../../hooks/calendar/use-calendar-colors/use-calendar-colors";
+import { useGroupColors } from "../../../../../../../hooks/query-data/use-group-colors/use-group-colors";
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { findEventPage } from "../data-api/events-api.utilities";
 import {
@@ -19,7 +19,7 @@ import { loadCalendar } from "./calendar-loader.utilities";
 
 import type { FixtureEvent } from "../../../../../../../../testing/calendar/calendar-fixture";
 
-const { getEventColor } = renderHook(() => useCalendarColors()).result.current;
+const { getEventColor } = renderHook(() => useGroupColors()).result.current;
 
 // The view the API resolved against the fixture's tags, as it answers:
 // the events that stand still.

@@ -7,7 +7,7 @@ import {
 } from "../../../components/events/event-query-menu/event-query-menu.constants";
 import { TagLead } from "../../../components/events/tag-lead/tag-lead";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 
 import type { EventQueryTag } from "../../../components/events/event-query-menu/event-query-menu.types";
 import type {

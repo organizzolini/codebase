@@ -5,7 +5,7 @@ import {
   CATALOG_KEY,
 } from "../../../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
 import { buildMetricCatalog } from "../../../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.utilities";
-import { useEventsApi } from "../../tags/use-events-api/use-events-api";
+import { useEventsApi } from "../../query-data/use-events-api/use-events-api";
 
 import type { SettledCatalog } from "../../../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.types";
 import type { MetricCatalog } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";

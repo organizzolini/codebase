@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 
-import { useCalendarDays } from "../../../hooks/calendar/use-calendar-days/use-calendar-days";
 import { useMonth } from "../../../hooks/layout/use-month/use-month";
+import { useCalendarDays } from "../../../hooks/query-data/use-calendar-days/use-calendar-days";
 
 import { CalendarMonthBand } from "./components/calendar-month-band/calendar-month-band";
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";

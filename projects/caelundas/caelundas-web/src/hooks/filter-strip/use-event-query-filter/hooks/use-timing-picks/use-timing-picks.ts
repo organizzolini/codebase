@@ -4,8 +4,8 @@ import {
   NUMBER_OPERATORS,
   WEEKDAYS,
 } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { useCalendarDays } from "../../../../calendar/use-calendar-days/use-calendar-days";
-import { useCalendarFormat } from "../../../../calendar/use-calendar-format/use-calendar-format";
+import { useCalendarDays } from "../../../../query-data/use-calendar-days/use-calendar-days";
+import { useCalendarFormat } from "../../../../query-data/use-calendar-format/use-calendar-format";
 import { useEventQueryMenu } from "../../../use-event-query-menu/use-event-query-menu";
 
 import type { EventQueryPick } from "../../../../../components/events/event-query-menu/event-query-menu.types";

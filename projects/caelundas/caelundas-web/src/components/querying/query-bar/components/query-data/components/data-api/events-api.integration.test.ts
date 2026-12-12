@@ -20,7 +20,7 @@ import {
   TagRootsDocument,
   ViewsDocument,
 } from "../../../../../../../graphql/generated/operations";
-import { useEventsApi } from "../../../../../../../hooks/tags/use-events-api/use-events-api";
+import { useEventsApi } from "../../../../../../../hooks/query-data/use-events-api/use-events-api";
 
 import {
   describeDataset,

@@ -1,8 +1,8 @@
 import { use } from "react";
 
-import { useCalendarGroups } from "../../../../../hooks/calendar/use-calendar-groups/use-calendar-groups";
 import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
 import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
+import { useCalendarGroups } from "../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
 import { Pill } from "../../../../controls/pill/pill";
 import { CellGroupOrderingContext } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 
