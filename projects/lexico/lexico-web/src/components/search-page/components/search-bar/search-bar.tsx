@@ -1,0 +1,112 @@
+import { Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  Spinner,
+} from "@codebase/presentation";
+
+import { useDebounce } from "../../../../hooks/use-debounce/use-debounce";
+
+import { SEARCH_DEBOUNCE_MILLISECONDS } from "./search-bar.constants";
+
+import type { ReactNode, SyntheticEvent } from "react";
+
+// 🔖 Type
+
+/**
+ * The properties SearchBar accepts.
+ */
+export interface SearchBarProperties {
+  className?: string;
+  initialQuery?: string;
+  isLoading?: boolean;
+  onSearch: (query: string) => void;
+}
+
+// 🧩 Component
+
+/**
+ * The search field. It searches as you type, once typing pauses, and at once
+ * when the form is submitted.
+ */
+export function SearchBar(
+  properties: Readonly<SearchBarProperties>,
+): ReactNode {
+  const {
+    className,
+    initialQuery = "",
+    isLoading = false,
+    onSearch,
+  } = properties;
+
+  // 🪝 Hooks
+  const { debounce } = useDebounce();
+
+  const [query, setQuery] = useState(initialQuery);
+
+  // 🏗 Setup
+  const debouncedSearch = useMemo(
+    () => debounce(onSearch, SEARCH_DEBOUNCE_MILLISECONDS),
+    [debounce, onSearch],
+  );
+
+  // 💪 Handlers
+  /**
+   * Searches at once, without waiting for typing to pause.
+   */
+  function handleSubmit(event: SyntheticEvent): void {
+    event.preventDefault();
+    debouncedSearch.cancel();
+    onSearch(query);
+  }
+
+  // ♻️ Lifecycle
+  useEffect(
+    () => () => {
+      debouncedSearch.cancel();
+    },
+    [debouncedSearch],
+  );
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  return (
+    <div
+      className={className}
+      data-testid="search-bar"
+    >
+      <form
+        className="mx-auto w-full max-w-xl"
+        onSubmit={handleSubmit}
+        role="search"
+      >
+        <InputGroup>
+          <InputGroupInput
+            aria-label="Search Lexico"
+            onChange={(event) => {
+              setQuery(event.currentTarget.value);
+              debouncedSearch(event.currentTarget.value);
+            }}
+            placeholder="Search Lexico"
+            type="search"
+            value={query}
+          />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              aria-label="Search"
+              size="icon-sm"
+              type="submit"
+            >
+              {isLoading ? <Spinner /> : <Search />}
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      </form>
+    </div>
+  );
+}

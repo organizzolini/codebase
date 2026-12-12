@@ -1,23 +1,14 @@
-import {
-  createFileRoute,
-  useRouter,
-  useRouterState,
-} from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo } from "react";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 
 import { Button } from "@codebase/presentation";
 
-import { SearchBar } from "../components/search/search-bar/search-bar";
-import { SearchLanding } from "../components/search/search-landing/search-landing";
-import { SearchResults } from "../components/search/search-results/search-results";
+import { SearchPage as SearchPageContent } from "../components/search-page/search-page";
 import {
   getSearch,
   searchSchema,
-} from "../components/search/search-results/search.constants";
-import { useLookupHistory } from "../hooks/history/use-lookup-history/use-lookup-history";
+} from "../components/search-page/search-page.constants";
 
-import type { LexemeFormRow } from "../components/lexeme/lexeme-forms/lexeme-forms.types";
-import type { SearchParameters } from "../components/search/search-results/search.types";
+import type { SearchParameters } from "../components/search-page/search-page.types";
 import type { ReactNode } from "react";
 
 // 🧭 Route
@@ -80,73 +71,34 @@ function SearchError(): ReactNode {
   );
 }
 
+// 🧩 Component
+
 /**
- * The search page: a search bar over either the landing logo or the results.
+ * The search page, which its component lays out from the route's search and data.
  */
 function SearchPage(): ReactNode {
   // 🪝 Hooks
   const navigate = Route.useNavigate();
-  const { query = "" } = Route.useSearch();
+  const { query } = Route.useSearch();
   const results = Route.useLoaderData();
-  const { recordSearch } = useLookupHistory();
-  const isLoading = useRouterState({
-    select: (state: { isLoading: boolean }) => state.isLoading,
-  });
-  const formsByLexeme = useMemo(
-    () =>
-      new Map(
-        results.map((result) => [result.id, result.forms ?? []] as const),
-      ),
-    [results],
-  );
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const handleSearch = useCallback(
-    (nextQuery: string): void => {
-      void navigate({
-        replace: true,
-        search: nextQuery === "" ? {} : { query: nextQuery },
-      });
-    },
-    [navigate],
-  );
-  const handleLoadForms = useCallback(
-    async (lexemeId: string): Promise<LexemeFormRow[]> =>
-      await Promise.resolve(formsByLexeme.get(lexemeId) ?? []),
-    [formsByLexeme],
-  );
 
   // ♻️ Lifecycle
-  useEffect(() => {
-    if (query !== "") {
-      recordSearch(query);
-    }
-  }, [query, recordSearch]);
 
   // 🏁 Early Returns
 
   // 🎨 Markup
   return (
-    <section
-      className={`space-y-4 ${query === "" ? "flex min-h-[calc(100svh-2rem)] flex-col" : ""}`}
-    >
+    <section>
       <h1 className="sr-only">Search</h1>
-      <SearchBar
-        initialQuery={query}
-        isLoading={isLoading}
-        onSearch={handleSearch}
+      <SearchPageContent
+        navigate={navigate}
+        query={query ?? ""}
+        results={results}
       />
-      {query === "" ? (
-        <SearchLanding className="flex flex-1 items-center justify-center" />
-      ) : (
-        <SearchResults
-          loadForms={handleLoadForms}
-          query={query}
-          results={results}
-        />
-      )}
     </section>
   );
 }
