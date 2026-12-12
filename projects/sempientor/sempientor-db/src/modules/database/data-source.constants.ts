@@ -20,21 +20,31 @@ import {
   Morphemization,
   MorphemizationPart,
 } from "./modules/morphemization/morphemization.entities";
+import {
+  Candidate,
+  CandidatePart,
+  Occupancy,
+  Survey,
+} from "./modules/surveys/surveys.entities";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** The lexicon, its ingestion checkpoints, and the morphemization of its words. */
+/** The lexicon, the morphemization of its words, and the surveys over them. */
 export const DATABASE_ENTITIES = [
+  Candidate,
+  CandidatePart,
   IngestionCheckpoint,
   Morpheme,
   MorphemeSense,
   MorphemeSenseMember,
   Morphemization,
   MorphemizationPart,
+  Occupancy,
   Pronunciation,
   Sense,
+  Survey,
   Word,
 ] as const;
 

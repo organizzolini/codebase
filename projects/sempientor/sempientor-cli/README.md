@@ -39,6 +39,15 @@ nx run sempientor-cli:start --args="induce --form un --kind prefix --force"
 
 Discovers each affix's senses in three steps: clusters the embedded senses of the words bearing it (`--affixes` caps how many affixes, the most attested first) and assigns every attested occurrence to one sense, has the configured model define each sense (`--limit` caps how many), then logs how the induced senses diverge from the dictionary's own affix entries. `--form`, `--kind`, `--language` and `--embedding-model` narrow the run. It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, and `ingest`, `morphemize` and `embed-senses` first. Without `--force` only senses lacking a definition are sent to the model, so a rerun spends nothing on defined senses and a re-cluster keeps the definitions of unchanged clusters; `--force` redefines every matching sense, one model call each, replacing its definition. A spent daily quota logs a warning and exits zero; run it again to resume. Senses the model could not define are logged with their reasons and make the command exit non-zero after the diff has been logged.
 
+## Survey
+
+```bash
+nx run sempientor-cli:start --args="survey morphological"
+nx run sempientor-cli:start --args="survey morphological --form un --maximum-depth 2"
+```
+
+Composes candidate forms from the induced affix senses and applies each to the attested roots it selects (`--maximum-depth` stacks affixes, `--minimum-productivity` drops thin senses, `--maximum-candidates-per-sense` caps bases, `--form` and `--language` narrow the run). Each candidate is linked to the attested words spelled as it: occupied when one exists, a gap otherwise. Logs the candidates created and existing, the occupied and gap totals, the occupancies added, the senses skipped or unproductive, and how many senses hit the cap. Run `induce` first; no hosted model is called, and a rerun under the same limits adds nothing already recorded.
+
 ## Retrieval quality
 
 ```bash

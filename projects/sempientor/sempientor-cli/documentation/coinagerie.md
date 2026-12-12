@@ -11,19 +11,26 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **diverge**: To disagree with the dictionary: an affix diverges when its induced senses do not pair off with the dictionary's own glosses, and the `induce` diff reports it.
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
+- **gap**: A candidate form no attested word occupies; the survey command reports how many a run leaves.
 - **induce**: The command that clusters each affix's word senses, defines each cluster with the model and diffs the result against the dictionary's affix entries.
 - **induction**: The step that has the model write one definition per affix sense from its attested words and their glosses.
 - **ingest**: The command that reads a local lexicon snapshot into the attested words, senses and pronunciations, resuming after the last committed batch.
 - **lexicon**: The Wiktionary-derived dictionary of attested words that `ingest` reads and `backfill-pronunciations` fills the gaps of.
+- **morpheme**: One atomic piece of words, a form of one kind such as root, prefix or suffix.
 - **morphemization**: One reading of how an ingested word decomposes into ordered morphemes, which the `morphemize` command writes.
 - **morphemize**: The command that reads a local lexicon snapshot into the morphemes composing each ingested word, resuming after the last committed batch.
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
+- **occupancy**: The record that an attested word occupies a candidate's form; the survey command reports how many a run adds.
+- **occupy**: To be an attested word spelled exactly as a candidate form.
+- **productivity**: How many attested words realize an affix sense, which the survey command's minimum filters on.
 - **pronunciation**: One IPA transcription of a word, from the lexicon or from a backfill.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-cli command application.
 - **sense**: One definition of an attested word, with its examples.
+- **survey**: The command that composes candidate forms from the induced affix senses and records which are occupied and which are gaps.
 - **unmorphemized**: Describes a word whose etymology templates state no decomposition, recorded by `morphemize` with no parts.
+- **unproductive**: Describes an affix sense with fewer members than the minimum productivity, which the survey leaves out and counts.
 
 <!-- coinagerie:end -->
