@@ -23,6 +23,17 @@ export function countFacetUsage(
   }));
 }
 
+/** The facet a rewrite is tagged with: the one it named when that is a known facet, otherwise the old tag. */
+export function facetNameAfterRewrite(
+  facets: readonly Facet[],
+  writtenFacetName: string | undefined,
+  oldFacetName: string | undefined,
+): string | undefined {
+  return facets.some(({ name }) => name === writtenFacetName)
+    ? writtenFacetName
+    : oldFacetName;
+}
+
 /** Groups lines whose normalized text is equal, or whose content words overlap enough; a group's keeper is its earliest line. */
 export function findNearDuplicateGroups(
   lines: readonly StoredAffirmation[],

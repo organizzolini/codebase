@@ -161,6 +161,109 @@ describe(GrammarBranchService, () => {
     ]);
   });
 
+  it("asks a retry only for the facets that did not pass, and tags each kept line with the facet it was written for", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured
+      .mockResolvedValueOnce({
+        output: { affirmations: ["I am strong", "I am calm", "I am free"] },
+        usage: USAGE,
+      })
+      .mockResolvedValueOnce({
+        output: { affirmations: ["I am at peace"] },
+        usage: USAGE,
+      });
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return text === "I am calm"
+          ? rejectedReview(text)
+          : passingReview(text);
+      },
+    );
+    mock(GenerationService).addAffirmations.mockResolvedValue([
+      "id-1",
+      "id-2",
+      "id-3",
+    ]);
+
+    const update = await instance.writeGrammar(branchInput());
+    const retryMessages = inference.generateStructured.mock.calls.at(1)?.at(2);
+    const retryPrompt = JSON.stringify(retryMessages);
+
+    expect(retryPrompt).toContain("i1");
+    expect(retryPrompt).not.toContain("i0");
+    expect(retryPrompt).not.toContain("i2");
+    expect(mock(GenerationService).addAffirmations).toHaveBeenCalledWith(
+      expect.anything(),
+      "thread-1",
+      {
+        grammarId: "grammar-one",
+        texts: ["I am strong", "I am at peace", "I am free"],
+      },
+    );
+    expect(
+      update.storedAffirmations.map(({ facetName }) => facetName),
+    ).toStrictEqual(["facet 0", "facet 1", "facet 2"]);
+  });
+
+  it("ties a candidate to its facet before dropping a text that cleans to nothing", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured
+      .mockResolvedValueOnce({
+        output: { affirmations: ["...", "I am calm", "I am free"] },
+        usage: USAGE,
+      })
+      .mockResolvedValueOnce({
+        output: { affirmations: ["I am strong"] },
+        usage: USAGE,
+      });
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return passingReview(text);
+      },
+    );
+    mock(GenerationService).addAffirmations.mockResolvedValue([
+      "id-1",
+      "id-2",
+      "id-3",
+    ]);
+
+    const update = await instance.writeGrammar(branchInput());
+
+    expect(
+      update.storedAffirmations.map(({ facetName, text }) => [facetName, text]),
+    ).toStrictEqual([
+      ["facet 0", "I am strong"],
+      ["facet 1", "I am calm"],
+      ["facet 2", "I am free"],
+    ]);
+  });
+
   it("reports its outcome with the grammar's position, and stores nothing when no line passes", async () => {
     expect.hasAssertions();
 

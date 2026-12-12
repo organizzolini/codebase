@@ -17,6 +17,8 @@ import {
 } from "../../affirmation-graph.utilities";
 import { CandidateReviewService } from "../candidate-review/candidate-review.service";
 
+import { facetNameAfterRewrite } from "./distinctness.utilities";
+
 import type { ModelCall } from "../../../research-graph/research-graph-call.types";
 import type { RetryDelay } from "../../affirmation-graph.types";
 import type {
@@ -77,6 +79,7 @@ export class DistinctnessService {
     if (text === "") {
       return {
         calls: [call],
+        facetName: undefined,
         failures: [describeMissingAffirmations(input.grammar, 0, 1)],
         passedText: undefined,
         reviews: [],
@@ -94,6 +97,7 @@ export class DistinctnessService {
 
     return {
       calls: [call, ...review.calls],
+      facetName: result.output.facetName,
       failures: review.failures,
       passedText: review.review.passed ? text : undefined,
       reviews: [review.review],
@@ -107,6 +111,7 @@ export class DistinctnessService {
   async rewriteClash(input: ClashRewriteInput): Promise<ClashRewriteUpdate> {
     const attempts: ClashRewriteAttempt[] = [];
     let passedText: string | undefined;
+    let writtenFacetName: string | undefined;
     let attempt = 0;
 
     while (passedText === undefined && attempt < AFFIRMATION_MAXIMUM_ATTEMPTS) {
@@ -120,7 +125,14 @@ export class DistinctnessService {
 
       attempts.push(result);
       passedText = result.passedText;
+      writtenFacetName = result.facetName;
     }
+
+    const facetName = facetNameAfterRewrite(
+      input.facets,
+      writtenFacetName,
+      input.replacing.facetName,
+    );
 
     if (passedText !== undefined) {
       await this.generation.updateText(input.replacing.id, passedText);
@@ -133,7 +145,13 @@ export class DistinctnessService {
       storedAffirmations:
         passedText === undefined
           ? []
-          : [{ ...input.replacing, text: passedText }],
+          : [
+              {
+                ...input.replacing,
+                text: passedText,
+                ...(facetName === undefined ? {} : { facetName }),
+              },
+            ],
       tokenUsage: sumTokenUsage(attempts.flatMap(({ usages }) => usages)),
       validationFailures: attempts.flatMap(({ failures }) => failures),
     };

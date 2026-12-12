@@ -231,14 +231,14 @@ export function toKnownRepeats(
   }));
 }
 
-/** Pairs the row ids a store returned, in insert order, with their texts, ranks and facets. */
+/** Pairs the row ids a store returned, in insert order, with their texts, ranks and facet names. */
 export function toStoredAffirmations({
-  facets,
+  facetNames,
   grammarId,
   ids,
   texts,
 }: {
-  readonly facets: readonly Facet[];
+  readonly facetNames: readonly string[];
   readonly grammarId: string;
   readonly ids: readonly string[];
   readonly texts: readonly string[];
@@ -250,7 +250,7 @@ export function toStoredAffirmations({
       throw new Error(`There is no text for the stored affirmation ${id}`);
     }
 
-    const facetName = facets.at(index)?.name;
+    const facetName = facetNames.at(index);
 
     return {
       grammarId,

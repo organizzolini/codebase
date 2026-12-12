@@ -109,6 +109,7 @@ export class PromptService {
     return this.messages(PROMPT_TEMPLATES.affirmationsGenerateAffirmations, {
       ...this.subjectValues(input.subject),
       ...this.grammarValues(input.grammar),
+      affirmationCount: String(input.facets.length),
       documentAnalysis: input.documentAnalysis,
       facets: this.describeFacets(input.facets),
     });

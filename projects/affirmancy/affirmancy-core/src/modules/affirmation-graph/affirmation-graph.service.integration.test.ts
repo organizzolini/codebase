@@ -309,13 +309,16 @@ function answerWithSlots(
 
 /** What the rewrite answers: a text no other line has, so a rewritten line clashes with nothing. */
 function rewritten(): {
-  output: { affirmation: string };
+  output: { affirmation: string; facetName: string };
   usage: typeof GENERATION_USAGE;
 } {
   rewriteNumber += 1;
 
   return {
-    output: { affirmation: `${REWRITTEN_PREFIX} ${rewriteNumber}` },
+    output: {
+      affirmation: `${REWRITTEN_PREFIX} ${rewriteNumber}`,
+      facetName: "unplanned facet",
+    },
     usage: GENERATION_USAGE,
   };
 }
@@ -1231,7 +1234,7 @@ describe(AffirmationGraphService, () => {
 
       answerWithSlots(duplicateAtSlotThree, {
         rewrite: () => ({
-          output: { affirmation: "I welcome code0" },
+          output: { affirmation: "I welcome code0", facetName: "Unplanned" },
           usage: GENERATION_USAGE,
         }),
       });

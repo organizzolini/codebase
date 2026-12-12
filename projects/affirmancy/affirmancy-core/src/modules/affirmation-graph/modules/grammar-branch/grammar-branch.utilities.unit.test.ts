@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { upsertStoredAffirmations } from "./grammar-branch.utilities";
+import {
+  pendingFacetIndexes,
+  upsertStoredAffirmations,
+} from "./grammar-branch.utilities";
 
 import type { StoredAffirmation } from "../../affirmation-graph.types";
 
@@ -34,6 +37,20 @@ describe("grammar branch utilities", () => {
           [stored("a", 1, "earlier"), stored("a", 1, "later")],
         ),
       ).toStrictEqual([stored("a", 1, "later")]);
+    });
+  });
+
+  describe(pendingFacetIndexes, () => {
+    it("lists the facets no kept line covers, in facet order", () => {
+      const facets = ["a", "b", "c"].map((name) => ({
+        imagery: name,
+        lesson: name,
+        name,
+      }));
+
+      expect(
+        pendingFacetIndexes(facets, [{ facetIndex: 1, text: "kept" }]),
+      ).toStrictEqual([0, 2]);
     });
   });
 });

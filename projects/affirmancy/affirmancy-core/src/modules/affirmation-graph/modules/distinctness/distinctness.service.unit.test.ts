@@ -96,7 +96,7 @@ describe(DistinctnessService, () => {
     const inference = createMock<InferenceService>();
 
     inference.generateStructured.mockResolvedValue({
-      output: { affirmation: "I rest in the tide" },
+      output: { affirmation: "I rest in the tide", facetName: "Tide" },
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(DistinctnessService, {
@@ -130,6 +130,64 @@ describe(DistinctnessService, () => {
     expect(update.rewrittenCount).toBe(1);
   });
 
+  it("tags the line with the facet the rewrite names when it is a known facet", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { affirmation: "I warm the dark", facetName: "Ember" },
+      usage: USAGE,
+    });
+    const { instance, mock } = await buildTestingModule(DistinctnessService, {
+      mocks: [CandidateReviewService, GenerationService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockResolvedValue(
+      review("I warm the dark", true),
+    );
+
+    const update = await instance.rewriteClash(rewriteInput());
+
+    expect(
+      update.storedAffirmations.map(({ facetName }) => facetName),
+    ).toStrictEqual(["Ember"]);
+  });
+
+  it("keeps the old facet tag when the rewrite names no known facet", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { affirmation: "I warm the dark", facetName: "Invented" },
+      usage: USAGE,
+    });
+    const { instance, mock } = await buildTestingModule(DistinctnessService, {
+      mocks: [CandidateReviewService, GenerationService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockResolvedValue(
+      review("I warm the dark", true),
+    );
+
+    const update = await instance.rewriteClash(rewriteInput());
+
+    expect(
+      update.storedAffirmations.map(({ facetName }) => facetName),
+    ).toStrictEqual(["Tide"]);
+  });
+
   it("keeps the original text when every attempt fails validation", async () => {
     expect.hasAssertions();
 
@@ -137,7 +195,7 @@ describe(DistinctnessService, () => {
     const retryDelay = vi.fn<RetryDelay>();
 
     inference.generateStructured.mockResolvedValue({
-      output: { affirmation: "I hold the sea" },
+      output: { affirmation: "I hold the sea", facetName: "Tide" },
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(DistinctnessService, {
@@ -171,11 +229,11 @@ describe(DistinctnessService, () => {
 
     inference.generateStructured
       .mockResolvedValueOnce({
-        output: { affirmation: "I hold the sea" },
+        output: { affirmation: "I hold the sea", facetName: "Tide" },
         usage: USAGE,
       })
       .mockResolvedValueOnce({
-        output: { affirmation: "I rest in the tide" },
+        output: { affirmation: "I rest in the tide", facetName: "Tide" },
         usage: USAGE,
       });
     const { instance, mock } = await buildTestingModule(DistinctnessService, {
@@ -213,7 +271,7 @@ describe(DistinctnessService, () => {
     const inference = createMock<InferenceService>();
 
     inference.generateStructured.mockResolvedValue({
-      output: { affirmation: "..." },
+      output: { affirmation: "...", facetName: "Tide" },
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(DistinctnessService, {

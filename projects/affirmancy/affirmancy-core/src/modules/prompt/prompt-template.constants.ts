@@ -39,7 +39,7 @@ Be concise.`,
   },
   affirmationsGenerateAffirmations: {
     system: `You are an affirmation writer specializing in spirituality and personal growth.
-Generate exactly 3 affirmations for the given tarot card that match a specific grammatical form.
+Generate exactly {affirmationCount} affirmations for the given tarot card that match a specific grammatical form.
 Each affirmation must conform to the grammar's mood, voice, tense, aspect, person, number, polarity, and form.
 Each affirmation must be thematically connected to the card's meaning, symbolism, and spiritual lessons.
 Each affirmation must be 12 words or fewer — be concise and direct.
@@ -57,7 +57,7 @@ Grammar emoji: {grammarEmoji}
 
 ---
 
-Generate exactly 3 affirmations for "{subjectName}" that:
+Generate exactly {affirmationCount} affirmations for "{subjectName}" that:
 1. Match the grammatical form: {grammarName} ({grammarSpecifiers})
 2. Follow every grammar rule listed above — these are hard requirements, not suggestions
 3. Are thematically connected to {subjectName}'s meaning and symbolism
@@ -70,7 +70,7 @@ Write one affirmation for each facet below, in the order listed: the first affir
 Facets:
 {facets}
 
-Return a JSON object with an "affirmations" key containing a list of exactly 3 affirmation strings.`,
+Return a JSON object with an "affirmations" key containing a list of exactly {affirmationCount} affirmation strings.`,
   },
   affirmationsGenerateDocument: {
     system: `You are a reference document writer for spiritual subjects. Summarize a research brief into a flowing prose reference document.
@@ -153,7 +153,7 @@ You rewrite one affirmation that repeats another in the same set, so that every 
 The rewrite must match the grammar's mood, voice, tense, aspect, person, number, polarity, and form, and stay thematically connected to the subject's meaning and symbolism.
 Write from a facet that is used least so far, so the set covers the subject evenly.
 The rewrite must be 12 words or fewer and must not end with a period.
-Return a JSON object with an "affirmation" key containing the rewritten affirmation.`,
+Return a JSON object with an "affirmation" key containing the rewritten affirmation and a "facetName" key naming the facet it draws on, exactly as listed.`,
     user: `Subject: "{subjectName}" ({typeName})
 Thematic brief: {documentAnalysis}
 
@@ -182,7 +182,7 @@ Every current affirmation, including the one being rewritten:
 Do not reuse the wording of these affirmations:
 {avoid}
 
-Return a JSON object with an "affirmation" key containing the rewritten affirmation.`,
+Return a JSON object with an "affirmation" key containing the rewritten affirmation and a "facetName" key naming the facet it draws on, exactly as listed.`,
   },
   affirmationsValidateAffirmation: {
     system: `You are a grammar validator. Check whether an affirmation matches specific grammatical constraints.

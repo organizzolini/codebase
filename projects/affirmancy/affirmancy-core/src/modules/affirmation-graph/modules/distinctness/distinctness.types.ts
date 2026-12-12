@@ -22,6 +22,8 @@ export interface ClashGroup {
 /** One rewrite try: its text if both validators passed it. */
 export interface ClashRewriteAttempt {
   readonly calls: readonly ModelCall[];
+  /** The facet the rewrite named. */
+  readonly facetName: string | undefined;
   readonly failures: readonly string[];
   /** The rewritten text, when both validators accepted it. */
   readonly passedText: string | undefined;

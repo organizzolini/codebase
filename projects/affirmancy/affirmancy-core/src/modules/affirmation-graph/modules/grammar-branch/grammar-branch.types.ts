@@ -11,11 +11,11 @@ import type { TokenUsage } from "@codebase/inference";
 
 // 🏷️ Types
 
-/** One attempt's kept texts and validator results. */
+/** One attempt's kept lines and validator results. */
 export interface GrammarBranchAttempt {
   readonly calls: readonly ModelCall[];
   readonly failures: readonly string[];
-  readonly passed: readonly string[];
+  readonly passed: readonly WrittenAffirmation[];
   readonly rejectedCount: number;
   readonly reviews: readonly AffirmationReview[];
   readonly usages: readonly TokenUsage[];
@@ -43,4 +43,10 @@ export interface GrammarBranchUpdate {
   readonly storedAffirmations: readonly StoredAffirmation[];
   readonly tokenUsage: TokenUsage;
   readonly validationFailures: readonly string[];
+}
+
+/** A written text and the position of the facet it was requested for. */
+export interface WrittenAffirmation {
+  readonly facetIndex: number;
+  readonly text: string;
 }
