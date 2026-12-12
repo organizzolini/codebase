@@ -1,8 +1,6 @@
-import { BadRequestException } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { FilteringService } from "../filtering/filtering.service";
-import { FilterableService } from "../filtering/modules/filterable/filterable.service";
+import { FilteringReadService } from "../filtering/modules/read/filtering-read.service";
 import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-filter.entities";
 import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import { GroupingService } from "../grouping/grouping.service";
@@ -25,9 +23,6 @@ import { CalendarEventEntity, EventsDatasetEntity } from "./events.entities";
 import { EventPageArguments, EventsArguments } from "./events.inputs";
 import { EventsService } from "./events.service";
 
-import type { EventFilterGroup } from "../filtering/filtering.types";
-import type { TagIndex } from "../tags/tags.types";
-import type { EventsRange } from "./events-read.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -39,8 +34,7 @@ export class EventsResolver {
 
   constructor(
     private readonly eventsService: EventsService,
-    private readonly filterableService: FilterableService,
-    private readonly filteringService: FilteringService,
+    private readonly filteringReadService: FilteringReadService,
     private readonly groupableService: GroupableService,
     private readonly groupingService: GroupingService,
     private readonly pagingService: PagingService,
@@ -52,39 +46,21 @@ export class EventsResolver {
   // 🔏 Private Methods
 
   /**
-   * The filter cleaned of what the menus leave out, with the range its date facet names.
-   */
-  private readFilter(
-    query: Readonly<{
-      filter?: GraphQLData<EventFilterGroupInputEntity> | null | undefined;
-    }>,
-    index: TagIndex,
-    options: Readonly<{ required: boolean }>,
-  ): { filter: EventFilterGroup | null; range: EventsRange } {
-    const filter = this.filteringService.parse(
-      this.filterableService.sanitize(query.filter, index),
-    );
-    const dates = this.filteringService.readDateRange(filter);
-
-    if (options.required && dates === null) {
-      throw new BadRequestException(
-        "A date filter is required: add the date rule, with the first and last day, to the filter.",
-      );
-    }
-
-    return { filter, range: { dates } };
-  }
-
-  /**
    * The tag roots counted over the filter, read by tagRoots.
    */
   private async readTagRoots(
     filter: GraphQLData<EventFilterGroupInputEntity> | null | undefined,
   ): Promise<GraphQLData<EventFacetEntity>[]> {
     const index = await this.tagsService.index();
-    const read = this.readFilter({ filter }, index, { required: false });
+    const read = this.filteringReadService.read({ filter }, index, {
+      required: false,
+    });
 
-    return this.eventsService.findFacets(read.range, read.filter, index);
+    return this.eventsService.findFacets(
+      { dates: read.dates },
+      read.filter,
+      index,
+    );
   }
 
   // 🔎 Queries
@@ -116,9 +92,10 @@ export class EventsResolver {
   ): Promise<GraphQLData<EventGroupNodeEntity>[]> {
     const index = await this.tagsService.index();
     const levels = this.sortingService.sanitize(query.sort, index);
-    const { filter, range } = this.readFilter(query, index, {
+    const { dates, filter } = this.filteringReadService.read(query, index, {
       required: true,
     });
+    const range = { dates };
     const cleanGrouping = this.groupableService.sanitize(
       index,
       query.grouping?.levels,
@@ -146,9 +123,10 @@ export class EventsResolver {
     const index = await this.tagsService.index();
     const levels = this.sortingService.sanitize(query.sort, index);
     const selection = this.selectingService.sanitize(query.select, index);
-    const { filter, range } = this.readFilter(query, index, {
+    const { dates, filter } = this.filteringReadService.read(query, index, {
       required: true,
     });
+    const range = { dates };
     const cleanGrouping = this.groupableService.sanitize(
       index,
       query.grouping?.levels,
@@ -199,9 +177,10 @@ export class EventsResolver {
     const index = await this.tagsService.index();
     const levels = this.sortingService.sanitize(query.sort, index);
     const selection = this.selectingService.sanitize(query.select, index);
-    const { filter, range } = this.readFilter(query, index, {
+    const { dates, filter } = this.filteringReadService.read(query, index, {
       required: true,
     });
+    const range = { dates };
     const cleanGrouping = this.groupableService.sanitize(
       index,
       query.grouping?.levels,

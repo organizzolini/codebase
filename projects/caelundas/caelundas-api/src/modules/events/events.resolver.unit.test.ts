@@ -7,6 +7,7 @@ import { createTagIndex } from "../../../testing/tag-index";
 import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
+import { FilteringReadService } from "../filtering/modules/read/filtering-read.service";
 import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
 import { FilterOperator } from "../filtering/modules/rules/event-filter-rule.entities";
 import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
@@ -91,6 +92,7 @@ describe(EventsResolver, () => {
         EventFilterCalendarFieldsService,
         EventFilterNumbersService,
         FilteringService,
+        FilteringReadService,
         EventFilterValuesService,
         GroupingLabelsService,
         GroupingTreeService,
@@ -137,8 +139,7 @@ describe(EventsResolver, () => {
     const { instance } = await buildTestingModule(EventsResolver, {
       providers: [
         { provide: EventsService, useValue: {} },
-        { provide: FilterableService, useValue: {} },
-        { provide: FilteringService, useValue: {} },
+        { provide: FilteringReadService, useValue: {} },
         { provide: GroupableService, useValue: {} },
         { provide: GroupingService, useValue: {} },
         { provide: PagingService, useValue: {} },

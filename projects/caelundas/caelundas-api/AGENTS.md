@@ -16,6 +16,7 @@ Serves the astronomical events `caelundas-cli` writes to the Caelundas Postgres 
 - `events/` — reads the calendar's events, tag facets, and dataset span through the `CalendarEvent` and `CalendarEventTag` repositories (`EventsService`): it loads the rows within the date rule's days, builds each `EventRecord`, keeps those the compiled filter passes, sorts them and annotates their group keys. `events.entities.ts` holds the `CalendarEvent` types and `events.inputs.ts` the query arguments.
 - `facts/` — measures metrics over whole days in the database (`FactsService`): the stored `calendar_event_facts` of the days in range, plus the events that start earlier and reach into it, unioned and aggregated by QueryBuilder `GROUP BY`, each metric's expression tree and each measure's SQL composed from the catalog. No event is loaded into memory.
 - `filtering/` — validates a query's filter and compiles it to a predicate over event records (`FilteringService`), reads the date rule (`readDateRange`, `moveDateRange`) and the `isFilterable` flag (`FilterableService`: sanitizes the filter, returns the filter facets).
+- `group-pages/` — serves `eventGroupPages`, the group tree one level at a time (`GroupPagesService`): a page of groups for each parent asked for, each opened to the `depth` asked for with its next level or, when it is the last, its first page of events, and counting the `extras` asked for (a column's distinct values, events per day). It composes `events`, `filtering`, `grouping`, `paging`, `selecting` and `sorting`, which never import it.
 - `grouping/` — validates a query's grouping and reads each event's keys at each level (`GroupingService`), builds the group tree, names derived keys (`GroupingLabelsService`) and reads the `isGroupable` and `isDefaultGroup` flags (`GroupableService`).
 - `health/` — the health check query every API here answers (`HealthService`).
 - `layouts/` — what a layout draws: the `layout` query (`LayoutsService`: a timeline column's length at its scale).
@@ -28,7 +29,7 @@ Serves the astronomical events `caelundas-cli` writes to the Caelundas Postgres 
 - `tags/` — the tag graph read once into a `TagIndex` and offered as facets with ranks and icons (`TagsService`, with `FacetsService` shaping facet rows and `NaturalOrderService` ordering tag paths).
 - `views/` — the saved named queries: `views` and `defaultView` (`ViewsService`).
 
-Module edges run one way: `metrics` to `measures`, `facts`, `events` and `tags`; `facts` to `measures`; `views` reads `events`; `events` reads `filtering`, `grouping`, `sorting` and `tags`; `grouping` reads `filtering`; `filtering`, `selecting` and `sorting` read `tags`.
+Module edges run one way: `metrics` to `measures`, `facts`, `events` and `tags`; `facts` to `measures`; `views` reads `events`; `events` reads `filtering`, `grouping`, `sorting` and `tags`; `grouping` reads `filtering`; `group-pages` reads `events`, `filtering`, `grouping`, `paging`, `selecting`, `sorting` and `tags`; `filtering`, `selecting` and `sorting` read `tags`.
 
 ## Vocabulary
 
