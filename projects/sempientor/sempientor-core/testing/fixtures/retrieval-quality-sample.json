@@ -1,0 +1,3412 @@
+{
+  "queries": [
+    { "expected": ["s41", "s42"], "id": "q0", "senseId": "s10" },
+    { "expected": ["s379"], "id": "q1", "senseId": "s24" },
+    {
+      "expected": [
+        "s7",
+        "s8",
+        "s9",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s42"
+      ],
+      "id": "q2",
+      "senseId": "s41"
+    },
+    {
+      "expected": [
+        "s43",
+        "s44",
+        "s45",
+        "s46",
+        "s47",
+        "s49",
+        "s50",
+        "s51",
+        "s52"
+      ],
+      "id": "q3",
+      "senseId": "s48"
+    },
+    {
+      "expected": [
+        "s63",
+        "s64",
+        "s65",
+        "s66",
+        "s67",
+        "s68",
+        "s69",
+        "s70",
+        "s72",
+        "s73",
+        "s74",
+        "s259",
+        "s260",
+        "s261",
+        "s262",
+        "s263",
+        "s264",
+        "s265",
+        "s266",
+        "s267"
+      ],
+      "id": "q4",
+      "senseId": "s71"
+    },
+    {
+      "expected": ["s190", "s191", "s192", "s193"],
+      "id": "q5",
+      "senseId": "s189"
+    },
+    {
+      "expected": ["s380", "s381", "s382", "s383"],
+      "id": "q6",
+      "senseId": "s200"
+    },
+    {
+      "expected": ["s245", "s247", "s248", "s249", "s250", "s251"],
+      "id": "q7",
+      "senseId": "s246"
+    },
+    {
+      "expected": ["s245", "s246", "s247", "s248", "s249", "s250"],
+      "id": "q8",
+      "senseId": "s251"
+    },
+    { "expected": ["s252", "s253"], "id": "q9", "senseId": "s254" },
+    {
+      "expected": [
+        "s270",
+        "s271",
+        "s272",
+        "s273",
+        "s274",
+        "s275",
+        "s276",
+        "s277",
+        "s278"
+      ],
+      "id": "q10",
+      "senseId": "s259"
+    },
+    {
+      "expected": [
+        "s252",
+        "s253",
+        "s254",
+        "s270",
+        "s271",
+        "s272",
+        "s273",
+        "s274",
+        "s275",
+        "s276",
+        "s277",
+        "s278",
+        "s279",
+        "s280",
+        "s281",
+        "s282"
+      ],
+      "id": "q11",
+      "senseId": "s263"
+    },
+    {
+      "expected": [
+        "s252",
+        "s253",
+        "s254",
+        "s320",
+        "s321",
+        "s322",
+        "s323",
+        "s324",
+        "s325",
+        "s326",
+        "s327",
+        "s328",
+        "s329",
+        "s330",
+        "s331",
+        "s332"
+      ],
+      "id": "q12",
+      "senseId": "s271"
+    },
+    {
+      "expected": [
+        "s320",
+        "s321",
+        "s322",
+        "s323",
+        "s324",
+        "s325",
+        "s326",
+        "s327",
+        "s328",
+        "s329",
+        "s330",
+        "s331",
+        "s332"
+      ],
+      "id": "q13",
+      "senseId": "s274"
+    },
+    {
+      "expected": [
+        "s259",
+        "s260",
+        "s261",
+        "s262",
+        "s263",
+        "s264",
+        "s265",
+        "s266",
+        "s267"
+      ],
+      "id": "q14",
+      "senseId": "s276"
+    },
+    { "expected": ["s304", "s305", "s306"], "id": "q15", "senseId": "s291" },
+    {
+      "expected": ["s298", "s299", "s300", "s301", "s302", "s303"],
+      "id": "q16",
+      "senseId": "s297"
+    },
+    {
+      "expected": ["s297", "s299", "s300", "s301", "s302", "s303"],
+      "id": "q17",
+      "senseId": "s298"
+    },
+    {
+      "expected": ["s297", "s298", "s300", "s301", "s302", "s303"],
+      "id": "q18",
+      "senseId": "s299"
+    },
+    {
+      "expected": ["s297", "s298", "s299", "s301", "s302", "s303"],
+      "id": "q19",
+      "senseId": "s300"
+    },
+    {
+      "expected": [
+        "s289",
+        "s290",
+        "s291",
+        "s292",
+        "s293",
+        "s294",
+        "s295",
+        "s296"
+      ],
+      "id": "q20",
+      "senseId": "s304"
+    },
+    {
+      "expected": [
+        "s270",
+        "s271",
+        "s272",
+        "s273",
+        "s274",
+        "s275",
+        "s276",
+        "s277",
+        "s278"
+      ],
+      "id": "q21",
+      "senseId": "s328"
+    },
+    {
+      "expected": ["s23", "s24", "s25", "s26", "s27"],
+      "id": "q22",
+      "senseId": "s379"
+    },
+    { "expected": ["s380", "s381", "s382"], "id": "q23", "senseId": "s383" },
+    {
+      "expected": ["s474", "s475", "s476", "s477"],
+      "id": "q24",
+      "senseId": "s465"
+    },
+    { "expected": ["s468", "s469", "s470"], "id": "q25", "senseId": "s467" },
+    { "expected": ["s482", "s483"], "id": "q26", "senseId": "s481" },
+    {
+      "expected": [
+        "s481",
+        "s483",
+        "s495",
+        "s496",
+        "s497",
+        "s498",
+        "s499",
+        "s500",
+        "s501",
+        "s502",
+        "s503"
+      ],
+      "id": "q27",
+      "senseId": "s482"
+    },
+    { "expected": ["s481", "s482"], "id": "q28", "senseId": "s483" }
+  ],
+  "senses": [
+    {
+      "gloss": "A reference work listing words or names from one or more languages, usually ordered alphabetically, explaining each term's meanings or senses, often also containing information on its etymology, pronunciation, usage, semantic relations, translations, as well as other relevant information.",
+      "id": "s0",
+      "partOfSpeech": "noun",
+      "word": "dictionary"
+    },
+    {
+      "gloss": "A reference work listing words or names from one or more languages, usually ordered alphabetically, explaining each term's meanings or senses, often also containing information on its etymology, pronunciation, usage, semantic relations, translations, as well as other relevant information.: A synchronic dictionary of a standardised language held to only contain words that are properly part of the language.",
+      "id": "s1",
+      "partOfSpeech": "noun",
+      "word": "dictionary"
+    },
+    {
+      "gloss": "A reference work listing words or names from one or more languages, usually ordered alphabetically, explaining each term's meanings or senses, often also containing information on its etymology, pronunciation, usage, semantic relations, translations, as well as other relevant information.: A reference work on a particular subject or activity in which the entries are arranged alphabetically; an alphabetical encyclopedia.",
+      "id": "s2",
+      "partOfSpeech": "noun",
+      "word": "dictionary"
+    },
+    {
+      "gloss": "The collection of words used or understood by a particular individual.",
+      "id": "s3",
+      "partOfSpeech": "noun",
+      "word": "dictionary"
+    },
+    {
+      "gloss": "To look up in a dictionary.",
+      "id": "s4",
+      "partOfSpeech": "verb",
+      "word": "dictionary"
+    },
+    {
+      "gloss": "To add to a dictionary.",
+      "id": "s5",
+      "partOfSpeech": "verb",
+      "word": "dictionary"
+    },
+    {
+      "gloss": "To compile a dictionary.",
+      "id": "s6",
+      "partOfSpeech": "verb",
+      "word": "dictionary"
+    },
+    {
+      "gloss": "Unconstrained.: Not imprisoned or enslaved.",
+      "id": "s7",
+      "partOfSpeech": "adj",
+      "word": "free"
+    },
+    {
+      "gloss": "Unconstrained.: Generous; liberal.",
+      "id": "s8",
+      "partOfSpeech": "adj",
+      "word": "free"
+    },
+    {
+      "gloss": "Unconstrained.: Clear of offence or crime; guiltless; innocent.",
+      "id": "s9",
+      "partOfSpeech": "adj",
+      "word": "free"
+    },
+    {
+      "gloss": "Without needing to pay.",
+      "id": "s10",
+      "partOfSpeech": "adv",
+      "word": "free"
+    },
+    {
+      "gloss": "Freely; willingly.",
+      "id": "s11",
+      "partOfSpeech": "adv",
+      "word": "free"
+    },
+    {
+      "gloss": "To make free; set at liberty; release.",
+      "id": "s12",
+      "partOfSpeech": "verb",
+      "word": "free"
+    },
+    {
+      "gloss": "To rid of something that confines or oppresses.",
+      "id": "s13",
+      "partOfSpeech": "verb",
+      "word": "free"
+    },
+    {
+      "gloss": "To relinquish (previously allocated memory) to the system.",
+      "id": "s14",
+      "partOfSpeech": "verb",
+      "word": "free"
+    },
+    {
+      "gloss": "A free transfer.",
+      "id": "s15",
+      "partOfSpeech": "noun",
+      "word": "free"
+    },
+    {
+      "gloss": "The usual means of restarting play after a foul is committed, where the non-offending team restarts from where the foul was committed.",
+      "id": "s16",
+      "partOfSpeech": "noun",
+      "word": "free"
+    },
+    {
+      "gloss": "A publication that provides synonyms (and sometimes antonyms and other semantic relations) for the words of a given language.",
+      "id": "s17",
+      "partOfSpeech": "noun",
+      "word": "thesaurus"
+    },
+    {
+      "gloss": "A dictionary or encyclopedia.",
+      "id": "s18",
+      "partOfSpeech": "noun",
+      "word": "thesaurus"
+    },
+    {
+      "gloss": "A hierarchy of subject headings: canonical titles of themes and topics, the titles serving as search keys.",
+      "id": "s19",
+      "partOfSpeech": "noun",
+      "word": "thesaurus"
+    },
+    {
+      "gloss": "A comprehensive reference work (often spanning several printed volumes) with articles (usually arranged in alphabetical order, or sometimes arranged by category) on a range of subjects, sometimes general, sometimes limited to a particular field.",
+      "id": "s20",
+      "partOfSpeech": "noun",
+      "word": "encyclopedia"
+    },
+    {
+      "gloss": "Similarly comprehensive works in other formats.",
+      "id": "s21",
+      "partOfSpeech": "noun",
+      "word": "encyclopedia"
+    },
+    {
+      "gloss": "The circle of arts and sciences (see Etymology); a comprehensive summary of knowledge, or of a branch thereof.",
+      "id": "s22",
+      "partOfSpeech": "noun",
+      "word": "encyclopedia"
+    },
+    {
+      "gloss": "A large travelling case usually made of leather, and opening into two equal sections.",
+      "id": "s23",
+      "partOfSpeech": "noun",
+      "word": "portmanteau"
+    },
+    {
+      "gloss": "A word formed by putting two words together and thereby their meaning.",
+      "id": "s24",
+      "partOfSpeech": "noun",
+      "word": "portmanteau"
+    },
+    {
+      "gloss": "A portmanteau film.",
+      "id": "s25",
+      "partOfSpeech": "noun",
+      "word": "portmanteau"
+    },
+    {
+      "gloss": "Made by combining two (or more) words, stories, etc., in the manner of a linguistic portmanteau.",
+      "id": "s26",
+      "partOfSpeech": "adj",
+      "word": "portmanteau"
+    },
+    {
+      "gloss": "To create a portmanteau word.",
+      "id": "s27",
+      "partOfSpeech": "verb",
+      "word": "portmanteau"
+    },
+    {
+      "gloss": "Commonwealth standard spelling of encyclopedia.",
+      "id": "s28",
+      "partOfSpeech": "noun",
+      "word": "encyclopaedia"
+    },
+    {
+      "gloss": "Terms relating to animals.: A mammal of the family Felidae.",
+      "id": "s29",
+      "partOfSpeech": "noun",
+      "word": "cat"
+    },
+    {
+      "gloss": "Terms relating to animals.: A mammal of the family Felidae.: A carnivorous, four-legged, generally furry domesticated species (Felis catus) of feline animal, commonly kept as a house pet.",
+      "id": "s30",
+      "partOfSpeech": "noun",
+      "word": "cat"
+    },
+    {
+      "gloss": "Terms relating to animals.: A mammal of the family Felidae.: A carnivorous, four-legged, generally furry domesticated species (Felis catus) of feline animal, commonly kept as a house pet.: The flesh of this animal eaten as food.",
+      "id": "s31",
+      "partOfSpeech": "noun",
+      "word": "cat"
+    },
+    {
+      "gloss": "Terms relating to animals.: A mammal of the family Felidae.: Any similar, chiefly non-domesticated, carnivorous mammal of the family Felidae, which includes bobcats, caracals, cheetahs, cougars, leopards, lions, lynxes, tigers, and other such species.",
+      "id": "s32",
+      "partOfSpeech": "noun",
+      "word": "cat"
+    },
+    {
+      "gloss": "To hoist (an anchor) by its ring so that it hangs at the cathead.",
+      "id": "s33",
+      "partOfSpeech": "verb",
+      "word": "cat"
+    },
+    {
+      "gloss": "To flog with a cat-o'-nine-tails.",
+      "id": "s34",
+      "partOfSpeech": "verb",
+      "word": "cat"
+    },
+    {
+      "gloss": "To go wandering at night.",
+      "id": "s35",
+      "partOfSpeech": "verb",
+      "word": "cat"
+    },
+    {
+      "gloss": "A program and command in Unix that reads one or more files and directs their content to the standard output.",
+      "id": "s36",
+      "partOfSpeech": "noun",
+      "word": "cat"
+    },
+    {
+      "gloss": "To apply the `cat` command to (one or more files).",
+      "id": "s37",
+      "partOfSpeech": "verb",
+      "word": "cat"
+    },
+    {
+      "gloss": "To dump large amounts of data on (an unprepared target), usually with no intention of browsing it carefully.",
+      "id": "s38",
+      "partOfSpeech": "verb",
+      "word": "cat"
+    },
+    {
+      "gloss": "A street name of the drug methcathinone.",
+      "id": "s39",
+      "partOfSpeech": "noun",
+      "word": "cat"
+    },
+    {
+      "gloss": "Catastrophic; terrible, disastrous.",
+      "id": "s40",
+      "partOfSpeech": "adj",
+      "word": "cat"
+    },
+    {
+      "gloss": "Free: without charge.",
+      "id": "s41",
+      "partOfSpeech": "adj",
+      "word": "gratis"
+    },
+    {
+      "gloss": "In a free way: without charge.",
+      "id": "s42",
+      "partOfSpeech": "adv",
+      "word": "gratis"
+    },
+    {
+      "gloss": "The smallest unit of language that has a particular meaning and can be expressed by itself; the smallest discrete, meaningful unit of language. (contrast morpheme.)",
+      "id": "s43",
+      "partOfSpeech": "noun",
+      "word": "word"
+    },
+    {
+      "gloss": "The smallest unit of language that has a particular meaning and can be expressed by itself; the smallest discrete, meaningful unit of language. (contrast morpheme.): The smallest discrete unit of spoken language with a particular meaning, composed of one or more phonemes and one or more morphemes.",
+      "id": "s44",
+      "partOfSpeech": "noun",
+      "word": "word"
+    },
+    {
+      "gloss": "The smallest unit of language that has a particular meaning and can be expressed by itself; the smallest discrete, meaningful unit of language. (contrast morpheme.): The smallest discrete unit of written language with a particular meaning, composed of one or more letters or symbols and one or more morphemes.",
+      "id": "s45",
+      "partOfSpeech": "noun",
+      "word": "word"
+    },
+    {
+      "gloss": "The smallest unit of language that has a particular meaning and can be expressed by itself; the smallest discrete, meaningful unit of language. (contrast morpheme.): A discrete, meaningful unit of language approved by an authority or native speaker (compare non-word).",
+      "id": "s46",
+      "partOfSpeech": "noun",
+      "word": "word"
+    },
+    {
+      "gloss": "To say or write (something) using particular words; to phrase (something).",
+      "id": "s47",
+      "partOfSpeech": "verb",
+      "word": "word"
+    },
+    {
+      "gloss": "To flatter with words, to cajole.",
+      "id": "s48",
+      "partOfSpeech": "verb",
+      "word": "word"
+    },
+    {
+      "gloss": "To ply or overpower with words.",
+      "id": "s49",
+      "partOfSpeech": "verb",
+      "word": "word"
+    },
+    {
+      "gloss": "To conjure with a word.",
+      "id": "s50",
+      "partOfSpeech": "verb",
+      "word": "word"
+    },
+    {
+      "gloss": "Truth, indeed, that is the truth! The shortened form of the statement \"My word is my bond.\"",
+      "id": "s51",
+      "partOfSpeech": "intj",
+      "word": "word"
+    },
+    {
+      "gloss": "An abbreviated form of word up; a statement of the acknowledgment of fact with a hint of nonchalant approval.",
+      "id": "s52",
+      "partOfSpeech": "intj",
+      "word": "word"
+    },
+    {
+      "gloss": "A unit of currency formerly used in France, divided into 20 sols or sous.",
+      "id": "s53",
+      "partOfSpeech": "noun",
+      "word": "livre"
+    },
+    {
+      "gloss": "An ancient French unit of weight, equal to about 1 avoirdupois pound.",
+      "id": "s54",
+      "partOfSpeech": "noun",
+      "word": "livre"
+    },
+    {
+      "gloss": "A collection of sheets of paper bound together to hinge at one edge, containing printed or written material, pictures, etc.",
+      "id": "s55",
+      "partOfSpeech": "noun",
+      "word": "book"
+    },
+    {
+      "gloss": "A long work fit for publication, typically prose, such as a novel or textbook, and typically published as such a bound collection of sheets, but now sometimes electronically as an e-book.",
+      "id": "s56",
+      "partOfSpeech": "noun",
+      "word": "book"
+    },
+    {
+      "gloss": "A major division of a long work.",
+      "id": "s57",
+      "partOfSpeech": "noun",
+      "word": "book"
+    },
+    {
+      "gloss": "A record of betting (from the use of a notebook to record what each person has bet).",
+      "id": "s58",
+      "partOfSpeech": "noun",
+      "word": "book"
+    },
+    {
+      "gloss": "To reserve (something) for future use.",
+      "id": "s59",
+      "partOfSpeech": "verb",
+      "word": "book"
+    },
+    {
+      "gloss": "To write down, to register or record in a book or as in a book.",
+      "id": "s60",
+      "partOfSpeech": "verb",
+      "word": "book"
+    },
+    {
+      "gloss": "To add a name to the list of people who are participating in something.",
+      "id": "s61",
+      "partOfSpeech": "verb",
+      "word": "book"
+    },
+    {
+      "gloss": "To record the name and other details of a suspected offender and the offence for later judicial action.",
+      "id": "s62",
+      "partOfSpeech": "verb",
+      "word": "book"
+    },
+    {
+      "gloss": "A unit of weight in various measurement systems.",
+      "id": "s63",
+      "partOfSpeech": "noun",
+      "word": "pound"
+    },
+    {
+      "gloss": "A unit of weight in various measurement systems.: Various non-English units of measure.",
+      "id": "s64",
+      "partOfSpeech": "noun",
+      "word": "pound"
+    },
+    {
+      "gloss": "To wager a pound on.",
+      "id": "s65",
+      "partOfSpeech": "verb",
+      "word": "pound"
+    },
+    {
+      "gloss": "A place for the detention of stray or wandering animals.",
+      "id": "s66",
+      "partOfSpeech": "noun",
+      "word": "pound"
+    },
+    {
+      "gloss": "The people who work for the pound.",
+      "id": "s67",
+      "partOfSpeech": "noun",
+      "word": "pound"
+    },
+    {
+      "gloss": "A place for the detention of automobiles that have been illegally parked, abandoned, etc.",
+      "id": "s68",
+      "partOfSpeech": "noun",
+      "word": "pound"
+    },
+    {
+      "gloss": "A section of a canal between two adjacent locks.",
+      "id": "s69",
+      "partOfSpeech": "noun",
+      "word": "pound"
+    },
+    {
+      "gloss": "To confine in, or as in, a pound; to impound.",
+      "id": "s70",
+      "partOfSpeech": "verb",
+      "word": "pound"
+    },
+    {
+      "gloss": "To strike hard, usually repeatedly.",
+      "id": "s71",
+      "partOfSpeech": "verb",
+      "word": "pound"
+    },
+    {
+      "gloss": "To crush to pieces; to pulverize.",
+      "id": "s72",
+      "partOfSpeech": "verb",
+      "word": "pound"
+    },
+    {
+      "gloss": "To eat or drink very quickly.",
+      "id": "s73",
+      "partOfSpeech": "verb",
+      "word": "pound"
+    },
+    {
+      "gloss": "To pitch consistently to a certain location.",
+      "id": "s74",
+      "partOfSpeech": "verb",
+      "word": "pound"
+    },
+    {
+      "gloss": "To rain very heavily.",
+      "id": "s75",
+      "partOfSpeech": "verb",
+      "word": "rain cats and dogs"
+    },
+    {
+      "gloss": "An inland body of standing water, either natural or man-made, that is smaller than a lake.",
+      "id": "s76",
+      "partOfSpeech": "noun",
+      "word": "pond"
+    },
+    {
+      "gloss": "An inland body of standing water of any size that is fed by springs rather than by a river.",
+      "id": "s77",
+      "partOfSpeech": "noun",
+      "word": "pond"
+    },
+    {
+      "gloss": "Chiefly in across the pond: the Atlantic Ocean.",
+      "id": "s78",
+      "partOfSpeech": "name",
+      "word": "pond"
+    },
+    {
+      "gloss": "To block the flow of water so that it can escape only through evaporation or seepage; to dam.",
+      "id": "s79",
+      "partOfSpeech": "verb",
+      "word": "pond"
+    },
+    {
+      "gloss": "To make into a pond; to collect, as water, in a pond by damming.",
+      "id": "s80",
+      "partOfSpeech": "verb",
+      "word": "pond"
+    },
+    {
+      "gloss": "To form a pond; to pool.",
+      "id": "s81",
+      "partOfSpeech": "verb",
+      "word": "pond"
+    },
+    {
+      "gloss": "Letters or words, in writing or speech, that have no meaning or pattern or seem to have no meaning.",
+      "id": "s82",
+      "partOfSpeech": "noun",
+      "word": "nonsense"
+    },
+    {
+      "gloss": "An untrue statement.",
+      "id": "s83",
+      "partOfSpeech": "noun",
+      "word": "nonsense"
+    },
+    {
+      "gloss": "That which is silly, illogical and lacks any meaning, reason or value; that which does not make sense.",
+      "id": "s84",
+      "partOfSpeech": "noun",
+      "word": "nonsense"
+    },
+    {
+      "gloss": "Something foolish.",
+      "id": "s85",
+      "partOfSpeech": "noun",
+      "word": "nonsense"
+    },
+    {
+      "gloss": "To make nonsense of;",
+      "id": "s86",
+      "partOfSpeech": "verb",
+      "word": "nonsense"
+    },
+    {
+      "gloss": "To attempt to dismiss as nonsense; to ignore or belittle the significance of something; to render unimportant or puny.",
+      "id": "s87",
+      "partOfSpeech": "verb",
+      "word": "nonsense"
+    },
+    {
+      "gloss": "To joke around, to waste time",
+      "id": "s88",
+      "partOfSpeech": "verb",
+      "word": "nonsense"
+    },
+    {
+      "gloss": "Resulting from the substitution of a nucleotide in a sense codon, causing it to become a stop codon (not coding for an amino-acid).",
+      "id": "s89",
+      "partOfSpeech": "adj",
+      "word": "nonsense"
+    },
+    {
+      "gloss": "An emphatic rejection of something one has just heard and does not believe or agree with.",
+      "id": "s90",
+      "partOfSpeech": "intj",
+      "word": "nonsense"
+    },
+    {
+      "gloss": "A type of pastry that consists of an outer crust and a filling. (Savory pies are more popular in the UK and sweet pies are more popular in the US, so \"pie\" without qualification has different connotations in these dialects.)",
+      "id": "s91",
+      "partOfSpeech": "noun",
+      "word": "pie"
+    },
+    {
+      "gloss": "Any of various other, non-pastry dishes that maintain the general concept of a shell with a filling.",
+      "id": "s92",
+      "partOfSpeech": "noun",
+      "word": "pie"
+    },
+    {
+      "gloss": "A paper plate covered in cream, shaving foam or custard that is thrown or rubbed in someone’s face for comical purposes, to raise money for charity, or as a form of political protest; a custard pie; a cream pie.",
+      "id": "s93",
+      "partOfSpeech": "noun",
+      "word": "pie"
+    },
+    {
+      "gloss": "To hit in the face with a pie, either for comic effect or as a means of protest (see also pieing).",
+      "id": "s94",
+      "partOfSpeech": "verb",
+      "word": "pie"
+    },
+    {
+      "gloss": "To go around (a corner) in a guarded manner.",
+      "id": "s95",
+      "partOfSpeech": "verb",
+      "word": "pie"
+    },
+    {
+      "gloss": "To ignore (someone).",
+      "id": "s96",
+      "partOfSpeech": "verb",
+      "word": "pie"
+    },
+    {
+      "gloss": "A former low-denomination coin of northern India.",
+      "id": "s97",
+      "partOfSpeech": "noun",
+      "word": "pie"
+    },
+    {
+      "gloss": "A traditional Spanish unit of length, equivalent to about 27.9 cm.",
+      "id": "s98",
+      "partOfSpeech": "noun",
+      "word": "pie"
+    },
+    {
+      "gloss": "The first letter of the English alphabet, called a and written in the Latin script.",
+      "id": "s99",
+      "partOfSpeech": "character",
+      "word": "A"
+    },
+    {
+      "gloss": "The first numeral symbol of the English alphabet, called a and written in the Latin script.",
+      "id": "s100",
+      "partOfSpeech": "num",
+      "word": "A"
+    },
+    {
+      "gloss": "A rank, normally the highest rank, on any of various scales that assign letters.",
+      "id": "s101",
+      "partOfSpeech": "symbol",
+      "word": "A"
+    },
+    {
+      "gloss": "The highest letter grade assigned (disregarding plusses and minuses).",
+      "id": "s102",
+      "partOfSpeech": "symbol",
+      "word": "A"
+    },
+    {
+      "gloss": "A tone three fifths above C in the cycle of fifths; the sixth tone of the C major scale; the first note of the minor scale of A minor; the reference tone that occurs at exactly 440 Hz; the printed or written note A.",
+      "id": "s103",
+      "partOfSpeech": "symbol",
+      "word": "A"
+    },
+    {
+      "gloss": "A major chord having the notes A–C♯–E as the root, third, and fifth; the major scale with A as its keynote.",
+      "id": "s104",
+      "partOfSpeech": "symbol",
+      "word": "A"
+    },
+    {
+      "gloss": "Ace. (including in card games)",
+      "id": "s105",
+      "partOfSpeech": "noun",
+      "word": "A"
+    },
+    {
+      "gloss": "Adult; as used in film rating.",
+      "id": "s106",
+      "partOfSpeech": "noun",
+      "word": "A"
+    },
+    {
+      "gloss": "A bird, usually black, of the genus Corvus, having a strong conical beak, with projecting bristles; it has a harsh, croaking call.",
+      "id": "s107",
+      "partOfSpeech": "noun",
+      "word": "crow"
+    },
+    {
+      "gloss": "Any of various dark-coloured nymphalid butterflies of the genus Euploea.",
+      "id": "s108",
+      "partOfSpeech": "noun",
+      "word": "crow"
+    },
+    {
+      "gloss": "A bar of iron with a beak, crook or claw; a bar of iron used as a lever; a crowbar.",
+      "id": "s109",
+      "partOfSpeech": "noun",
+      "word": "crow"
+    },
+    {
+      "gloss": "Someone who keeps watch while their associates commit a crime; a lookout.",
+      "id": "s110",
+      "partOfSpeech": "noun",
+      "word": "crow"
+    },
+    {
+      "gloss": "Dark black, the color of a crow; crow-black.",
+      "id": "s111",
+      "partOfSpeech": "adj",
+      "word": "crow"
+    },
+    {
+      "gloss": "To use a crowbar, wedge, or other implement to attempt to open a surface by leveraging force on the opposite end of the tool to pry off the connection between the two surfaces.",
+      "id": "s112",
+      "partOfSpeech": "verb",
+      "word": "crow"
+    },
+    {
+      "gloss": "To make the shrill sound characteristic of a rooster; to make a sound in this manner, either in gaiety, joy, pleasure, or defiance.",
+      "id": "s113",
+      "partOfSpeech": "verb",
+      "word": "crow"
+    },
+    {
+      "gloss": "To shout in exultation or defiance; to brag.",
+      "id": "s114",
+      "partOfSpeech": "verb",
+      "word": "crow"
+    },
+    {
+      "gloss": "To test the reed of a double reed instrument by placing the reed alone in the mouth and blowing it.",
+      "id": "s115",
+      "partOfSpeech": "verb",
+      "word": "crow"
+    },
+    {
+      "gloss": "The cry or call of a rooster or a cockerel, especially as heard at sunrise.",
+      "id": "s116",
+      "partOfSpeech": "noun",
+      "word": "crow"
+    },
+    {
+      "gloss": "Any of several, generally large, species of birds in the genus Corvus with lustrous black plumage; especially the common raven (Corvus corax).",
+      "id": "s117",
+      "partOfSpeech": "noun",
+      "word": "raven"
+    },
+    {
+      "gloss": "Any of several, generally large, species of birds in the genus Corvus with lustrous black plumage; especially the common raven (Corvus corax).: A jet-black, often glossy, colour, like that of the plumage of a raven (etymology 1, noun sense 1).",
+      "id": "s118",
+      "partOfSpeech": "noun",
+      "word": "raven"
+    },
+    {
+      "gloss": "Any of several, generally large, species of birds in the genus Corvus with lustrous black plumage; especially the common raven (Corvus corax).: Usually preceded by a descriptive word: a bird from a genus other than Corvus that resembles the raven (etymology 1, noun sense 1), especially in having black plumage; also, an imaginary black bird.",
+      "id": "s119",
+      "partOfSpeech": "noun",
+      "word": "raven"
+    },
+    {
+      "gloss": "Any of several, generally large, species of birds in the genus Corvus with lustrous black plumage; especially the common raven (Corvus corax).: A flag bearing a raven (etymology 1, noun sense 1), formerly used by some Viking leaders",
+      "id": "s120",
+      "partOfSpeech": "noun",
+      "word": "raven"
+    },
+    {
+      "gloss": "Of the jet-black and often glossy colour of the plumage of a raven (etymology 1, noun sense 1).",
+      "id": "s121",
+      "partOfSpeech": "adj",
+      "word": "raven"
+    },
+    {
+      "gloss": "A large mammal of the family Elephantidae in the order Proboscidea, having a trunk, and native to Africa and Asia.",
+      "id": "s122",
+      "partOfSpeech": "noun",
+      "word": "elephant"
+    },
+    {
+      "gloss": "Anything huge and ponderous.",
+      "id": "s123",
+      "partOfSpeech": "noun",
+      "word": "elephant"
+    },
+    {
+      "gloss": "Synonym of elephant paper.",
+      "id": "s124",
+      "partOfSpeech": "noun",
+      "word": "elephant"
+    },
+    {
+      "gloss": "used when counting to add length, so that each count takes about one second",
+      "id": "s125",
+      "partOfSpeech": "noun",
+      "word": "elephant"
+    },
+    {
+      "gloss": "A sixteenth-century gambling card game about which little is known.",
+      "id": "s126",
+      "partOfSpeech": "name",
+      "word": "Pope Julius"
+    },
+    {
+      "gloss": "Partial initialism of GNU Free Documentation License.",
+      "id": "s127",
+      "partOfSpeech": "name",
+      "word": "GNU FDL"
+    },
+    {
+      "gloss": "A colour like that of chocolate or coffee.",
+      "id": "s128",
+      "partOfSpeech": "noun",
+      "word": "brown"
+    },
+    {
+      "gloss": "One of the colour balls used in snooker, with a value of 4 points.",
+      "id": "s129",
+      "partOfSpeech": "noun",
+      "word": "brown"
+    },
+    {
+      "gloss": "Black tar heroin.",
+      "id": "s130",
+      "partOfSpeech": "noun",
+      "word": "brown"
+    },
+    {
+      "gloss": "Having a brown color/colour.",
+      "id": "s131",
+      "partOfSpeech": "adj",
+      "word": "brown"
+    },
+    {
+      "gloss": "Of or relating to any of various ethnic groups having dark pigmentation of the skin.: Latino/Latin American",
+      "id": "s132",
+      "partOfSpeech": "adj",
+      "word": "brown"
+    },
+    {
+      "gloss": "Of or relating to any of various ethnic groups having dark pigmentation of the skin.: of color.",
+      "id": "s133",
+      "partOfSpeech": "adj",
+      "word": "brown"
+    },
+    {
+      "gloss": "To become brown.",
+      "id": "s134",
+      "partOfSpeech": "verb",
+      "word": "brown"
+    },
+    {
+      "gloss": "Synonym of poop (“to defecate”).",
+      "id": "s135",
+      "partOfSpeech": "verb",
+      "word": "brown"
+    },
+    {
+      "gloss": "To cook something until it becomes brown.",
+      "id": "s136",
+      "partOfSpeech": "verb",
+      "word": "brown"
+    },
+    {
+      "gloss": "The twelfth and last month of the Gregorian calendar, following November and preceding the January of the following year, containing the southern solstice.",
+      "id": "s137",
+      "partOfSpeech": "name",
+      "word": "December"
+    },
+    {
+      "gloss": "A female given name transferred from the month name [in turn from English].",
+      "id": "s138",
+      "partOfSpeech": "name",
+      "word": "December"
+    },
+    {
+      "gloss": "The act or habit of describing or regarding something as unimportant, of having no value or being worthless.",
+      "id": "s139",
+      "partOfSpeech": "noun",
+      "word": "floccinaucinihilipilification"
+    },
+    {
+      "gloss": "A period into which a year is divided, historically based on the phases of the moon.",
+      "id": "s140",
+      "partOfSpeech": "noun",
+      "word": "month"
+    },
+    {
+      "gloss": "A period of 30 days, 31 days, or some alternation thereof.",
+      "id": "s141",
+      "partOfSpeech": "noun",
+      "word": "month"
+    },
+    {
+      "gloss": "A woman's period; menstrual discharge.",
+      "id": "s142",
+      "partOfSpeech": "noun",
+      "word": "month"
+    },
+    {
+      "gloss": "The first month of the Gregorian calendar, following the December of the previous year and preceding February.",
+      "id": "s143",
+      "partOfSpeech": "name",
+      "word": "January"
+    },
+    {
+      "gloss": "A female given name transferred from the month name [in turn from English].",
+      "id": "s144",
+      "partOfSpeech": "name",
+      "word": "January"
+    },
+    {
+      "gloss": "The short month following January and preceding March in the Roman, Julian, and Gregorian calendars, used in all three calendars for intercalation or addition of leap days.",
+      "id": "s145",
+      "partOfSpeech": "name",
+      "word": "February"
+    },
+    {
+      "gloss": "A female given name transferred from the month name [in turn from English].",
+      "id": "s146",
+      "partOfSpeech": "name",
+      "word": "February"
+    },
+    {
+      "gloss": "A formal, rhythmic way of walking, used especially by soldiers, by bands, and in ceremonies.",
+      "id": "s147",
+      "partOfSpeech": "noun",
+      "word": "march"
+    },
+    {
+      "gloss": "A journey so walked.",
+      "id": "s148",
+      "partOfSpeech": "noun",
+      "word": "march"
+    },
+    {
+      "gloss": "A political rally or parade.",
+      "id": "s149",
+      "partOfSpeech": "noun",
+      "word": "march"
+    },
+    {
+      "gloss": "Any song in the genre of music written for marching (see Wikipedia's article on this type of music)",
+      "id": "s150",
+      "partOfSpeech": "noun",
+      "word": "march"
+    },
+    {
+      "gloss": "To walk with long, regular strides, as a soldier does.",
+      "id": "s151",
+      "partOfSpeech": "verb",
+      "word": "march"
+    },
+    {
+      "gloss": "To cause someone to walk somewhere.",
+      "id": "s152",
+      "partOfSpeech": "verb",
+      "word": "march"
+    },
+    {
+      "gloss": "To go to war; to make military advances.",
+      "id": "s153",
+      "partOfSpeech": "verb",
+      "word": "march"
+    },
+    {
+      "gloss": "To make steady progress.",
+      "id": "s154",
+      "partOfSpeech": "verb",
+      "word": "march"
+    },
+    {
+      "gloss": "A border region, especially one originally set up to defend a boundary.",
+      "id": "s155",
+      "partOfSpeech": "noun",
+      "word": "march"
+    },
+    {
+      "gloss": "A region at a frontier governed by a marquess.",
+      "id": "s156",
+      "partOfSpeech": "noun",
+      "word": "march"
+    },
+    {
+      "gloss": "To have common borders or frontiers",
+      "id": "s157",
+      "partOfSpeech": "verb",
+      "word": "march"
+    },
+    {
+      "gloss": "The fourth month of the Gregorian calendar, following March and preceding May.",
+      "id": "s158",
+      "partOfSpeech": "name",
+      "word": "April"
+    },
+    {
+      "gloss": "A female given name transferred from the month name [in turn from English]; used since the early 20th century.",
+      "id": "s159",
+      "partOfSpeech": "name",
+      "word": "April"
+    },
+    {
+      "gloss": "To be strong; to have power (over).",
+      "id": "s160",
+      "partOfSpeech": "verb",
+      "word": "may"
+    },
+    {
+      "gloss": "To be able; can.",
+      "id": "s161",
+      "partOfSpeech": "verb",
+      "word": "may"
+    },
+    {
+      "gloss": "To be able to go.",
+      "id": "s162",
+      "partOfSpeech": "verb",
+      "word": "may"
+    },
+    {
+      "gloss": "To have permission to, be allowed. Used in granting permission and in questions to make polite requests.",
+      "id": "s163",
+      "partOfSpeech": "verb",
+      "word": "may"
+    },
+    {
+      "gloss": "The hawthorn bush or its blossoms.",
+      "id": "s164",
+      "partOfSpeech": "noun",
+      "word": "may"
+    },
+    {
+      "gloss": "To gather may, or flowers in general.",
+      "id": "s165",
+      "partOfSpeech": "verb",
+      "word": "may"
+    },
+    {
+      "gloss": "To celebrate May Day.",
+      "id": "s166",
+      "partOfSpeech": "verb",
+      "word": "may"
+    },
+    {
+      "gloss": "The sixth month of the Gregorian calendar, following May and preceding July, containing the northern solstice.",
+      "id": "s167",
+      "partOfSpeech": "name",
+      "word": "June"
+    },
+    {
+      "gloss": "A female given name transferred from the month name [in turn from English], often for a girl born in June, used since the end of the 19th century.",
+      "id": "s168",
+      "partOfSpeech": "name",
+      "word": "June"
+    },
+    {
+      "gloss": "A male given name, or more often nickname, for a boy who is junior to someone else, especially someone with the same name, such as his father.",
+      "id": "s169",
+      "partOfSpeech": "name",
+      "word": "June"
+    },
+    {
+      "gloss": "The seventh month of the Gregorian calendar, following June and preceding August.",
+      "id": "s170",
+      "partOfSpeech": "name",
+      "word": "July"
+    },
+    {
+      "gloss": "A female given name from English.",
+      "id": "s171",
+      "partOfSpeech": "name",
+      "word": "July"
+    },
+    {
+      "gloss": "A surname from French.",
+      "id": "s172",
+      "partOfSpeech": "name",
+      "word": "July"
+    },
+    {
+      "gloss": "Awe-inspiring, majestic, noble, venerable.",
+      "id": "s173",
+      "partOfSpeech": "adj",
+      "word": "august"
+    },
+    {
+      "gloss": "Of noble birth.",
+      "id": "s174",
+      "partOfSpeech": "adj",
+      "word": "august"
+    },
+    {
+      "gloss": "To make ripe; ripen.",
+      "id": "s175",
+      "partOfSpeech": "verb",
+      "word": "august"
+    },
+    {
+      "gloss": "To bring to realization.",
+      "id": "s176",
+      "partOfSpeech": "verb",
+      "word": "august"
+    },
+    {
+      "gloss": "The ninth month of the Gregorian calendar, following August and preceding October, containing the southward equinox.",
+      "id": "s177",
+      "partOfSpeech": "name",
+      "word": "September"
+    },
+    {
+      "gloss": "Celi, the Roman goddess of September.",
+      "id": "s178",
+      "partOfSpeech": "name",
+      "word": "September"
+    },
+    {
+      "gloss": "A male or female given name transferred from the month name [in turn from English].",
+      "id": "s179",
+      "partOfSpeech": "name",
+      "word": "September"
+    },
+    {
+      "gloss": "The tenth month of the Gregorian calendar, following September and preceding November.",
+      "id": "s180",
+      "partOfSpeech": "name",
+      "word": "October"
+    },
+    {
+      "gloss": "A female given name transferred from the month name.",
+      "id": "s181",
+      "partOfSpeech": "name",
+      "word": "October"
+    },
+    {
+      "gloss": "A type of ale traditionally brewed in October.",
+      "id": "s182",
+      "partOfSpeech": "noun",
+      "word": "October"
+    },
+    {
+      "gloss": "In the early Soviet Union, to give (a child) a name tinged with Soviet revolutionary thought, as opposed to religious christening.",
+      "id": "s183",
+      "partOfSpeech": "verb",
+      "word": "October"
+    },
+    {
+      "gloss": "The eleventh month of the Gregorian calendar, following October and preceding December.",
+      "id": "s184",
+      "partOfSpeech": "name",
+      "word": "November"
+    },
+    {
+      "gloss": "A female given name.",
+      "id": "s185",
+      "partOfSpeech": "name",
+      "word": "November"
+    },
+    {
+      "gloss": "The characteristics of an organization, society, city etc. which has many different ethnic or national cultures mingling freely; political or social policies which support or encourage such coexistence.",
+      "id": "s186",
+      "partOfSpeech": "noun",
+      "word": "multiculturalism"
+    },
+    {
+      "gloss": "The cultural Marxism conspiracy theory.",
+      "id": "s187",
+      "partOfSpeech": "noun",
+      "word": "multiculturalism"
+    },
+    {
+      "gloss": "Current affairs; those events and issues of interest currently found in the news.",
+      "id": "s188",
+      "partOfSpeech": "noun",
+      "word": "current events"
+    },
+    {
+      "gloss": "The time when the Sun is above the horizon and it lights the sky.",
+      "id": "s189",
+      "partOfSpeech": "noun",
+      "word": "day"
+    },
+    {
+      "gloss": "A period of time equal or almost equal to a full day-night cycle, being 24 hours long.",
+      "id": "s190",
+      "partOfSpeech": "noun",
+      "word": "day"
+    },
+    {
+      "gloss": "A period of time equal or almost equal to a full day-night cycle, being 24 hours long.: The time taken for the Sun to seem to be in the same place in the sky twice; a solar day.",
+      "id": "s191",
+      "partOfSpeech": "noun",
+      "word": "day"
+    },
+    {
+      "gloss": "A period of time equal or almost equal to a full day-night cycle, being 24 hours long.: The time taken for the Earth to make a full rotation about its axis with respect to the fixed stars; a sidereal day or stellar day.",
+      "id": "s192",
+      "partOfSpeech": "noun",
+      "word": "day"
+    },
+    {
+      "gloss": "To spend a day (in a place).",
+      "id": "s193",
+      "partOfSpeech": "verb",
+      "word": "day"
+    },
+    {
+      "gloss": "The second day of the week in many religious traditions, and the first day of the week in systems using the ISO 8601 norm. It follows Sunday and precedes Tuesday.",
+      "id": "s194",
+      "partOfSpeech": "noun",
+      "word": "Monday"
+    },
+    {
+      "gloss": "The third day of the week in many religious traditions, and the second day of the week in systems that use the ISO 8601 norm; it follows Monday and precedes Wednesday.",
+      "id": "s195",
+      "partOfSpeech": "noun",
+      "word": "Tuesday"
+    },
+    {
+      "gloss": "The fourth day of the week in many religious traditions, and the third day of the week in systems using the ISO 8601 norm; it follows Tuesday and precedes Thursday.",
+      "id": "s196",
+      "partOfSpeech": "noun",
+      "word": "Wednesday"
+    },
+    {
+      "gloss": "Nickname for Sheffield Wednesday of the Football League.",
+      "id": "s197",
+      "partOfSpeech": "name",
+      "word": "Wednesday"
+    },
+    {
+      "gloss": "The fifth day of the week in many religious traditions, and the fourth day of the week in systems using the ISO 8601 norm; it follows Wednesday and precedes Friday.",
+      "id": "s198",
+      "partOfSpeech": "noun",
+      "word": "Thursday"
+    },
+    {
+      "gloss": "The sixth day of the week in many religious traditions, and the fifth day of the week in systems using the ISO 8601 norm; the Muslim Sabbath; it follows Thursday and precedes Saturday.",
+      "id": "s199",
+      "partOfSpeech": "noun",
+      "word": "Friday"
+    },
+    {
+      "gloss": "The last workday in a work schedule that is not Monday through Friday.",
+      "id": "s200",
+      "partOfSpeech": "noun",
+      "word": "Friday"
+    },
+    {
+      "gloss": "The seventh day of the week in many religious traditions, and the sixth day of the week in systems using the ISO 8601 norm; the Jewish Sabbath; it follows Friday and precedes Sunday.",
+      "id": "s201",
+      "partOfSpeech": "noun",
+      "word": "Saturday"
+    },
+    {
+      "gloss": "To spend Saturday (at a place or doing an activity).",
+      "id": "s202",
+      "partOfSpeech": "verb",
+      "word": "Saturday"
+    },
+    {
+      "gloss": "The first day of the week in many religious traditions, and the seventh day of the week in systems using the ISO 8601 standard; the Christian Sabbath; it follows Saturday and precedes Monday.",
+      "id": "s203",
+      "partOfSpeech": "noun",
+      "word": "Sunday"
+    },
+    {
+      "gloss": "A newspaper published on Sunday.",
+      "id": "s204",
+      "partOfSpeech": "noun",
+      "word": "Sunday"
+    },
+    {
+      "gloss": "A comic strip published in a Sunday newspaper.",
+      "id": "s205",
+      "partOfSpeech": "noun",
+      "word": "Sunday"
+    },
+    {
+      "gloss": "Describes someone who does something occasionally or casually, and therefore without skill.",
+      "id": "s206",
+      "partOfSpeech": "noun",
+      "word": "Sunday"
+    },
+    {
+      "gloss": "To spend Sunday (at a certain place, with a certain person or people, etc.).",
+      "id": "s207",
+      "partOfSpeech": "verb",
+      "word": "Sunday"
+    },
+    {
+      "gloss": "The art or craft of compiling, writing, and editing dictionaries.",
+      "id": "s208",
+      "partOfSpeech": "noun",
+      "word": "lexicography"
+    },
+    {
+      "gloss": "The scholarly discipline of analysing and describing the semantic, syntagmatic and paradigmatic relationships within the lexicon (vocabulary) of a language and developing theories of dictionary components and structures linking the data in dictionaries.",
+      "id": "s209",
+      "partOfSpeech": "noun",
+      "word": "lexicography"
+    },
+    {
+      "gloss": "A dictionary, a lexicon, a wordbook.",
+      "id": "s210",
+      "partOfSpeech": "noun",
+      "word": "lexicography"
+    },
+    {
+      "gloss": "A word which has the opposite (averted or inverted) meaning of another word.",
+      "id": "s211",
+      "partOfSpeech": "noun",
+      "word": "antonym"
+    },
+    {
+      "gloss": "A word which has the opposite (averted or inverted) meaning of another word.: A word that describes one end of a scale, while its opposite describes the other end, such as large versus small; a gradable antonym.",
+      "id": "s212",
+      "partOfSpeech": "noun",
+      "word": "antonym"
+    },
+    {
+      "gloss": "A meaning of a word or phrase that is (subjectively) suggested or implied (implicit), as contrasted with a denotation, which is the explicit and objective meaning. A characteristic of words or phrases, or of the contexts that words and phrases are used in.",
+      "id": "s213",
+      "partOfSpeech": "noun",
+      "word": "connotation"
+    },
+    {
+      "gloss": "The attribute or aggregate of attributes connoted by a term, as contrasted with a denotation.",
+      "id": "s214",
+      "partOfSpeech": "noun",
+      "word": "connotation"
+    },
+    {
+      "gloss": "The act of denoting, or something (such as a symbol) that denotes",
+      "id": "s215",
+      "partOfSpeech": "noun",
+      "word": "denotation"
+    },
+    {
+      "gloss": "The primary, surface, literal, or explicit meaning of a signifier such as a word, phrase, or symbol; that which a word denotes, as contrasted with its connotation; the aggregate or set of objects of which a word may be predicated.",
+      "id": "s216",
+      "partOfSpeech": "noun",
+      "word": "denotation"
+    },
+    {
+      "gloss": "The intension and extension of a word",
+      "id": "s217",
+      "partOfSpeech": "noun",
+      "word": "denotation"
+    },
+    {
+      "gloss": "Something signified or referred to; a particular meaning of a symbol",
+      "id": "s218",
+      "partOfSpeech": "noun",
+      "word": "denotation"
+    },
+    {
+      "gloss": "A term (word or phrase) which is synonymous with others.",
+      "id": "s219",
+      "partOfSpeech": "noun",
+      "word": "synonym"
+    },
+    {
+      "gloss": "Any of the various names that could in theory be used for a taxon in accordance with the relevant rules.: The subset of those names other than the one to be used according to the rules.",
+      "id": "s220",
+      "partOfSpeech": "noun",
+      "word": "synonym"
+    },
+    {
+      "gloss": "Any of the various names that could in theory be used for a taxon in accordance with the relevant rules.: Any name that has been applied to a taxon other than the one to be used, including those not allowed by the rules such as misspellings or nomina nuda.",
+      "id": "s221",
+      "partOfSpeech": "noun",
+      "word": "synonym"
+    },
+    {
+      "gloss": "To make synonymous.",
+      "id": "s222",
+      "partOfSpeech": "verb",
+      "word": "synonym"
+    },
+    {
+      "gloss": "A lect (often a regional or minority language) as part of a group or family of languages, especially if they are viewed as a single language, or if contrasted with a standardized idiom that is considered the 'true' form of the language (for example, Bavarian as contrasted with Standard German).",
+      "id": "s223",
+      "partOfSpeech": "noun",
+      "word": "dialect"
+    },
+    {
+      "gloss": "A variety of a language that is characteristic of a particular area, community, or social group, differing from other varieties of the same language in relatively minor ways as regards grammar, phonology, and lexicon.",
+      "id": "s224",
+      "partOfSpeech": "noun",
+      "word": "dialect"
+    },
+    {
+      "gloss": "Language that is perceived as substandard or wrong.",
+      "id": "s225",
+      "partOfSpeech": "noun",
+      "word": "dialect"
+    },
+    {
+      "gloss": "A language existing only in an oral or non-standardized form, especially a language spoken in a developing country or an isolated region.",
+      "id": "s226",
+      "partOfSpeech": "noun",
+      "word": "dialect"
+    },
+    {
+      "gloss": "A more specific term; a subordinate grouping word or phrase; a term designating a subclass of another more general class described by the given word.",
+      "id": "s227",
+      "partOfSpeech": "noun",
+      "word": "hyponym"
+    },
+    {
+      "gloss": "A branch of linguistics studying the meaning of words.",
+      "id": "s228",
+      "partOfSpeech": "noun",
+      "word": "semantics"
+    },
+    {
+      "gloss": "The study of the relationship between words and their meanings.",
+      "id": "s229",
+      "partOfSpeech": "noun",
+      "word": "semantics"
+    },
+    {
+      "gloss": "The meaning or set of meanings of a linguistic element, such as a word, morpheme or utterance.",
+      "id": "s230",
+      "partOfSpeech": "noun",
+      "word": "semantics"
+    },
+    {
+      "gloss": "The meaning or set of meanings of a linguistic element, such as a word, morpheme or utterance.: The meanings of individual words, as opposed to the overall meaning of a passage.",
+      "id": "s231",
+      "partOfSpeech": "noun",
+      "word": "semantics"
+    },
+    {
+      "gloss": "A word in a language that bears a deceptive resemblance to a word in another language but in fact has a different meaning.",
+      "id": "s232",
+      "partOfSpeech": "noun",
+      "word": "false friend"
+    },
+    {
+      "gloss": "Used other than figuratively or idiomatically: see false, friend.",
+      "id": "s233",
+      "partOfSpeech": "noun",
+      "word": "false friend"
+    },
+    {
+      "gloss": "A word that functions as the name of a specific object or set of objects, such as person, animal, place, word, thing, phenomenon, substance, quality, or idea: one of the basic parts of speech in many languages, including English.",
+      "id": "s234",
+      "partOfSpeech": "noun",
+      "word": "noun"
+    },
+    {
+      "gloss": "Either a word that can be used to refer to a person, animal, place, thing, phenomenon, substance, quality or idea, or a word that modifies or describes a previous word or its referent; a substantive or adjective, sometimes also including other parts of speech such as numeral or pronoun.",
+      "id": "s235",
+      "partOfSpeech": "noun",
+      "word": "noun"
+    },
+    {
+      "gloss": "An object within a user interface to which a certain action or transformation (i.e., verb) is applied.",
+      "id": "s236",
+      "partOfSpeech": "noun",
+      "word": "noun"
+    },
+    {
+      "gloss": "To convert a word to a noun.",
+      "id": "s237",
+      "partOfSpeech": "verb",
+      "word": "noun"
+    },
+    {
+      "gloss": "A unit of time of one twenty-fourth of a day (sixty minutes).",
+      "id": "s238",
+      "partOfSpeech": "noun",
+      "word": "hour"
+    },
+    {
+      "gloss": "A season, moment, or time.",
+      "id": "s239",
+      "partOfSpeech": "noun",
+      "word": "hour"
+    },
+    {
+      "gloss": "Used after a two-digit hour and a two-digit minute to indicate time.",
+      "id": "s240",
+      "partOfSpeech": "noun",
+      "word": "hour"
+    },
+    {
+      "gloss": "Pertaining to, furnished with, or expressed by letters of the alphabet.",
+      "id": "s241",
+      "partOfSpeech": "adj",
+      "word": "alphabetical"
+    },
+    {
+      "gloss": "According to the sequence of the letters of the alphabet.",
+      "id": "s242",
+      "partOfSpeech": "adj",
+      "word": "alphabetical"
+    },
+    {
+      "gloss": "The right of citizens to speak, or otherwise communicate, without fear of harm or prosecution.",
+      "id": "s243",
+      "partOfSpeech": "noun",
+      "word": "freedom of speech"
+    },
+    {
+      "gloss": "Used other than figuratively or idiomatically: see freedom, speech.",
+      "id": "s244",
+      "partOfSpeech": "noun",
+      "word": "freedom of speech"
+    },
+    {
+      "gloss": "A unit of time which is one sixtieth of an hour (sixty seconds).",
+      "id": "s245",
+      "partOfSpeech": "noun",
+      "word": "minute"
+    },
+    {
+      "gloss": "A short but unspecified time period.",
+      "id": "s246",
+      "partOfSpeech": "noun",
+      "word": "minute"
+    },
+    {
+      "gloss": "A unit of angle equal to one-sixtieth of a degree.",
+      "id": "s247",
+      "partOfSpeech": "noun",
+      "word": "minute"
+    },
+    {
+      "gloss": "A (usually formal) written record of a meeting or a part of a meeting.",
+      "id": "s248",
+      "partOfSpeech": "noun",
+      "word": "minute"
+    },
+    {
+      "gloss": "Of an event, to write in a memo or the minutes of a meeting.",
+      "id": "s249",
+      "partOfSpeech": "verb",
+      "word": "minute"
+    },
+    {
+      "gloss": "To set down a short sketch or note of; to jot down; to make a minute or a brief summary of.",
+      "id": "s250",
+      "partOfSpeech": "verb",
+      "word": "minute"
+    },
+    {
+      "gloss": "Very careful and exact, giving small details.",
+      "id": "s251",
+      "partOfSpeech": "adj",
+      "word": "minute"
+    },
+    {
+      "gloss": "An exchange of goods or services without the use of money.",
+      "id": "s252",
+      "partOfSpeech": "noun",
+      "word": "barter"
+    },
+    {
+      "gloss": "The goods or services used in such an exchange.",
+      "id": "s253",
+      "partOfSpeech": "noun",
+      "word": "barter"
+    },
+    {
+      "gloss": "To exchange goods or services without involving money.",
+      "id": "s254",
+      "partOfSpeech": "verb",
+      "word": "barter"
+    },
+    {
+      "gloss": "The scientific study of the origin and evolution of a word's semantic meaning across time, including its constituent morphemes and phonemes.",
+      "id": "s255",
+      "partOfSpeech": "noun",
+      "word": "etymology"
+    },
+    {
+      "gloss": "The entire catalogue of meanings that a word, morpheme, or sign has carried throughout its history.",
+      "id": "s256",
+      "partOfSpeech": "noun",
+      "word": "etymology"
+    },
+    {
+      "gloss": "An account of the origin and historical development of a word as presented in a dictionary or the like.",
+      "id": "s257",
+      "partOfSpeech": "noun",
+      "word": "etymology"
+    },
+    {
+      "gloss": "The direct origin of a name, as in who someone was named after.",
+      "id": "s258",
+      "partOfSpeech": "noun",
+      "word": "etymology"
+    },
+    {
+      "gloss": "To exchange or give (something) in an non-normal exchange (for something else).",
+      "id": "s259",
+      "partOfSpeech": "verb",
+      "word": "swap"
+    },
+    {
+      "gloss": "To hit, to strike.",
+      "id": "s260",
+      "partOfSpeech": "verb",
+      "word": "swap"
+    },
+    {
+      "gloss": "To beat the air, or ply the wings, with a sweeping motion or noise; to flap.",
+      "id": "s261",
+      "partOfSpeech": "verb",
+      "word": "swap"
+    },
+    {
+      "gloss": "To descend or fall; to rush hastily or violently.",
+      "id": "s262",
+      "partOfSpeech": "verb",
+      "word": "swap"
+    },
+    {
+      "gloss": "An exchange of two comparable things.",
+      "id": "s263",
+      "partOfSpeech": "noun",
+      "word": "swap"
+    },
+    {
+      "gloss": "A financial derivative in which two parties agree to exchange one stream of non-normal cashflow against another stream.",
+      "id": "s264",
+      "partOfSpeech": "noun",
+      "word": "swap"
+    },
+    {
+      "gloss": "Space available in a swap file for use as auxiliary memory.",
+      "id": "s265",
+      "partOfSpeech": "noun",
+      "word": "swap"
+    },
+    {
+      "gloss": "A social meal at a restaurant between two university societies, usually involving drinking and banter; commonly associated with fining and pennying; equivalent to a crewdate at Oxford University.",
+      "id": "s266",
+      "partOfSpeech": "noun",
+      "word": "swap"
+    },
+    {
+      "gloss": "A blow; a stroke.",
+      "id": "s267",
+      "partOfSpeech": "noun",
+      "word": "swap"
+    },
+    {
+      "gloss": "A fusion of swing and hip-hop dance styles.",
+      "id": "s268",
+      "partOfSpeech": "noun",
+      "word": "swop"
+    },
+    {
+      "gloss": "Having a number of senses (meanings) or understandings.",
+      "id": "s269",
+      "partOfSpeech": "adj",
+      "word": "polysemic"
+    },
+    {
+      "gloss": "The buying and selling of goods and services on a market.",
+      "id": "s270",
+      "partOfSpeech": "noun",
+      "word": "trade"
+    },
+    {
+      "gloss": "A particular instance of buying or selling, or a series of related transactions executed as a single investment.",
+      "id": "s271",
+      "partOfSpeech": "noun",
+      "word": "trade"
+    },
+    {
+      "gloss": "An idea or strategy for an investment on a market.",
+      "id": "s272",
+      "partOfSpeech": "noun",
+      "word": "trade"
+    },
+    {
+      "gloss": "An instance of bartering items in exchange for one another.",
+      "id": "s273",
+      "partOfSpeech": "noun",
+      "word": "trade"
+    },
+    {
+      "gloss": "To engage in trade.",
+      "id": "s274",
+      "partOfSpeech": "verb",
+      "word": "trade"
+    },
+    {
+      "gloss": "To be traded at a certain price or under certain conditions.",
+      "id": "s275",
+      "partOfSpeech": "verb",
+      "word": "trade"
+    },
+    {
+      "gloss": "To give (something) in exchange (for).",
+      "id": "s276",
+      "partOfSpeech": "verb",
+      "word": "trade"
+    },
+    {
+      "gloss": "To mutually exchange (something) (with).",
+      "id": "s277",
+      "partOfSpeech": "verb",
+      "word": "trade"
+    },
+    {
+      "gloss": "Of a product, produced for sale in the ordinary bulk retail trade and hence of only the most basic quality.",
+      "id": "s278",
+      "partOfSpeech": "adj",
+      "word": "trade"
+    },
+    {
+      "gloss": "Something which is understood as something else; an equivocation.",
+      "id": "s279",
+      "partOfSpeech": "noun",
+      "word": "quid pro quo"
+    },
+    {
+      "gloss": "Substitution of one drug for another.",
+      "id": "s280",
+      "partOfSpeech": "noun",
+      "word": "quid pro quo"
+    },
+    {
+      "gloss": "Something which is offered or asked for in exchange for something else.",
+      "id": "s281",
+      "partOfSpeech": "noun",
+      "word": "quid pro quo"
+    },
+    {
+      "gloss": "A usually non-monetary exchange transaction, or series or process of exchange transactions.",
+      "id": "s282",
+      "partOfSpeech": "noun",
+      "word": "quid pro quo"
+    },
+    {
+      "gloss": "A word that indicates an action, event, or state of being.",
+      "id": "s283",
+      "partOfSpeech": "noun",
+      "word": "verb"
+    },
+    {
+      "gloss": "Any word; a vocable.",
+      "id": "s284",
+      "partOfSpeech": "noun",
+      "word": "verb"
+    },
+    {
+      "gloss": "An action as opposed to a trait or thing.",
+      "id": "s285",
+      "partOfSpeech": "noun",
+      "word": "verb"
+    },
+    {
+      "gloss": "A named command that performs a specific operation on an object.",
+      "id": "s286",
+      "partOfSpeech": "noun",
+      "word": "verb"
+    },
+    {
+      "gloss": "To use any word that is or was not a verb (especially a noun) as if it were a verb.",
+      "id": "s287",
+      "partOfSpeech": "verb",
+      "word": "verb"
+    },
+    {
+      "gloss": "Used as a placeholder for any verb.",
+      "id": "s288",
+      "partOfSpeech": "verb",
+      "word": "verb"
+    },
+    {
+      "gloss": "A word that modifies a noun or noun phrase or describes a noun’s referent.",
+      "id": "s289",
+      "partOfSpeech": "noun",
+      "word": "adjective"
+    },
+    {
+      "gloss": "A dependent; an accessory.",
+      "id": "s290",
+      "partOfSpeech": "noun",
+      "word": "adjective"
+    },
+    {
+      "gloss": "Adjectival; pertaining to or functioning as an adjective.",
+      "id": "s291",
+      "partOfSpeech": "adj",
+      "word": "adjective"
+    },
+    {
+      "gloss": "Applying to methods of enforcement and rules of procedure.",
+      "id": "s292",
+      "partOfSpeech": "adj",
+      "word": "adjective"
+    },
+    {
+      "gloss": "Needing the use of a mordant to be made fast to that which is being dyed.",
+      "id": "s293",
+      "partOfSpeech": "adj",
+      "word": "adjective"
+    },
+    {
+      "gloss": "Incapable of independent function.",
+      "id": "s294",
+      "partOfSpeech": "adj",
+      "word": "adjective"
+    },
+    {
+      "gloss": "To make an adjective of; to form or convert into an adjective.",
+      "id": "s295",
+      "partOfSpeech": "verb",
+      "word": "adjective"
+    },
+    {
+      "gloss": "To characterize with an adjective; to describe by using an adjective.",
+      "id": "s296",
+      "partOfSpeech": "verb",
+      "word": "adjective"
+    },
+    {
+      "gloss": "Strength; power; might; force .",
+      "id": "s297",
+      "partOfSpeech": "noun",
+      "word": "craft"
+    },
+    {
+      "gloss": "Intellectual power; skill; art.: Ability, skillfulness, especially skill in making plans and carrying them into execution; dexterity in managing affairs, adroitness, practical cunning; ingenuity in constructing, dexterity .",
+      "id": "s298",
+      "partOfSpeech": "noun",
+      "word": "craft"
+    },
+    {
+      "gloss": "Intellectual power; skill; art.: Cunning, art, skill, or dexterity applied to bad purposes; artifice; guile; subtlety; shrewdness as demonstrated by being skilled in deception .",
+      "id": "s299",
+      "partOfSpeech": "noun",
+      "word": "craft"
+    },
+    {
+      "gloss": "Intellectual power; skill; art.: Occult art, magic .",
+      "id": "s300",
+      "partOfSpeech": "noun",
+      "word": "craft"
+    },
+    {
+      "gloss": "To make by hand and with much skill.",
+      "id": "s301",
+      "partOfSpeech": "verb",
+      "word": "craft"
+    },
+    {
+      "gloss": "To construct, develop something (like a skilled craftsman).",
+      "id": "s302",
+      "partOfSpeech": "verb",
+      "word": "craft"
+    },
+    {
+      "gloss": "To combine multiple items to form a new item, such as armour or medicine.",
+      "id": "s303",
+      "partOfSpeech": "verb",
+      "word": "craft"
+    },
+    {
+      "gloss": "Of or relating to or functioning as an adjective.",
+      "id": "s304",
+      "partOfSpeech": "adj",
+      "word": "adjectival"
+    },
+    {
+      "gloss": "Of or relating to procedure, especially to technicalities thereof.",
+      "id": "s305",
+      "partOfSpeech": "adj",
+      "word": "adjectival"
+    },
+    {
+      "gloss": "An adjectival phrase or clause.",
+      "id": "s306",
+      "partOfSpeech": "noun",
+      "word": "adjectival"
+    },
+    {
+      "gloss": "Of the essence or essential element of a thing.",
+      "id": "s307",
+      "partOfSpeech": "adj",
+      "word": "substantive"
+    },
+    {
+      "gloss": "Of the essence or essential element of a thing.: Constituting the substance of content rather than its style, and thus always nontrivial.",
+      "id": "s308",
+      "partOfSpeech": "adj",
+      "word": "substantive"
+    },
+    {
+      "gloss": "Having substance; enduring; solid; firm; substantial.",
+      "id": "s309",
+      "partOfSpeech": "adj",
+      "word": "substantive"
+    },
+    {
+      "gloss": "Applying to essential legal principles and rules of right.",
+      "id": "s310",
+      "partOfSpeech": "adj",
+      "word": "substantive"
+    },
+    {
+      "gloss": "Part of a text that carries the meaning, such as words and their ordering.",
+      "id": "s311",
+      "partOfSpeech": "noun",
+      "word": "substantive"
+    },
+    {
+      "gloss": "To make a word belonging to another part of speech into a substantive (that is, a noun) or use it as a noun.",
+      "id": "s312",
+      "partOfSpeech": "verb",
+      "word": "substantive"
+    },
+    {
+      "gloss": "A steady wind that blows from east to west above and below the equator.",
+      "id": "s313",
+      "partOfSpeech": "noun",
+      "word": "trade wind"
+    },
+    {
+      "gloss": "The act of providing approval and support; backing; championship.",
+      "id": "s314",
+      "partOfSpeech": "noun",
+      "word": "patronage"
+    },
+    {
+      "gloss": "Customers collectively; clientele; business.",
+      "id": "s315",
+      "partOfSpeech": "noun",
+      "word": "patronage"
+    },
+    {
+      "gloss": "The act or state of being a customer of some business.",
+      "id": "s316",
+      "partOfSpeech": "noun",
+      "word": "patronage"
+    },
+    {
+      "gloss": "A communication that indicates lack of respect by patronizing the recipient; condescension; disdain.",
+      "id": "s317",
+      "partOfSpeech": "noun",
+      "word": "patronage"
+    },
+    {
+      "gloss": "To support by being a patron of.",
+      "id": "s318",
+      "partOfSpeech": "verb",
+      "word": "patronage"
+    },
+    {
+      "gloss": "To be a regular customer or client of; to patronize",
+      "id": "s319",
+      "partOfSpeech": "verb",
+      "word": "patronage"
+    },
+    {
+      "gloss": "A division, a portion, a share, a part, a piece.",
+      "id": "s320",
+      "partOfSpeech": "noun",
+      "word": "deal"
+    },
+    {
+      "gloss": "An indefinite quantity or amount; a lot (now usually qualified by great or good).",
+      "id": "s321",
+      "partOfSpeech": "noun",
+      "word": "deal"
+    },
+    {
+      "gloss": "To distribute among a number of recipients, to give out as one’s portion or share.",
+      "id": "s322",
+      "partOfSpeech": "verb",
+      "word": "deal"
+    },
+    {
+      "gloss": "To administer or give out, as in small portions.",
+      "id": "s323",
+      "partOfSpeech": "verb",
+      "word": "deal"
+    },
+    {
+      "gloss": "To take action with regard to someone or something.",
+      "id": "s324",
+      "partOfSpeech": "verb",
+      "word": "deal"
+    },
+    {
+      "gloss": "To distribute cards to the players in a game.",
+      "id": "s325",
+      "partOfSpeech": "verb",
+      "word": "deal"
+    },
+    {
+      "gloss": "An act of dealing or sharing out.",
+      "id": "s326",
+      "partOfSpeech": "noun",
+      "word": "deal"
+    },
+    {
+      "gloss": "The distribution of cards to players; a player's turn for this.",
+      "id": "s327",
+      "partOfSpeech": "noun",
+      "word": "deal"
+    },
+    {
+      "gloss": "A particular instance of trading (buying or selling; exchanging; bartering); a transaction.",
+      "id": "s328",
+      "partOfSpeech": "noun",
+      "word": "deal"
+    },
+    {
+      "gloss": "A transaction offered which is financially beneficial; a bargain.",
+      "id": "s329",
+      "partOfSpeech": "noun",
+      "word": "deal"
+    },
+    {
+      "gloss": "Wood that is easy to saw (from conifers such as pine or fir).",
+      "id": "s330",
+      "partOfSpeech": "noun",
+      "word": "deal"
+    },
+    {
+      "gloss": "A plank of softwood (fir or pine board).",
+      "id": "s331",
+      "partOfSpeech": "noun",
+      "word": "deal"
+    },
+    {
+      "gloss": "A wooden board or plank, usually between 12 or 14 feet in length, traded as a commodity in shipbuilding.",
+      "id": "s332",
+      "partOfSpeech": "noun",
+      "word": "deal"
+    },
+    {
+      "gloss": "Goods which are or were offered or intended for sale.",
+      "id": "s333",
+      "partOfSpeech": "noun",
+      "word": "merchandise"
+    },
+    {
+      "gloss": "Commercial goods connected (branded) with an entity such as a team, band, company, charity, work of fiction, festival, or meme. (Commonly shortened to merch.)",
+      "id": "s334",
+      "partOfSpeech": "noun",
+      "word": "merchandise"
+    },
+    {
+      "gloss": "A commodity offered for sale; an article of commerce; a kind of merchandise.",
+      "id": "s335",
+      "partOfSpeech": "noun",
+      "word": "merchandise"
+    },
+    {
+      "gloss": "The act or business of trading; trade; traffic.",
+      "id": "s336",
+      "partOfSpeech": "noun",
+      "word": "merchandise"
+    },
+    {
+      "gloss": "To engage in trade; to carry on commerce.",
+      "id": "s337",
+      "partOfSpeech": "verb",
+      "word": "merchandise"
+    },
+    {
+      "gloss": "To engage in in-store promotion of the sale of goods, as by display and arrangement of goods.",
+      "id": "s338",
+      "partOfSpeech": "verb",
+      "word": "merchandise"
+    },
+    {
+      "gloss": "To engage in the trade of.",
+      "id": "s339",
+      "partOfSpeech": "verb",
+      "word": "merchandise"
+    },
+    {
+      "gloss": "To engage in in-store promotion of the sale of.",
+      "id": "s340",
+      "partOfSpeech": "verb",
+      "word": "merchandise"
+    },
+    {
+      "gloss": "Goods or services that are for sale.",
+      "id": "s341",
+      "partOfSpeech": "noun",
+      "word": "wares"
+    },
+    {
+      "gloss": "Anything that is produced; a result.",
+      "id": "s342",
+      "partOfSpeech": "noun",
+      "word": "product"
+    },
+    {
+      "gloss": "Anything that is produced; a result.: The amount of an artifact that has been created by someone or some process.",
+      "id": "s343",
+      "partOfSpeech": "noun",
+      "word": "product"
+    },
+    {
+      "gloss": "Anything that is produced; a result.: A consequence of someone's efforts or of a particular set of circumstances.",
+      "id": "s344",
+      "partOfSpeech": "noun",
+      "word": "product"
+    },
+    {
+      "gloss": "Anything that is produced; a result.: A chemical substance formed as a result of a chemical reaction.",
+      "id": "s345",
+      "partOfSpeech": "noun",
+      "word": "product"
+    },
+    {
+      "gloss": "Any of several large carnivorous and carrion-eating birds in the family Accipitridae, having a powerful hooked bill and keen vision.",
+      "id": "s346",
+      "partOfSpeech": "noun",
+      "word": "eagle"
+    },
+    {
+      "gloss": "A gold coin with a face value of ten dollars, formerly used in the United States.",
+      "id": "s347",
+      "partOfSpeech": "noun",
+      "word": "eagle"
+    },
+    {
+      "gloss": "A 13th-century coin minted in Europe and circulated in England as a debased sterling silver penny, outlawed under Edward I of England.",
+      "id": "s348",
+      "partOfSpeech": "noun",
+      "word": "eagle"
+    },
+    {
+      "gloss": "A score of two under par for a hole.",
+      "id": "s349",
+      "partOfSpeech": "noun",
+      "word": "eagle"
+    },
+    {
+      "gloss": "To score an eagle.",
+      "id": "s350",
+      "partOfSpeech": "verb",
+      "word": "eagle"
+    },
+    {
+      "gloss": "The practice of using long, sometimes obscure, words in speech or writing.",
+      "id": "s351",
+      "partOfSpeech": "noun",
+      "word": "sesquipedalianism"
+    },
+    {
+      "gloss": "A very long word.",
+      "id": "s352",
+      "partOfSpeech": "noun",
+      "word": "sesquipedalianism"
+    },
+    {
+      "gloss": "A disease of the lungs, allegedly caused by inhaling microscopic silicate particles originating from the eruption of a volcano.",
+      "id": "s353",
+      "partOfSpeech": "noun",
+      "word": "pneumonoultramicroscopicsilicovolcanoconiosis"
+    },
+    {
+      "gloss": "A political philosophy opposed to the separation of a religious group (church) and a government (state), especially the belief held by those in 19th-century England opposed to separating the Anglican church from the civil government, or the separation of church and state.",
+      "id": "s354",
+      "partOfSpeech": "noun",
+      "word": "antidisestablishmentarianism"
+    },
+    {
+      "gloss": "The part of the body of an animal or human which contains the brain, mouth, and main sense organs.",
+      "id": "s355",
+      "partOfSpeech": "noun",
+      "word": "head"
+    },
+    {
+      "gloss": "The part of the body of an animal or human which contains the brain, mouth, and main sense organs.: To do with heads.: Mental or emotional aptitude or skill.",
+      "id": "s356",
+      "partOfSpeech": "noun",
+      "word": "head"
+    },
+    {
+      "gloss": "The part of the body of an animal or human which contains the brain, mouth, and main sense organs.: To do with heads.: Mind; one's own thoughts.",
+      "id": "s357",
+      "partOfSpeech": "noun",
+      "word": "head"
+    },
+    {
+      "gloss": "The part of the body of an animal or human which contains the brain, mouth, and main sense organs.: To do with heads.: A headache; especially one resulting from intoxication.",
+      "id": "s358",
+      "partOfSpeech": "noun",
+      "word": "head"
+    },
+    {
+      "gloss": "Of, relating to, or intended for the head.",
+      "id": "s359",
+      "partOfSpeech": "adj",
+      "word": "head"
+    },
+    {
+      "gloss": "To be in command of. (See also head up.)",
+      "id": "s360",
+      "partOfSpeech": "verb",
+      "word": "head"
+    },
+    {
+      "gloss": "To come at the beginning or front of; to commence.",
+      "id": "s361",
+      "partOfSpeech": "verb",
+      "word": "head"
+    },
+    {
+      "gloss": "To strike with the head",
+      "id": "s362",
+      "partOfSpeech": "verb",
+      "word": "head"
+    },
+    {
+      "gloss": "To move in a specified direction.",
+      "id": "s363",
+      "partOfSpeech": "verb",
+      "word": "head"
+    },
+    {
+      "gloss": "Foremost in rank or importance.",
+      "id": "s364",
+      "partOfSpeech": "adj",
+      "word": "head"
+    },
+    {
+      "gloss": "Placed at the top or the front.",
+      "id": "s365",
+      "partOfSpeech": "adj",
+      "word": "head"
+    },
+    {
+      "gloss": "Coming from in front.",
+      "id": "s366",
+      "partOfSpeech": "adj",
+      "word": "head"
+    },
+    {
+      "gloss": "A domesticated plant, in species Cucurbita pepo, similar in growth pattern, foliage, flower, and fruit to the squash or melon.",
+      "id": "s367",
+      "partOfSpeech": "noun",
+      "word": "pumpkin"
+    },
+    {
+      "gloss": "The round yellow or orange fruit of this plant.",
+      "id": "s368",
+      "partOfSpeech": "noun",
+      "word": "pumpkin"
+    },
+    {
+      "gloss": "The typical color of the ripe fruit of the pumpkin plant.",
+      "id": "s369",
+      "partOfSpeech": "noun",
+      "word": "pumpkin"
+    },
+    {
+      "gloss": "Any of a number of cultivars from the genus Cucurbita; known in the US as winter squash.",
+      "id": "s370",
+      "partOfSpeech": "noun",
+      "word": "pumpkin"
+    },
+    {
+      "gloss": "Any nounal word or phrase which indicates a particular person, place, class, or thing.",
+      "id": "s371",
+      "partOfSpeech": "noun",
+      "word": "name"
+    },
+    {
+      "gloss": "An abusive or insulting epithet.",
+      "id": "s372",
+      "partOfSpeech": "noun",
+      "word": "name"
+    },
+    {
+      "gloss": "A person (or legal person).",
+      "id": "s373",
+      "partOfSpeech": "noun",
+      "word": "name"
+    },
+    {
+      "gloss": "To give a name to.",
+      "id": "s374",
+      "partOfSpeech": "verb",
+      "word": "name"
+    },
+    {
+      "gloss": "To mention, specify.",
+      "id": "s375",
+      "partOfSpeech": "verb",
+      "word": "name"
+    },
+    {
+      "gloss": "To identify as relevant or important",
+      "id": "s376",
+      "partOfSpeech": "verb",
+      "word": "name"
+    },
+    {
+      "gloss": "To publicly implicate by name.",
+      "id": "s377",
+      "partOfSpeech": "verb",
+      "word": "name"
+    },
+    {
+      "gloss": "Any of several types of true yam (Dioscorea) used in Caribbean Spanish cooking.",
+      "id": "s378",
+      "partOfSpeech": "noun",
+      "word": "name"
+    },
+    {
+      "gloss": "A word which combines the meaning of two words (or, rarely, more than two words), formed by combining the words, usually, but not always, by adjoining the first part of one word and the last part of the other, the adjoining parts often having a common vowel.",
+      "id": "s379",
+      "partOfSpeech": "noun",
+      "word": "portmanteau word"
+    },
+    {
+      "gloss": "The sixth letter of the English alphabet, called ef and written in the Latin script.",
+      "id": "s380",
+      "partOfSpeech": "character",
+      "word": "f"
+    },
+    {
+      "gloss": "The sixth numeral symbol of the English alphabet, called ef and written in the Latin script.",
+      "id": "s381",
+      "partOfSpeech": "num",
+      "word": "f"
+    },
+    {
+      "gloss": "The name of the fourth tone of the model scale, or scale of C. F sharp (F♯) is a tone intermediate between F and G.",
+      "id": "s382",
+      "partOfSpeech": "symbol",
+      "word": "f"
+    },
+    {
+      "gloss": "Folio, paper and book size (10\"-12.5\" x 15\"-20\")",
+      "id": "s383",
+      "partOfSpeech": "noun",
+      "word": "f"
+    },
+    {
+      "gloss": "A syllable used in solfège to represent the fourth diatonic (or sixth chromatic) note of a major scale.",
+      "id": "s384",
+      "partOfSpeech": "noun",
+      "word": "fa"
+    },
+    {
+      "gloss": "A syllable used in solfège to represent the fourth diatonic (or sixth chromatic) note of a major scale.: Sometimes syllable for both the tonic and the fourth.",
+      "id": "s385",
+      "partOfSpeech": "noun",
+      "word": "fa"
+    },
+    {
+      "gloss": "Having the nature of a bean; like a bean.",
+      "id": "s386",
+      "partOfSpeech": "adj",
+      "word": "fabaceous"
+    },
+    {
+      "gloss": "Belonging to, or characteristic of, the taxonomic family Fabaceae.",
+      "id": "s387",
+      "partOfSpeech": "adj",
+      "word": "fabaceous"
+    },
+    {
+      "gloss": "One of the small sesamoid bones situated behind the condyles of the femur, in some mammals.",
+      "id": "s388",
+      "partOfSpeech": "noun",
+      "word": "fabella"
+    },
+    {
+      "gloss": "Pertaining to or reminiscent of Roman general Fabius Maximus, whose tactics against Hannibal during the Second Punic War famously consisted of delaying or avoiding combat, focusing instead on weakening the enemy by cutting off supply lines.",
+      "id": "s389",
+      "partOfSpeech": "adj",
+      "word": "Fabian"
+    },
+    {
+      "gloss": "Advocating that social reforms be reached through a series of gradual and moderate stages rather than sudden revolution; specifically, relating to the Fabian Society, a British socialist society advocating reformist socialism.",
+      "id": "s390",
+      "partOfSpeech": "adj",
+      "word": "Fabian"
+    },
+    {
+      "gloss": "Cautious; dilatory; avoiding a decisive contest.",
+      "id": "s391",
+      "partOfSpeech": "adj",
+      "word": "Fabian"
+    },
+    {
+      "gloss": "A Fabian socialist, a gradualist socialist; a member of the Fabian Society.",
+      "id": "s392",
+      "partOfSpeech": "noun",
+      "word": "Fabian"
+    },
+    {
+      "gloss": "A male given name from Latin.",
+      "id": "s393",
+      "partOfSpeech": "name",
+      "word": "Fabian"
+    },
+    {
+      "gloss": "A fictitious narrative intended to enforce some useful truth or precept, usually with animals, etc. as characters; an apologue. Prototypically, Aesop's Fables.",
+      "id": "s394",
+      "partOfSpeech": "noun",
+      "word": "fable"
+    },
+    {
+      "gloss": "Any story told to excite wonder; common talk; the theme of talk.",
+      "id": "s395",
+      "partOfSpeech": "noun",
+      "word": "fable"
+    },
+    {
+      "gloss": "Fiction; untruth; falsehood.",
+      "id": "s396",
+      "partOfSpeech": "noun",
+      "word": "fable"
+    },
+    {
+      "gloss": "The plot, story, or connected series of events forming the subject of an epic or dramatic poem.",
+      "id": "s397",
+      "partOfSpeech": "noun",
+      "word": "fable"
+    },
+    {
+      "gloss": "To compose fables; hence, to write or speak fiction; to write or utter what is not true.",
+      "id": "s398",
+      "partOfSpeech": "verb",
+      "word": "fable"
+    },
+    {
+      "gloss": "To make up; to devise, and speak of, as true or real; to tell of falsely; to recount in the form of a fable.",
+      "id": "s399",
+      "partOfSpeech": "verb",
+      "word": "fable"
+    },
+    {
+      "gloss": "Forming verbs with the sense away, up, on, out.",
+      "id": "s400",
+      "partOfSpeech": "prefix",
+      "word": "a-"
+    },
+    {
+      "gloss": "Forming verbs with the sense of intensified action.",
+      "id": "s401",
+      "partOfSpeech": "prefix",
+      "word": "a-"
+    },
+    {
+      "gloss": "In, on, at; used to show a state, condition, or manner. Also passing into sense 2.",
+      "id": "s402",
+      "partOfSpeech": "prefix",
+      "word": "a-"
+    },
+    {
+      "gloss": "In, into. Also passing into sense 5.",
+      "id": "s403",
+      "partOfSpeech": "prefix",
+      "word": "a-"
+    },
+    {
+      "gloss": "In the direction of, or toward.",
+      "id": "s404",
+      "partOfSpeech": "prefix",
+      "word": "a-"
+    },
+    {
+      "gloss": "At such a time.",
+      "id": "s405",
+      "partOfSpeech": "prefix",
+      "word": "a-"
+    },
+    {
+      "gloss": "Forming words with the sense of wholly, or utterly out.",
+      "id": "s406",
+      "partOfSpeech": "prefix",
+      "word": "a-"
+    },
+    {
+      "gloss": "Not, without, opposite of.",
+      "id": "s407",
+      "partOfSpeech": "prefix",
+      "word": "a-"
+    },
+    {
+      "gloss": "Towards; Used to indicate direction, reduction to, increase to, change into, or motion.",
+      "id": "s408",
+      "partOfSpeech": "prefix",
+      "word": "a-"
+    },
+    {
+      "gloss": "Used as a prefix to verbs in the sense of remaining in the same condition. Actively doing something.",
+      "id": "s409",
+      "partOfSpeech": "prefix",
+      "word": "a-"
+    },
+    {
+      "gloss": "A Dutch and German measure of liquids, used in England for Rhine wine, varying in different cities, being in Amsterdam about 41 wine gallons, in Antwerp 36½, and in Hamburg 38¼.",
+      "id": "s410",
+      "partOfSpeech": "noun",
+      "word": "aam"
+    },
+    {
+      "gloss": "The nocturnal, insectivorous, burrowing mammal Orycteropus afer, of the order Tubulidentata and somewhat resembling a pig. Common in some parts of sub-Saharan Africa.",
+      "id": "s411",
+      "partOfSpeech": "noun",
+      "word": "aardvark"
+    },
+    {
+      "gloss": "A nocturnal, insectivorous mammal (Proteles cristatus), having yellowish fur with vertical black stripes, and a long mane down the midline of the neck and back; it is related to and resembles the hyena, and is native to eastern and southern Africa.",
+      "id": "s412",
+      "partOfSpeech": "noun",
+      "word": "aardwolf"
+    },
+    {
+      "gloss": "Pertaining to Aaron (elder brother of Moses).",
+      "id": "s413",
+      "partOfSpeech": "adj",
+      "word": "Aaronic"
+    },
+    {
+      "gloss": "Pertaining to or characteristic of a high priest; priestly.",
+      "id": "s414",
+      "partOfSpeech": "adj",
+      "word": "Aaronic"
+    },
+    {
+      "gloss": "Of or pertaining to the lower order of priests.",
+      "id": "s415",
+      "partOfSpeech": "adj",
+      "word": "Aaronic"
+    },
+    {
+      "gloss": "Any of various plants with a tall flowering stem, especially:: Verbascum thapsus, the great mullein, common mullein, or hag-taper.",
+      "id": "s416",
+      "partOfSpeech": "noun",
+      "word": "Aaron's rod"
+    },
+    {
+      "gloss": "Any of various plants with a tall flowering stem, especially:: Goldenrod, the Solidago genus of North American plants with yellow flowers.",
+      "id": "s417",
+      "partOfSpeech": "noun",
+      "word": "Aaron's rod"
+    },
+    {
+      "gloss": "Any of various plants with a tall flowering stem, especially:: Hylotelephium telephium (syn. Sedum telephium; orpine, livelong, or live-forever).",
+      "id": "s418",
+      "partOfSpeech": "noun",
+      "word": "Aaron's rod"
+    },
+    {
+      "gloss": "A rod-shaped molding decorated with an entwined snake, and sometimes leaves, vines, or scrolls.",
+      "id": "s419",
+      "partOfSpeech": "noun",
+      "word": "Aaron's rod"
+    },
+    {
+      "gloss": "Away from; outside of.",
+      "id": "s420",
+      "partOfSpeech": "prefix",
+      "word": "ab-"
+    },
+    {
+      "gloss": "Used in the names of certain units in the centimeter-gram-second system.",
+      "id": "s421",
+      "partOfSpeech": "prefix",
+      "word": "ab-"
+    },
+    {
+      "gloss": "An abscess caused by injecting an illegal drug, usually heroin.",
+      "id": "s422",
+      "partOfSpeech": "noun",
+      "word": "ab"
+    },
+    {
+      "gloss": "The early stages of; the beginning process; the start.",
+      "id": "s423",
+      "partOfSpeech": "noun",
+      "word": "ab"
+    },
+    {
+      "gloss": "Musa textilis, a species of banana tree native to the Philippines grown for its textile, rope- and papermaking fibre.",
+      "id": "s424",
+      "partOfSpeech": "noun",
+      "word": "abaca"
+    },
+    {
+      "gloss": "The fiber of this plant, used in rope, fibers, and cloth.",
+      "id": "s425",
+      "partOfSpeech": "noun",
+      "word": "abaca"
+    },
+    {
+      "gloss": "To blind by holding a red-hot metal rod or plate before the eyes",
+      "id": "s426",
+      "partOfSpeech": "verb",
+      "word": "abacinate"
+    },
+    {
+      "gloss": "The act of abacinating, of blinding with the light from hot metal",
+      "id": "s427",
+      "partOfSpeech": "noun",
+      "word": "abacination"
+    },
+    {
+      "gloss": "One of the tiles or squares of a tessellated pavement; an abaculus.",
+      "id": "s428",
+      "partOfSpeech": "noun",
+      "word": "abaciscus"
+    },
+    {
+      "gloss": "One who uses an abacus in casting accounts; a calculator.",
+      "id": "s429",
+      "partOfSpeech": "noun",
+      "word": "abacist"
+    },
+    {
+      "gloss": "Towards the back or rear; backwards.",
+      "id": "s430",
+      "partOfSpeech": "adv",
+      "word": "aback"
+    },
+    {
+      "gloss": "In the rear; a distance behind.",
+      "id": "s431",
+      "partOfSpeech": "adv",
+      "word": "aback"
+    },
+    {
+      "gloss": "By surprise; startled; dumbfounded. (see usage)",
+      "id": "s432",
+      "partOfSpeech": "adv",
+      "word": "aback"
+    },
+    {
+      "gloss": "Backward against the mast; said of the sails when pressed by the wind from the \"wrong\" (forward) side, or of a ship when its sails are set that way.",
+      "id": "s433",
+      "partOfSpeech": "adv",
+      "word": "aback"
+    },
+    {
+      "gloss": "An inscribed stone square.",
+      "id": "s434",
+      "partOfSpeech": "noun",
+      "word": "aback"
+    },
+    {
+      "gloss": "Pertaining to the surface or end opposite to the mouth in a radiate animal.",
+      "id": "s435",
+      "partOfSpeech": "adj",
+      "word": "abactinal"
+    },
+    {
+      "gloss": "Pertaining specifically to the echinoderm body, that part not bearing tube feet, in which appears the madreporite.",
+      "id": "s436",
+      "partOfSpeech": "adj",
+      "word": "abactinal"
+    },
+    {
+      "gloss": "Carrying away by force, especially of animals.",
+      "id": "s437",
+      "partOfSpeech": "noun",
+      "word": "abaction"
+    },
+    {
+      "gloss": "Stealing cattle on a large scale.",
+      "id": "s438",
+      "partOfSpeech": "noun",
+      "word": "abaction"
+    },
+    {
+      "gloss": "One who steals and drives away cattle or beasts by herds or droves; a cattle rustler.",
+      "id": "s439",
+      "partOfSpeech": "noun",
+      "word": "abactor"
+    },
+    {
+      "gloss": "A small tile of glass, marble, or other substance, of various colors, used in making ornamental patterns in mosaic pavements; abaciscus.",
+      "id": "s440",
+      "partOfSpeech": "noun",
+      "word": "abaculus"
+    },
+    {
+      "gloss": "A table or tray scattered with sand which was used for calculating or drawing.",
+      "id": "s441",
+      "partOfSpeech": "noun",
+      "word": "abacus"
+    },
+    {
+      "gloss": "A device used for performing arithmetical calculations; (rare) a table on which loose counters are placed, or (more commonly) an instrument with beads sliding on rods, or counters in grooves, with one row of beads or counters representing units, the next tens, etc.",
+      "id": "s442",
+      "partOfSpeech": "noun",
+      "word": "abacus"
+    },
+    {
+      "gloss": "The uppermost portion of the capital of a column immediately under the architrave, in some cases a flat oblong or square slab, in others more decorated.",
+      "id": "s443",
+      "partOfSpeech": "noun",
+      "word": "abacus"
+    },
+    {
+      "gloss": "A board, tray, or table, divided into perforated compartments for holding bottles, cups, or the like; a kind of buffet, cupboard, or sideboard.",
+      "id": "s444",
+      "partOfSpeech": "noun",
+      "word": "abacus"
+    },
+    {
+      "gloss": "The rhinoceros.",
+      "id": "s445",
+      "partOfSpeech": "noun",
+      "word": "abada"
+    },
+    {
+      "gloss": "A herbivorous mythological creature of the Central African Congo, similar to the unicorn. Its horns are said to be an antidote to poisons, and it has brown fur, two crooked horns and a boar's tail.",
+      "id": "s446",
+      "partOfSpeech": "noun",
+      "word": "abada"
+    },
+    {
+      "gloss": "The destroyer, or angel of the bottomless pit; Apollyon;",
+      "id": "s447",
+      "partOfSpeech": "name",
+      "word": "Abaddon"
+    },
+    {
+      "gloss": "Hell; the bottomless pit; a place of destruction.",
+      "id": "s448",
+      "partOfSpeech": "name",
+      "word": "Abaddon"
+    },
+    {
+      "gloss": "Behind; toward the stern relative to some other object or position; aft of.",
+      "id": "s449",
+      "partOfSpeech": "prep",
+      "word": "abaft"
+    },
+    {
+      "gloss": "On the aft side; in the stern.",
+      "id": "s450",
+      "partOfSpeech": "adv",
+      "word": "abaft"
+    },
+    {
+      "gloss": "Ivory black; animal charcoal.",
+      "id": "s451",
+      "partOfSpeech": "noun",
+      "word": "abaiser"
+    },
+    {
+      "gloss": "To make another's that which was once yours; to transfer the title of from one to another; to alienate.",
+      "id": "s452",
+      "partOfSpeech": "verb",
+      "word": "abalienate"
+    },
+    {
+      "gloss": "To estrange in feeling; to cause alienation of.",
+      "id": "s453",
+      "partOfSpeech": "verb",
+      "word": "abalienate"
+    },
+    {
+      "gloss": "To to cause loss or perversion of intellect.",
+      "id": "s454",
+      "partOfSpeech": "verb",
+      "word": "abalienate"
+    },
+    {
+      "gloss": "The act of abalienating; alienation; estrangement; transferring a legal title.",
+      "id": "s455",
+      "partOfSpeech": "noun",
+      "word": "abalienation"
+    },
+    {
+      "gloss": "The transfer of property, such as land, goods, or chattels, from one to another.",
+      "id": "s456",
+      "partOfSpeech": "noun",
+      "word": "abalienation"
+    },
+    {
+      "gloss": "An edible univalve mollusc of the genus Haliotis, having a shell lined with mother-of-pearl.",
+      "id": "s457",
+      "partOfSpeech": "noun",
+      "word": "abalone"
+    },
+    {
+      "gloss": "The meat of the aforementioned mollusc.",
+      "id": "s458",
+      "partOfSpeech": "noun",
+      "word": "abalone"
+    },
+    {
+      "gloss": "To desist in practicing, using, or doing; to renounce.",
+      "id": "s459",
+      "partOfSpeech": "verb",
+      "word": "aband"
+    },
+    {
+      "gloss": "To desert; to forsake.",
+      "id": "s460",
+      "partOfSpeech": "verb",
+      "word": "aband"
+    },
+    {
+      "gloss": "To give up or relinquish control of, to surrender or to give oneself over, or to yield to one's emotions.",
+      "id": "s461",
+      "partOfSpeech": "verb",
+      "word": "abandon"
+    },
+    {
+      "gloss": "To desist in doing, practicing, following, holding, or adhering to; to turn away from; to permit to lapse; to renounce; to discontinue.",
+      "id": "s462",
+      "partOfSpeech": "verb",
+      "word": "abandon"
+    },
+    {
+      "gloss": "To leave behind; to desert, as in a ship, a position, or a person, typically in response to overwhelming odds or impending dangers; to forsake, in spite of a duty or responsibility.",
+      "id": "s463",
+      "partOfSpeech": "verb",
+      "word": "abandon"
+    },
+    {
+      "gloss": "To subdue; to take control of.",
+      "id": "s464",
+      "partOfSpeech": "verb",
+      "word": "abandon"
+    },
+    {
+      "gloss": "A yielding to natural impulses or inhibitions; freedom from artificial constraint, with loss of appreciation of consequences. (Now especially in the phrase with abandon.)",
+      "id": "s465",
+      "partOfSpeech": "noun",
+      "word": "abandon"
+    },
+    {
+      "gloss": "Abandonment; relinquishment.",
+      "id": "s466",
+      "partOfSpeech": "noun",
+      "word": "abandon"
+    },
+    {
+      "gloss": "Having given oneself up to vice; immoral; extremely wicked, or sinning without restraint; irreclaimably wicked.",
+      "id": "s467",
+      "partOfSpeech": "adj",
+      "word": "abandoned"
+    },
+    {
+      "gloss": "No longer maintained by its former owners, residents, or caretakers; forsaken, deserted.",
+      "id": "s468",
+      "partOfSpeech": "adj",
+      "word": "abandoned"
+    },
+    {
+      "gloss": "Free from constraint; uninhibited.",
+      "id": "s469",
+      "partOfSpeech": "adj",
+      "word": "abandoned"
+    },
+    {
+      "gloss": "No longer being acted upon by the geologic forces that formed it.",
+      "id": "s470",
+      "partOfSpeech": "adj",
+      "word": "abandoned"
+    },
+    {
+      "gloss": "With abandon, without restraint.",
+      "id": "s471",
+      "partOfSpeech": "adv",
+      "word": "abandonedly"
+    },
+    {
+      "gloss": "One to whom something is abandoned.",
+      "id": "s472",
+      "partOfSpeech": "noun",
+      "word": "abandonee"
+    },
+    {
+      "gloss": "One who abandons.",
+      "id": "s473",
+      "partOfSpeech": "noun",
+      "word": "abandoner"
+    },
+    {
+      "gloss": "The act of abandoning, or the state of being abandoned; total desertion; relinquishment.",
+      "id": "s474",
+      "partOfSpeech": "noun",
+      "word": "abandonment"
+    },
+    {
+      "gloss": "The voluntary leaving of a person to whom one is bound by a special relation, as a wife, husband or child; desertion.",
+      "id": "s475",
+      "partOfSpeech": "noun",
+      "word": "abandonment"
+    },
+    {
+      "gloss": "An abandoned building or structure.",
+      "id": "s476",
+      "partOfSpeech": "noun",
+      "word": "abandonment"
+    },
+    {
+      "gloss": "The relinquishment of a right, claim, or privilege; relinquishment of right to secure a patent by an inventor; relinquishment of copyright by an author.",
+      "id": "s477",
+      "partOfSpeech": "noun",
+      "word": "abandonment"
+    },
+    {
+      "gloss": "An articulation, especially one that permits free motion in the joint; a hinge joint.",
+      "id": "s478",
+      "partOfSpeech": "noun",
+      "word": "abarticulation"
+    },
+    {
+      "gloss": "The act of dislocating a joint.",
+      "id": "s479",
+      "partOfSpeech": "noun",
+      "word": "abarticulation"
+    },
+    {
+      "gloss": "A term sometimes used for diarthrosis, and also for synarthrosis. Also called dearticulation.",
+      "id": "s480",
+      "partOfSpeech": "noun",
+      "word": "abarticulation"
+    },
+    {
+      "gloss": "To lower, as in condition in life, office, rank, etc., so as to cause pain or hurt feelings; to degrade, to depress, to humble, to humiliate.",
+      "id": "s481",
+      "partOfSpeech": "verb",
+      "word": "abase"
+    },
+    {
+      "gloss": "To lower physically; to depress; to cast or throw down; to stoop.",
+      "id": "s482",
+      "partOfSpeech": "verb",
+      "word": "abase"
+    },
+    {
+      "gloss": "To lower in value, in particular by altering the content of alloys in coins; to debase.",
+      "id": "s483",
+      "partOfSpeech": "verb",
+      "word": "abase"
+    },
+    {
+      "gloss": "Humbled; lowered, especially in rank, position, or prestige.",
+      "id": "s484",
+      "partOfSpeech": "adj",
+      "word": "abased"
+    },
+    {
+      "gloss": "Synonym of abaissé.",
+      "id": "s485",
+      "partOfSpeech": "adj",
+      "word": "abased"
+    },
+    {
+      "gloss": "In an abased manner; abjectly.",
+      "id": "s486",
+      "partOfSpeech": "adv",
+      "word": "abasedly"
+    },
+    {
+      "gloss": "The act of abasing, humbling, or bringing low.",
+      "id": "s487",
+      "partOfSpeech": "noun",
+      "word": "abasement"
+    },
+    {
+      "gloss": "The state of being abased or humbled; humiliation or degradation; a feeling of having been reduced in dignity, reputation, stature, self-esteem or respect.",
+      "id": "s488",
+      "partOfSpeech": "noun",
+      "word": "abasement"
+    },
+    {
+      "gloss": "One who, or that which, abases.",
+      "id": "s489",
+      "partOfSpeech": "noun",
+      "word": "abaser"
+    },
+    {
+      "gloss": "To make ashamed; to embarrass; to destroy the self-possession of, as by exciting suddenly a consciousness of guilt, mistake, or inferiority; to disconcert; to discomfit.",
+      "id": "s490",
+      "partOfSpeech": "verb",
+      "word": "abash"
+    },
+    {
+      "gloss": "To lose self-possession; to become ashamed.",
+      "id": "s491",
+      "partOfSpeech": "verb",
+      "word": "abash"
+    },
+    {
+      "gloss": "In an abashed manner.",
+      "id": "s492",
+      "partOfSpeech": "adv",
+      "word": "abashedly"
+    },
+    {
+      "gloss": "The state of feeling abashed; embarrassment from shame; timid shyness as from one's modesty being challenged.",
+      "id": "s493",
+      "partOfSpeech": "noun",
+      "word": "abashment"
+    },
+    {
+      "gloss": "Capable of being abated.",
+      "id": "s494",
+      "partOfSpeech": "adj",
+      "word": "abatable"
+    },
+    {
+      "gloss": "To lessen (something) in force or intensity; to moderate.",
+      "id": "s495",
+      "partOfSpeech": "verb",
+      "word": "abate"
+    },
+    {
+      "gloss": "To reduce (something) in amount or size.",
+      "id": "s496",
+      "partOfSpeech": "verb",
+      "word": "abate"
+    },
+    {
+      "gloss": "To reduce (something) in amount or size.: To cut away or hammer down (material from metalwork, a sculpture, etc.) in such a way as to leave a figure in relief.",
+      "id": "s497",
+      "partOfSpeech": "verb",
+      "word": "abate"
+    },
+    {
+      "gloss": "To lower (something) in price or value.",
+      "id": "s498",
+      "partOfSpeech": "verb",
+      "word": "abate"
+    },
+    {
+      "gloss": "Abatement; reduction; (countable) an instance of this.",
+      "id": "s499",
+      "partOfSpeech": "noun",
+      "word": "abate"
+    },
+    {
+      "gloss": "Deduction; subtraction; (countable) an instance of this.",
+      "id": "s500",
+      "partOfSpeech": "noun",
+      "word": "abate"
+    },
+    {
+      "gloss": "To enter upon and unlawfully seize (land) after the owner has died, thus preventing an heir from taking possession of it.",
+      "id": "s501",
+      "partOfSpeech": "verb",
+      "word": "abate"
+    },
+    {
+      "gloss": "An Italian abbot or other member of the clergy.",
+      "id": "s502",
+      "partOfSpeech": "noun",
+      "word": "abate"
+    },
+    {
+      "gloss": "In the habit of.",
+      "id": "s503",
+      "partOfSpeech": "adj",
+      "word": "abate"
+    },
+    {
+      "gloss": "The act of abating, or the state of being abated; a lessening, diminution, or reduction; a moderation; removal or putting an end to; the suppression.",
+      "id": "s504",
+      "partOfSpeech": "noun",
+      "word": "abatement"
+    },
+    {
+      "gloss": "The deduction of minor revenues incidental to an operation in calculating the cost of the operation.",
+      "id": "s505",
+      "partOfSpeech": "noun",
+      "word": "abatement"
+    },
+    {
+      "gloss": "The action of a person that abates, or without proper authority enters a residence after the death of the owner and before the heir takes possession.",
+      "id": "s506",
+      "partOfSpeech": "noun",
+      "word": "abatement"
+    },
+    {
+      "gloss": "The reduction of the proceeds of a will, when the debts have not yet been satisfied; the reduction of taxes due.",
+      "id": "s507",
+      "partOfSpeech": "noun",
+      "word": "abatement"
+    },
+    {
+      "gloss": "One who, or that which, abates.",
+      "id": "s508",
+      "partOfSpeech": "noun",
+      "word": "abater"
+    },
+    {
+      "gloss": "A means of defense formed by felled trees, or sometimes by bent trees, the ends of whose branches are sharpened and directed outwards, or against the enemy, and more recently fortified with barbed wire.",
+      "id": "s509",
+      "partOfSpeech": "noun",
+      "word": "abatis"
+    },
+    {
+      "gloss": "In the Middle Ages, an officer of the stables who had the care of measuring out the provender; an avenor.",
+      "id": "s510",
+      "partOfSpeech": "noun",
+      "word": "abatis"
+    },
+    {
+      "gloss": "In coal-mining, walls of cord-wood piled up crosswise to keep the underground roads open so as to secure ventilation.",
+      "id": "s511",
+      "partOfSpeech": "noun",
+      "word": "abatis"
+    },
+    {
+      "gloss": "Provided with an abatis.",
+      "id": "s512",
+      "partOfSpeech": "adj",
+      "word": "abatised"
+    },
+    {
+      "gloss": "a person who, without right, enters into a freehold on the death of the last possessor, before the heir or devisee",
+      "id": "s513",
+      "partOfSpeech": "noun",
+      "word": "abator"
+    },
+    {
+      "gloss": "one who abates, ends, or does away with a nuisance",
+      "id": "s514",
+      "partOfSpeech": "noun",
+      "word": "abator"
+    },
+    {
+      "gloss": "A public slaughterhouse for cattle, sheep, etc.",
+      "id": "s515",
+      "partOfSpeech": "noun",
+      "word": "abattoir"
+    },
+    {
+      "gloss": "A place or event of great carnage or bloodshed.",
+      "id": "s516",
+      "partOfSpeech": "noun",
+      "word": "abattoir"
+    },
+    {
+      "gloss": "Grass and sprigs beaten or trampled down by a stag passing through them.",
+      "id": "s517",
+      "partOfSpeech": "noun",
+      "word": "abature"
+    },
+    {
+      "gloss": "Of a side that is facing away from the axis or central line, such as the underside of a leaf, or the back of an animal.",
+      "id": "s518",
+      "partOfSpeech": "adj",
+      "word": "abaxial"
+    },
+    {
+      "gloss": "Not in the axis. Applied to an embryo placed out of the axis of the seed.",
+      "id": "s519",
+      "partOfSpeech": "adj",
+      "word": "abaxial"
+    },
+    {
+      "gloss": "Barking or baying of dogs at their prey.",
+      "id": "s520",
+      "partOfSpeech": "noun",
+      "word": "abay"
+    },
+    {
+      "gloss": "A type of yarn for the warp.",
+      "id": "s521",
+      "partOfSpeech": "noun",
+      "word": "abb"
+    },
+    {
+      "gloss": "A rough wool from the inferior parts of the fleece, used for the woof or weft.",
+      "id": "s522",
+      "partOfSpeech": "noun",
+      "word": "abb"
+    },
+    {
+      "gloss": "A filling pick used in weaving.",
+      "id": "s523",
+      "partOfSpeech": "noun",
+      "word": "abb"
+    },
+    {
+      "gloss": "Father; religious superior; in the Syriac, Coptic, and Ethiopic churches, a title given to the bishops, and by the bishops to the patriarch; a title given to Jewish scholars in the Talmudic period.",
+      "id": "s524",
+      "partOfSpeech": "noun",
+      "word": "abba"
+    }
+  ],
+  "source": "kaikki.org English dictionary, first 300 entries, fetched 2026-12-07"
+}

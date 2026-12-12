@@ -7,6 +7,10 @@ import { z } from "zod";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EmbeddingsService } from "../embeddings/embeddings.service";
+import { DailyQuotaExhaustedError } from "../rate-limiter/rate-limiter.constants";
+import { RateLimiterService } from "../rate-limiter/rate-limiter.service";
+
 import {
   INFERENCE_MAXIMUM_ATTEMPTS,
   INFERENCE_TIER_TEMPERATURES,
@@ -63,8 +67,20 @@ const environment: Record<string, string> = {
   OPENROUTER_MODEL: "test/model",
 };
 
+const embeddings = createMock<EmbeddingsService>();
+
+const limiter = createMock<RateLimiterService>();
+
 const moduleOptions = {
   providers: [
+    {
+      provide: EmbeddingsService,
+      useValue: embeddings,
+    },
+    {
+      provide: RateLimiterService,
+      useValue: limiter,
+    },
     {
       provide: ConfigService,
       useValue: {
@@ -231,6 +247,77 @@ describe(InferenceService, () => {
     });
   });
 
+  describe("rate limit", () => {
+    it("paces chat requests through the real limiter: twenty at once, the next after three seconds", async () => {
+      expect.hasAssertions();
+
+      const { instance: paced } = await buildTestingModule(InferenceService, {
+        providers: [
+          ...moduleOptions.providers.filter(
+            ({ provide }) => provide !== RateLimiterService,
+          ),
+          RateLimiterService,
+        ],
+      });
+
+      model.invoke.mockResolvedValue(messageWithUsage("ok"));
+
+      const calls = Array.from({ length: 21 }, async () =>
+        paced.generate("generative", "prompt"),
+      );
+
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(model.invoke).toHaveBeenCalledTimes(20);
+
+      await vi.advanceTimersByTimeAsync(3000);
+      await Promise.all(calls);
+
+      expect(model.invoke).toHaveBeenCalledTimes(21);
+    });
+
+    it("takes a slot for every chat attempt, retries included", async () => {
+      expect.hasAssertions();
+
+      model.invoke
+        .mockRejectedValueOnce(unavailable)
+        .mockResolvedValueOnce(messageWithUsage("ok"));
+      const pending = service.generate("generative", "prompt");
+      await vi.advanceTimersByTimeAsync(1000);
+      await pending;
+
+      expect(limiter.acquire).toHaveBeenCalledTimes(2);
+    });
+
+    it("takes a slot for a structured request", async () => {
+      expect.hasAssertions();
+
+      structured.invoke.mockResolvedValue({
+        parsed: { valid: true },
+        raw: messageWithUsage("{}"),
+      });
+      await service.generateStructured(
+        "validator",
+        z.object({ valid: z.boolean() }),
+        "prompt",
+      );
+
+      expect(limiter.acquire).toHaveBeenCalledTimes(1);
+    });
+
+    it("stops without calling the model when the day's quota is spent", async () => {
+      expect.hasAssertions();
+
+      const exhausted = new DailyQuotaExhaustedError(1000);
+      limiter.acquire.mockRejectedValueOnce(exhausted);
+
+      await expect(service.generate("generative", "prompt")).rejects.toBe(
+        exhausted,
+      );
+      expect(model.invoke).not.toHaveBeenCalled();
+    });
+  });
+
   describe("retries", () => {
     it("waits one, two, four, eight, then ten seconds across six attempts", async () => {
       expect.hasAssertions();
@@ -277,6 +364,8 @@ describe(InferenceService, () => {
         .mockResolvedValueOnce(messageWithUsage("recovered"));
       const pending = service.generate("generative", "prompt");
 
+      // The limiter is awaited first, so the request is in flight a tick later.
+      await vi.advanceTimersByTimeAsync(0);
       controller.abort(
         new DOMException("The operation timed out.", "TimeoutError"),
       );
@@ -413,6 +502,165 @@ describe(InferenceService, () => {
     });
   });
 
+  describe("embed", () => {
+    const MODEL = "nvidia/nemotron-3.5-embed-8b:free";
+    const usage = { inputTokens: 1, outputTokens: 0, totalTokens: 1 };
+
+    /** Answers a request with each text's number as its one-value vector. */
+    function answer(texts: string[]): {
+      output: { model: string; vectors: number[][] };
+      usage: typeof usage;
+    } {
+      return {
+        output: { model: "produced", vectors: texts.map((t) => [Number(t)]) },
+        usage,
+      };
+    }
+
+    function sizes(): number[] {
+      return embeddings.request.mock.calls.map(([, texts]) => texts.length);
+    }
+
+    function numbers(count: number): string[] {
+      return Array.from({ length: count }, (_unused, index) => String(index));
+    }
+
+    beforeEach(() => {
+      embeddings.request.mockReset();
+      embeddings.request.mockImplementation(
+        async (_model, texts): Promise<ReturnType<typeof answer>> =>
+          new Promise((resolve) => {
+            resolve(answer(texts));
+          }),
+      );
+      vi.spyOn(Math, "random").mockReturnValue(1);
+    });
+
+    it("passes the model, texts and options through unchanged", async () => {
+      expect.hasAssertions();
+
+      await service.embed("@preset/embed", ["1"], { dimensions: 1024 });
+
+      expect(embeddings.request).toHaveBeenCalledWith("@preset/embed", ["1"], {
+        dimensions: 1024,
+      });
+    });
+
+    it("makes no request for no texts", async () => {
+      expect.hasAssertions();
+
+      await expect(service.embed(MODEL, [])).resolves.toStrictEqual({
+        output: { model: MODEL, vectors: [] },
+        usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+      });
+      expect(embeddings.request).not.toHaveBeenCalled();
+    });
+
+    it("splits many texts into batches of 500 and totals usage", async () => {
+      expect.hasAssertions();
+
+      const result = await service.embed(MODEL, numbers(1200));
+
+      expect(sizes()).toStrictEqual([500, 500, 200]);
+      expect(result.output).toStrictEqual({
+        model: "produced",
+        vectors: numbers(1200).map((text) => [Number(text)]),
+      });
+      expect(result.usage.totalTokens).toBe(3);
+    });
+
+    it("halves a batch on a 5xx and keeps the order", async () => {
+      expect.hasAssertions();
+
+      embeddings.request.mockRejectedValueOnce(unavailable);
+      const result = await service.embed(MODEL, numbers(600));
+
+      expect(sizes()).toStrictEqual([500, 250, 250, 100]);
+      expect(result.output.vectors).toStrictEqual(
+        numbers(600).map((text) => [Number(text)]),
+      );
+    });
+
+    it("retries a rate-limited batch whole instead of halving it", async () => {
+      expect.hasAssertions();
+
+      embeddings.request.mockRejectedValueOnce(
+        Object.assign(new Error("slow"), { status: 429 }),
+      );
+      const pending = service.embed(MODEL, ["1", "2"]);
+      await vi.advanceTimersByTimeAsync(1000);
+      await pending;
+
+      expect(sizes()).toStrictEqual([2, 2]);
+    });
+
+    it("retries a lone text on a 5xx with jittered backoff", async () => {
+      expect.hasAssertions();
+
+      vi.spyOn(Math, "random").mockReturnValue(0);
+      embeddings.request.mockRejectedValueOnce(unavailable);
+      const pending = service.embed(MODEL, ["1"]);
+      await vi.advanceTimersByTimeAsync(499);
+
+      expect(sizes()).toStrictEqual([1]);
+
+      await vi.advanceTimersByTimeAsync(1);
+      await pending;
+
+      expect(sizes()).toStrictEqual([1, 1]);
+    });
+
+    it("keeps backing off past the chat loop's six attempts", async () => {
+      expect.hasAssertions();
+
+      for (let failure = 0; failure < 8; failure += 1) {
+        embeddings.request.mockRejectedValueOnce(unavailable);
+      }
+
+      const pending = service.embed(MODEL, ["1"]);
+      await vi.advanceTimersByTimeAsync(10 * 60_000);
+
+      await expect(pending).resolves.toMatchObject({
+        output: { vectors: [[1]] },
+      });
+      expect(sizes()).toHaveLength(9);
+    });
+
+    it("does not retry an exhausted daily quota", async () => {
+      expect.hasAssertions();
+
+      const exhausted = new DailyQuotaExhaustedError(1000);
+      embeddings.request.mockRejectedValue(exhausted);
+
+      await expect(service.embed(MODEL, ["1"])).rejects.toBe(exhausted);
+      expect(sizes()).toStrictEqual([1]);
+    });
+
+    it("gives up after ten attempts", async () => {
+      expect.hasAssertions();
+
+      embeddings.request.mockRejectedValue(unavailable);
+      const outcome = service
+        .embed(MODEL, ["1"])
+        .catch((error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(20 * 60_000);
+
+      await expect(outcome).resolves.toBe(unavailable);
+
+      expect(sizes()).toHaveLength(10);
+    });
+
+    it("fails at once on a rejected key", async () => {
+      expect.hasAssertions();
+
+      const rejected = Object.assign(new Error("no"), { status: 401 });
+      embeddings.request.mockRejectedValueOnce(rejected);
+
+      await expect(service.embed(MODEL, ["1"])).rejects.toBe(rejected);
+      expect(sizes()).toStrictEqual([1]);
+    });
+  });
+
   describe("environment", () => {
     it("accepts a key and a model", () => {
       expect(
@@ -424,6 +672,15 @@ describe(InferenceService, () => {
         OPENROUTER_API_KEY: "key",
         OPENROUTER_MODEL: "vendor/model",
       });
+    });
+
+    it("accepts an embedding model but does not require one", () => {
+      expect(
+        inferenceEnvironmentSchema.parse({
+          ...environment,
+          OPENROUTER_EMBEDDING_MODEL: "vendor/embedding",
+        }),
+      ).toHaveProperty("OPENROUTER_EMBEDDING_MODEL", "vendor/embedding");
     });
 
     it.each(["OPENROUTER_API_KEY", "OPENROUTER_MODEL"])(

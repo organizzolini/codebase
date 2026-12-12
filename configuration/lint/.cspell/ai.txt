@@ -12,6 +12,7 @@ langflow
 langgraph
 langsmith
 lcel
+Matryoshka
 metasearch
 milvus
 multimodality
