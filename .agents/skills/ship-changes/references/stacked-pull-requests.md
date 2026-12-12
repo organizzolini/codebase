@@ -40,7 +40,7 @@ gh stack push --remote origin
 
 ## After the bottom layer lands
 
-GitHub rebases the remaining layers itself. Run `gh stack sync --prune`, then re-read `gh stack view --json`: every merged layer shows `isMerged`, and the rest show `needsRebase: false`. A queued layer never needs pushing again; leave it alone, and never `unstack` while a layer is queued.
+GitHub rebases the remaining layers itself. Run `gh stack sync --prune`, then re-read `gh stack view --json`: every merged layer shows `isMerged`, and the rest show `needsRebase: false`. If `gh stack sync` leaves a layer retargeted to `main` but still carrying the squashed layer's commits, replay only its own with `git rebase -S --onto origin/main <old lower tip> <branch>` and push with `--force-with-lease`; it is conflict-free because the squash's tree equals the lower tip's. A queued layer never needs pushing again; leave it alone, and never `unstack` while a layer is queued.
 
 ## Order across independent stacks and pull requests
 

@@ -24,6 +24,10 @@ when unset. The API must allow this app's origin (CORS), as the browser calls it
 directly.
 Set `CAELUNDAS_API_PORT` in the shell when using a non-default API port so the
 Nx health check uses the same port.
+Never start `caelundas-api:start` first: `caelundas-web:start` already starts it,
+and the second start fails on the busy port. A database holding hundreds of
+thousands of events needs `NODE_OPTIONS=--max-old-space-size=4096`, or the API
+runs out of memory near 2 GB and the browser reports "Load failed".
 
 ## Data Pipeline
 
@@ -273,7 +277,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   row cancels every pointer-down inside it (to keep focus in the search box),
   so a browser sends the ⋮ no mouse-down, which is what opens a menu: the
   button opens its menu on click as well, and stops presses and keys, its
-  portaled menu's too, from reaching the row beneath.
+  portaled menu's too, from reaching the row beneath. It must still let the real
+  click through: a menu item that runs on a synthetic click and again on the real
+  one undoes itself, so "by children" does nothing from empty.
 - The Select, Group, Sort and Filter strips fold: the Fold item in any facet's
   menu leaves the strip's title button and a `<N> Facets` button that unfolds
   it. `fold=select,group` in the link lists the folded strips (unknown names
