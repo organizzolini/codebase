@@ -2,16 +2,8 @@ import { useCallback } from "react";
 
 import { PHONE_LAYOUT_CLASS_NAME } from "../../../components/layouts/layouts/layouts.constants";
 
-import type {
-  CalendarDatePickerBinding,
-  DateRangeValue,
-} from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type { EventsDataset } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { UseCalendarDatePickerResult } from "../../page/use-calendar-date-picker/use-calendar-date-picker.types";
-import type {
-  LayoutName,
-  TimelineScale,
-} from "../use-layout-parameters/layout-names.types";
+import type { CreateDatePicker } from "./hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters.types";
 import type { UseLayoutsResult } from "./use-layouts.types";
 
 // 🧩 Hook
@@ -26,37 +18,24 @@ export function useLayouts(): UseLayoutsResult {
 
   // 💪 Handlers
   /**
-   * What the toolbar's date picker needs: the days shown now and where to apply a range; none without one.
+   * The date picker's shown days and range handler; none without one.
    */
-  const createDatePicker = useCallback(
-    (
-      context: Readonly<{
-        anchor: Date;
-        dates: Pick<UseCalendarDatePickerResult, "getPickerRange">;
-        lastDay?: string | undefined;
-        layout: LayoutName;
-        onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-        scale: TimelineScale;
-        timeZone: string;
-      }>,
-    ): CalendarDatePickerBinding | undefined => {
-      const { anchor, dates, lastDay, layout, onRangeChange, scale, timeZone } =
-        context;
+  const createDatePicker = useCallback<CreateDatePicker>((context) => {
+    const { anchor, dates, lastDay, layout, onRangeChange, scale, timeZone } =
+      context;
 
-      return onRangeChange === undefined
-        ? undefined
-        : {
-            layout,
-            onApply: onRangeChange,
-            range: dates.getPickerRange(layout, anchor, { lastDay, scale }),
-            timeZone,
-          };
-    },
-    [],
-  );
+    return onRangeChange === undefined
+      ? undefined
+      : {
+          layout,
+          onApply: onRangeChange,
+          range: dates.getPickerRange(layout, anchor, { lastDay, scale }),
+          timeZone,
+        };
+  }, []);
 
   /**
-   * The class names of the layout under the toolbar: a phone's fills the viewport less a strip, any other the room left.
+   * Layout classes: phones fill the viewport less a strip, others the rest.
    */
   const getLayoutClassName = useCallback(
     (compact: boolean): string =>
@@ -65,7 +44,7 @@ export function useLayouts(): UseLayoutsResult {
   );
 
   /**
-   * The zone the calendar renders times in: the one the data's events were computed for, or the browser's own before any data is known.
+   * The render zone: the data's own, or the browser's before any data.
    */
   const readTimeZone = useCallback(
     (dataset: EventsDataset | null): string =>

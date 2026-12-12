@@ -168,8 +168,10 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     layout,
     scale,
   });
+  const { createDatePicker, getLayoutClassName } = useLayouts();
   const { toolbarFilters } = useCalendarToolbarFilters({
     ...properties,
+    createDatePicker,
     layout,
     navigation,
     scale,
@@ -190,7 +192,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   };
   const shared = {
     anchor,
-    className: useLayouts().getLayoutClassName(compact),
+    className: getLayoutClassName(compact),
     onDateChange,
     onNavigationChange: handleNavigationChange,
     timeZone,

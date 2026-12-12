@@ -4,7 +4,7 @@ import type { QuerySortLevel } from "../../../../../components/querying/query-ba
 // 🏷️ Types
 
 /**
- * What the metric group comparer gives.
+ * What the metric group compare functions give.
  */
 export interface UseMetricCompareResult {
   /**
@@ -17,7 +17,7 @@ export interface UseMetricCompareResult {
   /**
    * How two groups order under several sorts, the first deciding and each next breaking its ties.
    */
-  createGroupComparer: (
+  createGroupCompare: (
     sorts: readonly QuerySortLevel[],
   ) => (left: MetricGroup, right: MetricGroup) => number;
   /**

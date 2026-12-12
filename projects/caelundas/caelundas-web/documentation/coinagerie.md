@@ -39,7 +39,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cartesian**:
 - **chiron**: Centaur asteroid whose symbol maps to chiron-icon.svg in the calendar glyph constants and utility tests.
 - **civil**: Twilight stage of dawn or dusk labeled Civil Dawn or Civil Dusk, each with its own calendar glyph icon.
-- **comparer**:
 - **conjunct**:
 - **conjunction**: Aspect at zero degrees between two bodies, with harmonic 1 and its own conjunction-0 icon in the glyph map.
 - **constellation**: Named star pattern the night sky draws with its own lines, from catalog records, listed as folders in the sky menu.
@@ -141,7 +140,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **octile**: An aspect at 45 degrees, the eighth harmonic, mapped to its own PNG icon.
 - **octuple**: Stellium label for a cluster of eight bodies, mapped to a symbol in the stellium constants.
 - **older**: Names a shared link written before a rename, whose rule the Group facet still reads and rewrites on the next grouping change.
-- **openable**: Names the levels a time label's menu can open, listed in the openable levels constant.
+- **openable**: Names the levels a time label's menu can open, listed in the `OPENABLE_LEVELS` constant of use-time-label-levels.constants.ts.
 - **ophicus**: Constellation name for a body or sign outside the twelve zodiac signs, unused by any code here.
 - **opposition**: The 180-degree aspect, harmonic 2, mapped to its own PNG icon in the glyph set.
 - **orcus**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.

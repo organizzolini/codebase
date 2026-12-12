@@ -16,13 +16,13 @@ import type { UseMetricTreeResult } from "./use-metric-tree.types";
 // 🧩 Hook
 
 /**
- * Gives the metric tree functions.
+ * Describes, flattens and sorts the metric groups tree, and finds the metric a sort measures.
  */
 export function useMetricTree(): UseMetricTreeResult {
   // 🪝 Hooks
   const { compareNatural } = useEventGroupOrder();
   const { findMetricValue } = useMetricValues();
-  const { createGroupComparer, getSortMetric } = useMetricCompare({
+  const { createGroupCompare, getSortMetric } = useMetricCompare({
     compareNatural,
     findMetricValue,
   });
@@ -31,7 +31,7 @@ export function useMetricTree(): UseMetricTreeResult {
 
   // 💪 Handlers
   /**
-   * The sorted ids of every group, each one's level, and the first path: what the table's shared state is told.
+   * Sorted group ids, their levels, and the first path, for shared state.
    */
   const describeMetricGroups = useCallback(
     (groups: readonly MetricGroup[]): MetricTreeIds => {
@@ -69,7 +69,7 @@ export function useMetricTree(): UseMetricTreeResult {
   );
 
   /**
-   * The groups the tree shows with some open: each open group gives way to its subgroups, and the rest show themselves, in order.
+   * Flattens the tree: open groups give way to subgroups, in order.
    */
   const flattenMetricGroups = useCallback(
     (
@@ -105,7 +105,7 @@ export function useMetricTree(): UseMetricTreeResult {
   );
 
   /**
-   * The tree with every level ordered by the sorts, the first sort first; the same tree when there are none.
+   * The tree with each level sorted, first sort first; unchanged with none.
    */
   const sortMetricGroups = useCallback(
     (
@@ -116,7 +116,7 @@ export function useMetricTree(): UseMetricTreeResult {
         return groups;
       }
 
-      const compare = createGroupComparer(sorts);
+      const compare = createGroupCompare(sorts);
       const sorted = groups.map((group) => ({ ...group })).toSorted(compare);
       // A loop rather than recursion keeps the stack flat however deep it goes.
       const pending = [...sorted];
@@ -132,7 +132,7 @@ export function useMetricTree(): UseMetricTreeResult {
 
       return sorted;
     },
-    [createGroupComparer],
+    [createGroupCompare],
   );
 
   // ♻️ Lifecycle

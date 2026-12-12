@@ -9,7 +9,7 @@ import type { UseGroupOrderingResult } from "./use-group-ordering.types";
 // 🧩 Hook
 
 /**
- * Gives the group ordering functions.
+ * Orders groups by the aggregate sorts: each sort's measure and direction, ties broken by the later sorts.
  */
 export function useGroupOrdering(): UseGroupOrderingResult {
   // 🪝 Hooks
@@ -19,7 +19,7 @@ export function useGroupOrdering(): UseGroupOrderingResult {
 
   // 💪 Handlers
   /**
-   * A group's number under a count or first sort: its events, or when its first starts.
+   * A group's count or first-start number, for sorting.
    */
   const measureGroup = useCallback(
     (group: CalendarEventGroup, isCount: boolean): number => {
@@ -40,9 +40,9 @@ export function useGroupOrdering(): UseGroupOrderingResult {
   );
 
   /**
-   * How two groups compare under one sort: by rank, or by the number it measures, the direction applied.
+   * Compares two groups under one sort: by rank or measure, directed.
    */
-  const createComparer = useCallback(
+  const createCompare = useCallback(
     (
       sort: QuerySortLevel,
     ): ((left: CalendarEventGroup, right: CalendarEventGroup) => number) => {
@@ -59,7 +59,7 @@ export function useGroupOrdering(): UseGroupOrderingResult {
   );
 
   /**
-   * Orders the groups by the aggregate sorts, later ones breaking ties; groups that tie keep their order.
+   * Orders groups by the aggregate sorts, later ones breaking ties.
    */
   const orderByAggregates = useCallback(
     (
@@ -74,12 +74,12 @@ export function useGroupOrdering(): UseGroupOrderingResult {
 
       // The last sort first, each one stable, so an earlier sort decides and a later one breaks its ties.
       for (const sort of sorts.toReversed()) {
-        ordered = ordered.toSorted(createComparer(sort));
+        ordered = ordered.toSorted(createCompare(sort));
       }
 
       return ordered;
     },
-    [createComparer],
+    [createCompare],
   );
 
   // ♻️ Lifecycle

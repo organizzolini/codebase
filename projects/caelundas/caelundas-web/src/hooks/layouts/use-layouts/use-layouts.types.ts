@@ -1,13 +1,5 @@
-import type {
-  CalendarDatePickerBinding,
-  DateRangeValue,
-} from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type { EventsDataset } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { UseCalendarDatePickerResult } from "../../page/use-calendar-date-picker/use-calendar-date-picker.types";
-import type {
-  LayoutName,
-  TimelineScale,
-} from "../use-layout-parameters/layout-names.types";
+import type { CreateDatePicker } from "./hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters.types";
 
 // 🏷️ Types
 
@@ -18,17 +10,7 @@ export interface UseLayoutsResult {
   /**
    * What the toolbar's date picker needs: the days shown now.
    */
-  createDatePicker: (
-    context: Readonly<{
-      anchor: Date;
-      dates: Pick<UseCalendarDatePickerResult, "getPickerRange">;
-      lastDay?: string | undefined;
-      layout: LayoutName;
-      onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-      scale: TimelineScale;
-      timeZone: string;
-    }>,
-  ) => CalendarDatePickerBinding | undefined;
+  createDatePicker: CreateDatePicker;
   /**
    * The class names of the layout under the toolbar: a phone's fills the viewport less a strip.
    */

@@ -1,5 +1,4 @@
 import { useCalendarDatePicker } from "../../../../page/use-calendar-date-picker/use-calendar-date-picker";
-import { useLayouts } from "../../use-layouts";
 
 import type {
   UseCalendarToolbarFiltersProperties,
@@ -14,11 +13,10 @@ import type {
 export function useCalendarToolbarFilters(
   properties: Readonly<UseCalendarToolbarFiltersProperties>,
 ): UseCalendarToolbarFiltersResult {
-  const { filters, layout, navigation, scale } = properties;
+  const { createDatePicker, filters, layout, navigation, scale } = properties;
 
   // 🪝 Hooks
   const dates = useCalendarDatePicker();
-  const { createDatePicker } = useLayouts();
 
   // 🏗 Setup
 

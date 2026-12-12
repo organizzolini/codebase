@@ -14,7 +14,7 @@ import type { UseMetricCompareResult } from "./use-metric-compare.types";
 // 🧩 Hook
 
 /**
- * Gives the comparer of two metric groups under one sort.
+ * Gives the compare function of two metric groups under one sort.
  */
 export function useMetricCompare(
   readers: Readonly<{
@@ -30,7 +30,7 @@ export function useMetricCompare(
 
   // 💪 Handlers
   /**
-   * The metric a sort measures: its own, or the event count or first start; none for a name or order.
+   * A sort's metric: its own, event count or first start, else none.
    */
   const getSortMetric = useCallback(
     (sort: QuerySortLevel): string | undefined => {
@@ -69,7 +69,7 @@ export function useMetricCompare(
   );
 
   /**
-   * How two groups order under one sort: by tag rank, name, or a metric's value, a missing one counting as zero.
+   * Orders groups by tag rank, name or metric value; missing is zero.
    */
   const compareMetricGroups = useCallback(
     (
@@ -94,9 +94,9 @@ export function useMetricCompare(
   );
 
   /**
-   * How two groups order under several sorts, the first deciding and each next breaking its ties.
+   * Orders groups by several sorts, each next sort breaking ties.
    */
-  const createGroupComparer = useCallback(
+  const createGroupCompare = useCallback(
     (
       sorts: readonly QuerySortLevel[],
     ): ((left: MetricGroup, right: MetricGroup) => number) =>
@@ -117,5 +117,5 @@ export function useMetricCompare(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { compareMetricGroups, createGroupComparer, getSortMetric };
+  return { compareMetricGroups, createGroupCompare, getSortMetric };
 }

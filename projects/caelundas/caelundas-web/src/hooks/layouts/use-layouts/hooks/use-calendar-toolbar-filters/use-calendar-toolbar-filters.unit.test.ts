@@ -12,12 +12,20 @@ const NAVIGATION = {
   today: () => {},
 };
 
+const BINDING = {
+  layout: "month",
+  onApply: () => {},
+  range: { from: "2026-03-01", to: "2026-03-31" },
+  timeZone: "UTC",
+} as const;
+
 function renderFilters(
   overrides: Partial<UseCalendarToolbarFiltersProperties>,
 ): ReturnType<typeof renderHook<{ toolbarFilters: unknown }, unknown>> {
   return renderHook(() =>
     useCalendarToolbarFilters({
       anchor: new Date("2026-03-15T00:00:00Z"),
+      createDatePicker: () => undefined,
       layout: "month",
       navigation: NAVIGATION,
       scale: "month",
@@ -49,16 +57,22 @@ describe(useCalendarToolbarFilters, () => {
   it("hands the filters a picker applying to the range handler", () => {
     const onRangeChange = vi.fn<() => void>();
     const filters = vi.fn<() => string>(() => "filters");
+    const createDatePicker = vi.fn<
+      UseCalendarToolbarFiltersProperties["createDatePicker"]
+    >(() => BINDING);
 
-    renderFilters({ filters, onRangeChange });
+    renderFilters({ createDatePicker, filters, onRangeChange });
 
-    expect(filters).toHaveBeenCalledExactlyOnceWith({
-      navigation: NAVIGATION,
-      picker: expect.objectContaining({
+    expect(createDatePicker).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
         layout: "month",
-        onApply: onRangeChange,
+        onRangeChange,
         timeZone: "UTC",
       }),
+    );
+    expect(filters).toHaveBeenCalledExactlyOnceWith({
+      navigation: NAVIGATION,
+      picker: BINDING,
     });
   });
 });
