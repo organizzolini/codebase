@@ -434,7 +434,7 @@ describe(EmbedSensesService, () => {
     });
   });
 
-  it("embeds a --limit slice of the senses whose words bear the widest affixes first, then the next slice on a rerun, then skips --offset pending senses", async () => {
+  it("embeds a --limit slice of the senses whose words bear the widest affixes first, then the second slice at --offset, with nothing skipped or repeated", async () => {
     expect.hasAssertions();
 
     const words = await database.dataSource.query<{ id: string }[]>(
@@ -466,9 +466,11 @@ describe(EmbedSensesService, () => {
       order.slice(0, slice).toSorted(),
     );
 
+    // Day 2: the offset is absolute, so it names the second slice exactly.
     const second = await embedSenses.embedSenses({
       batchSize: SMALL_BATCH,
       limit: slice,
+      offset: slice,
     });
 
     expect(second).toMatchObject({ embedded: slice, skipped: slice });
@@ -476,18 +478,19 @@ describe(EmbedSensesService, () => {
       order.slice(0, 2 * slice).toSorted(),
     );
 
-    const skipping = await embedSenses.embedSenses({
+    // Rerunning a window that is already done does nothing, and a window part done only embeds the rest.
+    const again = await embedSenses.embedSenses({
       batchSize: SMALL_BATCH,
       limit: slice,
-      offset: 2,
+      offset: slice,
+    });
+    const overlapping = await embedSenses.embedSenses({
+      batchSize: SMALL_BATCH,
+      limit: slice,
+      offset: slice + 1,
     });
 
-    expect(skipping.embedded).toBe(slice);
-    await expect(embeddedIds()).resolves.toStrictEqual(
-      [
-        ...order.slice(0, 2 * slice),
-        ...order.slice(2 * slice + 2, 3 * slice + 2),
-      ].toSorted(),
-    );
+    expect(again.embedded).toBe(0);
+    expect(overlapping.embedded).toBe(1);
   });
 });

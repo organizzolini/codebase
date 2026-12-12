@@ -32,6 +32,7 @@ describe(EmbedSensesCommand, () => {
 
     expect(instance.parseLimit("900")).toBe(900);
     expect(instance.parseOffset("0")).toBe(0);
+    expect(() => instance.parseLimit("0")).toThrow("Too small");
 
     expect(() => instance.parseLimit("-1")).toThrow("Too small");
     expect(() => instance.parseOffset("2.5")).toThrow("expected int");

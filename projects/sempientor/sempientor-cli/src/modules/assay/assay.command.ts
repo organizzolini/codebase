@@ -4,7 +4,10 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 import { SempientorAssaySurveyService } from "@codebase/sempientor-core";
 
-import { wholeNumberSchema } from "../../sempientor-cli.constants";
+import {
+  positiveNumberSchema,
+  wholeNumberSchema,
+} from "../../sempientor-cli.constants";
 
 import type { AssayCommandOptions } from "./assay.types";
 
@@ -16,7 +19,7 @@ import type { AssayCommandOptions } from "./assay.types";
 @Command({
   arguments: "<surveyId>",
   description:
-    "Assay a survey's candidates, cheapest first: form blocking, attestation against the lexicon and the loaded frequency corpus, then meaning blocking, which embeds the survivors in batches of at most 500, finds the nearest senses and has the configured model judge them several candidates to a request. Every verdict is recorded and no candidate is deleted. Pending candidates are taken in a fixed order, those with the widest affix (most words) first, then by form: --limit stops after that many answered candidates and --offset skips that many pending candidates first (answered ones are not counted), so each day rerun with the same --limit and no offset, or add the offset to skip a stretch. When the daily quota is spent it stops cleanly and a rerun resumes at the candidates still pending",
+    "Assay a survey's candidates, cheapest first: form blocking, attestation against the lexicon and the loaded frequency corpus, then meaning blocking, which embeds the survivors in batches of at most 500, finds the nearest senses and has the configured model judge them several candidates to a request. Every verdict is recorded and no candidate is deleted. Candidates that passed form blocking and attestation are numbered in a fixed order, those with the widest affix (most words) first, then by form, whether judged or not: --offset skips that many places and --limit takes that many places after them, and only the candidates in that window still without a verdict are judged, so a window can judge fewer than --limit; day one is --limit N, day two --offset N --limit N, and so on. When the daily quota is spent it stops cleanly and a rerun resumes at the candidates still pending",
   name: "assay",
 })
 @Injectable()
@@ -49,13 +52,14 @@ export class AssayCommand extends CommandRunner {
     return Number.parseInt(value, 10);
   }
 
-  /** Parses `--limit`, the most candidates meaning blocking takes. */
+  /** Parses `--limit`, the places in the window. */
   @Option({
-    description: "Most pending candidates meaning blocking takes in this run",
+    description:
+      "Places in the window of candidates meaning blocking takes, judged or not; fewer may be judged",
     flags: "-n, --limit <count>",
   })
   parseLimit(value: string): number {
-    return wholeNumberSchema.parse(value);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--minimum-occurrences`, the corpus floor that attests a form. */
@@ -76,10 +80,10 @@ export class AssayCommand extends CommandRunner {
     return Number.parseInt(value, 10);
   }
 
-  /** Parses `--offset`, the pending candidates to skip. */
+  /** Parses `--offset`, the places to skip. */
   @Option({
     description:
-      "Pending candidates to skip first, counted among those still pending in the stated order",
+      "Places to skip first, counted over every candidate in the stated order, judged or not",
     flags: "-o, --offset <count>",
   })
   parseOffset(value: string): number {

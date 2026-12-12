@@ -39,6 +39,9 @@ export interface BlockMeaningSummary {
   /** Judging requests the run sent. */
   readonly judgeRequests: number;
 
+  /** The place of the last pending candidate taken, null when none was. */
+  readonly lastPlace: null | number;
+
   /** The model that judged. */
   readonly model: string;
 

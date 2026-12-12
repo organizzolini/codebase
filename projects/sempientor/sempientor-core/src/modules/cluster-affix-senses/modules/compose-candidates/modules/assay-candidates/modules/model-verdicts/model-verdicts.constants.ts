@@ -55,6 +55,7 @@ export const pendingCandidatesInputSchema = z
     modelVersion: modelSchema.optional(),
     offset: z.number().int().min(0).default(0),
     surveyId: z.uuid(),
+    through: z.number().int().min(1).optional(),
   })
   .refine(
     ({ model, modelVersion }) =>
@@ -82,20 +83,25 @@ export const LATEST_VERDICTS_SQL = `
    where assay = $1::model_assay and candidate_id = any($2::uuid[])
    order by candidate_id, created_at desc, id desc`;
 
-// $1 survey, $2 assay, $3 model and $4 version (both null for any model), $5 limit, $6 candidates to skip. Only candidates both deterministic assays passed. A candidate ranks by the most words any of its affixes has, ranked last.
-/** Candidates with no verdict yet, widest affix first. */
+// $1 survey, $2 assay, $3 model and $4 version (null for any), $5 most rows, $6 places to skip, $7 last place or null. Every candidate both deterministic assays passed has a place, judged or not, so a window never moves; ranked by widest affix, none last.
+/** Window candidates with no verdict yet, with their places. */
 export const PENDING_CANDIDATES_SQL = `
-  select c.id, c.form
-    from candidates c
-    left join candidate_parts p on p.candidate_id = c.id and p.affix_id is not null
-    left join affixes a on a.id = p.affix_id
-   where c.survey_id = $1
-     and c.form_verdict = 'passed'
-     and c.attestation_verdict = 'passed'
+  with placed as (
+    select c.id, c.form,
+           row_number() over (order by max(a.word_count) desc nulls last, c.form, c.id) as place
+      from candidates c
+      left join candidate_parts p on p.candidate_id = c.id and p.affix_id is not null
+      left join affixes a on a.id = p.affix_id
+     where c.survey_id = $1
+       and c.form_verdict = 'passed'
+       and c.attestation_verdict = 'passed'
+     group by c.id, c.form)
+  select r.id, r.form, r.place::int as place
+    from placed r
+   where r.place > $6 and ($7::int is null or r.place <= $7::int)
      and not exists (
        select 1 from model_verdicts m
-        where m.candidate_id = c.id and m.assay = $2::model_assay
+        where m.candidate_id = r.id and m.assay = $2::model_assay
           and ($3::text is null or (m."model" = $3 and m.model_version = $4)))
-   group by c.id, c.form
-   order by max(a.word_count) desc nulls last, c.form, c.id
-  offset $6 limit $5`;
+   order by r.place
+   limit $5`;

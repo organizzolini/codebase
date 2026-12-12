@@ -53,7 +53,7 @@ export class ModelVerdictsService {
   async pendingCandidates(
     input: PendingCandidatesInput,
   ): Promise<PendingCandidate[]> {
-    const { assay, limit, model, modelVersion, offset, surveyId } =
+    const { assay, limit, model, modelVersion, offset, surveyId, through } =
       pendingCandidatesInputSchema.parse(input);
 
     return this.dataSource.query<PendingCandidate[]>(PENDING_CANDIDATES_SQL, [
@@ -63,6 +63,7 @@ export class ModelVerdictsService {
       modelVersion ?? null,
       limit,
       offset,
+      through ?? null,
     ]);
   }
 

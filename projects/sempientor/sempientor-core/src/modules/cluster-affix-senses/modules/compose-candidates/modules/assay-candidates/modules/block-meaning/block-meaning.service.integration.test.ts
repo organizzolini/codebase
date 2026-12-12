@@ -422,6 +422,7 @@ describe(BlockMeaningService, () => {
       embedRequests: 1,
       failed: 2,
       judgeRequests: 3,
+      lastPlace: 5,
       model: "deterministic/replay",
       passed: 3,
       pending: 5,

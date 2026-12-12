@@ -47,6 +47,7 @@ export const blockMeaningInputSchema = z.strictObject({
   neighbors: z.number().int().min(1).max(50).default(DEFAULT_NEIGHBORS),
   offset: z.number().int().min(0).default(0),
   surveyId: z.uuid(),
+  through: z.number().int().min(1).optional(),
 });
 
 /** One judgment, in the shape the provider is told. */

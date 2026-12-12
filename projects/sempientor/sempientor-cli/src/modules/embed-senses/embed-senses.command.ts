@@ -4,7 +4,10 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 import { SempientorEmbedSensesService } from "@codebase/sempientor-core";
 
-import { wholeNumberSchema } from "../../sempientor-cli.constants";
+import {
+  positiveNumberSchema,
+  wholeNumberSchema,
+} from "../../sempientor-cli.constants";
 
 import type { EmbedSensesCommandOptions } from "./embed-senses.types";
 
@@ -14,7 +17,7 @@ import type { EmbedSensesCommandOptions } from "./embed-senses.types";
  */
 @Command({
   description:
-    "Embed each word sense into its vector column with the configured model, skipping senses already embedded by it, in batches of at most 500, those of words bearing the affixes with the most words first, then by sense id; --limit stops after that many senses and --offset skips that many of the senses still to embed (those already embedded are not counted), so each day rerun with the same --limit and no offset, or add the offset to skip a stretch; when the daily quota is spent it stops cleanly and the next run resumes",
+    "Embed each word sense into its vector column with the configured model, skipping senses already embedded by it, in batches of at most 500, those of words bearing the affixes with the most words first, then by sense id; the senses are numbered in that order whether embedded or not, --offset skips that many places and --limit takes that many places after them, and only the senses in that window still lacking an embedding are embedded, so a window can embed fewer than --limit; day one is --limit N, day two --offset N --limit N, and so on; when the daily quota is spent it stops cleanly and the next run resumes",
   name: "embed-senses",
 })
 @Injectable()
@@ -38,19 +41,20 @@ export class EmbedSensesCommand extends CommandRunner {
 
   // 🌎 Public Methods
 
-  /** Parses `--limit`, the most senses to embed. */
+  /** Parses `--limit`, the places in the window. */
   @Option({
-    description: "Most senses to embed in this run",
+    description:
+      "Places in the window, counted over every sense whether embedded or not; fewer may be embedded",
     flags: "-n, --limit <count>",
   })
   parseLimit(value: string): number {
-    return wholeNumberSchema.parse(value);
+    return positiveNumberSchema.parse(value);
   }
 
-  /** Parses `--offset`, the pending senses to skip. */
+  /** Parses `--offset`, the places to skip. */
   @Option({
     description:
-      "Pending senses to skip first, counted among those still to embed in the stated order",
+      "Places to skip first, counted over every sense in the stated order, embedded or not",
     flags: "-o, --offset <count>",
   })
   parseOffset(value: string): number {

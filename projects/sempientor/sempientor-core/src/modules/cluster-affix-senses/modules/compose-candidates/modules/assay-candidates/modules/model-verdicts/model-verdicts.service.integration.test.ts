@@ -289,7 +289,7 @@ describe(ModelVerdictsService, () => {
     ).resolves.toStrictEqual(all.slice(2, 3));
   });
 
-  it("ranks pending candidates by the most words any of their affixes has, ranked last, and skips --offset of them", async () => {
+  it("ranks pending candidates by the most words any of their affixes has, ranked last, and takes the window at --offset of all candidates, judged or not", async () => {
     expect.hasAssertions();
 
     const [wide, narrow] = await database.dataSource.query<{ id: string }[]>(
@@ -322,6 +322,13 @@ describe(ModelVerdictsService, () => {
 
     await expect(pending(0)).resolves.toStrictEqual(["unsinge", "unnew"]);
     await expect(pending(1)).resolves.toStrictEqual(["unnew"]);
+
+    await judge("unsinge", "passed");
+
+    // The offset stays absolute once the first candidate is judged.
+    await expect(pending(0)).resolves.toStrictEqual(["unnew"]);
+    await expect(pending(1)).resolves.toStrictEqual(["unnew"]);
+    await expect(pending(2)).resolves.toStrictEqual([]);
   });
 
   it("refuses a model without its version, a repeated judgment in a batch, and a bad survey id", async () => {

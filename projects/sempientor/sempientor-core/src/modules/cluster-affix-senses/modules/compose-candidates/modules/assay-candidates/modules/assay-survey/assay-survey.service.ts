@@ -63,7 +63,7 @@ export class AssaySurveyService {
     };
   }
 
-  /** Pages through the pending candidates after `offset` of them until none is left, the limit is met or the quota is spent. */
+  /** Pages through the pending candidates of the window of places from `offset` for `limit`, until none is left or the quota is spent. */
   private async assayMeaning({
     judgeBatchSize,
     limit,
@@ -77,28 +77,27 @@ export class AssaySurveyService {
   }> {
     let meaning: MeaningSummary = EMPTY_MEANING;
     let quotaExhausted = false;
-    let remaining = limit ?? Number.POSITIVE_INFINITY;
-    // Answered candidates stop being pending, so only the unanswered ones still ahead of the next page push its offset.
-    let unanswered = 0;
+    let place = offset;
+    const through = limit === undefined ? undefined : offset + limit;
 
-    while (remaining > 0 && !quotaExhausted) {
+    while (!quotaExhausted) {
       const page = await this.blockMeaning.blockMeaning({
         judgeBatchSize,
-        limit: Math.min(remaining, pageSize),
+        limit: pageSize,
         neighbors,
-        offset: offset + unanswered,
+        offset: place,
         surveyId,
+        through,
       });
 
       meaning = addPage(meaning, page);
       quotaExhausted = page.quotaExhausted;
-      // Only answered candidates count, so unanswered ones at the head do not use up the limit.
-      remaining -= page.passed + page.failed;
-      unanswered += page.pending - page.passed - page.failed;
 
-      if (page.pending === 0) {
+      if (page.lastPlace === null) {
         break;
       }
+
+      place = page.lastPlace;
     }
 
     return { meaning, quotaExhausted };

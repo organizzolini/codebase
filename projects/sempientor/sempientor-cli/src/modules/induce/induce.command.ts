@@ -9,7 +9,10 @@ import {
   SempientorInduceDefinitionsService,
 } from "@codebase/sempientor-core";
 
-import { wholeNumberSchema } from "../../sempientor-cli.constants";
+import {
+  positiveNumberSchema,
+  wholeNumberSchema,
+} from "../../sempientor-cli.constants";
 
 import type { InduceCommandOptions } from "./induce.types";
 
@@ -20,7 +23,7 @@ import type { InduceCommandOptions } from "./induce.types";
  */
 @Command({
   description:
-    "Induce affix senses: store each sense's centroid for syntax matching, cluster the embedded senses of the words bearing each discovered affix into distinct senses (assigning every word that bears it to one), have the configured model define each cluster, and log how the induced senses diverge from the dictionary's own affix entries. Without --force only senses lacking a definition are sent to the model, so reruns spend nothing on defined senses; with --force every matching sense is redefined, spending one model call each and replacing its definition. Affixes are taken the one with most words first, then by id: --affixes sets how many form the run's window (100 by default) and --offset skips that many affixes before it, so the next day passes the offset plus the window; both the clustering and the definitions are confined to that window, --limit stops after that many definitions within it, and rerunning the same window continues with the senses still undefined. A spent daily quota stops the run cleanly and the next run resumes; senses the model could not define are logged and make the command exit non-zero.",
+    "Induce affix senses: store each sense's centroid for syntax matching, cluster the embedded senses of the words bearing each discovered affix into distinct senses (assigning every word that bears it to one), have the configured model define each cluster, and log how the induced senses diverge from the dictionary's own affix entries. Without --force only senses lacking a definition are sent to the model, so reruns spend nothing on defined senses; with --force every matching sense is redefined, spending one model call each and replacing its definition. Affixes are taken the one with most words first, then by id: --affixes sets how many form the run's window (100 by default) and --offset skips that many affixes before it, so the next day passes the offset plus the window; both the clustering and the definitions are confined to that window, so definitions follow the affix window and paging over every window defines every sense, --limit stops after that many definitions within it, and rerunning the same window continues with the senses still undefined. A spent daily quota stops the run cleanly and the next run resumes; senses the model could not define are logged and make the command exit non-zero.",
   name: "induce",
 })
 @Injectable()
@@ -55,7 +58,7 @@ export class InduceCommand extends CommandRunner {
     flags: "-a, --affixes <count>",
   })
   parseAffixes(value: string): number {
-    return wholeNumberSchema.parse(value);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--embedding-model`, passed through unchanged. */
@@ -118,7 +121,7 @@ export class InduceCommand extends CommandRunner {
     flags: "-n, --limit <count>",
   })
   parseLimit(value: string): number {
-    return wholeNumberSchema.parse(value);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--offset`, the affixes to skip before the window. */

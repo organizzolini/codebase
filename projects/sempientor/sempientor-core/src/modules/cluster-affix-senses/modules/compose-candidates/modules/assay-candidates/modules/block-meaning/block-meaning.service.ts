@@ -195,6 +195,7 @@ export class BlockMeaningService {
       neighbors,
       offset,
       surveyId,
+      through,
     } = blockMeaningInputSchema.parse(input);
     const pending = await this.modelVerdicts.pendingCandidates({
       assay: "meaning",
@@ -203,6 +204,7 @@ export class BlockMeaningService {
       modelVersion: this.model.generationVersion,
       offset,
       surveyId,
+      through,
     });
     const described = await this.describeCandidates(pending);
     const run: Run = {
@@ -235,6 +237,7 @@ export class BlockMeaningService {
       embedRequests: run.embedRequests,
       failed: run.blocked.length,
       judgeRequests: run.judgeRequests,
+      lastPlace: pending.at(-1)?.place ?? null,
       model: this.model.generationModel,
       passed: run.judged - run.blocked.length,
       pending: pending.length,

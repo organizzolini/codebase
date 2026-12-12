@@ -465,7 +465,7 @@ describe(AssaySurveyService, () => {
     ).rejects.toThrow("network down");
   });
 
-  it("takes at most the limit of candidates and leaves the rest pending for a rerun", async () => {
+  it("takes the window of --limit places and leaves the rest pending for the next offset", async () => {
     expect.hasAssertions();
 
     const model = new ScriptedJudgeModel();
@@ -476,7 +476,7 @@ describe(AssaySurveyService, () => {
       surveyId,
     });
 
-    expect(first.meaning).toMatchObject({ pages: 1, passed: 3, pending: 3 });
+    expect(first.meaning).toMatchObject({ pages: 2, passed: 3, pending: 3 });
     expect(Object.keys(await judged())).toStrictEqual([
       "fairer",
       "unnew",
@@ -486,6 +486,7 @@ describe(AssaySurveyService, () => {
     const second = await assay.assaySurvey({
       limit: 3,
       minimumOccurrences: FLOOR,
+      offset: 3,
       surveyId,
     });
 
@@ -530,7 +531,7 @@ describe(AssaySurveyService, () => {
     expect(rerun.meaning).toMatchObject({ passed: 1, pending: 1 });
   });
 
-  it("counts only answered candidates toward the limit, paging past unanswered ones at the head", async () => {
+  it("leaves a window short of --limit when a candidate in it goes unanswered, and does not borrow one from the next window", async () => {
     expect.hasAssertions();
 
     const model = new ScriptedJudgeModel();
@@ -540,7 +541,7 @@ describe(AssaySurveyService, () => {
     model.omitted.add("unnew");
 
     const summary = await assay.assaySurvey({
-      limit: 1,
+      limit: 3,
       minimumOccurrences: FLOOR,
       pageSize: 1,
       surveyId,
@@ -550,7 +551,7 @@ describe(AssaySurveyService, () => {
     expect(Object.keys(await judged())).toStrictEqual(["unsinge"]);
   });
 
-  it("takes the candidates of the widest affixes first, and a rerun with no offset continues with the next ones", async () => {
+  it("takes the candidates of the widest affixes first, and the next window starts at the offset after it", async () => {
     expect.hasAssertions();
 
     await rankAffixes();
@@ -562,7 +563,12 @@ describe(AssaySurveyService, () => {
     // `un-` bears more words than `-er`, so its candidates go first, in form order.
     expect(Object.keys(await judged())).toStrictEqual(["unnew", "unsinge"]);
 
-    await assay.assaySurvey({ limit: 2, minimumOccurrences: FLOOR, surveyId });
+    await assay.assaySurvey({
+      limit: 2,
+      minimumOccurrences: FLOOR,
+      offset: 2,
+      surveyId,
+    });
 
     expect(Object.keys(await judged())).toStrictEqual([
       "fairer",
@@ -572,7 +578,7 @@ describe(AssaySurveyService, () => {
     ]);
   });
 
-  it("skips --offset pending candidates in that order and judges the next ones, without repeating", async () => {
+  it("takes the window at --offset in that order, and the next offset takes the next window, with none repeated", async () => {
     expect.hasAssertions();
 
     await rankAffixes();
@@ -591,7 +597,7 @@ describe(AssaySurveyService, () => {
     const next = await assay.assaySurvey({
       limit: 1,
       minimumOccurrences: FLOOR,
-      offset: 2,
+      offset: 3,
       surveyId,
     });
 

@@ -11,6 +11,7 @@ const PAGE: BlockMeaningSummary = {
   embedRequests: 1,
   failed: 1,
   judgeRequests: 2,
+  lastPlace: 4,
   model: "model",
   passed: 1,
   pending: 3,
