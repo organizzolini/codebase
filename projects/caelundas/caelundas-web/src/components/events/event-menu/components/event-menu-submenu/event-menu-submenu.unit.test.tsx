@@ -3,19 +3,19 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ContextMenu, ContextMenuContent } from "@codebase/presentation";
 
-import { QueryMenuOptionSubmenu } from "./query-menu-option-submenu";
+import { EventMenuSubmenu } from "./event-menu-submenu";
 
-describe(QueryMenuOptionSubmenu, () => {
+describe(EventMenuSubmenu, () => {
   it("renders nothing when the event has nothing to offer", () => {
     render(
-      <QueryMenuOptionSubmenu
+      <EventMenuSubmenu
         icon={null}
         items={{ tags: [], timings: [] }}
         label="Group by"
       />,
     );
 
-    expect(screen.queryByTestId("query-menu-option-submenu")).toBeNull();
+    expect(screen.queryByTestId("event-menu-submenu")).toBeNull();
   });
 
   it("shows an ineligible tag without a checkbox or action", async () => {
@@ -24,7 +24,7 @@ describe(QueryMenuOptionSubmenu, () => {
     render(
       <ContextMenu open>
         <ContextMenuContent>
-          <QueryMenuOptionSubmenu
+          <EventMenuSubmenu
             icon={null}
             items={{
               tags: [
@@ -44,7 +44,7 @@ describe(QueryMenuOptionSubmenu, () => {
       </ContextMenu>,
     );
 
-    fireEvent.click(screen.getByTestId("query-menu-option-submenu"));
+    fireEvent.click(screen.getByTestId("event-menu-submenu"));
 
     const row = await screen.findByText("Sign");
 
@@ -61,7 +61,7 @@ describe(QueryMenuOptionSubmenu, () => {
     render(
       <ContextMenu open>
         <ContextMenuContent>
-          <QueryMenuOptionSubmenu
+          <EventMenuSubmenu
             icon={null}
             items={{
               tags: [
@@ -81,7 +81,7 @@ describe(QueryMenuOptionSubmenu, () => {
       </ContextMenu>,
     );
 
-    fireEvent.click(screen.getByTestId("query-menu-option-submenu"));
+    fireEvent.click(screen.getByTestId("event-menu-submenu"));
 
     await expect(screen.findByText("1/3")).resolves.toBeDefined();
   });
@@ -94,7 +94,7 @@ describe(QueryMenuOptionSubmenu, () => {
     render(
       <ContextMenu open>
         <ContextMenuContent>
-          <QueryMenuOptionSubmenu
+          <EventMenuSubmenu
             icon={null}
             items={{
               tags: [],
@@ -115,7 +115,7 @@ describe(QueryMenuOptionSubmenu, () => {
       </ContextMenu>,
     );
 
-    fireEvent.click(screen.getByTestId("query-menu-option-submenu"));
+    fireEvent.click(screen.getByTestId("event-menu-submenu"));
     const choice = await screen.findByRole("menuitemcheckbox", {
       name: /Day/u,
     });
@@ -136,7 +136,7 @@ describe(QueryMenuOptionSubmenu, () => {
     render(
       <ContextMenu open>
         <ContextMenuContent>
-          <QueryMenuOptionSubmenu
+          <EventMenuSubmenu
             icon={null}
             items={{
               tags: [
@@ -155,7 +155,7 @@ describe(QueryMenuOptionSubmenu, () => {
       </ContextMenu>,
     );
 
-    const trigger = screen.getByTestId("query-menu-option-submenu");
+    const trigger = screen.getByTestId("event-menu-submenu");
 
     trigger.focus();
     fireEvent.keyDown(trigger, { key: "ArrowRight" });

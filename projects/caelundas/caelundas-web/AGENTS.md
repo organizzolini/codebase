@@ -348,8 +348,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `layout.colors=false`.
 - Right clicking an event (a pill, a list row, a timeline instant) opens a
   menu of Group by, Sort by and Filter by, each listing only what that event
-  has: its tags with the tags above them, then its timings. `EventQueryMenu`
-  (`src/components/events/event-query-menu/`) wraps each event in a
+  has: its tags with the tags above them, then its timings. `EventMenu`
+  (`src/components/events/event-menu/`) wraps each event in a
   `display: contents` box, whose trigger box (`triggerClassName`) must fill the
   whole surface the event is drawn on (a grid event's button, a pill's padding),
   as a right click outside it opens nothing, and reads the link's query from `EventQueryContext`,

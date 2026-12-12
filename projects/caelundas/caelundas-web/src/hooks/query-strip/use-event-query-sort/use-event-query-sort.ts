@@ -17,7 +17,7 @@ import type {
   EventQueryTag,
   EventQueryValue,
   SortChoice,
-} from "../../../components/events/event-query-menu/event-query-menu.types";
+} from "../../../components/events/event-menu/event-menu.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortKey } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { UseEventQuerySortResult } from "./use-event-query-sort.types";

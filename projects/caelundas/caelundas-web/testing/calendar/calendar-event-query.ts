@@ -5,7 +5,7 @@ import { createEventGroupFields } from "../../src/components/querying/query-bar/
 
 import { DERIVED_FACETS, facet, facetValue } from "./calendar-builders";
 
-import type { EventQueryValue } from "../../src/components/events/event-query-menu/event-query-menu.types";
+import type { EventQueryValue } from "../../src/components/events/event-menu/event-menu.types";
 import type { CalendarEventRecord } from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   FacetFieldsFragment,

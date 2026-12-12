@@ -3,7 +3,7 @@ import { useNameTint } from "../../../../../hooks/params/use-name-tint/use-name-
 import { useCalendarFormat } from "../../../../../hooks/query-data/use-calendar-format/use-calendar-format";
 import { EventPill } from "../../../../controls/pill/components/event-pill/event-pill";
 import { EventHoverOverlay } from "../../../../events/event-hover-overlay/event-hover-overlay";
-import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
+import { EventMenu } from "../../../../events/event-menu/event-menu";
 import { NAME_TINT_PERCENT } from "../../../layout-database-table/components/table-name-cell/table-name-cell.constants";
 
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -45,7 +45,7 @@ export function CalendarBlockEvent(
 
   // 🎨 Markup
   return (
-    <EventQueryMenu event={event}>
+    <EventMenu event={event}>
       <div
         className="bg-background @container absolute min-w-0 overflow-hidden rounded-md border text-xs"
         data-testid="calendar-block-event"
@@ -66,6 +66,6 @@ export function CalendarBlockEvent(
         </div>
         <EventHoverOverlay event={event} />
       </div>
-    </EventQueryMenu>
+    </EventMenu>
   );
 }

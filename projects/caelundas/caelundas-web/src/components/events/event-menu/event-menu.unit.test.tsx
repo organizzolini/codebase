@@ -6,42 +6,40 @@ import {
   QUERY_EVENT,
 } from "../../../../testing/calendar/calendar-event-query";
 
-import { EventQueryMenu } from "./event-query-menu";
-import { EventQueryContext } from "./event-query-menu.constants";
+import { EventMenu } from "./event-menu";
+import { EventQueryContext } from "./event-menu.constants";
 
-describe(EventQueryMenu, () => {
+describe(EventMenu, () => {
   it("applies its class name", () => {
     render(
-      <EventQueryMenu
-        className="event-query-menu"
+      <EventMenu
+        className="event-menu"
         event={QUERY_EVENT}
       />,
     );
 
-    expect(screen.getByTestId("event-query-menu").className).toBe(
-      "event-query-menu",
-    );
+    expect(screen.getByTestId("event-menu").className).toBe("event-menu");
   });
 
   it("only holds its children, drawing no box, when no query is provided", () => {
     render(
-      <EventQueryMenu event={QUERY_EVENT}>
+      <EventMenu event={QUERY_EVENT}>
         <button type="button">Mars Conjunct Venus</button>
-      </EventQueryMenu>,
+      </EventMenu>,
     );
 
     fireEvent.contextMenu(screen.getByRole("button"));
 
-    expect(screen.getByTestId("event-query-menu").className).toBe("contents");
-    expect(screen.queryByTestId("event-query-content")).toBeNull();
+    expect(screen.getByTestId("event-menu").className).toBe("contents");
+    expect(screen.queryByTestId("event-menu-content")).toBeNull();
   });
 
   it("opens Group by, Sort by and Filter by on a right click", async () => {
     render(
       <EventQueryContext value={createQueryValue()}>
-        <EventQueryMenu event={QUERY_EVENT}>
+        <EventMenu event={QUERY_EVENT}>
           <button type="button">Mars Conjunct Venus</button>
-        </EventQueryMenu>
+        </EventMenu>
       </EventQueryContext>,
     );
 
@@ -55,13 +53,13 @@ describe(EventQueryMenu, () => {
   it("opens one menu from a box around another event menu", async () => {
     render(
       <EventQueryContext value={createQueryValue()}>
-        <EventQueryMenu event={QUERY_EVENT}>
+        <EventMenu event={QUERY_EVENT}>
           <div data-testid="box">
-            <EventQueryMenu event={QUERY_EVENT}>
+            <EventMenu event={QUERY_EVENT}>
               <button type="button">Mars Conjunct Venus</button>
-            </EventQueryMenu>
+            </EventMenu>
           </div>
-        </EventQueryMenu>
+        </EventMenu>
       </EventQueryContext>,
     );
 
@@ -74,9 +72,9 @@ describe(EventQueryMenu, () => {
   it("opens the menu from a right click on the box away from its pill", async () => {
     render(
       <EventQueryContext value={createQueryValue()}>
-        <EventQueryMenu event={QUERY_EVENT}>
+        <EventMenu event={QUERY_EVENT}>
           <div data-testid="box" />
-        </EventQueryMenu>
+        </EventMenu>
       </EventQueryContext>,
     );
 

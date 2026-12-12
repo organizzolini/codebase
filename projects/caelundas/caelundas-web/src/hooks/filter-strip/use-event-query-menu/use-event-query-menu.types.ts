@@ -1,4 +1,4 @@
-import type { EventQueryTag } from "../../../components/events/event-query-menu/event-query-menu.types";
+import type { EventQueryTag } from "../../../components/events/event-menu/event-menu.types";
 import type {
   DerivedPeriodId,
   EventGroupField,

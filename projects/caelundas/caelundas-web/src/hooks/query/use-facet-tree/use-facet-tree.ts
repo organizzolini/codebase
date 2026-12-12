@@ -1,6 +1,6 @@
 import { createElement, useMemo } from "react";
 
-import { ZODIAC_DIMENSIONS } from "../../../components/events/event-query-menu/event-query-menu.constants";
+import { ZODIAC_DIMENSIONS } from "../../../components/events/event-menu/event-menu.constants";
 import { TagIcon } from "../../../components/events/tag-icon/tag-icon";
 import { TagLead } from "../../../components/events/tag-lead/tag-lead";
 import {

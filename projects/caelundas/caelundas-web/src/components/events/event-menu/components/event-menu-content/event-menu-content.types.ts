@@ -1,7 +1,4 @@
-import type {
-  EventQueryItem,
-  EventQueryTag,
-} from "../../event-query-menu.types";
+import type { EventQueryItem, EventQueryTag } from "../../event-menu.types";
 
 // 🏷️ Types
 

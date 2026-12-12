@@ -1,7 +1,7 @@
 import { use } from "react";
 
-import { EventQueryItems } from "../../../../events/event-query-menu/components/event-query-items/event-query-items";
-import { EventQueryContext } from "../../../../events/event-query-menu/event-query-menu.constants";
+import { EventMenuItems } from "../../../../events/event-menu/components/event-menu-items/event-menu-items";
+import { EventQueryContext } from "../../../../events/event-menu/event-menu.constants";
 
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -41,7 +41,7 @@ export function TimelineBarMenu(
 
   // 🎨 Markup
   return (
-    <EventQueryItems
+    <EventMenuItems
       event={event}
       query={query}
     />

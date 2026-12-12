@@ -1,4 +1,4 @@
-import type { EventQueryPick } from "../../../../../components/events/event-query-menu/event-query-menu.types";
+import type { EventQueryPick } from "../../../../../components/events/event-menu/event-menu.types";
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types

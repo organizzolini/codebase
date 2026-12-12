@@ -15,7 +15,7 @@ import {
   CalendarSymbolsContext,
   DEFAULT_CALENDAR_SYMBOLS,
 } from "../components/events/event-glyphs/calendar-symbols.constants";
-import { EventQueryContext } from "../components/events/event-query-menu/event-query-menu.constants";
+import { EventQueryContext } from "../components/events/event-menu/event-menu.constants";
 import { TagIconsProvider } from "../components/events/tag-icons-provider/tag-icons-provider";
 import { LayoutEmpty } from "../components/layout-states/layout-empty/layout-empty";
 import { LayoutError } from "../components/layout-states/layout-error/layout-error";

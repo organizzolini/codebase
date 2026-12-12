@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useQueryMenuOptionSubmenu } from "./use-query-menu-option-submenu";
+import { useEventMenuSubmenu } from "./use-event-menu-submenu";
 
-describe(useQueryMenuOptionSubmenu, () => {
+describe(useEventMenuSubmenu, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useQueryMenuOptionSubmenu());
+    const { result } = renderHook(() => useEventMenuSubmenu());
 
     expect(result.current).toStrictEqual({
       renderTimingItem: expect.any(Function),
@@ -15,7 +15,7 @@ describe(useQueryMenuOptionSubmenu, () => {
   });
 
   it("nests indented tag rows and computes unique selection changes", () => {
-    const { result } = renderHook(() => useQueryMenuOptionSubmenu());
+    const { result } = renderHook(() => useEventMenuSubmenu());
     const onSelect = vi.fn<() => void>();
     const items = [
       {

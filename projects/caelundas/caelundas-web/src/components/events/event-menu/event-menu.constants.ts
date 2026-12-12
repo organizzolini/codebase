@@ -3,7 +3,7 @@ import { createContext } from "react";
 import { addCalendarDays } from "../../querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 
 import type { DerivedPeriodId } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { EventQueryValue } from "./event-query-menu.types";
+import type { EventQueryValue } from "./event-menu.types";
 
 // 🔐 Private Constants
 

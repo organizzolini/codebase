@@ -2,11 +2,11 @@ import { createElement, useCallback } from "react";
 
 import { ContextMenuCheckboxItem } from "@codebase/presentation";
 
-import { DIRECTION_MARKS } from "../../../components/events/event-query-menu/components/query-menu-option-submenu/query-menu-option-submenu.constants";
+import { DIRECTION_MARKS } from "../../../components/events/event-menu/components/event-menu-submenu/event-menu-submenu.constants";
 import { useNodeMenu } from "../../controls/use-node-menu/use-node-menu";
 
-import type { EventQueryItem } from "../../../components/events/event-query-menu/event-query-menu.types";
-import type { UseQueryMenuOptionSubmenuResult } from "./use-query-menu-option-submenu.types";
+import type { EventQueryItem } from "../../../components/events/event-menu/event-menu.types";
+import type { UseEventMenuSubmenuResult } from "./use-event-menu-submenu.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { ReactElement } from "react";
 
@@ -15,7 +15,7 @@ import type { ReactElement } from "react";
 /**
  * Gives the event submenu's tag tree, tag change diffing, and timing item renderer.
  */
-export function useQueryMenuOptionSubmenu(): UseQueryMenuOptionSubmenuResult {
+export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
   // 🪝 Hooks
   const { toCountText } = useNodeMenu();
 

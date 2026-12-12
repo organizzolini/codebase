@@ -1,13 +1,13 @@
 // 🏷️ Types
 
-import type { EventQueryItem } from "../../../components/events/event-query-menu/event-query-menu.types";
+import type { EventQueryItem } from "../../../components/events/event-menu/event-menu.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { ReactElement } from "react";
 
 /**
  * Helpers for an event menu's tag tree and timing rows.
  */
-export interface UseQueryMenuOptionSubmenuResult {
+export interface UseEventMenuSubmenuResult {
   /**
    * Renders one timing choice row in the event submenu.
    */

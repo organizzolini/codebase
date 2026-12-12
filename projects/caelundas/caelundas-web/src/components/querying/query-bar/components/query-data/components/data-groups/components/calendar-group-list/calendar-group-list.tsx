@@ -3,7 +3,7 @@ import { useNameTint } from "../../../../../../../../../hooks/params/use-name-ti
 import { useCalendarFormat } from "../../../../../../../../../hooks/query-data/use-calendar-format/use-calendar-format";
 import { EventPill } from "../../../../../../../../controls/pill/components/event-pill/event-pill";
 import { EventHoverOverlay } from "../../../../../../../../events/event-hover-overlay/event-hover-overlay";
-import { EventQueryMenu } from "../../../../../../../../events/event-query-menu/event-query-menu";
+import { EventMenu } from "../../../../../../../../events/event-menu/event-menu";
 import { NAME_TINT_PERCENT } from "../../../../../../../../layouts/layout-database-table/components/table-name-cell/table-name-cell.constants";
 
 import type { CalendarEventRecord } from "../../../data-loader/calendar-records.types";
@@ -74,7 +74,7 @@ export function CalendarGroupList(
           }}
         >
           {/* The menu's box fills the pill, padding included, so a right click anywhere on it opens the menu. */}
-          <EventQueryMenu
+          <EventMenu
             event={event}
             triggerClassName={`flex min-h-6 max-w-full min-w-0 items-center gap-x-1.5 px-1.5 ${showRange ? "flex-wrap" : ""}`}
           >
@@ -92,7 +92,7 @@ export function CalendarGroupList(
               event={event}
             />
             <EventHoverOverlay event={event} />
-          </EventQueryMenu>
+          </EventMenu>
         </li>
       ))}
     </ul>

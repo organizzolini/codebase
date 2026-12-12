@@ -1,10 +1,10 @@
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 
-import type { EventQueryTagRule } from "../../../components/events/event-query-menu/components/event-query-content/event-query-content.types";
+import type { EventQueryTagRule } from "../../../components/events/event-menu/components/event-menu-content/event-menu-content.types";
 import type {
   EventQueryItem,
   EventQueryTag,
-} from "../../../components/events/event-query-menu/event-query-menu.types";
+} from "../../../components/events/event-menu/event-menu.types";
 import type { UseEventQueryTagsResult } from "./use-event-query-tags.types";
 
 // 🧩 Hook

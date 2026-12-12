@@ -15,7 +15,7 @@ import type {
   EventQuerySections,
   EventQueryTag,
   EventQueryValue,
-} from "../../../components/events/event-query-menu/event-query-menu.types";
+} from "../../../components/events/event-menu/event-menu.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseEventQueryFilterResult } from "./use-event-query-filter.types";
 

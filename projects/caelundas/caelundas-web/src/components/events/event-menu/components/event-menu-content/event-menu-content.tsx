@@ -1,13 +1,15 @@
 import { ArrowUpDown, Funnel, ListTree } from "lucide-react";
 
+import { ContextMenuContent } from "@codebase/presentation";
+
 import { useMenuClick } from "../../../../../hooks/events/use-menu-click/use-menu-click";
 import { useEventQueryFilter } from "../../../../../hooks/filter-strip/use-event-query-filter/use-event-query-filter";
 import { useEventQueryGroup } from "../../../../../hooks/group-strip/use-event-query-group/use-event-query-group";
 import { useEventQuerySort } from "../../../../../hooks/query-strip/use-event-query-sort/use-event-query-sort";
-import { QueryMenuOptionSubmenu } from "../query-menu-option-submenu/query-menu-option-submenu";
+import { EventMenuSubmenu } from "../event-menu-submenu/event-menu-submenu";
 
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { EventQueryValue } from "../../event-query-menu.types";
+import type { EventQueryValue } from "../../event-menu.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -15,7 +17,8 @@ import type { ReactNode } from "react";
 /**
  * The event, and the query its choices read and change.
  */
-export interface EventQueryItemsProperties {
+export interface EventMenuContentProperties {
+  className?: string;
   event: CalendarEventRecord;
   query: EventQueryValue;
 }
@@ -23,12 +26,12 @@ export interface EventQueryItemsProperties {
 // 🧩 Component
 
 /**
- * Renders the choices of an event's menu, Group by, Sort by and Filter by, for a menu whose box something else draws.
+ * Renders an event's menu of Group by, Sort by and Filter by, built when it opens.
  */
-export function EventQueryItems(
-  properties: Readonly<EventQueryItemsProperties>,
+export function EventMenuContent(
+  properties: Readonly<EventMenuContentProperties>,
 ): ReactNode {
-  const { event, query } = properties;
+  const { className, event, query } = properties;
 
   // 🪝 Hooks
   const { buildFilterSections } = useEventQueryFilter();
@@ -46,27 +49,26 @@ export function EventQueryItems(
 
   // 🎨 Markup
   return (
-    <div
-      className="contents"
-      data-testid="event-query-items"
+    <ContextMenuContent
+      className={className}
+      data-testid="event-menu-content"
       onClick={stopMenuClick}
-      role="presentation"
     >
-      <QueryMenuOptionSubmenu
+      <EventMenuSubmenu
         icon={<ListTree aria-hidden="true" />}
         items={buildGroupSections(event, query)}
         label="Group by"
       />
-      <QueryMenuOptionSubmenu
+      <EventMenuSubmenu
         icon={<ArrowUpDown aria-hidden="true" />}
         items={buildSortSections(event, query)}
         label="Sort by"
       />
-      <QueryMenuOptionSubmenu
+      <EventMenuSubmenu
         icon={<Funnel aria-hidden="true" />}
         items={buildFilterSections(event, query)}
         label="Filter by"
       />
-    </div>
+    </ContextMenuContent>
   );
 }

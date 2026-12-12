@@ -1,5 +1,5 @@
 import { EventPill } from "../../../../controls/pill/components/event-pill/event-pill";
-import { EventQueryNestedContext } from "../../../../events/event-query-menu/event-query-menu.constants";
+import { EventQueryNestedContext } from "../../../../events/event-menu/event-menu.constants";
 
 import type { TimelineBar } from "../../layout-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";

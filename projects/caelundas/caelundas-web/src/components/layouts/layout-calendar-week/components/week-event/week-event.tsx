@@ -1,7 +1,7 @@
 import { useWeekEdges } from "../../../../../hooks/layout/use-week-edges/use-week-edges";
 import { EventPill } from "../../../../controls/pill/components/event-pill/event-pill";
 import { EventHoverOverlay } from "../../../../events/event-hover-overlay/event-hover-overlay";
-import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
+import { EventMenu } from "../../../../events/event-menu/event-menu";
 import { CalendarGroupBlock } from "../calendar-group-block/calendar-group-block";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
@@ -79,7 +79,7 @@ export function WeekEvent(
   // 🎨 Markup
   // A block's clipped side is squared off by the surface classes, which read this marker.
   return (
-    <EventQueryMenu
+    <EventMenu
       event={record}
       triggerClassName="relative block h-full w-full min-w-0"
     >
@@ -100,6 +100,6 @@ export function WeekEvent(
         </span>
         <EventHoverOverlay event={record} />
       </span>
-    </EventQueryMenu>
+    </EventMenu>
   );
 }

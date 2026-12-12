@@ -9,20 +9,20 @@ import {
   ContextMenuSubTrigger,
 } from "@codebase/presentation";
 
+import { useEventMenuSubmenu } from "../../../../../hooks/events/use-event-menu-submenu/use-event-menu-submenu";
 import { useMenuClick } from "../../../../../hooks/events/use-menu-click/use-menu-click";
-import { useQueryMenuOptionSubmenu } from "../../../../../hooks/events/use-query-menu-option-submenu/use-query-menu-option-submenu";
 import { QueryMenuTree } from "../../../../controls/query-menu-tree/query-menu-tree";
-import { SUBMENU_CLASS_NAME } from "../../event-query-menu.constants";
+import { SUBMENU_CLASS_NAME } from "../../event-menu.constants";
 
-import { SECTION_LABELS } from "./query-menu-option-submenu.constants";
+import { SECTION_LABELS } from "./event-menu-submenu.constants";
 
-import type { EventQuerySections } from "../../event-query-menu.types";
+import type { EventQuerySections } from "../../event-menu.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** A submenu's name, icon, and the Tags and Timings choices. */
-export interface QueryMenuOptionSubmenuProperties {
+export interface EventMenuSubmenuProperties {
   className?: string;
   icon: ReactNode;
   items: EventQuerySections;
@@ -34,8 +34,8 @@ export interface QueryMenuOptionSubmenuProperties {
 /**
  * Renders one submenu of the event menu, its tags then its timings; with nothing to offer it renders nothing.
  */
-export function QueryMenuOptionSubmenu(
-  properties: Readonly<QueryMenuOptionSubmenuProperties>,
+export function EventMenuSubmenu(
+  properties: Readonly<EventMenuSubmenuProperties>,
 ): ReactNode {
   const { className, icon, items, label } = properties;
 
@@ -44,7 +44,7 @@ export function QueryMenuOptionSubmenu(
   const openedByKeyboard = useReference(false);
   const { stopMenuClick } = useMenuClick();
   const { renderTimingItem, toEventTagChanges, toEventTagTree } =
-    useQueryMenuOptionSubmenu();
+    useEventMenuSubmenu();
 
   // 🏗 Setup
   const sections = [
@@ -83,7 +83,7 @@ export function QueryMenuOptionSubmenu(
     >
       <ContextMenuSubTrigger
         className={className}
-        data-testid="query-menu-option-submenu"
+        data-testid="event-menu-submenu"
       >
         {icon}
         {label}

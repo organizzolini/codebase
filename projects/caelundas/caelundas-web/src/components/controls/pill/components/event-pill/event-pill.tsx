@@ -3,7 +3,7 @@ import { useContext } from "react";
 import { useEventLabel } from "../../../../../hooks/events/use-event-label/use-event-label";
 import { CalendarSymbolsContext } from "../../../../events/event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../../../../events/event-glyphs/event-glyphs";
-import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
+import { EventMenu } from "../../../../events/event-menu/event-menu";
 import { Pill } from "../../pill";
 
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -75,12 +75,12 @@ export function EventPill(
       className={className}
       testId="calendar-event-pill"
     >
-      <EventQueryMenu event={event}>
+      <EventMenu event={event}>
         {symbolsNode}
         {spoken === undefined ? null : (
           <span className="sr-only">{spoken}</span>
         )}
-      </EventQueryMenu>
+      </EventMenu>
     </Pill>
   );
 }

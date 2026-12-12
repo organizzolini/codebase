@@ -8,13 +8,13 @@ import {
   QUERY_EVENT,
 } from "../../../../../../testing/calendar/calendar-event-query";
 
-import { EventQueryContent } from "./event-query-content";
+import { EventMenuContent } from "./event-menu-content";
 
-describe(EventQueryContent, () => {
+describe(EventMenuContent, () => {
   it("lists the three submenus of an event", () => {
     render(
       <ContextMenu open>
-        <EventQueryContent
+        <EventMenuContent
           event={QUERY_EVENT}
           query={createQueryValue()}
         />
@@ -23,7 +23,7 @@ describe(EventQueryContent, () => {
 
     expect(
       screen
-        .getAllByTestId("query-menu-option-submenu")
+        .getAllByTestId("event-menu-submenu")
         .map((node) => node.textContent),
     ).toStrictEqual(["Group by", "Sort by", "Filter by"]);
   });
@@ -33,7 +33,7 @@ describe(EventQueryContent, () => {
 
     render(
       <ContextMenu open>
-        <EventQueryContent
+        <EventMenuContent
           event={QUERY_EVENT}
           query={query}
         />
@@ -72,7 +72,7 @@ describe(EventQueryContent, () => {
 
     render(
       <ContextMenu open>
-        <EventQueryContent
+        <EventMenuContent
           event={QUERY_EVENT}
           query={query}
         />
@@ -111,7 +111,7 @@ describe(EventQueryContent, () => {
 
     render(
       <ContextMenu open>
-        <EventQueryContent
+        <EventMenuContent
           event={QUERY_EVENT}
           query={query}
         />
@@ -149,7 +149,7 @@ describe(EventQueryContent, () => {
 
     render(
       <ContextMenu open>
-        <EventQueryContent
+        <EventMenuContent
           event={QUERY_EVENT}
           query={query}
         />
@@ -183,7 +183,7 @@ describe(EventQueryContent, () => {
 
     render(
       <ContextMenu open>
-        <EventQueryContent
+        <EventMenuContent
           event={QUERY_EVENT}
           query={query}
         />
@@ -226,7 +226,7 @@ describe(EventQueryContent, () => {
 
     render(
       <ContextMenu open>
-        <EventQueryContent
+        <EventMenuContent
           event={QUERY_EVENT}
           query={query}
         />
@@ -265,7 +265,7 @@ describe(EventQueryContent, () => {
 
     render(
       <ContextMenu open>
-        <EventQueryContent
+        <EventMenuContent
           event={QUERY_EVENT}
           query={query}
         />
@@ -285,7 +285,7 @@ describe(EventQueryContent, () => {
 
     render(
       <ContextMenu open>
-        <EventQueryContent
+        <EventMenuContent
           event={QUERY_EVENT}
           query={query}
         />
@@ -317,7 +317,7 @@ describe(EventQueryContent, () => {
 
     render(
       <ContextMenu open>
-        <EventQueryContent
+        <EventMenuContent
           event={QUERY_EVENT}
           query={query}
         />
@@ -334,7 +334,7 @@ describe(EventQueryContent, () => {
 
     render(
       <ContextMenu open>
-        <EventQueryContent
+        <EventMenuContent
           event={QUERY_EVENT}
           query={query}
         />

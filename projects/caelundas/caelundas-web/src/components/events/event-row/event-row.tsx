@@ -5,7 +5,7 @@ import { useCalendarFormat } from "../../../hooks/query-data/use-calendar-format
 import { TagPills } from "../../controls/pill/components/tag-pills/tag-pills";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
-import { EventQueryMenu } from "../event-query-menu/event-query-menu";
+import { EventMenu } from "../event-menu/event-menu";
 
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -56,7 +56,7 @@ export function EventRow(properties: Readonly<EventRowProperties>): ReactNode {
       className={className}
       data-testid="event-row"
     >
-      <EventQueryMenu event={record}>
+      <EventMenu event={record}>
         <article
           aria-label={`${record.name}, ${time}`}
           className="flex h-full items-center gap-3 border-b px-4 py-2"
@@ -98,7 +98,7 @@ export function EventRow(properties: Readonly<EventRowProperties>): ReactNode {
             />
           </span>
         </article>
-      </EventQueryMenu>
+      </EventMenu>
     </div>
   );
 }
