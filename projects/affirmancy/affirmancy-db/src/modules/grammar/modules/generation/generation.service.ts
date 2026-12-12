@@ -78,4 +78,15 @@ export class GenerationService {
 
     return rows.map(({ text }) => text);
   }
+
+  /** Replaces one affirmation's text, keeping its id, rank, grammar and thread; throws when no row has the id. */
+  public async updateText(affirmationId: string, text: string): Promise<void> {
+    const { affected } = await this.dataSource
+      .getRepository(Affirmation)
+      .update(affirmationId, { text });
+
+    if (!affected) {
+      throw new Error(`There is no affirmation with the id ${affirmationId}.`);
+    }
+  }
 }

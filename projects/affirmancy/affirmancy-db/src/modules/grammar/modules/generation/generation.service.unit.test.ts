@@ -7,7 +7,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { GenerationService } from "./generation.service";
 
 import type { Affirmation } from "./modules/affirmation/affirmation.entities";
-import type { DeepPartial, Repository } from "typeorm";
+import type { DeepPartial, Repository, UpdateResult } from "typeorm";
 
 const moduleOptions = { mocks: [DataSource] };
 
@@ -92,6 +92,46 @@ describe(GenerationService, () => {
       ),
     ).rejects.toThrow("There is no body-region with the id subject-1.");
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it("updateText updates only the text of the row with the id", async () => {
+    const { instance, mock } = await buildTestingModule(
+      GenerationService,
+      moduleOptions,
+    );
+    const update = vi
+      .fn<() => Promise<UpdateResult>>()
+      .mockResolvedValue(createMock<UpdateResult>({ affected: 1 }));
+
+    mock(DataSource).getRepository.mockReturnValue(
+      createMock<Repository<Affirmation>>({ update }),
+    );
+
+    await expect(
+      instance.updateText("affirmation-1", "I rest deeply"),
+    ).resolves.toBeUndefined();
+    expect(update).toHaveBeenCalledWith("affirmation-1", {
+      text: "I rest deeply",
+    });
+  });
+
+  it("updateText throws when no row has the id", async () => {
+    const { instance, mock } = await buildTestingModule(
+      GenerationService,
+      moduleOptions,
+    );
+
+    mock(DataSource).getRepository.mockReturnValue(
+      createMock<Repository<Affirmation>>({
+        update: vi
+          .fn<() => Promise<UpdateResult>>()
+          .mockResolvedValue(createMock<UpdateResult>({ affected: 0 })),
+      }),
+    );
+
+    await expect(
+      instance.updateText("affirmation-1", "I rest deeply"),
+    ).rejects.toThrow("There is no affirmation with the id affirmation-1.");
   });
 
   it("loads while typeorm's data source is still undefined, as when two modules import each other", async () => {
