@@ -46,6 +46,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **occupy**: What an attested Word does to a Candidate when its lemma spells the candidate's form; an Occupancy records it.
 - **onset**: The consonants that open a syllable before its nucleus; one of the three slots a PhonotacticSegment position is in.
 - **phonotactic**: Entities holding what the English pronunciations show of which sounds may sit where in a syllable: segment shares per position and shares of each segment's following one.
+- **piece**:
 - **probability**: The share of a position's, or a preceding segment's, occurrences that one segment accounts for, stored beside the count so a reader needs no division.
 - **productivity**: How readily an affix forms new words; a survey parameter that weights or filters affixes by it.
 - **pronunciation**: Entity holding one IPA transcription of a Word with its accent and its source, so a dictionary backfill is told apart from a lexicon entry.

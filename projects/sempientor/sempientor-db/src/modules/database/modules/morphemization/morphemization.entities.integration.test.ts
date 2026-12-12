@@ -7,6 +7,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
 } from "../../data-source.constants";
 import { DatabaseModule } from "../../database.module";
+import { Affix } from "../affixes/affixes.entities";
 import { Word } from "../lexicon/lexicon.entities";
 
 import {
@@ -15,6 +16,7 @@ import {
   MorphemizationPart,
 } from "./morphemization.entities";
 
+import type { AffixKind } from "../affixes/affixes.entities";
 import type { MorphemeKind } from "./morphemization.entities";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -36,6 +38,13 @@ describe("morphemization entities", () => {
     return words.save(words.create({ lemma, partOfSpeech }));
   }
 
+  /** Saves an affix of a form and kind. */
+  async function saveAffix(form: string, kind: AffixKind): Promise<Affix> {
+    const affixes = database.repository(Affix);
+
+    return affixes.save(affixes.create({ form, kind }));
+  }
+
   /** Saves a morpheme of a form and kind. */
   async function saveMorpheme(
     form: string,
@@ -50,7 +59,7 @@ describe("morphemization entities", () => {
   /** Saves a decomposed morphemization of a word into morphemes, in order. */
   async function saveDecomposition(
     word: Word,
-    morphemes: Morpheme[],
+    pieces: (Affix | Morpheme)[],
     alternative = 0,
   ): Promise<Morphemization> {
     const morphemizations = database.repository(Morphemization);
@@ -58,10 +67,14 @@ describe("morphemization entities", () => {
     return morphemizations.save(
       morphemizations.create({
         alternative,
-        parts: morphemes.map((morpheme, position) =>
+        parts: pieces.map((piece, position) =>
           database
             .repository(MorphemizationPart)
-            .create({ morphemeId: morpheme.id, position }),
+            .create(
+              piece instanceof Affix
+                ? { affixId: piece.id, position }
+                : { position, rootId: piece.id },
+            ),
         ),
         status: "decomposed",
         wordId: word.id,
@@ -81,7 +94,7 @@ describe("morphemization entities", () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table morphemization_parts, morphemizations, morphemes, words cascade",
+      "truncate table morphemization_parts, morphemizations, morphemes, affixes, words cascade",
     );
   });
 
@@ -166,14 +179,14 @@ describe("morphemization entities", () => {
     expect.hasAssertions();
 
     const word = await saveWord("unhappiness");
-    const un = await saveMorpheme("un", "prefix");
+    const un = await saveAffix("un", "prefix");
     const happy = await saveMorpheme("happy", "root");
-    const ness = await saveMorpheme("ness", "suffix");
+    const ness = await saveAffix("ness", "suffix");
 
     await saveDecomposition(word, [un, happy, ness]);
 
     const found = await database.repository(Morphemization).findOneOrFail({
-      relations: { parts: { morpheme: true } },
+      relations: { parts: { affix: true, root: true } },
       where: { wordId: word.id },
     });
 
@@ -181,10 +194,10 @@ describe("morphemization entities", () => {
     expect(
       found.parts
         .toSorted((a, b) => a.position - b.position)
-        .map(({ morpheme, position }) => [
+        .map(({ affix, position, root }) => [
           position,
-          morpheme?.form,
-          morpheme?.kind,
+          (affix ?? root)?.form,
+          (affix ?? root)?.kind,
         ]),
     ).toStrictEqual([
       [0, "un", "prefix"],
@@ -210,15 +223,15 @@ describe("morphemization entities", () => {
     expect.hasAssertions();
 
     const word = await saveWord("unhappiness");
-    const un = await saveMorpheme("un", "prefix");
+    const un = await saveAffix("un", "prefix");
     const happy = await saveMorpheme("happy", "root");
     const morphemization = await saveDecomposition(word, [un]);
 
     await expect(
       database.repository(MorphemizationPart).insert({
-        morphemeId: happy.id,
         morphemizationId: morphemization.id,
         position: 0,
+        rootId: happy.id,
       }),
     ).rejects.toThrow(/morphemization_parts_morphemization_position/u);
   });
@@ -227,10 +240,10 @@ describe("morphemization entities", () => {
     expect.hasAssertions();
 
     const word = await saveWord("undoable", "adjective");
-    const un = await saveMorpheme("un", "prefix");
+    const un = await saveAffix("un", "prefix");
     const doable = await saveMorpheme("doable", "root");
     const undo = await saveMorpheme("undo", "root");
-    const able = await saveMorpheme("able", "suffix");
+    const able = await saveAffix("able", "suffix");
 
     await saveDecomposition(word, [un, doable], 0);
     await saveDecomposition(word, [undo, able], 1);
@@ -285,31 +298,32 @@ describe("morphemization entities", () => {
     expect.hasAssertions();
 
     const word = await saveWord("unhappiness");
-    const un = await saveMorpheme("un", "prefix");
+    const un = await saveAffix("un", "prefix");
     const happy = await saveMorpheme("happy", "root");
     const morphemization = await saveDecomposition(word, [un]);
 
-    for (const morpheme of [un, happy]) {
-      await database.repository(MorphemizationPart).upsert(
-        {
-          morphemeId: morpheme.id,
-          morphemizationId: morphemization.id,
-          position: 0,
-        },
-        ["morphemizationId", "position"],
-      );
-    }
+    await database.repository(MorphemizationPart).upsert(
+      {
+        affixId: null,
+        morphemizationId: morphemization.id,
+        position: 0,
+        rootId: happy.id,
+      },
+      ["morphemizationId", "position"],
+    );
 
     await expect(
       database.repository(MorphemizationPart).find(),
-    ).resolves.toMatchObject([{ morphemeId: happy.id, position: 0 }]);
+    ).resolves.toMatchObject([
+      { affixId: null, position: 0, rootId: happy.id },
+    ]);
   });
 
   it("deletes morphemizations and their parts with their word", async () => {
     expect.hasAssertions();
 
     const word = await saveWord("unhappiness");
-    const un = await saveMorpheme("un", "prefix");
+    const un = await saveAffix("un", "prefix");
 
     await saveDecomposition(word, [un]);
     await database.repository(Word).delete({ id: word.id });
@@ -318,32 +332,63 @@ describe("morphemization entities", () => {
     await expect(database.repository(MorphemizationPart).count()).resolves.toBe(
       0,
     );
-    await expect(database.repository(Morpheme).count()).resolves.toBe(1);
+    await expect(database.repository(Affix).count()).resolves.toBe(1);
   });
 
-  it("refuses to delete a morpheme a morphemization uses", async () => {
+  it("refuses to delete a root or an affix a morphemization uses", async () => {
     expect.hasAssertions();
 
     const word = await saveWord("unhappiness");
-    const un = await saveMorpheme("un", "prefix");
+    const un = await saveAffix("un", "prefix");
+    const happy = await saveMorpheme("happy", "root");
 
-    await saveDecomposition(word, [un]);
+    await saveDecomposition(word, [un, happy]);
 
     await expect(
-      database.repository(Morpheme).delete({ id: un.id }),
+      database.repository(Affix).delete({ id: un.id }),
+    ).rejects.toThrow(/violates RESTRICT setting of foreign key constraint/u);
+    await expect(
+      database.repository(Morpheme).delete({ id: happy.id }),
     ).rejects.toThrow(/violates RESTRICT setting of foreign key constraint/u);
   });
 
-  it("indexes the morpheme of each part for the used-morpheme lookup", async () => {
+  it("indexes the root and the affix of each part for the used lookups", async () => {
     expect.hasAssertions();
 
     const rows: { indexname: string }[] = await database.dataSource.query(
       "select indexname from pg_indexes where indexname like 'morphemization_parts_%'",
     );
 
-    expect(rows.map(({ indexname }) => indexname)).toContain(
-      "morphemization_parts_morpheme_id",
+    expect(rows.map(({ indexname }) => indexname)).toStrictEqual(
+      expect.arrayContaining([
+        "morphemization_parts_affix_id",
+        "morphemization_parts_root_id",
+      ]),
     );
+  });
+
+  it("makes a part name a root or an affix and never both", async () => {
+    expect.hasAssertions();
+
+    const word = await saveWord("unhappiness");
+    const un = await saveAffix("un", "prefix");
+    const happy = await saveMorpheme("happy", "root");
+    const morphemization = await saveDecomposition(word, [un]);
+
+    await expect(
+      database.repository(MorphemizationPart).insert({
+        affixId: un.id,
+        morphemizationId: morphemization.id,
+        position: 1,
+        rootId: happy.id,
+      }),
+    ).rejects.toThrow(/morphemization_parts_root_or_affix/u);
+    await expect(
+      database.repository(MorphemizationPart).insert({
+        morphemizationId: morphemization.id,
+        position: 1,
+      }),
+    ).rejects.toThrow(/morphemization_parts_root_or_affix/u);
   });
 
   it("refuses a morphemization or part with no owner", async () => {

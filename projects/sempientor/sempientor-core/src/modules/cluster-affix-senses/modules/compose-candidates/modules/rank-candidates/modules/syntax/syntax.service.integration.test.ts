@@ -255,17 +255,6 @@ describe(SyntaxService, () => {
     return row?.id ?? "";
   }
 
-  /** The ids of every sense of an affix's dictionary entries, in entry then sense order. */
-  async function affixSenses(lemma: string): Promise<string[]> {
-    const rows = await database.dataSource.query<{ id: string }[]>(
-      `select s.id from senses s join words w on w.id = s.word_id
-        where w.lemma = $1 order by w.etymology_number, s.position`,
-      [lemma],
-    );
-
-    return rows.map(({ id }) => id);
-  }
-
   /** Gives a sense the unit vector `angle` radians from the query's. */
   async function place(id: string, angle: number): Promise<void> {
     await database.dataSource.query(
@@ -289,13 +278,23 @@ describe(SyntaxService, () => {
 
     if (only === "roots") return;
 
-    const un = await affixSenses("un-");
-    const [erEntry] = await affixSenses("-er");
+    // The words that bear an affix place its induced sense.
+    await placeMembers("un", ANGLES.unEntry);
+    await placeMembers("er", ANGLES.erEntry);
+  }
 
-    await place(un[0] ?? "", ANGLES.unEntryOther);
-    await place(un[3] ?? "", ANGLES.unEntry);
-    await place(un.at(-1) ?? "", ANGLES.unrelated);
-    await place(erEntry ?? "", ANGLES.erEntry);
+  /** Places the word senses that place an affix's induced senses. */
+  async function placeMembers(form: string, angle: number): Promise<void> {
+    const rows = await database.dataSource.query<{ id: string }[]>(
+      `select distinct x.word_sense_id as id
+         from morpheme_sense_members x join affixes a on a.id = x.affix_id
+        where a.form = $1 and x.word_sense_id is not null`,
+      [form],
+    );
+
+    for (const { id } of rows) {
+      await place(id, angle);
+    }
   }
 
   /** Learns phonotactic statistics from the stored pronunciations of the lemmas. */

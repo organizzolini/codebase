@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { MoreThanOrEqual } from "typeorm";
+import { IsNull, MoreThanOrEqual, Not } from "typeorm";
 
 import {
   Affix,
@@ -27,14 +27,17 @@ import type {
   MorphemizeInput,
   MorphemizeSummary,
   MorphemizeWord,
+  PartPiece,
   Reading,
 } from "./morphemize.types";
+import type { AffixKind } from "@codebase/sempientor-db";
 import type { EntityManager } from "typeorm";
 
 /**
- * Links each ingested word to the morphemes its etymology templates state, from
- * a lexicon stream, so it can resume. A word the templates do not decompose is
- * recorded as unmorphemized; a rerun replaces readings, drops stale parts and morphemes nothing uses.
+ * Links each ingested word to the roots and attested affixes its etymology
+ * templates state, from a lexicon stream, so it can resume. A word the
+ * templates do not decompose is recorded as unmorphemized; a rerun replaces
+ * readings, drops stale parts and morphemes nothing uses.
  */
 @Injectable()
 export class MorphemizeService {
@@ -48,22 +51,21 @@ export class MorphemizeService {
 
   // 🔏 Private Methods
 
-  /** The id of the attested affix a prefix or suffix stands for, written if absent; none for other kinds. */
+  /** The id of the affix a prefix or suffix stands for, written attested if absent or not yet. */
   private async attestedAffixId(
     manager: EntityManager,
-    { form, kind, language }: { form: string; kind: string; language: string },
-  ): Promise<string | undefined> {
-    if (kind !== "prefix" && kind !== "suffix") {
-      return undefined;
-    }
-
-    await manager
-      .createQueryBuilder()
-      .insert()
-      .into(Affix)
-      .values({ attested: true, form, kind, language })
-      .orIgnore()
-      .execute();
+    {
+      form,
+      kind,
+      language,
+    }: { form: string; kind: AffixKind; language: string },
+  ): Promise<string> {
+    await manager.query(
+      `insert into affixes (language, form, kind, attested) values ($1, $2, $3, true)
+       on conflict (language, form, kind)
+       do update set attested = true, updated_at = now() where not affixes.attested`,
+      [language, form, kind],
+    );
 
     const affix = await manager.findOneByOrFail(Affix, {
       form,
@@ -136,9 +138,10 @@ export class MorphemizeService {
   ): Promise<string[]> {
     const parts = await manager.findBy(MorphemizationPart, {
       morphemization: { wordId },
+      rootId: Not(IsNull()),
     });
 
-    return [...new Set(parts.map(({ morphemeId }) => morphemeId))];
+    return [...new Set(parts.flatMap(({ rootId }) => rootId ?? []))];
   }
 
   /** Deletes those of `morphemeIds` no part uses any more, such as an old kind of a reclassified form. */
@@ -147,56 +150,50 @@ export class MorphemizeService {
     morphemeIds: string[],
   ): Promise<void> {
     for (const morphemeId of morphemeIds) {
-      if (!(await manager.existsBy(MorphemizationPart, { morphemeId }))) {
+      if (
+        !(await manager.existsBy(MorphemizationPart, { rootId: morphemeId }))
+      ) {
         await manager.delete(Morpheme, { id: morphemeId });
       }
     }
   }
 
-  /** Upserts the decomposition's morphemes and returns their ids in word order. */
-  private async writeMorphemes(
+  /** Upserts the decomposition's pieces and returns the part each fills, in word order. */
+  private async writePieces(
     manager: EntityManager,
     language: string,
     decomposition: Decomposition,
-  ): Promise<string[]> {
-    const ids: string[] = [];
+  ): Promise<PartPiece[]> {
+    const pieces: PartPiece[] = [];
 
     for (const { form, kind } of decomposition) {
-      const affixId = await this.attestedAffixId(manager, {
-        form,
-        kind,
-        language,
-      });
+      if (kind === "prefix" || kind === "suffix") {
+        pieces.push({
+          affixId: await this.attestedAffixId(manager, {
+            form,
+            kind,
+            language,
+          }),
+          rootId: null,
+        });
+      } else {
+        await manager.upsert(Morpheme, { form, kind, language }, [
+          "language",
+          "form",
+          "kind",
+        ]);
 
-      // shortcut: a prefix or suffix morpheme takes its affix's id until discovery replaces it
-      await (affixId === undefined
-        ? manager.upsert(Morpheme, { form, kind, language }, [
-            "language",
-            "form",
-            "kind",
-          ])
-        : manager.query(
-            `insert into morphemes (id, form, kind, language) values ($1, $2, $3, $4)
-             on conflict (language, form, kind) do nothing`,
-            [affixId, form, kind, language],
-          ));
+        const morpheme = await manager.findOneByOrFail(Morpheme, {
+          form,
+          kind,
+          language,
+        });
 
-      const morpheme = await manager.findOneByOrFail(Morpheme, {
-        form,
-        kind,
-        language,
-      });
-
-      if (affixId !== undefined && morpheme.id !== affixId) {
-        throw new Error(
-          `The ${kind} morpheme "${form}" has id ${morpheme.id}, not its affix's id ${affixId}.`,
-        );
+        pieces.push({ affixId: null, rootId: morpheme.id });
       }
-
-      ids.push(morpheme.id);
     }
 
-    return ids;
+    return pieces;
   }
 
   /** Upserts one reading and its parts, and deletes the parts past its length. */
@@ -210,18 +207,15 @@ export class MorphemizeService {
       ["wordId", "alternative"],
     );
     const morphemizationId = identifiers[0]?.["id"] as string;
-    const morphemeIds = await this.writeMorphemes(
-      manager,
-      language,
-      decomposition,
-    );
+    const pieces = await this.writePieces(manager, language, decomposition);
 
     await manager.upsert(
       MorphemizationPart,
-      morphemeIds.map((morphemeId, position) => ({
-        morphemeId,
+      pieces.map(({ affixId, rootId }, position) => ({
+        affixId,
         morphemizationId,
         position,
+        rootId,
       })),
       ["morphemizationId", "position"],
     );

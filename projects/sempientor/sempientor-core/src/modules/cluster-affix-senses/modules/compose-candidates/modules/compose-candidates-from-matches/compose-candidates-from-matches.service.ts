@@ -153,7 +153,7 @@ export class ComposeCandidatesFromMatchesService {
     language: string;
     minimumProductivity: number;
   }): Promise<AffixSenseProfile[]> {
-    // A matched affix's morpheme id is its affix id until the matcher reads affixes.
+    // A matched affix carries its affix id as its morpheme id.
     const wanted = new Set(request.affixes.map(({ morphemeId }) => morphemeId));
     const profiles: AffixSenseProfile[] = [];
 

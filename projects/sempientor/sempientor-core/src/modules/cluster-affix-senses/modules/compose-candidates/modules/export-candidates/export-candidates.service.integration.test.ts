@@ -389,7 +389,7 @@ describe(ExportCandidatesService, () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
-      "update morpheme_senses set definition = 'not' from morphemes m where m.id = affix_id and m.form = 'un' and position = 0",
+      "update morpheme_senses set definition = 'not' from affixes a where a.id = affix_id and a.form = 'un' and position = 0",
     );
     await judge("unnew", "passed");
     await database.dataSource.query(

@@ -66,14 +66,14 @@ const ENTRIES: Entry[] = [
   },
 ];
 
-/** Affixes: form, kind, and the definitions of their induced senses. */
+/** Discovered affixes: form, kind, bearing words, induced definitions. */
 const AFFIXES = [
-  { definitions: ["not", "reversal"], form: "un", kind: "prefix" },
-  { definitions: ["state of being"], form: "ness", kind: "suffix" },
-  { definitions: [null], form: "ing", kind: "suffix" },
-  { definitions: [], form: "able", kind: "suffix" },
-  { definitions: [], form: "re", kind: "prefix" },
-  { definitions: [], form: "ad", kind: "suffix" },
+  { definitions: ["not", "reversal"], form: "un", kind: "prefix", words: 4 },
+  { definitions: ["state of being"], form: "ness", kind: "suffix", words: 3 },
+  { definitions: [null], form: "ing", kind: "suffix", words: 2 },
+  { definitions: [], form: "able", kind: "suffix", words: 0 },
+  { definitions: [], form: "re", kind: "prefix", words: 0 },
+  { definitions: [], form: "ad", kind: "suffix", words: 0 },
 ] as const;
 
 describe(MorphemizeWordService, () => {
@@ -109,9 +109,13 @@ describe(MorphemizeWordService, () => {
     for (const [position, { form, kind }] of morphemes.entries()) {
       parts.push(
         await one(
-          `insert into morphemization_parts (morphemization_id, position, morpheme_id)
-           select $1, $2, id from morphemes where form = $3 and kind::text = $4
-           returning id`,
+          kind === "root"
+            ? `insert into morphemization_parts (morphemization_id, position, root_id)
+               select $1, $2, id from morphemes where form = $3 and kind::text = $4
+               returning id`
+            : `insert into morphemization_parts (morphemization_id, position, affix_id)
+               select $1, $2, id from affixes where form = $3 and kind::text = $4
+               returning id`,
           [reading, position, form, kind],
         ),
       );
@@ -145,18 +149,16 @@ describe(MorphemizeWordService, () => {
     }
 
     for (const affix of AFFIXES) {
-      const morpheme = await one(
-        `with m as (insert into morphemes (form, kind, language) values ($1, $2, 'en') returning id, form, kind, language),
-       a as (insert into affixes (id, form, kind, language)
-             select id, form, kind::text::affix_kind, language from m where kind in ('prefix', 'suffix'))
-     select id from m`,
-        [affix.form, affix.kind],
+      const id = await one(
+        `insert into affixes (form, kind, language, word_count)
+         values ($1, $2, 'en', $3) returning id`,
+        [affix.form, affix.kind, affix.words],
       );
 
       for (const [position, definition] of affix.definitions.entries()) {
         await one(
           "insert into morpheme_senses (affix_id, position, definition) values ($1, $2, $3) returning id",
-          [morpheme, position, definition],
+          [id, position, definition],
         );
       }
     }
@@ -165,7 +167,7 @@ describe(MorphemizeWordService, () => {
       { form: "un", kind: "prefix" },
       { form: "happy", kind: "root" },
     ]);
-    // `un` is used four times and `able` never, which ranks `un+doable` first.
+    // `un` is borne by four words and `able` by none, which ranks `un+doable` first.
     await state("undoable", [
       { form: "un", kind: "prefix" },
       { form: "doable", kind: "root" },
@@ -403,6 +405,31 @@ describe(MorphemizeWordService, () => {
         truncated: false,
       });
       expect(french.sequences).toStrictEqual([]);
+    });
+
+    it("reads an affix only from the discovered affixes, never from a morpheme of that kind", async () => {
+      await database.dataSource.query("delete from affixes where form = 'ing'");
+      await database.dataSource.query(
+        "insert into morphemes (form, kind, language) values ('ing', 'suffix', 'en')",
+      );
+
+      const result = await service.morphemizeWord({ word: "hating" });
+
+      expect(result.sequences).toStrictEqual([]);
+    });
+
+    it("segments a word from affixes alone when no word of the lexicon bears them yet", async () => {
+      await database.dataSource.query(
+        "insert into affixes (form, kind, language, word_count) values ('ly', 'suffix', 'en', 1)",
+      );
+
+      const result = await service.morphemizeWord({ word: "kindly" });
+
+      expect(
+        result.sequences.map(({ morphemes }) =>
+          morphemes.map(({ form }) => form).join("+"),
+        ),
+      ).toStrictEqual(["kind+ly"]);
     });
 
     it("does not count an affix entry as the word being attested", async () => {

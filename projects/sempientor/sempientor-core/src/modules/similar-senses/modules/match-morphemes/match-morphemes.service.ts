@@ -6,7 +6,6 @@ import {
   EMBEDDING_COLUMN_WIDTH,
   EmbeddingWidthError,
 } from "../../../embed-senses/embed-senses.constants";
-import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { MODEL } from "../../../model/model.constants";
 import { CANDIDATE_COUNT, MAXIMUM_POOL } from "../../similar-senses.constants";
 import { SimilarSensesService } from "../../similar-senses.service";
@@ -29,9 +28,10 @@ import type {
 } from "./match-morphemes.types";
 
 /**
- * Embeds a description once and finds the root and affix morphemes whose senses
- * lie nearest it. Roots come from the similarity funnel, so they are approximate;
- * affixes are ranked exactly over the dictionary's affix entries. Reads only.
+ * Embeds a description once and finds the root morphemes and discovered affixes
+ * whose senses lie nearest it, both from the similarity funnel and so
+ * approximate: an affix by the word senses that place its induced senses.
+ * Reads only.
  */
 @Injectable()
 export class MatchMorphemesService {
@@ -74,16 +74,25 @@ export class MatchMorphemesService {
     return row?.present === true ? "no-matches" : "no-embeddings";
   }
 
-  /** The best affix morphemes by exact cosine to the point. */
+  /** The best discovered affixes among the senses nearest the point, whatever their part of speech. */
   private async matchAffixes(
     point: number[],
     language: string,
     count: number,
   ): Promise<MatchedAffix[]> {
+    const found = await this.similarSenses.findSimilar({
+      count: MAXIMUM_POOL,
+      point,
+      pool: MAXIMUM_POOL,
+    });
+
+    if (found.length === 0) {
+      return [];
+    }
+
     return this.dataSource.query<MatchedAffix[]>(AFFIX_MATCHES_SQL, [
-      vectorLiteral(point),
-      this.model.embeddingModel,
-      EMBEDDING_COLUMN_WIDTH,
+      found.map(({ senseId }) => senseId),
+      found.map(({ similarity }) => similarity),
       language,
       count,
     ]);

@@ -172,7 +172,7 @@ describe("candidate parts name a root or an affix", () => {
         `insert into morphemizations (word_id, status) select id, 'decomposed' from words`,
       );
       await run(
-        `insert into morphemization_parts (morphemization_id, morpheme_id, position)
+        `insert into morphemization_parts (morphemization_id, affix_id, position)
          select z.id, '0192d3a0-0000-7000-8000-000000000003', 0 from morphemizations z`,
       );
       await run(

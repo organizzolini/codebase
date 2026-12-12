@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { Migration1797066391777 } from "../../../../../migrations/1797066391777-migration";
+import { Migration1797244800321 } from "../../../../../migrations/1797244800321-migration";
 import {
   DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
@@ -14,6 +15,7 @@ import { Word } from "../lexicon/lexicon.entities";
 import { MorphemeSense, MorphemeSenseMember } from "./morpheme-senses.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { MigrationInterface } from "typeorm";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -305,14 +307,17 @@ describe("morpheme senses entities", () => {
 
   describe("the migration that keys members to word affixes", () => {
     /** Runs one direction of the migration in a transaction of its own. */
-    async function migrate(direction: "down" | "up"): Promise<void> {
+    async function migrate(
+      direction: "down" | "up",
+      migration: MigrationInterface = new Migration1797066391777(),
+    ): Promise<void> {
       const runner = database.dataSource.createQueryRunner();
 
       await runner.connect();
       await runner.startTransaction();
 
       try {
-        await new Migration1797066391777()[direction](runner);
+        await migration[direction](runner);
         await runner.commitTransaction();
       } catch (error) {
         await runner.rollbackTransaction();
@@ -365,8 +370,10 @@ describe("morpheme senses entities", () => {
       );
     }
 
-    // The other tests read the migrated shape, so step out and back in.
+    // The other tests read the migrated shape, so step out and back in. The later
+    // migration moved the parts' morphemes, so it steps out of the way first.
     beforeAll(async () => {
+      await migrate("down", new Migration1797244800321());
       await migrate("down");
     });
 
@@ -379,6 +386,7 @@ describe("morpheme senses entities", () => {
 
     afterAll(async () => {
       await migrate("up");
+      await migrate("up", new Migration1797244800321());
     });
 
     it("keys a sense and its members to the affix, keeping the definition", async () => {

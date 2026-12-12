@@ -45,7 +45,7 @@ const ENTRIES: [string, string, string[]][] = [
   ["unhappy", "adj", ["Not happy."]],
 ];
 
-/** Affixes: form, kind, and the definitions of their induced senses. */
+/** Discovered affixes: form, kind, and the definitions of their induced senses. */
 const AFFIXES: [string, string, (null | string)[]][] = [
   ["un", "prefix", ["not"]],
   ["ness", "suffix", [null]],
@@ -108,18 +108,15 @@ describe(SemantService, () => {
     );
 
     for (const [form, kind, definitions] of AFFIXES) {
-      const morpheme = await one(
-        `with m as (insert into morphemes (form, kind, language) values ($1, $2, 'en') returning id, form, kind, language),
-       a as (insert into affixes (id, form, kind, language)
-             select id, form, kind::text::affix_kind, language from m where kind in ('prefix', 'suffix'))
-     select id from m`,
+      const affix = await one(
+        "insert into affixes (form, kind, language) values ($1, $2, 'en') returning id",
         [form, kind],
       );
 
       for (const [position, definition] of definitions.entries()) {
         await one(
           "insert into morpheme_senses (affix_id, position, definition) values ($1, $2, $3) returning id",
-          [morpheme, position, definition],
+          [affix, position, definition],
         );
       }
     }
@@ -130,13 +127,16 @@ describe(SemantService, () => {
       [],
     );
 
-    for (const [position, form] of ["un", "happy"].entries()) {
-      await one(
-        `insert into morphemization_parts (morphemization_id, position, morpheme_id)
-         select $1, $2, id from morphemes where form = $3 returning id`,
-        [reading, position, form],
-      );
-    }
+    await one(
+      `insert into morphemization_parts (morphemization_id, position, affix_id)
+       select $1, 0, id from affixes where form = 'un' returning id`,
+      [reading],
+    );
+    await one(
+      `insert into morphemization_parts (morphemization_id, position, root_id)
+       select $1, 1, id from morphemes where form = 'happy' returning id`,
+      [reading],
+    );
   }
 
   /** The service over the database and a deterministic model that replays `responses`. */
@@ -346,6 +346,29 @@ describe(SemantService, () => {
     expect(result.readings[0]?.morphemes[0]?.senses).toMatchObject([
       { definition: "not", source: "induced" },
     ]);
+  });
+
+  it("reads a word of two discovered affixes as every reading its affixes make, none of them stated", async () => {
+    const { sequences, sequencesFound } = await morphemizer.morphemizeWord({
+      limit: 3,
+      word: "unhappiness",
+    });
+    const { service } = serviceWith({
+      [synthesisPrompt("unhappiness", sequences)]: REPLY,
+    });
+    const result = await service.semant({ limit: 3, word: "unhappiness" });
+
+    expect(sequencesFound).toBe(3);
+    expect(
+      result.readings.map(({ morphemes }) =>
+        morphemes.map(({ form, kind }) => `${kind}:${form}`).join("+"),
+      ),
+    ).toStrictEqual([
+      "prefix:un+root:happiness",
+      "root:unhappy+suffix:ness",
+      "prefix:un+root:happy+suffix:ness",
+    ]);
+    expect(result.readings.some(({ stated }) => stated)).toBe(false);
   });
 
   it("gives the same result and the same text on every run", async () => {

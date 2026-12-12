@@ -248,7 +248,7 @@ function describePart(
     roots: readonly MatchedRoot[];
   },
 ): CandidatePart[] {
-  // A matched affix's morpheme id is its affix id until the matcher reads affixes.
+  // A matched affix carries its affix id as its morpheme id.
   const affix = request.affixes.find(
     ({ morphemeId }) => morphemeId === part.affixId,
   );

@@ -954,11 +954,8 @@ describe(BlockMeaningService, () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
-      `delete from morphemization_parts p using morphemes m
-        where m.id = p.morpheme_id and m.form = 'er'`,
-    );
-    await database.dataSource.query(
-      "delete from morphemes where form = 'er' and kind = 'suffix'",
+      `delete from morphemization_parts p using affixes a
+        where a.id = p.affix_id and a.form = 'er'`,
     );
 
     const composed = await database.module

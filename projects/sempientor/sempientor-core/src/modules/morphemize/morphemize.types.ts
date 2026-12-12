@@ -72,6 +72,12 @@ export type ParsedMorphemizeLine =
   | { readonly kind: "other-language" }
   | { readonly kind: "word"; readonly word: MorphemizeWord };
 
+/** The affix or the morpheme a piece fills, never both. */
+export interface PartPiece {
+  readonly affixId: null | string;
+  readonly rootId: null | string;
+}
+
 /** One morpheme as a template states it, in word order. */
 export interface Piece {
   readonly form: string;

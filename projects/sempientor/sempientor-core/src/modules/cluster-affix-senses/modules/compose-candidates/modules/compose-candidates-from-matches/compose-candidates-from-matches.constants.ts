@@ -87,14 +87,26 @@ export const CORPUS_ATTESTED_SQL = `
    where language = $1 and occurrences >= $3 and lower(word) = any($2::text[])
    group by lower(word)`;
 
-// $1 is the matched dictionary sense ids; a sense is said as its word is.
+// $1 is the matched sense ids. A dictionary sense is said as its word is; an induced
+// sense, as the dictionary entry spelling its affix (-er, un-) is.
 /** Slashed transcriptions of the senses' words, in a fixed order. */
 export const PRONUNCIATIONS_SQL = `
-  select s.id as "senseId", p.ipa
-    from senses s
-    join pronunciations p on p.word_id = s.word_id
-   where s.id = any($1::uuid[]) and p.ipa like '/%/'
-   order by s.id, p.source, p.accent, p.ipa`;
+  select r."senseId", r.ipa
+    from (
+      select s.id as "senseId", p.ipa, p.source, p.accent
+        from senses s
+        join pronunciations p on p.word_id = s.word_id
+       where s.id = any($1::uuid[]) and p.ipa like '/%/'
+      union all
+      select m.id as "senseId", p.ipa, p.source, p.accent
+        from morpheme_senses m
+        join affixes a on a.id = m.affix_id
+        join words w on w.language = a.language and w.part_of_speech = a.kind::text
+         and w.lemma = case a.kind when 'prefix' then a.form || '-' else '-' || a.form end
+        join pronunciations p on p.word_id = w.id
+       where m.id = any($1::uuid[]) and p.ipa like '/%/'
+    ) r
+   order by r."senseId", r.source, r.accent, r.ipa`;
 
 // $1 is the induced sense ids.
 /** The induced definitions of the affix senses applied. */

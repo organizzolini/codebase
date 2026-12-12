@@ -39,28 +39,36 @@ export const WORD_SENSES_SQL = `
      and w.part_of_speech <> all($3::text[])
    order by form, w.part_of_speech, w.etymology_number, w.id, s.position, s.id`;
 
-// $1 is the language, $2 the word's case variants, $3 the affix parts of speech.
+// $1 is the language, $2 the word's case variants, $3 the affix parts of speech. A
+// part names a root morpheme or an affix, so the other join finds nothing. Usage is the
+// words bearing the affix.
 /** Every stated decomposition of the word, parts in word order. */
 export const STATED_PARTS_SQL = `
-  select z.id as "morphemizationId", p.position, m.id as "morphemeId", m.form,
-         m.kind::text as kind,
-         (select count(*) from morphemization_parts u where u.morpheme_id = m.id)::int as usage
+  select z.id as "morphemizationId", p.position,
+         coalesce(p.affix_id, p.root_id) as "morphemeId",
+         coalesce(a.form, m.form) as form,
+         coalesce(a.kind::text, m.kind::text) as kind,
+         coalesce(a.word_count, 0)::int as usage
     from words w
     join morphemizations z on z.word_id = w.id and z.status = 'decomposed'
     join morphemization_parts p on p.morphemization_id = z.id
-    join morphemes m on m.id = p.morpheme_id
+    left join affixes a on a.id = p.affix_id
+    left join morphemes m on m.id = p.root_id
    where w.language = $1 and w.lemma = any($2::text[]) and w.part_of_speech <> all($3::text[])
    order by z.id, p.position`;
 
-// $1 is the language, $2 the peelable kinds. Usage is how many words state it.
-/** Every known prefix and suffix, with its usage. */
+// $1 is the language, $2 the forms a peel may meet: the word's substrings and their
+// restored spellings. Two lookups by the unique key, one per kind, never an OR.
+/** The discovered prefixes and suffixes among those forms, with their usage. */
 export const AFFIXES_SQL = `
-  select m.id as "morphemeId", m.form, m.kind::text as kind, count(p.id)::int as usage
-    from morphemes m
-    left join morphemization_parts p on p.morpheme_id = m.id
-   where m.language = $1 and m.kind::text = any($2::text[]) and m.form ~ '^[a-z]+$'
-   group by m.id
-   order by m.form, m.kind::text, m.id`;
+  select a.id as "morphemeId", a.form, a.kind::text as kind, a.word_count::int as usage
+    from affixes a
+   where a.language = $1 and a.kind = 'prefix' and a.form = any($2::text[])
+  union all
+  select a.id as "morphemeId", a.form, a.kind::text as kind, a.word_count::int as usage
+    from affixes a
+   where a.language = $1 and a.kind = 'suffix' and a.form = any($2::text[])
+  order by form, kind, "morphemeId"`;
 
 // $1 is the language, $2 the candidate roots' case variants, $3 the affix parts of speech.
 /** The candidate roots some attested word is spelled as, with their morpheme. */

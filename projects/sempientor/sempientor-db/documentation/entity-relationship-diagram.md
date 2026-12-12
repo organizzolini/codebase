@@ -23,8 +23,9 @@ erDiagram
   morpheme_sense_members }o--|| senses : wordSense
   morphemizations ||--o{ morphemization_parts : parts
   morphemizations }o--|| words : word
-  morphemization_parts }o--|| morphemes : morpheme
+  morphemization_parts }o--|| affixes : affix
   morphemization_parts }o--|| morphemizations : morphemization
+  morphemization_parts }o--|| morphemes : root
   occupancies }o--|| candidates : candidate
   occupancies }o--|| words : word
   pronunciations }o--|| words : word
@@ -137,11 +138,12 @@ erDiagram
   }
   morphemization_parts {
     string id PK "not nullable"
+    string affixId "nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string morphemeId "not nullable"
     string morphemizationId "not nullable"
     int position "not nullable"
+    string rootId "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }

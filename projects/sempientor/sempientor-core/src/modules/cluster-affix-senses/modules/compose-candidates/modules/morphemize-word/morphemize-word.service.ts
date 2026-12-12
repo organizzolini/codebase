@@ -4,7 +4,6 @@ import { DataSource } from "@codebase/sempientor-db";
 
 import {
   AFFIX_PARTS_OF_SPEECH,
-  COMPOSABLE_KINDS,
   DEPTH_LIMIT,
 } from "../../compose-candidates.constants";
 
@@ -17,6 +16,7 @@ import {
   WORD_SENSES_SQL,
 } from "./morphemize-word.constants";
 import {
+  affixForms,
   caseVariants,
   groupStatedParts,
   mergeSequences,
@@ -73,7 +73,7 @@ export class MorphemizeWordService {
     );
     const affixes = await manager.query<Affix[]>(AFFIXES_SQL, [
       language,
-      COMPOSABLE_KINDS,
+      affixForms(word),
     ]);
     const splits = splitWord(word, affixes, DEPTH_LIMIT);
     const roots = await manager.query<RootForm[]>(ROOTS_SQL, [

@@ -121,10 +121,11 @@ export const RECOUNT_KEPT_AFFIXES = `with kept as (
     from kept k left join counted c on c.id = k.id
    where a.id = k.id and a.word_count is distinct from coalesce(c.count, 0)`;
 
-/** Attests declared affixes. shortcut: drop the morphemes source later. */
+/** Attests affixes a morphemization part or a Wiktionary entry declares. */
 export const SET_ATTESTED = `with declared as (
-    select m.form, m.kind::text as kind from morphemes m
-     where m.language = $1 and m.kind in ('prefix', 'suffix')
+    select a.form, a.kind::text as kind from affixes a
+      join morphemization_parts p on p.affix_id = a.id
+     where a.language = $1
     union
     select trim(both '-' from w.lemma), w.part_of_speech from words w
      where w.language = $1 and w.part_of_speech in ('prefix', 'suffix'))

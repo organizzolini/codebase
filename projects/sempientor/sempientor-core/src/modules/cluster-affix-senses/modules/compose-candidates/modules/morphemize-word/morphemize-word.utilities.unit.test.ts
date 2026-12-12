@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  affixForms,
   caseVariants,
   groupStatedParts,
   mergeSequences,
@@ -39,6 +40,29 @@ function shape(split: {
 }
 
 describe("morphemize-word utilities", () => {
+  describe(affixForms, () => {
+    it("gives every substring of the word", () => {
+      expect(affixForms("ab")).toStrictEqual(
+        expect.arrayContaining(["a", "b", "ab"]),
+      );
+    });
+
+    it("adds a silent e to each substring and an i written for y", () => {
+      const forms = affixForms("hating");
+
+      expect(forms).toStrictEqual(
+        expect.arrayContaining(["hat", "hate", "ing", "ie"]),
+      );
+      expect(affixForms("hi")).toStrictEqual(expect.arrayContaining(["hy"]));
+    });
+
+    it("lists each form once", () => {
+      const forms = affixForms("anna");
+
+      expect(new Set(forms).size).toBe(forms.length);
+    });
+  });
+
   describe(splitWord, () => {
     const affixes = [
       affix("un", "prefix"),

@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import { AFFIX_KINDS } from "../../../cluster-affix-senses/cluster-affix-senses.constants";
-import { EMBEDDING_COLUMN_WIDTH } from "../../../embed-senses/embed-senses.constants";
 
 // 🔐 Private Constants
 
@@ -56,34 +55,30 @@ export const ROOT_MATCHES_SQL = `
    order by best.rank
    limit $5`;
 
-// $1 is the description's vector, $2 and $3 the model and dimensions, $4 the
-// language and $5 the affix count. Exact: every embedded affix entry is ranked.
-/** The best sense of each affix by cosine, with member count. */
+// $1 is the nearest sense ids, best first, $2 their similarities, $3 the language, $4
+// the count. A member's indexed word sense ranks its induced sense's affix.
+/** The best induced sense of each discovered affix among those senses. */
 export const AFFIX_MATCHES_SQL = `
   select best."morphemeId", best.form, best.kind, best."senseId", best.gloss,
          best.similarity,
          (select count(*) from morpheme_sense_members x
            where x.affix_id = best."morphemeId")::int as "memberCount"
     from (
-      select distinct on (m.id)
-             m.id as "morphemeId", m.form, m.kind::text as kind,
-             s.id as "senseId", s.gloss,
-             1 - (s.embedding <=> $1::halfvec(${EMBEDDING_COLUMN_WIDTH})) as similarity,
-             s.embedding <=> $1::halfvec(${EMBEDDING_COLUMN_WIDTH}) as distance
-        from senses s
-        join words w on w.id = s.word_id
-        join morphemes m
-          on m.language = w.language and m.kind::text = w.part_of_speech
-         and lower(trim(both '-' from w.lemma)) = m.form
-       where s.embedding is not null
-         and s.embedding_model = $2
-         and s.embedding_dimensions = $3
-         and w.language = $4
-         and m.kind <> 'root'
-       order by m.id, distance, s.id
+      select distinct on (a.id)
+             a.id as "morphemeId", a.form, a.kind::text as kind,
+             m.id as "senseId", coalesce(m.definition, s.gloss) as gloss,
+             ($2::float8[])[array_position($1::uuid[], t.word_sense_id)] as similarity,
+             array_position($1::uuid[], t.word_sense_id) as rank
+        from morpheme_sense_members t
+        join morpheme_senses m on m.id = t.sense_id
+        join affixes a on a.id = t.affix_id
+        join senses s on s.id = t.word_sense_id
+       where t.word_sense_id = any($1::uuid[])
+         and a.language = $3
+       order by a.id, rank, m.id
     ) best
-   order by best.distance, best."senseId"
-   limit $5`;
+   order by best.rank, best."senseId"
+   limit $4`;
 
 /** Whether any sense carries an embedding by the model and dimensions. */
 export const ANY_EMBEDDING_SQL = `

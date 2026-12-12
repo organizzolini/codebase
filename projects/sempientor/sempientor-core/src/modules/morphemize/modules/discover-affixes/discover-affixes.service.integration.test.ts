@@ -283,7 +283,7 @@ describe(DiscoverAffixesService, () => {
     });
   });
 
-  it("marks an affix attested when an etymology template declared it, and flips it back when none does", async () => {
+  it("marks an affix attested when a morphemization part declares it, and flips it back when none does", async () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
@@ -293,20 +293,35 @@ describe(DiscoverAffixesService, () => {
       identity: "lexicon",
       stream: streamOf(await readLines("morphemization-lexicon.jsonl")),
     });
-    await database.dataSource.query(
-      `insert into morphemes (language, form, kind) values ('en', 'ness', 'suffix')`,
-    );
+    await database.dataSource.query("update affixes set attested = false");
     await discover.discoverAffixes();
 
     await expect(affixOf("un", "prefix")).resolves.toMatchObject({
       attested: true,
     });
-    await expect(affixOf("ness", "suffix")).resolves.toMatchObject({
-      attested: true,
+    await expect(affixOf("tion", "suffix")).resolves.toMatchObject({
+      attested: false,
     });
 
     await database.dataSource.query(
-      "delete from morphemes where form = 'ness'",
+      `delete from morphemization_parts p using affixes a
+        where a.id = p.affix_id and a.form = 'un'`,
+    );
+    await discover.discoverAffixes();
+
+    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
+      attested: false,
+    });
+  });
+
+  it("does not read the morphemes for an affix, so a prefix or suffix morpheme attests nothing", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "delete from words where part_of_speech in ('prefix', 'suffix')",
+    );
+    await database.dataSource.query(
+      `insert into morphemes (language, form, kind) values ('en', 'ness', 'suffix')`,
     );
     await discover.discoverAffixes();
 
@@ -488,40 +503,62 @@ describe(DiscoverAffixesService, () => {
     await expect(affixOf("ness", "suffix")).resolves.toBeUndefined();
   });
 
-  it("keeps a reviewed affix attested through the candidate parts migration, as its morpheme is its only declaration", async () => {
+  it("keeps an affix a part declared attested through the parts migration, then lets discovery recompute it", async () => {
     expect.hasAssertions();
 
     const [pattern] = SEMPIENTOR_DATABASE_MIGRATIONS;
     const files: string[] = [];
 
     for await (const found of glob(
-      pattern.replace("*-migration", "1797158400123-migration"),
+      pattern.replace("*-migration", "1797244800321-migration"),
     )) {
       files.push(found);
     }
 
-    const { Migration1797158400123 } = (await import(files[0] ?? "")) as {
-      Migration1797158400123: new () => MigrationInterface;
+    const { Migration1797244800321 } = (await import(files[0] ?? "")) as {
+      Migration1797244800321: new () => MigrationInterface;
     };
-    const migration = new Migration1797158400123();
+    const migration = new Migration1797244800321();
 
     await database.dataSource.query(
       "delete from words where part_of_speech in ('prefix', 'suffix')",
     );
+    await morphemize.morphemize({
+      identity: "lexicon",
+      stream: streamOf(await readLines("morphemization-lexicon.jsonl")),
+    });
 
     const runner = database.dataSource.createQueryRunner();
 
     await runner.connect();
-    await migration.down(runner);
-    await runner.query(
-      `insert into morphemes (language, form, kind) values ('en', 'ness', 'suffix')`,
-    );
-    await migration.up(runner);
-    await runner.release();
-    await discover.discoverAffixes();
+
+    try {
+      await migration.down(runner);
+      await runner.query(
+        `insert into morphemes (language, form, kind) values ('en', 'ness', 'suffix')`,
+      );
+      await runner.query("update affixes set attested = false");
+      await migration.up(runner);
+    } finally {
+      await runner.release();
+    }
 
     await expect(affixOf("ness", "suffix")).resolves.toMatchObject({
       attested: true,
+    });
+    await expect(
+      database.dataSource.query(
+        "select 1 from morphemes where kind in ('prefix', 'suffix')",
+      ),
+    ).resolves.toStrictEqual([]);
+
+    await discover.discoverAffixes();
+
+    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
+      attested: true,
+    });
+    await expect(affixOf("ness", "suffix")).resolves.toMatchObject({
+      attested: false,
     });
   });
 
