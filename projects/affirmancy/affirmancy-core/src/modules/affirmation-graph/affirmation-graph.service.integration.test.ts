@@ -581,8 +581,8 @@ describe(AffirmationGraphService, () => {
         verdict(true),
         verdict(true),
         verdict(true),
-        // The second attempt is asked for one more, and writes three: only
-        // the first is used, so the other two are never stored or checked.
+        // The second attempt is asked for the one failed facet, and writes
+        // three: only the first is used, so the other two are never stored or checked.
         written("I am steady", "I am whole", "I am free"),
         verdict(true),
         verdict(true),
@@ -609,8 +609,8 @@ describe(AffirmationGraphService, () => {
 
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
         { rank: 1, text: "I am strong" },
-        { rank: 2, text: "I am calm" },
-        { rank: 3, text: "I am steady" },
+        { rank: 2, text: "I am steady" },
+        { rank: 3, text: "I am calm" },
       ]);
 
       const view = await history.viewThread(result.threadId);
@@ -653,9 +653,9 @@ describe(AffirmationGraphService, () => {
         subject: { reason: "It names the heart", valid: false },
       });
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
-        { rank: 1, text: "I am the face" },
-        { rank: 2, text: "I am the brow" },
-        { rank: 3, text: "I am the crown" },
+        { rank: 1, text: "I am the crown" },
+        { rank: 2, text: "I am the face" },
+        { rank: 3, text: "I am the brow" },
       ]);
     });
 

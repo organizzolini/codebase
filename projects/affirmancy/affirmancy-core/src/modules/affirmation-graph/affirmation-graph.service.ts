@@ -70,7 +70,7 @@ import type { TokenUsage } from "@codebase/inference";
 import type { Repository } from "typeorm";
 
 /**
- * The whole affirmation pipeline as one LangGraph graph, from source search through per-grammar generation and validation with retries. Its checkpoints are saved under one thread; only affirmations that passed both validators are stored.
+ * The whole affirmation pipeline as one LangGraph graph: source search, the reference document, facet planning, one parallel branch per grammar, then a distinctness check that rewrites clashing lines for up to three rounds. Its checkpoints are saved under one thread; only affirmations that passed both validators are stored.
  */
 @Injectable()
 export class AffirmationGraphService {
@@ -97,7 +97,7 @@ export class AffirmationGraphService {
 
   // 🔏 Private Methods
 
-  /** Asks the judge which stored lines clash, with every line numbered from 1, and maps the numbers back to ids; a number that names no line is dropped. */
+  /** Asks the judge which numbered lines clash and maps its numbers back to ids, dropping unknown ones. */
   private async judgeDistinctness(
     state: AffirmationGraphState,
     lines: readonly StoredAffirmation[],
@@ -293,7 +293,7 @@ export class AffirmationGraphService {
     };
   }
 
-  /** The Python pipeline's facet planning: the subject's facets, handed to the grammars round-robin. */
+  /** Asks the analytical tier for the subject's facets and hands them to the grammars round-robin, three to each. */
   async planFacets(
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {

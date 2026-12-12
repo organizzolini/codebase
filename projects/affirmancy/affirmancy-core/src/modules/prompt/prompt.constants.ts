@@ -69,7 +69,7 @@ export const facetPlanSchema = z.object({
     .min(1),
 });
 
-/** The rewritten affirmation the model returns for one clashing line, and the facet it draws on. */
+/** A rewritten line and the facet it draws on. */
 export const rewrittenAffirmationSchema = z.object({
   affirmation: z.string(),
   facetName: z.string(),
@@ -81,7 +81,7 @@ export const validationResultSchema = z.object({
   valid: z.boolean(),
 });
 
-/** The judge's answer: clashing groups, each with its keeper and reason, by line number. */
+/** The judge's clashing groups, by line number. */
 export const distinctnessVerdictSchema = z.object({
   groups: z.array(
     z.object({

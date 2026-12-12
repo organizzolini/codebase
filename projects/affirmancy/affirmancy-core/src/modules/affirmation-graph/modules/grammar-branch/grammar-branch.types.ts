@@ -45,7 +45,7 @@ export interface GrammarBranchUpdate {
   readonly validationFailures: readonly string[];
 }
 
-/** A written text and the position of the facet it was requested for. */
+/** A written text and the position of its facet. */
 export interface WrittenAffirmation {
   readonly facetIndex: number;
   readonly text: string;

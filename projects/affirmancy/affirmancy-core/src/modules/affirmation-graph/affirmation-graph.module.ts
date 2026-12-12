@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 
 import {
-  DatabaseModule,
   Grammar,
   GrammarExample,
   TypeOrmModule,
@@ -25,7 +24,6 @@ import { GrammarBranchModule } from "./modules/grammar-branch/grammar-branch.mod
   controllers: [],
   exports: [AffirmationGraphService],
   imports: [
-    DatabaseModule,
     InferenceModule,
     LoggerModule,
     PromptModule,

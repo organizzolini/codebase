@@ -70,7 +70,7 @@ export interface PromptGrammarValue {
   readonly note: string;
 }
 
-/** The distinctness judge's inputs: the lines' texts, numbered from 1 in this order. */
+/** The judge's inputs: line texts, numbered from 1 in order. */
 export interface PromptJudgeDistinctnessInput {
   readonly subject: PromptSubject;
   readonly texts: readonly string[];
