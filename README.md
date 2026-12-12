@@ -31,7 +31,7 @@
 `││├` **[meanderaw-cli](projects/meanderaw/meanderaw-cli)** - Enumerates, measures, and classifies Greek meanders\
 `││├` **[meanderaw-db](projects/meanderaw/meanderaw-db)** - Stores meanders and their characteristics\
 `││└` **[meanderaw-core](projects/meanderaw/meanderaw-core)** - Draws and analyzes Greek meander patterns\
-`│├` 🧭 **sempientor** — Ingests attested English words, senses and pronunciations\
+`│├` 💬 **sempientor** — Ingests attested English words, senses and pronunciations\
 `││├` **[sempientor-cli](projects/sempientor/sempientor-cli)** - Runs ingestion and pronunciation backfill from the terminal\
 `││├` **[sempientor-db](projects/sempientor/sempientor-db)** - Stores the attested words, senses and pronunciations\
 `││└` **[sempientor-core](projects/sempientor/sempientor-core)** - Ingests a lexicon stream and backfills pronunciations\
@@ -97,8 +97,8 @@
 `││├` **✉️ [interface](projects/common/interface)** - Shared GraphQL package for APIs and their clients, in server and client modules\
 `││├` **🎨 [presentation](projects/common/presentation)** - Shared React component library built on shadcn/ui, Base UI, and Tailwind CSS\
 `││├` **👀 [observability](projects/common/observability)** - Shared NestJS logging on pino: JSON in production, readable output in development\
-`││├` **🧠 [inference](projects/common/inference)** - Shared OpenRouter chat model: four temperature tiers, retries with backoff, and token usage per call\
-`││├` **⚙️ [processes](projects/common/processes)** - Shared NestJS service that runs child processes without a shell and reports every outcome as a result\
+`││├` **🦜 [inference](projects/common/inference)** - Shared OpenRouter chat model with temperature tiers and retries\
+`││├` **⚙️ [processes](projects/common/processes)** - Shared NestJS service that runs child processes safely\
 `││└` **🧪 [testing](projects/common/testing)** - Shared test setup, temporary directories, mocks, and packed-package runners\
 `│└` **🧔‍♂️ [identity](projects/identity)** - Personal GitHub profile README\
 `├` **💾 [installation](installation)** - Sets up developer machines, devcontainers, and sessions, and checks each new session\
