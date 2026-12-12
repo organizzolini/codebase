@@ -75,6 +75,6 @@ describe(EventGroupCalendarCard, () => {
 
     fireEvent.click(screen.getByRole("button"));
 
-    expect(onToggle).toHaveBeenCalledOnce();
+    expect(onToggle).toHaveBeenCalledTimes(1);
   });
 });

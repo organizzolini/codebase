@@ -26,11 +26,13 @@ describe(EventGroupCalendar, () => {
     render(
       <EventGroupCalendar
         className="event-group-calendar"
-        group={GROUP}
-        isOpen={false}
-        nested={false}
-        onToggle={vi.fn<() => void>()}
-        variant="card"
+        drawing={{
+          group: GROUP,
+          isOpen: false,
+          nested: false,
+          onToggle: vi.fn<() => void>(),
+          variant: "card",
+        }}
       />,
     );
 
@@ -42,11 +44,13 @@ describe(EventGroupCalendar, () => {
   it("draws a card that opens in place", () => {
     render(
       <EventGroupCalendar
-        group={GROUP}
-        nested={false}
-        onToggle={vi.fn<() => void>()}
-        variant="card"
-        isOpen
+        drawing={{
+          group: GROUP,
+          isOpen: true,
+          nested: false,
+          onToggle: vi.fn<() => void>(),
+          variant: "card",
+        }}
       >
         <span>inside</span>
       </EventGroupCalendar>,
@@ -61,11 +65,15 @@ describe(EventGroupCalendar, () => {
   it("draws a block of the hour grid as its pill when it is closed", () => {
     render(
       <EventGroupCalendar
-        expanded={false}
-        group={GROUP}
-        members={[EVENT]}
-        timeZone="UTC"
-        variant="block"
+        drawing={{
+          expanded: false,
+          group: GROUP,
+          groupColors: undefined,
+          grouping: undefined,
+          members: [EVENT],
+          timeZone: "UTC",
+          variant: "block",
+        }}
       />,
     );
 
@@ -76,11 +84,15 @@ describe(EventGroupCalendar, () => {
   it("draws a block with the cards of its events when it is open", () => {
     render(
       <EventGroupCalendar
-        group={GROUP}
-        members={[EVENT]}
-        timeZone="UTC"
-        variant="block"
-        expanded
+        drawing={{
+          expanded: true,
+          group: GROUP,
+          groupColors: undefined,
+          grouping: undefined,
+          members: [EVENT],
+          timeZone: "UTC",
+          variant: "block",
+        }}
       />,
     );
 

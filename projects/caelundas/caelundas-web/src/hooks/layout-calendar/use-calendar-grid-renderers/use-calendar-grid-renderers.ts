@@ -2,22 +2,19 @@ import { createElement, useCallback } from "react";
 
 import { EventCalendar } from "../../../components/events/event-calendar/event-calendar";
 import { EventGroupCalendar } from "../../../components/events/event-group-calendar/event-group-calendar";
-import { EventOverflowList } from "../../../components/events/event-overflow-list/event-overflow-list";
-import { CalendarAllDay } from "../../../components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day";
 import { TimeLabel } from "../../../components/time-labels/time-label/time-label";
 import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 import { useCalendarFormat } from "../../query-data/use-calendar-format/use-calendar-format";
 import { useWeekEdges } from "../use-week-edges/use-week-edges";
+
+import { useGridSections } from "./hooks/use-grid-sections/use-grid-sections";
 
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   UseCalendarGridRenderersProperties,
   UseCalendarGridRenderersResult,
 } from "./use-calendar-grid-renderers.types";
-import type {
-  EventCalendarRenderEventProps,
-  EventCalendarSegment,
-} from "@codebase/presentation";
+import type { EventCalendarRenderEventProps } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -43,6 +40,14 @@ export function useCalendarGridRenderers(
   const { formatCalendarDate } = useCalendarDays();
   const { describeEvent, formatDayHeading } = useCalendarFormat();
   const { isEdgeId } = useWeekEdges();
+  const { renderAllDaySection, renderMoreContent } = useGridSections({
+    allDayMode,
+    events,
+    groupColors,
+    grouping,
+    onAllDayModeChange,
+    timeZone,
+  });
   // A pill's label holds only title and time; its tags are spelled out inside.
   const renderEvent = useCallback(
     (eventProperties: EventCalendarRenderEventProps<CalendarEventRecord>) => {
@@ -56,19 +61,23 @@ export function useCalendarGridRenderers(
       // A cluster is a group's block; any other event is its own pill, marked when a long event's block.
       return group === undefined
         ? createElement(EventCalendar, {
-            description: describeEvent(origins.get(eventId) ?? event.data),
-            edge: isEdgeId(eventId) ? eventId.split(":")[1] : undefined,
+            drawing: {
+              description: describeEvent(origins.get(eventId) ?? event.data),
+              edge: isEdgeId(eventId) ? eventId.split(":")[1] : undefined,
+              variant: "grid",
+            },
             event: event.data,
-            variant: "grid",
           })
         : createElement(EventGroupCalendar, {
-            expanded: expanded.has(eventId),
-            group,
-            groupColors,
-            grouping,
-            members: members.get(eventId) ?? [],
-            timeZone,
-            variant: "block",
+            drawing: {
+              expanded: expanded.has(eventId),
+              group,
+              groupColors,
+              grouping,
+              members: members.get(eventId) ?? [],
+              timeZone,
+              variant: "block",
+            },
           });
     },
     [
@@ -82,35 +91,6 @@ export function useCalendarGridRenderers(
       origins,
       timeZone,
     ],
-  );
-  // A busy day's "+N more" lists the whole day, as a windowed list, out of
-  // every event loaded rather than only the ones its cell left out.
-  const renderMoreContent = useCallback(
-    (moreProperties: { day: Date }) =>
-      createElement(EventOverflowList, {
-        day: formatCalendarDate(moreProperties.day, timeZone),
-        events,
-        timeZone,
-      }),
-    [events, formatCalendarDate, timeZone],
-  );
-  const renderAllDaySection = useCallback(
-    (section: {
-      days: Date[];
-      segments: EventCalendarSegment<CalendarEventRecord>[];
-    }) =>
-      createElement(CalendarAllDay, {
-        days: section.days,
-        groupColors,
-        grouping,
-        mode: allDayMode,
-        onModeChange: (mode) => {
-          onAllDayModeChange?.(mode);
-        },
-        segments: section.segments,
-        timeZone,
-      }),
-    [allDayMode, groupColors, grouping, onAllDayModeChange, timeZone],
   );
   const renderDayHeader = useCallback(
     (heading: { day: Date; view: string }) => {

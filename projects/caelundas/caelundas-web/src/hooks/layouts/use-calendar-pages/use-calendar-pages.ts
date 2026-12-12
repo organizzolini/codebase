@@ -1,15 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { findEventPage } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import { describeEmptiness } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
 
+import { usePageReaders } from "./hooks/use-page-readers/use-page-readers";
 import { NOTHING_FOLLOWED } from "./use-calendar-pages.constants";
 
-import type {
-  CalendarEmptiness,
-  FollowingPages,
-} from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.types";
-import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   CalendarPagesSource,
   FollowedPages,
@@ -26,6 +21,7 @@ export function useCalendarPages<TSource extends CalendarPagesSource>(
   const { events: first, following } = loaded;
 
   // 🪝 Hooks
+  const { pickEmptiness, readFollowingPages, toError } = usePageReaders();
   const [followed, setFollowed] = useState<FollowedPages>(NOTHING_FOLLOWED);
   const [settled, setSettled] = useState<null | SettledEmptiness>(null);
 
@@ -40,7 +36,6 @@ export function useCalendarPages<TSource extends CalendarPagesSource>(
   );
 
   // 💪 Handlers
-
   // ♻️ Lifecycle
   useEffect(() => {
     const load = { stale: false };
@@ -124,60 +119,4 @@ export function useCalendarPages<TSource extends CalendarPagesSource>(
         : (loaded.page.number - 1) * loaded.page.size + 1,
     isLoadingMore: following !== null && !isDone,
   };
-}
-
-// 🔏 Private Functions
-
-/**
- * The notice read for these pages once they settled, else the load's own.
- */
-function pickEmptiness(
-  settled: null | SettledEmptiness,
-  loaded: Readonly<{
-    emptiness: CalendarEmptiness | null;
-    following: FollowingPages | null;
-  }>,
-): CalendarEmptiness | null {
-  return loaded.following !== null && settled?.following === loaded.following
-    ? settled.emptiness
-    : loaded.emptiness;
-}
-
-/**
- * Reads the pages left in turn, never past the last, reporting each page's events; stops once stale.
- */
-async function readFollowingPages(
-  following: FollowingPages,
-  progress: Readonly<{
-    isStale: () => boolean;
-    report: (events: CalendarEventRecord[]) => void;
-  }>,
-): Promise<void> {
-  if (following.next > following.count) {
-    return;
-  }
-
-  // One page at a time keeps the API from being asked for every page at once.
-  const page = await findEventPage({
-    ...following.query,
-    page: { ...following.query.page, number: following.next },
-  });
-
-  if (progress.isStale()) {
-    return;
-  }
-
-  progress.report(page.events);
-
-  return readFollowingPages(
-    { ...following, next: following.next + 1 },
-    progress,
-  );
-}
-
-/**
- * A thrown value as an error.
- */
-function toError(thrown: unknown): Error {
-  return thrown instanceof Error ? thrown : new Error(String(thrown));
 }

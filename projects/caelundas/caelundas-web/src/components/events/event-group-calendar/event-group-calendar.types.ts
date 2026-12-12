@@ -1,6 +1,51 @@
-import type { CalendarEventGroup } from "../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
+import type {
+  CalendarEventGroup,
+  CalendarGroupReference,
+} from "../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types
+
+/**
+ * A hour-grid block of the events that run together.
+ */
+export interface EventGroupCalendarBlockDrawing {
+  /**
+   * Whether the block lists its events beneath its pill.
+   */
+  expanded: boolean;
+  group: CalendarEventGroup | CalendarGroupReference;
+  groupColors: ReadonlyMap<string, string> | undefined;
+  grouping: readonly EventGroupLevelInput[] | undefined;
+  /**
+   * The events the block merges.
+   */
+  members: readonly CalendarEventRecord[];
+  timeZone: string;
+  variant: "block";
+}
+
+/**
+ * A pill that opens in place into a card of the group's events.
+ */
+export interface EventGroupCalendarCardDrawing {
+  group: CalendarEventGroup;
+  isOpen: boolean;
+  /**
+   * Whether the card sits inside another group's, which outlines it in its color.
+   */
+  nested: boolean;
+  onToggle: () => void;
+  variant: "card";
+}
+
+/**
+ * How a group is drawn: as a block of the hour grid, or a card that opens in place.
+ */
+export type EventGroupCalendarDrawing =
+  | EventGroupCalendarBlockDrawing
+  | EventGroupCalendarCardDrawing;
 
 /**
  * A subgroup and the time its events span.

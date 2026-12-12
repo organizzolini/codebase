@@ -5,9 +5,8 @@ import { createRecord } from "../../../../testing/calendar/calendar-records";
 
 import { useMonth } from "./use-month";
 
-const { getMonthGrid, getWeekNumber, indexMonthEvents } = renderHook(() =>
-  useMonth(),
-).result.current;
+const { getMonthGrid, indexMonthEvents } = renderHook(() => useMonth()).result
+  .current;
 
 const MARCH = new Date("2026-03-10T12:00:00Z");
 
@@ -139,21 +138,11 @@ describe(useMonth, () => {
     });
   });
 
-  describe(getWeekNumber, () => {
-    it("numbers a Sunday-first week by the ISO week of its Thursday", () => {
-      expect(getWeekNumber("2026-03-08")).toBe(11);
-      expect(getWeekNumber("2026-11-29")).toBe(49);
-      expect(getWeekNumber("2026-12-27")).toBe(53);
-      expect(getWeekNumber("2027-01-03")).toBe(1);
-    });
-  });
-
   it("returns its result", () => {
     const { result } = renderHook(() => useMonth());
 
     expect(result.current).toStrictEqual({
       getMonthGrid: expect.any(Function),
-      getWeekNumber: expect.any(Function),
       indexMonthEvents: expect.any(Function),
     });
   });

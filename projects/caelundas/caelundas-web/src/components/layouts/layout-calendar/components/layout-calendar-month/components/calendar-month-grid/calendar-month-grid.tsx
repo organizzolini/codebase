@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { useMonthBands } from "../../../../../../../hooks/layout-calendar/use-month-bands/use-month-bands";
 import { useMonth } from "../../../../../../../hooks/layout-calendar/use-month/use-month";
+import { useWeekNumber } from "../../../../../../../hooks/layout-calendar/use-week-number/use-week-number";
 import { useCalendarDays } from "../../../../../../../hooks/query-data/use-calendar-days/use-calendar-days";
 import { MONTH_CLASS_NAME } from "../../layout-calendar-month.constants";
 import { CalendarMonthBand } from "../calendar-month-band/calendar-month-band";
@@ -56,7 +57,8 @@ export function CalendarMonthGrid(
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const { getMonthGrid, getWeekNumber, indexMonthEvents } = useMonth();
+  const { getMonthGrid, indexMonthEvents } = useMonth();
+  const { getWeekNumber } = useWeekNumber();
   const grid = useMemo(() => getMonthGrid(anchor), [anchor, getMonthGrid]);
   const index = useMemo(
     () => indexMonthEvents(events, grid, timeZone),

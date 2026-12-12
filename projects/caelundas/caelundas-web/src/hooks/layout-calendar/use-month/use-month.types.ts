@@ -15,10 +15,6 @@ export interface UseMonthResult {
    */
   getMonthGrid: (anchor: Date) => MonthGrid;
   /**
-   * The ISO number of the week a Sunday begins.
-   */
-  getWeekNumber: (sunday: string) => number;
-  /**
    * Files each event under the days it runs through, setting apart.
    */
   indexMonthEvents: (

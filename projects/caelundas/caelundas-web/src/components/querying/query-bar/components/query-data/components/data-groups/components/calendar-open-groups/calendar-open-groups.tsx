@@ -119,14 +119,16 @@ export function CalendarOpenGroups(
       {cards.map(({ group, isOpen, nested }) => (
         <EventGroupCalendar
           key={group.id}
-          group={group}
-          isOpen={isOpen}
-          nested={level > 0}
-          onToggle={() => {
-            setToggled((previous) => toggleOpen(previous, group.id));
-            onGroupToggle?.(group.id);
+          drawing={{
+            group,
+            isOpen,
+            nested: level > 0,
+            onToggle: () => {
+              setToggled((previous) => toggleOpen(previous, group.id));
+              onGroupToggle?.(group.id);
+            },
+            variant: "card",
           }}
-          variant="card"
         >
           {nested.groups.length > 0 ? (
             <CalendarOpenGroups

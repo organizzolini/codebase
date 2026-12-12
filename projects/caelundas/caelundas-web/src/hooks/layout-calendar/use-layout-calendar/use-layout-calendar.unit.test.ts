@@ -51,14 +51,14 @@ describe(useLayoutCalendar, () => {
     });
   });
 
-  // The grid is not held: its events come from createGroupOf, which useGroupOf, in the query hooks, makes anew each render.
-  it("keeps its frame and its group order across a rerender", () => {
+  it("keeps its frame, grid and group order across a rerender", () => {
     const { rerender, result } = setup("week");
     const first = result.current;
 
     rerender();
 
     expect(result.current.frame).toBe(first.frame);
+    expect(result.current.grid).toBe(first.grid);
     expect(result.current.groupSort).toBe(first.groupSort);
     expect(result.current.contentClassName).toBe(first.contentClassName);
   });

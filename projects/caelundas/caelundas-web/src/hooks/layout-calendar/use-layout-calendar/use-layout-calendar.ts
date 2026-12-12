@@ -91,12 +91,12 @@ export function useLayoutCalendar(
   );
   const grid = useMemo(
     () => ({
+      events: calendarEvents,
+      onEventClick: clustered.handleEventClick,
       renderAllDaySection: renderers.renderAllDaySection,
       renderDayHeader: renderers.renderDayHeader,
       renderEvent: renderers.renderEvent,
       renderMoreContent: renderers.renderMoreContent,
-      events: calendarEvents,
-      onEventClick: clustered.handleEventClick,
     }),
     [
       calendarEvents,

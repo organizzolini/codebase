@@ -1,8 +1,3 @@
-import {
-  SURFACE_CLASS_NAMES,
-  VENDORED_SURFACE_CLASS_NAMES,
-} from "../layouts/calendar-surfaces.constants";
-
 import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
@@ -19,8 +14,8 @@ const OVERFLOW_CLASS_NAMES = { morePopover: "w-80" };
 // from 10 up, and below the sticky day headers at 20.
 const SCROLLING_WEEK_CLASS_NAMES = {
   timeGrid: "min-w-[48rem]",
-  timeGridHeader: VENDORED_SURFACE_CLASS_NAMES.timeGridHeader,
-  timeGutter: `${SURFACE_CLASS_NAMES.timeGutter} sticky start-0 z-[15]`,
+  timeGridHeader: "bg-background",
+  timeGutter: "bg-background sticky start-0 z-[15]",
 };
 
 // 🔑 Public Constants

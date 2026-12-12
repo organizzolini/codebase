@@ -1,18 +1,13 @@
 import { EventGroupCalendarBlock } from "./components/event-group-calendar-block/event-group-calendar-block";
 import { EventGroupCalendarCard } from "./components/event-group-calendar-card/event-group-calendar-card";
 
-import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
-import type {
-  CalendarEventGroup,
-  CalendarGroupReference,
-} from "../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { EventGroupCalendarDrawing } from "./event-group-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * A group of the calendar, and how it is drawn: as a block of the hour grid, or a card that opens in place.
+ * A group of the calendar, and how it is drawn.
  */
 export interface EventGroupCalendarProperties {
   /**
@@ -20,28 +15,7 @@ export interface EventGroupCalendarProperties {
    */
   children?: ReactNode;
   className?: string;
-  /**
-   * Whether a block lists its events beneath its pill.
-   */
-  expanded?: boolean;
-  /**
-   * The group; a card needs its events and color too.
-   */
-  group: CalendarEventGroup | CalendarGroupReference;
-  groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: readonly EventGroupLevelInput[] | undefined;
-  isOpen?: boolean;
-  /**
-   * The events a block merges.
-   */
-  members?: readonly CalendarEventRecord[];
-  /**
-   * Whether a card sits inside another group's, which outlines it in its color.
-   */
-  nested?: boolean;
-  onToggle?: () => void;
-  timeZone?: string;
-  variant: "block" | "card";
+  drawing: EventGroupCalendarDrawing;
 }
 
 // 🧩 Component
@@ -52,25 +26,11 @@ export interface EventGroupCalendarProperties {
 export function EventGroupCalendar(
   properties: Readonly<EventGroupCalendarProperties>,
 ): ReactNode {
-  const {
-    children,
-    className,
-    expanded,
-    group,
-    groupColors,
-    grouping,
-    isOpen,
-    members = [],
-    nested,
-    onToggle,
-    timeZone = "UTC",
-    variant,
-  } = properties;
+  const { children, className, drawing } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const isCard = variant === "card" && "events" in group;
 
   // 💪 Handlers
 
@@ -85,23 +45,23 @@ export function EventGroupCalendar(
       data-testid="event-group-calendar"
       style={{ display: "contents" }}
     >
-      {isCard ? (
+      {drawing.variant === "card" ? (
         <EventGroupCalendarCard
-          group={group}
-          isOpen={isOpen === true}
-          nested={nested === true}
-          onToggle={onToggle ?? (() => {})}
+          group={drawing.group}
+          isOpen={drawing.isOpen}
+          nested={drawing.nested}
+          onToggle={drawing.onToggle}
         >
           {children}
         </EventGroupCalendarCard>
       ) : (
         <EventGroupCalendarBlock
-          expanded={expanded === true}
-          group={group}
-          groupColors={groupColors}
-          grouping={grouping}
-          members={members}
-          timeZone={timeZone}
+          expanded={drawing.expanded}
+          group={drawing.group}
+          groupColors={drawing.groupColors}
+          grouping={drawing.grouping}
+          members={drawing.members}
+          timeZone={drawing.timeZone}
         />
       )}
     </div>

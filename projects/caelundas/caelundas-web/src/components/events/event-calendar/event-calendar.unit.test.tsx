@@ -16,8 +16,8 @@ describe(EventCalendar, () => {
     render(
       <EventCalendar
         className="event-calendar"
+        drawing={{ description: undefined, edge: undefined, variant: "grid" }}
         event={EVENT}
-        variant="grid"
       />,
     );
 
@@ -29,8 +29,8 @@ describe(EventCalendar, () => {
   it("draws the hour grid's pill", () => {
     render(
       <EventCalendar
+        drawing={{ description: undefined, edge: undefined, variant: "grid" }}
         event={EVENT}
-        variant="grid"
       />,
     );
 
@@ -40,9 +40,8 @@ describe(EventCalendar, () => {
   it("draws a card in a block at its place", () => {
     render(
       <EventCalendar
+        drawing={{ style: { top: "10%" }, timeZone: "UTC", variant: "block" }}
         event={EVENT}
-        style={{ top: "10%" }}
-        variant="block"
       />,
     );
 
@@ -52,9 +51,8 @@ describe(EventCalendar, () => {
   it("draws a row in a list with the time it is told", () => {
     render(
       <EventCalendar
+        drawing={{ time: "start", timeZone: "UTC", variant: "list" }}
         event={EVENT}
-        time="start"
-        variant="list"
       />,
     );
 

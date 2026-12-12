@@ -31,6 +31,8 @@ const at = (id: string, minute: number): CalendarEventRecord =>
 
 // Three events within ten minutes of the first, on 4 March.
 const EVENTS = [at("a", 0), at("b", 5), at("c", 10)];
+const ANCHOR = new Date(Date.UTC(2026, 2, 4));
+const GROUPING: [] = [];
 
 function pickTuning(
   layout: LayoutName,
@@ -95,6 +97,29 @@ describe(useLayoutCalendarClusters, () => {
       members: new Map(),
       origins: new Map(),
     });
+  });
+
+  it("keeps its members the same across a rerender", () => {
+    const { rerender, result } = renderHook(() =>
+      useLayoutCalendarClusters({
+        anchor: ANCHOR,
+        events: EVENTS,
+        grouping: GROUPING,
+        layout: "week",
+        timeZone: "UTC",
+        tuning: CLUSTER_TUNING.week,
+      }),
+    );
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.events).toBe(first.events);
+    expect(result.current.groups).toBe(first.groups);
+    expect(result.current.members).toBe(first.members);
+    expect(result.current.origins).toBe(first.origins);
+    expect(result.current.expanded).toBe(first.expanded);
+    expect(result.current.handleEventClick).toBe(first.handleEventClick);
   });
 
   it("merges close events in a week, where the columns are narrow", () => {

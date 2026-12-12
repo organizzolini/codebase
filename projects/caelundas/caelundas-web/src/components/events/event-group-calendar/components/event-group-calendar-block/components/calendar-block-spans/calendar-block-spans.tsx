@@ -118,10 +118,12 @@ export function CalendarBlockSpans(
       {eventLayout.placed.map((placed) => (
         <EventCalendar
           key={placed.item.id}
+          drawing={{
+            style: getSpanStyle(placed, eventLayout.minutes),
+            timeZone,
+            variant: "block",
+          }}
           event={placed.item}
-          style={getSpanStyle(placed, eventLayout.minutes)}
-          timeZone={timeZone}
-          variant="block"
         />
       ))}
     </div>

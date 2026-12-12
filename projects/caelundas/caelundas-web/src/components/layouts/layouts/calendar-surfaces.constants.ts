@@ -10,7 +10,6 @@
 export const SURFACE_CLASS_NAMES = {
   emptyCard: "bg-background",
   navigationTitle: "bg-background dark:bg-input/30",
-  timeGutter: "bg-background",
 } as const;
 
 /**
@@ -25,7 +24,6 @@ export const VENDORED_SURFACE_CLASS_NAMES = {
     "[&_[data-slot=gantt-tree-header]_.truncate]:bg-background [&_[data-slot=gantt-tree-header]_.truncate]:border [&_[data-slot=gantt-tree-header]_.truncate]:rounded-md [&_[data-slot=gantt-tree-header]_.truncate]:px-2 [&_[data-slot=gantt-tree-header]_.truncate]:py-0.5 [&_[data-slot=gantt-tree-cell]_.truncate]:bg-background [&_[data-slot=gantt-tree-cell]_.truncate]:border [&_[data-slot=gantt-tree-cell]_.truncate]:rounded-md [&_[data-slot=gantt-tree-cell]_.truncate]:px-2 [&_[data-slot=gantt-tree-cell]_.truncate]:py-0.5 [&_[data-slot=gantt-tree-cell]_.truncate]:w-fit [&_[data-slot=gantt-tree-cell]_.truncate]:max-w-full [&_[data-slot=gantt-tree-cell]_.truncate:empty]:hidden [&_[data-slot=gantt-tree-header]_.truncate]:w-fit [&_[data-slot=gantt-tree-header]_.truncate]:max-w-full [&_[data-slot=gantt-tree-cell]_span.w-5]:hidden",
   gridCells:
     "[&_[data-slot=event-calendar-all-day-cell]]:bg-transparent [&_[data-slot=event-calendar-day-column]]:bg-transparent [&_[data-slot=event-calendar-month-cell]]:bg-transparent [&_[class~='bg-muted/25']]:bg-transparent [&_[class~='bg-muted/25']]:bg-none [&_[class~='bg-muted/40']]:bg-transparent [&_[class~='bg-primary/5']]:bg-transparent [&_[class~='bg-primary/3']]:bg-transparent",
-  timeGridHeader: "bg-background",
 } as const;
 
 /**

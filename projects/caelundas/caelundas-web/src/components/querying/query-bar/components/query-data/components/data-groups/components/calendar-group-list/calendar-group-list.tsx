@@ -74,10 +74,8 @@ export function CalendarGroupList(
           }}
         >
           <EventCalendar
+            drawing={{ time, timeZone, variant: "list" }}
             event={event}
-            time={time}
-            timeZone={timeZone}
-            variant="list"
           />
         </li>
       ))}
