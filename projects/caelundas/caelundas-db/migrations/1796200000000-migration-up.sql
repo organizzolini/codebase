@@ -24,22 +24,22 @@ alter table measures add constraint measures_aggregate check ("aggregate" in ('m
 
 update measures as m set "aggregate" = v."aggregate", "expression" = v."expression", predicate = v.predicate from (
     values
-    ('events', 'sum', '1', null),
-    ('perfective-events', 'sum', '1', 'e."start" = e."end"'),
-    ('progressive-events', 'sum', '1', 'e."start" < e."end"'),
-    ('duration', 'sum', 'floor(extract(epoch from e."end" - e."start") / 60)', null),
-    ('first-start', 'min', 'extract(epoch from e."start") * 1000', null),
-    ('last-start', 'max', 'extract(epoch from e."start") * 1000', null)
+        ('events', 'sum', '1', null),
+        ('perfective-events', 'sum', '1', 'e."start" = e."end"'),
+        ('progressive-events', 'sum', '1', 'e."start" < e."end"'),
+        ('duration', 'sum', 'floor(extract(epoch from e."end" - e."start") / 60)', null),
+        ('first-start', 'min', 'extract(epoch from e."start") * 1000', null),
+        ('last-start', 'max', 'extract(epoch from e."start") * 1000', null)
 ) as v (slug, "aggregate", "expression", predicate)
 where m.slug = v.slug;
 
 alter table filters add "date" date;
 
-update filters set "date" = period;
+update filters set "date" = "period";
 
 drop index filters_key;
 
-alter table filters drop column period;
+alter table filters drop column "period";
 
 create unique index filters_key on filters (
     group_id, "date", tag_id, event_name, slug
