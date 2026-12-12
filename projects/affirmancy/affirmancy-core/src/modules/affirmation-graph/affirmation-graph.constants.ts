@@ -2,6 +2,8 @@ import { Annotation } from "@langchain/langgraph";
 
 import { RESEARCH_STATE } from "../research-graph/research-graph.constants";
 
+import { upsertStoredAffirmations } from "./modules/grammar-branch/grammar-branch.utilities";
+
 import type { Facet } from "../prompt/prompt.types";
 import type {
   AffirmationReview,
@@ -68,16 +70,7 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
   /** Every affirmation stored so far, by id; a grammar's branch adds its own. */
   storedAffirmations: Annotation<readonly StoredAffirmation[]>({
     default: () => [],
-    reducer: (current, update) => {
-      // Replaces an entry with the same id in place, and appends the new ids.
-      const updatesById = new Map(update.map((entry) => [entry.id, entry]));
-      const knownIds = new Set(current.map(({ id }) => id));
-
-      return [
-        ...current.map((entry) => updatesById.get(entry.id) ?? entry),
-        ...update.filter(({ id }) => !knownIds.has(id)),
-      ];
-    },
+    reducer: (current, update) => upsertStoredAffirmations(current, update),
   }),
   /** The analysis of the researched sources the document prompt reads. */
   sourceAnalysis: Annotation<string>(),
