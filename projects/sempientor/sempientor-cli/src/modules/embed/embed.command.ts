@@ -9,7 +9,7 @@ import {
   wholeNumberSchema,
 } from "../../sempientor-cli.constants";
 
-import type { EmbedSensesCommandOptions } from "./embed-senses.types";
+import type { EmbedCommandOptions } from "./embed.types";
 
 /**
  * Embeds the senses that lack a current embedding and logs the run's summary.
@@ -18,10 +18,10 @@ import type { EmbedSensesCommandOptions } from "./embed-senses.types";
 @Command({
   description:
     "Embed each word sense into its vector column with the configured model, skipping senses already embedded by it, in batches of at most 500, those of words bearing the affixes with the most words first, then by sense id; the senses are numbered in that order whether embedded or not, --offset skips that many places and --limit takes that many places after them, and only the senses in that window still lacking an embedding are embedded, so a window can embed fewer than --limit; day one is --limit N, day two --offset N --limit N, and so on; when the daily quota is spent it stops cleanly and the next run resumes",
-  name: "embed-senses",
+  name: "embed",
 })
 @Injectable()
-export class EmbedSensesCommand extends CommandRunner {
+export class EmbedCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
@@ -30,7 +30,7 @@ export class EmbedSensesCommand extends CommandRunner {
     private readonly embedSensesService: SempientorEmbedSensesService,
   ) {
     super();
-    this.logger.setContext(EmbedSensesCommand.name);
+    this.logger.setContext(EmbedCommand.name);
   }
 
   // 🔐 Private Fields
@@ -64,7 +64,7 @@ export class EmbedSensesCommand extends CommandRunner {
   /** Embeds a slice of the pending senses and logs how many, how many were skipped and whether the quota ended the run. */
   async run(
     _passedParameters: string[],
-    options: EmbedSensesCommandOptions,
+    options: EmbedCommandOptions,
   ): Promise<void> {
     const summary = await this.embedSensesService.embedSenses(options);
 

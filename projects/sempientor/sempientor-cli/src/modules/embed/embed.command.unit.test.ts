@@ -4,7 +4,7 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { SempientorEmbedSensesService } from "@codebase/sempientor-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { EmbedSensesCommand } from "./embed-senses.command";
+import { EmbedCommand } from "./embed.command";
 
 const SUMMARY = {
   batches: 2,
@@ -16,17 +16,17 @@ const SUMMARY = {
   version: "openrouter-v1",
 };
 
-describe(EmbedSensesCommand, () => {
+describe(EmbedCommand, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(EmbedSensesCommand, {
+    const { instance } = await buildTestingModule(EmbedCommand, {
       mocks: [SempientorEmbedSensesService],
     });
 
-    expect(instance).toBeInstanceOf(EmbedSensesCommand);
+    expect(instance).toBeInstanceOf(EmbedCommand);
   });
 
   it("parses --limit and --offset as whole numbers from zero", async () => {
-    const { instance } = await buildTestingModule(EmbedSensesCommand, {
+    const { instance } = await buildTestingModule(EmbedCommand, {
       mocks: [SempientorEmbedSensesService],
     });
 
@@ -40,7 +40,7 @@ describe(EmbedSensesCommand, () => {
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(EmbedSensesCommand, {
+    await expectLoggerContext(EmbedCommand, {
       mocks: [SempientorEmbedSensesService],
     });
   });
@@ -48,10 +48,9 @@ describe(EmbedSensesCommand, () => {
   it("embeds the senses through the embed-senses service and logs the summary", async () => {
     expect.hasAssertions();
 
-    const { instance, logger, mock } = await buildTestingModule(
-      EmbedSensesCommand,
-      { mocks: [SempientorEmbedSensesService] },
-    );
+    const { instance, logger, mock } = await buildTestingModule(EmbedCommand, {
+      mocks: [SempientorEmbedSensesService],
+    });
     const service = mock(SempientorEmbedSensesService);
 
     service.embedSenses.mockResolvedValue(SUMMARY);
@@ -72,10 +71,9 @@ describe(EmbedSensesCommand, () => {
   it("warns instead of failing when the daily quota ended the run", async () => {
     expect.hasAssertions();
 
-    const { instance, logger, mock } = await buildTestingModule(
-      EmbedSensesCommand,
-      { mocks: [SempientorEmbedSensesService] },
-    );
+    const { instance, logger, mock } = await buildTestingModule(EmbedCommand, {
+      mocks: [SempientorEmbedSensesService],
+    });
     const exhausted = { ...SUMMARY, quotaExhausted: true };
 
     mock(SempientorEmbedSensesService).embedSenses.mockResolvedValue(exhausted);

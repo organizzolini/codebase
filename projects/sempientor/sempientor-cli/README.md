@@ -55,7 +55,7 @@ On a fresh database, run the commands in this order. Each needs the ones before 
 1. `ingest`, then `backfill-pronunciations` and `learn-phonotactics` as needed.
 2. `morphemize`, which declares the affixes etymologies state (skip it on a migrated database).
 3. `discover-affixes`, which finds every shared affix and attests the declared ones.
-4. `embed-senses`, paged by day (see [Daily embedding routine](#daily-embedding-routine)).
+4. `embed`, paged by day (see [Daily embedding routine](#daily-embedding-routine)).
 5. `induce`, which clusters and defines each affix's senses and stores their centroids.
 6. `survey morphological`, then `assay` on its survey, paged the same way.
 7. `syntax` and `semant`, which read the result.
@@ -92,13 +92,13 @@ The typed description and the glosses of the candidates' parts are sent to a hos
 
 Markdown shows each candidate with its parts, scores (`combined`, `fit`, `sound` and `reach`), flags and commentary, then the approximations: the sound score is approximate (each part's first clean pronunciation joined end to end, ignoring changes where they meet), meaning is checked against existing words by a model only for the best fitting candidates, so a candidate not checked is not known to be free of a rival word, an affix is matched through the centroid of its induced senses or through its dictionary entry, whichever lies nearer, and applied through that sense, and the commentary is advisory, not history. `--format json` prints the whole result with these keys in this order: `description`, `language`, `includeDictionary`, `reason`, `meaningJudged`, `quotaExhausted`, `notes`, `composed`, `eligible`, `truncated`, `blocked`, `model`, `version` and `candidates`; each candidate has `rank`, `form`, `attested`, `occupants`, `corpusOccurrences`, `parts`, `scores`, `flags`, `rationale`, `commentary` and `commentaryFailure`.
 
-The result goes to standard output and every log line to standard error, so `--format json` pipes cleanly. The command exits zero for any answer: no candidate (`reason` says why, for instance nothing embedded yet), a model that failed or ran out of daily quota part way (a line in `notes`, also written when fewer than 10 roots or affixes were found or matched affixes had no sense to apply; `meaningJudged` false, with a note too when the model's reply gave a verdict for no candidate, or candidates listed with no commentary, and `quotaExhausted` true for a spent quota), or a candidate the model gave no commentary for. A bad flag, a missing model variable and a failure that is not the model's, such as a database error, exit non-zero. It reads only, so `ingest`, `morphemize`, `induce`, `embed-senses` and `learn-phonotactics` first give the richest answer.
+The result goes to standard output and every log line to standard error, so `--format json` pipes cleanly. The command exits zero for any answer: no candidate (`reason` says why, for instance nothing embedded yet), a model that failed or ran out of daily quota part way (a line in `notes`, also written when fewer than 10 roots or affixes were found or matched affixes had no sense to apply; `meaningJudged` false, with a note too when the model's reply gave a verdict for no candidate, or candidates listed with no commentary, and `quotaExhausted` true for a spent quota), or a candidate the model gave no commentary for. A bad flag, a missing model variable and a failure that is not the model's, such as a database error, exit non-zero. It reads only, so `ingest`, `morphemize`, `induce`, `embed` and `learn-phonotactics` first give the richest answer.
 
 ## Embed senses
 
 ```bash
-nx run sempientor-cli:start --args="embed-senses"
-nx run sempientor-cli:start --args="embed-senses --limit 500000 --offset 500000"
+nx run sempientor-cli:start --args="embed"
+nx run sempientor-cli:start --args="embed --limit 500000 --offset 500000"
 ```
 
 Embeds the senses that have no embedding, or whose stored model or dimensions differ from the configured ones, into `senses.embedding` through `@codebase/inference`, in requests of at most 500 and each written before the next. Senses are numbered in a fixed order, those of words bearing the widest affix (most words) first and words with no affix last, then by sense id, whether embedded or not; `--offset` (`-o`) skips that many places, `--limit` (`-n`) takes that many places after them, and only the senses in that window still lacking an embedding are embedded, so a window may embed fewer than its limit. Run `discover-affixes` first so the order exists; the [Daily embedding routine](#daily-embedding-routine) pages the whole lexicon. It needs `OPENROUTER_API_KEY` and `OPENROUTER_EMBEDDING_MODEL` (for example `nvidia/nemotron-3.5-embed-8b:free`) in `configuration/.env` or the environment; both are optional for every other command. Run `ingest` first. Logs how many senses were embedded and skipped, the requests sent, and the model and dimensions recorded. When the daily quota is spent it logs a warning and exits zero; run it again after the window to resume. The daily count lives in memory in one process, so a rerun before the real window ends can reach OpenRouter's live 429, which is retried up to 10 times and then fails non-zero. A rerun embeds only what is left in its window.
@@ -110,7 +110,7 @@ nx run sempientor-cli:start --args="induce"
 nx run sempientor-cli:start --args="induce --form un --kind prefix --force"
 ```
 
-Discovers each affix's senses in three steps: clusters the embedded senses of the words bearing it (`--affixes` sets the window of affixes, the one with most words first, 100 by default, and `--offset` (`-o`) skips that many before it, so the next window starts at the offset plus `--affixes`; definitions follow the same window, so paging over every window defines every sense) and assigns every word that bears it to one sense, has the configured model define each sense (`--limit` caps how many), then logs how the induced senses diverge from the dictionary's own affix entries. It also stores each induced sense's centroid (the normalized mean of its members' embeddings) for `syntax`; senses induced before that column existed get one on the next run. `--form`, `--kind`, `--language` and `--embedding-model` narrow the run; `--offset` counts after `--form` and `--kind` have narrowed the affixes, so it skips affixes of that kind, not of all. `--maximum-senses` (2,000 by default) caps the embedded senses clustered for one affix: an affix with more is clustered from a stable sample, the same one on every run (see [Known limits](#known-limits)). It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, and `ingest`, `discover-affixes` and `embed-senses` first. Without `--force` only senses lacking a definition are sent to the model, so a rerun spends nothing on defined senses and a re-cluster keeps the definitions of unchanged clusters; `--force` redefines every matching sense, one model call each, replacing its definition. A spent daily quota logs a warning and exits zero; run it again to resume. Senses the model could not define are logged with their reasons and make the command exit non-zero after the diff has been logged.
+Discovers each affix's senses in three steps: clusters the embedded senses of the words bearing it (`--affixes` sets the window of affixes, the one with most words first, 100 by default, and `--offset` (`-o`) skips that many before it, so the next window starts at the offset plus `--affixes`; definitions follow the same window, so paging over every window defines every sense) and assigns every word that bears it to one sense, has the configured model define each sense (`--limit` caps how many), then logs how the induced senses diverge from the dictionary's own affix entries. It also stores each induced sense's centroid (the normalized mean of its members' embeddings) for `syntax`; senses induced before that column existed get one on the next run. `--form`, `--kind`, `--language` and `--embedding-model` narrow the run; `--offset` counts after `--form` and `--kind` have narrowed the affixes, so it skips affixes of that kind, not of all. `--maximum-senses` (2,000 by default) caps the embedded senses clustered for one affix: an affix with more is clustered from a stable sample, the same one on every run (see [Known limits](#known-limits)). It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, and `ingest`, `discover-affixes` and `embed` first. Without `--force` only senses lacking a definition are sent to the model, so a rerun spends nothing on defined senses and a re-cluster keeps the definitions of unchanged clusters; `--force` redefines every matching sense, one model call each, replacing its definition. A spent daily quota logs a warning and exits zero; run it again to resume. Senses the model could not define are logged with their reasons and make the command exit non-zero after the diff has been logged.
 
 ## Survey
 
@@ -145,7 +145,7 @@ nx run sempientor-cli:start --args="assay <surveyId>"
 nx run sempientor-cli:start --args="assay <surveyId> --minimum-occurrences 2 --judge-batch-size 20 --limit 2000"
 ```
 
-Assays a survey's candidates, cheapest first: form blocking, attestation against the lexicon and the loaded corpus (`--minimum-occurrences` sets the corpus floor), then meaning blocking, which embeds the survivors, finds each one's `--neighbors` nearest senses and has the configured model judge them `--judge-batch-size` candidates to a request (`--limit` caps how many candidates it takes, and `--offset` skips that many places first). Candidates that passed form blocking and attestation are numbered in a fixed order, those whose widest affix has the most words first, then by form and id, whether judged or not; the window of `--limit` places after `--offset` judges only the candidates in it still without a verdict, so it may judge fewer than its limit. No candidate is deleted; every verdict is recorded. Logs how many candidates each assay removed, the requests sent, and the candidates meaning blocking failed with the senses named. It needs `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` and `OPENROUTER_EMBEDDING_MODEL`, and `survey`, `embed-senses` and `induce` first. Every request goes through the shared rate limiter. When the daily quota is spent it logs a warning and exits zero; run it again after the window and it resumes at the candidates still pending. Any other error exits non-zero, including a provider-side 429 (not the local counter), which is retried and then rethrown.
+Assays a survey's candidates, cheapest first: form blocking, attestation against the lexicon and the loaded corpus (`--minimum-occurrences` sets the corpus floor), then meaning blocking, which embeds the survivors, finds each one's `--neighbors` nearest senses and has the configured model judge them `--judge-batch-size` candidates to a request (`--limit` caps how many candidates it takes, and `--offset` skips that many places first). Candidates that passed form blocking and attestation are numbered in a fixed order, those whose widest affix has the most words first, then by form and id, whether judged or not; the window of `--limit` places after `--offset` judges only the candidates in it still without a verdict, so it may judge fewer than its limit. No candidate is deleted; every verdict is recorded. Logs how many candidates each assay removed, the requests sent, and the candidates meaning blocking failed with the senses named. It needs `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` and `OPENROUTER_EMBEDDING_MODEL`, and `survey`, `embed` and `induce` first. Every request goes through the shared rate limiter. When the daily quota is spent it logs a warning and exits zero; run it again after the window and it resumes at the candidates still pending. Any other error exits non-zero, including a provider-side 429 (not the local counter), which is retried and then rethrown.
 
 ## Review export
 
@@ -209,7 +209,7 @@ nx run sempientor-cli:start --args="probe encyclopaedia + swap#noun#0"
 
 Probes a point named by attested word senses and logs the senses nearest it, ranked, with their cosine distances. The expression is senses joined by `+` and `-`, each optionally weighted as `0.5*<sense>`; `a + b` is the midpoint of two senses and `a - b + c` an analogy. A sense is an id or a name `lemma[#pos][#position]` (the position counts from zero); a bare name works only when the word has one sense, and otherwise the error lists the candidates to choose from. In a shell, quote a weighted term so the `*` is not expanded: `probe 'king#noun#0' + '0.5*man#noun#0'`. A lemma that starts with `-`, such as an affix, must come after `--`, with the options before it: `probe --limit 5 -- -ing + king#noun#0`. `--limit` (`-n`, ten by default, at most 50) sets how many senses are listed and `--include-operands` (`-i`) lets the operands appear among them.
 
-It needs `embed-senses` first and `OPENROUTER_EMBEDDING_MODEL`, which must name the model that embedded the senses: it makes no model call, but only senses embedded by that model are probed, and a sense with no embedding is refused. It reads only the database and records nothing. "Nearest" is approximate: the index takes a pool of 100 candidates by the first 1024 dimensions and the full vectors re-rank it, so each distance shown is exact but a truly nearer sense can be missed; there is no exact mode. See the [core README](../sempientor-core/README.md#point-probing) for how the point is computed.
+It needs `embed` first and `OPENROUTER_EMBEDDING_MODEL`, which must name the model that embedded the senses: it makes no model call, but only senses embedded by that model are probed, and a sense with no embedding is refused. It reads only the database and records nothing. "Nearest" is approximate: the index takes a pool of 100 candidates by the first 1024 dimensions and the full vectors re-rank it, so each distance shown is exact but a truly nearer sense can be missed; there is no exact mode. See the [core README](../sempientor-core/README.md#point-probing) for how the point is computed.
 
 ## Reduce
 
@@ -221,7 +221,7 @@ Places the senses nearest a seed on two to five named axes and logs each axis's 
 
 The bare word `vs` divides the poles, so a lemma spelled `vs` is written `vs#noun` (or another part of speech). A lemma that starts with `-`, such as an affix, must be a seed after `--`, with the options before it: `reduce --axis 'size=big#adj#0 vs small#adj#0' --axis 'age=old#adj#0 vs new#adj#0' -- -ing`; inside an `--axis` value it needs no `--`.
 
-It needs `embed-senses` first and `OPENROUTER_EMBEDDING_MODEL`, as `probe` does, makes no model call and records nothing. See the [core README](../sempientor-core/README.md#domain-reduction) for how the domain and the coordinates are defined.
+It needs `embed` first and `OPENROUTER_EMBEDDING_MODEL`, as `probe` does, makes no model call and records nothing. See the [core README](../sempientor-core/README.md#domain-reduction) for how the domain and the coordinates are defined.
 
 ## Daily embedding routine
 
@@ -229,18 +229,18 @@ The free OpenRouter embedding quota is about 1,000 requests a day, and a request
 
 ```bash
 # Day 1: places 0 to 499,999
-nx run sempientor-cli:start --args="embed-senses --limit 500000"
+nx run sempientor-cli:start --args="embed --limit 500000"
 # Day 2: places 500,000 to 999,999
-nx run sempientor-cli:start --args="embed-senses --offset 500000 --limit 500000"
+nx run sempientor-cli:start --args="embed --offset 500000 --limit 500000"
 # Day 3: places 1,000,000 to 1,499,999
-nx run sempientor-cli:start --args="embed-senses --offset 1000000 --limit 500000"
+nx run sempientor-cli:start --args="embed --offset 1000000 --limit 500000"
 # Day 4: places 1,500,000 to the end
-nx run sempientor-cli:start --args="embed-senses --offset 1500000 --limit 500000"
+nx run sempientor-cli:start --args="embed --offset 1500000 --limit 500000"
 ```
 
 - **Absolute places.** Senses are numbered in one fixed order (widest affix first, then sense id), embedded or not, so day N takes `--offset (N-1)×limit`. A window may embed fewer senses than its limit, because senses already embedded in it are skipped, so a rerun of a day's command is safe and spends only what is left.
 - **A spent quota is not a failure.** The run logs a warning and exits zero; run the same command again after the window and it resumes. The daily count lives in one process's memory, so a rerun before the real window ends can meet OpenRouter's live 429, which is retried and then fails non-zero.
-- **Finish a pass before the data changes.** Places are counted over the current data, so a new `ingest`, `morphemize` or `discover-affixes` between days shifts them, and a later window may skip or repeat senses. Finish the four days first, then re-ingest, and run a last `embed-senses` without an offset to pick up anything left behind.
+- **Finish a pass before the data changes.** Places are counted over the current data, so a new `ingest`, `morphemize` or `discover-affixes` between days shifts them, and a later window may skip or repeat senses. Finish the four days first, then re-ingest, and run a last `embed` without an offset to pick up anything left behind.
 - **The quota is shared.** `induce` and `assay` also send requests to the provider and may draw on the same daily allowance, so keep their days apart from an embedding day, or give them what the embedding left.
 
 Once the senses are embedded, page the other commands the same way:
@@ -249,7 +249,7 @@ Once the senses are embedded, page the other commands the same way:
 # induce: a window of affixes a day; day N skips (N-1) windows
 nx run sempientor-cli:start --args="induce --affixes 100 --offset 0"
 nx run sempientor-cli:start --args="induce --affixes 100 --offset 100 --limit 500"
-# assay: absolute places over a survey's candidates, as for embed-senses
+# assay: absolute places over a survey's candidates, as for embed
 nx run sempientor-cli:start --args="assay <surveyId> --limit 5000"
 nx run sempientor-cli:start --args="assay <surveyId> --offset 5000 --limit 5000"
 ```

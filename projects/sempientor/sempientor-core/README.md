@@ -450,9 +450,9 @@ This project was generated from the [nestjs-service-project](../../configuration
 
 ## Daily paging
 
-`embed-senses`, `induce`, `assay` and `semant` take `--limit` and `--offset` so the lexicon is processed in slices that fit the free daily quota; nothing persists between runs, so each day passes the next offset.
+`embed`, `induce`, `assay` and `semant` take `--limit` and `--offset` so the lexicon is processed in slices that fit the free daily quota; nothing persists between runs, so each day passes the next offset.
 
-- `embed-senses`: senses are numbered by the most words any affix of their word has (words with none last), then sense id, whether embedded or not. `--offset` skips that many places, `--limit` takes that many after them, and only senses in the window lacking an embedding are embedded, so a window can embed fewer than `--limit`.
-- `assay`: candidates that passed form blocking and attestation are numbered by the most words any of their affixes has (none last), then form, then id; the window works as for `embed-senses`, judging only candidates still without a verdict.
+- `embed`: senses are numbered by the most words any affix of their word has (words with none last), then sense id, whether embedded or not. `--offset` skips that many places, `--limit` takes that many after them, and only senses in the window lacking an embedding are embedded, so a window can embed fewer than `--limit`.
+- `assay`: candidates that passed form blocking and attestation are numbered by the most words any of their affixes has (none last), then form, then id; the window works as for `embed`, judging only candidates still without a verdict.
 - `induce`: `--affixes` is the window size and `--offset` the affixes to skip, affixes ordered by words descending then id. Clustering and definitions both follow that window, `--limit` caps definitions inside it, and paging over every window defines every sense.
 - `semant`: one word, so `--offset` skips ranked readings and `--limit` takes that many after them.

@@ -2,16 +2,16 @@ import { Module } from "@nestjs/common";
 
 import { SempientorEmbedSensesModule } from "@codebase/sempientor-core";
 
-import { EmbedSensesCommand } from "./embed-senses.command";
+import { EmbedCommand } from "./embed.command";
 
 /**
- * Registers the `embed-senses` command over the embed-senses service, whose
+ * Registers the `embed` command over the embed-senses service, whose
  * model binds to OpenRouter and reads its variables on first use.
  */
 @Module({
   controllers: [],
-  exports: [EmbedSensesCommand],
+  exports: [EmbedCommand],
   imports: [SempientorEmbedSensesModule],
-  providers: [EmbedSensesCommand],
+  providers: [EmbedCommand],
 })
-export class EmbedSensesModule {}
+export class EmbedModule {}
