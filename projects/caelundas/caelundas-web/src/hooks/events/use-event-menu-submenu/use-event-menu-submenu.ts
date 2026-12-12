@@ -5,6 +5,8 @@ import { ContextMenuCheckboxItem } from "@codebase/presentation";
 import { DIRECTION_MARKS } from "../../../components/events/event-menu/components/event-menu-submenu/event-menu-submenu.constants";
 import { useNodeMenu } from "../../controls/use-node-menu/use-node-menu";
 
+import { useEventTagChanges } from "./hooks/use-event-tag-changes/use-event-tag-changes";
+
 import type { EventQueryItem } from "../../../components/events/event-menu/event-menu.types";
 import type { UseEventMenuSubmenuResult } from "./use-event-menu-submenu.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -18,10 +20,40 @@ import type { ReactElement } from "react";
 export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
   // 🪝 Hooks
   const { toCountText } = useNodeMenu();
+  const { toEventTagChanges } = useEventTagChanges();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  const renderTimingItem = useCallback(
+    (item: EventQueryItem): ReactElement =>
+      createElement(
+        ContextMenuCheckboxItem,
+        {
+          checked: item.checked,
+          closeOnClick: true,
+          disabled: item.disabled === true,
+          key: item.id,
+          onCheckedChange: item.onSelect,
+        },
+        item.icon,
+        createElement("span", { className: "truncate" }, item.label),
+        item.detail === undefined
+          ? null
+          : createElement(
+              "span",
+              {
+                className:
+                  "text-muted-foreground ml-auto truncate pl-3 text-xs",
+              },
+              item.detail,
+              item.direction === undefined
+                ? ""
+                : DIRECTION_MARKS[item.direction],
+            ),
+      ),
+    [],
+  );
   const toEventTagTree = useCallback(
     (items: readonly EventQueryItem[]): CascaderNode[] => {
       const roots: CascaderNode[] = [];
@@ -59,48 +91,4 @@ export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
     toEventTagChanges,
     toEventTagTree,
   };
-}
-
-// 🔏 Private Functions
-
-/** A timing choice in the event menu. */
-function renderTimingItem(item: EventQueryItem): ReactElement {
-  return createElement(
-    ContextMenuCheckboxItem,
-    {
-      checked: item.checked,
-      closeOnClick: true,
-      disabled: item.disabled === true,
-      key: item.id,
-      onCheckedChange: item.onSelect,
-    },
-    item.icon,
-    createElement("span", { className: "truncate" }, item.label),
-    item.detail === undefined
-      ? null
-      : createElement(
-          "span",
-          { className: "text-muted-foreground ml-auto truncate pl-3 text-xs" },
-          item.detail,
-          item.direction === undefined ? "" : DIRECTION_MARKS[item.direction],
-        ),
-  );
-}
-
-/** The event rows changed by a shared picker selection, each tag only once. */
-function toEventTagChanges(
-  items: readonly EventQueryItem[],
-  next: readonly string[],
-): { checked: boolean; id: string }[] {
-  const changes = new Map<string, { checked: boolean; id: string }>();
-
-  for (const [index, item] of items.entries()) {
-    const checked = next.includes(String(index));
-
-    if (item.checked !== checked && item.disabled !== true) {
-      changes.set(item.id, { checked, id: item.id });
-    }
-  }
-
-  return [...changes.values()];
 }

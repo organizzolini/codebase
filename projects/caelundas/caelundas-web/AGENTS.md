@@ -86,7 +86,7 @@ src/
     tags/                        # Tag icon, lead (its icons and symbols) and the icons provider
     controls/                    # The pill: one Pill (icon, label and count, a button when
                                  # pressed) with its variants in components/: pill-content,
-                                 # event-pill and tag-pills; then the query menu tree (the tag
+                                 # event-pill; then the query menu tree (the tag
                                  # tree every strip and the event menu share, its options with
                                  # the ellipsis and node menus), the query strip and its facets
     querying/query-bar/          # The query bar, with its layout, view, page, select, group, sort

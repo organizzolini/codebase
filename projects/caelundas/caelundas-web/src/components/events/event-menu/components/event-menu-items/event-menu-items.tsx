@@ -16,6 +16,7 @@ import type { ReactNode } from "react";
  * The event, and the query its choices read and change.
  */
 export interface EventMenuItemsProperties {
+  className?: string;
   event: CalendarEventRecord;
   query: EventQueryValue;
 }
@@ -28,7 +29,7 @@ export interface EventMenuItemsProperties {
 export function EventMenuItems(
   properties: Readonly<EventMenuItemsProperties>,
 ): ReactNode {
-  const { event, query } = properties;
+  const { className = "contents", event, query } = properties;
 
   // 🪝 Hooks
   const { buildFilterSections } = useEventQueryFilter();
@@ -47,7 +48,7 @@ export function EventMenuItems(
   // 🎨 Markup
   return (
     <div
-      className="contents"
+      className={className}
       data-testid="event-menu-items"
       onClick={stopMenuClick}
       role="presentation"
