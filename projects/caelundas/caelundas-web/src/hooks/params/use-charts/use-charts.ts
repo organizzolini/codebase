@@ -22,8 +22,8 @@ import type {
   MetricGroup,
   MetricNode,
 } from "../../../components/layouts/metrics/metrics.types";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
-  EventSortLevelInput,
   MetricFieldsFragment,
   SortDirection,
 } from "../../../graphql/generated/operations";
@@ -164,9 +164,9 @@ export function useCharts(): UseChartsResult {
  * The sorts after a click on a metric's sort button: appended ascending, then descending, then removed.
  */
 function cycleMetricSort(
-  sorts: readonly EventSortLevelInput[] | undefined,
+  sorts: readonly QuerySortLevel[] | undefined,
   metric: string,
-): EventSortLevelInput[] | undefined {
+): QuerySortLevel[] | undefined {
   const current = sorts ?? [];
   const direction = findMetricSortDirection(sorts, metric);
 
@@ -217,7 +217,7 @@ function findChartsNotice(
  * The way a metric's sort orders the groups; none when no sort is by it.
  */
 function findMetricSortDirection(
-  sorts: readonly EventSortLevelInput[] | undefined,
+  sorts: readonly QuerySortLevel[] | undefined,
   metric: string,
 ): SortDirection | undefined {
   const found = sorts?.find((sort) => isMetricSort(sort, metric));
@@ -260,7 +260,7 @@ function formatShare(ratio: number): string {
 /**
  * Whether a sort orders the groups by a metric.
  */
-function isMetricSort(sort: EventSortLevelInput, metric: string): boolean {
+function isMetricSort(sort: QuerySortLevel, metric: string): boolean {
   return sort.sortKey === "METRIC" && sort.metric === metric;
 }
 

@@ -34,10 +34,10 @@ import {
 
 import type {
   EventGroupLevelInput,
-  EventSortLevelInput,
   FacetFieldsFragment,
 } from "../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { QuerySortLevel } from "../../../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { ResolvedView } from "../../../../querying/query-bar/components/view-strip/components/views/views.types";
 import type { CalendarSearch } from "../../calendar-search.types";
 import type {
@@ -442,10 +442,8 @@ function toQueriedSelect(
 /**
  * The link's sort, which the API applies to the events of every layout, and to the groups of the table and timeline.
  */
-function toQueriedSort(
-  search: CalendarSearch,
-): EventSortLevelInput[] | undefined {
-  const levels: EventSortLevelInput[] = [];
+function toQueriedSort(search: CalendarSearch): QuerySortLevel[] | undefined {
+  const levels: QuerySortLevel[] = [];
 
   // The metric layouts order a metric sort; the API rejects it on events and groups.
   for (const level of toSortLevels(search.sort)) {

@@ -15,7 +15,7 @@ export class ViewEntity {
 
   @Field(() => EventFilterGroupEntity, {
     description:
-      "The view's conditions by the ids of the tags the data has, ready to be sent back as the filter of an events or facets query.",
+      "The view's conditions by the ids of the tags the data has, ready to be sent back as the filter of an events or tagRoots query, each rule's operator as its filterOperator.",
   })
   filter!: EventFilterGroupEntity;
 

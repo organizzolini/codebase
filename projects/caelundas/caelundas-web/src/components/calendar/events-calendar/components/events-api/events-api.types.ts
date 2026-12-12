@@ -2,9 +2,9 @@ import type {
   EventFilterGroupInput,
   EventGroupingInput,
   EventSelectionInput,
-  EventSortLevelInput,
   PageInfoFieldsFragment,
 } from "../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
@@ -29,7 +29,7 @@ export interface EventsReadQuery {
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
   select?: EventSelectionInput | null | undefined;
-  sort?: EventSortLevelInput[] | null | undefined;
+  sort?: null | QuerySortLevel[] | undefined;
 }
 
 /**

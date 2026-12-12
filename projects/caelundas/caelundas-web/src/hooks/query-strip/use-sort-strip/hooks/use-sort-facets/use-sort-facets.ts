@@ -63,7 +63,7 @@ export function useSortFacets(
         reverseTo: direction === "ASC" ? "DESC" : "ASC",
       },
       icon: getSortFacetIcon(current, fields, bySlug),
-      key: `${current.sortKey ?? ""}|${current.tag ?? current.metric ?? ""}`,
+      key: `${current.sortKey}|${current.tag ?? current.metric ?? ""}`,
       label: isDefault
         ? DEFAULT_SORT_LABEL
         : labelSortFacet(current, fields, bySlug),

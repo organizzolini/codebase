@@ -392,9 +392,8 @@ describe("calendar search schemas", () => {
       expect(toUrlSorts(toSortLevels(sorts))).toStrictEqual(sorts);
     });
 
-    it("keeps none as none, a level without a key out, and a missing direction ascending", () => {
+    it("keeps none as none, and a missing direction ascending", () => {
       expect(toUrlSorts(undefined)).toBeUndefined();
-      expect(toUrlSorts([{ sortDirection: "ASC" }])).toStrictEqual([]);
       expect(toUrlSorts([{ sortKey: "NAME" }])).toStrictEqual([
         { direction: "asc", key: "name" },
       ]);

@@ -4,6 +4,7 @@ import { useQueryMenuItems } from "./hooks/use-query-menu-items/use-query-menu-i
 import { useQueryMenuKeys } from "./hooks/use-query-menu-keys/use-query-menu-keys";
 import { useQueryMenuPress } from "./hooks/use-query-menu-press/use-query-menu-press";
 import { useQueryMenuRows } from "./hooks/use-query-menu-rows/use-query-menu-rows";
+import { PLAIN_BRANCH } from "./use-query-menu-tree.constants";
 
 import type { PickModel } from "./hooks/use-query-menu-items/use-query-menu-items.types";
 import type { QueryMenuRow } from "./hooks/use-query-menu-rows/use-query-menu-rows.types";
@@ -329,7 +330,9 @@ function toRowModel(
             relation.descendants.length,
           )),
     ellipsis:
-      relation === undefined || facts.context.verb === undefined
+      relation === undefined ||
+      facts.context.verb === undefined ||
+      PLAIN_BRANCH.safeParse(row.node.data).data?.plain === true
         ? undefined
         : {
             onSelect: (selected) => {

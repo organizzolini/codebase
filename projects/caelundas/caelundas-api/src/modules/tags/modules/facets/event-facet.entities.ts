@@ -5,10 +5,10 @@ import { EventFacetValueEntity } from "./event-facet-value.entities";
 // 🧬 Entities
 
 /**
- * One tag root, the dimension it names, and every tag beneath it, so the
- * filters can offer a field per root without knowing the roots ahead.
+ * One tag root, the dimension it names, and every tag beneath it. Not a
+ * GraphQL type itself: EventTagRoot extends it.
  */
-@ObjectType("EventFacet")
+@ObjectType({ isAbstract: true })
 export class EventFacetEntity {
   @Field(() => String, {
     description: "The slug of a lucide icon for the root, if it has one.",
@@ -66,8 +66,8 @@ export class EventFacetEntity {
 }
 
 /**
- * A tag root under its new name, with every field of the facet it replaces,
- * and whether it is derived from each event's times rather than its tags.
+ * A tag root, so the filters can offer a field per root without knowing the
+ * roots ahead, and whether it is derived from each event's times.
  */
 @ObjectType("EventTagRoot")
 export class EventTagRootEntity extends EventFacetEntity {

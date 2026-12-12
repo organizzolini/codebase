@@ -8,15 +8,15 @@ import { useSortLevels } from "../use-sort-levels/use-sort-levels";
 
 import { useSortFacets } from "./use-sort-facets";
 
-import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   UseSortFacetsProperties,
   UseSortFacetsResult,
 } from "./use-sort-facets.types";
 import type { Mock } from "vitest";
 
-const NAME_ASC: EventSortLevelInput = { sortDirection: "ASC", sortKey: "NAME" };
-const COUNT_DESC: EventSortLevelInput = {
+const NAME_ASC: QuerySortLevel = { sortDirection: "ASC", sortKey: "NAME" };
+const COUNT_DESC: QuerySortLevel = {
   sortDirection: "DESC",
   sortKey: "COUNT",
 };
@@ -26,13 +26,13 @@ const ITEMS = createSortItems([]);
 const MENUS = renderHook(() => useQueryStripFacet()).result.current;
 
 function render(
-  sorts: readonly EventSortLevelInput[],
+  sorts: readonly QuerySortLevel[],
   overrides: Partial<UseSortFacetsProperties> = {},
 ): {
-  onChange: Mock<(sorts: EventSortLevelInput[]) => void>;
+  onChange: Mock<(sorts: QuerySortLevel[]) => void>;
   result: { current: UseSortFacetsResult };
 } {
-  const onChange = vi.fn<(next: EventSortLevelInput[]) => void>();
+  const onChange = vi.fn<(next: QuerySortLevel[]) => void>();
   const { result } = renderHook(() =>
     useSortFacets({
       bySlug: CATALOG.bySlug,

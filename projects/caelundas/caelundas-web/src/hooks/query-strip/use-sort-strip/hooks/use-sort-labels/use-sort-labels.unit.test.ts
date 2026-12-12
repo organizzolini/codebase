@@ -10,7 +10,7 @@ import { createEventGroupFields } from "../../../../../components/calendar/event
 
 import { useSortLabels } from "./use-sort-labels";
 
-import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
 const FIELDS = createEventGroupFields([
   facet({
@@ -41,17 +41,17 @@ const FIELDS = createEventGroupFields([
     ],
   }),
 ]);
-const NAME_ASC: EventSortLevelInput = { sortDirection: "ASC", sortKey: "NAME" };
-const COUNT_DESC: EventSortLevelInput = {
+const NAME_ASC: QuerySortLevel = { sortDirection: "ASC", sortKey: "NAME" };
+const COUNT_DESC: QuerySortLevel = {
   sortDirection: "DESC",
   sortKey: "COUNT",
 };
-const IN_SIMPLE: EventSortLevelInput = {
+const IN_SIMPLE: QuerySortLevel = {
   sortDirection: "ASC",
   sortKey: "TAG",
   tag: "simple",
 };
-const ASPECT: EventSortLevelInput = {
+const ASPECT: QuerySortLevel = {
   sortDirection: "ASC",
   sortKey: "TAG",
   tag: "tag:aspect",

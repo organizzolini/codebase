@@ -1,5 +1,5 @@
 import type { CalendarEventGroup } from "../../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -12,6 +12,6 @@ export interface UseGroupOrderingResult {
    */
   orderByAggregates: (
     groups: CalendarEventGroup[],
-    sorts: readonly EventSortLevelInput[],
+    sorts: readonly QuerySortLevel[],
   ) => CalendarEventGroup[];
 }

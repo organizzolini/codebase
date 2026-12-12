@@ -2,10 +2,10 @@
 
 import type { MetricCatalog } from "../../../../../components/layouts/metrics/metrics.types";
 import type {
-  EventSortLevelInput,
-  MetricFieldsFragment,
-  SortKey,
-} from "../../../../../graphql/generated/operations";
+  QuerySortKey,
+  QuerySortLevel,
+} from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";
 import type { QueryFacetEllipsisCapabilities } from "../../../use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -17,7 +17,7 @@ export interface UseSortLevelsResult {
   /**
    * The keys groups are ordered by, all or those offered.
    */
-  createKeyItems: (keysOffered?: readonly SortKey[]) => CascaderNode[];
+  createKeyItems: (keysOffered?: readonly QuerySortKey[]) => CascaderNode[];
   /**
    * The choices a layout offers.
    */
@@ -41,11 +41,11 @@ export interface UseSortLevelsResult {
    * What a sort's facet does: flip, move, keep only, or remove.
    */
   createSortFacetActions: (
-    sorts: readonly EventSortLevelInput[],
+    sorts: readonly QuerySortLevel[],
     index: number,
     context: Readonly<{
       isDefault: boolean;
-      onSortChange: (sort: EventSortLevelInput[]) => void;
+      onSortChange: (sort: QuerySortLevel[]) => void;
     }>,
   ) => Pick<
     QueryFacetEllipsisCapabilities,
@@ -56,15 +56,15 @@ export interface UseSortLevelsResult {
    */
   createSortItems: (
     tags: readonly CascaderNode[],
-    keysOffered?: readonly SortKey[],
+    keysOffered?: readonly QuerySortKey[],
   ) => CascaderNode[];
   /**
    * The same sorts with the one at an index turned the other way round.
    */
   flipSortAt: (
-    sorts: readonly EventSortLevelInput[],
+    sorts: readonly QuerySortLevel[],
     index: number,
-  ) => EventSortLevelInput[];
+  ) => QuerySortLevel[];
   /**
    * Whether a row can be ticked as a sort.
    */
@@ -73,19 +73,19 @@ export interface UseSortLevelsResult {
    * The sorts after one at an index is replaced by a picked value.
    */
   replaceSortAt: (
-    sorts: readonly EventSortLevelInput[],
+    sorts: readonly QuerySortLevel[],
     index: number,
     picked: string,
-  ) => EventSortLevelInput[];
+  ) => QuerySortLevel[];
   /**
    * The sorts after a list click, none when empty.
    */
   toSorts: (
     next: readonly string[],
-    previous: readonly EventSortLevelInput[],
-  ) => EventSortLevelInput[];
+    previous: readonly QuerySortLevel[],
+  ) => QuerySortLevel[];
   /**
    * The values ticked for sorts: one for each.
    */
-  toSortValue: (sorts: readonly EventSortLevelInput[]) => string[];
+  toSortValue: (sorts: readonly QuerySortLevel[]) => string[];
 }

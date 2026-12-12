@@ -1,4 +1,4 @@
-import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../../querying/query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -6,11 +6,9 @@ import type { EventSortLevelInput } from "../../../../../graphql/generated/opera
 export interface HeaderActionContext {
   ids: readonly string[];
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
-  onSortChange?:
-    | ((sort: EventSortLevelInput[] | undefined) => void)
-    | undefined;
-  sort: readonly EventSortLevelInput[];
+  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  sort: readonly QuerySortLevel[];
 }
 
 /** The key and tag a sort orders by. */
-export type SortTarget = Pick<EventSortLevelInput, "sortKey" | "tag">;
+export type SortTarget = Pick<QuerySortLevel, "sortKey" | "tag">;

@@ -3,9 +3,9 @@ import { SORT_OPTIONS } from "../../../components/querying/query-bar/components/
 
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
-  EventSortLevelInput,
-  SortKey,
-} from "../../../graphql/generated/operations";
+  QuerySortKey,
+  QuerySortLevel,
+} from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { UseSelectStripScopeResult } from "./use-select-strip-scope.types";
 
 // 🧩 Hook
@@ -37,17 +37,17 @@ export function useSelectStripScope(): UseSelectStripScopeResult {
  * The sorts left once columns are unselected: Tags, Event count and metrics stay, the rest only with their column; none for the default.
  */
 function dropHiddenSorts(
-  sorts: readonly EventSortLevelInput[] | undefined,
+  sorts: readonly QuerySortLevel[] | undefined,
   selected: readonly string[],
   fields: readonly EventGroupField[],
-): readonly EventSortLevelInput[] | undefined {
+): readonly QuerySortLevel[] | undefined {
   if (sorts === undefined) {
     return undefined;
   }
 
   const keys = restrictSortKeys(selected);
   const roots = restrictGroupFields(fields, selected);
-  const kept: EventSortLevelInput[] = [];
+  const kept: QuerySortLevel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const sort of sorts) {
@@ -67,8 +67,8 @@ function dropHiddenSorts(
  * Whether a sort needs no column, or the one it orders by is among those offered.
  */
 function isSortOfColumn(
-  sort: EventSortLevelInput,
-  keys: readonly SortKey[],
+  sort: QuerySortLevel,
+  keys: readonly QuerySortKey[],
   roots: readonly EventGroupField[],
 ): boolean {
   const key = sort.sortKey;
@@ -78,7 +78,7 @@ function isSortOfColumn(
   }
 
   if (key !== "TAG") {
-    return key !== undefined && key !== null && keys.includes(key);
+    return keys.includes(key);
   }
 
   return roots.some(
@@ -115,8 +115,10 @@ function restrictGroupFields(
 /**
  * The sort keys for the selected columns: Tags and Event count, then each of Name, Start, End and Duration with its column.
  */
-function restrictSortKeys(selected: readonly string[]): readonly SortKey[] {
-  const offered: Readonly<Partial<Record<SortKey, boolean>>> = {
+function restrictSortKeys(
+  selected: readonly string[],
+): readonly QuerySortKey[] {
+  const offered: Readonly<Partial<Record<QuerySortKey, boolean>>> = {
     COUNT: true,
     DURATION: selected.includes("duration"),
     END: selected.includes("end"),
@@ -124,7 +126,7 @@ function restrictSortKeys(selected: readonly string[]): readonly SortKey[] {
     ORDER: true,
     START: selected.includes("start"),
   };
-  const keys: SortKey[] = [];
+  const keys: QuerySortKey[] = [];
 
   for (const option of SORT_OPTIONS) {
     if (offered[option.key] === true) {

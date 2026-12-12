@@ -1,10 +1,8 @@
 // 🏷️ Types
 
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type {
-  EventSortLevelInput,
-  MetricFieldsFragment,
-} from "../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { ReactNode } from "react";
 
 /**
@@ -15,7 +13,7 @@ export interface UseSortLabelsResult {
    * The symbol that leads a sort's facet: a metric's own icon, else the sort's.
    */
   getSortFacetIcon: (
-    sort: EventSortLevelInput,
+    sort: QuerySortLevel,
     fields: readonly EventGroupField[],
     bySlug: ReadonlyMap<string, MetricFieldsFragment>,
   ) => ReactNode;
@@ -23,21 +21,21 @@ export interface UseSortLabelsResult {
    * The symbol of a sort's key, or for a tag its row's symbol.
    */
   getSortIcon: (
-    sort: EventSortLevelInput,
+    sort: QuerySortLevel,
     fields: readonly EventGroupField[],
   ) => ReactNode;
   /**
    * The name of a sort's key, or for a tag its root's, then the tag.
    */
   labelSort: (
-    sort: EventSortLevelInput,
+    sort: QuerySortLevel,
     fields: readonly EventGroupField[],
   ) => string;
   /**
    * The name a sort's facet shows: a metric's label, else the sort's.
    */
   labelSortFacet: (
-    sort: EventSortLevelInput,
+    sort: QuerySortLevel,
     fields: readonly EventGroupField[],
     bySlug: ReadonlyMap<string, MetricFieldsFragment>,
   ) => string;
@@ -45,7 +43,7 @@ export interface UseSortLabelsResult {
    * The names the sorts' facets show, in order.
    */
   listSortNames: (
-    sorts: readonly EventSortLevelInput[],
+    sorts: readonly QuerySortLevel[],
     isDefault: boolean,
     context: Readonly<{
       bySlug: ReadonlyMap<string, MetricFieldsFragment>;
@@ -56,7 +54,7 @@ export interface UseSortLabelsResult {
    * The whole name of a tag sort, for its tooltip.
    */
   pathSort: (
-    sort: EventSortLevelInput,
+    sort: QuerySortLevel,
     fields: readonly EventGroupField[],
   ) => string | undefined;
 }

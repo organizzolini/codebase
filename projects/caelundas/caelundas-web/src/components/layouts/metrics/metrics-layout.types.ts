@@ -1,5 +1,5 @@
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
 import type { UseMetricLayoutOptions } from "../../../hooks/layout/use-metric-layout/use-metric-layout.types";
+import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -15,7 +15,5 @@ export interface MetricLayoutProperties extends UseMetricLayoutOptions {
   /**
    * Sets the sorts the Charts' sort buttons change; the buttons are absent without it.
    */
-  onSortChange?:
-    | ((sort: EventSortLevelInput[] | undefined) => void)
-    | undefined;
+  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
 }

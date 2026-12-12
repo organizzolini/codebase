@@ -5,7 +5,7 @@ import type {
 } from "../../../components/layouts/metrics/metrics.types";
 // 🏷️ Types
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { CalendarNavigation } from "../../calendar/use-calendar-navigation/use-calendar-navigation.types";
 import type { UseMetricsOptions } from "./hooks/use-metrics/use-metrics.types";
 
@@ -19,7 +19,7 @@ export interface UseMetricLayoutOptions extends UseMetricsOptions {
    * Shows only the top-level groups until a group is opened or closed.
    */
   rootsUntilTouched?: boolean;
-  sort: readonly EventSortLevelInput[] | undefined;
+  sort: readonly QuerySortLevel[] | undefined;
 }
 
 /**

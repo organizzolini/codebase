@@ -24,6 +24,7 @@ import type {
   EventFilterNode,
   EventFilterQuery,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   ViewChoice,
   ViewDefinition,
@@ -34,7 +35,6 @@ import type {
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.types";
 import type {
   EventGroupLevelInput,
-  EventSortLevelInput,
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../graphql/generated/operations";
@@ -466,7 +466,7 @@ function toLinkedSelection(
     filter: EventFilterQuery | undefined;
     grouping: readonly EventGroupLevelInput[];
     isDefaultGrouping: boolean;
-    sort: readonly EventSortLevelInput[] | undefined;
+    sort: readonly QuerySortLevel[] | undefined;
   }>,
 ): ViewSelection {
   return {

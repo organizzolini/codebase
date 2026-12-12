@@ -31,7 +31,7 @@ import type { EventsRange } from "./events-read.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Serves the dataset, events and facets queries over the Caelundas Postgres.
+ * Serves the dataset, events and tagRoots queries over the Caelundas Postgres.
  */
 @Resolver()
 export class EventsResolver {
@@ -76,7 +76,7 @@ export class EventsResolver {
   }
 
   /**
-   * The tag roots counted over the filter, shared by facets and tagRoots.
+   * The tag roots counted over the filter, read by tagRoots.
    */
   private async readTagRoots(
     filter: GraphQLData<EventFilterGroupInputEntity> | null | undefined,
@@ -218,26 +218,6 @@ export class EventsResolver {
         : this.eventsService.orderEvents(events, levels, index),
       selection,
     );
-  }
-
-  /**
-   * The tag facets, counted over the events that meet the filter.
-   */
-  @Query(() => [EventFacetEntity], {
-    deprecationReason: "Use tagRoots, which names the same roots.",
-    description:
-      "Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given.",
-    name: "facets",
-  })
-  public async facets(
-    @Arguments("filter", {
-      description: EVENT_FILTER_ARGUMENT_DESCRIPTION,
-      nullable: true,
-      type: () => EventFilterGroupInputEntity,
-    })
-    filter?: GraphQLData<EventFilterGroupInputEntity> | null,
-  ): Promise<GraphQLData<EventFacetEntity>[]> {
-    return this.readTagRoots(filter);
   }
 
   /**

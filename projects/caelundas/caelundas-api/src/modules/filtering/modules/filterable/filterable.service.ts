@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
@@ -146,7 +146,7 @@ export class FilterableService {
     rule: GraphQLData<EventFilterRuleInputEntity>,
   ): rule is GraphQLData<EventFilterRuleInputEntity> & { values: string[] } {
     return (
-      rule.operator === TAG_OPERATORS.isAnyOf &&
+      rule.filterOperator === TAG_OPERATORS.isAnyOf &&
       rule.negated !== true &&
       rule.path.join(".").startsWith(TAG_FIELD_PREFIX) &&
       (rule.values?.length ?? 0) > 1
@@ -211,29 +211,6 @@ export class FilterableService {
   }
 
   /**
-   * The filter with each rule's operator read from its typed filterOperator, which wins over the string operator when both are sent; a rule with neither is a bad request.
-   */
-  private withOperators(
-    filter: GraphQLData<EventFilterGroupInputEntity>,
-  ): GraphQLData<EventFilterGroupInputEntity> {
-    return {
-      combinator: filter.combinator,
-      groups: (filter.groups ?? []).map((group) => this.withOperators(group)),
-      rules: (filter.rules ?? []).map(({ filterOperator, ...rule }) => {
-        const operator = filterOperator ?? rule.operator;
-
-        if (operator === undefined || operator === null) {
-          throw new BadRequestException(
-            "A filter rule names its operator with filterOperator, one of the FilterOperator values, or operator.",
-          );
-        }
-
-        return { ...rule, operator };
-      }),
-    };
-  }
-
-  /**
    * A copy of a rule with other values, keeping its negation, operator and path.
    */
   private withValues(
@@ -242,7 +219,7 @@ export class FilterableService {
   ): GraphQLData<EventFilterRuleInputEntity> {
     return {
       ...(rule.negated === undefined ? {} : { negated: rule.negated }),
-      operator: rule.operator ?? "",
+      filterOperator: rule.filterOperator,
       path: rule.path,
       values,
     };
@@ -269,7 +246,7 @@ export class FilterableService {
     }
 
     const kept = this.dropBlocked(
-      this.withOperators(filter),
+      filter,
       this.tagsService.findBlocked(index, "filter"),
     );
 

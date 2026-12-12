@@ -19,7 +19,7 @@ import type {
   EventQueryValue,
   SortChoice,
 } from "../../../components/events/event-query-menu/event-query-menu.types";
-import type { SortKey } from "../../../graphql/generated/operations";
+import type { QuerySortKey } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { UseEventQuerySortResult } from "./use-event-query-sort.types";
 
 // 🧩 Hook
@@ -101,7 +101,7 @@ export function useEventQuerySort(): UseEventQuerySortResult {
    */
   function describeTiming(
     event: Readonly<CalendarEventRecord>,
-    key: SortKey,
+    key: QuerySortKey,
   ): string | undefined {
     if (key === "DURATION") {
       return formatDuration(event.durationMinutes);

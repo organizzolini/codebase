@@ -15,10 +15,8 @@ import type {
   MetricGroup,
   MetricNode,
 } from "../../../components/layouts/metrics/metrics.types";
-import type {
-  EventSortLevelInput,
-  MetricFieldsFragment,
-} from "../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 
 const {
   buildChartBars,
@@ -99,7 +97,7 @@ function toNode(
 
 describe(useCharts, () => {
   describe(cycleMetricSort, () => {
-    const ascending: EventSortLevelInput = {
+    const ascending: QuerySortLevel = {
       metric: "events",
       sortDirection: "ASC",
       sortKey: "METRIC",
@@ -113,7 +111,7 @@ describe(useCharts, () => {
     });
 
     it("turns an ascending sort descending, and keeps the others", () => {
-      const other: EventSortLevelInput = {
+      const other: QuerySortLevel = {
         metric: "progressive-events",
         sortDirection: "ASC",
         sortKey: "METRIC",
@@ -126,7 +124,7 @@ describe(useCharts, () => {
     });
 
     it("removes a descending sort, and is nothing when none is left", () => {
-      const descending: EventSortLevelInput = {
+      const descending: QuerySortLevel = {
         ...ascending,
         sortDirection: "DESC",
       };
@@ -143,7 +141,7 @@ describe(useCharts, () => {
 
   describe(findMetricSortDirection, () => {
     it("is the way the metric's sort goes, or nothing without one", () => {
-      const sorts: EventSortLevelInput[] = [
+      const sorts: QuerySortLevel[] = [
         { sortDirection: "ASC", sortKey: "NAME" },
         { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
       ];

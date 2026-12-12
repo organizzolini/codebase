@@ -1,7 +1,6 @@
 import type {
   EventsQuery,
   EventsQueryVariables,
-  SortKey,
 } from "../../src/graphql/generated/operations";
 
 /**
@@ -10,25 +9,23 @@ import type {
 type Row = EventsQuery["events"][number];
 
 /**
- * The events as the API orders them under a sort's event-level keys.
+ * The events as the API orders them under a sort's metric slugs.
  */
 export function orderFixtureEvents(
   rows: readonly Row[],
   sort: EventsQueryVariables["sort"],
 ): Row[] {
-  const readers: Partial<Record<SortKey, (row: Row) => number | string>> = {
-    DURATION: (row) => row.durationMinutes ?? 0,
-    END: (row) => row.end,
-    NAME: (row) => row.name ?? "",
-    START: (row) => row.start,
+  const readers: Partial<Record<string, (row: Row) => number | string>> = {
+    duration: (row) => row.durationMinutes ?? 0,
+    end: (row) => row.end,
+    name: (row) => row.name ?? "",
+    start: (row) => row.start,
   };
   const levels: { read: (row: Row) => number | string; sign: number }[] = [];
 
   for (const level of [sort ?? []].flat()) {
     const read =
-      level.sortKey === undefined || level.sortKey === null
-        ? undefined
-        : readers[level.sortKey];
+      level.sortKey === "METRIC" ? readers[level.metric ?? ""] : undefined;
 
     if (read !== undefined) {
       levels.push({ read, sign: level.sortDirection === "DESC" ? -1 : 1 });

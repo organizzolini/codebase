@@ -1,4 +1,4 @@
-import type { EventSortLevelInput } from "../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -9,9 +9,9 @@ export interface UseSortQueryResult {
   /** Whether the link names no sort. */
   isDefault: boolean;
   /** Writes the sort levels, none (or none with a key) for the default, from the first page. */
-  onChange: (sort: readonly EventSortLevelInput[]) => void;
+  onChange: (sort: readonly QuerySortLevel[]) => void;
   /** Clears the sort to the default. */
   onReset: () => void;
   /** The sort levels the link names, none by default. */
-  value: readonly EventSortLevelInput[];
+  value: readonly QuerySortLevel[];
 }
