@@ -1,5 +1,5 @@
 import { useLayoutNames } from "../../../../layout/use-layout-names/use-layout-names";
-import { useEventsCalendar } from "../../../use-events-calendar/use-events-calendar";
+import { useLayouts } from "../../../use-layouts/use-layouts";
 import { useCalendarViewport } from "../../use-calendar-viewport";
 
 import type { UseIndexPartsResult } from "./use-index-parts.types";
@@ -12,7 +12,7 @@ import type { UseIndexPartsResult } from "./use-index-parts.types";
 export function useIndexParts(): UseIndexPartsResult {
   // 🪝 Hooks
   const { isWideViewport, subscribeToViewport } = useCalendarViewport();
-  const { readTimeZone } = useEventsCalendar();
+  const { readTimeZone } = useLayouts();
   const { getDefaultLayout } = useLayoutNames();
 
   // 🏗 Setup

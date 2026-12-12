@@ -1,5 +1,5 @@
 import type { UseLayoutNamesResult } from "../../../../layout/use-layout-names/use-layout-names.types";
-import type { UseEventsCalendarResult } from "../../../use-events-calendar/use-events-calendar.types";
+import type { UseLayoutsResult } from "../../../use-layouts/use-layouts.types";
 import type { UseCalendarViewportResult } from "../../use-calendar-viewport.types";
 
 // 🏷️ Types
@@ -17,9 +17,9 @@ export interface UseIndexPartsResult {
    */
   isWideViewport: UseCalendarViewportResult["isWideViewport"];
   /**
-   * The readTimeZone of useEventsCalendar.
+   * The readTimeZone of useLayouts.
    */
-  readTimeZone: UseEventsCalendarResult["readTimeZone"];
+  readTimeZone: UseLayoutsResult["readTimeZone"];
   /**
    * The subscribeToViewport of useCalendarViewport.
    */

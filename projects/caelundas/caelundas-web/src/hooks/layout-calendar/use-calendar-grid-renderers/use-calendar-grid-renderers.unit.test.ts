@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useCalendarGridRenderers } from "./use-calendar-grid-renderers";
 
-import type { DayOpener } from "../../../components/layouts/layout-calendar/components/layout-calendar-month/layout-calendar-month.types";
+import type { DayOpener } from "../../../components/time-labels/time-label/time-label.types";
 
 const CLUSTERED = {
   events: [],

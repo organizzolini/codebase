@@ -1,6 +1,6 @@
-// 🏷️ Types
+import type { MetricsData } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 
-import type { MetricsData } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+// 🏷️ Types
 
 /**
  * How the last settled read ended, and the read it was for.

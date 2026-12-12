@@ -1,8 +1,8 @@
+import type { TotalsCardEntry } from "../../../components/layouts/layout-database-totals/layout-database-totals.types";
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
-import type { TotalsCardEntry } from "../../../components/layouts/layout-database-totals/layout-database-totals.types";
+} from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type {
   MetricFieldsFragment,
   MetricValueFieldsFragment,

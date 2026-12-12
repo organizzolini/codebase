@@ -11,8 +11,8 @@ import type { EventGroupLevelInput } from "../../../../../graphql/generated/oper
 import type { UseLayoutCalendarResult } from "../../../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.types";
 import type { CalendarNavigation } from "../../../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { DayOpener } from "../../../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "../calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "./layout-calendar-month.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

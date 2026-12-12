@@ -3,13 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useCalendarDatePicker } from "../../page/use-calendar-date-picker/use-calendar-date-picker";
 
-import { useEventsCalendar } from "./use-events-calendar";
+import { useLayouts } from "./use-layouts";
 
-const { createDatePicker, getLayoutClassName } = renderHook(() =>
-  useEventsCalendar(),
-).result.current;
+const { createDatePicker, getLayoutClassName } = renderHook(() => useLayouts())
+  .result.current;
 
-describe(useEventsCalendar, () => {
+describe(useLayouts, () => {
   describe(createDatePicker, () => {
     const dates = renderHook(() => useCalendarDatePicker()).result.current;
     const context = {
@@ -58,7 +57,7 @@ describe(useEventsCalendar, () => {
   });
 
   it("returns its result", () => {
-    const { result } = renderHook(() => useEventsCalendar());
+    const { result } = renderHook(() => useLayouts());
 
     expect(result.current).toStrictEqual({
       createDatePicker: expect.any(Function),

@@ -1,6 +1,6 @@
 import { EventCard } from "../../../event-card/event-card";
 
-import type { TimelineBar } from "../../../../layouts/layout-timeline/layout-timeline.types";
+import type { TimelineBar } from "../../event-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
 import type { ReactNode } from "react";
 

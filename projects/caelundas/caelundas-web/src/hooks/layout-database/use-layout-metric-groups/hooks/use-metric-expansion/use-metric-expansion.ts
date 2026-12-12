@@ -5,7 +5,7 @@ import { NONE_OPEN } from "../../use-layout-metric-groups.constants";
 
 import { usePickedGroup } from "./hooks/use-picked-group/use-picked-group";
 
-import type { MetricsData } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricsData } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { UseMetricTreeResult } from "../../../use-metric-tree/use-metric-tree.types";
 import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
 

@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
+import { CLUSTER_ID_PREFIX } from "../../../../../../events/use-event-label/use-event-label.constants";
 import {
-  CLUSTER_ID_PREFIX,
   CLUSTER_MINIMUM_MILLISECONDS,
   MINUTE_MILLISECONDS,
 } from "../../../../calendar-clusters.constants";

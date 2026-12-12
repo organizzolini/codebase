@@ -13,8 +13,8 @@ import type { GridLayoutName } from "../../../hooks/layout/use-layout-parameters
 import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
+import type { DayOpener } from "../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "./components/layout-calendar-month/layout-calendar-month.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

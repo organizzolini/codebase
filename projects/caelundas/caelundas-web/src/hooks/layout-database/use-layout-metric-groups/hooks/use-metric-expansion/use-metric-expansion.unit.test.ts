@@ -5,7 +5,7 @@ import { useMetricTree } from "../../../use-metric-tree/use-metric-tree";
 
 import { useMetricExpansion } from "./use-metric-expansion";
 
-import type { MetricsData } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricsData } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 
 const DATA: MetricsData = {
   groups: [

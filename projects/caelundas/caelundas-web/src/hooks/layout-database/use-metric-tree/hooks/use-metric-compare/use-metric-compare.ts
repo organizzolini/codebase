@@ -4,7 +4,7 @@ import { NO_RANK } from "../../../../../components/layouts/layout-database-metri
 import { METRIC_SLUG_PATTERN } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.constants";
 import { SORT_SIGNS } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.constants";
 
-import type { MetricGroup } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { UseEventGroupOrderResult } from "../../../../group-strip/use-event-group-order/use-event-group-order.types";
 import type { UseMetricValuesResult } from "../../../use-metric-values/use-metric-values.types";

@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { TimeLabel } from "./time-label";
 
-import type { DayOpener } from "../../layouts/layout-calendar/components/layout-calendar-month/layout-calendar-month.types";
 import type { TimeLabelProperties } from "./time-label";
+import type { DayOpener } from "./time-label.types";
 
 function renderLabel(properties: Partial<TimeLabelProperties> = {}): void {
   render(

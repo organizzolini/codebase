@@ -8,7 +8,7 @@ import { useMetricGroupRows } from "./use-metric-group-rows";
 import type {
   MetricGroup,
   MetricsData,
-} from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 
 function group(id: string, children?: readonly MetricGroup[]): MetricGroup {
   return {

@@ -6,8 +6,8 @@ import {
   withDateRule,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";
+import { useTableNavigation } from "../use-table-navigation/use-table-navigation";
 
-import { useMetricNavigation } from "./hooks/use-metric-navigation/use-metric-navigation";
 import { useMetricsRead } from "./hooks/use-metrics-read/use-metrics-read";
 import { useMetrics } from "./hooks/use-metrics/use-metrics";
 
@@ -28,7 +28,7 @@ export function useLayoutMetrics(
   const { anchor, lastDay, timeZone } = query;
 
   // 🪝 Hooks
-  useMetricNavigation({
+  useTableNavigation({
     anchor,
     lastDay,
     onNavigationChange,

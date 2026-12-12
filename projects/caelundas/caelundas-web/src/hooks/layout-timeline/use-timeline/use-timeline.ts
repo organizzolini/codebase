@@ -11,10 +11,10 @@ import { useTableGroupRow } from "../../layout-database/use-table-group-row/use-
 import { useUngroupedRows } from "./hooks/use-ungrouped-rows/use-ungrouped-rows";
 
 import type { EventLabel } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.types";
+import type { TimelineBar } from "../../../components/events/event-timeline/event-timeline.types";
 import type {
   PendingGroup,
   RowLayout,
-  TimelineBar,
   TimelineRows,
 } from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -104,7 +104,7 @@ export function useTimeline(): UseTimelineResult {
         resources,
       };
     },
-    [buildEventGroups, createNodeColors, orderEventGroups, toUngroupedRows],
+    [buildEventGroups, orderEventGroups],
   );
 
   // ♻️ Lifecycle

@@ -11,7 +11,7 @@ import type {
   MetricFieldsFragment,
   MetricValueFieldsFragment,
 } from "../../../graphql/generated/operations";
-import type { MetricGroup } from "../../layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricGroup } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

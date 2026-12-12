@@ -5,7 +5,7 @@ import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
 import { useMetricGroupRows } from "./hooks/use-metric-group-rows/use-metric-group-rows";
 
-import type { MetricsData } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricsData } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type {
   UseLayoutMetricGroupsOptions,
   UseLayoutMetricGroupsResult,

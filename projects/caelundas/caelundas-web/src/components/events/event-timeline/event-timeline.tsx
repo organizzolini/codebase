@@ -1,7 +1,7 @@
 import { EventPill } from "../../controls/pill/components/event-pill/event-pill";
 import { EventQueryNestedContext } from "../event-menu/event-menu.constants";
 
-import type { TimelineBar } from "../../layouts/layout-timeline/layout-timeline.types";
+import type { TimelineBar } from "./event-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
 import type { ReactNode } from "react";
 

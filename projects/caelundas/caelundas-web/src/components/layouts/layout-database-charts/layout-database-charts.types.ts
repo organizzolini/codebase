@@ -1,8 +1,6 @@
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
-import type {
-  MetricChange,
-  MetricGroup,
-} from "../layout-database-metrics/layout-database-metrics.types";
+import type { MetricGroup } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricChange } from "../layout-database-metrics/layout-database-metrics.types";
 
 // 🏷️ Types
 

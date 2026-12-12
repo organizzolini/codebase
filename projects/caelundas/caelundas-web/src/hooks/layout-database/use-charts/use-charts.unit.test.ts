@@ -14,7 +14,7 @@ import { useCharts } from "./use-charts";
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+} from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 

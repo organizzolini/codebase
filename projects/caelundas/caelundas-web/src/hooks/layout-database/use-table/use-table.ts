@@ -20,13 +20,11 @@ import type {
   TablePaging,
   TableRowModel,
 } from "../../../components/layouts/layout-database-table/layout-database-table.types";
-import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type {
   EventGroupField,
   EventGroupNode,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { CalendarNavigation } from "../../layouts/use-calendar-navigation/use-calendar-navigation.types";
 import type { UseTableResult } from "./use-table.types";
 
 // 🧩 Hook
@@ -36,8 +34,7 @@ import type { UseTableResult } from "./use-table.types";
  */
 export function useTable(): UseTableResult {
   // 🪝 Hooks
-  const { formatCalendarDate, getRangeDates, shiftDayRange, toTodayRange } =
-    useCalendarDays();
+  const { formatCalendarDate } = useCalendarDays();
   const { formatDurationSpan } = useDurationSpan();
   const {
     formatCellTime,
@@ -50,45 +47,6 @@ export function useTable(): UseTableResult {
   // 🏗 Setup
 
   // 💪 Handlers
-  /**
-   * What the toolbar calls on the table: the days it lists, stepped forward or back, and the range that holds today.
-   */
-  const createTableNavigation = useCallback(
-    (
-      context: Readonly<{
-        anchor: Date;
-        lastDay?: string | undefined;
-        onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-        timeZone: string;
-      }>,
-    ): CalendarNavigation => {
-      const { anchor, lastDay, onRangeChange, timeZone } = context;
-      const { first, last } = getRangeDates(anchor, lastDay);
-      const apply = (range: { first: string; last: string }): void => {
-        onRangeChange?.({ from: range.first, to: range.last });
-      };
-
-      return {
-        next: () => {
-          apply(shiftDayRange({ first, last }, 1));
-        },
-        prev: () => {
-          apply(shiftDayRange({ first, last }, -1));
-        },
-        title: `${first} – ${last}`,
-        today: () => {
-          apply(
-            toTodayRange(
-              { first, last },
-              formatCalendarDate(new Date(), timeZone),
-            ),
-          );
-        },
-      };
-    },
-    [formatCalendarDate, getRangeDates, shiftDayRange, toTodayRange],
-  );
-
   /**
    * How long an event lasts as its largest units, or "Instant" when it lasts no time.
    */
@@ -160,7 +118,6 @@ export function useTable(): UseTableResult {
 
   // 🎁 Result
   return {
-    createTableNavigation,
     formatCellTime,
     formatEventDuration,
     getCellText,

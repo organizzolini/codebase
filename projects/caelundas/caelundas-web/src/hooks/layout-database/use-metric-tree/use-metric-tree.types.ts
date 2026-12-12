@@ -1,8 +1,8 @@
+import type { MetricTreeIds } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type {
   MetricGroup,
   MetricNode,
-  MetricTreeIds,
-} from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+} from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types

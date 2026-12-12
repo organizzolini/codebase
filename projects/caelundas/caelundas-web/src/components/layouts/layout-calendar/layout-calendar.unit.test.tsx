@@ -8,7 +8,7 @@ import { LayoutCalendar } from "./layout-calendar";
 import type { GridLayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { DayOpener } from "./components/layout-calendar-month/layout-calendar-month.types";
+import type { DayOpener } from "../../time-labels/time-label/time-label.types";
 
 const GROUPING = [{ field: "tag:*", tags: ["a"] }];
 

@@ -9,7 +9,7 @@ import {
   TIMELINE_UNIT_WIDTHS,
 } from "./components/timeline-clusters/calendar-timeline-clusters.constants";
 
-import type { TimelineBar } from "./layout-timeline.types";
+import type { TimelineBar } from "../../events/event-timeline/event-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
 import type { ReactNode } from "react";
 

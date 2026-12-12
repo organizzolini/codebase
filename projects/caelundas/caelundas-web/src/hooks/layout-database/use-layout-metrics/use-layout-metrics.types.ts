@@ -1,6 +1,6 @@
-import type { MetricsData } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { MetricsData } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { CalendarNavigation } from "../../layouts/use-calendar-navigation/use-calendar-navigation.types";

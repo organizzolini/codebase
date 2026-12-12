@@ -9,7 +9,7 @@ import {
   NOTHING_SETTLED,
 } from "./use-metrics.constants";
 
-import type { MetricsData } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricsData } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { MetricsInput } from "../../../../../graphql/generated/operations";
 import type { SettledMetrics, UseMetricsResult } from "./use-metrics.types";
 

@@ -86,11 +86,6 @@ export const COLUMN_WIDTH_REM: Readonly<Record<TableColumn["kind"], number>> = {
 export const GROUP_ROW_HEIGHT_REM = 2.25;
 
 /**
- * How much of a group's color tints its pill, in percent.
- */
-export const GROUP_TINT_PERCENT = 32;
-
-/**
  * How near its place a row counts as stuck.
  */
 export const STICKY_TOLERANCE = 1;

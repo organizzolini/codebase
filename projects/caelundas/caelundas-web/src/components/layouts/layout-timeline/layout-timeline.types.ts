@@ -1,5 +1,5 @@
+import type { TimelineBar } from "../../events/event-timeline/event-timeline.types";
 import type { EventGroupNode } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { GanttEvent, GanttResource } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -30,17 +30,6 @@ export interface RowLayout {
   counts: Map<string, number>;
   groups: Map<string, TimelineGroup>;
   members: Map<string, Set<string>>;
-}
-
-/**
- * A timeline bar: one event, or a cluster of them.
- */
-export interface TimelineBar {
-  /**
-   * The English name of each record, in order, which a cluster previews.
-   */
-  names: string[];
-  records: CalendarEventRecord[];
 }
 
 /**

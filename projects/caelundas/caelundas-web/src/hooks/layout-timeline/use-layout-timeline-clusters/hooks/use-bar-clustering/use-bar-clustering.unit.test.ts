@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useBarClustering } from "./use-bar-clustering";
 
-import type { TimelineBar } from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { TimelineBar } from "../../../../../components/events/event-timeline/event-timeline.types";
 import type { GanttEvent } from "@codebase/presentation";
 
 /**

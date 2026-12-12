@@ -9,8 +9,10 @@ import { CellGroupOrderingContext } from "../../../../querying/query-bar/compone
 import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-block-spans";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { CalendarGroupReference } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
-import type { SubGroups } from "../../../../querying/query-bar/components/query-data/components/data-groups/components/calendar-open-groups/calendar-open-groups.types";
+import type {
+  CalendarGroupReference,
+  SubGroups,
+} from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 

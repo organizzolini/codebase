@@ -2,7 +2,8 @@ import {
   SPACES,
   WORD_START,
 } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.constants";
-import { CLUSTER_ID_PREFIX } from "../../layout-calendar/use-layout-calendar-clusters/calendar-clusters.constants";
+
+import { CLUSTER_ID_PREFIX } from "./use-event-label.constants";
 
 import type { EventLabel } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";

@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef as useReference,
-} from "react";
+import { useLayoutEffect, useMemo, useRef as useReference } from "react";
 
 import {
   GROUP_COLUMN,
@@ -13,6 +8,7 @@ import {
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { useTableRows } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows";
 import { useTableGroupRow } from "../use-table-group-row/use-table-group-row";
+import { useTableNavigation } from "../use-table-navigation/use-table-navigation";
 import { useTableSticky } from "../use-table-sticky/use-table-sticky";
 import { useTable } from "../use-table/use-table";
 
@@ -49,7 +45,14 @@ export function useLayoutDatabaseTable(
   // 🪝 Hooks
   const { createRowColors } = useTableGroupRow();
   const { clipUnderStickyStack } = useTableSticky();
-  const { createTableNavigation, getTableWidth, resolveColumns } = useTable();
+  const { getTableWidth, resolveColumns } = useTable();
+  useTableNavigation({
+    anchor,
+    lastDay,
+    onNavigationChange,
+    onRangeChange,
+    timeZone,
+  });
   const grouped = grouping.length > 0;
   const { columns, fields } = useMemo(() => {
     const groupFields = createEventGroupFields(facets);
@@ -94,19 +97,6 @@ export function useLayoutDatabaseTable(
   useLayoutEffect(() => {
     clipUnderStickyStack(bodyReference.current);
   }, [bodyReference, columns, rows, clipUnderStickyStack]);
-
-  useEffect(() => {
-    onNavigationChange(
-      createTableNavigation({ anchor, lastDay, onRangeChange, timeZone }),
-    );
-  }, [
-    anchor,
-    lastDay,
-    onNavigationChange,
-    onRangeChange,
-    timeZone,
-    createTableNavigation,
-  ]);
 
   // 🎁 Result
   return {

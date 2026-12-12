@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 
+import type { TimelineBar } from "../../../../../components/events/event-timeline/event-timeline.types";
 import type { TimelineLayout } from "../../../../../components/layouts/layout-timeline/components/timeline-lanes/calendar-timeline-lanes.types";
-import type { TimelineBar } from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { UseLanePackingResult } from "./use-lane-packing.types";
 import type { GanttEvent, GanttResource } from "@codebase/presentation";
 

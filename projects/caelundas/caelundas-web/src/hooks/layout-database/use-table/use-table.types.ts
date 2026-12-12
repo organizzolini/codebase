@@ -5,13 +5,11 @@ import type {
   TableRowModel,
   TagCellEntry,
 } from "../../../components/layouts/layout-database-table/layout-database-table.types";
-import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type {
   EventGroupField,
   EventGroupNode,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { CalendarNavigation } from "../../layouts/use-calendar-navigation/use-calendar-navigation.types";
 
 // 🏷️ Types
 
@@ -19,17 +17,6 @@ import type { CalendarNavigation } from "../../layouts/use-calendar-navigation/u
  * What table gives.
  */
 export interface UseTableResult {
-  /**
-   * What the toolbar calls on the table: the days it lists.
-   */
-  createTableNavigation: (
-    context: Readonly<{
-      anchor: Date;
-      lastDay?: string | undefined;
-      onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-      timeZone: string;
-    }>,
-  ) => CalendarNavigation;
   /**
    * A time as the table writes it, in the data's zone.
    */

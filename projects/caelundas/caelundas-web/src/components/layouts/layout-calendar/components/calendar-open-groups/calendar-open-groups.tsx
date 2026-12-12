@@ -1,13 +1,15 @@
 import { use, useState } from "react";
 
-import { useOpenGroups } from "../../../../../../../../../hooks/events/use-open-groups/use-open-groups";
-import { EventGroupCalendar } from "../../../../../../../../events/event-group-calendar/event-group-calendar";
-import { CellGroupOrderingContext } from "../../calendar-groups.constants";
+import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
+import { EventGroupCalendar } from "../../../../events/event-group-calendar/event-group-calendar";
+import { CellGroupOrderingContext } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { CalendarGroupList } from "../calendar-group-list/calendar-group-list";
 
-import type { EventGroupLevelInput } from "../../../../../../../../../graphql/generated/operations";
-import type { CalendarEventGroup } from "../../calendar-groups.types";
-import type { SubGroups } from "./calendar-open-groups.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
+import type {
+  CalendarEventGroup,
+  SubGroups,
+} from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

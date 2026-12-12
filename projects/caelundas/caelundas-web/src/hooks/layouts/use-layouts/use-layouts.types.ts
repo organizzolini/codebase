@@ -14,7 +14,7 @@ import type { UseCalendarDatePickerResult } from "../../page/use-calendar-date-p
 /**
  * What events calendar gives.
  */
-export interface UseEventsCalendarResult {
+export interface UseLayoutsResult {
   /**
    * What the toolbar's date picker needs: the days shown now.
    */

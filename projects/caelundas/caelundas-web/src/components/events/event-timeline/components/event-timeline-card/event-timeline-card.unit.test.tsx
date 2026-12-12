@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { EventTimelineCard } from "./event-timeline-card";
 
-import type { TimelineBar } from "../../../../layouts/layout-timeline/layout-timeline.types";
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { TimelineBar } from "../../event-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
 
 function occurrence(

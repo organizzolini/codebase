@@ -5,7 +5,7 @@ import { getMetric } from "../../../../../../testing/metrics/metric-catalog";
 
 import { TotalsGroupList } from "./totals-group-list";
 
-import type { MetricGroup } from "../../../../layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricGroup } from "../../../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { TotalsGroupListProperties } from "./totals-group-list";
 
 function createGroup(

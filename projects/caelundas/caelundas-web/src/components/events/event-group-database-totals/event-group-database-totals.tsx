@@ -11,7 +11,7 @@ import { TotalsShareBar } from "./components/totals-share-bar/totals-share-bar";
 import { NEUTRAL_COLOR } from "./event-group-database-totals.constants";
 
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
-import type { MetricNode } from "../../layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricNode } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

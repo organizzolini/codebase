@@ -1,4 +1,4 @@
-import type { TimelineBar } from "../../layout-timeline.types";
+import type { TimelineBar } from "../../../../events/event-timeline/event-timeline.types";
 import type { GanttEvent, GanttResource } from "@codebase/presentation";
 
 // 🏷️ Types

@@ -21,11 +21,11 @@ import type {
 } from "../../../graphql/generated/operations";
 import type { TimelineScale } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { TimelineBar } from "../../events/event-timeline/event-timeline.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
 } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { TimelineBar } from "./layout-timeline.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

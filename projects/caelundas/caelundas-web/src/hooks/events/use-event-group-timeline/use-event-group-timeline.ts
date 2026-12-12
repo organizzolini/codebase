@@ -1,8 +1,8 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { createElement } from "react";
 
-import { GROUP_TINT_PERCENT } from "../../../components/layouts/layout-database-table/layout-database-table.constants";
 import { useNameTint } from "../use-name-tint/use-name-tint";
+import { GROUP_TINT_PERCENT } from "../use-name-tint/use-name-tint.constants";
 
 import type { UseEventGroupTimelineResult } from "./use-event-group-timeline.types";
 import type { CSSProperties, ReactNode } from "react";

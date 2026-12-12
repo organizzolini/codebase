@@ -7,14 +7,14 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { createRecord } from "../../../../../../../../../../testing/calendar/calendar-records";
-import { useOpenGroups } from "../../../../../../../../../hooks/events/use-open-groups/use-open-groups";
-import { useCalendarGroups } from "../../../../../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
+import { createRecord } from "../../../../../../testing/calendar/calendar-records";
+import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
+import { useCalendarGroups } from "../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
 
-import type { EventGroupLevelInput } from "../../../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../data-loader/calendar-records.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
+import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 const { groupCalendarEvents } = renderHook(() => useCalendarGroups()).result
   .current;

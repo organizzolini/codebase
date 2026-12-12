@@ -12,14 +12,14 @@ import type {
   TimelineScale,
 } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseCalendarDatePickerResult } from "../../page/use-calendar-date-picker/use-calendar-date-picker.types";
-import type { UseEventsCalendarResult } from "./use-events-calendar.types";
+import type { UseLayoutsResult } from "./use-layouts.types";
 
 // 🧩 Hook
 
 /**
  * Gives what the layouts share under the toolbar: its date picker, the class names of the layout, and the zone to render times in.
  */
-export function useEventsCalendar(): UseEventsCalendarResult {
+export function useLayouts(): UseLayoutsResult {
   // 🪝 Hooks
 
   // 🏗 Setup

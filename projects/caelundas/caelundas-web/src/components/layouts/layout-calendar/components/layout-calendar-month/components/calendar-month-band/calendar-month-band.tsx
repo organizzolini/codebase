@@ -2,9 +2,9 @@ import { use, useMemo } from "react";
 
 import { useCalendarGroups } from "../../../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
 import { CellGroupOrderingContext } from "../../../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
-import { CalendarOpenGroups } from "../../../../../../querying/query-bar/components/query-data/components/data-groups/components/calendar-open-groups/calendar-open-groups";
 import { CalendarAllDayControl } from "../../../calendar-all-day/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../calendar-all-day/calendar-all-day-icons";
+import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";

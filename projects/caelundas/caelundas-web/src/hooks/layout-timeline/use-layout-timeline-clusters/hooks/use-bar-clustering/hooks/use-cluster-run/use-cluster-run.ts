@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { PREVIEW_LENGTH } from "../../../../../../../components/layouts/layout-timeline/components/timeline-clusters/calendar-timeline-clusters.constants";
 
-import type { TimelineBar } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { TimelineBar } from "../../../../../../../components/events/event-timeline/event-timeline.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseClusterRunResult } from "./use-cluster-run.types";
 import type { GanttEvent } from "@codebase/presentation";

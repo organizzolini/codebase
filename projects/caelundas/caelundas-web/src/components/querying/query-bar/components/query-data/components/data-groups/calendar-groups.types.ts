@@ -57,3 +57,11 @@ export interface CellGroupOrdering {
    */
   roots: ReadonlyMap<string, number> | undefined;
 }
+
+/**
+ * The groups nested in a group, and their level.
+ */
+export interface SubGroups {
+  groups: CalendarEventGroup[];
+  level: number;
+}

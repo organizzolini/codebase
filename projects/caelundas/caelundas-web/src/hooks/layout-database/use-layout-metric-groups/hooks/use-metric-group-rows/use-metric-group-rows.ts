@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import type { MetricsData } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricsData } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { UseMetricTreeResult } from "../../../use-metric-tree/use-metric-tree.types";
 import type { UseMetricGroupRowsResult } from "./use-metric-group-rows.types";
 

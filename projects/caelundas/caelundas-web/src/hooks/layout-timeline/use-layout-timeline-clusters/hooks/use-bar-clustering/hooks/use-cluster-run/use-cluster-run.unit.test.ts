@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useClusterRun } from "./use-cluster-run";
 
-import type { TimelineBar } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { TimelineBar } from "../../../../../../../components/events/event-timeline/event-timeline.types";
 import type { GanttEvent } from "@codebase/presentation";
 
 const AT = new Date(Date.UTC(2026, 2, 4));

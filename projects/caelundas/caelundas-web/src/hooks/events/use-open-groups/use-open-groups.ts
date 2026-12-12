@@ -6,8 +6,8 @@ import { NAME_TINT_PERCENT } from "../use-name-tint/use-name-tint.constants";
 import type {
   CalendarEventGroup,
   CellGroupOrdering,
+  SubGroups,
 } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
-import type { SubGroups } from "../../../components/querying/query-bar/components/query-data/components/data-groups/components/calendar-open-groups/calendar-open-groups.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseOpenGroupsResult } from "./use-open-groups.types";
 import type { CSSProperties } from "react";

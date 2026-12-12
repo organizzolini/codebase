@@ -5,7 +5,7 @@ import { getMetric } from "../../../../testing/metrics/metric-catalog";
 
 import { EventGroupDatabaseTotals } from "./event-group-database-totals";
 
-import type { MetricNode } from "../../layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricNode } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 
 function createNode(isExpandable: boolean): MetricNode {
   return {

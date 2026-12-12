@@ -1,5 +1,5 @@
+import type { TimelineBar } from "../../../components/events/event-timeline/event-timeline.types";
 import type { TreePanelBase } from "../../../components/layouts/layout-timeline/components/timeline-tree-width/timeline-tree-width.types";
-import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { TimelineScale } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseLayoutTimelineBarDialogResult } from "../use-layout-timeline-bar-dialog/use-layout-timeline-bar-dialog.types";
 import type { UseLayoutTimelineRowsOptions } from "../use-layout-timeline-rows/use-layout-timeline-rows.types";

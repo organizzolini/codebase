@@ -3,7 +3,7 @@ import { createElement, useCallback, useMemo, useState } from "react";
 import { EventClusterDialog } from "../../../components/events/event-cluster-dialog/event-cluster-dialog";
 import { useEventLabel } from "../../events/use-event-label/use-event-label";
 
-import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { TimelineBar } from "../../../components/events/event-timeline/event-timeline.types";
 import type {
   OpenedBar,
   UseLayoutTimelineBarDialogResult,

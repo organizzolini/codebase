@@ -2,6 +2,8 @@ import type {
   EventFilterGroupInput,
   EventGroupingInput,
   EventSelectionInput,
+  MetricGroupFieldsFragment,
+  MetricValueFieldsFragment,
   PageInfoFieldsFragment,
 } from "../../../../../../../graphql/generated/operations";
 import type { QuerySortLevel } from "../../../sort-strip/sort-strip.types";
@@ -30,6 +32,42 @@ export interface EventsReadQuery {
   grouping?: EventGroupingInput | null | undefined;
   select?: EventSelectionInput | null | undefined;
   sort?: null | QuerySortLevel[] | undefined;
+}
+
+/**
+ * Which way a metric moved against the previous period.
+ */
+export type MetricDirection = "down" | "flat" | "up";
+
+/**
+ * A group of the metrics tree: its values and its subgroups.
+ */
+export type MetricGroup = MetricGroupFieldsFragment & {
+  children?: readonly MetricGroup[];
+};
+
+/**
+ * A group the tree shows now: one no open group replaces.
+ */
+export interface MetricNode {
+  /**
+   * The groups above it, outermost first, all open.
+   */
+  ancestors: readonly MetricGroup[];
+  group: MetricGroup;
+  /**
+   * Whether it has subgroups it could open into.
+   */
+  isExpandable: boolean;
+}
+
+/**
+ * The metrics of the whole set and of each group.
+ */
+export interface MetricsData {
+  groups: readonly MetricGroup[];
+  timezone: string;
+  total: readonly MetricValueFieldsFragment[];
 }
 
 /**

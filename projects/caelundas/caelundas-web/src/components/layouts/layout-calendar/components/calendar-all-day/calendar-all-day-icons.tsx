@@ -10,7 +10,7 @@ import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
 import { useAllDay } from "../../../../../hooks/layout-calendar/use-all-day/use-all-day";
 import { useLayoutCalendarFittingCount } from "../../../../../hooks/layout-calendar/use-layout-calendar-fitting-count/use-layout-calendar-fitting-count";
 import { Pill } from "../../../../controls/pill/pill";
-import { CalendarOpenGroups } from "../../../../querying/query-bar/components/query-data/components/data-groups/components/calendar-open-groups/calendar-open-groups";
+import { CalendarOpenGroups } from "../calendar-open-groups/calendar-open-groups";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarEventGroup } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";

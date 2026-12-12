@@ -1,10 +1,9 @@
 import type {
   MeasureFieldsFragment,
   MetricFieldsFragment,
-  MetricGroupFieldsFragment,
-  MetricValueFieldsFragment,
 } from "../../../graphql/generated/operations";
 import type { MetricLayoutName } from "../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { MetricDirection } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 
 // 🏷️ Types
 
@@ -41,42 +40,6 @@ export interface MetricChange {
    * The change in the metric's own units, such as `+12 events`; empty when there is no previous.
    */
   text: string;
-}
-
-/**
- * Which way a metric moved against the previous period.
- */
-export type MetricDirection = "down" | "flat" | "up";
-
-/**
- * A group of the metrics tree: its values and its subgroups.
- */
-export type MetricGroup = MetricGroupFieldsFragment & {
-  children?: readonly MetricGroup[];
-};
-
-/**
- * A group the tree shows now: one no open group replaces.
- */
-export interface MetricNode {
-  /**
-   * The groups above it, outermost first, all open.
-   */
-  ancestors: readonly MetricGroup[];
-  group: MetricGroup;
-  /**
-   * Whether it has subgroups it could open into.
-   */
-  isExpandable: boolean;
-}
-
-/**
- * The metrics of the whole set and of each group.
- */
-export interface MetricsData {
-  groups: readonly MetricGroup[];
-  timezone: string;
-  total: readonly MetricValueFieldsFragment[];
 }
 
 /**

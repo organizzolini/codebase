@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { useTableGroups } from "../use-table-groups/use-table-groups";
 
@@ -13,7 +13,6 @@ const ALL_MENUS = {
 } as const;
 
 import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
-import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type {
   EventGroupField,
   EventGroupNode,
@@ -21,7 +20,6 @@ import type {
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 const {
-  createTableNavigation,
   getCellText,
   getColumnWidth,
   getTableWidth,
@@ -278,76 +276,6 @@ describe(useTable, () => {
 
       expect(rows.map((row) => row.id)).toStrictEqual(["a", "b", "b|late"]);
       expect(rows[0]).toMatchObject({ expanded: false, kind: "group" });
-    });
-  });
-
-  describe(createTableNavigation, () => {
-    const navigation = {
-      anchor: new Date("2026-03-10T12:00:00.000Z"),
-      timeZone: "UTC",
-    };
-
-    it("titles the days listed, the whole month without a last day", () => {
-      expect(createTableNavigation(navigation).title).toBe(
-        "2026-03-01 – 2026-03-31",
-      );
-      expect(
-        createTableNavigation({ ...navigation, lastDay: "2026-03-19" }).title,
-      ).toBe("2026-03-10 – 2026-03-19");
-    });
-
-    it("steps a whole month to the next and the previous", () => {
-      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
-      const stepped = createTableNavigation({ ...navigation, onRangeChange });
-
-      stepped.next();
-      stepped.prev();
-
-      expect(onRangeChange.mock.calls).toStrictEqual([
-        [{ from: "2026-04-01", to: "2026-04-30" }],
-        [{ from: "2026-02-01", to: "2026-02-28" }],
-      ]);
-    });
-
-    it("steps a range by its own length", () => {
-      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
-      const stepped = createTableNavigation({
-        ...navigation,
-        lastDay: "2026-03-19",
-        onRangeChange,
-      });
-
-      stepped.next();
-      stepped.prev();
-
-      expect(onRangeChange.mock.calls).toStrictEqual([
-        [{ from: "2026-03-20", to: "2026-03-29" }],
-        [{ from: "2026-02-28", to: "2026-03-09" }],
-      ]);
-    });
-
-    it("goes to the month of today, or to a range of the same length from today", () => {
-      vi.useFakeTimers({ now: new Date("2026-06-15T12:00:00.000Z") });
-      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
-
-      createTableNavigation({ ...navigation, onRangeChange }).today();
-      createTableNavigation({
-        ...navigation,
-        lastDay: "2026-03-19",
-        onRangeChange,
-      }).today();
-      vi.useRealTimers();
-
-      expect(onRangeChange.mock.calls).toStrictEqual([
-        [{ from: "2026-06-01", to: "2026-06-30" }],
-        [{ from: "2026-06-15", to: "2026-06-24" }],
-      ]);
-    });
-
-    it("moves nothing without a handler", () => {
-      expect(() => {
-        createTableNavigation(navigation).next();
-      }).not.toThrow();
     });
   });
 
@@ -679,9 +607,6 @@ describe(useTable, () => {
 
     rerender();
 
-    expect(result.current.createTableNavigation).toBe(
-      first.createTableNavigation,
-    );
     expect(result.current.formatEventDuration).toBe(first.formatEventDuration);
     expect(result.current.getCellText).toBe(first.getCellText);
     expect(result.current.getDayListing).toBe(first.getDayListing);
@@ -691,7 +616,6 @@ describe(useTable, () => {
     const { result } = renderHook(() => useTable());
 
     expect(result.current).toStrictEqual({
-      createTableNavigation: expect.any(Function),
       formatCellTime: expect.any(Function),
       formatEventDuration: expect.any(Function),
       getCellText: expect.any(Function),

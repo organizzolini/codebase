@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useMetricCompare } from "./use-metric-compare";
 
-import type { MetricGroup } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 
 const LEFT = {
   id: "a",

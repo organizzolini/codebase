@@ -3,11 +3,11 @@ import { useCallback } from "react";
 import { TIMELINE_OVERSCAN } from "../../../components/layouts/layout-timeline/components/timeline-window/calendar-timeline-window.constants";
 import { useVirtualWindow } from "../../layout-states/use-virtual-window/use-virtual-window";
 
+import type { TimelineBar } from "../../../components/events/event-timeline/event-timeline.types";
 import type {
   TimelineRowBox,
   TimelineViewport,
 } from "../../../components/layouts/layout-timeline/components/timeline-window/calendar-timeline-window.types";
-import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { UseTimelineWindowResult } from "./use-timeline-window.types";
 import type { GanttEvent } from "@codebase/presentation";
 

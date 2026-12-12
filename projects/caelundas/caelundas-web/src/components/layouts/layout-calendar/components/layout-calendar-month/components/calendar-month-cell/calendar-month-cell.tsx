@@ -10,8 +10,8 @@ import { useCalendarFormat } from "../../../../../../../hooks/query-data/use-cal
 import { useCalendarGroups } from "../../../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
 import { EventOverflowList } from "../../../../../../events/event-overflow-list/event-overflow-list";
 import { CellGroupOrderingContext } from "../../../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
-import { CalendarOpenGroups } from "../../../../../../querying/query-bar/components/query-data/components/data-groups/components/calendar-open-groups/calendar-open-groups";
 import { TimeLabel } from "../../../../../../time-labels/time-label/time-label";
+import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 import {
   DAY_PILL_CLASS_NAME,
   MONTH_GROUP_CAP,
@@ -19,7 +19,7 @@ import {
 
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { DayOpener } from "../../layout-calendar-month.types";
+import type { DayOpener } from "../../../../../../time-labels/time-label/time-label.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

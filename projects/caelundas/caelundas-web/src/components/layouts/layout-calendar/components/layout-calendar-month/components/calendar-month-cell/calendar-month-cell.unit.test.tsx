@@ -6,7 +6,7 @@ import { createRecord } from "../../../../../../../../testing/calendar/calendar-
 import { CalendarMonthCell } from "./calendar-month-cell";
 
 import type { CalendarEventRecord } from "../../../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { DayOpener } from "../../layout-calendar-month.types";
+import type { DayOpener } from "../../../../../../time-labels/time-label/time-label.types";
 
 const GROUPING = [{ field: "tag:*", tags: ["a"] }];
 const EVENTS = [

@@ -2,10 +2,10 @@ import { useCallback } from "react";
 
 import {
   GROUP_ROW_HEIGHT_REM,
-  GROUP_TINT_PERCENT,
   INDENT_REM,
 } from "../../../components/layouts/layout-database-table/layout-database-table.constants";
 import { useNameTint } from "../../events/use-name-tint/use-name-tint";
+import { GROUP_TINT_PERCENT } from "../../events/use-name-tint/use-name-tint.constants";
 import { useCalendarColorDerive } from "../../query-data/use-calendar-color-derive/use-calendar-color-derive";
 
 import type { TableRowModel } from "../../../components/layouts/layout-database-table/layout-database-table.types";
@@ -35,12 +35,14 @@ export function useTableGroupRow(): UseTableGroupRowResult {
       tagColors: ReadonlyMap<string, string>,
     ): ReadonlyMap<string, string> => {
       const colors = new Map<string, string>();
+      // Depth first without recursion, so the stack stays flat.
+      const pending = [
+        { depth: 1, nodes: roots, parent: undefined as string | undefined },
+      ];
 
-      const paint = (
-        nodes: readonly EventGroupNode[],
-        parent: string | undefined,
-        depth: number,
-      ): void => {
+      for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
+        const { depth, nodes, parent } = item;
+
         for (const [index, node] of nodes.entries()) {
           const own = node.key === null ? undefined : tagColors.get(node.key);
           const color =
@@ -57,11 +59,13 @@ export function useTableGroupRow(): UseTableGroupRowResult {
             colors.set(node.id, color);
           }
 
-          paint(node.children, color, depth + 1);
+          pending.push({
+            depth: depth + 1,
+            nodes: node.children,
+            parent: color,
+          });
         }
-      };
-
-      paint(roots, undefined, 1);
+      }
 
       return colors;
     },

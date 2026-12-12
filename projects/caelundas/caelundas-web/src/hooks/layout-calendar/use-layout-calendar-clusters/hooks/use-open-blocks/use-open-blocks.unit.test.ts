@@ -2,8 +2,8 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../testing/calendar/calendar-records";
+import { CLUSTER_ID_PREFIX } from "../../../../events/use-event-label/use-event-label.constants";
 import { useGroupBlock } from "../../../use-group-block/use-group-block";
-import { CLUSTER_ID_PREFIX } from "../../calendar-clusters.constants";
 
 import { useOpenBlocks } from "./use-open-blocks";
 

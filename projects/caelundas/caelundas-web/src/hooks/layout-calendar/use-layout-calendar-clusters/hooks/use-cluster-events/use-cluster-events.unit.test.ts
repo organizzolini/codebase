@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CLUSTER_ID_PREFIX } from "../../calendar-clusters.constants";
+import { CLUSTER_ID_PREFIX } from "../../../../events/use-event-label/use-event-label.constants";
 
 import { useClusterEvents } from "./use-cluster-events";
 

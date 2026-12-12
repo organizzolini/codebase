@@ -10,8 +10,8 @@ import { CalendarMonthCell } from "../calendar-month-cell/calendar-month-cell";
 
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { DayOpener } from "../../../../../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "../../layout-calendar-month.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -5,7 +5,7 @@ import { createRecord } from "../../../../../../../../testing/calendar/calendar-
 
 import { CalendarMonthGrid } from "./calendar-month-grid";
 
-import type { DayOpener } from "../../layout-calendar-month.types";
+import type { DayOpener } from "../../../../../../time-labels/time-label/time-label.types";
 
 const GROUPING = [{ field: "tag:*", tags: ["a"] }];
 const MARCH = new Date("2026-03-10T12:00:00Z");

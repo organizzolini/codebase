@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { createRecord } from "../../../../../../../../../../testing/calendar/calendar-records";
+import { createRecord } from "../../../../../../testing/calendar/calendar-records";
 
 import { CalendarGroupList } from "./calendar-group-list";
 

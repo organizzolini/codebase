@@ -1,8 +1,8 @@
 import type {
   CalendarEventGroup,
   CellGroupOrdering,
+  SubGroups,
 } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
-import type { SubGroups } from "../../../components/querying/query-bar/components/query-data/components/data-groups/components/calendar-open-groups/calendar-open-groups.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { CSSProperties } from "react";
 
