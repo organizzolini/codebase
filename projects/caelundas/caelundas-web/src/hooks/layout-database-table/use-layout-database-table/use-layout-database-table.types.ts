@@ -1,5 +1,7 @@
-import type { LayoutDatabaseTableProperties } from "../../../components/layouts/layout-database-table/layout-database-table";
-import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
+import type {
+  LayoutDatabaseTableProperties,
+  TableColumn,
+} from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { UseTableRowsResult } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows.types";
 import type { RefObject as ReferenceObject, UIEvent } from "react";
 

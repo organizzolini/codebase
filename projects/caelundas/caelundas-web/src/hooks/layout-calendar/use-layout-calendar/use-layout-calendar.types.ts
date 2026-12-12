@@ -1,5 +1,7 @@
-import type { LayoutCalendarProperties } from "../../../components/layouts/layout-calendar/layout-calendar";
-import type { LayoutCalendarGeometry } from "../../../components/layouts/layout-calendar/layout-calendar.types";
+import type {
+  LayoutCalendarGeometry,
+  LayoutCalendarProperties,
+} from "../../../components/layouts/layout-calendar/layout-calendar.types";
 import type { CellGroupOrdering } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseCalendarGridRenderersResult } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.types";

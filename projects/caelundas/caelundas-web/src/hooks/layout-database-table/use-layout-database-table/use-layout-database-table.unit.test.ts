@@ -8,7 +8,7 @@ import {
 
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
 
-import type { LayoutDatabaseTableProperties } from "../../../components/layouts/layout-database-table/layout-database-table";
+import type { LayoutDatabaseTableProperties } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
