@@ -5,10 +5,10 @@ import { queryApi } from "../../../../../../../lexico-api/lexico-api.utilities";
 import {
   searchDictionary,
   toLexemeResult,
-} from "../../../../../../../search-page/components/search-results/search.utilities";
+} from "../../../../../../../lexico-api/search.utilities";
 
 import type { LexemeResult } from "../../../../../../../lexeme-card/lexeme-card.types";
-import type { ResultNode } from "../../../../../../../search-page/components/search-results/search.types";
+import type { ResultNode } from "../../../../../../../lexico-api/search.types";
 import type { HistoryLexemeInput } from "./history-lexeme.types";
 
 // 🌎 Public Functions

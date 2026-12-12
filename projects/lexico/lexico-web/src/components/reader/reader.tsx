@@ -1,14 +1,9 @@
-import { getRouteApi } from "@tanstack/react-router";
 import { HistoryIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@codebase/presentation";
 
 import { FontSizeControl } from "./components/font-size-control/font-size-control";
-import {
-  DEFAULT_FONT_SIZE,
-  FONT_SIZE_CLASSES,
-} from "./components/font-size-control/font-size-control.constants";
 import { ReaderHeader } from "./components/reader-header/reader-header";
 import { ReaderHint } from "./components/reader-hint/reader-hint";
 import { ReaderHistory } from "./components/reader-history/reader-history";
@@ -16,9 +11,9 @@ import { ReaderLines } from "./components/reader-lines/reader-lines";
 import { ReaderNavigation } from "./components/reader-navigation/reader-navigation";
 import { useFontSize } from "./hooks/use-font-size/use-font-size";
 import { useReaderHistory } from "./hooks/use-reader-history/use-reader-history";
+import { DEFAULT_FONT_SIZE, FONT_SIZE_CLASSES } from "./reader.constants";
 
-import type { FontSize } from "./components/font-size-control/font-size-control.types";
-import type { ReaderFocus, ReaderText } from "./reader.types";
+import type { FontSize, ReaderFocus, ReaderText } from "./reader.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component
@@ -27,12 +22,13 @@ import type { ReactNode } from "react";
  * One text laid out for reading: header, controls, lines, and adjacent texts,
  * as cells of the page's grid, beside the history sidebar.
  */
-export function Reader(properties: Readonly<{ text: ReaderText }>): ReactNode {
-  const { text } = properties;
+export function Reader(
+  properties: Readonly<{ line?: number | undefined; text: ReaderText }>,
+): ReactNode {
+  const { line, text } = properties;
 
   // 🪝 Hooks
   const { readFontSize, writeFontSize } = useFontSize();
-  const { line } = getRouteApi("/texts/$slug").useSearch();
   const [fontSize, setFontSize] = useState<FontSize>(DEFAULT_FONT_SIZE);
   const [focus, setFocus] = useState<null | ReaderFocus>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);

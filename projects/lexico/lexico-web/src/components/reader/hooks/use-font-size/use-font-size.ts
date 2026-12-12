@@ -1,11 +1,8 @@
 import { useMemo } from "react";
 
-import {
-  FONT_SIZE_KEY,
-  FONT_SIZES,
-} from "../../components/font-size-control/font-size-control.constants";
+import { FONT_SIZE_KEY, FONT_SIZES } from "../../reader.constants";
 
-import type { FontSize } from "../../components/font-size-control/font-size-control.types";
+import type { FontSize } from "../../reader.types";
 import type { UseFontSizeResult } from "./use-font-size.types";
 
 // 🧩 Hook

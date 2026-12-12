@@ -10,7 +10,7 @@ import {
 
 import { useFontSize } from "../../hooks/use-font-size/use-font-size";
 
-import type { FontSize } from "./font-size-control.types";
+import type { FontSize } from "../../reader.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

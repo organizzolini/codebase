@@ -1,4 +1,4 @@
-import type { FontSize } from "../../components/font-size-control/font-size-control.types";
+import type { FontSize } from "../../reader.types";
 
 // 🏷️ Types
 

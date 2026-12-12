@@ -9,9 +9,6 @@ import type { ReactNode } from "react";
 const readFontSize = vi.fn<() => null | string>();
 const writeFontSize = vi.fn<(size: string) => void>();
 
-vi.mock("@tanstack/react-router", () => ({
-  getRouteApi: () => ({ useSearch: () => ({ line: 4 }) }),
-}));
 vi.mock("./hooks/use-font-size/use-font-size", () => ({
   useFontSize: () => ({ readFontSize, writeFontSize }),
 }));
@@ -72,7 +69,12 @@ describe(Reader, () => {
   });
 
   it("lays out the header, hint, lines, navigation, and history", () => {
-    render(<Reader text={text} />);
+    render(
+      <Reader
+        line={4}
+        text={text}
+      />,
+    );
 
     expect(screen.getByText("header")).toBeDefined();
     expect(screen.getByText("hint")).toBeDefined();
@@ -82,7 +84,12 @@ describe(Reader, () => {
   });
 
   it("opens and closes the history sidebar from its button", () => {
-    render(<Reader text={text} />);
+    render(
+      <Reader
+        line={4}
+        text={text}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "History" }));
 
     expect(screen.getByText("history open")).toBeDefined();
@@ -93,7 +100,12 @@ describe(Reader, () => {
   });
 
   it("remembers the font size the reader picks", () => {
-    render(<Reader text={text} />);
+    render(
+      <Reader
+        line={4}
+        text={text}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "font size" }));
 
     expect(writeFontSize).toHaveBeenCalledWith("large");

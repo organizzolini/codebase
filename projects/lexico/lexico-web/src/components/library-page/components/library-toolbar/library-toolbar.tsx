@@ -21,11 +21,11 @@ import {
 } from "./library-toolbar.constants";
 
 import type { LibraryGroupField } from "../../../../graphql/generated/operations";
-import type { LibraryFilterParameters } from "../../library-page.types";
 import type {
   LibraryFacetsResult,
+  LibraryFilterParameters,
   LibrarySortEntry,
-} from "./library-toolbar.types";
+} from "../../library-page.types";
 import type { FilterQuery } from "@codebase/presentation";
 import type { ReactNode } from "react";
 

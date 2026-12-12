@@ -7,6 +7,9 @@ import type * as z from "zod/mini";
 
 // 🏷️ Types
 
+/** A size the reader's text can be set to. */
+export type FontSize = "large" | "medium" | "small";
+
 /** What getText is called with. */
 export type GetTextInput = z.infer<typeof getTextInputSchema>;
 

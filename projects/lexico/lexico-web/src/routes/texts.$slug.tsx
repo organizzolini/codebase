@@ -60,6 +60,7 @@ export const Route = createFileRoute("/texts/$slug")({
  */
 function TextsSlugPage(): ReactNode {
   const text = Route.useLoaderData();
+  const { line } = Route.useSearch();
 
   // 🪝 Hooks
   const { open, setOpen } = useSidebar();
@@ -98,6 +99,7 @@ function TextsSlugPage(): ReactNode {
       </h1>
       <Reader
         key={text.slug}
+        line={line}
         text={text}
       />
     </section>

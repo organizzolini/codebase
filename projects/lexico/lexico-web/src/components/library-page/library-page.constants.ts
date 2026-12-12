@@ -13,8 +13,10 @@ import { queryApi } from "../lexico-api/lexico-api.utilities";
 
 import { toFilters, toSort } from "./library-page.utilities";
 
-import type { LibraryFacetsResult } from "./components/library-toolbar/library-toolbar.types";
-import type { LibraryPageResult } from "./library-page.types";
+import type {
+  LibraryFacetsResult,
+  LibraryPageResult,
+} from "./library-page.types";
 
 // 🔐 Private Constants
 

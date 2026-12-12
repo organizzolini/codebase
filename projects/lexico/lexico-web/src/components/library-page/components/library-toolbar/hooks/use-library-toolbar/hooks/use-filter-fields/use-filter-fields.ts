@@ -9,9 +9,9 @@ import {
   LIBRARY_RANGE_OPERATORS,
 } from "../../../../library-toolbar.constants";
 
+import type { LibraryFacetsResult } from "../../../../../../library-page.types";
 import type {
   LibraryFacetKey,
-  LibraryFacetsResult,
   LibraryFilterKey,
 } from "../../../../library-toolbar.types";
 import type { UseFilterFieldsResult } from "./use-filter-fields.types";

@@ -10,8 +10,7 @@ import {
 } from "@codebase/presentation";
 
 import { useDebounce } from "../../../../hooks/use-debounce/use-debounce";
-
-import { SEARCH_DEBOUNCE_MILLISECONDS } from "./search-bar.constants";
+import { SEARCH_DEBOUNCE_MILLISECONDS } from "../../../../hooks/use-debounce/use-debounce.constants";
 
 import type { ReactNode, SyntheticEvent } from "react";
 

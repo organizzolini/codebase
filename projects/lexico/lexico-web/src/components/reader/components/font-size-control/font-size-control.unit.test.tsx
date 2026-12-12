@@ -5,7 +5,7 @@ import { useFontSize } from "../../hooks/use-font-size/use-font-size";
 
 import { FontSizeControl } from "./font-size-control";
 
-import type { FontSize } from "./font-size-control.types";
+import type { FontSize } from "../../reader.types";
 const { readFontSize, stepFontSize, writeFontSize } = renderHook(() =>
   useFontSize(),
 ).result.current;

@@ -3,8 +3,8 @@ import { projectDefaults } from "@codebase/configuration/callidescope.config";
 /**
  * What lexico is held to, measured rather than assumed.
  *
- * Nine frames from a route down to a rendered form. The widest callable and
- * the widest component each call eight others or fewer.
+ * The widest callable calls eight others (`narrow`, in `use-verb-forms`), and
+ * the widest component also stays within the limits set below.
  *
  * Measured by a run scoped to this project and its dependency closure, and set
  * **at** what it measured rather than above it: a stack at the limit passes, so

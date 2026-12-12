@@ -1,4 +1,9 @@
-import type { LibraryQuery } from "../../graphql/generated/operations";
+import type {
+  LibraryFacetsQuery,
+  LibraryQuery,
+  LibrarySortDirection,
+  LibrarySortField,
+} from "../../graphql/generated/operations";
 import type {
   getLibraryInputSchema,
   librarySearchSchema,
@@ -12,6 +17,9 @@ export type GetLibraryInput = z.infer<typeof getLibraryInputSchema>;
 
 /** One Author card, with its top-level works and match ranges. */
 export type LibraryAuthorRow = LibraryPageResult["authors"][number];
+
+/** The distinct values the library offers to filter on, with counts. */
+export type LibraryFacetsResult = LibraryFacetsQuery["libraryFacets"];
 
 /** The filters the library URL may carry, apart from search, sort, limit, and page. */
 export type LibraryFilterParameters = Omit<
@@ -42,6 +50,12 @@ export type LibrarySearchParameters = z.infer<typeof librarySearchSchema>;
 export interface LibrarySection {
   heading: null | string;
   rows: LibraryAuthorRow[];
+}
+
+/** One active sort: an attribute and the direction it orders in. */
+export interface LibrarySortEntry {
+  direction: LibrarySortDirection;
+  field: LibrarySortField;
 }
 
 /** One Text in a card's hierarchy, with its child count and match ranges. */

@@ -19,8 +19,8 @@ import {
 
 import { useLibraryAuthorCard } from "../../../../../../hooks/use-library-author-card/use-library-author-card";
 import { ERA_LABELS } from "../../../../../../hooks/use-library-author-card/use-library-author-card.constants";
-import { LibraryHighlight } from "../library-highlight/library-highlight";
 
+import { LibraryHighlight } from "./components/library-highlight/library-highlight";
 import { LibraryAuthorTexts } from "./library-author-texts";
 
 import type {

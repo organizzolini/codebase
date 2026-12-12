@@ -7,7 +7,7 @@ import {
 } from "../../library-sort.constants";
 
 import type { LibrarySortField } from "../../../../../../../../graphql/generated/operations";
-import type { LibrarySortEntry } from "../../../../library-toolbar.types";
+import type { LibrarySortEntry } from "../../../../../../library-page.types";
 import type { LibrarySortDescription } from "../../library-sort.types";
 import type { UseLibrarySortResult } from "./use-library-sort.types";
 

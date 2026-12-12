@@ -1,0 +1,210 @@
+import * as z from "zod/mini";
+
+import {
+  SearchEnglishDocument,
+  SearchLatinDocument,
+} from "../../graphql/generated/operations";
+import { matchForms } from "../lexeme-card/lexeme-card.utilities";
+
+import { queryApi } from "./lexico-api.utilities";
+import {
+  connectionSchema,
+  MATCH_KINDS,
+  SEARCH_PAGE_SIZE,
+} from "./search-api.constants";
+
+import type {
+  LexemeFormRow,
+  LexemeInflection,
+  LexemeMatchInfo,
+  LexemeResult,
+} from "../lexeme-card/lexeme-card.types";
+import type { ResultNode } from "./search.types";
+
+// 🌎 Public Functions
+
+/**
+ * Says how a search matched a lexeme, from the API's tier. Prefix matches count extra letters; fuzzy matches carry edit distance.
+ */
+export function describeMatch(match: {
+  distance: null | number;
+  lemma: string;
+  query: string;
+  source: string;
+}): LexemeMatchInfo {
+  const { distance, lemma, query, source } = match;
+  const letters = lemma.normalize("NFD").replaceAll(/\p{Diacritic}/gu, "");
+  const extraLetters = Math.max(0, letters.length - query.length);
+
+  if (source === "FUZZY") {
+    return { distance: distance ?? undefined, kind: "fuzzy" };
+  }
+
+  if (source === "PREFIX") {
+    return { extraLetters, kind: "prefix" };
+  }
+
+  return { kind: MATCH_KINDS[source] ?? "contains" };
+}
+
+/**
+ * Searches Latin and English at once, since a query is not labeled with its language, and merges both results, best match first.
+ */
+export async function searchDictionary(query: string): Promise<LexemeResult[]> {
+  const trimmed = query.trim();
+
+  if (trimmed === "") {
+    return [];
+  }
+
+  const [latin, english] = await Promise.all([
+    searchLatin(trimmed),
+    searchEnglish(trimmed),
+  ]);
+  const seen = new Set<string>();
+  const merged = [...latin, ...english];
+  merged.sort(byScoreDescending);
+  const best = merged.filter((node) => {
+    if (seen.has(node.lexeme.id)) return false;
+    seen.add(node.lexeme.id);
+    return true;
+  });
+
+  return best.map((node) => toLexemeResult(node, trimmed.toLowerCase()));
+}
+
+/**
+ * Searches English through the lexico API and returns the results it matched.
+ */
+export async function searchEnglish(query: string): Promise<ResultNode[]> {
+  const data = await queryApi(SearchEnglishDocument, {
+    first: SEARCH_PAGE_SIZE,
+    query,
+  });
+  const connection = z
+    .optional(connectionSchema)
+    .parse(z.record(z.string(), z.unknown()).parse(data)["searchEnglish"]);
+
+  return searchLanguage(connection);
+}
+
+/**
+ * Searches Latin through the lexico API and returns the results it matched.
+ */
+export async function searchLatin(query: string): Promise<ResultNode[]> {
+  const data = await queryApi(SearchLatinDocument, {
+    first: SEARCH_PAGE_SIZE,
+    query,
+  });
+  const connection = z
+    .optional(connectionSchema)
+    .parse(z.record(z.string(), z.unknown()).parse(data)["searchLatin"]);
+
+  return searchLanguage(connection);
+}
+
+/**
+ * One lexeme's inflection as UI copy expects it, without GraphQL typename.
+ */
+export function toLexemeInflection(
+  inflection: LexemeInflection | null,
+): LexemeInflection | null {
+  if (inflection === null) {
+    return inflection;
+  }
+  return inflection;
+}
+
+/**
+ * One result as the page shows it, from one as the API returns it.
+ */
+export function toLexemeResult(node: ResultNode, query: string): LexemeResult {
+  const { distance, enclitic, lexeme, source } = node;
+  const forms = toLexemeForms(lexeme);
+
+  return {
+    enclitic: enclitic ?? null,
+    etymology: lexeme.etymology,
+    forms,
+    id: lexeme.id,
+    inflection: toLexemeInflection(lexeme.inflection),
+    lemma: lexeme.lemma,
+    match: describeMatch({
+      distance: distance ?? null,
+      lemma: lexeme.lemma,
+      query,
+      source,
+    }),
+    matchedForms: matchForms(forms, query, enclitic),
+    partOfSpeech: lexeme.partOfSpeech,
+    principalParts: lexeme.principalParts.edges.flatMap(({ node: part }) =>
+      part.text.slice(0, 1),
+    ),
+    pronunciations: toPronunciations(lexeme),
+    source,
+    translations: (lexeme.translations?.edges ?? []).map(
+      ({ node: translation }) => translation.data,
+    ),
+  };
+}
+
+// 🔏 Private Functions
+
+/**
+ * Orders nodes best score first; the sort is stable, so ties keep their order.
+ */
+function byScoreDescending(a: ResultNode, b: ResultNode): number {
+  return b.score - a.score;
+}
+
+/**
+ * Searches Latin or English through the lexico API, which exposes each as its
+ * own query, and returns the results it matched.
+ */
+function searchLanguage(
+  connection:
+    | null
+    | undefined
+    | {
+        edges: {
+          node: ResultNode;
+        }[];
+      },
+): ResultNode[] {
+  if (connection === null || connection === undefined) {
+    return [];
+  }
+
+  const nodes = connection.edges.map((edge) => edge.node);
+
+  nodes.sort(byScoreDescending);
+
+  return nodes;
+}
+
+/**
+ * A lexeme's forms with the grammar of each beside its kind.
+ */
+function toLexemeForms(lexeme: ResultNode["lexeme"]): LexemeFormRow[] {
+  return (lexeme.wordForms?.edges ?? []).map(
+    ({
+      node: {
+        form: { __typename: kind, ...grammar },
+        id,
+        word,
+      },
+    }) => ({ ...grammar, id, kind, word }),
+  );
+}
+
+/**
+ * A lexeme's pronunciations, leaving out any without a phonetic spelling.
+ */
+function toPronunciations(
+  lexeme: ResultNode["lexeme"],
+): LexemeResult["pronunciations"] {
+  return (lexeme.pronunciations?.edges ?? []).flatMap(
+    ({ node: { phonetic, variant } }) =>
+      phonetic === null ? [] : [{ phonetic, variant }],
+  );
+}

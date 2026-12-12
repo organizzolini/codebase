@@ -2,9 +2,9 @@ import { useState } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { LibraryTextTree } from "../library-text-tree/library-text-tree";
-import { LIBRARY_WORKS_PAGE_SIZE } from "../library-text-tree/library-text-tree-api.constants";
-import { getLibraryWorks } from "../library-text-tree/library-text-tree.constants";
+import { LibraryTextTree } from "./components/library-text-tree/library-text-tree";
+import { LIBRARY_WORKS_PAGE_SIZE } from "./components/library-text-tree/library-text-tree-api.constants";
+import { getLibraryWorks } from "./components/library-text-tree/library-text-tree.constants";
 
 import type {
   LibraryAuthorRow,

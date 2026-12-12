@@ -1,8 +1,8 @@
-import type { LibraryFilterParameters } from "../../../../library-page.types";
 import type {
   LibraryFacetsResult,
-  LibraryOption,
-} from "../../library-toolbar.types";
+  LibraryFilterParameters,
+} from "../../../../library-page.types";
+import type { LibraryOption } from "../../library-toolbar.types";
 import type {
   CascaderNode,
   FilterField,

@@ -1,4 +1,4 @@
-import type { LibraryFacetsResult } from "../../../../library-toolbar.types";
+import type { LibraryFacetsResult } from "../../../../../../library-page.types";
 import type { FilterField } from "@codebase/presentation";
 
 // 🏷️ Types

@@ -3,16 +3,12 @@ import { LibraryNoResults } from "./components/library-no-results/library-no-res
 import { LibraryPagination } from "./components/library-pagination/library-pagination";
 import { LibraryPastEnd } from "./components/library-past-end/library-past-end";
 import { LibraryToolbar } from "./components/library-toolbar/library-toolbar";
+import { useLibraryPage } from "./hooks/use-library-page/use-library-page";
 import { useLibraryPagination } from "./hooks/use-library-pagination/use-library-pagination";
 import { LIBRARY_PAGE_SIZE } from "./library-page.constants";
 
-import type { LibraryGroupField } from "../../graphql/generated/operations";
 import type {
   LibraryFacetsResult,
-  LibrarySortEntry,
-} from "./components/library-toolbar/library-toolbar.types";
-import type {
-  LibraryFilterParameters,
   LibraryNavigate,
   LibraryPageResult,
   LibrarySearchParameters,
@@ -53,41 +49,14 @@ export function LibraryPage(
   const pastEnd = isPastEnd(page, library.totalCount, library.pageCount);
 
   // 💪 Handlers
-  const update = (patch: Partial<LibrarySearchParameters>): void => {
-    void navigate({ search: (previous) => ({ ...previous, ...patch }) });
-  };
-  const handleSearch = (nextSearch: string): void => {
-    update({ page: undefined, search: nextSearch || undefined });
-  };
-  const handleFilters = (next: LibraryFilterParameters): void => {
-    void navigate({
-      search: (previous) => ({
-        group: previous.group,
-        limit: previous.limit,
-        search: previous.search,
-        sort: previous.sort,
-        ...next,
-      }),
-    });
-  };
-  const handleGroups = (nextGroups: LibraryGroupField[]): void => {
-    update({
-      group: nextGroups.length === 0 ? undefined : nextGroups,
-      page: undefined,
-    });
-  };
-  const handleSorts = (nextSorts: LibrarySortEntry[]): void => {
-    update({
-      page: undefined,
-      sort: nextSorts.length === 0 ? undefined : nextSorts,
-    });
-  };
-  const handleLimit = (nextLimit: number): void => {
-    update({ limit: nextLimit, page: undefined });
-  };
-  const handlePage = (nextPage: number): void => {
-    update({ page: nextPage === 1 ? undefined : nextPage });
-  };
+  const {
+    handleFilters,
+    handleGroups,
+    handleLimit,
+    handlePage,
+    handleSearch,
+    handleSorts,
+  } = useLibraryPage(navigate);
 
   // ♻️ Lifecycle
 

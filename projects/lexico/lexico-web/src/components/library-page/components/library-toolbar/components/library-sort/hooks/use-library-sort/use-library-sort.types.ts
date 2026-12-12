@@ -1,5 +1,5 @@
 import type { LibrarySortField } from "../../../../../../../../graphql/generated/operations";
-import type { LibrarySortEntry } from "../../../../library-toolbar.types";
+import type { LibrarySortEntry } from "../../../../../../library-page.types";
 import type { LibrarySortDescription } from "../../library-sort.types";
 
 // 🏷️ Types

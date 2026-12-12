@@ -1,8 +1,4 @@
-import type {
-  LibraryFacetsQuery,
-  LibrarySortDirection,
-  LibrarySortField,
-} from "../../../../graphql/generated/operations";
+import type { LibraryFacetsResult } from "../../library-page.types";
 import type { LIBRARY_FILTER_ICONS } from "./library-toolbar.constants";
 import type { LucideIcon } from "lucide-react";
 
@@ -10,9 +6,6 @@ import type { LucideIcon } from "lucide-react";
 
 /** The facet lists a filter field draws its options from. */
 export type LibraryFacetKey = keyof Omit<LibraryFacetsResult, "__typename">;
-
-/** The distinct values the library offers to filter on, with counts. */
-export type LibraryFacetsResult = LibraryFacetsQuery["libraryFacets"];
 
 /** A filter's key in the URL, one per Filter menu field. */
 export type LibraryFilterKey = keyof typeof LIBRARY_FILTER_ICONS;
@@ -23,10 +16,4 @@ export interface LibraryOption {
   icon: LucideIcon;
   label: string;
   value: string;
-}
-
-/** One active sort: an attribute and the direction it orders in. */
-export interface LibrarySortEntry {
-  direction: LibrarySortDirection;
-  field: LibrarySortField;
 }

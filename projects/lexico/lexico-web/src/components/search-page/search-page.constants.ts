@@ -1,7 +1,7 @@
 import { createServerFn as createServerFunction } from "@tanstack/react-start";
 import * as z from "zod/mini";
 
-import { searchDictionary } from "./components/search-results/search.utilities";
+import { searchDictionary } from "../lexico-api/search.utilities";
 
 import type { LexemeResult } from "../lexeme-card/lexeme-card.types";
 

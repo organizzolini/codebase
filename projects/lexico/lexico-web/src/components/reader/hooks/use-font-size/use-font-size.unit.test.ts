@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { FONT_SIZES } from "../../components/font-size-control/font-size-control.constants";
+import { FONT_SIZES } from "../../reader.constants";
 
 import { useFontSize } from "./use-font-size";
 

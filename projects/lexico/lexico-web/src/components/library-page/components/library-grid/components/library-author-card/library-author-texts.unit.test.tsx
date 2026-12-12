@@ -6,7 +6,7 @@ import { LibraryAuthorTexts } from "./library-author-texts";
 
 import type { LibraryAuthorRow } from "../../../../library-page.types";
 
-vi.mock("../library-text-tree/library-text-tree.constants", () => ({
+vi.mock("./components/library-text-tree/library-text-tree.constants", () => ({
   getLibraryWorks: vi
     .fn<() => Promise<never>>()
     .mockRejectedValue(new Error("unavailable")),
