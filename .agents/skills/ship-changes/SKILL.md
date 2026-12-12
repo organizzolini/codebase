@@ -62,7 +62,9 @@ Check `mergeable` after every push and whenever `main` moves. On `CONFLICTING`:
    When `main` landed a refactor of the same projects the branch is also changing, take `main`'s tree for those projects wholesale (`git checkout FETCH_HEAD -- <project>`), then redo the branch's intent on top with the repository's own scripts; resolving hundreds of files one by one leaves a hybrid that fails every gate.
 3. `pnpm-lock.yaml`: never initialize the `projects/identity` submodule; revert its lockfile entry, then `pnpm install --frozen-lockfile`.
 4. Merges that apply cleanly can still contradict: search `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, and the skills for statements about the rule the pull request changes, and align them in the same pull request.
-5. Run [validate-code](../validate-code/SKILL.md), commit, push, return to step 1.
+5. Run [validate-code](../validate-code/SKILL.md), then `git add` every file you edited while resolving, including edits made after the conflicts. The pre-commit hook checks the staged index and stashes unstaged changes, so a working-tree typecheck that passes does not prove the merge commit will; `git status --short` must show no `M` in its second column. Commit, push, return to step 1.
+
+Preview a merge without touching the worktree with `git merge-tree --write-tree --name-only HEAD origin/main`: it prints the result tree, then any conflicted paths, and exits non-zero on a conflict. GitHub can keep reporting `mergeable_state` `dirty` after that preview comes back clean, typically when `main` moved or deleted files the branch edits; treat it as a conflict, merge `origin/main`, and push.
 
 ## 3. Merge queue
 

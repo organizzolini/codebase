@@ -39,10 +39,17 @@ async author(@Parent() lexeme: Lexeme): Promise<Author | null> {
 
 Loading a related entity inside a field resolver without batching is the N+1 problem, and a review will flag it.
 
-## Lists Are Relay Connections
+## Lists Are Connections or Numbered Pages
 
-Every list query returns a Relay connection. `@codebase/interface` provides the pieces: `Paginated` and `createEdgeType` build a node's connection and edge object types, and `createConnection`, `createEdge`, and `mapConnection` build and map the page, with opaque cursors (`toCursor`, `fromCursor`). Its [README](../../../../projects/common/interface/README.md#graphql-server) lists them all, and `@codebase/interface/testing` has the oracle for checking a SQL-backed page.
+A list query returns one of two shapes from `@codebase/interface`. An infinite list returns a Relay connection: `Paginated` and `createEdgeType` build the node's connection and edge types, and `createConnection`, `createEdge`, and `mapConnection` build and map the page, with opaque cursors (`toCursor`, `fromCursor`). A table with page numbers and a total returns a numbered page: `Numbered` builds the node's `<Name>Page` type, and the API's input extends the abstract `NumberedPageInput`; `totalCount` counts the rows of the whole list, and `pageInfo.count` the pages. The [README](../../../../projects/common/interface/README.md#graphql-server) lists every export, and `@codebase/interface/testing` has the oracle for checking a SQL-backed page.
 
 ## When the Schema Will Not Generate
 
 Check that every type carries `@ObjectType()` and its fields `@Field()`. The APIs set `playground: false`; explore a schema through an introspection query or the committed `src/schema.gql` (`nx run <api>:graphql-schema:write` regenerates it).
+
+## Schema Changes Ship in Two Steps
+
+A browser calls the API directly, so a web bundle already open in a tab keeps sending the old fields after a deploy. Change a schema a browser calls in two pull requests:
+
+- **Expand**, together with the client's move to the new fields: add the new field or input beside the old one, and give each old field a `deprecationReason` naming its replacement, such as `"Read nodes."`. Make a replaced input field nullable, and have the server read the new one and fall back to the old.
+- **Contract**, once the release that deploys the moved client is live: remove the old fields and the fallback.
