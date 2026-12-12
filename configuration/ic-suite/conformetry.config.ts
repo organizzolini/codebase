@@ -477,7 +477,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A React hook folder — the hook, the result type it returns, and its unit test — in src/hooks of an existing React application, directly, in one grouping folder (src/hooks/<group>/), or in a parent hook or component",
+      "A React hook folder — the hook, the result type it returns, and its unit test — in src/hooks of an existing React application, directly, in one grouping folder (src/hooks/<group>/), or in a parent hook",
     inputs: defineInputs({
       name: z
         .string()
