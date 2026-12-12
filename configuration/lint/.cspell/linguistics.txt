@@ -4,6 +4,8 @@ alef
 arpabet
 axfoo
 bieup
+biphone
+biphones
 cmudict
 coinagerie
 confix
@@ -34,6 +36,7 @@ morphemization
 morphemizations
 morphemize
 morphemized
+morphemizer
 morphemizes
 neuro
 newerer
@@ -42,6 +45,7 @@ nkind
 nonword
 pedalian
 phonotactic
+phonotactics
 pieup
 pseudoword
 qaxfoo
@@ -49,6 +53,7 @@ rasm
 reunkind
 reversive
 rieul
+semant
 sempientor
 sesqui
 sesquipedalianism
@@ -60,10 +65,12 @@ tian
 tieut
 undoable
 unfairer
+unjudged
 unkinder
 unmorphemized
 unnew
 unnewer
+unsearched
 unsinge
 unsinger
 ununfair
@@ -74,6 +81,8 @@ unununkind
 ununununkind
 ununwrap
 unwraper
+wiktextract
+wordlikeness
 wraper
 xfoo
 zain

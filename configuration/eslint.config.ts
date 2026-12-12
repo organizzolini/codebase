@@ -605,6 +605,15 @@ export default [
       // never source, and gigabytes at the default edge budget, past the 2 GiB a
       // single file read can hold, so reading one would crash the whole run
       "**/projects/meanderaw/meanderaw-cli/output/**",
+      // sempientor's rendered dictionary and summaries — committed, but their
+      // text is arbitrary data, and a `://` escaped as `:\//` crashes
+      // `markdown/no-invalid-label-refs`. The hand-written LICENSE.md is linted.
+      // Listed from the root and, since a project run's paths start at its own
+      // root, from sempientor-cli.
+      "**/projects/sempientor/sempientor-cli/output/dictionary.md",
+      "**/projects/sempientor/sempientor-cli/output/surveys/**",
+      "output/dictionary.md",
+      "output/surveys/**",
       // Nested agent worktrees — full copies of this repository, gitignored,
       // which ESLint does not read. Anchored to the root: a `**/` prefix would
       // also match the path of a checkout that is itself one of them.

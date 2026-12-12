@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.34.1](https://github.com/organizzolini/codebase/compare/v6.34.0...v6.34.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 format the caelundas-db migrations for sqlfluff 4.6 ([#2997](https://github.com/organizzolini/codebase/issues/2997)) ([1ba45ab](https://github.com/organizzolini/codebase/commit/1ba45abf912bb8392287b23ee07f1544187ea819)), closes [#2987](https://github.com/organizzolini/codebase/issues/2987) [#2996](https://github.com/organizzolini/codebase/issues/2996)
+
+## [6.34.0](https://github.com/organizzolini/codebase/compare/v6.33.1...v6.34.0) (2026-12-12)
+
+### ✨ Features
+
+* **sempientor,inference:** ✨ embed word senses and search them by similarity ([#2951](https://github.com/organizzolini/codebase/issues/2951)) ([c1a1d16](https://github.com/organizzolini/codebase/commit/c1a1d162090d8a9795c96bbe6b96acc2bb2a8285)), closes [#527](https://github.com/organizzolini/codebase/issues/527) [#522](https://github.com/organizzolini/codebase/issues/522)
+* **sempientor:** ✨ induce affix senses from the words that bear them ([#2965](https://github.com/organizzolini/codebase/issues/2965)) ([ee21637](https://github.com/organizzolini/codebase/commit/ee21637b06dde1683f32f37e49792bbfb50f588d)), closes [#528](https://github.com/organizzolini/codebase/issues/528) [#522](https://github.com/organizzolini/codebase/issues/522)
+* **sempientor:** ✨ ingest an english lexicon into the database ([#2941](https://github.com/organizzolini/codebase/issues/2941)) ([919b798](https://github.com/organizzolini/codebase/commit/919b798c222b3e30313539a6c6e887864998772f)), closes [#525](https://github.com/organizzolini/codebase/issues/525) [#522](https://github.com/organizzolini/codebase/issues/522) [#2916](https://github.com/organizzolini/codebase/issues/2916)
+* **sempientor:** ✨ morphemize attested words into their morphemes ([#2948](https://github.com/organizzolini/codebase/issues/2948)) ([aef2737](https://github.com/organizzolini/codebase/commit/aef2737f1ea3c43bbc1d1c7d0276312a815f423c)), closes [#526](https://github.com/organizzolini/codebase/issues/526) [#522](https://github.com/organizzolini/codebase/issues/522)
+* **sempientor:** ✨ survey morphological gaps and link their occupants ([#2966](https://github.com/organizzolini/codebase/issues/2966)) ([c7d8e38](https://github.com/organizzolini/codebase/commit/c7d8e3822a6a3f2cdbe84447a3a832d4f351bb21)), closes [#529](https://github.com/organizzolini/codebase/issues/529) [#528](https://github.com/organizzolini/codebase/issues/528) [#522](https://github.com/organizzolini/codebase/issues/522)
+
+### 🐛 Bug Fixes
+
+* **persistence,infrastructure:** 🐛 serve postgres from pgvector and provision sempientor ([#2916](https://github.com/organizzolini/codebase/issues/2916)) ([ee09fff](https://github.com/organizzolini/codebase/commit/ee09fffb62054ddbfd35a27ac8d06248df7fbd3a)), closes [#523](https://github.com/organizzolini/codebase/issues/523) [#522](https://github.com/organizzolini/codebase/issues/522)
+
 ## [6.33.1](https://github.com/organizzolini/codebase/compare/v6.33.0...v6.33.1) (2026-12-12)
 
 ### 🐛 Bug Fixes

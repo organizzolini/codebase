@@ -7,6 +7,8 @@ export {
 export { DATABASE_PROJECT as SEMPIENTOR_PROJECT } from "./modules/database/database.constants";
 export { DatabaseModule as SempientorDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as SempientorDatabaseService } from "./modules/database/database.service";
+export { Coinage } from "./modules/database/modules/coinages/coinages.entities";
+export { CorpusFrequency } from "./modules/database/modules/corpus-frequencies/corpus-frequencies.entities";
 export {
   IngestionCheckpoint,
   Pronunciation,
@@ -31,12 +33,33 @@ export type {
   MorphemizationStatus,
 } from "./modules/database/modules/morphemization/morphemization.entities";
 export {
+  PhonotacticBiphone,
+  PhonotacticSegment,
+  syllableSlot,
+} from "./modules/database/modules/phonotactics/phonotactics.entities";
+export type { SyllableSlot } from "./modules/database/modules/phonotactics/phonotactics.entities";
+export {
+  ReviewDecision,
+  reviewDecisionKind,
+} from "./modules/database/modules/review-decisions/review-decisions.entities";
+export type { ReviewDecisionKind } from "./modules/database/modules/review-decisions/review-decisions.entities";
+export { SemanticCell } from "./modules/database/modules/semantic-cells/semantic-cells.entities";
+export {
+  assayVerdict,
+  attestationSource,
   Candidate,
   CandidatePart,
+  modelAssay,
+  ModelVerdict,
   Occupancy,
   Survey,
   surveyKind,
 } from "./modules/database/modules/surveys/surveys.entities";
-export type { SurveyKind } from "./modules/database/modules/surveys/surveys.entities";
+export type {
+  AssayVerdict,
+  AttestationSource,
+  ModelAssay,
+  SurveyKind,
+} from "./modules/database/modules/surveys/surveys.entities";
 export { InjectRepository, TypeOrmModule } from "@nestjs/typeorm";
 export { DataSource, Repository } from "typeorm";

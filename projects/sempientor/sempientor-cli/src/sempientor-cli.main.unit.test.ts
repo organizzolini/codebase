@@ -6,6 +6,7 @@ import { captureExitCode } from "@codebase/testing";
 const setContextMock = vi.fn<(context: string) => void>();
 const loggerConstructorMock = vi.fn<() => void>();
 const errorMock = vi.fn<(message: string, trace?: string) => void>();
+const logToStandardErrorMock = vi.fn<() => void>();
 
 vi.mock("./sempientor-cli.module", () => ({
   SempientorCliModule: function SempientorCliModule() {
@@ -19,6 +20,8 @@ vi.mock("@codebase/observability", async (importOriginal) => ({
     constructor() {
       loggerConstructorMock();
     }
+
+    static logToStandardError = logToStandardErrorMock;
 
     error = errorMock;
 
@@ -49,6 +52,21 @@ describe("main bootstrap", () => {
     expect(runSpy).toHaveBeenCalledWith(
       expect.any(Function),
       expect.objectContaining({ bufferLogs: true }),
+    );
+  }, 15_000);
+
+  it("sends logs to standard error before the first log, so standard output carries only a command's result", async () => {
+    const runSpy = vi.spyOn(CommandFactory, "run").mockResolvedValue(undefined);
+
+    await import("./sempientor-cli.main");
+
+    await vi.waitFor(() => {
+      expect(runSpy).toHaveBeenCalledTimes(1);
+    });
+
+    expect(logToStandardErrorMock).toHaveBeenCalledTimes(1);
+    expect(logToStandardErrorMock.mock.invocationCallOrder[0]).toBeLessThan(
+      loggerConstructorMock.mock.invocationCallOrder[0] ?? 0,
     );
   }, 15_000);
 

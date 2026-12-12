@@ -211,48 +211,54 @@ describe(SimilarSensesService, () => {
     expect(found[0]?.similarity).toBeGreaterThan(0.999);
   });
 
-  it("matches exact full-vector search when the right answer is among the candidates", async () => {
-    expect.hasAssertions();
+  it(
+    "matches exact full-vector search when the right answer is among the candidates",
+    async () => {
+      expect.hasAssertions();
 
-    // Six variants of every sense, so the index slice has to pick 100 of several hundred.
-    await database.dataSource.query(
-      `insert into senses (id, word_id, position, gloss, examples)
+      // Six variants of every sense, so the index slice has to pick 100 of several hundred.
+      await database.dataSource.query(
+        `insert into senses (id, word_id, position, gloss, examples)
        select gen_random_uuid(), word_id, position + 1000 * n, gloss || ' (variant ' || n || ')', examples
          from senses cross join generate_series(1, 6) as n`,
-    );
+      );
 
-    try {
-      await new EmbedSensesService(
-        database.dataSource,
-        new DeterministicModelService(),
-      ).embedSenses();
+      try {
+        await new EmbedSensesService(
+          database.dataSource,
+          new DeterministicModelService(),
+        ).embedSenses();
 
-      // Ten senses fan out from the query among hundreds of unrelated hash vectors,
-      // so the answer is inside the slice's 100 candidates.
-      for (let rank = 0; rank <= 9; rank += 1) {
-        await place(ids[rank] ?? "", fan(rank * 0.02));
+        // Ten senses fan out from the query among hundreds of unrelated hash vectors,
+        // so the answer is inside the slice's 100 candidates.
+        for (let rank = 0; rank <= 9; rank += 1) {
+          await place(ids[rank] ?? "", fan(rank * 0.02));
+        }
+
+        const found = await search.findSimilar({
+          count: 9,
+          senseId: ids[0] ?? "",
+        });
+
+        await expect(
+          database.dataSource.query(
+            "select count(*) > 300 as many from senses",
+          ),
+        ).resolves.toStrictEqual([{ many: true }]);
+        expect(found.map(({ senseId }) => senseId)).toStrictEqual(
+          await exactNearest(fan(0), ids[0] ?? "", 9),
+        );
+        expect(found.map(({ senseId }) => senseId)).toStrictEqual(
+          ids.slice(1, 10),
+        );
+      } finally {
+        await database.dataSource.query(
+          "delete from senses where position >= 1000",
+        );
       }
-
-      const found = await search.findSimilar({
-        count: 9,
-        senseId: ids[0] ?? "",
-      });
-
-      await expect(
-        database.dataSource.query("select count(*) > 300 as many from senses"),
-      ).resolves.toStrictEqual([{ many: true }]);
-      expect(found.map(({ senseId }) => senseId)).toStrictEqual(
-        await exactNearest(fan(0), ids[0] ?? "", 9),
-      );
-      expect(found.map(({ senseId }) => senseId)).toStrictEqual(
-        ids.slice(1, 10),
-      );
-    } finally {
-      await database.dataSource.query(
-        "delete from senses where position >= 1000",
-      );
-    }
-  });
+    },
+    SLOW_TEST_TIMEOUT_MILLISECONDS,
+  );
 
   it("re-ranks the slice's candidates on the full vector when the two orders differ", async () => {
     expect.hasAssertions();
@@ -310,27 +316,31 @@ describe(SimilarSensesService, () => {
     expect(found.map(({ senseId }) => senseId)).toStrictEqual([ids[1]]);
   });
 
-  it("still returns k current senses when most of the index holds another model", async () => {
-    expect.hasAssertions();
+  it(
+    "still returns k current senses when most of the index holds another model",
+    async () => {
+      expect.hasAssertions();
 
-    const model = new DeterministicModelService();
+      const model = new DeterministicModelService();
 
-    await new EmbedSensesService(database.dataSource, model).embedSenses();
-    await database.dataSource.query(
-      "update senses set embedding_model = 'retired/model' where id <> all($1::uuid[])",
-      [ids.slice(0, 30)],
-    );
+      await new EmbedSensesService(database.dataSource, model).embedSenses();
+      await database.dataSource.query(
+        "update senses set embedding_model = 'retired/model' where id <> all($1::uuid[])",
+        [ids.slice(0, 30)],
+      );
 
-    const found = await search.findSimilar({
-      count: 20,
-      senseId: ids[0] ?? "",
-    });
+      const found = await search.findSimilar({
+        count: 20,
+        senseId: ids[0] ?? "",
+      });
 
-    expect(found).toHaveLength(20);
-    expect(
-      found.every(({ senseId }) => ids.slice(1, 30).includes(senseId)),
-    ).toBe(true);
-  });
+      expect(found).toHaveLength(20);
+      expect(
+        found.every(({ senseId }) => ids.slice(1, 30).includes(senseId)),
+      ).toBe(true);
+    },
+    SLOW_TEST_TIMEOUT_MILLISECONDS,
+  );
 
   it(
     "searches through the HNSW index past rows of another model, matching exact search, and falls short without the settings",

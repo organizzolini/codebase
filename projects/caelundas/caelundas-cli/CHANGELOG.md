@@ -1,3 +1,11 @@
+## 0.0.32 (2026-12-12)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.31 (2026-12-12)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
 ## 0.0.30 (2026-12-12)
 
 This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.

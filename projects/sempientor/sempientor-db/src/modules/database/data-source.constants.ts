@@ -5,6 +5,8 @@ import path from "node:path";
 import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
+import { Coinage } from "./modules/coinages/coinages.entities";
+import { CorpusFrequency } from "./modules/corpus-frequencies/corpus-frequencies.entities";
 import {
   IngestionCheckpoint,
   Pronunciation,
@@ -21,8 +23,15 @@ import {
   MorphemizationPart,
 } from "./modules/morphemization/morphemization.entities";
 import {
+  PhonotacticBiphone,
+  PhonotacticSegment,
+} from "./modules/phonotactics/phonotactics.entities";
+import { ReviewDecision } from "./modules/review-decisions/review-decisions.entities";
+import { SemanticCell } from "./modules/semantic-cells/semantic-cells.entities";
+import {
   Candidate,
   CandidatePart,
+  ModelVerdict,
   Occupancy,
   Survey,
 } from "./modules/surveys/surveys.entities";
@@ -35,14 +44,21 @@ import {
 export const DATABASE_ENTITIES = [
   Candidate,
   CandidatePart,
+  Coinage,
+  CorpusFrequency,
   IngestionCheckpoint,
+  ModelVerdict,
   Morpheme,
   MorphemeSense,
   MorphemeSenseMember,
   Morphemization,
   MorphemizationPart,
   Occupancy,
+  PhonotacticBiphone,
+  PhonotacticSegment,
   Pronunciation,
+  ReviewDecision,
+  SemanticCell,
   Sense,
   Survey,
   Word,

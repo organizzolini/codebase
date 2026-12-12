@@ -1,0 +1,17 @@
+import { Module } from "@nestjs/common";
+
+import { ScoreWordlikenessModule } from "../../score-wordlikeness.module";
+
+import { SurveyPhonotacticService } from "./survey-phonotactic.service";
+
+/**
+ * Registers the phonotactic survey, which scores sequences with the
+ * wordlikeness model and writes candidates to the database; it calls no model.
+ */
+@Module({
+  controllers: [],
+  exports: [SurveyPhonotacticService],
+  imports: [ScoreWordlikenessModule],
+  providers: [SurveyPhonotacticService],
+})
+export class SurveyPhonotacticModule {}

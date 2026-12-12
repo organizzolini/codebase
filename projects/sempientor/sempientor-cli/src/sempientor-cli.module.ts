@@ -7,12 +7,23 @@ import { SempientorCoreModule } from "@codebase/sempientor-core";
 // Kept: the CLI depends on sempientor-db directly, though sempientor-core re-imports it.
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
+import { AssayModule } from "./modules/assay/assay.module";
 import { BackfillPronunciationsModule } from "./modules/backfill-pronunciations/backfill-pronunciations.module";
 import { EmbedSensesModule } from "./modules/embed-senses/embed-senses.module";
+import { ProbeModule } from "./modules/embed-senses/modules/probe/probe.module";
+import { ReduceModule } from "./modules/embed-senses/modules/reduce/reduce.module";
 import { InduceModule } from "./modules/induce/induce.module";
 import { IngestModule } from "./modules/ingest/ingest.module";
+import { LearnPhonotacticsModule } from "./modules/learn-phonotactics/learn-phonotactics.module";
+import { LoadFrequenciesModule } from "./modules/load-frequencies/load-frequencies.module";
+import { SemantModule } from "./modules/morphemize/modules/semant/semant.module";
 import { MorphemizeModule } from "./modules/morphemize/morphemize.module";
 import { RetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";
+import { RenderDictionaryModule } from "./modules/review-export/modules/render-dictionary/render-dictionary.module";
+import { RenderSummariesModule } from "./modules/review-export/modules/render-summaries/render-summaries.module";
+import { ReviewExportModule } from "./modules/review-export/review-export.module";
+import { ReviewDefineModule } from "./modules/review-import/modules/review-define/review-define.module";
+import { ReviewImportModule } from "./modules/review-import/review-import.module";
 import { SurveyModule } from "./modules/survey/survey.module";
 import { environmentSchema } from "./sempientor-cli.constants";
 
@@ -36,10 +47,21 @@ import { environmentSchema } from "./sempientor-cli.constants";
     IngestModule,
     BackfillPronunciationsModule,
     MorphemizeModule,
+    SemantModule,
     EmbedSensesModule,
     RetrievalQualityModule,
+    ProbeModule,
+    ReduceModule,
     InduceModule,
+    LearnPhonotacticsModule,
     SurveyModule,
+    LoadFrequenciesModule,
+    AssayModule,
+    ReviewExportModule,
+    ReviewImportModule,
+    ReviewDefineModule,
+    RenderDictionaryModule,
+    RenderSummariesModule,
   ],
 })
 export class SempientorCliModule {}
