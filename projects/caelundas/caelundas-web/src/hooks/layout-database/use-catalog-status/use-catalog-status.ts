@@ -4,8 +4,9 @@ import {
   CATALOG_CACHE,
   CATALOG_KEY,
 } from "../../../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
-import { buildMetricCatalog } from "../../../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.utilities";
 import { useEventsApi } from "../../query-data/use-events-api/use-events-api";
+
+import { useBuildMetricCatalog } from "./hooks/use-build-metric-catalog/use-build-metric-catalog";
 
 import type { SettledCatalog } from "../../../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.types";
 import type { MetricCatalog } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
@@ -21,6 +22,7 @@ import type { UseCatalogStatusResult } from "./use-catalog-status.types";
 export function useCatalogStatus(): UseCatalogStatusResult {
   // 🪝 Hooks
   const { findMetricCatalog } = useEventsApi();
+  const { buildMetricCatalog } = useBuildMetricCatalog();
 
   // 🏗 Setup
 
@@ -50,7 +52,7 @@ export function useCatalogStatus(): UseCatalogStatusResult {
   const readMetricCatalog = useCallback(
     async (): Promise<MetricCatalog> =>
       buildMetricCatalog(await askMetricCatalog()),
-    [askMetricCatalog],
+    [askMetricCatalog, buildMetricCatalog],
   );
 
   // ♻️ Lifecycle
