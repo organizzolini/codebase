@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import { EVENT_COLOR_RULES } from "../../../components/querying/query-bar/components/query-data/components/data-colors/calendar-colors.constants";
 import { useTagOption } from "../../controls/use-tag-option/use-tag-option";
-import { useGroupColors } from "../use-group-colors/use-group-colors";
+import { useEventColors } from "../use-event-colors/use-event-colors";
 
 import { usePaintTagRoots } from "./hooks/use-paint-tag-roots/use-paint-tag-roots";
 import { usePaintTags } from "./hooks/use-paint-tags/use-paint-tags";
@@ -27,7 +27,7 @@ export function useCalendarColorSchemes(): UseCalendarColorSchemesResult {
   const { paintValues } = usePaintValues();
   const { paintTags } = usePaintTags();
   const { paintTagRoots } = usePaintTagRoots();
-  const { getEventColor } = useGroupColors();
+  const { getEventColor } = useEventColors();
   const { readDepth } = useTagOption();
 
   // 🏗 Setup

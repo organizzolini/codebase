@@ -1,13 +1,12 @@
 import {
   DATE_FORMATS,
   DAY_MILLISECONDS,
+  MAXIMUM_RANGE_DAYS,
   OFFSET_FORMATS,
 } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.constants";
 import {
   addCalendarDays,
   getLayoutDays,
-  getRangeDays,
-  shiftDays,
 } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 
 import type { LayoutDaysOptions } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.types";
@@ -65,11 +64,34 @@ function getRangeDates(
   anchor: Date,
   lastDay?: string,
 ): { first: string; last: string } {
-  const { end, start } = getRangeDays(anchor, lastDay);
+  const year = anchor.getUTCFullYear();
+  const month = anchor.getUTCMonth();
+  const day = new Date(Date.UTC(year, month, anchor.getUTCDate()));
+  // A last day is midnight UTC, standing for the calendar day like the others.
+  const last =
+    lastDay === undefined ? undefined : new Date(`${lastDay}T00:00:00Z`);
+
+  if (last === undefined || last < day) {
+    return {
+      first: new Date(Date.UTC(year, month, 1))
+        .toISOString()
+        .slice(0, "YYYY-MM-DD".length),
+      last: new Date(Date.UTC(year, month + 1, 0))
+        .toISOString()
+        .slice(0, "YYYY-MM-DD".length),
+    };
+  }
 
   return {
-    first: start.toISOString().slice(0, "YYYY-MM-DD".length),
-    last: shiftDays(end, -1).toISOString().slice(0, "YYYY-MM-DD".length),
+    first: day.toISOString().slice(0, "YYYY-MM-DD".length),
+    last: new Date(
+      Math.min(
+        last.getTime(),
+        day.getTime() + (MAXIMUM_RANGE_DAYS - 1) * DAY_MILLISECONDS,
+      ),
+    )
+      .toISOString()
+      .slice(0, "YYYY-MM-DD".length),
   };
 }
 

@@ -4,14 +4,14 @@ import { EVENT_COLOR_RULES } from "../../../components/querying/query-bar/compon
 
 import type { EventColorRule } from "../../../components/querying/query-bar/components/query-data/components/data-colors/calendar-colors.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { UseGroupColorsResult } from "./use-group-colors.types";
+import type { UseEventColorsResult } from "./use-event-colors.types";
 
 // 🧩 Hook
 
 /**
- * Gives the group colors functions.
+ * Gives the event colors functions.
  */
-export function useGroupColors(): UseGroupColorsResult {
+export function useEventColors(): UseEventColorsResult {
   // 🪝 Hooks
 
   // 🏗 Setup

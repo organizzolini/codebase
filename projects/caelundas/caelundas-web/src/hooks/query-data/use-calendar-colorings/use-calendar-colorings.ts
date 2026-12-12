@@ -2,7 +2,7 @@ import { useMemo } from "react";
 
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { useCalendarColorSchemes } from "../use-calendar-color-schemes/use-calendar-color-schemes";
-import { useGroupColors } from "../use-group-colors/use-group-colors";
+import { useEventColors } from "../use-event-colors/use-event-colors";
 
 import type {
   UseCalendarColoringsProperties,
@@ -20,7 +20,7 @@ export function useCalendarColorings(
   const { colors, events: loadedEvents, facets, grouping } = properties;
 
   // 🪝 Hooks
-  const { colorEvents } = useGroupColors();
+  const { colorEvents } = useEventColors();
   const { createColorScheme } = useCalendarColorSchemes();
 
   // 🏗 Setup

@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+
 import { MINUTE_MILLISECONDS } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-events.constants";
 import { useEventLabel } from "../../events/use-event-label/use-event-label";
 
@@ -20,24 +22,25 @@ export function useCalendarLoader(): UseCalendarLoaderResult {
   /**
    * Maps a database event to the calendar's model, giving an instant one minute, since zero-length events draw nothing.
    */
-  function toCalendarEvent(
-    record: CalendarEventRecord,
-  ): CalendarEvent<CalendarEventRecord> {
-    const end =
-      record.durationMinutes === 0
-        ? new Date(record.start.getTime() + MINUTE_MILLISECONDS)
-        : record.end;
+  const toCalendarEvent = useCallback(
+    (record: CalendarEventRecord): CalendarEvent<CalendarEventRecord> => {
+      const end =
+        record.durationMinutes === 0
+          ? new Date(record.start.getTime() + MINUTE_MILLISECONDS)
+          : record.end;
 
-    return {
-      ...(record.color === null ? {} : { color: record.color }),
-      data: record,
-      end,
-      id: record.id,
-      readOnly: true,
-      start: record.start,
-      title: getEventLabel(record).glyphs,
-    };
-  }
+      return {
+        ...(record.color === null ? {} : { color: record.color }),
+        data: record,
+        end,
+        id: record.id,
+        readOnly: true,
+        start: record.start,
+        title: getEventLabel(record).glyphs,
+      };
+    },
+    [getEventLabel],
+  );
 
   // ♻️ Lifecycle
 

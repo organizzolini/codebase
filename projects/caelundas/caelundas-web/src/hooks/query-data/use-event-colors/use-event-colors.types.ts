@@ -4,9 +4,9 @@ import type { CalendarEventRecord } from "../../../components/querying/query-bar
 // 🏷️ Types
 
 /**
- * What group colors gives.
+ * What event colors gives.
  */
-export interface UseGroupColorsResult {
+export interface UseEventColorsResult {
   /**
    * Draws each event in the color `colorOf` gives.
    */
