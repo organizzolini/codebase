@@ -5,27 +5,14 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { LoggerService } from "@codebase/observability";
-
+import { createCommandFactoryOptions } from "./codependix-cli.constants";
 import { CodependixCliModule } from "./codependix-cli.module";
 
 /**
  * Bootstraps the CLI. Stdout belongs to the result, so every diagnostic goes to stderr, set before anything logs.
  */
 async function main(): Promise<void> {
-  LoggerService.logToStandardError();
-
-  const logger = new LoggerService();
-  logger.setContext("CommandFactory");
-
-  await CommandFactory.run(CodependixCliModule, {
-    bufferLogs: true,
-    logger,
-    serviceErrorHandler: (error: Error) => {
-      logger.error(error.message, error.stack);
-      process.exitCode = 1;
-    },
-  });
+  await CommandFactory.run(CodependixCliModule, createCommandFactoryOptions());
 }
 
 void main();

@@ -16,10 +16,12 @@ import {
 } from "../../../../../testing/fixtures/reading-passage";
 import { createLiteratureServices } from "../../../../../testing/literature-services";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
+import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 
+import { LinesArguments } from "./line-arguments.entities";
+import { LinesRangeInput } from "./lines-range-input.entities";
 import { LinesResolver } from "./lines.resolver";
 
-import type { LinesArguments } from "./line-arguments.entities";
 import type { LineType } from "./line.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -63,7 +65,12 @@ describe("lines resolver integration suite", () => {
     arguments_: Omit<LinesArguments, "textId"> & { textId?: null | string },
   ): Promise<LinesPage> {
     return summarize(
-      await resolver.lines({ textId: passage.text.id, ...arguments_ }),
+      await resolver.lines(
+        Object.assign(new LinesArguments(), {
+          textId: passage.text.id,
+          ...arguments_,
+        }),
+      ),
     );
   }
 
@@ -152,7 +159,12 @@ describe("lines resolver integration suite", () => {
     expect.hasAssertions();
 
     await expect(
-      linesPage({ range: { endIndex: 3, startIndex: 1 } }),
+      linesPage({
+        range: Object.assign(new LinesRangeInput(), {
+          endIndex: 3,
+          startIndex: 1,
+        }),
+      }),
     ).resolves.toMatchObject({
       hasNextPage: false,
       hasPreviousPage: false,
@@ -160,24 +172,38 @@ describe("lines resolver integration suite", () => {
       totalCount: 3,
     });
     await expect(
-      linesPage({ range: { startIndex: 3 } }),
+      linesPage({
+        range: Object.assign(new LinesRangeInput(), { startIndex: 3 }),
+      }),
     ).resolves.toMatchObject({
       indices: [3, 4],
       totalCount: 2,
     });
-    await expect(linesPage({ range: { endIndex: 1 } })).resolves.toMatchObject({
+    await expect(
+      linesPage({
+        range: Object.assign(new LinesRangeInput(), { endIndex: 1 }),
+      }),
+    ).resolves.toMatchObject({
       indices: [0, 1],
       totalCount: 2,
     });
     await expect(
-      linesPage({ range: { endIndex: 2, startIndex: 2 } }),
+      linesPage({
+        range: Object.assign(new LinesRangeInput(), {
+          endIndex: 2,
+          startIndex: 2,
+        }),
+      }),
     ).resolves.toMatchObject({ indices: [2], totalCount: 1 });
   });
 
   it("pages within a range with cursors from both ends", async () => {
     expect.hasAssertions();
 
-    const range = { endIndex: 4, startIndex: 1 };
+    const range = Object.assign(new LinesRangeInput(), {
+      endIndex: 4,
+      startIndex: 1,
+    });
     const first = await linesPage({ first: 2, range });
     const next = await linesPage({ after: first.endCursor, first: 10, range });
     const previous = await linesPage({
@@ -209,10 +235,21 @@ describe("lines resolver integration suite", () => {
     expect.hasAssertions();
 
     await expect(
-      linesPage({ range: { endIndex: 1, startIndex: -5 } }),
+      linesPage({
+        range: Object.assign(new LinesRangeInput(), {
+          endIndex: 1,
+          startIndex: -5,
+        }),
+      }),
     ).resolves.toMatchObject({ indices: [0, 1], totalCount: 2 });
     await expect(
-      linesPage({ first: 2, range: { endIndex: 99, startIndex: 3 } }),
+      linesPage({
+        first: 2,
+        range: Object.assign(new LinesRangeInput(), {
+          endIndex: 99,
+          startIndex: 3,
+        }),
+      }),
     ).resolves.toMatchObject({
       hasNextPage: false,
       indices: [3, 4],
@@ -233,13 +270,26 @@ describe("lines resolver integration suite", () => {
     };
 
     await expect(
-      linesPage({ range: { endIndex: 20, startIndex: 10 } }),
+      linesPage({
+        range: Object.assign(new LinesRangeInput(), {
+          endIndex: 20,
+          startIndex: 10,
+        }),
+      }),
     ).resolves.toStrictEqual(empty);
     await expect(
-      linesPage({ range: { endIndex: 1, startIndex: 3 } }),
+      linesPage({
+        range: Object.assign(new LinesRangeInput(), {
+          endIndex: 1,
+          startIndex: 3,
+        }),
+      }),
     ).resolves.toStrictEqual(empty);
     await expect(
-      linesPage({ first: 3, range: { endIndex: -1 } }),
+      linesPage({
+        first: 3,
+        range: Object.assign(new LinesRangeInput(), { endIndex: -1 }),
+      }),
     ).resolves.toStrictEqual(empty);
   });
 
@@ -277,7 +327,10 @@ describe("lines resolver integration suite", () => {
     expect.hasAssertions();
 
     for (const [index, line] of passage.lines.entries()) {
-      const connection = await resolver.tokensForLine(toLineType(line), {});
+      const connection = await resolver.tokensForLine(
+        toLineType(line),
+        Object.assign(new PaginationArguments(), {}),
+      );
       const tokens = connection.edges.map((edge) => edge.node);
 
       expect(connection.totalCount).toBe(passageTokensAt(index).length);
@@ -301,7 +354,7 @@ describe("lines resolver integration suite", () => {
     await expect(
       resolver.tokensForLine(
         toLineType(Object.assign(new Line(), { id: randomUUID() })),
-        { first: 3 },
+        Object.assign(new PaginationArguments(), { first: 3 }),
       ),
     ).resolves.toMatchObject({
       edges: [],

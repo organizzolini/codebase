@@ -10,6 +10,7 @@ import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventPageInputEntity } from "./event-page-input.entities";
 import type { Page, PagedRows } from "./paging.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Pages the list a query reads, counting its top-level rows: the groups when
@@ -35,7 +36,7 @@ export class PagingService {
    * come ordered, and a grouped page keeps its groups' events in that order.
    */
   public apply(
-    events: readonly CalendarEventEntity[],
+    events: readonly GraphQLData<CalendarEventEntity>[],
     groups: readonly GroupNode[],
     page: Page,
   ): PagedRows {
@@ -79,7 +80,9 @@ export class PagingService {
    * The page a query asked for, the first of the default size when it names
    * none; a place or size out of range is rejected.
    */
-  public sanitize(page: EventPageInputEntity | null | undefined): Page {
+  public sanitize(
+    page: GraphQLData<EventPageInputEntity> | null | undefined,
+  ): Page {
     if (page === null || page === undefined) {
       return { number: 1, size: DEFAULT_PAGE_SIZE };
     }

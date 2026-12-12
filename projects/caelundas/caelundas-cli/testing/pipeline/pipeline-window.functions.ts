@@ -12,6 +12,12 @@ import type {
   PipelineWindowOptions,
   PipelineWindowRequest,
 } from "./pipeline-window.types";
+import type { NestApplicationOptions } from "@nestjs/common";
+
+const PIPELINE_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
+  abortOnError: false,
+  logger: false,
+};
 
 /** Sweeps started in this process, so shared windows run once. */
 const sweeps = new Map<string, Promise<PipelineWindow>>();
@@ -51,7 +57,7 @@ async function sweep(
   const input = inputSchema.parse(request);
   const context = await NestFactory.createApplicationContext(
     PipelineWindowModule,
-    { abortOnError: false, logger: false },
+    PIPELINE_CONTEXT_OPTIONS,
   );
 
   try {

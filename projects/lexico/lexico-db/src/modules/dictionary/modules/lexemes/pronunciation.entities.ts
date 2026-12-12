@@ -1,4 +1,4 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
@@ -28,7 +28,7 @@ export const pronunciationVariants = Object.values(
     "A pronunciation variant (classical, ecclesiastical, or vulgar) for a Latin lexeme",
   name: "pronunciations",
 })
-@Unique(["lexeme", "variant"])
+@Index("pronunciations_natural_key", ["lexeme", "variant"], { unique: true })
 export class Pronunciation extends PostgresqlDeletableEntity {
   @Index()
   @JoinColumn()

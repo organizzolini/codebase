@@ -5,7 +5,7 @@ import {
   DrawingService,
   GeometryService,
 } from "@codebase/meanderaw-core";
-import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
+import { Meander, MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { meanderRecord } from "../../../../../testing/meanders";
@@ -53,13 +53,14 @@ describe(DrawIndexService, () => {
   /** Defaults for the row fields a case does not test. */
   const meander = (
     overrides: Partial<MeanderHolding> & Pick<MeanderHolding, "code">,
-  ): MeanderHolding => ({
-    ...meanderRecord({ code: overrides.code, lattice: "3c9a" }),
-    createdAt: new Date(0),
-    id: "01a107d6-cff8-7238-8684-a2a863bc6928",
-    updatedAt: new Date(0),
-    ...overrides,
-  });
+  ): MeanderHolding =>
+    Object.assign(new Meander(), {
+      ...meanderRecord({ code: overrides.code, lattice: "3c9a" }),
+      createdAt: new Date(0),
+      id: "01a107d6-cff8-7238-8684-a2a863bc6928",
+      updatedAt: new Date(0),
+      ...overrides,
+    });
 
   beforeAll(async () => {
     const built = await buildTestingModule(DrawIndexService, MODULE_OPTIONS);

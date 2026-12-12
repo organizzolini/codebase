@@ -5,7 +5,11 @@ import {
   LAYOUT_NAMES,
   LAYOUT_PERIODS,
 } from "./layout-names.constants";
-import { isMetricLayout, parseLayoutName } from "./layout-names.utilities";
+import {
+  isMetricLayout,
+  parseLayoutName,
+  toLowerText,
+} from "./layout-names.utilities";
 
 describe("layout-names utilities", () => {
   describe(isMetricLayout, () => {
@@ -27,6 +31,13 @@ describe("layout-names utilities", () => {
       expect(LAYOUT_NAMES.indexOf("charts")).toBe(
         LAYOUT_NAMES.indexOf("table") + 1,
       );
+    });
+
+    it("reads a name in capitals, and nothing from what is no text", () => {
+      expect(parseLayoutName("CHARTS")).toBe("charts");
+      expect(parseLayoutName(3)).toBeUndefined();
+      expect(toLowerText("Mixed")).toBe("mixed");
+      expect(toLowerText(3)).toBe(3);
     });
 
     it("names them for the toolbar and for an empty notice", () => {

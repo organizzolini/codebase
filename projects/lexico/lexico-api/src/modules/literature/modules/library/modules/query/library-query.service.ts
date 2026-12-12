@@ -18,6 +18,7 @@ import { LibraryTextsPageType } from "../cards/library-texts-page.entities";
 import { LibrarySortDirection } from "../sort/library-sort.entities";
 
 import type {
+  LibraryArgumentsInput,
   LibraryAuthorRecord,
   LibraryMatchRange,
   LibraryPageRecord,
@@ -28,7 +29,6 @@ import type {
   ParsedLibraryArguments,
   ParsedLibraryChildrenArguments,
 } from "../../library.types";
-import type { LibraryArguments } from "../filtering/library-arguments.entities";
 import type { LibraryChildrenArguments } from "../filtering/library-children-arguments.entities";
 import type {
   LibraryGroupField,
@@ -166,7 +166,7 @@ export class LibraryQueryService {
    * reported to the client as a bad user input error.
    */
   public parseLibraryArguments(
-    arguments_: LibraryArguments,
+    arguments_: LibraryArgumentsInput,
   ): ParsedLibraryArguments {
     const result = libraryArgumentsSchema.safeParse(arguments_);
     if (!result.success) {

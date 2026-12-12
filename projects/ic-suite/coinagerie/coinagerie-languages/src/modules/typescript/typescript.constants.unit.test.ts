@@ -5,11 +5,18 @@ import { TYPESCRIPT_KEYWORDS as typescriptKeywords } from "./typescript.constant
 
 /** Every keyword the compiler's scanner recognizes, reserved or contextual. */
 function scannerKeywords(): string[] {
-  const count = ts.SyntaxKind.LastKeyword - ts.SyntaxKind.FirstKeyword + 1;
-
-  return Array.from({ length: count }, (_value, offset) =>
-    ts.tokenToString(ts.SyntaxKind.FirstKeyword + offset),
-  ).filter((text): text is string => text !== undefined);
+  return [
+    ...new Set(
+      Object.values(ts.SyntaxKind).filter(
+        (kind): kind is ts.SyntaxKind =>
+          typeof kind === "number" &&
+          kind >= ts.SyntaxKind.FirstKeyword &&
+          kind <= ts.SyntaxKind.LastKeyword,
+      ),
+    ),
+  ]
+    .map((kind) => ts.tokenToString(kind))
+    .filter((text): text is string => text !== undefined);
 }
 
 describe("typescriptKeywords", () => {

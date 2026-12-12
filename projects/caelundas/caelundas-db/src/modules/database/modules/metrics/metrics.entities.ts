@@ -24,7 +24,7 @@ import type { Relation } from "typeorm";
  */
 @Check("metrics_unit", `"unit" in ('count', 'duration', 'instant', 'none')`)
 @Entity()
-@Index("metrics_slug", ["slug"], { unique: true })
+@Index("metrics_natural_key", ["slug"], { unique: true })
 @Index("metrics_expression_id", ["expressionId"], { unique: true })
 export class Metric extends CatalogEntity {
   @JoinColumn({ name: "expression_id" })
@@ -43,7 +43,7 @@ export class Metric extends CatalogEntity {
 /**
  * One node of a metric's expression tree, in `metric_expressions`: a measure, another metric, or an operator over its children.
  *
- * A seeded closure-table tree, like `tags`. It has no owner: a metric's `expression_id` names its root, and `position` orders operands.
+ * A seeded closure-table tree, like `tags`: a metric's `expression_id` names its root, and `position` orders operands. No column identifies a node, so its natural key is its id.
  */
 @Check(
   "metric_expressions_kind",
@@ -54,6 +54,7 @@ export class Metric extends CatalogEntity {
   unique: true,
   where: `"parent_id" IS NOT NULL`,
 })
+@Index("metric_expressions_natural_key", ["id"], { unique: true })
 @Tree("closure-table", {
   ancestorColumnName: () => "ancestor_id",
   descendantColumnName: () => "descendant_id",

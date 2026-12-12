@@ -297,7 +297,8 @@
     "dependency-cruiser": [
       {
         "cache": true,
-        "executor": "nx:run-commands",
+        "description": "Fail a project when dependency-cruiser reports an error violation under its root. Runs through the `integration:dependency-cruiser` batch executor so `nx affected` evaluates all projects in one depcruise pass while preserving per-project pass/fail verdicts and caching.",
+        "executor": "integration:dependency-cruiser",
         "filter": {
           "projects": ["tag:language:typescript"]
         },
@@ -306,14 +307,16 @@
           "{projectRoot}/**/*.ts",
           "{projectRoot}/**/*.tsx",
           "{workspaceRoot}/configuration/dependencies/dependency-cruiser.cjs",
+          "{workspaceRoot}/integration/executors.json",
+          "{workspaceRoot}/integration/src/executors/dependency-cruiser/**/!(*.test.*|*.spec.*)",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "default",
           {
             "externalDependencies": ["dependency-cruiser"]
           }
         ],
         "options": {
-          "command": "depcruise {projectRoot}/src --config configuration/dependencies/dependency-cruiser.cjs",
-          "cwd": "{workspaceRoot}"
+          "configuration": "configuration/dependencies/dependency-cruiser.cjs"
         }
       }
     ],
@@ -381,14 +384,16 @@
         "cache": true,
         "configurations": {
           "check": {
-            "command": "eslint --config configuration/eslint.config.ts . --cache --cache-strategy content --cache-location \"$NX_WORKSPACE_ROOT/.eslintcache/\""
+            "cache": true,
+            "cacheLocation": ".eslintcache/"
           },
           "write": {
-            "args": "--fix"
+            "fix": true
           }
         },
         "defaultConfiguration": "check",
-        "executor": "nx:run-commands",
+        "description": "Fail a project when ESLint reports an error under its root. Runs through the `integration:eslint` batch executor so read-only checks share a bounded pool of persistent ESLint workers while `--fix` runs standalone.",
+        "executor": "integration:eslint",
         "filter": {
           "projects": ["tag:language:typescript"]
         },
@@ -397,6 +402,9 @@
           "{projectRoot}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,json,jsonc,json5,html,css,scss,md,mdx,yaml,yml}",
           "{workspaceRoot}/configuration/eslint.config.ts",
           "{workspaceRoot}/configuration/lint/codebase-structure.json",
+          "{workspaceRoot}/integration/executors.json",
+          "{workspaceRoot}/integration/src/executors/eslint/**/!(*.test.*|*.spec.*)",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": [
@@ -423,10 +431,8 @@
           }
         ],
         "options": {
-          "command": "eslint --config configuration/eslint.config.ts . {args}",
-          "cwd": "{projectRoot}"
-        },
-        "outputs": ["{options.outputFile}"]
+          "configuration": "configuration/eslint.config.ts"
+        }
       }
     ],
     "fallow": [
@@ -713,15 +719,14 @@
       {
         "cache": true,
         "configurations": {
-          "check": {
-            "command": "markdownlint-cli2 --config configuration/lint/markdownlint-cli2.config.jsonc '{projectRoot}/**/*.md'"
-          },
+          "check": {},
           "write": {
-            "command": "markdownlint-cli2 --fix --config configuration/lint/markdownlint-cli2.config.jsonc '{projectRoot}/**/*.md'"
+            "fix": true
           }
         },
         "defaultConfiguration": "check",
-        "executor": "nx:run-commands",
+        "description": "Fail a project when markdownlint-cli2 finds an issue under its root. Runs through the `integration:markdown-lint` batch executor so read-only checks evaluate every project in one markdownlint-cli2 pass.",
+        "executor": "integration:markdown-lint",
         "filter": {
           "projects": [
             "tag:language:infrastructure",
@@ -732,14 +737,16 @@
         "inputs": [
           "{projectRoot}/**/*.md",
           "{workspaceRoot}/configuration/lint/markdownlint-cli2.config.jsonc",
+          "{workspaceRoot}/integration/executors.json",
+          "{workspaceRoot}/integration/src/executors/markdown-lint/**/!(*.test.*|*.spec.*)",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": ["markdownlint-cli2"]
           }
         ],
         "options": {
-          "command": "markdownlint-cli2 --config configuration/lint/markdownlint-cli2.config.jsonc '{projectRoot}/**/*.md'",
-          "cwd": "{workspaceRoot}"
+          "configuration": "configuration/lint/markdownlint-cli2.config.jsonc"
         }
       }
     ],
@@ -811,15 +818,14 @@
       {
         "cache": true,
         "configurations": {
-          "check": {
-            "args": "--check"
-          },
+          "check": {},
           "write": {
-            "args": "--write"
+            "write": true
           }
         },
         "defaultConfiguration": "check",
-        "executor": "nx:run-commands",
+        "description": "Fail a project when oxfmt finds an unformatted file under its root. Runs through the `integration:oxfmt` batch executor so read-only checks evaluate every project in one oxfmt invocation.",
+        "executor": "integration:oxfmt",
         "filter": {
           "projects": ["tag:language:infrastructure", "tag:language:typescript"]
         },
@@ -827,14 +833,17 @@
           "{projectRoot}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,json,jsonc,json5,html,css,scss,md,mdx,yaml,yml}",
           "{workspaceRoot}/configuration/lint/.oxfmtignore",
           "{workspaceRoot}/configuration/lint/oxfmt.config.ts",
+          "{workspaceRoot}/integration/executors.json",
+          "{workspaceRoot}/integration/src/executors/oxfmt/**/!(*.test.*|*.spec.*)",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": ["oxfmt"]
           }
         ],
         "options": {
-          "command": "oxfmt -c configuration/lint/oxfmt.config.ts --ignore-path configuration/lint/.oxfmtignore {args} {projectRoot}",
-          "cwd": "{workspaceRoot}"
+          "configuration": "configuration/lint/oxfmt.config.ts",
+          "ignorePath": "configuration/lint/.oxfmtignore"
         }
       }
     ],
@@ -844,11 +853,12 @@
         "configurations": {
           "check": {},
           "write": {
-            "args": "--fix"
+            "fix": true
           }
         },
         "defaultConfiguration": "check",
-        "executor": "nx:run-commands",
+        "description": "Fail a project when oxlint reports an error under its src directory. Runs through the `integration:oxlint` batch executor so read-only checks evaluate every project in one oxlint invocation.",
+        "executor": "integration:oxlint",
         "filter": {
           "projects": ["tag:language:typescript"]
         },
@@ -856,14 +866,17 @@
           "{projectRoot}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
           "{workspaceRoot}/configuration/lint/.oxlintignore",
           "{workspaceRoot}/configuration/lint/oxlint.config.ts",
+          "{workspaceRoot}/integration/executors.json",
+          "{workspaceRoot}/integration/src/executors/oxlint/**/!(*.test.*|*.spec.*)",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": ["oxlint"]
           }
         ],
         "options": {
-          "command": "oxlint --config configuration/lint/oxlint.config.ts --ignore-path \"$PWD/configuration/lint/.oxlintignore\" {args} {projectRoot}/src",
-          "cwd": "{workspaceRoot}"
+          "configuration": "configuration/lint/oxlint.config.ts",
+          "ignorePath": "configuration/lint/.oxlintignore"
         }
       }
     ],
@@ -1538,7 +1551,8 @@
     "yaml-lint": [
       {
         "cache": true,
-        "executor": "nx:run-commands",
+        "description": "Fail a project when yamllint finds an error under its root. Runs through the `integration:yaml-lint` batch executor so read-only checks evaluate every project in one yamllint invocation.",
+        "executor": "integration:yaml-lint",
         "filter": {
           "projects": [
             "tag:language:infrastructure",
@@ -1551,14 +1565,17 @@
           "{workspaceRoot}/configuration/lint/yamllint.yaml",
           "{workspaceRoot}/configuration/python/pyproject.toml",
           "{workspaceRoot}/configuration/python/uv.lock",
+          "{workspaceRoot}/integration/executors.json",
+          "{workspaceRoot}/integration/src/executors/yaml-lint/**/!(*.test.*|*.spec.*)",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": []
           }
         ],
         "options": {
-          "command": "uv run --project configuration/python yamllint -c configuration/lint/yamllint.yaml '{projectRoot}'",
-          "cwd": "{workspaceRoot}"
+          "configuration": "configuration/lint/yamllint.yaml",
+          "project": "configuration/python"
         }
       }
     ],

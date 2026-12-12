@@ -33,7 +33,7 @@ export const epigraphikDatenbankRecordSchema = z.object({
       provinz: optionalAttribute(z.string()),
     })
     .refine((object) => Boolean(object["edcs-id"] || object.edcsId), {
-      message: "EDCS record has no id",
+      error: "EDCS record has no id",
     }),
 });
 

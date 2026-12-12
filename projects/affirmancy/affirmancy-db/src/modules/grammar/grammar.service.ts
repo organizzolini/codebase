@@ -20,6 +20,7 @@ import type {
 } from "./grammar.types";
 import type { GrammaticalAxis } from "./modules/grammatical-axis/grammatical-axis.entities";
 import type { GrammaticalExample } from "./modules/grammatical-axis/grammatical-example.entities";
+import type { PostgresqlUpdatableEntity } from "@codebase/persistence";
 import type { EntityManager, Repository } from "typeorm";
 
 /** Seeds the nine axes and the grammars that choose among them. */
@@ -125,7 +126,7 @@ export class GrammarService implements SeedingService {
    */
   private async seedExamples(
     repository: Repository<GrammaticalExample>,
-    parent: GrammaticalExample["parent"],
+    parent: Pick<PostgresqlUpdatableEntity, "id">,
     texts: readonly string[],
   ): Promise<void> {
     const existingExamples = await repository.findBy({

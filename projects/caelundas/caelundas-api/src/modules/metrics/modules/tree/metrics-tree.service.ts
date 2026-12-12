@@ -14,6 +14,7 @@ import type {
 } from "../../metrics.types";
 import type { MetricGroupEntity } from "../results/metric-group.entities";
 import type { MetricValueEntity } from "../results/metric-value.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Builds the tree of metric values over the groups of a grouping, with the whole set at its root.
@@ -84,8 +85,8 @@ export class MetricsTreeService {
    * Orders two groups by their ranks, the group with no rank last.
    */
   private compareGroups(
-    left: MetricGroupEntity,
-    right: MetricGroupEntity,
+    left: GraphQLData<MetricGroupEntity>,
+    right: GraphQLData<MetricGroupEntity>,
   ): number {
     if (left.rank === null || right.rank === null) {
       return Number(left.rank === null) - Number(right.rank === null);
@@ -130,7 +131,9 @@ export class MetricsTreeService {
   /**
    * Orders the groups and keeps the first of them, as many as a group may have.
    */
-  private limit(groups: MetricGroupEntity[]): MetricGroupEntity[] {
+  private limit(
+    groups: GraphQLData<MetricGroupEntity>[],
+  ): GraphQLData<MetricGroupEntity>[] {
     return groups
       .toSorted((left, right) => this.compareGroups(left, right))
       .slice(0, MAXIMUM_METRIC_GROUPS);
@@ -211,9 +214,11 @@ export class MetricsTreeService {
    * Builds the tree of groups from each level's rows, each group in the order
    * of its key beneath the group that holds it.
    */
-  public buildMetricTree(source: MetricsTreeSource): MetricGroupEntity[] {
+  public buildMetricTree(
+    source: MetricsTreeSource,
+  ): GraphQLData<MetricGroupEntity>[] {
     const drafts = this.collectGroups(source);
-    const roots: MetricGroupEntity[] = [];
+    const roots: GraphQLData<MetricGroupEntity>[] = [];
 
     this.collectChildren(source, drafts);
 
@@ -244,8 +249,8 @@ export class MetricsTreeService {
       current: readonly (null | number)[] | undefined;
       previous: readonly (null | number)[] | undefined;
     }>,
-  ): MetricValueEntity[] {
-    const values: MetricValueEntity[] = [];
+  ): GraphQLData<MetricValueEntity>[] {
+    const values: GraphQLData<MetricValueEntity>[] = [];
     const { compare, current, previous } = slots;
 
     for (const [index, metric] of metrics.entries()) {

@@ -9,6 +9,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { SyntheticRootModule } from "./nestjs-project-synthetic.module";
 import {
+  NESTJS_PREVIEW_CONTEXT_OPTIONS,
   NESTJS_PROJECT_IGNORED_MODULES,
   NESTJS_PROJECT_MODULE_FILE_SUFFIX,
   NESTJS_PROJECT_SYNTHETIC_IGNORED_MODULES,
@@ -235,11 +236,10 @@ export class NestjsProjectService {
         : await this.loadRootModule(rootModuleFile, rootModuleExport);
     const declaringFiles = await this.discoverModuleDeclaringFiles(project);
 
-    const application = await NestFactory.createApplicationContext(rootModule, {
-      abortOnError: false,
-      logger: false,
-      preview: true,
-    });
+    const application = await NestFactory.createApplicationContext(
+      rootModule,
+      NESTJS_PREVIEW_CONTEXT_OPTIONS,
+    );
 
     let tree: NestjsExploredModule[];
 

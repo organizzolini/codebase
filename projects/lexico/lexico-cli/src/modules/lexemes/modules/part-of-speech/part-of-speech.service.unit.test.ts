@@ -5,8 +5,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   AdjectiveInflection,
   AdverbInflection,
+  Lexeme,
   NounInflection,
   PrepositionInflection,
+  PrincipalPart,
   UninflectedInflection,
   VerbInflection,
 } from "@codebase/lexico-db";
@@ -16,7 +18,6 @@ import { PartOfSpeechFormsService } from "./part-of-speech-forms.service";
 import { PartOfSpeechModule } from "./part-of-speech.module";
 import { PartOfSpeechService } from "./part-of-speech.service";
 
-import type { Lexeme, PrincipalPart } from "@codebase/lexico-db";
 import type { AnyNode } from "domhandler";
 
 describe(PartOfSpeechService, () => {
@@ -184,8 +185,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(AdjectiveInflection);
-      expect((inflection as AdjectiveInflection).declension).toBe("third");
-      expect((inflection as AdjectiveInflection).degree).toBe("positive");
+      expect(inflection).toMatchObject({ declension: "third" });
+      expect(inflection).toMatchObject({ degree: "positive" });
     });
 
     it("returns uninflected adjective inflection when declension heading is missing", () => {
@@ -242,8 +243,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(AdjectiveInflection);
-      expect((inflection as AdjectiveInflection).declension).toBe("");
-      expect((inflection as AdjectiveInflection).degree).toBe("positive");
+      expect(inflection).toMatchObject({ declension: "" });
+      expect(inflection).toMatchObject({ degree: "positive" });
     });
 
     it("parses adjective with recognized degree and declension", () => {
@@ -264,8 +265,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(AdjectiveInflection);
-      expect((inflection as AdjectiveInflection).declension).toBe("third");
-      expect((inflection as AdjectiveInflection).degree).toBe("comparative");
+      expect(inflection).toMatchObject({ declension: "third" });
+      expect(inflection).toMatchObject({ degree: "comparative" });
     });
 
     it("parses adverb inflection", () => {
@@ -279,13 +280,13 @@ describe(PartOfSpeechService, () => {
         elt: entryNode as AnyNode,
         pos: "adverb",
         principalParts: [
-          { text: ["quickly"] },
-          { text: ["quicker"] },
-        ] as PrincipalPart[],
+          Object.assign(new PrincipalPart(), { text: ["quickly"] }),
+          Object.assign(new PrincipalPart(), { text: ["quicker"] }),
+        ],
       });
 
       expect(inflection).toBeInstanceOf(AdverbInflection);
-      expect((inflection as AdverbInflection).adverbType).toBe("descriptive");
+      expect(inflection).toMatchObject({ adverbType: "descriptive" });
     });
 
     it("parses conjunctional adverb inflection when only one principal part exists", () => {
@@ -298,11 +299,13 @@ describe(PartOfSpeechService, () => {
         $,
         elt: entryNode as AnyNode,
         pos: "adverb",
-        principalParts: [{ text: ["quickly"] }] as PrincipalPart[],
+        principalParts: [
+          Object.assign(new PrincipalPart(), { text: ["quickly"] }),
+        ],
       });
 
       expect(inflection).toBeInstanceOf(AdverbInflection);
-      expect((inflection as AdverbInflection).adverbType).toBe("conjunctional");
+      expect(inflection).toMatchObject({ adverbType: "conjunctional" });
     });
 
     it("parses noun inflection and gender", () => {
@@ -323,8 +326,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(NounInflection);
-      expect((inflection as NounInflection).declension).toBe("second");
-      expect((inflection as NounInflection).gender).toBe("masculine");
+      expect(inflection).toMatchObject({ declension: "second" });
+      expect(inflection).toMatchObject({ gender: "masculine" });
     });
 
     it("parses noun inflection when declension exists but gender is missing", () => {
@@ -345,8 +348,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(NounInflection);
-      expect((inflection as NounInflection).declension).toBe("first");
-      expect((inflection as NounInflection).gender).toBe("");
+      expect(inflection).toMatchObject({ declension: "first" });
+      expect(inflection).toMatchObject({ gender: "" });
     });
 
     it("parses noun inflection with unknown declension and known feminine gender", () => {
@@ -367,8 +370,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(NounInflection);
-      expect((inflection as NounInflection).declension).toBe("");
-      expect((inflection as NounInflection).gender).toBe("feminine");
+      expect(inflection).toMatchObject({ declension: "" });
+      expect(inflection).toMatchObject({ gender: "feminine" });
     });
 
     it("parses noun inflection with known declension and unknown gender", () => {
@@ -389,8 +392,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(NounInflection);
-      expect((inflection as NounInflection).declension).toBe("third");
-      expect((inflection as NounInflection).gender).toBe("");
+      expect(inflection).toMatchObject({ declension: "third" });
+      expect(inflection).toMatchObject({ gender: "" });
     });
 
     it("defaults preposition case to accusative when not present", () => {
@@ -407,7 +410,7 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(PrepositionInflection);
-      expect((inflection as PrepositionInflection).case).toBe("accusative");
+      expect(inflection).toMatchObject({ case: "accusative" });
     });
 
     it("parses explicit preposition case", () => {
@@ -424,8 +427,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(PrepositionInflection);
-      expect((inflection as PrepositionInflection).case).toBe("ablative");
-      expect((inflection as PrepositionInflection).other).toBe("ablative");
+      expect(inflection).toMatchObject({ case: "ablative" });
+      expect(inflection).toMatchObject({ other: "ablative" });
     });
 
     it("parses preposition other text with unmatched case as empty case", () => {
@@ -442,8 +445,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(PrepositionInflection);
-      expect((inflection as PrepositionInflection).case).toBe("");
-      expect((inflection as PrepositionInflection).other).toBe("unknowncase");
+      expect(inflection).toMatchObject({ case: "" });
+      expect(inflection).toMatchObject({ other: "unknowncase" });
     });
 
     it("keeps preposition case empty for unsupported explicit case labels", () => {
@@ -460,8 +463,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(PrepositionInflection);
-      expect((inflection as PrepositionInflection).case).toBe("");
-      expect((inflection as PrepositionInflection).other).toBe("dative");
+      expect(inflection).toMatchObject({ case: "" });
+      expect(inflection).toMatchObject({ other: "dative" });
     });
 
     it("parses pronoun declension as adjective inflection", () => {
@@ -480,7 +483,7 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(AdjectiveInflection);
-      expect((inflection as AdjectiveInflection).declension).toBe("third");
+      expect(inflection).toMatchObject({ declension: "third" });
     });
 
     it("parses verb inflection with third-io normalization", () => {
@@ -499,7 +502,7 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(VerbInflection);
-      expect((inflection as VerbInflection).conjugation).toBe("third-io");
+      expect(inflection).toMatchObject({ conjugation: "third-io" });
     });
 
     it("returns uninflected inflection for conjunction", () => {
@@ -632,8 +635,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(AdjectiveInflection);
-      expect((inflection as AdjectiveInflection).declension).toBe("");
-      expect((inflection as AdjectiveInflection).degree).toBe("positive");
+      expect(inflection).toMatchObject({ declension: "" });
+      expect(inflection).toMatchObject({ degree: "positive" });
     });
 
     it("parses pronoun when semicolon has no trailing space", () => {
@@ -668,7 +671,7 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(VerbInflection);
-      expect((inflection as VerbInflection).conjugation).toBe("");
+      expect(inflection).toMatchObject({ conjugation: "" });
     });
 
     it("parses verb inflection with a recognized conjugation", () => {
@@ -685,8 +688,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(VerbInflection);
-      expect((inflection as VerbInflection).conjugation).toBe("first");
-      expect((inflection as VerbInflection).other).toBe("first");
+      expect(inflection).toMatchObject({ conjugation: "first" });
+      expect(inflection).toMatchObject({ other: "first" });
     });
 
     it("parses verb inflection with fourth conjugation", () => {
@@ -703,7 +706,7 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(VerbInflection);
-      expect((inflection as VerbInflection).conjugation).toBe("fourth");
+      expect(inflection).toMatchObject({ conjugation: "fourth" });
     });
 
     it("parses verb inflection when semicolon has no trailing space", () => {
@@ -720,8 +723,8 @@ describe(PartOfSpeechService, () => {
       });
 
       expect(inflection).toBeInstanceOf(VerbInflection);
-      expect((inflection as VerbInflection).conjugation).toBe("");
-      expect((inflection as VerbInflection).other).toBe("");
+      expect(inflection).toMatchObject({ conjugation: "" });
+      expect(inflection).toMatchObject({ other: "" });
     });
 
     it("returns uninflected inflection for unknown inflection group", () => {
@@ -793,13 +796,13 @@ describe(PartOfSpeechService, () => {
       const forms = service.parseForms({
         $,
         elt: entryNode as AnyNode,
-        lexeme: { partOfSpeech: "adverb" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "adverb" }),
         pos: "adverb",
         principalParts: [
-          { text: ["quickly"] },
-          { text: ["quicker"] },
-          { text: ["quickest"] },
-        ] as PrincipalPart[],
+          Object.assign(new PrincipalPart(), { text: ["quickly"] }),
+          Object.assign(new PrincipalPart(), { text: ["quicker"] }),
+          Object.assign(new PrincipalPart(), { text: ["quickest"] }),
+        ],
       });
 
       expect(forms).toStrictEqual({
@@ -818,9 +821,11 @@ describe(PartOfSpeechService, () => {
       const forms = service.parseForms({
         $,
         elt: entryNode as AnyNode,
-        lexeme: { partOfSpeech: "adverb" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "adverb" }),
         pos: "adverb",
-        principalParts: [{ text: ["quickly"] }] as PrincipalPart[],
+        principalParts: [
+          Object.assign(new PrincipalPart(), { text: ["quickly"] }),
+        ],
       });
 
       expect(forms).toStrictEqual({
@@ -837,7 +842,7 @@ describe(PartOfSpeechService, () => {
       const forms = service.parseForms({
         $,
         elt: entryNode as AnyNode,
-        lexeme: { partOfSpeech: "adverb" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "adverb" }),
         pos: "adverb",
         principalParts: [],
       });
@@ -873,7 +878,7 @@ describe(PartOfSpeechService, () => {
       const forms = service.parseForms({
         $,
         elt: entryNode as AnyNode,
-        lexeme: { partOfSpeech: "noun" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "noun" }),
         pos: "noun",
         principalParts: [],
       });
@@ -908,7 +913,7 @@ describe(PartOfSpeechService, () => {
       const forms = service.parseForms({
         $,
         elt: entryNode as AnyNode,
-        lexeme: { partOfSpeech: "verb" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "verb" }),
         pos: "verb",
         principalParts: [],
       });
@@ -926,7 +931,7 @@ describe(PartOfSpeechService, () => {
       const forms = service.parseForms({
         $,
         elt: entryNode as AnyNode,
-        lexeme: { partOfSpeech: "noun" } as Lexeme,
+        lexeme: Object.assign(new Lexeme(), { partOfSpeech: "noun" }),
         pos: "invalid" as unknown as Parameters<
           PartOfSpeechService["parseForms"]
         >[0]["pos"],
@@ -986,7 +991,7 @@ describe(PartOfSpeechService, () => {
         const forms = service.parseForms({
           $,
           elt: entryNode as AnyNode,
-          lexeme: { partOfSpeech } as Lexeme,
+          lexeme: Object.assign(new Lexeme(), { partOfSpeech }),
           pos: partOfSpeech,
           principalParts: [],
         });

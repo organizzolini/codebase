@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { buildEventGroups } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
+import { useBuildEventGroups } from "../../group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
 
 import { useTimeline } from "./use-timeline";
 
@@ -10,15 +10,22 @@ import type { EventGroupNode } from "../../../components/querying/query-bar/comp
 
 // Events can only build groups that hold some, so a group with none is handed the timeline by the tree builder.
 vi.mock(
-  import("../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities"),
+  import("../../group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups"),
   async (importOriginal) => {
     const original = await importOriginal();
+    const build = vi.fn(original.useBuildEventGroups().buildEventGroups);
 
-    return { ...original, buildEventGroups: vi.fn(original.buildEventGroups) };
+    return {
+      ...original,
+      useBuildEventGroups: () => ({ buildEventGroups: build }),
+    };
   },
 );
 
 const { toTimelineRows } = renderHook(() => useTimeline()).result.current;
+
+const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
+  .current;
 
 /**
  * The timeline's rows for a tree with empty groups among it, as the titles of the rows read.

@@ -1,10 +1,11 @@
-import type { FacetValueFieldsFragment } from "../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+  EventGroupLevelInput,
+  EventSortLevelInput,
+  FacetValueFieldsFragment,
+  SortDirection,
+} from "../../../graphql/generated/operations";
+import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupField } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -26,7 +27,7 @@ export interface EventQueryItem {
    * The event's own value, shown beside the name.
    */
   detail?: string | undefined;
-  direction?: "asc" | "desc" | undefined;
+  direction?: SortDirection | undefined;
   /**
    * Whether the action cannot take this row: it is drawn grayed and does nothing.
    */
@@ -86,15 +87,15 @@ export interface EventQueryTag {
 export interface EventQueryValue {
   fields: readonly EventGroupField[];
   filter: EventFilterQuery;
-  grouping: readonly EventGroupLevel[];
+  grouping: readonly EventGroupLevelInput[];
   /**
    * Whether the link names no grouping, which means every tag root.
    */
   isDefaultGrouping: boolean;
   onFilterChange: (filter: EventFilterQuery) => void;
-  onGroupingChange: (grouping: EventGroupLevel[]) => void;
-  onSortChange: (sort: GroupSort[] | undefined) => void;
-  sort: readonly GroupSort[] | undefined;
+  onGroupingChange: (grouping: EventGroupLevelInput[]) => void;
+  onSortChange: (sort: EventSortLevelInput[] | undefined) => void;
+  sort: readonly EventSortLevelInput[] | undefined;
 }
 
 /**
@@ -102,6 +103,6 @@ export interface EventQueryValue {
  */
 export interface SortChoice {
   select: (token: string) => () => void;
-  sorts: readonly GroupSort[];
+  sorts: readonly EventSortLevelInput[];
   tokens: readonly string[];
 }

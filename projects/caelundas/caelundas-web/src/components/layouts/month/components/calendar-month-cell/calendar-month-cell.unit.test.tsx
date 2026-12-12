@@ -60,7 +60,7 @@ describe(CalendarMonthCell, () => {
 
     expect(screen.getByText("Tue 10")).toBeDefined();
     expect(
-      screen.getAllByTestId("chip-count").map((count) => count.textContent),
+      screen.getAllByTestId("pill-count").map((count) => count.textContent),
     ).toStrictEqual(["2", "1"]);
   });
 
@@ -69,7 +69,7 @@ describe(CalendarMonthCell, () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(2);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
 
@@ -112,7 +112,7 @@ describe(CalendarMonthCell, () => {
 
     renderCell({ events: many });
 
-    expect(screen.getAllByTestId("calendar-group-chip")).toHaveLength(10);
+    expect(screen.getAllByTestId("calendar-group-pill")).toHaveLength(10);
 
     fireEvent.click(screen.getByRole("button", { name: "+2 more groups" }));
 

@@ -9,8 +9,8 @@ import { renderWithSearch } from "../../../../../../testing/render-with-search";
 
 import { SortStrip } from "./sort-strip";
 
-import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
-import type { StripFold } from "../query-strip-base/query-strip-base.types";
+import type { UrlSort } from "../../../../calendar/events-calendar/calendar-search.schemas";
+import type { StripFold } from "../../../../controls/query-strip/query-strip.types";
 
 const FACETS = [
   facet({
@@ -27,12 +27,12 @@ const FACETS = [
     ],
   }),
 ];
-const NO_SORT = undefined satisfies readonly GroupSort[] | undefined;
-const NAME_ASC: GroupSort = { direction: "asc", key: "name" };
-const COUNT_DESC: GroupSort = { direction: "desc", key: "count" };
+const NO_SORT = undefined satisfies readonly UrlSort[] | undefined;
+const NAME_ASC: UrlSort = { direction: "asc", key: "name" };
+const COUNT_DESC: UrlSort = { direction: "desc", key: "count" };
 
 async function renderStrip(
-  sort: readonly GroupSort[] | undefined,
+  sort: readonly UrlSort[] | undefined,
   options: Readonly<{
     layout?: "charts" | "day" | "month" | "timeline" | "totals" | "week";
     metrics?: readonly string[];
@@ -67,15 +67,15 @@ describe(SortStrip, () => {
     expect(screen.getByTestId("sort-strip").className).toBe("sort-strip");
   });
 
-  it("draws its button and chips as one strip, as the filter strip does", async () => {
+  it("draws its button and facets as one strip, as the filter strip does", async () => {
     await renderStrip(NO_SORT);
 
-    const strip = screen.getByTestId("sort-strip");
+    const strip = screen.getByRole("group", { name: "Sort" });
 
     expect(strip.querySelector("[data-attached]")).not.toBeNull();
     expect(strip.querySelector("[data-strip-item]")).not.toBeNull();
     expect(
-      strip.querySelectorAll("[data-slot=filter-chip]").length,
+      strip.querySelectorAll("[data-slot=query-facet]").length,
     ).toBeGreaterThan(0);
   });
 
@@ -84,20 +84,20 @@ describe(SortStrip, () => {
     async (layout) => {
       await renderStrip(NO_SORT, { layout });
 
-      expect(screen.getByTestId("sort-strip")).toBeDefined();
+      expect(screen.getByRole("group", { name: "Sort" })).toBeDefined();
     },
   );
 
-  it("shows a default Tags chip while nothing is sorted", async () => {
+  it("shows a default Tag order facet while nothing is sorted", async () => {
     await renderStrip(NO_SORT);
 
-    expect(screen.getByText("Tags")).toBeDefined();
+    expect(screen.getByText("Tag order")).toBeDefined();
   });
 
-  it("offers the default chip every menu action but removing it", async () => {
+  it("offers the default facet every menu action but removing it", async () => {
     await renderStrip(NO_SORT);
 
-    fireEvent.click(screen.getByRole("button", { name: "Tags options" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tag order options" }));
 
     const remove = await screen.findByRole("menuitem", { name: "Remove" });
 
@@ -126,8 +126,8 @@ describe(SortStrip, () => {
     expect(screen.getByText("Type")).toBeDefined();
   });
 
-  it("opens a tag sort's chip on the whole tree, and replaces it with the pick", async () => {
-    const tag: GroupSort = { direction: "asc", key: "tag", tag: "tag:type" };
+  it("opens a tag sort's facet on the whole tree, and replaces it with the pick", async () => {
+    const tag: UrlSort = { direction: "asc", key: "tag", tag: "tag:type" };
     const { getSearch } = await renderWithSearch(
       <SortStrip
         facets={[
@@ -220,11 +220,9 @@ describe(SortStrip, () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Sorted by Event count, descending" }),
+      screen.getByRole("button", { name: "Sorted by Count, descending" }),
     );
-    fireEvent.change(await screen.findByPlaceholderText("Sort by..."), {
-      target: { value: "Aspect" },
-    });
+    fireEvent.click(await screen.findByRole("button", { name: "Expand Type" }));
     fireEvent.click(
       await screen.findByRole("button", {
         name: "Sort by tags beneath Aspect",
@@ -260,10 +258,10 @@ describe(SortStrip, () => {
     });
   });
 
-  it("sorts the default chip's groups the other way from its ellipsis menu", async () => {
+  it("sorts the default facet's groups the other way from its ellipsis menu", async () => {
     const { getSearch } = await renderStrip(NO_SORT);
 
-    fireEvent.click(screen.getByRole("button", { name: "Tags options" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tag order options" }));
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Descending" }),
     );
@@ -275,16 +273,14 @@ describe(SortStrip, () => {
     });
   });
 
-  it("offers Ascending for a descending sort, and does not reverse it when the chip is pressed", async () => {
+  it("offers Ascending for a descending sort, and does not reverse it when the facet is pressed", async () => {
     const { getSearch } = await renderStrip([COUNT_DESC]);
 
-    fireEvent.click(screen.getByText("Event count"));
+    fireEvent.click(screen.getByText("Count"));
 
     expect(getSearch().sort).toStrictEqual([COUNT_DESC]);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Event count options" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Count options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Ascending" }));
 
     await waitFor(() => {
@@ -294,11 +290,24 @@ describe(SortStrip, () => {
     });
   });
 
+  it("lists the Tag order and a Metrics row holding the measurable keys, with no First event", async () => {
+    await renderStrip(NO_SORT);
+    fireEvent.click(screen.getByRole("button", { name: "Sort" }));
+
+    await expect(screen.findByText("Metrics")).resolves.toBeDefined();
+
+    for (const name of ["Name", "Count", "Duration", "Start", "End"]) {
+      expect(screen.getByText(name)).toBeDefined();
+    }
+
+    expect(screen.queryByText("First event")).toBeNull();
+  });
+
   it("adds a sort from the list", async () => {
     const { getSearch } = await renderStrip([NAME_ASC]);
 
     fireEvent.click(screen.getByRole("button", { name: "Sort" }));
-    fireEvent.click(await screen.findByText("Event count"));
+    fireEvent.click(await screen.findByText("Count"));
 
     await waitFor(() => {
       expect(getSearch().sort).toStrictEqual([
@@ -351,11 +360,11 @@ describe(SortStrip, () => {
   });
 
   it.each(["charts", "totals"] as const)(
-    "draws in the %s, defaulting to the Tags chip",
+    "draws in the %s, defaulting to the Tag order facet",
     async (layout) => {
       await renderWithSearch(<SortStrip layout={layout} />);
 
-      expect(screen.getByText("Tags")).toBeDefined();
+      expect(screen.getByText("Tag order")).toBeDefined();
     },
   );
 
@@ -369,10 +378,10 @@ describe(SortStrip, () => {
     await expect(
       screen.findByText("Progressive events"),
     ).resolves.toBeDefined();
-    expect(screen.getAllByText("Tags").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Tag order").length).toBeGreaterThan(0);
     expect(screen.getByText("Name")).toBeDefined();
     expect(screen.getByText("Events")).toBeDefined();
-    expect(screen.queryByText("Event count")).toBeNull();
+    expect(screen.queryByText("Count")).toBeNull();
     expect(screen.queryByText("Unique names")).toBeNull();
   });
 
@@ -433,11 +442,11 @@ describe(SortStrip, () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Sort" }));
 
-    await expect(screen.findByText("Event count")).resolves.toBeDefined();
+    await expect(screen.findByText("Count")).resolves.toBeDefined();
     expect(screen.getByText("Name")).toBeDefined();
     expect(screen.queryByText("First event")).toBeNull();
 
-    fireEvent.click(screen.getByText("Event count"));
+    fireEvent.click(screen.getByText("Count"));
 
     await waitFor(() => {
       expect(getSearch().sort).toStrictEqual([
@@ -450,9 +459,7 @@ describe(SortStrip, () => {
   it("keeps only a sort from its ellipsis menu", async () => {
     const { getSearch } = await renderStrip([NAME_ASC, COUNT_DESC]);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Event count options" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Count options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Only" }));
 
     await waitFor(() => {
@@ -465,7 +472,7 @@ describe(SortStrip, () => {
 
     async function renderFolded(
       isFolded: boolean,
-      sort?: readonly GroupSort[],
+      sort?: readonly UrlSort[],
     ): Promise<StripFold> {
       const fold: StripFold = {
         isFolded,
@@ -485,31 +492,31 @@ describe(SortStrip, () => {
       return fold;
     }
 
-    it("shows the Sort button and a count of its chips, and unfolds when it is pressed", async () => {
+    it("shows the Sort button and a count of its facets, and unfolds when it is pressed", async () => {
       const fold = await renderFolded(true, TWO);
-      const strip = screen.getByTestId("sort-strip");
+      const strip = screen.getByRole("group", { name: "Sort" });
 
       expect(strip.querySelectorAll("button")).toHaveLength(2);
       expect(screen.queryByRole("button", { name: "Name options" })).toBeNull();
 
       const count = screen.getByRole("button", { name: /2 Facets/u });
 
-      expect(count.title).toBe("Name, Event count");
+      expect(count.title).toBe("Name, Count");
 
       fireEvent.click(count);
 
       expect(fold.onUnfold).toHaveBeenCalledTimes(1);
     });
 
-    it("counts the default Tags sort as one facet", async () => {
+    it("counts the default Tag order sort as one facet", async () => {
       await renderFolded(true);
 
       expect(screen.getByRole("button", { name: /1 Facet,/u }).title).toBe(
-        "Tags",
+        "Tag order",
       );
     });
 
-    it("folds from a chip's menu while it is unfolded", async () => {
+    it("folds from a facet's menu while it is unfolded", async () => {
       const fold = await renderFolded(false, TWO);
 
       fireEvent.click(screen.getByRole("button", { name: "Name options" }));

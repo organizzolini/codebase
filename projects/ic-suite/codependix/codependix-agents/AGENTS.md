@@ -20,7 +20,7 @@ directory. There is no manifest, no `node_modules`, and nothing beside it. So:
 
 - **A skill may not link outside its own directory.** A relative link to a
   sibling skill resolves here and dangles for anyone who installs only one.
-  The test enforces this, which is why the four skills refer to each other by
+  The test enforces this, which is why the skills refer to each other by
   name in prose rather than by link.
 - **A bundled script may import only Node built-ins.** Workspace packages are
   unreachable twice over: they expose TypeScript sources needing a
@@ -46,8 +46,7 @@ Content rules worth knowing before editing:
 - **Lead with the configuration, not with the command line.** Codependix's
   worst outcome is a run that exits 0 having written nothing, because a
   configuration selecting no project resolves every graph type to
-  `target: "none"`. Every example invocation passes `--config <path>` (this
-  repository's is `configuration/ic-suite/codependix.config.ts`): the flag is
+  `target: "none"`. Every example invocation passes `--config <path>`: the flag is
   required and nothing is searched for.
   Nothing in the command's own output says so, so every skill that touches a
   run says it instead.
@@ -61,20 +60,26 @@ Content rules worth knowing before editing:
   The skills tool silently skips a skill missing either, so it fails by not
   existing rather than by reporting anything.
 
-## Why there are four skills and not three
+## Why there are two skills and not five
 
-`conformetry-agents` and `codometer-agents` each ship three, split by the three
-moments of using a gate: run it, configure it, act on what it said.
-`codependix-export`, `codependix-configure`, and `codependix-triage` are those
-three.
+`conformetry-agents` and `codometer-agents` each ship three, split by the
+moments of using a gate: run it, configure it, act on what it said. Codependix
+ships two: `codependix-map` and `codependix-review`.
 
-`codependix-navigate` is the fourth because codependix's output is a standing
-reference artifact rather than a pass/fail report — reading a committed graph to
-scope a refactor is a use the other two toolchains have no equivalent of. It is
-its own skill rather than a section inside `codependix-export` because a
-`description` is a skill's entire trigger surface: "what depends on this project"
-and "run the export" share no vocabulary, so one description covering both would
-match neither well.
+`codependix-map` is one skill because all of its moments read the same graphs
+through the same command. Export and navigate were merged: "run the export" and
+"what depends on this" differed only in whether the graph was written or read,
+and the names suggested two tools where there is one (`codependix map` writes
+and checks; `codependix path` answers questions from the same graphs). Triage
+and configure are its `references/failures.md` and the configuration topic files
+(`configuration.md`, `boundary-rules.md`, `nx-gate.md`), loaded only when a run
+fails or a rule is written, so `SKILL.md` stays short.
+
+`codependix-review` stays separate: it uses the graphs to review a change for
+sense, the semantic counterpart to the deterministic `--check boundaries` gate.
+It fires on "review this branch", which shares no vocabulary with running or
+reading a map. Its long material lives in `references/`, inside the skill
+directory.
 
 ## Validating
 

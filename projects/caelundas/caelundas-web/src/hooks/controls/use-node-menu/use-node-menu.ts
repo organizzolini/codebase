@@ -1,13 +1,9 @@
-import { createElement } from "react";
-
-import { COUNT_BADGE_CLASS_NAME } from "../../../components/controls/node-menu/node-menu.constants";
-
 import type {
   NodeRelation,
   NodeState,
-} from "../../../components/controls/node-menu/node-menu.types";
-import type { UseNodeMenuResult } from "./use-node-menu.types";
-import type { MouseEvent, ReactNode, SyntheticEvent } from "react";
+  UseNodeMenuResult,
+} from "./use-node-menu.types";
+import type { MouseEvent, SyntheticEvent } from "react";
 
 // 🧩 Hook
 
@@ -29,7 +25,6 @@ export function useNodeMenu(): UseNodeMenuResult {
     keepPress,
     swallowPress,
     toAriaChecked,
-    toCountBadge,
     toCountText,
     toggleNodeValues,
     toNodeMenuLabel,
@@ -71,28 +66,8 @@ function swallowPress(event: MouseEvent): void {
 function toAriaChecked(state: NodeState): "mixed" | boolean {
   return state === "indeterminate" ? "mixed" : state === "checked";
 }
-
 /**
- * The chip right of a tag counting the tags beneath it that are picked over all of them; none when none are.
- */
-function toCountBadge(picked: number, total: number): ReactNode {
-  const text = toCountText(picked, total);
-
-  return text === undefined
-    ? null
-    : createElement(
-        "span",
-        {
-          "aria-label": `${text} picked beneath`,
-          className: COUNT_BADGE_CLASS_NAME,
-          "data-slot": "branch-count",
-        },
-        text,
-      );
-}
-
-/**
- * The count chip's text: the tags picked beneath a tag over all of them, or nothing when none is.
+ * The count pill's text: the tags picked beneath a tag over all of them, or nothing when none is.
  */
 function toCountText(picked: number, total: number): string | undefined {
   return picked === 0 ? undefined : `${String(picked)}/${String(total)}`;

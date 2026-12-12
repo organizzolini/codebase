@@ -17,6 +17,8 @@ import {
 import { MeanderEntity } from "./meanders.entities";
 import { MeandersService } from "./meanders.service";
 
+import type { GraphQLData } from "@codebase/interface";
+
 /** Serves the meanders over the Meanderaw Postgres. */
 @Resolver(() => MeanderEntity)
 export class MeandersResolver {
@@ -35,8 +37,9 @@ export class MeandersResolver {
     name: "meanders",
   })
   async meanders(
-    @Arguments() arguments_: MeandersArguments,
-  ): Promise<MeanderConnection> {
+    @Arguments({ type: () => MeandersArguments })
+    arguments_: GraphQLData<MeandersArguments>,
+  ): Promise<GraphQLData<MeanderConnection>> {
     const { after, filter, first, offset, sort } = arguments_;
 
     return this.meandersService.find({
@@ -59,7 +62,7 @@ export class MeandersResolver {
     name: "svg",
   })
   svg(
-    @Parent() meander: MeanderEntity,
+    @Parent() meander: GraphQLData<MeanderEntity>,
     @Arguments("repeats", {
       defaultValue: DEFAULT_SVG_REPEATS,
       description: "How many times the tile repeats across, from 1 to 24.",

@@ -12,7 +12,7 @@ import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
 
 import { Charts } from "./charts";
 
-import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../graphql/generated/operations";
 import type { MetricLayoutProperties } from "../metrics/metrics-layout.types";
 
 function createProperties(
@@ -132,13 +132,17 @@ describe(Charts, () => {
 
     serveCalendarApi();
 
-    const onSortChange = vi.fn<(sort: GroupSort[] | undefined) => void>();
-    const ascending: GroupSort = {
-      direction: "asc",
-      key: "metric",
+    const onSortChange =
+      vi.fn<(sort: EventSortLevelInput[] | undefined) => void>();
+    const ascending: EventSortLevelInput = {
       metric: "events",
+      sortDirection: "ASC",
+      sortKey: "METRIC",
     };
-    const name: GroupSort = { direction: "desc", key: "name" };
+    const name: EventSortLevelInput = {
+      sortDirection: "DESC",
+      sortKey: "NAME",
+    };
     const { rerender } = renderWithCatalog(
       <Charts {...createProperties({ onSortChange, sort: [name] })} />,
     );
@@ -161,14 +165,14 @@ describe(Charts, () => {
 
     expect(onSortChange).toHaveBeenLastCalledWith([
       name,
-      { ...ascending, direction: "desc" },
+      { ...ascending, sortDirection: "DESC" },
     ]);
 
     rerender(
       <Charts
         {...createProperties({
           onSortChange,
-          sort: [name, { ...ascending, direction: "desc" }],
+          sort: [name, { ...ascending, sortDirection: "DESC" }],
         })}
       />,
     );

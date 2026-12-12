@@ -1,9 +1,10 @@
 import type { CalendarEventEntity } from "./events.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
 /** An event with what filters, groups and metrics read of it. */
-export interface EventRecord extends CalendarEventEntity {
+export interface EventRecord extends GraphQLData<CalendarEventEntity> {
   /** The tags it carries and every tag above them. */
   allTagIds: ReadonlySet<string>;
   /** The tags put directly on it. */

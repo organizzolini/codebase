@@ -283,7 +283,7 @@ describe(useMetricLayout, () => {
     serveCalendarApi();
 
     const options = createOptions({
-      sort: [{ direction: "desc", key: "name" }],
+      sort: [{ sortDirection: "DESC", sortKey: "NAME" }],
     });
     const { result } = renderHook(() => useMetricLayout(options), { wrapper });
 
@@ -347,7 +347,7 @@ describe(useMetricLayout, () => {
     const options = createOptions({
       metrics: ["unique-names"],
       rootsUntilTouched: true,
-      sort: [{ direction: "asc", key: "count" }],
+      sort: [{ sortDirection: "ASC", sortKey: "COUNT" }],
     });
     const { result } = renderHook(() => useMetricLayout(options), { wrapper });
 

@@ -1,4 +1,4 @@
-import type { FilterOption } from "@codebase/presentation";
+import type { EventFilterOption } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 // 🏷️ Types
 
@@ -17,17 +17,17 @@ export interface UseTagOptionResult {
   /**
    * Reads the other parents of a tag, as paths from the root.
    */
-  readAlsoUnder: (item: FilterOption) => readonly string[];
+  readAlsoUnder: (item: EventFilterOption) => readonly string[];
   /**
    * Reads how deep a tag option sits, 0 for one with no depth.
    */
-  readDepth: (item: FilterOption) => number;
+  readDepth: (item: EventFilterOption) => number;
   /**
    * Whether a tag option only opens its tags and is not offered to pick.
    */
-  readFolder: (item: FilterOption) => boolean;
+  readFolder: (item: EventFilterOption) => boolean;
   /**
    * Reads the name a tag's row shows: its own, or its label.
    */
-  readName: (item: FilterOption) => string;
+  readName: (item: EventFilterOption) => string;
 }

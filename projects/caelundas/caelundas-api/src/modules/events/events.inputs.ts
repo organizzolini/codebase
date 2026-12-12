@@ -1,6 +1,6 @@
 import { ArgsType as ArgumentsType, Field } from "@nestjs/graphql";
 
-import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
+import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-filter.entities";
 import { EventGroupingEntity } from "../grouping/event-grouping.entities";
 import { EventPageInputEntity } from "../paging/event-page-input.entities";
 import { EventSelectionEntity } from "../selecting/event-selection.entities";
@@ -24,11 +24,11 @@ import {
  */
 @ArgumentsType()
 export class EventsArguments {
-  @Field(() => EventFilterGroupEntity, {
+  @Field(() => EventFilterGroupInputEntity, {
     description: EVENT_FILTER_ARGUMENT_DESCRIPTION,
     nullable: true,
   })
-  filter?: EventFilterGroupEntity | null;
+  filter?: EventFilterGroupInputEntity | null;
 
   @Field(() => EventGroupingEntity, {
     description: EVENT_GROUPING_ARGUMENT_DESCRIPTION,

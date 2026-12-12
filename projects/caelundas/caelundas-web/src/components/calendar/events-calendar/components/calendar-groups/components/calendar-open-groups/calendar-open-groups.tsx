@@ -6,7 +6,7 @@ import { CalendarGroupList } from "../calendar-group-list/calendar-group-list";
 
 import { CalendarGroupCard } from "./calendar-group-card";
 
-import type { EventGrouping } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { CalendarEventGroup } from "../../calendar-groups.types";
 import type { SubGroups } from "./calendar-open-groups.types";
 import type { ReactNode } from "react";
@@ -30,7 +30,7 @@ export interface CalendarOpenGroupsProperties {
   /**
    * The grouping, whose levels past this one nest as cards inside the open group.
    */
-  grouping?: EventGrouping | undefined;
+  grouping?: readonly EventGroupLevelInput[] | undefined;
   groups: readonly CalendarEventGroup[];
   /**
    * The id of a group that starts open though the rest start closed, each opening one level.
@@ -58,7 +58,7 @@ export interface CalendarOpenGroupsProperties {
 // 🧩 Component
 
 /**
- * Draws a day's groups as chips; an open one is a tinted card, its header the chip, its events or subgroups nested beneath.
+ * Draws a day's groups as pills; an open one is a tinted card, its header the pill, its events or subgroups nested beneath.
  */
 export function CalendarOpenGroups(
   properties: Readonly<CalendarOpenGroupsProperties>,

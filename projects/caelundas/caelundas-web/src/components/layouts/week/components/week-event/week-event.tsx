@@ -1,12 +1,12 @@
 import { useWeekEdges } from "../../../../../hooks/layout/use-week-edges/use-week-edges";
-import { EventChip } from "../../../../controls/chip/components/event-chip/event-chip";
+import { EventPill } from "../../../../controls/pill/components/event-pill/event-pill";
 import { EventHoverOverlay } from "../../../../events/event-hover-overlay/event-hover-overlay";
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
 import { CalendarGroupBlock } from "../calendar-group-block/calendar-group-block";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarGroupReference } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -24,7 +24,7 @@ export interface WeekEventProperties {
    */
   group: CalendarGroupReference | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: EventGrouping | undefined;
+  grouping?: readonly EventGroupLevelInput[] | undefined;
   /**
    * The events a group block stands for; none for an event of its own.
    */
@@ -36,7 +36,7 @@ export interface WeekEventProperties {
 // 🧩 Component
 
 /**
- * Draws an hour-view event: a group block as its chip and, open, its events, else its chip, marked when a long event's block.
+ * Draws an hour-view event: a group block as its pill and, open, its events, else its pill, marked when a long event's block.
  */
 export function WeekEvent(
   properties: Readonly<WeekEventProperties>,
@@ -93,7 +93,7 @@ export function WeekEvent(
           className="sticky top-0 flex h-(--ec-event-min-h,2.25rem) items-center"
           data-testid="calendar-grid-event-label"
         >
-          <EventChip
+          <EventPill
             description={description}
             event={record}
           />

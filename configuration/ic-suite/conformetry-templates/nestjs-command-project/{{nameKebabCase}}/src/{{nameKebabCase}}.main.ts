@@ -2,21 +2,11 @@ import "reflect-metadata";
 
 import { CommandFactory } from "nest-commander";
 
-import { LoggerService } from "@codebase/observability";
+import { createCommandFactoryOptions } from "./{{nameKebabCase}}.constants";
 import { {{namePascalCase}}Module } from "./{{nameKebabCase}}.module";
 
 async function main(): Promise<void> {
-  const logger = new LoggerService();
-  logger.setContext("CommandFactory");
-
-  await CommandFactory.run({{namePascalCase}}Module, {
-    bufferLogs: true,
-    logger,
-    serviceErrorHandler: (error: Error) => {
-      logger.error(error.message, error.stack);
-      process.exitCode = 1;
-    },
-  });
+  await CommandFactory.run({{namePascalCase}}Module, createCommandFactoryOptions());
 }
 
 void main();

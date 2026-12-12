@@ -6,29 +6,14 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { LoggerService } from "@codebase/observability";
-
+import { createCommandFactoryOptions } from "./conformetry-cli.constants";
 import { ConformetryCliModule } from "./conformetry-cli.module";
 
 /**
  * Bootstraps the NestJS command application.
  */
 async function main(): Promise<void> {
-  const logger = new LoggerService();
-  logger.setContext("CommandFactory");
-
-  await CommandFactory.run(ConformetryCliModule, {
-    bufferLogs: true,
-    errorHandler: (error) => {
-      process.exitCode = 1;
-      logger.error(error);
-    },
-    logger,
-    serviceErrorHandler: (error: Error) => {
-      logger.error(error.message, error.stack);
-      process.exitCode = 1;
-    },
-  });
+  await CommandFactory.run(ConformetryCliModule, createCommandFactoryOptions());
 }
 
 void main();

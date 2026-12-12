@@ -55,6 +55,26 @@ describe(DatePickerPanel, () => {
     );
   });
 
+  it("opens on the mode whose span the range is", () => {
+    render(
+      <DatePickerPanel
+        onApply={() => {}}
+        onClose={() => {}}
+        range={{ from: "2026-12-01", to: "2026-12-31" }}
+        timeZone="UTC"
+      />,
+    );
+
+    expect(
+      screen
+        .getByRole("button", { name: "Month" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      screen.getByRole("button", { name: "Day" }).getAttribute("aria-pressed"),
+    ).toBe("false");
+  });
+
   it("has no Apply or Cancel", () => {
     renderPanel();
 
@@ -95,7 +115,7 @@ describe(DatePickerPanel, () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("applies a whole week from its chip and closes", () => {
+  it("applies a whole week from its pill and closes", () => {
     const { onApply, onClose } = renderPanel();
 
     fireEvent.click(screen.getByRole("button", { name: "Week" }));
@@ -161,7 +181,7 @@ describe(DatePickerPanel, () => {
     ).toBeDefined();
   });
 
-  it("offers Week chips but no Day in the week layout", () => {
+  it("offers Week pills but no Day in the week layout", () => {
     renderPanel("week");
 
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();

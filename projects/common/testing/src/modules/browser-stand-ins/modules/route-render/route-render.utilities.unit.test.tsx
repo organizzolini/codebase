@@ -1,15 +1,11 @@
 // @vitest-environment jsdom
-import {
-  createRootRoute,
-  createRoute,
-  createRouter,
-} from "@tanstack/react-router";
+import { createRootRoute, createRoute, Router } from "@tanstack/react-router";
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { renderRoute } from "./route-render.utilities";
 
-import type { AnyRoute, Router } from "@tanstack/react-router";
+import type { AnyRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 // 🧪 Tests
@@ -42,7 +38,7 @@ function getRouter(): Router<AnyRoute> {
     path: "/poem",
   });
 
-  return createRouter({
+  return new Router({
     routeTree: rootRoute.addChildren([homeRoute, poemRoute]),
   });
 }

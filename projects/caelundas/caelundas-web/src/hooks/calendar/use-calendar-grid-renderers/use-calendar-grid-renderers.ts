@@ -39,7 +39,7 @@ export function useCalendarGridRenderers(
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
   const { describeEvent, formatDayHeading } = useCalendarFormat();
-  // A chip's label holds only title and time; its tags are spelled out inside.
+  // A pill's label holds only title and time; its tags are spelled out inside.
   const renderEvent = useCallback(
     (eventProperties: EventCalendarRenderEventProps<CalendarEventRecord>) => {
       const { event, eventId } = eventProperties.occurrence;

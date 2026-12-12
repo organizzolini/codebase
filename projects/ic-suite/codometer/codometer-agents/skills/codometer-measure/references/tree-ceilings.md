@@ -1,0 +1,24 @@
+# Codometer tree ceilings
+
+`tree` holds every directory to one ceiling and counts the directories that
+broke it:
+
+```ts
+custom: [
+  { label: "Directory Breadth", tree: { exclude: ["**/migrations"], maximumBreadth: 12 } },
+  { label: "Directory Depth", tree: { maximumDepth: 8 } },
+],
+limits: [
+  { metric: "custom.Directory Breadth", value: 0 },
+  { metric: "custom.Directory Depth", value: 0 },
+],
+```
+
+`maximumBreadth` counts entries a directory holds directly (files and folders
+alike); `maximumDepth` counts folders deep below the measured root (depth
+`0`). **A selector names exactly one**; declare a second statistic for the
+other. `exclude` exempts directory globs and their descendants, though an
+excluded directory still counts as one entry in its parent. The tree is
+rebuilt from discovered files, so ignored files are never entries. A depth
+breach names the shallowest directory past the ceiling once. The measured root
+is named `.`. Never raise the ceiling to pass.

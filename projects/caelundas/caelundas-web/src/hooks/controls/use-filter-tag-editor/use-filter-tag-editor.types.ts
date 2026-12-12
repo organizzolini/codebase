@@ -1,4 +1,4 @@
-import type { FilterOption } from "@codebase/presentation";
+import type { EventFilterOption } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 // 🏷️ Types
 
@@ -23,5 +23,5 @@ export interface UseFilterTagEditorResult {
   /**
    * Describes where else a tag under several parents sits; none otherwise.
    */
-  describeAlsoUnder: (item: FilterOption) => AlsoUnder | undefined;
+  describeAlsoUnder: (item: EventFilterOption) => AlsoUnder | undefined;
 }

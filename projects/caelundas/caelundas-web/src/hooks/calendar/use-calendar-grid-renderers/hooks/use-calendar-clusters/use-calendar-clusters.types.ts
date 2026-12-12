@@ -1,6 +1,6 @@
 import type { CalendarGroupReference } from "../../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";
 import type {
   CalendarEvent,
@@ -26,7 +26,7 @@ export interface UseCalendarClustersProperties {
   /**
    * The grouping whose first level names the groups clusters are of.
    */
-  grouping: EventGrouping;
+  grouping: readonly EventGroupLevelInput[];
   layout: LayoutName;
   /**
    * The names of the roots that group by default; every root when absent.

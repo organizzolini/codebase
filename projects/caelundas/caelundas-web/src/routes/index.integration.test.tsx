@@ -12,16 +12,17 @@ import {
   createBusyEvents,
   DAG_FIXTURE_TAGS,
   FIXTURE_EVENTS,
+  FIXTURE_TAGS,
 } from "../../testing/calendar/calendar-fixture";
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
   findDayCell,
-  findDisplayOption,
   findDisplayRow,
+  findDisplaySymbol,
   findMonthEvent,
   findMonthEvents,
-  findPickedDisplayOption,
+  findPickedDisplaySymbol,
   findToolbar,
   queryMonthEvent,
   queryMonthEvents,
@@ -66,7 +67,7 @@ function getRenderedRouter(): ReturnType<typeof getRouter> {
 vi.setConfig({ testTimeout: 45_000 });
 
 /**
- * The box of the month's Mars Conjunct Venus pill that its right-click menu hangs on, which holds the chip.
+ * The box of the month's Mars Conjunct Venus pill that its right-click menu hangs on, which holds the pill.
  */
 async function findPillTrigger(): Promise<HTMLElement> {
   const event = await findMonthEvent(/^Mars Conjunct Venus/u);
@@ -354,10 +355,11 @@ describe("index", () => {
       }),
     );
 
-    await expect(screen.findByTestId("filter-cascader")).resolves.toBeDefined();
-    expect(screen.getByPlaceholderText("Filter by...")).toBeDefined();
     await expect(
-      screen.findByRole("checkbox", { name: "Pick Body" }),
+      screen.findByPlaceholderText("Filter by..."),
+    ).resolves.toBeDefined();
+    await expect(
+      screen.findByRole("checkbox", { name: "Body" }),
     ).resolves.toBeDefined();
   });
 
@@ -373,17 +375,14 @@ describe("index", () => {
       );
       const box = await screen.findByRole(
         "checkbox",
-        { name: "Pick Body" },
+        { name: "Body" },
         BUILDER_WAIT,
       );
-      const body = box.closest('[role="treeitem"]');
 
-      if (body === null) {
-        throw new Error("Body checkbox is not in a tree item");
-      }
+      expect(box).toBeDefined();
 
       fireEvent.click(
-        body.querySelector('[data-slot="cascader-item-expander"]') ?? body,
+        await screen.findByRole("button", { name: "Expand Body" }),
       );
       fireEvent.click(
         await screen.findByRole(
@@ -402,7 +401,7 @@ describe("index", () => {
   );
 
   it(
-    "shows the active filters as chips beside a count",
+    "shows the active filters as pills beside a count",
     BUILDER_TEST,
     async () => {
       await renderCalendarRoute(
@@ -417,18 +416,16 @@ describe("index", () => {
         ),
       );
 
-      const toolbar = await findToolbar();
-      const chips = within(toolbar).getByRole("toolbar", { name: "Filter" });
+      const pills = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
 
-      expect(
-        within(toolbar).getByRole("button", { name: "Filter, 2 active" }),
-      ).toBeDefined();
-      expect(within(chips).getAllByText(/^(Body|Sign|Aspect)$/u)).toHaveLength(
+      await within(pills).findByText("Body", {}, BUILDER_WAIT);
+
+      expect(within(pills).getAllByText(/^(Body|Sign|Aspect)$/u)).toHaveLength(
         3,
       );
 
       fireEvent.click(
-        within(chips).getByRole("button", { name: "Sign filter options" }),
+        within(pills).getByRole("button", { name: "Sign options" }),
       );
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Remove" }, BUILDER_WAIT),
@@ -439,14 +436,12 @@ describe("index", () => {
         expect(
           queryMonthEvent(/^Mars Conjunct Venus/u) ?? undefined,
         ).toBeDefined();
-        expect(
-          screen.getByRole("button", { name: "Filter, 1 active" }),
-        ).toBeDefined();
+        expect(within(pills).queryByText("Sign")).toBeNull();
       }, BUILDER_WAIT);
     },
   );
 
-  it("draws the chips beside the count on a phone", async () => {
+  it("draws the pills beside the count on a phone", async () => {
     setViewportWidth(375);
     await renderCalendarRoute(
       filterLink(
@@ -455,14 +450,12 @@ describe("index", () => {
       ),
     );
 
-    const toolbar = await findToolbar();
+    const pills = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
 
-    expect(
-      within(toolbar).getByRole("button", { name: "Filter, 1 active" }),
-    ).toBeDefined();
-    expect(
-      within(toolbar).getByRole("toolbar", { name: "Filter" }),
-    ).toBeDefined();
+    await expect(
+      within(pills).findByText("Body", {}, BUILDER_WAIT),
+    ).resolves.toBeDefined();
+    expect(within(pills).getByRole("button", { name: "Filter" })).toBeDefined();
   });
 
   it("turns the colors off and on again from the Display menu", async () => {
@@ -494,12 +487,12 @@ describe("index", () => {
     await screen.findByRole("heading", { level: 1 });
 
     for (const name of ["Emojis", "Glyphs"]) {
-      fireEvent.click(await findDisplayOption("Symbols", name));
+      fireEvent.click(await findDisplaySymbol(name));
 
-      // The link now holds the pick, and the list reads it back.
-      const picked = await findPickedDisplayOption("Symbols", name);
+      // The link now holds the pick, and the button group reads it back.
+      const picked = await findPickedDisplaySymbol(name);
 
-      expect(picked.getAttribute("aria-selected")).toBe("true");
+      expect(picked.getAttribute("aria-pressed")).toBe("true");
     }
   });
 
@@ -564,6 +557,18 @@ describe("index", () => {
     await within(strip).findByText("Start / Month", {}, BUILDER_WAIT);
 
     expect(within(strip).getByText("End / Month")).toBeDefined();
+  });
+
+  it("keeps the layout a first load names once the page has settled", async () => {
+    await renderCalendarRoute("/?layout=table");
+    const router = getRenderedRouter();
+
+    await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+    await new Promise((resolve) => {
+      setTimeout(resolve, 500);
+    });
+
+    expect(router.state.location.search).toMatchObject({ layout: "table" });
   });
 
   it("opens the week from a month's day and the day from the week's heading, keeping the rest of the link", async () => {
@@ -672,10 +677,34 @@ describe("index", () => {
       await screen.findByRole("menuitemcheckbox", { name: /^Start · Month/u }),
     );
 
+    // The grouping already holds three levels, the most the client nests, so
+    // the fourth the pick would add is left out of the link.
     await waitFor(() => {
-      expect(JSON.stringify(router.state.location.search.group)).toContain(
-        "month",
-      );
+      expect(router.state.location.search.group).toHaveLength(3);
+    });
+
+    expect(JSON.stringify(router.state.location.search.group)).not.toContain(
+      "month",
+    );
+  });
+
+  it("drops a tag the Sort menu leaves out from the link, in place", async () => {
+    const sort = [{ direction: "asc", key: "tag", tag: "tag-square" }];
+
+    await renderCalendarRoute(
+      `/?layout.date=2026-03-01&sort=${encodeURIComponent(JSON.stringify(sort))}`,
+      {
+        api: {
+          tags: FIXTURE_TAGS.map((tag) =>
+            tag.id === "tag-square" ? { ...tag, hiddenFrom: ["sort"] } : tag,
+          ),
+        },
+      },
+    );
+    const router = getRenderedRouter();
+
+    await waitFor(() => {
+      expect(router.state.location.search).not.toHaveProperty("sort");
     });
   });
 
@@ -768,7 +797,7 @@ describe("index", () => {
 
       await waitFor(() => {
         expect(
-          within(cell).getByTestId("calendar-group-chip").textContent,
+          within(cell).getByTestId("calendar-group-pill").textContent,
         ).toContain("840");
       });
 
@@ -778,6 +807,17 @@ describe("index", () => {
         1, 2, 3,
       ]);
       expect(pages.every((request) => request.page?.flat === true)).toBe(true);
+    });
+
+    it("fills the window under the toolbar on a wide screen, the month included, so no blank band shows below", async () => {
+      await renderCalendarRoute("/?layout.date=2026-03-01");
+
+      await screen.findByTestId("month");
+
+      const section = document.querySelector("section");
+
+      expect(section?.className).toContain("h-dvh");
+      expect(section?.className).not.toContain("min-h-dvh");
     });
 
     it("marks the page busy while the pages after the first arrive, and not after", async () => {

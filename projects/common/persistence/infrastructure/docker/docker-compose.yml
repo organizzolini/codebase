@@ -5,6 +5,8 @@ services:
     container_name: postgres
     env_file: ../../../../../.env
     environment:
+      # Byte-order collation, as the alpine image had, so ORDER BY matches code.
+      POSTGRES_INITDB_ARGS: --locale-provider=builtin --locale=C.UTF-8
       # Every database-backed project: adding one is adding its name here.
       POSTGRES_PROJECTS: affirmancy caelundas lexico meanderaw sempientor
       # Project:extension pairs created in that project's schema as admin,
