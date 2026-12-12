@@ -117,8 +117,8 @@ src/
                                  # use-query-strip family they share
     filter-strip/, group-strip/  # The Filter and Group strips' own hooks
     query-data/                  # The data layer's hooks: use-events-api, use-calendar-loader,
-                                 # use-calendar-days, use-calendar-groups, use-calendar-format and
-                                 # the color hooks
+                                 # use-calendar-days, use-event-groups (the one group tree), use-calendar-format
+                                 # and the color hooks
     events/                      # The hooks under event drawing and its time labels
     layouts/                     # The routed page: use-layouts, use-calendar-viewport,
                                  # use-calendar-pages, use-layout-group-expansion, the link's
@@ -212,7 +212,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
 - Charts and Totals measure the events of the table's days (`layout.date` and `layout.end`,
-  the same days and the same filter and grouping) instead of listing them.
+  the same days and the same filter and grouping) instead of listing them. The API
+  returns their groups, so the same grouping gives the labels the tree has, and a
+  metric group exists even with no event.
   `useMetrics` reads the API's `metrics` query through `queryApi`,
   keyed by its input and keeping the last answer while the next loads;
   `useLayoutMetrics` adds the sorts, navigation by days and the table's shared
@@ -348,15 +350,19 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   day cells do not repeat them. An All week bar above each week lists the events running through its whole Sunday to Saturday, which its day cells do not repeat (a month-long event is in All month alone, and a week with none has no bar). The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one `layout.ad` state is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
-- Busy cells show **facet groups**, never per-event bars or kind counters:
-  `groupCalendarEvents` puts each event under one group, so a cell's counts add
-  up. With the default Tags grouping it is the event's first tag root in the API's order (`getRootOrder`)
-  whose facet has `isDefaultGroup` (the data flags Body and
-  Temporality out, which come last), because every root-level group overlapped
-  (3.5 groups an event) and Temporality held every event; with a grouping the link names it is
-  the first key of its first level. Pills show the group's icon, name and count
-  and open in place; the Sort strip's sorts order the groups and the events in
-  them (`useCalendarGroups`, no metric sorts). The week and day's all-day row
+- Busy cells show **facet groups**, never per-event bars or kind counters.
+  Every layout groups its events one way: `useEventGroups` builds the tree
+  (`buildEventGroups`), and an event falls in every group it has a key for, so a
+  pill's count is its group's distinct events and counts across pills can add up
+  to more than the events. With no grouping in the link the default is every tag
+  root, Body and Temporality included, and a pill opens one tag depth at a time.
+  An event with no key at a level is drawn in a "No …" group, as the table does.
+  `buildCalendarGroups` orders and colors a cell's tree for the calendar: the root
+  facets in the API's order (`getRootOrder`) under the default, groups below
+  in tag order, and under a Sort the Sort strip's sorts and metric aggregates
+  (`toGroupSort`); a group takes the scheme's color for its key, else its events'
+  most common color. Pills show the group's icon, name and count
+  and open in place. The week and day's all-day row
   has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
   icon and count pills; none Name, pills with icon, name and count; `e` Card,
   every group open as a card), which a reload ignores and a change of layout drops, so every layout opens in Name. One "All day" button
@@ -408,7 +414,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   beside Zodiac, and the facet menus draw them there too (`nestZodiacNodes`); tag ids are unchanged. Timings follow; the submenu scrolls within `SUBMENU_CLASS_NAME`.
 - The hour grid groups the same way: events of one group that overlap, or start
   within a few minutes of the region's first (`clusterEvents`), are one block
-  from the earliest start to the latest end, labeled with the group pill. Open
+  from the earliest start to the latest end, labeled with the group pill. An
+  event in several groups is drawn in each group's block, except that one alone in
+  a group's run but merged with others in another group's run is drawn only in the
+  merged block (`useMergeRuns`). Open
   in place (`EventGroupCalendarBlock`; closed is the default), its events are drawn as a
   time grid draws them (`placeSpans`): each card at its own start and as tall as
   it runs, in lanes side by side where they overlap, clipped to the block, text
@@ -434,7 +443,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `shouldReload: true`, rather than through loader dependencies, so a later
   load runs in the background and the page it replaces stays on screen.
 
-- The table and the timeline group their events, through the Group strip's
+- Every layout but Charts and Totals groups its events through the Group strip's
   facets: an ordered list of up to three levels, each laid
   out like a filter rule, a field and what to group it by. A tag root opens
   the filter's own tag tree (the shared query menu tree), and
@@ -450,7 +459,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   by the API, never tag links; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
   `toEventGroupingInput` in `events-api.utilities.ts` turns a grouping
   into the query's grouping input, and the API returns each event's group keys
-  in its `groups`; `buildEventGroups` builds the tree from them. An event
+  in its `groups`; `useEventGroups` builds the tree from them, for every layout. An event
   falls in every group of a level it has a key for, so an event of two
   planets is listed under both, and a group counts its distinct events. A
   tag above the chosen depth stands for itself, and events with no key at a
@@ -476,8 +485,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   kind, the API storing no color of its own. With no `color`, events are colored by type, kind by kind
   (`EVENT_COLOR_RULES`); `layout.colors=false` draws none.
 - The timeline is the vendored ReUI Gantt, composed in `LayoutTimeline`:
-  a row per group, nested and collapsible, a tag group grouped below its
-  root's children nested under each tag between, and a column counting each
+  one row per group of the tree, nested only under its parent group and
+  collapsible, so a tag with no group of its own has no row, and a column counting each
   row's events. The `layout.scale` search parameter holds the span it shows, from a
   day in fifteen-minute columns (zoomed up to fifteen times, so minutes read
   apart) to a year in months, and a load reads only the span the scale shows.
@@ -545,7 +554,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 and a shared tag is a row under each parent with "also Benefic" in its description and one id
 (the menu tree holds one row to a value, so a shared row's value is `id@@path` and
 `toTaggedIds` and `toRowValues` make a click on any row tick or clear the tag everywhere).
-Every tag ticked in the Group list or a Group facet's menu, a tag with tags beneath it too, is one group of one level of its tag root (`tags` on the level), with no depth and no parent or child implied: an event falls in every group of the ticked tags it carries (or sits beneath), so with Inner and Jupiter both ticked it shows under both at that level, and the web never removes the duplicate. In the Group, Sort and Filter lists and the facets' menus (the query menu tree's parent boxes), pressing a parent row anywhere but its box, a tag root and the Tag row too, only opens or closes it and never changes a pick; only a leaf's press picks it. Every parent has a box at the head of its row (`role="checkbox"`): a parent that is a pick has an interactive box, focusable by Tab and pressed by Enter or Space, that ticks or clears that tag alone, and a parent that cannot be picked (the Tag row, a folder, or a tag the facet does not offer: the menu's `isFilterable`, `isGroupable` or `isSortable` flag says which) has no box, only its caret, icon and label, in full text color like any row, so the box marks exactly the rows a press can pick. A box means that tag alone and has two states, ticked or empty, never a dash. A root tag is a pick in its own right; the default grouping of its children does not tick that root's box. The Filter list opens as wide as the Group and Sort lists. Only a ticked box is a solid fill, and no state changes its fill under the pointer. Left on an open parent row closes that row and keeps focus on it; on a leaf or a closed parent it closes the parent above and moves to it (`findLeftTarget`). Enter on the highlighted parent row opens or closes it, as the list's focus stays in its search box. A leaf that cannot be picked has no box (`createTagPickModel`, `branchTags` and `branchBoxes`). The facet menus open up to 32rem wide, bounded by the screen, and the list grows to 40rem or 75% of the screen's height before it scrolls; the box and the icon sit apart with a gap. The box of a parent that can be picked is that tag alone (one group; the API matches events that carry it or sit beneath it). Every parent row with a descendant picked also shows a muted pill at its right (`data-slot="branch-count"`, a `trailing` node on the row) of picked descendants over all its descendants, "3/12", in tabular numerals that never squeeze the name, which truncates first; it is hidden at 0, and the event menu's Group by rows carry it too (`countTag`). The Group, Sort and Filter lists draw Element, Modality and Polarity inside Zodiac after its twelve signs, as the event menu does (`nestZodiacNodes`, display only: each is still its own tag, and a sign that sits beneath Zodiac more than once counts once in a parent's total and picked count, `listBranchRelations`). A level of one root is one facet: a tag picked in another facet's menu from a root the grouping already holds joins that root's level (`replaceGroupRun`). A facet of several tags counts only picked leaves, as the plural of the nearest tag above them all, through each tag's shortest path (`summarizeTags`: "12 Lunars" when every leaf beneath is picked, "3 of 12 Lunars" when some are, M counting leaves, never the tags between), or the root's own name when none is; a parent picked itself is named first ("Lunar", or "Lunar, 12 Lunars" beside its leaves), every tag is named in its tooltip, and one tag says its own name. The week and month show each event under one group, the picked tag furthest down its root. A link from before (`parent`, or a root alone) still parses and groups as it did; its menu ticks the tags it groups by. Each tag has four
+Every tag ticked in the Group list or a Group facet's menu, a tag with tags beneath it too, is one group of one level of its tag root (`tags` on the level), with no depth and no parent or child implied: an event falls in every group of the ticked tags it carries (or sits beneath), so with Inner and Jupiter both ticked it shows under both at that level, and the web never removes the duplicate. In the Group, Sort and Filter lists and the facets' menus (the query menu tree's parent boxes), pressing a parent row anywhere but its box, a tag root and the Tag row too, only opens or closes it and never changes a pick; only a leaf's press picks it. Every parent has a box at the head of its row (`role="checkbox"`): a parent that is a pick has an interactive box, focusable by Tab and pressed by Enter or Space, that ticks or clears that tag alone, and a parent that cannot be picked (the Tag row, a folder, or a tag the facet does not offer: the menu's `isFilterable`, `isGroupable` or `isSortable` flag says which) has no box, only its caret, icon and label, in full text color like any row, so the box marks exactly the rows a press can pick. A box means that tag alone and has two states, ticked or empty, never a dash. A root tag is a pick in its own right; the default grouping of its children does not tick that root's box. The Filter list opens as wide as the Group and Sort lists. Only a ticked box is a solid fill, and no state changes its fill under the pointer. Left on an open parent row closes that row and keeps focus on it; on a leaf or a closed parent it closes the parent above and moves to it (`findLeftTarget`). Enter on the highlighted parent row opens or closes it, as the list's focus stays in its search box. A leaf that cannot be picked has no box (`createTagPickModel`, `branchTags` and `branchBoxes`). The facet menus open up to 32rem wide, bounded by the screen, and the list grows to 40rem or 75% of the screen's height before it scrolls; the box and the icon sit apart with a gap. The box of a parent that can be picked is that tag alone (one group; the API matches events that carry it or sit beneath it). Every parent row with a descendant picked also shows a muted pill at its right (`data-slot="branch-count"`, a `trailing` node on the row) of picked descendants over all its descendants, "3/12", in tabular numerals that never squeeze the name, which truncates first; it is hidden at 0, and the event menu's Group by rows carry it too (`countTag`). The Group, Sort and Filter lists draw Element, Modality and Polarity inside Zodiac after its twelve signs, as the event menu does (`nestZodiacNodes`, display only: each is still its own tag, and a sign that sits beneath Zodiac more than once counts once in a parent's total and picked count, `listBranchRelations`). A level of one root is one facet: a tag picked in another facet's menu from a root the grouping already holds joins that root's level (`replaceGroupRun`). A facet of several tags counts only picked leaves, as the plural of the nearest tag above them all, through each tag's shortest path (`summarizeTags`: "12 Lunars" when every leaf beneath is picked, "3 of 12 Lunars" when some are, M counting leaves, never the tags between), or the root's own name when none is; a parent picked itself is named first ("Lunar", or "Lunar, 12 Lunars" beside its leaves), every tag is named in its tooltip, and one tag says its own name. A link from before (`parent`, or a root alone) still parses and groups as it did; its menu ticks the tags it groups by. Each tag has four
 flags the API passes on (`isFilterable`, `isGroupable`, `isSelectable`, `isSortable`; absent
 means on) and each menu offers only its own: Filter's value picker, Group's levels, Sort's
 tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only

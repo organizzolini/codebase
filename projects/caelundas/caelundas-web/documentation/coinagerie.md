@@ -198,7 +198,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **subtotal**:
 - **summer**: Names the June solstice in the Yearly cycle tags, the Sun's northernmost point.
 - **sun**: Central body of the solar system, whose glyph and events label Sun-relative stages and twilight.
-- **tally**:
+- **tally**: The record of a merge in the hour grid: the group of each stand-in block and the events behind it, by block id (`MergeTally`, `use-merge-runs.types.ts`).
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **temporality**: Derived filter field classing an event as Instant or Duration, from whether its start equals its end.
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Body Signs view filters by.
