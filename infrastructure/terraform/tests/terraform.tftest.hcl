@@ -90,7 +90,7 @@ run "the_cloudflare_module_serves_the_zone" {
   }
 }
 
-run "the_kubernetes_and_caelundas_modules_wire_the_namespaces_and_secrets" {
+run "the_kubernetes_caelundas_and_enumerunt_modules_wire_the_namespaces_and_secrets" {
   command = plan
 
   assert {
@@ -101,6 +101,11 @@ run "the_kubernetes_and_caelundas_modules_wire_the_namespaces_and_secrets" {
   assert {
     condition     = module.caelundas_database.namespace == "caelundas" && module.caelundas_database.role == "caelundas_username"
     error_message = "The caelundas-db module must create the caelundas namespace and serve the caelundas_username role."
+  }
+
+  assert {
+    condition     = module.enumerunt_database.namespace == "enumerunt" && module.enumerunt_database.role == "enumerunt_username"
+    error_message = "The enumerunt-db module must create the enumerunt namespace and serve the enumerunt_username role."
   }
 }
 

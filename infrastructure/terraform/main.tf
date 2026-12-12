@@ -206,6 +206,8 @@ module "kubernetes" {
   postgres_backups_access_key = module.linode.postgres_backups_access_key
   postgres_backups_secret_key = module.linode.postgres_backups_secret_key
   tunnel_token                = module.cloudflare.tunnel_token
+  registry_username           = var.ghcr_pull_username
+  registry_token              = var.ghcr_pull_token
 
   depends_on = [module.linode.cluster_ready_id]
 }
@@ -214,6 +216,14 @@ module "kubernetes" {
 
 module "caelundas_database" {
   source = "../../projects/caelundas/caelundas-db/infrastructure/terraform/database"
+
+  platform_namespace = module.kubernetes.platform_namespace
+  registry_username  = var.ghcr_pull_username
+  registry_token     = var.ghcr_pull_token
+}
+
+module "enumerunt_database" {
+  source = "../../projects/enumerunt/enumerunt-db/infrastructure/terraform/database"
 
   platform_namespace = module.kubernetes.platform_namespace
   registry_username  = var.ghcr_pull_username
