@@ -47,31 +47,56 @@ describe(PagingService, () => {
 
   describe("sanitize", () => {
     it("defaults to the first page of a hundred", () => {
-      expect(service.sanitize(null)).toStrictEqual({ number: 1, size: 100 });
+      expect(service.sanitize(null)).toStrictEqual({ limit: 100, page: 1 });
       expect(service.sanitize(undefined)).toStrictEqual({
-        number: 1,
-        size: 100,
+        limit: 100,
+        page: 1,
       });
     });
 
     it("keeps a page in range", () => {
-      expect(service.sanitize({ number: 3, size: 1000 })).toStrictEqual({
-        number: 3,
-        size: 1000,
+      expect(service.sanitize({ limit: 1000, page: 3 })).toStrictEqual({
+        limit: 1000,
+        page: 3,
+      });
+    });
+
+    it("reads the deprecated number and size when page and limit are absent", () => {
+      expect(service.sanitize({ number: 2, size: 5 })).toStrictEqual({
+        limit: 5,
+        page: 2,
+      });
+    });
+
+    it("prefers page and limit to the deprecated number and size", () => {
+      expect(
+        service.sanitize({ limit: 3, number: 2, page: 4, size: 5 }),
+      ).toStrictEqual({ limit: 3, page: 4 });
+    });
+
+    it("defaults whichever of the page and limit is missing", () => {
+      expect(service.sanitize({ page: 2 })).toStrictEqual({
+        limit: 100,
+        page: 2,
+      });
+      expect(service.sanitize({ limit: 5 })).toStrictEqual({
+        limit: 5,
+        page: 1,
       });
     });
 
     it("keeps a flat page", () => {
-      expect(
-        service.sanitize({ flat: true, number: 1, size: 5 }),
-      ).toStrictEqual({ flat: true, number: 1, size: 5 });
+      expect(service.sanitize({ flat: true, limit: 5, page: 1 })).toStrictEqual(
+        { flat: true, limit: 5, page: 1 },
+      );
     });
 
     it.each([
+      { limit: 10, page: 0 },
+      { limit: 0, page: 1 },
+      { limit: 1001, page: 1 },
+      { limit: 10, page: 1.5 },
       { number: 0, size: 10 },
-      { number: 1, size: 0 },
-      { number: 1, size: 1001 },
-      { number: 1.5, size: 10 },
     ])("rejects %j", (page) => {
       expect(() => service.sanitize(page)).toThrow("A page starts at 1");
     });
@@ -79,32 +104,32 @@ describe(PagingService, () => {
 
   describe("apply", () => {
     it("pages the events one by one when ungrouped", () => {
-      const paged = service.apply(events, [], { number: 2, size: 2 });
+      const paged = service.apply(events, [], { limit: 2, page: 2 });
 
       expect(paged.events).toStrictEqual([c, d]);
       expect(paged).toMatchObject({
         count: 3,
         groups: [],
-        number: 2,
-        size: 2,
+        limit: 2,
+        page: 2,
         total: 5,
       });
     });
 
     it("reads a page past the last as the last", () => {
-      const paged = service.apply(events, [], { number: 9, size: 2 });
+      const paged = service.apply(events, [], { limit: 2, page: 9 });
 
       expect(paged.events).toStrictEqual([e]);
-      expect(paged.number).toBe(3);
+      expect(paged.page).toBe(3);
     });
 
     it("answers an empty list with one empty page", () => {
-      expect(service.apply([], [], { number: 1, size: 10 })).toStrictEqual({
+      expect(service.apply([], [], { limit: 10, page: 1 })).toStrictEqual({
         count: 1,
         events: [],
         groups: [],
-        number: 1,
-        size: 10,
+        limit: 10,
+        page: 1,
         total: 0,
       });
     });
@@ -115,7 +140,7 @@ describe(PagingService, () => {
         toGroup("y", [d]),
         toGroup("z", [e]),
       ];
-      const paged = service.apply(events, groups, { number: 1, size: 2 });
+      const paged = service.apply(events, groups, { limit: 2, page: 1 });
 
       expect(paged.groups).toStrictEqual([groups[0], groups[1]]);
       expect(paged).toMatchObject({ count: 2, total: 3 });
@@ -127,14 +152,14 @@ describe(PagingService, () => {
         toGroup("y", [a, b]),
         toGroup("z", [d]),
       ];
-      const paged = service.apply(events, groups, { number: 1, size: 2 });
+      const paged = service.apply(events, groups, { limit: 2, page: 1 });
 
       expect(paged.events).toStrictEqual([a, b, e]);
     });
 
     it("lets the order of the groups decide which fall on a page", () => {
       const groups = [toGroup("z", [d]), toGroup("y", [b]), toGroup("x", [a])];
-      const paged = service.apply(events, groups, { number: 2, size: 2 });
+      const paged = service.apply(events, groups, { limit: 2, page: 2 });
 
       expect(paged.groups.map((group) => group.id)).toStrictEqual(["x"]);
       expect(paged.events).toStrictEqual([a]);

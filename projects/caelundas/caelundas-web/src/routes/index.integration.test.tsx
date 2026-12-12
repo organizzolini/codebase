@@ -803,7 +803,7 @@ describe("index", () => {
 
       const pages = readServedApi().requests.eventPages;
 
-      expect(pages.map((request) => request.page?.number)).toStrictEqual([
+      expect(pages.map((request) => request.page?.page)).toStrictEqual([
         1, 2, 3,
       ]);
       expect(pages.every((request) => request.page?.flat === true)).toBe(true);

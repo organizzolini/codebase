@@ -262,24 +262,36 @@ input EventGroupingInput {
   levels: [EventGroupLevelInput!]
 }
 
+"""
+One page of the list. Its rows are groups when grouped and events otherwise, and its nodes are the events of those rows.
+"""
 type EventPage {
   """
   The events of the page's rows: the page's own when ungrouped, the ones in the page's groups otherwise; each with what the select argument keeps.
   """
-  events: [CalendarEvent!]!
+  events: [CalendarEvent!]! @deprecated(reason: "Read nodes.")
 
   """
   The page's top-level groups with the groups beneath them, each counting its distinct events; none when ungrouped.
   """
   groups: [EventGroupNode!]!
 
+  """The page's nodes."""
+  nodes: [CalendarEvent!]!
+
   """Where this page sits among the pages."""
-  page: EventPageInfo!
+  page: EventPageInfo! @deprecated(reason: "Read pageInfo.")
+
+  """Where this page sits among the pages."""
+  pageInfo: NumberedPageInfo!
 
   """
   How many top-level rows the whole list holds: groups when grouped, events otherwise.
   """
-  total: Int!
+  total: Int! @deprecated(reason: "Read totalCount.")
+
+  """How many rows the whole list holds, across every page."""
+  totalCount: Int!
 }
 
 type EventPageInfo {
@@ -293,21 +305,26 @@ type EventPageInfo {
   size: Int!
 }
 
+"""
+The page of top-level rows wanted: groups when grouped, events otherwise. A page holds 1 to 1000 rows, 100 when no limit is given, and one past the last page is read as the last.
+"""
 input EventPageInput {
   """
   Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, answers no group tree, and each event keeps its group keys.
   """
   flat: Boolean
 
-  """
-  The page's place among the pages, from 1; one past the last is read as the last.
-  """
-  number: Int!
+  """The most rows a page holds; the API's default when absent."""
+  limit: Int
 
-  """
-  How many top-level rows a page holds, 1 to 1000: groups when grouped, events otherwise.
-  """
-  size: Int!
+  """The page's place among the pages, from 1."""
+  number: Int @deprecated(reason: "Send page.")
+
+  """The page's place among the pages, from 1; the first when absent."""
+  page: Int
+
+  """How many top-level rows a page holds."""
+  size: Int @deprecated(reason: "Send limit.")
 }
 
 input EventSelectionInput {
@@ -585,6 +602,18 @@ type MetricsResult {
 
   """The metrics over the whole filtered set."""
   total: [MetricValue!]!
+}
+
+"""Where a numbered page sits among the pages."""
+type NumberedPageInfo {
+  """How many pages the whole list takes: at least one."""
+  count: Int!
+
+  """The most rows a page holds."""
+  limit: Int!
+
+  """The page's place, from 1, kept within the pages there are."""
+  page: Int!
 }
 
 type Query {

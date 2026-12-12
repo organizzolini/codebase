@@ -107,7 +107,11 @@ export async function findEventPage(
     queryApi(EventPageDocument, {
       filter: withDateRule(query.filter ?? null, query.days),
       grouping: query.grouping ?? null,
-      page: query.page,
+      page: {
+        flat: query.page.flat,
+        limit: query.page.size,
+        page: query.page.number,
+      },
       select: query.select ?? null,
       sort: toSortLevelInputs(query.sort ?? []),
     });
@@ -119,14 +123,16 @@ export async function findEventPage(
   const events: CalendarEventRecord[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const event of eventPage.events) {
+  for (const event of eventPage.nodes) {
     events.push(toEventRecord(event));
   }
+
+  const { count, limit, page } = eventPage.pageInfo;
 
   return {
     events,
     groupOrder: eventPage.groups,
-    page: { ...eventPage.page, total: eventPage.total },
+    page: { count, number: page, size: limit, total: eventPage.totalCount },
   };
 }
 

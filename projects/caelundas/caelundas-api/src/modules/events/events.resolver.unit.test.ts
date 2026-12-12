@@ -499,14 +499,17 @@ describe(EventsResolver, () => {
 
       const result = await resolver.eventPage({
         filter: DATE_FILTER,
-        page: { number: 2, size: 2 },
+        page: { limit: 2, page: 2 },
       });
 
       expect(result).toStrictEqual({
         events: [toEvent("c")],
         groups: [],
+        nodes: [toEvent("c")],
         page: { count: 2, number: 2, size: 2 },
+        pageInfo: { count: 2, limit: 2, page: 2 },
         total: 3,
+        totalCount: 3,
       });
       expect(applySelection).toHaveBeenCalledWith([toEvent("c")], selection);
     });
@@ -527,7 +530,7 @@ describe(EventsResolver, () => {
       const result = await resolver.eventPage({
         filter: DATE_FILTER,
         grouping: { levels: [{ field: "year" }] },
-        page: { number: 1, size: 1 },
+        page: { limit: 1, page: 1 },
         sort: [{ metric: "name", sortDirection: "desc", sortKey: "metric" }],
       });
 
@@ -554,7 +557,7 @@ describe(EventsResolver, () => {
       const result = await resolver.eventPage({
         filter: DATE_FILTER,
         grouping: { levels: [{ field: "year" }] },
-        page: { flat: true, number: 1, size: 2 },
+        page: { flat: true, limit: 2, page: 1 },
       });
 
       expect(result.groups).toStrictEqual([]);

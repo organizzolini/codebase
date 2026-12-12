@@ -1,12 +1,17 @@
 import { Field, InputType, Int } from "@nestjs/graphql";
 
+import { NumberedPageInput } from "@codebase/interface";
+
 // 📥 Inputs
 
 /**
  * The page of top-level rows a query asks for.
  */
-@InputType("EventPageInput")
-export class EventPageInputEntity {
+@InputType("EventPageInput", {
+  description:
+    "The page of top-level rows wanted: groups when grouped, events otherwise. A page holds 1 to 1000 rows, 100 when no limit is given, and one past the last page is read as the last.",
+})
+export class EventPageInputEntity extends NumberedPageInput {
   @Field(() => Boolean, {
     description:
       "Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, answers no group tree, and each event keeps its group keys.",
@@ -15,14 +20,16 @@ export class EventPageInputEntity {
   flat?: boolean;
 
   @Field(() => Int, {
-    description:
-      "The page's place among the pages, from 1; one past the last is read as the last.",
+    deprecationReason: "Send page.",
+    description: "The page's place among the pages, from 1.",
+    nullable: true,
   })
-  number!: number;
+  number?: null | number;
 
   @Field(() => Int, {
-    description:
-      "How many top-level rows a page holds, 1 to 1000: groups when grouped, events otherwise.",
+    deprecationReason: "Send limit.",
+    description: "How many top-level rows a page holds.",
+    nullable: true,
   })
-  size!: number;
+  size?: null | number;
 }

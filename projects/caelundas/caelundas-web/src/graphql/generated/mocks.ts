@@ -45,13 +45,24 @@ export type EventGroupingInput = {
   levels?: Array<EventGroupLevelInput> | null | undefined;
 };
 
+/** The page of top-level rows wanted: groups when grouped, events otherwise. A page holds 1 to 1000 rows, 100 when no limit is given, and one past the last page is read as the last. */
 export type EventPageInput = {
   /** Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, answers no group tree, and each event keeps its group keys. */
   flat?: boolean | null | undefined;
-  /** The page's place among the pages, from 1; one past the last is read as the last. */
-  number: number;
-  /** How many top-level rows a page holds, 1 to 1000: groups when grouped, events otherwise. */
-  size: number;
+  /** The most rows a page holds; the API's default when absent. */
+  limit?: number | null | undefined;
+  /**
+   * The page's place among the pages, from 1.
+   * @deprecated Send page.
+   */
+  number?: number | null | undefined;
+  /** The page's place among the pages, from 1; the first when absent. */
+  page?: number | null | undefined;
+  /**
+   * How many top-level rows a page holds.
+   * @deprecated Send limit.
+   */
+  size?: number | null | undefined;
 };
 
 export type EventSelectionInput = {
@@ -203,7 +214,7 @@ export type EventPageQueryVariables = Exact<{
 }>;
 
 
-export type EventPageQuery = { eventPage: { total: number, page: { count: number, number: number, size: number }, groups: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number }> }> }> }> }>, events: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> } };
+export type EventPageQuery = { eventPage: { totalCount: number, pageInfo: { count: number, limit: number, page: number }, groups: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number }> }> }> }> }>, nodes: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> } };
 
 export type CalendarEventFieldsFragment = { note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> };
 
@@ -213,7 +224,7 @@ export type EventTagFieldsFragment = { depth: number, id: string, name: string, 
 
 export type PageGroupNodeFragment = { id: string, count: number };
 
-export type PageInfoFieldsFragment = { count: number, number: number, size: number };
+export type PageInfoFieldsFragment = { count: number, limit: number, page: number };
 
 export type MetricCatalogQueryVariables = Exact<{ [key: string]: never; }>;
 
