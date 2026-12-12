@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.35.1](https://github.com/organizzolini/codebase/compare/v6.35.0...v6.35.1) (2026-12-12)
+
+### ⚡ Performance Improvements
+
+* **sempientor:** ⚡️ cluster affix senses incrementally so induce scales to real affixes ([#3039](https://github.com/organizzolini/codebase/issues/3039)) ([d30096b](https://github.com/organizzolini/codebase/commit/d30096b248f207a2ffc9bcfa481d80d60ae7702c)), closes [#3038](https://github.com/organizzolini/codebase/issues/3038) [#522](https://github.com/organizzolini/codebase/issues/522)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ rebuild the layouts, events and time labels from shared parts ([#3043](https://github.com/organizzolini/codebase/issues/3043)) ([386ace2](https://github.com/organizzolini/codebase/commit/386ace2d2fe69515c172b68534f883b3210e147a)), closes [#2927](https://github.com/organizzolini/codebase/issues/2927) [#2926](https://github.com/organizzolini/codebase/issues/2926) [#2922](https://github.com/organizzolini/codebase/issues/2922) [#2928](https://github.com/organizzolini/codebase/issues/2928) [#2938](https://github.com/organizzolini/codebase/issues/2938)
+
 ## [6.35.0](https://github.com/organizzolini/codebase/compare/v6.34.1...v6.35.0) (2026-12-12)
 
 ### ✨ Features

@@ -1,3 +1,9 @@
+## 0.0.29 (2026-12-12)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ rebuild the layouts, events and time labels from shared parts ([#3043](https://github.com/organizzolini/codebase/pull/3043), [#2927](https://github.com/organizzolini/codebase/issues/2927))
+
 ## 0.0.27 (2026-12-12)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
