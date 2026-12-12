@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.32.0](https://github.com/organizzolini/codebase/compare/v6.31.2...v6.32.0) (2026-12-12)
+
+### ✨ Features
+
+* **caelundas,presentation,documentation:** ✨ rebuild the query bar from shared parts ([#2952](https://github.com/organizzolini/codebase/issues/2952)) ([a079233](https://github.com/organizzolini/codebase/commit/a0792331c84ca1abb9c594870c031f1f371d79f1)), closes [#2896](https://github.com/organizzolini/codebase/issues/2896) [#2895](https://github.com/organizzolini/codebase/issues/2895) [#2898](https://github.com/organizzolini/codebase/issues/2898) [#2914](https://github.com/organizzolini/codebase/issues/2914) [#2897](https://github.com/organizzolini/codebase/issues/2897)
+
+### 📝 Documentation
+
+* **ic-suite:** 📝 add review skills and audit the shipped agent skills ([#2954](https://github.com/organizzolini/codebase/issues/2954)) ([1a0f494](https://github.com/organizzolini/codebase/commit/1a0f49488c425d94d196352fe4dc97969f6543ef)), closes [#2953](https://github.com/organizzolini/codebase/issues/2953)
+
 ## [6.31.2](https://github.com/organizzolini/codebase/compare/v6.31.1...v6.31.2) (2026-12-08)
 
 ## [6.31.1](https://github.com/organizzolini/codebase/compare/v6.31.0...v6.31.1) (2026-12-08)
