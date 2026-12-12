@@ -1,3 +1,9 @@
+## 0.0.31 (2026-12-12)
+
+### 🚀 Features
+
+- **interface,caelundas:** ✨ page caelundas events through shared numbered-page types ([#2998](https://github.com/organizzolini/codebase/pull/2998), [#2995](https://github.com/organizzolini/codebase/issues/2995))
+
 ## 0.0.30 (2026-12-12)
 
 ### 🩹 Fixes

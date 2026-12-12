@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.37.0](https://github.com/organizzolini/codebase/compare/v6.36.1...v6.37.0) (2026-12-12)
+
+### ✨ Features
+
+* **interface,caelundas:** ✨ page caelundas events through shared numbered-page types ([#2998](https://github.com/organizzolini/codebase/issues/2998)) ([aa9a9c7](https://github.com/organizzolini/codebase/commit/aa9a9c70d26e0bf9230f33a46eb663b7588cd20d)), closes [#2995](https://github.com/organizzolini/codebase/issues/2995) [#2714](https://github.com/organizzolini/codebase/issues/2714)
+
 ## [6.36.1](https://github.com/organizzolini/codebase/compare/v6.36.0...v6.36.1) (2026-12-12)
 
 ### 🐛 Bug Fixes
