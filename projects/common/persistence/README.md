@@ -1022,6 +1022,29 @@ children under Body, and each cut writes one warning to stderr.
 The directed acyclic graph and graph commands are shown with the illustrative entity above rather
 than a live run, since no local table holds edge rows.
 
+## Docker images
+
+Two images carry `pg_roaringbitmap` 1.3.0, both built from Debian trixie or bookworm
+with the package pinned in their Dockerfile:
+
+- **The CloudNativePG extension image**, `ghcr.io/organizzolini/roaringbitmap:1.3.0-18-trixie`,
+  built from `infrastructure/docker/roaringbitmap-extension.Dockerfile` by the
+  `🐘 Postgres Extensions` workflow on `main`. It exists only once this change
+  has merged. It pairs with the cluster's `18.x-standard-trixie` CloudNativePG
+  image, and the layout is `/lib/roaringbitmap.so` and
+  `/share/extension/roaringbitmap*`, which CloudNativePG mounts once the
+  cluster lists the image under `.spec.postgresql.extensions`.
+- **The local and test image**, built from `infrastructure/docker/postgres-roaringbitmap.Dockerfile`
+  on the pgvector base, for the compose service and the test containers.
+  Compose rebuilds it after a Dockerfile change only with `docker compose up --build`.
+
+The ghcr package is private by default, so make it public or give the cluster a
+pull secret before it can pull the extension image.
+
+Bump the extension version by hand: the Dockerfile's apt pin and the workflow's
+image tag change together, alongside the cluster image. Dependabot does not
+watch either Dockerfile, so no pull request proposes a bump.
+
 ## Test
 
 ```bash

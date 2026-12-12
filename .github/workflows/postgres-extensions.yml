@@ -1,0 +1,59 @@
+name: 🐘 Postgres Extensions
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/postgres-extensions.yml
+      - projects/common/persistence/infrastructure/docker/roaringbitmap-extension.Dockerfile
+  workflow_dispatch:
+
+# Never cancel a push, so a tag is never left half-written; runs queue per ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  roaringbitmap:
+    name: 🐘 Roaringbitmap Image
+    # Only main pushes the tag the cluster pulls, so a dispatch from any other branch does nothing.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🔐 Login to GitHub Container Registry
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      # The cluster nodes are linux/amd64, so the image is built for that platform only.
+      - name: 🐳 Build and Push Roaringbitmap Image
+        env:
+          IMAGE: ghcr.io/organizzolini/roaringbitmap:1.3.0-18-trixie
+        run: |
+          metadata="$RUNNER_TEMP/build-metadata.json"
+          docker buildx build \
+            --platform linux/amd64 \
+            --file projects/common/persistence/infrastructure/docker/roaringbitmap-extension.Dockerfile \
+            --tag "$IMAGE" \
+            --metadata-file "$metadata" \
+            --push \
+            projects/common/persistence/infrastructure/docker
+          # jq -e fails on a missing key, so the step fails rather than printing null.
+          digest="$(jq -er '.["containerimage.digest"]' "$metadata")"
+          echo "Pushed $IMAGE"
+          echo "Digest $digest"

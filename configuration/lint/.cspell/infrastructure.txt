@@ -19,6 +19,7 @@ confrelid
 conkey
 conname
 conrelid
+containerimage
 contype
 cves
 datname
