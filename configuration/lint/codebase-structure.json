@@ -300,6 +300,14 @@
           "name": "components"
         },
         {
+          "children": [
+            {
+              "ruleId": "hook-folder"
+            }
+          ],
+          "name": "hooks"
+        },
+        {
           "ruleId": "component-file"
         }
       ],
@@ -796,6 +804,9 @@
               "children": [
                 {
                   "ruleId": "component-feature-folder"
+                },
+                {
+                  "ruleId": "component-folder"
                 }
               ],
               "name": "components"
