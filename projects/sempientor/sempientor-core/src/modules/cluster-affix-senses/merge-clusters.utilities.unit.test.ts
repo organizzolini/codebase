@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { referenceMerge } from "../../../testing/reference-clustering";
+import { seededBlobs, seededRandom } from "../../../testing/seeded-vectors";
+
 import { mergeClusters } from "./merge-clusters.utilities";
 
 import type { LabelledVector } from "./cluster-affix-senses.types";
@@ -48,6 +51,45 @@ describe("merge clusters utilities", () => {
       );
 
       expect(merged.map(({ label }) => label)).toStrictEqual([0, 0, 0, 3]);
+    });
+
+    it("merges labels that are not contiguous, keeping the lowest", () => {
+      const merged = mergeClusters(
+        labelled([
+          [5, [1, 0]],
+          [9, [0.9, 0.1]],
+          [20, [0, 1]],
+        ]),
+        0.9,
+      );
+
+      expect(merged.map(({ label }) => label)).toStrictEqual([5, 5, 20]);
+    });
+
+    it("merges the same pairs as a plain search of every pair, ties and all", () => {
+      for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+        const vectors = seededBlobs({
+          blobs: 4,
+          dimensions: 5,
+          perBlob: 10,
+          seed,
+          spread: 1.5,
+        });
+        const next = seededRandom(seed);
+        const labels = vectors.map(() => 3 * Math.floor((next() + 1) * 10));
+
+        for (const threshold of [-0.5, 0.2, 0.5, 0.8]) {
+          expect(
+            mergeClusters(
+              vectors.map((unit, index) => ({
+                label: labels[index] ?? 0,
+                unit,
+              })),
+              threshold,
+            ).map(({ label }) => label),
+          ).toStrictEqual(referenceMerge(vectors, labels, threshold));
+        }
+      }
     });
 
     it("returns nothing for nothing", () => {

@@ -102,7 +102,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
 - **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
-- **noise**: Random scatter added around the shared axis of a test's seeded vectors.
 - **nonsense**: A test reply that fits no schema, used to show a group whose reply is unusable is counted and the next group still runs.
 - **nope**: A test reply or entry that fits no schema, used to show the judge and the commentator treat it as unusable.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.

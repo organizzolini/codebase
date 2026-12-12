@@ -19,6 +19,9 @@ export function mergeClusters(
   threshold: number,
 ): LabelledVector[] {
   const state = startMerge(centroidsOf(items));
+  const indexes = new Map(
+    state.centroids.map(({ label }, index) => [label, index] as const),
+  );
   const parents = state.centroids.map((_, index) => index);
 
   for (
@@ -31,7 +34,8 @@ export function mergeClusters(
   }
 
   return items.map(({ label, unit }) => ({
-    label: rootOf(parents, label),
+    label:
+      state.centroids[rootOf(parents, indexes.get(label) ?? 0)]?.label ?? label,
     unit,
   }));
 }
@@ -48,7 +52,7 @@ function mergePair(state: MergeState, left: number, right: number): void {
   nearest[right] = undefined;
 
   if (lower !== undefined && higher !== undefined) {
-    centroids[left] = centroidOf(left, add(lower.sum, higher.sum));
+    centroids[left] = centroidOf(lower.label, add(lower.sum, higher.sum));
   }
 
   for (const [other, isAlive] of alive.entries()) {

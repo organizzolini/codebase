@@ -21,19 +21,21 @@ import type {
 // 🌎 Public Functions
 
 // A vector shorter than another counts as zero in the dimensions it lacks.
-/** Groups vectors by cosine: leader pass, merge pairs at or above `threshold`, then settle once. */
+/** Groups vectors by cosine: leader pass, settle, then merge and settle until no clusters reach `threshold`. */
 export function clusterVectors(
   vectors: readonly (readonly number[])[],
   threshold: number,
   maximumPasses = MAX_SETTLE_PASSES,
 ): number[][] {
-  const leaders = leaderItems(
-    vectors.map((vector) => unitVector(vector)),
-    threshold,
+  const settled = settle(
+    leaderItems(
+      vectors.map((vector) => unitVector(vector)),
+      threshold,
+    ),
+    maximumPasses,
   );
-  const merged = mergeClusters(leaders, threshold);
 
-  return groupsOf(settle(merged, maximumPasses));
+  return groupsOf(mergeAndSettle(settled, threshold, maximumPasses));
 }
 
 /** Clusters senses and assigns each occurrence to one cluster of enough assigned words. */
@@ -224,6 +226,19 @@ function leaderItems(
 
     return { label, unit };
   });
+}
+
+/** Merges what reaches `threshold` and settles, again and again, until a merge changes nothing. */
+function mergeAndSettle(
+  items: readonly LabelledVector[],
+  threshold: number,
+  passes: number,
+): readonly LabelledVector[] {
+  const merged = mergeClusters(items, threshold);
+
+  return merged.every(({ label }, index) => label === items[index]?.label)
+    ? items
+    : mergeAndSettle(settle(merged, passes), threshold, passes);
 }
 
 // A word with no sense in a kept cluster joins the cluster nearest to any of its
