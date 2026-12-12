@@ -63,41 +63,6 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
-type EventFacet {
-  """The slug of a lucide icon for the root, if it has one."""
-  icon: String
-  id: ID!
-
-  """
-  Whether the root is one of the defaults events group by when no level is picked.
-  """
-  isDefaultGroup: Boolean!
-
-  """Whether the Filter menu offers the root as a value."""
-  isFilterable: Boolean!
-
-  """Whether the Group menu offers the root as a level."""
-  isGroupable: Boolean!
-
-  """Whether the Select menu offers the root as a column."""
-  isSelectable: Boolean!
-
-  """Whether the Sort menu offers the root."""
-  isSortable: Boolean!
-
-  """The root tag's label."""
-  name: String!
-
-  """What the root means, if it says."""
-  note: String
-
-  """The root tag's name as a slug, unique among the roots."""
-  slug: String!
-
-  """The tags beneath the root, depth first."""
-  values: [EventFacetValue!]!
-}
-
 type EventFacetValue {
   """
   The other parents the tag sits under, as paths from the root, when it has several; empty for a tag with one. Each parent lists the tag as a value of its own, with this id.
@@ -205,13 +170,11 @@ type EventFilterRule {
 }
 
 input EventFilterRuleInput {
+  """The operator, one of the FilterOperator values."""
+  filterOperator: FilterOperator!
+
   """Keeps the events the condition does not hold for instead."""
   negated: Boolean
-
-  """
-  The operator, such as is_any_of, has_any_of, has_all_of, is_none_of, between, not_between, contains, not_contains, eq, neq, gt, gte, lt or lte.
-  """
-  operator: String!
 
   """
   The field's id as its path: tag:<root tag id> for a tag root, or date, weekday, hour, duration, duration-minutes, temporality or text.
@@ -360,21 +323,63 @@ input EventSelectionInput {
 }
 
 input EventSortLevelInput {
-  """asc or desc; defaults to asc."""
-  direction: String
-
   """
-  What to order by: order (tag order), name, count, first, start, end, duration, tag or metric. Events are ordered by name, start, end, duration and tag; groups by every key but metric, which is rejected for now. Group names are the headings the web shows.
+  For the metric key, the slug of what to order by: name, count, duration, start or end. Other metrics are rejected on events and groups for now.
   """
-  key: String!
-
-  """For the metric key, the slug of the metric."""
   metric: String
 
+  """Which way to order, asc or desc; defaults to asc."""
+  sortDirection: SortDirection
+
   """
-  For the tag key, tag:<root tag id> or the id of the tag whose children's order ranks the events; it must be sortable.
+  What to order by: tag or metric. A tag sort with no tag orders groups by their own tag order. Events are ordered by name, start, end, duration and tag; groups by every one of those and count too. Group names are the headings the web shows.
+  """
+  sortKey: SortKey!
+
+  """
+  For the tag key, tag:<root tag id> or the id of the tag whose children's order ranks the events; it must be sortable. Left out, groups are ordered by their own tag order.
   """
   tag: String
+}
+
+type EventTagRoot {
+  """The slug of a lucide icon for the root, if it has one."""
+  icon: String
+  id: ID!
+
+  """
+  Whether the root is one of the defaults events group by when no level is picked.
+  """
+  isDefaultGroup: Boolean!
+
+  """
+  Whether the field is derived from each event's times, such as its year or duration, rather than a root of its tags.
+  """
+  isDerived: Boolean!
+
+  """Whether the Filter menu offers the root as a value."""
+  isFilterable: Boolean!
+
+  """Whether the Group menu offers the root as a level."""
+  isGroupable: Boolean!
+
+  """Whether the Select menu offers the root as a column."""
+  isSelectable: Boolean!
+
+  """Whether the Sort menu offers the root."""
+  isSortable: Boolean!
+
+  """The root tag's label."""
+  name: String!
+
+  """What the root means, if it says."""
+  note: String
+
+  """The root tag's name as a slug, unique among the roots."""
+  slug: String!
+
+  """The tags beneath the root, depth first."""
+  values: [EventFacetValue!]!
 }
 
 type EventsDataset {
@@ -389,6 +394,24 @@ type EventsDataset {
 
   """The IANA zone most events were computed in, for rendering local time."""
   timezone: String!
+}
+
+"""The operator a filter rule compares with."""
+enum FilterOperator {
+  BETWEEN
+  CONTAINS
+  EQ
+  GT
+  GTE
+  HAS_ALL_OF
+  HAS_ANY_OF
+  IS_ANY_OF
+  IS_NONE_OF
+  LT
+  LTE
+  NEQ
+  NOT_BETWEEN
+  NOT_CONTAINS
 }
 
 """A layout the calendar offers."""
@@ -655,16 +678,6 @@ type Query {
     sort: [EventSortLevelInput!]
   ): [CalendarEvent!]!
 
-  """
-  Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given.
-  """
-  facets(
-    """
-    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
-    """
-    filter: EventFilterGroupInput
-  ): [EventFacet!]!
-
   """Returns true if the GraphQL API service is running and healthy."""
   health: Boolean!
 
@@ -687,6 +700,16 @@ type Query {
   The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.
   """
   skyfield(input: SkyfieldInput!): Skyfield!
+
+  """
+  Every tag root and the tags beneath it, each counting the events that meet the filter, or every event when none is given, then the fields derived from each event's times.
+  """
+  tagRoots(
+    """
+    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
+    """
+    filter: EventFilterGroupInput
+  ): [EventTagRoot!]!
 
   """
   The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.
@@ -805,6 +828,18 @@ type SkyfieldMeasurements {
   verticalFieldOfViewDegrees: Float!
 }
 
+"""Which way a sort level orders."""
+enum SortDirection {
+  ASC
+  DESC
+}
+
+"""What a sort level orders by."""
+enum SortKey {
+  METRIC
+  TAG
+}
+
 """
 The span the timeline shows at once: a day in fifteen-minute columns, a week or a month in days, a year in months.
 """
@@ -820,7 +855,7 @@ type View {
   description: String!
 
   """
-  The view's conditions by the ids of the tags the data has, ready to be sent back as the filter of an events or facets query.
+  The view's conditions by the ids of the tags the data has, ready to be sent back as the filter of an events or tagRoots query, each rule's operator as its filterOperator.
   """
   filter: EventFilterGroup!
   id: ID!

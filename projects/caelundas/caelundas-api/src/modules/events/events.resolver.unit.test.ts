@@ -8,6 +8,7 @@ import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
 import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
+import { FilterOperator } from "../filtering/modules/rules/event-filter-rule.entities";
 import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
@@ -66,7 +67,9 @@ const orderGroups = vi.fn<(...parameters: unknown[]) => GroupNode[]>();
 const DATES: [string, string] = ["2026-03-01", "2026-03-02"];
 const DATE_FILTER = {
   combinator: EventFilterCombinator.AND,
-  rules: [{ operator: "between", path: ["date"], values: DATES }],
+  rules: [
+    { filterOperator: FilterOperator.BETWEEN, path: ["date"], values: DATES },
+  ],
 };
 const PARSED_DATE_FILTER = {
   combinator: "and",
@@ -195,7 +198,7 @@ describe(EventsResolver, () => {
         combinator: EventFilterCombinator.AND,
         rules: [
           {
-            operator: "between",
+            filterOperator: FilterOperator.BETWEEN,
             path: ["date"],
             values: ["2026-03-01", "2026-03-09"],
           },
@@ -208,12 +211,18 @@ describe(EventsResolver, () => {
     });
   });
 
-  it("validates the filter the events and facets queries take before the service sees it", async () => {
+  it("validates the filter the events and tagRoots queries take before the service sees it", async () => {
     expect.hasAssertions();
 
     const filter = {
       combinator: EventFilterCombinator.OR,
-      rules: [{ operator: "contains", path: ["text"], values: ["mars"] }],
+      rules: [
+        {
+          filterOperator: FilterOperator.CONTAINS,
+          path: ["text"],
+          values: ["mars"],
+        },
+      ],
     };
     const dated = {
       combinator: EventFilterCombinator.AND,
@@ -243,7 +252,7 @@ describe(EventsResolver, () => {
     findFacets.mockResolvedValue([]);
 
     await resolver.events({ filter: dated });
-    await resolver.facets(dated);
+    await resolver.tagRoots(dated);
 
     expect(findEvents).toHaveBeenLastCalledWith(RANGE, parsed, {
       grouping: [],
@@ -296,21 +305,69 @@ describe(EventsResolver, () => {
     ).rejects.toThrow(/too_big/u);
   });
 
-  it("answers the facets query over the date filter, or over everything without one", async () => {
+  it("answers the tagRoots query over the date filter, or over everything without one", async () => {
     expect.hasAssertions();
 
     findFacets.mockResolvedValue([]);
 
-    await expect(resolver.facets(DATE_FILTER)).resolves.toStrictEqual([]);
+    await resolver.tagRoots(DATE_FILTER);
+
     expect(findFacets).toHaveBeenLastCalledWith(
       RANGE,
       PARSED_DATE_FILTER,
       index,
     );
 
-    await resolver.facets();
+    await resolver.tagRoots();
 
     expect(findFacets).toHaveBeenLastCalledWith({ dates: null }, null, index);
+  });
+
+  it("adds the derived group fields to tagRoots after the real roots", async () => {
+    expect.hasAssertions();
+
+    const real = {
+      icon: null,
+      id: "planet",
+      isDefaultGroup: true,
+      isFilterable: true,
+      isGroupable: true,
+      isSelectable: true,
+      isSortable: true,
+      name: "Planet",
+      note: null,
+      slug: "planet",
+      values: [],
+    };
+
+    findFacets.mockResolvedValue([real]);
+
+    const roots = await resolver.tagRoots();
+    const derived = roots.slice(1);
+
+    expect(roots[0]).toMatchObject({ id: "planet", isDerived: false });
+    expect(derived.map(({ id }) => id)).toStrictEqual([
+      "year",
+      "month",
+      "week",
+      "day",
+      "weekday",
+      "hour",
+      "end-year",
+      "end-month",
+      "end-week",
+      "end-day",
+      "end-weekday",
+      "end-hour",
+      "duration",
+    ]);
+    expect(derived.every(({ isDerived }) => isDerived)).toBe(true);
+    expect(derived.every(({ isGroupable }) => isGroupable)).toBe(true);
+    expect(derived.some(({ isSelectable }) => isSelectable)).toBe(false);
+    expect(derived.some(({ isSortable }) => isSortable)).toBe(false);
+    expect(
+      derived.filter(({ isFilterable }) => isFilterable).map(({ id }) => id),
+    ).toStrictEqual(["weekday", "hour", "duration"]);
   });
 
   it("orders the events by the sort, and leaves them as read without one", async () => {
@@ -330,11 +387,11 @@ describe(EventsResolver, () => {
     await expect(
       resolver.events({
         filter: DATE_FILTER,
-        sort: [{ direction: "desc", key: "name" }],
+        sort: [{ metric: "name", sortDirection: "desc", sortKey: "metric" }],
       }),
     ).resolves.toBe(ordered);
     expect(sanitizeSort).toHaveBeenLastCalledWith(
-      [{ direction: "desc", key: "name" }],
+      [{ metric: "name", sortDirection: "desc", sortKey: "metric" }],
       index,
     );
     expect(orderEvents).toHaveBeenLastCalledWith(read, levels, index);
@@ -356,7 +413,7 @@ describe(EventsResolver, () => {
           colorBy: { field: "hour" },
           levels: [{ field: "year" }],
         },
-        sort: [{ key: "count" }],
+        sort: [{ metric: "count", sortKey: "metric" }],
       }),
     ).resolves.toBe(groups);
     expect(findGroups).toHaveBeenLastCalledWith(RANGE, PARSED_DATE_FILTER, {
@@ -471,7 +528,7 @@ describe(EventsResolver, () => {
         filter: DATE_FILTER,
         grouping: { levels: [{ field: "year" }] },
         page: { number: 1, size: 1 },
-        sort: levels,
+        sort: [{ metric: "name", sortDirection: "desc", sortKey: "metric" }],
       });
 
       expect(result.groups.map((group) => group.id)).toStrictEqual(["y"]);

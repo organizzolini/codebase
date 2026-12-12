@@ -5,8 +5,7 @@ import {
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { useEventFilterFields } from "../../filter-strip/use-event-filter-fields/use-event-filter-fields";
+import { createEventGroupFields } from "../../../components/calendar/events-calendar/calendar-search.utilities";
 
 import { useSelectStripScope } from "./use-select-strip-scope";
 
@@ -56,13 +55,9 @@ const FACETS = [
 const {
   dropHiddenSorts,
   getSelectedColumnIds,
-  isTagSelected,
-  restrictFilterFields,
   restrictGroupFields,
   restrictSortKeys,
 } = renderHook(() => useSelectStripScope()).result.current;
-const { createEventFilterFields } = renderHook(() => useEventFilterFields())
-  .result.current;
 
 describe(useSelectStripScope, () => {
   it("returns its result", () => {
@@ -71,8 +66,6 @@ describe(useSelectStripScope, () => {
     expect(result.current).toStrictEqual({
       dropHiddenSorts: expect.any(Function),
       getSelectedColumnIds: expect.any(Function),
-      isTagSelected: expect.any(Function),
-      restrictFilterFields: expect.any(Function),
       restrictGroupFields: expect.any(Function),
       restrictSortKeys: expect.any(Function),
     });
@@ -80,32 +73,32 @@ describe(useSelectStripScope, () => {
 
   describe("dropHiddenSorts", () => {
     const fields = createEventGroupFields(FACETS);
-    const NAME = { direction: "asc", key: "name" } as const;
-    const DURATION = { direction: "desc", key: "duration" } as const;
-    const FIRST = { direction: "asc", key: "first" } as const;
-    const ORDER = { direction: "asc", key: "order" } as const;
-    const COUNT = { direction: "desc", key: "count" } as const;
+    const NAME = { sortDirection: "ASC", sortKey: "NAME" } as const;
+    const DURATION = { sortDirection: "DESC", sortKey: "DURATION" } as const;
+    const START = { sortDirection: "ASC", sortKey: "START" } as const;
+    const ORDER = { sortDirection: "ASC", sortKey: "ORDER" } as const;
+    const COUNT = { sortDirection: "DESC", sortKey: "COUNT" } as const;
     const METRIC = {
-      direction: "desc",
-      key: "metric",
       metric: "progressive-events",
+      sortDirection: "DESC",
+      sortKey: "METRIC",
     } as const;
 
     it("takes the sorts of an unselected column away, whichever it is", () => {
       const sorts = [
         NAME,
         DURATION,
-        { direction: "asc", key: "start" } as const,
+        { sortDirection: "ASC", sortKey: "START" } as const,
       ];
 
       expect(dropHiddenSorts(sorts, ["name"], fields)).toStrictEqual([NAME]);
       expect(dropHiddenSorts(sorts, ["duration"], fields)).toStrictEqual([
         DURATION,
       ]);
-      expect(dropHiddenSorts([FIRST], ["start"], fields)).toStrictEqual([
-        FIRST,
+      expect(dropHiddenSorts([START], ["start"], fields)).toStrictEqual([
+        START,
       ]);
-      expect(dropHiddenSorts([FIRST], ["name"], fields)).toBeUndefined();
+      expect(dropHiddenSorts([START], ["name"], fields)).toBeUndefined();
     });
 
     it("keeps Tags, Event count and metrics, which depend on no column", () => {
@@ -115,8 +108,16 @@ describe(useSelectStripScope, () => {
     });
 
     it("takes a tag sort away with its root's column, and keeps it with the root or the tag", () => {
-      const root = { direction: "asc", key: "tag", tag: "tag:body" } as const;
-      const tag = { direction: "asc", key: "tag", tag: "planet" } as const;
+      const root = {
+        sortDirection: "ASC",
+        sortKey: "TAG",
+        tag: "tag:body",
+      } as const;
+      const tag = {
+        sortDirection: "ASC",
+        sortKey: "TAG",
+        tag: "planet",
+      } as const;
 
       expect(dropHiddenSorts([root, tag], ["name"], fields)).toBeUndefined();
       expect(dropHiddenSorts([root, tag], ["tag:body"], fields)).toStrictEqual([
@@ -156,14 +157,6 @@ describe(useSelectStripScope, () => {
     });
   });
 
-  describe("isTagSelected", () => {
-    it("is true for a selected root, or a selected tag beneath it", () => {
-      expect(isTagSelected("tag:body", ["venus"], ["tag:body"])).toBe(true);
-      expect(isTagSelected("tag:body", ["venus"], ["venus"])).toBe(true);
-      expect(isTagSelected("tag:body", ["venus"], ["name"])).toBe(false);
-    });
-  });
-
   describe("restrictGroupFields", () => {
     const fields = createEventGroupFields(FACETS);
 
@@ -190,46 +183,23 @@ describe(useSelectStripScope, () => {
     });
   });
 
-  describe("restrictFilterFields", () => {
-    const fields = createEventFilterFields(FACETS);
-    const ids = (selected: readonly string[]): string[] =>
-      restrictFilterFields(fields, selected).map((field) => field.id);
-
-    it("offers a tag root for its own column or a tag beneath it", () => {
-      expect(ids(["tag:body"])).toStrictEqual(["tag:body"]);
-      expect(ids(["aries"])).toStrictEqual(["tag:zodiac"]);
-    });
-
-    it("offers the date, weekday and hour fields for Start or End, and text for Name", () => {
-      expect(ids(["start"])).toStrictEqual(["date", "weekday", "hour"]);
-      expect(ids(["name"])).toStrictEqual(["text"]);
-    });
-
-    it("offers the duration fields only when both Start and End are selected", () => {
-      expect(ids(["start", "end"])).toContain("duration-minutes");
-      expect(ids(["start"])).not.toContain("duration-minutes");
-    });
-  });
-
   describe("restrictSortKeys", () => {
     it("always offers Tags and Event count", () => {
-      expect(restrictSortKeys([])).toStrictEqual(["order", "count"]);
+      expect(restrictSortKeys([])).toStrictEqual(["ORDER", "COUNT"]);
     });
 
-    it("adds each of Name, Start, End and Duration with its column, and First event with Start or End", () => {
+    it("adds each of Name, Start, End and Duration with its column", () => {
       expect(restrictSortKeys(["name", "end"])).toStrictEqual([
-        "order",
-        "name",
-        "count",
-        "first",
-        "end",
+        "ORDER",
+        "NAME",
+        "COUNT",
+        "END",
       ]);
       expect(restrictSortKeys(["duration", "start"])).toStrictEqual([
-        "order",
-        "count",
-        "first",
-        "start",
-        "duration",
+        "ORDER",
+        "COUNT",
+        "DURATION",
+        "START",
       ]);
     });
   });

@@ -75,7 +75,9 @@ describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     const grouping = { levels: [{ field: "day" }] };
-    const sort = [{ direction: "desc", key: "start" }];
+    const sort = [
+      { metric: "start", sortDirection: "DESC", sortKey: "METRIC" },
+    ];
     const first = await read({ grouping, page: { number: 1, size: 2 }, sort });
     const second = await read({
       grouping,

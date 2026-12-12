@@ -2,17 +2,17 @@ import { useMemo } from "react";
 
 import { useCalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation";
 import { useCalendarColorings } from "../../../hooks/calendar/use-events-calendar/hooks/use-calendar-colorings/use-calendar-colorings";
+import { useCalendarToolbarFilters } from "../../../hooks/calendar/use-events-calendar/hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
 import { useEventsCalendar } from "../../../hooks/calendar/use-events-calendar/use-events-calendar";
 import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layout/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
-import { useCalendarDatePicker } from "../../../hooks/page/use-calendar-date-picker/use-calendar-date-picker";
 import { Metrics } from "../../layouts/metrics/metrics";
 import { Table } from "../../layouts/table/table";
 import { Timeline } from "../../layouts/timeline/timeline";
 import { Week } from "../../layouts/week/week";
 import { CalendarToolbar } from "../../page/calendar-toolbar/calendar-toolbar";
-import { createEventGroupFields } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
+import { createEventGroupFields } from "./calendar-search.utilities";
 import {
   EDGE_CLASS_NAMES,
   OPAQUE_CLASS_NAMES,
@@ -20,7 +20,10 @@ import {
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./calendar-surfaces.constants";
 
-import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type {
   LayoutName,
   TimelineScale,
@@ -29,8 +32,8 @@ import type { DayOpener } from "../../layouts/month/month.types";
 import type { AllDayMode } from "../../layouts/week/components/calendar-all-day/calendar-all-day.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { FilterDateRange } from "../../querying/query-bar/components/filter-strip/filter-strip.types";
+import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
@@ -76,9 +79,9 @@ export interface EventsCalendarProperties {
    */
   facets: readonly FacetFieldsFragment[];
   /**
-   * The filter controls the toolbar's second row carries.
+   * Draws the filter controls the toolbar carries, handed the days to move and pick.
    */
-  filters?: ReactNode;
+  filters?: ((date: FilterDateRange) => ReactNode) | undefined;
   /**
    * The place of the table's first event when it is not grouped, from 1; the first when absent.
    */
@@ -86,7 +89,7 @@ export interface EventsCalendarProperties {
   /**
    * The levels the table and timeline are sectioned by; the first colors events.
    */
-  grouping: readonly EventGroupLevel[];
+  grouping: readonly EventGroupLevelInput[];
   /**
    * The order the API gave the table's and timeline's groups under the sort; as built when absent.
    */
@@ -110,9 +113,7 @@ export interface EventsCalendarProperties {
   /**
    * Called with the table's new columns.
    */
-  onColumnsChange?:
-    | ((columns: readonly string[] | undefined) => void)
-    | undefined;
+  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   /**
    * Called with the new day when the toolbar moves the calendar.
    */
@@ -128,7 +129,7 @@ export interface EventsCalendarProperties {
   /**
    * Called with the table's new sorts.
    */
-  onSortChange?: ((sort: GroupSort[] | undefined) => void) | undefined;
+  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
   /**
    * The span the timeline shows at once; a month when absent.
    */
@@ -136,7 +137,7 @@ export interface EventsCalendarProperties {
   /**
    * How the timeline orders its groups; as built when absent.
    */
-  sort?: readonly GroupSort[] | undefined;
+  sort?: readonly QuerySortLevel[] | undefined;
   timeZone: string;
 }
 
@@ -156,7 +157,6 @@ export function EventsCalendar(
     compact = false,
     events: loadedEvents,
     facets,
-    filters,
     grouping,
     layout = "month",
     onColumnsChange,
@@ -168,16 +168,17 @@ export function EventsCalendar(
   } = properties;
 
   // 🪝 Hooks
-  const {
-    colorEvents,
-    createColorScheme,
-    createDatePicker,
-    createGroupColors,
-  } = useCalendarColorings();
-  const dates = useCalendarDatePicker();
+  const { colorEvents, createColorScheme, createGroupColors } =
+    useCalendarColorings();
   const { handleNavigationChange, navigation } = useCalendarNavigation({
     ...properties,
     layout,
+    scale,
+  });
+  const { toolbarFilters } = useCalendarToolbarFilters({
+    ...properties,
+    layout,
+    navigation,
     scale,
   });
   const scheme = useMemo(
@@ -221,9 +222,7 @@ export function EventsCalendar(
       >
         <CalendarToolbar
           compact={compact}
-          datePicker={createDatePicker({ ...properties, dates, layout, scale })}
-          filters={filters}
-          navigation={navigation}
+          filters={toolbarFilters}
         />
         {layout === "table" ? (
           <Table

@@ -9,7 +9,7 @@ import { renderWithSearch } from "../../../../../../testing/render-with-search";
 
 import { SelectStrip } from "./select-strip";
 
-import type { StripFold } from "../query-strip-base/query-strip-base.types";
+import type { StripFold } from "../../../../controls/query-strip/query-strip.types";
 
 const FACETS = [
   facet({
@@ -73,15 +73,19 @@ describe(SelectStrip, () => {
   });
 
   it.each(["charts", "totals"] as const)(
-    "draws nothing in the %s, which list metrics instead",
+    "draws the metrics' strip in the %s, not the columns'",
     async (layout) => {
-      await renderWithSearch(<SelectStrip layout={layout} />);
+      await renderWithSearch(<SelectStrip layout={layout} />, {
+        "select.metrics": ["events"],
+      });
 
-      expect(screen.queryByTestId("select-strip")).toBeNull();
+      expect(screen.getByTestId("select-strip")).toBeDefined();
+      expect(screen.getByText("Events")).toBeDefined();
+      expect(screen.queryByText("Start")).toBeNull();
     },
   );
 
-  it("shows a chip for each default column while none are picked", async () => {
+  it("shows a facet for each default column while none are picked", async () => {
     await renderStrip([]);
 
     expect(screen.getByText("Name")).toBeDefined();
@@ -185,6 +189,31 @@ describe(SelectStrip, () => {
     });
   });
 
+  it("selects a tag's children from the Select menu when no columns are chosen yet", async () => {
+    const { getSearch } = await renderWithSearch(
+      <SelectStrip
+        facets={FACETS}
+        layout="table"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Select by tags beneath Type",
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", {
+        name: "Select by children",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(getSearch()["select.columns"]).toContain("aspect");
+    });
+  });
+
   it("replaces a selected facet from its menu while preserving other selections", async () => {
     const { getSearch } = await renderStrip(["name", "tag:type"]);
 
@@ -241,7 +270,7 @@ describe(SelectStrip, () => {
       return fold;
     }
 
-    it("shows the Select button and a count of its chips, and unfolds when it is pressed", async () => {
+    it("shows the Select button and a count of its facets, and unfolds when it is pressed", async () => {
       const fold = await renderFolded(true);
       const strip = screen.getByTestId("select-strip");
 
@@ -259,7 +288,7 @@ describe(SelectStrip, () => {
       expect(fold.onUnfold).toHaveBeenCalledTimes(1);
     });
 
-    it("folds from a chip's menu while it is unfolded", async () => {
+    it("folds from a facet's menu while it is unfolded", async () => {
       const fold = await renderFolded(false);
 
       fireEvent.click(screen.getByRole("button", { name: "Start options" }));

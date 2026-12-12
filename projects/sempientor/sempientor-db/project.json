@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "sempientor-db",
+  "projectType": "library",
+  "sourceRoot": "projects/sempientor/sempientor-db",
+  "tags": [
+    "domain:sempientor",
+    "framework:nestjs",
+    "framework:typeorm",
+    "generator:nestjs-database-project",
+    "language:typescript",
+    "name:sempientor-db",
+    "type:package"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "options": {
+        "assets": [
+          {
+            "glob": "README.md",
+            "input": "projects/sempientor/sempientor-db",
+            "output": "."
+          }
+        ],
+        "generatePackageJson": false,
+        "main": "projects/sempientor/sempientor-db/src/index.ts",
+        "outputPath": "projects/sempientor/sempientor-db/dist",
+        "tsConfig": "projects/sempientor/sempientor-db/configuration/tsconfig.build.json"
+      },
+      "outputs": ["{options.outputPath}"]
+    },
+    "build-projects": {},
+    "dependency-cruiser": {},
+    "deprecate-code": {},
+    "erd": {
+      "configurations": {
+        "check": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-erd --entities \"src/**/*.entities.ts\" --output-markdown documentation/entity-relationship-diagram.md --check"
+        },
+        "write": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-erd --entities \"src/**/*.entities.ts\" --output-markdown documentation/entity-relationship-diagram.md"
+        }
+      },
+      "defaultConfiguration": "check",
+      "description": "Check or write the project entity relationship diagram from its TypeORM entity files",
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "outputs": ["{projectRoot}/documentation/entity-relationship-diagram.md"]
+    },
+    "eslint": {},
+    "format-code": {},
+    "guard-code": {},
+    "knip": {},
+    "lint-code": {},
+    "markdown-lint": {},
+    "migration": {
+      "options": {
+        "module": "src/modules/database"
+      }
+    },
+    "oxfmt": {},
+    "oxlint": {},
+    "prettier": {},
+    "spell-check": {},
+    "sqlfluff-format": {},
+    "sqlfluff-lint": {},
+    "squawk": {},
+    "start": {},
+    "sync": {
+      "options": {
+        "env": {
+          "POSTGRESQL_SYNC_PROJECT": "sempientor"
+        }
+      }
+    },
+    "test-code": {},
+    "type-coverage": {},
+    "typecheck": {},
+    "typecheck-code": {},
+    "vitest": {},
+    "yaml-lint": {}
+  }
+}

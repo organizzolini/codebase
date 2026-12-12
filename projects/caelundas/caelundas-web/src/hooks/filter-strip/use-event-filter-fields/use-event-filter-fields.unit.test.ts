@@ -1,5 +1,4 @@
-import { render, renderHook, screen } from "@testing-library/react";
-import { createElement } from "react";
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
@@ -9,11 +8,11 @@ import {
 } from "../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../testing/calendar/calendar-facets";
 import { FIXTURE_TAGS } from "../../../../testing/calendar/calendar-fixture";
-import { findFacets } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import {
   createTagOptions,
   listOfferedValues,
-} from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
+} from "../../../components/calendar/events-calendar/calendar-search.utilities";
+import { findFacets } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 
 import { useEventFilterFields } from "./use-event-filter-fields";
 
@@ -408,58 +407,6 @@ describe(useEventFilterFields, () => {
         "also Benefic · 2 events",
       );
       expect(describeTagOption(options[0] as never)).toBe("3 events");
-    });
-
-    it("marks the chip of a rule holding it, and only that", () => {
-      const field = createEventFilterFields([facet]).find(
-        ({ id }) => id === "tag:body",
-      );
-      const fewer = { ...facet, values: facet.values.slice(0, 4) };
-      const options = createTagOptions(fewer, listOfferedValues(fewer.values));
-      const labels = {
-        selectPlaceholder: "Select...",
-        valueCount: (count: number) => `${String(count)} selected`,
-      };
-      const show = (values: string[], picked: typeof options): void => {
-        render(
-          createElement(
-            "div",
-            { "data-testid": "chip" },
-            field?.renderValue?.({
-              field,
-              labels,
-              operator: { label: "is any of", value: "is_any_of" },
-              options: picked,
-              value: values,
-              values,
-            } as never),
-          ),
-        );
-      };
-
-      show([], []);
-
-      expect(screen.getByTestId("chip").textContent).toBe("Select...");
-
-      show(["benefic", "planet"], [options[0], options[2]] as typeof options);
-
-      expect(screen.getAllByTestId("chip")[1]?.textContent).toBe("2 selected");
-
-      show(["benefic"], [options[0]] as typeof options);
-
-      expect(screen.getAllByTestId("chip")[2]?.textContent).toBe("Benefic");
-      expect(screen.queryByTestId("chip-also-under")).toBeNull();
-
-      show(["venus"], [options[1]] as typeof options);
-
-      expect(screen.getAllByTestId("chip")[3]?.textContent).toBe("Venus");
-      expect(screen.getByTestId("chip-also-under").getAttribute("title")).toBe(
-        "Also under Body / Planet",
-      );
-
-      show(["gone"], []);
-
-      expect(screen.getAllByTestId("chip")[4]?.textContent).toBe("gone");
     });
   });
 });

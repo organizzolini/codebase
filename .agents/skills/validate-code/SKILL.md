@@ -53,6 +53,8 @@ pnpm exec nx run-many --targets=typecheck-code,lint-code,format-code,deprecate-c
 
 Review what the write pass changed before going on.
 
+> ⚠️ **Warning:** Run the write pass with `--parallel=1` when it covers new files, since at `--parallel=3` one tool rewrites a file another is reading and clobbers it. Prefix the callidescope gates with `NODE_OPTIONS=--max-old-space-size=8192`, since a wide batch runs out of memory.
+
 ### Step 2 — Verify
 
 Run the same targets in `check` mode to confirm nothing remains:
@@ -60,6 +62,8 @@ Run the same targets in `check` mode to confirm nothing remains:
 ```bash
 pnpm exec nx affected --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --configuration=check --base=main
 ```
+
+The five targets leave out two CI legs that fail on a new or changed project: `codometer-limit` (comment and directory budgets) and `erd` (the entity diagram of a project with entities). Run `nx run <project>:codometer-limit` and `nx run <project>:erd:check` (repair with `erd:write`) too.
 
 **All checks must pass before proceeding.** If any fail, triage each failure:
 

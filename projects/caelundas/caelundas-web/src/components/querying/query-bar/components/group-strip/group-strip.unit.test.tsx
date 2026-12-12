@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
+  DERIVED_FACETS,
   facet,
   facetValue,
 } from "../../../../../../testing/calendar/calendar-builders";
@@ -13,10 +14,10 @@ import {
 
 import { GroupStrip } from "./group-strip";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { StripFold } from "../../../../controls/query-strip/query-strip.types";
 import type { TableGroupsValue } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
-import type { StripFold } from "../query-strip-base/query-strip-base.types";
-import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
 
 const FACETS = [
   facet({
@@ -52,12 +53,13 @@ const FACETS = [
       }),
     ],
   }),
+  ...DERIVED_FACETS,
 ];
 
-const TYPE: EventGroupLevel = { field: "tag:type" };
+const TYPE: EventGroupLevelInput = { field: "tag:type" };
 
 async function renderStrip(
-  grouping: EventGroupLevel[] = [],
+  grouping: EventGroupLevelInput[] = [],
   isDefaultGrouping = false,
   layout: LayoutName = "timeline",
 ): ReturnType<typeof renderWithSearch> {
@@ -76,15 +78,15 @@ describe(GroupStrip, () => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
   });
 
-  it("draws its button and chips as one strip, as the filter strip does", async () => {
+  it("draws its button and facets as one strip, as the filter strip does", async () => {
     await renderStrip();
 
-    const strip = screen.getByTestId("group-strip");
+    const strip = screen.getByRole("group", { name: "Group" });
 
     expect(strip.querySelector("[data-attached]")).not.toBeNull();
     expect(strip.querySelector("[data-strip-item]")).not.toBeNull();
     expect(
-      strip.querySelectorAll("[data-slot=filter-chip]").length,
+      strip.querySelectorAll("[data-slot=query-facet]").length,
     ).toBeGreaterThan(0);
   });
 
@@ -101,14 +103,14 @@ describe(GroupStrip, () => {
     expect(screen.getByTestId("group-strip").className).toBe("group-strip");
   });
 
-  it("draws one Tags chip while the link names no grouping", async () => {
+  it("draws one Tags facet while the link names no grouping", async () => {
     await renderStrip([], true);
 
     expect(screen.getByTestId("group-strip").textContent).toBe("GroupTags");
   });
 
   it.each(["month", "week", "day", "table", "timeline"] as const)(
-    "draws the one Tags chip on the %s too",
+    "draws the one Tags facet on the %s too",
     async (layout) => {
       await renderStrip([], true, layout);
 
@@ -116,7 +118,7 @@ describe(GroupStrip, () => {
     },
   );
 
-  it("cannot remove the Tags chip, so some grouping always stays", async () => {
+  it("cannot remove the Tags facet, so some grouping always stays", async () => {
     const { getSearch } = await renderStrip([], true);
 
     fireEvent.click(screen.getByRole("button", { name: "Tags options" }));
@@ -130,7 +132,7 @@ describe(GroupStrip, () => {
     expect(getSearch().group).toBeUndefined();
   });
 
-  it("draws one chip per level, in order, joined to the Group button", async () => {
+  it("draws one facet per level, in order, joined to the Group button", async () => {
     await renderStrip([TYPE]);
 
     const group = screen.getByTestId("group-strip");
@@ -145,18 +147,15 @@ describe(GroupStrip, () => {
     expect(screen.getByTitle("Type › Aspect")).toBeDefined();
   });
 
-  it("opens a chip on the whole tree, and a branch's name only opens it", async () => {
+  it("opens a facet on the whole tree, and a branch's name only opens it", async () => {
     const { getSearch } = await renderStrip([TYPE]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type" }));
-    fireEvent.change(await screen.findByPlaceholderText("Group by..."), {
-      target: { value: "Aspect" },
-    });
     fireEvent.click(await screen.findByText("Aspect"));
 
     expect(getSearch().group).toStrictEqual([TYPE]);
 
-    fireEvent.click(screen.getByRole("checkbox", { name: "Pick Aspect" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Aspect" }));
 
     // The level with no tags holds the whole root, so its box clears the tag.
     await waitFor(() => {
@@ -176,7 +175,7 @@ describe(GroupStrip, () => {
   });
 
   it("moves a level left or right from its menu", async () => {
-    const other: EventGroupLevel = { field: "tag:other" };
+    const other: EventGroupLevelInput = { field: "tag:other" };
     const { getSearch } = await renderStrip([TYPE, other]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type options" }));
@@ -190,7 +189,7 @@ describe(GroupStrip, () => {
   });
 
   it("moves a level left from its menu", async () => {
-    const other: EventGroupLevel = { field: "tag:other" };
+    const other: EventGroupLevelInput = { field: "tag:other" };
     const { getSearch } = await renderStrip([TYPE, other]);
 
     fireEvent.click(screen.getByRole("button", { name: "Other options" }));
@@ -209,7 +208,7 @@ describe(GroupStrip, () => {
     const name = await screen.findByText("Type");
 
     expect(name.closest("[data-slot=unselectable-label]")).toBeNull();
-    expect(screen.getByRole("checkbox", { name: "Pick Type" })).toBeDefined();
+    expect(screen.getByRole("checkbox", { name: "Type" })).toBeDefined();
 
     fireEvent.click(screen.getByText("Type"));
 
@@ -220,7 +219,7 @@ describe(GroupStrip, () => {
     const { getSearch } = await renderStrip([{ field: "day" }]);
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Pick Type" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Type" }));
 
     await waitFor(() => {
       expect(getSearch().group).toStrictEqual([
@@ -241,6 +240,7 @@ describe(GroupStrip, () => {
             name: "Type",
             values: FACETS[0]?.values ?? [],
           }),
+          ...DERIVED_FACETS,
         ]}
         layout="timeline"
       />,
@@ -250,14 +250,14 @@ describe(GroupStrip, () => {
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
 
     await expect(screen.findByText("Type")).resolves.toBeDefined();
-    expect(screen.queryByRole("checkbox", { name: "Pick Type" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Type" })).toBeNull();
   });
 
   it("replaces the default grouping when a root is picked", async () => {
     const { getSearch } = await renderStrip([], true);
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Pick Type" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Type" }));
 
     await waitFor(() => {
       expect(getSearch().group).toStrictEqual([
@@ -272,7 +272,7 @@ describe(GroupStrip, () => {
     ]);
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Pick Type" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Type" }));
 
     await waitFor(() => {
       expect(getSearch().group).toStrictEqual([
@@ -308,10 +308,10 @@ describe(GroupStrip, () => {
 
     expect(screen.getByText("Type")).toBeDefined();
     expect(
-      tag
-        .closest("[role=treeitem]")
-        ?.querySelector("[data-slot=cascader-item-checkbox]"),
-    ).toBeNull();
+      within(tag.closest<HTMLElement>("[role=treeitem]") ?? document.body)
+        .queryAllByRole("checkbox")
+        .some((box) => box.getAttribute("aria-label") === "Tag"),
+    ).toBe(false);
   });
 
   it.each(["month", "week", "day"] as const)(
@@ -335,7 +335,7 @@ describe(GroupStrip, () => {
   );
 
   it.each(["table", "timeline"] as const)(
-    "puts Collapse all and Expand all in each chip's menu in the %s, as the groups allow",
+    "puts Collapse all and Expand all in each facet's menu in the %s, as the groups allow",
     async (layout) => {
       const collapseAll = vi.fn();
       const expandAll = vi.fn();
@@ -375,7 +375,7 @@ describe(GroupStrip, () => {
     },
   );
 
-  it("reads the Charts' open groups as none until one is toggled, so its chips offer only Expand all", async () => {
+  it("reads the Charts' open groups as none until one is toggled, so its facets offer only Expand all", async () => {
     await renderWithSearch(
       <TableGroupsContext
         value={{
@@ -403,16 +403,14 @@ describe(GroupStrip, () => {
     expect(screen.queryByRole("menuitem", { name: "Collapse all" })).toBeNull();
   });
 
-  it("lists the groups opened by name after the levels, closing one from its chip", async () => {
-    const dispatch = vi.fn();
-
+  it("draws no button for a group opened by name", async () => {
     await renderWithSearch(
       <TableGroupsContext
         value={{
           canCollapse: () => false,
           canExpand: () => false,
           collapseAll: () => {},
-          dispatch,
+          dispatch: vi.fn<TableGroupsValue["dispatch"]>(),
           expandAll: () => {},
           provided: true,
           state: {
@@ -430,12 +428,7 @@ describe(GroupStrip, () => {
       { group: [TYPE] },
     );
 
-    expect(screen.getByText("Alpha")).toBeDefined();
-
-    fireEvent.click(screen.getByRole("button", { name: "Alpha options" }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
-
-    expect(dispatch).toHaveBeenCalledWith({ id: "/0:alpha", type: "toggle" });
+    expect(screen.queryByText("Alpha")).toBeNull();
   });
 
   it("leaves them out of the menu when no groups are registered", async () => {
@@ -448,11 +441,11 @@ describe(GroupStrip, () => {
   });
 
   describe("folding", () => {
-    const YEAR: EventGroupLevel = { field: "year" };
+    const YEAR: EventGroupLevelInput = { field: "year" };
 
     async function renderFolded(
       isFolded: boolean,
-      grouping: EventGroupLevel[] = [TYPE, YEAR],
+      grouping: EventGroupLevelInput[] = [TYPE, YEAR],
       isDefaultGrouping = false,
     ): Promise<StripFold> {
       const fold: StripFold = {
@@ -473,7 +466,7 @@ describe(GroupStrip, () => {
       return fold;
     }
 
-    it("shows the Group button and a count of its chips, and unfolds when it is pressed", async () => {
+    it("shows the Group button and a count of its facets, and unfolds when it is pressed", async () => {
       const fold = await renderFolded(true);
       const strip = screen.getByTestId("group-strip");
 
@@ -489,7 +482,7 @@ describe(GroupStrip, () => {
       expect(fold.onUnfold).toHaveBeenCalledTimes(1);
     });
 
-    it("counts the one Tags chip of the default grouping, and the groups picked in the layout", async () => {
+    it("counts the one Tags facet of the default grouping", async () => {
       await renderFolded(true, [], true);
 
       expect(screen.getByRole("button", { name: /1 Facet,/u }).title).toBe(
@@ -497,42 +490,7 @@ describe(GroupStrip, () => {
       );
     });
 
-    it("counts the groups picked in the layout among the chips", async () => {
-      await renderWithSearch(
-        <TableGroupsContext
-          value={{
-            canCollapse: () => false,
-            canExpand: () => false,
-            collapseAll: () => {},
-            dispatch: vi.fn<TableGroupsValue["dispatch"]>(),
-            expandAll: () => {},
-            provided: true,
-            state: {
-              ...INITIAL_TABLE_GROUPS,
-              groupIds: ["/0:alpha"],
-              picked: [{ color: "red", id: "/0:alpha", label: "Alpha" }],
-            },
-          }}
-        >
-          <GroupStrip
-            facets={FACETS}
-            fold={{
-              isFolded: true,
-              onFold: () => {},
-              onUnfold: () => {},
-            }}
-            layout="charts"
-          />
-        </TableGroupsContext>,
-        { group: [TYPE] },
-      );
-
-      expect(screen.getByRole("button", { name: /2 Facets/u }).title).toBe(
-        "Type, Alpha",
-      );
-    });
-
-    it("folds from a chip's menu while it is unfolded", async () => {
+    it("folds from a facet's menu while it is unfolded", async () => {
       const fold = await renderFolded(false);
 
       expect(screen.queryByTestId("strip-fold-button")).toBeNull();

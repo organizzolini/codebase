@@ -1,13 +1,12 @@
-// 🏷️ Types
-
 import type {
   MetricGroup,
   MetricNode,
   MetricsData,
 } from "../../../components/layouts/metrics/metrics.types";
+// 🏷️ Types
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarNavigation } from "../../../components/page/calendar-navigation-group/calendar-navigation-group.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type { CalendarNavigation } from "../../calendar/use-calendar-navigation/use-calendar-navigation.types";
 import type { UseMetricsOptions } from "./hooks/use-metrics/use-metrics.types";
 
 /**
@@ -20,7 +19,7 @@ export interface UseMetricLayoutOptions extends UseMetricsOptions {
    * Shows only the top-level groups until a group is opened or closed.
    */
   rootsUntilTouched?: boolean;
-  sort: readonly GroupSort[] | undefined;
+  sort: readonly QuerySortLevel[] | undefined;
 }
 
 /**

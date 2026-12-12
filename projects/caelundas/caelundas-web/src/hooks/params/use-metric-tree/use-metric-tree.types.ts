@@ -3,7 +3,7 @@ import type {
   MetricNode,
   MetricTreeIds,
 } from "../../../components/layouts/metrics/metrics.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -25,12 +25,12 @@ export interface UseMetricTreeResult {
   /**
    * The metric a sort measures: its own, or the event count.
    */
-  getSortMetric: (sort: GroupSort) => string | undefined;
+  getSortMetric: (sort: QuerySortLevel) => string | undefined;
   /**
    * The tree with every level ordered by the sorts, the first.
    */
   sortMetricGroups: (
     groups: readonly MetricGroup[],
-    sorts: readonly GroupSort[] | undefined,
+    sorts: readonly QuerySortLevel[] | undefined,
   ) => readonly MetricGroup[];
 }

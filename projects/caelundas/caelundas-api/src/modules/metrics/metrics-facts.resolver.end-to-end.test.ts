@@ -59,7 +59,9 @@ function dates(first: string, last: string): unknown {
   return {
     combinator: "AND",
     groups: [],
-    rules: [{ operator: "between", path: ["date"], values: [first, last] }],
+    rules: [
+      { filterOperator: "BETWEEN", path: ["date"], values: [first, last] },
+    ],
   };
 }
 

@@ -71,7 +71,7 @@ describe(EventQueryMenu, () => {
     expect(screen.getAllByTestId("event-query-trigger")).toHaveLength(1);
   });
 
-  it("opens the menu from a right click on the box away from its chip", async () => {
+  it("opens the menu from a right click on the box away from its pill", async () => {
     render(
       <EventQueryContext value={createQueryValue()}>
         <EventQueryMenu event={QUERY_EVENT}>

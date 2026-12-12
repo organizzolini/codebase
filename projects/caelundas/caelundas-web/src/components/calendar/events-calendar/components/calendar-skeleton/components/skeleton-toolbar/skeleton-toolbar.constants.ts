@@ -18,9 +18,9 @@ export const TOOLBAR_HEIGHTS: Readonly<Record<LayoutName, string>> = {
 };
 
 /**
- * The widths of the toolbar's chips, in the order they wrap.
+ * The widths of the toolbar's facets, in the order they wrap.
  */
-export const TOOLBAR_CHIPS = [
+export const TOOLBAR_FACETS = [
   "w-20",
   "w-24",
   "w-28",

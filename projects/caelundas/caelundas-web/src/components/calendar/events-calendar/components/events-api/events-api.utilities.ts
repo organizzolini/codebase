@@ -5,10 +5,19 @@ import {
   DatasetDocument,
   EventGroupsDocument,
   EventPageDocument,
-  FacetsDocument,
+  TagRootsDocument,
   ViewsDocument,
 } from "../../../../../graphql/generated/operations";
-import { withDateRule } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
+import {
+  BASE_COLUMNS,
+  DEFAULT_COLUMN_IDS,
+} from "../../../../layouts/table/table.constants";
+import {
+  FILTER_OPERATORS,
+  RANGE_OPERATORS,
+} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.constants";
+import { DERIVED_FIELD_IDS } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { toSortLevelInputs } from "../../../../querying/query-bar/components/sort-strip/sort-strip.utilities";
 import {
   CACHED_READS,
   PAGES_CACHE,
@@ -21,11 +30,25 @@ import {
 
 import type {
   CalendarEventFieldsFragment,
+  EventFilterGroupInput,
+  EventFilterRuleInput,
+  EventGroupingInput,
+  EventGroupLevelInput,
   EventPageQuery,
+  EventSelectionInput,
   FacetFieldsFragment,
-  FacetsQuery,
+  FilterGroupFieldsFragment,
+  TagRootsQuery,
+  ViewFieldsFragment,
   ViewsQuery,
 } from "../../../../../graphql/generated/operations";
+import type {
+  EventFilterNode,
+  EventFilterQuery,
+  EventFilterRule,
+  EventFilterValue,
+} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { ResolvedView } from "../../../../querying/query-bar/components/view-strip/components/views/views.types";
 import type {
   CalendarEventRecord,
   EventsDataset,
@@ -65,7 +88,7 @@ export async function findEventGroups(
   const { eventGroups } = await queryApi(EventGroupsDocument, {
     filter: withDateRule(query.filter ?? null, query.days),
     grouping: query.grouping ?? null,
-    sort: query.sort ?? null,
+    sort: toSortLevelInputs(query.sort ?? []),
   });
 
   return eventGroups;
@@ -86,7 +109,7 @@ export async function findEventPage(
       grouping: query.grouping ?? null,
       page: query.page,
       select: query.select ?? null,
-      sort: query.sort ?? null,
+      sort: toSortLevelInputs(query.sort ?? []),
     });
 
   keepPage(key, read);
@@ -114,11 +137,11 @@ export async function findEventPage(
 export async function findFacets(
   days?: readonly [string, string],
 ): Promise<FacetFieldsFragment[]> {
-  const { facets }: FacetsQuery = await queryApi(FacetsDocument, {
+  const { tagRoots }: TagRootsQuery = await queryApi(TagRootsDocument, {
     filter: days === undefined ? null : withDateRule(null, days),
   });
 
-  return facets;
+  return tagRoots;
 }
 
 /**
@@ -127,6 +150,17 @@ export async function findFacets(
  */
 export async function findViews(): Promise<ViewsQuery> {
   return queryApi(ViewsDocument, {});
+}
+
+/**
+ * The ids of the columns the table shows: the link's, else the defaults.
+ */
+export function getSelectedColumnIds(
+  columns: readonly string[] | undefined,
+): readonly string[] {
+  return columns === undefined || columns.length === 0
+    ? DEFAULT_COLUMN_IDS
+    : columns;
 }
 
 /**
@@ -160,6 +194,122 @@ export async function queryApi<
   return z.custom<TResult>().parse(body.data);
 }
 
+/**
+ * Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers `null`.
+ */
+export function toEventFilterInput(
+  node: EventFilterNode | undefined,
+): EventFilterGroupInput | null {
+  if (node === undefined) {
+    return null;
+  }
+
+  if (node.type === "rule") {
+    const rule = toRuleInput(node);
+
+    return rule === null ? null : { combinator: "AND", rules: [rule] };
+  }
+
+  const groups: EventFilterGroupInput[] = [];
+  const rules: EventFilterRuleInput[] = [];
+
+  // Loops rather than mapping callbacks, which would count as one more frame
+  // on every nested group's call stack.
+  for (const child of node.rules) {
+    if (child.type === "group") {
+      pushWritten(groups, toEventFilterInput(child));
+    } else {
+      pushWritten(rules, toRuleInput(child));
+    }
+  }
+
+  return joinInputs(node.combinator === "or" ? "OR" : "AND", groups, rules);
+}
+
+/**
+ * Writes the grouping as the API's grouping input, or `null` when there is none.
+ */
+export function toEventGroupingInput(
+  grouping: readonly EventGroupLevelInput[],
+): EventGroupingInput | null {
+  if (grouping.length === 0) {
+    return null;
+  }
+
+  const levels: EventGroupLevelInput[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const level of grouping) {
+    levels.push(toLevelInput(level));
+  }
+
+  return { levels };
+}
+
+/**
+ * The table's selection: the columns shown and, unless colors read every tag, the tags beneath the tag columns shown.
+ */
+export function toEventSelectInput(
+  columns: readonly string[] | undefined,
+  isColored: boolean,
+): EventSelectionInput {
+  const selected = getSelectedColumnIds(columns);
+  const baseIds = new Set<string>(BASE_COLUMNS.map((column) => column.id));
+  const chosen = selected.filter((id) => baseIds.has(id));
+
+  return isColored
+    ? { columns: chosen }
+    : { columns: chosen, tags: selected.filter((id) => !baseIds.has(id)) };
+}
+
+/**
+ * Reads a view the API answered as the calendar's own ReUI filter tree,
+ * each node given an id from the view's.
+ */
+export function toView(view: ViewFieldsFragment): ResolvedView {
+  return {
+    description: view.description,
+    filter: toGroup(view.filter, view.id, "0"),
+    id: view.id,
+    name: view.name,
+  };
+}
+
+/**
+ * Puts the date rule, the first and last local day, first among a filter's top-level rules, as the API reads the period from it.
+ */
+export function withDateRule(
+  filter: EventFilterGroupInput | null,
+  days: readonly [string, string],
+): EventFilterGroupInput {
+  const date: EventFilterRuleInput = {
+    filterOperator: "BETWEEN",
+    path: [DERIVED_FIELD_IDS.date],
+    values: [...days],
+  };
+
+  if (filter === null) {
+    return { combinator: "AND", rules: [date] };
+  }
+
+  // An OR cannot hold the rule every event must meet, so it nests under an AND.
+  if (filter.combinator !== "AND") {
+    return { combinator: "AND", groups: [filter], rules: [date] };
+  }
+
+  // The layout owns the period, so a date rule of the link's own is not kept: it would narrow the events beyond the range the page shows.
+  const others: EventFilterRuleInput[] = [];
+
+  // A loop rather than a filter callback, which would count as one more frame.
+  for (const rule of filter.rules ?? []) {
+    if (rule.path[0] !== DERIVED_FIELD_IDS.date) {
+      others.push(rule);
+    }
+  }
+
+  return { ...filter, rules: [date, ...others] };
+}
+
 // 🔏 Private Functions
 
 /**
@@ -187,6 +337,26 @@ function getKeptPage(key: string): Promise<EventPageQuery> | undefined {
 }
 
 /**
+ * Joins written groups and rules under a combinator, leaving out the list
+ * that holds nothing, or answers `null` when both do.
+ */
+function joinInputs(
+  combinator: EventFilterGroupInput["combinator"],
+  groups: readonly EventFilterGroupInput[],
+  rules: readonly EventFilterRuleInput[],
+): EventFilterGroupInput | null {
+  if (groups.length + rules.length === 0) {
+    return null;
+  }
+
+  return {
+    combinator,
+    ...(groups.length === 0 ? {} : { groups: [...groups] }),
+    ...(rules.length === 0 ? {} : { rules: [...rules] }),
+  };
+}
+
+/**
  * Keeps a page read as the most recent, dropping the oldest past the limit.
  */
 function keepPage(key: string, read: Promise<EventPageQuery>): void {
@@ -199,6 +369,18 @@ function keepPage(key: string, read: Promise<EventPageQuery>): void {
     }
 
     PAGES_CACHE.delete(oldest);
+  }
+}
+
+/**
+ * Adds what was written to a list, unless nothing was.
+ */
+function pushWritten<TWritten>(
+  list: TWritten[],
+  written: null | TWritten,
+): void {
+  if (written !== null) {
+    list.push(written);
   }
 }
 
@@ -221,4 +403,103 @@ function toEventRecord(
     tags: event.tags,
     timezone: event.timezone,
   };
+}
+
+/**
+ * Reads an API filter group as a ReUI group: rules first, then nested groups.
+ * `position` locates it in the view.
+ */
+function toGroup(
+  group: FilterGroupFieldsFragment & {
+    groups?: null | readonly FilterGroupFieldsFragment[];
+  },
+  viewId: string,
+  position: string,
+): EventFilterQuery {
+  const nodes: EventFilterNode[] = [];
+
+  // Loops rather than mapping callbacks, which would add a frame beneath every
+  // view's call stack.
+  for (const rule of group.rules ?? []) {
+    nodes.push({
+      id: `${viewId}-${position}-${String(nodes.length)}`,
+      ...(rule.negated === true ? { negated: true } : {}),
+      operator: rule.operator,
+      path: [...rule.path],
+      type: "rule",
+      value: rule.values ?? [],
+    });
+  }
+
+  for (const child of group.groups ?? []) {
+    nodes.push(toGroup(child, viewId, `${position}-${String(nodes.length)}`));
+  }
+
+  return {
+    combinator: group.combinator === "OR" ? "or" : "and",
+    id: `${viewId}-${position}`,
+    rules: nodes,
+    type: "group",
+  };
+}
+
+/**
+ * Writes one level: the field, and for a tag root the tags it picks or else
+ * the depth beneath the root.
+ */
+function toLevelInput(level: EventGroupLevelInput): EventGroupLevelInput {
+  return {
+    ...(level.depth === undefined ? {} : { depth: level.depth }),
+    field: level.field,
+    ...(level.parent === undefined ? {} : { parent: level.parent }),
+    ...(level.tags === undefined ||
+    level.tags === null ||
+    level.tags.length === 0
+      ? {}
+      : { tags: [...level.tags] }),
+  };
+}
+
+/**
+ * Writes one rule, or answers `null` while it is not finished: a range needs
+ * both its ends.
+ */
+function toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null {
+  const values = toRuleValues(rule.value);
+  const filterOperator = Object.hasOwn(FILTER_OPERATORS, rule.operator)
+    ? FILTER_OPERATORS[rule.operator]
+    : undefined;
+  const isRange = RANGE_OPERATORS.has(rule.operator);
+
+  if (
+    filterOperator === undefined ||
+    rule.path.length === 0 ||
+    values.length === 0 ||
+    (isRange && values.length !== 2)
+  ) {
+    return null;
+  }
+
+  return {
+    ...(rule.negated === true ? { negated: true } : {}),
+    filterOperator,
+    path: [...rule.path],
+    values,
+  };
+}
+
+/**
+ * Writes the values a rule holds as text, dropping the empty ones.
+ */
+function toRuleValues(value: EventFilterValue | undefined): string[] {
+  const items = Array.isArray(value) ? value : [value];
+  const values: string[] = [];
+
+  for (const item of items) {
+    if (item !== null && item !== undefined && item !== "") {
+      values.push(String(item));
+    }
+  }
+
+  return values;
 }

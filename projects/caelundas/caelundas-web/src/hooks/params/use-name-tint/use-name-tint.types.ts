@@ -7,7 +7,7 @@ import type { CSSProperties } from "react";
  */
 export interface UseNameTintResult {
   /**
-   * The tint of a colored event's name, as the calendar's chips.
+   * The tint of a colored event's name, as the calendar's pills.
    */
   getNameTint: (
     color: null | string,

@@ -486,7 +486,7 @@ describe(FilteringService, () => {
       expect(
         service.parse({
           combinator: "or",
-          rules: [{ operator: "contains", path: ["text"] }],
+          rules: [{ filterOperator: "contains", path: ["text"] }],
         }),
       ).toStrictEqual({
         combinator: "or",
@@ -509,8 +509,8 @@ describe(FilteringService, () => {
               groups: null,
               rules: [
                 {
+                  filterOperator: "is_any_of",
                   negated: true,
-                  operator: "is_any_of",
                   path: ["weekday"],
                   values: ["1", "2"],
                 },
@@ -550,7 +550,7 @@ describe(FilteringService, () => {
       ).toThrow(/combinator/u);
     });
 
-    it("rejects a rule with no operator", () => {
+    it("rejects a rule with no filter operator", () => {
       expect.hasAssertions();
 
       expect(() =>
@@ -558,7 +558,7 @@ describe(FilteringService, () => {
           combinator: "and",
           rules: [{ path: ["text"], values: ["mars"] }],
         }),
-      ).toThrow(/operator/u);
+      ).toThrow(/filterOperator/u);
     });
   });
 });

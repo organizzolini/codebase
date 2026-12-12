@@ -9,7 +9,7 @@ import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useCalendarFormat } from "../../calendar/use-calendar-format/use-calendar-format";
 import { useEventQueryMenu } from "../../filter-strip/use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../../filter-strip/use-event-query-tags/use-event-query-tags";
-import { useSortStrip } from "../use-sort-strip/use-sort-strip";
+import { useSortLevels } from "../use-sort-strip/hooks/use-sort-levels/use-sort-levels";
 
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
@@ -19,6 +19,7 @@ import type {
   EventQueryValue,
   SortChoice,
 } from "../../../components/events/event-query-menu/event-query-menu.types";
+import type { QuerySortKey } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { UseEventQuerySortResult } from "./use-event-query-sort.types";
 
 // 🧩 Hook
@@ -31,7 +32,7 @@ export function useEventQuerySort(): UseEventQuerySortResult {
   const { buildTagItems } = useEventQueryTags();
   const { listEventTags } = useEventQueryMenu();
   const { formatDuration, formatEventStamp } = useCalendarFormat();
-  const { flipSortAt, toSorts, toSortValue } = useSortStrip();
+  const { flipSortAt, toSorts, toSortValue } = useSortLevels();
 
   // 🏗 Setup
 
@@ -80,7 +81,9 @@ export function useEventQuerySort(): UseEventQuerySortResult {
 
             return {
               checked: choice.tokens.includes(token),
-              direction: choice.sorts[choice.tokens.indexOf(token)]?.direction,
+              direction:
+                choice.sorts[choice.tokens.indexOf(token)]?.sortDirection ??
+                undefined,
               id: token,
               onSelect: choice.select(token),
             };
@@ -98,14 +101,17 @@ export function useEventQuerySort(): UseEventQuerySortResult {
    */
   function describeTiming(
     event: Readonly<CalendarEventRecord>,
-    key: string,
+    key: QuerySortKey,
   ): string | undefined {
-    if (key === "duration") {
+    if (key === "DURATION") {
       return formatDuration(event.durationMinutes);
     }
 
-    if (key === "start" || key === "end") {
-      return formatEventStamp(event[key], event.timezone);
+    if (key === "START" || key === "END") {
+      return formatEventStamp(
+        key === "START" ? event.start : event.end,
+        event.timezone,
+      );
     }
 
     return undefined;
@@ -127,7 +133,9 @@ export function useEventQuerySort(): UseEventQuerySortResult {
         items.push({
           checked: choice.tokens.includes(option.key),
           detail,
-          direction: choice.sorts[choice.tokens.indexOf(option.key)]?.direction,
+          direction:
+            choice.sorts[choice.tokens.indexOf(option.key)]?.sortDirection ??
+            undefined,
           icon: createElement(TagIcon, { name: option.icon }),
           id: option.key,
           label: option.label,

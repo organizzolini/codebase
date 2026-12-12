@@ -21,8 +21,8 @@ describe(ChartSortButton, () => {
   });
 
   it.each([
-    ["asc", "ascending"],
-    ["desc", "descending"],
+    ["ASC", "ascending"],
+    ["DESC", "descending"],
   ] as const)("says the groups are sorted %s", (direction, word) => {
     render(
       <ChartSortButton
@@ -36,7 +36,7 @@ describe(ChartSortButton, () => {
       name: `Sort by Events: ${word}`,
     });
 
-    expect(button.dataset["direction"]).toBe(direction);
+    expect(button.dataset["direction"]).toBe(direction.toLowerCase());
   });
 
   it("reports a click", () => {

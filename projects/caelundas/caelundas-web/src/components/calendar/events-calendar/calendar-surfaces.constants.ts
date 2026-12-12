@@ -38,7 +38,7 @@ export const EDGE_CLASS_NAMES =
 export const STICKY_CLASS_NAMES =
   "[&_[data-slot=event-calendar-event]]:overflow-clip";
 
-/** Buttons and event chips drawn solid over the sky. */
+/** Buttons and event pills drawn solid over the sky. */
 export const OPAQUE_CLASS_NAMES = {
   buttons:
     "dark:[&_[class*='bg-input/30']]:bg-[color-mix(in_oklab,hsl(var(--input))_30%,hsl(var(--background)))] dark:[&_[class*='bg-input/50']:hover]:bg-[color-mix(in_oklab,hsl(var(--input))_50%,hsl(var(--background)))]",

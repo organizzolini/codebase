@@ -57,8 +57,8 @@ describe("metric layouts", () => {
   it("lists Charts and Totals among the layouts, and opens them from the menu", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-04");
 
-    await expect(findLayoutOption("Charts")).resolves.toBeDefined();
-    await expect(findLayoutOption("Totals")).resolves.toBeDefined();
+    await expect(findLayoutOption("layout:charts")).resolves.toBeDefined();
+    await expect(findLayoutOption("layout:totals")).resolves.toBeDefined();
 
     await pickCalendarLayout("Totals");
 
@@ -212,13 +212,15 @@ describe("metric layouts", () => {
     expect(screen.queryByText("Compare to previous period")).toBeNull();
   });
 
-  it("registers the metrics' groups, so a chip can expand them all, none being open", async () => {
+  it("registers the metrics' groups, so a pill can expand them all, none being open", async () => {
     await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
     await screen.findAllByTestId("metric-chart");
 
     const group = await screen.findByRole("group", { name: "Group" });
 
-    fireEvent.click(within(group).getAllByTestId("chip-menu")[0] as Element);
+    fireEvent.click(
+      within(group).getByRole("button", { name: "Tags options" }),
+    );
 
     await expect(
       screen.findByRole("menuitem", { name: "Expand all" }, BUILDER_WAIT),

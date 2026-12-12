@@ -9,13 +9,13 @@ import type {
 type Row = EventsQuery["events"][number];
 
 /**
- * The events as the API orders them under a sort's event-level keys.
+ * The events as the API orders them under a sort's metric slugs.
  */
 export function orderFixtureEvents(
   rows: readonly Row[],
   sort: EventsQueryVariables["sort"],
 ): Row[] {
-  const readers: Record<string, (row: Row) => number | string> = {
+  const readers: Partial<Record<string, (row: Row) => number | string>> = {
     duration: (row) => row.durationMinutes ?? 0,
     end: (row) => row.end,
     name: (row) => row.name ?? "",
@@ -24,10 +24,11 @@ export function orderFixtureEvents(
   const levels: { read: (row: Row) => number | string; sign: number }[] = [];
 
   for (const level of [sort ?? []].flat()) {
-    const read = readers[level.key];
+    const read =
+      level.sortKey === "METRIC" ? readers[level.metric ?? ""] : undefined;
 
     if (read !== undefined) {
-      levels.push({ read, sign: level.direction === "desc" ? -1 : 1 });
+      levels.push({ read, sign: level.sortDirection === "DESC" ? -1 : 1 });
     }
   }
 

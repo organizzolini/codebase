@@ -86,7 +86,7 @@ describe(CalendarEventTooltip, () => {
     await expect(screen.findByText("Square")).resolves.toBeDefined();
   });
 
-  it("draws the event's symbols above its name, so a cut-off chip can be read", async () => {
+  it("draws the event's symbols above its name, so a cut-off pill can be read", async () => {
     render(<CalendarEventTooltip event={EVENT}>♂ □ ♄</CalendarEventTooltip>);
     fireEvent.focus(screen.getByText("♂ □ ♄"));
 

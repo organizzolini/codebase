@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { renderWithSearch } from "../../../../../../testing/render-with-search";
@@ -11,6 +11,7 @@ const PAGE = { count: 6, number: 2, size: 25, total: 130 };
 
 async function renderStrip(
   properties: Partial<PageStripProperties> = {},
+  search: Readonly<Record<string, unknown>> = {},
 ): ReturnType<typeof renderWithSearch> {
   return renderWithSearch(
     <PageStrip
@@ -18,18 +19,28 @@ async function renderStrip(
       page={PAGE}
       {...properties}
     />,
+    search,
   );
 }
 
 describe(PageStrip, () => {
-  it("flags each of its buttons as an item of one wrapping strip", async () => {
+  it("is one strip of the opener and a facet of the range between two arrows", async () => {
     await renderStrip();
 
     const strip = screen.getByRole("group", { name: "Page" });
 
-    expect(Object.hasOwn(strip.dataset, "stripButtons")).toBe(true);
-    expect(strip.className).toContain("flex-wrap");
-    expect(strip.className).toContain("[&>[data-line-start]]:border-l!");
+    expect(
+      within(strip)
+        .getAllByRole("button")
+        .map(
+          (button) => button.getAttribute("aria-label") ?? button.textContent,
+        ),
+    ).toStrictEqual([
+      "Page",
+      "Previous page",
+      "Page 26 to 50 of 130",
+      "Next page",
+    ]);
   });
 
   it("applies its class name", async () => {
@@ -86,24 +97,39 @@ describe(PageStrip, () => {
     });
   });
 
-  it("cannot step before the first page or past the last", async () => {
-    await renderStrip({ page: { ...PAGE, number: 1 } });
+  it("keeps a first page's previous arrow at full strength, aria-disabled and pressing nothing", async () => {
+    const { getSearch } = await renderStrip({ page: { ...PAGE, number: 1 } });
+    const arrow = screen.getByRole("button", { name: "Previous page" });
 
-    expect(
-      screen
-        .getByRole("button", { name: "Previous page" })
-        .hasAttribute("disabled"),
-    ).toBe(true);
+    expect(arrow.getAttribute("aria-disabled")).toBe("true");
+    expect(arrow.hasAttribute("disabled")).toBe(false);
+    expect(arrow.className).toContain("cursor-pointer");
+
+    fireEvent.click(arrow);
+
+    expect(getSearch().page).toBeUndefined();
   });
 
-  it("cannot step past the last page", async () => {
-    await renderStrip({ page: { ...PAGE, number: 6 } });
+  it("keeps a last page's next arrow at full strength, aria-disabled and pressing nothing", async () => {
+    const { getSearch } = await renderStrip(
+      { page: { ...PAGE, number: 6 } },
+      { page: 6 },
+    );
+    const arrow = screen.getByRole("button", { name: "Next page" });
 
-    expect(
-      screen
-        .getByRole("button", { name: "Next page" })
-        .hasAttribute("disabled"),
-    ).toBe(true);
+    expect(arrow.getAttribute("aria-disabled")).toBe("true");
+    expect(arrow.hasAttribute("disabled")).toBe(false);
+
+    fireEvent.click(arrow);
+
+    expect(getSearch().page).toBe(6);
+  });
+
+  it("lists the rows each page covers beside it", async () => {
+    await renderStrip();
+    fireEvent.click(screen.getByRole("button", { name: "Page" }));
+
+    await expect(screen.findByText("101–125")).resolves.toBeDefined();
   });
 
   it("opens the same Page menu from the range button, and changes the size", async () => {
@@ -123,10 +149,18 @@ describe(PageStrip, () => {
     const { getSearch } = await renderStrip();
 
     fireEvent.click(screen.getByRole("button", { name: "Page" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Page 5" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /Page 5/u }));
 
     await waitFor(() => {
       expect(getSearch().page).toBe(5);
     });
+  });
+
+  it("keeps the Page menu open after a page is picked, as it always has", async () => {
+    await renderStrip();
+    fireEvent.click(screen.getByRole("button", { name: "Page" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /Page 5/u }));
+
+    expect(screen.queryByLabelText("Page menu")).not.toBeNull();
   });
 });

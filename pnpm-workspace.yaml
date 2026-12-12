@@ -21,6 +21,8 @@ packages:
   - "!projects/lexico"
   - projects/meanderaw/*
   - "!projects/meanderaw"
+  - projects/sempientor/*
+  - "!projects/sempientor"
 allowBuilds:
   '@apollo/protobufjs': true
   '@nestjs/core': true
@@ -47,6 +49,7 @@ overrides:
   brace-expansion@>=3.0.0 <5.0.7: ^5.0.7
   conventional-changelog-conventionalcommits: ^9.3.1
   cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  css-what@>=2.0.0 <8.1.0: ^8.1.0
   fast-uri@>=3.0.0 <3.1.9: ^3.1.9
   fast-uri@>=4.0.0 <4.2.3: ^4.2.3
   "@graphql-tools/utils@<=12.0.1": ^12.0.2

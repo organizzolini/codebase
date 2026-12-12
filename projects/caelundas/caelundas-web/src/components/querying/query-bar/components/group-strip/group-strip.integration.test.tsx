@@ -18,14 +18,14 @@ vi.setConfig({ testTimeout: 45_000 });
  * Waits for the Group list to be open, which a pick must never close.
  */
 async function expectMenuOpen(): Promise<void> {
-  await expect(screen.findByTestId("query-cascader")).resolves.toBeDefined();
+  await expect(screen.findByTestId("query-menu-tree")).resolves.toBeDefined();
 }
 
 /**
  * The row of the open Group list with a name.
  */
 function findRow(name: string): HTMLElement {
-  const row = within(screen.getByTestId("query-cascader"))
+  const row = within(screen.getByTestId("query-menu-tree"))
     .getAllByRole("treeitem")
     .find((item) => item.textContent.trim().startsWith(name));
 
@@ -65,8 +65,7 @@ describe("the Group menu from the default", () => {
     expect(findRow("Sign").getAttribute("aria-selected")).toBe("false");
 
     fireEvent.click(
-      findRow("Sign").querySelector("[data-slot=cascader-item-expander]") ??
-        findRow("Sign"),
+      within(findRow("Sign")).getByRole("button", { name: "Expand Sign" }),
     );
     fireEvent.click(await waitFor(() => findRow("Transit")));
 

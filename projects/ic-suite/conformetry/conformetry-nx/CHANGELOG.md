@@ -1,3 +1,18 @@
+## 0.0.129 (2026-12-12)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.127
+- Updated conformetry-generation to 0.0.127
+- Updated conformetry-validation to 0.0.126
+- Updated conformetry-output to 0.0.126
+
+## 0.0.128 (2026-12-11)
+
+### 🚀 Features
+
+- **caelundas,presentation,documentation:** ✨ rebuild the query bar from shared parts ([#2952](https://github.com/organizzolini/codebase/pull/2952), [#2896](https://github.com/organizzolini/codebase/issues/2896))
+
 ## 0.0.127 (2026-12-08)
 
 ### 🩹 Fixes

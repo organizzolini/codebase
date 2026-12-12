@@ -361,6 +361,19 @@ const config: KnipConfig = {
       project: ["src/**/*.ts", "migrations/**/*.ts"],
     },
 
+    // sempientor-db: Shared TypeORM entities, migrations, and data source
+    "projects/sempientor/sempientor-db": {
+      // The data source is read by the TypeORM command line the `migration`
+      // target runs, by path rather than by import.
+      entry: ["src/modules/database/data-source.constants.ts"],
+      ignoreDependencies: [
+        // The Postgres driver TypeORM loads by name at connection time, so
+        // no import reaches it.
+        "pg",
+      ],
+      project: ["src/**/*.ts"],
+    },
+
     // meanderaw: Greek meander (key/fret) SVG generator CLI
     "projects/meanderaw/meanderaw-cli": {
       // The CLI, the REPL its own target runs, and the sweep's worker
@@ -380,6 +393,19 @@ const config: KnipConfig = {
         // name at startup; without it GraphQLModule refuses to boot.
         "@as-integrations/express5",
       ],
+      project: "src/**/*.ts",
+    },
+
+    // sempientor-core: Word sense library. Its testing/ folder holds the Vitest
+    // setup, which Vitest reaches by path rather than by import, so only src/ is judged.
+    "projects/sempientor/sempientor-core": {
+      project: "src/**/*.ts",
+    },
+
+    // sempientor-cli: Word sense command line. The REPL is the entry its own
+    // target runs, so nothing imports it.
+    "projects/sempientor/sempientor-cli": {
+      entry: ["src/sempientor-cli.main.ts", "src/sempientor-cli.repl.ts"],
       project: "src/**/*.ts",
     },
 

@@ -1,0 +1,68 @@
+## Ingest
+
+```bash
+nx run sempientor-cli:start --args="ingest --file <path to a kaikki.org English JSONL snapshot>"
+```
+
+Logs how many entries were read, how many words, senses and pronunciations were written, how many lines were skipped, and which line the run resumed from. Rerunning after an interruption continues after the last committed batch.
+
+## Backfill pronunciations
+
+```bash
+nx run sempientor-cli:start --args="backfill-pronunciations --file <path to a CMU Pronouncing Dictionary file>"
+```
+
+Reads the CMU Pronouncing Dictionary into IPA pronunciations for the English words that have no lexicon pronunciation. Logs how many entries were read, how many pronunciation upserts the batches issued (a rerun under a new file name or size counts rows that already exist), how many matches were skipped because the word already has a lexicon pronunciation, how many entries matched no word, and which line the run resumed from. Run `ingest` first; rerunning after an interruption continues after the last committed batch. The run is keyed by the file's name and size: rerunning a finished file after a newer lexicon ingest backfills nothing until the file changes name or size, and backfilled rows are not removed when the lexicon later gains its own pronunciation for a word.
+
+## Morphemize
+
+```bash
+nx run sempientor-cli:start --args="morphemize --file <path to a kaikki.org English JSONL snapshot>"
+```
+
+Reads the snapshot's etymology templates into the morphemes composing each ingested word, each classified as a root, prefix, suffix, infix, interfix or circumfix by where it attaches, and records the words the templates do not decompose as unmorphemized. Logs how many entries were read, how many words were decomposed or unmorphemized, how many entries matched no ingested word, how many lines were skipped, and which line the run resumed from. Run `ingest` first, on the same snapshot; rerunning after an interruption continues after the last committed batch, and a rerun under a new file name or size rewrites each word's readings and removes the morphemes nothing uses any more.
+
+## Embed senses
+
+```bash
+nx run sempientor-cli:start --args="embed-senses"
+```
+
+Embeds the senses that have no embedding, or whose stored model or dimensions differ from the configured ones, into `senses.embedding` through `@codebase/inference`, in requests of at most 500 and each written before the next. It needs `OPENROUTER_API_KEY` and `OPENROUTER_EMBEDDING_MODEL` (for example `nvidia/nemotron-3.5-embed-8b:free`) in `configuration/.env` or the environment; both are optional for every other command. Run `ingest` first. Logs how many senses were embedded and skipped, the requests sent, and the model and dimensions recorded. When the daily quota is spent it logs a warning and exits zero; run it again after the window to resume. The daily count lives in memory in one process, so a rerun before the real window ends can reach OpenRouter's live 429, which is retried up to 10 times and then fails non-zero. A rerun embeds only what is left.
+
+## Induce
+
+```bash
+nx run sempientor-cli:start --args="induce"
+nx run sempientor-cli:start --args="induce --form un --kind prefix --force"
+```
+
+Discovers each affix's senses in three steps: clusters the embedded senses of the words bearing it (`--affixes` caps how many affixes, the most attested first) and assigns every attested occurrence to one sense, has the configured model define each sense (`--limit` caps how many), then logs how the induced senses diverge from the dictionary's own affix entries. `--form`, `--kind`, `--language` and `--embedding-model` narrow the run. It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, and `ingest`, `morphemize` and `embed-senses` first. Without `--force` only senses lacking a definition are sent to the model, so a rerun spends nothing on defined senses and a re-cluster keeps the definitions of unchanged clusters; `--force` redefines every matching sense, one model call each, replacing its definition. A spent daily quota logs a warning and exits zero; run it again to resume. Senses the model could not define are logged with their reasons and make the command exit non-zero after the diff has been logged.
+
+## Survey
+
+```bash
+nx run sempientor-cli:start --args="survey morphological"
+nx run sempientor-cli:start --args="survey morphological --form un --maximum-depth 2"
+```
+
+Composes candidate forms from the induced affix senses and applies each to the attested roots it selects (`--maximum-depth` stacks affixes, `--minimum-productivity` drops thin senses, `--maximum-candidates-per-sense` caps bases, `--form` and `--language` narrow the run). Each candidate is linked to the attested words spelled as it: occupied when one exists, a gap otherwise. Logs the candidates created and existing, the occupied and gap totals, the occupancies added, the senses skipped or unproductive, and how many senses hit the cap. Run `induce` first; no hosted model is called, and a rerun under the same limits adds nothing already recorded.
+
+## Retrieval quality
+
+```bash
+nx run sempientor-cli:start --args="retrieval-quality --sample <path to a frozen sample>"
+nx run sempientor-cli:start --args="retrieval-quality --lexicon <path to a kaikki.org English JSONL snapshot>"
+```
+
+Embeds a sample of senses with the configured model and logs recall at one and ten and mean reciprocal rank for exact search and for the 1024-dimension funnel. It exits non-zero below an MRR of 0.78 or when the funnel trails exact search by more than 0.01; the gate is advisory, so not in CI. It spends about 15 requests of the daily quota per 7,500 senses, so run it on demand or when the model changes, not in CI. The committed sample is [`retrieval-quality-sample.json`](../sempientor-core/testing/fixtures/retrieval-quality-sample.json), a small one; see the [core README](../sempientor-core/README.md) for what is still open.
+
+## Test
+
+```bash
+nx run sempientor-cli:vitest
+```
+
+## 👔 Conformetry
+
+This project was generated from the [nestjs-command-project](../../configuration/conformetry-templates/nestjs-command-project) conformetry template.

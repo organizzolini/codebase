@@ -1,3 +1,4 @@
+import type { SortDirection } from "../../../../../graphql/generated/operations";
 // 🏷️ Types
 
 /**
@@ -8,5 +9,5 @@ export interface HeaderActions {
   onMoveLeft?: (() => void) | undefined;
   onMoveRight?: (() => void) | undefined;
   onRemove?: (() => void) | undefined;
-  onSort?: ((direction: "asc" | "desc") => void) | undefined;
+  onSort?: ((direction: SortDirection) => void) | undefined;
 }

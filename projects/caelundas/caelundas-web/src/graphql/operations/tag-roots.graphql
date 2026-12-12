@@ -1,0 +1,37 @@
+query TagRoots($filter: EventFilterGroupInput) {
+  tagRoots(filter: $filter) {
+    ...FacetFields
+  }
+}
+
+fragment FacetFields on EventTagRoot {
+  icon
+  id
+  isDefaultGroup
+  isDerived
+  isFilterable
+  isGroupable
+  isSelectable
+  isSortable
+  name
+  note
+  values {
+    ...FacetValueFields
+  }
+}
+
+fragment FacetValueFields on EventFacetValue {
+  alsoUnder
+  count
+  depth
+  icon
+  id
+  isDefaultGroup
+  isFilterable
+  isGroupable
+  isSelectable
+  isSortable
+  name
+  note
+  path
+}

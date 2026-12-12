@@ -10,14 +10,18 @@ export type {
 export {
   INFERENCE_TIER_TEMPERATURES,
   inferenceEnvironmentSchema,
+  InferenceMissError,
 } from "./modules/inference/inference.constants";
 export { InferenceModule } from "./modules/inference/inference.module";
 export { InferenceService } from "./modules/inference/inference.service";
 export type {
+  EmbeddingResult,
+  EmbedOptions,
   InferenceResult,
   InferenceTier,
   TokenUsage,
 } from "./modules/inference/inference.types";
+export { DailyQuotaExhaustedError } from "./modules/rate-limiter/rate-limiter.constants";
 export {
   THREAD_FORMATS,
   ThreadNotFoundError,

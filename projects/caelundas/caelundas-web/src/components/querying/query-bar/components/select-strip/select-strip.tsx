@@ -1,18 +1,15 @@
-import { useSelectStrip } from "../../../../../hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip";
-import { QueryStripBase } from "../query-strip-base/query-strip-base";
-
-import { SelectBaseButton } from "./components/select-base-button/select-base-button";
-import { SelectFacetButton } from "./select-facet-button";
-import { TITLE } from "./select-strip.constants";
+import { isMetricLayout } from "../../../../../hooks/layout/use-layout-parameters/layout-names.utilities";
+import { useSelectStrip } from "../../../../../hooks/query-strip/use-select-strip/use-select-strip";
+import { QueryStripView } from "../../../../controls/query-strip/query-strip-view";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
-import type { StripFold } from "../query-strip-base/query-strip-base.types";
+import type { StripFold } from "../../../../controls/query-strip/query-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** Facets and layout; the columns shown are the link's. */
+/** Facets and layout; the columns and metrics shown are the link's. */
 export interface SelectStripProperties {
   className?: string;
   facets?: readonly FacetFieldsFragment[] | undefined;
@@ -23,15 +20,14 @@ export interface SelectStripProperties {
 
 // 🧩 Component
 
-/** Renders the Select button, opening a searchable list of columns to show in the table, with one chip per column and its ellipsis menu. */
+/** Renders the Select button, opening a searchable list of the table's columns or the charts' metrics, with one facet for each shown. */
 export function SelectStrip(
   properties: Readonly<SelectStripProperties>,
 ): ReactNode {
-  const { className, facets = [], fold, layout } = properties;
+  const { className, facets, fold, layout } = properties;
 
   // 🪝 Hooks
-  const select = useSelectStrip(facets);
-  const { handleColumnsPick, ids, isColumnChoice, items, shown } = select;
+  const model = useSelectStrip({ facets, fold, layout });
 
   // 🏗 Setup
 
@@ -40,35 +36,20 @@ export function SelectStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (layout !== "table") {
+  if (layout !== "table" && !isMetricLayout(layout)) {
     return null;
   }
 
   // 🎨 Markup
   return (
-    <QueryStripBase
-      className={className}
-      fold={fold}
-      names={shown.map((column) => column.name ?? column.label)}
-      testId="select-strip"
-      title={TITLE}
-      trigger={
-        <SelectBaseButton
-          ids={ids}
-          isColumnChoice={isColumnChoice}
-          items={items}
-          onColumnsPick={handleColumnsPick}
-        />
-      }
+    <div
+      className={className ?? "contents"}
+      data-testid="select-strip"
     >
-      {shown.map((column, index) => (
-        <SelectFacetButton
-          key={column.id}
-          column={column}
-          index={index}
-          select={select}
-        />
-      ))}
-    </QueryStripBase>
+      <QueryStripView
+        fold={fold}
+        model={model}
+      />
+    </div>
   );
 }
