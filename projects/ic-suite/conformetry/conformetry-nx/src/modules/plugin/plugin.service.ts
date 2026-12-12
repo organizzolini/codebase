@@ -1,7 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
+import {
+  ConfigurationService,
+  describeInputs,
+} from "@conformetry/configuration";
 import { GenerationService } from "@conformetry/generation";
 import { ReportingService } from "@conformetry/output";
 import { ValidationService } from "@conformetry/validation";
@@ -186,6 +189,7 @@ export class PluginService {
   }): Promise<{
     configurationDirectoryPath: string;
     definition: GeneratorDefinition;
+    optionalInputNames: string[];
   }> {
     const configuration =
       await this.configurationService.loadConformetryConfiguration(
@@ -216,6 +220,7 @@ export class PluginService {
           definition.templatePath,
         ),
       },
+      optionalInputNames: describeInputs(definition.inputs).optionalNames,
     };
   }
 
@@ -406,7 +411,7 @@ export class PluginService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    const { configurationDirectoryPath, definition } =
+    const { configurationDirectoryPath, definition, optionalInputNames } =
       await this.resolveGeneratorDefinition({
         configurationPath,
         generatorName: args.generatorName,
@@ -430,6 +435,7 @@ export class PluginService {
         tree: args.tree,
         workspaceRoot: args.workspaceRoot,
       }),
+      optionalInputNames,
     });
 
     this.logger.info("✨ Generated instance files", undefined, {

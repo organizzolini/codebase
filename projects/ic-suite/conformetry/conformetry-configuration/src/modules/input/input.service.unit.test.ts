@@ -163,9 +163,8 @@ describe(InputService, () => {
       expect(inputs).toStrictEqual({ name: "my-widget" });
     });
 
-    it("drops a prompted value the caller left blank", async () => {
+    it("never prompts for a missing optional value, even at a terminal", async () => {
       process.stdin.isTTY = true;
-      promptsMock.mockResolvedValue({ value: "   " });
 
       const inputs = await service.resolveGeneratorInputs({
         rawArguments: [],
@@ -173,6 +172,7 @@ describe(InputService, () => {
       });
 
       expect(inputs).toStrictEqual({});
+      expect(promptsMock).not.toHaveBeenCalled();
     });
 
     it("rejects a prompted value the schema refuses", async () => {

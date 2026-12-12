@@ -25,6 +25,11 @@ export interface RunGeneratorArguments {
    * template, the folder's parent. The caller decides the location.
    */
   instancePath: string;
+  /**
+   * Inputs the generator declares optional. One nobody supplied substitutes as
+   * empty, so a template may name it without refusing the run.
+   */
+  optionalInputNames?: readonly string[];
 }
 
 /**

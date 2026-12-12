@@ -21,6 +21,7 @@ export type {
   ResolveGeneratorInputsArguments,
   TemplateChoice,
 } from "./modules/input/input.types";
+export { describeInputs } from "./modules/input/input.utilities";
 export type {
   FindInstancesArguments,
   Instance,

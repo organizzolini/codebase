@@ -10,13 +10,14 @@ export const CONFORMETRY_PATTERNS = [
 
 /**
  * Converts a Zod shape into the JSON Schema fragments conformetry reads as a
- * generator's inputs.
+ * generator's inputs. A `.optional()` field becomes an optional input.
  */
 function defineInputs(
   shape: z.ZodRawShape,
 ): Record<string, ConformetryGeneratorInputDefinition> {
   const schema = z.toJSONSchema(z.object(shape));
   const properties = schema.properties;
+  const requiredNames = schema.required ?? [];
 
   if (properties === undefined) {
     return {};
@@ -26,7 +27,9 @@ function defineInputs(
 
   for (const [name, definition] of Object.entries(properties)) {
     if (typeof definition === "object") {
-      inputs[name] = definition;
+      inputs[name] = requiredNames.includes(name)
+        ? definition
+        : { ...definition, optional: true };
     }
   }
 

@@ -193,6 +193,37 @@ describe(GenerationService, () => {
     expect(hookContext?.input).toStrictEqual({ alpha: "one", gamma: "three" });
   });
 
+  it("substitutes empty for an optional input nobody supplied, and not for a supplied one", async () => {
+    const filesystem = new MockFileSystemAdapter();
+    let hookContext: GeneratorHookContext | undefined;
+
+    filesystem.seedDirectory("/templates", []);
+
+    await service.runGenerator({
+      configurationDirectoryPath: "/workspace/configuration",
+      definition: {
+        hooks: {
+          preGenerate: (context) => {
+            hookContext = {
+              ...context,
+              substitutions: { ...context.substitutions },
+            };
+          },
+        },
+        name: "alpha-module",
+        templateDirectoryPath: "/templates",
+      },
+      filesystem,
+      inputs: { note: "kept" },
+      instancePath: "/output",
+      optionalInputNames: ["note", "parent"],
+    });
+
+    expect(hookContext?.substitutions["parent"]).toBe("");
+    expect(hookContext?.substitutions["note"]).toBe("kept");
+    expect(hookContext?.input).not.toHaveProperty("parent");
+  });
+
   it("lets an explicit input win over the derived name substitution", async () => {
     const filesystem = new MockFileSystemAdapter();
     let hookContext: GeneratorHookContext | undefined;

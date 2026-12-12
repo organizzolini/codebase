@@ -3,6 +3,7 @@ import path from "node:path";
 
 import {
   ConfigurationService,
+  describeInputs,
   InputError,
   missingDirectoryError,
 } from "@conformetry/configuration";
@@ -85,15 +86,9 @@ export class GenerateCommand extends CommandRunner {
 
     const directory = this.requireDirectory(options, definition.name);
 
-    // Every input is required: mustache renders a missing placeholder as empty
-    // rather than failing, so an optional input would silently leave a hole.
-    const schema: JsonSchemaDefinition = {
-      properties: definition.inputs,
-      required: Object.keys(definition.inputs),
-    };
-    const inputs = await this.configurationService.resolveGeneratorInputs({
+    const { inputs, optionalInputNames } = await this.resolveInputs({
+      definition,
       rawArguments,
-      schema,
     });
 
     const result = await this.generationService.runGenerator({
@@ -107,6 +102,7 @@ export class GenerateCommand extends CommandRunner {
       },
       inputs,
       instancePath: directory,
+      optionalInputNames,
     });
 
     // The file list is what the caller asked for, so it goes to stdout; the
@@ -199,6 +195,35 @@ export class GenerateCommand extends CommandRunner {
           },
           scopeRoot: options.directory,
         });
+  }
+
+  /**
+   * Resolves the template's inputs from the command line.
+   *
+   * An input is required unless its definition marks it optional, and an optional one is never asked for.
+   */
+  private async resolveInputs(args: {
+    definition: ConformetryConfiguration[number];
+    rawArguments: string[];
+  }): Promise<{
+    inputs: Record<string, string>;
+    optionalInputNames: string[];
+  }> {
+    const { optionalNames, properties, requiredNames } = describeInputs(
+      args.definition.inputs,
+    );
+    const schema: JsonSchemaDefinition = {
+      properties,
+      required: requiredNames,
+    };
+
+    return {
+      inputs: await this.configurationService.resolveGeneratorInputs({
+        rawArguments: args.rawArguments,
+        schema,
+      }),
+      optionalInputNames: optionalNames,
+    };
   }
 
   /**

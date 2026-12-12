@@ -429,9 +429,8 @@ describe(GenerateCommand, () => {
   });
 
   describe("required inputs", () => {
-    // What `conformetry-nx` has always told Nx about the same generators: a
-    // generator substitutes every placeholder it declares, and mustache
-    // renders a missing one as empty, so an optional input is a silent hole.
+    // What `conformetry-nx` tells Nx about the same generators: an input is
+    // required unless its definition marks it optional.
     it("declares every configured input required", async () => {
       vi.mocked(
         configurationService.loadConformetryConfiguration,
@@ -463,6 +462,42 @@ describe(GenerateCommand, () => {
           required: ["description", "name"],
         },
       });
+    });
+
+    it("leaves an optional input out of required, and omitting it is valid", async () => {
+      vi.mocked(
+        configurationService.loadConformetryConfiguration,
+      ).mockResolvedValue([
+        {
+          inputs: {
+            name: { type: "string" },
+            parent: { optional: true, type: "string" },
+          },
+          instances: [],
+          name: "widget",
+          templatePath: "configuration/templates/widget",
+        },
+      ]);
+
+      await command.run([], {
+        config: CONFIGURATION_PATH,
+        directory: "/tmp/out",
+        template: "widget",
+      });
+
+      expect(configurationService.resolveGeneratorInputs).toHaveBeenCalledWith({
+        rawArguments: expect.any(Array) as string[],
+        schema: {
+          properties: {
+            name: { type: "string" },
+            parent: { type: "string" },
+          },
+          required: ["name"],
+        },
+      });
+      expect(generationService.runGenerator).toHaveBeenCalledWith(
+        expect.objectContaining({ optionalInputNames: ["parent"] }),
+      );
     });
 
     it("declares nothing required for a generator taking no inputs", async () => {

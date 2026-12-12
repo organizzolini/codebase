@@ -16,7 +16,11 @@ const GENERATORS = ["component", "module"].map((kind) => {
     description: `A ${kind} folder`,
     inputs: {
       name: { description: "Name in kebab-case", type: "string" },
-      parent: { description: "Unit to nest under", type: "string" },
+      parent: {
+        description: "Unit to nest under",
+        optional: true,
+        type: "string",
+      },
       project: { description: "Project name", type: "string" },
     },
     instances: [{ patterns: [`src/${kind}s/*`], tags: ["type:application"] }],
@@ -71,7 +75,10 @@ describe("generating under a parent", () => {
           },
         ],
       }),
-      "templates/component/{{nameKebabCase}}/{{nameKebabCase}}.md": "# x\n",
+      // The parent is an optional input a template may name, so it renders
+      // as empty when the caller leaves it out.
+      "templates/component/{{nameKebabCase}}/{{nameKebabCase}}.md":
+        "# x{{parent}}\n",
       "templates/module/{{nameKebabCase}}/{{nameKebabCase}}.md": "# x\n",
     };
 
@@ -130,6 +137,12 @@ describe("generating under a parent", () => {
     ).resolves.toStrictEqual([
       "app/src/modules/events-calendar/modules/day-cell/day-cell.md",
     ]);
+  });
+
+  it("writes at the top level when the optional parent is omitted", async () => {
+    await expect(
+      generate("component", { name: "day-cell", project: "app" }),
+    ).resolves.toStrictEqual(["app/src/components/day-cell/day-cell.md"]);
   });
 
   it("refuses an unknown parent, naming the scope root", async () => {

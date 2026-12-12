@@ -73,7 +73,7 @@ export class InputService {
 
       const promptedValue = await this.resolveMissingValue(input);
 
-      if (promptedValue !== undefined && promptedValue.trim() !== "") {
+      if (promptedValue !== undefined) {
         resolvedInputs[inputName] = promptedValue;
       }
     }
@@ -84,17 +84,17 @@ export class InputService {
   /**
    * Obtains one missing value by prompting.
    *
-   * Without a terminal, a required input is refused and an optional one is skipped.
+   * An optional input is never asked for. Without a terminal, a required one is refused.
    */
   private async resolveMissingValue(
     input: SchemaInput,
   ): Promise<string | undefined> {
-    if (!this.inputPromptingService.isAtTerminal()) {
-      if (input.isRequired) {
-        throw missingInputError(input.inputName);
-      }
-
+    if (!input.isRequired) {
       return undefined;
+    }
+
+    if (!this.inputPromptingService.isAtTerminal()) {
+      throw missingInputError(input.inputName);
     }
 
     const value = await this.inputPromptingService.promptForInput(input);

@@ -1,6 +1,9 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
+import {
+  ConfigurationService,
+  describeInputs,
+} from "@conformetry/configuration";
 import { Injectable } from "@nestjs/common";
 
 import { PROJECT_INPUT_NAME } from "../paths/paths.constants";
@@ -105,7 +108,7 @@ export class GeneratorService {
   /**
    * Builds one generator's JSON schema from its configured inputs.
    *
-   * Every input is required, since mustache would otherwise render a missing one as empty.
+   * An input is required unless its definition marks it optional.
    */
   private buildSchema(args: {
     definition: ConformetryGeneratorDefinition;
@@ -117,7 +120,7 @@ export class GeneratorService {
         ? {}
         : { description: args.definition.description }),
       properties: this.buildSchemaProperties(args),
-      required: Object.keys(args.definition.inputs),
+      required: describeInputs(args.definition.inputs).requiredNames,
       title: args.definition.name,
       type: "object",
     });
@@ -132,18 +135,19 @@ export class GeneratorService {
     definition: ConformetryGeneratorDefinition;
     scopedProjectNames: string[] | undefined;
   }): Record<string, unknown> {
-    const projectInput = args.definition.inputs[PROJECT_INPUT_NAME];
+    const { properties } = describeInputs(args.definition.inputs);
+    const projectInput = properties[PROJECT_INPUT_NAME];
 
     if (
       projectInput === undefined ||
       args.scopedProjectNames === undefined ||
       args.scopedProjectNames.length === 0
     ) {
-      return args.definition.inputs;
+      return properties;
     }
 
     return {
-      ...args.definition.inputs,
+      ...properties,
       [PROJECT_INPUT_NAME]: {
         ...projectInput,
         enum: args.scopedProjectNames,

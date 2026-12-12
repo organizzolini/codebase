@@ -44,7 +44,7 @@ nx g conformetry:<generator> --name=<name> --project=<project> --dry-run
 |               | Nx plugin                           | Command-line host                                                           |
 | ------------- | ----------------------------------- | --------------------------------------------------------------------------- |
 | Invocation    | `nx g conformetry:<name>`           | `conformetry generate --config <path> --template <name> --directory <path>` |
-| Inputs        | every declared input is required    | every declared input is required                                            |
+| Inputs        | required unless marked optional     | required unless marked optional                                             |
 | Missing input | prompts at a terminal, else refuses | prompts at a terminal, else refuses naming the flag                         |
 | Destination   | resolved from the workspace         | `--directory` required, no default                                          |
 | Nesting       | `parent` input, with `project`      | `--parent <name>`, with `--directory` as the scope root to search           |
@@ -54,9 +54,12 @@ nx g conformetry:<generator> --name=<name> --project=<project> --dry-run
   missing input is a hard error naming the flag, never a silent default.
 - **The flag is `--template`, not `--generator`**; the old flag is refused by
   name. Names are full, with no short aliases.
-- A template that means "optional" says so with a section,
-  `{{#owner}}…{{/owner}}`, not a bare `{{owner}}`. Generation refuses a
-  placeholder nobody supplied with `MissingSubstitutionError`.
+- **An optional input** is a zod `.optional()` field in `defineInputs`, which
+  writes `optional: true` on its definition. The Nx schema leaves it out of
+  `required`, the command line neither demands nor prompts for it, and a
+  template that names it renders empty when nobody supplied it (`parent` is one).
+- A placeholder that is not a declared input, and that nobody supplied, is
+  refused with `MissingSubstitutionError`.
 
 ## Where the output lands
 
