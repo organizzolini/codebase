@@ -73,6 +73,7 @@ describe("morphemization entities", () => {
     database = await startDatabaseTestingModule({
       database: DatabaseModule,
       entities: [...DATABASE_ENTITIES],
+      extensions: ["vector"],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });

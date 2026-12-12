@@ -51,6 +51,7 @@ hnsw
 hypopg
 iac
 inbucket
+indexdef
 indexprs
 indisvalid
 indnkeyatts
@@ -106,9 +107,10 @@ regconfig
 resolv
 retag
 rhysd
-SEARCHPATH
 schemaname
+SEARCHPATH
 seccomp
+seqscan
 sendgrid
 setval
 signups

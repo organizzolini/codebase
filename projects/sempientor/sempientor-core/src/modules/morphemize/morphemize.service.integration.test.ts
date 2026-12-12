@@ -151,6 +151,7 @@ describe(MorphemizeService, () => {
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
+      extensions: ["vector"],
       imports: [IngestionModule, MorphemizeModule],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",

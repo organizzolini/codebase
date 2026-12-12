@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { LoggerService } from "@codebase/observability";
 import { postgresEnvironmentSchema } from "@codebase/persistence";
+import { sempientorModelEnvironmentSchema } from "@codebase/sempientor-core";
 
 import type { CommandFactory } from "nest-commander";
 
@@ -26,7 +27,9 @@ export const createCommandFactoryOptions = (): Readonly<
   };
 };
 
-/** The `SEMPIENTOR_POSTGRES_*` connection variables, each defaulted from the project's name. */
+// Only the commands that call a model need the OpenRouter variables.
+/** Postgres variables plus the optional OpenRouter variables. */
 export const environmentSchema = z.object({
   ...postgresEnvironmentSchema({ project: "sempientor" }),
+  ...sempientorModelEnvironmentSchema.shape,
 });

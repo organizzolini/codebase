@@ -5445,12 +5445,18 @@ importers:
 
   projects/sempientor/sempientor-core:
     dependencies:
+      '@codebase/inference':
+        specifier: workspace:*
+        version: link:../../common/inference
       '@codebase/sempientor-db':
         specifier: workspace:*
         version: link:../sempientor-db
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.1.1(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2

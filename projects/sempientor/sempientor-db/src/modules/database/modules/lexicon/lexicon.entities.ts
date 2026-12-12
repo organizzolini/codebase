@@ -98,6 +98,34 @@ export class Pronunciation extends PostgresqlUpdatableEntity {
 })
 @Unique("senses_word_position", ["word", "position"])
 export class Sense extends PostgresqlUpdatableEntity {
+  @Column({
+    comment:
+      "The sense's embedding at full width, null until the sense is embedded",
+    length: 4096,
+    nullable: true,
+    select: false,
+    type: "halfvec",
+  })
+  embedding?: null | number[];
+
+  @Column("smallint", {
+    comment: "How many dimensions the embedding model returned, null if none",
+    nullable: true,
+  })
+  embeddingDimensions?: null | number;
+
+  @Column("text", {
+    comment: "The model that embedded the sense, null until it is embedded",
+    nullable: true,
+  })
+  embeddingModel?: null | string;
+
+  @Column("text", {
+    comment: "The implementation that embedded the sense, null if none",
+    nullable: true,
+  })
+  embeddingVersion?: null | string;
+
   @Column("text", {
     array: true,
     comment: "Example sentences of the sense, empty when the source has none",

@@ -20,6 +20,17 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 /** Starting Postgres and running the migration takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
+/** The width of the embedding column. */
+const EMBEDDING_DIMENSIONS = 4096;
+
+/** A vector of the column's width whose first two values are `head`. */
+function vectorStarting(head: [number, number]): number[] {
+  return [
+    ...head,
+    ...Array.from({ length: EMBEDDING_DIMENSIONS - 2 }, () => 0),
+  ];
+}
+
 /**
  * Round-trips attested words with their senses and pronunciations through a
  * throwaway Postgres migrated by the real migration, and asserts the natural
@@ -60,6 +71,7 @@ describe("lexicon entities", () => {
     database = await startDatabaseTestingModule({
       database: DatabaseModule,
       entities: [...DATABASE_ENTITIES],
+      extensions: ["vector"],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -251,5 +263,80 @@ describe("lexicon entities", () => {
     await expect(
       checkpoints.save(checkpoints.create({ source: "english.jsonl:7" })),
     ).rejects.toThrow(/ingestion_checkpoints_source/u);
+  });
+
+  it("leaves a sense without an embedding until a vector with its model is saved", async () => {
+    expect.hasAssertions();
+
+    const word = await saveWord(
+      {},
+      { senses: [{ gloss: "To trace.", position: 0 }] },
+    );
+    const senses = database.repository(Sense);
+    const [sense] = await senses.findBy({ wordId: word.id });
+
+    expect(sense).toMatchObject({
+      embeddingDimensions: null,
+      embeddingModel: null,
+      embeddingVersion: null,
+    });
+
+    await senses.update(
+      { id: sense?.id ?? "" },
+      {
+        embedding: vectorStarting([0.5, 0.25]),
+        embeddingDimensions: EMBEDDING_DIMENSIONS,
+        embeddingModel: "nvidia/nemotron-3.5-embed-8b:free",
+        embeddingVersion: "openrouter-v1",
+      },
+    );
+
+    const embedded = await senses.findOneOrFail({
+      select: {
+        embedding: true,
+        embeddingDimensions: true,
+        embeddingModel: true,
+        embeddingVersion: true,
+      },
+      where: { id: sense?.id ?? "" },
+    });
+
+    expect(embedded.embedding).toHaveLength(EMBEDDING_DIMENSIONS);
+    expect(embedded.embedding?.slice(0, 3)).toStrictEqual([0.5, 0.25, 0]);
+    expect(embedded).toMatchObject({
+      embeddingDimensions: EMBEDDING_DIMENSIONS,
+      embeddingModel: "nvidia/nemotron-3.5-embed-8b:free",
+      embeddingVersion: "openrouter-v1",
+    });
+  });
+
+  it("refuses a vector that is not the column's width", async () => {
+    expect.hasAssertions();
+
+    const word = await saveWord(
+      {},
+      { senses: [{ gloss: "To trace.", position: 0 }] },
+    );
+    const [sense] = await database
+      .repository(Sense)
+      .findBy({ wordId: word.id });
+
+    await expect(
+      database
+        .repository(Sense)
+        .update({ id: sense?.id ?? "" }, { embedding: [1, 0, 0] }),
+    ).rejects.toThrow(/expected 4096 dimensions/u);
+  });
+
+  it("indexes the first 1024 dimensions of each embedding for the similarity funnel", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<{ indexdef: string }[]>(
+      "select indexdef from pg_indexes where schemaname = 'sempientor' and indexname = 'senses_embedding_slice'",
+    );
+
+    expect(rows[0]?.indexdef).toMatch(
+      /USING hnsw .*l2_normalize.*subvector\(embedding, 1, 1024\).*halfvec\(1024\).*halfvec_cosine_ops/u,
+    );
   });
 });

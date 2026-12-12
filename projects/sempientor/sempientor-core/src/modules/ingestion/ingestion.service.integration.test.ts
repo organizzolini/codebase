@@ -143,6 +143,7 @@ describe(IngestionService, () => {
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
+      extensions: ["vector"],
       imports: [IngestionModule],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",

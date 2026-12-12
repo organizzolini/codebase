@@ -1,7 +1,9 @@
 {
   "dependencies": {
+    "@codebase/inference": "workspace:*",
     "@codebase/sempientor-db": "workspace:*",
     "@nestjs/common": "catalog:",
+    "@nestjs/config": "catalog:",
     "reflect-metadata": "catalog:",
     "typeorm": "catalog:",
     "zod": "catalog:"

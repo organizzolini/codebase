@@ -32,6 +32,46 @@ The integration test runs it over the ingestion fixture lexicon and the genuine 
 - A rerun replaces changed readings and removes the parts and readings a decomposition no longer has. A morpheme is keyed by language, form and kind, so a reclassified form is a new row; the old row is deleted once no part uses it.
 - A word ingested after a morphemize run is skipped by a rerun of the same stream identity (its file name and size), so rerun under a new file name or size after ingesting more words.
 
+## Model
+
+Inject the model contract with `@Inject(SEMPIENTOR_MODEL)`. `SempientorModelModule`
+binds it to OpenRouter through `@codebase/inference`; it reads
+`OPENROUTER_EMBEDDING_MODEL` on first use, so importing it never fails at boot,
+and a missing variable throws a `ZodError` at the first `embed` or
+`embeddingModel` read. A consumer's config module needs the OpenRouter variables
+only when it embeds (optional in the environment schema). Tests bind
+`SempientorDeterministicModelModule.register()`, which replays captures keyed by
+prompt alone and does not enforce the 500-text slice rule `embed` documents.
+
+## Embedding
+
+`SempientorEmbedSensesService` embeds each sense from `word (part of speech): gloss` into `senses.embedding`, a `halfvec(4096)`, through the model contract, and records the model, dimensions and implementation beside it. Import `SempientorEmbedSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`. The implementation label is recorded for audit only: skipping and resuming look at the model and dimensions, so changing the label re-embeds nothing.
+
+- `embedSenses({ batchSize, dimensions })` takes the senses lacking an embedding, or whose stored `embedding_model` or `embedding_dimensions` differs from the configured ones, in id order, and sends at most 500 per request (the default), writing each batch in one statement before sending the next. A replaced model re-embeds only the rows it produced.
+- It resumes without a checkpoint row: a written sense stops matching the selection, so an interrupted run, a failed batch or a spent quota is followed by a rerun that takes what is left. `ingestion_checkpoints` keys a line stream; this run has none.
+- `DailyQuotaExhaustedError` ends the run with `quotaExhausted: true` and no error; any other failure propagates after the batches already written.
+- The column is 4096 wide, so `dimensions` other than 4096, or a model returning another width, throws `SempientorEmbeddingWidthError` before anything is stored.
+
+The integration test embeds the genuine senses of the ingestion fixture with the deterministic model, in a real Postgres with pgvector.
+
+## Retrieval quality
+
+`SempientorRetrievalQualityService` judges the embedding model by retrieval, the way the 2026-12-02 benchmark did. For each sense that lists synonyms, the query is its gloss alone, and the relevant senses are those headed by a listed synonym, minus the sense itself. It embeds the corpus and queries through the model contract (slices of 500), then scores recall at one, recall at ten and mean reciprocal rank for exact cosine search and for the production funnel: the first 1024 dimensions, the top 100, re-ranked on the full vector.
+
+- The gate fails below an MRR of 0.78, and when the funnel's MRR trails exact search by more than 0.01. The reference run (8B, 7,000 senses, 442 queries) gave an exact and funnel MRR of 0.818. The gate is advisory until two runs on different days agree to within 0.02, so do not wire it into CI; run it on demand and when the model or slice changes.
+- `evaluateFile(path)` runs a frozen sample, `evaluateLexicon(path)` derives one from a lexicon snapshot (the first four senses of each English entry, skipping glosses under 15 characters, forms of other words and repeats) and `buildSample` only derives it.
+- The scoring and funnel maths are pure functions, tested with hand-made vectors of known ranks; the service is tested with the deterministic model, whose hash vectors carry no meaning, so its tests assert the logic and not the quality.
+- **Open follow-up:** the committed sample is [29 queries over 525 senses](testing/fixtures/README.md), not the production-size sample of about 450. That one needs a larger slice of the kaikki.org extract than the repository holds, and one live run with `nvidia/nemotron-3.5-embed-8b:free` to record its numbers. No live call has been made, so no real MRR has been measured here.
+
+## Similarity search
+
+`SempientorSimilarSensesService.findSimilar` finds the senses nearest a sense, a point or a text. Import `SempientorSimilarSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`; that model is called only for a text query.
+
+- Input is exactly one of `{ senseId }`, `{ point }` (4096 numbers) or `{ text }` (embedded through the model contract), plus `count` (the k of k nearest) from 1 to 100, ten by default. A sense query leaves that sense out; a sense with no embedding by the configured model throws `SenseNotEmbeddedError`.
+- It runs the production funnel in one statement: the HNSW index `senses_embedding_slice` (cosine, first 1024 dimensions) yields 100 candidates, which the full 4096-dimension vectors re-rank, returning the `count` best with their cosine similarity. The statement orders by the index's own expression with the query vector as a bound parameter, so the planner can use the index.
+- Only rows with an embedding by the configured model and dimensions take part, since rows of two models share the index while a re-embed runs. Each search sets `hnsw.ef_search` to 100 and `hnsw.iterative_scan` to `strict_order` for its transaction, so the filters cannot leave the index scan short of 100 rows. **This requires pgvector 0.8 or later**: `hnsw.iterative_scan` does not exist before it and the search errors. Under `strict_order` the scan also stops at `hnsw.max_scan_tuples` (default 20,000), so a very heavily filtered scan can return fewer than `count` rows; raise it if that happens.
+- The integration test runs on a real Postgres with pgvector and the genuine fixture senses, with hand-placed vectors of known cosine ranks. It checks the funnel against exact search, a re-rank that reorders the slice's order, the excluded models and nulls, and that the plan names the index. One test also executes the statement through the HNSW index (sequential scans ruled out) over a thousand full-width vectors, most of them of another model and nearest the query: with the two settings it returns the full count and equals exact search, and without them it returns fewer rows. The other tests run on tables small enough that Postgres would scan them in order.
+
 ## Test
 
 ```bash
