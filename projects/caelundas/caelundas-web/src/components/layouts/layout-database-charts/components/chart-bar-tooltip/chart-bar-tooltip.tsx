@@ -15,6 +15,7 @@ import type { TooltipContentProps } from "recharts";
  */
 export interface ChartBarTooltipProperties {
   bars: readonly ChartBar[];
+  className?: string;
   tooltip: TooltipContentProps;
 }
 
@@ -26,7 +27,7 @@ export interface ChartBarTooltipProperties {
 export function ChartBarTooltip(
   properties: Readonly<ChartBarTooltipProperties>,
 ): ReactNode {
-  const { bars, tooltip } = properties;
+  const { bars, className, tooltip } = properties;
 
   // 🪝 Hooks
   const { findChartSegment, isMonochrome, limitTooltipRows } = useCharts();
@@ -49,6 +50,7 @@ export function ChartBarTooltip(
   return (
     <ChartTooltipContent
       active={tooltip.active}
+      className={className}
       formatter={(_value, name) => (
         <ChartTooltipRow
           plain={plain}

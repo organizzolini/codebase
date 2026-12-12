@@ -1,5 +1,7 @@
 import { use } from "react";
 
+import { cn } from "@codebase/presentation";
+
 import { EventMenuItems } from "../../../event-menu/components/event-menu-items/event-menu-items";
 import { EventQueryContext } from "../../../event-menu/event-menu.constants";
 
@@ -12,6 +14,7 @@ import type { ReactNode } from "react";
  * The event of the bar a right click landed on.
  */
 export interface EventTimelineMenuProperties {
+  className?: string;
   event: CalendarEventRecord;
 }
 
@@ -23,7 +26,7 @@ export interface EventTimelineMenuProperties {
 export function EventTimelineMenu(
   properties: Readonly<EventTimelineMenuProperties>,
 ): ReactNode {
-  const { event } = properties;
+  const { className, event } = properties;
 
   // 🪝 Hooks
   const query = use(EventQueryContext);
@@ -42,6 +45,7 @@ export function EventTimelineMenu(
   // 🎨 Markup
   return (
     <EventMenuItems
+      className={cn("contents", className)}
       event={event}
       query={query}
     />

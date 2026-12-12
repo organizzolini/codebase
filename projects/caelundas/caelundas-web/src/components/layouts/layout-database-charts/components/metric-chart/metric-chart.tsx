@@ -1,3 +1,5 @@
+import { cn } from "@codebase/presentation";
+
 import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
 import { ChartBarRow } from "../chart-bar-row/chart-bar-row";
 import { ChartPlot } from "../chart-plot/chart-plot";
@@ -17,6 +19,7 @@ import type { ReactNode } from "react";
  */
 export interface MetricChartProperties {
   bars: readonly ChartBar[];
+  className?: string;
   metric: MetricFieldsFragment;
   onOpen: (parent: string, id: string, color?: string) => void;
   /**
@@ -35,7 +38,8 @@ export interface MetricChartProperties {
 export function MetricChart(
   properties: Readonly<MetricChartProperties>,
 ): ReactNode {
-  const { bars, metric, onOpen, onSort, onToggle, sortDirection } = properties;
+  const { bars, className, metric, onOpen, onSort, onToggle, sortDirection } =
+    properties;
 
   // 🪝 Hooks
 
@@ -52,7 +56,10 @@ export function MetricChart(
   return (
     <section
       aria-label={label}
-      className="flex min-w-0 flex-col gap-2 rounded-lg border p-3"
+      className={cn(
+        "flex min-w-0 flex-col gap-2 rounded-lg border p-3",
+        className,
+      )}
       data-testid="metric-chart"
     >
       <header className="flex items-center justify-between gap-2">

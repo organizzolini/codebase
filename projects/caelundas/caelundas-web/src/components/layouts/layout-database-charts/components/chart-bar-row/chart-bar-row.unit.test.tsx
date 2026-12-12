@@ -23,6 +23,20 @@ function renderRow(bar: Partial<ChartBar> = {}): ReturnType<typeof vi.fn> {
 }
 
 describe(ChartBarRow, () => {
+  it("applies its class name", () => {
+    render(
+      <ul>
+        <ChartBarRow
+          bar={createChartBar()}
+          className="chart-bar-row"
+          onToggle={vi.fn<(id: string, color?: string) => void>()}
+        />
+      </ul>,
+    );
+
+    expect(screen.getByTestId("chart-bar").className).toBe("chart-bar-row");
+  });
+
   it("opens a group that can open, by its id", () => {
     const onToggle = renderRow();
     const button = screen.getByRole("button", { name: "Alpha: 6" });

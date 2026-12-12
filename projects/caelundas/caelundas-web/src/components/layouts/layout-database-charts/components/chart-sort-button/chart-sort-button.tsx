@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
  * A metric's name, its sort now, and the click.
  */
 export interface ChartSortButtonProperties {
+  className?: string;
   direction: SortDirection | undefined;
   label: string;
   onClick: () => void;
@@ -26,7 +27,7 @@ export interface ChartSortButtonProperties {
 export function ChartSortButton(
   properties: Readonly<ChartSortButtonProperties>,
 ): ReactNode {
-  const { direction, label, onClick } = properties;
+  const { className, direction, label, onClick } = properties;
 
   // 🪝 Hooks
 
@@ -50,6 +51,7 @@ export function ChartSortButton(
   return (
     <Button
       aria-label={`Sort by ${label}: ${state}`}
+      className={className}
       data-direction={direction?.toLowerCase() ?? "none"}
       data-testid="chart-sort-button"
       onClick={() => {

@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
  */
 export interface ChartBarRowProperties {
   bar: ChartBar;
+  className?: string;
   onToggle: (id: string, color?: string) => void;
 }
 
@@ -19,7 +20,7 @@ export interface ChartBarRowProperties {
 export function ChartBarRow(
   properties: Readonly<ChartBarRowProperties>,
 ): ReactNode {
-  const { bar, onToggle } = properties;
+  const { bar, className, onToggle } = properties;
   const { target } = bar;
 
   // 🪝 Hooks
@@ -39,7 +40,10 @@ export function ChartBarRow(
 
   // 🎨 Markup
   return (
-    <li data-testid="chart-bar">
+    <li
+      className={className}
+      data-testid="chart-bar"
+    >
       <button
         aria-disabled={target === undefined}
         aria-expanded={bar.isExpandable ? false : undefined}

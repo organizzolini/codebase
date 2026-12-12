@@ -1,3 +1,5 @@
+import { cn } from "@codebase/presentation";
+
 import type { ChartBar } from "../../layout-database-charts.types";
 import type { ReactNode } from "react";
 
@@ -8,6 +10,7 @@ import type { ReactNode } from "react";
  */
 export interface ChartTooltipHeadingProperties {
   bar: ChartBar;
+  className?: string;
   hidden: number;
 }
 
@@ -19,7 +22,7 @@ export interface ChartTooltipHeadingProperties {
 export function ChartTooltipHeading(
   properties: Readonly<ChartTooltipHeadingProperties>,
 ): ReactNode {
-  const { bar, hidden } = properties;
+  const { bar, className, hidden } = properties;
   const { change } = bar;
 
   // 🪝 Hooks
@@ -34,7 +37,10 @@ export function ChartTooltipHeading(
 
   // 🎨 Markup
   return (
-    <>
+    <span
+      className={cn("contents", className)}
+      data-testid="chart-tooltip-heading"
+    >
       <span className="block">{bar.label}</span>
       {change === undefined ? null : (
         <span
@@ -51,6 +57,6 @@ export function ChartTooltipHeading(
           {`${String(hidden)} more not listed`}
         </span>
       )}
-    </>
+    </span>
   );
 }

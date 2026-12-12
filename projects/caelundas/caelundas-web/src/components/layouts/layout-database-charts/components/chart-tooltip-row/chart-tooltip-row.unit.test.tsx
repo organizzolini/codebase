@@ -6,6 +6,20 @@ import { createChartSegment } from "../../../../../../testing/chart-bars";
 import { ChartTooltipRow } from "./chart-tooltip-row";
 
 describe(ChartTooltipRow, () => {
+  it("applies its class name", () => {
+    render(
+      <ChartTooltipRow
+        className="chart-tooltip-row"
+        previousText=""
+        segment={createChartSegment()}
+      />,
+    );
+
+    expect(screen.getByTestId("chart-tooltip-row").className).toContain(
+      "chart-tooltip-row",
+    );
+  });
+
   it("lists a piece with its value and share", () => {
     render(
       <ChartTooltipRow
@@ -37,7 +51,7 @@ describe(ChartTooltipRow, () => {
         plain
       />,
     );
-    const swatch = container.querySelector("span");
+    const swatch = container.querySelector<HTMLElement>("span > span");
 
     expect(swatch?.style.backgroundColor).toBe("rgb(0, 0, 0)");
     expect(swatch?.style.border).toContain("rgb(255, 255, 255)");

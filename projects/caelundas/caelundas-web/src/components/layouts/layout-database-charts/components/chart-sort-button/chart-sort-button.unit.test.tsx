@@ -4,6 +4,21 @@ import { describe, expect, it, vi } from "vitest";
 import { ChartSortButton } from "./chart-sort-button";
 
 describe(ChartSortButton, () => {
+  it("applies its class name", () => {
+    render(
+      <ChartSortButton
+        className="chart-sort-button"
+        direction={undefined}
+        label="Events"
+        onClick={vi.fn<() => void>()}
+      />,
+    );
+
+    expect(screen.getByTestId("chart-sort-button").className).toContain(
+      "chart-sort-button",
+    );
+  });
+
   it("offers to sort when the groups are not sorted by the metric", () => {
     render(
       <ChartSortButton

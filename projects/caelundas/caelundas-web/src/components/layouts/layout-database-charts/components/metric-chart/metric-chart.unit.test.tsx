@@ -36,6 +36,19 @@ describe(MetricChart, () => {
     vi.restoreAllMocks();
   });
 
+  it("applies its class name", () => {
+    render(
+      <MetricChart
+        {...createProperties()}
+        className="metric-chart"
+      />,
+    );
+
+    expect(screen.getByTestId("metric-chart").className).toContain(
+      "metric-chart",
+    );
+  });
+
   it("names the metric under its icon, with no total", () => {
     render(<MetricChart {...createProperties()} />);
 

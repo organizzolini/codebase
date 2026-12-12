@@ -1,3 +1,5 @@
+import { cn } from "@codebase/presentation";
+
 import {
   DEFAULT_FILL,
   MONOCHROME_FILL,
@@ -13,6 +15,7 @@ import type { ReactNode } from "react";
  * A piece of a bar, or the previous period's value.
  */
 export interface ChartTooltipRowProperties {
+  className?: string;
   /**
    * Whether the swatch is black with a white border, as when colors are off.
    */
@@ -29,7 +32,7 @@ export interface ChartTooltipRowProperties {
 export function ChartTooltipRow(
   properties: Readonly<ChartTooltipRowProperties>,
 ): ReactNode {
-  const { plain = false, previousText, segment } = properties;
+  const { className, plain = false, previousText, segment } = properties;
 
   // 🪝 Hooks
 
@@ -42,19 +45,25 @@ export function ChartTooltipRow(
   // 🏁 Early Returns
   if (segment === undefined) {
     return (
-      <>
+      <span
+        className={cn("contents", className)}
+        data-testid="chart-tooltip-row"
+      >
         <span className="size-2.5 shrink-0 rounded-[2px] border border-dashed" />
         <span className="text-muted-foreground">Previous period</span>
         <span className="ml-auto font-mono font-medium tabular-nums">
           {previousText}
         </span>
-      </>
+      </span>
     );
   }
 
   // 🎨 Markup
   return (
-    <>
+    <span
+      className={cn("contents", className)}
+      data-testid="chart-tooltip-row"
+    >
       <span
         className="size-2.5 shrink-0 rounded-[2px]"
         style={
@@ -72,6 +81,6 @@ export function ChartTooltipRow(
           ? segment.text
           : `${segment.text} (${segment.share})`}
       </span>
-    </>
+    </span>
   );
 }

@@ -6,6 +6,20 @@ import { createChartBar } from "../../../../../../testing/chart-bars";
 import { ChartTooltipHeading } from "./chart-tooltip-heading";
 
 describe(ChartTooltipHeading, () => {
+  it("applies its class name", () => {
+    render(
+      <ChartTooltipHeading
+        bar={createChartBar()}
+        className="chart-tooltip-heading"
+        hidden={0}
+      />,
+    );
+
+    expect(screen.getByTestId("chart-tooltip-heading").className).toContain(
+      "chart-tooltip-heading",
+    );
+  });
+
   it("names the group alone when it is not compared", () => {
     render(
       <ChartTooltipHeading

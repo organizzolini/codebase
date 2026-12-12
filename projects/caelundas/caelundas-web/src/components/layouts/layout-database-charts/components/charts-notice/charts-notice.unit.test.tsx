@@ -4,6 +4,19 @@ import { describe, expect, it, vi } from "vitest";
 import { ChartsNotice } from "./charts-notice";
 
 describe(ChartsNotice, () => {
+  it("applies its class name", () => {
+    render(
+      <ChartsNotice
+        className="charts-notice"
+        error={new Error("The metrics are down")}
+        kind="error"
+        onRetry={vi.fn<() => void>()}
+      />,
+    );
+
+    expect(screen.getByRole("alert").className).toContain("charts-notice");
+  });
+
   it("draws the bars while the metrics load", () => {
     render(
       <ChartsNotice

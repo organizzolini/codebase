@@ -1,5 +1,6 @@
 import {
   Button,
+  cn,
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -17,6 +18,7 @@ import type { ReactNode } from "react";
  * Why there is no chart, its error, and the retry handler.
  */
 export interface ChartsNoticeProperties {
+  className?: string;
   error: Error | undefined;
   kind: ChartsNoticeKind;
   onRetry: () => void;
@@ -30,7 +32,7 @@ export interface ChartsNoticeProperties {
 export function ChartsNotice(
   properties: Readonly<ChartsNoticeProperties>,
 ): ReactNode {
-  const { error, kind, onRetry } = properties;
+  const { className, error, kind, onRetry } = properties;
 
   // 🪝 Hooks
 
@@ -42,13 +44,18 @@ export function ChartsNotice(
 
   // 🏁 Early Returns
   if (kind === "loading") {
-    return <LayoutSkeleton layout="charts" />;
+    return (
+      <LayoutSkeleton
+        {...(className === undefined ? {} : { className })}
+        layout="charts"
+      />
+    );
   }
 
   if (kind === "error") {
     return (
       <div
-        className="flex flex-col items-start gap-2 p-4"
+        className={cn("flex flex-col items-start gap-2 p-4", className)}
         role="alert"
       >
         <p>{error?.message ?? "The metrics could not be read"}</p>
@@ -65,7 +72,7 @@ export function ChartsNotice(
 
   // 🎨 Markup
   return (
-    <Empty>
+    <Empty className={className}>
       <EmptyHeader>
         <EmptyTitle>Nothing to chart</EmptyTitle>
         <EmptyDescription>

@@ -14,6 +14,7 @@ function renderTooltip(
   label: string,
   payload: readonly { name: string; value: number }[],
   bar = createChartBar(),
+  className?: string,
 ): void {
   const tooltip = { active: true, label, payload } as TooltipContentProps;
 
@@ -22,6 +23,7 @@ function renderTooltip(
       <div>
         <ChartBarTooltip
           bars={[bar]}
+          {...(className === undefined ? {} : { className })}
           tooltip={tooltip}
         />
       </div>
@@ -36,6 +38,17 @@ describe(ChartBarTooltip, () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("applies its class name", () => {
+    renderTooltip(
+      "/0:alpha",
+      [{ name: "0", value: 4 }],
+      createChartBar(),
+      "chart-bar-tooltip",
+    );
+
+    expect(document.querySelector(".chart-bar-tooltip")).not.toBeNull();
   });
 
   it("names the hovered group and lists its pieces", () => {

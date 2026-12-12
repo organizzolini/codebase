@@ -7,7 +7,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { ChartContainer, ChartTooltip } from "@codebase/presentation";
+import { ChartContainer, ChartTooltip, cn } from "@codebase/presentation";
 
 import { useChartsAxis } from "../../../../../hooks/layout-database/use-charts/hooks/use-charts-axis/use-charts-axis";
 import { useCharts } from "../../../../../hooks/layout-database/use-charts/use-charts";
@@ -27,6 +27,7 @@ import type { BarShapeProps } from "recharts";
  */
 export interface ChartPlotProperties {
   bars: readonly ChartBar[];
+  className?: string;
   metric: MetricFieldsFragment;
   /**
    * Opens a piece's group, with the bar's group above it, in the piece's color.
@@ -43,7 +44,7 @@ export interface ChartPlotProperties {
 export function ChartPlot(
   properties: Readonly<ChartPlotProperties>,
 ): ReactNode {
-  const { bars, metric, onOpen, onToggle } = properties;
+  const { bars, className, metric, onOpen, onToggle } = properties;
 
   // 🪝 Hooks
   const { buildChartAxis, findChartMaximum, formatChartTick } = useChartsAxis();
@@ -88,7 +89,7 @@ export function ChartPlot(
   // 🎨 Markup
   return (
     <ChartContainer
-      className="aspect-auto h-72 w-full"
+      className={cn("aspect-auto h-72 w-full", className)}
       config={config}
     >
       <BarChart
