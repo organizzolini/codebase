@@ -1191,6 +1191,17 @@
           {
             "children": [
               {
+                "ruleId": "web-application-project"
+              },
+              {
+                "ruleId": "codebase-project"
+              }
+            ],
+            "name": "enumerunt"
+          },
+          {
+            "children": [
+              {
                 "children": [
                   {
                     "ruleId": "codebase-project"

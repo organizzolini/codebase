@@ -62,6 +62,9 @@
       "path": "./projects/common/testing/configuration/tsconfig.json"
     },
     {
+      "path": "./projects/enumerunt/enumerunt-db/configuration/tsconfig.json"
+    },
+    {
       "path": "./projects/ic-suite/callidescope/callidescope-agents/configuration/tsconfig.json"
     },
     {
