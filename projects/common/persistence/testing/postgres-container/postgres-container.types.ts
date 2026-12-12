@@ -8,8 +8,8 @@ import type {
 /** What `startPostgresContainer` is given. */
 export interface PostgresContainerOptions {
   /**
-   * Absolute path of a Dockerfile to build, once per process, from each of `images` in
-   * order as its `BASE_IMAGE` build argument; the first base that builds is started.
+   * Absolute path of a Dockerfile, built once per process from `images` in order as
+   * `BASE_IMAGE`; the first base that builds is used.
    */
   readonly dockerfile?: string;
 

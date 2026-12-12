@@ -26,8 +26,8 @@ import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 // 🌎 Public Functions
 
 /**
- * Builds the Dockerfile on top of `base`, once per process and base: concurrent
- * callers share one build, and a rejected build is forgotten so a later call retries it.
+ * Builds the Dockerfile on `base` once per process and base, so concurrent callers
+ * share one build; a rejected build is retried.
  */
 export async function buildDockerfileImage(
   dockerfile: string,
@@ -143,7 +143,7 @@ export async function startPostgresContainer({
 
 /**
  * Builds the Dockerfile from the first base in `bases` that builds, so a
- * Docker Hub failure falls through to the mirror as a pull does.
+ * Docker Hub failure falls through to the mirror.
  */
 async function buildFirstAvailableImage(
   dockerfile: string,
