@@ -1,7 +1,9 @@
 import {
+  Args,
   Field,
   GraphQLSchemaBuilderModule,
   GraphQLSchemaFactory,
+  InputType,
   ObjectType,
   Query,
   Resolver,
@@ -10,8 +12,12 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PageInfo } from "./graphql-server.entities";
-import { Paginated } from "./graphql-server.utilities";
+import {
+  NumberedPageInfo,
+  NumberedPageInput,
+  PageInfo,
+} from "./graphql-server.entities";
+import { Numbered, Paginated } from "./graphql-server.utilities";
 
 import type { Connection } from "./graphql-server.types";
 
@@ -51,6 +57,29 @@ class TestRelayResolver {
       pageInfo,
       totalCount: 1,
     };
+  }
+}
+
+const TestItemPage = Numbered(TestItem);
+
+@InputType()
+class TestItemPageInput extends NumberedPageInput {
+  @Field({ nullable: true })
+  public flat?: boolean;
+}
+
+@Resolver()
+class TestNumberedResolver {
+  @Query(() => TestItemPage)
+  public testItemPage(
+    @Args("page", { type: () => TestItemPageInput }) page: TestItemPageInput,
+  ): InstanceType<typeof TestItemPage> {
+    const pageInfo = new NumberedPageInfo();
+    pageInfo.count = 1;
+    pageInfo.number = page.number;
+    pageInfo.size = page.size;
+
+    return { nodes: [], pageInfo, totalCount: 0 };
   }
 }
 
@@ -124,6 +153,72 @@ describe("relay pagination mixins suite", () => {
       expect(schema.getType("RenamedItemConnection")).toBeDefined();
       expect(schema.getType("RenamedItemEdge")).toBeDefined();
       expect(schema.getType("TestItemConnection")).toBeUndefined();
+    });
+  });
+
+  describe("numbered mixin factory", () => {
+    it("builds a page of nodes with numbered page info and a total count", async () => {
+      expect.hasAssertions();
+
+      const { module } = await buildTestingModule(TestNumberedResolver, {
+        imports: [GraphQLSchemaBuilderModule],
+      });
+      const schema = await module
+        .get(GraphQLSchemaFactory)
+        .create([TestNumberedResolver]);
+      const page = schema.getType("TestItemPage");
+      const fields = page && "getFields" in page ? page.getFields() : {};
+
+      expect(Object.keys(fields).toSorted()).toStrictEqual([
+        "nodes",
+        "pageInfo",
+        "totalCount",
+      ]);
+      expect(String(fields["nodes"]?.type)).toBe("[TestItem!]!");
+      expect(String(fields["pageInfo"]?.type)).toBe("NumberedPageInfo!");
+      expect(String(fields["totalCount"]?.type)).toBe("Int!");
+    });
+
+    it("gives an input extending the page input its number and size", async () => {
+      expect.hasAssertions();
+
+      const { module } = await buildTestingModule(TestNumberedResolver, {
+        imports: [GraphQLSchemaBuilderModule],
+      });
+      const schema = await module
+        .get(GraphQLSchemaFactory)
+        .create([TestNumberedResolver]);
+      const input = schema.getType("TestItemPageInput");
+
+      expect(
+        Object.keys(
+          input && "getFields" in input ? input.getFields() : {},
+        ).toSorted(),
+      ).toStrictEqual(["flat", "number", "size"]);
+      expect(schema.getType("NumberedPageInput")).toBeUndefined();
+    });
+
+    it("names the page after the GraphQL type name it is given", async () => {
+      expect.hasAssertions();
+
+      const RenamedItemPage = Numbered(TestItem, "RenamedItem");
+
+      @Resolver()
+      class RenamedItemPageResolver {
+        @Query(() => RenamedItemPage)
+        public renamedItemPage(): InstanceType<typeof RenamedItemPage> {
+          return { nodes: [], pageInfo: new NumberedPageInfo(), totalCount: 0 };
+        }
+      }
+
+      const { module } = await buildTestingModule(RenamedItemPageResolver, {
+        imports: [GraphQLSchemaBuilderModule],
+      });
+      const schema = await module
+        .get(GraphQLSchemaFactory)
+        .create([RenamedItemPageResolver]);
+
+      expect(schema.getType("RenamedItemPage")).toBeDefined();
     });
   });
 });

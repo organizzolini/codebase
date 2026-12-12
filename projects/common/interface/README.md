@@ -9,15 +9,17 @@ decorators a server needs, and a command line that writes each API's schema.
 
 From `@codebase/interface`, for an API built on `@nestjs/graphql`:
 
-| Export                                                                                       | What it is                                                        |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `PageInfo`                                                                                   | Relay page info object type                                       |
-| `Paginated`, `createEdgeType`                                                                | Mixins that build a node's Relay connection and edge object types |
-| `GraphqlServerService` (`GraphqlServerModule`)                                               | Injectable: connections, cursors, and relation mapping below      |
-| `createConnection`, `createEdge`, `mapConnection`                                            | Service methods: build and map Relay connections                  |
-| `toCursor`, `fromCursor`, `fromCursorSafe`, `encodeOffsetCursor`, `decodeOffsetCursor`       | Service methods: opaque and offset cursors                        |
-| `mapRelation`, `mapRelations`, `mapRelationConnection`, `mapNullable*`                       | Map an entity's relations, keeping `null` and unjoined relations  |
-| `Connection`, `Edge`, `GraphQLFields`, `GraphQLObjectOf`, `MappedFields`, `RelationKey`, ... | Types, including the entity-to-GraphQL-object contract            |
+| Export                                                                                                       | What it is                                                        |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `PageInfo`                                                                                                   | Relay page info object type                                       |
+| `Paginated`, `createEdgeType`                                                                                | Mixins that build a node's Relay connection and edge object types |
+| `NumberedPageInfo`, `NumberedPageInput`                                                                      | Numbered page info object type, and the abstract page input       |
+| `Numbered`                                                                                                   | Mixin that builds a node's numbered page object type              |
+| `GraphqlServerService` (`GraphqlServerModule`)                                                               | Injectable: connections, cursors, and relation mapping below      |
+| `createConnection`, `createEdge`, `mapConnection`                                                            | Service methods: build and map Relay connections                  |
+| `toCursor`, `fromCursor`, `fromCursorSafe`, `encodeOffsetCursor`, `decodeOffsetCursor`                       | Service methods: opaque and offset cursors                        |
+| `mapRelation`, `mapRelations`, `mapRelationConnection`, `mapNullable*`                                       | Map an entity's relations, keeping `null` and unjoined relations  |
+| `Connection`, `Edge`, `NumberedPage`, `GraphQLFields`, `GraphQLObjectOf`, `MappedFields`, `RelationKey`, ... | Types, including the entity-to-GraphQL-object contract            |
 
 ## graphql-client
 

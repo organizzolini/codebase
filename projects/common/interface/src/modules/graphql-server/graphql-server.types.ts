@@ -1,4 +1,4 @@
-import type { PageInfo } from "./graphql-server.entities";
+import type { NumberedPageInfo, PageInfo } from "./graphql-server.entities";
 
 // 🏷️ Types
 
@@ -131,6 +131,15 @@ export type MappedFields<Type, RelationField extends keyof Type = never> = {
     ? GraphQLFields<Type>[Key] | undefined
     : GraphQLFields<Type>[Key];
 };
+
+/**
+ * Generic numbered page: one page's nodes, its place, and the list's size.
+ */
+export interface NumberedPage<T> {
+  nodes: T[];
+  pageInfo: NumberedPageInfo;
+  totalCount: number;
+}
 
 /** Stands in for a related class, avoiding a metadata import cycle. */
 export type Related<Type> = Type;

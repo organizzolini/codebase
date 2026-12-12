@@ -1,11 +1,12 @@
 import { Field, Int, ObjectType } from "@nestjs/graphql";
 
-import { PageInfo } from "./graphql-server.entities";
+import { NumberedPageInfo, PageInfo } from "./graphql-server.entities";
 
 import type {
   ClassConstructor,
   Connection,
   Edge,
+  NumberedPage,
 } from "./graphql-server.types";
 
 // 🌎 Public Functions
@@ -35,6 +36,37 @@ export function createEdgeType<T>(
   ObjectType(`${name}Edge`)(EdgeType);
 
   return EdgeType;
+}
+
+/**
+ * Mixin producing a numbered-page ObjectType, the page-number counterpart of
+ * a Relay Connection, named after the node's GraphQL type.
+ */
+export function Numbered<T>(
+  classReference: ClassConstructor<T>,
+  name: string = classReference.name,
+): ClassConstructor<NumberedPage<T>> {
+  const PageType = class implements NumberedPage<T> {
+    public nodes!: T[];
+    public pageInfo!: NumberedPageInfo;
+    public totalCount!: number;
+  };
+
+  const prototype: NumberedPage<T> = new PageType();
+
+  Field(() => [classReference], { description: "The page's nodes." })(
+    prototype,
+    "nodes",
+  );
+  Field(() => NumberedPageInfo, {
+    description: "Where this page sits among the pages.",
+  })(prototype, "pageInfo");
+  Field(() => Int, {
+    description: "How many rows the whole list holds, across every page.",
+  })(prototype, "totalCount");
+  ObjectType(`${name}Page`)(PageType);
+
+  return PageType;
 }
 
 /**

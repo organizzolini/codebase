@@ -1,4 +1,37 @@
-import { Field, ObjectType } from "@nestjs/graphql";
+import { Field, InputType, Int, ObjectType } from "@nestjs/graphql";
+
+/**
+ * Where a numbered page sits among the pages of a list.
+ */
+@ObjectType({ description: "Where a numbered page sits among the pages." })
+export class NumberedPageInfo {
+  @Field(() => Int, {
+    description: "How many pages the whole list takes: at least one.",
+  })
+  public count!: number;
+
+  @Field(() => Int, {
+    description: "The page's place, from 1, kept within the pages there are.",
+  })
+  public number!: number;
+
+  @Field(() => Int, { description: "How many rows a page holds at most." })
+  public size!: number;
+}
+
+/**
+ * The numbered page a query asks for; an API's page input extends it.
+ */
+@InputType({ isAbstract: true })
+export abstract class NumberedPageInput {
+  @Field(() => Int, {
+    description: "The page's place among the pages, from 1.",
+  })
+  public number!: number;
+
+  @Field(() => Int, { description: "How many rows a page holds." })
+  public size!: number;
+}
 
 /**
  * Relay PageInfo containing pagination state.
