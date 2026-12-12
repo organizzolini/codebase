@@ -11,6 +11,7 @@ export type {
   ConformetryGeneratorInputDefinition,
   JsonSchemaDefinition,
 } from "./modules/configuration/configuration.types";
+export { describeInputs } from "./modules/configuration/configuration.utilities";
 export {
   ALL_TEMPLATES_SELECTION,
   InputError,
@@ -21,7 +22,6 @@ export type {
   ResolveGeneratorInputsArguments,
   TemplateChoice,
 } from "./modules/input/input.types";
-export { describeInputs } from "./modules/input/input.utilities";
 export type {
   FindInstancesArguments,
   Instance,

@@ -2,10 +2,7 @@
 
 // 🔑 Public Constants
 
-/**
- * The key an input definition sets to `true` to be optional. `defineInputs`
- * writes it for a zod `.optional()` input; hosts read it, then drop it.
- */
+/** The input definition key that marks an input optional. */
 export const OPTIONAL_INPUT_KEY = "optional";
 
 /** Options that configure the generator, not its inputs. */
