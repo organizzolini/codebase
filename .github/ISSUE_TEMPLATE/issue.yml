@@ -44,6 +44,7 @@ body:
         - ic-suite
         - affirmancy
         - caelundas
+        - enumerunt
         - configuration
         - compliance
         - conformetry
