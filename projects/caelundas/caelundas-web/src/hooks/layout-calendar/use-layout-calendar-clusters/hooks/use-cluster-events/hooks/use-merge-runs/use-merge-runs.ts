@@ -9,7 +9,7 @@ import {
 import type { CalendarGroupReference } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ClusterOptions } from "../../../../calendar-clusters.types";
-import type { UseMergeRunsResult } from "./use-merge-runs.types";
+import type { MergeTally, UseMergeRunsResult } from "./use-merge-runs.types";
 
 // 🧩 Hook
 
@@ -63,7 +63,37 @@ export function useMergeRuns(): UseMergeRunsResult {
   );
 
   /**
-   * Replaces each multi-event cluster with a stand-in; lone events stay.
+   * Stands in for a cluster, its id kept apart from other groups'.
+   */
+  const createGroupStandIn = useCallback(
+    (
+      run: Readonly<{
+        cluster: readonly CalendarEventRecord[];
+        group: CalendarGroupReference;
+      }>,
+      tally: Readonly<MergeTally>,
+      options: ClusterOptions,
+    ): CalendarEventRecord => {
+      const { cluster, group } = run;
+      const made = createStandIn(
+        cluster,
+        group,
+        options.colors?.get(group.key ?? ""),
+      );
+      const standIn = tally.members.has(made.id)
+        ? { ...made, id: `${made.id}|${group.id}` }
+        : made;
+
+      tally.groups.set(standIn.id, group);
+      tally.members.set(standIn.id, cluster);
+
+      return standIn;
+    },
+    [createStandIn],
+  );
+
+  /**
+   * Stands one in for each cluster; lone events stay once.
    */
   const mergeRuns = useCallback(
     (
@@ -72,35 +102,35 @@ export function useMergeRuns(): UseMergeRunsResult {
         group: CalendarGroupReference;
       }[],
       options: ClusterOptions,
-    ): {
-      groups: Map<string, CalendarGroupReference>;
-      members: Map<string, readonly CalendarEventRecord[]>;
-      merged: CalendarEventRecord[];
-    } => {
-      const groups = new Map<string, CalendarGroupReference>();
-      const merged: CalendarEventRecord[] = [];
-      const members = new Map<string, readonly CalendarEventRecord[]>();
+    ): MergeTally & { merged: CalendarEventRecord[] } => {
+      const tally: MergeTally = { groups: new Map(), members: new Map() };
+      // A set keeps an event in two groups once, in the order it came.
+      const merged = new Set<CalendarEventRecord>();
+      const taken = new Set<CalendarEventRecord>();
 
-      for (const { cluster, group } of clusters) {
-        if (cluster.length < Math.max(2, options.minimum)) {
-          merged.push(...cluster);
+      for (const run of clusters) {
+        if (run.cluster.length < Math.max(2, options.minimum)) {
+          for (const event of run.cluster) {
+            merged.add(event);
+          }
+
           continue;
         }
 
-        const standIn = createStandIn(
-          cluster,
-          group,
-          options.colors?.get(group.key ?? ""),
-        );
+        merged.add(createGroupStandIn(run, tally, options));
 
-        merged.push(standIn);
-        groups.set(standIn.id, group);
-        members.set(standIn.id, cluster);
+        for (const event of run.cluster) {
+          taken.add(event);
+        }
       }
 
-      return { groups, members, merged };
+      for (const event of taken) {
+        merged.delete(event);
+      }
+
+      return { ...tally, merged: [...merged] };
     },
-    [createStandIn],
+    [createGroupStandIn],
   );
 
   // ♻️ Lifecycle

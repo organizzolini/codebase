@@ -8,28 +8,25 @@ import {
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../testing/calendar/calendar-records";
-import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
-import { useCalendarGroups } from "../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
+import { useEventGroups } from "../../../../../hooks/query-data/use-event-groups/use-event-groups";
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
-const { groupCalendarEvents } = renderHook(() => useCalendarGroups()).result
+const { buildCalendarGroups } = renderHook(() => useEventGroups()).result
   .current;
-const { getSubGroups } = renderHook(() => useOpenGroups()).result.current;
 
 const DAY = "2026-03-03T10:00:00Z";
 // A grouping the link names: two levels, the second by sign.
 const PICKED = [{ field: "tag:aspect" }, { field: "tag:sign" }];
-// The default grouping lists a level per depth beneath the roots, though events carry a key at the first only.
+// The default grouping: the roots, then the tags a depth beneath them.
 const DEFAULT = [
-  { field: "tag:*", tags: ["a"] },
-  { field: "tag:b" },
-  { field: "tag:c" },
+  { field: "tag:*", tags: ["Aspect"] },
+  { depth: 1, field: "tag:*", tags: ["Fire", "Earth"] },
 ];
-const SORT = { aggregates: [], isSorted: false, roots: undefined };
+const SORT = { aggregates: [], fields: [], isSorted: false, roots: undefined };
 
 function nest(id: string, sub?: string): CalendarEventRecord {
   const record = createRecord(id, DAY, DAY, ["Aspect"]);
@@ -47,6 +44,28 @@ function nest(id: string, sub?: string): CalendarEventRecord {
 
 const EVENTS = [nest("a", "Fire"), nest("b", "Fire"), nest("c", "Earth")];
 
+// An event under the Aspect root with a tag beneath it, as the default grouping reads it.
+function deep(id: string, sub?: string): CalendarEventRecord {
+  const record = createRecord(id, DAY, DAY, ["Aspect"]);
+
+  return {
+    ...record,
+    groups: [
+      ...record.groups,
+      sub === undefined
+        ? []
+        : [
+            {
+              key: `sub-${sub}`,
+              label: sub,
+              path: `Aspect / ${sub}`,
+              rank: `Aspect / ${sub}`,
+            },
+          ],
+    ],
+  };
+}
+
 function renderGroups(
   events: readonly CalendarEventRecord[],
   grouping: readonly EventGroupLevelInput[],
@@ -56,8 +75,7 @@ function renderGroups(
     <CalendarOpenGroups
       allOpen={allOpen}
       day="2026-03-03"
-      grouping={grouping}
-      groups={groupCalendarEvents(events, { grouping })}
+      groups={buildCalendarGroups(events, grouping, SORT)}
       timeZone="UTC"
     />,
   );
@@ -108,86 +126,43 @@ describe(CalendarOpenGroups, () => {
     ).toHaveLength(2);
   });
 
-  it("nests no level of the default grouping: the events sit directly in the card", () => {
-    renderGroups(EVENTS, DEFAULT, true);
+  it("nests the levels of the default grouping, a card per tag beneath each root", () => {
+    renderGroups([deep("a", "Fire"), deep("b", "Earth")], DEFAULT, true);
 
-    expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(1);
-    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(3);
+    expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(3);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
     expect(screen.queryByText("Other")).toBeNull();
   });
 
-  it("draws no chain of Other cards when no event has a key at a level", () => {
-    renderGroups(
-      [nest("a"), nest("b")],
-      [...PICKED, { field: "tag:body" }],
-      true,
-    );
+  it("keeps a root whole when none of its events has a tag beneath it", () => {
+    renderGroups([deep("a"), deep("b")], DEFAULT, true);
 
     expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(1);
-    expect(screen.queryByText("Other")).toBeNull();
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
   });
 
-  it("keeps an Other group beside a real one", () => {
+  it("draws the group of events with no key at a level, as every layout does", () => {
+    renderGroups([nest("a"), nest("b")], PICKED, true);
+
+    expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(2);
+    expect(screen.getByText("No tag:sign")).toBeDefined();
+  });
+
+  it("keeps the group of events with no key beside a real one", () => {
     renderGroups([nest("a", "Fire"), nest("b")], PICKED, true);
 
     expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(3);
-    expect(screen.getByText("Other")).toBeDefined();
+    expect(screen.getByText("No tag:sign")).toBeDefined();
   });
 
-  describe(getSubGroups, () => {
-    const options = {
-      colors: undefined,
-      grouping: PICKED,
-      level: 0,
-      sort: SORT,
+  it("draws an event under two groups in a card of each", () => {
+    const both = {
+      ...createRecord("a", DAY, DAY, ["Aspect", "Sign"]),
     };
 
-    it("is the groups of the next level that splits the events, none at the last", () => {
-      const [group] = groupCalendarEvents(EVENTS, { grouping: PICKED });
+    renderGroups([both], [{ field: "tag:*", tags: ["Aspect", "Sign"] }], true);
 
-      if (group === undefined) {
-        throw new Error("A group is expected.");
-      }
-
-      expect(
-        getSubGroups(group, options).groups.map((sub) => sub.label),
-      ).toStrictEqual(["Earth", "Fire"]);
-      expect(
-        getSubGroups(group, { ...options, level: 1 }).groups,
-      ).toStrictEqual([]);
-      expect(
-        getSubGroups(group, { ...options, grouping: undefined }).groups,
-      ).toStrictEqual([]);
-      expect(
-        getSubGroups(group, { ...options, grouping: DEFAULT }).groups,
-      ).toStrictEqual([]);
-    });
-
-    it("skips a level with no keyed group for the one past it", () => {
-      const [group] = groupCalendarEvents([nest("a", "Fire")], {
-        grouping: PICKED,
-      });
-      const skipped = [
-        PICKED[0] ?? { field: "tag:aspect" },
-        { field: "tag:none" },
-        { field: "tag:sign" },
-      ];
-
-      if (group === undefined) {
-        throw new Error("A group is expected.");
-      }
-
-      const keyed = {
-        ...group,
-        events: group.events.map((event) => ({
-          ...event,
-          groups: [event.groups[0] ?? [], [], event.groups[1] ?? []],
-        })),
-      };
-      const result = getSubGroups(keyed, { ...options, grouping: skipped });
-
-      expect(result.level).toBe(2);
-      expect(result.groups.map((sub) => sub.label)).toStrictEqual(["Fire"]);
-    });
+    expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(2);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
   });
 });

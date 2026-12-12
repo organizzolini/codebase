@@ -123,6 +123,35 @@ describe(CalendarAllDay, () => {
     expect(screen.queryByTestId("calendar-group-list")).toBeNull();
   });
 
+  it("draws an event that carries two roots in the group of each", () => {
+    const both = createRecord(
+      "both",
+      "2026-03-02T00:00:00Z",
+      "2026-03-05T00:00:00Z",
+      ["Aspect", "Sign"],
+    );
+
+    render(
+      <CalendarAllDay
+        days={[DAY]}
+        groupColors={undefined}
+        grouping={[{ field: "tag:*", tags: ["a"] }]}
+        mode="grouped"
+        onModeChange={() => {}}
+        segments={
+          [{ day: DAY, occurrence: { event: { data: both } } }] as never
+        }
+        timeZone="UTC"
+      />,
+    );
+
+    expect(
+      screen
+        .getAllByTestId("calendar-group-pill")
+        .map((pill) => pill.ariaLabel),
+    ).toStrictEqual(["Aspect, 1 events", "Sign, 1 events"]);
+  });
+
   it("opens a group in place and closes it again", () => {
     renderAllDay("grouped");
 

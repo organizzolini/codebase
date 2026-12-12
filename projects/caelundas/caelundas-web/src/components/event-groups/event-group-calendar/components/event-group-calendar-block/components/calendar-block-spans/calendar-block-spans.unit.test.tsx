@@ -1,11 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { groupNode } from "../../../../../../../../testing/calendar/calendar-builders";
 import { createRecord } from "../../../../../../../../testing/calendar/calendar-records";
 
 import { CalendarBlockSpans } from "./calendar-block-spans";
-
-import type { CalendarEventGroup } from "../../../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 
 const EARLY = createRecord(
   "early",
@@ -18,21 +17,19 @@ const LATE = createRecord(
   "2026-03-04T14:00:00Z",
 );
 
-const GROUP: CalendarEventGroup = {
+const GROUP = groupNode({
   color: "#336699",
   events: [EARLY],
   id: "aspect",
-  key: "aspect",
   label: "Aspect",
   rank: "aspect",
-};
+});
 
 describe(CalendarBlockSpans, () => {
   it("draws a card per event when there are no subgroups", () => {
     render(
       <CalendarBlockSpans
         groups={[]}
-        level={0}
         members={[EARLY, LATE]}
         timeZone="UTC"
       />,
@@ -46,7 +43,6 @@ describe(CalendarBlockSpans, () => {
     render(
       <CalendarBlockSpans
         groups={[GROUP, { ...GROUP, color: undefined, id: "other" }]}
-        level={0}
         members={[EARLY]}
         timeZone="UTC"
       />,

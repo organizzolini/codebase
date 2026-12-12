@@ -79,6 +79,27 @@ describe(CalendarMonthBand, () => {
     expect(screen.queryByTestId("calendar-all-day-icons")).toBeNull();
   });
 
+  it("draws an event that carries two roots in the group of each", () => {
+    render(
+      <CalendarMonthBand
+        {...createProperties({
+          events: [
+            createRecord("a", "2026-03-10T10:00:00Z", undefined, [
+              "Aspect",
+              "Sign",
+            ]),
+          ],
+        })}
+      />,
+    );
+
+    expect(
+      screen
+        .getAllByTestId("calendar-group-pill")
+        .map((pill) => pill.ariaLabel),
+    ).toStrictEqual(["Aspect, 1 events", "Sign, 1 events"]);
+  });
+
   it("asks for the next state when its button is clicked", () => {
     const onModeChange = vi.fn<CalendarMonthBandProperties["onModeChange"]>();
 

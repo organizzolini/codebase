@@ -5,6 +5,14 @@ import type { ClusterOptions } from "../../../../calendar-clusters.types";
 // 🏷️ Types
 
 /**
+ * The groups of the stand-ins, and the events behind each, by id.
+ */
+export interface MergeTally {
+  groups: Map<string, CalendarGroupReference>;
+  members: Map<string, readonly CalendarEventRecord[]>;
+}
+
+/**
  * What merge runs gives.
  */
 export interface UseMergeRunsResult {
@@ -17,9 +25,5 @@ export interface UseMergeRunsResult {
       group: CalendarGroupReference;
     }[],
     options: ClusterOptions,
-  ) => {
-    groups: Map<string, CalendarGroupReference>;
-    members: Map<string, readonly CalendarEventRecord[]>;
-    merged: CalendarEventRecord[];
-  };
+  ) => MergeTally & { merged: CalendarEventRecord[] };
 }

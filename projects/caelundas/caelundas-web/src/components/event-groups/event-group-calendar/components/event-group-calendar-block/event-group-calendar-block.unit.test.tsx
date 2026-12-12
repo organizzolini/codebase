@@ -1,9 +1,29 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { createRecord } from "../../../../../../testing/calendar/calendar-records";
+import {
+  createRecord,
+  createRootKey,
+} from "../../../../../../testing/calendar/calendar-records";
 
 import { EventGroupCalendarBlock } from "./event-group-calendar-block";
+
+import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+
+const GROUPING = [{ field: "tag:*", tags: ["a"] }, { field: "tag:s" }];
+
+function nested(id: string, sub: string): CalendarEventRecord {
+  return {
+    ...createRecord(id, "2026-03-04T10:00:00Z", "2026-03-04T11:00:00Z", [
+      "Aspect",
+      "Sign",
+    ]),
+    groups: [
+      [createRootKey("Aspect"), createRootKey("Sign")],
+      [{ key: sub, label: sub, path: sub, rank: sub }],
+    ],
+  };
+}
 
 const EVENT = createRecord(
   "early",
@@ -54,5 +74,19 @@ describe(EventGroupCalendarBlock, () => {
     );
 
     expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(1);
+  });
+
+  it("draws the subgroups of its own group as blocks when open, whatever other groups its events fall in", () => {
+    render(
+      <EventGroupCalendarBlock
+        group={{ id: "any", key: "id-Sign", label: "Sign" }}
+        grouping={GROUPING}
+        members={[nested("a", "Fire"), nested("b", "Earth")]}
+        timeZone="UTC"
+        expanded
+      />,
+    );
+
+    expect(screen.getAllByTestId("calendar-block-group")).toHaveLength(2);
   });
 });

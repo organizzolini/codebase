@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { groupNode } from "../../../../testing/calendar/calendar-builders";
 import { createRecord } from "../../../../testing/calendar/calendar-records";
 
 import { useGroupBlock } from "./use-group-block";
@@ -107,14 +108,12 @@ describe(useGroupBlock, () => {
         "2026-03-04T12:00:00Z",
         "2026-03-04T15:00:00Z",
       );
-      const group = {
-        color: undefined,
+      const group = groupNode({
         events: [late, early],
         id: "g",
-        key: "g",
         label: "G",
         rank: "g",
-      };
+      });
 
       expect(getSpansOf([group])).toStrictEqual([
         { end: late.end, group, start: early.start },

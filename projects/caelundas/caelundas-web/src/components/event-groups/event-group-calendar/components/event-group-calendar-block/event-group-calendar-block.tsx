@@ -1,18 +1,15 @@
 import { use } from "react";
 
 import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
-import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
-import { useCalendarGroups } from "../../../../../hooks/query-data/use-calendar-groups/use-calendar-groups";
+import { useEventGroups } from "../../../../../hooks/query-data/use-event-groups/use-event-groups";
 import { Pill } from "../../../../controls/pill/pill";
 import { CellGroupOrderingContext } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 
 import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-block-spans";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type {
-  CalendarGroupReference,
-  SubGroups,
-} from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupNode } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarGroupReference } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
@@ -53,22 +50,24 @@ export function EventGroupCalendarBlock(
   } = properties;
 
   // 🪝 Hooks
-  const { groupCalendarEvents } = useCalendarGroups();
-  const { getSubGroups } = useOpenGroups();
+  const { buildCalendarGroups } = useEventGroups();
   const { getGroupPillProperties } = usePill();
   const sort = use(CellGroupOrderingContext);
   // Read here, not inside a memo callback, which would add a frame to every stack beneath.
-  const [whole] = expanded
-    ? groupCalendarEvents(members, {
+  const tree = expanded
+    ? buildCalendarGroups(members, grouping ?? [], {
         colors: groupColors,
-        grouping: grouping ?? [],
         ...sort,
       })
     : [];
-  const nested: SubGroups =
-    whole === undefined
-      ? { groups: [], level: 0 }
-      : getSubGroups(whole, { colors: groupColors, grouping, level: 0, sort });
+  let nested: readonly EventGroupNode[] = [];
+
+  // A loop rather than `find` keeps the call stack shallow.
+  for (const candidate of tree) {
+    if (candidate.key === group.key) {
+      nested = candidate.children;
+    }
+  }
 
   // 🏗 Setup
   // 💪 Handlers
@@ -129,10 +128,7 @@ export function EventGroupCalendarBlock(
         role="presentation"
       >
         <CalendarBlockSpans
-          groupColors={groupColors}
-          grouping={grouping}
-          groups={nested.groups}
-          level={nested.level}
+          groups={nested}
           members={members}
           timeZone={timeZone}
         />

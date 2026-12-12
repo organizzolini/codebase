@@ -1,20 +1,17 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { groupNode } from "../../../../../../testing/calendar/calendar-builders";
 import { createRecord } from "../../../../../../testing/calendar/calendar-records";
 
 import { EventGroupCalendarCard } from "./event-group-calendar-card";
 
-import type { CalendarEventGroup } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
-
-const GROUP: CalendarEventGroup = {
-  color: undefined,
+const GROUP = groupNode({
   events: [createRecord("a", "2026-03-04T10:00:00Z")],
   id: "aspect",
-  key: "aspect",
   label: "Aspect",
   rank: "aspect",
-};
+});
 
 describe(EventGroupCalendarCard, () => {
   it("applies its class name", () => {

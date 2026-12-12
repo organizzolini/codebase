@@ -5,6 +5,14 @@ import type { ClusterOptions } from "../../../../calendar-clusters.types";
 // 🏷️ Types
 
 /**
+ * The events run together in each group and day, by their key.
+ */
+export type Runs = Map<
+  string,
+  { events: CalendarEventRecord[]; group: CalendarGroupReference }
+>;
+
+/**
  * What collect runs needs.
  */
 export interface UseCollectRunsProperties {
@@ -19,19 +27,16 @@ export interface UseCollectRunsProperties {
  */
 export interface UseCollectRunsResult {
   /**
-   * Sorts the events into the runs of one group and day, apart.
+   * Sorts the events into the runs of each group and day, apart.
    */
   collectRuns: (
     events: readonly CalendarEventRecord[],
     context: Readonly<{
-      groupsOf: ReadonlyMap<CalendarEventRecord, CalendarGroupReference>;
+      groupsOf: ReadonlyMap<
+        CalendarEventRecord,
+        readonly CalendarGroupReference[]
+      >;
       options: ClusterOptions;
     }>,
-  ) => {
-    kept: CalendarEventRecord[];
-    runs: Map<
-      string,
-      { events: CalendarEventRecord[]; group: CalendarGroupReference }
-    >;
-  };
+  ) => { kept: CalendarEventRecord[]; runs: Runs };
 }

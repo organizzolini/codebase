@@ -5,6 +5,7 @@ import { CLUSTER_ID_PREFIX } from "../../../../events/use-event-label/use-event-
 
 import { useClusterEvents } from "./use-cluster-events";
 
+import type { CalendarGroupReference } from "../../../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   ClusteredEvents,
@@ -17,10 +18,10 @@ const OPTIONS = {
   enabled: true,
   firstDay: "2026-03-02",
   gapMinutes: 30,
-  groupOf: (candidate: CalendarEventRecord) => {
+  groupsOf: (candidate: CalendarEventRecord) => {
     const root = candidate.tags[0]?.path.split(" / ")[0] ?? "none";
 
-    return { id: root, key: root, label: root };
+    return [{ id: root, key: root, label: root }];
   },
   lastDay: "2026-03-08",
   minimum: 2,
@@ -120,7 +121,7 @@ describe(useClusterEvents, () => {
     const keyless = clusterEvents([at("a", "10:00"), at("b", "10:10")], {
       ...OPTIONS,
       colors: new Map(),
-      groupOf: () => ({ id: "none", key: null, label: "Other" }),
+      groupsOf: () => [{ id: "none", key: null, label: "Other" }],
     });
 
     expect(colored.events[0]?.color).toBe("#112233");
@@ -299,6 +300,67 @@ describe(useClusterEvents, () => {
     ).toStrictEqual([
       ["m00", "m10", "m20"],
       ["m30", "m40", "m50"],
+    ]);
+  });
+
+  it("merges an event in each group it falls in, with a stand-in of its own for each", () => {
+    // Both events fall in Aspect and in Sign.
+    const both = (): CalendarGroupReference[] => [
+      { id: "Aspect", key: "Aspect", label: "Aspect" },
+      { id: "Sign", key: "Sign", label: "Sign" },
+    ];
+    const clustered = clusterEvents([at("a", "10:00"), at("b", "10:10")], {
+      ...OPTIONS,
+      groupsOf: both,
+    });
+
+    expect(clustered.events.map((merged) => merged.id)).toStrictEqual([
+      `${CLUSTER_ID_PREFIX}a`,
+      `${CLUSTER_ID_PREFIX}a|Sign`,
+    ]);
+    expect(
+      [...clustered.groups.values()].map((group) => group.label),
+    ).toStrictEqual(["Aspect", "Sign"]);
+    expect(
+      [...clustered.members.values()].map((members) =>
+        members.map((member) => member.id),
+      ),
+    ).toStrictEqual([
+      ["a", "b"],
+      ["a", "b"],
+    ]);
+  });
+
+  it("draws an event in two groups once when neither merges it", () => {
+    const events = [at("a", "10:00"), at("b", "14:00")];
+    const clustered = clusterEvents(events, {
+      ...OPTIONS,
+      groupsOf: () => [
+        { id: "Aspect", key: "Aspect", label: "Aspect" },
+        { id: "Sign", key: "Sign", label: "Sign" },
+      ],
+    });
+
+    expect(clustered.events).toStrictEqual(events);
+  });
+
+  it("leaves an event to the stand-in of a group that merges it, though it is alone in another", () => {
+    const clustered = clusterEvents(
+      [at("a", "10:00"), at("b", "10:10"), at("c", "10:15")],
+      {
+        ...OPTIONS,
+        groupsOf: (candidate) =>
+          candidate.id === "a"
+            ? [
+                { id: "Aspect", key: "Aspect", label: "Aspect" },
+                { id: "Sign", key: "Sign", label: "Sign" },
+              ]
+            : [{ id: "Aspect", key: "Aspect", label: "Aspect" }],
+      },
+    );
+
+    expect(clustered.events.map((merged) => merged.id)).toStrictEqual([
+      `${CLUSTER_ID_PREFIX}a`,
     ]);
   });
 

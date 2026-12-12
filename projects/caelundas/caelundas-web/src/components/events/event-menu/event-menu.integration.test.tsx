@@ -15,8 +15,19 @@ vi.setConfig({ testTimeout: 30_000 });
  * The pills of a list of open events whose text holds a name, opening every closed group pill first.
  */
 async function findPills(name: string): Promise<HTMLElement[]> {
-  for (const pill of await screen.findAllByTestId("calendar-group-pill")) {
-    if (pill.getAttribute("aria-expanded") === "false") {
+  await screen.findAllByTestId("calendar-group-pill");
+
+  // A group opens one level, so its subgroups' pills are opened in turn.
+  for (let round = 0; round < 6; round += 1) {
+    const closed = screen
+      .getAllByTestId("calendar-group-pill")
+      .filter((pill) => pill.getAttribute("aria-expanded") === "false");
+
+    if (closed.length === 0) {
+      break;
+    }
+
+    for (const pill of closed) {
       fireEvent.click(pill);
     }
   }

@@ -103,6 +103,10 @@ export interface EventGroupField {
 export interface EventGroupNode {
   children: EventGroupNode[];
   /**
+   * Its tag's color, else the one most of its events share.
+   */
+  color?: string | undefined;
+  /**
    * How many distinct events the group holds, however many of its own
    * groups each of them also falls in.
    */
