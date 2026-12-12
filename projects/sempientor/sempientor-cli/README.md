@@ -1,3 +1,5 @@
+Every command writes its log lines to standard error, so standard output carries only a command's result.
+
 ## Ingest
 
 ```bash
@@ -29,6 +31,22 @@ nx run sempientor-cli:start --args="morphemize --file <path to a kaikki.org Engl
 ```
 
 Reads the snapshot's etymology templates into the morphemes composing each ingested word, each classified as a root, prefix, suffix, infix, interfix or circumfix by where it attaches, and records the words the templates do not decompose as unmorphemized. Logs how many entries were read, how many words were decomposed or unmorphemized, how many entries matched no ingested word, how many lines were skipped, and which line the run resumed from. Run `ingest` first, on the same snapshot; rerunning after an interruption continues after the last committed batch, and a rerun under a new file name or size rewrites each word's readings and removes the morphemes nothing uses any more.
+
+## Semant
+
+```bash
+nx run sempientor-cli:start --args="semant unhappiness"
+nx run sempientor-cli:start --args="semant happy --no-include-dictionary --limit 2"
+nx run sempientor-cli:start --args="semant unhappiness --format json"
+```
+
+Says what a word means. The word, attested or not, is read as the morphemes the lexicon knows, each listed with its senses. An attested word answers with its dictionary definitions and calls no model; `--no-include-dictionary` forces a definition inferred from its morphemes instead, leaving out the reading of the word as itself, whose senses are the dictionary's, and saying so in `note` (a word with no other reading answers `none` with that reason; an attested word with no dictionary gloss is treated the same way). `--limit` counts the readings inferred from, after the word's own is left out (`--include-dictionary`, the default, may be written out). A word the dictionary lacks is always inferred, in one model request that needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, with a part of speech and commentary for each reading. `--limit` (`-n`, 3 by default and at most 10) sets how many readings are explored and inferred, `--language` (`-l`) the language, and `--format` (`-f`) `markdown` (the default) or `json`. A flag that is not valid, such as `--limit 7abc`, is refused before anything is read. See the [core README](../sempientor-core/README.md#word-meaning) for how the answer is decided.
+
+When a definition is inferred, the typed word and the glosses of its morphemes are sent to a hosted model (OpenRouter), unlike the commands that call none; the dictionary answer sends nothing.
+
+Markdown shows the source, the dictionary entries when they are the answer, then each reading: its morphemes with up to four senses apiece, and the inferred definition, alternatives, part of speech and commentary, or the reason nothing was inferred. `--format json` prints the whole result, with these keys in this order for every source: `word`, `language`, `attested`, `includeDictionary`, `source`, `note`, `dictionary`, `readings`, `sequencesFound`, `truncated`, `model`, `version`, `requests` and `quotaExhausted`; each reading has `sequence` (counted from 1), `stated`, `affixUsage`, `morphemes` (with every sense and its ids), `synthesis` (`primary`, `partOfSpeech`, `alternatives`, `commentary`) and `failure`. `note` says when excluding the dictionary left out the word's own reading (below), else it is null. `source` is `dictionary`, `synthesis`, or `none` for a word with no reading.
+
+The result goes to standard output and every log line to standard error, so `--format json` pipes cleanly. The command exits zero for any answer, including a word that cannot be morphemized, a reading the model could not infer and a spent daily quota (stated in the output, with `quotaExhausted` true in JSON); a bad flag, a missing model variable and a model error exit non-zero. It reads only, so `ingest`, `morphemize` and `induce` first give the richest answer.
 
 ## Embed senses
 

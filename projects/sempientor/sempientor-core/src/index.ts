@@ -57,6 +57,16 @@ export type {
   ImportReviewSummary,
   ReviewRowIssue,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/import-review/import-review.types";
+export { MorphemizeWordModule as SempientorMorphemizeWordModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/morphemize-word/morphemize-word.module";
+export { MorphemizeWordService as SempientorMorphemizeWordService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/morphemize-word/morphemize-word.service";
+export type {
+  AffixSense,
+  MorphemeInSequence,
+  MorphemeSequence,
+  MorphemizedWord,
+  MorphemizeWordInput,
+  WordSense,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/morphemize-word/morphemize-word.types";
 export {
   CandidateNotFoundError as SempientorCandidateNotFoundError,
   CoinageConflictError as SempientorCoinageConflictError,
@@ -80,6 +90,37 @@ export type {
   RenderedSummaries,
   SummaryFile,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-summaries/render-summaries.types";
+export {
+  SEMANT_FORMATS as SEMPIENTOR_SEMANT_FORMATS,
+  SEMANT_MAXIMUM_READINGS as SEMPIENTOR_SEMANT_MAXIMUM_READINGS,
+  SemantConfigurationError as SempientorSemantConfigurationError,
+  SemantInputError as SempientorSemantInputError,
+  SemantModelError as SempientorSemantModelError,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/semant/semant.constants";
+export { SemantModule as SempientorSemantModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/semant/semant.module";
+export { SemantService as SempientorSemantService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/semant/semant.service";
+export type {
+  SemantDictionaryEntry,
+  SemantDictionarySense,
+  SemantFormat,
+  SemantInput,
+  SemantReading,
+  SemantResult,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/semant/semant.types";
+export { renderSemant as renderSempientorSemant } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/semant/semant.utilities";
+export {
+  SynthesisConfigurationError as SempientorSynthesisConfigurationError,
+  SynthesisModelError as SempientorSynthesisModelError,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/synthesize-definitions/synthesize-definitions.constants";
+export { SynthesizeDefinitionsModule as SempientorSynthesizeDefinitionsModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/synthesize-definitions/synthesize-definitions.module";
+export { SynthesizeDefinitionsService as SempientorSynthesizeDefinitionsService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/synthesize-definitions/synthesize-definitions.service";
+export type {
+  Synthesis,
+  SynthesisFailure,
+  SynthesizedDefinitions,
+  SynthesizeDefinitionsInput,
+  SynthesizedSequence,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/synthesize-definitions/synthesize-definitions.types";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";
 export { CoreService as SempientorCoreService } from "./modules/core/core.service";
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";
