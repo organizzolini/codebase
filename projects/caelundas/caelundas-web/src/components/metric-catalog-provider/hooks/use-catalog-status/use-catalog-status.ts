@@ -1,16 +1,15 @@
 import { useCallback } from "react";
 
+import { useEventsApi } from "../../../layouts/components/calendar-loader/components/events-api/hooks/use-events-api/use-events-api";
 import {
   CATALOG_CACHE,
   CATALOG_KEY,
 } from "../../metric-catalog-provider.constants";
 import { buildMetricCatalog } from "../../metric-catalog-provider.utilities";
 
-import { useEventsApi } from "./hooks/use-events-api/use-events-api";
-
-import type { MetricCatalogQuery } from "../../../../../../../../graphql/generated/operations";
-import type { UseMetricCatalogResult } from "../../../../hooks/use-metric-catalog/use-metric-catalog.types";
-import type { MetricCatalog } from "../../../../metrics.types";
+import type { MetricCatalogQuery } from "../../../../graphql/generated/operations";
+import type { UseMetricCatalogResult } from "../../../layouts/components/metrics/hooks/use-metric-catalog/use-metric-catalog.types";
+import type { MetricCatalog } from "../../../layouts/components/metrics/metrics.types";
 import type { SettledCatalog } from "../../metric-catalog-provider.types";
 import type { UseCatalogStatusResult } from "./use-catalog-status.types";
 

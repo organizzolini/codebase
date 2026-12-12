@@ -1,6 +1,6 @@
 import { listKeys } from "./calendar-skeleton.utilities";
 
-import type { LayoutName } from "../layouts/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
 
 // 🔐 Private Constants
 

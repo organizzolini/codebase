@@ -1,14 +1,14 @@
 import {
   MetricCatalogDocument,
   MetricsDocument,
-} from "../../../../../../../../../../graphql/generated/operations";
-import { queryApi } from "../../../../../../../calendar-loader/components/events-api/events-api.utilities";
+} from "../../../../../../../../graphql/generated/operations";
+import { queryApi } from "../../events-api.utilities";
 
 import type {
   MetricCatalogQuery,
   MetricsInput,
-} from "../../../../../../../../../../graphql/generated/operations";
-import type { MetricsData } from "../../../../../../metrics.types";
+} from "../../../../../../../../graphql/generated/operations";
+import type { MetricsData } from "../../../../../metrics/metrics.types";
 import type { UseEventsApiResult } from "./use-events-api.types";
 
 // 🧩 Hook

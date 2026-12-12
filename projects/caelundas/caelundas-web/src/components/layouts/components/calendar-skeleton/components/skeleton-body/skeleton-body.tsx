@@ -7,7 +7,7 @@ import { SkeletonMonth } from "./components/skeleton-month/skeleton-month";
 import { SkeletonTable } from "./components/skeleton-table/skeleton-table";
 import { SkeletonTimeline } from "./components/skeleton-timeline/skeleton-timeline";
 
-import type { LayoutName } from "../../../layouts/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -1,10 +1,10 @@
-import { DEFAULT_METRICS } from "../../metrics.constants";
+import { DEFAULT_METRICS } from "../layouts/components/metrics/metrics.constants";
 
 import type {
   MetricCatalogQuery,
   MetricFieldsFragment,
-} from "../../../../../../graphql/generated/operations";
-import type { MetricCatalog } from "../../metrics.types";
+} from "../../graphql/generated/operations";
+import type { MetricCatalog } from "../layouts/components/metrics/metrics.types";
 
 // 🌎 Public Functions
 

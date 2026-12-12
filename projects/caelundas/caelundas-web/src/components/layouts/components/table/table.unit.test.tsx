@@ -7,13 +7,13 @@ import {
   facetValue,
   groupKey,
 } from "../../../../../testing/calendar/calendar-builders";
+import { TableGroupsProvider } from "../../../table-groups-provider/table-groups-provider";
+import { TableGroupsContext } from "../../../table-groups-provider/table-groups-provider.constants";
 
-import { TableGroupsProvider } from "./components/table-groups-provider/table-groups-provider";
-import { TableGroupsContext } from "./components/table-groups-provider/table-groups-provider.constants";
 import { Table } from "./table";
 
+import type { TableGroupsValue } from "../../../table-groups-provider/table-groups-provider.types";
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
-import type { TableGroupsValue } from "./components/table-groups-provider/table-groups-provider.types";
 import type { ReactNode } from "react";
 
 const FACETS = [

@@ -15,11 +15,11 @@ import {
   CATALOG,
   MetricCatalogFixture,
 } from "../../../../../testing/metrics/metric-catalog";
-
 import {
   EMPTY_CATALOG,
   MetricCatalogContext,
-} from "./components/metric-catalog-provider/metric-catalog-provider.constants";
+} from "../../../metric-catalog-provider/metric-catalog-provider.constants";
+
 import { Metrics } from "./metrics";
 
 import type { UseMetricCatalogResult } from "./hooks/use-metric-catalog/use-metric-catalog.types";

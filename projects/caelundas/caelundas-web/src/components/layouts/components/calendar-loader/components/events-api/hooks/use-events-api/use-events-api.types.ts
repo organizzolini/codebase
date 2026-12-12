@@ -1,8 +1,8 @@
 import type {
   MetricCatalogQuery,
   MetricsInput,
-} from "../../../../../../../../../../graphql/generated/operations";
-import type { MetricsData } from "../../../../../../metrics.types";
+} from "../../../../../../../../graphql/generated/operations";
+import type { MetricsData } from "../../../../../metrics/metrics.types";
 
 // 🏷️ Types
 

@@ -2,17 +2,17 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useBuildEventGroups } from "../../../timeline/hooks/use-timeline/hooks/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
 import {
   TableGroupsContext,
   UNPROVIDED_TABLE_GROUPS,
-} from "../../components/table-groups-provider/table-groups-provider.constants";
+} from "../../../../../table-groups-provider/table-groups-provider.constants";
+import { useBuildEventGroups } from "../../../timeline/hooks/use-timeline/hooks/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
 
 import { useTableRows } from "./use-table-rows";
 
 import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { TableGroupsAction } from "../../../../../table-groups-provider/table-groups-provider.types";
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
-import type { TableGroupsAction } from "../../components/table-groups-provider/table-groups-provider.types";
 import type { UseTableRowsOptions } from "./use-table-rows.types";
 import type { ReactNode } from "react";
 

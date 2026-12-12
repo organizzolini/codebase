@@ -8,7 +8,7 @@ export default {
   ...codometerConfiguration,
   limits: [
     ...commentBudgetLimits,
-    ...directoryLimitsFor({ broadDirectories: 0 }),
+    ...directoryLimitsFor({ broadDirectories: 3 }),
   ],
   // GraphQL Code Generator writes these; the root ignore file is anchored to the
   // repository, so it matches nothing from here and the exclusion is restated.

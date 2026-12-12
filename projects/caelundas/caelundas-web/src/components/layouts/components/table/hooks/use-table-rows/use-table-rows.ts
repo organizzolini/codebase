@@ -9,7 +9,7 @@ import {
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../components/table-groups-provider/table-groups-provider.constants";
+} from "../../../../../table-groups-provider/table-groups-provider.constants";
 
 import { useRowBuilders } from "./hooks/use-row-builders/use-row-builders";
 import { ID_SEPARATOR } from "./use-table-rows.constants";

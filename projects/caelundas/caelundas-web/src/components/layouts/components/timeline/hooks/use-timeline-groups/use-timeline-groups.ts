@@ -1,10 +1,10 @@
 import { createElement, use, useEffect, useMemo, useReducer } from "react";
 
-import { useTableGroupsState } from "../../../table/components/table-groups-provider/hooks/use-table-groups-state/use-table-groups-state";
+import { useTableGroupsState } from "../../../../../table-groups-provider/hooks/use-table-groups-state/use-table-groups-state";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../../table/components/table-groups-provider/table-groups-provider.constants";
+} from "../../../../../table-groups-provider/table-groups-provider.constants";
 import { useTableGroups } from "../../../table/hooks/use-table-groups/use-table-groups";
 import { TimelineRowLabel } from "../../components/timeline-row-label/timeline-row-label";
 

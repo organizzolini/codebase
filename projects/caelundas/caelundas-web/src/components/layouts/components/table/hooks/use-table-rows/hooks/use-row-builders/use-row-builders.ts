@@ -1,6 +1,6 @@
+import { useTableGroupsState } from "../../../../../../../table-groups-provider/hooks/use-table-groups-state/use-table-groups-state";
 import { useEventGroupTree } from "../../../../../timeline/hooks/use-timeline/hooks/use-event-group-tree/use-event-group-tree";
 import { useCalendarDays } from "../../../../../week/components/calendar-all-day/hooks/use-calendar-days/use-calendar-days";
-import { useTableGroupsState } from "../../../../components/table-groups-provider/hooks/use-table-groups-state/use-table-groups-state";
 import { useTableGroups } from "../../../use-table-groups/use-table-groups";
 import { useTable } from "../../../use-table/use-table";
 

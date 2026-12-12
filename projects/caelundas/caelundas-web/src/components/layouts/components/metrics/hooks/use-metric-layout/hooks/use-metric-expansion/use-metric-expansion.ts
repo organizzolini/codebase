@@ -1,14 +1,14 @@
 import { use, useEffect, useReducer } from "react";
 
-import { useTableGroupsState } from "../../../../../table/components/table-groups-provider/hooks/use-table-groups-state/use-table-groups-state";
+import { useTableGroupsState } from "../../../../../../../table-groups-provider/hooks/use-table-groups-state/use-table-groups-state";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../../../../table/components/table-groups-provider/table-groups-provider.constants";
+} from "../../../../../../../table-groups-provider/table-groups-provider.constants";
 import { NONE_OPEN } from "../../use-metric-layout.constants";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
-import type { PickedGroup } from "../../../../../table/components/table-groups-provider/table-groups-provider.types";
+import type { PickedGroup } from "../../../../../../../table-groups-provider/table-groups-provider.types";
 import type { MetricGroup, MetricsData } from "../../../../metrics.types";
 import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
 

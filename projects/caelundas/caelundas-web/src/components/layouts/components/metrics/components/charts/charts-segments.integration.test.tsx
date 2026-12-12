@@ -5,7 +5,7 @@ import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar
 import { stubChartSize } from "../../../../../../../testing/metrics/chart-size";
 import { renderWithSearch } from "../../../../../../../testing/render-with-search";
 import { GroupStrip } from "../../../../../query-bar/components/group-strip/group-strip";
-import { TableGroupsProvider } from "../../../table/components/table-groups-provider/table-groups-provider";
+import { TableGroupsProvider } from "../../../../../table-groups-provider/table-groups-provider";
 
 import { Charts } from "./charts";
 

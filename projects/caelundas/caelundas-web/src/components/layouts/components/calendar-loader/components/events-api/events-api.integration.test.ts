@@ -20,7 +20,6 @@ import {
   TagRootsDocument,
   ViewsDocument,
 } from "../../../../../../graphql/generated/operations";
-import { useEventsApi } from "../../../metrics/components/metric-catalog-provider/hooks/use-catalog-status/hooks/use-events-api/use-events-api";
 
 import {
   describeDataset,
@@ -30,6 +29,7 @@ import {
   findViews,
   queryApi,
 } from "./events-api.utilities";
+import { useEventsApi } from "./hooks/use-events-api/use-events-api";
 
 const { findMetrics } = renderHook(() => useEventsApi()).result.current;
 

@@ -2,8 +2,8 @@ import { useId } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { SkeletonBars } from "../../../../../calendar-skeleton/components/skeleton-body/components/skeleton-bars/skeleton-bars";
-import { SkeletonCards } from "../../../../../calendar-skeleton/components/skeleton-body/components/skeleton-cards/skeleton-cards";
+import { SkeletonBars } from "../../../calendar-skeleton/components/skeleton-body/components/skeleton-bars/skeleton-bars";
+import { SkeletonCards } from "../../../calendar-skeleton/components/skeleton-body/components/skeleton-cards/skeleton-cards";
 
 import type { MetricLayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";

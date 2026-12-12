@@ -84,15 +84,16 @@ src/
     layouts/                     # Layouts: the view dispatcher the route renders. Its components/
                                  # hold each layout (month and week under week, timeline, table,
                                  # charts and totals under metrics), the loader and API client,
-                                 # the event menu and glyphs, and the toolbar with its date picker
+                                 # the event menu and glyphs, the toolbar with its date picker, and
+                                 # the skeleton of each layout (with use-calendar-viewport in hooks/)
     query-bar/                   # The query bar: its layout, view, page, select, group, sort and
                                  # filter strips, the pill and menu tree they share, and the
                                  # query hooks (use-filter-query, use-group-query, ...) in hooks/
-    calendar-skeleton/           # The pending state of each layout, with its viewport hooks
     calendar-empty/, calendar-error/, page-not-found/
                                  # The states and the not-found page the route renders
     skyfield-backdrop/           # The star field behind the calendar and its use-skyfield hooks
-    tag-icons-provider/          # The tag icons the lists share
+    tag-icons-provider/, metric-catalog-provider/, table-groups-provider/
+                                 # The providers the route renders and query-bar reads as well
   graphql/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents and MSW handlers
@@ -272,7 +273,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   link and the facet, and it takes effect on a metric layout. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
   strip's, or start then name when none is set.
-- Three widths are told apart, in `useCalendarViewport` (`src/components/calendar-skeleton/hooks/use-calendar-viewport/`): a
+- Three widths are told apart, in `useCalendarViewport` (`src/components/layouts/hooks/use-calendar-viewport/`): a
   phone below 768 pixels, a tablet from 768, and a desktop from 1024. Below a
   desktop the view selector is a menu, as five buttons do not fit beside the
   other controls. On a phone the week also scrolls sideways with a sticky

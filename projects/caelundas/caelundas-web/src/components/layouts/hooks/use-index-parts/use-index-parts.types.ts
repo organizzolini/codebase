@@ -1,4 +1,4 @@
-import type { UseCalendarViewportResult } from "../../../calendar-skeleton/hooks/use-calendar-viewport/use-calendar-viewport.types";
+import type { UseCalendarViewportResult } from "../use-calendar-viewport/use-calendar-viewport.types";
 import type { UseEventsCalendarResult } from "./hooks/use-events-calendar/use-events-calendar.types";
 import type { UseLayoutNamesResult } from "./hooks/use-layout-names/use-layout-names.types";
 

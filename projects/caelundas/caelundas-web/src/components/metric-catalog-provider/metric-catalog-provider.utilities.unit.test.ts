@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import {
   readServedApi,
   serveCalendarApi,
-} from "../../../../../../../testing/calendar/calendar-api";
-import { CATALOG } from "../../../../../../../testing/metrics/metric-catalog";
-import { METRIC_CATALOG_FIXTURE } from "../../../../../../../testing/metrics/metric-catalog-fixture";
+} from "../../../testing/calendar/calendar-api";
+import { CATALOG } from "../../../testing/metrics/metric-catalog";
+import { METRIC_CATALOG_FIXTURE } from "../../../testing/metrics/metric-catalog-fixture";
 
 import { useCatalogStatus } from "./hooks/use-catalog-status/use-catalog-status";
 import { buildMetricCatalog } from "./metric-catalog-provider.utilities";

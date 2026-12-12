@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 
-import { MetricCatalogContext } from "../../src/components/layouts/components/metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
-import { buildMetricCatalog } from "../../src/components/layouts/components/metrics/components/metric-catalog-provider/metric-catalog-provider.utilities";
+import { MetricCatalogContext } from "../../src/components/metric-catalog-provider/metric-catalog-provider.constants";
+import { buildMetricCatalog } from "../../src/components/metric-catalog-provider/metric-catalog-provider.utilities";
 
 import { METRIC_CATALOG_FIXTURE } from "./metric-catalog-fixture";
 

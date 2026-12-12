@@ -1,5 +1,5 @@
-import { DEFAULT_PAGE_SIZE } from "../../../../../../../query-bar/components/page-strip/page-strip.constants";
-import { useTable } from "../../../../hooks/use-table/use-table";
+import { useTable } from "../../../layouts/components/table/hooks/use-table/use-table";
+import { DEFAULT_PAGE_SIZE } from "../../../query-bar/components/page-strip/page-strip.constants";
 
 import type {
   PickedGroup,

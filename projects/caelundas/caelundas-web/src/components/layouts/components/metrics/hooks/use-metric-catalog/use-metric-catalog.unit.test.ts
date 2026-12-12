@@ -5,7 +5,7 @@ import {
   CATALOG,
   MetricCatalogFixture,
 } from "../../../../../../../testing/metrics/metric-catalog";
-import { EMPTY_CATALOG } from "../../components/metric-catalog-provider/metric-catalog-provider.constants";
+import { EMPTY_CATALOG } from "../../../../../metric-catalog-provider/metric-catalog-provider.constants";
 
 import { useMetricCatalog } from "./use-metric-catalog";
 

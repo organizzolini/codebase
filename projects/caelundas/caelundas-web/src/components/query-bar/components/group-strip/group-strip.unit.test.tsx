@@ -10,13 +10,13 @@ import { renderWithSearch } from "../../../../../testing/render-with-search";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../../layouts/components/table/components/table-groups-provider/table-groups-provider.constants";
+} from "../../../table-groups-provider/table-groups-provider.constants";
 
 import { GroupStrip } from "./group-strip";
 
 import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
-import type { TableGroupsValue } from "../../../layouts/components/table/components/table-groups-provider/table-groups-provider.types";
 import type { LayoutName } from "../../../layouts/hooks/use-layout-parameters/layout-names.types";
+import type { TableGroupsValue } from "../../../table-groups-provider/table-groups-provider.types";
 import type { StripFold } from "../query-strip/query-strip.types";
 
 const FACETS = [

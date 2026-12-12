@@ -1,6 +1,6 @@
+import type { UseTableGroupsStateResult } from "../../../../../../../table-groups-provider/hooks/use-table-groups-state/use-table-groups-state.types";
 import type { UseEventGroupTreeResult } from "../../../../../timeline/hooks/use-timeline/hooks/use-event-group-tree/use-event-group-tree.types";
 import type { UseCalendarDaysResult } from "../../../../../week/components/calendar-all-day/hooks/use-calendar-days/use-calendar-days.types";
-import type { UseTableGroupsStateResult } from "../../../../components/table-groups-provider/hooks/use-table-groups-state/use-table-groups-state.types";
 import type { UseTableGroupsResult } from "../../../use-table-groups/use-table-groups.types";
 import type { UseTableResult } from "../../../use-table/use-table.types";
 

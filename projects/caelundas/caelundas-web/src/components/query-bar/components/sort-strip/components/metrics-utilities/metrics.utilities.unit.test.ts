@@ -5,12 +5,12 @@ import {
   CATALOG,
   getMetric,
 } from "../../../../../../../testing/metrics/metric-catalog";
-import { EMPTY_CATALOG } from "../../../../../layouts/components/metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
 import { useMetricValues } from "../../../../../layouts/components/metrics/hooks/use-metric-values/use-metric-values";
 import {
   METRIC_BRANCHES,
   OLD_METRIC_ALIASES,
 } from "../../../../../layouts/components/metrics/metrics.constants";
+import { EMPTY_CATALOG } from "../../../../../metric-catalog-provider/metric-catalog-provider.constants";
 
 import { parseMetrics, toMetricSlug } from "./metrics.utilities";
 

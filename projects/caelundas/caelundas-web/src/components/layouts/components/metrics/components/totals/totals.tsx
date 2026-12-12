@@ -2,7 +2,7 @@ import { useId } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { SkeletonCards } from "../../../../../calendar-skeleton/components/skeleton-body/components/skeleton-cards/skeleton-cards";
+import { SkeletonCards } from "../../../calendar-skeleton/components/skeleton-body/components/skeleton-cards/skeleton-cards";
 import { useMetricCatalog } from "../../hooks/use-metric-catalog/use-metric-catalog";
 import { useMetricLayout } from "../../hooks/use-metric-layout/use-metric-layout";
 

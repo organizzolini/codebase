@@ -1,7 +1,7 @@
 import { Tags } from "lucide-react";
 import { createElement, use } from "react";
 
-import { TableGroupsContext } from "../../../../../../../layouts/components/table/components/table-groups-provider/table-groups-provider.constants";
+import { TableGroupsContext } from "../../../../../../../table-groups-provider/table-groups-provider.constants";
 import { useGroupStripItems } from "../../../../../filter-strip/hooks/use-group-strip-items/use-group-strip-items";
 import {
   ALL_TAGS_FIELD,

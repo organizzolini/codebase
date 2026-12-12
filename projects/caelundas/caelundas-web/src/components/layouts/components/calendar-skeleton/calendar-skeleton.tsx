@@ -1,14 +1,14 @@
 import { useSyncExternalStore } from "react";
 
-import { useLayoutNames } from "../layouts/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
+import { useCalendarViewport } from "../../hooks/use-calendar-viewport/use-calendar-viewport";
+import { useLayoutNames } from "../../hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 
 import { LAYOUTS, REDUCED_MOTION } from "./calendar-skeleton.constants";
 import { SkeletonBody } from "./components/skeleton-body/skeleton-body";
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";
-import { useCalendarViewport } from "./hooks/use-calendar-viewport/use-calendar-viewport";
 import { useSkeletonWidth } from "./hooks/use-skeleton-width/use-skeleton-width";
 
-import type { LayoutName } from "../layouts/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

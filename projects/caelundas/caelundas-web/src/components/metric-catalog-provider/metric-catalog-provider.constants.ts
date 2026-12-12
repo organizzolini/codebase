@@ -1,8 +1,8 @@
 import { createContext } from "react";
 
-import type { MetricCatalogQuery } from "../../../../../../graphql/generated/operations";
-import type { UseMetricCatalogResult } from "../../hooks/use-metric-catalog/use-metric-catalog.types";
-import type { MetricCatalog } from "../../metrics.types";
+import type { MetricCatalogQuery } from "../../graphql/generated/operations";
+import type { UseMetricCatalogResult } from "../layouts/components/metrics/hooks/use-metric-catalog/use-metric-catalog.types";
+import type { MetricCatalog } from "../layouts/components/metrics/metrics.types";
 
 // 🔐 Private Constants
 

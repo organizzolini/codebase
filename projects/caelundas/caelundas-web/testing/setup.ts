@@ -13,8 +13,8 @@ import {
   GROUPS_CACHE,
   PAGES_CACHE,
 } from "../src/components/layouts/components/calendar-loader/calendar-loader.constants";
-import { CATALOG_CACHE } from "../src/components/layouts/components/metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
 import { METRICS_CACHE } from "../src/components/layouts/components/metrics/hooks/use-metric-layout/hooks/use-metrics/use-metrics.constants";
+import { CATALOG_CACHE } from "../src/components/metric-catalog-provider/metric-catalog-provider.constants";
 
 import { installViewport } from "./viewport";
 

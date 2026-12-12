@@ -13,7 +13,7 @@ import {
 } from "../../../../../../../testing/calendar/calendar-page";
 import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-catalog";
 import { renderCalendarRoute } from "../../../../../../../testing/render-route";
-import { TableGroupsProvider } from "../../../table/components/table-groups-provider/table-groups-provider";
+import { TableGroupsProvider } from "../../../../../table-groups-provider/table-groups-provider";
 
 import { Charts } from "./charts";
 

@@ -1,4 +1,4 @@
-import type { MetricCatalog } from "../../metrics.types";
+import type { MetricCatalog } from "../layouts/components/metrics/metrics.types";
 
 // 🏷️ Types
 

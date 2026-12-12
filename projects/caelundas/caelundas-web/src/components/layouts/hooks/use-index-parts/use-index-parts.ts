@@ -1,4 +1,4 @@
-import { useCalendarViewport } from "../../../calendar-skeleton/hooks/use-calendar-viewport/use-calendar-viewport";
+import { useCalendarViewport } from "../use-calendar-viewport/use-calendar-viewport";
 
 import { useEventsCalendar } from "./hooks/use-events-calendar/use-events-calendar";
 import { useLayoutNames } from "./hooks/use-layout-names/use-layout-names";
