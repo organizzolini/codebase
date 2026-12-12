@@ -1,5 +1,7 @@
+import { DataSource } from "typeorm";
 import { describe, expect, it } from "vitest";
 
+import { postgresDataSourceOptions } from "../../src/modules/postgresql/postgresql.utilities";
 import { CreateWidgets1767225600000 } from "../fixtures/migrations/1767225600000-create-widgets";
 
 import { POSTGRES_CONTAINER_IMAGES } from "./postgres-container.constants";
@@ -64,5 +66,43 @@ describe(startPostgresContainer, () => {
         project: "fixture",
       }),
     ).rejects.toThrow("The migration failed.");
+  });
+
+  it("creates the vector extension for halfvec columns and an HNSW index", async () => {
+    const container = await startPostgresContainer({
+      extensions: ["vector"],
+      migrations: [],
+      project: "sempientor",
+    });
+    const dataSource = new DataSource(
+      postgresDataSourceOptions(container.connection, {
+        entities: [],
+        migrations: [],
+      }),
+    );
+
+    try {
+      await dataSource.initialize();
+      await dataSource.query(
+        "CREATE TABLE chunks (id integer PRIMARY KEY, embedding halfvec(4096))",
+      );
+      await dataSource.query(
+        "CREATE INDEX chunks_embedding_index ON chunks USING hnsw ((subvector(embedding, 1, 1024)::halfvec(1024)) halfvec_cosine_ops)",
+      );
+      const literal = `[${Array.from({ length: 4096 }, () => "1").join(",")}]`;
+      await dataSource.query(
+        "INSERT INTO chunks (id, embedding) VALUES (1, $1::halfvec(4096))",
+        [literal],
+      );
+      const rows: { id: number }[] = await dataSource.query(
+        "SELECT id FROM chunks ORDER BY subvector(embedding, 1, 1024)::halfvec(1024) <=> subvector($1::halfvec(4096), 1, 1024)::halfvec(1024) LIMIT 1",
+        [literal],
+      );
+
+      expect(rows).toStrictEqual([{ id: 1 }]);
+    } finally {
+      if (dataSource.isInitialized) await dataSource.destroy();
+      await container.stop();
+    }
   });
 });

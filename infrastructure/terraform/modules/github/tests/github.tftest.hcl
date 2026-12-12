@@ -5,6 +5,10 @@ variables {
   repository                            = "codebase"
   github_token                          = "mock-token"
   openwiki_model_id                     = "@preset/refresh-documentation"
+  sempientor_model_id                   = "@preset/sempientor"
+  sempientor_openrouter_api_key         = "mock-sempientor-key"
+  sempientor_embedding_model            = "nvidia/nemotron-3.5-embed-8b:free"
+  sempientor_embedding_dimensions       = 4096
   nx_cache_bucket                       = "organizzolini-nx-cache"
   nx_cache_endpoint                     = "https://us-iad-18.linodeobjects.com"
   nx_cache_read_only_access_key_id      = "mock-ro-id"
@@ -25,6 +29,16 @@ run "configures_squash_only_repository_and_actions_variables" {
   assert {
     condition     = github_actions_variable.openwiki_model_id.value == "@preset/refresh-documentation" && github_actions_variable.nx_cache_bucket.value == "organizzolini-nx-cache"
     error_message = "The Actions variables must point at the OpenRouter preset and Nx cache bucket."
+  }
+
+  assert {
+    condition     = github_actions_variable.sempientor_model_id.value == "@preset/sempientor" && github_actions_variable.sempientor_embedding_model.value == "nvidia/nemotron-3.5-embed-8b:free" && github_actions_variable.sempientor_embedding_dimensions.value == "4096"
+    error_message = "The sempientor Actions variables must carry the preset, the embedding model, and its 4096 dimensions."
+  }
+
+  assert {
+    condition     = github_actions_secret.sempientor_openrouter_api_key.secret_name == "SEMPIENTOR_OPENROUTER_API_KEY" && github_actions_secret.sempientor_openrouter_api_key.plaintext_value == "mock-sempientor-key"
+    error_message = "The SEMPIENTOR_OPENROUTER_API_KEY Actions secret must hold the sempientor key."
   }
 
   assert {

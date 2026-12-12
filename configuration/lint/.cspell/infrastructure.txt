@@ -44,8 +44,10 @@ gobin
 gojq
 gotoolchain
 gtrgm
+halfvec
 healthcheck
 healthz
+hnsw
 hypopg
 iac
 inbucket
@@ -84,6 +86,7 @@ PGPORT
 pgrst
 PGSERVICE
 PGUSER
+pgvector
 photostructure
 pkey
 plainto
@@ -112,6 +115,7 @@ signups
 stackrox
 STDSTRINGS
 storageclasses
+subvector
 superkey
 textlocal
 tflint
