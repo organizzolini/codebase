@@ -39,6 +39,17 @@ function listDayEvents(
 }
 
 describe(useOverflowRows, () => {
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useOverflowRows());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.listDayEvents).toBe(first.listDayEvents);
+    expect(result.current.getRowHeight).toBe(first.getRowHeight);
+    expect(result.current.getRowKey).toBe(first.getRowKey);
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useOverflowRows());
 

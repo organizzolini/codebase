@@ -104,7 +104,7 @@ export function useTimeline(): UseTimelineResult {
         resources,
       };
     },
-    [buildEventGroups, orderEventGroups],
+    [buildEventGroups, createNodeColors, orderEventGroups, toUngroupedRows],
   );
 
   // ♻️ Lifecycle

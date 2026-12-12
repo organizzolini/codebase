@@ -58,6 +58,24 @@ describe(useCalendarColorings, () => {
     expect(result.current.groupColors).toBeUndefined();
   });
 
+  it("maps each legend key to its color", () => {
+    const { result } = renderHook(() =>
+      useCalendarColorings({
+        colors: true,
+        events: [],
+        facets: [],
+        grouping: [],
+      }),
+    );
+    const { groupColors, scheme } = result.current;
+
+    for (const { color, key } of scheme.legend) {
+      expect(groupColors?.get(key)).toBe(color);
+    }
+
+    expect(groupColors?.size).toBeGreaterThan(0);
+  });
+
   it("gives the same result while its inputs do not change", () => {
     const properties = {
       colors: true,

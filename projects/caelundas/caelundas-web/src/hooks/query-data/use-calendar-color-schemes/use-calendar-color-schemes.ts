@@ -100,5 +100,3 @@ export function useCalendarColorSchemes(): UseCalendarColorSchemesResult {
   // 🎁 Result
   return { createColorScheme };
 }
-
-// 🔏 Private Functions

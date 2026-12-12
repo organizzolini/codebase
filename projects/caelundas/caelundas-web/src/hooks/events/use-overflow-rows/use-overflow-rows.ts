@@ -50,7 +50,7 @@ export function useOverflowRows(): UseOverflowRowsResult {
 
       return rows;
     },
-    [],
+    [getDayListing, getDayRange],
   );
 
   // ♻️ Lifecycle

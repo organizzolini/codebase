@@ -85,6 +85,31 @@ describe(useLayoutDatabaseTable, () => {
     });
   });
 
+  it("keeps its colors and toolbar navigation across a rerender", () => {
+    const onNavigationChange = vi.fn();
+    const groupColors = new Map([["a", "#ff0000"]]);
+    const grouping = [{ field: "tag:type" }];
+    const anchor = new Date("2026-03-01T12:00:00.000Z");
+    const { rerender, result } = renderHook(() =>
+      useLayoutDatabaseTable({
+        anchor,
+        events: EVENTS,
+        facets: FACETS,
+        groupColors,
+        grouping,
+        onNavigationChange,
+        timeZone: "UTC",
+      }),
+    );
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.nodeColors).toBe(first.nodeColors);
+    expect(result.current.rows).toBe(first.rows);
+    expect(onNavigationChange).toHaveBeenCalledTimes(1);
+  });
+
   it("numbers an ungrouped table and lists a row for each event", () => {
     const { result } = renderTable();
 

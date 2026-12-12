@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+
 import { COMPACT_SPAN } from "../../../components/layouts/layout-database-metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
 import {
   BASE_COLUMNS,
@@ -37,7 +39,13 @@ export function useTable(): UseTableResult {
   const { formatCalendarDate, getRangeDates, shiftDayRange, toTodayRange } =
     useCalendarDays();
   const { formatDurationSpan } = useDurationSpan();
-  const cells = useTableCells();
+  const {
+    formatCellTime,
+    getTagCellEntries,
+    getTagCellText,
+    isPositionColumn,
+    isTimeColumn,
+  } = useTableCells();
 
   // 🏗 Setup
 
@@ -45,112 +53,124 @@ export function useTable(): UseTableResult {
   /**
    * What the toolbar calls on the table: the days it lists, stepped forward or back, and the range that holds today.
    */
-  function createTableNavigation(
-    context: Readonly<{
-      anchor: Date;
-      lastDay?: string | undefined;
-      onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-      timeZone: string;
-    }>,
-  ): CalendarNavigation {
-    const { anchor, lastDay, onRangeChange, timeZone } = context;
-    const { first, last } = getRangeDates(anchor, lastDay);
-    const apply = (range: { first: string; last: string }): void => {
-      onRangeChange?.({ from: range.first, to: range.last });
-    };
+  const createTableNavigation = useCallback(
+    (
+      context: Readonly<{
+        anchor: Date;
+        lastDay?: string | undefined;
+        onRangeChange?: ((range: DateRangeValue) => void) | undefined;
+        timeZone: string;
+      }>,
+    ): CalendarNavigation => {
+      const { anchor, lastDay, onRangeChange, timeZone } = context;
+      const { first, last } = getRangeDates(anchor, lastDay);
+      const apply = (range: { first: string; last: string }): void => {
+        onRangeChange?.({ from: range.first, to: range.last });
+      };
 
-    return {
-      next: () => {
-        apply(shiftDayRange({ first, last }, 1));
-      },
-      prev: () => {
-        apply(shiftDayRange({ first, last }, -1));
-      },
-      title: `${first} – ${last}`,
-      today: () => {
-        apply(
-          toTodayRange(
-            { first, last },
-            formatCalendarDate(new Date(), timeZone),
-          ),
-        );
-      },
-    };
-  }
+      return {
+        next: () => {
+          apply(shiftDayRange({ first, last }, 1));
+        },
+        prev: () => {
+          apply(shiftDayRange({ first, last }, -1));
+        },
+        title: `${first} – ${last}`,
+        today: () => {
+          apply(
+            toTodayRange(
+              { first, last },
+              formatCalendarDate(new Date(), timeZone),
+            ),
+          );
+        },
+      };
+    },
+    [formatCalendarDate, getRangeDates, shiftDayRange, toTodayRange],
+  );
 
   /**
    * How long an event lasts as its largest units, or "Instant" when it lasts no time.
    */
-  function formatEventDuration(record: CalendarEventRecord): string {
-    return record.durationMinutes === 0
-      ? "Instant"
-      : formatDurationSpan(record.durationMinutes, COMPACT_SPAN);
-  }
+  const formatEventDuration = useCallback(
+    (record: CalendarEventRecord): string =>
+      record.durationMinutes === 0
+        ? "Instant"
+        : formatDurationSpan(record.durationMinutes, COMPACT_SPAN),
+    [formatDurationSpan],
+  );
 
   /**
    * What a column's cell shows for an event: its name, a time, or the tags it has beneath the column's tag.
    */
-  function getCellText(
-    record: CalendarEventRecord,
-    column: TableColumn,
-    timeZone: string,
-  ): string {
-    if (column.kind === "name") {
-      return record.name;
-    }
+  const getCellText = useCallback(
+    (
+      record: CalendarEventRecord,
+      column: TableColumn,
+      timeZone: string,
+    ): string => {
+      if (column.kind === "name") {
+        return record.name;
+      }
 
-    if (column.kind === "group" || column.kind === "number") {
-      return "";
-    }
+      if (column.kind === "group" || column.kind === "number") {
+        return "";
+      }
 
-    if (column.kind === "tag") {
-      return cells.getTagCellText(record, column.prefix ?? "");
-    }
+      if (column.kind === "tag") {
+        return getTagCellText(record, column.prefix ?? "");
+      }
 
-    if (column.kind === "duration") {
-      return formatEventDuration(record);
-    }
+      if (column.kind === "duration") {
+        return formatEventDuration(record);
+      }
 
-    return cells.formatCellTime(
-      column.kind === "start" ? record.start : record.end,
-      timeZone,
-    );
-  }
+      return formatCellTime(
+        column.kind === "start" ? record.start : record.end,
+        timeZone,
+      );
+    },
+    [formatCellTime, formatEventDuration, getTagCellText],
+  );
 
   /**
    * The day the table lists an event under, and whether it was already under way, or `null` if no day lists it.
    */
-  function getDayListing(
-    record: CalendarEventRecord,
-    range: DayRange,
-  ): null | { day: string; ongoing: boolean } {
-    const { from, through, timeZone } = range;
-    const startDay = formatCalendarDate(record.start, timeZone);
-    // An end is not part of the event, so one ending at midnight does not
-    // reach into the day that midnight begins.
-    const ongoing =
-      startDay < from &&
-      formatCalendarDate(new Date(record.end.getTime() - 1), timeZone) >= from;
-    const day = ongoing ? from : startDay;
+  const getDayListing = useCallback(
+    (
+      record: CalendarEventRecord,
+      range: DayRange,
+    ): null | { day: string; ongoing: boolean } => {
+      const { from, through, timeZone } = range;
+      const startDay = formatCalendarDate(record.start, timeZone);
+      // An end is not part of the event, so one ending at midnight does not
+      // reach into the day that midnight begins.
+      const ongoing =
+        startDay < from &&
+        formatCalendarDate(new Date(record.end.getTime() - 1), timeZone) >=
+          from;
+      const day = ongoing ? from : startDay;
 
-    return day >= from && day < through ? { day, ongoing } : null;
-  }
+      return day >= from && day < through ? { day, ongoing } : null;
+    },
+    [formatCalendarDate],
+  );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
     createTableNavigation,
-    formatCellTime: cells.formatCellTime,
+    formatCellTime,
     formatEventDuration,
     getCellText,
     getColumnWidth,
     getDayListing,
     getDayRange,
     getTableWidth,
-    getTagCellEntries: cells.getTagCellEntries,
-    isPositionColumn: cells.isPositionColumn,
-    isTimeColumn: cells.isTimeColumn,
+    getTagCellEntries,
+    isPositionColumn,
+    isTimeColumn,
     resolveColumns,
     toTableRows,
   };

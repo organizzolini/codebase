@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+
 import {
   GROUP_ROW_HEIGHT_REM,
   GROUP_TINT_PERCENT,
@@ -27,73 +29,81 @@ export function useTableGroupRow(): UseTableGroupRowResult {
   /**
    * Colors every group by its node id: a tag's own color from the legend, else a shade near its parent group's.
    */
-  function createNodeColors(
-    roots: readonly EventGroupNode[],
-    tagColors: ReadonlyMap<string, string>,
-  ): ReadonlyMap<string, string> {
-    const colors = new Map<string, string>();
+  const createNodeColors = useCallback(
+    (
+      roots: readonly EventGroupNode[],
+      tagColors: ReadonlyMap<string, string>,
+    ): ReadonlyMap<string, string> => {
+      const colors = new Map<string, string>();
 
-    const paint = (
-      nodes: readonly EventGroupNode[],
-      parent: string | undefined,
-      depth: number,
-    ): void => {
-      for (const [index, node] of nodes.entries()) {
-        const own = node.key === null ? undefined : tagColors.get(node.key);
-        const color =
-          own ??
-          (parent === undefined
-            ? undefined
-            : deriveChildColor(readOklch(parent), {
-                depth,
-                index,
-                siblingCount: nodes.length,
-              }));
+      const paint = (
+        nodes: readonly EventGroupNode[],
+        parent: string | undefined,
+        depth: number,
+      ): void => {
+        for (const [index, node] of nodes.entries()) {
+          const own = node.key === null ? undefined : tagColors.get(node.key);
+          const color =
+            own ??
+            (parent === undefined
+              ? undefined
+              : deriveChildColor(readOklch(parent), {
+                  depth,
+                  index,
+                  siblingCount: nodes.length,
+                }));
 
-        if (color !== undefined) {
-          colors.set(node.id, color);
+          if (color !== undefined) {
+            colors.set(node.id, color);
+          }
+
+          paint(node.children, color, depth + 1);
         }
+      };
 
-        paint(node.children, color, depth + 1);
-      }
-    };
+      paint(roots, undefined, 1);
 
-    paint(roots, undefined, 1);
-
-    return colors;
-  }
+      return colors;
+    },
+    [deriveChildColor, readOklch],
+  );
 
   /**
    * The node colors of the top groups among rows, or none when colors are off.
    */
-  function createRowColors(
-    rows: readonly TableRowModel[],
-    tagColors: ReadonlyMap<string, string> | undefined,
-  ): ReadonlyMap<string, string> | undefined {
-    if (tagColors === undefined) {
-      return undefined;
-    }
-
-    const roots: EventGroupNode[] = [];
-
-    for (const row of rows) {
-      if (row.kind === "group" && row.depth === 0) {
-        roots.push(row.node);
+  const createRowColors = useCallback(
+    (
+      rows: readonly TableRowModel[],
+      tagColors: ReadonlyMap<string, string> | undefined,
+    ): ReadonlyMap<string, string> | undefined => {
+      if (tagColors === undefined) {
+        return undefined;
       }
-    }
 
-    return createNodeColors(roots, tagColors);
-  }
+      const roots: EventGroupNode[] = [];
+
+      for (const row of rows) {
+        if (row.kind === "group" && row.depth === 0) {
+          roots.push(row.node);
+        }
+      }
+
+      return createNodeColors(roots, tagColors);
+    },
+    [createNodeColors],
+  );
 
   /**
    * The pill tint of a group, as an event's name is tinted; none when uncolored.
    */
-  function getGroupTint(
-    colors: ReadonlyMap<string, string> | undefined,
-    node: EventGroupNode,
-  ): CSSProperties | undefined {
-    return getNameTint(colors?.get(node.id) ?? null, GROUP_TINT_PERCENT);
-  }
+  const getGroupTint = useCallback(
+    (
+      colors: ReadonlyMap<string, string> | undefined,
+      node: EventGroupNode,
+    ): CSSProperties | undefined =>
+      getNameTint(colors?.get(node.id) ?? null, GROUP_TINT_PERCENT),
+    [getNameTint],
+  );
 
   // ♻️ Lifecycle
 

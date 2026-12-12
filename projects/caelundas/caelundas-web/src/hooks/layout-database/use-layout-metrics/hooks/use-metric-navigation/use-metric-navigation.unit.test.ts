@@ -27,6 +27,17 @@ describe(useMetricNavigation, () => {
     });
   });
 
+  it("keeps the same navigation across a rerender", () => {
+    const options = createOptions();
+    const { rerender, result } = renderHook(() => useMetricNavigation(options));
+    const first = result.current.navigation;
+
+    rerender();
+
+    expect(result.current.navigation).toBe(first);
+    expect(options.onNavigationChange).toHaveBeenCalledTimes(1);
+  });
+
   it("tells the toolbar the days it steps by", () => {
     const options = createOptions();
     const { result } = renderHook(() => useMetricNavigation(options));

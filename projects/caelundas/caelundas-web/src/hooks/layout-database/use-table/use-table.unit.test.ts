@@ -673,6 +673,20 @@ describe(useTable, () => {
     });
   });
 
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useTable());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.createTableNavigation).toBe(
+      first.createTableNavigation,
+    );
+    expect(result.current.formatEventDuration).toBe(first.formatEventDuration);
+    expect(result.current.getCellText).toBe(first.getCellText);
+    expect(result.current.getDayListing).toBe(first.getDayListing);
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useTable());
 

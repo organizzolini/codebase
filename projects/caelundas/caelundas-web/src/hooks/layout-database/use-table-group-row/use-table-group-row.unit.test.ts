@@ -95,6 +95,17 @@ describe(useTableGroupRow, () => {
     });
   });
 
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useTableGroupRow());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.createNodeColors).toBe(first.createNodeColors);
+    expect(result.current.createRowColors).toBe(first.createRowColors);
+    expect(result.current.getGroupTint).toBe(first.getGroupTint);
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useTableGroupRow());
 
