@@ -19,7 +19,7 @@ export const MAXIMUM_DEPTH = 2;
 export const DEFAULT_MEANING_CHECKS = 50;
 
 /** Similar senses kept per candidate unless a call says otherwise. */
-export const DEFAULT_NEIGHBORS = 3;
+export const COMPOSE_DEFAULT_NEIGHBORS = 3;
 
 /** Extra senses fetched, to drop a candidate's own roots. */
 export const NEIGHBOR_SLACK = 20;
@@ -67,7 +67,7 @@ export const composeFromMatchesInputSchema = z.strictObject({
   minimumOccurrences: z.int().min(1).default(1),
   minimumProductivity: z.int().min(1).default(1),
   minimumWordlikeness: probability.optional(),
-  neighbors: z.int().min(1).max(20).default(DEFAULT_NEIGHBORS),
+  neighbors: z.int().min(1).max(20).default(COMPOSE_DEFAULT_NEIGHBORS),
   roots: z.array(matchedRootSchema).max(50),
 });
 
