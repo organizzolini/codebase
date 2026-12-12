@@ -1,3 +1,9 @@
+## 0.0.32 (2026-12-12)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 order groups the same way in every layout ([#3049](https://github.com/organizzolini/codebase/pull/3049), [#3047](https://github.com/organizzolini/codebase/issues/3047))
+
 ## 0.0.31 (2026-12-12)
 
 ### 🚀 Features
