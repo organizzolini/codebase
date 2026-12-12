@@ -1,11 +1,11 @@
-import { useCalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation";
-import { useCalendarToolbarFilters } from "../../../hooks/calendar/use-events-calendar/hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
-import { useEventsCalendar } from "../../../hooks/calendar/use-events-calendar/use-events-calendar";
 import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layout/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../../hooks/layout/use-layout-parameters/layout-names.utilities";
+import { useCalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation";
+import { useCalendarToolbarFilters } from "../../../hooks/layouts/use-events-calendar/hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
+import { useEventsCalendar } from "../../../hooks/layouts/use-events-calendar/use-events-calendar";
 import { useCalendarColorings } from "../../../hooks/query-data/use-calendar-colorings/use-calendar-colorings";
 import { CalendarToolbar } from "../../page/calendar-toolbar/calendar-toolbar";
-import { LayoutCalendarWeek } from "../layout-calendar-week/layout-calendar-week";
+import { LayoutCalendar } from "../layout-calendar/layout-calendar";
 import { LayoutDatabaseMetrics } from "../layout-database-metrics/layout-database-metrics";
 import { LayoutDatabaseTable } from "../layout-database-table/layout-database-table";
 import { LayoutTimeline } from "../layout-timeline/layout-timeline";
@@ -33,8 +33,8 @@ import type {
   GroupOrder,
 } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
-import type { DayOpener } from "../layout-calendar-month/layout-calendar-month.types";
-import type { AllDayMode } from "../layout-calendar-week/components/calendar-all-day/calendar-all-day.types";
+import type { AllDayMode } from "../layout-calendar/components/calendar-all-day/calendar-all-day.types";
+import type { DayOpener } from "../layout-calendar/components/layout-calendar-month/layout-calendar-month.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -244,7 +244,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             onSortChange={onSortChange}
           />
         ) : (
-          <LayoutCalendarWeek
+          <LayoutCalendar
             {...shared}
             allDayMode={properties.allDayMode}
             compact={compact}

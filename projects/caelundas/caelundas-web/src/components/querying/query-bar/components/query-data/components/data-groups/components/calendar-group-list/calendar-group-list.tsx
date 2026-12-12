@@ -1,10 +1,7 @@
 import { useEventOutline } from "../../../../../../../../../hooks/events/use-event-outline/use-event-outline";
 import { useNameTint } from "../../../../../../../../../hooks/events/use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../../../../../../../../../hooks/events/use-name-tint/use-name-tint.constants";
-import { useCalendarFormat } from "../../../../../../../../../hooks/query-data/use-calendar-format/use-calendar-format";
-import { EventPill } from "../../../../../../../../controls/pill/components/event-pill/event-pill";
-import { EventHoverOverlay } from "../../../../../../../../events/event-hover-overlay/event-hover-overlay";
-import { EventMenu } from "../../../../../../../../events/event-menu/event-menu";
+import { EventCalendar } from "../../../../../../../../events/event-calendar/event-calendar";
 
 import type { CalendarEventRecord } from "../../../data-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -46,11 +43,14 @@ export function CalendarGroupList(
 
   // 🪝 Hooks
   const { getNameTint } = useNameTint();
-  const { describeEvent, formatEventRange, formatEventTime } =
-    useCalendarFormat();
   const { getEventOutline } = useEventOutline();
 
   // 🏗 Setup
+  let time: "none" | "range" | "start" = "none";
+
+  if (showTime) {
+    time = showRange ? "range" : "start";
+  }
 
   // 💪 Handlers
 
@@ -73,26 +73,12 @@ export function CalendarGroupList(
             ...getEventOutline(),
           }}
         >
-          {/* The menu's box fills the pill, padding included, so a right click anywhere on it opens the menu. */}
-          <EventMenu
+          <EventCalendar
             event={event}
-            triggerClassName={`flex min-h-6 max-w-full min-w-0 items-center gap-x-1.5 px-1.5 ${showRange ? "flex-wrap" : ""}`}
-          >
-            {showTime ? (
-              <span
-                className={`text-muted-foreground shrink-0 tabular-nums whitespace-nowrap ${showRange ? "" : "w-16"}`}
-              >
-                {showRange
-                  ? formatEventRange(event, timeZone)
-                  : formatEventTime(event.start, timeZone)}
-              </span>
-            ) : null}
-            <EventPill
-              description={describeEvent(event)}
-              event={event}
-            />
-            <EventHoverOverlay event={event} />
-          </EventMenu>
+            time={time}
+            timeZone={timeZone}
+            variant="list"
+          />
         </li>
       ))}
     </ul>

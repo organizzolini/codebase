@@ -5,6 +5,7 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ### Nx Neighborhood
 
 <!-- codependix:start name="codependix-nx-projects" -->
+
 ```mermaid
 graph LR
   caelundas_web["caelundas-web"]
@@ -19,11 +20,13 @@ graph LR
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class caelundas_web subject
 ```
+
 <!-- codependix:end name="codependix-nx-projects" -->
 
 ### File Imports
 
 <!-- codependix:start name="codependix-file-imports" -->
+
 ```mermaid
 graph LR
   file_configuration_callidescope_config_ts["configuration/callidescope.config.ts"]
@@ -3236,4 +3239,5 @@ graph LR
   file_testing_setup_ts --> file_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_constants_ts
   file_testing_setup_ts --> file_testing_viewport_ts
 ```
+
 <!-- codependix:end name="codependix-file-imports" -->

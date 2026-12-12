@@ -1,5 +1,5 @@
 import type { DateRangeValue } from "../../../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarNavigation } from "../../../../calendar/use-calendar-navigation/use-calendar-navigation.types";
+import type { CalendarNavigation } from "../../../../layouts/use-calendar-navigation/use-calendar-navigation.types";
 
 // 🏷️ Types
 

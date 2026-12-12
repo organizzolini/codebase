@@ -36,7 +36,7 @@ describe(LayoutsSkeleton, () => {
   });
 
   it.each([
-    ["month", "grid", "skeleton-month"],
+    ["month", "grid", "layout-calendar-skeleton"],
     ["week", "columns", "skeleton-columns"],
     ["day", "columns", "skeleton-columns"],
     ["table", "list", "layout-database-table-skeleton"],
@@ -121,7 +121,9 @@ describe(LayoutsSkeleton, () => {
     it("draws six weeks of seven days for the month", () => {
       render(<SkeletonBody layout="month" />);
 
-      expect(screen.getAllByTestId("skeleton-month-day")).toHaveLength(42);
+      expect(
+        screen.getAllByTestId("layout-calendar-skeleton-day"),
+      ).toHaveLength(42);
     });
 
     it.each([

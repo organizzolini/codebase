@@ -1,10 +1,10 @@
 import {
-  DATE_FORMATS,
   DAY_MILLISECONDS,
   OFFSET_FORMATS,
 } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.constants";
 import {
   addCalendarDays,
+  formatCalendarDate,
   getLayoutDays,
   getRangeDays,
   shiftDays,
@@ -41,22 +41,6 @@ export function useCalendarDays(): UseCalendarDaysResult {
 }
 
 // 🔏 Private Functions
-
-/**
- * Writes the zone's calendar day for an instant as `YYYY-MM-DD`, the search
- * parameter's form.
- */
-function formatCalendarDate(date: Date, timeZone: string): string {
-  let format = DATE_FORMATS.get(timeZone);
-
-  if (format === undefined) {
-    // Canadian English writes dates in ISO order.
-    format = new Intl.DateTimeFormat("en-CA", { timeZone });
-    DATE_FORMATS.set(timeZone, format);
-  }
-
-  return format.format(date);
-}
 
 /**
  * The first and last day, as `YYYY-MM-DD`, a range layout shows.

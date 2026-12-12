@@ -3,7 +3,7 @@ import type { DateRangeValue } from "../../../components/page/calendar-date-pick
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
-import type { CalendarNavigation } from "../../calendar/use-calendar-navigation/use-calendar-navigation.types";
+import type { CalendarNavigation } from "../../layouts/use-calendar-navigation/use-calendar-navigation.types";
 
 // 🏷️ Types
 

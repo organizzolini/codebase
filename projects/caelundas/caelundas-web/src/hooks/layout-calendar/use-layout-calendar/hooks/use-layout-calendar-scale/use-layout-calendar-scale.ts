@@ -1,0 +1,34 @@
+import { useLayoutCalendarDay } from "../../../use-layout-calendar-day/use-layout-calendar-day";
+import { useLayoutCalendarMonth } from "../../../use-layout-calendar-month/use-layout-calendar-month";
+import { useLayoutCalendarWeek } from "../../../use-layout-calendar-week/use-layout-calendar-week";
+
+import type {
+  UseLayoutCalendarScaleProperties,
+  UseLayoutCalendarScaleResult,
+} from "./use-layout-calendar-scale.types";
+
+// 🧩 Hook
+
+/**
+ * Chooses how the month, the week or the day lays out, from the three that are always at hand.
+ */
+export function useLayoutCalendarScale(
+  properties: Readonly<UseLayoutCalendarScaleProperties>,
+): UseLayoutCalendarScaleResult {
+  const { compact, layout } = properties;
+
+  // 🪝 Hooks
+  const month = useLayoutCalendarMonth();
+  const week = useLayoutCalendarWeek(compact);
+  const day = useLayoutCalendarDay(compact);
+
+  // 🏗 Setup
+  const scale = { day, month, week }[layout];
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { geometry: scale.geometry, tuning: scale.tuning };
+}

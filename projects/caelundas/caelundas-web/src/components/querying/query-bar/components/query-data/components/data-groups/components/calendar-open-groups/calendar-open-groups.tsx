@@ -1,10 +1,9 @@
 import { use, useState } from "react";
 
 import { useOpenGroups } from "../../../../../../../../../hooks/events/use-open-groups/use-open-groups";
+import { EventGroupCalendar } from "../../../../../../../../events/event-group-calendar/event-group-calendar";
 import { CellGroupOrderingContext } from "../../calendar-groups.constants";
 import { CalendarGroupList } from "../calendar-group-list/calendar-group-list";
-
-import { CalendarGroupCard } from "./calendar-group-card";
 
 import type { EventGroupLevelInput } from "../../../../../../../../../graphql/generated/operations";
 import type { CalendarEventGroup } from "../../calendar-groups.types";
@@ -118,7 +117,7 @@ export function CalendarOpenGroups(
       data-testid="calendar-open-groups"
     >
       {cards.map(({ group, isOpen, nested }) => (
-        <CalendarGroupCard
+        <EventGroupCalendar
           key={group.id}
           group={group}
           isOpen={isOpen}
@@ -127,6 +126,7 @@ export function CalendarOpenGroups(
             setToggled((previous) => toggleOpen(previous, group.id));
             onGroupToggle?.(group.id);
           }}
+          variant="card"
         >
           {nested.groups.length > 0 ? (
             <CalendarOpenGroups
@@ -149,7 +149,7 @@ export function CalendarOpenGroups(
               timeZone={timeZone}
             />
           )}
-        </CalendarGroupCard>
+        </EventGroupCalendar>
       ))}
     </div>
   );

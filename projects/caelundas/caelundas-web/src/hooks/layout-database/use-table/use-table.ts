@@ -24,7 +24,7 @@ import type {
   EventGroupNode,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { CalendarNavigation } from "../../calendar/use-calendar-navigation/use-calendar-navigation.types";
+import type { CalendarNavigation } from "../../layouts/use-calendar-navigation/use-calendar-navigation.types";
 import type { UseTableResult } from "./use-table.types";
 
 // 🧩 Hook

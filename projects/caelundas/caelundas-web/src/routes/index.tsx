@@ -19,7 +19,7 @@ import { EventQueryContext } from "../components/events/event-menu/event-menu.co
 import { TagIconsProvider } from "../components/events/tag-icons-provider/tag-icons-provider";
 import { LayoutEmpty } from "../components/layout-states/layout-empty/layout-empty";
 import { LayoutError } from "../components/layout-states/layout-error/layout-error";
-import { parseAllDayMode } from "../components/layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day.utilities";
+import { parseAllDayMode } from "../components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
 import { MetricCatalogProvider } from "../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider";
 import { LayoutGroupsProvider } from "../components/layouts/layouts/components/layout-groups-provider/layout-groups-provider";
 import { LayoutsSkeleton } from "../components/layouts/layouts/components/layouts-skeleton/layouts-skeleton";
@@ -34,10 +34,10 @@ import {
   validateCalendarSearch,
 } from "../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
-import { useCalendarPages } from "../hooks/calendar/use-calendar-pages/use-calendar-pages";
-import { useIndexParts } from "../hooks/calendar/use-calendar-viewport/hooks/use-index-parts/use-index-parts";
 import { LAYOUT_PERIODS } from "../hooks/layout/use-layout-parameters/layout-names.constants";
 import { useLayoutParameters } from "../hooks/layout/use-layout-parameters/use-layout-parameters";
+import { useCalendarPages } from "../hooks/layouts/use-calendar-pages/use-calendar-pages";
+import { useIndexParts } from "../hooks/layouts/use-calendar-viewport/hooks/use-index-parts/use-index-parts";
 import { useUnofferedTags } from "../hooks/page/use-unoffered-tags/use-unoffered-tags";
 import { useFilterQuery } from "../hooks/query/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../hooks/query/use-group-query/use-group-query";
@@ -51,9 +51,9 @@ import type { CalendarData } from "../components/querying/query-bar/components/q
 import type { QuerySortLevel } from "../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
-import type { UseCalendarPagesResult } from "../hooks/calendar/use-calendar-pages/use-calendar-pages.types";
 import type { LayoutName } from "../hooks/layout/use-layout-parameters/layout-names.types";
 import type { UseLayoutParametersResult } from "../hooks/layout/use-layout-parameters/use-layout-parameters.types";
+import type { UseCalendarPagesResult } from "../hooks/layouts/use-calendar-pages/use-calendar-pages.types";
 
 // 🧭 Route
 

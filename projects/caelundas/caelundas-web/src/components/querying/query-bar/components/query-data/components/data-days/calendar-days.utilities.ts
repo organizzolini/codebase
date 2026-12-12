@@ -2,6 +2,7 @@ import { DEFAULT_TIMELINE_SCALE } from "../../../../../../../hooks/layout/use-la
 
 import {
   BUFFER_DAYS,
+  DATE_FORMATS,
   DAY_MILLISECONDS,
   MAXIMUM_RANGE_DAYS,
   MONTH_LEADING_DAYS,
@@ -28,6 +29,22 @@ export function addCalendarDays(day: string, count: number): string {
   return new Date(Date.UTC(year, month - 1, date + count))
     .toISOString()
     .slice(0, "YYYY-MM-DD".length);
+}
+
+/**
+ * Writes the zone's calendar day for an instant as `YYYY-MM-DD`, the search
+ * parameter's form.
+ */
+export function formatCalendarDate(date: Date, timeZone: string): string {
+  let format = DATE_FORMATS.get(timeZone);
+
+  if (format === undefined) {
+    // Canadian English writes dates in ISO order.
+    format = new Intl.DateTimeFormat("en-CA", { timeZone });
+    DATE_FORMATS.set(timeZone, format);
+  }
+
+  return format.format(date);
 }
 
 /**

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-import { useCalendarViewport } from "../../../../../hooks/calendar/use-calendar-viewport/use-calendar-viewport";
 import { useLayoutNames } from "../../../../../hooks/layout/use-layout-names/use-layout-names";
+import { useCalendarViewport } from "../../../../../hooks/layouts/use-calendar-viewport/use-calendar-viewport";
 import { useSkeletonWidth } from "../../../../../hooks/page/use-skeleton-width/use-skeleton-width";
 
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";

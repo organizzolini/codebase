@@ -11,7 +11,7 @@ import { parseCalendarSymbols } from "../../../../../../events/event-glyphs/cale
 import {
   parseAllDayMode,
   toAllDaySearch,
-} from "../../../../../../layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day.utilities";
+} from "../../../../../../layouts/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
 import {
   parseMetrics,
   toMetricSlug,

@@ -2,7 +2,7 @@ import { useTimeLabel } from "../../../hooks/time-labels/use-time-label/use-time
 import { TimeLabelMenu } from "../time-label-menu/time-label-menu";
 
 import type { TimeLabelLevel } from "../../../hooks/time-labels/use-time-label-levels/use-time-label-levels.types";
-import type { DayOpener } from "../../layouts/layout-calendar-month/layout-calendar-month.types";
+import type { DayOpener } from "../../layouts/layout-calendar/components/layout-calendar-month/layout-calendar-month.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
